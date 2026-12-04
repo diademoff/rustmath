@@ -8,9 +8,10 @@
 //! algebraic equivalence can be tested (`2*(x+1) == 2x+2`). Expansion is
 //! capped by [`MAX_EXPAND_TERMS`].
 
-mod eval;
+pub(crate) mod eval;
 mod normalize;
 
+pub mod interval;
 pub mod surd;
 
 pub use surd::{QuadSurd, Surd};

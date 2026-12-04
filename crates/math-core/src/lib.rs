@@ -8,6 +8,7 @@ pub mod canon;
 pub mod engine;
 pub mod num;
 pub mod parser;
+pub mod poly;
 pub mod rules;
 pub mod verify;
 

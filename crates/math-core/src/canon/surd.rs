@@ -4,6 +4,8 @@
 //! square-free positive integer (or `1` when `b == 0`). This is enough to
 //! normalize every irrational root of a real quadratic equation exactly.
 
+use core::cmp::Ordering;
+
 use crate::ast::{Expr, FuncKind, Unsupported};
 use crate::num::{Int, Rat};
 
@@ -20,7 +22,6 @@ pub struct QuadSurd {
     b: Rat,
     d: Int,
 }
-
 impl QuadSurd {
     /// Builds a normalized element, extracting square factors of `d`.
     pub fn new(a: Rat, b: Rat, d: Int) -> Result<Self, Unsupported> {
@@ -61,7 +62,6 @@ impl QuadSurd {
             })
         }
     }
-
     /// Wraps a rational as an element of the field.
     #[must_use]
     pub fn from_rat(value: &Rat) -> Self {
@@ -71,7 +71,6 @@ impl QuadSurd {
             d: Int::one(),
         }
     }
-
     /// Builds `sqrt(n)`, extracting the largest square factor.
     pub fn from_sqrt_int(n: &Int) -> Result<Self, Unsupported> {
         if n.is_negative() {
@@ -80,7 +79,6 @@ impl QuadSurd {
         let (factor, radicand) = n.square_free_part().map_err(to_unsupported)?;
         Self::new(Rat::zero(), Rat::from_int(factor), radicand)
     }
-
     /// Builds `sqrt(r)` using `sqrt(p/q) = sqrt(p*q) / q`.
     pub fn from_sqrt_rat(value: &Rat) -> Result<Self, Unsupported> {
         if value.is_negative() {
@@ -94,31 +92,26 @@ impl QuadSurd {
         let scale = Rat::new(Int::one(), value.denom()).map_err(to_unsupported)?;
         root.checked_mul(&Self::from_rat(&scale))
     }
-
     /// Returns the rational part.
     #[must_use]
     pub fn a(&self) -> &Rat {
         &self.a
     }
-
     /// Returns the radical coefficient.
     #[must_use]
     pub fn b(&self) -> &Rat {
         &self.b
     }
-
     /// Returns the square-free radicand (`1` for rationals).
     #[must_use]
     pub fn d(&self) -> &Int {
         &self.d
     }
-
     /// Returns true when the value is exactly zero.
     #[must_use]
     pub fn is_zero(&self) -> bool {
         self.a.is_zero() && self.b.is_zero()
     }
-
     /// Adds two elements with the same radicand.
     pub fn checked_add(&self, other: &Self) -> Result<Self, Unsupported> {
         let d = self.common_d(other)?;
@@ -126,7 +119,6 @@ impl QuadSurd {
         let b = self.b.checked_add(&other.b).map_err(to_unsupported)?;
         Self::new(a, b, d)
     }
-
     /// Subtracts two elements with the same radicand.
     pub fn checked_sub(&self, other: &Self) -> Result<Self, Unsupported> {
         let d = self.common_d(other)?;
@@ -134,7 +126,6 @@ impl QuadSurd {
         let b = self.b.checked_sub(&other.b).map_err(to_unsupported)?;
         Self::new(a, b, d)
     }
-
     /// Multiplies two elements with the same radicand.
     pub fn checked_mul(&self, other: &Self) -> Result<Self, Unsupported> {
         let d = self.common_d(other)?;
@@ -156,7 +147,6 @@ impl QuadSurd {
         let b = left.checked_add(&right).map_err(to_unsupported)?;
         Self::new(a, b, d)
     }
-
     /// Divides by rationalizing the denominator.
     pub fn checked_div(&self, other: &Self) -> Result<Self, Unsupported> {
         if other.is_zero() {
@@ -207,7 +197,6 @@ impl QuadSurd {
             d,
         )
     }
-
     /// Raises to a non-negative integer power by repeated squaring.
     pub fn checked_pow(&self, exponent: u32) -> Result<Self, Unsupported> {
         let mut result = Self::from_rat(&Rat::one());
@@ -224,7 +213,24 @@ impl QuadSurd {
         }
         Ok(result)
     }
-
+    /// Compares two surds exactly in the real order, without floating point.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Unsupported`] when an intermediate exact operation exceeds the
+    /// integer bit budget.
+    pub fn cmp_real(&self, other: &Self) -> Result<Ordering, Unsupported> {
+        super::interval::cmp_quads(self, other)
+    }
+    /// Returns the exact real sign of this surd.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Unsupported`] when an intermediate exact operation exceeds the
+    /// integer bit budget.
+    pub fn sign_real(&self) -> Result<Ordering, Unsupported> {
+        super::interval::sign_single(&self.a, &self.b, &self.d)
+    }
     /// Renders the value as a canonical expression.
     #[must_use]
     pub fn to_expr(&self) -> Expr {
@@ -246,7 +252,6 @@ impl QuadSurd {
             Expr::add(vec![rational, radical])
         }
     }
-
     /// Attempts to interpret an expression as an exact quadratic surd.
     ///
     /// Returns `Ok(None)` for expressions that are not exact real numbers in
@@ -254,7 +259,6 @@ impl QuadSurd {
     pub fn try_from_expr(expr: &Expr) -> Result<Option<Self>, Unsupported> {
         from_expr(expr, 0)
     }
-
     fn common_d(&self, other: &Self) -> Result<Int, Unsupported> {
         if self.b.is_zero() {
             Ok(other.d.clone())
@@ -265,7 +269,6 @@ impl QuadSurd {
         }
     }
 }
-
 fn from_expr(expr: &Expr, depth: usize) -> Result<Option<QuadSurd>, Unsupported> {
     if depth > MAX_EXPR_DEPTH {
         return Err(Unsupported::OutOfScope("expr_depth_exceeded"));
@@ -286,7 +289,6 @@ fn from_expr(expr: &Expr, depth: usize) -> Result<Option<QuadSurd>, Unsupported>
         | Expr::Opaque(_) => Ok(None),
     }
 }
-
 fn fold_sum(items: &[Expr], depth: usize) -> Result<Option<QuadSurd>, Unsupported> {
     let mut total = QuadSurd::from_rat(&Rat::zero());
     for item in items {
@@ -297,7 +299,6 @@ fn fold_sum(items: &[Expr], depth: usize) -> Result<Option<QuadSurd>, Unsupporte
     }
     Ok(Some(total))
 }
-
 fn fold_product(items: &[Expr], depth: usize) -> Result<Option<QuadSurd>, Unsupported> {
     let mut total = QuadSurd::from_rat(&Rat::one());
     for item in items {
@@ -308,7 +309,6 @@ fn fold_product(items: &[Expr], depth: usize) -> Result<Option<QuadSurd>, Unsupp
     }
     Ok(Some(total))
 }
-
 fn fold_power(base: &Expr, exponent: &Expr, depth: usize) -> Result<Option<QuadSurd>, Unsupported> {
     if as_rat(exponent)
         .is_some_and(|value| value.numer().is_one() && value.denom() == Int::from_i64(2))
@@ -331,7 +331,6 @@ fn fold_power(base: &Expr, exponent: &Expr, depth: usize) -> Result<Option<QuadS
     };
     Ok(Some(result))
 }
-
 fn sqrt_expr(argument: &Expr) -> Result<Option<QuadSurd>, Unsupported> {
     match argument {
         Expr::Int(value) if !value.is_negative() => Ok(Some(QuadSurd::from_sqrt_int(value)?)),
