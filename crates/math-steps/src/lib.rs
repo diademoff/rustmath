@@ -1,5 +1,41 @@
 //! Didactic step rendering for the RustMath solver.
 //!
-//! M1-01 only reserves the crate; step cards and explanations arrive in M1-12.
+//! Projects verified [`math_core::Solution`] values into localized step cards.
+//! All explanations are embedded at compile time; this crate performs no
+//! solving, rewriting, filesystem or Flutter work.
 
-use math_core as _;
+#![forbid(unsafe_code)]
+
+mod card;
+mod catalog;
+mod render;
+
+use core::fmt;
+
+pub use card::{AlternativeCard, DidacticSolution, Locale, StepCard};
+pub use catalog::Catalog;
+pub use render::{render_solution, render_unsupported};
+
+/// Failure produced while loading or rendering didactic content.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum StepsError {
+    /// The embedded catalog is malformed.
+    Catalog(String),
+    /// No template exists for the requested explanation key.
+    MissingKey(String),
+    /// The built-in rule registry could not be loaded.
+    Registry(String),
+}
+
+impl fmt::Display for StepsError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Catalog(message) => write!(f, "explanation catalog error: {message}"),
+            Self::MissingKey(key) => write!(f, "missing explanation key: {key}"),
+            Self::Registry(message) => write!(f, "rule registry error: {message}"),
+        }
+    }
+}
+
+impl std::error::Error for StepsError {}

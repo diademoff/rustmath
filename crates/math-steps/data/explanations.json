@@ -1,0 +1,366 @@
+{
+  "add": {
+    "arity": 0,
+    "templates": {
+      "default": "Add the numbers",
+      "ru": "Сложим числа"
+    }
+  },
+  "sub": {
+    "arity": 0,
+    "templates": {
+      "default": "Subtract the numbers",
+      "ru": "Вычтем числа"
+    }
+  },
+  "mul": {
+    "arity": 0,
+    "templates": {
+      "default": "Multiply the numbers",
+      "ru": "Умножим числа"
+    }
+  },
+  "div": {
+    "arity": 0,
+    "templates": {
+      "default": "Divide the numbers",
+      "ru": "Разделим числа"
+    }
+  },
+  "pow": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate the power",
+      "ru": "Вычислим степень"
+    }
+  },
+  "sqrt_perfect": {
+    "arity": 0,
+    "templates": {
+      "default": "Take the square root",
+      "ru": "Извлечём квадратный корень"
+    }
+  },
+  "frac_reduce": {
+    "arity": 1,
+    "templates": {
+      "default": "Reduce the fraction by ARG1",
+      "ru": "Сократим дробь на ARG1"
+    }
+  },
+  "frac_add_common": {
+    "arity": 1,
+    "templates": {
+      "default": "Add the fractions over the common denominator ARG1",
+      "ru": "Сложим дроби с общим знаменателем ARG1"
+    }
+  },
+  "frac_mul": {
+    "arity": 0,
+    "templates": {
+      "default": "Multiply the fractions",
+      "ru": "Умножим дроби"
+    }
+  },
+  "frac_div": {
+    "arity": 0,
+    "templates": {
+      "default": "Divide the fractions",
+      "ru": "Разделим дроби"
+    }
+  },
+  "rel_expand_parens": {
+    "arity": 1,
+    "templates": {
+      "default": "Expand the parentheses with factor ARG1",
+      "ru": "Раскроем скобки с множителем ARG1"
+    }
+  },
+  "rel_move_left_var_eq": {
+    "arity": 1,
+    "templates": {
+      "default": "Move the variable term ARG1 to the left side",
+      "ru": "Перенесём слагаемое ARG1 с переменной в левую часть"
+    }
+  },
+  "rel_move_right_const_eq": {
+    "arity": 1,
+    "templates": {
+      "default": "Move ARG1 to the right side, changing its sign",
+      "ru": "Перенесём ARG1 в правую часть с противоположным знаком"
+    }
+  },
+  "rel_combine_linear_terms": {
+    "arity": 2,
+    "templates": {
+      "default": "Combine ARG1 and ARG2 into one term",
+      "ru": "Объединим ARG1 и ARG2 в один член"
+    }
+  },
+  "rel_divide_leading_coeff": {
+    "arity": 1,
+    "templates": {
+      "default": "Divide both sides by the leading coefficient ARG1",
+      "ru": "Разделим обе части на старший коэффициент ARG1"
+    }
+  },
+  "rel_linear_no_solution": {
+    "arity": 2,
+    "templates": {
+      "default": "The constants ARG1 and ARG2 are different, so there is no solution",
+      "ru": "Константы ARG1 и ARG2 различны, поэтому решений нет"
+    }
+  },
+  "rel_linear_identity": {
+    "arity": 0,
+    "templates": {
+      "default": "Both sides are identical, so the equation is an identity",
+      "ru": "Обе части совпадают, поэтому уравнение является тождеством"
+    }
+  },
+  "quad_move_terms_left": {
+    "arity": 0,
+    "templates": {
+      "default": "Move all terms to the left side",
+      "ru": "Перенесём все члены в левую часть"
+    }
+  },
+  "quad_degenerate_linear": {
+    "arity": 0,
+    "templates": {
+      "default": "The leading coefficient is zero, so solve the resulting linear equation",
+      "ru": "Старший коэффициент равен нулю, перейдём к линейному уравнению"
+    }
+  },
+  "quad_discriminant": {
+    "arity": 0,
+    "templates": {
+      "default": "Compute the discriminant",
+      "ru": "Вычислим дискриминант"
+    }
+  },
+  "quad_formula_two_real": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply the quadratic formula for two real roots",
+      "ru": "Применим формулу корней для двух действительных корней"
+    }
+  },
+  "quad_formula_double_root": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply the quadratic formula for the double root",
+      "ru": "Применим формулу корней для кратного корня"
+    }
+  },
+  "quad_no_real_roots": {
+    "arity": 0,
+    "templates": {
+      "default": "The discriminant is negative, so there are no real roots",
+      "ru": "Дискриминант отрицателен, поэтому действительных корней нет"
+    }
+  },
+  "quad_factor_rational": {
+    "arity": 0,
+    "templates": {
+      "default": "Factor the quadratic into linear factors",
+      "ru": "Разложим квадратный трёхчлен на линейные множители"
+    }
+  },
+  "quad_zero_product": {
+    "arity": 0,
+    "templates": {
+      "default": "Set each factor equal to zero",
+      "ru": "Приравняем каждый множитель к нулю"
+    }
+  },
+  "kernel_normalize_expr": {
+    "arity": 0,
+    "templates": {
+      "default": "Normalize the expression",
+      "ru": "Приведём выражение к нормальному виду"
+    }
+  },
+  "kernel_eval_exact_arith": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate the exact arithmetic",
+      "ru": "Выполним точные арифметические вычисления"
+    }
+  },
+  "kernel_reduce_fractions": {
+    "arity": 0,
+    "templates": {
+      "default": "Reduce the fractions",
+      "ru": "Сократим дроби"
+    }
+  },
+  "kernel_final_canonical": {
+    "arity": 0,
+    "templates": {
+      "default": "Write the final canonical form",
+      "ru": "Запишем окончательный канонический вид"
+    }
+  },
+  "kernel_normalize_sides": {
+    "arity": 0,
+    "templates": {
+      "default": "Normalize both sides of the equation",
+      "ru": "Приведём обе части уравнения к нормальному виду"
+    }
+  },
+  "kernel_normalize_standard_form": {
+    "arity": 0,
+    "templates": {
+      "default": "Write the equation in standard form",
+      "ru": "Запишем уравнение в стандартном виде"
+    }
+  },
+  "kernel_factor_quadratic": {
+    "arity": 0,
+    "templates": {
+      "default": "Factor the quadratic",
+      "ru": "Разложим квадратный трёхчлен на множители"
+    }
+  },
+  "kernel_divide_leading_coeff": {
+    "arity": 0,
+    "templates": {
+      "default": "Divide by the leading coefficient",
+      "ru": "Разделим на старший коэффициент"
+    }
+  },
+  "kernel_move_vars_left": {
+    "arity": 0,
+    "templates": {
+      "default": "Move the variable terms to the left",
+      "ru": "Перенесём слагаемые с переменной в левую часть"
+    }
+  },
+  "kernel_move_consts_right": {
+    "arity": 0,
+    "templates": {
+      "default": "Move the constants to the right",
+      "ru": "Перенесём постоянные слагаемые в правую часть"
+    }
+  },
+  "kernel_combine_like_terms": {
+    "arity": 0,
+    "templates": {
+      "default": "Combine like terms",
+      "ru": "Приведём подобные слагаемые"
+    }
+  },
+  "kernel_identify_coeffs": {
+    "arity": 0,
+    "templates": {
+      "default": "Identify the coefficients",
+      "ru": "Определим коэффициенты"
+    }
+  },
+  "kernel_compute_discriminant": {
+    "arity": 0,
+    "templates": {
+      "default": "Compute the discriminant",
+      "ru": "Вычислим дискриминант"
+    }
+  },
+  "kernel_apply_quadratic_formula": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply the quadratic formula",
+      "ru": "Применим формулу корней квадратного уравнения"
+    }
+  },
+  "kernel_simplify_radicals": {
+    "arity": 0,
+    "templates": {
+      "default": "Simplify the radicals",
+      "ru": "Упростим радикалы"
+    }
+  },
+  "kernel_zero_product_split": {
+    "arity": 0,
+    "templates": {
+      "default": "Split the zero product",
+      "ru": "Разложим произведение на множители, равные нулю"
+    }
+  },
+  "kernel_solve_linear_factors": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve each linear factor",
+      "ru": "Решим каждый линейный множитель"
+    }
+  },
+  "kernel_verify_answer": {
+    "arity": 0,
+    "templates": {
+      "default": "Verify the answer",
+      "ru": "Проверим ответ"
+    }
+  },
+  "method_arithmetic_standard": {
+    "arity": 0,
+    "templates": {
+      "default": "Standard arithmetic",
+      "ru": "Стандартная арифметика"
+    }
+  },
+  "method_linear_standard": {
+    "arity": 0,
+    "templates": {
+      "default": "Standard linear method",
+      "ru": "Стандартный метод решения линейных уравнений"
+    }
+  },
+  "method_quadratic_formula": {
+    "arity": 0,
+    "templates": {
+      "default": "Quadratic formula",
+      "ru": "Формула корней квадратного уравнения"
+    }
+  },
+  "method_quadratic_factoring": {
+    "arity": 0,
+    "templates": {
+      "default": "Factoring",
+      "ru": "Разложение на множители"
+    }
+  },
+  "err_out_of_scope": {
+    "arity": 0,
+    "templates": {
+      "default": "This problem is outside the supported scope",
+      "ru": "Эта задача выходит за рамки поддерживаемых"
+    }
+  },
+  "err_needs_assumption": {
+    "arity": 0,
+    "templates": {
+      "default": "Additional assumptions are required",
+      "ru": "Требуются дополнительные предположения"
+    }
+  },
+  "err_step_limit": {
+    "arity": 0,
+    "templates": {
+      "default": "The step limit was reached",
+      "ru": "Достигнут предел числа шагов"
+    }
+  },
+  "err_verification_failed": {
+    "arity": 0,
+    "templates": {
+      "default": "The result could not be verified",
+      "ru": "Не удалось проверить результат"
+    }
+  },
+  "err_parse_failure": {
+    "arity": 0,
+    "templates": {
+      "default": "The input could not be parsed",
+      "ru": "Не удалось разобрать ввод"
+    }
+  }
+}
