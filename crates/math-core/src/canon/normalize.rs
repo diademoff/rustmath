@@ -33,6 +33,12 @@ fn canon_at(expr: &Expr, depth: usize) -> Result<Expr, Unsupported> {
             canon_at(left, next)?,
             canon_at(right, next)?,
         )),
+        Expr::System(items) => Ok(Expr::system(
+            items
+                .iter()
+                .map(|item| canon_at(item, next))
+                .collect::<Result<Vec<_>, _>>()?,
+        )),
     }
 }
 
@@ -257,6 +263,12 @@ fn expand_expr(expr: &Expr, depth: usize) -> Result<Expr, Unsupported> {
             *op,
             expand_expr(left, next)?,
             expand_expr(right, next)?,
+        )),
+        Expr::System(items) => Ok(Expr::system(
+            items
+                .iter()
+                .map(|item| expand_expr(item, next))
+                .collect::<Result<Vec<_>, _>>()?,
         )),
         Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => {
             Ok(expr.clone())

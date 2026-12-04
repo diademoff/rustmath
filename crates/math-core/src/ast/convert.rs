@@ -41,7 +41,16 @@ fn convert(node: &CoreNode, depth: usize) -> Result<Expr, ParseError> {
         CoreNodeType::Negative => Ok(negate(child(node, 0, next)?)),
         CoreNodeType::Power => Ok(Expr::pow(child(node, 0, next)?, child(node, 1, next)?)),
         CoreNodeType::Root2 => Ok(Expr::func(FuncKind::Sqrt, vec![child(node, 0, next)?])),
+        CoreNodeType::Root => Ok(Expr::root(child(node, 0, next)?, child(node, 1, next)?)),
         CoreNodeType::Abs => Ok(Expr::func(FuncKind::Abs, vec![child(node, 0, next)?])),
+        CoreNodeType::Ln => Ok(Expr::ln(child(node, 0, next)?)),
+        CoreNodeType::Log10 => Ok(Expr::log10(child(node, 0, next)?)),
+        CoreNodeType::Log => Ok(Expr::log(child(node, 0, next)?, child(node, 1, next)?)),
+        CoreNodeType::Exp => Ok(Expr::pow(
+            Expr::constant(MathConst::E),
+            child(node, 0, next)?,
+        )),
+        CoreNodeType::System => Ok(Expr::system(convert_children(node, next)?)),
         CoreNodeType::Equals => convert_relation(node, RelOp::Eq, next),
         CoreNodeType::NotEquals => convert_relation(node, RelOp::Neq, next),
         CoreNodeType::LessThan => convert_relation(node, RelOp::Lt, next),
@@ -174,6 +183,7 @@ pub fn to_core_node(expr: &Expr) -> CoreNode {
             rel_node_type(*op),
             vec![to_core_node(left), to_core_node(right)],
         ),
+        Expr::System(items) => map_node(CoreNodeType::System, items),
         Expr::Opaque(node) => node.clone(),
     }
 }
@@ -198,6 +208,10 @@ fn func_node_type(kind: FuncKind) -> CoreNodeType {
     match kind {
         FuncKind::Sqrt => CoreNodeType::Root2,
         FuncKind::Abs => CoreNodeType::Abs,
+        FuncKind::Root => CoreNodeType::Root,
+        FuncKind::Ln => CoreNodeType::Ln,
+        FuncKind::Log10 => CoreNodeType::Log10,
+        FuncKind::Log => CoreNodeType::Log,
     }
 }
 

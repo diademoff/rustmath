@@ -1,10 +1,11 @@
 //! Pinned total order for [`Expr`] (PLAN §2.2).
+//!
+//! Rank: `Int < Rat < Const < Symbol < Pow < Mul < Add < Func < Rel < System < Opaque`.
 
 use core::cmp::Ordering;
 
 use super::Expr;
 
-/// Variant rank: `Int < Rat < Const < Symbol < Pow < Mul < Add < Func < Rel < Opaque`.
 fn rank(expr: &Expr) -> u8 {
     match expr {
         Expr::Int(_) => 0,
@@ -16,7 +17,8 @@ fn rank(expr: &Expr) -> u8 {
         Expr::Add(_) => 6,
         Expr::Func(_, _) => 7,
         Expr::Rel(_, _, _) => 8,
-        Expr::Opaque(_) => 9,
+        Expr::System(_) => 9,
+        Expr::Opaque(_) => 10,
     }
 }
 
@@ -38,6 +40,7 @@ impl Ord for Expr {
             (Self::Rel(lo, ll, lr), Self::Rel(ro, rl, rr)) => {
                 lo.cmp(ro).then_with(|| ll.cmp(rl)).then_with(|| lr.cmp(rr))
             }
+            (Self::System(left), Self::System(right)) => left.cmp(right),
             (Self::Opaque(left), Self::Opaque(right)) => left.cmp(right),
             _ => Ordering::Equal,
         }

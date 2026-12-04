@@ -18,6 +18,7 @@ pub fn verify(solution: &Solution) -> Report {
     let context = VerificationContext {
         original_problem: &solution.problem,
         target_var: target.as_ref(),
+        target_vars: &solution.target_vars,
         active_domain: &solution.domain,
         answer: Some(&solution.answer),
     };
@@ -29,6 +30,7 @@ pub fn verify(solution: &Solution) -> Report {
         let alternative_context = VerificationContext {
             original_problem: &solution.problem,
             target_var: target.as_ref(),
+            target_vars: &alternative.target_vars,
             active_domain: &alternative.domain,
             answer: Some(&alternative.answer),
         };

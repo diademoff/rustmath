@@ -61,7 +61,7 @@ pub(crate) fn is_total(expr: &Expr) -> bool {
             args.len() == 1 && as_rat(&args[0]).is_some_and(|value| !value.is_negative())
         }
         Expr::Func(kind, args) if kind == &FuncKind::Abs => args.iter().all(is_total),
-        Expr::Func(_, _) | Expr::Rel(_, _, _) | Expr::Opaque(_) => false,
+        Expr::Func(_, _) | Expr::Rel(_, _, _) | Expr::System(_) | Expr::Opaque(_) => false,
     }
 }
 

@@ -135,9 +135,11 @@ fn check(
 ) -> Option<VerifyFailure> {
     let step = fixtures::step("test", before, after, obligation);
     let target = problem.free_symbols().into_iter().next();
+    let target_vars = target.iter().cloned().collect::<Vec<_>>();
     let context = VerificationContext {
         original_problem: problem,
         target_var: target.as_ref(),
+        target_vars: &target_vars,
         active_domain: domain,
         answer,
     };

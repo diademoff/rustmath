@@ -106,7 +106,11 @@ fn build(expr: &Expr, depth: usize) -> Result<Option<Polynomial>, Unsupported> {
         Expr::Mul(items) => fold_product(items, next),
         Expr::Pow(base, exponent) => fold_power(base, exponent, next),
         Expr::Func(FuncKind::Sqrt, args) => sqrt_poly(expr, args),
-        Expr::Const(_) | Expr::Func(_, _) | Expr::Rel(_, _, _) | Expr::Opaque(_) => Ok(None),
+        Expr::Const(_)
+        | Expr::Func(_, _)
+        | Expr::Rel(_, _, _)
+        | Expr::System(_)
+        | Expr::Opaque(_) => Ok(None),
     }
 }
 

@@ -9,6 +9,7 @@ use super::{Expr, MethodId, SymbolId};
 #[non_exhaustive]
 pub struct Opts {
     target_var: Option<SymbolId>,
+    system_vars: Option<Vec<SymbolId>>,
     method: Option<MethodId>,
     max_steps: usize,
     allow_complex: bool,
@@ -28,6 +29,13 @@ impl Opts {
     #[must_use]
     pub fn with_target_var(mut self, target: SymbolId) -> Self {
         self.target_var = Some(target);
+        self
+    }
+
+    /// Sets the explicit unknowns of a linear system.
+    #[must_use]
+    pub fn with_system_vars(mut self, vars: Vec<SymbolId>) -> Self {
+        self.system_vars = Some(vars);
         self
     }
 
@@ -58,6 +66,12 @@ impl Opts {
         self.target_var.as_ref()
     }
 
+    /// Returns the explicit system unknowns, if set.
+    #[must_use]
+    pub fn system_vars(&self) -> Option<&[SymbolId]> {
+        self.system_vars.as_deref()
+    }
+
     /// Returns the forced method, if set.
     #[must_use]
     pub fn method(&self) -> Option<MethodId> {
@@ -81,6 +95,7 @@ impl Default for Opts {
     fn default() -> Self {
         Self {
             target_var: None,
+            system_vars: None,
             method: None,
             max_steps: Self::DEFAULT_MAX_STEPS,
             allow_complex: false,
@@ -111,6 +126,10 @@ pub enum Constraint {
     NonNegative(Expr),
     /// The expression must be positive.
     Positive(Expr),
+    /// The expression must be negative (M2).
+    Negative(Expr),
+    /// The expression must be zero (M2).
+    Zero(Expr),
 }
 
 impl Constraint {
@@ -130,6 +149,18 @@ impl Constraint {
     #[must_use]
     pub fn positive(expr: Expr) -> Self {
         Self::Positive(expr)
+    }
+
+    /// Builds `expr < 0`.
+    #[must_use]
+    pub fn negative(expr: Expr) -> Self {
+        Self::Negative(expr)
+    }
+
+    /// Builds `expr = 0`.
+    #[must_use]
+    pub fn zero(expr: Expr) -> Self {
+        Self::Zero(expr)
     }
 }
 

@@ -1,101 +1,16 @@
-//! Canonical symbolic IR and its name-derived identifiers.
+//! Canonical symbolic IR.
 
 use core::fmt;
 
 use std::collections::BTreeSet;
 
-use super::CoreNode;
+use super::{CoreNode, SymbolId};
 use crate::num::{Int, Rat};
-/// Deterministic, name-derived variable identifier.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct SymbolId(String);
 
-impl SymbolId {
-    /// Builds an identifier from any string-like value.
-    #[must_use]
-    pub fn new(value: impl Into<String>) -> Self {
-        Self(value.into())
-    }
+/// Maximum node count accepted for one expression.
+pub const MAX_EXPR_NODES: usize = 4_096;
 
-    /// Returns the variable name.
-    #[must_use]
-    pub fn as_str(&self) -> &str {
-        &self.0
-    }
-}
-impl fmt::Display for SymbolId {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.0)
-    }
-}
-
-/// Closed topic vocabulary.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-#[non_exhaustive]
-pub enum TopicId {
-    /// Exact arithmetic and fractions.
-    Arithmetic,
-    /// Linear equations.
-    LinearEquations,
-    /// Quadratic equations.
-    QuadraticEquations,
-}
-/// Closed solving-method vocabulary.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-#[non_exhaustive]
-pub enum MethodId {
-    /// Standard arithmetic simplification.
-    ArithmeticStandard,
-    /// Standard linear-equation plan.
-    LinearStandard,
-    /// Quadratic formula plan.
-    QuadraticFormula,
-    /// Quadratic factoring plan.
-    QuadraticFactoring,
-}
-/// Closed phase vocabulary used by solver plans.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-#[non_exhaustive]
-pub enum PhaseId {
-    /// Canonicalize the input expression.
-    NormalizeExpr,
-    /// Evaluate exact arithmetic.
-    EvalExactArith,
-    /// Reduce fractions.
-    ReduceFractions,
-    /// Produce the final canonical form.
-    FinalCanonical,
-    /// Canonicalize both equation sides.
-    NormalizeSides,
-    /// Move variable terms left.
-    MoveVarsLeft,
-    /// Move constants right.
-    MoveConstsRight,
-    /// Combine like terms.
-    CombineLikeTerms,
-    /// Divide by the leading coefficient.
-    DivideLeadingCoeff,
-    /// Rewrite into standard quadratic form.
-    NormalizeStandardForm,
-    /// Identify quadratic coefficients.
-    IdentifyCoeffs,
-    /// Compute the discriminant.
-    ComputeDiscriminant,
-    /// Apply the quadratic formula.
-    ApplyQuadraticFormula,
-    /// Simplify radicals.
-    SimplifyRadicals,
-    /// Factor a quadratic.
-    FactorQuadratic,
-    /// Split a zero product.
-    ZeroProductSplit,
-    /// Solve linear factors.
-    SolveLinearFactors,
-    /// Verify the answer.
-    VerifyAnswer,
-}
-
-/// Closed mathematical constants supported in M1.
+/// Closed mathematical constants.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[non_exhaustive]
 pub enum MathConst {
@@ -107,7 +22,7 @@ pub enum MathConst {
     I,
 }
 
-/// Functions kept typed in the M1 IR.
+/// Functions kept typed in the IR.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[non_exhaustive]
 pub enum FuncKind {
@@ -115,9 +30,17 @@ pub enum FuncKind {
     Sqrt,
     /// Absolute value.
     Abs,
+    /// Root with explicit degree and radicand.
+    Root,
+    /// Natural logarithm.
+    Ln,
+    /// Base-10 logarithm.
+    Log10,
+    /// Logarithm with explicit base.
+    Log,
 }
 
-/// Comparison operators kept typed in the M1 IR.
+/// Comparison operators kept typed in the IR.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[non_exhaustive]
 pub enum RelOp {
@@ -150,9 +73,7 @@ impl RelOp {
     }
 }
 
-/// Canonical algebraic IR for M1.
-///
-/// M2-M4 constructs stay wrapped in [`Expr::Opaque`] until their milestone.
+/// Canonical algebraic IR for M1 and M2.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Expr {
@@ -174,6 +95,8 @@ pub enum Expr {
     Func(FuncKind, Vec<Expr>),
     /// Relation between two expressions.
     Rel(RelOp, Box<Expr>, Box<Expr>),
+    /// Ordered list of equations.
+    System(Vec<Expr>),
     /// Unconverted presentation subtree, preserved byte-identically.
     Opaque(CoreNode),
 }
@@ -235,10 +158,40 @@ impl Expr {
         Self::Func(kind, args)
     }
 
+    /// Builds an explicit root `degree` of `radicand`.
+    #[must_use]
+    pub fn root(degree: Self, radicand: Self) -> Self {
+        Self::func(FuncKind::Root, vec![degree, radicand])
+    }
+
+    /// Builds the natural logarithm.
+    #[must_use]
+    pub fn ln(arg: Self) -> Self {
+        Self::func(FuncKind::Ln, vec![arg])
+    }
+
+    /// Builds the base-10 logarithm.
+    #[must_use]
+    pub fn log10(arg: Self) -> Self {
+        Self::func(FuncKind::Log10, vec![arg])
+    }
+
+    /// Builds `log(arg, base)` with the argument first.
+    #[must_use]
+    pub fn log(arg: Self, base: Self) -> Self {
+        Self::func(FuncKind::Log, vec![arg, base])
+    }
+
     /// Builds a relation.
     #[must_use]
     pub fn rel(op: RelOp, left: Self, right: Self) -> Self {
         Self::Rel(op, Box::new(left), Box::new(right))
+    }
+
+    /// Builds an equation system.
+    #[must_use]
+    pub fn system(equations: Vec<Self>) -> Self {
+        Self::System(equations)
     }
 
     /// Wraps a presentation subtree.
@@ -253,7 +206,9 @@ impl Expr {
         match self {
             Self::Opaque(_) => true,
             Self::Pow(base, exponent) => base.contains_opaque() || exponent.contains_opaque(),
-            Self::Mul(items) | Self::Add(items) => items.iter().any(Self::contains_opaque),
+            Self::Mul(items) | Self::Add(items) | Self::System(items) => {
+                items.iter().any(Self::contains_opaque)
+            }
             Self::Func(_, items) => items.iter().any(Self::contains_opaque),
             Self::Rel(_, left, right) => left.contains_opaque() || right.contains_opaque(),
             Self::Int(_) | Self::Rat(_) | Self::Const(_) | Self::Symbol(_) => false,
@@ -273,9 +228,23 @@ impl Expr {
     pub fn depth(&self) -> usize {
         match self {
             Self::Pow(base, exponent) => 1 + base.depth().max(exponent.depth()),
-            Self::Mul(items) | Self::Add(items) => 1 + sequence_depth(items),
+            Self::Mul(items) | Self::Add(items) | Self::System(items) => 1 + sequence_depth(items),
             Self::Func(_, args) => 1 + sequence_depth(args),
             Self::Rel(_, left, right) => 1 + left.depth().max(right.depth()),
+            Self::Int(_) | Self::Rat(_) | Self::Const(_) | Self::Symbol(_) | Self::Opaque(_) => 1,
+        }
+    }
+
+    /// Returns the total number of structural nodes.
+    #[must_use]
+    pub fn node_count(&self) -> usize {
+        match self {
+            Self::Pow(base, exponent) => 1 + base.node_count() + exponent.node_count(),
+            Self::Mul(items) | Self::Add(items) | Self::System(items) => {
+                1 + items.iter().map(Self::node_count).sum::<usize>()
+            }
+            Self::Func(_, args) => 1 + args.iter().map(Self::node_count).sum::<usize>(),
+            Self::Rel(_, left, right) => 1 + left.node_count() + right.node_count(),
             Self::Int(_) | Self::Rat(_) | Self::Const(_) | Self::Symbol(_) | Self::Opaque(_) => 1,
         }
     }
@@ -289,7 +258,7 @@ impl Expr {
                 base.collect_symbols(symbols);
                 exponent.collect_symbols(symbols);
             }
-            Self::Mul(items) | Self::Add(items) => {
+            Self::Mul(items) | Self::Add(items) | Self::System(items) => {
                 for item in items {
                     item.collect_symbols(symbols);
                 }
@@ -328,12 +297,21 @@ impl fmt::Display for Expr {
                 let name = match kind {
                     FuncKind::Sqrt => "sqrt",
                     FuncKind::Abs => "abs",
+                    FuncKind::Root => "root",
+                    FuncKind::Ln => "ln",
+                    FuncKind::Log10 => "log10",
+                    FuncKind::Log => "log",
                 };
                 write!(f, "{name}(")?;
                 write_sequence(f, args, ",")?;
                 f.write_str(")")
             }
             Self::Rel(op, left, right) => write!(f, "{left} {} {right}", op.as_str()),
+            Self::System(items) => {
+                f.write_str("system(")?;
+                write_sequence(f, items, ", ")?;
+                f.write_str(")")
+            }
             Self::Opaque(node) => write!(f, "{node}"),
         }
     }

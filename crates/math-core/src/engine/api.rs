@@ -1,7 +1,7 @@
 //! Public `solve` entry point and whole-solution audit gate.
 
 use crate::ast::{
-    AlternativeSolution, Confidence, Expr, MethodId, Opts, RuleId, Solution, Unsupported,
+    AlternativeSolution, Confidence, Expr, MethodId, Opts, RuleId, Solution, SymbolId, Unsupported,
     VerifyFailure,
 };
 use crate::rules::RuleRegistry;
@@ -22,13 +22,18 @@ pub fn solve(input: &Expr, opts: &Opts) -> Result<Solution, Unsupported> {
     let registry = RuleRegistry::builtin_ref()
         .map_err(|_| Unsupported::OutOfScope("invalid_builtin_rules"))?;
     let methods = plan::candidate_methods(&classification, opts)?;
+    let target_vars = classification
+        .target
+        .iter()
+        .cloned()
+        .collect::<Vec<SymbolId>>();
     let mut runs = Vec::new();
     let mut last_verification = None;
     let mut last_limit = None;
     let mut last_unsupported = None;
     for method in methods {
         match runner::run_method(registry, method, &classification, opts) {
-            Ok(run) => match verified_run(&classification.problem, &run) {
+            Ok(run) => match verified_run(&classification.problem, &run, &target_vars) {
                 Err(failure) => last_verification = Some(failure),
                 Ok(()) => runs.push(run),
             },
@@ -45,13 +50,21 @@ pub fn solve(input: &Expr, opts: &Opts) -> Result<Solution, Unsupported> {
         return Err(empty_error(last_verification, last_limit, last_unsupported));
     }
     let primary = runs.remove(0);
-    let alternatives = runs.iter().map(alternative_from_run).collect();
-    let solution = build_solution(&classification.problem, &primary, alternatives);
+    let alternatives = runs
+        .iter()
+        .map(|run| alternative_from_run(run, &target_vars))
+        .collect();
+    let solution = build_solution(
+        &classification.problem,
+        &primary,
+        alternatives,
+        &target_vars,
+    );
     let report = verify(&solution);
     if report.passed() {
         return Ok(solution);
     }
-    let fallback = build_solution(&classification.problem, &primary, Vec::new());
+    let fallback = build_solution(&classification.problem, &primary, Vec::new(), &target_vars);
     if verify(&fallback).passed() {
         return Ok(fallback);
     }
@@ -78,8 +91,12 @@ fn empty_error(
     unsupported.unwrap_or(Unsupported::OutOfScope("method_not_applicable"))
 }
 
-fn verified_run(problem: &Expr, run: &MethodRun) -> Result<(), (RuleId, VerifyFailure)> {
-    let candidate = build_solution(problem, run, Vec::new());
+fn verified_run(
+    problem: &Expr,
+    run: &MethodRun,
+    target_vars: &[SymbolId],
+) -> Result<(), (RuleId, VerifyFailure)> {
+    let candidate = build_solution(problem, run, Vec::new(), target_vars);
     let report = verify(&candidate);
     if report.passed() {
         Ok(())
@@ -97,10 +114,12 @@ fn build_solution(
     problem: &Expr,
     run: &MethodRun,
     alternatives: Vec<AlternativeSolution>,
+    target_vars: &[SymbolId],
 ) -> Solution {
     Solution {
         problem: problem.clone(),
         method: run.method,
+        target_vars: target_vars.to_vec(),
         steps: run.steps.clone(),
         answer: run.answer.clone(),
         alternatives,
@@ -109,9 +128,10 @@ fn build_solution(
     }
 }
 
-fn alternative_from_run(run: &MethodRun) -> AlternativeSolution {
+fn alternative_from_run(run: &MethodRun, target_vars: &[SymbolId]) -> AlternativeSolution {
     AlternativeSolution {
         method: run.method,
+        target_vars: target_vars.to_vec(),
         steps: run.steps.clone(),
         answer: run.answer.clone(),
         domain: run.domain.clone(),

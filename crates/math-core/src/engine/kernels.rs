@@ -1,6 +1,4 @@
 //! Deterministic kernel hooks for algorithmic plan phases.
-//!
-//! Every produced step is still gated by `verify::verify_step`.
 
 use crate::ast::{
     Answer, BaseSet, Completeness, Domain, Expr, MethodId, Obligation, PhaseId, RelOp, Root,
@@ -201,6 +199,7 @@ fn divide_leading(
     )))
 }
 
+#[rustfmt::skip]
 fn terminal(
     method: MethodId,
     problem: &Expr,
@@ -210,9 +209,8 @@ fn terminal(
     match method {
         MethodId::ArithmeticStandard => arithmetic_final(current),
         MethodId::LinearStandard => linear_final(problem, current, target),
-        MethodId::QuadraticFactoring | MethodId::QuadraticFormula => {
-            quadratic_final(problem, current, target)
-        }
+        MethodId::QuadraticFactoring | MethodId::QuadraticFormula => quadratic_final(problem, current, target),
+        _ => Ok(None),
     }
 }
 

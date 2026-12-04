@@ -1,0 +1,219 @@
+//! Verification failures and per-step/whole-solution reports.
+
+use super::{Constraint, Expr, RuleId};
+
+/// Why a step or solution failed verification.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum VerifyFailure {
+    // M1
+    /// The residual is not provably zero.
+    NonZeroResidual,
+    /// A required side condition is missing.
+    MissingDomainGuard(Constraint),
+    /// A factor could not be proved nonzero.
+    FactorNotProvablyNonZero(Expr),
+    /// A candidate root does not satisfy the problem.
+    InvalidRoot(Expr),
+    /// Vieta checks did not hold.
+    VietaMismatch,
+    /// Consecutive steps do not chain.
+    StepChainBroken {
+        /// Index of the broken step.
+        index: usize,
+    },
+    /// The step touches an opaque subterm.
+    OpaqueNotVerifiable,
+    /// The no-solution claim was not proved.
+    NoSolutionUnproved,
+    /// The identity claim was not proved.
+    IdentityUnproved,
+    // M2
+    /// An inequality was scaled in the wrong direction.
+    InequalityDirectionInvalid,
+    /// An interval endpoint or cell contradicts the sign chart.
+    IntervalSignMismatch,
+    /// A non-equivalent implication was never closed by a filter proof.
+    UnfilteredImplication,
+    /// An extraneous root survived the domain filter.
+    ExtraneousRootKept(Expr),
+    /// A valid root was discarded by the domain filter.
+    ValidRootDiscarded(Expr),
+    /// The parametric branch partition is incomplete.
+    ParametricPartitionIncomplete,
+    /// A parametric branch failed verification.
+    ParametricBranchInvalid {
+        /// Zero-based branch index.
+        branch_index: usize,
+    },
+    /// A system residual is not zero.
+    SystemResidualNonZero {
+        /// Zero-based equation index.
+        equation_index: usize,
+    },
+    /// Independent system rank disagrees with the claimed solution.
+    SystemRankMismatch,
+    /// An explicit resource cap was exceeded inside verification.
+    BudgetExceeded(&'static str),
+}
+
+/// Verification outcome for one step.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct StepReport {
+    /// Index of the step in the solution.
+    pub step_index: usize,
+    /// Rule that produced the step.
+    pub rule: RuleId,
+    /// Confidence assigned to the step, when any.
+    pub confidence: Option<super::Confidence>,
+    /// Failure, when the step did not verify.
+    pub failure: Option<VerifyFailure>,
+}
+
+impl StepReport {
+    /// Builds a passing step report.
+    #[must_use]
+    pub fn new(step_index: usize, rule: RuleId, confidence: Option<super::Confidence>) -> Self {
+        Self {
+            step_index,
+            rule,
+            confidence,
+            failure: None,
+        }
+    }
+
+    /// Builds a failing step report.
+    #[must_use]
+    pub fn failed(step_index: usize, rule: RuleId) -> Self {
+        Self {
+            step_index,
+            rule,
+            confidence: None,
+            failure: Some(VerifyFailure::NonZeroResidual),
+        }
+    }
+}
+
+/// Verification outcome for one parametric branch.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct BranchReport {
+    /// Zero-based branch index.
+    pub branch_index: usize,
+    /// Per-step outcomes inside the branch.
+    pub step_reports: Vec<StepReport>,
+    /// Failures that span multiple branch steps.
+    pub cross_step_failures: Vec<VerifyFailure>,
+}
+
+impl BranchReport {
+    /// Builds a branch report from its parts.
+    #[must_use]
+    pub fn new(
+        branch_index: usize,
+        step_reports: Vec<StepReport>,
+        cross_step_failures: Vec<VerifyFailure>,
+    ) -> Self {
+        Self {
+            branch_index,
+            step_reports,
+            cross_step_failures,
+        }
+    }
+
+    /// Returns true when every branch step and cross-step check passed.
+    #[must_use]
+    pub fn passed(&self) -> bool {
+        self.cross_step_failures.is_empty()
+            && self
+                .step_reports
+                .iter()
+                .all(|report| report.failure.is_none())
+    }
+}
+
+/// Whole-solution verification report.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct Report {
+    /// Per-step outcomes.
+    pub step_reports: Vec<StepReport>,
+    /// Per-branch outcomes for `Answer::Conditional`.
+    pub branch_reports: Vec<BranchReport>,
+    /// Failures that span multiple steps.
+    pub cross_step_failures: Vec<VerifyFailure>,
+}
+
+impl Report {
+    /// Builds a report from its parts with no branch reports.
+    #[must_use]
+    pub fn new(step_reports: Vec<StepReport>, cross_step_failures: Vec<VerifyFailure>) -> Self {
+        Self {
+            step_reports,
+            branch_reports: Vec::new(),
+            cross_step_failures,
+        }
+    }
+
+    /// Builds a report including parametric branch reports.
+    #[must_use]
+    pub fn with_branches(
+        step_reports: Vec<StepReport>,
+        branch_reports: Vec<BranchReport>,
+        cross_step_failures: Vec<VerifyFailure>,
+    ) -> Self {
+        Self {
+            step_reports,
+            branch_reports,
+            cross_step_failures,
+        }
+    }
+
+    /// Returns true when every step, branch and cross-step check passed.
+    #[must_use]
+    pub fn passed(&self) -> bool {
+        self.cross_step_failures.is_empty()
+            && self
+                .step_reports
+                .iter()
+                .all(|report| report.failure.is_none())
+            && self.branch_reports.iter().all(BranchReport::passed)
+    }
+
+    /// Returns the overall confidence, or `None` when nothing was proved.
+    #[must_use]
+    pub fn overall_confidence(&self) -> Option<super::Confidence> {
+        let mut total = 0usize;
+        let mut all_proved = true;
+        let mut any_numeric = false;
+        let branch_steps = self
+            .branch_reports
+            .iter()
+            .flat_map(|branch| branch.step_reports.iter());
+        for report in self.step_reports.iter().chain(branch_steps) {
+            total += 1;
+            if report.failure.is_some() {
+                return None;
+            }
+            match report.confidence {
+                Some(super::Confidence::Proved) => {}
+                Some(super::Confidence::Numeric) => {
+                    all_proved = false;
+                    any_numeric = true;
+                }
+                _ => all_proved = false,
+            }
+        }
+        if total == 0 {
+            return None;
+        }
+        if all_proved {
+            Some(super::Confidence::Proved)
+        } else if any_numeric {
+            Some(super::Confidence::Numeric)
+        } else {
+            None
+        }
+    }
+}

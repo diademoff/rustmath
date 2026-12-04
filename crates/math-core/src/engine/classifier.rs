@@ -82,6 +82,7 @@ fn check_relation(input: &Expr) -> Result<(), Unsupported> {
     match input {
         Expr::Rel(RelOp::Eq, _, _) => Ok(()),
         Expr::Rel(_, _, _) => Err(Unsupported::OutOfScope("inequalities: M2")),
+        Expr::System(_) => Err(Unsupported::OutOfScope("systems: M2")),
         _ => Ok(()),
     }
 }
@@ -187,6 +188,7 @@ fn polynomial_map(
         | Expr::Const(_)
         | Expr::Func(_, _)
         | Expr::Rel(_, _, _)
+        | Expr::System(_)
         | Expr::Opaque(_) => Ok(None),
         Expr::Add(items) => fold_sum(items, var, next),
         Expr::Mul(items) => fold_product(items, var, next),

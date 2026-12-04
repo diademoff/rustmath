@@ -49,9 +49,7 @@ struct State<'a> {
 }
 
 /// Runs one method against the classified problem.
-///
 /// # Errors
-///
 /// Returns [`RunError`] when the method exceeds its budget or fails.
 pub(crate) fn run_method(
     registry: &RuleRegistry,
@@ -250,6 +248,7 @@ impl State<'_> {
             let context = VerificationContext {
                 original_problem: &self.classification.problem,
                 target_var: self.classification.target.as_ref(),
+                target_vars: self.classification.target.as_slice(),
                 active_domain: &next_domain,
                 answer: answer.as_ref(),
             };
@@ -297,6 +296,7 @@ fn instantiate_text(text: &str, env: &std::collections::BTreeMap<String, Expr>) 
     Pattern::parse(text.trim()).ok()?.instantiate(env).ok()
 }
 
+#[rustfmt::skip]
 fn kernel_rule(phase: PhaseId) -> &'static str {
     match phase {
         PhaseId::NormalizeExpr => "kernel_normalize_expr",
@@ -316,7 +316,7 @@ fn kernel_rule(phase: PhaseId) -> &'static str {
         PhaseId::SimplifyRadicals => "kernel_simplify_radicals",
         PhaseId::ZeroProductSplit => "kernel_zero_product_split",
         PhaseId::SolveLinearFactors => "kernel_solve_linear_factors",
-        PhaseId::VerifyAnswer => "kernel_verify_answer",
+        PhaseId::VerifyAnswer => "kernel_verify_answer", _ => "kernel_unsupported",
     }
 }
 

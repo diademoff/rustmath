@@ -1,32 +1,11 @@
-//! Solver output, verification report and unsupported-result types.
+//! Solver output, obligation and unsupported-result types.
 
-use core::fmt;
+use std::collections::BTreeMap;
 
-use super::{Domain, Expr, MethodId, ParseError};
-
-/// Identifier of a rewrite rule.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct RuleId(String);
-
-impl RuleId {
-    /// Builds a rule identifier.
-    #[must_use]
-    pub fn new(value: impl Into<String>) -> Self {
-        Self(value.into())
-    }
-
-    /// Returns the rule identifier text.
-    #[must_use]
-    pub fn as_str(&self) -> &str {
-        &self.0
-    }
-}
-
-impl fmt::Display for RuleId {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.0)
-    }
-}
+use super::{
+    BaseSet, ConditionalBranch, Domain, Expr, InjectiveKind, Interval, MethodId, ParseError,
+    RuleId, SymbolId, VerifyFailure,
+};
 
 /// How strongly a result was established.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -76,6 +55,7 @@ pub struct Root {
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Answer {
+    // M1
     /// Single expression answer.
     Expr(Expr),
     /// Root set with a completeness claim.
@@ -88,16 +68,39 @@ pub enum Answer {
     /// Proven to have no solution in the base set.
     NoSolution {
         /// Base set used for the proof.
-        base_set: super::BaseSet,
+        base_set: BaseSet,
     },
     /// Equation that holds for every value in the domain.
     Identity(Domain),
+    // M2
+    /// Solution set of an inequality.
+    IntervalSet {
+        /// Target variable.
+        var: SymbolId,
+        /// Non-empty, sorted and coalesced intervals.
+        intervals: Vec<Interval>,
+    },
+    /// Solution of a linear system.
+    SystemSolution {
+        /// Pivot assignments.
+        assignments: BTreeMap<SymbolId, Expr>,
+        /// Free variables in canonical order.
+        free_vars: Vec<SymbolId>,
+        /// Completeness claim.
+        completeness: Completeness,
+    },
+    /// Parametric case split.
+    Conditional {
+        /// Flat mutually exclusive branches.
+        branches: Vec<ConditionalBranch>,
+    },
 }
 
 /// What `verify` must prove for a step.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Obligation {
+    // M1
     /// `before` and `after` are algebraically identical.
     ExprIdentity,
     /// Equality preserved by adding or subtracting the same term.
@@ -118,6 +121,34 @@ pub enum Obligation {
     NoSolutionProof,
     /// The equation is an identity.
     IdentityProof,
+    // M2
+    /// Inequality direction is preserved by an optional scaling factor.
+    InequalityPreserved {
+        /// Scaling factor, `None` for an unscaled step.
+        scale: Option<Expr>,
+        /// Whether the comparison direction flips.
+        flipped: bool,
+    },
+    /// Forward implication that must later be closed by a domain filter.
+    ImplicationStep,
+    /// Applying an injective function.
+    ApplyInjective {
+        /// Injective rewrite used.
+        kind: InjectiveKind,
+    },
+    /// Domain filter certifies kept and discarded candidates.
+    DomainFilter {
+        /// Rejected candidates.
+        discarded: Vec<Expr>,
+    },
+    /// Interval sign proof on critical points.
+    IntervalSignProof,
+    /// Complete parametric case split.
+    ParametricCaseSplit,
+    /// Row/substitution equivalence on a system.
+    SystemEquivStep,
+    /// System-solution residual and rank certificate.
+    SystemSubstitution,
 }
 
 /// One verified rewrite step.
@@ -144,6 +175,8 @@ pub struct Step {
 pub struct AlternativeSolution {
     /// Method used.
     pub method: MethodId,
+    /// Explicit unknowns (empty for expressions, one for equations, k for systems).
+    pub target_vars: Vec<SymbolId>,
     /// Verified steps.
     pub steps: Vec<Step>,
     /// Final answer.
@@ -162,6 +195,8 @@ pub struct Solution {
     pub problem: Expr,
     /// Primary method.
     pub method: MethodId,
+    /// Explicit unknowns so `verify(&Solution)` is self-contained.
+    pub target_vars: Vec<SymbolId>,
     /// Verified steps of the primary method.
     pub steps: Vec<Step>,
     /// Final answer.
@@ -172,130 +207,6 @@ pub struct Solution {
     pub domain: Domain,
     /// Verification confidence.
     pub confidence: Confidence,
-}
-
-/// Why a step or solution failed verification.
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum VerifyFailure {
-    /// The residual is not provably zero.
-    NonZeroResidual,
-    /// A required side condition is missing.
-    MissingDomainGuard(super::Constraint),
-    /// A factor could not be proved nonzero.
-    FactorNotProvablyNonZero(Expr),
-    /// A candidate root does not satisfy the problem.
-    InvalidRoot(Expr),
-    /// Vieta checks did not hold.
-    VietaMismatch,
-    /// Consecutive steps do not chain.
-    StepChainBroken {
-        /// Index of the broken step.
-        index: usize,
-    },
-    /// The step touches an opaque subterm.
-    OpaqueNotVerifiable,
-    /// The no-solution claim was not proved.
-    NoSolutionUnproved,
-    /// The identity claim was not proved.
-    IdentityUnproved,
-}
-
-/// Verification outcome for one step.
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[non_exhaustive]
-pub struct StepReport {
-    /// Index of the step in the solution.
-    pub step_index: usize,
-    /// Rule that produced the step.
-    pub rule: RuleId,
-    /// Confidence assigned to the step, when any.
-    pub confidence: Option<Confidence>,
-    /// Failure, when the step did not verify.
-    pub failure: Option<VerifyFailure>,
-}
-
-impl StepReport {
-    /// Builds a passing step report.
-    #[must_use]
-    pub fn new(step_index: usize, rule: RuleId, confidence: Option<Confidence>) -> Self {
-        Self {
-            step_index,
-            rule,
-            confidence,
-            failure: None,
-        }
-    }
-
-    /// Builds a failing step report.
-    #[must_use]
-    pub fn failed(step_index: usize, rule: RuleId) -> Self {
-        Self {
-            step_index,
-            rule,
-            confidence: None,
-            failure: Some(VerifyFailure::NonZeroResidual),
-        }
-    }
-}
-
-/// Whole-solution verification report.
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[non_exhaustive]
-pub struct Report {
-    /// Per-step outcomes.
-    pub step_reports: Vec<StepReport>,
-    /// Failures that span multiple steps.
-    pub cross_step_failures: Vec<VerifyFailure>,
-}
-
-impl Report {
-    /// Builds a report from its parts.
-    #[must_use]
-    pub fn new(step_reports: Vec<StepReport>, cross_step_failures: Vec<VerifyFailure>) -> Self {
-        Self {
-            step_reports,
-            cross_step_failures,
-        }
-    }
-
-    /// Returns true when every step and cross-step check passed.
-    #[must_use]
-    pub fn passed(&self) -> bool {
-        self.cross_step_failures.is_empty()
-            && self
-                .step_reports
-                .iter()
-                .all(|report| report.failure.is_none())
-    }
-
-    /// Returns the overall confidence, or `None` when nothing was proved.
-    #[must_use]
-    pub fn overall_confidence(&self) -> Option<Confidence> {
-        if self.step_reports.is_empty()
-            || self
-                .step_reports
-                .iter()
-                .any(|report| report.failure.is_some())
-        {
-            return None;
-        }
-        if self
-            .step_reports
-            .iter()
-            .all(|report| report.confidence == Some(Confidence::Proved))
-        {
-            return Some(Confidence::Proved);
-        }
-        if self
-            .step_reports
-            .iter()
-            .any(|report| report.confidence == Some(Confidence::Numeric))
-        {
-            return Some(Confidence::Numeric);
-        }
-        None
-    }
 }
 
 /// Structured out-of-scope or budget failure.
@@ -309,7 +220,7 @@ pub enum Unsupported {
         /// Why the solver cannot proceed.
         reason: &'static str,
         /// Symbols that need assumptions.
-        symbols: Vec<super::SymbolId>,
+        symbols: Vec<SymbolId>,
     },
     /// The step budget was exhausted.
     StepLimitExceeded {

@@ -22,6 +22,8 @@ pub struct VerificationContext<'a> {
     pub original_problem: &'a Expr,
     /// Explicit target variable, when the caller knows it.
     pub target_var: Option<&'a SymbolId>,
+    /// Full ordered unknown list (M2 systems and parametric problems).
+    pub target_vars: &'a [SymbolId],
     /// Domain accumulated by the solver.
     pub active_domain: &'a Domain,
     /// Final answer, when one is available.
@@ -60,6 +62,7 @@ fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailur
         Obligation::RootIsolation { degree } => check_root_isolation(ctx, *degree),
         Obligation::NoSolutionProof => check_no_solution(ctx),
         Obligation::IdentityProof => check_identity(ctx),
+        _ => Some(VerifyFailure::BudgetExceeded("m2_verify_pending")),
     }
 }
 
@@ -163,19 +166,22 @@ fn check_roots(
     }
     None
 }
-
 fn violated_constraint(domain: &Domain, var: &SymbolId, value: &QuadSurd) -> Option<Constraint> {
     for constraint in &domain.constraints {
         let (expr, kind) = match constraint {
             Constraint::NonZero(expr) => (expr, 0u8),
             Constraint::NonNegative(expr) => (expr, 1u8),
             Constraint::Positive(expr) => (expr, 2u8),
+            Constraint::Negative(expr) => (expr, 3u8),
+            Constraint::Zero(expr) => (expr, 4u8),
         };
         let sign = eval::eval_expr_at(expr, var, value).and_then(|v| domain_check::surd_sign(&v));
         let satisfied = match kind {
             0 => sign.is_some_and(|s| s != core::cmp::Ordering::Equal),
             1 => sign.is_some_and(|s| s != core::cmp::Ordering::Less),
-            _ => sign == Some(core::cmp::Ordering::Greater),
+            2 => sign == Some(core::cmp::Ordering::Greater),
+            3 => sign == Some(core::cmp::Ordering::Less),
+            _ => sign == Some(core::cmp::Ordering::Equal),
         };
         if !satisfied {
             return Some(constraint.clone());
@@ -304,6 +310,7 @@ pub(crate) fn target_symbol(ctx: &VerificationContext<'_>, expr: &Expr) -> Optio
     })
 }
 
+#[rustfmt::skip]
 fn roots_for(ctx: &VerificationContext<'_>, step: &Step, var: &SymbolId) -> Vec<Root> {
     match ctx.answer {
         Some(Answer::RootSet { roots, .. }) => roots.clone(),
@@ -311,7 +318,8 @@ fn roots_for(ctx: &VerificationContext<'_>, step: &Step, var: &SymbolId) -> Vec<
             expr: expr.clone(),
             multiplicity: 1,
         }],
-        Some(Answer::NoSolution { .. } | Answer::Identity(_)) => Vec::new(),
+        Some(Answer::NoSolution { .. } | Answer::Identity(_) | Answer::IntervalSet { .. }
+            | Answer::SystemSolution { .. } | Answer::Conditional { .. }) => Vec::new(),
         None => root_from_after(step, var),
     }
 }

@@ -282,6 +282,7 @@ fn from_expr(expr: &Expr, depth: usize) -> Result<Option<QuadSurd>, Unsupported>
         | Expr::Symbol(_)
         | Expr::Func(_, _)
         | Expr::Rel(_, _, _)
+        | Expr::System(_)
         | Expr::Opaque(_) => Ok(None),
     }
 }

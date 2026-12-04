@@ -76,7 +76,7 @@ fn collect_required(expr: &Expr, base_set: BaseSet, out: &mut BTreeSet<Constrain
                 collect_required(arg, base_set, out);
             }
         }
-        Expr::Mul(items) | Expr::Add(items) => {
+        Expr::Mul(items) | Expr::Add(items) | Expr::System(items) => {
             for item in items {
                 collect_required(item, base_set, out);
             }

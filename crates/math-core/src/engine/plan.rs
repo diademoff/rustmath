@@ -71,6 +71,8 @@ pub(crate) fn phases(method: MethodId) -> &'static [PhaseId] {
             PhaseId::SimplifyRadicals,
             PhaseId::VerifyAnswer,
         ],
+        // M2 methods are classified and planned in later M2 tasks.
+        _ => &[],
     }
 }
 

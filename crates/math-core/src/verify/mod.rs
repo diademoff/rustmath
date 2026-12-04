@@ -93,6 +93,7 @@ pub mod fixtures {
         Solution {
             problem,
             method,
+            target_vars: Vec::new(),
             steps,
             answer,
             alternatives,
@@ -111,6 +112,7 @@ pub mod fixtures {
     ) -> AlternativeSolution {
         AlternativeSolution {
             method,
+            target_vars: Vec::new(),
             steps,
             answer,
             domain,
