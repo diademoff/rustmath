@@ -306,6 +306,21 @@ mod contract {
         assert!(math_core::solve(&Expr::int(2), &Opts::new()).unwrap().target_vars.is_empty());
     }
 
+    #[test] fn report_cross_step_failure_clears_confidence() {
+        let step = StepReport::new(0, RuleId::new("r"), Some(Confidence::Proved));
+        let report = Report::new(vec![step], vec![VerifyFailure::VietaMismatch]);
+        assert!(!report.passed());
+        assert_eq!(report.overall_confidence(), None);
+    }
+
+    #[test] fn empty_branch_report_does_not_pass() {
+        let empty = BranchReport::new(0, Vec::new(), Vec::new());
+        assert!(!empty.passed());
+        let report = Report::with_branches(Vec::new(), vec![empty], Vec::new());
+        assert!(!report.passed());
+        assert_eq!(report.overall_confidence(), None);
+    }
+
     #[test] fn fixture_solution_has_empty_target_vars() {
         let solution = math_core::verify::fixtures::solution(
             Expr::int(1), MethodId::ArithmeticStandard, Vec::new(), Answer::Expr(Expr::int(1)),

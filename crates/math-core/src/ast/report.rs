@@ -122,10 +122,11 @@ impl BranchReport {
         }
     }
 
-    /// Returns true when every branch step and cross-step check passed.
+    /// Returns true when at least one branch step passed and no failures occurred.
     #[must_use]
     pub fn passed(&self) -> bool {
-        self.cross_step_failures.is_empty()
+        !self.step_reports.is_empty()
+            && self.cross_step_failures.is_empty()
             && self
                 .step_reports
                 .iter()
@@ -181,9 +182,12 @@ impl Report {
             && self.branch_reports.iter().all(BranchReport::passed)
     }
 
-    /// Returns the overall confidence, or `None` when nothing was proved.
+    /// Returns the overall confidence, or `None` when verification failed or nothing was proved.
     #[must_use]
     pub fn overall_confidence(&self) -> Option<super::Confidence> {
+        if !self.passed() {
+            return None;
+        }
         let mut total = 0usize;
         let mut all_proved = true;
         let mut any_numeric = false;

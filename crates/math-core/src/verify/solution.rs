@@ -14,7 +14,11 @@ use super::obligations::{VerificationContext, target_symbol, univariate, verify_
 /// Independently verifies every step, chain and alternative of a solution.
 #[must_use]
 pub fn verify(solution: &Solution) -> Report {
-    let target = infer_target(&solution.problem);
+    let target = solution
+        .target_vars
+        .first()
+        .cloned()
+        .or_else(|| infer_target(&solution.problem));
     let context = VerificationContext {
         original_problem: &solution.problem,
         target_var: target.as_ref(),

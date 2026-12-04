@@ -123,7 +123,7 @@ fn factor_is_nonzero(ctx: &VerificationContext<'_>, factor: &Expr) -> bool {
     }
     for constraint in &ctx.active_domain.constraints {
         match constraint {
-            Constraint::NonZero(expr) | Constraint::Positive(expr)
+            Constraint::NonZero(expr) | Constraint::Positive(expr) | Constraint::Negative(expr)
                 if eval::equivalent(expr, factor) =>
             {
                 return true;

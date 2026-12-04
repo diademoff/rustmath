@@ -240,14 +240,7 @@ fn map_alternatives(cards: &[AlternativeCard]) -> Vec<AlternativeDto> {
 }
 
 fn contains_opaque(expr: &Expr) -> bool {
-    match expr {
-        Expr::Opaque(_) => true,
-        Expr::Pow(base, exponent) => contains_opaque(base) || contains_opaque(exponent),
-        Expr::Mul(items) | Expr::Add(items) => items.iter().any(contains_opaque),
-        Expr::Func(_, args) => args.iter().any(contains_opaque),
-        Expr::Rel(_, left, right) => contains_opaque(left) || contains_opaque(right),
-        _ => false,
-    }
+    expr.contains_opaque()
 }
 
 fn locale_of(locale: LocaleDto) -> Locale {

@@ -100,9 +100,14 @@ fn literal_name(value: math_core::ast::MathConst) -> &'static str {
 }
 
 fn func_name(value: math_core::ast::FuncKind) -> &'static str {
+    use math_core::ast::FuncKind as F;
     match value {
-        math_core::ast::FuncKind::Sqrt => "sqrt",
-        math_core::ast::FuncKind::Abs => "abs",
+        F::Sqrt => "sqrt",
+        F::Abs => "abs",
+        F::Root => "root",
+        F::Ln => "ln",
+        F::Log10 => "log10",
+        F::Log => "log",
         _ => "unknown",
     }
 }

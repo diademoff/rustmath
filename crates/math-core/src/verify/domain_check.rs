@@ -105,6 +105,12 @@ fn covers(active: &Domain, needed: &Constraint) -> bool {
         {
             return true;
         }
+        if let Constraint::Negative(expr) = present
+            && let Constraint::NonZero(target) = needed
+            && eval::equivalent(expr, target)
+        {
+            return true;
+        }
     }
     false
 }
@@ -113,7 +119,9 @@ fn same_constraint(left: &Constraint, right: &Constraint) -> bool {
     match (left, right) {
         (Constraint::NonZero(a), Constraint::NonZero(b))
         | (Constraint::NonNegative(a), Constraint::NonNegative(b))
-        | (Constraint::Positive(a), Constraint::Positive(b)) => eval::equivalent(a, b),
+        | (Constraint::Positive(a), Constraint::Positive(b))
+        | (Constraint::Negative(a), Constraint::Negative(b))
+        | (Constraint::Zero(a), Constraint::Zero(b)) => eval::equivalent(a, b),
         _ => false,
     }
 }

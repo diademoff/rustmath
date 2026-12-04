@@ -188,10 +188,10 @@ fn provably_nonzero(expr: &Expr, domain: &Domain) -> Result<bool, RuleError> {
         .constraints
         .iter()
         .any(|constraint| match constraint {
-            Constraint::NonZero(target) | Constraint::Positive(target) => {
-                target == expr || target == &canonical
-            }
-            Constraint::NonNegative(_) | Constraint::Negative(_) | Constraint::Zero(_) => false,
+            Constraint::NonZero(target)
+            | Constraint::Positive(target)
+            | Constraint::Negative(target) => target == expr || target == &canonical,
+            Constraint::NonNegative(_) | Constraint::Zero(_) => false,
         }))
 }
 
