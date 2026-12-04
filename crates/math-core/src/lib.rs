@@ -1,9 +1,11 @@
 //! Core crate for the RustMath solver.
 //!
-//! Provides exact numbers, the 143-kind wire AST, the canonical `Expr` IR and the
-//! normative solver/report types. Parser and solver land in later tasks.
+//! Provides exact numbers, the 143-kind wire AST, the canonical `Expr` IR, the
+//! keyboard-protocol parser and the normative solver/report types.
 
 pub mod ast;
 pub mod num;
+pub mod parser;
 
 pub use ast::*;
+pub use parser::{MAX_PARSE_DEPTH, parse_protocol};
