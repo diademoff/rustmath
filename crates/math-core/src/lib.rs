@@ -8,7 +8,9 @@ pub mod canon;
 pub mod num;
 pub mod parser;
 pub mod rules;
+pub mod verify;
 
 pub use ast::*;
 pub use canon::{canon, canon_expand};
 pub use parser::{MAX_PARSE_DEPTH, parse_protocol};
+pub use verify::verify;
