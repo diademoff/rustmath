@@ -81,7 +81,24 @@ pub enum RuleError {
     DegreeUnsupported(String),
     /// The obligation section is inconsistent.
     InvalidObligation(String),
+    /// A rule names a kernel that does not exist.
+    UnknownKernel {
+        /// Rule id.
+        id: String,
+        /// Declared kernel name.
+        kernel: String,
+    },
 }
+
+/// Kernel names dispatched by the M1 runtime.
+pub const KNOWN_KERNELS: &[&str] = &[
+    "compute_discriminant",
+    "factor_quadratic",
+    "zero_product_split",
+    "quadratic_formula_two_real",
+    "quadratic_formula_double_root",
+    "quadratic_no_real_roots",
+];
 
 impl fmt::Display for RuleError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -112,6 +129,9 @@ impl fmt::Display for RuleError {
             Self::Canon(detail) => write!(f, "canonicalization failed: {detail}"),
             Self::DegreeUnsupported(detail) => write!(f, "degree unsupported: {detail}"),
             Self::InvalidObligation(detail) => write!(f, "invalid obligation: {detail}"),
+            Self::UnknownKernel { id, kernel } => {
+                write!(f, "rule {id:?} declares unknown kernel {kernel:?}")
+            }
         }
     }
 }
@@ -186,15 +206,11 @@ mod tests {
     }
 
     #[test]
-    fn subtraction_desugars_to_a_negative_product() {
+    fn subtraction_and_division_desugar() {
         assert!(matches!(
             Pattern::parse("$a - $b").unwrap(),
             Pattern::Add(_)
         ));
-    }
-
-    #[test]
-    fn division_desugars_to_an_inverse_power() {
         assert!(matches!(
             Pattern::parse("$a / $b").unwrap(),
             Pattern::Mul(_)
@@ -202,17 +218,13 @@ mod tests {
     }
 
     #[test]
-    fn relation_pattern_parses() {
+    fn relation_patterns_parse_and_instantiate() {
         assert!(matches!(
             Pattern::parse("$lhs = $rhs").unwrap(),
             Pattern::Rel(crate::RelOp::Eq, _, _)
         ));
-    }
-
-    #[test]
-    fn pattern_instantiate_substitutes_bindings() {
-        let pattern = Pattern::parse("$a + $b").unwrap();
-        let value = pattern
+        let value = Pattern::parse("$a + $b")
+            .unwrap()
             .instantiate(&env(&[("$a", Expr::sym("x")), ("$b", Expr::int(3))]))
             .unwrap();
         assert_eq!(value, Expr::add(vec![Expr::sym("x"), Expr::int(3)]));
@@ -228,14 +240,10 @@ mod tests {
     }
 
     #[test]
-    fn malformed_patterns_are_rejected() {
+    fn malformed_patterns_and_metavars() {
         for text in ["$a $b", "$a +", "($a", "sin($a)", "-x"] {
             assert!(Pattern::parse(text).is_err(), "{text}");
         }
-    }
-
-    #[test]
-    fn pattern_metavars_are_unique() {
         let names: Vec<_> = Pattern::parse("$a + $a * $b")
             .unwrap()
             .metavars()
@@ -273,7 +281,7 @@ mod predicate_degree_tests {
     }
 
     #[test]
-    fn perfect_square_handles_rationals() {
+    fn perfect_square_and_rational_root_checks() {
         assert!(eval(PredicateKind::IsPerfectSquare, &["9"], &[]));
         assert!(eval(
             PredicateKind::IsPerfectSquare,
@@ -282,6 +290,16 @@ mod predicate_degree_tests {
         ));
         assert!(!eval(PredicateKind::IsPerfectSquare, &["-4"], &[]));
         assert!(!eval(PredicateKind::IsPerfectSquare, &["2"], &[]));
+        assert!(eval(
+            PredicateKind::HasRationalRoots,
+            &["1", "-5", "6"],
+            &[]
+        ));
+        assert!(!eval(
+            PredicateKind::HasRationalRoots,
+            &["1", "0", "2"],
+            &[]
+        ));
     }
 
     #[test]
@@ -312,30 +330,12 @@ mod predicate_degree_tests {
     }
 
     #[test]
-    fn has_rational_roots_checks_the_discriminant() {
-        assert!(eval(
-            PredicateKind::HasRationalRoots,
-            &["1", "-5", "6"],
-            &[]
-        ));
-        assert!(!eval(
-            PredicateKind::HasRationalRoots,
-            &["1", "0", "2"],
-            &[]
-        ));
-    }
-
-    #[test]
-    fn require_is_an_and_of_predicates() {
+    fn require_rejects_invalid_predicates() {
         let calls = [
             call(PredicateKind::IsInteger, &["2"]),
             call(PredicateKind::IsZero, &["2"]),
         ];
         assert!(!eval_require(&calls, &env(&[]), &Domain::real()).unwrap());
-    }
-
-    #[test]
-    fn wrong_predicate_arity_errors_at_runtime() {
         assert!(
             eval_predicate(
                 &call(PredicateKind::GcdGtOne, &["2"]),

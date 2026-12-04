@@ -52,8 +52,7 @@ struct State<'a> {
 ///
 /// # Errors
 ///
-/// Returns [`RunError`] when the method exceeds its budget, hits an
-/// unsupported kernel, or every candidate step fails verification.
+/// Returns [`RunError`] when the method exceeds its budget or fails.
 pub(crate) fn run_method(
     registry: &RuleRegistry,
     method: MethodId,
@@ -78,9 +77,9 @@ pub(crate) fn run_method(
     let phases = plan::phases(method);
     for (index, phase) in phases.iter().enumerate() {
         let terminal = *phase == PhaseId::VerifyAnswer || index + 1 == phases.len();
-        let committed = state.run_rule_phase(registry, *phase)?;
-        let committed = committed || state.run_kernel_phase(*phase, terminal)?;
-        if !committed && terminal && state.answer.is_none() {
+        let committed = state.run_rule_phase(registry, *phase, terminal)?
+            || state.run_kernel_phase(*phase, terminal)?;
+        if state.answer.is_some() || (!committed && terminal) {
             break;
         }
     }
@@ -111,11 +110,34 @@ impl State<'_> {
         &mut self,
         registry: &RuleRegistry,
         phase: PhaseId,
+        terminal: bool,
     ) -> Result<bool, RunError> {
         let rules = registry.for_phase_method(phase, self.method);
         for rule in rules {
-            if rule.is_kernel() {
-                continue;
+            if let Some(kernel_name) = rule.spec().kernel.as_deref() {
+                let outcome = kernels::apply_named(
+                    kernel_name,
+                    self.method,
+                    &self.current,
+                    &self.classification.problem,
+                    self.classification.target.as_ref(),
+                )
+                .map_err(RunError::Unsupported)?;
+                let Some(outcome) = outcome else {
+                    continue;
+                };
+                let step = Step {
+                    rule: RuleId::new(rule.id()),
+                    before: self.current.clone(),
+                    after: outcome.step.after,
+                    obligation: outcome.step.obligation,
+                    confidence: Confidence::Proved,
+                    args: outcome.step.args,
+                };
+                let terminal = terminal || outcome.answer.is_some();
+                if self.try_commit(step, outcome.answer, terminal, &[])? {
+                    return Ok(true);
+                }
             }
             let Some(template_text) = rule.spec().rewrite.as_deref() else {
                 continue;

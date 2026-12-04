@@ -19,15 +19,15 @@ use super::runner::{self, MethodRun, RunError};
 /// budgets, or when every candidate method fails independent verification.
 pub fn solve(input: &Expr, opts: &Opts) -> Result<Solution, Unsupported> {
     let classification = classifier::classify(input, opts)?;
-    let registry =
-        RuleRegistry::builtin().map_err(|_| Unsupported::OutOfScope("invalid_builtin_rules"))?;
+    let registry = RuleRegistry::builtin_ref()
+        .map_err(|_| Unsupported::OutOfScope("invalid_builtin_rules"))?;
     let methods = plan::candidate_methods(&classification, opts)?;
     let mut runs = Vec::new();
     let mut last_verification = None;
     let mut last_limit = None;
     let mut last_unsupported = None;
     for method in methods {
-        match runner::run_method(&registry, method, &classification, opts) {
+        match runner::run_method(registry, method, &classification, opts) {
             Ok(run) => match verified_run(&classification.problem, &run) {
                 Err(failure) => last_verification = Some(failure),
                 Ok(()) => runs.push(run),

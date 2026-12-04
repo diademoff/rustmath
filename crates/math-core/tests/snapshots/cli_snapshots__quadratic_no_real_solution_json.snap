@@ -15,7 +15,7 @@ expression: stdout(&output)
   "input": "{x^2+1=0}",
   "method": "quadratic_formula",
   "plan": [
-    "kernel_verify_answer"
+    "quad_no_real_roots"
   ],
   "problem": "x^2+1 = 0",
   "status": "solved",
@@ -29,7 +29,7 @@ expression: stdout(&output)
       "obligation": {
         "kind": "no_solution_proof"
       },
-      "rule": "kernel_verify_answer",
+      "rule": "quad_no_real_roots",
       "verify_ok": true
     }
   ],

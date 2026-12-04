@@ -29,7 +29,7 @@ expression: stdout(&output)
   "input": "{x^2-5x+6=0}",
   "method": "quadratic_factoring",
   "plan": [
-    "kernel_factor_quadratic",
+    "quad_factor_rational",
     "kernel_verify_answer"
   ],
   "problem": "x^2+-1*5*x+6 = 0",
@@ -44,7 +44,7 @@ expression: stdout(&output)
       "obligation": {
         "kind": "eq_add_sub"
       },
-      "rule": "kernel_factor_quadratic",
+      "rule": "quad_factor_rational",
       "verify_ok": true
     },
     {

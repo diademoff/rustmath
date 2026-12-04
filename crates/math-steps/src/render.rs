@@ -20,15 +20,15 @@ pub fn render_solution(
     solution: &Solution,
     locale: Locale,
 ) -> Result<DidacticSolution, StepsError> {
-    let catalog = Catalog::embedded()?;
+    let catalog = Catalog::embedded_ref()?;
     let registry =
-        RuleRegistry::builtin().map_err(|error| StepsError::Registry(error.to_string()))?;
+        RuleRegistry::builtin_ref().map_err(|error| StepsError::Registry(error.to_string()))?;
     let method_label = catalog.render(method_key(solution.method), &[], locale)?;
-    let steps = render_steps(&catalog, &registry, &solution.steps, locale)?;
+    let steps = render_steps(catalog, registry, &solution.steps, locale)?;
     let alternatives = solution
         .alternatives
         .iter()
-        .map(|alternative| render_alternative(&catalog, &registry, alternative, locale))
+        .map(|alternative| render_alternative(catalog, registry, alternative, locale))
         .collect::<Result<Vec<_>, _>>()?;
     Ok(DidacticSolution {
         problem: solution.problem.to_string(),
@@ -53,7 +53,7 @@ pub fn render_unsupported(err: &Unsupported, locale: Locale) -> String {
         Unsupported::ParseFailure(_) => "err_parse_failure",
         _ => "err_out_of_scope",
     };
-    Catalog::embedded()
+    Catalog::embedded_ref()
         .and_then(|catalog| catalog.render(key, &[], locale))
         .unwrap_or_else(|_| key.to_owned())
 }

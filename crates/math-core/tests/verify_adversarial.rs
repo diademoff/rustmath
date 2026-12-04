@@ -204,6 +204,7 @@ mod cases {
     passes!(accepts_eq_scale_negative, eq(mul(vec![i(-2), x()]), i(6)), d0(), None, eq(mul(vec![i(-2), x()]), i(6)), eq(x(), i(-3)), Obligation::EqScale { factor: i(-2) });
     passes!(accepts_eq_scale_guarded_symbol, eq(mul(vec![s("a"), x()]), mul(vec![i(2), s("a")])), d_with(vec![nz(s("a"))]), None, eq(mul(vec![s("a"), x()]), mul(vec![i(2), s("a")])), eq(x(), i(2)), Obligation::EqScale { factor: s("a") });
     passes!(accepts_substitution_linear, linear(), d0(), Some(&roots2()), linear(), eq(x(), i(2)), Obligation::Substitution);
+    passes!(accepts_substitution_root_satisfies_domain, linear(), d_with(vec![nz(x())]), Some(&roots2()), linear(), eq(x(), i(2)), Obligation::Substitution);
     passes!(accepts_substitution_sqrt2, quad_minus2(), d0(), Some(&roots_sqrt2()), quad_minus2(), eq(x(), sqrt(2)), Obligation::Substitution);
     passes!(accepts_substitution_sqrt5_fraction, quad_fraction(), d0(), Some(&roots_frac_sqrt5()), quad_fraction(), eq(x(), surd(1, 2, 1, 2, 5)), Obligation::Substitution);
     passes!(accepts_root_isolation_linear, linear(), d0(), Some(&roots2()), linear(), linear(), Obligation::RootIsolation { degree: 1 });
@@ -241,6 +242,7 @@ mod cases {
     rejects!(rejects_eq_scale_wrong, eq(mul(vec![i(2), x()]), i(6)), d0(), None, eq(mul(vec![i(2), x()]), i(6)), eq(x(), i(4)), Obligation::EqScale { factor: i(2) }, VerifyFailure::NonZeroResidual);
     rejects!(rejects_substitution_wrong_root, linear(), d0(), Some(&rs(vec![r(i(3), 1)])), linear(), eq(x(), i(3)), Obligation::Substitution, VerifyFailure::InvalidRoot(i(3)));
     rejects!(rejects_substitution_domain_violation, eq(x(), i(0)), d_with(vec![nz(x())]), Some(&rs(vec![r(i(0), 1)])), eq(x(), i(0)), eq(x(), i(0)), Obligation::Substitution, VerifyFailure::MissingDomainGuard(nz(x())));
+    rejects!(rejects_substitution_excluded_root, linear(), d_with(vec![nz(add(vec![x(), i(-2)]))]), Some(&roots2()), linear(), eq(x(), i(2)), Obligation::Substitution, VerifyFailure::MissingDomainGuard(nz(add(vec![x(), i(-2)]))));
     rejects!(rejects_substitution_without_roots, linear(), d0(), None, linear(), i(0), Obligation::Substitution, VerifyFailure::InvalidRoot(i(0)));
     rejects!(rejects_linear_vieta_extra_root, linear(), d0(), Some(&rs(vec![r(i(2), 1), r(i(3), 1)])), linear(), linear(), Obligation::RootIsolation { degree: 1 }, VerifyFailure::InvalidRoot(i(3)));
     rejects!(rejects_linear_vieta_wrong_multiplicity, linear(), d0(), Some(&rs(vec![r(i(2), 2)])), linear(), linear(), Obligation::RootIsolation { degree: 1 }, VerifyFailure::VietaMismatch);

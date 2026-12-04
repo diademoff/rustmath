@@ -1,12 +1,13 @@
 //! Compile-time embedded rule registry with explicit lexicographic `include_str!` order.
 
 use std::collections::BTreeSet;
+use std::sync::OnceLock;
 
 use crate::ast::{MethodId, PhaseId};
 
-use super::RuleError;
 use super::pattern::Pattern;
 use super::schema::{CompiledRule, ObligationKind, RuleSpec};
+use super::{KNOWN_KERNELS, RuleError};
 
 /// Built-in rule sources, lexicographically sorted by path.
 #[rustfmt::skip]
@@ -26,19 +27,26 @@ pub struct RuleRegistry {
     rules: Vec<CompiledRule>,
 }
 
+static BUILTIN_REGISTRY: OnceLock<Result<RuleRegistry, RuleError>> = OnceLock::new();
+
 impl RuleRegistry {
     /// Loads and validates every compile-time embedded rule.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`RuleError`] if an embedded YAML document is malformed or
-    /// violates the schema contract.
     pub fn builtin() -> Result<Self, RuleError> {
-        let specs = BUILTIN_SOURCES
-            .iter()
-            .map(|source| RuleSpec::from_yaml(source))
-            .collect::<Result<Vec<_>, _>>()?;
-        validate_registry(&specs)
+        Self::builtin_ref().cloned()
+    }
+
+    /// Returns the cached built-in registry.
+    pub fn builtin_ref() -> Result<&'static Self, RuleError> {
+        BUILTIN_REGISTRY
+            .get_or_init(|| {
+                let specs = BUILTIN_SOURCES
+                    .iter()
+                    .map(|source| RuleSpec::from_yaml(source))
+                    .collect::<Result<Vec<_>, _>>()?;
+                validate_registry(&specs)
+            })
+            .as_ref()
+            .map_err(Clone::clone)
     }
 
     /// Returns every rule in static order.
@@ -90,10 +98,6 @@ fn method_key(rule: &CompiledRule) -> Option<MethodId> {
 }
 
 /// Validates one rule and parses its templates.
-///
-/// # Errors
-///
-/// Returns the first [`RuleError`] describing why the rule is unusable.
 pub fn validate_rule(spec: &RuleSpec) -> Result<CompiledRule, RuleError> {
     check_identity(spec)?;
     let (pattern, rewrite) = compile_body(spec)?;
@@ -109,10 +113,6 @@ pub fn validate_rule(spec: &RuleSpec) -> Result<CompiledRule, RuleError> {
 }
 
 /// Validates every rule, rejects duplicate ids and builds the registry.
-///
-/// # Errors
-///
-/// Returns the first [`RuleError`] found while validating the batch.
 pub fn validate_registry(specs: &[RuleSpec]) -> Result<RuleRegistry, RuleError> {
     let mut seen = BTreeSet::new();
     let mut compiled = Vec::with_capacity(specs.len());
@@ -165,7 +165,13 @@ fn compile_body(spec: &RuleSpec) -> Result<(Option<Pattern>, Option<Pattern>), R
     let rewrite = spec.rewrite.as_deref().map(Pattern::parse).transpose()?;
     match (&pattern, &rewrite, spec.kernel.as_deref()) {
         (Some(_), Some(_), None) => Ok((pattern, rewrite)),
-        (None, None, Some(kernel)) if !kernel.is_empty() => Ok((None, None)),
+        (None, None, Some(kernel)) if !kernel.is_empty() && KNOWN_KERNELS.contains(&kernel) => {
+            Ok((None, None))
+        }
+        (None, None, Some(kernel)) if !kernel.is_empty() => Err(RuleError::UnknownKernel {
+            id: spec.id.clone(),
+            kernel: kernel.to_string(),
+        }),
         (_, _, Some(_)) => Err(RuleError::ModeConflict(spec.id.clone())),
         _ => Err(RuleError::MissingBody(spec.id.clone())),
     }
@@ -317,32 +323,24 @@ tests:
     }
 
     #[test]
-    fn wrong_version_is_rejected() {
-        let mut spec = spec();
-        spec.version = 2;
+    fn invalid_specs_are_rejected() {
+        let mut version = spec();
+        version.version = 2;
         assert!(matches!(
-            validate_rule(&spec),
+            validate_rule(&version),
             Err(RuleError::UnsupportedVersion { version: 2, .. })
         ));
-    }
-
-    #[test]
-    fn empty_methods_are_rejected() {
-        let mut spec = spec();
-        spec.methods.clear();
+        let mut methods = spec();
+        methods.methods.clear();
         assert!(matches!(
-            validate_rule(&spec),
+            validate_rule(&methods),
             Err(RuleError::EmptyMethods(_))
         ));
-    }
-
-    #[test]
-    fn missing_body_is_rejected() {
-        let mut spec = spec();
-        spec.match_pattern = None;
-        spec.rewrite = None;
+        let mut body = spec();
+        body.match_pattern = None;
+        body.rewrite = None;
         assert!(matches!(
-            validate_rule(&spec),
+            validate_rule(&body),
             Err(RuleError::MissingBody(_))
         ));
     }

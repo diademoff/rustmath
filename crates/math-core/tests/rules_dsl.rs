@@ -239,26 +239,22 @@ tests:
     }
 
     #[test]
-    fn missing_domain_boundary_tests_are_rejected() {
-        let mut spec = spec();
-        spec.tests.domain_boundary.clear();
+    fn empty_test_sections_are_rejected() {
+        let mut positive = spec();
+        positive.tests.positive.clear();
         assert!(matches!(
-            validate_rule(&spec),
+            validate_rule(&positive),
             Err(RuleError::EmptyTests {
-                section: "domain_boundary",
+                section: "positive",
                 ..
             })
         ));
-    }
-
-    #[test]
-    fn empty_positive_tests_are_rejected() {
-        let mut spec = spec();
-        spec.tests.positive.clear();
+        let mut boundary = spec();
+        boundary.tests.domain_boundary.clear();
         assert!(matches!(
-            validate_rule(&spec),
+            validate_rule(&boundary),
             Err(RuleError::EmptyTests {
-                section: "positive",
+                section: "domain_boundary",
                 ..
             })
         ));
@@ -305,14 +301,19 @@ tests:
     }
 
     #[test]
-    fn kernel_only_rule_is_accepted() {
-        let mut spec = spec();
-        spec.match_pattern = None;
-        spec.rewrite = None;
-        spec.kernel = Some("factor_quadratic".to_string());
-        spec.domain_add.clear();
-        spec.explain_args.clear();
-        assert!(validate_rule(&spec).unwrap().is_kernel());
+    fn kernel_names_are_validated() {
+        let mut valid = spec();
+        valid.match_pattern = None;
+        valid.rewrite = None;
+        valid.kernel = Some("factor_quadratic".to_string());
+        valid.domain_add.clear();
+        valid.explain_args.clear();
+        assert!(validate_rule(&valid).unwrap().is_kernel());
+        valid.kernel = Some("not_a_kernel".to_string());
+        assert!(matches!(
+            validate_rule(&valid),
+            Err(RuleError::UnknownKernel { kernel, .. }) if kernel == "not_a_kernel"
+        ));
     }
 
     #[test]

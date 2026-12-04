@@ -154,7 +154,10 @@ fn check_roots(
         if !value.is_zero() {
             return Some(VerifyFailure::InvalidRoot(root.expr.clone()));
         }
-        if let Some(constraint) = violated_constraint(ctx.active_domain, var, &value) {
+        let Some(root_val) = eval::constant_value(&root.expr) else {
+            return Some(VerifyFailure::InvalidRoot(root.expr.clone()));
+        };
+        if let Some(constraint) = violated_constraint(ctx.active_domain, var, &root_val) {
             return Some(VerifyFailure::MissingDomainGuard(constraint));
         }
     }

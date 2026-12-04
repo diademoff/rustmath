@@ -1,12 +1,15 @@
 //! Compile-time embedded RU/EN explanation catalog.
 
 use std::collections::BTreeMap;
+use std::sync::OnceLock;
 
 use serde::Deserialize;
 
 use crate::{Locale, StepsError};
 
 const CATALOG_JSON: &str = include_str!("../data/explanations.json");
+
+static EMBEDDED_CATALOG: OnceLock<Result<Catalog, StepsError>> = OnceLock::new();
 
 /// Fully embedded explanation catalog loaded from JSON.
 #[derive(Clone, Debug, Deserialize)]
@@ -34,7 +37,22 @@ impl Catalog {
     ///
     /// Returns [`StepsError::Catalog`] when the embedded JSON is malformed.
     pub fn embedded() -> Result<Self, StepsError> {
-        serde_json::from_str(CATALOG_JSON).map_err(|error| StepsError::Catalog(error.to_string()))
+        Self::embedded_ref().cloned()
+    }
+
+    /// Returns the cached embedded catalog.
+    ///
+    /// # Errors
+    ///
+    /// Returns a clone of [`StepsError::Catalog`] when the JSON is malformed.
+    pub fn embedded_ref() -> Result<&'static Self, StepsError> {
+        EMBEDDED_CATALOG
+            .get_or_init(|| {
+                serde_json::from_str(CATALOG_JSON)
+                    .map_err(|error| StepsError::Catalog(error.to_string()))
+            })
+            .as_ref()
+            .map_err(Clone::clone)
     }
 
     /// Renders one template, substituting positional `ARGn` placeholders.
