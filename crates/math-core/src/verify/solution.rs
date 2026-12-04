@@ -6,15 +6,14 @@ use super::rational_eval::univariate;
 use super::sym_surd::{self, Sign};
 use super::{param_verify, system_verify};
 use crate::ast::{
-    Answer, BaseSet, Domain, Expr, Obligation, RelOp, Report, Root, Solution, Step, StepReport,
-    SymbolId, VerifyFailure,
+    AlternativeSolution, Answer, BaseSet, Domain, Expr, Obligation, RelOp, Report, Root, Solution,
+    Step, StepReport, SymbolId, VerifyFailure,
 };
 use crate::canon::surd::QuadSurd;
 use crate::num::{Int, Rat};
 use std::collections::BTreeMap;
 /// Independently verifies every step, chain and alternative of a solution.
 #[must_use]
-#[allow(clippy::too_many_lines)]
 pub fn verify(solution: &Solution) -> Report {
     let target = solution
         .target_vars
@@ -34,8 +33,12 @@ pub fn verify(solution: &Solution) -> Report {
         cross_step_failures.push(failure);
     }
     if let Answer::Conditional { branches } = &solution.answer {
-        let (reports, failures) =
-            param_verify::verify_conditional(&solution.problem, &solution.target_vars, branches);
+        let (reports, failures) = param_verify::verify_conditional(
+            &solution.problem,
+            &solution.target_vars,
+            branches,
+            &solution.domain,
+        );
         branch_reports.extend(reports);
         cross_step_failures.extend(failures);
     }
@@ -50,33 +53,48 @@ pub fn verify(solution: &Solution) -> Report {
     if let Some(failure) = implication_closure(&solution.problem, &solution.steps) {
         cross_step_failures.push(failure);
     }
-    for alternative in &solution.alternatives {
-        let alternative_context = VerificationContext {
-            original_problem: &solution.problem,
-            target_var: target.as_ref(),
+    verify_alternatives(
+        &solution.problem,
+        target.as_ref(),
+        &solution.alternatives,
+        &mut step_reports,
+        &mut cross_step_failures,
+    );
+    Report::with_branches(step_reports, branch_reports, cross_step_failures)
+}
+fn verify_alternatives(
+    problem: &Expr,
+    target: Option<&SymbolId>,
+    alternatives: &[AlternativeSolution],
+    step_reports: &mut Vec<StepReport>,
+    failures: &mut Vec<VerifyFailure>,
+) {
+    for alternative in alternatives {
+        let context = VerificationContext {
+            original_problem: problem,
+            target_var: target,
             target_vars: &alternative.target_vars,
             active_domain: &alternative.domain,
             answer: Some(&alternative.answer),
         };
-        let (reports, failures) = verify_steps(&alternative_context, &alternative.steps);
+        let (reports, step_failures) = verify_steps(&context, &alternative.steps);
         for report in &reports {
             if let Some(failure) = &report.failure {
-                cross_step_failures.push(failure.clone());
+                failures.push(failure.clone());
             }
         }
         step_reports.extend(reports);
-        cross_step_failures.extend(failures);
+        failures.extend(step_failures);
         if let Some(failure) = check_answer(&alternative.steps, &alternative.answer) {
-            cross_step_failures.push(failure);
+            failures.push(failure);
         }
-        if let Some(failure) = validate_targets(&alternative.target_vars, &solution.problem) {
-            cross_step_failures.push(failure);
+        if let Some(failure) = validate_targets(&alternative.target_vars, problem) {
+            failures.push(failure);
         }
-        if let Some(failure) = implication_closure(&solution.problem, &alternative.steps) {
-            cross_step_failures.push(failure);
+        if let Some(failure) = implication_closure(problem, &alternative.steps) {
+            failures.push(failure);
         }
     }
-    Report::with_branches(step_reports, branch_reports, cross_step_failures)
 }
 fn verify_steps(
     ctx: &VerificationContext<'_>,
@@ -192,7 +210,6 @@ pub(crate) fn vieta_totals(roots: &[Root]) -> Option<(QuadSurd, QuadSurd)> {
     }
     Some((sum, product))
 }
-#[allow(clippy::too_many_lines)]
 pub(crate) fn check_no_solution(ctx: &VerificationContext<'_>) -> Option<VerifyFailure> {
     if matches!(ctx.original_problem, Expr::System(_)) {
         return system_verify::check_system_no_solution(ctx);
@@ -222,41 +239,41 @@ pub(crate) fn check_no_solution(ctx: &VerificationContext<'_>) -> Option<VerifyF
     let Some(var) = target_symbol(ctx, ctx.original_problem) else {
         return Some(VerifyFailure::NoSolutionUnproved);
     };
-    let Some(coefficients) = univariate(&poly, &var) else {
-        return Some(VerifyFailure::NoSolutionUnproved);
-    };
-    if coefficients.keys().any(|degree| *degree > 2) {
-        return Some(VerifyFailure::NoSolutionUnproved);
-    }
-    let Some(a) = rational(&coefficient(&coefficients, 2)) else {
-        return Some(VerifyFailure::NoSolutionUnproved);
-    };
-    if a.is_zero() {
-        return Some(VerifyFailure::NoSolutionUnproved);
-    }
-    let Some(b) = rational(&coefficient(&coefficients, 1)) else {
-        return Some(VerifyFailure::NoSolutionUnproved);
-    };
-    let Some(c) = rational(&coefficient(&coefficients, 0)) else {
-        return Some(VerifyFailure::NoSolutionUnproved);
-    };
-    let Some(b_squared) = b.checked_mul(&b).ok() else {
-        return Some(VerifyFailure::NoSolutionUnproved);
-    };
-    let Some(product) = a.checked_mul(&c).ok() else {
-        return Some(VerifyFailure::NoSolutionUnproved);
-    };
-    let Some(four_ac) = Rat::from_i64(4).checked_mul(&product).ok() else {
-        return Some(VerifyFailure::NoSolutionUnproved);
-    };
-    let Some(discriminant) = b_squared.checked_sub(&four_ac).ok() else {
-        return Some(VerifyFailure::NoSolutionUnproved);
-    };
-    if discriminant.is_negative() {
+    if negative_quadratic_discriminant(&poly, &var) {
         None
     } else {
         Some(VerifyFailure::NoSolutionUnproved)
     }
+}
+/// True when the univariate polynomial has degree two and a negative discriminant.
+fn negative_quadratic_discriminant(poly: &eval::Polynomial, var: &SymbolId) -> bool {
+    let Some(coefficients) = univariate(poly, var) else {
+        return false;
+    };
+    if coefficients.keys().any(|degree| *degree > 2) {
+        return false;
+    }
+    let Some(a) = rational(&coefficient(&coefficients, 2)) else {
+        return false;
+    };
+    if a.is_zero() {
+        return false;
+    }
+    let Some(b) = rational(&coefficient(&coefficients, 1)) else {
+        return false;
+    };
+    let Some(c) = rational(&coefficient(&coefficients, 0)) else {
+        return false;
+    };
+    let (Some(b_squared), Some(product)) = (b.checked_mul(&b).ok(), a.checked_mul(&c).ok()) else {
+        return false;
+    };
+    let Some(four_ac) = Rat::from_i64(4).checked_mul(&product).ok() else {
+        return false;
+    };
+    b_squared
+        .checked_sub(&four_ac)
+        .is_ok_and(|discriminant| discriminant.is_negative())
 }
 pub(crate) fn check_identity(ctx: &VerificationContext<'_>) -> Option<VerifyFailure> {
     match eval::equation_residual(ctx.original_problem) {
@@ -298,11 +315,13 @@ pub(crate) fn check_symbolic_no_solution(
             Some(_) => None,
         },
         2 => {
-            let disc = sym_surd::discriminant(
+            let Ok(disc) = sym_surd::discriminant(
                 &sym_surd::coeff(&coeffs, 2),
                 &sym_surd::coeff(&coeffs, 1),
                 &sym_surd::coeff(&coeffs, 0),
-            );
+            ) else {
+                return Some(VerifyFailure::NoSolutionUnproved);
+            };
             (sym_surd::sign_of(domain, &disc) == Some(Sign::Negative))
                 .then_some(())
                 .map_or(Some(VerifyFailure::NoSolutionUnproved), |()| None)

@@ -11,13 +11,15 @@ use super::super::eval;
 use super::super::obligations::{target_symbol, verify_step, VerificationContext};
 use super::super::sym_surd;
 use super::super::system_verify;
+const MAX_PARTITION_STEPS: usize = 256;
+const MAX_GUARDS_PER_BRANCH: usize = 16;
 pub(crate) fn check_partition_ctx(ctx: &VerificationContext<'_>) -> Option<VerifyFailure> {
     match ctx.answer {
-        Some(Answer::Conditional { branches }) => check_partition(branches).err(),
+        Some(Answer::Conditional { branches }) => check_partition(branches, ctx.active_domain).err(),
         _ => Some(VerifyFailure::ParametricPartitionIncomplete),
     }
 }
-fn check_partition(branches: &[ConditionalBranch]) -> Result<(), VerifyFailure> {
+fn check_partition(branches: &[ConditionalBranch], active: &Domain) -> Result<(), VerifyFailure> {
     if branches.is_empty() {
         return Err(VerifyFailure::ParametricPartitionIncomplete);
     }
@@ -31,9 +33,43 @@ fn check_partition(branches: &[ConditionalBranch]) -> Result<(), VerifyFailure> 
         if !domain_covers(&branch.domain, &branch.condition) {
             return Err(VerifyFailure::ParametricBranchInvalid { branch_index: index });
         }
+        if !domain_within(active, &branch.domain, &branch.condition) {
+            return Err(VerifyFailure::ParametricPartitionIncomplete);
+        }
     }
     let conditions = branches.iter().map(|b| b.condition.guards().clone()).collect::<Vec<_>>();
-    partition_complete(&conditions).then_some(()).ok_or(VerifyFailure::ParametricPartitionIncomplete)
+    let mut budget = MAX_PARTITION_STEPS;
+    partition_complete(&conditions, &mut budget).then_some(()).ok_or(VerifyFailure::ParametricPartitionIncomplete)
+}
+fn domain_within(active: &Domain, domain: &Domain, condition: &Condition) -> bool {
+    let mut extended = active.clone();
+    for guard in condition.guards() {
+        if let Some(constraint) = guard_constraint(guard) {
+            extended.insert(constraint);
+        }
+    }
+    domain.constraints.iter().all(|added| {
+        extended.constraints.iter().any(|present| compatible_constraint(present, added))
+    })
+}
+fn compatible_constraint(present: &Constraint, added: &Constraint) -> bool {
+    same_constraint(present, added)
+        || constraint_implies(present, added)
+        || constraint_implies(added, present)
+}
+fn constraint_implies(from: &Constraint, to: &Constraint) -> bool {
+    let (subject_from, subject_to) = match (from, to) {
+        (Constraint::NonZero(a), Constraint::NonZero(b))
+        | (Constraint::NonNegative(a), Constraint::NonNegative(b))
+        | (Constraint::Positive(a), Constraint::Positive(b))
+        | (Constraint::Negative(a), Constraint::Negative(b))
+        | (Constraint::Zero(a), Constraint::Zero(b)) => (a, b),
+        (Constraint::Positive(a), Constraint::NonZero(b) | Constraint::NonNegative(b))
+        | (Constraint::Negative(a), Constraint::NonZero(b))
+        | (Constraint::Zero(a), Constraint::NonNegative(b)) => (a, b),
+        _ => return false,
+    };
+    eval::equivalent(subject_from, subject_to)
 }
 fn domain_covers(domain: &Domain, condition: &Condition) -> bool {
     condition.guards().iter().all(|guard| {
@@ -71,7 +107,14 @@ fn same_constraint(left: &Constraint, right: &Constraint) -> bool {
         _ => false,
     }
 }
-fn partition_complete(conditions: &[BTreeSet<Guard>]) -> bool {
+fn partition_complete(conditions: &[BTreeSet<Guard>], budget: &mut usize) -> bool {
+    if *budget == 0 {
+        return false;
+    }
+    *budget -= 1;
+    if conditions.iter().any(|condition| condition.len() > MAX_GUARDS_PER_BRANCH) {
+        return false;
+    }
     if conditions.len() == 1 && conditions[0].is_empty() {
         return true;
     }
@@ -80,12 +123,12 @@ fn partition_complete(conditions: &[BTreeSet<Guard>]) -> bool {
             .or_else(|| split_ternary(conditions, &expr))
             .or_else(|| split_order(conditions, &expr));
         if let Some(groups) = groups
-            && groups.iter().all(|group| partition_complete(group))
+            && groups.iter().all(|group| partition_complete(group, budget))
         {
             return true;
         }
     }
-    finite_splits(conditions)
+    finite_splits(conditions, budget)
 }
 fn candidate_exprs(conditions: &[BTreeSet<Guard>]) -> Vec<Expr> {
     conditions.iter().flat_map(|c| c.iter().map(|g| g.lhs().clone())).collect::<BTreeSet<_>>().into_iter().collect()
@@ -93,8 +136,13 @@ fn candidate_exprs(conditions: &[BTreeSet<Guard>]) -> Vec<Expr> {
 fn guard_on(condition: &BTreeSet<Guard>, expr: &Expr, op: RelOp) -> bool {
     condition.iter().any(|g| g.op() == op && g.lhs() == expr)
 }
-fn strip(condition: &BTreeSet<Guard>, expr: &Expr) -> BTreeSet<Guard> {
-    condition.iter().filter(|g| g.lhs() != expr).cloned().collect()
+/// Removes only the exact guard selected by the split, never other guards on the same lhs.
+fn strip(condition: &BTreeSet<Guard>, expr: &Expr, op: RelOp) -> BTreeSet<Guard> {
+    condition
+        .iter()
+        .filter(|guard| !(guard.op() == op && guard.lhs() == expr))
+        .cloned()
+        .collect()
 }
 fn split_zero(conditions: &[BTreeSet<Guard>], expr: &Expr) -> Option<Vec<Vec<BTreeSet<Guard>>>> {
     let mut left = Vec::new();
@@ -104,8 +152,8 @@ fn split_zero(conditions: &[BTreeSet<Guard>], expr: &Expr) -> Option<Vec<Vec<BTr
             guard_on(condition, expr, RelOp::Eq),
             guard_on(condition, expr, RelOp::Neq),
         ) {
-            (true, false) => left.push(strip(condition, expr)),
-            (false, true) => right.push(strip(condition, expr)),
+            (true, false) => left.push(strip(condition, expr, RelOp::Eq)),
+            (false, true) => right.push(strip(condition, expr, RelOp::Neq)),
             _ => return None,
         }
     }
@@ -120,7 +168,7 @@ fn split_ternary(conditions: &[BTreeSet<Guard>], expr: &Expr) -> Option<Vec<Vec<
             return None;
         }
         let index = ops.iter().position(|op| guard_on(condition, expr, *op))?;
-        groups[index].push(strip(condition, expr));
+        groups[index].push(strip(condition, expr, ops[index]));
     }
     groups.iter().all(|group| !group.is_empty()).then(|| groups.to_vec())
 }
@@ -134,8 +182,8 @@ fn split_order(conditions: &[BTreeSet<Guard>], expr: &Expr) -> Option<Vec<Vec<BT
                 guard_on(condition, expr, below_op),
                 guard_on(condition, expr, above_op),
             ) {
-                (true, false) => below.push(strip(condition, expr)),
-                (false, true) => above.push(strip(condition, expr)),
+                (true, false) => below.push(strip(condition, expr, below_op)),
+                (false, true) => above.push(strip(condition, expr, above_op)),
                 _ => {
                     valid = false;
                     break;
@@ -148,7 +196,7 @@ fn split_order(conditions: &[BTreeSet<Guard>], expr: &Expr) -> Option<Vec<Vec<BT
     }
     None
 }
-fn finite_splits(conditions: &[BTreeSet<Guard>]) -> bool {
+fn finite_splits(conditions: &[BTreeSet<Guard>], budget: &mut usize) -> bool {
     let mut by_symbol: BTreeMap<SymbolId, Vec<Expr>> = BTreeMap::new();
     for condition in conditions {
         for guard in condition {
@@ -162,9 +210,9 @@ fn finite_splits(conditions: &[BTreeSet<Guard>]) -> bool {
             }
         }
     }
-    by_symbol.values().any(|guards| finite_split(conditions, guards))
+    by_symbol.values().any(|guards| finite_split(conditions, guards, budget))
 }
-fn finite_split(conditions: &[BTreeSet<Guard>], guards: &[Expr]) -> bool {
+fn finite_split(conditions: &[BTreeSet<Guard>], guards: &[Expr], budget: &mut usize) -> bool {
     if guards.is_empty() {
         return false;
     }
@@ -181,10 +229,16 @@ fn finite_split(conditions: &[BTreeSet<Guard>], guards: &[Expr]) -> bool {
                 not_count += 1;
             }
         }
-        let stripped = guards.iter().fold(condition.clone(), |acc, guard| strip(&acc, guard));
         match selected {
-            Some(index) if not_count == 0 => groups[index].push(stripped),
-            None if not_count == guards.len() => complement.push(stripped),
+            Some(index) if not_count == 0 => {
+                groups[index].push(strip(condition, &guards[index], RelOp::Eq));
+            }
+            None if not_count == guards.len() => {
+                let stripped = guards.iter().fold(condition.clone(), |acc, guard| {
+                    strip(&acc, guard, RelOp::Neq)
+                });
+                complement.push(stripped);
+            }
             _ => return false,
         }
     }
@@ -192,7 +246,7 @@ fn finite_split(conditions: &[BTreeSet<Guard>], guards: &[Expr]) -> bool {
         return false;
     }
     groups.push(complement);
-    groups.iter().all(|group| partition_complete(group))
+    groups.iter().all(|group| partition_complete(group, budget))
 }
 fn constant_root(lhs: &Expr) -> Option<(SymbolId, Rat)> {
     match lhs {
@@ -213,8 +267,8 @@ fn constant_root(lhs: &Expr) -> Option<(SymbolId, Rat)> {
         _ => None,
     }
 }
-pub(crate) fn verify_conditional(problem: &Expr, target_vars: &[SymbolId], branches: &[ConditionalBranch]) -> (Vec<BranchReport>, Vec<VerifyFailure>) {
-    if let Err(failure) = check_partition(branches) {
+pub(crate) fn verify_conditional(problem: &Expr, target_vars: &[SymbolId], branches: &[ConditionalBranch], active: &Domain) -> (Vec<BranchReport>, Vec<VerifyFailure>) {
+    if let Err(failure) = check_partition(branches, active) {
         return (Vec::new(), vec![failure]);
     }
     let mut reports = Vec::with_capacity(branches.len());
@@ -340,6 +394,80 @@ fn check_no_solution(ctx: &VerificationContext<'_>) -> Option<VerifyFailure> {
     match branch_ineq::proves_empty(ctx.original_problem, ctx.active_domain, &var) {
         Some(true) => None,
         _ => Some(VerifyFailure::NoSolutionUnproved),
+    }
+}
+
+#[cfg(test)]
+#[rustfmt::skip]
+#[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+mod tests {
+    use super::*;
+    use crate::ast::{Answer, BaseSet, Confidence};
+
+    fn branch(condition: Condition, domain: Domain) -> ConditionalBranch {
+        ConditionalBranch::new(condition, Vec::new(), Answer::NoSolution { base_set: BaseSet::Real }, domain, Confidence::Proved)
+    }
+    fn condition(guards: Vec<Guard>) -> Condition { Condition::from_guards(guards) }
+    fn domain(constraints: Vec<Constraint>) -> Domain {
+        let mut domain = Domain::real();
+        for constraint in constraints { domain.insert(constraint); }
+        domain
+    }
+
+    #[test]
+    fn rejects_extra_conflicting_guard_on_same_expression() {
+        let p = Expr::sym("p");
+        let branches = vec![
+            branch(
+                condition(vec![Guard::zero(p.clone()), Guard::positive(p.clone())]),
+                domain(vec![Constraint::zero(p.clone()), Constraint::positive(p.clone())]),
+            ),
+            branch(
+                condition(vec![Guard::non_zero(p.clone())]),
+                domain(vec![Constraint::non_zero(p)]),
+            ),
+        ];
+        assert_eq!(
+            check_partition(&branches, &Domain::real()),
+            Err(VerifyFailure::ParametricPartitionIncomplete)
+        );
+    }
+
+    #[test]
+    fn rejects_fabricated_domain_constraint() {
+        let p = Expr::sym("p");
+        let h = Expr::sym("h");
+        let branches = vec![
+            branch(
+                condition(vec![Guard::zero(p.clone())]),
+                domain(vec![Constraint::zero(p.clone()), Constraint::zero(h)]),
+            ),
+            branch(
+                condition(vec![Guard::non_zero(p.clone())]),
+                domain(vec![Constraint::non_zero(p)]),
+            ),
+        ];
+        assert_eq!(
+            check_partition(&branches, &Domain::real()),
+            Err(VerifyFailure::ParametricPartitionIncomplete)
+        );
+    }
+
+    #[test]
+    fn budget_exhaustion_fails_closed() {
+        let conditions = vec![BTreeSet::new()];
+        let mut budget = 0;
+        assert!(!partition_complete(&conditions, &mut budget));
+    }
+
+    #[test]
+    fn guard_cap_fails_closed() {
+        let guards = (0..=MAX_GUARDS_PER_BRANCH)
+            .map(|index| Guard::positive(Expr::sym(&format!("p{index}"))))
+            .collect();
+        let conditions = vec![guards];
+        let mut budget = MAX_PARTITION_STEPS;
+        assert!(!partition_complete(&conditions, &mut budget));
     }
 }
 }
