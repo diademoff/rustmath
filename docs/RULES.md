@@ -71,7 +71,7 @@ structural equality. `Expr::Opaque` is never matched.
 
 ## Built-in rules
 
-The registry embeds the arithmetic, linear-equation and quadratic spike packs.
+The registry embeds the arithmetic, linear-equation and quadratic rule packs.
 Arithmetic rules use `phase: eval_exact_arith` for integer identities and
 `phase: reduce_fractions` for fraction rewrites.
 
@@ -117,11 +117,36 @@ the target variable while the remaining right side does not. The two degeneracy
 rules share the `combine_like_terms` phase; the planner falls back to the
 `kernel_verify_answer` kernel for `0 = c` and `0 = 0`.
 
-### Other topics
+### Quadratic equations (`rules/quadratic_equations/`)
 
-| Rule | Topic / phase | Pattern | Rewrite |
-|---|---|---|---|
-| `quad_standard_form` | quadratic_equations / normalize_standard_form | `$lhs = $rhs` | `$lhs - $rhs = 0` |
+The eight quadratic rules cover standard-form normalization, the `a = 0`
+degeneracy, discriminant computation, both real-root formula branches, the
+double root, real no-solution, rational factorisation, and zero-product
+splitting. Factorable quadratics are solved by `QuadraticFactoring` first and
+`QuadraticFormula` as an independently verified alternative; irrational roots
+stay in exact `Q(sqrt(d))`.
+
+`quad_standard_form` and `quad_degenerate_linear` are declarative pattern
+rules. The remaining algorithmic steps delegate to their plan kernel through
+the optional `kernel` hook, keeping the auditable metadata and test matrix in
+YAML while the exact arithmetic lives in `engine/kernels.rs`.
+
+| Rule | Phase | Pattern / kernel | Rewrite / branch | Obligation |
+|---|---|---|---|---|
+| `quad_standard_form` | `normalize_standard_form` | `$lhs = $rhs` | `$lhs - $rhs = 0` | `eq_add_sub` |
+| `quad_degenerate_linear` | `normalize_standard_form` | `($a * $target ^ 2 + $b) + $c = 0` with `$a = 0` | `$b + $c = 0` | `eq_add_sub` |
+| `quad_discriminant` | `compute_discriminant` | kernel `compute_discriminant` | exact `b^2 - 4ac` | `substitution` |
+| `quad_formula_two_real` | `apply_quadratic_formula` | kernel `quadratic_formula_two_real` | two distinct real roots | `root_isolation { degree: 2 }` |
+| `quad_formula_double_root` | `apply_quadratic_formula` | kernel `quadratic_formula_double_root` | one root, multiplicity 2 | `root_isolation { degree: 2 }` |
+| `quad_no_real_roots` | `apply_quadratic_formula` | kernel `quadratic_no_real_roots` | real no-solution proof | `no_solution_proof` |
+| `quad_factor_rational` | `factor_quadratic` | kernel `factor_quadratic` | `a * (x - r1) * (x - r2) = 0` | `root_isolation { degree: 2 }` |
+| `quad_zero_product` | `zero_product_split` | kernel `zero_product_split` | split linear factors | `substitution` |
+
+Every emitted quadratic step is independent of the rule pack: the verifier
+substitutes roots into the original equation and checks Vieta totals with exact
+multiplicities in `Q(sqrt(d))`. A negative discriminant is certified as
+`NoSolution { base_set: Real }` by `NoSolutionProof`; `a = 0` is classified as
+a linear equation and solved by `LinearStandard`.
 
 ## Explanation keys and arities
 
@@ -142,7 +167,8 @@ provide exactly these arities and `ARG1..ARGn` substitutions:
 | `div_fractions` | `frac_div` | `[]` | 0 |
 
 Each rule ships positive, negative and domain-boundary matrices, executed by
-`crates/math-core/tests/rules_arithmetic.rs` (arithmetic pack) and
+`crates/math-core/tests/rules_arithmetic.rs` (arithmetic pack),
+`crates/math-core/tests/rules_quadratic.rs` (quadratic pack) and
 `crates/math-core/tests/rules_dsl.rs` (spike rules).
 
 The linear pack maps to these `math-steps` keys; M1-12 must provide the same
@@ -162,6 +188,26 @@ The linear matrices and end-to-end `solve()` cases live in
 `crates/math-core/tests/rules_linear.rs`. Every solved linear form must report
 `Confidence::Proved`, with `RootIsolation { degree: 1 }` for a unique root,
 `NoSolutionProof` for `0 = c`, and `IdentityProof` for `0 = 0`.
+
+The quadratic pack maps to these `math-steps` keys; M1-12 must provide the same
+arities and `ARG1..ARGn` substitutions:
+
+| Rule | `explain_key` | `explain_args` | Arity |
+|---|---|---|---|
+| `quad_standard_form` | `quad_move_terms_left` | `[]` | 0 |
+| `quad_degenerate_linear` | `quad_degenerate_linear` | `[]` | 0 |
+| `quad_discriminant` | `quad_discriminant` | `[]` | 0 |
+| `quad_formula_two_real` | `quad_formula_two_real` | `[]` | 0 |
+| `quad_formula_double_root` | `quad_formula_double_root` | `[]` | 0 |
+| `quad_no_real_roots` | `quad_no_real_roots` | `[]` | 0 |
+| `quad_factor_rational` | `quad_factor_rational` | `[]` | 0 |
+| `quad_zero_product` | `quad_zero_product` | `[]` | 0 |
+
+The quadratic matrices and end-to-end `solve()` cases live in
+`crates/math-core/tests/rules_quadratic.rs`. Factorable quadratics must expose
+both methods (`alternatives.len() == 1`), irrational roots are verified
+symbolically in `Q(sqrt(d))`, double roots carry `multiplicity: 2`, and
+`D < 0` must yield `Answer::NoSolution { base_set: BaseSet::Real }`.
 
 ## Test execution contract
 

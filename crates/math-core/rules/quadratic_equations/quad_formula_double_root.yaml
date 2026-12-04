@@ -1,0 +1,42 @@
+id: quad_formula_double_root
+version: 1
+topic: quadratic_equations
+phase: apply_quadratic_formula
+methods: [quadratic_formula]
+priority: 110
+# The formula kernel reports one root with multiplicity two for D = 0.
+kernel: quadratic_formula_double_root
+require: []
+domain_add: []
+obligation:
+  kind: root_isolation
+  degree: "2"
+explain_key: quad_formula_double_root
+explain_args: []
+tests:
+  positive:
+    - input: "{x^2-6x+9=0}"
+      target: "x"
+      expected_after: "{x=3}"
+    - input: "{4x^2+4x+1=0}"
+      target: "x"
+      expected_after: "{x=frac({-1},{2})}"
+    - input: "{x^2-2x+1=0}"
+      target: "x"
+      expected_after: "{x=1}"
+  negative:
+    - input: "{x^2-2x-1=0}"
+      target: "x"
+      reason: "a positive non-square discriminant yields two distinct roots"
+    - input: "{x^2-4=0}"
+      target: "x"
+      reason: "a positive square discriminant yields two distinct rational roots"
+  domain_boundary:
+    - input: "{x^2+1=0}"
+      target: "x"
+      expected_applicable: false
+      reason: "a negative discriminant has no real double root"
+    - input: "{x^2=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "a zero coefficient boundary still gives a double root"

@@ -136,7 +136,7 @@ fn check_matrix(registry: &RuleRegistry, id: &str) {
 
 #[test]
 fn builtin_registry_loads() {
-    assert_eq!(builtin().rules().len(), 18);
+    assert_eq!(builtin().rules().len(), 25);
     assert!(builtin().get("missing_rule").is_none());
 }
 
@@ -145,7 +145,7 @@ fn builtin_registry_loads() {
 fn builtin_registry_ids_are_sorted() {
     let registry = builtin();
     let ids: Vec<_> = registry.rules().iter().map(CompiledRule::id).collect();
-    assert_eq!(ids, ["add_int", "div_exact", "mul_int", "pow_int", "sqrt_perfect_square", "sub_int", "add_fractions_common_denom", "div_fractions", "mul_fractions", "reduce_fraction", "expand_linear_parens", "move_var_left", "move_const_right", "linear_no_solution", "combine_linear_terms", "linear_identity", "divide_leading_coeff", "quad_standard_form"]);
+    assert_eq!(ids, ["add_int", "div_exact", "mul_int", "pow_int", "sqrt_perfect_square", "sub_int", "add_fractions_common_denom", "div_fractions", "mul_fractions", "reduce_fraction", "expand_linear_parens", "move_var_left", "move_const_right", "linear_no_solution", "combine_linear_terms", "linear_identity", "divide_leading_coeff", "quad_degenerate_linear", "quad_standard_form", "quad_discriminant", "quad_formula_two_real", "quad_formula_double_root", "quad_no_real_roots", "quad_factor_rational", "quad_zero_product"]);
 }
 
 #[test]
@@ -155,8 +155,9 @@ fn registry_orders_one_phase_and_method() {
         math_core::PhaseId::NormalizeStandardForm,
         math_core::MethodId::QuadraticFormula,
     );
-    assert_eq!(rules.len(), 1);
-    assert_eq!(rules[0].id(), "quad_standard_form");
+    assert_eq!(rules.len(), 2);
+    assert_eq!(rules[0].id(), "quad_degenerate_linear");
+    assert_eq!(rules[1].id(), "quad_standard_form");
 }
 
 #[test]

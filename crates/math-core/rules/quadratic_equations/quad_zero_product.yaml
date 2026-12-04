@@ -1,0 +1,43 @@
+id: quad_zero_product
+version: 1
+topic: quadratic_equations
+phase: zero_product_split
+methods: [quadratic_factoring]
+priority: 100
+# Splitting a zero product into linear factors is handled by the kernel phase;
+# each resulting root is independently substituted back into the original
+# equation by the verifier.
+kernel: zero_product_split
+require: []
+domain_add: []
+obligation:
+  kind: substitution
+explain_key: quad_zero_product
+explain_args: []
+tests:
+  positive:
+    - input: "{(x-2)*(x-3)=0}"
+      target: "x"
+      expected_after: "{x=2}"
+    - input: "{2*(x+2)*(x-frac({1},{2}))=0}"
+      target: "x"
+      expected_after: "{x=-2}"
+    - input: "{x*(x-4)=0}"
+      target: "x"
+      expected_after: "{x=0}"
+  negative:
+    - input: "{x^2-5x+6=0}"
+      target: "x"
+      reason: "the quadratic is expanded, not yet a zero product"
+    - input: "{(x-2)*(x-3)=1}"
+      target: "x"
+      reason: "the right side is not zero, so the product is not split"
+  domain_boundary:
+    - input: "{(x-2)*(x-2)=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "a repeated factor gives a double root"
+    - input: "{x^2=0}"
+      target: "x"
+      expected_applicable: false
+      reason: "a single squared factor is not an explicit zero product"

@@ -1,0 +1,39 @@
+id: quad_discriminant
+version: 1
+topic: quadratic_equations
+phase: compute_discriminant
+methods: [quadratic_formula]
+priority: 100
+# The discriminant is computed by the exact kernel behind this phase; the YAML
+# keeps the auditable contract, explanation key and co-located test matrix.
+kernel: compute_discriminant
+require: []
+domain_add: []
+obligation:
+  kind: substitution
+explain_key: quad_discriminant
+explain_args: []
+tests:
+  positive:
+    - input: "{x^2-2x-1=0}"
+      target: "x"
+      expected_after: "{x^2-2x-1=0}"
+    - input: "{2x^2-4x-1=0}"
+      target: "x"
+      expected_after: "{2x^2-4x-1=0}"
+  negative:
+    - input: "{x^2=5x-6}"
+      target: "x"
+      reason: "the equation is not yet in standard form"
+    - input: "{2x+3=7}"
+      target: "x"
+      reason: "a linear equation has no quadratic discriminant"
+  domain_boundary:
+    - input: "{x^2+1=0}"
+      target: "x"
+      expected_applicable: false
+      reason: "a negative discriminant has no real square root"
+    - input: "{x^2-2x+1=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "a zero discriminant is a valid boundary case"

@@ -1,0 +1,44 @@
+id: quad_degenerate_linear
+version: 1
+topic: quadratic_equations
+phase: normalize_standard_form
+methods: [quadratic_formula, quadratic_factoring]
+priority: 110
+match: "($a * $target ^ 2 + $b) + $c = 0"
+require:
+  - pred: is_zero
+    args: ["$a"]
+  - pred: contains_var
+    args: ["$b", "$target"]
+  - pred: is_constant
+    args: ["$c"]
+rewrite: "$b + $c = 0"
+domain_add: []
+obligation:
+  kind: eq_add_sub
+explain_key: quad_degenerate_linear
+explain_args: []
+tests:
+  positive:
+    - input: "{0*x^2+2x-4=0}"
+      target: "x"
+      expected_after: "{2x-4=0}"
+    - input: "{0*x^2+3x+6=0}"
+      target: "x"
+      expected_after: "{3x+6=0}"
+  negative:
+    - input: "{x^2+2x-4=0}"
+      target: "x"
+      reason: "the quadratic coefficient is nonzero"
+    - input: "{0*x^2+2y-4=0}"
+      target: "x"
+      reason: "the residual is not an equation in the target variable"
+  domain_boundary:
+    - input: "{0*x^2+0*x+0=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "the fully degenerate form reduces to 0 = 0"
+    - input: "{0*x^2+0*x-5=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "a zero linear coefficient still reduces to a constant equation"

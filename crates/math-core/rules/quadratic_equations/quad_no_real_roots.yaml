@@ -1,0 +1,41 @@
+id: quad_no_real_roots
+version: 1
+topic: quadratic_equations
+phase: apply_quadratic_formula
+methods: [quadratic_formula]
+priority: 100
+# A negative discriminant is certified by NoSolutionProof over the real base set.
+kernel: quadratic_no_real_roots
+require: []
+domain_add: []
+obligation:
+  kind: no_solution_proof
+explain_key: quad_no_real_roots
+explain_args: []
+tests:
+  positive:
+    - input: "{x^2+1=0}"
+      target: "x"
+      expected_after: "{x^2+1=0}"
+    - input: "{x^2+2x+5=0}"
+      target: "x"
+      expected_after: "{x^2+2x+5=0}"
+    - input: "{2x^2-2x+3=0}"
+      target: "x"
+      expected_after: "{2x^2-2x+3=0}"
+  negative:
+    - input: "{x^2-2x-1=0}"
+      target: "x"
+      reason: "the discriminant is positive and gives two real roots"
+    - input: "{x^2-4=0}"
+      target: "x"
+      reason: "the discriminant is a positive square"
+  domain_boundary:
+    - input: "{x^2=0}"
+      target: "x"
+      expected_applicable: false
+      reason: "a zero discriminant has a real double root"
+    - input: "{x^2-2x+1=0}"
+      target: "x"
+      expected_applicable: false
+      reason: "the discriminant is exactly zero, not negative"

@@ -1,0 +1,43 @@
+id: quad_formula_two_real
+version: 1
+topic: quadratic_equations
+phase: apply_quadratic_formula
+methods: [quadratic_formula]
+priority: 120
+# Exact Q(sqrt(d)) roots are produced by the formula kernel; this rule declares
+# the two-distinct-real-root branch and its verification contract.
+kernel: quadratic_formula_two_real
+require: []
+domain_add: []
+obligation:
+  kind: root_isolation
+  degree: "2"
+explain_key: quad_formula_two_real
+explain_args: []
+tests:
+  positive:
+    - input: "{x^2-2x-1=0}"
+      target: "x"
+      expected_after: "{x=1-sqrt(2)}"
+    - input: "{x^2-x-1=0}"
+      target: "x"
+      expected_after: "{x=frac({1-sqrt(5)},{2})}"
+    - input: "{2x^2-4x-1=0}"
+      target: "x"
+      expected_after: "{x=1-frac({sqrt(6)},{2})}"
+  negative:
+    - input: "{x^2+1=0}"
+      target: "x"
+      reason: "the discriminant is negative, so there are no real roots"
+    - input: "{x^2-5x+6=0}"
+      target: "x"
+      reason: "the roots are rational and belong to the factoring method"
+  domain_boundary:
+    - input: "{x^2-2x+1=0}"
+      target: "x"
+      expected_applicable: false
+      reason: "a zero discriminant is a double-root boundary case"
+    - input: "{x^2-4=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "two distinct real roots are still two distinct real roots"

@@ -14,7 +14,10 @@ const BUILTIN_SOURCES: &[&str] = &[
     include_str!("../../rules/arithmetic/add_fractions_common_denom.yaml"), include_str!("../../rules/arithmetic/add_int.yaml"), include_str!("../../rules/arithmetic/div_exact.yaml"), include_str!("../../rules/arithmetic/div_fractions.yaml"), include_str!("../../rules/arithmetic/mul_fractions.yaml"),
     include_str!("../../rules/arithmetic/mul_int.yaml"), include_str!("../../rules/arithmetic/pow_int.yaml"), include_str!("../../rules/arithmetic/reduce_fraction.yaml"), include_str!("../../rules/arithmetic/sqrt_perfect_square.yaml"), include_str!("../../rules/arithmetic/sub_int.yaml"),
     include_str!("../../rules/linear_equations/combine_linear_terms.yaml"), include_str!("../../rules/linear_equations/divide_leading_coeff.yaml"), include_str!("../../rules/linear_equations/expand_linear_parens.yaml"), include_str!("../../rules/linear_equations/linear_identity.yaml"),
-    include_str!("../../rules/linear_equations/linear_no_solution.yaml"), include_str!("../../rules/linear_equations/move_const_right.yaml"), include_str!("../../rules/linear_equations/move_var_left.yaml"), include_str!("../../rules/quadratic_equations/quad_standard_form.yaml"),
+    include_str!("../../rules/linear_equations/linear_no_solution.yaml"), include_str!("../../rules/linear_equations/move_const_right.yaml"), include_str!("../../rules/linear_equations/move_var_left.yaml"),
+    include_str!("../../rules/quadratic_equations/quad_degenerate_linear.yaml"), include_str!("../../rules/quadratic_equations/quad_discriminant.yaml"), include_str!("../../rules/quadratic_equations/quad_factor_rational.yaml"),
+    include_str!("../../rules/quadratic_equations/quad_formula_double_root.yaml"), include_str!("../../rules/quadratic_equations/quad_formula_two_real.yaml"), include_str!("../../rules/quadratic_equations/quad_no_real_roots.yaml"),
+    include_str!("../../rules/quadratic_equations/quad_standard_form.yaml"), include_str!("../../rules/quadratic_equations/quad_zero_product.yaml"),
 ];
 
 /// Deterministic ordered collection of compiled rules.

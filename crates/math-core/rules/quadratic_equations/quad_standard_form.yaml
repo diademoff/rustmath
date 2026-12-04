@@ -8,8 +8,6 @@ match: "$lhs = $rhs"
 require:
   - pred: contains_var
     args: ["$lhs", "$target"]
-  - pred: contains_var
-    args: ["$rhs", "$target"]
   - pred: degree_eq
     args: ["$lhs", "$target", "2"]
 rewrite: "$lhs - $rhs = 0"
@@ -28,7 +26,7 @@ tests:
       target: "x"
       reason: "the left side is linear, not quadratic"
   domain_boundary:
-    - input: "{x^2+1=0}"
+    - input: "{x=5}"
       target: "x"
       expected_applicable: false
-      reason: "the right side is already free of the target variable"
+      reason: "the left side is linear, not quadratic"
