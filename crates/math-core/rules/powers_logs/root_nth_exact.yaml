@@ -1,0 +1,28 @@
+id: root_nth_exact
+version: 1
+topic: powers_and_logs
+phase: simplify_radicals
+methods: [powers_logs_standard]
+priority: 100
+kernel: powers_logs_simplify
+require: []
+domain_add: []
+obligation:
+  kind: expr_identity
+explain_key: powers_logs_nth_root
+explain_args: []
+tests:
+  positive:
+    - input: "{root({3},{27})}"
+      expected_after: "{3}"
+    - input: "{root({3},{-8})}"
+      expected_after: "{-2}"
+    - input: "{root2({16})}"
+      expected_after: "{4}"
+  negative:
+    - input: "{root({3},{2})}"
+      reason: "2 is not an exact cube"
+  domain_boundary:
+    - input: "{root({3},{0})}"
+      expected_applicable: true
+      reason: "the cube root of zero is exactly zero"

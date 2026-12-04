@@ -1,0 +1,33 @@
+id: poly_factor_rational_roots
+version: 1
+topic: polynomials
+phase: factor_polynomial
+methods: [poly_factoring]
+priority: 90
+kernel: poly_factor_rational_roots
+require: []
+domain_add: []
+obligation:
+  kind: expr_identity
+explain_key: poly_factor_rational_roots
+explain_args: []
+tests:
+  positive:
+    - input: "{x^2-5*x+6}"
+      target: "x"
+      expected_after: "{(x-2)*(x-3)}"
+    - input: "{x^3-6*x^2+11*x-6}"
+      target: "x"
+      expected_after: "{(x-1)*(x-2)*(x-3)}"
+    - input: "{x^2-9}"
+      target: "x"
+      expected_after: "{(x-3)*(x+3)}"
+  negative:
+    - input: "{x^2+1}"
+      target: "x"
+      reason: "the polynomial has no rational roots and is irreducible over Q"
+  domain_boundary:
+    - input: "{x^2-2*x+1}"
+      target: "x"
+      expected_applicable: true
+      reason: "a repeated rational root still produces a factorization"

@@ -1,0 +1,31 @@
+id: poly_diff_squares
+version: 1
+topic: polynomials
+phase: factor_polynomial
+methods: [poly_factoring]
+priority: 110
+match: "$a ^ 2 - $b ^ 2"
+rewrite: "($a - $b) * ($a + $b)"
+require: []
+domain_add: []
+obligation:
+  kind: expr_identity
+explain_key: poly_multiply_factors
+explain_args: []
+tests:
+  positive:
+    - input: "{x^2-y^2}"
+      target: "x"
+      expected_after: "{(x-y)*(x+y)}"
+    - input: "{x^2-2^2}"
+      target: "x"
+      expected_after: "{(x-2)*(x+2)}"
+  negative:
+    - input: "{x^2+y^2}"
+      target: "x"
+      reason: "a sum of squares is not a difference of squares"
+  domain_boundary:
+    - input: "{x^2-0^2}"
+      target: "x"
+      expected_applicable: true
+      reason: "the zero square is still a square"

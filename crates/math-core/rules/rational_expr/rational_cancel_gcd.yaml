@@ -1,0 +1,30 @@
+id: rational_cancel_gcd
+version: 1
+topic: rational_expressions
+phase: reduce_fractions
+methods: [rational_standard]
+priority: 100
+kernel: rational_cancel_gcd
+require: []
+domain_add: []
+obligation:
+  kind: expr_identity
+explain_key: rational_cancel_gcd
+explain_args: []
+tests:
+  positive:
+    - input: "{frac({x^2-1},{x-1})}"
+      target: "x"
+      expected_after: "{x+1}"
+    - input: "{frac({x^2-4},{x^2-x-2})}"
+      target: "x"
+      expected_after: "{frac({x+2},{x+1})}"
+  negative:
+    - input: "{frac({x+1},{x+2})}"
+      target: "x"
+      reason: "the numerator and denominator have no common polynomial factor"
+  domain_boundary:
+    - input: "{frac({(x-1)^2},{x-1})}"
+      target: "x"
+      expected_applicable: true
+      reason: "the common linear factor is cancelled even with multiplicity"

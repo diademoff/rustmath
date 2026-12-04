@@ -1,0 +1,33 @@
+id: log_product_to_sum
+version: 1
+topic: powers_and_logs
+phase: apply_log_rules
+methods: [powers_logs_standard]
+priority: 90
+match: "log($a * $b, $c)"
+rewrite: "log($a, $c) + log($b, $c)"
+require:
+  - pred: is_positive
+    args: ["$c"]
+domain_add: ["$a > 0", "$b > 0"]
+obligation:
+  kind: expr_identity
+explain_key: powers_logs_log_rules
+explain_args: []
+tests:
+  positive:
+    - input: "{log({x*y},{2})}"
+      target: "x"
+      expected_after: "{log({x},{2})+log({y},{2})}"
+    - input: "{log({3*y},{2})}"
+      target: "y"
+      expected_after: "{log({3},{2})+log({y},{2})}"
+  negative:
+    - input: "{log({x+y},{2})}"
+      target: "x"
+      reason: "a logarithm of a sum does not split into a sum of logarithms"
+  domain_boundary:
+    - input: "{log({x*y},{-2})}"
+      target: "x"
+      expected_applicable: false
+      reason: "a logarithm base must be positive"

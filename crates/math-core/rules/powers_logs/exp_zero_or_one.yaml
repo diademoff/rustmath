@@ -1,0 +1,25 @@
+id: exp_zero_or_one
+version: 1
+topic: powers_and_logs
+phase: simplify_radicals
+methods: [powers_logs_standard]
+priority: 90
+match: "e ^ 0"
+rewrite: "1"
+require: []
+domain_add: []
+obligation:
+  kind: expr_identity
+explain_key: powers_logs_exp_rules
+explain_args: []
+tests:
+  positive:
+    - input: "{\\e^0}"
+      expected_after: "{1}"
+  negative:
+    - input: "{2^0}"
+      reason: "the rule only folds the natural exponential"
+  domain_boundary:
+    - input: "{\\e^1}"
+      expected_applicable: false
+      reason: "the zero exponent is the only matching boundary"

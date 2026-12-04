@@ -19,6 +19,12 @@ const BUILTIN_SOURCES: &[&str] = &[
     include_str!("../../rules/quadratic_equations/quad_degenerate_linear.yaml"), include_str!("../../rules/quadratic_equations/quad_discriminant.yaml"), include_str!("../../rules/quadratic_equations/quad_factor_rational.yaml"),
     include_str!("../../rules/quadratic_equations/quad_formula_double_root.yaml"), include_str!("../../rules/quadratic_equations/quad_formula_two_real.yaml"), include_str!("../../rules/quadratic_equations/quad_no_real_roots.yaml"),
     include_str!("../../rules/quadratic_equations/quad_standard_form.yaml"), include_str!("../../rules/quadratic_equations/quad_zero_product.yaml"),
+    include_str!("../../rules/polynomials/poly_diff_squares.yaml"), include_str!("../../rules/polynomials/poly_expand.yaml"),
+    include_str!("../../rules/polynomials/poly_factor_common.yaml"), include_str!("../../rules/polynomials/poly_factor_rational_roots.yaml"),
+    include_str!("../../rules/powers_logs/abs_nonnegative_arg.yaml"), include_str!("../../rules/powers_logs/exp_zero_or_one.yaml"),
+    include_str!("../../rules/powers_logs/log_exact_power.yaml"), include_str!("../../rules/powers_logs/log_product_to_sum.yaml"),
+    include_str!("../../rules/powers_logs/pow_same_base_mul.yaml"), include_str!("../../rules/powers_logs/root_nth_exact.yaml"),
+    include_str!("../../rules/rational_expr/rational_cancel_gcd.yaml"), include_str!("../../rules/rational_expr/rational_combine_common_denom.yaml"),
 ];
 
 /// Deterministic ordered collection of compiled rules.

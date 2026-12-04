@@ -1,0 +1,30 @@
+id: poly_expand
+version: 1
+topic: polynomials
+phase: eval_exact_arith
+methods: [poly_standard]
+priority: 100
+kernel: poly_expand
+require: []
+domain_add: []
+obligation:
+  kind: expr_identity
+explain_key: poly_expand
+explain_args: []
+tests:
+  positive:
+    - input: "{((x+1)*(x+2))}"
+      target: "x"
+      expected_after: "{x^2+3*x+2}"
+    - input: "{2*(x+3)}"
+      target: "x"
+      expected_after: "{2*x+6}"
+  negative:
+    - input: "{frac({1},{x})}"
+      target: "x"
+      reason: "rational expressions are handled by the rational plan"
+  domain_boundary:
+    - input: "{x^2}"
+      target: "x"
+      expected_applicable: true
+      reason: "an already expanded polynomial is a no-op for the kernel"

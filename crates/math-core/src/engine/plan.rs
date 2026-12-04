@@ -7,7 +7,8 @@ use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 use crate::rules::{CompiledRule, ObligationKind, Pattern};
 
-use super::classifier::{self, Classification, ProblemKind, coefficient, num_error, rat_expr};
+use super::classifier::{Classification, ProblemKind};
+use super::poly_extract::{self, coefficient, num_error, rat_expr};
 
 /// Returns the candidate methods for one classification, in priority order.
 ///
@@ -35,6 +36,15 @@ pub(crate) fn candidate_methods(
                 Ok(vec![MethodId::QuadraticFormula])
             }
         }
+        ProblemKind::PolynomialExpr { var } => {
+            if poly_extract::has_nontrivial_factorization(&classification.problem, var)? {
+                Ok(vec![MethodId::PolyStandard, MethodId::PolyFactoring])
+            } else {
+                Ok(vec![MethodId::PolyStandard])
+            }
+        }
+        ProblemKind::RationalExpr { .. } => Ok(vec![MethodId::RationalStandard]),
+        ProblemKind::PowersLogsExpr => Ok(vec![MethodId::PowersLogsStandard]),
     }
 }
 
@@ -71,7 +81,30 @@ pub(crate) fn phases(method: MethodId) -> &'static [PhaseId] {
             PhaseId::SimplifyRadicals,
             PhaseId::VerifyAnswer,
         ],
-        // M2 methods are classified and planned in later M2 tasks.
+        MethodId::PolyStandard => &[
+            PhaseId::NormalizeExpr,
+            PhaseId::EvalExactArith,
+            PhaseId::FinalCanonical,
+        ],
+        MethodId::PolyFactoring => &[
+            PhaseId::NormalizeExpr,
+            PhaseId::FactorPolynomial,
+            PhaseId::FinalCanonical,
+        ],
+        MethodId::RationalStandard => &[
+            PhaseId::CollectDomain,
+            PhaseId::CombineFractions,
+            PhaseId::ReduceFractions,
+            PhaseId::FinalCanonical,
+        ],
+        MethodId::PowersLogsStandard => &[
+            PhaseId::CollectDomain,
+            PhaseId::NormalizeExpr,
+            PhaseId::SimplifyRadicals,
+            PhaseId::ApplyLogRules,
+            PhaseId::FinalCanonical,
+        ],
+        // Remaining M2 methods are classified and planned in later M2 tasks.
         _ => &[],
     }
 }
@@ -107,7 +140,7 @@ pub(crate) fn quadratic_coefficients(
     problem: &Expr,
     var: &SymbolId,
 ) -> Result<Option<(Rat, Rat, Rat)>, Unsupported> {
-    let Some(coefficients) = classifier::polynomial_coefficients(problem, var)? else {
+    let Some(coefficients) = poly_extract::polynomial_coefficients(problem, var)? else {
         return Ok(None);
     };
     if coefficients.keys().any(|degree| *degree > 2) {

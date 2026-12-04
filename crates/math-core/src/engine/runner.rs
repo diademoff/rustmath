@@ -133,7 +133,7 @@ impl State<'_> {
                     args: outcome.step.args,
                 };
                 let terminal = terminal || outcome.answer.is_some();
-                if self.try_commit(step, outcome.answer, terminal, &[])? {
+                if self.try_commit(step, outcome.answer, terminal, &outcome.guards)? {
                     return Ok(true);
                 }
             }
@@ -217,7 +217,7 @@ impl State<'_> {
             confidence: Confidence::Proved,
             args: outcome.step.args,
         };
-        self.try_commit(step, outcome.answer, terminal, &[])
+        self.try_commit(step, outcome.answer, terminal, &outcome.guards)
     }
 
     fn try_commit(

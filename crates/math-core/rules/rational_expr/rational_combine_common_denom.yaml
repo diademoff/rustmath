@@ -1,0 +1,30 @@
+id: rational_combine_common_denom
+version: 1
+topic: rational_expressions
+phase: combine_fractions
+methods: [rational_standard]
+priority: 100
+kernel: rational_together
+require: []
+domain_add: []
+obligation:
+  kind: expr_identity
+explain_key: rational_together
+explain_args: []
+tests:
+  positive:
+    - input: "{frac({1},{x})+frac({1},{x+1})}"
+      target: "x"
+      expected_after: "{frac({2*x+1},{x^2+x})}"
+    - input: "{frac({1},{x})+frac({2},{x})}"
+      target: "x"
+      expected_after: "{frac({3},{x})}"
+  negative:
+    - input: "{frac({1},{x})+frac({1},{y})}"
+      target: "x"
+      reason: "the second denominator is a parameter, not a polynomial in x"
+  domain_boundary:
+    - input: "{frac({1},{x})}"
+      target: "x"
+      expected_applicable: true
+      reason: "a single reciprocal is already a combined rational form"

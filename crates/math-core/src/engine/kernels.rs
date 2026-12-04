@@ -1,13 +1,13 @@
 //! Deterministic kernel hooks for algorithmic plan phases.
 
 use crate::ast::{
-    Answer, BaseSet, Completeness, Domain, Expr, MethodId, Obligation, PhaseId, RelOp, Root,
-    SymbolId, Unsupported,
+    Answer, BaseSet, Completeness, Constraint, Domain, Expr, MethodId, Obligation, PhaseId, RelOp,
+    Root, SymbolId, Unsupported,
 };
 use crate::canon::{canon, canon_expand};
 
-use super::classifier::{self, rat_expr};
 use super::plan;
+use super::poly_extract::{self, rat_expr};
 
 /// One candidate kernel rewrite.
 #[derive(Clone, Debug)]
@@ -22,6 +22,7 @@ pub(crate) struct KernelStep {
 pub(crate) struct KernelOutcome {
     pub(crate) step: KernelStep,
     pub(crate) answer: Option<Answer>,
+    pub(crate) guards: Vec<Constraint>,
 }
 
 /// Dispatches one plan phase to its kernel hook.
@@ -36,6 +37,12 @@ pub(crate) fn apply(
         PhaseId::NormalizeExpr => expression_step(current, canon(current)?),
         PhaseId::EvalExactArith => expression_step(current, canon_expand(current)?),
         PhaseId::ReduceFractions => expression_step(current, canon(current)?),
+        PhaseId::CollectDomain => collect_domain(current, method, target),
+        PhaseId::CombineFractions => combine_fractions(current, target),
+        PhaseId::FactorPolynomial => factor_polynomial(current, target),
+        PhaseId::SimplifyRadicals | PhaseId::ApplyLogRules => {
+            expression_step(current, canon(current)?)
+        }
         PhaseId::FinalCanonical => arithmetic_final(current),
         PhaseId::NormalizeSides => expression_step(current, normalize_equation(current)?),
         PhaseId::MoveVarsLeft | PhaseId::MoveConstsRight | PhaseId::CombineLikeTerms => {
@@ -62,6 +69,10 @@ pub(crate) fn apply_named(
         "quadratic_formula_two_real"
         | "quadratic_formula_double_root"
         | "quadratic_no_real_roots" => formula_named(name, method, current, problem, target),
+        "poly_expand" => expression_step(current, canon_expand(current)?),
+        "poly_factor_rational_roots" => factor_polynomial(current, target),
+        "rational_together" | "rational_cancel_gcd" => combine_fractions(current, target),
+        "powers_logs_simplify" => expression_step(current, canon(current)?),
         "compute_discriminant" | "zero_product_split" => Ok(None),
         _ => Err(Unsupported::OutOfScope("unknown_kernel")),
     }
@@ -109,6 +120,19 @@ fn outcome(
             args,
         },
         answer,
+        guards: Vec::new(),
+    }
+}
+
+fn guarded_outcome(after: Expr, guards: Vec<Constraint>, args: Vec<Expr>) -> KernelOutcome {
+    KernelOutcome {
+        step: KernelStep {
+            after,
+            obligation: Obligation::ExprIdentity,
+            args,
+        },
+        answer: None,
+        guards,
     }
 }
 
@@ -133,6 +157,63 @@ fn expression_step(current: &Expr, after: Expr) -> Result<Option<KernelOutcome>,
         Obligation::ExprIdentity
     };
     Ok(Some(outcome(after, obligation, None, Vec::new())))
+}
+
+fn collect_domain(
+    current: &Expr,
+    method: MethodId,
+    target: Option<&SymbolId>,
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    if method != MethodId::RationalStandard {
+        return Ok(None);
+    }
+    let Some(var) = target else {
+        return Ok(None);
+    };
+    let Some(rewrite) = poly_extract::rational_rewrite(current, var)? else {
+        return Ok(None);
+    };
+    if rewrite.guards.is_empty() {
+        return Ok(None);
+    }
+    Ok(Some(guarded_outcome(
+        current.clone(),
+        rewrite.guards,
+        Vec::new(),
+    )))
+}
+
+fn combine_fractions(
+    current: &Expr,
+    target: Option<&SymbolId>,
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    let Some(var) = target else {
+        return Ok(None);
+    };
+    let Some(rewrite) = poly_extract::rational_rewrite(current, var)? else {
+        return Ok(None);
+    };
+    if rewrite.after == *current && rewrite.guards.is_empty() {
+        return Ok(None);
+    }
+    Ok(Some(guarded_outcome(
+        rewrite.after,
+        rewrite.guards,
+        Vec::new(),
+    )))
+}
+
+fn factor_polynomial(
+    current: &Expr,
+    target: Option<&SymbolId>,
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    let Some(var) = target else {
+        return Ok(None);
+    };
+    let Some(after) = poly_extract::factored_expression(current, var)? else {
+        return Ok(None);
+    };
+    expression_step(current, after)
 }
 
 fn normalize_equation(current: &Expr) -> Result<Expr, Unsupported> {
@@ -172,19 +253,19 @@ fn divide_leading(
     let Some(var) = target else {
         return Ok(None);
     };
-    let Some(coefficients) = classifier::polynomial_coefficients(current, var)? else {
+    let Some(coefficients) = poly_extract::polynomial_coefficients(current, var)? else {
         return Ok(None);
     };
-    if classifier::coefficient(&coefficients, 1).is_zero()
+    if poly_extract::coefficient(&coefficients, 1).is_zero()
         || coefficients.keys().any(|degree| *degree > 1)
     {
         return Ok(None);
     }
-    let a = classifier::coefficient(&coefficients, 1);
-    let root = classifier::coefficient(&coefficients, 0)
+    let a = poly_extract::coefficient(&coefficients, 1);
+    let root = poly_extract::coefficient(&coefficients, 0)
         .neg_val()
         .checked_div(&a)
-        .map_err(classifier::num_error)?;
+        .map_err(poly_extract::num_error)?;
     let after = Expr::rel(RelOp::Eq, Expr::Symbol(var.clone()), rat_expr(&root));
     if after == *current {
         return Ok(None);
@@ -222,18 +303,21 @@ fn linear_final(
     let Some(var) = target else {
         return constant_final(problem, current);
     };
-    let Some(coefficients) = classifier::polynomial_coefficients(problem, var)? else {
+    let Some(coefficients) = poly_extract::polynomial_coefficients(problem, var)? else {
         return Ok(None);
     };
     if coefficients.keys().any(|degree| *degree > 1) {
         return Ok(None);
     }
-    let a = classifier::coefficient(&coefficients, 1);
-    let b = classifier::coefficient(&coefficients, 0);
+    let a = poly_extract::coefficient(&coefficients, 1);
+    let b = poly_extract::coefficient(&coefficients, 0);
     if a.is_zero() {
         return constant_final(problem, current);
     }
-    let root = b.neg_val().checked_div(&a).map_err(classifier::num_error)?;
+    let root = b
+        .neg_val()
+        .checked_div(&a)
+        .map_err(poly_extract::num_error)?;
     let root_expr = rat_expr(&root);
     let answer = Answer::RootSet {
         roots: vec![Root {
@@ -252,7 +336,7 @@ fn linear_final(
 }
 
 fn constant_final(problem: &Expr, current: &Expr) -> Result<Option<KernelOutcome>, Unsupported> {
-    let Some(residual) = equation_residual(problem) else {
+    let Some(residual) = poly_extract::equation_residual(problem) else {
         return Ok(None);
     };
     let expanded = canon_expand(&residual)?;
@@ -328,21 +412,11 @@ fn factor_quadratic(
     }
     let Some(root) = discriminant
         .checked_exact_sqrt()
-        .map_err(classifier::num_error)?
+        .map_err(poly_extract::num_error)?
     else {
         return Ok(None);
     };
     let roots = plan::rational_roots(&a, &b, &root)?;
     let product = plan::factored_product(var, &a, &roots);
     expression_step(current, Expr::rel(RelOp::Eq, product, Expr::int(0)))
-}
-
-fn equation_residual(problem: &Expr) -> Option<Expr> {
-    match problem {
-        Expr::Rel(RelOp::Eq, left, right) => Some(Expr::add(vec![
-            left.as_ref().clone(),
-            Expr::mul(vec![Expr::int(-1), right.as_ref().clone()]),
-        ])),
-        _ => None,
-    }
 }

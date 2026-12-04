@@ -1,0 +1,29 @@
+id: log_exact_power
+version: 1
+topic: powers_and_logs
+phase: apply_log_rules
+methods: [powers_logs_standard]
+priority: 100
+match: "log($a ^ $b, $a)"
+rewrite: "$b"
+require:
+  - pred: is_positive
+    args: ["$a"]
+domain_add: []
+obligation:
+  kind: expr_identity
+explain_key: powers_logs_exp_log
+explain_args: []
+tests:
+  positive:
+    - input: "{log({2^3},{2})}"
+      expected_after: "{3}"
+    - input: "{log({5^2},{5})}"
+      expected_after: "{2}"
+  negative:
+    - input: "{log({2^3},{3})}"
+      reason: "the logarithm base differs from the power base"
+  domain_boundary:
+    - input: "{log({2^3},{-2})}"
+      expected_applicable: false
+      reason: "logarithm bases must be positive"

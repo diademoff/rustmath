@@ -1,0 +1,28 @@
+id: pow_same_base_mul
+version: 1
+topic: powers_and_logs
+phase: simplify_radicals
+methods: [powers_logs_standard]
+priority: 100
+match: "$a ^ $b * $a ^ $c"
+rewrite: "$a ^ ($b + $c)"
+require: []
+domain_add: []
+obligation:
+  kind: expr_identity
+explain_key: powers_logs_simplify
+explain_args: []
+tests:
+  positive:
+    - input: "{2^3*2^4}"
+      expected_after: "{2^(3+4)}"
+    - input: "{x^3*x^4}"
+      target: "x"
+      expected_after: "{x^(3+4)}"
+  negative:
+    - input: "{2^3*3^4}"
+      reason: "the two powers have different bases"
+  domain_boundary:
+    - input: "{2^3*2^0}"
+      expected_applicable: true
+      reason: "a zero exponent is still a power of the same base"

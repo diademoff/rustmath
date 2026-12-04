@@ -1,0 +1,33 @@
+id: abs_nonnegative_arg
+version: 1
+topic: powers_and_logs
+phase: simplify_radicals
+methods: [powers_logs_standard]
+priority: 80
+match: "abs($a ^ $n)"
+rewrite: "$a ^ $n"
+require:
+  - pred: is_even_int
+    args: ["$n"]
+domain_add: []
+obligation:
+  kind: expr_identity
+explain_key: powers_logs_abs
+explain_args: []
+tests:
+  positive:
+    - input: "{abs({x^2})}"
+      target: "x"
+      expected_after: "{x^2}"
+    - input: "{abs({y^4})}"
+      target: "y"
+      expected_after: "{y^4}"
+  negative:
+    - input: "{abs({x^3})}"
+      target: "x"
+      reason: "an odd power can be negative"
+  domain_boundary:
+    - input: "{abs({x^0})}"
+      target: "x"
+      expected_applicable: true
+      reason: "the zeroth power is even and equal to one"

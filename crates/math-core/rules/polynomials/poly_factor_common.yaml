@@ -1,0 +1,31 @@
+id: poly_factor_common
+version: 1
+topic: polynomials
+phase: factor_polynomial
+methods: [poly_factoring]
+priority: 100
+match: "$a * $b + $a * $c"
+rewrite: "$a * ($b + $c)"
+require: []
+domain_add: []
+obligation:
+  kind: expr_identity
+explain_key: poly_collect_like_terms
+explain_args: []
+tests:
+  positive:
+    - input: "{x*y+x*z}"
+      target: "x"
+      expected_after: "{x*(y+z)}"
+    - input: "{2*x+2*y}"
+      target: "x"
+      expected_after: "{2*(x+y)}"
+  negative:
+    - input: "{x*y+u*z}"
+      target: "x"
+      reason: "the two products have no common factor"
+  domain_boundary:
+    - input: "{x*y+x*y}"
+      target: "x"
+      expected_applicable: true
+      reason: "repeated products still have the common factor x"
