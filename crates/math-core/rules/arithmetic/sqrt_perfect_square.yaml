@@ -1,0 +1,29 @@
+id: sqrt_perfect_square
+version: 1
+topic: arithmetic
+phase: eval_exact_arith
+methods: [arithmetic_standard]
+priority: 100
+match: "sqrt($a ^ 2)"
+require:
+  - pred: is_integer
+    args: ["$a"]
+rewrite: "abs($a)"
+domain_add: []
+obligation:
+  kind: expr_identity
+explain_key: sqrt_perfect
+explain_args: []
+tests:
+  positive:
+    - input: "{root2({3^2})}"
+      expected_after: "{abs({3})}"
+    - input: "{root2({5^2})}"
+      expected_after: "{abs({5})}"
+  negative:
+    - input: "{root2({x^2})}"
+      reason: "the base is symbolic, so its sign is not known"
+  domain_boundary:
+    - input: "{root2({0^2})}"
+      expected_applicable: true
+      reason: "zero is a perfect square and its root is zero"

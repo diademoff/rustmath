@@ -1,0 +1,31 @@
+id: mul_fractions
+version: 1
+topic: arithmetic
+phase: reduce_fractions
+methods: [arithmetic_standard]
+priority: 100
+match: "($a / $b) * ($c / $d)"
+require:
+  - pred: is_nonzero
+    args: ["$b"]
+  - pred: is_nonzero
+    args: ["$d"]
+rewrite: "($a * $c) / ($b * $d)"
+domain_add: ["$b != 0", "$d != 0"]
+obligation:
+  kind: expr_identity
+explain_key: frac_mul
+explain_args: []
+tests:
+  positive:
+    - input: "{frac({a},{3})*frac({b},{5})}"
+      expected_after: "{(a*b)/(3*5)}"
+    - input: "{frac({x},{2})*frac({y},{7})}"
+      expected_after: "{(x*y)/(2*7)}"
+  negative:
+    - input: "{frac({a},{3})/frac({b},{5})}"
+      reason: "the operator is division, not multiplication"
+  domain_boundary:
+    - input: "{frac({a},{0})*frac({b},{5})}"
+      expected_applicable: false
+      reason: "a zero denominator is not provably nonzero"

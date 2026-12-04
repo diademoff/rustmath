@@ -1,0 +1,29 @@
+id: pow_int
+version: 1
+topic: arithmetic
+phase: eval_exact_arith
+methods: [arithmetic_standard]
+priority: 100
+match: "$a ^ 1"
+require:
+  - pred: is_integer
+    args: ["$a"]
+rewrite: "$a"
+domain_add: []
+obligation:
+  kind: expr_identity
+explain_key: pow
+explain_args: []
+tests:
+  positive:
+    - input: "{9^1}"
+      expected_after: "{9}"
+    - input: "{21^1}"
+      expected_after: "{21}"
+  negative:
+    - input: "{9^2}"
+      reason: "the exponent is not one"
+  domain_boundary:
+    - input: "{x^1}"
+      expected_applicable: false
+      reason: "a symbolic base is not an integer literal"

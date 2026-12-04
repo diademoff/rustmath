@@ -1,0 +1,29 @@
+id: mul_int
+version: 1
+topic: arithmetic
+phase: eval_exact_arith
+methods: [arithmetic_standard]
+priority: 100
+match: "$a * 1"
+require:
+  - pred: is_integer
+    args: ["$a"]
+rewrite: "$a"
+domain_add: []
+obligation:
+  kind: expr_identity
+explain_key: mul
+explain_args: []
+tests:
+  positive:
+    - input: "{7*1}"
+      expected_after: "{7}"
+    - input: "{15*1}"
+      expected_after: "{15}"
+  negative:
+    - input: "{7*2}"
+      reason: "the second factor is not one"
+  domain_boundary:
+    - input: "{x*1}"
+      expected_applicable: false
+      reason: "a symbolic factor is not an integer literal"

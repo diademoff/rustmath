@@ -10,12 +10,15 @@ require: []
 domain_add: ["$p != 0"]
 obligation:
   kind: expr_identity
-explain_key: arith_reduce_fraction
+explain_key: frac_reduce
 explain_args: ["$p"]
 tests:
   positive:
     - input: "{frac({x},{x})}"
       target: "x"
+      expected_after: "{1}"
+    - input: "{frac({y},{y})}"
+      target: "y"
       expected_after: "{1}"
   negative:
     - input: "{frac({x},{y})}"

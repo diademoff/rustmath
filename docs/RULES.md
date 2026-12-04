@@ -69,16 +69,59 @@ structural equality. `Expr::Opaque` is never matched.
 | `degree_eq` | 3 | polynomial degree in the variable equals a `u8` literal |
 | `has_rational_roots` | 3 | discriminant `b^2 - 4ac` is a non-negative rational square |
 
-## Built-in spike rules
+## Built-in rules
+
+The registry embeds the arithmetic pack plus the two spike rules from later
+topics. Arithmetic rules use `phase: eval_exact_arith` for integer identities
+and `phase: reduce_fractions` for fraction rewrites.
+
+### Arithmetic and fractions (`rules/arithmetic/`)
+
+| Rule | Phase | Pattern | Rewrite | Domain guard |
+|---|---|---|---|---|
+| `add_int` | `eval_exact_arith` | `$a + 0` | `$a` | none |
+| `sub_int` | `eval_exact_arith` | `$a - 0` | `$a` | none |
+| `mul_int` | `eval_exact_arith` | `$a * 1` | `$a` | none |
+| `div_exact` | `eval_exact_arith` | `$a / 1` | `$a` | none |
+| `pow_int` | `eval_exact_arith` | `$a ^ 1` | `$a` | none |
+| `sqrt_perfect_square` | `eval_exact_arith` | `sqrt($a ^ 2)` | `abs($a)` | none |
+| `reduce_fraction` | `reduce_fractions` | `$p / $p` | `1` | `$p != 0` |
+| `add_fractions_common_denom` | `reduce_fractions` | `($a / $d) + ($b / $d)` | `($a + $b) / $d` | `$d != 0` |
+| `mul_fractions` | `reduce_fractions` | `($a / $b) * ($c / $d)` | `($a * $c) / ($b * $d)` | `$b != 0`, `$d != 0` |
+| `div_fractions` | `reduce_fractions` | `($a / $b) / ($c / $d)` | `($a * $d) / ($b * $c)` | `$b != 0`, `$c != 0`, `$d != 0` |
+
+Exact integer and surd evaluation (`2+3*4`, `2^3^2`, `sqrt(12) -> 2*sqrt(3)`,
+division by zero rejection) is performed by the arithmetic kernel phases and is
+independently re-checked by `verify`.
+
+### Other topics
 
 | Rule | Topic / phase | Pattern | Rewrite |
 |---|---|---|---|
-| `reduce_fraction` | arithmetic / reduce_fractions | `$p / $p` | `1`, with `domain_add: $p != 0` |
 | `move_const_right` | linear_equations / move_consts_right | `$lhs + $c = $rhs` | `$lhs = $rhs - $c` |
 | `quad_standard_form` | quadratic_equations / normalize_standard_form | `$lhs = $rhs` | `$lhs - $rhs = 0` |
 
+## Explanation keys and arities
+
+Every arithmetic rule maps to one `math-steps` explanation key. M1-12 must
+provide exactly these arities and `ARG1..ARGn` substitutions:
+
+| Rule | `explain_key` | `explain_args` | Arity |
+|---|---|---|---|
+| `add_int` | `add` | `[]` | 0 |
+| `sub_int` | `sub` | `[]` | 0 |
+| `mul_int` | `mul` | `[]` | 0 |
+| `div_exact` | `div` | `[]` | 0 |
+| `pow_int` | `pow` | `[]` | 0 |
+| `sqrt_perfect_square` | `sqrt_perfect` | `[]` | 0 |
+| `reduce_fraction` | `frac_reduce` | `["$p"]` | 1 |
+| `add_fractions_common_denom` | `frac_add_common` | `["$d"]` | 1 |
+| `mul_fractions` | `frac_mul` | `[]` | 0 |
+| `div_fractions` | `frac_div` | `[]` | 0 |
+
 Each rule ships positive, negative and domain-boundary matrices, executed by
-`crates/math-core/tests/rules_dsl.rs`.
+`crates/math-core/tests/rules_arithmetic.rs` (arithmetic pack) and
+`crates/math-core/tests/rules_dsl.rs` (spike rules).
 
 ## Test execution contract
 
@@ -86,3 +129,6 @@ The test matrices use the same basis as the planner: protocol input is parsed
 and converted to `Expr` (`parse_protocol` -> `to_expr`), one rule is applied
 before canonicalization, and results are compared structurally. Negative and
 boundary cases assert that no binding survives the rule's `require` predicates.
+Composite arithmetic expressions are additionally solved through `solve()` and
+audited with `verify()`; every accepted result must report
+`Confidence::Proved`.

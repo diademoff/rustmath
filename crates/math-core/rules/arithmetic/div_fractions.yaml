@@ -1,0 +1,31 @@
+id: div_fractions
+version: 1
+topic: arithmetic
+phase: reduce_fractions
+methods: [arithmetic_standard]
+priority: 100
+match: "($a / $b) / ($c / $d)"
+require:
+  - pred: is_nonzero
+    args: ["$b"]
+  - pred: is_nonzero
+    args: ["$d"]
+rewrite: "($a * $d) / ($b * $c)"
+domain_add: ["$b != 0", "$c != 0", "$d != 0"]
+obligation:
+  kind: expr_identity
+explain_key: frac_div
+explain_args: []
+tests:
+  positive:
+    - input: "{frac({a},{3})/frac({b},{5})}"
+      expected_after: "{(a*5)/(3*b)}"
+    - input: "{frac({x},{2})/frac({y},{7})}"
+      expected_after: "{(x*7)/(2*y)}"
+  negative:
+    - input: "{frac({a},{3})/frac({b},{x})}"
+      reason: "the divisor denominator is not provably nonzero"
+  domain_boundary:
+    - input: "{frac({a},{3})/frac({b},{0})}"
+      expected_applicable: false
+      reason: "a zero divisor denominator is not provably nonzero"

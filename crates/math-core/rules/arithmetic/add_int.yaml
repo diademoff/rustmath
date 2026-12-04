@@ -1,0 +1,29 @@
+id: add_int
+version: 1
+topic: arithmetic
+phase: eval_exact_arith
+methods: [arithmetic_standard]
+priority: 100
+match: "$a + 0"
+require:
+  - pred: is_integer
+    args: ["$a"]
+rewrite: "$a"
+domain_add: []
+obligation:
+  kind: expr_identity
+explain_key: add
+explain_args: []
+tests:
+  positive:
+    - input: "{2+0}"
+      expected_after: "{2}"
+    - input: "{12+0}"
+      expected_after: "{12}"
+  negative:
+    - input: "{2+3}"
+      reason: "the second addend is not zero"
+  domain_boundary:
+    - input: "{x+0}"
+      expected_applicable: false
+      reason: "a symbolic addend is not an integer literal"

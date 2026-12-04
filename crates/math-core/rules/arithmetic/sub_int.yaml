@@ -1,0 +1,29 @@
+id: sub_int
+version: 1
+topic: arithmetic
+phase: eval_exact_arith
+methods: [arithmetic_standard]
+priority: 100
+match: "$a - 0"
+require:
+  - pred: is_integer
+    args: ["$a"]
+rewrite: "$a"
+domain_add: []
+obligation:
+  kind: expr_identity
+explain_key: sub
+explain_args: []
+tests:
+  positive:
+    - input: "{5-0}"
+      expected_after: "{5}"
+    - input: "{9-0}"
+      expected_after: "{9}"
+  negative:
+    - input: "{5-3}"
+      reason: "the subtrahend is not zero"
+  domain_boundary:
+    - input: "{x-0}"
+      expected_applicable: false
+      reason: "a symbolic minuend is not an integer literal"

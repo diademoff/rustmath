@@ -1,7 +1,4 @@
-//! Compile-time embedded rule registry and referential validation.
-//!
-//! Every YAML file is embedded with `include_str!` in explicit lexicographic
-//! order: there is no `build.rs` and no runtime filesystem access.
+//! Compile-time embedded rule registry with explicit lexicographic `include_str!` order.
 
 use std::collections::BTreeSet;
 
@@ -12,10 +9,14 @@ use super::pattern::Pattern;
 use super::schema::{CompiledRule, ObligationKind, RuleSpec};
 
 /// Built-in rule sources, lexicographically sorted by path.
+#[rustfmt::skip]
 const BUILTIN_SOURCES: &[&str] = &[
-    include_str!("../../rules/arithmetic/reduce_fraction.yaml"),
-    include_str!("../../rules/linear_equations/move_const_right.yaml"),
-    include_str!("../../rules/quadratic_equations/quad_standard_form.yaml"),
+    include_str!("../../rules/arithmetic/add_fractions_common_denom.yaml"), include_str!("../../rules/arithmetic/add_int.yaml"),
+    include_str!("../../rules/arithmetic/div_exact.yaml"), include_str!("../../rules/arithmetic/div_fractions.yaml"),
+    include_str!("../../rules/arithmetic/mul_fractions.yaml"), include_str!("../../rules/arithmetic/mul_int.yaml"),
+    include_str!("../../rules/arithmetic/pow_int.yaml"), include_str!("../../rules/arithmetic/reduce_fraction.yaml"),
+    include_str!("../../rules/arithmetic/sqrt_perfect_square.yaml"), include_str!("../../rules/arithmetic/sub_int.yaml"),
+    include_str!("../../rules/linear_equations/move_const_right.yaml"), include_str!("../../rules/quadratic_equations/quad_standard_form.yaml"),
 ];
 
 /// Deterministic ordered collection of compiled rules.

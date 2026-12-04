@@ -1,0 +1,26 @@
+id: div_exact
+version: 1
+topic: arithmetic
+phase: eval_exact_arith
+methods: [arithmetic_standard]
+priority: 100
+match: "$a / 1"
+rewrite: "$a"
+domain_add: []
+obligation:
+  kind: expr_identity
+explain_key: div
+explain_args: []
+tests:
+  positive:
+    - input: "{x/1}"
+      expected_after: "{x}"
+    - input: "{y/1}"
+      expected_after: "{y}"
+  negative:
+    - input: "{x/2}"
+      reason: "the divisor is not one"
+  domain_boundary:
+    - input: "{x/0}"
+      expected_applicable: false
+      reason: "the pattern only matches an exact divisor of one"
