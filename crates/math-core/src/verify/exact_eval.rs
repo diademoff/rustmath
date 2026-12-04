@@ -114,6 +114,14 @@ fn log_reduction(args: &[Expr]) -> Option<Expr> {
     let [argument, base] = args else {
         return None;
     };
+    let argument_value = constant_expr_value(argument)?;
+    let base_value = constant_expr_value(base)?;
+    if argument_value.sign_real().ok() != Some(core::cmp::Ordering::Greater)
+        || base_value.sign_real().ok() != Some(core::cmp::Ordering::Greater)
+        || base_value == eval::one_surd()
+    {
+        return None;
+    }
     if let Expr::Pow(power_base, exponent) = argument
         && power_base.as_ref() == base
     {
@@ -155,6 +163,11 @@ pub(crate) fn constant_positive_non_one(expr: &Expr) -> bool {
     constant_expr_value(expr).is_some_and(|value| {
         value.sign_real().ok() == Some(core::cmp::Ordering::Greater) && value != eval::one_surd()
     })
+}
+
+/// Returns true when `base` is a valid exponential base.
+pub(crate) fn valid_exp_base(base: &Expr) -> bool {
+    matches!(base, Expr::Const(MathConst::E)) || constant_positive_non_one(base)
 }
 
 /// Evaluates an expression at `point` substituted for `var`.
@@ -220,12 +233,14 @@ fn fold_product(items: &[Expr], values: &Values, depth: usize) -> Option<QuadSur
 
 fn eval_power(base: &Expr, exponent: &Expr, values: &Values, depth: usize) -> Option<QuadSurd> {
     let value = eval_depth(base, values, depth)?;
-    if let Some(power) = as_int(exponent).and_then(Int::to_i64) {
-        let power = i32::try_from(power).ok()?;
-        return integer_power(&value, power);
+    let power = match as_rat(exponent) {
+        Some(power) => power,
+        None => rational_value(&eval_depth(exponent, values, depth)?)?,
+    };
+    if power.is_integer() {
+        return integer_power(&value, i32::try_from(power.numer().to_i64()?).ok()?);
     }
-    let power = as_rat(exponent)?;
-    if power.denom() != Int::from_i64(2) || !power.is_integer() {
+    if power.denom() != Int::from_i64(2) {
         return None;
     }
     let root = rational_eval::sqrt_value(&value)?;
@@ -259,7 +274,10 @@ fn eval_function(
             rational_eval::nth_root_value(&radicand, degree)
         }
         FuncKind::Ln => ln_value(&eval_depth(args.first()?, values, depth)?),
-        FuncKind::Log10 => ln_value(&eval_depth(args.first()?, values, depth)?),
+        FuncKind::Log10 => exact_log(
+            &eval_depth(args.first()?, values, depth)?,
+            &QuadSurd::from_rat(&Rat::from_i64(10)),
+        ),
         FuncKind::Log if args.len() == 2 => {
             let argument = eval_depth(&args[0], values, depth)?;
             let base = eval_depth(&args[1], values, depth)?;
@@ -281,6 +299,12 @@ fn ln_value(value: &QuadSurd) -> Option<QuadSurd> {
 }
 
 pub(crate) fn log_value(argument: &QuadSurd, base: &QuadSurd) -> Option<QuadSurd> {
+    let base_ok =
+        base.sign_real().ok() == Some(core::cmp::Ordering::Greater) && base != &eval::one_surd();
+    let argument_ok = argument.sign_real().ok() == Some(core::cmp::Ordering::Greater);
+    if !base_ok || !argument_ok {
+        return None;
+    }
     if argument == &QuadSurd::from_rat(&Rat::one()) {
         return Some(QuadSurd::from_rat(&Rat::zero()));
     }

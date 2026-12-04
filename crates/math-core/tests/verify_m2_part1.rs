@@ -13,6 +13,8 @@ mod filter;
 mod ineq;
 #[path = "verify_m2_part1/injective.rs"]
 mod injective;
+#[path = "verify_m2_part1/soundness.rs"]
+mod soundness;
 #[path = "verify_m2_part1/support.rs"]
 mod support;
 
@@ -116,6 +118,36 @@ fn domain_rejects_log_base_one() {
     let expr = eq(log(x(), i(1)), i(0));
     let failure = identity_step(expr, &d_with(vec![positive(x())])).unwrap();
     assert!(matches!(failure, VerifyFailure::MissingDomainGuard(_)));
+}
+
+// ---- Integer base set and symbolic root degree -------------------------
+
+#[test]
+fn domain_integer_requires_sqrt_guard() {
+    let expr = eq(sqrt(x()), i(0));
+    let mut domain = d0();
+    domain.base_set = BaseSet::Integer;
+    assert_eq!(
+        identity_step(expr, &domain),
+        Some(VerifyFailure::MissingDomainGuard(non_negative(x())))
+    );
+}
+
+#[test]
+fn domain_integer_accepts_sqrt_guard() {
+    let expr = eq(sqrt(x()), i(0));
+    let mut domain = d_with(vec![non_negative(x())]);
+    domain.base_set = BaseSet::Integer;
+    assert_eq!(identity_step(expr, &domain), None);
+}
+
+#[test]
+fn domain_symbolic_root_degree_requires_guard() {
+    let expr = eq(Expr::root(s("n"), x()), i(0));
+    assert_eq!(
+        identity_step(expr, &d0()),
+        Some(VerifyFailure::MissingDomainGuard(non_negative(x())))
+    );
 }
 
 // ---- Independent Sturm counter -----------------------------------------

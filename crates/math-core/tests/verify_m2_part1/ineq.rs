@@ -186,7 +186,11 @@ fn surd_inequality() -> Expr {
         i(0),
     )
 }
-fn sign_proof(problem: &Expr, domain: &Domain, answer: &Answer) -> Option<VerifyFailure> {
+pub(crate) fn sign_proof(
+    problem: &Expr,
+    domain: &Domain,
+    answer: &Answer,
+) -> Option<VerifyFailure> {
     check(
         problem,
         domain,

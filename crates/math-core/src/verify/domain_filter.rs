@@ -2,12 +2,16 @@
 
 use crate::ast::{Answer, Expr, FuncKind, InjectiveKind, RelOp, Step, SymbolId, VerifyFailure};
 use crate::canon::surd::QuadSurd;
+use crate::num::Int;
 
+use super::filter_cert::{
+    abs_reduction, completeness_failure, matches_expected, provably_non_negative,
+};
 use super::obligations::VerificationContext;
 use super::solution::difference_expr;
 use super::{domain_check, eval, exact_eval, interval_scan, rational_eval};
 
-fn rel_parts(expr: &Expr) -> Option<(RelOp, &Expr, &Expr)> {
+pub(crate) fn rel_parts(expr: &Expr) -> Option<(RelOp, &Expr, &Expr)> {
     match expr {
         Expr::Rel(op, left, right) => Some((*op, left, right)),
         _ => None,
@@ -19,14 +23,9 @@ fn after_is(step: &Expr, expected_left: &Expr, expected_right: &Expr) -> bool {
         if eval::equivalent(left, expected_left) && eval::equivalent(right, expected_right))
 }
 
-fn valid_exp_base(base: &Expr) -> bool {
-    matches!(base, Expr::Const(crate::ast::MathConst::E))
-        || exact_eval::constant_positive_non_one(base)
-}
-
 /// Certifies a forward implication `before => after`.
 pub(crate) fn check_implication_step(
-    _ctx: &VerificationContext<'_>,
+    ctx: &VerificationContext<'_>,
     step: &Step,
 ) -> Option<VerifyFailure> {
     let Some((before_op, before_left, before_right)) = rel_parts(&step.before) else {
@@ -39,6 +38,7 @@ pub(crate) fn check_implication_step(
         implication_equation(before_left, before_right, after_left, after_right)
     } else {
         implication_inequality(
+            ctx,
             before_op,
             before_left,
             before_right,
@@ -74,6 +74,7 @@ fn implication_equation(l1: &Expr, r1: &Expr, l2: &Expr, r2: &Expr) -> bool {
 }
 
 fn implication_inequality(
+    ctx: &VerificationContext<'_>,
     before_op: RelOp,
     l1: &Expr,
     r1: &Expr,
@@ -82,6 +83,9 @@ fn implication_inequality(
     r2: &Expr,
 ) -> bool {
     if before_op == RelOp::Eq || after_op != before_op {
+        return false;
+    }
+    if !matches!(before_op, RelOp::Lt | RelOp::Le) && !provably_non_negative(ctx, r1) {
         return false;
     }
     let Some(argument) = sqrt_argument(l1) else {
@@ -98,10 +102,6 @@ fn sqrt_reduction(sqrt_side: &Expr, other: &Expr, target: &Expr) -> bool {
     matches_expected(target, &expected)
 }
 
-fn matches_expected(target: &Expr, expected: &Expr) -> bool {
-    eval::eval_diff_is_zero(target, expected)
-}
-
 fn require(condition: bool) -> Option<VerifyFailure> {
     (!condition).then_some(VerifyFailure::NonZeroResidual)
 }
@@ -111,26 +111,6 @@ fn sqrt_argument(expr: &Expr) -> Option<&Expr> {
         Expr::Func(FuncKind::Sqrt, args) => args.first(),
         _ => None,
     }
-}
-
-fn abs_reduction(left: &Expr, right: &Expr, target: &Expr) -> bool {
-    let Expr::Func(FuncKind::Abs, args) = left else {
-        return false;
-    };
-    let Some(inner) = args.first() else {
-        return false;
-    };
-    let other = match right {
-        Expr::Func(FuncKind::Abs, args) => args.first().unwrap_or(inner),
-        _ => right,
-    };
-    let difference = Expr::add(vec![
-        inner.clone(),
-        Expr::mul(vec![Expr::int(-1), other.clone()]),
-    ]);
-    let sum = Expr::add(vec![inner.clone(), other.clone()]);
-    let expected = difference_expr(&Expr::mul(vec![difference, sum]), &Expr::int(0));
-    matches_expected(target, &expected)
 }
 
 /// Certifies an injective rewrite.
@@ -158,7 +138,7 @@ fn exp_same_base(step: &crate::ast::Step) -> Option<VerifyFailure> {
     if !eval::equivalent(base, other) {
         return Some(VerifyFailure::NonZeroResidual);
     }
-    if !valid_exp_base(base) {
+    if !exact_eval::valid_exp_base(base) {
         return Some(VerifyFailure::FactorNotProvablyNonZero(
             base.as_ref().clone(),
         ));
@@ -173,7 +153,7 @@ fn exp_take_log(ctx: &VerificationContext<'_>, step: &crate::ast::Step) -> Optio
     let Expr::Pow(base, exponent) = left else {
         return Some(VerifyFailure::NonZeroResidual);
     };
-    if !valid_exp_base(base) {
+    if !exact_eval::valid_exp_base(base) {
         return Some(VerifyFailure::FactorNotProvablyNonZero(
             base.as_ref().clone(),
         ));
@@ -187,11 +167,19 @@ fn exp_take_log(ctx: &VerificationContext<'_>, step: &crate::ast::Step) -> Optio
     if !eval::equivalent(after_left, exponent) {
         return Some(VerifyFailure::NonZeroResidual);
     }
-    let candidates = [
-        Expr::log(right.clone(), base.as_ref().clone()),
-        Expr::ln(right.clone()),
-        Expr::log10(right.clone()),
-    ];
+    let candidates: Vec<Expr> = if matches!(base.as_ref(), Expr::Const(crate::ast::MathConst::E)) {
+        vec![
+            Expr::ln(right.clone()),
+            Expr::log(right.clone(), base.as_ref().clone()),
+        ]
+    } else if matches!(base.as_ref(), Expr::Int(value) if *value == Int::from_u64(10)) {
+        vec![
+            Expr::log10(right.clone()),
+            Expr::log(right.clone(), base.as_ref().clone()),
+        ]
+    } else {
+        vec![Expr::log(right.clone(), base.as_ref().clone())]
+    };
     if candidates
         .iter()
         .any(|candidate| eval::equivalent(after_right, candidate))
@@ -280,12 +268,19 @@ fn odd_root(step: &crate::ast::Step) -> Option<VerifyFailure> {
 /// Certifies that kept roots are valid and discarded candidates are not.
 pub(crate) fn check_domain_filter(
     ctx: &VerificationContext<'_>,
-    _step: &Step,
+    step: &Step,
     discarded: &[Expr],
 ) -> Option<VerifyFailure> {
-    let Some(Answer::RootSet { roots, .. }) = ctx.answer else {
+    let Some(Answer::RootSet {
+        roots,
+        completeness,
+    }) = ctx.answer
+    else {
         return Some(VerifyFailure::NonZeroResidual);
     };
+    if roots.is_empty() {
+        return Some(VerifyFailure::NoSolutionUnproved);
+    }
     let Some(var) = super::obligations::target_symbol(ctx, ctx.original_problem) else {
         return Some(VerifyFailure::NonZeroResidual);
     };
@@ -299,7 +294,7 @@ pub(crate) fn check_domain_filter(
             return Some(VerifyFailure::ValidRootDiscarded(candidate.clone()));
         }
     }
-    None
+    completeness_failure(ctx, step, &var, roots, discarded, *completeness)
 }
 
 fn candidate_is_valid(ctx: &VerificationContext<'_>, var: &SymbolId, candidate: &Expr) -> bool {

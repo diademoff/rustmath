@@ -71,12 +71,10 @@ pub(crate) fn equivalent(left: &Expr, right: &Expr) -> bool {
         return true;
     }
     match (left, right) {
-        (Expr::Rel(RelOp::Eq, l1, r1), Expr::Rel(RelOp::Eq, l2, r2)) => {
-            matches!(
-                (difference(l1, r1), difference(l2, r2)),
-                (Ok(Some(a)), Ok(Some(b))) if sub_poly(&a, &b).is_ok_and(|diff| diff.is_empty())
-            )
-        }
+        (Expr::Rel(RelOp::Eq, l1, r1), Expr::Rel(RelOp::Eq, l2, r2)) => eval_diff_is_zero(
+            &super::solution::difference_expr(l1, r1),
+            &super::solution::difference_expr(l2, r2),
+        ),
         _ => eval_diff_is_zero(left, right),
     }
 }
@@ -90,11 +88,6 @@ pub(crate) fn constant_value(expr: &Expr) -> Option<QuadSurd> {
 /// Evaluates the original equation at `point` substituted for `var`.
 pub(crate) fn residual_at(problem: &Expr, var: &SymbolId, point: &Expr) -> Option<QuadSurd> {
     super::exact_eval::residual_at(problem, var, point)
-}
-
-/// Evaluates an arbitrary expression at `point` substituted for `var`.
-pub(crate) fn eval_expr_at(expr: &Expr, var: &SymbolId, point: &QuadSurd) -> Option<QuadSurd> {
-    super::exact_eval::eval_at_point(expr, var, point)
 }
 
 fn build(expr: &Expr, depth: usize) -> Result<Option<Polynomial>, Unsupported> {

@@ -179,22 +179,28 @@ pub(crate) fn vieta_totals(roots: &[Root]) -> Option<(QuadSurd, QuadSurd)> {
 }
 
 pub(crate) fn check_no_solution(ctx: &VerificationContext<'_>) -> Option<VerifyFailure> {
-    if interval_scan::proves_empty_solution_set(ctx) {
-        return None;
-    }
-    let Some(poly) = eval::equation_residual(ctx.original_problem).ok().flatten() else {
-        return Some(VerifyFailure::NoSolutionUnproved);
-    };
-    if let Some(value) = eval::constant_of(&poly) {
+    let residual = eval::equation_residual(ctx.original_problem).ok().flatten();
+    if let Some(value) = residual.as_ref().and_then(eval::constant_of) {
         return if value.is_zero() {
             Some(VerifyFailure::NoSolutionUnproved)
         } else {
             None
         };
     }
+    if let Some(Answer::NoSolution { base_set }) = ctx.answer
+        && *base_set != ctx.active_domain.base_set
+    {
+        return Some(VerifyFailure::NoSolutionUnproved);
+    }
     if ctx.active_domain.base_set != BaseSet::Real {
         return Some(VerifyFailure::NoSolutionUnproved);
     }
+    if interval_scan::proves_empty_solution_set(ctx) {
+        return None;
+    }
+    let Some(poly) = residual else {
+        return Some(VerifyFailure::NoSolutionUnproved);
+    };
     let Some(var) = target_symbol(ctx, ctx.original_problem) else {
         return Some(VerifyFailure::NoSolutionUnproved);
     };

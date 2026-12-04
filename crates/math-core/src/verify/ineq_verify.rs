@@ -9,12 +9,12 @@ use crate::ast::{
 use crate::canon::interval::cmp_endpoint;
 use crate::canon::surd::QuadSurd;
 use crate::num::Int;
-use crate::poly::unipoly::UniPoly;
 
+use super::ineq_shapes::{add_roots, root_complete, shape_boundaries};
 use super::interval_scan::rel_parts;
 use super::obligations::VerificationContext;
 use super::solution::difference_expr;
-use super::{eval, exact_eval, interval_scan, rational_eval, sturm};
+use super::{eval, exact_eval, interval_scan};
 
 fn flip(op: RelOp) -> RelOp {
     match op {
@@ -123,6 +123,12 @@ pub(crate) fn check_interval_sign_proof(
     if intervals.is_empty() || validate_intervals(intervals).is_none() {
         return Some(VerifyFailure::IntervalSignMismatch);
     }
+    let Some(expected_var) = super::obligations::target_symbol(ctx, ctx.original_problem) else {
+        return Some(VerifyFailure::IntervalSignMismatch);
+    };
+    if var != &expected_var {
+        return Some(VerifyFailure::IntervalSignMismatch);
+    }
     let Some((op, _, _)) = rel_parts(ctx.original_problem) else {
         return Some(VerifyFailure::IntervalSignMismatch);
     };
@@ -130,9 +136,11 @@ pub(crate) fn check_interval_sign_proof(
         return Some(VerifyFailure::IntervalSignMismatch);
     }
     let mut critical = endpoints(intervals);
+    shape_boundaries(ctx.original_problem, var, &mut critical);
     derived_boundaries(ctx.original_problem, var, &mut critical);
-    critical.sort_by(interval_scan::compare_surds);
-    critical.dedup();
+    let Some(critical) = interval_scan::sorted_critical(critical) else {
+        return Some(VerifyFailure::IntervalSignMismatch);
+    };
     if !root_complete(ctx.original_problem, var, &critical) {
         return Some(VerifyFailure::IntervalSignMismatch);
     }
@@ -243,44 +251,6 @@ fn boundary_function(kind: &FuncKind, args: &[Expr], var: &SymbolId, out: &mut V
             }
         }
     }
-}
-
-fn add_roots(expr: &Expr, var: &SymbolId, out: &mut Vec<QuadSurd>) {
-    let Some(poly) = UniPoly::from_expr(expr, var).ok().flatten() else {
-        return;
-    };
-    if let Some(roots) = interval_scan::roots_of(&poly) {
-        out.extend(roots);
-    }
-}
-
-fn root_complete(problem: &Expr, var: &SymbolId, critical: &[QuadSurd]) -> bool {
-    let Some((op, left, right)) = rel_parts(problem) else {
-        return false;
-    };
-    if op == RelOp::Eq {
-        return false;
-    }
-    let Some((numer, denom)) = rational_eval::univariate_fraction(left, right, var) else {
-        return true;
-    };
-    for poly in [&numer, &denom] {
-        let Ok(count) = sturm::real_root_count(poly) else {
-            return false;
-        };
-        let matched = critical
-            .iter()
-            .filter(|point| poly_zero_at(poly, point))
-            .count();
-        if count != matched {
-            return false;
-        }
-    }
-    true
-}
-
-fn poly_zero_at(poly: &UniPoly, point: &QuadSurd) -> bool {
-    poly.eval_surd(point).is_ok_and(|value| value.is_zero())
 }
 
 fn critical_points_match(

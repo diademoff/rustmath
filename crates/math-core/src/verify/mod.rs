@@ -8,6 +8,8 @@ mod domain_check;
 mod domain_filter;
 mod eval;
 mod exact_eval;
+mod filter_cert;
+mod ineq_shapes;
 mod ineq_verify;
 mod interval_scan;
 mod obligations;

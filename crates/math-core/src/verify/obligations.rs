@@ -185,31 +185,13 @@ fn check_roots(
         let Some(root_val) = eval::constant_value(&root.expr) else {
             return Some(VerifyFailure::InvalidRoot(root.expr.clone()));
         };
-        if let Some(constraint) = violated_constraint(ctx.active_domain, var, &root_val) {
+        if let Some(constraint) = domain_check::violated_constraint(
+            ctx.active_domain,
+            ctx.original_problem,
+            var,
+            &root_val,
+        ) {
             return Some(VerifyFailure::MissingDomainGuard(constraint));
-        }
-    }
-    None
-}
-fn violated_constraint(domain: &Domain, var: &SymbolId, value: &QuadSurd) -> Option<Constraint> {
-    for constraint in &domain.constraints {
-        let (expr, kind) = match constraint {
-            Constraint::NonZero(expr) => (expr, 0u8),
-            Constraint::NonNegative(expr) => (expr, 1u8),
-            Constraint::Positive(expr) => (expr, 2u8),
-            Constraint::Negative(expr) => (expr, 3u8),
-            Constraint::Zero(expr) => (expr, 4u8),
-        };
-        let sign = eval::eval_expr_at(expr, var, value).and_then(|v| domain_check::surd_sign(&v));
-        let satisfied = match kind {
-            0 => sign.is_some_and(|s| s != core::cmp::Ordering::Equal),
-            1 => sign.is_some_and(|s| s != core::cmp::Ordering::Less),
-            2 => sign == Some(core::cmp::Ordering::Greater),
-            3 => sign == Some(core::cmp::Ordering::Less),
-            _ => sign == Some(core::cmp::Ordering::Equal),
-        };
-        if !satisfied {
-            return Some(constraint.clone());
         }
     }
     None

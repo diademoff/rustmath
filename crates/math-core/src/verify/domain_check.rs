@@ -90,7 +90,7 @@ fn power_required(base: &Expr, exponent: &Expr, base_set: BaseSet, out: &mut BTr
         Expr::Int(power) if power.is_negative() && symbolic => {
             out.insert(Constraint::NonZero(base.clone()));
         }
-        Expr::Rat(value) if base_set == BaseSet::Real => {
+        Expr::Rat(value) if matches!(base_set, BaseSet::Real | BaseSet::Integer) => {
             let even_denominator = value.denom().to_i64().is_some_and(|denom| denom % 2 == 0);
             if symbolic && even_denominator {
                 out.insert(Constraint::NonNegative(base.clone()));
@@ -109,7 +109,7 @@ fn function_required(
     base_set: BaseSet,
     out: &mut BTreeSet<Constraint>,
 ) {
-    if base_set != BaseSet::Real {
+    if !matches!(base_set, BaseSet::Real | BaseSet::Integer) {
         return;
     }
     match kind {
@@ -140,8 +140,10 @@ fn root_required(args: &[Expr], out: &mut BTreeSet<Constraint>) {
     let [degree, radicand] = args else {
         return;
     };
-    let even =
-        matches!(degree, Expr::Int(value) if value.to_i64().is_some_and(|n| n >= 2 && n % 2 == 0));
+    let even = match degree {
+        Expr::Int(value) => value.to_i64().is_none_or(|n| n < 2 || n % 2 == 0),
+        _ => true,
+    };
     if even && !radicand.free_symbols().is_empty() {
         out.insert(Constraint::NonNegative(radicand.clone()));
     }

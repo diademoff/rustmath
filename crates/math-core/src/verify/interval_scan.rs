@@ -84,7 +84,7 @@ fn between(low: &QuadSurd, high: &QuadSurd) -> Option<QuadSurd> {
     let candidate = QuadSurd::from_rat(&Rat::from_int(
         floor_surd(low)?.checked_add(&Int::one()).ok()?,
     ));
-    (compare(&candidate, low) == Ordering::Greater && compare(&candidate, high) == Ordering::Less)
+    (compare(&candidate, low)? == Ordering::Greater && compare(&candidate, high)? == Ordering::Less)
         .then_some(candidate)
 }
 
@@ -92,15 +92,32 @@ fn exact_midpoint(low: &QuadSurd, high: &QuadSurd) -> Option<QuadSurd> {
     let sum = low.checked_add(high).ok()?;
     let two = QuadSurd::from_rat(&Rat::from_i64(2));
     let middle = sum.checked_div(&two).ok()?;
-    (compare(&middle, low) == Ordering::Greater && compare(&middle, high) == Ordering::Less)
+    (compare(&middle, low)? == Ordering::Greater && compare(&middle, high)? == Ordering::Less)
         .then_some(middle)
 }
 
-pub(crate) fn compare_surds(left: &QuadSurd, right: &QuadSurd) -> Ordering {
-    left.cmp_real(right).unwrap_or(Ordering::Equal)
+/// Compares two surds exactly, returning `None` instead of guessing on budget failure.
+pub(crate) fn compare_surds(left: &QuadSurd, right: &QuadSurd) -> Option<Ordering> {
+    left.cmp_real(right).ok()
 }
 
-fn compare(left: &QuadSurd, right: &QuadSurd) -> Ordering {
+/// Sorts and deduplicates critical points, failing closed on unorderable values.
+pub(crate) fn sorted_critical(mut values: Vec<QuadSurd>) -> Option<Vec<QuadSurd>> {
+    for index in 1..values.len() {
+        let mut current = index;
+        while current > 0 {
+            if compare_surds(&values[current - 1], &values[current])? != Ordering::Greater {
+                break;
+            }
+            values.swap(current - 1, current);
+            current -= 1;
+        }
+    }
+    values.dedup();
+    Some(values)
+}
+
+fn compare(left: &QuadSurd, right: &QuadSurd) -> Option<Ordering> {
     compare_surds(left, right)
 }
 
@@ -123,7 +140,7 @@ fn floor_surd(value: &QuadSurd) -> Option<Int> {
             .ok()?
             .checked_div_euclid(&two)
             .ok()?;
-        if compare_to_int(value, &mid) != Ordering::Less {
+        if compare_to_int(value, &mid)? != Ordering::Less {
             low = mid;
         } else {
             high = mid.checked_sub(&one).ok()?;
@@ -132,7 +149,7 @@ fn floor_surd(value: &QuadSurd) -> Option<Int> {
     Some(low)
 }
 
-fn compare_to_int(value: &QuadSurd, integer: &Int) -> Ordering {
+fn compare_to_int(value: &QuadSurd, integer: &Int) -> Option<Ordering> {
     let other = QuadSurd::from_rat(&Rat::from_int(integer.clone()));
     compare(value, &other)
 }
@@ -273,7 +290,7 @@ fn empty_inequality(ctx: &VerificationContext<'_>, op: RelOp, left: &Expr, right
     in_domain(ctx, &var, &sample) && !holds_at(ctx.original_problem, &var, &sample, op)
 }
 
-fn sqrt_argument(expr: &Expr) -> Option<&Expr> {
+pub(crate) fn sqrt_argument(expr: &Expr) -> Option<&Expr> {
     match expr {
         Expr::Func(FuncKind::Sqrt, args) => args.first(),
         _ => None,
@@ -300,4 +317,19 @@ pub(crate) fn sqrt_sum_square(first: &Expr, second: &Expr, other: &Expr) -> Expr
     let left = Expr::pow(inside, Expr::int(2));
     let right = Expr::mul(vec![Expr::int(4), second.clone(), square]);
     difference_expr(&left, &right)
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn compare_surds_fails_closed_on_budget_exhaustion() {
+        let big = Int::from_u64(2).checked_pow(40_000).unwrap();
+        let huge = Rat::zero().checked_sub(&Rat::from_int(big)).unwrap();
+        let left = QuadSurd::new(huge, Rat::one(), Int::from_i64(2)).unwrap();
+        let right = QuadSurd::new(Rat::zero(), Rat::from_i64(-1), Int::from_i64(3)).unwrap();
+        assert!(compare_surds(&left, &right).is_none());
+    }
 }
