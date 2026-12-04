@@ -1,0 +1,13 @@
+---
+source: crates/math-core/tests/cli_snapshots.rs
+expression: stdout(&output)
+---
+{
+  "error": {
+    "kind": "out_of_scope",
+    "reason": "opaque_node_not_supported_in_m1"
+  },
+  "input": "{sin({x})=x}",
+  "status": "unsupported",
+  "verified": false
+}

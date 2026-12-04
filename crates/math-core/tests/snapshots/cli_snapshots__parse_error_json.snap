@@ -1,0 +1,15 @@
+---
+source: crates/math-core/tests/cli_snapshots.rs
+expression: stdout(&output)
+---
+{
+  "error": {
+    "byte_offset": 0,
+    "code": "unclosed_group",
+    "kind": "parse_error",
+    "message": "missing closing \"}\""
+  },
+  "input": "{2+",
+  "status": "parse_error",
+  "verified": false
+}

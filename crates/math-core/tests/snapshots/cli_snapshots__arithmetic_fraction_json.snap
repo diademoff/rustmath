@@ -1,0 +1,42 @@
+---
+source: crates/math-core/tests/cli_snapshots.rs
+expression: stdout(&output)
+---
+{
+  "alternatives": [],
+  "answer": {
+    "expr": {
+      "rat": {
+        "den": "2",
+        "num": "3"
+      }
+    },
+    "kind": "expr"
+  },
+  "domain": {
+    "base_set": "real",
+    "constraints": []
+  },
+  "input": "{frac({2},{3})+frac({5},{6})}",
+  "method": "arithmetic_standard",
+  "plan": [
+    "kernel_final_canonical"
+  ],
+  "problem": "2/3+5/6",
+  "status": "solved",
+  "steps": [
+    {
+      "after": "3/2",
+      "args": [],
+      "before": "3/2",
+      "confidence": "proved",
+      "index": 0,
+      "obligation": {
+        "kind": "expr_identity"
+      },
+      "rule": "kernel_final_canonical",
+      "verify_ok": true
+    }
+  ],
+  "verified": true
+}

@@ -1,0 +1,37 @@
+---
+source: crates/math-core/tests/cli_snapshots.rs
+expression: stdout(&output)
+---
+{
+  "alternatives": [],
+  "answer": {
+    "base_set": "real",
+    "kind": "no_solution"
+  },
+  "domain": {
+    "base_set": "real",
+    "constraints": []
+  },
+  "input": "{x^2+1=0}",
+  "method": "quadratic_formula",
+  "plan": [
+    "kernel_verify_answer"
+  ],
+  "problem": "x^2+1 = 0",
+  "status": "solved",
+  "steps": [
+    {
+      "after": "1+x^2 = 0",
+      "args": [],
+      "before": "1+x^2 = 0",
+      "confidence": "proved",
+      "index": 0,
+      "obligation": {
+        "kind": "no_solution_proof"
+      },
+      "rule": "kernel_verify_answer",
+      "verify_ok": true
+    }
+  ],
+  "verified": true
+}

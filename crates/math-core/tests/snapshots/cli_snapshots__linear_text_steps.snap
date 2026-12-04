@@ -1,0 +1,25 @@
+---
+source: crates/math-core/tests/cli_snapshots.rs
+expression: stdout(&output)
+---
+status: solved
+problem: 2*x+3 = 7
+method: linear_standard
+plan: move_const_right, kernel_divide_leading_coeff, kernel_verify_answer
+step 1: move_const_right
+  before: 3+2*x = 7
+  after: 2*x = 4
+  obligation: eq_add_sub
+  confidence: proved
+step 2: kernel_divide_leading_coeff
+  before: 2*x = 4
+  after: x = 2
+  obligation: eq_scale
+  confidence: proved
+step 3: kernel_verify_answer
+  before: x = 2
+  after: x = 2
+  obligation: root_isolation
+  confidence: proved
+answer: {2} (completeness: complete)
+verified: true

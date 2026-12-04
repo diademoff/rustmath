@@ -1,0 +1,129 @@
+---
+source: crates/math-core/tests/cli_snapshots.rs
+expression: stdout(&output)
+---
+{
+  "alternatives": [],
+  "answer": {
+    "completeness": "complete",
+    "kind": "root_set",
+    "roots": [
+      {
+        "expr": {
+          "add": [
+            {
+              "int": "1"
+            },
+            {
+              "mul": [
+                {
+                  "int": "-1"
+                },
+                {
+                  "func": {
+                    "args": [
+                      {
+                        "int": "2"
+                      }
+                    ],
+                    "kind": "sqrt"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "multiplicity": 1
+      },
+      {
+        "expr": {
+          "add": [
+            {
+              "int": "1"
+            },
+            {
+              "func": {
+                "args": [
+                  {
+                    "int": "2"
+                  }
+                ],
+                "kind": "sqrt"
+              }
+            }
+          ]
+        },
+        "multiplicity": 1
+      }
+    ]
+  },
+  "domain": {
+    "base_set": "real",
+    "constraints": []
+  },
+  "input": "{x^2-2x-1=0}",
+  "method": "quadratic_formula",
+  "plan": [
+    "kernel_verify_answer"
+  ],
+  "problem": "x^2+-1*2*x+-1*1 = 0",
+  "status": "solved",
+  "steps": [
+    {
+      "after": "-1+x^2+-2*x = 0",
+      "args": [
+        {
+          "add": [
+            {
+              "int": "1"
+            },
+            {
+              "mul": [
+                {
+                  "int": "-1"
+                },
+                {
+                  "func": {
+                    "args": [
+                      {
+                        "int": "2"
+                      }
+                    ],
+                    "kind": "sqrt"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "add": [
+            {
+              "int": "1"
+            },
+            {
+              "func": {
+                "args": [
+                  {
+                    "int": "2"
+                  }
+                ],
+                "kind": "sqrt"
+              }
+            }
+          ]
+        }
+      ],
+      "before": "-1+x^2+-2*x = 0",
+      "confidence": "proved",
+      "index": 0,
+      "obligation": {
+        "degree": 2,
+        "kind": "root_isolation"
+      },
+      "rule": "kernel_verify_answer",
+      "verify_ok": true
+    }
+  ],
+  "verified": true
+}

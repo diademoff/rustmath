@@ -1,0 +1,13 @@
+---
+source: crates/math-core/tests/cli_snapshots.rs
+expression: stdout(&output)
+---
+{
+  "error": {
+    "kind": "out_of_scope",
+    "reason": "parametric_equations: M2"
+  },
+  "input": "{2x+3=7}",
+  "status": "unsupported",
+  "verified": false
+}

@@ -1,0 +1,5 @@
+---
+source: crates/math-core/tests/cli_snapshots.rs
+expression: stderr(&output)
+---
+parse error: unclosed_group at byte 0: missing closing "}"

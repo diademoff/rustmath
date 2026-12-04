@@ -1,0 +1,29 @@
+---
+source: crates/math-core/tests/cli_snapshots.rs
+expression: stdout(&output)
+---
+{
+  "cross_step_failures": [],
+  "input": "{2x+3=7}",
+  "step_reports": [
+    {
+      "confidence": "proved",
+      "failure": null,
+      "rule": "move_const_right",
+      "step_index": 0
+    },
+    {
+      "confidence": "proved",
+      "failure": null,
+      "rule": "kernel_divide_leading_coeff",
+      "step_index": 1
+    },
+    {
+      "confidence": "proved",
+      "failure": null,
+      "rule": "kernel_verify_answer",
+      "step_index": 2
+    }
+  ],
+  "verified": true
+}
