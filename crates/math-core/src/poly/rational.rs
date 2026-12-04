@@ -161,6 +161,9 @@ fn collect_pow(
         return Ok(None);
     };
     if power == 0 {
+        if value.numer.is_zero() {
+            return Err(Unsupported::OutOfScope("indeterminate_zero_pow_zero"));
+        }
         value.numer = UniPoly::one();
         value.denom = UniPoly::one();
         return Ok(Some(value));
@@ -193,9 +196,36 @@ fn collect_pow(
 }
 
 fn pow_poly(p: &UniPoly, exponent: u32) -> Result<UniPoly, Unsupported> {
+    if exponent == 0 {
+        return Ok(UniPoly::one());
+    }
+    if p.is_zero() {
+        return Ok(UniPoly::zero());
+    }
+    if p.degree() == Some(0) {
+        let base = p.coeff(0);
+        let exp_i32 = i32::try_from(exponent)
+            .map_err(|_| Unsupported::OutOfScope("integer_bit_budget_exceeded"))?;
+        let val = base
+            .checked_pow(exp_i32)
+            .map_err(|_| Unsupported::OutOfScope("integer_bit_budget_exceeded"))?;
+        return Ok(UniPoly::constant(val));
+    }
+    let deg = p.degree().unwrap_or(0);
+    if deg.saturating_mul(exponent as usize) > crate::poly::MAX_POLY_DEGREE {
+        return Err(Unsupported::OutOfScope("polynomial_degree_exceeded"));
+    }
     let mut result = UniPoly::one();
-    for _ in 0..exponent {
-        result = result.checked_mul(p)?;
+    let mut base = p.clone();
+    let mut exp = exponent;
+    while exp > 0 {
+        if exp & 1 == 1 {
+            result = result.checked_mul(&base)?;
+        }
+        exp >>= 1;
+        if exp > 0 {
+            base = base.checked_mul(&base)?;
+        }
     }
     Ok(result)
 }
