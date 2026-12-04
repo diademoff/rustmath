@@ -136,7 +136,7 @@ fn check_matrix(registry: &RuleRegistry, id: &str) {
 
 #[test]
 fn builtin_registry_loads() {
-    assert_eq!(builtin().rules().len(), 12);
+    assert_eq!(builtin().rules().len(), 18);
     assert!(builtin().get("missing_rule").is_none());
 }
 
@@ -145,7 +145,7 @@ fn builtin_registry_loads() {
 fn builtin_registry_ids_are_sorted() {
     let registry = builtin();
     let ids: Vec<_> = registry.rules().iter().map(CompiledRule::id).collect();
-    assert_eq!(ids, ["add_int", "div_exact", "mul_int", "pow_int", "sqrt_perfect_square", "sub_int", "add_fractions_common_denom", "div_fractions", "mul_fractions", "reduce_fraction", "move_const_right", "quad_standard_form"]);
+    assert_eq!(ids, ["add_int", "div_exact", "mul_int", "pow_int", "sqrt_perfect_square", "sub_int", "add_fractions_common_denom", "div_fractions", "mul_fractions", "reduce_fraction", "expand_linear_parens", "move_var_left", "move_const_right", "linear_no_solution", "combine_linear_terms", "linear_identity", "divide_leading_coeff", "quad_standard_form"]);
 }
 
 #[test]

@@ -24,7 +24,7 @@ expression: stdout(&output)
   "method": "linear_standard",
   "plan": [
     "move_const_right",
-    "kernel_divide_leading_coeff",
+    "divide_leading_coeff",
     "kernel_verify_answer"
   ],
   "problem": "2*x+3 = 7",
@@ -64,7 +64,17 @@ expression: stdout(&output)
     },
     {
       "after": "x = 2",
-      "args": [],
+      "args": [
+        {
+          "int": "2"
+        },
+        {
+          "int": "4"
+        },
+        {
+          "symbol": "x"
+        }
+      ],
       "before": "2*x = 4",
       "confidence": "proved",
       "index": 1,
@@ -74,7 +84,7 @@ expression: stdout(&output)
         },
         "kind": "eq_scale"
       },
-      "rule": "kernel_divide_leading_coeff",
+      "rule": "divide_leading_coeff",
       "verify_ok": true
     },
     {

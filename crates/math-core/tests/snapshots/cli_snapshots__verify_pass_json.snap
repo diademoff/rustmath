@@ -15,7 +15,7 @@ expression: stdout(&output)
     {
       "confidence": "proved",
       "failure": null,
-      "rule": "kernel_divide_leading_coeff",
+      "rule": "divide_leading_coeff",
       "step_index": 1
     },
     {

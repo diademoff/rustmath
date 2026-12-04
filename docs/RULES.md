@@ -71,9 +71,9 @@ structural equality. `Expr::Opaque` is never matched.
 
 ## Built-in rules
 
-The registry embeds the arithmetic pack plus the two spike rules from later
-topics. Arithmetic rules use `phase: eval_exact_arith` for integer identities
-and `phase: reduce_fractions` for fraction rewrites.
+The registry embeds the arithmetic, linear-equation and quadratic spike packs.
+Arithmetic rules use `phase: eval_exact_arith` for integer identities and
+`phase: reduce_fractions` for fraction rewrites.
 
 ### Arithmetic and fractions (`rules/arithmetic/`)
 
@@ -94,11 +94,33 @@ Exact integer and surd evaluation (`2+3*4`, `2^3^2`, `sqrt(12) -> 2*sqrt(3)`,
 division by zero rejection) is performed by the arithmetic kernel phases and is
 independently re-checked by `verify`.
 
+### Linear equations (`rules/linear_equations/`)
+
+The seven linear rules cover expansion, variable and constant movement, like-term
+combination, coefficient division, and the two terminal degeneracies. They run
+only under `MethodId::LinearStandard`; every emitted step is independently
+checked by `verify`.
+
+| Rule | Phase | Pattern | Rewrite | Obligation | Domain guard |
+|---|---|---|---|---|---|
+| `expand_linear_parens` | `normalize_sides` | `$a * ($b + $c) = $d` | `$a * $b + $a * $c = $d` | `eq_add_sub` | none |
+| `move_var_left` | `move_vars_left` | `$lhs = $rhs + $v` | `$lhs - $v = $rhs` | `eq_add_sub` | none |
+| `move_const_right` | `move_consts_right` | `$lhs + $c = $rhs` | `$lhs = $rhs - $c` | `eq_add_sub` | none |
+| `combine_linear_terms` | `combine_like_terms` | `$a * $target + $b * $target = $rhs` | `($a + $b) * $target = $rhs` | `eq_add_sub` | none |
+| `divide_leading_coeff` | `divide_leading_coeff` | `$a * $target = $b` | `$target = $b * $a^(-1)` | `eq_scale { factor: $a }` | none |
+| `linear_no_solution` | `combine_like_terms` | `$c = $d` (both constant) | `0 = $d - $c` | `no_solution_proof` | none |
+| `linear_identity` | `combine_like_terms` | `$c = $c` | `0 = 0` | `identity_proof` | none |
+
+`expand_linear_parens` and `divide_leading_coeff` require a constant, nonzero
+distributive/leading factor. `move_var_left` requires the right addend to carry
+the target variable while the remaining right side does not. The two degeneracy
+rules share the `combine_like_terms` phase; the planner falls back to the
+`kernel_verify_answer` kernel for `0 = c` and `0 = 0`.
+
 ### Other topics
 
 | Rule | Topic / phase | Pattern | Rewrite |
 |---|---|---|---|
-| `move_const_right` | linear_equations / move_consts_right | `$lhs + $c = $rhs` | `$lhs = $rhs - $c` |
 | `quad_standard_form` | quadratic_equations / normalize_standard_form | `$lhs = $rhs` | `$lhs - $rhs = 0` |
 
 ## Explanation keys and arities
@@ -122,6 +144,24 @@ provide exactly these arities and `ARG1..ARGn` substitutions:
 Each rule ships positive, negative and domain-boundary matrices, executed by
 `crates/math-core/tests/rules_arithmetic.rs` (arithmetic pack) and
 `crates/math-core/tests/rules_dsl.rs` (spike rules).
+
+The linear pack maps to these `math-steps` keys; M1-12 must provide the same
+arities and `ARG1..ARGn` substitutions:
+
+| Rule | `explain_key` | `explain_args` | Arity |
+|---|---|---|---|
+| `expand_linear_parens` | `rel_expand_parens` | `["$a"]` | 1 |
+| `move_var_left` | `rel_move_left_var_eq` | `["$v"]` | 1 |
+| `move_const_right` | `rel_move_right_const_eq` | `["$c"]` | 1 |
+| `combine_linear_terms` | `rel_combine_linear_terms` | `["$a", "$b"]` | 2 |
+| `divide_leading_coeff` | `rel_divide_leading_coeff` | `["$a"]` | 1 |
+| `linear_no_solution` | `rel_linear_no_solution` | `["$c", "$d"]` | 2 |
+| `linear_identity` | `rel_linear_identity` | `[]` | 0 |
+
+The linear matrices and end-to-end `solve()` cases live in
+`crates/math-core/tests/rules_linear.rs`. Every solved linear form must report
+`Confidence::Proved`, with `RootIsolation { degree: 1 }` for a unique root,
+`NoSolutionProof` for `0 = c`, and `IdentityProof` for `0 = 0`.
 
 ## Test execution contract
 

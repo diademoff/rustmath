@@ -1,0 +1,32 @@
+id: move_var_left
+version: 1
+topic: linear_equations
+phase: move_vars_left
+methods: [linear_standard]
+priority: 120
+match: "$lhs = $rhs + $v"
+require:
+  - pred: is_free_of
+    args: ["$rhs", "$target"]
+  - pred: contains_var
+    args: ["$v", "$target"]
+rewrite: "$lhs - $v = $rhs"
+domain_add: []
+obligation:
+  kind: eq_add_sub
+explain_key: rel_move_left_var_eq
+explain_args: ["$v"]
+tests:
+  positive:
+    - input: "{3x-1=2x+4}"
+      target: "x"
+      expected_after: "{(3x-1)-2x=4}"
+  negative:
+    - input: "{3x-1=4}"
+      target: "x"
+      reason: "the right side is not a sum with a variable term"
+  domain_boundary:
+    - input: "{3x=2x+x}"
+      target: "x"
+      expected_applicable: false
+      reason: "every right-hand addend contains the target variable"

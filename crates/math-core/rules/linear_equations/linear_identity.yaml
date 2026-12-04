@@ -1,0 +1,27 @@
+id: linear_identity
+version: 1
+topic: linear_equations
+phase: combine_like_terms
+methods: [linear_standard]
+priority: 100
+match: "$c = $c"
+rewrite: "0 = 0"
+domain_add: []
+obligation:
+  kind: identity_proof
+explain_key: rel_linear_identity
+explain_args: []
+tests:
+  positive:
+    - input: "{2=2}"
+      target: "x"
+      expected_after: "{0=0}"
+  negative:
+    - input: "{2=3}"
+      target: "x"
+      reason: "the two sides are not identical"
+  domain_boundary:
+    - input: "{0=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "a trivially true equation is the identity limit"

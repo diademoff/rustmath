@@ -1,0 +1,34 @@
+id: combine_linear_terms
+version: 1
+topic: linear_equations
+phase: combine_like_terms
+methods: [linear_standard]
+priority: 120
+match: "$a * $target + $b * $target = $rhs"
+require:
+  - pred: is_constant
+    args: ["$a"]
+  - pred: is_constant
+    args: ["$b"]
+  - pred: is_free_of
+    args: ["$rhs", "$target"]
+rewrite: "($a + $b) * $target = $rhs"
+domain_add: []
+obligation:
+  kind: eq_add_sub
+explain_key: rel_combine_linear_terms
+explain_args: ["$a", "$b"]
+tests:
+  positive:
+    - input: "{2x+3x=10}"
+      target: "x"
+      expected_after: "{(2+3)*x=10}"
+  negative:
+    - input: "{2x+3y=10}"
+      target: "x"
+      reason: "the second term belongs to a different variable"
+  domain_boundary:
+    - input: "{2x+3x=4x}"
+      target: "x"
+      expected_applicable: false
+      reason: "the right side still contains the target variable"

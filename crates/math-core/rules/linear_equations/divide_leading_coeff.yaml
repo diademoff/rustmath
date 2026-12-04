@@ -1,0 +1,35 @@
+id: divide_leading_coeff
+version: 1
+topic: linear_equations
+phase: divide_leading_coeff
+methods: [linear_standard]
+priority: 120
+match: "$a * $target = $b"
+require:
+  - pred: is_constant
+    args: ["$a"]
+  - pred: is_nonzero
+    args: ["$a"]
+  - pred: is_rational
+    args: ["$b"]
+rewrite: "$target = $b * $a^(-1)"
+domain_add: []
+obligation:
+  kind: eq_scale
+  factor: "$a"
+explain_key: rel_divide_leading_coeff
+explain_args: ["$a"]
+tests:
+  positive:
+    - input: "{3x=12}"
+      target: "x"
+      expected_after: "{x=12*3^(-1)}"
+  negative:
+    - input: "{0x=12}"
+      target: "x"
+      reason: "the leading coefficient is zero"
+  domain_boundary:
+    - input: "{frac({x},{2})=5}"
+      target: "x"
+      expected_applicable: true
+      reason: "a rational leading coefficient is still nonzero"

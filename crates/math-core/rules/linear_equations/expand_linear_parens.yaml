@@ -1,0 +1,34 @@
+id: expand_linear_parens
+version: 1
+topic: linear_equations
+phase: normalize_sides
+methods: [linear_standard]
+priority: 120
+match: "$a * ($b + $c) = $d"
+require:
+  - pred: is_constant
+    args: ["$a"]
+  - pred: is_nonzero
+    args: ["$a"]
+  - pred: contains_var
+    args: ["$b", "$target"]
+rewrite: "$a * $b + $a * $c = $d"
+domain_add: []
+obligation:
+  kind: eq_add_sub
+explain_key: rel_expand_parens
+explain_args: ["$a"]
+tests:
+  positive:
+    - input: "{2(x+3)=14}"
+      target: "x"
+      expected_after: "{2*x+2*3=14}"
+  negative:
+    - input: "{x*(x+3)=14}"
+      target: "x"
+      reason: "the distributive factor contains the target variable"
+  domain_boundary:
+    - input: "{0(x+3)=14}"
+      target: "x"
+      expected_applicable: false
+      reason: "a zero factor violates is_nonzero($a)"
