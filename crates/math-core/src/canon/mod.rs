@@ -10,6 +10,7 @@
 
 pub(crate) mod eval;
 mod normalize;
+mod powers_logs;
 
 pub mod interval;
 pub mod surd;

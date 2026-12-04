@@ -1,6 +1,6 @@
 //! Exact constant evaluation shared by canonicalization and surd arithmetic.
 
-use crate::ast::{Expr, FuncKind, Unsupported};
+use crate::ast::{Expr, FuncKind, MathConst, Unsupported};
 use crate::num::{Int, NumError, Rat};
 
 use super::surd::QuadSurd;
@@ -45,24 +45,178 @@ pub(crate) fn as_rat(expr: &Expr) -> Option<Rat> {
     }
 }
 
+/// True when `expr` is an exact positive real constant.
+///
+/// `e` and `pi` are positive; `i` and symbolic expressions are not.
+pub(crate) fn is_positive_const(expr: &Expr) -> bool {
+    match expr {
+        Expr::Int(value) => value.is_positive(),
+        Expr::Rat(value) => value.is_positive(),
+        Expr::Const(MathConst::E | MathConst::Pi) => true,
+        _ => false,
+    }
+}
+
 /// True when `expr` is defined for every real value of its symbols.
 ///
 /// Guards `0 * x -> 0`: the product may only collapse when no factor can be
-/// undefined (negative powers, roots of symbols, relations, opaque nodes).
+/// undefined (negative powers, roots of symbols, logarithms of symbols,
+/// relations, opaque nodes).
 pub(crate) fn is_total(expr: &Expr) -> bool {
     match expr {
         Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) => true,
         Expr::Add(items) | Expr::Mul(items) => items.iter().all(is_total),
-        Expr::Pow(base, exponent) => match as_int(exponent) {
-            Some(value) => value.is_positive() && is_total(base),
-            None => false,
-        },
-        Expr::Func(kind, args) if kind == &FuncKind::Sqrt => {
+        Expr::Pow(base, exponent) => {
+            if matches!(base.as_ref(), Expr::Const(MathConst::E)) {
+                is_total(exponent)
+            } else {
+                as_int(exponent).is_some_and(|value| value.is_positive() && is_total(base))
+            }
+        }
+        Expr::Func(FuncKind::Sqrt, args) => {
             args.len() == 1 && as_rat(&args[0]).is_some_and(|value| !value.is_negative())
         }
-        Expr::Func(kind, args) if kind == &FuncKind::Abs => args.iter().all(is_total),
-        Expr::Func(_, _) | Expr::Rel(_, _, _) | Expr::System(_) | Expr::Opaque(_) => false,
+        Expr::Func(FuncKind::Abs, args) => args.len() == 1 && is_total(&args[0]),
+        Expr::Func(FuncKind::Root, args) => root_is_total(args),
+        Expr::Func(FuncKind::Ln | FuncKind::Log10, args) => {
+            args.len() == 1 && is_positive_const(&args[0])
+        }
+        Expr::Func(FuncKind::Log, args) => log_is_total(args),
+        Expr::Rel(_, _, _) | Expr::System(_) | Expr::Opaque(_) => false,
     }
+}
+
+fn root_is_total(args: &[Expr]) -> bool {
+    let [degree, radicand] = args else {
+        return false;
+    };
+    let Some(value) = as_int(degree).and_then(Int::to_i64) else {
+        return false;
+    };
+    if value.unsigned_abs().is_multiple_of(2) {
+        value >= 2 && as_rat(radicand).is_some_and(|radicand| !radicand.is_negative())
+    } else {
+        value >= 3 && is_total(radicand)
+    }
+}
+
+fn log_is_total(args: &[Expr]) -> bool {
+    let [arg, base] = args else {
+        return false;
+    };
+    is_positive_const(arg)
+        && is_positive_const(base)
+        && !as_rat(base).is_some_and(|value| value.is_one())
+}
+
+/// Largest exponent searched when matching `arg == base^k` for logarithms.
+const MAX_LOG_EXPONENT: u32 = 64;
+
+/// Largest degree tried when matching `base == p^m` for rational logarithms.
+const MAX_LOG_ROOT_DEGREE: u32 = 16;
+
+/// Exact non-negative integer `degree`-th root, or `None` when it is irrational.
+pub(crate) fn exact_nth_root(value: &Int, degree: u32) -> Result<Option<Int>, Unsupported> {
+    if degree < 2 || value.is_negative() {
+        return Ok(None);
+    }
+    if value.is_zero() || value.is_one() {
+        return Ok(Some(value.clone()));
+    }
+    let steps = value.bit_len() / u64::from(degree) + 1;
+    let mut high = Int::one();
+    for _ in 0..steps {
+        high = high
+            .checked_mul(&Int::from_u64(2))
+            .map_err(to_unsupported)?;
+    }
+    let mut low = Int::zero();
+    let one = Int::one();
+    let two = Int::from_i64(2);
+    while low.checked_add(&one).map_err(to_unsupported)? < high {
+        let mid = low
+            .checked_add(&high)
+            .map_err(to_unsupported)?
+            .checked_div_euclid(&two)
+            .map_err(to_unsupported)?;
+        if mid.checked_pow(degree).map_err(to_unsupported)? <= *value {
+            low = mid;
+        } else {
+            high = mid;
+        }
+    }
+    if low.checked_pow(degree).map_err(to_unsupported)? == *value {
+        Ok(Some(low))
+    } else {
+        Ok(None)
+    }
+}
+
+/// Exact rational `degree`-th root, preserving the sign for odd degrees.
+pub(crate) fn exact_nth_root_rat(value: &Rat, degree: u32) -> Result<Option<Rat>, Unsupported> {
+    let numer = value.numer();
+    let negative = numer.is_negative();
+    if negative && degree.is_multiple_of(2) {
+        return Ok(None);
+    }
+    let Some(root_numer) = exact_nth_root(&numer.abs(), degree)? else {
+        return Ok(None);
+    };
+    let Some(root_denom) = exact_nth_root(&value.denom(), degree)? else {
+        return Ok(None);
+    };
+    let root = Rat::new(root_numer, root_denom).map_err(to_unsupported)?;
+    Ok(Some(if negative { root.neg_val() } else { root }))
+}
+
+/// Exact integer exponent `k` with `base^k == value`, searched in `[-64, 64]`.
+pub(crate) fn exact_power(base: &Rat, value: &Rat) -> Result<Option<i32>, Unsupported> {
+    if !base.is_positive() || base.is_one() || !value.is_positive() {
+        return Ok(None);
+    }
+    let mut power = Rat::one();
+    for exponent in 0..=MAX_LOG_EXPONENT {
+        if &power == value {
+            let exponent =
+                i32::try_from(exponent).map_err(|_| Unsupported::OutOfScope("log_exponent"))?;
+            return Ok(Some(exponent));
+        }
+        power = power.checked_mul(base).map_err(to_unsupported)?;
+    }
+    let mut power = Rat::one();
+    for exponent in 1..=MAX_LOG_EXPONENT {
+        power = power.checked_div(base).map_err(to_unsupported)?;
+        if &power == value {
+            let exponent =
+                i32::try_from(exponent).map_err(|_| Unsupported::OutOfScope("log_exponent"))?;
+            return Ok(Some(-exponent));
+        }
+    }
+    Ok(None)
+}
+
+/// Exact `log_base(arg)` as a rational, including fractional exponents.
+pub(crate) fn exact_log(base: &Rat, arg: &Rat) -> Result<Option<Rat>, Unsupported> {
+    if let Some(power) = exact_power(base, arg)? {
+        return Ok(Some(Rat::from_i64(i64::from(power))));
+    }
+    for degree in 2..=MAX_LOG_ROOT_DEGREE {
+        let Some(root) = exact_nth_root_rat(base, degree)? else {
+            continue;
+        };
+        if root.is_one() || !root.is_positive() {
+            continue;
+        }
+        if let Some(power) = exact_power(&root, arg)? {
+            let ratio = Rat::new(
+                Int::from_i64(i64::from(power)),
+                Int::from_u64(u64::from(degree)),
+            )
+            .map_err(to_unsupported)?;
+            return Ok(Some(ratio));
+        }
+    }
+    Ok(None)
 }
 
 /// Folds `base ^ exponent` for constant operands, leaving symbolic powers alone.

@@ -5,7 +5,8 @@ use std::collections::BTreeMap;
 use crate::ast::{Expr, FuncKind, Unsupported};
 use crate::num::{Int, Rat};
 
-use super::eval::{as_int, fold_pow, is_total, rat_to_expr, to_unsupported, try_sqrt};
+use super::eval::{as_int, fold_pow, is_total, rat_to_expr, to_unsupported};
+use super::powers_logs;
 use super::{MAX_EXPAND_TERMS, MAX_EXPR_DEPTH};
 
 /// Largest positive power expanded for a sum base by [`canon_expand`].
@@ -115,7 +116,7 @@ fn canon_mul(items: &[Expr], depth: usize) -> Result<Expr, Unsupported> {
         }
     }
     let mut coefficient = Rat::one();
-    let mut powers: BTreeMap<Expr, u32> = BTreeMap::new();
+    let mut powers: BTreeMap<Expr, Rat> = BTreeMap::new();
     let mut others = Vec::new();
     let mut total = true;
     for factor in flat {
@@ -130,34 +131,26 @@ fn canon_mul(items: &[Expr], depth: usize) -> Result<Expr, Unsupported> {
             }
             other => {
                 total = total && is_total(&other);
-                match other {
-                    Expr::Pow(base, exponent) => match positive_power(&exponent) {
-                        Some(power) => accumulate(&mut powers, *base, power)?,
-                        None => others.push(Expr::Pow(base, exponent)),
+                match powers_logs::split_combining_power(&other) {
+                    Some((base, exponent)) => accumulate(&mut powers, base, exponent)?,
+                    None => match other {
+                        Expr::Pow(base, exponent) => match positive_power(&exponent) {
+                            Some(power) => accumulate(&mut powers, *base, power)?,
+                            None => others.push(Expr::Pow(base, exponent)),
+                        },
+                        leaf => accumulate(&mut powers, leaf, Rat::one())?,
                     },
-                    leaf => accumulate(&mut powers, leaf, 1)?,
                 }
             }
         }
     }
     let mut factors = others;
-    for (base, power) in powers {
-        let candidate = if power == 1 {
-            base
-        } else {
-            Expr::pow(base, Expr::Int(Int::from_u64(u64::from(power))))
-        };
-        match canon_at(&candidate, depth)? {
-            Expr::Int(value) => {
-                coefficient = coefficient
-                    .checked_mul(&Rat::from_int(value))
-                    .map_err(to_unsupported)?;
-            }
-            Expr::Rat(value) => {
-                coefficient = coefficient.checked_mul(&value).map_err(to_unsupported)?;
-            }
-            other => factors.push(other),
-        }
+    for (base, exponent) in powers {
+        absorb(
+            canon_at(&Expr::pow(base, rat_to_expr(&exponent)), depth)?,
+            &mut coefficient,
+            &mut factors,
+        )?;
     }
     if coefficient.is_zero() && total {
         return Ok(Expr::int(0));
@@ -169,26 +162,43 @@ fn canon_mul(items: &[Expr], depth: usize) -> Result<Expr, Unsupported> {
     Ok(collect_product(factors))
 }
 
-fn accumulate(powers: &mut BTreeMap<Expr, u32>, base: Expr, power: u32) -> Result<(), Unsupported> {
-    let slot = powers.entry(base).or_insert(0);
-    *slot = slot
-        .checked_add(power)
-        .ok_or(Unsupported::OutOfScope("exponent_out_of_scope"))?;
+fn absorb(value: Expr, coefficient: &mut Rat, factors: &mut Vec<Expr>) -> Result<(), Unsupported> {
+    match value {
+        Expr::Int(value) => {
+            *coefficient = coefficient
+                .checked_mul(&Rat::from_int(value))
+                .map_err(to_unsupported)?;
+        }
+        Expr::Rat(value) => {
+            *coefficient = coefficient.checked_mul(&value).map_err(to_unsupported)?;
+        }
+        other => factors.push(other),
+    }
     Ok(())
 }
 
-fn positive_power(exponent: &Expr) -> Option<u32> {
+fn accumulate(powers: &mut BTreeMap<Expr, Rat>, base: Expr, power: Rat) -> Result<(), Unsupported> {
+    let slot = powers.entry(base).or_insert_with(Rat::zero);
+    *slot = slot.checked_add(&power).map_err(to_unsupported)?;
+    Ok(())
+}
+
+fn positive_power(exponent: &Expr) -> Option<Rat> {
     let value = as_int(exponent)?;
     if !value.is_positive() {
         return None;
     }
-    value.to_i64().and_then(|n| u32::try_from(n).ok())
+    let power = value.to_i64().and_then(|n| u32::try_from(n).ok())?;
+    Some(Rat::from_int(Int::from_u64(u64::from(power))))
 }
 
 fn canon_pow(base: &Expr, exponent: &Expr, depth: usize) -> Result<Expr, Unsupported> {
     let base = canon_at(base, depth)?;
     let exponent = canon_at(exponent, depth)?;
     if let Some(folded) = fold_pow(&base, &exponent)? {
+        return Ok(folded);
+    }
+    if let Some(folded) = powers_logs::canon_pow(&base, &exponent)? {
         return Ok(folded);
     }
     if matches!(&exponent, Expr::Int(value) if value.is_one()) {
@@ -202,13 +212,10 @@ fn canon_func(kind: FuncKind, args: &[Expr], depth: usize) -> Result<Expr, Unsup
         .iter()
         .map(|arg| canon_at(arg, depth))
         .collect::<Result<Vec<_>, _>>()?;
-    if kind == FuncKind::Sqrt
-        && args.len() == 1
-        && let Some(folded) = try_sqrt(&args[0])?
-    {
-        return Ok(folded);
+    match powers_logs::canon_func(kind, &args)? {
+        Some(folded) if folded != Expr::func(kind, args.clone()) => canon_at(&folded, depth),
+        _ => Ok(Expr::func(kind, args)),
     }
-    Ok(Expr::func(kind, args))
 }
 
 fn collect_sum(mut terms: Vec<Expr>) -> Expr {
