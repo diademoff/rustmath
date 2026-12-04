@@ -1,0 +1,329 @@
+//! Independent verification of linear systems.
+//!
+//! Extracts coefficients with `MultiPoly`, runs an exact rational RREF and
+//! checks claimed assignments by exact rational-function substitution.
+#[rustfmt::skip]
+mod dense {
+use std::collections::{BTreeMap, BTreeSet};
+use crate::ast::{Answer, Completeness, Constraint, Domain, Expr, RelOp, Step, SymbolId, VerifyFailure};
+use crate::num::Rat;
+use crate::poly::multivar::MultiPoly;
+use super::super::obligations::VerificationContext;
+use super::super::sym_surd::{self, Sign, SymQuadSurd};
+type Assignments = BTreeMap<SymbolId, Expr>;
+#[derive(Clone, Debug)]
+struct System {
+    vars: Vec<SymbolId>,
+    rows: Vec<(Vec<MultiPoly>, MultiPoly)>,
+    symbolic: bool,
+}
+#[derive(Clone, Debug)]
+struct Rref {
+    matrix: Vec<Vec<Rat>>,
+    pivots: Vec<usize>,
+    inconsistent: bool,
+}
+/// Verifies a `SystemSubstitution` step.
+pub(crate) fn check_system_substitution(
+    ctx: &VerificationContext<'_>,
+    _step: &Step,
+) -> Option<VerifyFailure> {
+    check_system_answer(ctx)
+}
+/// Verifies an `Answer::SystemSolution` against the untouched problem.
+pub(crate) fn check_system_answer(ctx: &VerificationContext<'_>) -> Option<VerifyFailure> {
+    answer_inner(ctx).err()
+}
+fn answer_inner(ctx: &VerificationContext<'_>) -> Result<(), VerifyFailure> {
+    let Some(Answer::SystemSolution { assignments, free_vars, completeness }) = ctx.answer else {
+        return Err(VerifyFailure::SystemRankMismatch);
+    };
+    let vars = sorted(ctx.target_vars);
+    let system = extract(ctx.original_problem, &vars).ok_or(VerifyFailure::SystemRankMismatch)?;
+    check_partition_keys(assignments, free_vars, &vars)?;
+    check_residuals(&system, assignments)?;
+    if *completeness != Completeness::Complete {
+        return Ok(());
+    }
+    if system.symbolic {
+        symbolic_rank(ctx.active_domain, &system, free_vars)
+    } else {
+        numeric_rank(&system, assignments, free_vars)
+    }
+}
+/// Verifies a row-equivalence step between two numeric systems.
+pub(crate) fn check_system_equiv_step(
+    ctx: &VerificationContext<'_>,
+    step: &Step,
+) -> Option<VerifyFailure> {
+    equiv_inner(ctx, step).err()
+}
+fn equiv_inner(ctx: &VerificationContext<'_>, step: &Step) -> Result<(), VerifyFailure> {
+    let vars = sorted(ctx.target_vars);
+    let before = extract(&step.before, &vars).ok_or(VerifyFailure::SystemRankMismatch)?;
+    let after = extract(&step.after, &vars).ok_or(VerifyFailure::SystemRankMismatch)?;
+    if before.symbolic || after.symbolic {
+        return (before.rows == after.rows)
+            .then_some(())
+            .ok_or(VerifyFailure::SystemRankMismatch);
+    }
+    let (left_a, left_b) = numeric_parts(&before).ok_or(VerifyFailure::SystemRankMismatch)?;
+    let (right_a, right_b) = numeric_parts(&after).ok_or(VerifyFailure::SystemRankMismatch)?;
+    let left = rref_rat(&left_a, &left_b).ok_or(VerifyFailure::SystemRankMismatch)?;
+    let right = rref_rat(&right_a, &right_b).ok_or(VerifyFailure::SystemRankMismatch)?;
+    (left.matrix == right.matrix && left.inconsistent == right.inconsistent)
+        .then_some(())
+        .ok_or(VerifyFailure::SystemRankMismatch)
+}
+/// Proves that a numeric system is inconsistent (`rank A < rank [A|b]`).
+pub(crate) fn check_system_no_solution(ctx: &VerificationContext<'_>) -> Option<VerifyFailure> {
+    no_solution_inner(ctx).err()
+}
+fn no_solution_inner(ctx: &VerificationContext<'_>) -> Result<(), VerifyFailure> {
+    let vars = sorted(ctx.target_vars);
+    let system = extract(ctx.original_problem, &vars).ok_or(VerifyFailure::NoSolutionUnproved)?;
+    if system.symbolic {
+        return Err(VerifyFailure::NoSolutionUnproved);
+    }
+    let (a, b) = numeric_parts(&system).ok_or(VerifyFailure::NoSolutionUnproved)?;
+    let rref = rref_rat(&a, &b).ok_or(VerifyFailure::NoSolutionUnproved)?;
+    rref.inconsistent.then_some(()).ok_or(VerifyFailure::NoSolutionUnproved)
+}
+fn check_partition_keys(
+    assignments: &Assignments,
+    free_vars: &[SymbolId],
+    vars: &[SymbolId],
+) -> Result<(), VerifyFailure> {
+    let assigned = assignments.keys().cloned().collect::<BTreeSet<_>>();
+    let free = free_vars.iter().cloned().collect::<BTreeSet<_>>();
+    let expected = vars.iter().cloned().collect::<BTreeSet<_>>();
+    let union = assigned.union(&free).cloned().collect::<BTreeSet<_>>();
+    (assigned.is_disjoint(&free)
+        && union == expected
+        && free_vars.windows(2).all(|pair| pair[0] < pair[1]))
+    .then_some(())
+    .ok_or(VerifyFailure::SystemRankMismatch)
+}
+fn check_residuals(system: &System, assignments: &Assignments) -> Result<(), VerifyFailure> {
+    let mut values = Vec::with_capacity(system.vars.len());
+    for var in &system.vars {
+        let value = match assignments.get(var) {
+            Some(expr) => sym_surd::sym_expr(expr).ok_or(VerifyFailure::SystemRankMismatch)?,
+            None => SymQuadSurd::from_poly(MultiPoly::var(var.clone())),
+        };
+        values.push(value);
+    }
+    for (index, (coeffs, rhs)) in system.rows.iter().enumerate() {
+        let mut residual = SymQuadSurd::from_poly(rhs.clone())
+            .checked_neg()
+            .map_err(|_| residual_error(index))?;
+        for (coeff, value) in coeffs.iter().zip(&values) {
+            let term = SymQuadSurd::from_poly(coeff.clone())
+                .checked_mul(value)
+                .map_err(|_| residual_error(index))?;
+            residual = residual.checked_add(&term).map_err(|_| residual_error(index))?;
+        }
+        if !residual.is_zero() {
+            return Err(residual_error(index));
+        }
+    }
+    Ok(())
+}
+fn residual_error(index: usize) -> VerifyFailure {
+    VerifyFailure::SystemResidualNonZero { equation_index: index }
+}
+fn numeric_rank(
+    system: &System,
+    assignments: &Assignments,
+    free_vars: &[SymbolId],
+) -> Result<(), VerifyFailure> {
+    let (a, b) = numeric_parts(system).ok_or(VerifyFailure::SystemRankMismatch)?;
+    let rref = rref_rat(&a, &b).ok_or(VerifyFailure::SystemRankMismatch)?;
+    if rref.inconsistent {
+        return Err(VerifyFailure::SystemRankMismatch);
+    }
+    let canonical = canonical_free(system, &rref);
+    (canonical == free_vars && assignments.len() == rref.pivots.len())
+        .then_some(())
+        .ok_or(VerifyFailure::SystemRankMismatch)
+}
+fn canonical_free(system: &System, rref: &Rref) -> Vec<SymbolId> {
+    system
+        .vars
+        .iter()
+        .enumerate()
+        .filter(|(index, _)| !rref.pivots.contains(index))
+        .map(|(_, var)| var.clone())
+        .collect()
+}
+fn symbolic_rank(
+    domain: &Domain,
+    system: &System,
+    free_vars: &[SymbolId],
+) -> Result<(), VerifyFailure> {
+    if !free_vars.is_empty() || system.rows.len() != system.vars.len() {
+        return Err(VerifyFailure::SystemRankMismatch);
+    }
+    let matrix = system.rows.iter().map(|(coeffs, _)| coeffs.clone()).collect::<Vec<_>>();
+    let determinant = determinant(&matrix).ok_or(VerifyFailure::SystemRankMismatch)?;
+    symbolic_nonzero(domain, &determinant, 0)
+        .then_some(())
+        .ok_or(VerifyFailure::SystemRankMismatch)
+}
+fn symbolic_nonzero(domain: &Domain, poly: &MultiPoly, depth: usize) -> bool {
+    if matches!(sym_surd::sign_of(domain, poly), Some(Sign::Positive | Sign::Negative | Sign::NonZero)) {
+        return true;
+    }
+    if depth > 8 {
+        return false;
+    }
+    domain.constraints.iter().any(|constraint| {
+        let Constraint::NonZero(expr) = constraint else { return false };
+        let Some(known) = MultiPoly::from_expr(expr).ok().flatten() else { return false };
+        if known == *poly {
+            return true;
+        }
+        matches!(poly.exact_div_by(&known), Ok(Some(quotient))
+            if !quotient.is_zero() && quotient != *poly && symbolic_nonzero(domain, &quotient, depth + 1))
+    })
+}
+fn determinant(matrix: &[Vec<MultiPoly>]) -> Option<MultiPoly> {
+    let size = matrix.len();
+    if size == 0 {
+        return Some(MultiPoly::one());
+    }
+    if matrix.iter().any(|row| row.len() != size) {
+        return None;
+    }
+    let mut total = MultiPoly::zero();
+    for column in 0..size {
+        let entry = matrix.first()?.get(column)?.clone();
+        let minor = matrix[1..]
+            .iter()
+            .map(|row| {
+                row.iter()
+                    .enumerate()
+                    .filter(|(index, _)| *index != column)
+                    .map(|(_, value)| value.clone())
+                    .collect::<Vec<_>>()
+            })
+            .collect::<Vec<_>>();
+        let sign = if column.is_multiple_of(2) { 1 } else { -1 };
+        let scale = MultiPoly::constant(Rat::from_i64(sign));
+        let term = entry.checked_mul(&determinant(&minor)?).ok()?.checked_mul(&scale).ok()?;
+        total = total.checked_add(&term).ok()?;
+    }
+    Some(total)
+}
+fn extract(problem: &Expr, vars: &[SymbolId]) -> Option<System> {
+    let Expr::System(equations) = problem else { return None };
+    if !(2..=3).contains(&equations.len()) || vars.is_empty() || vars.len() > 3 {
+        return None;
+    }
+    let rows = equations
+        .iter()
+        .map(|equation| equation_row(equation, vars))
+        .collect::<Option<Vec<_>>>()?;
+    let symbolic = rows.iter().any(|(coeffs, rhs)| {
+        coeffs.iter().chain(std::iter::once(rhs)).any(|poly| {
+            poly.terms().keys().any(|monomial| monomial.keys().any(|var| !vars.contains(var)))
+        })
+    });
+    Some(System { vars: vars.to_vec(), rows, symbolic })
+}
+fn equation_row(equation: &Expr, vars: &[SymbolId]) -> Option<(Vec<MultiPoly>, MultiPoly)> {
+    let Expr::Rel(RelOp::Eq, left, right) = equation else { return None };
+    let diff = Expr::add(vec![
+        left.as_ref().clone(),
+        Expr::mul(vec![Expr::int(-1), right.as_ref().clone()]),
+    ]);
+    let poly = MultiPoly::from_expr(&diff).ok().flatten()?;
+    let mut coeffs = vec![MultiPoly::zero(); vars.len()];
+    let mut constant = MultiPoly::zero();
+    for (monomial, coefficient) in poly.terms() {
+        let mut selected = None;
+        for (var, exponent) in monomial {
+            if let Some(index) = vars.iter().position(|candidate| candidate == var)
+                && (*exponent != 1 || selected.replace(index).is_some())
+            {
+                return None;
+            }
+        }
+        let mut reduced = monomial.clone();
+        if let Some(index) = selected {
+            reduced.remove(&vars[index]);
+            let term = sym_surd::monomial_term(&reduced, coefficient)?;
+            coeffs[index] = coeffs[index].checked_add(&term).ok()?;
+        } else {
+            let term = sym_surd::monomial_term(&reduced, coefficient)?;
+            constant = constant.checked_add(&term).ok()?;
+        }
+    }
+    Some((coeffs, constant.checked_neg().ok()?))
+}
+fn numeric_parts(system: &System) -> Option<(Vec<Vec<Rat>>, Vec<Rat>)> {
+    let mut a = Vec::with_capacity(system.rows.len());
+    let mut b = Vec::with_capacity(system.rows.len());
+    for (coeffs, rhs) in &system.rows {
+        let mut row = Vec::with_capacity(coeffs.len());
+        for coeff in coeffs {
+            row.push(constant_value(coeff)?);
+        }
+        a.push(row);
+        b.push(constant_value(rhs)?);
+    }
+    Some((a, b))
+}
+fn constant_value(poly: &MultiPoly) -> Option<Rat> {
+    if poly.is_zero() { Some(Rat::zero()) } else { poly.as_constant().cloned() }
+}
+fn rref_rat(a: &[Vec<Rat>], b: &[Rat]) -> Option<Rref> {
+    let columns = a.first().map_or(0, Vec::len);
+    if a.len() != b.len() || a.iter().any(|row| row.len() != columns) {
+        return None;
+    }
+    let mut matrix = a
+        .iter()
+        .zip(b)
+        .map(|(row, rhs)| {
+            let mut extended = row.clone();
+            extended.push(rhs.clone());
+            extended
+        })
+        .collect::<Vec<_>>();
+    let mut pivots = Vec::new();
+    let mut rank = 0;
+    for column in 0..columns {
+        let Some(pivot) = (rank..matrix.len()).find(|row| !matrix[*row][column].is_zero()) else {
+            continue;
+        };
+        matrix.swap(rank, pivot);
+        let divisor = matrix[rank][column].clone();
+        for value in matrix[rank].iter_mut().skip(column) {
+            *value = value.checked_div(&divisor).ok()?;
+        }
+        for row in 0..matrix.len() {
+            if row == rank || matrix[row][column].is_zero() {
+                continue;
+            }
+            let factor = matrix[row][column].clone();
+            for index in column..=columns {
+                let term = factor.checked_mul(&matrix[rank][index]).ok()?;
+                matrix[row][index] = matrix[row][index].checked_sub(&term).ok()?;
+            }
+        }
+        pivots.push(column);
+        rank += 1;
+    }
+    let inconsistent = matrix
+        .iter()
+        .any(|row| row[..columns].iter().all(Rat::is_zero) && !row[columns].is_zero());
+    Some(Rref { matrix, pivots, inconsistent })
+}
+fn sorted(vars: &[SymbolId]) -> Vec<SymbolId> {
+    let mut sorted = vars.to_vec();
+    sorted.sort();
+    sorted
+}
+}
+pub(crate) use dense::*;

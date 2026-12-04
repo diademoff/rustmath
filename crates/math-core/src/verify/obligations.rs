@@ -15,7 +15,7 @@ use super::rational_eval::univariate;
 use super::solution::{
     check_identity, check_no_solution, coefficient, difference_expr, vieta_totals,
 };
-use super::{domain_filter, ineq_verify};
+use super::{domain_filter, ineq_verify, param_verify, system_verify};
 
 /// Everything an independent decision procedure may rely on.
 #[derive(Debug)]
@@ -83,11 +83,9 @@ fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailur
             domain_filter::check_domain_filter(ctx, step, discarded)
         }
         Obligation::IntervalSignProof => ineq_verify::check_interval_sign_proof(ctx, step),
-        Obligation::ParametricCaseSplit
-        | Obligation::SystemEquivStep
-        | Obligation::SystemSubstitution => {
-            Some(VerifyFailure::BudgetExceeded("m2_verify_pending"))
-        }
+        Obligation::ParametricCaseSplit => param_verify::check_partition_ctx(ctx),
+        Obligation::SystemEquivStep => system_verify::check_system_equiv_step(ctx, step),
+        Obligation::SystemSubstitution => system_verify::check_system_substitution(ctx, step),
     }
 }
 

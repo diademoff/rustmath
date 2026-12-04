@@ -1,21 +1,20 @@
 //! Whole-solution cross-step audit.
-
-use std::collections::BTreeMap;
-
-use crate::ast::{
-    Answer, BaseSet, Expr, Obligation, RelOp, Report, Root, Solution, Step, StepReport, SymbolId,
-    VerifyFailure,
-};
-use crate::canon::surd::QuadSurd;
-use crate::num::{Int, Rat};
-
 use super::eval;
 use super::interval_scan;
 use super::obligations::{VerificationContext, target_symbol, verify_step};
 use super::rational_eval::univariate;
-
+use super::sym_surd::{self, Sign};
+use super::{param_verify, system_verify};
+use crate::ast::{
+    Answer, BaseSet, Domain, Expr, Obligation, RelOp, Report, Root, Solution, Step, StepReport,
+    SymbolId, VerifyFailure,
+};
+use crate::canon::surd::QuadSurd;
+use crate::num::{Int, Rat};
+use std::collections::BTreeMap;
 /// Independently verifies every step, chain and alternative of a solution.
 #[must_use]
+#[allow(clippy::too_many_lines)]
 pub fn verify(solution: &Solution) -> Report {
     let target = solution
         .target_vars
@@ -30,7 +29,19 @@ pub fn verify(solution: &Solution) -> Report {
         answer: Some(&solution.answer),
     };
     let (mut step_reports, mut cross_step_failures) = verify_steps(&context, &solution.steps);
+    let mut branch_reports = Vec::new();
     if let Some(failure) = check_answer(&solution.steps, &solution.answer) {
+        cross_step_failures.push(failure);
+    }
+    if let Answer::Conditional { branches } = &solution.answer {
+        let (reports, failures) =
+            param_verify::verify_conditional(&solution.problem, &solution.target_vars, branches);
+        branch_reports.extend(reports);
+        cross_step_failures.extend(failures);
+    }
+    if matches!(solution.answer, Answer::SystemSolution { .. })
+        && let Some(failure) = system_verify::check_system_answer(&context)
+    {
         cross_step_failures.push(failure);
     }
     if let Some(failure) = validate_targets(&solution.target_vars, &solution.problem) {
@@ -65,9 +76,8 @@ pub fn verify(solution: &Solution) -> Report {
             cross_step_failures.push(failure);
         }
     }
-    Report::new(step_reports, cross_step_failures)
+    Report::with_branches(step_reports, branch_reports, cross_step_failures)
 }
-
 fn verify_steps(
     ctx: &VerificationContext<'_>,
     steps: &[Step],
@@ -84,7 +94,6 @@ fn verify_steps(
     }
     (reports, failures)
 }
-
 fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFailure> {
     let Some(last) = steps.iter().rev().find(|step| {
         matches!(
@@ -95,6 +104,8 @@ fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFailure> {
                 | Obligation::IdentityProof
                 | Obligation::DomainFilter { .. }
                 | Obligation::IntervalSignProof
+                | Obligation::ParametricCaseSplit
+                | Obligation::SystemSubstitution
         )
     }) else {
         return Some(VerifyFailure::NonZeroResidual);
@@ -120,10 +131,17 @@ fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFailure> {
             Answer::IntervalSet { .. } => None,
             _ => Some(VerifyFailure::IntervalSignMismatch),
         },
+        Obligation::ParametricCaseSplit => match answer {
+            Answer::Conditional { .. } => None,
+            _ => Some(VerifyFailure::ParametricPartitionIncomplete),
+        },
+        Obligation::SystemSubstitution => match answer {
+            Answer::SystemSolution { .. } => None,
+            _ => Some(VerifyFailure::SystemRankMismatch),
+        },
         _ => Some(VerifyFailure::NonZeroResidual),
     }
 }
-
 fn validate_targets(target_vars: &[crate::ast::SymbolId], problem: &Expr) -> Option<VerifyFailure> {
     let symbols = problem.free_symbols();
     for var in target_vars {
@@ -133,7 +151,6 @@ fn validate_targets(target_vars: &[crate::ast::SymbolId], problem: &Expr) -> Opt
     }
     None
 }
-
 fn implication_closure(problem: &Expr, steps: &[Step]) -> Option<VerifyFailure> {
     let inequality = matches!(problem, Expr::Rel(op, _, _) if *op != crate::ast::RelOp::Eq);
     for (index, step) in steps.iter().enumerate() {
@@ -154,14 +171,12 @@ fn implication_closure(problem: &Expr, steps: &[Step]) -> Option<VerifyFailure> 
     }
     None
 }
-
 pub(crate) fn difference_expr(left: &Expr, right: &Expr) -> Expr {
     Expr::add(vec![
         left.clone(),
         Expr::mul(vec![Expr::int(-1), right.clone()]),
     ])
 }
-
 pub(crate) fn vieta_totals(roots: &[Root]) -> Option<(QuadSurd, QuadSurd)> {
     let mut sum = eval::zero_surd();
     let mut product = eval::one_surd();
@@ -177,8 +192,11 @@ pub(crate) fn vieta_totals(roots: &[Root]) -> Option<(QuadSurd, QuadSurd)> {
     }
     Some((sum, product))
 }
-
+#[allow(clippy::too_many_lines)]
 pub(crate) fn check_no_solution(ctx: &VerificationContext<'_>) -> Option<VerifyFailure> {
+    if matches!(ctx.original_problem, Expr::System(_)) {
+        return system_verify::check_system_no_solution(ctx);
+    }
     let residual = eval::equation_residual(ctx.original_problem).ok().flatten();
     if let Some(value) = residual.as_ref().and_then(eval::constant_of) {
         return if value.is_zero() {
@@ -240,21 +258,64 @@ pub(crate) fn check_no_solution(ctx: &VerificationContext<'_>) -> Option<VerifyF
         Some(VerifyFailure::NoSolutionUnproved)
     }
 }
-
 pub(crate) fn check_identity(ctx: &VerificationContext<'_>) -> Option<VerifyFailure> {
     match eval::equation_residual(ctx.original_problem) {
         Ok(Some(poly)) if poly.is_empty() => None,
         _ => Some(VerifyFailure::IdentityUnproved),
     }
 }
-
+/// Symbolic identity check reducing every coefficient modulo `Zero` guards.
+pub(crate) fn check_symbolic_identity(
+    problem: &Expr,
+    domain: &Domain,
+    var: &SymbolId,
+) -> Option<VerifyFailure> {
+    let Some(coeffs) = sym_surd::equation_coeffs(problem, var) else {
+        return Some(VerifyFailure::IdentityUnproved);
+    };
+    let zeros = sym_surd::zero_constraints(domain);
+    let ok = coeffs
+        .values()
+        .all(|poly| poly.is_zero() || zeros.iter().any(|zero| sym_surd::divisible(poly, zero)));
+    if ok {
+        None
+    } else {
+        Some(VerifyFailure::IdentityUnproved)
+    }
+}
+/// Symbolic no-solution check for degree-`<= 2` equations.
+pub(crate) fn check_symbolic_no_solution(
+    problem: &Expr,
+    domain: &Domain,
+    var: &SymbolId,
+) -> Option<VerifyFailure> {
+    let Some(coeffs) = sym_surd::equation_coeffs(problem, var) else {
+        return Some(VerifyFailure::NoSolutionUnproved);
+    };
+    match *coeffs.keys().next_back().unwrap_or(&0) {
+        0 => match sym_surd::sign_of(domain, &sym_surd::coeff(&coeffs, 0)) {
+            Some(Sign::Zero) | None => Some(VerifyFailure::NoSolutionUnproved),
+            Some(_) => None,
+        },
+        2 => {
+            let disc = sym_surd::discriminant(
+                &sym_surd::coeff(&coeffs, 2),
+                &sym_surd::coeff(&coeffs, 1),
+                &sym_surd::coeff(&coeffs, 0),
+            );
+            (sym_surd::sign_of(domain, &disc) == Some(Sign::Negative))
+                .then_some(())
+                .map_or(Some(VerifyFailure::NoSolutionUnproved), |()| None)
+        }
+        _ => Some(VerifyFailure::NoSolutionUnproved),
+    }
+}
 pub(crate) fn coefficient(coefficients: &BTreeMap<u32, QuadSurd>, degree: u32) -> QuadSurd {
     coefficients
         .get(&degree)
         .cloned()
         .unwrap_or_else(eval::zero_surd)
 }
-
 fn rational(value: &QuadSurd) -> Option<Rat> {
     if value.b().is_zero() {
         Some(value.a().clone())
@@ -262,7 +323,6 @@ fn rational(value: &QuadSurd) -> Option<Rat> {
         None
     }
 }
-
 fn infer_target(problem: &Expr) -> Option<crate::ast::SymbolId> {
     let symbols = problem.free_symbols();
     if symbols.len() == 1 {
@@ -271,7 +331,6 @@ fn infer_target(problem: &Expr) -> Option<crate::ast::SymbolId> {
         None
     }
 }
-
 pub(crate) fn root_from_after(step: &Step, var: &SymbolId) -> Vec<Root> {
     if let Expr::Rel(RelOp::Eq, left, right) = &step.after {
         if matches!(left.as_ref(), Expr::Symbol(name) if name == var) {
