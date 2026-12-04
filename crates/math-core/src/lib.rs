@@ -1,5 +1,9 @@
 //! Core crate for the RustMath solver.
 //!
-//! M1-01 provides only the exact numeric layer; the AST, parser, and solver land in later tasks.
+//! Provides exact numbers, the 143-kind wire AST, the canonical `Expr` IR and the
+//! normative solver/report types. Parser and solver land in later tasks.
 
+pub mod ast;
 pub mod num;
+
+pub use ast::*;

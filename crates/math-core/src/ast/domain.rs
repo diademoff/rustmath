@@ -1,0 +1,166 @@
+//! Solver options and domain constraints.
+
+use std::collections::BTreeSet;
+
+use super::{Expr, MethodId, SymbolId};
+
+/// Options passed to `solve`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct Opts {
+    target_var: Option<SymbolId>,
+    method: Option<MethodId>,
+    max_steps: usize,
+    allow_complex: bool,
+}
+
+impl Opts {
+    /// Default per-method step budget.
+    pub const DEFAULT_MAX_STEPS: usize = 128;
+
+    /// Builds options with the M1 defaults.
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Sets the target variable.
+    #[must_use]
+    pub fn with_target_var(mut self, target: SymbolId) -> Self {
+        self.target_var = Some(target);
+        self
+    }
+
+    /// Forces a solving method.
+    #[must_use]
+    pub fn with_method(mut self, method: MethodId) -> Self {
+        self.method = Some(method);
+        self
+    }
+
+    /// Sets the per-method step budget.
+    #[must_use]
+    pub fn with_max_steps(mut self, max_steps: usize) -> Self {
+        self.max_steps = max_steps;
+        self
+    }
+
+    /// Sets the complex-root policy.
+    #[must_use]
+    pub fn with_allow_complex(mut self, allow_complex: bool) -> Self {
+        self.allow_complex = allow_complex;
+        self
+    }
+
+    /// Returns the target variable, if set.
+    #[must_use]
+    pub fn target_var(&self) -> Option<&SymbolId> {
+        self.target_var.as_ref()
+    }
+
+    /// Returns the forced method, if set.
+    #[must_use]
+    pub fn method(&self) -> Option<MethodId> {
+        self.method
+    }
+
+    /// Returns the per-method step budget.
+    #[must_use]
+    pub fn max_steps(&self) -> usize {
+        self.max_steps
+    }
+
+    /// Returns the complex-root policy.
+    #[must_use]
+    pub fn allow_complex(&self) -> bool {
+        self.allow_complex
+    }
+}
+
+impl Default for Opts {
+    fn default() -> Self {
+        Self {
+            target_var: None,
+            method: None,
+            max_steps: Self::DEFAULT_MAX_STEPS,
+            allow_complex: false,
+        }
+    }
+}
+
+/// Set of values an answer ranges over.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[non_exhaustive]
+pub enum BaseSet {
+    /// Real numbers (M1 default).
+    #[default]
+    Real,
+    /// Complex numbers (M4+).
+    Complex,
+    /// Integers.
+    Integer,
+}
+
+/// A side condition that must hold for a solution.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
+pub enum Constraint {
+    /// The expression must not be zero.
+    NonZero(Expr),
+    /// The expression must be non-negative.
+    NonNegative(Expr),
+    /// The expression must be positive.
+    Positive(Expr),
+}
+
+impl Constraint {
+    /// Builds `expr != 0`.
+    #[must_use]
+    pub fn non_zero(expr: Expr) -> Self {
+        Self::NonZero(expr)
+    }
+
+    /// Builds `expr >= 0`.
+    #[must_use]
+    pub fn non_negative(expr: Expr) -> Self {
+        Self::NonNegative(expr)
+    }
+
+    /// Builds `expr > 0`.
+    #[must_use]
+    pub fn positive(expr: Expr) -> Self {
+        Self::Positive(expr)
+    }
+}
+
+/// Active value set plus its accumulated side conditions.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
+pub struct Domain {
+    /// Accumulated side conditions, kept sorted.
+    pub constraints: BTreeSet<Constraint>,
+    /// Underlying value set.
+    pub base_set: BaseSet,
+}
+
+impl Domain {
+    /// Builds the real domain with no constraints.
+    #[must_use]
+    pub fn real() -> Self {
+        Self::default()
+    }
+
+    /// Adds a side condition.
+    pub fn insert(&mut self, constraint: Constraint) {
+        self.constraints.insert(constraint);
+    }
+}
+
+impl Default for Domain {
+    fn default() -> Self {
+        Self {
+            constraints: BTreeSet::new(),
+            base_set: BaseSet::Real,
+        }
+    }
+}

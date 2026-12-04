@@ -1,0 +1,213 @@
+//! Lossless bridge between the wire `CoreNode` tree and canonical [`Expr`].
+
+use super::{CoreNode, CoreNodeType, Expr, FuncKind, MathConst, ParseError, RelOp};
+use crate::num::{Int, Rat};
+
+/// Maximum structural depth accepted by [`to_expr`].
+pub const MAX_EXPR_DEPTH: usize = 128;
+
+/// Converts an M1 typed `CoreNode` into canonical `Expr`.
+///
+/// Typed nodes outside M1 and every unknown kind stay `Expr::Opaque`.
+pub fn to_expr(node: &CoreNode) -> Result<Expr, ParseError> {
+    convert(node, 0)
+}
+
+fn convert(node: &CoreNode, depth: usize) -> Result<Expr, ParseError> {
+    if depth > MAX_EXPR_DEPTH {
+        return Err(ParseError::new(
+            "max_depth",
+            0,
+            format!("expression depth exceeds {MAX_EXPR_DEPTH}"),
+        ));
+    }
+    let next = depth + 1;
+    match node.kind {
+        CoreNodeType::Constant => convert_constant(node),
+        CoreNodeType::Variable => Ok(Expr::sym(read_value(node)?)),
+        CoreNodeType::Add => Ok(Expr::add(convert_children(node, next)?)),
+        CoreNodeType::Subtract => Ok(Expr::add(vec![
+            child(node, 0, next)?,
+            negate(child(node, 1, next)?),
+        ])),
+        CoreNodeType::Multiply | CoreNodeType::MultiplyImplicit => {
+            Ok(Expr::mul(convert_children(node, next)?))
+        }
+        CoreNodeType::Divide | CoreNodeType::Fraction => {
+            Ok(divide(child(node, 0, next)?, child(node, 1, next)?))
+        }
+        CoreNodeType::FractionMixed => convert_mixed(node, next),
+        CoreNodeType::Positive | CoreNodeType::Bracket => child(node, 0, next),
+        CoreNodeType::Negative => Ok(negate(child(node, 0, next)?)),
+        CoreNodeType::Power => Ok(Expr::pow(child(node, 0, next)?, child(node, 1, next)?)),
+        CoreNodeType::Root2 => Ok(Expr::func(FuncKind::Sqrt, vec![child(node, 0, next)?])),
+        CoreNodeType::Abs => Ok(Expr::func(FuncKind::Abs, vec![child(node, 0, next)?])),
+        CoreNodeType::Equals => convert_relation(node, RelOp::Eq, next),
+        CoreNodeType::NotEquals => convert_relation(node, RelOp::Neq, next),
+        CoreNodeType::LessThan => convert_relation(node, RelOp::Lt, next),
+        CoreNodeType::LessThanEqual => convert_relation(node, RelOp::Le, next),
+        CoreNodeType::GreaterThan => convert_relation(node, RelOp::Gt, next),
+        CoreNodeType::GreaterThanEqual => convert_relation(node, RelOp::Ge, next),
+        _ => Ok(Expr::opaque(node.clone())),
+    }
+}
+
+fn convert_constant(node: &CoreNode) -> Result<Expr, ParseError> {
+    let text = read_value(node)?;
+    let named = match text {
+        "pi" | "\\pi" | "π" => Some(MathConst::Pi),
+        "e" | "\\e" => Some(MathConst::E),
+        "i" | "\\i" => Some(MathConst::I),
+        _ => None,
+    };
+    match named {
+        Some(value) => Ok(Expr::constant(value)),
+        None => parse_number(text),
+    }
+}
+
+fn parse_number(text: &str) -> Result<Expr, ParseError> {
+    let invalid = || ParseError::new("invalid_constant", 0, format!("invalid constant {text:?}"));
+    if text.contains('.') {
+        let value = Rat::parse_decimal(text).map_err(|_| invalid())?;
+        return Ok(if value.is_integer() {
+            Expr::Int(value.numer())
+        } else {
+            Expr::Rat(value)
+        });
+    }
+    Ok(Expr::Int(Int::parse_decimal(text).map_err(|_| invalid())?))
+}
+
+fn convert_mixed(node: &CoreNode, depth: usize) -> Result<Expr, ParseError> {
+    match node.children.len() {
+        2 => Ok(divide(child(node, 0, depth)?, child(node, 1, depth)?)),
+        3 => Ok(Expr::add(vec![
+            child(node, 0, depth)?,
+            divide(child(node, 1, depth)?, child(node, 2, depth)?),
+        ])),
+        _ => Err(ParseError::new(
+            "fraction_mixed_arity",
+            0,
+            format!(
+                "FRACTION_MIXED expects 2 or 3 children, got {}",
+                node.children.len()
+            ),
+        )),
+    }
+}
+
+fn convert_relation(node: &CoreNode, op: RelOp, depth: usize) -> Result<Expr, ParseError> {
+    Ok(Expr::rel(
+        op,
+        child(node, 0, depth)?,
+        child(node, 1, depth)?,
+    ))
+}
+
+fn convert_children(node: &CoreNode, depth: usize) -> Result<Vec<Expr>, ParseError> {
+    node.children
+        .iter()
+        .map(|child| convert(child, depth))
+        .collect()
+}
+
+fn child(node: &CoreNode, index: usize, depth: usize) -> Result<Expr, ParseError> {
+    let child = node.children.get(index).ok_or_else(|| {
+        ParseError::new(
+            "missing_child",
+            0,
+            format!("{} has no child {index}", node.kind.as_str()),
+        )
+    })?;
+    convert(child, depth)
+}
+
+fn read_value(node: &CoreNode) -> Result<&str, ParseError> {
+    node.value.as_deref().ok_or_else(|| {
+        ParseError::new(
+            "missing_value",
+            0,
+            format!("{} requires a value", node.kind.as_str()),
+        )
+    })
+}
+
+fn negate(expr: Expr) -> Expr {
+    Expr::mul(vec![Expr::int(-1), expr])
+}
+
+fn divide(left: Expr, right: Expr) -> Expr {
+    if let (Expr::Int(numer), Expr::Int(denom)) = (&left, &right)
+        && !denom.is_zero()
+        && let Ok(value) = Rat::new(numer.clone(), denom.clone())
+    {
+        return if value.is_integer() {
+            Expr::Int(value.numer())
+        } else {
+            Expr::Rat(value)
+        };
+    }
+    Expr::mul(vec![left, Expr::pow(right, Expr::int(-1))])
+}
+
+/// Converts canonical `Expr` back into the wire tree deterministically.
+///
+/// `Expr::Opaque` is returned byte-identically.
+pub fn to_core_node(expr: &Expr) -> CoreNode {
+    match expr {
+        Expr::Int(value) => int_node(value),
+        Expr::Rat(value) => CoreNode::branch(
+            CoreNodeType::Fraction,
+            vec![int_node(&value.numer()), int_node(&value.denom())],
+        ),
+        Expr::Const(value) => CoreNode::leaf(CoreNodeType::Constant, const_name(*value)),
+        Expr::Symbol(name) => CoreNode::leaf(CoreNodeType::Variable, name.as_str()),
+        Expr::Pow(base, exponent) => CoreNode::branch(
+            CoreNodeType::Power,
+            vec![to_core_node(base), to_core_node(exponent)],
+        ),
+        Expr::Mul(items) => map_node(CoreNodeType::Multiply, items),
+        Expr::Add(items) => map_node(CoreNodeType::Add, items),
+        Expr::Func(kind, args) => map_node(func_node_type(*kind), args),
+        Expr::Rel(op, left, right) => CoreNode::branch(
+            rel_node_type(*op),
+            vec![to_core_node(left), to_core_node(right)],
+        ),
+        Expr::Opaque(node) => node.clone(),
+    }
+}
+
+fn int_node(value: &Int) -> CoreNode {
+    CoreNode::leaf(CoreNodeType::Constant, value.to_string())
+}
+
+fn map_node(kind: CoreNodeType, items: &[Expr]) -> CoreNode {
+    CoreNode::branch(kind, items.iter().map(to_core_node).collect())
+}
+
+fn const_name(value: MathConst) -> &'static str {
+    match value {
+        MathConst::Pi => "pi",
+        MathConst::E => "e",
+        MathConst::I => "i",
+    }
+}
+
+fn func_node_type(kind: FuncKind) -> CoreNodeType {
+    match kind {
+        FuncKind::Sqrt => CoreNodeType::Root2,
+        FuncKind::Abs => CoreNodeType::Abs,
+    }
+}
+
+fn rel_node_type(op: RelOp) -> CoreNodeType {
+    match op {
+        RelOp::Eq => CoreNodeType::Equals,
+        RelOp::Neq => CoreNodeType::NotEquals,
+        RelOp::Lt => CoreNodeType::LessThan,
+        RelOp::Le => CoreNodeType::LessThanEqual,
+        RelOp::Gt => CoreNodeType::GreaterThan,
+        RelOp::Ge => CoreNodeType::GreaterThanEqual,
+    }
+}
