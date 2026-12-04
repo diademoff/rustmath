@@ -23,7 +23,26 @@ if [[ -d crates ]]; then
     fi
   done < <(find crates -name '*.rs' -print0)
 
-  # 2. Strict crate dependency boundaries (matches both inline and [dependencies.<name>] tables)
+  # 2. verify/ trust boundary: no dependence on rules, engine or canonicalization.
+  if [[ -d crates/math-core/src/verify ]]; then
+    while IFS= read -r -d '' f; do
+      if awk '
+        /#\[cfg\(test\)\]/ { exit }
+        /crate::(poly::factor|rules|engine|canon::(normalize|eval))/ {
+          print FILENAME ":" FNR ": " $0
+          found = 1
+        }
+        END { if (found) exit 1 }
+      ' "$f"; then
+        :
+      else
+        echo "ERROR: forbidden import in ${f} (verify/ may only use num, ast, canon::surd, canon::interval, poly::unipoly, poly::multivar)" >&2
+        FAIL=1
+      fi
+    done < <(find crates/math-core/src/verify -maxdepth 1 -name '*.rs' -print0)
+  fi
+
+  # 3. Strict crate dependency boundaries (matches both inline and [dependencies.<name>] tables)
   if [[ -f crates/math-core/Cargo.toml ]]; then
     if grep -qE '(^\s*|\[dependencies\.)(math-steps|math-ffi|math-oracle|flutter_rust_bridge|reqwest|tokio)\b' crates/math-core/Cargo.toml; then
       echo "ERROR: Boundary violation in crates/math-core/Cargo.toml" >&2

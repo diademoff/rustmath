@@ -1,15 +1,16 @@
 //! Independent exact evaluator for `verify`.
 //!
-//! Expressions are expanded into polynomials with rational functions as keys
-//! (a `BTreeMap` from monomials to [`QuadSurd`] coefficients) and with a
-//! possibly negative exponent per variable. This is deliberately separate from
-//! `canon`: verification never trusts canonicalization or rule metadata.
+//! Expressions become polynomials with `QuadSurd` coefficients; this is
+//! deliberately separate from `canon` and trusts no rule metadata.
 
 use std::collections::BTreeMap;
 
 use crate::ast::{Expr, FuncKind, RelOp, SymbolId, Unsupported};
 use crate::canon::surd::QuadSurd;
 use crate::num::{Int, Rat};
+
+use super::exact_eval;
+use super::rational_eval;
 
 /// One monomial: a sorted variable-to-exponent map.
 pub(crate) type Monomial = BTreeMap<SymbolId, i32>;
@@ -51,9 +52,17 @@ pub(crate) fn equation_residual(problem: &Expr) -> Result<Option<Polynomial>, Un
     }
 }
 
-/// True when the two expressions are algebraically equal.
+/// True when the two expressions are algebraically equal, including after
+/// clearing rational denominators.
 pub(crate) fn eval_diff_is_zero(left: &Expr, right: &Expr) -> bool {
-    matches!(difference(left, right), Ok(Some(poly)) if poly.is_empty())
+    if left == right {
+        return true;
+    }
+    match difference(left, right) {
+        Ok(Some(poly)) => poly.is_empty(),
+        Ok(None) => rational_eval::rational_diff_is_zero(left, right),
+        Err(_) => false,
+    }
 }
 
 /// Structural or algebraic equality, treating equations by their residual.
@@ -80,15 +89,12 @@ pub(crate) fn constant_value(expr: &Expr) -> Option<QuadSurd> {
 
 /// Evaluates the original equation at `point` substituted for `var`.
 pub(crate) fn residual_at(problem: &Expr, var: &SymbolId, point: &Expr) -> Option<QuadSurd> {
-    let poly = equation_residual(problem).ok().flatten()?;
-    let value = QuadSurd::try_from_expr(point).ok().flatten()?;
-    eval_at(&poly, var, &value)
+    super::exact_eval::residual_at(problem, var, point)
 }
 
 /// Evaluates an arbitrary expression at `point` substituted for `var`.
 pub(crate) fn eval_expr_at(expr: &Expr, var: &SymbolId, point: &QuadSurd) -> Option<QuadSurd> {
-    let poly = polynomial(expr).ok().flatten()?;
-    eval_at(&poly, var, point)
+    super::exact_eval::eval_at_point(expr, var, point)
 }
 
 fn build(expr: &Expr, depth: usize) -> Result<Option<Polynomial>, Unsupported> {
@@ -106,11 +112,15 @@ fn build(expr: &Expr, depth: usize) -> Result<Option<Polynomial>, Unsupported> {
         Expr::Mul(items) => fold_product(items, next),
         Expr::Pow(base, exponent) => fold_power(base, exponent, next),
         Expr::Func(FuncKind::Sqrt, args) => sqrt_poly(expr, args),
-        Expr::Const(_)
-        | Expr::Func(_, _)
-        | Expr::Rel(_, _, _)
-        | Expr::System(_)
-        | Expr::Opaque(_) => Ok(None),
+        Expr::Func(_, _) => reduced(expr, next),
+        Expr::Const(_) | Expr::Rel(_, _, _) | Expr::System(_) | Expr::Opaque(_) => Ok(None),
+    }
+}
+
+fn reduced(expr: &Expr, depth: usize) -> Result<Option<Polynomial>, Unsupported> {
+    match exact_eval::reduction(expr) {
+        Some(simplified) if &simplified != expr => build(&simplified, depth),
+        _ => Ok(None),
     }
 }
 
@@ -141,6 +151,11 @@ fn fold_power(
     exponent: &Expr,
     depth: usize,
 ) -> Result<Option<Polynomial>, Unsupported> {
+    if let Some(simplified) = exact_eval::power_reduction(base, exponent)
+        && simplified != *base
+    {
+        return build(&simplified, depth);
+    }
     let Some(power) = as_int(exponent) else {
         return Ok(None);
     };
@@ -203,7 +218,7 @@ pub(crate) fn constant_of(poly: &Polynomial) -> Option<QuadSurd> {
     Some(total)
 }
 
-fn add_poly(left: &Polynomial, right: &Polynomial) -> Result<Polynomial, Unsupported> {
+pub(crate) fn add_poly(left: &Polynomial, right: &Polynomial) -> Result<Polynomial, Unsupported> {
     let mut out = left.clone();
     for (monomial, coefficient) in right {
         match out.get(monomial) {
@@ -223,7 +238,7 @@ fn add_poly(left: &Polynomial, right: &Polynomial) -> Result<Polynomial, Unsuppo
     Ok(out)
 }
 
-fn sub_poly(left: &Polynomial, right: &Polynomial) -> Result<Polynomial, Unsupported> {
+pub(crate) fn sub_poly(left: &Polynomial, right: &Polynomial) -> Result<Polynomial, Unsupported> {
     let negated = right
         .iter()
         .map(|(monomial, coefficient)| {
@@ -235,7 +250,7 @@ fn sub_poly(left: &Polynomial, right: &Polynomial) -> Result<Polynomial, Unsuppo
     add_poly(left, &negated)
 }
 
-fn mul_poly(left: &Polynomial, right: &Polynomial) -> Result<Polynomial, Unsupported> {
+pub(crate) fn mul_poly(left: &Polynomial, right: &Polynomial) -> Result<Polynomial, Unsupported> {
     let mut out = Polynomial::new();
     for (left_monomial, left_coefficient) in left {
         for (right_monomial, right_coefficient) in right {
@@ -294,7 +309,7 @@ fn reciprocal_poly(poly: &Polynomial) -> Result<Option<Polynomial>, Unsupported>
     Ok(Some(constant_poly_with(inverted, inverse)))
 }
 
-fn pow_poly(base: &Polynomial, mut exponent: u32) -> Result<Polynomial, Unsupported> {
+pub(crate) fn pow_poly(base: &Polynomial, mut exponent: u32) -> Result<Polynomial, Unsupported> {
     let mut result = constant_poly(one_surd());
     let mut square = base.clone();
     while exponent > 0 {
@@ -307,31 +322,6 @@ fn pow_poly(base: &Polynomial, mut exponent: u32) -> Result<Polynomial, Unsuppor
         }
     }
     Ok(result)
-}
-
-fn eval_at(poly: &Polynomial, var: &SymbolId, point: &QuadSurd) -> Option<QuadSurd> {
-    let mut total = zero_surd();
-    for (monomial, coefficient) in poly {
-        let mut term = coefficient.clone();
-        for (symbol, exponent) in monomial {
-            if symbol != var {
-                return None;
-            }
-            let power = surd_pow(point, *exponent)?;
-            term = term.checked_mul(&power).ok()?;
-        }
-        total = total.checked_add(&term).ok()?;
-    }
-    Some(total)
-}
-
-fn surd_pow(value: &QuadSurd, exponent: i32) -> Option<QuadSurd> {
-    let powered = value.checked_pow(exponent.unsigned_abs()).ok()?;
-    if exponent >= 0 {
-        Some(powered)
-    } else {
-        one_surd().checked_div(&powered).ok()
-    }
 }
 
 fn as_int(expr: &Expr) -> Option<&Int> {

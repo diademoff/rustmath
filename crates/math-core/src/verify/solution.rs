@@ -3,13 +3,16 @@
 use std::collections::BTreeMap;
 
 use crate::ast::{
-    Answer, BaseSet, Expr, Obligation, Report, Root, Solution, Step, StepReport, VerifyFailure,
+    Answer, BaseSet, Expr, Obligation, RelOp, Report, Root, Solution, Step, StepReport, SymbolId,
+    VerifyFailure,
 };
 use crate::canon::surd::QuadSurd;
 use crate::num::{Int, Rat};
 
 use super::eval;
-use super::obligations::{VerificationContext, target_symbol, univariate, verify_step};
+use super::interval_scan;
+use super::obligations::{VerificationContext, target_symbol, verify_step};
+use super::rational_eval::univariate;
 
 /// Independently verifies every step, chain and alternative of a solution.
 #[must_use]
@@ -30,6 +33,12 @@ pub fn verify(solution: &Solution) -> Report {
     if let Some(failure) = check_answer(&solution.steps, &solution.answer) {
         cross_step_failures.push(failure);
     }
+    if let Some(failure) = validate_targets(&solution.target_vars, &solution.problem) {
+        cross_step_failures.push(failure);
+    }
+    if let Some(failure) = implication_closure(&solution.problem, &solution.steps) {
+        cross_step_failures.push(failure);
+    }
     for alternative in &solution.alternatives {
         let alternative_context = VerificationContext {
             original_problem: &solution.problem,
@@ -47,6 +56,12 @@ pub fn verify(solution: &Solution) -> Report {
         step_reports.extend(reports);
         cross_step_failures.extend(failures);
         if let Some(failure) = check_answer(&alternative.steps, &alternative.answer) {
+            cross_step_failures.push(failure);
+        }
+        if let Some(failure) = validate_targets(&alternative.target_vars, &solution.problem) {
+            cross_step_failures.push(failure);
+        }
+        if let Some(failure) = implication_closure(&solution.problem, &alternative.steps) {
             cross_step_failures.push(failure);
         }
     }
@@ -78,6 +93,8 @@ fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFailure> {
                 | Obligation::RootIsolation { .. }
                 | Obligation::NoSolutionProof
                 | Obligation::IdentityProof
+                | Obligation::DomainFilter { .. }
+                | Obligation::IntervalSignProof
         )
     }) else {
         return Some(VerifyFailure::NonZeroResidual);
@@ -87,7 +104,7 @@ fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFailure> {
             Answer::Expr(value) if eval::equivalent(value, &last.after) => None,
             _ => Some(VerifyFailure::NonZeroResidual),
         },
-        Obligation::RootIsolation { .. } => match answer {
+        Obligation::RootIsolation { .. } | Obligation::DomainFilter { .. } => match answer {
             Answer::RootSet { .. } => None,
             _ => Some(VerifyFailure::VietaMismatch),
         },
@@ -99,8 +116,43 @@ fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFailure> {
             Answer::Identity(_) => None,
             _ => Some(VerifyFailure::IdentityUnproved),
         },
+        Obligation::IntervalSignProof => match answer {
+            Answer::IntervalSet { .. } => None,
+            _ => Some(VerifyFailure::IntervalSignMismatch),
+        },
         _ => Some(VerifyFailure::NonZeroResidual),
     }
+}
+
+fn validate_targets(target_vars: &[crate::ast::SymbolId], problem: &Expr) -> Option<VerifyFailure> {
+    let symbols = problem.free_symbols();
+    for var in target_vars {
+        if !symbols.contains(var) {
+            return Some(VerifyFailure::InvalidRoot(Expr::Symbol(var.clone())));
+        }
+    }
+    None
+}
+
+fn implication_closure(problem: &Expr, steps: &[Step]) -> Option<VerifyFailure> {
+    let inequality = matches!(problem, Expr::Rel(op, _, _) if *op != crate::ast::RelOp::Eq);
+    for (index, step) in steps.iter().enumerate() {
+        if step.obligation != Obligation::ImplicationStep {
+            continue;
+        }
+        let closed = steps[index + 1..]
+            .iter()
+            .any(|later| match &later.obligation {
+                Obligation::NoSolutionProof => true,
+                Obligation::DomainFilter { .. } => !inequality,
+                Obligation::IntervalSignProof => inequality,
+                _ => false,
+            });
+        if !closed {
+            return Some(VerifyFailure::UnfilteredImplication);
+        }
+    }
+    None
 }
 
 pub(crate) fn difference_expr(left: &Expr, right: &Expr) -> Expr {
@@ -127,6 +179,9 @@ pub(crate) fn vieta_totals(roots: &[Root]) -> Option<(QuadSurd, QuadSurd)> {
 }
 
 pub(crate) fn check_no_solution(ctx: &VerificationContext<'_>) -> Option<VerifyFailure> {
+    if interval_scan::proves_empty_solution_set(ctx) {
+        return None;
+    }
     let Some(poly) = eval::equation_residual(ctx.original_problem).ok().flatten() else {
         return Some(VerifyFailure::NoSolutionUnproved);
     };
@@ -209,4 +264,22 @@ fn infer_target(problem: &Expr) -> Option<crate::ast::SymbolId> {
     } else {
         None
     }
+}
+
+pub(crate) fn root_from_after(step: &Step, var: &SymbolId) -> Vec<Root> {
+    if let Expr::Rel(RelOp::Eq, left, right) = &step.after {
+        if matches!(left.as_ref(), Expr::Symbol(name) if name == var) {
+            return vec![Root {
+                expr: right.as_ref().clone(),
+                multiplicity: 1,
+            }];
+        }
+        if matches!(right.as_ref(), Expr::Symbol(name) if name == var) {
+            return vec![Root {
+                expr: left.as_ref().clone(),
+                multiplicity: 1,
+            }];
+        }
+    }
+    Vec::new()
 }

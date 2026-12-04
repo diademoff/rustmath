@@ -11,9 +11,11 @@ use crate::canon::surd::QuadSurd;
 use super::diagnostics::dump_failure;
 use super::domain_check;
 use super::eval;
+use super::rational_eval::univariate;
 use super::solution::{
     check_identity, check_no_solution, coefficient, difference_expr, vieta_totals,
 };
+use super::{domain_filter, ineq_verify};
 
 /// Everything an independent decision procedure may rely on.
 #[derive(Debug)]
@@ -47,11 +49,19 @@ pub fn verify_step(ctx: &VerificationContext<'_>, step: &Step, step_index: usize
     }
 }
 
+#[rustfmt::skip]
+fn self_guarding(obligation: &Obligation) -> bool {
+    matches!(obligation, Obligation::ImplicationStep | Obligation::ApplyInjective { .. } | Obligation::DomainFilter { .. } | Obligation::IntervalSignProof | Obligation::NoSolutionProof)
+}
+
 fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailure> {
     if step.before.contains_opaque() || step.after.contains_opaque() {
         return Some(VerifyFailure::OpaqueNotVerifiable);
     }
-    if let Err(failure) = domain_check::check_domain(ctx.active_domain, &step.before, &step.after) {
+    if !self_guarding(&step.obligation)
+        && let Err(failure) =
+            domain_check::check_domain(ctx.active_domain, &step.before, &step.after)
+    {
         return Some(failure);
     }
     match &step.obligation {
@@ -62,7 +72,22 @@ fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailur
         Obligation::RootIsolation { degree } => check_root_isolation(ctx, *degree),
         Obligation::NoSolutionProof => check_no_solution(ctx),
         Obligation::IdentityProof => check_identity(ctx),
-        _ => Some(VerifyFailure::BudgetExceeded("m2_verify_pending")),
+        Obligation::InequalityPreserved { scale, flipped } => {
+            ineq_verify::check_inequality_preserved(ctx, step, scale.as_ref(), *flipped)
+        }
+        Obligation::ImplicationStep => domain_filter::check_implication_step(ctx, step),
+        Obligation::ApplyInjective { kind } => {
+            domain_filter::check_apply_injective(ctx, step, *kind)
+        }
+        Obligation::DomainFilter { discarded } => {
+            domain_filter::check_domain_filter(ctx, step, discarded)
+        }
+        Obligation::IntervalSignProof => ineq_verify::check_interval_sign_proof(ctx, step),
+        Obligation::ParametricCaseSplit
+        | Obligation::SystemEquivStep
+        | Obligation::SystemSubstitution => {
+            Some(VerifyFailure::BudgetExceeded("m2_verify_pending"))
+        }
     }
 }
 
@@ -190,25 +215,6 @@ fn violated_constraint(domain: &Domain, var: &SymbolId, value: &QuadSurd) -> Opt
     None
 }
 
-pub(crate) fn univariate(
-    poly: &eval::Polynomial,
-    var: &SymbolId,
-) -> Option<BTreeMap<u32, QuadSurd>> {
-    let mut out = BTreeMap::new();
-    for (monomial, coefficient) in poly {
-        let mut power = 0u32;
-        for (symbol, exponent) in monomial {
-            if symbol != var {
-                return None;
-            }
-            let exponent = u32::try_from(*exponent).ok()?;
-            power = power.checked_add(exponent)?;
-        }
-        out.insert(power, coefficient.clone());
-    }
-    Some(out)
-}
-
 fn check_root_isolation(ctx: &VerificationContext<'_>, degree: u8) -> Option<VerifyFailure> {
     let Some(var) = target_symbol(ctx, ctx.original_problem) else {
         return Some(VerifyFailure::VietaMismatch);
@@ -320,7 +326,7 @@ fn roots_for(ctx: &VerificationContext<'_>, step: &Step, var: &SymbolId) -> Vec<
         }],
         Some(Answer::NoSolution { .. } | Answer::Identity(_) | Answer::IntervalSet { .. }
             | Answer::SystemSolution { .. } | Answer::Conditional { .. }) => Vec::new(),
-        None => root_from_after(step, var),
+        None => super::solution::root_from_after(step, var),
     }
 }
 
@@ -329,22 +335,4 @@ fn answer_roots<'a>(ctx: &'a VerificationContext<'_>) -> Option<&'a [Root]> {
         Answer::RootSet { roots, .. } => Some(roots),
         _ => None,
     }
-}
-
-fn root_from_after(step: &Step, var: &SymbolId) -> Vec<Root> {
-    if let Expr::Rel(RelOp::Eq, left, right) = &step.after {
-        if matches!(left.as_ref(), Expr::Symbol(name) if name == var) {
-            return vec![Root {
-                expr: right.as_ref().clone(),
-                multiplicity: 1,
-            }];
-        }
-        if matches!(right.as_ref(), Expr::Symbol(name) if name == var) {
-            return vec![Root {
-                expr: left.as_ref().clone(),
-                multiplicity: 1,
-            }];
-        }
-    }
-    Vec::new()
 }

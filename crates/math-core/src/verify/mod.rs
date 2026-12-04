@@ -5,9 +5,15 @@
 
 mod diagnostics;
 mod domain_check;
+mod domain_filter;
 mod eval;
+mod exact_eval;
+mod ineq_verify;
+mod interval_scan;
 mod obligations;
+mod rational_eval;
 mod solution;
+mod sturm;
 
 pub use diagnostics::dump_failure;
 pub use obligations::{VerificationContext, verify_step};
@@ -21,9 +27,11 @@ pub use solution::verify;
 #[doc(hidden)]
 pub mod fixtures {
     use crate::ast::{
-        AlternativeSolution, Answer, BaseSet, Completeness, Confidence, Domain, Expr, MethodId,
-        Obligation, Root, RuleId, Solution, Step,
+        AlternativeSolution, Answer, BaseSet, Completeness, Confidence, Domain, Expr, Interval,
+        MethodId, Obligation, Root, RuleId, Solution, Step, SymbolId, Unsupported,
     };
+    use crate::num::Rat;
+    use crate::poly::unipoly::UniPoly;
 
     /// Builds a proved step.
     #[must_use]
@@ -72,6 +80,29 @@ pub mod fixtures {
     #[must_use]
     pub fn no_solution(base_set: BaseSet) -> Answer {
         Answer::NoSolution { base_set }
+    }
+
+    /// Builds an interval-set answer.
+    #[must_use]
+    pub fn interval_set(var: &str, intervals: Vec<Interval>) -> Answer {
+        Answer::IntervalSet {
+            var: SymbolId::new(var),
+            intervals,
+        }
+    }
+
+    /// Counts distinct real roots with the independent Sturm counter.
+    pub fn sturm_real_root_count(poly: &UniPoly) -> Result<usize, Unsupported> {
+        super::sturm::real_root_count(poly)
+    }
+
+    /// Counts distinct real roots in `(low, high)` with the Sturm counter.
+    pub fn sturm_real_root_count_in(
+        poly: &UniPoly,
+        low: &Rat,
+        high: &Rat,
+    ) -> Result<usize, Unsupported> {
+        super::sturm::real_root_count_in(poly, low, high)
     }
 
     /// Builds an identity answer.
