@@ -27,13 +27,33 @@ pub(crate) fn sqrt_value(value: &QuadSurd) -> Option<QuadSurd> {
         .ok()?;
     let norm_root = rat_sqrt(&norm)?;
     let two = Rat::from_i64(2);
-    let first = a.checked_add(&norm_root).ok()?.checked_div(&two).ok()?;
-    let first_root = rat_sqrt(&first)?;
-    if first_root.is_zero() {
-        return None;
+    for first in [
+        a.checked_add(&norm_root).ok()?.checked_div(&two).ok()?,
+        a.checked_sub(&norm_root).ok()?.checked_div(&two).ok()?,
+    ] {
+        let Some(first_root) = rat_sqrt(&first) else {
+            continue;
+        };
+        if first_root.is_zero() {
+            continue;
+        }
+        let Some(second) = b.checked_div(&two.checked_mul(&first_root).ok()?).ok() else {
+            continue;
+        };
+        let Ok(candidate) = QuadSurd::new(first_root, second, value.d().clone()) else {
+            continue;
+        };
+        let candidate = match candidate.sign_real().ok()? {
+            core::cmp::Ordering::Less => candidate
+                .checked_mul(&QuadSurd::from_rat(&Rat::from_i64(-1)))
+                .ok()?,
+            _ => candidate,
+        };
+        if candidate.checked_pow(2).ok().as_ref() == Some(value) {
+            return Some(candidate);
+        }
     }
-    let second = b.checked_div(&two.checked_mul(&first_root).ok()?).ok()?;
-    QuadSurd::new(first_root, second, value.d().clone()).ok()
+    None
 }
 
 fn rat_sqrt(value: &Rat) -> Option<Rat> {

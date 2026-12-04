@@ -1,0 +1,39 @@
+id: poly_higher_factor_roots
+version: 1
+topic: polynomials
+phase: verify_answer
+methods: [higher_poly_rational_roots]
+priority: 100
+# Factoring and exact-root extraction run in the higher_poly_solve kernel; the
+# YAML keeps the auditable obligation, explanation key and test matrix.
+kernel: higher_poly_solve
+require: []
+domain_add: []
+obligation:
+  kind: domain_filter
+explain_key: poly_higher_factor_roots
+explain_args: []
+tests:
+  positive:
+    - input: "{x^3-6*x^2+11*x-6=0}"
+      target: "x"
+      expected_after: "{x^3-6*x^2+11*x-6=0}"
+    - input: "{x^4-5*x^2+4=0}"
+      target: "x"
+      expected_after: "{x^4-5*x^2+4=0}"
+  negative:
+    - input: "{x^2-1=0}"
+      target: "x"
+      reason: "degree two is handled by the quadratic methods"
+    - input: "{x^3-x-1=0}"
+      target: "x"
+      reason: "an irreducible cubic has no representable exact real roots"
+  domain_boundary:
+    - input: "{x^3=2}"
+      target: "x"
+      expected_applicable: true
+      reason: "an odd binomial contributes one real radical root"
+    - input: "{x^4=-2}"
+      target: "x"
+      expected_applicable: true
+      reason: "an even binomial with a negative constant has no real root"

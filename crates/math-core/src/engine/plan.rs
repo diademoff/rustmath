@@ -36,6 +36,9 @@ pub(crate) fn candidate_methods(
                 Ok(vec![MethodId::QuadraticFormula])
             }
         }
+        ProblemKind::HigherPolyEq { .. } => Ok(vec![MethodId::HigherPolyRationalRoots]),
+        ProblemKind::RationalEq { .. } => Ok(vec![MethodId::RationalEqStandard]),
+        ProblemKind::RadicalEq { .. } => Ok(vec![MethodId::RadicalEqIsolateSquare]),
         ProblemKind::PolynomialExpr { var } => {
             if poly_extract::has_nontrivial_factorization(&classification.problem, var)? {
                 Ok(vec![MethodId::PolyStandard, MethodId::PolyFactoring])
@@ -51,7 +54,14 @@ pub(crate) fn candidate_methods(
 /// Returns the exact ordered phase list of a method from `docs/PLAN.md` §3.4.
 #[must_use]
 pub(crate) fn phases(method: MethodId) -> &'static [PhaseId] {
-    match method {
+    if let Some(phases) = m1_phases(method) {
+        return phases;
+    }
+    m2_phases(method)
+}
+
+fn m1_phases(method: MethodId) -> Option<&'static [PhaseId]> {
+    Some(match method {
         MethodId::ArithmeticStandard => &[
             PhaseId::NormalizeExpr,
             PhaseId::EvalExactArith,
@@ -81,6 +91,12 @@ pub(crate) fn phases(method: MethodId) -> &'static [PhaseId] {
             PhaseId::SimplifyRadicals,
             PhaseId::VerifyAnswer,
         ],
+        _ => return None,
+    })
+}
+
+fn m2_phases(method: MethodId) -> &'static [PhaseId] {
+    match method {
         MethodId::PolyStandard => &[
             PhaseId::NormalizeExpr,
             PhaseId::EvalExactArith,
@@ -103,6 +119,27 @@ pub(crate) fn phases(method: MethodId) -> &'static [PhaseId] {
             PhaseId::SimplifyRadicals,
             PhaseId::ApplyLogRules,
             PhaseId::FinalCanonical,
+        ],
+        MethodId::HigherPolyRationalRoots => &[
+            PhaseId::NormalizeStandardForm,
+            PhaseId::FactorPolynomial,
+            PhaseId::ApplyInjective,
+            PhaseId::ZeroProductSplit,
+            PhaseId::VerifyAnswer,
+        ],
+        MethodId::RationalEqStandard => &[
+            PhaseId::CollectDomain,
+            PhaseId::ClearDenominators,
+            PhaseId::NormalizeStandardForm,
+            PhaseId::FactorPolynomial,
+            PhaseId::FilterDomainRoots,
+        ],
+        MethodId::RadicalEqIsolateSquare => &[
+            PhaseId::CollectDomain,
+            PhaseId::IsolateRadical,
+            PhaseId::RaiseBothSides,
+            PhaseId::NormalizeStandardForm,
+            PhaseId::FilterDomainRoots,
         ],
         // Remaining M2 methods are classified and planned in later M2 tasks.
         _ => &[],

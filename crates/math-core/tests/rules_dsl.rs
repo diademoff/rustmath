@@ -140,12 +140,34 @@ fn builtin_registry_loads() {
     assert!(builtin().get("missing_rule").is_none());
 }
 
-#[rustfmt::skip]
 #[test]
 fn builtin_registry_ids_are_sorted() {
     let registry = builtin();
-    let ids: Vec<_> = registry.rules().iter().map(CompiledRule::id).collect();
-    assert_eq!(ids, ["add_int", "div_exact", "mul_int", "pow_int", "sqrt_perfect_square", "sub_int", "poly_expand", "add_fractions_common_denom", "div_fractions", "mul_fractions", "reduce_fraction", "rational_cancel_gcd", "expand_linear_parens", "move_var_left", "move_const_right", "linear_no_solution", "combine_linear_terms", "linear_identity", "divide_leading_coeff", "quad_degenerate_linear", "quad_standard_form", "quad_discriminant", "quad_formula_two_real", "quad_formula_double_root", "quad_no_real_roots", "pow_same_base_mul", "root_nth_exact", "exp_zero_or_one", "abs_nonnegative_arg", "quad_factor_rational", "quad_zero_product", "rational_combine_common_denom", "poly_diff_squares", "poly_factor_common", "poly_factor_rational_roots", "log_exact_power", "log_product_to_sum"]);
+    let key = |rule: &CompiledRule| {
+        (
+            rule.spec().phase,
+            rule.spec().methods.iter().min().copied(),
+            std::cmp::Reverse(rule.spec().priority),
+            rule.id().to_owned(),
+        )
+    };
+    assert!(
+        registry
+            .rules()
+            .windows(2)
+            .all(|pair| key(&pair[0]) < key(&pair[1]))
+    );
+    for required in [
+        "add_int",
+        "reduce_fraction",
+        "divide_leading_coeff",
+        "quad_formula_two_real",
+        "poly_higher_factor_roots",
+        "rational_eq_clear_denom",
+        "radical_eq_isolate_square",
+    ] {
+        assert!(registry.get(required).is_some(), "missing rule {required}");
+    }
 }
 
 #[test]

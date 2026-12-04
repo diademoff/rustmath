@@ -1,0 +1,39 @@
+id: radical_eq_isolate_square
+version: 1
+topic: radical_equations
+phase: filter_domain_roots
+methods: [radical_eq_isolate_square]
+priority: 100
+# The radical_eq_solve kernel isolates, raises both sides and filters
+# extraneous roots; the YAML keeps the obligation and test matrix.
+kernel: radical_eq_solve
+require: []
+domain_add: []
+obligation:
+  kind: domain_filter
+explain_key: radical_eq_isolate_square
+explain_args: []
+tests:
+  positive:
+    - input: "{sqrt({x})=2}"
+      target: "x"
+      expected_after: "{sqrt({x})=2}"
+    - input: "{sqrt({x+1})=x-1}"
+      target: "x"
+      expected_after: "{sqrt({x+1})=x-1}"
+  negative:
+    - input: "{x^2=4}"
+      target: "x"
+      reason: "a polynomial equation has no radical to isolate"
+    - input: "{sqrt({x})=-1}"
+      target: "x"
+      reason: "a non-negative root cannot equal a negative constant"
+  domain_boundary:
+    - input: "{sqrt({x+1})=x-1}"
+      target: "x"
+      expected_applicable: true
+      reason: "squaring introduces the extraneous candidate x = 0"
+    - input: "{root({3},{x-1})=2}"
+      target: "x"
+      expected_applicable: true
+      reason: "an odd root lifts without a non-negativity guard"

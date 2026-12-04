@@ -8,6 +8,7 @@ use crate::canon::{canon, canon_expand};
 
 use super::plan;
 use super::poly_extract::{self, rat_expr};
+use super::{eq_kernels, radical_eq, rational_eq};
 
 /// One candidate kernel rewrite.
 #[derive(Clone, Debug)]
@@ -37,9 +38,16 @@ pub(crate) fn apply(
         PhaseId::NormalizeExpr => expression_step(current, canon(current)?),
         PhaseId::EvalExactArith => expression_step(current, canon_expand(current)?),
         PhaseId::ReduceFractions => expression_step(current, canon(current)?),
-        PhaseId::CollectDomain => collect_domain(current, method, target),
+        PhaseId::CollectDomain => collect_domain(current, problem, method, target),
         PhaseId::CombineFractions => combine_fractions(current, target),
         PhaseId::FactorPolynomial => factor_polynomial(current, target),
+        PhaseId::ClearDenominators => eq_kernels::clear_denominators(problem, target),
+        PhaseId::IsolateRadical => Ok(None),
+        PhaseId::RaiseBothSides => eq_kernels::raise_both_sides(problem, target),
+        PhaseId::ApplyInjective => eq_kernels::higher_poly_injective(problem, target),
+        PhaseId::FilterDomainRoots => {
+            eq_kernels::filter_domain_roots(method, current, problem, target)
+        }
         PhaseId::SimplifyRadicals | PhaseId::ApplyLogRules => {
             expression_step(current, canon(current)?)
         }
@@ -49,6 +57,7 @@ pub(crate) fn apply(
             expression_step(current, normalize_equation(current)?)
         }
         PhaseId::DivideLeadingCoeff => divide_leading(current, target),
+        PhaseId::NormalizeStandardForm if method == MethodId::HigherPolyRationalRoots => Ok(None),
         PhaseId::NormalizeStandardForm => standard_form(current),
         PhaseId::FactorQuadratic => factor_quadratic(problem, current, target),
         PhaseId::VerifyAnswer => terminal(method, problem, current, target),
@@ -73,6 +82,9 @@ pub(crate) fn apply_named(
         "poly_factor_rational_roots" => factor_polynomial(current, target),
         "rational_together" | "rational_cancel_gcd" => combine_fractions(current, target),
         "powers_logs_simplify" => expression_step(current, canon(current)?),
+        "higher_poly_solve" | "rational_eq_solve" | "radical_eq_solve" => {
+            eq_kernels::equation_solve_named(name, method, current, problem, target)
+        }
         "compute_discriminant" | "zero_product_split" => Ok(None),
         _ => Err(Unsupported::OutOfScope("unknown_kernel")),
     }
@@ -107,7 +119,7 @@ fn formula_named(
     }
 }
 
-fn outcome(
+pub(crate) fn outcome(
     after: Expr,
     obligation: Obligation,
     answer: Option<Answer>,
@@ -136,7 +148,7 @@ fn guarded_outcome(after: Expr, guards: Vec<Constraint>, args: Vec<Expr>) -> Ker
     }
 }
 
-fn no_solution(current: &Expr) -> KernelOutcome {
+pub(crate) fn no_solution(current: &Expr) -> KernelOutcome {
     outcome(
         current.clone(),
         Obligation::NoSolutionProof,
@@ -161,26 +173,44 @@ fn expression_step(current: &Expr, after: Expr) -> Result<Option<KernelOutcome>,
 
 fn collect_domain(
     current: &Expr,
+    problem: &Expr,
     method: MethodId,
     target: Option<&SymbolId>,
 ) -> Result<Option<KernelOutcome>, Unsupported> {
-    if method != MethodId::RationalStandard {
-        return Ok(None);
-    }
     let Some(var) = target else {
         return Ok(None);
     };
-    let Some(rewrite) = poly_extract::rational_rewrite(current, var)? else {
-        return Ok(None);
+    let guards = match method {
+        MethodId::RationalStandard => {
+            let Some(rewrite) = poly_extract::rational_rewrite(current, var)? else {
+                return Ok(None);
+            };
+            rewrite.guards
+        }
+        MethodId::RationalEqStandard => rational_eq::rational_guards(problem, var)?
+            .into_iter()
+            .map(Constraint::non_zero)
+            .collect(),
+        MethodId::RadicalEqIsolateSquare => radical_eq::radical_guards(problem, var),
+        _ => return Ok(None),
     };
-    if rewrite.guards.is_empty() {
+    if guards.is_empty() {
         return Ok(None);
     }
-    Ok(Some(guarded_outcome(
-        current.clone(),
-        rewrite.guards,
-        Vec::new(),
-    )))
+    let obligation = if matches!(current, Expr::Rel(_, _, _)) {
+        Obligation::EqAddSub
+    } else {
+        Obligation::ExprIdentity
+    };
+    Ok(Some(KernelOutcome {
+        step: KernelStep {
+            after: current.clone(),
+            obligation,
+            args: Vec::new(),
+        },
+        answer: None,
+        guards,
+    }))
 }
 
 fn combine_fractions(
@@ -291,6 +321,7 @@ fn terminal(
         MethodId::ArithmeticStandard => arithmetic_final(current),
         MethodId::LinearStandard => linear_final(problem, current, target),
         MethodId::QuadraticFactoring | MethodId::QuadraticFormula => quadratic_final(problem, current, target),
+        MethodId::HigherPolyRationalRoots => eq_kernels::higher_poly_final(problem, current, target),
         _ => Ok(None),
     }
 }

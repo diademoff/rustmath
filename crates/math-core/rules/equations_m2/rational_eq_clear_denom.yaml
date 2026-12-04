@@ -1,0 +1,39 @@
+id: rational_eq_clear_denom
+version: 1
+topic: rational_equations
+phase: filter_domain_roots
+methods: [rational_eq_standard]
+priority: 100
+# The rational_eq_solve kernel clears denominators, solves the numerator and
+# drops every pole; the YAML records the domain filter and test matrix.
+kernel: rational_eq_solve
+require: []
+domain_add: []
+obligation:
+  kind: domain_filter
+explain_key: rational_eq_clear_denom
+explain_args: []
+tests:
+  positive:
+    - input: "{frac({x},{x-2})=3}"
+      target: "x"
+      expected_after: "{frac({x},{x-2})=3}"
+    - input: "{frac({x^2-1},{x-1})=0}"
+      target: "x"
+      expected_after: "{frac({x^2-1},{x-1})=0}"
+  negative:
+    - input: "{x^2-1=0}"
+      target: "x"
+      reason: "a polynomial equation has no denominator guard"
+    - input: "{frac({1},{x-1})=frac({1},{x-2})}"
+      target: "x"
+      reason: "the cleared numerator is a nonzero constant"
+  domain_boundary:
+    - input: "{frac({x^2-1},{x-1})=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "the pole x = 1 is discarded while x = -1 is kept"
+    - input: "{frac({1},{x})=frac({1},{x})}"
+      target: "x"
+      expected_applicable: true
+      reason: "the residual vanishes identically on x != 0"

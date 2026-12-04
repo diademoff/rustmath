@@ -129,7 +129,7 @@ fn new_rule_ids_match_the_manifest() {
         .filter(|rule| matches!(rule.spec().topic, TopicId::Polynomials | TopicId::RationalExpressions | TopicId::PowersAndLogs))
         .map(|rule| rule.id()).collect();
     ids.sort();
-    assert_eq!(ids, ["abs_nonnegative_arg", "exp_zero_or_one", "log_exact_power", "log_product_to_sum", "poly_diff_squares", "poly_expand", "poly_factor_common", "poly_factor_rational_roots", "pow_same_base_mul", "rational_cancel_gcd", "rational_combine_common_denom", "root_nth_exact"]);
+    assert_eq!(ids, ["abs_nonnegative_arg", "exp_zero_or_one", "log_exact_power", "log_product_to_sum", "poly_diff_squares", "poly_expand", "poly_factor_common", "poly_factor_rational_roots", "poly_higher_factor_roots", "pow_same_base_mul", "rational_cancel_gcd", "rational_combine_common_denom", "root_nth_exact"]);
 }
 
 #[rustfmt::skip]

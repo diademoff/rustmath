@@ -155,6 +155,19 @@ fn fold_power(
     let Some(power) = power.to_i64().and_then(|n| i32::try_from(n).ok()) else {
         return Ok(None);
     };
+    if let Expr::Mul(factors) = base
+        && (1..=64).contains(&power)
+    {
+        let mut total = constant_poly(one_surd());
+        for factor in factors {
+            let powered = Expr::pow(factor.clone(), exponent.clone());
+            let Some(poly) = build(&powered, depth)? else {
+                return Ok(None);
+            };
+            total = mul_poly(&total, &poly)?;
+        }
+        return Ok(Some(total));
+    }
     let Some(poly) = build(base, depth)? else {
         return Ok(None);
     };

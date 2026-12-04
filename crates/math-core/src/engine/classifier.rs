@@ -14,6 +14,12 @@ pub(crate) enum ProblemKind {
     LinearEq { var: Option<SymbolId> },
     /// Solve a quadratic equation.
     QuadraticEq { var: SymbolId },
+    /// Solve a higher-degree polynomial equation (degree `3..=8`).
+    HigherPolyEq { var: SymbolId },
+    /// Solve a rational equation by clearing denominators.
+    RationalEq { var: SymbolId },
+    /// Solve a radical equation by isolating and raising.
+    RadicalEq { var: SymbolId },
     /// Simplify a univariate polynomial expression.
     PolynomialExpr { var: SymbolId },
     /// Combine or cancel a univariate rational expression.
@@ -124,12 +130,27 @@ fn classify_equation(
             target: None,
         });
     };
+    if contains_radical(input, &var) {
+        return Ok(Classification {
+            problem: input.clone(),
+            kind: ProblemKind::RadicalEq { var: var.clone() },
+            target: Some(var),
+        });
+    }
+    if is_rational_equation(input, &var)? {
+        return Ok(Classification {
+            problem: input.clone(),
+            kind: ProblemKind::RationalEq { var: var.clone() },
+            target: Some(var),
+        });
+    }
     let degree = equation_degree(input, &var)?;
     let kind = match degree {
         0 | 1 => ProblemKind::LinearEq {
             var: Some(var.clone()),
         },
         2 => ProblemKind::QuadraticEq { var: var.clone() },
+        3..=8 => ProblemKind::HigherPolyEq { var: var.clone() },
         _ => {
             return Err(Unsupported::OutOfScope("equation_degree_or_form: M2"));
         }
@@ -139,6 +160,38 @@ fn classify_equation(
         kind,
         target: Some(var),
     })
+}
+
+fn contains_radical(expr: &Expr, var: &SymbolId) -> bool {
+    match expr {
+        Expr::Func(FuncKind::Sqrt, args) => args
+            .first()
+            .is_some_and(|radicand| radicand.free_symbols().contains(var)),
+        Expr::Func(FuncKind::Root, args) => args
+            .get(1)
+            .is_some_and(|radicand| radicand.free_symbols().contains(var)),
+        Expr::Pow(base, exponent) => {
+            let fractional = matches!(exponent.as_ref(), Expr::Rat(value)
+                if value.denom().to_i64().is_some_and(|denom| denom % 2 == 0));
+            (fractional && base.free_symbols().contains(var)) || contains_radical(base, var)
+        }
+        Expr::Func(_, args) => args.iter().any(|arg| contains_radical(arg, var)),
+        Expr::Add(items) | Expr::Mul(items) | Expr::System(items) => {
+            items.iter().any(|item| contains_radical(item, var))
+        }
+        Expr::Rel(_, left, right) => contains_radical(left, var) || contains_radical(right, var),
+        Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => false,
+    }
+}
+
+fn is_rational_equation(input: &Expr, var: &SymbolId) -> Result<bool, Unsupported> {
+    let Some(residual) = poly_extract::equation_residual(input) else {
+        return Ok(false);
+    };
+    let Some(form) = extract_rational(&residual, var)? else {
+        return Ok(false);
+    };
+    Ok(form.denom.degree().is_some_and(|degree| degree >= 1) || !form.guards.is_empty())
 }
 
 fn classify_expression(

@@ -107,10 +107,17 @@ fn multiple_variables_need_an_assumption() {
 
 #[test]
 fn cubic_equation_is_out_of_scope() {
-    let problem = eq(Expr::pow(Expr::sym("x"), Expr::int(3)), Expr::int(0));
+    let problem = eq(
+        Expr::add(vec![
+            Expr::pow(Expr::sym("x"), Expr::int(3)),
+            Expr::mul(vec![Expr::int(-1), Expr::sym("x")]),
+            Expr::int(-1),
+        ]),
+        Expr::int(0),
+    );
     assert_eq!(
         solve(&problem, &Opts::new()).unwrap_err(),
-        Unsupported::OutOfScope("equation_degree_or_form: M2")
+        Unsupported::OutOfScope("irreducible_high_degree_poly")
     );
 }
 

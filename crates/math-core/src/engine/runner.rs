@@ -316,6 +316,11 @@ fn kernel_rule(phase: PhaseId) -> &'static str {
         PhaseId::SimplifyRadicals => "kernel_simplify_radicals",
         PhaseId::ZeroProductSplit => "kernel_zero_product_split",
         PhaseId::SolveLinearFactors => "kernel_solve_linear_factors",
+        PhaseId::ClearDenominators => "kernel_clear_denominators",
+        PhaseId::IsolateRadical => "kernel_isolate_radical",
+        PhaseId::RaiseBothSides => "kernel_raise_both_sides",
+        PhaseId::ApplyInjective => "kernel_apply_injective",
+        PhaseId::FilterDomainRoots => "kernel_filter_domain_roots",
         PhaseId::VerifyAnswer => "kernel_verify_answer", _ => "kernel_unsupported",
     }
 }

@@ -2,9 +2,9 @@
 use super::eval;
 use super::interval_scan;
 use super::obligations::{VerificationContext, target_symbol, verify_step};
-use super::rational_eval::univariate;
+use super::rational_eval::{univariate, univariate_fraction};
 use super::sym_surd::{self, Sign};
-use super::{param_verify, system_verify};
+use super::{param_verify, sturm, system_verify};
 use crate::ast::{
     AlternativeSolution, Answer, BaseSet, Domain, Expr, Obligation, RelOp, Report, Root, Solution,
     Step, StepReport, SymbolId, VerifyFailure,
@@ -233,6 +233,9 @@ pub(crate) fn check_no_solution(ctx: &VerificationContext<'_>) -> Option<VerifyF
     if interval_scan::proves_empty_solution_set(ctx) {
         return None;
     }
+    if empty_numerator(ctx) {
+        return None;
+    }
     let Some(poly) = residual else {
         return Some(VerifyFailure::NoSolutionUnproved);
     };
@@ -245,6 +248,23 @@ pub(crate) fn check_no_solution(ctx: &VerificationContext<'_>) -> Option<VerifyF
         Some(VerifyFailure::NoSolutionUnproved)
     }
 }
+/// True when the equation's cleared numerator has no real root.
+fn empty_numerator(ctx: &VerificationContext<'_>) -> bool {
+    let Expr::Rel(RelOp::Eq, left, right) = ctx.original_problem else {
+        return false;
+    };
+    let Some(var) = target_symbol(ctx, ctx.original_problem) else {
+        return false;
+    };
+    let Some((numer, _)) = univariate_fraction(left, right, &var) else {
+        return false;
+    };
+    if numer.is_zero() {
+        return false;
+    }
+    sturm::real_root_count(&numer).is_ok_and(|count| count == 0)
+}
+
 /// True when the univariate polynomial has degree two and a negative discriminant.
 fn negative_quadratic_discriminant(poly: &eval::Polynomial, var: &SymbolId) -> bool {
     let Some(coefficients) = univariate(poly, var) else {
@@ -276,9 +296,13 @@ fn negative_quadratic_discriminant(poly: &eval::Polynomial, var: &SymbolId) -> b
         .is_ok_and(|discriminant| discriminant.is_negative())
 }
 pub(crate) fn check_identity(ctx: &VerificationContext<'_>) -> Option<VerifyFailure> {
-    match eval::equation_residual(ctx.original_problem) {
-        Ok(Some(poly)) if poly.is_empty() => None,
-        _ => Some(VerifyFailure::IdentityUnproved),
+    let Expr::Rel(RelOp::Eq, left, right) = ctx.original_problem else {
+        return Some(VerifyFailure::IdentityUnproved);
+    };
+    if eval::eval_diff_is_zero(left, right) {
+        None
+    } else {
+        Some(VerifyFailure::IdentityUnproved)
     }
 }
 /// Symbolic identity check reducing every coefficient modulo `Zero` guards.
