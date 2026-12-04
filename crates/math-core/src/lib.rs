@@ -4,8 +4,10 @@
 //! keyboard-protocol parser and the normative solver/report types.
 
 pub mod ast;
+pub mod canon;
 pub mod num;
 pub mod parser;
 
 pub use ast::*;
+pub use canon::{canon, canon_expand};
 pub use parser::{MAX_PARSE_DEPTH, parse_protocol};

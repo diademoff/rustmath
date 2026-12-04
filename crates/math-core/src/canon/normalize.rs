@@ -1,0 +1,329 @@
+//! Deterministic, domain-preserving normalization of [`Expr`].
+
+use std::collections::BTreeMap;
+
+use crate::ast::{Expr, FuncKind, Unsupported};
+use crate::num::{Int, Rat};
+
+use super::eval::{as_int, fold_pow, is_total, rat_to_expr, to_unsupported, try_sqrt};
+use super::{MAX_EXPAND_TERMS, MAX_EXPR_DEPTH};
+
+/// Largest positive power expanded for a sum base by [`canon_expand`].
+const MAX_EXPAND_POWER: usize = 16;
+
+pub(crate) fn canon(expr: &Expr) -> Result<Expr, Unsupported> {
+    canon_at(expr, 0)
+}
+
+fn canon_at(expr: &Expr, depth: usize) -> Result<Expr, Unsupported> {
+    if depth > MAX_EXPR_DEPTH {
+        return Err(Unsupported::OutOfScope("expr_depth_exceeded"));
+    }
+    let next = depth + 1;
+    match expr {
+        Expr::Int(_) => Ok(expr.clone()),
+        Expr::Rat(value) => Ok(rat_to_expr(value)),
+        Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => Ok(expr.clone()),
+        Expr::Add(items) => canon_add(items, next),
+        Expr::Mul(items) => canon_mul(items, next),
+        Expr::Pow(base, exponent) => canon_pow(base, exponent, next),
+        Expr::Func(kind, args) => canon_func(*kind, args, next),
+        Expr::Rel(op, left, right) => Ok(Expr::rel(
+            *op,
+            canon_at(left, next)?,
+            canon_at(right, next)?,
+        )),
+    }
+}
+
+fn canon_add(items: &[Expr], depth: usize) -> Result<Expr, Unsupported> {
+    let mut flat = Vec::new();
+    for item in items {
+        match canon_at(item, depth)? {
+            Expr::Add(terms) => flat.extend(terms),
+            other => flat.push(other),
+        }
+    }
+    let mut coefficients: BTreeMap<Expr, Rat> = BTreeMap::new();
+    for term in flat {
+        let (coefficient, core) = split_coefficient(term)?;
+        let slot = coefficients.entry(core).or_insert_with(Rat::zero);
+        *slot = slot.checked_add(&coefficient).map_err(to_unsupported)?;
+    }
+    let mut terms = Vec::new();
+    for (core, coefficient) in coefficients {
+        if !coefficient.is_zero() {
+            terms.push(scale(core, &coefficient));
+        }
+    }
+    terms.sort();
+    Ok(collect_sum(terms))
+}
+
+fn split_coefficient(term: Expr) -> Result<(Rat, Expr), Unsupported> {
+    match term {
+        Expr::Int(value) => Ok((Rat::from_int(value), Expr::int(1))),
+        Expr::Rat(value) => Ok((value, Expr::int(1))),
+        Expr::Mul(mut factors) => {
+            let coefficient = match factors.first() {
+                Some(Expr::Int(value)) => Some(Rat::from_int(value.clone())),
+                Some(Expr::Rat(value)) => Some(value.clone()),
+                _ => None,
+            };
+            match coefficient {
+                Some(value) => {
+                    factors.remove(0);
+                    Ok((value, collect_product(factors)))
+                }
+                None => Ok((Rat::one(), collect_product(factors))),
+            }
+        }
+        other => Ok((Rat::one(), other)),
+    }
+}
+
+fn scale(core: Expr, coefficient: &Rat) -> Expr {
+    if core == Expr::int(1) {
+        return rat_to_expr(coefficient);
+    }
+    if coefficient.is_one() {
+        return core;
+    }
+    let scaled = rat_to_expr(coefficient);
+    match core {
+        Expr::Mul(mut factors) => {
+            factors.push(scaled);
+            factors.sort();
+            Expr::mul(factors)
+        }
+        other => Expr::mul(vec![scaled, other]),
+    }
+}
+
+fn canon_mul(items: &[Expr], depth: usize) -> Result<Expr, Unsupported> {
+    let mut flat = Vec::new();
+    for item in items {
+        match canon_at(item, depth)? {
+            Expr::Mul(factors) => flat.extend(factors),
+            other => flat.push(other),
+        }
+    }
+    let mut coefficient = Rat::one();
+    let mut powers: BTreeMap<Expr, u32> = BTreeMap::new();
+    let mut others = Vec::new();
+    let mut total = true;
+    for factor in flat {
+        match factor {
+            Expr::Int(value) => {
+                coefficient = coefficient
+                    .checked_mul(&Rat::from_int(value))
+                    .map_err(to_unsupported)?;
+            }
+            Expr::Rat(value) => {
+                coefficient = coefficient.checked_mul(&value).map_err(to_unsupported)?;
+            }
+            other => {
+                total = total && is_total(&other);
+                match other {
+                    Expr::Pow(base, exponent) => match positive_power(&exponent) {
+                        Some(power) => accumulate(&mut powers, *base, power)?,
+                        None => others.push(Expr::Pow(base, exponent)),
+                    },
+                    leaf => accumulate(&mut powers, leaf, 1)?,
+                }
+            }
+        }
+    }
+    let mut factors = others;
+    for (base, power) in powers {
+        let candidate = if power == 1 {
+            base
+        } else {
+            Expr::pow(base, Expr::Int(Int::from_u64(u64::from(power))))
+        };
+        match canon_at(&candidate, depth)? {
+            Expr::Int(value) => {
+                coefficient = coefficient
+                    .checked_mul(&Rat::from_int(value))
+                    .map_err(to_unsupported)?;
+            }
+            Expr::Rat(value) => {
+                coefficient = coefficient.checked_mul(&value).map_err(to_unsupported)?;
+            }
+            other => factors.push(other),
+        }
+    }
+    if coefficient.is_zero() && total {
+        return Ok(Expr::int(0));
+    }
+    if !coefficient.is_one() {
+        factors.push(rat_to_expr(&coefficient));
+    }
+    factors.sort();
+    Ok(collect_product(factors))
+}
+
+fn accumulate(powers: &mut BTreeMap<Expr, u32>, base: Expr, power: u32) -> Result<(), Unsupported> {
+    let slot = powers.entry(base).or_insert(0);
+    *slot = slot
+        .checked_add(power)
+        .ok_or(Unsupported::OutOfScope("exponent_out_of_scope"))?;
+    Ok(())
+}
+
+fn positive_power(exponent: &Expr) -> Option<u32> {
+    let value = as_int(exponent)?;
+    if !value.is_positive() {
+        return None;
+    }
+    value.to_i64().and_then(|n| u32::try_from(n).ok())
+}
+
+fn canon_pow(base: &Expr, exponent: &Expr, depth: usize) -> Result<Expr, Unsupported> {
+    let base = canon_at(base, depth)?;
+    let exponent = canon_at(exponent, depth)?;
+    if let Some(folded) = fold_pow(&base, &exponent)? {
+        return Ok(folded);
+    }
+    if matches!(&exponent, Expr::Int(value) if value.is_one()) {
+        return Ok(base);
+    }
+    Ok(Expr::pow(base, exponent))
+}
+
+fn canon_func(kind: FuncKind, args: &[Expr], depth: usize) -> Result<Expr, Unsupported> {
+    let args = args
+        .iter()
+        .map(|arg| canon_at(arg, depth))
+        .collect::<Result<Vec<_>, _>>()?;
+    if kind == FuncKind::Sqrt
+        && args.len() == 1
+        && let Some(folded) = try_sqrt(&args[0])?
+    {
+        return Ok(folded);
+    }
+    Ok(Expr::func(kind, args))
+}
+
+fn collect_sum(mut terms: Vec<Expr>) -> Expr {
+    if terms.is_empty() {
+        Expr::int(0)
+    } else if terms.len() == 1 {
+        terms.remove(0)
+    } else {
+        Expr::add(terms)
+    }
+}
+
+fn collect_product(mut factors: Vec<Expr>) -> Expr {
+    if factors.is_empty() {
+        Expr::int(1)
+    } else if factors.len() == 1 {
+        factors.remove(0)
+    } else {
+        Expr::mul(factors)
+    }
+}
+
+pub(crate) fn canon_expand(expr: &Expr) -> Result<Expr, Unsupported> {
+    let base = canon(expr)?;
+    let expanded = expand_expr(&base, 0)?;
+    canon(&expanded)
+}
+
+fn expand_expr(expr: &Expr, depth: usize) -> Result<Expr, Unsupported> {
+    if depth > MAX_EXPR_DEPTH {
+        return Err(Unsupported::OutOfScope("expr_depth_exceeded"));
+    }
+    let next = depth + 1;
+    match expr {
+        Expr::Add(items) => {
+            let expanded = items
+                .iter()
+                .map(|item| expand_expr(item, next))
+                .collect::<Result<Vec<_>, _>>()?;
+            canon(&Expr::add(expanded))
+        }
+        Expr::Mul(items) => expand_product(items, next),
+        Expr::Pow(base, exponent) => expand_power(base, exponent, next),
+        Expr::Func(kind, args) => {
+            let expanded = args
+                .iter()
+                .map(|arg| expand_expr(arg, next))
+                .collect::<Result<Vec<_>, _>>()?;
+            canon_func(*kind, &expanded, next)
+        }
+        Expr::Rel(op, left, right) => Ok(Expr::rel(
+            *op,
+            expand_expr(left, next)?,
+            expand_expr(right, next)?,
+        )),
+        Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => {
+            Ok(expr.clone())
+        }
+    }
+}
+
+fn expand_product(items: &[Expr], depth: usize) -> Result<Expr, Unsupported> {
+    let mut product = Expr::int(1);
+    let mut budget = MAX_EXPAND_TERMS;
+    for item in items {
+        let factor = expand_expr(item, depth)?;
+        product = distribute(&product, &factor, &mut budget)?;
+        product = canon(&product)?;
+    }
+    Ok(product)
+}
+
+fn expand_power(base: &Expr, exponent: &Expr, depth: usize) -> Result<Expr, Unsupported> {
+    let base = expand_expr(base, depth)?;
+    let exponent = expand_expr(exponent, depth)?;
+    if !matches!(base, Expr::Add(_)) {
+        return canon(&Expr::pow(base, exponent));
+    }
+    let power = as_int(&exponent).and_then(|value| {
+        value
+            .to_i64()
+            .and_then(|n| usize::try_from(n).ok())
+            .filter(|n| *n > 0)
+    });
+    let Some(power) = power else {
+        return canon(&Expr::pow(base, exponent));
+    };
+    if power > MAX_EXPAND_POWER {
+        return Err(Unsupported::OutOfScope("expand_term_budget_exceeded"));
+    }
+    let mut product = Expr::int(1);
+    let mut budget = MAX_EXPAND_TERMS;
+    for _ in 0..power {
+        product = distribute(&product, &base, &mut budget)?;
+        product = canon(&product)?;
+    }
+    Ok(product)
+}
+
+fn distribute(left: &Expr, right: &Expr, budget: &mut usize) -> Result<Expr, Unsupported> {
+    match (left, right) {
+        (Expr::Add(terms), _) => {
+            let mut out = Vec::with_capacity(terms.len());
+            for term in terms {
+                out.push(distribute(term, right, budget)?);
+            }
+            Ok(Expr::add(out))
+        }
+        (_, Expr::Add(terms)) => {
+            let mut out = Vec::with_capacity(terms.len());
+            for term in terms {
+                out.push(distribute(left, term, budget)?);
+            }
+            Ok(Expr::add(out))
+        }
+        _ => {
+            if *budget == 0 {
+                return Err(Unsupported::OutOfScope("expand_term_budget_exceeded"));
+            }
+            *budget -= 1;
+            Ok(Expr::mul(vec![left.clone(), right.clone()]))
+        }
+    }
+}
