@@ -11,6 +11,8 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 math-core = { path = "../math-core" }
 math-steps = { path = "../math-steps" }
+serde.workspace = true
+serde_json.workspace = true
 
 [lints]
 workspace = true

@@ -1,0 +1,146 @@
+//! Flat, `flutter_rust_bridge`-friendly data transfer objects.
+//!
+//! Every type here is owned (plain `String`, `Vec`, `bool`, simple enums) and
+//! carries no lifetimes, generic parameters or internal solver AST types.
+
+use serde::{Deserialize, Serialize};
+
+/// Output locale requested by the caller.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LocaleDto {
+    /// English.
+    #[default]
+    En,
+    /// Russian.
+    Ru,
+}
+
+/// Stable machine-readable error category.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ErrorCodeDto {
+    /// The protocol input or the request JSON could not be parsed.
+    #[default]
+    ParseError,
+    /// The problem belongs to a later milestone.
+    OutOfScope,
+    /// Additional assumptions (for example a target variable) are required.
+    NeedsAssumption,
+    /// The solver exhausted its step budget.
+    StepLimitExceeded,
+    /// The solver produced a result that verification rejected.
+    VerificationFailed,
+    /// Didactic rendering failed.
+    InternalRenderError,
+}
+
+/// Input of one solve call.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SolveRequest {
+    /// Keyboard-protocol input, for example `{2x+3=7}`.
+    pub protocol_input: String,
+    /// Target variable, for example `x`.
+    pub target_var: Option<String>,
+    /// Forced method identifier, for example `quadratic_formula`.
+    pub method: Option<String>,
+    /// Requested output locale.
+    pub locale: LocaleDto,
+}
+
+/// One rendered, verified step.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StepCardDto {
+    /// Zero-based step index.
+    pub index: u32,
+    /// Rule that produced the step.
+    pub rule_id: String,
+    /// Explanation key used for the step text.
+    pub explain_key: String,
+    /// Localized explanation text.
+    pub text: String,
+    /// Expression before the rewrite.
+    pub before: String,
+    /// Expression after the rewrite.
+    pub after: String,
+    /// Whether the step was proved.
+    pub verified: bool,
+    /// Verification confidence label.
+    pub confidence: String,
+}
+
+/// One rendered alternative method.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AlternativeDto {
+    /// Method identifier.
+    pub method_id: String,
+    /// Localized method label.
+    pub method_label: String,
+    /// Rendered steps of this method.
+    pub steps: Vec<StepCardDto>,
+    /// Localized final answer.
+    pub answer: String,
+}
+
+/// Compact result of the independent verifier.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct VerifySummaryDto {
+    /// Whether every step and cross-step check passed.
+    pub passed: bool,
+    /// Number of verified steps in the report.
+    pub step_count: u32,
+    /// `proved`, `numeric` or `none`.
+    pub overall_confidence: String,
+}
+
+/// Structured error payload.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SolveErrorDto {
+    /// Machine-readable category.
+    pub code: ErrorCodeDto,
+    /// Localized human-readable message.
+    pub message: String,
+    /// Diagnostic detail (never localized).
+    pub detail: String,
+}
+
+/// Output of one solve call.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SolveResponse {
+    /// Whether a verified solution was produced.
+    pub ok: bool,
+    /// Canonical problem text.
+    pub problem: String,
+    /// Primary method identifier.
+    pub method_id: String,
+    /// Localized primary method label.
+    pub method_label: String,
+    /// Localized final answer.
+    pub answer: String,
+    /// Localized active domain.
+    pub domain: String,
+    /// Rendered primary steps.
+    pub steps: Vec<StepCardDto>,
+    /// Additional verified methods.
+    pub alternatives: Vec<AlternativeDto>,
+    /// Verifier summary.
+    pub verify: VerifySummaryDto,
+    /// Error payload when `ok` is false.
+    pub error: Option<SolveErrorDto>,
+}
+
+/// Output of one parse call.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ParseResponse {
+    /// Whether the input parsed and converted to the solver IR.
+    pub ok: bool,
+    /// Presentation-tree rendering of the parsed node.
+    pub canonical_display: Option<String>,
+    /// Uppercase wire node kind, for example `EQUALS`.
+    pub node_kind: Option<String>,
+    /// Whether the converted expression contains an unsupported opaque node.
+    pub contains_opaque: bool,
+    /// Error payload when `ok` is false.
+    pub error: Option<SolveErrorDto>,
+}
