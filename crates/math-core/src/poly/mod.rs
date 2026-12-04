@@ -4,7 +4,9 @@
 //! holds sparse multivariate polynomials keyed by [`Monomial`]. Both enforce
 //! small structural budgets so untrusted input cannot exhaust memory.
 
+pub mod factor;
 pub mod multivar;
+pub mod rational;
 pub mod unipoly;
 
 pub use multivar::{Monomial, MultiPoly};
