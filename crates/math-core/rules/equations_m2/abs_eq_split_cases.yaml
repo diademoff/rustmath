@@ -1,0 +1,39 @@
+id: abs_eq_split_cases
+version: 1
+topic: absolute_equations
+phase: filter_domain_roots
+methods: [absolute_eq_split]
+priority: 100
+# The abs_eq_solve kernel splits absolute-value cases and filters every
+# candidate against the original equation.
+kernel: abs_eq_solve
+require: []
+domain_add: []
+obligation:
+  kind: domain_filter
+explain_key: abs_eq_split_cases
+explain_args: []
+tests:
+  positive:
+    - input: "{abs({x})=3}"
+      target: "x"
+      expected_after: "{abs({x})=3}"
+    - input: "{abs({x-1})=2*x-5}"
+      target: "x"
+      expected_after: "{abs({x-1})=2*x-5}"
+  negative:
+    - input: "{abs({x})=-1}"
+      target: "x"
+      reason: "an absolute value is never negative"
+    - input: "{abs({x})=3*y}"
+      target: "x"
+      reason: "a second free variable is out of scope"
+  domain_boundary:
+    - input: "{abs({2*x-1})=abs({x+3})}"
+      target: "x"
+      expected_applicable: true
+      reason: "both case splits yield verified roots"
+    - input: "{abs({x-1})+abs({x-3})=4}"
+      target: "x"
+      expected_applicable: true
+      reason: "each linear piece contributes one root"

@@ -25,7 +25,9 @@ const BUILTIN_SOURCES: &[&str] = &[
     include_str!("../../rules/powers_logs/log_exact_power.yaml"), include_str!("../../rules/powers_logs/log_product_to_sum.yaml"),
     include_str!("../../rules/powers_logs/pow_same_base_mul.yaml"), include_str!("../../rules/powers_logs/root_nth_exact.yaml"),
     include_str!("../../rules/rational_expr/rational_cancel_gcd.yaml"), include_str!("../../rules/rational_expr/rational_combine_common_denom.yaml"),
-    include_str!("../../rules/equations_m2/poly_higher_factor_roots.yaml"), include_str!("../../rules/equations_m2/radical_eq_isolate_square.yaml"),
+    include_str!("../../rules/equations_m2/abs_eq_split_cases.yaml"), include_str!("../../rules/equations_m2/exp_eq_same_base.yaml"),
+    include_str!("../../rules/equations_m2/log_eq_exponentiate.yaml"), include_str!("../../rules/equations_m2/poly_higher_factor_roots.yaml"),
+    include_str!("../../rules/equations_m2/radical_eq_isolate_square.yaml"),
     include_str!("../../rules/equations_m2/rational_eq_clear_denom.yaml"),
 ];
 

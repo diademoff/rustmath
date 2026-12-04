@@ -265,6 +265,11 @@ pub(crate) fn substituted_residual_is_zero(
     eval::eval_diff_is_zero(&left, &right)
 }
 
+/// Substitutes `root` for `var` throughout `expr`.
+pub(crate) fn substitute_expr(expr: &Expr, var: &crate::ast::SymbolId, root: &Expr) -> Expr {
+    substitute(expr, var, root, 0)
+}
+
 fn substitute(expr: &Expr, var: &crate::ast::SymbolId, root: &Expr, depth: usize) -> Expr {
     if depth > 128 {
         return expr.clone();

@@ -1,14 +1,17 @@
 //! Deterministic planner, rule/kernel runner and public `solve` API.
 
+mod abs_eq;
 mod alg_eq;
 mod api;
 mod classifier;
 mod eq_kernels;
 mod kernels;
+mod log_eq;
 mod plan;
 mod poly_extract;
 mod radical_eq;
 mod rational_eq;
 mod runner;
+mod transcendental_eq;
 
 pub use api::solve;

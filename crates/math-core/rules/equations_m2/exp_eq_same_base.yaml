@@ -1,0 +1,39 @@
+id: exp_eq_same_base
+version: 1
+topic: exponential_equations
+phase: filter_domain_roots
+methods: [exponential_eq_standard]
+priority: 100
+# The exp_eq_solve kernel aligns bases, applies injectivity and filters roots;
+# the YAML keeps the auditable obligation, explanation and test matrix.
+kernel: exp_eq_solve
+require: []
+domain_add: []
+obligation:
+  kind: domain_filter
+explain_key: exp_eq_same_base
+explain_args: []
+tests:
+  positive:
+    - input: "{2^x=8}"
+      target: "x"
+      expected_after: "{2^x=8}"
+    - input: "{4^x=8^(x-1)}"
+      target: "x"
+      expected_after: "{4^x=8^(x-1)}"
+  negative:
+    - input: "{x+2^x=5}"
+      target: "x"
+      reason: "a mixed polynomial-exponential form is out of scope"
+    - input: "{2^x=x^2}"
+      target: "x"
+      reason: "a mixed exponential-quadratic form is out of scope"
+  domain_boundary:
+    - input: "{2^x=-1}"
+      target: "x"
+      expected_applicable: true
+      reason: "a positive exponential can never equal a negative constant"
+    - input: "{e^x=3}"
+      target: "x"
+      expected_applicable: true
+      reason: "the logarithm of a positive constant is exact"

@@ -44,7 +44,7 @@ pub(crate) fn apply(
         PhaseId::ClearDenominators => eq_kernels::clear_denominators(problem, target),
         PhaseId::IsolateRadical => Ok(None),
         PhaseId::RaiseBothSides => eq_kernels::raise_both_sides(problem, target),
-        PhaseId::ApplyInjective => eq_kernels::higher_poly_injective(problem, target),
+        PhaseId::ApplyInjective => eq_kernels::apply_injective(method, current, problem, target),
         PhaseId::FilterDomainRoots => {
             eq_kernels::filter_domain_roots(method, current, problem, target)
         }
@@ -82,7 +82,8 @@ pub(crate) fn apply_named(
         "poly_factor_rational_roots" => factor_polynomial(current, target),
         "rational_together" | "rational_cancel_gcd" => combine_fractions(current, target),
         "powers_logs_simplify" => expression_step(current, canon(current)?),
-        "higher_poly_solve" | "rational_eq_solve" | "radical_eq_solve" => {
+        "higher_poly_solve" | "rational_eq_solve" | "radical_eq_solve" | "exp_eq_solve"
+        | "log_eq_solve" | "abs_eq_solve" => {
             eq_kernels::equation_solve_named(name, method, current, problem, target)
         }
         "compute_discriminant" | "zero_product_split" => Ok(None),
@@ -192,6 +193,7 @@ fn collect_domain(
             .map(Constraint::non_zero)
             .collect(),
         MethodId::RadicalEqIsolateSquare => radical_eq::radical_guards(problem, var),
+        MethodId::LogarithmicEqStandard => super::log_eq::log_guards(problem, var),
         _ => return Ok(None),
     };
     if guards.is_empty() {

@@ -1,15 +1,14 @@
 //! Domain filtering and implication certificates for M2 verification.
 
-use crate::ast::{Answer, Expr, FuncKind, InjectiveKind, RelOp, Step, SymbolId, VerifyFailure};
-use crate::canon::surd::QuadSurd;
-use crate::num::Int;
-
 use super::filter_cert::{
     abs_reduction, completeness_failure, matches_expected, provably_non_negative,
 };
 use super::obligations::VerificationContext;
 use super::solution::difference_expr;
 use super::{domain_check, eval, exact_eval, interval_scan, rational_eval};
+use crate::ast::{Answer, Expr, FuncKind, InjectiveKind, RelOp, Step, SymbolId, VerifyFailure};
+use crate::canon::surd::QuadSurd;
+use crate::num::Int;
 
 pub(crate) fn rel_parts(expr: &Expr) -> Option<(RelOp, &Expr, &Expr)> {
     match expr {
@@ -17,13 +16,11 @@ pub(crate) fn rel_parts(expr: &Expr) -> Option<(RelOp, &Expr, &Expr)> {
         _ => None,
     }
 }
-
 fn after_is(step: &Expr, expected_left: &Expr, expected_right: &Expr) -> bool {
     matches!(step, Expr::Rel(RelOp::Eq, left, right)
         if eval::equivalent(left, expected_left) && eval::equivalent(right, expected_right))
 }
 
-/// Certifies a forward implication `before => after`.
 pub(crate) fn check_implication_step(
     ctx: &VerificationContext<'_>,
     step: &Step,
@@ -49,7 +46,6 @@ pub(crate) fn check_implication_step(
     };
     (!passed).then_some(VerifyFailure::NonZeroResidual)
 }
-
 fn implication_equation(l1: &Expr, r1: &Expr, l2: &Expr, r2: &Expr) -> bool {
     if rational_eval::numerators_equal((l1, r1), (l2, r2)) {
         return true;
@@ -93,7 +89,6 @@ fn implication_inequality(
     };
     eval::equivalent(l2, argument) && eval::equivalent(r2, &Expr::pow(r1.clone(), Expr::int(2)))
 }
-
 fn sqrt_reduction(sqrt_side: &Expr, other: &Expr, target: &Expr) -> bool {
     let Some(argument) = sqrt_argument(sqrt_side) else {
         return false;
@@ -105,7 +100,6 @@ fn sqrt_reduction(sqrt_side: &Expr, other: &Expr, target: &Expr) -> bool {
 fn require(condition: bool) -> Option<VerifyFailure> {
     (!condition).then_some(VerifyFailure::NonZeroResidual)
 }
-
 fn sqrt_argument(expr: &Expr) -> Option<&Expr> {
     match expr {
         Expr::Func(FuncKind::Sqrt, args) => args.first(),
@@ -113,7 +107,6 @@ fn sqrt_argument(expr: &Expr) -> Option<&Expr> {
     }
 }
 
-/// Certifies an injective rewrite.
 pub(crate) fn check_apply_injective(
     ctx: &VerificationContext<'_>,
     step: &crate::ast::Step,
@@ -127,23 +120,57 @@ pub(crate) fn check_apply_injective(
         InjectiveKind::OddRoot => odd_root(step),
     }
 }
-
 fn exp_same_base(step: &crate::ast::Step) -> Option<VerifyFailure> {
     let (RelOp::Eq, left, right) = rel_parts(&step.before)? else {
         return Some(VerifyFailure::NonZeroResidual);
     };
-    let (Expr::Pow(base, first), Expr::Pow(other, second)) = (left, right) else {
+    let Expr::Pow(base, first) = left else {
         return Some(VerifyFailure::NonZeroResidual);
     };
-    if !eval::equivalent(base, other) {
-        return Some(VerifyFailure::NonZeroResidual);
-    }
     if !exact_eval::valid_exp_base(base) {
         return Some(VerifyFailure::FactorNotProvablyNonZero(
             base.as_ref().clone(),
         ));
     }
-    require(after_is(&step.after, first, second))
+    if let Expr::Pow(other, second) = right {
+        if !exact_eval::valid_exp_base(other) {
+            return Some(VerifyFailure::NonZeroResidual);
+        }
+        if eval::equivalent(base, other) {
+            return require(after_is(&step.after, first, second));
+        }
+        let (Some(first_value), Some(second_value)) = (
+            exact_eval::constant_expr_value(base),
+            exact_eval::constant_expr_value(other),
+        ) else {
+            return Some(VerifyFailure::NonZeroResidual);
+        };
+        let Some(log) = exact_eval::log_value(&second_value, &first_value) else {
+            return Some(VerifyFailure::NonZeroResidual);
+        };
+        let expected = Expr::mul(vec![log.to_expr(), (**second).clone()]);
+        return require(after_is(&step.after, first, &expected));
+    }
+    if matches!(base.as_ref(), Expr::Const(crate::ast::MathConst::E)) {
+        let expected = if exact_eval::constant_expr_value(right) == Some(eval::one_surd()) {
+            Expr::int(0)
+        } else if right == &Expr::Const(crate::ast::MathConst::E) {
+            Expr::int(1)
+        } else {
+            return Some(VerifyFailure::NonZeroResidual);
+        };
+        return require(after_is(&step.after, first, &expected));
+    }
+    let (Some(value), Some(base_value)) = (
+        exact_eval::constant_expr_value(right),
+        exact_eval::constant_expr_value(base),
+    ) else {
+        return Some(VerifyFailure::NonZeroResidual);
+    };
+    let Some(log) = exact_eval::log_value(&value, &base_value) else {
+        return Some(VerifyFailure::NonZeroResidual);
+    };
+    require(after_is(&step.after, first, &log.to_expr()))
 }
 
 fn exp_take_log(ctx: &VerificationContext<'_>, step: &crate::ast::Step) -> Option<VerifyFailure> {
@@ -194,23 +221,26 @@ fn exp_take_log(ctx: &VerificationContext<'_>, step: &crate::ast::Step) -> Optio
         });
     require(exact.is_some())
 }
-
+fn log_operands(expr: &Expr) -> Option<(&Expr, Expr)> {
+    match expr {
+        Expr::Func(FuncKind::Log, args) if args.len() == 2 => Some((&args[0], args[1].clone())),
+        Expr::Func(FuncKind::Ln, args) => args
+            .first()
+            .map(|arg| (arg, Expr::constant(crate::ast::MathConst::E))),
+        Expr::Func(FuncKind::Log10, args) => args.first().map(|arg| (arg, Expr::int(10))),
+        _ => None,
+    }
+}
 fn log_same_base(ctx: &VerificationContext<'_>, step: &crate::ast::Step) -> Option<VerifyFailure> {
     let (RelOp::Eq, left, right) = rel_parts(&step.before)? else {
         return Some(VerifyFailure::NonZeroResidual);
     };
-    let (Expr::Func(FuncKind::Log, first), Expr::Func(FuncKind::Log, second)) = (left, right)
+    let (Some((first_arg, first_base)), Some((second_arg, second_base))) =
+        (log_operands(left), log_operands(right))
     else {
         return Some(VerifyFailure::NonZeroResidual);
     };
-    let ([first_arg, first_base], [second_arg, second_base]) =
-        (first.as_slice(), second.as_slice())
-    else {
-        return Some(VerifyFailure::NonZeroResidual);
-    };
-    if !eval::equivalent(first_base, second_base)
-        || !exact_eval::constant_positive_non_one(first_base)
-    {
+    if !eval::equivalent(&first_base, &second_base) || !exact_eval::valid_exp_base(&first_base) {
         return Some(VerifyFailure::NonZeroResidual);
     }
     for argument in [first_arg, second_arg] {
@@ -220,27 +250,22 @@ fn log_same_base(ctx: &VerificationContext<'_>, step: &crate::ast::Step) -> Opti
     }
     require(after_is(&step.after, first_arg, second_arg))
 }
-
 fn log_lift(ctx: &VerificationContext<'_>, step: &crate::ast::Step) -> Option<VerifyFailure> {
     let (RelOp::Eq, left, right) = rel_parts(&step.before)? else {
         return Some(VerifyFailure::NonZeroResidual);
     };
-    let Expr::Func(FuncKind::Log, args) = left else {
+    let Some((argument, base)) = log_operands(left) else {
         return Some(VerifyFailure::NonZeroResidual);
     };
-    let [argument, base] = args.as_slice() else {
-        return Some(VerifyFailure::NonZeroResidual);
-    };
-    if !exact_eval::constant_positive_non_one(base) {
+    if !exact_eval::valid_exp_base(&base) {
         return Some(VerifyFailure::NonZeroResidual);
     }
     if let Err(failure) = domain_check::require_positive(ctx.active_domain, argument) {
         return Some(failure);
     }
-    let lifted = Expr::pow(base.clone(), right.clone());
+    let lifted = Expr::pow(base, right.clone());
     require(after_is(&step.after, argument, &lifted))
 }
-
 fn odd_root(step: &crate::ast::Step) -> Option<VerifyFailure> {
     let (RelOp::Eq, left, right) = rel_parts(&step.before)? else {
         return Some(VerifyFailure::NonZeroResidual);
@@ -264,8 +289,6 @@ fn odd_root(step: &crate::ast::Step) -> Option<VerifyFailure> {
     }
     Some(VerifyFailure::NonZeroResidual)
 }
-
-/// Certifies that kept roots are valid and discarded candidates are not.
 pub(crate) fn check_domain_filter(
     ctx: &VerificationContext<'_>,
     step: &Step,
@@ -296,42 +319,63 @@ pub(crate) fn check_domain_filter(
     }
     completeness_failure(ctx, step, &var, roots, discarded, *completeness)
 }
-
-fn candidate_is_valid(ctx: &VerificationContext<'_>, var: &SymbolId, candidate: &Expr) -> bool {
-    match exact_eval::constant_expr_value(candidate) {
-        Some(value) => {
-            exact_eval::eval_at_point(ctx.original_problem, var, &value) == Some(eval::zero_surd())
-                && domain_holds(ctx, var, &value)
-        }
+fn root_zero(ctx: &VerificationContext<'_>, var: &SymbolId, root: &Expr) -> bool {
+    if domain_check::substituted_residual_is_zero(ctx.original_problem, var, root) {
+        return true;
+    }
+    exact_eval::constant_expr_value(root).is_some_and(|value| {
+        exact_eval::eval_at_point(ctx.original_problem, var, &value) == Some(eval::zero_surd())
+    })
+}
+fn root_domain_ok(ctx: &VerificationContext<'_>, var: &SymbolId, root: &Expr) -> bool {
+    match exact_eval::constant_expr_value(root) {
+        Some(value) => domain_holds(ctx, var, &value),
         None => {
-            domain_check::substituted_residual_is_zero(ctx.original_problem, var, candidate)
-                && domain_check::has_no_domain_guards(ctx.active_domain, ctx.original_problem)
+            if domain_check::has_no_domain_guards(ctx.active_domain, ctx.original_problem) {
+                return true;
+            }
+            symbolic_domain_holds(ctx, var, root)
         }
     }
 }
-
+fn symbolic_domain_holds(ctx: &VerificationContext<'_>, var: &SymbolId, root: &Expr) -> bool {
+    let mut required = std::collections::BTreeSet::new();
+    domain_check::collect_required(
+        ctx.original_problem,
+        ctx.active_domain.base_set,
+        &mut required,
+    );
+    ctx.active_domain
+        .constraints
+        .iter()
+        .chain(required.iter())
+        .all(|constraint| match constraint {
+            crate::ast::Constraint::Positive(arg) => {
+                let substituted = domain_check::substitute_expr(arg, var, root);
+                exact_eval::is_provably_positive_const(&substituted)
+            }
+            _ => false,
+        })
+}
+fn candidate_is_valid(ctx: &VerificationContext<'_>, var: &SymbolId, candidate: &Expr) -> bool {
+    root_zero(ctx, var, candidate) && root_domain_ok(ctx, var, candidate)
+}
 fn kept_root_failure(
     ctx: &VerificationContext<'_>,
     var: &SymbolId,
     root: &Expr,
 ) -> Option<VerifyFailure> {
-    let Some(value) = exact_eval::constant_expr_value(root) else {
-        return if domain_check::substituted_residual_is_zero(ctx.original_problem, var, root)
-            && domain_check::has_no_domain_guards(ctx.active_domain, ctx.original_problem)
-        {
-            None
-        } else {
-            Some(VerifyFailure::InvalidRoot(root.clone()))
-        };
-    };
-    let residual = exact_eval::eval_at_point(ctx.original_problem, var, &value);
-    if residual != Some(eval::zero_surd()) {
+    if !root_zero(ctx, var, root) {
         return Some(VerifyFailure::ExtraneousRootKept(root.clone()));
     }
-    domain_check::violated_constraint(ctx.active_domain, ctx.original_problem, var, &value)
-        .map(VerifyFailure::MissingDomainGuard)
+    match exact_eval::constant_expr_value(root) {
+        Some(value) => {
+            domain_check::violated_constraint(ctx.active_domain, ctx.original_problem, var, &value)
+                .map(VerifyFailure::MissingDomainGuard)
+        }
+        None => (!root_domain_ok(ctx, var, root)).then(|| VerifyFailure::InvalidRoot(root.clone())),
+    }
 }
-
 fn domain_holds(ctx: &VerificationContext<'_>, var: &SymbolId, point: &QuadSurd) -> bool {
     domain_check::violated_constraint(ctx.active_domain, ctx.original_problem, var, point).is_none()
 }

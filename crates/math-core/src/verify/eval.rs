@@ -55,12 +55,14 @@ pub(crate) fn equation_residual(problem: &Expr) -> Result<Option<Polynomial>, Un
 /// True when the two expressions are algebraically equal, including after
 /// clearing rational denominators.
 pub(crate) fn eval_diff_is_zero(left: &Expr, right: &Expr) -> bool {
+    let left = exact_eval::reduction(left).unwrap_or_else(|| left.clone());
+    let right = exact_eval::reduction(right).unwrap_or_else(|| right.clone());
     if left == right {
         return true;
     }
-    match difference(left, right) {
+    match difference(&left, &right) {
         Ok(Some(poly)) => poly.is_empty(),
-        Ok(None) => rational_eval::rational_diff_is_zero(left, right),
+        Ok(None) => rational_eval::rational_diff_is_zero(&left, &right),
         Err(_) => false,
     }
 }

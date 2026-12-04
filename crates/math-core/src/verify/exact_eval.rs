@@ -1,22 +1,16 @@
 //! Exact point evaluation and inverse reductions for `verify`.
-//!
-//! These helpers stay independent of `canon`: they recognise only formal
-//! inverse pairs (`root(n, u)^n`, `e^ln(u)`, `b^log(u, b)`, ...) and evaluate
-//! the result with exact `Q(sqrt(d))` arithmetic.
 
 use std::collections::BTreeMap;
 
+use super::eval;
+use super::rational_eval;
 use crate::ast::{Expr, FuncKind, MathConst, RelOp, SymbolId};
 use crate::canon::surd::QuadSurd;
 use crate::num::{Int, Rat};
 
-use super::eval;
-use super::rational_eval;
-
 const MAX_EVAL_DEPTH: usize = 128;
 
 pub(crate) type Values = BTreeMap<SymbolId, QuadSurd>;
-
 pub(crate) fn as_int(expr: &Expr) -> Option<&Int> {
     match expr {
         Expr::Int(value) => Some(value),
@@ -35,8 +29,6 @@ pub(crate) fn as_rat(expr: &Expr) -> Option<Rat> {
 fn minus_one() -> QuadSurd {
     QuadSurd::from_rat(&Rat::from_i64(-1))
 }
-
-/// Returns a strictly smaller algebraic rewrite, when one is recognised.
 pub(crate) fn reduction(expr: &Expr) -> Option<Expr> {
     match expr {
         Expr::Pow(base, exponent) => power_reduction(base, exponent),
@@ -70,7 +62,16 @@ pub(crate) fn power_reduction(base: &Expr, exponent: &Expr) -> Option<Expr> {
     {
         return Some(argument.clone());
     }
+    if matches!(base, Expr::Const(MathConst::E)) && as_int(exponent).is_some_and(Int::is_zero) {
+        return Some(Expr::int(1));
+    }
     let power = as_int(exponent).and_then(Int::to_i64)?;
+    if power == 1 {
+        return Some(base.clone());
+    }
+    if power == 0 && base == &Expr::Const(MathConst::E) {
+        return Some(Expr::int(1));
+    }
     match base {
         Expr::Func(FuncKind::Root, args) if args.len() == 2 => {
             let degree = as_int(&args[0]).and_then(Int::to_i64)?;
@@ -86,40 +87,100 @@ pub(crate) fn power_reduction(base: &Expr, exponent: &Expr) -> Option<Expr> {
     }
 }
 
+fn simplify_arg(argument: &Expr) -> Option<Expr> {
+    let value = QuadSurd::try_from_expr(argument).ok().flatten()?;
+    if !value.b().is_zero() {
+        return None;
+    }
+    let simplified = value.to_expr();
+    (simplified != *argument).then_some(simplified)
+}
+fn is_positive_arg(argument: &Expr) -> bool {
+    matches!(argument, Expr::Const(MathConst::E))
+        || constant_expr_value(argument).and_then(|value| value.sign_real().ok())
+            == Some(core::cmp::Ordering::Greater)
+}
+pub(crate) fn is_provably_positive_const(expr: &Expr) -> bool {
+    if is_positive_arg(expr) {
+        return true;
+    }
+    match expr {
+        Expr::Pow(base, exponent) => {
+            valid_exp_base(base)
+                && exponent.free_symbols().is_empty()
+                && constant_expr_value(exponent).is_some()
+        }
+        _ => false,
+    }
+}
+fn constant_atom(expr: &Expr) -> Option<Expr> {
+    expr.free_symbols()
+        .is_empty()
+        .then(|| Expr::sym(&format!("{expr}")))
+}
+
+fn ten() -> QuadSurd {
+    QuadSurd::from_rat(&Rat::from_i64(10))
+}
+
 fn ln_reduction(args: &[Expr]) -> Option<Expr> {
     let [argument] = args else {
         return None;
     };
+    if let Some(simplified) = simplify_arg(argument) {
+        return Some(Expr::ln(simplified));
+    }
+    if argument == &Expr::Const(MathConst::E) {
+        return Some(Expr::int(1));
+    }
     if let Expr::Pow(base, exponent) = argument
         && base.as_ref() == &Expr::Const(MathConst::E)
     {
         return Some(exponent.as_ref().clone());
     }
-    matches!(argument, Expr::Int(value) if value.is_one()).then(|| Expr::int(0))
+    if matches!(argument, Expr::Int(value) if value.is_one()) {
+        return Some(Expr::int(0));
+    }
+    is_positive_arg(argument)
+        .then(|| constant_atom(&Expr::ln(argument.clone())))
+        .flatten()
 }
-
 fn log10_reduction(args: &[Expr]) -> Option<Expr> {
     let [argument] = args else {
         return None;
     };
+    if let Some(simplified) = simplify_arg(argument) {
+        return Some(Expr::log10(simplified));
+    }
     if let Expr::Pow(base, exponent) = argument
         && matches!(base.as_ref(), Expr::Int(value) if *value == Int::from_u64(10))
     {
         return Some(exponent.as_ref().clone());
     }
-    matches!(argument, Expr::Int(value) if value.is_one()).then(|| Expr::int(0))
+    if matches!(argument, Expr::Int(value) if value.is_one()) {
+        return Some(Expr::int(0));
+    }
+    if let Some(value) = constant_expr_value(argument)
+        && let Some(log) = log_value(&value, &ten())
+    {
+        return Some(log.to_expr());
+    }
+    is_positive_arg(argument)
+        .then(|| constant_atom(&Expr::log10(argument.clone())))
+        .flatten()
 }
 
 fn log_reduction(args: &[Expr]) -> Option<Expr> {
     let [argument, base] = args else {
         return None;
     };
-    let argument_value = constant_expr_value(argument)?;
-    let base_value = constant_expr_value(base)?;
-    if argument_value.sign_real().ok() != Some(core::cmp::Ordering::Greater)
-        || base_value.sign_real().ok() != Some(core::cmp::Ordering::Greater)
-        || base_value == eval::one_surd()
-    {
+    if let Some(simplified) = simplify_arg(argument) {
+        return Some(Expr::log(simplified, base.clone()));
+    }
+    if let Some(simplified) = simplify_arg(base) {
+        return Some(Expr::log(argument.clone(), simplified));
+    }
+    if !valid_exp_base(base) {
         return None;
     }
     if let Expr::Pow(power_base, exponent) = argument
@@ -127,10 +188,15 @@ fn log_reduction(args: &[Expr]) -> Option<Expr> {
     {
         return Some(exponent.as_ref().clone());
     }
-    if argument == base {
-        return Some(Expr::int(1));
+    if let (Some(argument_value), Some(base_value)) =
+        (constant_expr_value(argument), constant_expr_value(base))
+        && let Some(log) = log_value(&argument_value, &base_value)
+    {
+        return Some(log.to_expr());
     }
-    matches!(argument, Expr::Int(value) if value.is_one()).then(|| Expr::int(0))
+    is_positive_arg(argument)
+        .then(|| constant_atom(&Expr::log(argument.clone(), base.clone())))
+        .flatten()
 }
 
 fn abs_reduction(args: &[Expr]) -> Option<Expr> {
@@ -152,42 +218,33 @@ fn abs_reduction(args: &[Expr]) -> Option<Expr> {
         Some(value.to_expr())
     }
 }
-
-/// Evaluates `expr` with `values` bound for its symbols.
 pub(crate) fn eval_with(expr: &Expr, values: &Values) -> Option<QuadSurd> {
     eval_depth(expr, values, 0)
 }
 
-/// Returns true for a provably positive constant different from one.
 pub(crate) fn constant_positive_non_one(expr: &Expr) -> bool {
     constant_expr_value(expr).is_some_and(|value| {
         value.sign_real().ok() == Some(core::cmp::Ordering::Greater) && value != eval::one_surd()
     })
 }
 
-/// Returns true when `base` is a valid exponential base.
 pub(crate) fn valid_exp_base(base: &Expr) -> bool {
     matches!(base, Expr::Const(MathConst::E)) || constant_positive_non_one(base)
 }
-
-/// Evaluates an expression at `point` substituted for `var`.
 pub(crate) fn eval_at_point(expr: &Expr, var: &SymbolId, point: &QuadSurd) -> Option<QuadSurd> {
     let mut values = Values::new();
     values.insert(var.clone(), point.clone());
     eval_with(expr, &values)
 }
 
-/// Evaluates a closed expression with no free symbols bound.
 pub(crate) fn constant_expr_value(expr: &Expr) -> Option<QuadSurd> {
     eval_with(expr, &Values::new())
 }
 
-/// Evaluates an equation residual at the expression `point`.
 pub(crate) fn residual_at(problem: &Expr, var: &SymbolId, point: &Expr) -> Option<QuadSurd> {
     let value = QuadSurd::try_from_expr(point).ok().flatten()?;
     eval_at_point(problem, var, &value)
 }
-
 fn eval_depth(expr: &Expr, values: &Values, depth: usize) -> Option<QuadSurd> {
     if depth > MAX_EVAL_DEPTH {
         return None;
@@ -230,7 +287,6 @@ fn fold_product(items: &[Expr], values: &Values, depth: usize) -> Option<QuadSur
     }
     Some(total)
 }
-
 fn eval_power(base: &Expr, exponent: &Expr, values: &Values, depth: usize) -> Option<QuadSurd> {
     let value = eval_depth(base, values, depth)?;
     let power = match as_rat(exponent) {
@@ -247,7 +303,6 @@ fn eval_power(base: &Expr, exponent: &Expr, values: &Values, depth: usize) -> Op
     let numerator = power.numer().to_i64()?;
     integer_power(&root, i32::try_from(numerator).ok()?)
 }
-
 fn integer_power(value: &QuadSurd, power: i32) -> Option<QuadSurd> {
     let magnitude = power.unsigned_abs();
     let powered = value.checked_pow(magnitude).ok()?;
@@ -257,7 +312,6 @@ fn integer_power(value: &QuadSurd, power: i32) -> Option<QuadSurd> {
         QuadSurd::from_rat(&Rat::one()).checked_div(&powered).ok()
     }
 }
-
 fn eval_function(
     kind: &FuncKind,
     args: &[Expr],
@@ -286,18 +340,15 @@ fn eval_function(
         _ => None,
     }
 }
-
 fn abs_value(value: &QuadSurd) -> Option<QuadSurd> {
     match value.sign_real().ok()? {
         core::cmp::Ordering::Less => value.checked_mul(&minus_one()).ok(),
         _ => Some(value.clone()),
     }
 }
-
 fn ln_value(value: &QuadSurd) -> Option<QuadSurd> {
     (value == &QuadSurd::from_rat(&Rat::one())).then(|| QuadSurd::from_rat(&Rat::zero()))
 }
-
 pub(crate) fn log_value(argument: &QuadSurd, base: &QuadSurd) -> Option<QuadSurd> {
     let base_ok =
         base.sign_real().ok() == Some(core::cmp::Ordering::Greater) && base != &eval::one_surd();
@@ -313,7 +364,6 @@ pub(crate) fn log_value(argument: &QuadSurd, base: &QuadSurd) -> Option<QuadSurd
     }
     exact_log(argument, base)
 }
-
 fn exact_log(argument: &QuadSurd, base: &QuadSurd) -> Option<QuadSurd> {
     let argument = rational_value(argument)?;
     let base = rational_value(base)?;
@@ -336,7 +386,6 @@ fn exact_log(argument: &QuadSurd, base: &QuadSurd) -> Option<QuadSurd> {
     }
     None
 }
-
 fn rational_value(value: &QuadSurd) -> Option<Rat> {
     value.b().is_zero().then(|| value.a().clone())
 }

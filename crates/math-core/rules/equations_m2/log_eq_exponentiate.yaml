@@ -1,0 +1,39 @@
+id: log_eq_exponentiate
+version: 1
+topic: logarithmic_equations
+phase: filter_domain_roots
+methods: [logarithmic_eq_standard]
+priority: 100
+# The log_eq_solve kernel applies log rules, exponentiates, solves the
+# polynomial and filters against the positivity domain.
+kernel: log_eq_solve
+require: []
+domain_add: []
+obligation:
+  kind: domain_filter
+explain_key: log_eq_exponentiate
+explain_args: []
+tests:
+  positive:
+    - input: "{log({x},{2})=3}"
+      target: "x"
+      expected_after: "{log({x},{2})=3}"
+    - input: "{ln({x})=ln({3})}"
+      target: "x"
+      expected_after: "{ln({x})=ln({3})}"
+  negative:
+    - input: "{x+ln({x})=0}"
+      target: "x"
+      reason: "a mixed polynomial-logarithmic form is out of scope"
+    - input: "{log({x},{2})=x}"
+      target: "x"
+      reason: "a logarithmic equation with a variable right side is out of scope"
+  domain_boundary:
+    - input: "{ln({x})+ln({x-3})=ln({4})}"
+      target: "x"
+      expected_applicable: true
+      reason: "the negative candidate x = -1 violates the argument domain"
+    - input: "{ln({x-2})=ln({1-x})}"
+      target: "x"
+      expected_applicable: true
+      reason: "the positivity domains are disjoint, so there is no solution"

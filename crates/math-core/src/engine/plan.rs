@@ -39,6 +39,9 @@ pub(crate) fn candidate_methods(
         ProblemKind::HigherPolyEq { .. } => Ok(vec![MethodId::HigherPolyRationalRoots]),
         ProblemKind::RationalEq { .. } => Ok(vec![MethodId::RationalEqStandard]),
         ProblemKind::RadicalEq { .. } => Ok(vec![MethodId::RadicalEqIsolateSquare]),
+        ProblemKind::ExponentialEq { .. } => Ok(vec![MethodId::ExponentialEqStandard]),
+        ProblemKind::LogarithmicEq { .. } => Ok(vec![MethodId::LogarithmicEqStandard]),
+        ProblemKind::AbsoluteEq { .. } => Ok(vec![MethodId::AbsoluteEqSplit]),
         ProblemKind::PolynomialExpr { var } => {
             if poly_extract::has_nontrivial_factorization(&classification.problem, var)? {
                 Ok(vec![MethodId::PolyStandard, MethodId::PolyFactoring])
@@ -96,6 +99,9 @@ fn m1_phases(method: MethodId) -> Option<&'static [PhaseId]> {
 }
 
 fn m2_phases(method: MethodId) -> &'static [PhaseId] {
+    if let Some(phases) = transcendental_phases(method) {
+        return phases;
+    }
     match method {
         MethodId::PolyStandard => &[
             PhaseId::NormalizeExpr,
@@ -144,6 +150,33 @@ fn m2_phases(method: MethodId) -> &'static [PhaseId] {
         // Remaining M2 methods are classified and planned in later M2 tasks.
         _ => &[],
     }
+}
+
+fn transcendental_phases(method: MethodId) -> Option<&'static [PhaseId]> {
+    Some(match method {
+        MethodId::ExponentialEqStandard => &[
+            PhaseId::CollectDomain,
+            PhaseId::SubstituteExponential,
+            PhaseId::FactorPolynomial,
+            PhaseId::AlignExpBase,
+            PhaseId::ApplyInjective,
+            PhaseId::NormalizeSides,
+            PhaseId::FilterDomainRoots,
+        ],
+        MethodId::LogarithmicEqStandard => &[
+            PhaseId::CollectDomain,
+            PhaseId::ApplyLogRules,
+            PhaseId::ApplyInjective,
+            PhaseId::NormalizeSides,
+            PhaseId::FilterDomainRoots,
+        ],
+        MethodId::AbsoluteEqSplit => &[
+            PhaseId::IsolateAbs,
+            PhaseId::SplitCases,
+            PhaseId::FilterDomainRoots,
+        ],
+        _ => return None,
+    })
 }
 
 /// Returns `true` when the quadratic has a non-negative rational discriminant.

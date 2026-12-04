@@ -1,17 +1,15 @@
 //! Interval cell sampling and emptiness checks for `verify`.
 
-use core::cmp::Ordering;
-
 use crate::ast::{Condition, Endpoint, Expr, FuncKind, Interval, RelOp, SymbolId};
 use crate::canon::interval::cmp_endpoint;
 use crate::canon::surd::QuadSurd;
 use crate::num::{Int, Rat};
 use crate::poly::unipoly::UniPoly;
+use core::cmp::Ordering;
 
 use super::obligations::VerificationContext;
 use super::solution::difference_expr;
 use super::{domain_check, eval, rational_eval, sturm};
-
 pub(crate) fn rel_parts(expr: &Expr) -> Option<(RelOp, &Expr, &Expr)> {
     match expr {
         Expr::Rel(op, left, right) => Some((*op, left, right)),
@@ -31,7 +29,6 @@ pub(crate) fn holds_at(problem: &Expr, var: &SymbolId, point: &QuadSurd, op: Rel
         .sign_real()
         .is_ok_and(|sign| super::ineq_verify::holds(op, sign))
 }
-
 pub(crate) fn in_domain(ctx: &VerificationContext<'_>, var: &SymbolId, point: &QuadSurd) -> bool {
     domain_check::violated_constraint(ctx.active_domain, ctx.original_problem, var, point).is_none()
 }
@@ -49,7 +46,6 @@ pub(crate) fn point_in_intervals(intervals: &[Interval], point: &QuadSurd) -> bo
         above && below
     })
 }
-
 pub(crate) fn cell_samples(critical: &[QuadSurd]) -> Option<Vec<QuadSurd>> {
     let Some(first) = critical.first() else {
         return Some(vec![QuadSurd::from_rat(&Rat::zero())]);
@@ -69,7 +65,6 @@ fn outer_below(value: &QuadSurd) -> Option<QuadSurd> {
     let target = floor.checked_sub(&Int::one()).ok()?;
     Some(QuadSurd::from_rat(&Rat::from_int(target)))
 }
-
 fn outer_above(value: &QuadSurd) -> Option<QuadSurd> {
     let floor = floor_surd(value)?;
     let two = Int::from_i64(2);
@@ -87,7 +82,6 @@ fn between(low: &QuadSurd, high: &QuadSurd) -> Option<QuadSurd> {
     (compare(&candidate, low)? == Ordering::Greater && compare(&candidate, high)? == Ordering::Less)
         .then_some(candidate)
 }
-
 fn exact_midpoint(low: &QuadSurd, high: &QuadSurd) -> Option<QuadSurd> {
     let sum = low.checked_add(high).ok()?;
     let two = QuadSurd::from_rat(&Rat::from_i64(2));
@@ -96,12 +90,9 @@ fn exact_midpoint(low: &QuadSurd, high: &QuadSurd) -> Option<QuadSurd> {
         .then_some(middle)
 }
 
-/// Compares two surds exactly, returning `None` instead of guessing on budget failure.
 pub(crate) fn compare_surds(left: &QuadSurd, right: &QuadSurd) -> Option<Ordering> {
     left.cmp_real(right).ok()
 }
-
-/// Sorts and deduplicates critical points, failing closed on unorderable values.
 pub(crate) fn sorted_critical(mut values: Vec<QuadSurd>) -> Option<Vec<QuadSurd>> {
     for index in 1..values.len() {
         let mut current = index;
@@ -120,7 +111,6 @@ pub(crate) fn sorted_critical(mut values: Vec<QuadSurd>) -> Option<Vec<QuadSurd>
 fn compare(left: &QuadSurd, right: &QuadSurd) -> Option<Ordering> {
     compare_surds(left, right)
 }
-
 fn floor_surd(value: &QuadSurd) -> Option<Int> {
     let base = value
         .a()
@@ -153,7 +143,6 @@ fn compare_to_int(value: &QuadSurd, integer: &Int) -> Option<Ordering> {
     let other = QuadSurd::from_rat(&Rat::from_int(integer.clone()));
     compare(value, &other)
 }
-
 fn surd_radius(value: &QuadSurd) -> Option<Int> {
     let sqrt_ceil = floor_sqrt_int(value.d())?.checked_add(&Int::one()).ok()?;
     let numer = value.b().numer().abs().checked_mul(&sqrt_ceil).ok()?;
@@ -166,7 +155,6 @@ fn surd_radius(value: &QuadSurd) -> Option<Int> {
         .checked_add(&one)
         .ok()
 }
-
 fn floor_sqrt_int(value: &Int) -> Option<Int> {
     if value.is_negative() {
         return None;
@@ -192,8 +180,6 @@ fn floor_sqrt_int(value: &Int) -> Option<Int> {
     }
     Some(low)
 }
-
-/// Returns the real roots of a degree-one or degree-two polynomial.
 pub(crate) fn roots_of(poly: &UniPoly) -> Option<Vec<QuadSurd>> {
     let degree = poly.degree()?;
     if degree == 0 {
@@ -229,19 +215,54 @@ pub(crate) fn roots_of(poly: &UniPoly) -> Option<Vec<QuadSurd>> {
     let second = minus_b.checked_sub(&root).ok()?.checked_div(&two_a).ok()?;
     Some(vec![first, second])
 }
-
-/// Returns true when [`super::obligations::verify_step`] may certify an empty set.
 pub(crate) fn proves_empty_solution_set(ctx: &VerificationContext<'_>) -> bool {
     let Some((op, left, right)) = rel_parts(ctx.original_problem) else {
         return false;
     };
     if op == RelOp::Eq {
-        return empty_equation(left, right);
+        return empty_equation(ctx, left, right);
     }
     empty_inequality(ctx, op, left, right)
 }
-
-fn empty_equation(left: &Expr, right: &Expr) -> bool {
+fn log_operands(expr: &Expr) -> Option<(&Expr, Expr)> {
+    match expr {
+        Expr::Func(FuncKind::Log, args) if args.len() == 2 => Some((&args[0], args[1].clone())),
+        Expr::Func(FuncKind::Ln, args) => args
+            .first()
+            .map(|arg| (arg, Expr::constant(crate::ast::MathConst::E))),
+        Expr::Func(FuncKind::Log10, args) => args.first().map(|arg| (arg, Expr::int(10))),
+        _ => None,
+    }
+}
+fn same_base_log_empty(ctx: &VerificationContext<'_>, left: &Expr, right: &Expr) -> bool {
+    let (Some((first, first_base)), Some((second, second_base))) =
+        (log_operands(left), log_operands(right))
+    else {
+        return false;
+    };
+    if !eval::equivalent(&first_base, &second_base)
+        || !super::exact_eval::valid_exp_base(&first_base)
+    {
+        return false;
+    }
+    let Some(var) = super::obligations::target_symbol(ctx, ctx.original_problem) else {
+        return false;
+    };
+    let Some((numer, _)) = super::rational_eval::univariate_fraction(first, second, &var) else {
+        return false;
+    };
+    if numer.is_zero() {
+        return false;
+    }
+    let Some(roots) = roots_of(&numer) else {
+        return false;
+    };
+    roots.iter().all(|root| !in_domain(ctx, &var, root))
+}
+fn empty_equation(ctx: &VerificationContext<'_>, left: &Expr, right: &Expr) -> bool {
+    if same_base_log_empty(ctx, left, right) {
+        return true;
+    }
     let Some(value) = super::exact_eval::constant_expr_value(right) else {
         return false;
     };
@@ -267,7 +288,6 @@ fn empty_equation(left: &Expr, right: &Expr) -> bool {
         _ => false,
     }
 }
-
 fn empty_inequality(ctx: &VerificationContext<'_>, op: RelOp, left: &Expr, right: &Expr) -> bool {
     if let Expr::Func(FuncKind::Abs, args) = left
         && let Some(value) = super::exact_eval::constant_expr_value(right)
@@ -289,14 +309,12 @@ fn empty_inequality(ctx: &VerificationContext<'_>, op: RelOp, left: &Expr, right
     let sample = QuadSurd::from_rat(&Rat::zero());
     in_domain(ctx, &var, &sample) && !holds_at(ctx.original_problem, &var, &sample, op)
 }
-
 pub(crate) fn sqrt_argument(expr: &Expr) -> Option<&Expr> {
     match expr {
         Expr::Func(FuncKind::Sqrt, args) => args.first(),
         _ => None,
     }
 }
-
 pub(crate) fn sqrt_sum(expr: &Expr) -> Option<(&Expr, &Expr)> {
     let Expr::Add(items) = expr else {
         return None;
@@ -306,7 +324,6 @@ pub(crate) fn sqrt_sum(expr: &Expr) -> Option<(&Expr, &Expr)> {
     };
     Some((sqrt_argument(first)?, sqrt_argument(second)?))
 }
-
 pub(crate) fn sqrt_sum_square(first: &Expr, second: &Expr, other: &Expr) -> Expr {
     let square = Expr::pow(other.clone(), Expr::int(2));
     let inside = Expr::add(vec![
@@ -318,12 +335,10 @@ pub(crate) fn sqrt_sum_square(first: &Expr, second: &Expr, other: &Expr) -> Expr
     let right = Expr::mul(vec![Expr::int(4), second.clone(), square]);
     difference_expr(&left, &right)
 }
-
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 mod tests {
     use super::*;
-
     #[test]
     fn compare_surds_fails_closed_on_budget_exhaustion() {
         let big = Int::from_u64(2).checked_pow(40_000).unwrap();

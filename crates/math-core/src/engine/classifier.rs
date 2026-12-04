@@ -20,6 +20,12 @@ pub(crate) enum ProblemKind {
     RationalEq { var: SymbolId },
     /// Solve a radical equation by isolating and raising.
     RadicalEq { var: SymbolId },
+    /// Solve an exponential equation.
+    ExponentialEq { var: SymbolId },
+    /// Solve a logarithmic equation.
+    LogarithmicEq { var: SymbolId },
+    /// Solve an absolute-value equation.
+    AbsoluteEq { var: SymbolId },
     /// Simplify a univariate polynomial expression.
     PolynomialExpr { var: SymbolId },
     /// Combine or cancel a univariate rational expression.
@@ -130,6 +136,13 @@ fn classify_equation(
             target: None,
         });
     };
+    if let Some(kind) = transcendental_kind(input, &var)? {
+        return Ok(Classification {
+            problem: input.clone(),
+            kind,
+            target: Some(var),
+        });
+    }
     if contains_radical(input, &var) {
         return Ok(Classification {
             problem: input.clone(),
@@ -180,6 +193,66 @@ fn contains_radical(expr: &Expr, var: &SymbolId) -> bool {
             items.iter().any(|item| contains_radical(item, var))
         }
         Expr::Rel(_, left, right) => contains_radical(left, var) || contains_radical(right, var),
+        Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => false,
+    }
+}
+
+fn transcendental_kind(input: &Expr, var: &SymbolId) -> Result<Option<ProblemKind>, Unsupported> {
+    if contains_abs(input, var) {
+        return Ok(Some(ProblemKind::AbsoluteEq { var: var.clone() }));
+    }
+    if contains_log(input, var) {
+        if contains_exp(input, var) {
+            return Err(Unsupported::OutOfScope("mixed_transcendental_equation"));
+        }
+        return Ok(Some(ProblemKind::LogarithmicEq { var: var.clone() }));
+    }
+    if contains_exp(input, var) {
+        return Ok(Some(ProblemKind::ExponentialEq { var: var.clone() }));
+    }
+    Ok(None)
+}
+
+fn contains_abs(expr: &Expr, var: &SymbolId) -> bool {
+    match expr {
+        Expr::Func(FuncKind::Abs, args) => args.iter().any(|arg| arg.free_symbols().contains(var)),
+        Expr::Pow(base, exponent) => contains_abs(base, var) || contains_abs(exponent, var),
+        Expr::Func(_, args) => args.iter().any(|arg| contains_abs(arg, var)),
+        Expr::Add(items) | Expr::Mul(items) | Expr::System(items) => {
+            items.iter().any(|item| contains_abs(item, var))
+        }
+        Expr::Rel(_, left, right) => contains_abs(left, var) || contains_abs(right, var),
+        Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => false,
+    }
+}
+
+fn contains_log(expr: &Expr, var: &SymbolId) -> bool {
+    match expr {
+        Expr::Func(FuncKind::Ln | FuncKind::Log10 | FuncKind::Log, args) => {
+            args.iter().any(|arg| arg.free_symbols().contains(var))
+        }
+        Expr::Pow(base, exponent) => contains_log(base, var) || contains_log(exponent, var),
+        Expr::Func(_, args) => args.iter().any(|arg| contains_log(arg, var)),
+        Expr::Add(items) | Expr::Mul(items) | Expr::System(items) => {
+            items.iter().any(|item| contains_log(item, var))
+        }
+        Expr::Rel(_, left, right) => contains_log(left, var) || contains_log(right, var),
+        Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => false,
+    }
+}
+
+fn contains_exp(expr: &Expr, var: &SymbolId) -> bool {
+    match expr {
+        Expr::Pow(base, exponent) => {
+            exponent.free_symbols().contains(var)
+                || contains_exp(base, var)
+                || contains_exp(exponent, var)
+        }
+        Expr::Func(_, args) => args.iter().any(|arg| contains_exp(arg, var)),
+        Expr::Add(items) | Expr::Mul(items) | Expr::System(items) => {
+            items.iter().any(|item| contains_exp(item, var))
+        }
+        Expr::Rel(_, left, right) => contains_exp(left, var) || contains_exp(right, var),
         Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => false,
     }
 }
