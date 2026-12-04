@@ -362,5 +362,509 @@
       "default": "The input could not be parsed",
       "ru": "Не удалось разобрать ввод"
     }
+  },
+  "poly_expand": {
+    "arity": 0,
+    "templates": {
+      "default": "Expand the polynomial",
+      "ru": "Раскроем многочлен"
+    }
+  },
+  "poly_collect_like_terms": {
+    "arity": 0,
+    "templates": {
+      "default": "Collect like terms in the polynomial",
+      "ru": "Приведём подобные члены многочлена"
+    }
+  },
+  "poly_factor_rational_roots": {
+    "arity": 0,
+    "templates": {
+      "default": "Factor using rational roots",
+      "ru": "Разложим по рациональным корням"
+    }
+  },
+  "poly_multiply_factors": {
+    "arity": 0,
+    "templates": {
+      "default": "Multiply the polynomial factors",
+      "ru": "Перемножим множители многочлена"
+    }
+  },
+  "rational_together": {
+    "arity": 0,
+    "templates": {
+      "default": "Combine the rational expression over one denominator",
+      "ru": "Приведём рациональное выражение к общему знаменателю"
+    }
+  },
+  "rational_cancel_gcd": {
+    "arity": 0,
+    "templates": {
+      "default": "Cancel the common factor of the rational expression",
+      "ru": "Сократим общий множитель рационального выражения"
+    }
+  },
+  "powers_logs_simplify": {
+    "arity": 0,
+    "templates": {
+      "default": "Simplify powers, roots and logarithms",
+      "ru": "Упростим степени, корни и логарифмы"
+    }
+  },
+  "powers_logs_nth_root": {
+    "arity": 0,
+    "templates": {
+      "default": "Rewrite the root as a power",
+      "ru": "Перепишем корень как степень"
+    }
+  },
+  "powers_logs_exp_log": {
+    "arity": 0,
+    "templates": {
+      "default": "Simplify the exponential and logarithm",
+      "ru": "Упростим показательную и логарифмическую функции"
+    }
+  },
+  "powers_logs_abs": {
+    "arity": 0,
+    "templates": {
+      "default": "Simplify the absolute value",
+      "ru": "Упростим модуль"
+    }
+  },
+  "powers_logs_log_rules": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply the logarithm rules",
+      "ru": "Применим свойства логарифмов"
+    }
+  },
+  "powers_logs_exp_rules": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply the exponential rules",
+      "ru": "Применим свойства степеней"
+    }
+  },
+  "poly_higher_factor_roots": {
+    "arity": 0,
+    "templates": {
+      "default": "Find the roots of the higher-degree polynomial",
+      "ru": "Найдём корни многочлена старшей степени"
+    }
+  },
+  "rational_eq_clear_denom": {
+    "arity": 0,
+    "templates": {
+      "default": "Clear the denominators of the rational equation",
+      "ru": "Избавимся от знаменателей рационального уравнения"
+    }
+  },
+  "radical_eq_isolate_square": {
+    "arity": 0,
+    "templates": {
+      "default": "Isolate the radical and square both sides",
+      "ru": "Выделим корень и возведём обе части в квадрат"
+    }
+  },
+  "exp_eq_same_base": {
+    "arity": 0,
+    "templates": {
+      "default": "Rewrite the exponential equation with a common base",
+      "ru": "Перепишем показательное уравнение с общим основанием"
+    }
+  },
+  "log_eq_exponentiate": {
+    "arity": 0,
+    "templates": {
+      "default": "Exponentiate the logarithmic equation",
+      "ru": "Потенцируем логарифмическое уравнение"
+    }
+  },
+  "abs_eq_split_cases": {
+    "arity": 0,
+    "templates": {
+      "default": "Split the absolute-value equation into cases",
+      "ru": "Разобьём уравнение с модулем на случаи"
+    }
+  },
+  "param_eq_case_split": {
+    "arity": 0,
+    "templates": {
+      "default": "Split the parametric equation into cases",
+      "ru": "Разобьём уравнение с параметром на случаи"
+    }
+  },
+  "ineq_linear_isolate": {
+    "arity": 0,
+    "templates": {
+      "default": "Isolate the variable in the inequality",
+      "ru": "Выделим переменную в неравенстве"
+    }
+  },
+  "ineq_linear_flip_negative": {
+    "arity": 0,
+    "templates": {
+      "default": "Divide by a negative number and flip the inequality",
+      "ru": "Разделим на отрицательное число и перевернём знак неравенства"
+    }
+  },
+  "ineq_poly_sign_chart": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the polynomial inequality with a sign chart",
+      "ru": "Решим многочленное неравенство методом интервалов"
+    }
+  },
+  "ineq_rational_sign_chart": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the rational inequality with a sign chart",
+      "ru": "Решим рациональное неравенство методом интервалов"
+    }
+  },
+  "ineq_abs_split": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the absolute-value inequality by cases",
+      "ru": "Решим неравенство с модулем разбором случаев"
+    }
+  },
+  "ineq_param_case_split": {
+    "arity": 0,
+    "templates": {
+      "default": "Split the parametric inequality into cases",
+      "ru": "Разобьём неравенство с параметром на случаи"
+    }
+  },
+  "system_gaussian_rref": {
+    "arity": 0,
+    "templates": {
+      "default": "Reduce the system with Gaussian elimination",
+      "ru": "Приведём систему методом Гаусса"
+    }
+  },
+  "system_substitution": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the system by substitution",
+      "ru": "Решим систему методом подстановки"
+    }
+  },
+  "system_elimination": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the system by elimination",
+      "ru": "Решим систему методом исключения"
+    }
+  },
+  "system_cramer": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the system with Cramer's rule",
+      "ru": "Решим систему по правилу Крамера"
+    }
+  },
+  "system_matrix_inverse": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the system with the inverse matrix",
+      "ru": "Решим систему через обратную матрицу"
+    }
+  },
+  "system_parametric_split": {
+    "arity": 0,
+    "templates": {
+      "default": "Split the parametric system into cases",
+      "ru": "Разобьём систему с параметром на случаи"
+    }
+  },
+  "method_poly_standard": {
+    "arity": 0,
+    "templates": {
+      "default": "Simplify the polynomial",
+      "ru": "Упростим многочлен"
+    }
+  },
+  "method_poly_factoring": {
+    "arity": 0,
+    "templates": {
+      "default": "Factor the polynomial",
+      "ru": "Разложим многочлен на множители"
+    }
+  },
+  "method_rational_standard": {
+    "arity": 0,
+    "templates": {
+      "default": "Simplify the rational expression",
+      "ru": "Упростим рациональное выражение"
+    }
+  },
+  "method_powers_logs_standard": {
+    "arity": 0,
+    "templates": {
+      "default": "Simplify powers, roots and logarithms",
+      "ru": "Упростим степени, корни и логарифмы"
+    }
+  },
+  "method_higher_poly_rational_roots": {
+    "arity": 0,
+    "templates": {
+      "default": "Find rational roots of the polynomial",
+      "ru": "Найдём рациональные корни многочлена"
+    }
+  },
+  "method_rational_eq_standard": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the rational equation by clearing denominators",
+      "ru": "Решим рациональное уравнение, избавившись от знаменателей"
+    }
+  },
+  "method_radical_eq_isolate_square": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the radical equation by isolating and squaring",
+      "ru": "Решим иррациональное уравнение выделением корня и возведением в квадрат"
+    }
+  },
+  "method_exponential_eq_standard": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the exponential equation",
+      "ru": "Решим показательное уравнение"
+    }
+  },
+  "method_logarithmic_eq_standard": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the logarithmic equation",
+      "ru": "Решим логарифмическое уравнение"
+    }
+  },
+  "method_absolute_eq_split": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the absolute-value equation by cases",
+      "ru": "Решим уравнение с модулем разбором случаев"
+    }
+  },
+  "method_parametric_standard": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the equation with a parameter",
+      "ru": "Решим уравнение с параметром"
+    }
+  },
+  "method_inequality_linear": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the linear inequality",
+      "ru": "Решим линейное неравенство"
+    }
+  },
+  "method_inequality_sign_chart": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the inequality with a sign chart",
+      "ru": "Решим неравенство методом интервалов"
+    }
+  },
+  "method_inequality_abs_split": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the absolute-value inequality by cases",
+      "ru": "Решим неравенство с модулем разбором случаев"
+    }
+  },
+  "method_inequality_transcendental": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the transcendental inequality",
+      "ru": "Решим трансцендентное неравенство"
+    }
+  },
+  "method_inequality_parametric": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the inequality with a parameter",
+      "ru": "Решим неравенство с параметром"
+    }
+  },
+  "method_system_gaussian": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the linear system by Gaussian elimination",
+      "ru": "Решим систему линейных уравнений методом Гаусса"
+    }
+  },
+  "method_system_substitution": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the linear system by substitution",
+      "ru": "Решим систему линейных уравнений методом подстановки"
+    }
+  },
+  "method_system_elimination": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the linear system by elimination",
+      "ru": "Решим систему линейных уравнений методом исключения"
+    }
+  },
+  "method_system_cramer": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the linear system by Cramer's rule",
+      "ru": "Решим систему линейных уравнений по правилу Крамера"
+    }
+  },
+  "method_system_matrix_inverse": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the linear system using the inverse matrix",
+      "ru": "Решим систему линейных уравнений через обратную матрицу"
+    }
+  },
+  "method_system_parametric": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the linear system with a parameter",
+      "ru": "Решим систему линейных уравнений с параметром"
+    }
+  },
+  "kernel_collect_domain": {
+    "arity": 0,
+    "templates": {
+      "default": "Collect the domain restrictions",
+      "ru": "Соберём ограничения области определения"
+    }
+  },
+  "kernel_combine_fractions": {
+    "arity": 0,
+    "templates": {
+      "default": "Combine fractions over a common denominator",
+      "ru": "Приведём дроби к общему знаменателю"
+    }
+  },
+  "kernel_factor_polynomial": {
+    "arity": 0,
+    "templates": {
+      "default": "Factor the polynomial",
+      "ru": "Разложим многочлен на множители"
+    }
+  },
+  "kernel_clear_denominators": {
+    "arity": 0,
+    "templates": {
+      "default": "Clear the denominators",
+      "ru": "Избавимся от знаменателей"
+    }
+  },
+  "kernel_isolate_radical": {
+    "arity": 0,
+    "templates": {
+      "default": "Isolate the radical",
+      "ru": "Выделим корень"
+    }
+  },
+  "kernel_raise_both_sides": {
+    "arity": 0,
+    "templates": {
+      "default": "Raise both sides to a power",
+      "ru": "Возведём обе части в степень"
+    }
+  },
+  "kernel_isolate_abs": {
+    "arity": 0,
+    "templates": {
+      "default": "Isolate the absolute value",
+      "ru": "Выделим модуль"
+    }
+  },
+  "kernel_split_cases": {
+    "arity": 0,
+    "templates": {
+      "default": "Split into cases",
+      "ru": "Разобьём на случаи"
+    }
+  },
+  "kernel_align_exp_base": {
+    "arity": 0,
+    "templates": {
+      "default": "Align the exponential bases",
+      "ru": "Приведём степени к общему основанию"
+    }
+  },
+  "kernel_substitute_exponential": {
+    "arity": 0,
+    "templates": {
+      "default": "Substitute the common exponential",
+      "ru": "Сделаем замену показательной функции"
+    }
+  },
+  "kernel_apply_log_rules": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply logarithm rules",
+      "ru": "Применим свойства логарифмов"
+    }
+  },
+  "kernel_apply_injective": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply the injective function",
+      "ru": "Применим инъективную функцию"
+    }
+  },
+  "kernel_build_sign_chart": {
+    "arity": 0,
+    "templates": {
+      "default": "Build the sign chart",
+      "ru": "Построим знаковую диаграмму"
+    }
+  },
+  "kernel_filter_domain_roots": {
+    "arity": 0,
+    "templates": {
+      "default": "Filter roots against the domain",
+      "ru": "Отфильтруем корни по области определения"
+    }
+  },
+  "kernel_analyze_parameters": {
+    "arity": 0,
+    "templates": {
+      "default": "Analyze the parameter cases",
+      "ru": "Разберём случаи для параметра"
+    }
+  },
+  "kernel_eliminate_variable": {
+    "arity": 0,
+    "templates": {
+      "default": "Eliminate a variable",
+      "ru": "Исключим переменную"
+    }
+  },
+  "kernel_compute_determinants": {
+    "arity": 0,
+    "templates": {
+      "default": "Compute the determinants",
+      "ru": "Вычислим определители"
+    }
+  },
+  "kernel_invert_matrix": {
+    "arity": 0,
+    "templates": {
+      "default": "Invert the matrix",
+      "ru": "Обратим матрицу"
+    }
+  },
+  "kernel_back_substitute": {
+    "arity": 0,
+    "templates": {
+      "default": "Back-substitute to finish the solution",
+      "ru": "Выполним обратную подстановку"
+    }
   }
 }

@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
-use crate::ast::{Domain, Expr, MethodId, PhaseId, SymbolId, TopicId};
+use crate::ast::{Domain, Expr, InjectiveKind, MethodId, PhaseId, SymbolId, TopicId};
 
 use super::RuleError;
 use super::matcher;
@@ -44,6 +44,22 @@ pub enum ObligationKind {
     NoSolutionProof,
     /// The equation is an identity.
     IdentityProof,
+    /// Inequality direction preserved by an optional scaling factor.
+    InequalityPreserved,
+    /// Forward implication that a later domain filter must close.
+    ImplicationStep,
+    /// Applying an injective function.
+    ApplyInjective,
+    /// Domain filter certifying kept and discarded candidates.
+    DomainFilter,
+    /// Interval sign proof on critical points.
+    IntervalSignProof,
+    /// Complete parametric case split.
+    ParametricCaseSplit,
+    /// Row/substitution equivalence on a system.
+    SystemEquivStep,
+    /// System-solution residual and rank certificate.
+    SystemSubstitution,
 }
 
 /// Obligation section of a rule spec.
@@ -58,6 +74,30 @@ pub struct ObligationSpec {
     /// Optional degree template for [`ObligationKind::RootIsolation`].
     #[serde(default)]
     pub degree: Option<String>,
+    /// Optional scaling template for [`ObligationKind::InequalityPreserved`].
+    #[serde(default)]
+    pub scale: Option<String>,
+    /// Whether an inequality step flips the comparison direction.
+    #[serde(default)]
+    pub flipped: Option<bool>,
+    /// Injective rewrite name for [`ObligationKind::ApplyInjective`].
+    #[serde(default)]
+    pub injective: Option<String>,
+}
+
+impl ObligationSpec {
+    /// Parses the `injective` name into the closed injective vocabulary.
+    #[must_use]
+    pub(crate) fn injective_kind(&self) -> Option<InjectiveKind> {
+        Some(match self.injective.as_deref()? {
+            "exp_same_base" => InjectiveKind::ExpSameBase,
+            "exp_take_log" => InjectiveKind::ExpTakeLog,
+            "log_same_base" => InjectiveKind::LogSameBase,
+            "log_lift" => InjectiveKind::LogLift,
+            "odd_root" => InjectiveKind::OddRoot,
+            _ => return None,
+        })
+    }
 }
 
 /// One positive test case.
@@ -248,103 +288,5 @@ impl CompiledRule {
             results.push(template.instantiate(&env)?);
         }
         Ok(results)
-    }
-}
-
-#[cfg(test)]
-#[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
-mod predicate_tests {
-    use super::PredicateKind;
-    use crate::ast::{Constraint, Domain, Expr};
-    use crate::rules::predicates::eval_predicate;
-    use crate::rules::schema::PredicateCall;
-    use std::collections::BTreeMap;
-
-    fn call(pred: PredicateKind, args: &[&str]) -> PredicateCall {
-        PredicateCall {
-            pred,
-            args: args.iter().map(|arg| (*arg).to_string()).collect(),
-        }
-    }
-
-    fn env(pairs: &[(&str, Expr)]) -> BTreeMap<String, Expr> {
-        pairs
-            .iter()
-            .map(|(key, value)| ((*key).to_string(), value.clone()))
-            .collect()
-    }
-
-    fn eval(pred: PredicateKind, args: &[&str], bindings: &[(&str, Expr)]) -> bool {
-        eval_predicate(&call(pred, args), &env(bindings), &Domain::real()).unwrap()
-    }
-    #[test]
-    fn numeric_kind_predicates() {
-        assert!(eval(PredicateKind::IsInteger, &["2"], &[]));
-        assert!(!eval(
-            PredicateKind::IsInteger,
-            &["$a"],
-            &[("$a", Expr::rat(1, 2))]
-        ));
-        assert!(eval(
-            PredicateKind::IsRational,
-            &["$a"],
-            &[("$a", Expr::rat(1, 2))]
-        ));
-        assert!(eval(PredicateKind::IsConstant, &["2"], &[]));
-        assert!(!eval(
-            PredicateKind::IsConstant,
-            &["$a"],
-            &[("$a", Expr::sym("x"))]
-        ));
-    }
-
-    #[test]
-    fn is_zero_uses_canonical_form() {
-        assert!(eval(
-            PredicateKind::IsZero,
-            &["$a"],
-            &[("$a", Expr::add(vec![Expr::int(2), Expr::int(-2)]))]
-        ));
-        assert!(!eval(PredicateKind::IsZero, &["3"], &[]));
-    }
-
-    #[test]
-    fn is_nonzero_accepts_numbers_and_guards() {
-        assert!(eval(PredicateKind::IsNonzero, &["3"], &[]));
-        assert!(!eval(
-            PredicateKind::IsNonzero,
-            &["$a"],
-            &[("$a", Expr::sym("x"))]
-        ));
-        let mut domain = Domain::real();
-        domain.insert(Constraint::non_zero(Expr::sym("x")));
-        let bindings = env(&[("$a", Expr::sym("x"))]);
-        assert!(
-            eval_predicate(&call(PredicateKind::IsNonzero, &["$a"]), &bindings, &domain).unwrap()
-        );
-    }
-
-    #[test]
-    fn is_free_of_and_contains_var() {
-        let x = [("$target", Expr::sym("x"))];
-        assert!(eval(PredicateKind::IsFreeOf, &["3", "$target"], &x));
-        let with_x = [("$a", Expr::sym("x")), ("$target", Expr::sym("x"))];
-        assert!(eval(
-            PredicateKind::ContainsVar,
-            &["$a", "$target"],
-            &with_x
-        ));
-        assert!(!eval(PredicateKind::ContainsVar, &["3", "$target"], &x));
-    }
-
-    #[test]
-    fn gcd_gt_one_requires_two_integers() {
-        assert!(eval(PredicateKind::GcdGtOne, &["6", "8"], &[]));
-        assert!(!eval(PredicateKind::GcdGtOne, &["6", "5"], &[]));
-        assert!(!eval(
-            PredicateKind::GcdGtOne,
-            &["$a", "8"],
-            &[("$a", Expr::sym("x"))]
-        ));
     }
 }

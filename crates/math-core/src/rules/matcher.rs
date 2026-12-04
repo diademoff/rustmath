@@ -46,11 +46,7 @@ fn match_into(pat: &Pattern, expr: &Expr, env: &Bindings, out: &mut Vec<Bindings
                 out.push(next);
             }
         },
-        Pattern::Int(value) => {
-            if matches!(expr, Expr::Int(actual) if actual == value) {
-                out.push(env.clone());
-            }
-        }
+        Pattern::Int(_) | Pattern::Const(_) => match_literal(pat, expr, env, out),
         Pattern::Add(pats) => {
             if let Expr::Add(items) = expr {
                 match_nary(SeqKind::Add, pats, items, env, out);
@@ -89,6 +85,17 @@ fn match_into(pat: &Pattern, expr: &Expr, env: &Bindings, out: &mut Vec<Bindings
                 }
             }
         }
+    }
+}
+
+fn match_literal(pat: &Pattern, expr: &Expr, env: &Bindings, out: &mut Vec<Bindings>) {
+    let matches = match (pat, expr) {
+        (Pattern::Int(pattern), Expr::Int(value)) => pattern == value,
+        (Pattern::Const(pattern), Expr::Const(value)) => pattern == value,
+        _ => false,
+    };
+    if matches {
+        out.push(env.clone());
     }
 }
 

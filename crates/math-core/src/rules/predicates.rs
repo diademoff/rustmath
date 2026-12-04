@@ -1,10 +1,16 @@
-//! The closed M1 predicate vocabulary used by rule `require` sections.
+//! The closed M1 and M2 predicate vocabulary used by rule `require` sections.
+
+use core::cmp::Ordering;
 
 use serde::Deserialize;
 
 use crate::ast::{Constraint, Domain, Expr, SymbolId, Unsupported};
 use crate::canon::canon;
+use crate::canon::eval::as_rat;
+use crate::canon::surd::QuadSurd;
 use crate::num::{Int, NumError, Rat};
+use crate::poly::rational::extract_rational;
+use crate::poly::unipoly::MAX_POLY_DEGREE;
 
 use super::RuleError;
 use super::matcher::Bindings;
@@ -37,6 +43,11 @@ pub enum PredicateKind {
     DegreeEq,
     /// The quadratic discriminant is a non-negative rational square.
     HasRationalRoots,
+    IsPositive,
+    IsNegative,
+    IsRationalExpr,
+    IsEvenInt,
+    IsOddInt,
 }
 
 impl PredicateKind {
@@ -44,24 +55,25 @@ impl PredicateKind {
     #[must_use]
     pub fn accepts_arity(self, arity: usize) -> bool {
         match self {
-            Self::IsFreeOf | Self::ContainsVar | Self::GcdGtOne => arity == 2,
+            Self::IsFreeOf | Self::ContainsVar | Self::GcdGtOne | Self::IsRationalExpr => {
+                arity == 2
+            }
             Self::DegreeEq | Self::HasRationalRoots => arity == 3,
             Self::IsInteger
             | Self::IsRational
             | Self::IsConstant
             | Self::IsZero
             | Self::IsNonzero
-            | Self::IsPerfectSquare => arity == 1,
+            | Self::IsPerfectSquare
+            | Self::IsPositive
+            | Self::IsNegative
+            | Self::IsEvenInt
+            | Self::IsOddInt => arity == 1,
         }
     }
 }
 
-/// Evaluates one predicate call against a binding environment.
-///
-/// # Errors
-///
-/// Returns [`RuleError`] for arity errors, unbound arguments or unsupported
-/// polynomial shapes.
+/// Evaluates one predicate call; errors cover arity, bindings and polynomial shape.
 pub fn eval_predicate(
     call: &PredicateCall,
     env: &Bindings,
@@ -88,6 +100,11 @@ pub fn eval_predicate(
         PredicateKind::IsPerfectSquare => is_perfect_square(&args[0], call),
         PredicateKind::DegreeEq => degree_eq(&args[0], &args[1], &args[2], call),
         PredicateKind::HasRationalRoots => has_rational_roots(&args[0], &args[1], &args[2], call),
+        PredicateKind::IsPositive => sign_holds(&args[0], domain, Ordering::Greater),
+        PredicateKind::IsNegative => sign_holds(&args[0], domain, Ordering::Less),
+        PredicateKind::IsRationalExpr => is_rational_expr(&args[0], &args[1], call),
+        PredicateKind::IsEvenInt => Ok(int_parity(&args[0], true)),
+        PredicateKind::IsOddInt => Ok(int_parity(&args[0], false)),
     }
 }
 
@@ -116,11 +133,9 @@ fn invalid(call: &PredicateCall, detail: impl Into<String>) -> RuleError {
         detail: detail.into(),
     }
 }
-
 fn canon_error(error: Unsupported) -> RuleError {
     RuleError::Canon(format!("{error:?}"))
 }
-
 fn num_error(call: &PredicateCall, error: NumError) -> RuleError {
     invalid(call, format!("numeric error: {error}"))
 }
@@ -212,36 +227,17 @@ fn gcd_gt_one(left: &Expr, right: &Expr) -> bool {
     }
 }
 
-fn as_rat(expr: &Expr) -> Option<Rat> {
-    match expr {
-        Expr::Int(value) => Some(Rat::from_int(value.clone())),
-        Expr::Rat(value) => Some(value.clone()),
-        _ => None,
-    }
-}
-
 fn is_perfect_square(expr: &Expr, call: &PredicateCall) -> Result<bool, RuleError> {
-    match expr {
-        Expr::Int(value) => {
-            if value.is_negative() {
-                return Ok(false);
-            }
-            value
-                .checked_exact_sqrt()
-                .map(|root| root.is_some())
-                .map_err(|error| num_error(call, error))
-        }
-        Expr::Rat(value) => {
-            if value.is_negative() {
-                return Ok(false);
-            }
-            value
-                .checked_exact_sqrt()
-                .map(|root| root.is_some())
-                .map_err(|error| num_error(call, error))
-        }
-        _ => Ok(false),
+    let Some(value) = as_rat(expr) else {
+        return Ok(false);
+    };
+    if value.is_negative() {
+        return Ok(false);
     }
+    value
+        .checked_exact_sqrt()
+        .map(|root| root.is_some())
+        .map_err(|error| num_error(call, error))
 }
 
 fn degree(expr: &Expr, var: &SymbolId) -> Option<u8> {
@@ -319,4 +315,36 @@ fn has_rational_roots(
         .checked_exact_sqrt()
         .map(|root| root.is_some())
         .map_err(|error| num_error(call, error))
+}
+
+fn sign_holds(expr: &Expr, domain: &Domain, want: Ordering) -> Result<bool, RuleError> {
+    if let Some(surd) = QuadSurd::try_from_expr(expr).map_err(canon_error)?
+        && surd.sign_real().map_err(canon_error)? == want
+    {
+        return Ok(true);
+    }
+    let canonical = canon(expr).map_err(canon_error)?;
+    Ok(domain.constraints.iter().any(|c| {
+        matches!(
+            (want, c),
+            (Ordering::Greater, Constraint::Positive(t))
+            | (Ordering::Less, Constraint::Negative(t)) if t == expr || t == &canonical
+        )
+    }))
+}
+
+fn is_rational_expr(expr: &Expr, var: &Expr, call: &PredicateCall) -> Result<bool, RuleError> {
+    let name = symbol_arg(var, call)?;
+    let Some(form) = extract_rational(expr, &name).map_err(canon_error)? else {
+        return Ok(false);
+    };
+    let bounded = |degree: Option<usize>| degree.is_none_or(|d| d <= MAX_POLY_DEGREE);
+    Ok(form.denom.degree().is_some_and(|d| d >= 1)
+        && bounded(form.denom.degree())
+        && bounded(form.numer.degree()))
+}
+
+fn int_parity(expr: &Expr, even: bool) -> bool {
+    matches!(expr, Expr::Int(value)
+        if value.checked_rem_euclid(&Int::from_i64(2)).is_ok_and(|r| r.is_zero() == even))
 }

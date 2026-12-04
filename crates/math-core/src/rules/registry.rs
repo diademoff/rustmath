@@ -266,10 +266,13 @@ fn check_obligation(spec: &RuleSpec, bound: &BTreeSet<String>) -> Result<(), Rul
             "root_isolation requires degree".to_string(),
         ));
     }
-    for template in [&obligation.factor, &obligation.degree]
-        .into_iter()
-        .flatten()
-    {
+    if obligation.kind == ObligationKind::ApplyInjective && obligation.injective_kind().is_none() {
+        return Err(RuleError::InvalidObligation(
+            "apply_injective requires a known injective kind".to_string(),
+        ));
+    }
+    let sources = [&obligation.factor, &obligation.degree, &obligation.scale];
+    for template in sources.into_iter().flatten() {
         check_names(&spec.id, text_metavars(template).iter(), bound)?;
     }
     Ok(())

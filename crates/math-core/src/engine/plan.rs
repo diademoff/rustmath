@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::ast::{Expr, MethodId, Obligation, Opts, PhaseId, SymbolId, Unsupported};
+use crate::ast::{Expr, InjectiveKind, MethodId, Obligation, Opts, PhaseId, SymbolId, Unsupported};
 use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 use crate::rules::{CompiledRule, ObligationKind, Pattern};
@@ -236,6 +236,30 @@ pub(crate) fn rule_obligation(
         },
         ObligationKind::NoSolutionProof => Obligation::NoSolutionProof,
         ObligationKind::IdentityProof => Obligation::IdentityProof,
+        ObligationKind::InequalityPreserved => Obligation::InequalityPreserved {
+            scale: rule
+                .spec()
+                .obligation
+                .scale
+                .as_deref()
+                .and_then(|text| instantiate_text(text, env)),
+            flipped: rule.spec().obligation.flipped.unwrap_or(false),
+        },
+        ObligationKind::ImplicationStep => Obligation::ImplicationStep,
+        ObligationKind::ApplyInjective => Obligation::ApplyInjective {
+            kind: rule
+                .spec()
+                .obligation
+                .injective_kind()
+                .unwrap_or(InjectiveKind::OddRoot),
+        },
+        ObligationKind::DomainFilter => Obligation::DomainFilter {
+            discarded: Vec::new(),
+        },
+        ObligationKind::IntervalSignProof => Obligation::IntervalSignProof,
+        ObligationKind::ParametricCaseSplit => Obligation::ParametricCaseSplit,
+        ObligationKind::SystemEquivStep => Obligation::SystemEquivStep,
+        ObligationKind::SystemSubstitution => Obligation::SystemSubstitution,
     }
 }
 

@@ -6,17 +6,13 @@
 
 use core::fmt;
 
-use serde::Deserialize;
-use serde::Deserializer;
-use serde::de;
-
-use crate::ast::{MethodId, PhaseId, TopicId};
-
 pub mod matcher;
 pub mod pattern;
 pub mod predicates;
 pub mod registry;
 pub mod schema;
+
+mod serde_ids;
 
 pub use matcher::{MAX_BINDINGS_PER_RULE, match_pattern};
 pub use pattern::Pattern;
@@ -26,6 +22,7 @@ pub use schema::{
     CompiledRule, ObligationKind, ObligationSpec, PredicateCall, RuleBoundaryCase, RuleNegCase,
     RuleSpec, RuleTestCase, RuleTestMatrix,
 };
+pub(crate) use serde_ids::{de_methods, de_phase, de_topic};
 
 /// Errors produced while parsing or validating rules.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -90,14 +87,40 @@ pub enum RuleError {
     },
 }
 
-/// Kernel names dispatched by the M1 runtime.
+/// Kernel hook names dispatched by the M1 and M2 runtimes.
 pub const KNOWN_KERNELS: &[&str] = &[
+    // M1
     "compute_discriminant",
     "factor_quadratic",
     "zero_product_split",
     "quadratic_formula_two_real",
     "quadratic_formula_double_root",
     "quadratic_no_real_roots",
+    // M2
+    "poly_expand",
+    "poly_factor_rational_roots",
+    "rational_together",
+    "rational_cancel_gcd",
+    "powers_logs_simplify",
+    "higher_poly_solve",
+    "rational_eq_solve",
+    "radical_eq_solve",
+    "exp_eq_solve",
+    "log_eq_solve",
+    "abs_eq_solve",
+    "param_eq_solve",
+    "ineq_linear_solve",
+    "ineq_poly_sign_chart",
+    "ineq_rational_sign_chart",
+    "ineq_abs_solve",
+    "ineq_transcendental_solve",
+    "ineq_param_solve",
+    "system_gaussian_rref",
+    "system_substitution",
+    "system_elimination",
+    "system_cramer",
+    "system_matrix_inverse",
+    "system_parametric_solve",
 ];
 
 impl fmt::Display for RuleError {
@@ -137,58 +160,6 @@ impl fmt::Display for RuleError {
 }
 
 impl std::error::Error for RuleError {}
-
-pub(crate) fn de_topic<'de, D: Deserializer<'de>>(deserializer: D) -> Result<TopicId, D::Error> {
-    let text = String::deserialize(deserializer)?;
-    match text.as_str() {
-        "arithmetic" => Ok(TopicId::Arithmetic),
-        "linear_equations" => Ok(TopicId::LinearEquations),
-        "quadratic_equations" => Ok(TopicId::QuadraticEquations),
-        other => Err(de::Error::custom(format!("unknown topic {other:?}"))),
-    }
-}
-
-pub(crate) fn de_phase<'de, D: Deserializer<'de>>(deserializer: D) -> Result<PhaseId, D::Error> {
-    let text = String::deserialize(deserializer)?;
-    let phase = match text.as_str() {
-        "normalize_expr" => PhaseId::NormalizeExpr,
-        "eval_exact_arith" => PhaseId::EvalExactArith,
-        "reduce_fractions" => PhaseId::ReduceFractions,
-        "final_canonical" => PhaseId::FinalCanonical,
-        "normalize_sides" => PhaseId::NormalizeSides,
-        "move_vars_left" => PhaseId::MoveVarsLeft,
-        "move_consts_right" => PhaseId::MoveConstsRight,
-        "combine_like_terms" => PhaseId::CombineLikeTerms,
-        "divide_leading_coeff" => PhaseId::DivideLeadingCoeff,
-        "normalize_standard_form" => PhaseId::NormalizeStandardForm,
-        "identify_coeffs" => PhaseId::IdentifyCoeffs,
-        "compute_discriminant" => PhaseId::ComputeDiscriminant,
-        "apply_quadratic_formula" => PhaseId::ApplyQuadraticFormula,
-        "simplify_radicals" => PhaseId::SimplifyRadicals,
-        "factor_quadratic" => PhaseId::FactorQuadratic,
-        "zero_product_split" => PhaseId::ZeroProductSplit,
-        "solve_linear_factors" => PhaseId::SolveLinearFactors,
-        "verify_answer" => PhaseId::VerifyAnswer,
-        other => return Err(de::Error::custom(format!("unknown phase {other:?}"))),
-    };
-    Ok(phase)
-}
-
-pub(crate) fn de_methods<'de, D: Deserializer<'de>>(
-    deserializer: D,
-) -> Result<Vec<MethodId>, D::Error> {
-    let names = Vec::<String>::deserialize(deserializer)?;
-    names
-        .iter()
-        .map(|name| match name.as_str() {
-            "arithmetic_standard" => Ok(MethodId::ArithmeticStandard),
-            "linear_standard" => Ok(MethodId::LinearStandard),
-            "quadratic_formula" => Ok(MethodId::QuadraticFormula),
-            "quadratic_factoring" => Ok(MethodId::QuadraticFactoring),
-            other => Err(de::Error::custom(format!("unknown method {other:?}"))),
-        })
-        .collect()
-}
 
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
@@ -327,6 +298,28 @@ mod predicate_degree_tests {
             &["$a", "$target", "2"],
             &[("$a", sum), ("$target", Expr::sym("x"))]
         ));
+    }
+
+    #[test]
+    fn m1_numeric_and_domain_predicates_still_hold() {
+        let half = [("$a", Expr::rat(1, 2))];
+        let x = [("$a", Expr::sym("x")), ("$target", Expr::sym("x"))];
+        assert!(eval(PredicateKind::IsInteger, &["2"], &[]));
+        assert!(!eval(PredicateKind::IsInteger, &["$a"], &half));
+        assert!(eval(PredicateKind::IsRational, &["$a"], &half));
+        assert!(eval(PredicateKind::IsConstant, &["2"], &[]));
+        assert!(!eval(PredicateKind::IsConstant, &["$a"], &x));
+        let zero = [("$a", Expr::add(vec![Expr::int(2), Expr::int(-2)]))];
+        assert!(eval(PredicateKind::IsZero, &["$a"], &zero));
+        assert!(!eval(PredicateKind::IsZero, &["3"], &[]));
+        let mut domain = Domain::real();
+        domain.insert(crate::ast::Constraint::non_zero(Expr::sym("x")));
+        assert!(
+            eval_predicate(&call(PredicateKind::IsNonzero, &["$a"]), &env(&x), &domain).unwrap()
+        );
+        assert!(eval(PredicateKind::IsFreeOf, &["3", "$target"], &x));
+        assert!(eval(PredicateKind::ContainsVar, &["$a", "$target"], &x));
+        assert!(eval(PredicateKind::GcdGtOne, &["6", "8"], &[]));
     }
 
     #[test]

@@ -1,13 +1,9 @@
-//! Parser and instantiator for the rule pattern mini-language.
-//!
-//! The grammar is the one documented in `docs/PLAN.md` §3.2. Subtraction is
-//! desugared to `+ (-1) *`, division to `* (...)^(-1)`, so every pattern maps
-//! directly onto the canonical [`Expr`] shapes produced by `canon`.
+//! Parser and instantiator for the rule pattern mini-language (`docs/PLAN.md` §3.2).
 
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 
-use crate::ast::{Expr, FuncKind, RelOp};
+use crate::ast::{Expr, FuncKind, MathConst, RelOp};
 use crate::num::Int;
 
 use super::RuleError;
@@ -20,6 +16,8 @@ pub enum Pattern {
     Var(String),
     /// Integer literal.
     Int(Int),
+    /// Mathematical constant such as `e`.
+    Const(MathConst),
     /// Sum of terms.
     Add(Vec<Self>),
     /// Product of factors.
@@ -33,11 +31,7 @@ pub enum Pattern {
 }
 
 impl Pattern {
-    /// Parses one pattern or rewrite template.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`RuleError::InvalidPattern`] for malformed syntax.
+    /// Parses one pattern; returns [`RuleError::InvalidPattern`] on malformed syntax.
     pub fn parse(input: &str) -> Result<Self, RuleError> {
         let mut parser = Parser {
             input: input.as_bytes(),
@@ -75,6 +69,7 @@ impl Pattern {
                     name: name.clone(),
                 }),
             Self::Int(value) => Ok(Expr::Int(value.clone())),
+            Self::Const(value) => Ok(Expr::constant(*value)),
             Self::Add(items) => instantiate_seq(items, env, Expr::add),
             Self::Mul(factors) => instantiate_seq(factors, env, Expr::mul),
             Self::Pow(base, exponent) => Ok(Expr::pow(
@@ -113,7 +108,7 @@ impl Pattern {
                 left.collect_metavars(out);
                 right.collect_metavars(out);
             }
-            Self::Int(_) => {}
+            Self::Int(_) | Self::Const(_) => {}
         }
     }
 }
@@ -314,9 +309,16 @@ impl Parser<'_> {
         }
         let name = std::str::from_utf8(&self.input[start..self.pos])
             .map_err(|_| self.error("invalid function name"))?;
-        let kind = match name {
-            "sqrt" => FuncKind::Sqrt,
-            "abs" => FuncKind::Abs,
+        if name == "e" && self.peek() != Some(b'(') {
+            return Ok(Pattern::Const(MathConst::E));
+        }
+        let (kind, arity) = match name {
+            "sqrt" => (FuncKind::Sqrt, 1),
+            "abs" => (FuncKind::Abs, 1),
+            "ln" => (FuncKind::Ln, 1),
+            "log10" => (FuncKind::Log10, 1),
+            "log" => (FuncKind::Log, 2),
+            "root" => (FuncKind::Root, 2),
             _ => return Err(self.error("unknown function")),
         };
         self.skip_ws();
@@ -333,6 +335,9 @@ impl Parser<'_> {
         }
         if self.peek() != Some(b')') {
             return Err(self.error("expected ')' after arguments"));
+        }
+        if args.len() != arity {
+            return Err(self.error("wrong function arity"));
         }
         self.pos += 1;
         Ok(Pattern::Func(kind, args))
