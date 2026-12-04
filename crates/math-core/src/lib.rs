@@ -7,6 +7,7 @@ pub mod ast;
 pub mod canon;
 pub mod num;
 pub mod parser;
+pub mod rules;
 
 pub use ast::*;
 pub use canon::{canon, canon_expand};

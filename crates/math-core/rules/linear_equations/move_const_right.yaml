@@ -1,0 +1,34 @@
+id: move_const_right
+version: 1
+topic: linear_equations
+phase: move_consts_right
+methods: [linear_standard]
+priority: 100
+match: "$lhs + $c = $rhs"
+require:
+  - pred: is_free_of
+    args: ["$c", "$target"]
+  - pred: contains_var
+    args: ["$lhs", "$target"]
+  - pred: is_nonzero
+    args: ["$c"]
+rewrite: "$lhs = $rhs - $c"
+domain_add: []
+obligation:
+  kind: eq_add_sub
+explain_key: rel_move_right_const_eq
+explain_args: ["$c"]
+tests:
+  positive:
+    - input: "{2x+3=7}"
+      target: "x"
+      expected_after: "{2x=7-3}"
+  negative:
+    - input: "{2x+x=7}"
+      target: "x"
+      reason: "the candidate constant term contains the target variable"
+  domain_boundary:
+    - input: "{2x+(3-3)=7}"
+      target: "x"
+      expected_applicable: false
+      reason: "the constant simplifies to zero, violating is_nonzero($c)"

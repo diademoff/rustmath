@@ -1,0 +1,347 @@
+//! Compile-time embedded rule registry and referential validation.
+//!
+//! Every YAML file is embedded with `include_str!` in explicit lexicographic
+//! order: there is no `build.rs` and no runtime filesystem access.
+
+use std::collections::BTreeSet;
+
+use crate::ast::{MethodId, PhaseId};
+
+use super::RuleError;
+use super::pattern::Pattern;
+use super::schema::{CompiledRule, ObligationKind, RuleSpec};
+
+/// Built-in rule sources, lexicographically sorted by path.
+const BUILTIN_SOURCES: &[&str] = &[
+    include_str!("../../rules/arithmetic/reduce_fraction.yaml"),
+    include_str!("../../rules/linear_equations/move_const_right.yaml"),
+    include_str!("../../rules/quadratic_equations/quad_standard_form.yaml"),
+];
+
+/// Deterministic ordered collection of compiled rules.
+#[derive(Clone, Debug, Default)]
+pub struct RuleRegistry {
+    rules: Vec<CompiledRule>,
+}
+
+impl RuleRegistry {
+    /// Loads and validates every compile-time embedded rule.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`RuleError`] if an embedded YAML document is malformed or
+    /// violates the schema contract.
+    pub fn builtin() -> Result<Self, RuleError> {
+        let specs = BUILTIN_SOURCES
+            .iter()
+            .map(|source| RuleSpec::from_yaml(source))
+            .collect::<Result<Vec<_>, _>>()?;
+        validate_registry(&specs)
+    }
+
+    /// Returns every rule in static order.
+    #[must_use]
+    pub fn rules(&self) -> &[CompiledRule] {
+        &self.rules
+    }
+
+    /// Looks up one rule by id.
+    #[must_use]
+    pub fn get(&self, id: &str) -> Option<&CompiledRule> {
+        self.rules.iter().find(|rule| rule.id() == id)
+    }
+
+    /// Returns the rules of one `(phase, method)` pair, ordered by
+    /// descending priority and then by id.
+    #[must_use]
+    pub fn for_phase_method(&self, phase: PhaseId, method: MethodId) -> Vec<&CompiledRule> {
+        let mut selected: Vec<&CompiledRule> = self
+            .rules
+            .iter()
+            .filter(|rule| rule.spec().phase == phase && rule.spec().methods.contains(&method))
+            .collect();
+        selected.sort_by(|left, right| {
+            right
+                .spec()
+                .priority
+                .cmp(&left.spec().priority)
+                .then_with(|| left.id().cmp(right.id()))
+        });
+        selected
+    }
+
+    pub(crate) fn from_compiled(mut rules: Vec<CompiledRule>) -> Self {
+        rules.sort_by(|left, right| {
+            left.spec()
+                .phase
+                .cmp(&right.spec().phase)
+                .then_with(|| method_key(left).cmp(&method_key(right)))
+                .then_with(|| right.spec().priority.cmp(&left.spec().priority))
+                .then_with(|| left.id().cmp(right.id()))
+        });
+        Self { rules }
+    }
+}
+
+fn method_key(rule: &CompiledRule) -> Option<MethodId> {
+    rule.spec().methods.iter().min().copied()
+}
+
+/// Validates one rule and parses its templates.
+///
+/// # Errors
+///
+/// Returns the first [`RuleError`] describing why the rule is unusable.
+pub fn validate_rule(spec: &RuleSpec) -> Result<CompiledRule, RuleError> {
+    check_identity(spec)?;
+    let (pattern, rewrite) = compile_body(spec)?;
+    let bound = bound_metavars(pattern.as_ref());
+    if let Some(template) = &rewrite {
+        check_names(&spec.id, template.metavars().iter(), &bound)?;
+    }
+    check_explanation(spec, &bound)?;
+    check_predicates(spec, &bound)?;
+    check_obligation(spec, &bound)?;
+    check_tests(spec)?;
+    Ok(CompiledRule::new(spec.clone(), pattern, rewrite))
+}
+
+/// Validates every rule, rejects duplicate ids and builds the registry.
+///
+/// # Errors
+///
+/// Returns the first [`RuleError`] found while validating the batch.
+pub fn validate_registry(specs: &[RuleSpec]) -> Result<RuleRegistry, RuleError> {
+    let mut seen = BTreeSet::new();
+    let mut compiled = Vec::with_capacity(specs.len());
+    for spec in specs {
+        if !seen.insert(spec.id.clone()) {
+            return Err(RuleError::DuplicateId(spec.id.clone()));
+        }
+        compiled.push(validate_rule(spec)?);
+    }
+    Ok(RuleRegistry::from_compiled(compiled))
+}
+
+fn check_identity(spec: &RuleSpec) -> Result<(), RuleError> {
+    if !is_snake_case(&spec.id) {
+        return Err(RuleError::InvalidId(spec.id.clone()));
+    }
+    if spec.version != 1 {
+        return Err(RuleError::UnsupportedVersion {
+            id: spec.id.clone(),
+            version: spec.version,
+        });
+    }
+    if spec.methods.is_empty() {
+        return Err(RuleError::EmptyMethods(spec.id.clone()));
+    }
+    if spec.explain_key.is_empty() {
+        return Err(RuleError::InvalidId(format!(
+            "empty explain_key in {}",
+            spec.id
+        )));
+    }
+    Ok(())
+}
+
+fn is_snake_case(value: &str) -> bool {
+    let mut chars = value.chars();
+    let Some(first) = chars.next() else {
+        return false;
+    };
+    first.is_ascii_lowercase()
+        && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+}
+
+fn compile_body(spec: &RuleSpec) -> Result<(Option<Pattern>, Option<Pattern>), RuleError> {
+    let pattern = spec
+        .match_pattern
+        .as_deref()
+        .map(Pattern::parse)
+        .transpose()?;
+    let rewrite = spec.rewrite.as_deref().map(Pattern::parse).transpose()?;
+    match (&pattern, &rewrite, spec.kernel.as_deref()) {
+        (Some(_), Some(_), None) => Ok((pattern, rewrite)),
+        (None, None, Some(kernel)) if !kernel.is_empty() => Ok((None, None)),
+        (_, _, Some(_)) => Err(RuleError::ModeConflict(spec.id.clone())),
+        _ => Err(RuleError::MissingBody(spec.id.clone())),
+    }
+}
+
+fn bound_metavars(pattern: Option<&Pattern>) -> BTreeSet<String> {
+    let mut bound = BTreeSet::from(["$target".to_string()]);
+    if let Some(pattern) = pattern {
+        bound.extend(pattern.metavars());
+    }
+    bound
+}
+
+fn check_names<'a>(
+    rule: &str,
+    names: impl Iterator<Item = &'a String>,
+    bound: &BTreeSet<String>,
+) -> Result<(), RuleError> {
+    for name in names {
+        if !bound.contains(name) {
+            return Err(RuleError::UnboundMetavar {
+                rule: rule.to_string(),
+                name: name.clone(),
+            });
+        }
+    }
+    Ok(())
+}
+
+fn text_metavars(text: &str) -> Vec<String> {
+    let bytes = text.as_bytes();
+    let mut out = Vec::new();
+    let mut index = 0;
+    while index < bytes.len() {
+        if bytes[index] == b'$' {
+            let start = index;
+            index += 1;
+            while index < bytes.len()
+                && (bytes[index].is_ascii_lowercase()
+                    || bytes[index].is_ascii_digit()
+                    || bytes[index] == b'_')
+            {
+                index += 1;
+            }
+            if index > start + 1 {
+                out.push(text[start..index].to_string());
+            }
+        } else {
+            index += 1;
+        }
+    }
+    out
+}
+
+fn check_explanation(spec: &RuleSpec, bound: &BTreeSet<String>) -> Result<(), RuleError> {
+    for arg in &spec.explain_args {
+        check_names(&spec.id, text_metavars(arg).iter(), bound)?;
+    }
+    for guard in &spec.domain_add {
+        check_names(&spec.id, text_metavars(guard).iter(), bound)?;
+    }
+    Ok(())
+}
+
+fn check_predicates(spec: &RuleSpec, bound: &BTreeSet<String>) -> Result<(), RuleError> {
+    for call in &spec.require {
+        if !call.pred.accepts_arity(call.args.len()) {
+            return Err(RuleError::InvalidPredicate {
+                rule: spec.id.clone(),
+                pred: call.pred,
+                detail: format!("wrong arity {}", call.args.len()),
+            });
+        }
+        for arg in &call.args {
+            if arg.starts_with('$') {
+                check_names(&spec.id, std::iter::once(arg), bound)?;
+            }
+        }
+    }
+    Ok(())
+}
+
+fn check_obligation(spec: &RuleSpec, bound: &BTreeSet<String>) -> Result<(), RuleError> {
+    let obligation = &spec.obligation;
+    if obligation.kind == ObligationKind::EqScale && obligation.factor.is_none() {
+        return Err(RuleError::InvalidObligation(
+            "eq_scale requires factor".to_string(),
+        ));
+    }
+    if obligation.kind == ObligationKind::RootIsolation && obligation.degree.is_none() {
+        return Err(RuleError::InvalidObligation(
+            "root_isolation requires degree".to_string(),
+        ));
+    }
+    for template in [&obligation.factor, &obligation.degree]
+        .into_iter()
+        .flatten()
+    {
+        check_names(&spec.id, text_metavars(template).iter(), bound)?;
+    }
+    Ok(())
+}
+
+fn check_tests(spec: &RuleSpec) -> Result<(), RuleError> {
+    let tests = &spec.tests;
+    for (empty, section) in [
+        (tests.positive.is_empty(), "positive"),
+        (tests.negative.is_empty(), "negative"),
+        (tests.domain_boundary.is_empty(), "domain_boundary"),
+    ] {
+        if empty {
+            return Err(RuleError::EmptyTests {
+                id: spec.id.clone(),
+                section,
+            });
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+mod tests {
+    use super::{RuleError, RuleSpec, validate_rule};
+
+    fn spec() -> RuleSpec {
+        RuleSpec::from_yaml(
+            r#"
+id: reduce_fraction
+version: 1
+topic: arithmetic
+phase: reduce_fractions
+methods: [arithmetic_standard]
+priority: 100
+match: "$p / $p"
+rewrite: "1"
+obligation: { kind: expr_identity }
+explain_key: arith_reduce_fraction
+tests:
+  positive:
+    - { input: "{frac({x},{x})}", target: "x", expected_after: "{1}" }
+  negative:
+    - { input: "{frac({x},{y})}", target: "x", reason: "no common factor" }
+  domain_boundary:
+    - { input: "{frac({2x},{2})}", target: "x", expected_applicable: false, reason: "numeric factor" }
+"#,
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn wrong_version_is_rejected() {
+        let mut spec = spec();
+        spec.version = 2;
+        assert!(matches!(
+            validate_rule(&spec),
+            Err(RuleError::UnsupportedVersion { version: 2, .. })
+        ));
+    }
+
+    #[test]
+    fn empty_methods_are_rejected() {
+        let mut spec = spec();
+        spec.methods.clear();
+        assert!(matches!(
+            validate_rule(&spec),
+            Err(RuleError::EmptyMethods(_))
+        ));
+    }
+
+    #[test]
+    fn missing_body_is_rejected() {
+        let mut spec = spec();
+        spec.match_pattern = None;
+        spec.rewrite = None;
+        assert!(matches!(
+            validate_rule(&spec),
+            Err(RuleError::MissingBody(_))
+        ));
+    }
+}

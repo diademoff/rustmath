@@ -1,0 +1,28 @@
+id: reduce_fraction
+version: 1
+topic: arithmetic
+phase: reduce_fractions
+methods: [arithmetic_standard]
+priority: 100
+match: "$p / $p"
+rewrite: "1"
+require: []
+domain_add: ["$p != 0"]
+obligation:
+  kind: expr_identity
+explain_key: arith_reduce_fraction
+explain_args: ["$p"]
+tests:
+  positive:
+    - input: "{frac({x},{x})}"
+      target: "x"
+      expected_after: "{1}"
+  negative:
+    - input: "{frac({x},{y})}"
+      target: "x"
+      reason: "numerator and denominator differ"
+  domain_boundary:
+    - input: "{frac({2x},{2})}"
+      target: "x"
+      expected_applicable: false
+      reason: "the common factor is numeric, not a repeated symbolic factor"
