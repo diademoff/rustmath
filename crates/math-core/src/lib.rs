@@ -5,6 +5,7 @@
 
 pub mod ast;
 pub mod canon;
+pub mod engine;
 pub mod num;
 pub mod parser;
 pub mod rules;
@@ -12,5 +13,6 @@ pub mod verify;
 
 pub use ast::*;
 pub use canon::{canon, canon_expand};
+pub use engine::solve;
 pub use parser::{MAX_PARSE_DEPTH, parse_protocol};
 pub use verify::verify;

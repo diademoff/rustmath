@@ -1,0 +1,242 @@
+//! Ordered M1 method and phase plans plus quadratic eligibility helpers.
+
+use std::collections::BTreeMap;
+
+use crate::ast::{Expr, MethodId, Obligation, Opts, PhaseId, SymbolId, Unsupported};
+use crate::canon::surd::QuadSurd;
+use crate::num::Rat;
+use crate::rules::{CompiledRule, ObligationKind, Pattern};
+
+use super::classifier::{self, Classification, ProblemKind, coefficient, num_error, rat_expr};
+
+/// Returns the candidate methods for one classification, in priority order.
+///
+/// # Errors
+///
+/// Propagates coefficient extraction failures while checking quadratic
+/// factoring eligibility.
+pub(crate) fn candidate_methods(
+    classification: &Classification,
+    opts: &Opts,
+) -> Result<Vec<MethodId>, Unsupported> {
+    if let Some(method) = opts.method() {
+        return Ok(vec![method]);
+    }
+    match &classification.kind {
+        ProblemKind::Arithmetic => Ok(vec![MethodId::ArithmeticStandard]),
+        ProblemKind::LinearEq { .. } => Ok(vec![MethodId::LinearStandard]),
+        ProblemKind::QuadraticEq { var } => {
+            if has_rational_roots(&classification.problem, var)? {
+                Ok(vec![
+                    MethodId::QuadraticFactoring,
+                    MethodId::QuadraticFormula,
+                ])
+            } else {
+                Ok(vec![MethodId::QuadraticFormula])
+            }
+        }
+    }
+}
+
+/// Returns the exact ordered phase list of a method from `docs/PLAN.md` §3.4.
+#[must_use]
+pub(crate) fn phases(method: MethodId) -> &'static [PhaseId] {
+    match method {
+        MethodId::ArithmeticStandard => &[
+            PhaseId::NormalizeExpr,
+            PhaseId::EvalExactArith,
+            PhaseId::ReduceFractions,
+            PhaseId::FinalCanonical,
+        ],
+        MethodId::LinearStandard => &[
+            PhaseId::NormalizeSides,
+            PhaseId::MoveVarsLeft,
+            PhaseId::MoveConstsRight,
+            PhaseId::CombineLikeTerms,
+            PhaseId::DivideLeadingCoeff,
+            PhaseId::VerifyAnswer,
+        ],
+        MethodId::QuadraticFactoring => &[
+            PhaseId::NormalizeStandardForm,
+            PhaseId::FactorQuadratic,
+            PhaseId::ZeroProductSplit,
+            PhaseId::SolveLinearFactors,
+            PhaseId::VerifyAnswer,
+        ],
+        MethodId::QuadraticFormula => &[
+            PhaseId::NormalizeStandardForm,
+            PhaseId::IdentifyCoeffs,
+            PhaseId::ComputeDiscriminant,
+            PhaseId::ApplyQuadraticFormula,
+            PhaseId::SimplifyRadicals,
+            PhaseId::VerifyAnswer,
+        ],
+    }
+}
+
+/// Returns `true` when the quadratic has a non-negative rational discriminant.
+///
+/// # Errors
+///
+/// Propagates canonicalization and numeric failures.
+pub(crate) fn has_rational_roots(problem: &Expr, var: &SymbolId) -> Result<bool, Unsupported> {
+    let Some((a, b, c)) = quadratic_coefficients(problem, var)? else {
+        return Ok(false);
+    };
+    if a.is_zero() {
+        return Ok(false);
+    }
+    let discriminant = discriminant(&a, &b, &c)?;
+    if discriminant.is_negative() {
+        return Ok(false);
+    }
+    Ok(discriminant
+        .checked_exact_sqrt()
+        .map_err(num_error)?
+        .is_some())
+}
+
+/// Extracts exact rational quadratic coefficients `(a, b, c)`.
+///
+/// # Errors
+///
+/// Propagates canonicalization and numeric failures.
+pub(crate) fn quadratic_coefficients(
+    problem: &Expr,
+    var: &SymbolId,
+) -> Result<Option<(Rat, Rat, Rat)>, Unsupported> {
+    let Some(coefficients) = classifier::polynomial_coefficients(problem, var)? else {
+        return Ok(None);
+    };
+    if coefficients.keys().any(|degree| *degree > 2) {
+        return Ok(None);
+    }
+    Ok(Some((
+        coefficient(&coefficients, 2),
+        coefficient(&coefficients, 1),
+        coefficient(&coefficients, 0),
+    )))
+}
+
+/// Computes `b^2 - 4ac`.
+///
+/// # Errors
+///
+/// Propagates numeric budget failures.
+pub(crate) fn discriminant(a: &Rat, b: &Rat, c: &Rat) -> Result<Rat, Unsupported> {
+    let b_squared = b.checked_mul(b).map_err(num_error)?;
+    let ac = a.checked_mul(c).map_err(num_error)?;
+    let four_ac = ac.checked_mul(&Rat::from_i64(4)).map_err(num_error)?;
+    b_squared.checked_sub(&four_ac).map_err(num_error)
+}
+
+/// Computes exact rational roots from a non-negative perfect-square discriminant.
+///
+/// # Errors
+///
+/// Propagates numeric budget failures.
+pub(crate) fn rational_roots(a: &Rat, b: &Rat, root: &Rat) -> Result<Vec<(Rat, u8)>, Unsupported> {
+    let two_a = a.checked_mul(&Rat::from_i64(2)).map_err(num_error)?;
+    let neg_b = b.neg_val();
+    let plus = neg_b
+        .checked_add(root)
+        .and_then(|value| value.checked_div(&two_a))
+        .map_err(num_error)?;
+    if root.is_zero() {
+        return Ok(vec![(plus, 2)]);
+    }
+    let minus = neg_b
+        .checked_sub(root)
+        .and_then(|value| value.checked_div(&two_a))
+        .map_err(num_error)?;
+    Ok(vec![(plus, 1), (minus, 1)])
+}
+
+/// Builds `a * (x - r1) * (x - r2)` with multiplicities.
+pub(crate) fn factored_product(var: &SymbolId, a: &Rat, roots: &[(Rat, u8)]) -> Expr {
+    let mut factors = Vec::new();
+    if !a.is_one() {
+        factors.push(rat_expr(a));
+    }
+    for (root, multiplicity) in roots {
+        for _ in 0..*multiplicity {
+            factors.push(Expr::add(vec![
+                Expr::Symbol(var.clone()),
+                rat_expr(&root.neg_val()),
+            ]));
+        }
+    }
+    if factors.len() == 1 {
+        factors.remove(0)
+    } else {
+        Expr::mul(factors)
+    }
+}
+
+/// Computes exact surd roots from a non-negative discriminant.
+///
+/// # Errors
+///
+/// Propagates surd construction and numeric budget failures.
+pub(crate) fn quadratic_roots(
+    a: &Rat,
+    b: &Rat,
+    discriminant: &Rat,
+) -> Result<Vec<(QuadSurd, u8)>, Unsupported> {
+    let sqrt = QuadSurd::from_sqrt_rat(discriminant)?;
+    let two_a = a
+        .checked_mul(&Rat::from_i64(2))
+        .map_err(num_error)
+        .map(|value| QuadSurd::from_rat(&value))?;
+    let neg_b = QuadSurd::from_rat(&b.neg_val());
+    let plus = neg_b.checked_add(&sqrt)?.checked_div(&two_a)?;
+    if discriminant.is_zero() {
+        return Ok(vec![(plus, 2)]);
+    }
+    let minus = neg_b.checked_sub(&sqrt)?.checked_div(&two_a)?;
+    Ok(vec![(plus, 1), (minus, 1)])
+}
+
+/// Maps a rule's declared obligation template onto a concrete obligation.
+pub(crate) fn rule_obligation(
+    rule: &CompiledRule,
+    kind: &ProblemKind,
+    env: &BTreeMap<String, Expr>,
+) -> Obligation {
+    match rule.spec().obligation.kind {
+        ObligationKind::ExprIdentity => Obligation::ExprIdentity,
+        ObligationKind::EqAddSub => Obligation::EqAddSub,
+        ObligationKind::EqScale => Obligation::EqScale {
+            factor: rule
+                .spec()
+                .obligation
+                .factor
+                .as_deref()
+                .and_then(|text| instantiate_text(text, env))
+                .unwrap_or_else(|| Expr::int(1)),
+        },
+        ObligationKind::Substitution => Obligation::Substitution,
+        ObligationKind::RootIsolation => Obligation::RootIsolation {
+            degree: rule
+                .spec()
+                .obligation
+                .degree
+                .as_deref()
+                .and_then(|text| instantiate_text(text, env))
+                .and_then(|expr| match expr {
+                    Expr::Int(value) => value.to_i64().and_then(|n| u8::try_from(n).ok()),
+                    _ => None,
+                })
+                .unwrap_or(match kind {
+                    ProblemKind::QuadraticEq { .. } => 2,
+                    _ => 1,
+                }),
+        },
+        ObligationKind::NoSolutionProof => Obligation::NoSolutionProof,
+        ObligationKind::IdentityProof => Obligation::IdentityProof,
+    }
+}
+
+fn instantiate_text(text: &str, env: &BTreeMap<String, Expr>) -> Option<Expr> {
+    Pattern::parse(text.trim()).ok()?.instantiate(env).ok()
+}
