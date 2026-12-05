@@ -225,7 +225,7 @@ fn canon_func(kind: FuncKind, args: &[Expr], depth: usize) -> Result<Expr, Unsup
         .iter()
         .map(|arg| canon_at(arg, depth))
         .collect::<Result<Vec<_>, _>>()?;
-    match powers_logs::canon_func(kind, &args)? {
+    match super::trig::canon_func(kind, &args)? {
         Some(folded) if folded != Expr::func(kind, args.clone()) => canon_at(&folded, depth),
         _ => Ok(Expr::func(kind, args)),
     }

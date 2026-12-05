@@ -13,6 +13,8 @@ mod normalize;
 mod normalize_collect;
 mod normalize_m3;
 mod powers_logs;
+mod trig;
+mod trig_special;
 
 pub mod interval;
 pub mod surd;
