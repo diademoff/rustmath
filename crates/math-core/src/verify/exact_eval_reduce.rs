@@ -1,10 +1,15 @@
 //! Exact inverse reductions for logarithms, exponentials and absolute values.
 
+use std::collections::BTreeMap;
+
 use crate::ast::{Expr, FuncKind, MathConst};
 use crate::canon::surd::QuadSurd;
 use crate::num::{Int, Rat};
 
 use super::exact_eval::{as_int, constant_expr_value, log_value, valid_exp_base};
+
+const MAX_AFFINE_DEPTH: usize = 64;
+const MAX_AFFINE_TERMS: usize = 64;
 
 pub(crate) fn minus_one() -> QuadSurd {
     QuadSurd::from_rat(&Rat::from_i64(-1))
@@ -68,19 +73,135 @@ pub(crate) fn power_reduction(base: &Expr, exponent: &Expr) -> Option<Expr> {
 }
 
 fn simplify_arg(argument: &Expr) -> Option<Expr> {
-    let value = QuadSurd::try_from_expr(argument).ok().flatten()?;
-    if !value.b().is_zero() {
+    if let Some(value) = QuadSurd::try_from_expr(argument).ok().flatten()
+        && value.b().is_zero()
+    {
+        let simplified = value.to_expr();
+        return (simplified != *argument).then_some(simplified);
+    }
+    simplify_const_affine(argument).filter(|simplified| simplified != argument)
+}
+
+fn simplify_const_affine(expr: &Expr) -> Option<Expr> {
+    if !expr.free_symbols().is_empty() {
         return None;
     }
-    let simplified = value.to_expr();
-    (simplified != *argument).then_some(simplified)
+    let (constant, terms) = collect_affine(expr, 0)?;
+    if terms.is_empty() {
+        return Some(rat_to_expr(&constant));
+    }
+    if constant.is_zero() && terms.len() == 1 {
+        let (atom, coeff) = terms.into_iter().next()?;
+        if coeff.is_one() {
+            return Some(atom);
+        }
+        return Some(Expr::mul(vec![rat_to_expr(&coeff), atom]));
+    }
+    None
 }
+
+fn collect_affine(expr: &Expr, depth: usize) -> Option<(Rat, BTreeMap<Expr, Rat>)> {
+    if depth > MAX_AFFINE_DEPTH {
+        return None;
+    }
+    match expr {
+        Expr::Int(v) => Some((Rat::from_int(v.clone()), BTreeMap::new())),
+        Expr::Rat(q) => Some((q.clone(), BTreeMap::new())),
+        Expr::Add(items) => add_affine(items, depth + 1),
+        Expr::Mul(items) => mul_affine(items, depth + 1),
+        _ => {
+            let mut terms = BTreeMap::new();
+            terms.insert(expr.clone(), Rat::one());
+            Some((Rat::zero(), terms))
+        }
+    }
+}
+
+fn add_affine(items: &[Expr], depth: usize) -> Option<(Rat, BTreeMap<Expr, Rat>)> {
+    let mut constant = Rat::zero();
+    let mut terms: BTreeMap<Expr, Rat> = BTreeMap::new();
+    for item in items {
+        let (c, map) = collect_affine(item, depth)?;
+        constant = constant.checked_add(&c).ok()?;
+        for (atom, coeff) in map {
+            let next = match terms.remove(&atom) {
+                Some(prev) => prev.checked_add(&coeff).ok()?,
+                None => coeff,
+            };
+            if !next.is_zero() {
+                terms.insert(atom, next);
+            }
+            if terms.len() > MAX_AFFINE_TERMS {
+                return None;
+            }
+        }
+    }
+    Some((constant, terms))
+}
+
+fn mul_affine(items: &[Expr], depth: usize) -> Option<(Rat, BTreeMap<Expr, Rat>)> {
+    let mut constant = Rat::one();
+    let mut terms: BTreeMap<Expr, Rat> = BTreeMap::new();
+    for item in items {
+        let (c, map) = collect_affine(item, depth)?;
+        if terms.is_empty() {
+            let scalar = constant;
+            constant = scalar.checked_mul(&c).ok()?;
+            for (atom, coeff) in map {
+                let scaled = scalar.checked_mul(&coeff).ok()?;
+                if !scaled.is_zero() {
+                    terms.insert(atom, scaled);
+                }
+                if terms.len() > MAX_AFFINE_TERMS {
+                    return None;
+                }
+            }
+        } else if map.is_empty() {
+            constant = constant.checked_mul(&c).ok()?;
+            for coeff in terms.values_mut() {
+                *coeff = coeff.checked_mul(&c).ok()?;
+            }
+            terms.retain(|_, coeff| !coeff.is_zero());
+        } else {
+            return None;
+        }
+    }
+    Some((constant, terms))
+}
+
+fn rat_to_expr(value: &Rat) -> Expr {
+    if value.is_integer() {
+        Expr::Int(value.numer())
+    } else {
+        Expr::Rat(value.clone())
+    }
+}
+
 fn is_positive_arg(argument: &Expr) -> bool {
     matches!(argument, Expr::Const(MathConst::E))
         || constant_expr_value(argument).and_then(|value| value.sign_real().ok())
             == Some(core::cmp::Ordering::Greater)
 }
 pub(crate) fn is_provably_positive_const(expr: &Expr) -> bool {
+    if is_positive_atom(expr) {
+        return true;
+    }
+    if !expr.free_symbols().is_empty() {
+        return false;
+    }
+    let Some((constant, terms)) = collect_affine(expr, 0) else {
+        return false;
+    };
+    if constant.is_negative() {
+        return false;
+    }
+    let all_pos = terms
+        .iter()
+        .all(|(atom, coeff)| coeff.is_positive() && is_positive_atom(atom));
+    all_pos && (constant.is_positive() || !terms.is_empty())
+}
+
+fn is_positive_atom(expr: &Expr) -> bool {
     if is_positive_arg(expr) {
         return true;
     }

@@ -98,19 +98,38 @@ fn real_roots(poly: &crate::poly::unipoly::UniPoly) -> Option<Vec<QuadSurd>> {
     })
 }
 
-/// True when the equation's cleared numerator has no real root.
+/// True when the cleared numerator has no real root outside denominator poles.
 fn empty_numerator(ctx: &VerificationContext<'_>) -> bool {
+    if ctx.active_domain.base_set != BaseSet::Real {
+        return false;
+    }
     let Expr::Rel(RelOp::Eq, left, right) = ctx.original_problem else {
         return false;
     };
     let Some(var) = target_symbol(ctx, ctx.original_problem) else {
         return false;
     };
-    let Some((numer, _)) = univariate_fraction(left, right, &var) else {
+    let Some((mut numer, denom)) = univariate_fraction(left, right, &var) else {
         return false;
     };
     if numer.is_zero() {
         return false;
+    }
+    let max_rounds = numer.degree().unwrap_or(0) + 1;
+    for _ in 0..max_rounds {
+        let Ok(common) = numer.checked_gcd(&denom) else {
+            return false;
+        };
+        if common.degree().unwrap_or(0) == 0 {
+            break;
+        }
+        let Ok((quotient, remainder)) = numer.checked_div_rem(&common) else {
+            return false;
+        };
+        if !remainder.is_zero() {
+            return false;
+        }
+        numer = quotient;
     }
     sturm::real_root_count(&numer).is_ok_and(|count| count == 0)
 }

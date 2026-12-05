@@ -271,8 +271,8 @@ fn thousand_seed_sweep_meets_per_tier_verification_floors() {
     for &tier in Tier::active_tiers() {
         let got = solved_per_tier.get(&tier).copied().unwrap_or(0);
         let floor = match tier {
-            Tier::T0 | Tier::T1 | Tier::T2 | Tier::T4 | Tier::T5 | Tier::T8 => 125,
-            Tier::T3 | Tier::T6 => 115,
+            Tier::T0 | Tier::T1 | Tier::T2 | Tier::T3 | Tier::T4 | Tier::T5 | Tier::T8 => 125,
+            Tier::T6 => 115,
             Tier::T7 => 0,
         };
         assert!(

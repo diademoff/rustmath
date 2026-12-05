@@ -8,6 +8,7 @@ mod core_node;
 mod domain;
 mod error;
 mod expr;
+mod expr_display;
 mod expr_m3;
 mod expr_walk;
 mod ids;
