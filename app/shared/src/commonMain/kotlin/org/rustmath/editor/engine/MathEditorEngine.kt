@@ -16,6 +16,7 @@ import org.rustmath.editor.model.TokenKind
 import org.rustmath.editor.model.TreeOps
 import org.rustmath.editor.model.allSlotsEmpty
 import org.rustmath.editor.model.digitToken
+import org.rustmath.editor.model.isRelationToken
 import org.rustmath.editor.model.opToken
 import org.rustmath.editor.model.varToken
 
@@ -373,19 +374,43 @@ object MathEditorEngine {
 
     private fun handleRightParen(state: EditorState): EditorState {
         val cursor = state.cursor
+        val row = TreeOps.rowAt(state.root, cursor.path) ?: return state
+        if (!state.hasSelection) {
+            val emptyParensIdx = findNearestEmptyParensIndex(row, cursor.index)
+            if (emptyParensIdx != null) {
+                val absorbed = row.children.subList(emptyParensIdx + 1, cursor.index).toList()
+                val newRoot = TreeOps.replaceRow(state.root, cursor.path) { r ->
+                    val list = r.children.toMutableList()
+                    list[emptyParensIdx] = MathNode.Parens(RowNode(absorbed))
+                    list.subList(emptyParensIdx + 1, cursor.index).clear()
+                    RowNode(list)
+                }
+                return mutate(state, newRoot, Selection.collapsed(cursor.path, emptyParensIdx + 1))
+            }
+        }
         val parent = TreeOps.parentNodeAt(state.root, cursor.path)
         if (parent != null && parent.first is MathNode.Parens) {
             val parentPath = cursor.path.parent() ?: SlotPath()
             return state.copy(selection = Selection.collapsed(parentPath, parent.second.nodeIndex + 1))
         }
         // If not inside parens, wrap preceding term or jump out of current slot
-        val row = TreeOps.rowAt(state.root, cursor.path) ?: return state
         val term = SelectionOps.precedingTermBounds(row, cursor.index)
         if (term != null && term.first < term.second) {
             val selected = state.copy(selection = Selection.range(cursor.path, term.first, term.second))
             return insertOrWrapUnary(selected, WrapKind.PARENS)
         }
         return moveCollapsed(state, collapseToStart = false) { NavigationOps.moveRight(state.root, it) }
+    }
+
+    private fun findNearestEmptyParensIndex(row: RowNode, cursorIndex: Int): Int? {
+        for (i in (cursorIndex - 1) downTo 0) {
+            val node = row.children[i]
+            if (node.isRelationToken()) return null
+            if (node is MathNode.Parens && node.inner.isEmpty) {
+                return if (i + 1 < cursorIndex) i else null
+            }
+        }
+        return null
     }
 
     private fun insertFunction(state: EditorState, name: String, argCount: Int): EditorState {
@@ -538,48 +563,60 @@ object MathEditorEngine {
         }
     }
 
+    private data class SlurpTarget(
+        val parentPath: SlotPath,
+        val nodeIndex: Int,
+        val slotIndex: Int,
+        val wrapper: MathNode,
+        val currentSlot: RowNode,
+        val bounds: Pair<Int, Int>,
+    )
+
     /**
-     * Pulls the adjacent following term from the parent row into the current wrapper's active slot.
-     * Example: `cbrt(|) frac(a+b, c)` -> `cbrt(frac(a+b, c)|)`.
+     * Pulls the adjacent following term (or binary operator + term when the slot is non-empty)
+     * from the parent row into the current wrapper's active slot.
+     * Example: `52*(11|)+22` -> `52*(11+22|)`.
      */
     private fun slurpRight(state: EditorState): EditorState {
-        val cursor = state.cursor
-        val parentPath = cursor.path.parent() ?: return state
-        val step = cursor.path.lastStep() ?: return state
-        val parentRow = TreeOps.rowAt(state.root, parentPath) ?: return state
-        val wrapper = parentRow.children.getOrNull(step.nodeIndex) ?: return state
-        if (step.slotIndex != wrapper.primarySlotIndex) return state
-        val currentSlot = wrapper.slotAt(step.slotIndex)
-        if (cursor.index != currentSlot.size) return state
+        val target = resolveSlurpTarget(state) ?: return state
+        val parentRow = TreeOps.rowAt(state.root, target.parentPath) ?: return state
+        val pulled = parentRow.children.subList(target.bounds.first, target.bounds.second).toList()
+        val updatedSlot = RowNode(target.currentSlot.children + pulled)
+        val updatedWrapper = target.wrapper.withSlot(target.slotIndex, updatedSlot)
 
-        val nextIdx = step.nodeIndex + 1
-        val bounds = SelectionOps.followingTermBounds(parentRow, nextIdx) ?: return state
-        val pulled = parentRow.children.subList(bounds.first, bounds.second).toList()
-        val updatedSlot = RowNode(currentSlot.children + pulled)
-        val updatedWrapper = wrapper.withSlot(step.slotIndex, updatedSlot)
-
-        val newRoot = TreeOps.replaceRow(state.root, parentPath) { r ->
+        val newRoot = TreeOps.replaceRow(state.root, target.parentPath) { r ->
             val list = r.children.toMutableList()
-            list.subList(bounds.first, bounds.second).clear()
-            list[step.nodeIndex] = updatedWrapper
+            list.subList(target.bounds.first, target.bounds.second).clear()
+            list[target.nodeIndex] = updatedWrapper
             RowNode(list)
         }
-        return mutate(state, newRoot, Selection.collapsed(cursor.path, updatedSlot.size))
+        return mutate(state, newRoot, Selection.collapsed(state.cursor.path, updatedSlot.size))
     }
 
-    private fun canSlurpRightNow(state: EditorState): Boolean {
-        if (state.hasSelection) return false
+    private fun canSlurpRightNow(state: EditorState): Boolean = resolveSlurpTarget(state) != null
+
+    private fun resolveSlurpTarget(state: EditorState): SlurpTarget? {
+        if (state.hasSelection) return null
         val cursor = state.cursor
-        val parentPath = cursor.path.parent() ?: return false
-        val step = cursor.path.lastStep() ?: return false
-        val parentRow = TreeOps.rowAt(state.root, parentPath) ?: return false
-        val wrapper = parentRow.children.getOrNull(step.nodeIndex) ?: return false
-        if (wrapper is MathNode.SystemNode) return false
-        if (step.slotIndex != wrapper.primarySlotIndex) return false
+        val parentPath = cursor.path.parent() ?: return null
+        val step = cursor.path.lastStep() ?: return null
+        val parentRow = TreeOps.rowAt(state.root, parentPath) ?: return null
+        val wrapper = parentRow.children.getOrNull(step.nodeIndex) ?: return null
+        if (wrapper is MathNode.SystemNode) return null
+        if (step.slotIndex != wrapper.primarySlotIndex) return null
         val currentSlot = wrapper.slotAt(step.slotIndex)
-        if (cursor.index != currentSlot.size) return false
-        return SelectionOps.followingTermBounds(parentRow, step.nodeIndex + 1) != null
+        if (cursor.index != currentSlot.size) return null
+        val allowBinaryOp = !currentSlot.isEmpty && wrapper.allowsBinaryOpSlurp()
+        val bounds = SelectionOps.followingSlurpBounds(parentRow, step.nodeIndex + 1, allowBinaryOp) ?: return null
+        return SlurpTarget(parentPath, step.nodeIndex, step.slotIndex, wrapper, currentSlot, bounds)
     }
+
+    private fun MathNode.allowsBinaryOpSlurp(): Boolean =
+        this is MathNode.Parens ||
+            this is MathNode.Sqrt ||
+            this is MathNode.Abs ||
+            this is MathNode.NthRoot ||
+            this is MathNode.FuncCall
 
     /**
      * Removes the enclosing wrapper construct while preserving its contents in the parent row.

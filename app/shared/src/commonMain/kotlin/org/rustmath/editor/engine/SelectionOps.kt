@@ -156,6 +156,26 @@ object SelectionOps {
         return startIndex to end
     }
 
+    private val SLURPABLE_BINARY_OPS = setOf("+", "-", "−", "*", "×", "·", "/", "÷")
+
+    /**
+     * Resolves the contiguous node range to pull into a wrapper during `SlurpRight`.
+     * When [allowLeadingBinaryOp] is true, pulls a binary operator (`+`, `-`, `*`, `/`, etc.)
+     * together with its following term as one atomic unit, while never crossing relations.
+     */
+    fun followingSlurpBounds(
+        row: RowNode,
+        startIndex: Int,
+        allowLeadingBinaryOp: Boolean,
+    ): Pair<Int, Int>? {
+        followingTermBounds(row, startIndex)?.let { return it }
+        if (!allowLeadingBinaryOp || startIndex >= row.size) return null
+        val op = row.children[startIndex] as? MathNode.Token ?: return null
+        if (op.kind != TokenKind.OPERATOR || op.text !in SLURPABLE_BINARY_OPS) return null
+        val term = followingTermBounds(row, startIndex + 1) ?: return null
+        return startIndex to term.second
+    }
+
     fun precedingAtomBounds(row: RowNode, cursorIndex: Int): Pair<Int, Int>? {
         if (cursorIndex <= 0) return null
         val prev = row.children[cursorIndex - 1]

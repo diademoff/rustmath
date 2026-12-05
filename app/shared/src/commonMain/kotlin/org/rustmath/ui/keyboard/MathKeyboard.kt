@@ -142,6 +142,7 @@ private fun ContextActionsBar(
 ) {
     val hasAny = capabilities.canExpandSelection ||
         capabilities.canShrinkSelection ||
+        capabilities.hasSelection ||
         capabilities.canSlurpRight ||
         capabilities.canConvertSqrtToNthRoot ||
         capabilities.canConvertNthRootToSqrt ||
@@ -180,6 +181,16 @@ private fun ContextActionsBar(
                     label = strings.selectBlock,
                     highlighted = capabilities.hasSelection,
                     onClick = { onCommand(EditorCommand.ExpandSelection) },
+                )
+            }
+            if (capabilities.hasSelection) {
+                ContextChip(
+                    label = strings.selectLeft,
+                    onClick = { onCommand(EditorCommand.SelectLeft) },
+                )
+                ContextChip(
+                    label = strings.selectRight,
+                    onClick = { onCommand(EditorCommand.SelectRight) },
                 )
             }
             if (capabilities.canShrinkSelection) {
