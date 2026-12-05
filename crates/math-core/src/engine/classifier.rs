@@ -5,8 +5,7 @@ use crate::ast::{Expr, MethodId, Opts, RelOp, SymbolId, Unsupported};
 use super::classify_helpers::{
     check_relation, classify_parametric_equation, classify_parametric_inequality, classify_system,
     contains_abs, contains_exp, contains_log, contains_powers_logs, contains_radical,
-    expression_degree, inequality_degree, inequality_is_rational, is_rational,
-    is_rational_equation, transcendental_kind,
+    inequality_degree, inequality_is_rational, is_rational_equation, transcendental_kind,
 };
 use super::poly_extract::{self, degree_of};
 
@@ -67,8 +66,8 @@ pub(crate) enum ProblemKind {
     EvalBar { var: SymbolId },
     /// Geometric area under a curve with splits at real zeros.
     AreaUnderCurve { var: SymbolId },
-    /// M4-06 closed-form complex or combinatorics expression.
-    ComplexComb(MethodId),
+    /// Direct M4 method selected by classification.
+    M4Direct(MethodId),
     /// M4-06 polynomial equation solved over the complex numbers.
     ComplexPolyRoots { var: SymbolId },
 }
@@ -139,7 +138,7 @@ pub(crate) fn classify(input: &Expr, opts: &Opts) -> Result<Classification, Unsu
             });
         }
     };
-    classify_expression(input, target)
+    super::classifier_expr::classify_expression(input, target)
 }
 fn classify_equation_input(
     input: &Expr,
@@ -290,51 +289,6 @@ fn classify_equation(
         target: Some(var),
     })
 }
-fn classify_expression(
-    input: &Expr,
-    target: Option<SymbolId>,
-) -> Result<Classification, Unsupported> {
-    let present = target
-        .as_ref()
-        .filter(|var| input.free_symbols().contains(*var))
-        .cloned();
-    if contains_powers_logs(input) {
-        return Ok(Classification {
-            problem: input.clone(),
-            kind: ProblemKind::PowersLogsExpr,
-            target_vars: present.iter().cloned().collect(),
-            target: present,
-        });
-    }
-    let Some(var) = present else {
-        return Ok(Classification {
-            problem: input.clone(),
-            kind: ProblemKind::Arithmetic,
-            target_vars: Vec::new(),
-            target: None,
-        });
-    };
-    if is_rational(input, &var)? {
-        return Ok(Classification {
-            problem: input.clone(),
-            kind: ProblemKind::RationalExpr { var: var.clone() },
-            target_vars: vec![var.clone()],
-            target: Some(var),
-        });
-    }
-    let degree = expression_degree(input, &var)?;
-    let kind = match degree {
-        Some(2..=8) => ProblemKind::PolynomialExpr { var: var.clone() },
-        _ => ProblemKind::Arithmetic,
-    };
-    Ok(Classification {
-        problem: input.clone(),
-        kind,
-        target_vars: vec![var.clone()],
-        target: Some(var),
-    })
-}
-
 /// Returns the polynomial degree of the equation residual in `var`.
 ///
 /// # Errors

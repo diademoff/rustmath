@@ -20,6 +20,8 @@ use super::kernels::{KernelOutcome, outcome};
 use super::limits_helpers::{rat_expr, substitute};
 use super::series_power::{alternating_base, comparison_term, decreasing};
 
+pub(crate) use super::series_geo::{GeoParts, geometric_parts};
+
 /// Exact integer literal.
 pub(crate) fn int_value(expr: &Expr) -> Option<i64> {
     let value = rat_value(expr)?;
@@ -73,77 +75,6 @@ pub(crate) fn telescoping_term(body: &Expr, var: &SymbolId, lower: i64) -> Optio
 }
 
 /// Slope of an expression linear in `var`.
-pub(crate) fn linear_slope(expr: &Expr, var: &SymbolId) -> Option<Rat> {
-    match expr {
-        Expr::Symbol(name) if name == var => Some(Rat::one()),
-        Expr::Int(_) | Expr::Rat(_) => Some(Rat::zero()),
-        Expr::Add(items) => {
-            let mut total = Rat::zero();
-            for item in items {
-                let slope = linear_slope(item, var)?;
-                total = total.checked_add(&slope).ok()?;
-            }
-            Some(total)
-        }
-        Expr::Mul(items) => {
-            let mut slope = Rat::one();
-            let mut seen = false;
-            for item in items {
-                if item.free_symbols().contains(var) {
-                    if seen {
-                        return None;
-                    }
-                    seen = true;
-                    let child = linear_slope(item, var)?;
-                    slope = slope.checked_mul(&child).ok()?;
-                } else {
-                    slope = slope.checked_mul(&rat_value(item)?).ok()?;
-                }
-            }
-            Some(slope)
-        }
-        _ => None,
-    }
-}
-
-/// Constant ratio of `c * r^n` with an exact `r`.
-pub(crate) struct GeoParts {
-    pub(crate) ratio: Expr,
-}
-
-/// Detects `c * r^n` with a variable-free base and integer slope/shift.
-pub(crate) fn geometric_parts(body: &Expr, var: &SymbolId) -> Option<GeoParts> {
-    let mut ratio = Expr::int(1);
-    if body.free_symbols().contains(var) {
-        let factors: Vec<&Expr> = match body {
-            Expr::Mul(items) => items.iter().collect(),
-            _ => vec![body],
-        };
-        for factor in factors {
-            if !factor.free_symbols().contains(var) {
-                continue;
-            }
-            let Expr::Pow(base, exponent) = factor else {
-                return None;
-            };
-            if base.free_symbols().contains(var) {
-                return None;
-            }
-            let slope = linear_slope(exponent, var)?;
-            let shift = rat_value(&canon(&substitute(exponent, var, &Expr::int(0))).ok()?)?;
-            if slope.is_zero() || !slope.is_integer() || !shift.is_integer() {
-                return None;
-            }
-            let base = base.as_ref().clone();
-            ratio = Expr::mul(vec![ratio, Expr::pow(base, rat_expr(&slope))]);
-        }
-    }
-    Some(GeoParts {
-        ratio: canon(&ratio).ok()?,
-    })
-}
-
-/// Sign of `1 - r^2`: `Greater` means `|r| < 1`.
 pub(crate) fn abs_compare_one(ratio: &Expr) -> Option<Ordering> {
     let value = rat_value(ratio)?;
     let gap = Rat::one()
@@ -211,6 +142,14 @@ pub(crate) fn diverges(test: SeriesTestKind) -> ConvResult {
 
 /// Runs the exact convergence battery on an infinite series body.
 pub(crate) fn solve_term(body: &Expr, var: &SymbolId, lower: i64) -> Option<ConvResult> {
+    if is_zero_series(body) {
+        return Some(ConvResult {
+            verdict: ConvergenceVerdict::ConvergesAbsolutely,
+            test: SeriesTestKind::Geometric,
+            sum: Some(Expr::int(0)),
+            comparison: None,
+        });
+    }
     geometric_term(body, var, lower)
         .or_else(|| nth_term(body, var))
         .or_else(|| telescoping_term(body, var, lower))
@@ -219,6 +158,11 @@ pub(crate) fn solve_term(body: &Expr, var: &SymbolId, lower: i64) -> Option<Conv
         .or_else(|| alternating_term(body, var, lower))
         .or_else(|| super::series::ratio_term(body, var))
 }
+
+fn is_zero_series(body: &Expr) -> bool {
+    canon(body).is_ok_and(|value| value == Expr::int(0))
+}
+
 fn geometric_term(body: &Expr, var: &SymbolId, lower: i64) -> Option<ConvResult> {
     let parts = geometric_parts(body, var)?;
     let test = match body {
@@ -236,7 +180,8 @@ fn geometric_term(body: &Expr, var: &SymbolId, lower: i64) -> Option<ConvResult>
                 Some(canon(&Expr::mul(vec![first, decay])).ok()?),
             ))
         }
-        _ => Some(diverges(test)),
+        Ordering::Equal => Some(diverges(SeriesTestKind::NthTermDivergence)),
+        Ordering::Less => Some(diverges(test)),
     }
 }
 fn nth_term(body: &Expr, var: &SymbolId) -> Option<ConvResult> {
@@ -288,12 +233,30 @@ fn alternating_term(body: &Expr, var: &SymbolId, lower: i64) -> Option<ConvResul
     {
         return None;
     }
+    let verdict = if base_converges_absolutely(&base, var, lower) {
+        ConvergenceVerdict::ConvergesAbsolutely
+    } else {
+        ConvergenceVerdict::ConvergesConditionally
+    };
     Some(ConvResult {
-        verdict: ConvergenceVerdict::ConvergesConditionally,
+        verdict,
         test: SeriesTestKind::AlternatingLeibniz,
         sum: None,
         comparison: None,
     })
+}
+
+/// True when the absolute body `base` is provably convergent.
+fn base_converges_absolutely(base: &Expr, var: &SymbolId, lower: i64) -> bool {
+    if let Some(parts) = geometric_parts(base, var) {
+        return abs_compare_one(&parts.ratio) == Some(Ordering::Greater);
+    }
+    if let Some(power) = pseries_power(base, var) {
+        return power
+            .checked_sub(&Rat::one())
+            .is_ok_and(|gap| gap.is_positive());
+    }
+    super::series_power::telescope_parts(base, var).is_some() && lower >= 1
 }
 
 /// Solves an infinite series via the convergence battery.

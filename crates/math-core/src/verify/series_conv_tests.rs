@@ -57,6 +57,7 @@ pub(super) fn leibniz_verdict(
     parts: &SumParts,
 ) -> VerdictResult {
     let base = alternating_base(&parts.body, &parts.var).ok_or(VerifyFailure::SeriesMismatch)?;
+    let start = int_value(&parts.lower).unwrap_or(1);
     let confidence = match rational_limit(&base, &parts.var) {
         Some(value) if is_zero(&value) => Confidence::Proved,
         _ => match m4_support::limit_confidence(
@@ -74,11 +75,11 @@ pub(super) fn leibniz_verdict(
     if confidence == Confidence::Numeric {
         return Ok((true, false, Confidence::Numeric));
     }
-    let start = int_value(&parts.lower).unwrap_or(1);
     if !leibniz_monotone(&base, &parts.var, start) {
         return Err(VerifyFailure::SeriesMismatch);
     }
-    Ok((true, false, confidence))
+    let absolute = super::series_sums::absolute_base_converges(&base, &parts.var, start);
+    Ok((true, absolute, confidence))
 }
 
 fn leibniz_monotone(base: &Expr, var: &SymbolId, start: i64) -> bool {

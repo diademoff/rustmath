@@ -169,7 +169,7 @@ infinite_cases! {
     nth_lin: Expr::mul(vec![sym("n"), inv(Expr::add(vec![sym("n"), int(1)]))]), 1, ConvergenceVerdict::Diverges, SeriesTestKind::NthTermDivergence, None;
     nth_sq: Expr::pow(sym("n"), int(2)), 1, ConvergenceVerdict::Diverges, SeriesTestKind::NthTermDivergence, None;
     leibniz_harm: Expr::mul(vec![Expr::pow(int(-1), sym("n")), inv(sym("n"))]), 1, ConvergenceVerdict::ConvergesConditionally, SeriesTestKind::AlternatingLeibniz, None;
-    leibniz_sq: Expr::mul(vec![Expr::pow(int(-1), sym("n")), Expr::pow(sym("n"), int(-2))]), 1, ConvergenceVerdict::ConvergesConditionally, SeriesTestKind::AlternatingLeibniz, None;
+    leibniz_sq: Expr::mul(vec![Expr::pow(int(-1), sym("n")), Expr::pow(sym("n"), int(-2))]), 1, ConvergenceVerdict::ConvergesAbsolutely, SeriesTestKind::AlternatingLeibniz, None;
     leibniz_shift: Expr::mul(vec![Expr::pow(int(-1), sym("n")), inv(Expr::add(vec![sym("n"), int(1)]))]), 1, ConvergenceVerdict::ConvergesConditionally, SeriesTestKind::AlternatingLeibniz, None;
     comp_quad: Expr::mul(vec![Expr::add(vec![sym("n"), int(1)]), inv(Expr::add(vec![Expr::pow(sym("n"), int(3)), Expr::mul(vec![int(2), sym("n")]), int(1)]))]), 1, ConvergenceVerdict::ConvergesAbsolutely, SeriesTestKind::LimitComparison, None;
     comp_lin: Expr::mul(vec![Expr::add(vec![Expr::mul(vec![int(2), sym("n")]), int(1)]), inv(Expr::add(vec![Expr::pow(sym("n"), int(2)), int(1)]))]), 1, ConvergenceVerdict::Diverges, SeriesTestKind::LimitComparison, None;

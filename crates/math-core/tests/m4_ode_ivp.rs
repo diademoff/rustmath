@@ -3,7 +3,7 @@
 
 use math_core::ast::{
     Answer, Completeness, Confidence, Expr, FuncKind, MathConst, OdeForm, OdeSolution, Opts, RelOp,
-    Solution, SymbolId,
+    Solution, SymbolId, Unsupported,
 };
 use math_core::{solve, verify};
 
@@ -173,6 +173,16 @@ fn ivp_second_polynomial_forcing() {
         Completeness::Complete,
     );
 }
+#[test]
+fn ivp_implicit_solution_is_rejected() {
+    let problem = system(vec![
+        eq(dx(1), mul(vec![x(), pow(y(), i(-1))])),
+        ic(0, 0, i(1)),
+    ]);
+    let error = solve(&problem, &Opts::new()).unwrap_err();
+    assert_eq!(error, Unsupported::OutOfScope("ode_implicit_ivp"));
+}
+
 #[test]
 fn ivp_second_resonant_sine() {
     assert_ode(

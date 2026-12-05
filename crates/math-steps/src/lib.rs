@@ -10,6 +10,7 @@ mod card;
 mod catalog;
 mod render;
 mod render_m4;
+mod render_m4_text;
 
 use core::fmt;
 

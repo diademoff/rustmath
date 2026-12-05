@@ -15,7 +15,7 @@ const EXPAND: &[PhaseId] = &[PhaseId::BinomialExpand, PhaseId::VerifyAnswer];
 /// Returns the candidate methods for an M4-06 problem kind, if applicable.
 pub(crate) fn candidate_methods(kind: &ProblemKind) -> Option<Vec<MethodId>> {
     match kind {
-        ProblemKind::ComplexComb(method) => Some(vec![*method]),
+        ProblemKind::M4Direct(method) => Some(vec![*method]),
         ProblemKind::ComplexPolyRoots { .. } => Some(vec![MethodId::ComplexPolyRoots]),
         _ => None,
     }

@@ -2,7 +2,10 @@
 
 #![forbid(unsafe_code)]
 
-use crate::ast::{Answer, Expr, MatrixCheckKind, MethodId, Obligation, Opts, PhaseId, Unsupported};
+use crate::ast::{
+    Answer, Expr, MAX_MATRIX_POWER, MatrixCheckKind, MethodId, Obligation, Opts, PhaseId,
+    Unsupported,
+};
 use crate::canon::canon;
 
 use super::classifier::{Classification, ProblemKind};
@@ -12,22 +15,10 @@ use super::matrix_ops::{self, Matrix};
 fn classification(input: &Expr, method: MethodId) -> Classification {
     Classification {
         problem: input.clone(),
-        kind: ProblemKind::ComplexComb(method),
+        kind: ProblemKind::M4Direct(method),
         target_vars: Vec::new(),
         target: None,
     }
-}
-
-fn is_matrix_method(method: MethodId) -> bool {
-    matches!(
-        method,
-        MethodId::MatrixArith
-            | MethodId::MatrixDet
-            | MethodId::MatrixInverse
-            | MethodId::MatrixRank
-            | MethodId::MatrixEigen
-            | MethodId::VectorOps
-    )
 }
 
 fn contains_matrix(expr: &Expr) -> bool {
@@ -74,7 +65,7 @@ fn detect(input: &Expr) -> Option<MethodId> {
     if inverse_power(input) {
         return Some(MethodId::MatrixInverse);
     }
-    if !matches!(input, Expr::Matrix(_)) && contains_matrix(input) {
+    if contains_matrix(input) {
         return Some(MethodId::MatrixArith);
     }
     None
@@ -83,9 +74,19 @@ fn detect(input: &Expr) -> Option<MethodId> {
 /// Routes matrix and vector inputs to their methods.
 pub(crate) fn classify(input: &Expr, opts: &Opts) -> Option<Result<Classification, Unsupported>> {
     if let Some(method) = opts.method() {
-        return is_matrix_method(method).then(|| Ok(classification(input, method)));
+        if !super::classify_m4::is_matrix_method(method) {
+            return None;
+        }
+        return Some(match super::classify_m4::m4_conflict(opts) {
+            Some(error) => Err(error),
+            None => Ok(classification(input, method)),
+        });
     }
-    detect(input).map(|method| Ok(classification(input, method)))
+    let method = detect(input)?;
+    Some(match super::classify_m4::m4_conflict(opts) {
+        Some(error) => Err(error),
+        None => Ok(classification(input, method)),
+    })
 }
 
 /// Dispatches one matrix or vector plan phase.
@@ -316,7 +317,7 @@ fn eval_power(base: &Expr, exponent: &Expr, depth: usize) -> Result<Option<Matri
     let Some(value) = as_i64(exponent) else {
         return Ok(None);
     };
-    if value.unsigned_abs() > 256 {
+    if value.unsigned_abs() > u64::from(MAX_MATRIX_POWER) {
         return Err(Unsupported::OutOfScope("matrix_power_budget"));
     }
     matrix_ops::power(&matrix, value).map(Some)

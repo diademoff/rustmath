@@ -38,6 +38,17 @@ pub(super) fn pending_topic(expr: &Expr) -> Option<&'static str> {
     }
 }
 
+/// Returns the area/derivative conflict shared by direct M4 method routers.
+pub(super) fn m4_conflict(opts: &Opts) -> Option<Unsupported> {
+    if opts.area_mode() {
+        Some(Unsupported::OutOfScope("area_m4_conflict"))
+    } else if opts.deriv_order().is_some() {
+        Some(Unsupported::OutOfScope("deriv_order_m4_conflict"))
+    } else {
+        None
+    }
+}
+
 /// Returns the pending-M4 or conflict error for the selected options.
 pub(super) fn options_error(opts: &Opts) -> Option<Unsupported> {
     if let Some(mode) = opts.analysis_mode() {
@@ -53,14 +64,10 @@ pub(super) fn options_error(opts: &Opts) -> Option<Unsupported> {
         if opts.deriv_order().is_some() {
             return Some(Unsupported::OutOfScope("deriv_order_m4_conflict"));
         }
-        return Some(Unsupported::OutOfScope(match mode {
-            AnalysisMode::ConicSection => "m4_pending: conics",
-            AnalysisMode::FunctionProperties => "m4_pending: function_analysis",
-            AnalysisMode::ComplexPolar => "m4_pending: complex",
-        }));
+        return Some(Unsupported::OutOfScope("method_problem_mismatch"));
     }
     if opts.allow_complex() {
-        return Some(Unsupported::OutOfScope("m4_pending: complex"));
+        return Some(Unsupported::OutOfScope("method_problem_mismatch"));
     }
     None
 }
@@ -69,20 +76,25 @@ pub(super) fn options_error(opts: &Opts) -> Option<Unsupported> {
 /// meets an input without any matrix or determinant shape.
 fn forced_matrix_mismatch(input: &Expr, opts: &Opts) -> Option<Unsupported> {
     let forced = opts.method()?;
-    if !matches!(
-        forced,
+    if !is_matrix_method(forced) {
+        return None;
+    }
+    let shaped = matches!(input, Expr::Matrix(_) | Expr::Det(_))
+        || input.any_child(|child| matches!(child, Expr::Matrix(_) | Expr::Det(_)));
+    (!shaped).then_some(Unsupported::OutOfScope("method_problem_mismatch"))
+}
+
+/// True for the M4 matrix/vector method families.
+pub(super) fn is_matrix_method(method: MethodId) -> bool {
+    matches!(
+        method,
         MethodId::MatrixArith
             | MethodId::MatrixDet
             | MethodId::MatrixInverse
             | MethodId::MatrixRank
             | MethodId::MatrixEigen
             | MethodId::VectorOps
-    ) {
-        return None;
-    }
-    let shaped = matches!(input, Expr::Matrix(_) | Expr::Det(_))
-        || input.any_child(|child| matches!(child, Expr::Matrix(_) | Expr::Det(_)));
-    (!shaped).then_some(Unsupported::OutOfScope("method_problem_mismatch"))
+    )
 }
 
 /// Runs M4-06 classification first, then falls back to the pending-topic gate.
@@ -134,7 +146,7 @@ pub(super) fn classify_complex_comb(
     {
         return Some(Ok(expression_kind(
             input,
-            ProblemKind::ComplexComb(MethodId::ComplexPolar),
+            ProblemKind::M4Direct(MethodId::ComplexPolar),
         )));
     }
     if opts.allow_complex()
@@ -146,13 +158,13 @@ pub(super) fn classify_complex_comb(
         if complex::contains_complex(input) {
             return Some(Ok(expression_kind(
                 input,
-                ProblemKind::ComplexComb(MethodId::ComplexArith),
+                ProblemKind::M4Direct(MethodId::ComplexArith),
             )));
         }
         if combinatorics::contains_comb(input) {
             return Some(Ok(expression_kind(
                 input,
-                ProblemKind::ComplexComb(MethodId::CombinatoricsEval),
+                ProblemKind::M4Direct(MethodId::CombinatoricsEval),
             )));
         }
     }
@@ -169,7 +181,7 @@ fn forced_method(
         MethodId::ComplexArith => Some(if complex::contains_complex(input) {
             Ok(expression_kind(
                 input,
-                ProblemKind::ComplexComb(MethodId::ComplexArith),
+                ProblemKind::M4Direct(MethodId::ComplexArith),
             ))
         } else {
             return mismatch();
@@ -177,7 +189,7 @@ fn forced_method(
         MethodId::ComplexPolar => Some(if complex::contains_complex(input) {
             Ok(expression_kind(
                 input,
-                ProblemKind::ComplexComb(MethodId::ComplexPolar),
+                ProblemKind::M4Direct(MethodId::ComplexPolar),
             ))
         } else {
             return mismatch();
@@ -186,7 +198,7 @@ fn forced_method(
         MethodId::CombinatoricsEval => Some(if combinatorics::contains_comb(input) {
             Ok(expression_kind(
                 input,
-                ProblemKind::ComplexComb(MethodId::CombinatoricsEval),
+                ProblemKind::M4Direct(MethodId::CombinatoricsEval),
             ))
         } else {
             return mismatch();
@@ -194,7 +206,7 @@ fn forced_method(
         MethodId::BinomialExpansion => Some(if is_binomial_shape(input) {
             Ok(expression_kind(
                 input,
-                ProblemKind::ComplexComb(MethodId::BinomialExpansion),
+                ProblemKind::M4Direct(MethodId::BinomialExpansion),
             ))
         } else {
             return mismatch();

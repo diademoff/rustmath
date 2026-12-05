@@ -10,6 +10,8 @@ pub const MAX_FACTORIAL_N: u64 = 500;
 pub const MAX_BINOMIAL_EXP: u32 = 16;
 /// Direct finite-sum evaluation bound.
 pub const MAX_FINITE_SUM_DIRECT: i64 = 200;
+/// Largest absolute matrix power exponent evaluated exactly.
+pub const MAX_MATRIX_POWER: u32 = 256;
 /// Only first-order and constant-coefficient second-order ODEs.
 pub const MAX_ODE_ORDER: u8 = 2;
 /// Total graph samples across all segments.

@@ -203,34 +203,34 @@ fn opts_deriv_analysis_conflicts() {
 }
 
 #[test]
-fn analysis_modes_report_pending_topics() {
-    for (mode, reason) in [
-        (AnalysisMode::ConicSection, "m4_pending: conics"),
-        (
-            AnalysisMode::FunctionProperties,
-            "m4_pending: function_analysis",
-        ),
-        (AnalysisMode::ComplexPolar, "m4_pending: complex"),
+fn analysis_modes_report_mismatch_for_unclassified_input() {
+    for mode in [
+        AnalysisMode::ConicSection,
+        AnalysisMode::FunctionProperties,
+        AnalysisMode::ComplexPolar,
     ] {
         let opts = Opts::new().with_analysis_mode(mode);
         let error = solve(&Expr::sym("x"), &opts).unwrap_err();
-        assert_eq!(error, math_core::Unsupported::OutOfScope(reason));
+        assert_eq!(
+            error,
+            math_core::Unsupported::OutOfScope("method_problem_mismatch")
+        );
     }
 }
 
 #[test]
-fn allow_complex_is_pending() {
+fn allow_complex_on_unclassified_input_is_mismatch() {
     let opts = Opts::new().with_allow_complex(true);
     let error = solve(&Expr::sym("x"), &opts).unwrap_err();
     assert_eq!(
         error,
-        math_core::Unsupported::OutOfScope("m4_pending: complex")
+        math_core::Unsupported::OutOfScope("method_problem_mismatch")
     );
 }
 
 #[test]
 fn m4_nodes_report_pending_topics() {
-    let cases: [(Expr, &'static str); 4] = [
+    let cases: [(Expr, &'static str); 3] = [
         (
             Expr::sum(
                 Expr::sym("i"),
@@ -240,7 +240,6 @@ fn m4_nodes_report_pending_topics() {
             ),
             "m4_pending: series",
         ),
-        (matrix_a(), "m4_pending: matrices"),
         (
             Expr::func(FuncKind::Factorial, vec![Expr::sym("x")]),
             "m4_pending: combinatorics",
@@ -254,6 +253,12 @@ fn m4_nodes_report_pending_topics() {
         let error = solve(&expr, &Opts::new()).unwrap_err();
         assert_eq!(error, math_core::Unsupported::OutOfScope(reason));
     }
+}
+
+#[test]
+fn standalone_matrix_is_matrix_arith() {
+    let solution = solve(&Expr::matrix(vec![vec![Expr::int(2)]]), &Opts::new()).unwrap();
+    assert_eq!(solution.method, MethodId::MatrixArith);
 }
 
 #[test]

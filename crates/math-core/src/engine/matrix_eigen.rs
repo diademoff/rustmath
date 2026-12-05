@@ -85,7 +85,7 @@ fn quadratic_roots(
     b: &Rat,
     c: &Rat,
     allow_complex: bool,
-) -> Result<Vec<Expr>, Unsupported> {
+) -> Result<Vec<(Expr, u8)>, Unsupported> {
     let squared = b.checked_mul(b).map_err(|_| arithmetic())?;
     let product = a.checked_mul(c).map_err(|_| arithmetic())?;
     let four_ac = product
@@ -95,30 +95,32 @@ fn quadratic_roots(
     let denominator =
         QuadSurd::from_rat(&a.checked_mul(&Rat::from_i64(2)).map_err(|_| arithmetic())?);
     if discriminant.is_zero() {
-        return Ok(vec![real_root(
-            b,
-            &QuadSurd::from_rat(&Rat::zero()),
-            &denominator,
-        )?]);
+        return Ok(vec![(
+            real_root(b, &QuadSurd::from_rat(&Rat::zero()), &denominator)?,
+            2,
+        )]);
     }
     if discriminant.is_negative() {
         if !allow_complex {
-            return Ok(Vec::new());
+            return Err(Unsupported::OutOfScope(
+                "complex_eigenvalues_require_allow_complex",
+            ));
         }
         let square = QuadSurd::from_sqrt_rat(&discriminant.neg_val())?;
         let (plus, minus) = complex_root(b, &square, &denominator)?;
-        return Ok(vec![plus, minus]);
+        return Ok(vec![(plus, 1), (minus, 1)]);
     }
     let square = QuadSurd::from_sqrt_rat(&discriminant)?;
     let plus = real_root(b, &square, &denominator)?;
     let negated = QuadSurd::from_rat(&Rat::zero()).checked_sub(&square)?;
     let minus = real_root(b, &negated, &denominator)?;
-    Ok(vec![plus, minus])
+    Ok(vec![(plus, 1), (minus, 1)])
 }
 
 fn factor_roots(factor: &Factor, allow_complex: bool) -> Result<Vec<(Expr, u8)>, Unsupported> {
     let degree = factor.poly.degree().unwrap_or(0);
-    let multiplicity = u8::try_from(factor.multiplicity).unwrap_or(u8::MAX);
+    let multiplicity = u8::try_from(factor.multiplicity)
+        .map_err(|_| Unsupported::OutOfScope("eigen_multiplicity_out_of_range"))?;
     if degree >= 3 {
         return Err(unsupported());
     }
@@ -136,8 +138,11 @@ fn factor_roots(factor: &Factor, allow_complex: bool) -> Result<Vec<(Expr, u8)>,
         allow_complex,
     )?;
     let mut pairs = Vec::new();
-    for root in roots {
-        pairs.push((canon(&root)?, multiplicity));
+    for (root, root_multiplicity) in roots {
+        let combined = root_multiplicity
+            .checked_mul(multiplicity)
+            .ok_or(Unsupported::OutOfScope("eigen_multiplicity_out_of_range"))?;
+        pairs.push((canon(&root)?, combined));
     }
     Ok(pairs)
 }

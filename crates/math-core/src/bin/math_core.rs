@@ -7,6 +7,7 @@ mod json_out;
 mod json_out_m2;
 mod json_out_m3;
 mod json_out_m4;
+mod json_out_m4_names;
 use std::env;
 use std::process::ExitCode;
 

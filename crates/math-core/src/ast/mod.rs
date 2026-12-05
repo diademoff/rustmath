@@ -35,8 +35,8 @@ pub use m4_types::{
     AnalysisMode, Asymptote, AsymptoteKind, ComplexForm, ConicKind, ConicProperties,
     ConvergenceVerdict, EigenPair, EigenResult, Extremum, ExtremumKind, FunctionAnalysis,
     MAX_BINOMIAL_EXP, MAX_FACTORIAL_N, MAX_FINITE_SUM_DIRECT, MAX_GRAPH_SAMPLES, MAX_MATRIX_DIM,
-    MAX_ODE_ORDER, MatrixCheckKind, OdeForm, OdeSolution, Parity, SeriesCheckKind,
-    SeriesConvergence, SeriesTestKind,
+    MAX_MATRIX_POWER, MAX_ODE_ORDER, MatrixCheckKind, OdeForm, OdeSolution, Parity,
+    SeriesCheckKind, SeriesConvergence, SeriesTestKind,
 };
 pub use node_type::{ALL_NODE_TYPES, CoreNodeType};
 pub use report::{BranchReport, Report, StepReport, VerifyFailure};

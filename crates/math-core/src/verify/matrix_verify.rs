@@ -21,12 +21,12 @@ pub(super) fn check_m4_answer(
 ) -> Option<VerifyFailure> {
     match obligation {
         Obligation::ComplexIdentity { check_polar } => match answer {
-            Answer::Expr(value) if !check_polar && *value == *after => None,
+            Answer::Expr(value) if !check_polar && eval::equivalent(value, after) => None,
             Answer::Complex(_) if *check_polar => None,
             _ => Some(VerifyFailure::ComplexMismatch),
         },
         Obligation::CombinatoricsCheck => match answer {
-            Answer::Expr(value) if *value == *after => None,
+            Answer::Expr(value) if eval::equivalent(value, after) => None,
             _ => Some(VerifyFailure::CombinatoricsMismatch),
         },
         Obligation::MatrixCheck { kind } => check_matrix_answer(*kind, answer, after),
@@ -54,7 +54,7 @@ pub(super) fn check_matrix(
     kind: MatrixCheckKind,
 ) -> Result<Confidence, VerifyFailure> {
     let ok = match kind {
-        MatrixCheckKind::Arithmetic => check_arithmetic(step)?,
+        MatrixCheckKind::Arithmetic => check_arithmetic(ctx, step)?,
         MatrixCheckKind::Determinant => check_determinant(ctx, step)?,
         MatrixCheckKind::Inverse => check_inverse(step)?,
         MatrixCheckKind::Rank => check_rank(ctx, step)?,
@@ -70,14 +70,23 @@ pub(super) fn check_matrix(
     }
 }
 
-fn check_arithmetic(step: &Step) -> CheckResult<bool> {
-    let Some(left) = eval_matrix_expr(&step.before)? else {
+fn check_arithmetic(ctx: &VerificationContext<'_>, step: &Step) -> CheckResult<bool> {
+    let Some(left) = arithmetic_operand(ctx, &step.before)? else {
         return Ok(false);
     };
     let Some(right) = eval_matrix_expr(&step.after)? else {
         return Ok(false);
     };
     Ok(matrix_equal(&left, &right))
+}
+
+/// Reads the step operand, falling back to the original matrix expression when
+/// canonicalization collapsed an all-zero matrix sum into a scalar `0`.
+fn arithmetic_operand(ctx: &VerificationContext<'_>, before: &Expr) -> CheckResult<Option<Matrix>> {
+    if let Some(matrix) = eval_matrix_expr(before)? {
+        return Ok(Some(matrix));
+    }
+    eval_matrix_expr(ctx.original_problem)
 }
 
 fn check_determinant(ctx: &VerificationContext<'_>, step: &Step) -> CheckResult<bool> {

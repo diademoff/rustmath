@@ -74,7 +74,7 @@ pub(super) fn classify(c: &Coeffs, delta: &QuadSurd, big_delta: &QuadSurd) -> Op
     let big_sign = qsign(big_delta)?;
     if delta_sign == Ordering::Equal {
         if big_sign == Ordering::Equal {
-            return Some(parallel_lines(c));
+            return parallel_lines(c);
         }
         return Some(ConicKind::Parabola);
     }
@@ -102,41 +102,30 @@ pub(super) fn classify(c: &Coeffs, delta: &QuadSurd, big_delta: &QuadSurd) -> Op
     }
 }
 
-fn parallel_lines(c: &Coeffs) -> ConicKind {
-    // A rank-one quadratic either factors into two real lines or has no real point.
-    let sample = |x: i64, y: i64| -> Option<Rat> {
-        let x = Rat::from_i64(x);
-        let y = Rat::from_i64(y);
-        let mut value = c.f.a().clone();
-        value = value.checked_add(&c.d.a().checked_mul(&x).ok()?).ok()?;
-        value = value.checked_add(&c.e.a().checked_mul(&y).ok()?).ok()?;
-        value = value
-            .checked_add(&c.a.a().checked_mul(&x.checked_mul(&x).ok()?).ok()?)
-            .ok()?;
-        value = value
-            .checked_add(&c.b.a().checked_mul(&x.checked_mul(&y).ok()?).ok()?)
-            .ok()?;
-        value = value
-            .checked_add(&c.c.a().checked_mul(&y.checked_mul(&y).ok()?).ok()?)
-            .ok()?;
-        Some(value)
+fn parallel_lines(c: &Coeffs) -> Option<ConicKind> {
+    // A rank-one quadratic is two real parallel lines exactly when the
+    // surviving one-variable quadratic has a non-negative discriminant.
+    let discriminant = if !c.a.is_zero() {
+        qsub(
+            &qmul(&c.d, &c.d).ok()?,
+            &qmul(&q(4), &qmul(&c.a, &c.f).ok()?).ok()?,
+        )
+        .ok()?
+    } else if !c.c.is_zero() {
+        qsub(
+            &qmul(&c.e, &c.e).ok()?,
+            &qmul(&q(4), &qmul(&c.c, &c.f).ok()?).ok()?,
+        )
+        .ok()?
+    } else if c.d.is_zero() && c.e.is_zero() {
+        return Some(ConicKind::DegenerateEmpty);
+    } else {
+        return Some(ConicKind::DegenerateLines);
     };
-    let mut signs = std::collections::BTreeSet::new();
-    for x in -2..=2 {
-        for y in -2..=2 {
-            let Some(value) = sample(x, y) else {
-                continue;
-            };
-            if value.is_zero() {
-                return ConicKind::DegenerateLines;
-            }
-            signs.insert(value.is_positive());
-            if signs.len() > 1 {
-                return ConicKind::DegenerateLines;
-            }
-        }
-    }
-    ConicKind::DegenerateEmpty
+    Some(match qsign(&discriminant)? {
+        Ordering::Less => ConicKind::DegenerateEmpty,
+        _ => ConicKind::DegenerateLines,
+    })
 }
 
 pub(super) fn q(value: i64) -> QuadSurd {

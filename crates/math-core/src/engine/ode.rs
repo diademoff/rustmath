@@ -1,6 +1,8 @@
 //! ODE classification, dispatch, and shared exact-expression helpers.
 
-use crate::ast::{Answer, Expr, MethodId, Obligation, Opts, PhaseId, SymbolId, Unsupported};
+use crate::ast::{
+    Answer, Expr, MethodId, Obligation, OdeForm, Opts, PhaseId, SymbolId, Unsupported,
+};
 use crate::canon::eval::{as_rat, rat_to_expr};
 use crate::num::Rat;
 
@@ -45,7 +47,7 @@ pub(super) fn classify(input: &Expr, opts: &Opts) -> Option<Result<Classificatio
     }
     Some(Ok(Classification {
         problem: input.clone(),
-        kind: ProblemKind::ComplexComb(problem.method),
+        kind: ProblemKind::M4Direct(problem.method),
         target_vars: Vec::new(),
         target: None,
     }))
@@ -90,6 +92,9 @@ fn solve_kernel(problem: &Expr) -> Result<Option<KernelOutcome>, Unsupported> {
         return Ok(None);
     };
     if !parsed.conditions.is_empty() {
+        if solution.form == OdeForm::Implicit {
+            return Err(Unsupported::OutOfScope("ode_implicit_ivp"));
+        }
         let Some(particular) = ode_ivp::apply(&solution, &parsed) else {
             return Ok(None);
         };

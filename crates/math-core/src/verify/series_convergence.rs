@@ -2,12 +2,15 @@
 
 use core::cmp::Ordering;
 
-use crate::ast::{Confidence, Expr, SeriesConvergence, SeriesTestKind, Step, VerifyFailure};
+use crate::ast::{
+    Confidence, ConvergenceVerdict, Expr, SeriesConvergence, SeriesTestKind, Step, VerifyFailure,
+};
 
 use super::m4_support::{is_zero, rational_limit, sign_of};
 use super::series_conv_tests::{
     VerdictResult, comparison_verdict, degree_class, leibniz_verdict, pseries_power,
 };
+use super::series_sums::verify_sum;
 use super::series_verify::{SumParts, constant_ratio, one_minus_square, ratio, sum_parts};
 
 pub(super) use super::series_conv_tests::radius_and_interval;
@@ -34,6 +37,13 @@ pub(super) fn convergence_test(
     let Some(series) = series else {
         return Err(VerifyFailure::SeriesMismatch);
     };
+    if is_zero(&parts.body) {
+        if series.verdict != ConvergenceVerdict::ConvergesAbsolutely {
+            return Err(VerifyFailure::SeriesMismatch);
+        }
+        verify_sum(&parts, series.sum.as_ref())?;
+        return Ok(Confidence::Proved);
+    }
     let (converges, absolute, confidence) = match series.test {
         SeriesTestKind::Geometric => geometric_verdict(&parts)?,
         SeriesTestKind::PSeries => pseries_verdict(&parts)?,
@@ -46,11 +56,11 @@ pub(super) fn convergence_test(
             return Err(VerifyFailure::SeriesMismatch);
         }
     };
-    if verdict_for(converges, absolute) == series.verdict {
-        Ok(confidence)
-    } else {
-        Err(VerifyFailure::SeriesMismatch)
+    if verdict_for(converges, absolute) != series.verdict {
+        return Err(VerifyFailure::SeriesMismatch);
     }
+    verify_sum(&parts, series.sum.as_ref())?;
+    Ok(confidence)
 }
 
 fn geometric_verdict(parts: &SumParts) -> VerdictResult {
@@ -74,6 +84,13 @@ fn pseries_verdict(parts: &SumParts) -> VerdictResult {
 }
 
 fn nth_term_verdict(parts: &SumParts) -> VerdictResult {
+    if let Some(ratio) = constant_ratio(&parts.body, &parts.var, &Expr::int(0)) {
+        match sign_of(&one_minus_square(&ratio)) {
+            Some(Ordering::Greater) => return Err(VerifyFailure::SeriesMismatch),
+            Some(_) => return Ok((false, true, Confidence::Proved)),
+            None => {}
+        }
+    }
     match rational_limit(&parts.body, &parts.var) {
         Some(value) if !is_zero(&value) => Ok((false, true, Confidence::Proved)),
         Some(_) => Err(VerifyFailure::SeriesMismatch),

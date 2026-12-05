@@ -1,15 +1,15 @@
 //! Deterministic kernel hooks for algorithmic plan phases.
-use super::combinatorics::{eval_kernel, expand_kernel};
 use super::poly_extract;
 use super::{
-    area, definite, deriv, eq_kernels, ineq_extra, ineq_param, ineq_trans, inequality,
-    integrate_kernel, limits, m1_kernels, matrix, parametric, radical_eq, rational_eq, systems,
-    systems_methods, systems_param,
+    area, definite, eq_kernels, ineq_extra, ineq_param, ineq_trans, inequality, integrate_kernel,
+    m1_kernels, matrix, parametric, radical_eq, rational_eq, systems, systems_methods,
 };
 use crate::ast::{
     Answer, BaseSet, Constraint, Expr, MethodId, Obligation, PhaseId, RelOp, SymbolId, Unsupported,
 };
 use crate::canon::{canon, canon_expand};
+
+pub(crate) use super::kernels_named::apply_named;
 /// One candidate kernel rewrite.
 #[derive(Clone, Debug)]
 pub(crate) struct KernelStep {
@@ -108,101 +108,6 @@ fn build_sign_chart(
         _ => inequality::build_sign_chart(method, current, problem, target),
     }
 }
-/// Dispatches one named YAML kernel.
-#[allow(clippy::too_many_arguments)]
-pub(crate) fn apply_named(
-    name: &str,
-    rule_id: &str,
-    method: MethodId,
-    current: &Expr,
-    problem: &Expr,
-    target: Option<&SymbolId>,
-    vars: &[SymbolId],
-    allow_complex: bool,
-) -> Result<Option<KernelOutcome>, Unsupported> {
-    if let Some(outcome) = apply_m4_named(name, current, problem, target, allow_complex) {
-        return outcome;
-    }
-    match name {
-        "ineq_linear_solve" => inequality::linear_scaling(rule_id, current, problem, target),
-        "ineq_poly_sign_chart" => inequality::polynomial_final(current, problem, target),
-        "ineq_rational_sign_chart" => inequality::rational_final(current, problem, target),
-        "ineq_abs_solve" => ineq_extra::abs_solve(current, problem, target),
-        "ineq_transcendental_solve" => ineq_trans::transcendental_solve(current, problem, target),
-        "ineq_param_solve" => ineq_param::solve(current, problem, target),
-        "factor_quadratic" => m1_kernels::factor_quadratic(problem, current, target),
-        "quadratic_formula_two_real"
-        | "quadratic_formula_double_root"
-        | "quadratic_no_real_roots" => {
-            m1_kernels::formula_named(name, method, current, problem, target)
-        }
-        "poly_expand" => expression_step(current, canon_expand(current)?),
-        "poly_factor_rational_roots" => factor_polynomial(current, target),
-        "rational_together" | "rational_cancel_gcd" => combine_fractions(current, target),
-        "powers_logs_simplify" => expression_step(current, canon(current)?),
-        "higher_poly_solve" | "rational_eq_solve" | "radical_eq_solve" | "exp_eq_solve"
-        | "log_eq_solve" | "abs_eq_solve" => {
-            eq_kernels::equation_solve_named(name, method, current, problem, target)
-        }
-        "param_eq_solve" => parametric::solve(current, problem, target),
-        "system_gaussian_rref"
-        | "system_substitution"
-        | "system_elimination"
-        | "system_cramer"
-        | "system_matrix_inverse" => systems::named(name, current, problem, vars),
-        "system_parametric_solve" => systems_param::solve(current, problem, vars),
-        "compute_discriminant" | "zero_product_split" => Ok(None),
-        "trig_evaluate" => deriv::trig_evaluate(current, problem),
-        "deriv_solve" | "deriv_higher_order" => deriv::differentiate(rule_id, current),
-        "limit_direct" | "limit_algebraic" | "limit_lhopital" | "limit_taylor" => {
-            limits::solve(name, current, target)
-        }
-        "integrate_table" => integrate_kernel::step(MethodId::IntegralTable, current, target),
-        "integrate_substitution" => {
-            integrate_kernel::step(MethodId::IntegralSubstitution, current, target)
-        }
-        "integrate_by_parts" => integrate_kernel::step(MethodId::IntegralByParts, current, target),
-        "integrate_partial_fractions" => {
-            integrate_kernel::step(MethodId::IntegralPartialFractions, current, target)
-        }
-        "integrate_definite" => definite::proper_step(current, target),
-        "eval_bar_solve" => definite::eval_bar_step(current, target),
-        "integrate_improper" => definite::improper_step(current, target),
-        "area_split_zeros" => area::step(current, target),
-        _ => Err(Unsupported::OutOfScope("unknown_kernel")),
-    }
-}
-fn apply_m4_named(
-    name: &str,
-    current: &Expr,
-    problem: &Expr,
-    target: Option<&SymbolId>,
-    allow_complex: bool,
-) -> Option<Result<Option<KernelOutcome>, Unsupported>> {
-    if let Some(outcome) = matrix::named_kernel(name, current, problem, allow_complex) {
-        return Some(outcome);
-    }
-    if let Some(outcome) = super::conics::named_kernel(name, problem) {
-        return Some(outcome);
-    }
-    if let Some(outcome) = super::functions::named_kernel(name, problem) {
-        return Some(outcome);
-    }
-    if name.starts_with("ode_") {
-        return Some(super::ode::named_kernel(name, problem));
-    }
-    Some(match name {
-        "complex_arith_eval" => super::complex::arith_kernel(problem, current),
-        "complex_polar_form" => super::complex_polar::polar_kernel(problem, current),
-        "complex_poly_roots" => super::complex_roots::poly_roots_kernel(problem, current, target),
-        "comb_factorial_eval" | "comb_choose_perm_eval" => eval_kernel(problem, current),
-        "comb_binomial_expand" => expand_kernel(problem, current),
-        "sum_finite_eval" => super::series::finite_kernel(problem, current),
-        "series_convergence_test" => super::series_conv::kernel(problem, current),
-        "series_power_radius" => super::series_power::kernel(problem, current),
-        _ => return None,
-    })
-}
 pub(crate) fn outcome(
     after: Expr,
     obligation: Obligation,
@@ -300,7 +205,7 @@ fn collect_domain(
         guards,
     }))
 }
-fn combine_fractions(
+pub(super) fn combine_fractions(
     current: &Expr,
     target: Option<&SymbolId>,
 ) -> Result<Option<KernelOutcome>, Unsupported> {
@@ -319,7 +224,7 @@ fn combine_fractions(
         Vec::new(),
     )))
 }
-fn factor_polynomial(
+pub(super) fn factor_polynomial(
     current: &Expr,
     target: Option<&SymbolId>,
 ) -> Result<Option<KernelOutcome>, Unsupported> {

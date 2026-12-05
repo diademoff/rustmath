@@ -13,7 +13,9 @@ use super::classifier::{Classification, ProblemKind};
 use super::kernels::{KernelOutcome, outcome};
 use super::limits_helpers::{rat_expr, substitute};
 use super::series_conv::{self, geometric_parts, int_value, rat_value};
-use super::series_power::{TeleParts, telescope_parts};
+
+pub(crate) use super::series_geo::telescope_head;
+use super::series_power::telescope_parts;
 
 fn out_of_scope(reason: &'static str) -> Unsupported {
     Unsupported::OutOfScope(reason)
@@ -21,7 +23,7 @@ fn out_of_scope(reason: &'static str) -> Unsupported {
 fn class(input: &Expr, method: MethodId) -> Classification {
     Classification {
         problem: input.clone(),
-        kind: ProblemKind::ComplexComb(method),
+        kind: ProblemKind::M4Direct(method),
         target_vars: Vec::new(),
         target: None,
     }
@@ -30,7 +32,7 @@ fn class(input: &Expr, method: MethodId) -> Classification {
 /// Routes series inputs to their methods or defers to the pending gate.
 pub(crate) fn classify(input: &Expr, opts: &Opts) -> Option<Result<Classification, Unsupported>> {
     if let Some(method) = opts.method() {
-        return forced_method(input, method);
+        return forced_method(input, method, opts);
     }
     let Expr::Sum {
         body,
@@ -41,14 +43,30 @@ pub(crate) fn classify(input: &Expr, opts: &Opts) -> Option<Result<Classificatio
     else {
         return None;
     };
+    if opts.area_mode() {
+        return Some(Err(out_of_scope("area_m4_conflict")));
+    }
+    if opts.deriv_order().is_some() {
+        return Some(Err(out_of_scope("deriv_order_m4_conflict")));
+    }
     auto_detect(input, body, var, lower, upper)
 }
-fn forced_method(input: &Expr, method: MethodId) -> Option<Result<Classification, Unsupported>> {
+fn forced_method(
+    input: &Expr,
+    method: MethodId,
+    opts: &Opts,
+) -> Option<Result<Classification, Unsupported>> {
     if !matches!(
         method,
         MethodId::SumFinite | MethodId::SeriesConvergence | MethodId::SeriesRadius
     ) {
         return None;
+    }
+    if opts.area_mode() {
+        return Some(Err(out_of_scope("area_m4_conflict")));
+    }
+    if opts.deriv_order().is_some() {
+        return Some(Err(out_of_scope("deriv_order_m4_conflict")));
     }
     if matches!(input, Expr::Sum { .. }) {
         Some(Ok(class(input, method)))
@@ -100,25 +118,6 @@ pub(crate) fn phases(method: MethodId) -> Option<&'static [PhaseId]> {
     })
 }
 
-/// Exact `(scale, head)` with the infinite sum `scale * head`.
-pub(crate) fn telescope_head(parts: &TeleParts, lower: i64) -> Option<(Rat, Rat)> {
-    let gap = parts.shift_b.checked_sub(parts.shift_a)?;
-    if gap <= 0 {
-        return None;
-    }
-    let base = lower.checked_add(parts.shift_a)?;
-    if base < 1 {
-        return None;
-    }
-    let mut head = Rat::zero();
-    for offset in 0..gap {
-        let denom = Rat::from_i64(base.checked_add(offset)?);
-        head = head
-            .checked_add(&Rat::one().checked_div(&denom).ok()?)
-            .ok()?;
-    }
-    Some((parts.coeff.checked_div(&Rat::from_i64(gap)).ok()?, head))
-}
 fn closed(after: Expr, kind: SeriesCheckKind) -> Result<Option<KernelOutcome>, Unsupported> {
     Ok(Some(outcome(
         after.clone(),

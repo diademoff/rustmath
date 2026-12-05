@@ -8,6 +8,7 @@
 
 pub mod alt_forms;
 pub mod api;
+mod api_errors;
 pub mod dto;
 
 pub use api::{ffi_parse, ffi_solve, ffi_solve_json};

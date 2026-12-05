@@ -2,10 +2,14 @@
 //! Non-M4 inputs yield `None`/`"unknown"` so M1-M3 snapshots stay identical.
 
 use math_core::ast::{
-    Answer, AsymptoteKind, Completeness, ConicKind, ConvergenceVerdict, Expr, ExtremumKind,
-    FuncKind, Obligation, OdeForm, Parity, SeriesTestKind, VerifyFailure,
+    Answer, AsymptoteKind, Completeness, ConicKind, Expr, ExtremumKind, FuncKind, Obligation,
+    OdeForm, Parity, VerifyFailure,
 };
 use serde_json::{Value, json};
+
+use crate::json_out_m4_names::{
+    matrix_check_name, series_check_name, series_test_name, verdict_name,
+};
 
 fn ej(expr: &Expr) -> Value {
     crate::json_out::expr_json(expr)
@@ -94,7 +98,9 @@ pub fn answer_json_m4(answer: &Answer) -> Option<Value> {
             }).collect::<Vec<_>>(),
             "inflection_points": analysis.inflection_points.iter().map(ej).collect::<Vec<_>>(),
             "graph_segments": analysis.graph_samples.len(),
-            "graph_samples": analysis.graph_samples.iter().map(Vec::len).sum::<usize>(),
+            "graph_samples": analysis.graph_samples.iter().map(|segment| {
+                segment.iter().map(|(x, y)| json!([x, y])).collect::<Vec<_>>()
+            }).collect::<Vec<_>>(),
         })),
         Answer::Ode(solution) => Some(json!({
             "kind": "ode", "dependent_var": solution.dependent_var.as_str(),
@@ -240,10 +246,10 @@ pub fn obligation_json_m4(obligation: &Obligation) -> Option<Value> {
         }
         Obligation::CombinatoricsCheck => Some(json!({ "kind": "combinatorics_check" })),
         Obligation::MatrixCheck { kind } => {
-            Some(json!({ "kind": "matrix_check", "check": format!("{kind:?}") }))
+            Some(json!({ "kind": "matrix_check", "check": matrix_check_name(*kind) }))
         }
         Obligation::SeriesCheck { kind } => {
-            Some(json!({ "kind": "series_check", "check": format!("{kind:?}") }))
+            Some(json!({ "kind": "series_check", "check": series_check_name(*kind) }))
         }
         Obligation::ConicCheck => Some(json!({ "kind": "conic_check" })),
         Obligation::FunctionAnalysisCheck => Some(json!({ "kind": "function_analysis_check" })),
@@ -268,30 +274,6 @@ pub fn failure_json_m4(failure: &VerifyFailure) -> Option<Value> {
         VerifyFailure::OdeMismatch => Some(json!({ "kind": "ode_mismatch" })),
         VerifyFailure::OdeIvpMismatch => Some(json!({ "kind": "ode_ivp_mismatch" })),
         _ => None,
-    }
-}
-
-fn verdict_name(verdict: ConvergenceVerdict) -> &'static str {
-    match verdict {
-        ConvergenceVerdict::ConvergesAbsolutely => "converges_absolutely",
-        ConvergenceVerdict::ConvergesConditionally => "converges_conditionally",
-        ConvergenceVerdict::Diverges => "diverges",
-        _ => "unknown",
-    }
-}
-
-fn series_test_name(test: SeriesTestKind) -> &'static str {
-    match test {
-        SeriesTestKind::DirectFinite => "direct_finite",
-        SeriesTestKind::Telescoping => "telescoping",
-        SeriesTestKind::Geometric => "geometric",
-        SeriesTestKind::PSeries => "p_series",
-        SeriesTestKind::NthTermDivergence => "nth_term_divergence",
-        SeriesTestKind::RatioTest => "ratio_test",
-        SeriesTestKind::RootTest => "root_test",
-        SeriesTestKind::AlternatingLeibniz => "alternating_leibniz",
-        SeriesTestKind::LimitComparison => "limit_comparison",
-        _ => "unknown",
     }
 }
 
