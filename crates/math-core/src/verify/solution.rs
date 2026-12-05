@@ -1,22 +1,26 @@
 //! Whole-solution cross-step audit.
-use super::eval;
+use std::cmp::Ordering;
+
+use super::calc_support::IntegralParts;
+use super::calc_verify::primitive;
 use super::obligations::{VerificationContext, target_symbol, verify_step};
+use super::{domain_check, eval, interval_roots, sturm, trig_equiv};
 use super::{param_verify, system_verify};
 use crate::ast::{
-    AlternativeSolution, Answer, Expr, Obligation, RelOp, Report, Root, Solution, Step, StepReport,
-    SymbolId, VerifyFailure,
+    AlternativeSolution, Answer, Confidence, Expr, Obligation, RelOp, Report, Root, Solution, Step,
+    StepReport, SymbolId, VerifyFailure,
 };
 use crate::canon::surd::QuadSurd;
 use crate::num::{Int, Rat};
+use crate::poly::unipoly::UniPoly;
 use std::collections::BTreeMap;
 /// Independently verifies every step, chain and alternative of a solution.
 #[must_use]
 pub fn verify(solution: &Solution) -> Report {
-    let target = solution
-        .target_vars
-        .first()
-        .cloned()
-        .or_else(|| infer_target(&solution.problem));
+    let target = solution.target_vars.first().cloned().or_else(|| {
+        let mut symbols = solution.problem.free_symbols();
+        (symbols.len() == 1).then(|| symbols.pop_first()).flatten()
+    });
     let context = VerificationContext {
         original_problem: &solution.problem,
         target_var: target.as_ref(),
@@ -50,6 +54,12 @@ pub fn verify(solution: &Solution) -> Report {
     if let Some(failure) = implication_closure(&solution.problem, &solution.steps) {
         cross_step_failures.push(failure);
     }
+    let primary_has_numeric = step_reports
+        .iter()
+        .any(|r| r.confidence == Some(Confidence::Numeric));
+    if solution.confidence == Confidence::Proved && primary_has_numeric {
+        cross_step_failures.push(VerifyFailure::FalseProvedDowngrade);
+    }
     verify_alternatives(
         &solution.problem,
         target.as_ref(),
@@ -75,6 +85,12 @@ fn verify_alternatives(
             answer: Some(&alternative.answer),
         };
         let (reports, step_failures) = verify_steps(&context, &alternative.steps);
+        let alt_has_numeric = reports
+            .iter()
+            .any(|r| r.confidence == Some(Confidence::Numeric));
+        if alternative.confidence == Confidence::Proved && alt_has_numeric {
+            failures.push(VerifyFailure::FalseProvedDowngrade);
+        }
         for report in &reports {
             if let Some(failure) = &report.failure {
                 failures.push(failure.clone());
@@ -121,6 +137,11 @@ fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFailure> {
                 | Obligation::IntervalSignProof
                 | Obligation::ParametricCaseSplit
                 | Obligation::SystemSubstitution
+                | Obligation::DerivativeCheck
+                | Obligation::AntiderivativeCheck
+                | Obligation::LimitCheck
+                | Obligation::DefiniteIntegralCheck
+                | Obligation::AreaCheck
         )
     }) else {
         return Some(VerifyFailure::NonZeroResidual);
@@ -154,6 +175,11 @@ fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFailure> {
             Answer::SystemSolution { .. } => None,
             _ => Some(VerifyFailure::SystemRankMismatch),
         },
+        Obligation::DerivativeCheck
+        | Obligation::AntiderivativeCheck
+        | Obligation::LimitCheck
+        | Obligation::DefiniteIntegralCheck
+        | Obligation::AreaCheck => calc_answer(&last.obligation, answer, &last.after),
         _ => Some(VerifyFailure::NonZeroResidual),
     }
 }
@@ -210,7 +236,6 @@ pub(crate) fn vieta_totals(roots: &[Root]) -> Option<(QuadSurd, QuadSurd)> {
 pub(crate) use super::solution_sym::{
     check_no_solution, check_symbolic_identity, check_symbolic_no_solution,
 };
-
 pub(crate) fn check_identity(ctx: &VerificationContext<'_>) -> Option<VerifyFailure> {
     let Expr::Rel(RelOp::Eq, left, right) = ctx.original_problem else {
         return Some(VerifyFailure::IdentityUnproved);
@@ -223,36 +248,98 @@ pub(crate) fn check_identity(ctx: &VerificationContext<'_>) -> Option<VerifyFail
     };
     check_symbolic_identity(ctx.original_problem, ctx.active_domain, &var)
 }
-
 pub(crate) fn coefficient(coefficients: &BTreeMap<u32, QuadSurd>, degree: u32) -> QuadSurd {
     coefficients
         .get(&degree)
         .cloned()
         .unwrap_or_else(eval::zero_surd)
 }
-
-fn infer_target(problem: &Expr) -> Option<crate::ast::SymbolId> {
-    let symbols = problem.free_symbols();
-    if symbols.len() == 1 {
-        symbols.into_iter().next()
+pub(crate) fn root_from_after(step: &Step, var: &SymbolId) -> Vec<Root> {
+    let Expr::Rel(RelOp::Eq, left, right) = &step.after else {
+        return Vec::new();
+    };
+    let expr = if matches!(left.as_ref(), Expr::Symbol(name) if name == var) {
+        right.as_ref()
+    } else if matches!(right.as_ref(), Expr::Symbol(name) if name == var) {
+        left.as_ref()
     } else {
-        None
+        return Vec::new();
+    };
+    vec![Root {
+        expr: expr.clone(),
+        multiplicity: 1,
+    }]
+}
+fn calc_answer(obligation: &Obligation, answer: &Answer, after: &Expr) -> Option<VerifyFailure> {
+    match (obligation, answer) {
+        (
+            Obligation::AntiderivativeCheck,
+            Answer::Antiderivative {
+                expr,
+                var,
+                constant,
+            },
+        ) if constant != var
+            && !expr.free_symbols().contains(constant)
+            && trig_equiv::equivalent(expr, after) =>
+        {
+            None
+        }
+        (_, Answer::Expr(value)) if trig_equiv::equivalent(value, after) => None,
+        (Obligation::LimitCheck | Obligation::DefiniteIntegralCheck, Answer::Diverges { .. }) => {
+            None
+        }
+        (Obligation::AntiderivativeCheck, _) => Some(VerifyFailure::AntiderivativeMismatch),
+        (Obligation::DerivativeCheck, _) => Some(VerifyFailure::DerivativeMismatch),
+        (Obligation::LimitCheck, _) => Some(VerifyFailure::LimitMismatch),
+        (Obligation::DefiniteIntegralCheck, _) => Some(VerifyFailure::DefiniteIntegralMismatch),
+        _ => Some(VerifyFailure::AreaPartitionIncomplete),
     }
 }
-pub(crate) fn root_from_after(step: &Step, var: &SymbolId) -> Vec<Root> {
-    if let Expr::Rel(RelOp::Eq, left, right) = &step.after {
-        if matches!(left.as_ref(), Expr::Symbol(name) if name == var) {
-            return vec![Root {
-                expr: right.as_ref().clone(),
-                multiplicity: 1,
-            }];
-        }
-        if matches!(right.as_ref(), Expr::Symbol(name) if name == var) {
-            return vec![Root {
-                expr: left.as_ref().clone(),
-                multiplicity: 1,
-            }];
-        }
+pub(crate) fn exact_area(parts: &IntegralParts, claimed: &Expr, step: &Step) -> Option<bool> {
+    let (f, Confidence::Proved) = primitive(parts, step)? else {
+        return None;
+    };
+    let poly = UniPoly::from_expr(&parts.body, &parts.var).ok().flatten()?;
+    let (mut start, mut end) = (quad_bound(&parts.lower)?, quad_bound(&parts.upper)?);
+    if start.cmp_real(&end).ok()? == Ordering::Greater {
+        std::mem::swap(&mut start, &mut end);
     }
-    Vec::new()
+    let mut all_roots = interval_roots::roots_of(&poly)?;
+    all_roots.sort_by(|l, r| l.cmp_real(r).unwrap_or(Ordering::Equal));
+    all_roots.dedup_by(|l, r| l.cmp_real(r).ok() == Some(Ordering::Equal));
+    if sturm::real_root_count(&poly).ok()? != all_roots.len() {
+        return None;
+    }
+    let mut points = vec![start.clone()];
+    points.extend(all_roots.into_iter().filter(|r| inside(r, &start, &end)));
+    points.push(end);
+    let mut total = QuadSurd::from_rat(&Rat::zero());
+    for pair in points.windows(2) {
+        total = total
+            .checked_add(&area_piece(&f, &parts.var, &pair[0], &pair[1])?)
+            .ok()?;
+    }
+    Some(eval::eval_diff_is_zero(&total.to_expr(), claimed))
+}
+fn inside(value: &QuadSurd, start: &QuadSurd, end: &QuadSurd) -> bool {
+    value.cmp_real(start).ok() == Some(Ordering::Greater)
+        && value.cmp_real(end).ok() == Some(Ordering::Less)
+}
+fn quad_bound(expr: &Expr) -> Option<QuadSurd> {
+    QuadSurd::try_from_expr(expr).ok().flatten()
+}
+fn area_piece(f: &Expr, var: &SymbolId, start: &QuadSurd, end: &QuadSurd) -> Option<QuadSurd> {
+    let piece = primitive_at(f, var, end)?
+        .checked_sub(&primitive_at(f, var, start)?)
+        .ok()?;
+    if piece.sign_real().ok() != Some(Ordering::Less) {
+        return Some(piece);
+    }
+    piece
+        .checked_mul(&QuadSurd::from_rat(&Rat::from_i64(-1)))
+        .ok()
+}
+fn primitive_at(f: &Expr, var: &SymbolId, point: &QuadSurd) -> Option<QuadSurd> {
+    eval::constant_value(&domain_check::substitute_expr(f, var, &point.to_expr()))
 }

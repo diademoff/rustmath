@@ -3,8 +3,8 @@
 use std::collections::BTreeMap;
 
 use crate::ast::{
-    Answer, Constraint, Domain, Expr, Obligation, RelOp, Root, Step, StepReport, SymbolId,
-    VerifyFailure,
+    Answer, Confidence, Constraint, Domain, Expr, Obligation, RelOp, Root, Step, StepReport,
+    SymbolId, VerifyFailure,
 };
 use crate::canon::surd::QuadSurd;
 
@@ -15,7 +15,7 @@ use super::rational_eval::univariate;
 use super::solution::{
     check_identity, check_no_solution, coefficient, difference_expr, vieta_totals,
 };
-use super::{domain_filter, ineq_verify, param_verify, sym_surd, system_verify};
+use super::{calc_verify, domain_filter, ineq_verify, param_verify, sym_surd, system_verify};
 
 /// Everything an independent decision procedure may rely on.
 #[derive(Debug)]
@@ -31,7 +31,6 @@ pub struct VerificationContext<'a> {
     /// Final answer, when one is available.
     pub answer: Option<&'a Answer>,
 }
-
 /// Verifies one step without calling `rules` or `engine`.
 #[must_use]
 pub fn verify_step(ctx: &VerificationContext<'_>, step: &Step, step_index: usize) -> StepReport {
@@ -48,10 +47,9 @@ pub fn verify_step(ctx: &VerificationContext<'_>, step: &Step, step_index: usize
         }
     }
 }
-
 #[rustfmt::skip]
 fn self_guarding(obligation: &Obligation) -> bool {
-    matches!(obligation, Obligation::ImplicationStep | Obligation::ApplyInjective { .. } | Obligation::DomainFilter { .. } | Obligation::IntervalSignProof | Obligation::NoSolutionProof)
+    matches!(obligation, Obligation::ImplicationStep | Obligation::ApplyInjective { .. } | Obligation::DomainFilter { .. } | Obligation::IntervalSignProof | Obligation::NoSolutionProof | Obligation::DerivativeCheck | Obligation::AntiderivativeCheck | Obligation::LimitCheck | Obligation::DefiniteIntegralCheck | Obligation::AreaCheck)
 }
 
 fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailure> {
@@ -86,11 +84,25 @@ fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailur
         Obligation::ParametricCaseSplit => param_verify::check_partition_ctx(ctx),
         Obligation::SystemEquivStep => system_verify::check_system_equiv_step(ctx, step),
         Obligation::SystemSubstitution => system_verify::check_system_substitution(ctx, step),
-        Obligation::DerivativeCheck => Some(VerifyFailure::DerivativeMismatch),
-        Obligation::AntiderivativeCheck => Some(VerifyFailure::AntiderivativeMismatch),
-        Obligation::LimitCheck => Some(VerifyFailure::LimitMismatch),
-        Obligation::DefiniteIntegralCheck => Some(VerifyFailure::DefiniteIntegralMismatch),
-        Obligation::AreaCheck => Some(VerifyFailure::AreaPartitionIncomplete),
+        Obligation::DerivativeCheck => calc_gate(step, calc_verify::check_derivative(ctx, step)),
+        Obligation::AntiderivativeCheck => {
+            calc_gate(step, calc_verify::check_antiderivative(ctx, step))
+        }
+        Obligation::LimitCheck => calc_gate(step, calc_verify::check_limit(ctx, step)),
+        Obligation::DefiniteIntegralCheck => {
+            calc_gate(step, calc_verify::check_definite(ctx, step))
+        }
+        Obligation::AreaCheck => calc_gate(step, calc_verify::check_area(ctx, step)),
+    }
+}
+
+fn calc_gate(step: &Step, result: Result<Confidence, VerifyFailure>) -> Option<VerifyFailure> {
+    match result {
+        Err(failure) => Some(failure),
+        Ok(Confidence::Numeric) if step.confidence == Confidence::Proved => {
+            Some(VerifyFailure::FalseProvedDowngrade)
+        }
+        Ok(_) => None,
     }
 }
 
@@ -204,7 +216,7 @@ fn check_root_isolation(ctx: &VerificationContext<'_>, degree: u8) -> Option<Ver
     let Some(var) = target_symbol(ctx, ctx.original_problem) else {
         return Some(VerifyFailure::VietaMismatch);
     };
-    let Some(roots) = answer_roots(ctx) else {
+    let Some(Answer::RootSet { roots, .. }) = ctx.answer else {
         return Some(VerifyFailure::VietaMismatch);
     };
     let coefficients = eval::equation_residual(ctx.original_problem)
@@ -326,15 +338,8 @@ fn roots_for(ctx: &VerificationContext<'_>, step: &Step, var: &SymbolId) -> Vec<
             multiplicity: 1,
         }],
         Some(Answer::NoSolution { .. } | Answer::Identity(_) | Answer::IntervalSet { .. }
-            | Answer::SystemSolution { .. } | Answer::Conditional { .. }) => Vec::new(),
-        Some(Answer::Antiderivative { .. } | Answer::Diverges { .. }) => Vec::new(),
+            | Answer::SystemSolution { .. } | Answer::Conditional { .. }
+            | Answer::Antiderivative { .. } | Answer::Diverges { .. }) => Vec::new(),
         None => super::solution::root_from_after(step, var),
-    }
-}
-
-fn answer_roots<'a>(ctx: &'a VerificationContext<'_>) -> Option<&'a [Root]> {
-    match ctx.answer? {
-        Answer::RootSet { roots, .. } => Some(roots),
-        _ => None,
     }
 }
