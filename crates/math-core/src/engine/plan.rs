@@ -87,6 +87,9 @@ pub(crate) fn phases(method: MethodId) -> &'static [PhaseId] {
     if let Some(phases) = super::matrix::phases(method) {
         return phases;
     }
+    if let Some(phases) = super::ode::phases(method) {
+        return phases;
+    }
     if let Some(phases) = super::m4_dispatch_complex_comb::phases(method) {
         return phases;
     }

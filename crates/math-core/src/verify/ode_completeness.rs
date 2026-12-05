@@ -35,7 +35,7 @@ fn completeness_licensed(equation: &Expr, dependent: &SymbolId, independent: &Sy
         return false;
     };
     let Some(poly) = MultiPoly::from_expr(&replaced).ok().flatten() else {
-        return false;
+        return linear_constant_fallback(&replaced, independent);
     };
     if !linear_in_dependents(&poly, independent, order == 2) {
         return false;
@@ -112,5 +112,60 @@ pub(super) fn refers_to(expr: &Expr, dependent: &SymbolId) -> bool {
         Expr::Symbol(name) => name == dependent,
         Expr::FuncCall { name, .. } => name == dependent,
         other => other.any_child(|child| refers_to(child, dependent)),
+    }
+}
+
+fn linear_constant_fallback(expr: &Expr, independent: &SymbolId) -> bool {
+    let markers = [
+        SymbolId::new("#y0"),
+        SymbolId::new("#y1"),
+        SymbolId::new("#y2"),
+    ];
+    if contains_marker(expr, &markers) {
+        return linear_term(expr, &markers, independent);
+    }
+    true
+}
+
+fn contains_marker(expr: &Expr, markers: &[SymbolId; 3]) -> bool {
+    match expr {
+        Expr::Symbol(name) => markers.contains(name),
+        other => other.any_child(|child| contains_marker(child, markers)),
+    }
+}
+
+fn linear_term(expr: &Expr, markers: &[SymbolId; 3], independent: &SymbolId) -> bool {
+    match expr {
+        Expr::Add(items) => items
+            .iter()
+            .all(|item| linear_term(item, markers, independent)),
+        Expr::Mul(items) => {
+            let dependent = items
+                .iter()
+                .filter(|item| contains_marker(item, markers))
+                .count();
+            if dependent == 0 {
+                return true;
+            }
+            dependent == 1
+                && items.iter().all(|item| {
+                    if contains_marker(item, markers) {
+                        linear_term(item, markers, independent)
+                    } else {
+                        !item.free_symbols().contains(independent)
+                    }
+                })
+        }
+        Expr::Pow(base, exponent) => {
+            if !contains_marker(base, markers) {
+                return true;
+            }
+            matches!(exponent.as_ref(), Expr::Int(value) if value.to_i64() == Some(1))
+                && linear_term(base, markers, independent)
+        }
+        Expr::Func(_, args) => !args.iter().any(|arg| contains_marker(arg, markers)),
+        Expr::Symbol(name) => markers.contains(name),
+        Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) => true,
+        _ => !contains_marker(expr, markers),
     }
 }

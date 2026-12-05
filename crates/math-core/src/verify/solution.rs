@@ -163,6 +163,10 @@ fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFailure> {
             Answer::SystemSolution { .. } => None,
             _ => Some(VerifyFailure::SystemRankMismatch),
         },
+        Obligation::OdeCheck { .. } => match answer {
+            Answer::Ode(_) => None,
+            _ => Some(VerifyFailure::OdeMismatch),
+        },
         Obligation::DerivativeCheck
         | Obligation::AntiderivativeCheck
         | Obligation::LimitCheck
@@ -173,7 +177,7 @@ fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFailure> {
 }
 #[rustfmt::skip]
 fn is_answer_step(step: &Step) -> bool {
-    matches!(step.obligation, Obligation::ExprIdentity | Obligation::RootIsolation { .. } | Obligation::ComplexIdentity { .. } | Obligation::CombinatoricsCheck | Obligation::MatrixCheck { .. } | Obligation::NoSolutionProof | Obligation::IdentityProof | Obligation::DomainFilter { .. } | Obligation::IntervalSignProof | Obligation::ParametricCaseSplit | Obligation::SystemSubstitution | Obligation::DerivativeCheck | Obligation::AntiderivativeCheck | Obligation::LimitCheck | Obligation::DefiniteIntegralCheck | Obligation::AreaCheck)
+    matches!(step.obligation, Obligation::ExprIdentity | Obligation::RootIsolation { .. } | Obligation::ComplexIdentity { .. } | Obligation::CombinatoricsCheck | Obligation::MatrixCheck { .. } | Obligation::NoSolutionProof | Obligation::IdentityProof | Obligation::DomainFilter { .. } | Obligation::IntervalSignProof | Obligation::ParametricCaseSplit | Obligation::SystemSubstitution | Obligation::OdeCheck { .. } | Obligation::DerivativeCheck | Obligation::AntiderivativeCheck | Obligation::LimitCheck | Obligation::DefiniteIntegralCheck | Obligation::AreaCheck)
 }
 fn validate_targets(target_vars: &[crate::ast::SymbolId], problem: &Expr) -> Option<VerifyFailure> {
     let symbols = problem.free_symbols();

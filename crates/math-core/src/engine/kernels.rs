@@ -86,6 +86,9 @@ pub(crate) fn apply(
             _ => Ok(None),
         },
         PhaseId::SplitAtZeros => area::step(current, target),
+        PhaseId::OdeSolveGeneral | PhaseId::OdeApplyIvp => {
+            super::ode::phase(phase, method, problem)
+        }
         phase => matrix::phase(phase, method, current, problem, allow_complex),
     }
 }
@@ -117,6 +120,9 @@ pub(crate) fn apply_named(
 ) -> Result<Option<KernelOutcome>, Unsupported> {
     if let Some(outcome) = matrix::named_kernel(name, current, problem, allow_complex) {
         return outcome;
+    }
+    if name.starts_with("ode_") {
+        return super::ode::named_kernel(name, problem);
     }
     match name {
         "ineq_linear_solve" => inequality::linear_scaling(rule_id, current, problem, target),
