@@ -97,6 +97,16 @@ pub fn lin3(a: i64, b: i64, c: i64) -> String {
     if out.is_empty() { "0".to_owned() } else { out }
 }
 
+/// Formats `coeff * rhs` cleanly without redundant `1*` or `-1*`.
+#[must_use]
+pub fn mul_coeff(coeff: i64, rhs: &str) -> String {
+    match coeff {
+        1 => rhs.to_owned(),
+        -1 => format!("-{rhs}"),
+        k => format!("{k}*{rhs}"),
+    }
+}
+
 /// Formats a linear expression wrapped in parentheses if it has a sign or multiple terms.
 #[must_use]
 pub fn paren_linear(a: i64, b: i64, var: &str) -> String {

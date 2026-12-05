@@ -74,6 +74,30 @@ if [[ -d crates ]]; then
   fi
 fi
 
+# 4. seedgen oracle trust boundary: zero imports/calls to math_core solver, parser, or verifier.
+if [[ -d tools/seedgen/src ]]; then
+  while IFS= read -r -d '' f; do
+    if awk '
+      /#\[cfg\(test\)\]/ { exit }
+      {
+        line = $0
+        sub(/\/\/.*$/, "", line)
+        if (line ~ /math_core::(verify|engine|parser|canon|rules|poly)/ ||
+            line ~ /(^|[^A-Za-z0-9_])(solve|verify|parse_protocol|to_expr)([^A-Za-z0-9_]|$)/) {
+          print FILENAME ":" FNR ": " $0
+          found = 1
+        }
+      }
+      END { if (found) exit 1 }
+    ' "$f"; then
+      :
+    else
+      echo "ERROR: forbidden solver/verifier dependency in ${f}" >&2
+      FAIL=1
+    fi
+  done < <(find tools/seedgen/src -maxdepth 1 \( -name 'truth.rs' -o -name 'oracle_*.rs' \) -print0)
+fi
+
 if (( FAIL != 0 )); then
   exit 1
 fi

@@ -1,4 +1,4 @@
-//! Deterministic SplitMix64 PRNG and log-uniform seed sampling.
+//! Deterministic integer-only SplitMix64 PRNG and log-uniform seed sampling.
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -83,13 +83,18 @@ impl Rng {
     }
 }
 
-/// Scales a positive integer magnitude smoothly with `progress` in `[0.0, 1.0]`.
+/// Scales an integer bound monotonically from `scale_bps` in `0..=10_000` (pure integer).
 #[must_use]
-pub fn scaled_bound(progress: f64, min_bound: i64, max_bound: i64) -> i64 {
-    let p = progress.clamp(0.0, 1.0);
-    let span = (max_bound - min_bound).max(0) as f64;
-    let offset = (span * p).round() as i64;
-    (min_bound + offset).clamp(min_bound, max_bound)
+pub fn scaled_bound_bps(scale_bps: u32, min_bound: i64, max_bound: i64) -> i64 {
+    if max_bound <= min_bound {
+        return min_bound;
+    }
+    let bps = u128::from(scale_bps.min(10_000));
+    let span = u128::from(min_bound.abs_diff(max_bound));
+    let offset = ((span * bps + 5_000) / 10_000) as u64;
+    min_bound
+        .wrapping_add_unsigned(offset)
+        .clamp(min_bound, max_bound)
 }
 
 /// Mixes wall-clock nanoseconds and process ID for `--random` sampling.
@@ -104,7 +109,7 @@ pub fn system_entropy() -> u64 {
     rng.next_u64()
 }
 
-/// Samples a replayable seed log-uniformly across active tiers or a custom range.
+/// Samples a replayable seed log-uniformly across active tiers or a custom range (zero `f64`).
 ///
 /// # Errors
 ///
@@ -141,7 +146,7 @@ pub fn sample_log_uniform(
         if lo > hi {
             return Err(format!("--min ({lo}) must be <= --max ({hi})"));
         }
-        return Ok(sample_log_span(&mut rng, lo, hi));
+        return Ok(sample_log_span_int(&mut rng, lo, hi));
     }
     let active = Tier::active_tiers();
     let idx = (rng.next_u64() as usize) % active.len();
@@ -162,14 +167,22 @@ fn sample_span_uniform(rng: &mut Rng, lo: u64, hi: u64) -> u64 {
     low.saturating_add(rng.next_u64() % (span + 1))
 }
 
-fn sample_log_span(rng: &mut Rng, lo: u64, hi: u64) -> u64 {
+/// Pure-integer octave-uniform sampler: picks a bit-length uniformly, then a value in that octave.
+fn sample_log_span_int(rng: &mut Rng, lo: u64, hi: u64) -> u64 {
     let (low, high) = if lo <= hi { (lo, hi) } else { (hi, lo) };
     if low == high {
         return low;
     }
-    let unit = (rng.next_u64() >> 11) as f64 / ((1u64 << 53) as f64);
-    let ln_lo = ((low as f64) + 1.0).ln();
-    let ln_hi = ((high as f64) + 1.0).ln();
-    let val = (ln_lo + unit * (ln_hi - ln_lo)).exp() - 1.0;
-    (val.round() as u64).clamp(low, high)
+    let lo_bits = 64 - low.leading_zeros();
+    let hi_bits = 64 - high.leading_zeros();
+    let bits = rng.range_usize(lo_bits as usize, hi_bits as usize) as u32;
+    let oct_lo = if bits == 0 { 0 } else { 1u64 << (bits - 1) };
+    let oct_hi = if bits == 64 {
+        u64::MAX
+    } else {
+        (1u64 << bits) - 1
+    };
+    let clamped_lo = oct_lo.max(low);
+    let clamped_hi = oct_hi.min(high);
+    sample_span_uniform(rng, clamped_lo, clamped_hi)
 }

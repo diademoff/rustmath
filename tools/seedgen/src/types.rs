@@ -135,20 +135,6 @@ impl Tier {
         ]
     }
 
-    /// Smooth normalized progress `p` in `[0.0, 1.0]` inside the tier.
-    #[must_use]
-    pub fn progress(self, seed: u64) -> f64 {
-        let start = self.start();
-        let end = self.sample_end();
-        if seed <= start {
-            return 0.0;
-        }
-        if seed >= end {
-            return 1.0;
-        }
-        ((seed - start) as f64 / (end - start) as f64).clamp(0.0, 1.0)
-    }
-
     /// Contiguous `[low, high]` difficulty-score band (`0..=100`).
     #[must_use]
     pub(crate) const fn score_band(self) -> (u8, u8) {
@@ -210,28 +196,6 @@ impl Topic {
         }
     }
 
-    /// Inclusive canonical seed range `[lo, hi]` owned by this topic.
-    #[must_use]
-    pub const fn tier_seed_range(self) -> (u64, u64) {
-        match self {
-            Self::Arithmetic => (0, 99),
-            Self::Linear => (100, 999),
-            Self::Quadratic => (1_000, 9_999),
-            Self::Polynomials => (10_000, 51_399),
-            Self::AlgebraEquations => (51_400, 99_999),
-            Self::Inequalities => (100_000, 675_999),
-            Self::Parametric => (676_000, 801_999),
-            Self::Systems => (802_000, 999_999),
-            Self::Trigonometry => (1_000_000, 2_979_999),
-            Self::Derivatives => (2_980_000, 6_759_999),
-            Self::Limits => (6_760_000, 9_999_999),
-            Self::Integrals => (10_000_000, 87_399_999),
-            Self::Area => (87_400_000, 99_999_999),
-            Self::M4Pending => (100_000_000, 999_999_999),
-            Self::Stress => (1_000_000_000, LADDER_MAX),
-        }
-    }
-
     /// Canonical lowercase topic slug.
     #[must_use]
     pub const fn slug(self) -> &'static str {
@@ -277,7 +241,7 @@ impl Topic {
 }
 
 /// Solver options paired with a generated problem.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Hash, Serialize)]
 pub struct ProblemOpts {
     /// Explicit solve target variable (e.g., `"x"` for parametric problems).
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -324,19 +288,44 @@ impl ProblemOpts {
     }
 }
 
-/// Fully constructed deterministic math problem with ladder metadata.
+/// Post-solve structural and latency metrics for one inspected problem.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct MeasuredComplexity {
+    /// Total canonical `Expr` IR node count of the parsed problem.
+    pub expr_nodes: usize,
+    /// Primary solution step count.
+    pub step_count: usize,
+    /// Distinct `RuleId` values fired across primary, branches, and alternatives.
+    pub distinct_rules: usize,
+    /// Parse + convert + solve wall-clock duration in microseconds.
+    pub elapsed_us: u64,
+}
+
+/// Fully constructed deterministic math problem with immutable family coordinates.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct GeneratedProblem {
-    /// Replayable integer seed.
-    pub seed: u64,
+    /// Explicit ladder routing version (`LADDER_VERSION`).
+    pub ladder_version: u32,
+    /// Global ladder seed when routed via `generate(seed)`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub seed: Option<u64>,
     /// Power-of-10 difficulty tier.
     pub tier: Tier,
     /// Monotonic difficulty score (`0..=100`).
     pub difficulty_score: u8,
     /// High-level topic family.
     pub topic: Topic,
-    /// Specific template subfamily identifier.
-    pub subfamily: &'static str,
+    /// Permanently immutable family identifier.
+    pub family_id: &'static str,
+    /// Permanently immutable local seed inside `family_id`.
+    pub local_seed: u64,
+    /// Monotonic integer difficulty scaling in basis points (`0..=10_000`).
+    pub scale_bps: u32,
+    /// Active single-variable axis, when applicable.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub var: Option<&'static str>,
+    /// Stable snake_case label of the per-instance `ExpectedOutcome`.
+    pub expected: &'static str,
     /// Keyboard-protocol input string accepted by `math_core::parse_protocol`.
     pub protocol: String,
     /// Additional solver options required by this problem.

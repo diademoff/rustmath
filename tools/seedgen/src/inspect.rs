@@ -1,283 +1,340 @@
-//! End-to-end execution, independent verification, and inspection report DTOs.
+//! End-to-end execution: parse, solve, verify, RU+EN render, and independent oracle check.
 
+use std::collections::BTreeSet;
 use std::time::Instant;
 
-use math_core::{Confidence, parse_protocol, solve, to_expr, verify};
-use math_steps::{
-    AlternativeCard, DidacticSolution, Locale, StepCard, render_solution, render_unsupported,
-};
-use serde::Serialize;
+use math_core::ast::{Answer, Solution, Step};
+use math_core::{Confidence, MethodId, Unsupported, parse_protocol, solve, to_expr, verify};
+use math_steps::{DidacticSolution, Locale, StepCard, render_solution, render_unsupported};
 
-use crate::{GeneratedProblem, Tier};
+pub use crate::inspect_dto::{AlternativeJson, AuditOutcome, InspectionReport, StepJson};
+use crate::inspect_dto::{alt_to_json, conf_slug, failed_report, locale_slug, step_to_json};
+use crate::oracle_check::{Observed, OracleMismatch, RenderedCard, RenderedView, check_case};
+use crate::registry::{build_family, find_family};
+use crate::truth::BuiltCase;
+use crate::types::{GeneratedProblem, MeasuredComplexity, Tier};
 
 const SLOW_THRESHOLD_US: u64 = 20_000;
 
-/// Serializable single-step record for `--json` output.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
-pub struct StepJson {
-    pub index: usize,
-    pub rule_id: String,
-    pub explain_key: String,
-    pub text: String,
-    pub before: String,
-    pub after: String,
-    pub verified: bool,
-    pub confidence: &'static str,
-    pub confidence_label: String,
-}
-
-/// Serializable alternative-method record for `--json` output.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
-pub struct AlternativeJson {
-    pub method: &'static str,
-    pub method_label: String,
-    pub steps: Vec<StepJson>,
-    pub answer: String,
-}
-
-/// Complete solve + verify + render result for one generated seed.
-#[derive(Clone, Debug, Serialize)]
-pub struct InspectionReport {
-    pub locale: &'static str,
-    pub problem: GeneratedProblem,
-    pub status: &'static str,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub method: Option<&'static str>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub method_label: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub confidence: Option<&'static str>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub confidence_label: Option<String>,
-    pub verify_passed: bool,
-    pub step_count: usize,
-    pub elapsed_us: u64,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub answer: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub domain: Option<String>,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub steps: Vec<StepJson>,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub alternatives: Vec<AlternativeJson>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub error_localized: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub error_raw: Option<String>,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub interesting_flags: Vec<&'static str>,
-}
-
-impl InspectionReport {
-    /// Returns true when the run hit an internal failure (`parse_error`, `verify_failed`, `render_error`).
-    #[must_use]
-    pub fn is_hard_error(&self) -> bool {
-        matches!(
-            self.status,
-            "parse_error" | "verify_failed" | "render_error"
-        )
-    }
-}
-
-/// Parses, solves, independently verifies, and renders one `GeneratedProblem`.
+/// Reconstructs the planted [`BuiltCase`] for `problem` and runs full inspection.
 #[must_use]
 pub fn inspect_problem(problem: GeneratedProblem, locale: Locale) -> InspectionReport {
+    let built = find_family(problem.family_id)
+        .and_then(|spec| {
+            build_family(
+                spec,
+                problem.local_seed,
+                problem.scale_bps,
+                problem.var,
+                problem.seed,
+            )
+            .ok()
+        })
+        .map(|(_, b)| b);
+    match built {
+        Some(case) => inspect_case(problem, &case, locale),
+        None => failed_report(
+            problem,
+            locale,
+            "oracle_failed",
+            MeasuredComplexity::default(),
+            false,
+            None,
+            None,
+            "unknown family_id during rebuild".to_owned(),
+            vec!["oracle-failed"],
+        ),
+    }
+}
+
+/// Parses, solves, verifies, renders RU+EN, and checks `built` with the independent oracle.
+#[must_use]
+pub fn inspect_case(
+    problem: GeneratedProblem,
+    built: &BuiltCase,
+    locale: Locale,
+) -> InspectionReport {
+    audit_case(problem, built, locale).report
+}
+
+/// Like [`inspect_case`], also returning all observed `MethodId` and `RuleId` hits.
+#[must_use]
+pub fn audit_case(problem: GeneratedProblem, built: &BuiltCase, locale: Locale) -> AuditOutcome {
+    // Decide Pending strictly from Tier::T7 so a non-T7 family cannot bypass solve() by claiming Pending.
     if problem.tier == Tier::T7 {
-        return pending_report(problem, locale);
+        let oracle = check_case(built, &Observed::Pending);
+        return empty_audit(pending_report(problem, locale, oracle.err()));
     }
     let started = Instant::now();
-    let parsed = parse_protocol(&problem.protocol).and_then(|node| to_expr(&node));
-    let expr = match parsed {
+    let expr = match parse_protocol(&problem.protocol).and_then(|n| to_expr(&n)) {
         Ok(e) => e,
         Err(err) => {
             let us = started.elapsed().as_micros() as u64;
-            return failed_report(
+            let mismatch = check_case(built, &Observed::ParseError).err();
+            let cx = MeasuredComplexity {
+                elapsed_us: us,
+                ..MeasuredComplexity::default()
+            };
+            return empty_audit(failed_report(
                 problem,
                 locale,
                 "parse_error",
-                us,
+                cx,
+                false,
+                mismatch,
                 None,
                 format!("{err:?}"),
                 vec!["parse-error"],
-            );
+            ));
         }
     };
-    let opts = problem.opts.to_core_opts();
-    let solved = solve(&expr, &opts);
+    let expr_nodes = expr.node_count();
+    let solved = solve(&expr, &problem.opts.to_core_opts());
     let elapsed_us = started.elapsed().as_micros() as u64;
     match solved {
-        Ok(solution) => build_solved_report(problem, &solution, locale, elapsed_us),
-        Err(unsupported) => {
-            let localized = render_unsupported(&unsupported, locale);
-            let mut flags = vec!["unsupported"];
-            if elapsed_us >= SLOW_THRESHOLD_US {
-                flags.push("slow");
-            }
-            failed_report(
-                problem,
-                locale,
-                "unsupported",
-                elapsed_us,
-                Some(localized),
-                format!("{unsupported:?}"),
-                flags,
-            )
-        }
+        Ok(sol) => build_solved_outcome(problem, built, &sol, expr_nodes, elapsed_us, locale),
+        Err(err) => build_unsupported_outcome(problem, built, &err, expr_nodes, elapsed_us, locale),
     }
 }
 
-fn build_solved_report(
+fn empty_audit(report: InspectionReport) -> AuditOutcome {
+    AuditOutcome {
+        report,
+        methods: Vec::new(),
+        rules: BTreeSet::new(),
+    }
+}
+
+fn build_unsupported_outcome(
     problem: GeneratedProblem,
-    solution: &math_core::Solution,
-    locale: Locale,
+    built: &BuiltCase,
+    unsupported: &Unsupported,
+    expr_nodes: usize,
     elapsed_us: u64,
-) -> InspectionReport {
+    locale: Locale,
+) -> AuditOutcome {
+    let oracle = check_case(built, &Observed::Unsupported(unsupported));
+    let localized = render_unsupported(unsupported, locale);
+    let mut flags = vec![if oracle.is_ok() {
+        "expected-out-of-scope"
+    } else {
+        "unsupported"
+    }];
+    if elapsed_us >= SLOW_THRESHOLD_US {
+        flags.push("slow");
+    }
+    let cx = MeasuredComplexity {
+        expr_nodes,
+        elapsed_us,
+        ..MeasuredComplexity::default()
+    };
+    let status = if oracle.is_ok() {
+        "out_of_scope"
+    } else {
+        "oracle_failed"
+    };
+    empty_audit(failed_report(
+        problem,
+        locale,
+        status,
+        cx,
+        oracle.is_ok(),
+        oracle.err(),
+        Some(localized),
+        format!("{unsupported:?}"),
+        flags,
+    ))
+}
+
+fn build_solved_outcome(
+    problem: GeneratedProblem,
+    built: &BuiltCase,
+    solution: &Solution,
+    expr_nodes: usize,
+    elapsed_us: u64,
+    locale: Locale,
+) -> AuditOutcome {
     let verify_passed = verify(solution).passed();
-    let didactic = match render_solution(solution, locale) {
-        Ok(card) => card,
-        Err(err) => {
-            return failed_report(
+    let methods = collect_methods(solution);
+    let rules = collect_rules(solution);
+    let complexity = MeasuredComplexity {
+        expr_nodes,
+        step_count: solution.steps.len(),
+        distinct_rules: rules.len(),
+        elapsed_us,
+    };
+    let (ru, en) = match (
+        render_solution(solution, Locale::Ru),
+        render_solution(solution, Locale::En),
+    ) {
+        (Ok(ru), Ok(en)) => (ru, en),
+        (Err(err), _) | (_, Err(err)) => {
+            let report = failed_report(
                 problem,
                 locale,
                 "render_error",
-                elapsed_us,
+                complexity,
+                false,
+                None,
                 None,
                 err.to_string(),
                 vec!["render-error"],
             );
+            return AuditOutcome {
+                report,
+                methods,
+                rules,
+            };
         }
     };
-    let mut flags = Vec::new();
-    if !verify_passed {
-        flags.push("verify-failed");
+    let rendered = build_rendered_view(&ru, &en);
+    let oracle = check_case(built, &Observed::Solved { solution, rendered });
+    let card = if locale == Locale::Ru { ru } else { en };
+    let report = assemble_solved_report(problem, locale, card, verify_passed, oracle, complexity);
+    AuditOutcome {
+        report,
+        methods,
+        rules,
     }
-    if didactic.confidence == Confidence::Numeric {
-        flags.push("numeric-only");
-    }
-    if didactic.steps.len() <= 1 {
-        flags.push("few-steps");
-    }
-    if elapsed_us >= SLOW_THRESHOLD_US {
-        flags.push("slow");
-    }
-    from_didactic(problem, locale, didactic, verify_passed, elapsed_us, flags)
 }
 
-fn from_didactic(
+fn assemble_solved_report(
     problem: GeneratedProblem,
     locale: Locale,
     card: DidacticSolution,
     verify_passed: bool,
-    elapsed_us: u64,
-    interesting_flags: Vec<&'static str>,
+    oracle: Result<(), OracleMismatch>,
+    complexity: MeasuredComplexity,
 ) -> InspectionReport {
+    let oracle_passed = oracle.is_ok();
+    let mut flags = Vec::new();
+    if !verify_passed {
+        flags.push("verify-failed");
+    }
+    if !oracle_passed {
+        flags.push("oracle-failed");
+    }
+    if card.confidence == Confidence::Numeric {
+        flags.push("numeric-only");
+    }
+    if card.steps.len() <= 1 {
+        flags.push("few-steps");
+    }
+    if complexity.elapsed_us >= SLOW_THRESHOLD_US {
+        flags.push("slow");
+    }
+    let status = if !verify_passed {
+        "verify_failed"
+    } else if !oracle_passed {
+        "oracle_failed"
+    } else {
+        "ok"
+    };
     InspectionReport {
         locale: locale_slug(locale),
         problem,
-        status: if verify_passed { "ok" } else { "verify_failed" },
+        status,
         method: Some(card.method_id.as_str()),
         method_label: Some(card.method_label),
         confidence: Some(conf_slug(card.confidence)),
         confidence_label: Some(card.confidence_label),
         verify_passed,
+        oracle_passed,
+        oracle_mismatch: oracle.err(),
         step_count: card.steps.len(),
-        elapsed_us,
+        elapsed_us: complexity.elapsed_us,
+        complexity,
         answer: Some(card.answer),
         domain: (!card.domain.is_empty()).then_some(card.domain),
         steps: card.steps.iter().map(step_to_json).collect(),
         alternatives: card.alternatives.iter().map(alt_to_json).collect(),
         error_localized: None,
         error_raw: None,
-        interesting_flags,
+        interesting_flags: flags,
     }
 }
 
-fn pending_report(problem: GeneratedProblem, locale: Locale) -> InspectionReport {
+fn build_rendered_view<'a>(ru: &'a DidacticSolution, en: &'a DidacticSolution) -> RenderedView<'a> {
+    let to_card = |steps: &'a [StepCard], answer: &'a str| RenderedCard {
+        steps: steps.iter().map(|s| s.text.as_str()).collect(),
+        answer,
+    };
+    RenderedView {
+        ru: to_card(&ru.steps, &ru.answer),
+        en: to_card(&en.steps, &en.answer),
+        ru_alts: ru
+            .alternatives
+            .iter()
+            .map(|a| to_card(&a.steps, &a.answer))
+            .collect(),
+        en_alts: en
+            .alternatives
+            .iter()
+            .map(|a| to_card(&a.steps, &a.answer))
+            .collect(),
+    }
+}
+
+fn collect_methods(solution: &Solution) -> Vec<MethodId> {
+    let mut out = Vec::with_capacity(1 + solution.alternatives.len());
+    out.push(solution.method);
+    out.extend(solution.alternatives.iter().map(|a| a.method));
+    out
+}
+
+fn collect_rules(solution: &Solution) -> BTreeSet<String> {
+    let mut rules = BTreeSet::new();
+    push_step_rules(&solution.steps, &mut rules);
+    push_answer_rules(&solution.answer, &mut rules);
+    for alt in &solution.alternatives {
+        push_step_rules(&alt.steps, &mut rules);
+        push_answer_rules(&alt.answer, &mut rules);
+    }
+    rules
+}
+
+fn push_step_rules(steps: &[Step], rules: &mut BTreeSet<String>) {
+    for step in steps {
+        rules.insert(step.rule.as_str().to_owned());
+    }
+}
+
+fn push_answer_rules(answer: &Answer, rules: &mut BTreeSet<String>) {
+    if let Answer::Conditional { branches } = answer {
+        for branch in branches {
+            push_step_rules(&branch.steps, rules);
+        }
+    }
+}
+
+fn pending_report(
+    problem: GeneratedProblem,
+    locale: Locale,
+    mismatch: Option<OracleMismatch>,
+) -> InspectionReport {
     let msg = match locale {
         Locale::Ru => {
-            "Уровень T7 (100_000_000..=999_999_999) зарезервирован для Milestone 4 (ряды, матрицы, комплексные числа, ОДУ), чтобы сиды 0..=99_999_999 никогда не сдвигались."
+            "Уровень T7 (100_000_000..=999_999_999) зарезервирован для Milestone 4 (ряды, матрицы, комплексные числа, ОДУ)."
         }
         Locale::En => {
-            "Tier T7 (100_000_000..=999_999_999) is reserved for Milestone 4 (series, matrices, complex numbers, ODEs) so seeds 0..=99_999_999 never shift."
+            "Tier T7 (100_000_000..=999_999_999) is reserved for Milestone 4 (series, matrices, complex numbers, ODEs)."
         }
         _ => "Tier T7 is reserved for Milestone 4.",
     };
+    let passed = mismatch.is_none();
     failed_report(
         problem,
         locale,
-        "m4_pending",
-        0,
+        if passed {
+            "m4_pending"
+        } else {
+            "oracle_failed"
+        },
+        MeasuredComplexity::default(),
+        passed,
+        mismatch,
         Some(msg.to_owned()),
         "M4Pending".to_owned(),
         vec!["m4-pending"],
     )
-}
-
-fn failed_report(
-    problem: GeneratedProblem,
-    locale: Locale,
-    status: &'static str,
-    elapsed_us: u64,
-    error_localized: Option<String>,
-    error_raw: String,
-    interesting_flags: Vec<&'static str>,
-) -> InspectionReport {
-    InspectionReport {
-        locale: locale_slug(locale),
-        problem,
-        status,
-        method: None,
-        method_label: None,
-        confidence: None,
-        confidence_label: None,
-        verify_passed: false,
-        step_count: 0,
-        elapsed_us,
-        answer: None,
-        domain: None,
-        steps: Vec::new(),
-        alternatives: Vec::new(),
-        error_localized,
-        error_raw: Some(error_raw),
-        interesting_flags,
-    }
-}
-
-fn step_to_json(step: &StepCard) -> StepJson {
-    StepJson {
-        index: step.index,
-        rule_id: step.rule_id.clone(),
-        explain_key: step.explain_key.clone(),
-        text: step.text.clone(),
-        before: step.before.clone(),
-        after: step.after.clone(),
-        verified: step.verified,
-        confidence: conf_slug(step.confidence),
-        confidence_label: step.confidence_label.clone(),
-    }
-}
-
-fn alt_to_json(alt: &AlternativeCard) -> AlternativeJson {
-    AlternativeJson {
-        method: alt.method_id.as_str(),
-        method_label: alt.method_label.clone(),
-        steps: alt.steps.iter().map(step_to_json).collect(),
-        answer: alt.answer.clone(),
-    }
-}
-
-fn conf_slug(c: Confidence) -> &'static str {
-    match c {
-        Confidence::Proved => "proved",
-        Confidence::Numeric => "numeric",
-        _ => "unknown",
-    }
-}
-
-fn locale_slug(locale: Locale) -> &'static str {
-    match locale {
-        Locale::Ru => "ru",
-        Locale::En => "en",
-        _ => "unknown",
-    }
 }

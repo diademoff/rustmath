@@ -1,82 +1,68 @@
-//! Determinism, monotonicity, invariant, and 1,000-seed sweep tests for `seedgen`.
+//! Determinism, monotonicity, planted-truth oracle, FD drift, and coverage tests for `seedgen`.
 
 #![forbid(unsafe_code)]
 
-use std::collections::BTreeMap;
-
-use math_core::{Answer, parse_protocol, solve, to_expr, verify};
-use math_steps::{Locale, render_solution, render_unsupported};
-use seedgen::inspect::inspect_problem;
+use math_core::ast::Expr;
+use math_core::{parse_protocol, to_expr};
+use math_steps::Locale;
+use seedgen::coverage::{run_coverage, scale_for_sample};
+use seedgen::inspect::inspect_case;
+use seedgen::known_gaps::match_known_gap;
+use seedgen::oracle_check::MismatchCode;
+use seedgen::oracle_eval::{approx_eq, eval};
+use seedgen::registry::{FamilySpec, GenCtx, all_families, build_family, default_scale_bps};
 use seedgen::rng::sample_log_uniform;
-use seedgen::{Tier, Topic, difficulty_score, generate, generate_for_topic, sweep_seeds};
+use seedgen::{
+    BuiltCase, ExpectedOutcome, LADDER_VERSION, PlantedTruth, Tier, Topic, difficulty_score,
+    families_in_tier, generate, generate_case, generate_for_family, generate_for_topic,
+    progress_bps, route_family, routing_digest, sweep_seeds,
+};
+
+type TestResult = Result<(), String>;
 
 #[test]
-fn golden_seed_pins_and_replayability() {
-    let pins: &[(u64, Tier, Topic, &str, &str)] = &[
-        (0, Tier::T0, Topic::Arithmetic, "arith_add_basic", "{2+3}"),
-        (7, Tier::T0, Topic::Arithmetic, "arith_sub", "{1-4}"),
-        (150, Tier::T1, Topic::Linear, "linear_one_step", "{x-6=3}"),
-        (
-            3_500,
-            Tier::T2,
-            Topic::Quadratic,
-            "quad_monic_int",
-            "{x^2+2*x-8=0}",
-        ),
-        (
-            42_000,
-            Tier::T3,
-            Topic::Polynomials,
-            "rational_simplify",
-            "{frac({x^2-x-2},{x^2+4*x+3})}",
-        ),
-        (
-            420_000,
-            Tier::T4,
-            Topic::Inequalities,
-            "ineq_rational_zero",
-            "{frac({x+1},{x+4})<0}",
-        ),
-        (
-            3_141_592,
-            Tier::T5,
-            Topic::Derivatives,
-            "deriv_poly",
-            "{derivation_diff({x},{2*x^3+2*x^2-2*x+2})}",
-        ),
-        (
-            25_000_000,
-            Tier::T6,
-            Topic::Integrals,
-            "int_usub_exp",
-            "{integral({2*x*\\e^(x^2+2)})}",
-        ),
-        (
-            1_500_000_000,
-            Tier::T8,
-            Topic::Stress,
-            "stress_iterated_double",
-            "{integral_def({1},{5},{integral_def({1},{5},{5*x^2+5*y+3*x*y})})}",
-        ),
-    ];
-    for &(seed, tier, topic, subfamily, protocol) in pins {
+fn seed_zero_is_pinned_and_replay_triple_is_exact() -> TestResult {
+    let p0 = generate(0);
+    assert_eq!(p0.ladder_version, LADDER_VERSION);
+    assert_eq!(p0.seed, Some(0));
+    assert_eq!(p0.tier, Tier::T0);
+    assert_eq!(p0.difficulty_score, 0);
+    assert_eq!(p0.family_id, "m1_arith_basic");
+    assert_eq!(p0.local_seed, 0);
+    assert_eq!(p0.scale_bps, 0);
+    assert_eq!(p0.protocol, "{2+3}");
+
+    for seed in [
+        0,
+        7,
+        150,
+        3_500,
+        42_000,
+        420_000,
+        3_141_592,
+        25_000_000,
+        1_500_000_000,
+    ] {
         let p = generate(seed);
-        assert_eq!(p.seed, seed);
-        assert_eq!(p.tier, tier);
-        assert_eq!(p.topic, topic);
-        assert_eq!(p.subfamily, subfamily);
-        assert_eq!(p.protocol, protocol);
         assert_eq!(p, generate(seed));
+        let (replayed, _) =
+            generate_for_family(p.family_id, p.local_seed, Some(p.scale_bps), p.var)?;
+        assert_eq!(replayed.protocol, p.protocol);
+        assert_eq!(replayed.opts, p.opts);
+        assert_eq!(replayed.expected, p.expected);
     }
+    Ok(())
 }
 
 #[test]
-fn tier_bounds_and_difficulty_monotonicity_invariants() {
+fn tier_bounds_progress_and_difficulty_are_monotonic_across_u64() {
     for tier in Tier::ALL {
         assert_eq!(Tier::from_seed(tier.start()), tier);
         assert_eq!(Tier::from_seed(tier.sample_end()), tier);
-        assert!(tier.start() < tier.sample_end());
+        assert_eq!(progress_bps(tier, tier.start()), 0);
+        assert_eq!(progress_bps(tier, tier.sample_end()), 10_000);
     }
+    assert!(route_family(Tier::T0, 0, &[]).is_none());
     let probes = [
         0,
         1,
@@ -112,10 +98,7 @@ fn tier_bounds_and_difficulty_monotonicity_invariants() {
     let mut prev = 0u8;
     for seed in probes {
         let score = difficulty_score(seed);
-        assert!(
-            score >= prev && score <= 100,
-            "non-monotonic score at {seed}"
-        );
+        assert!(score >= prev && score <= 100, "non-monotonic at {seed}");
         prev = score;
     }
     assert_eq!(difficulty_score(0), 0);
@@ -124,162 +107,215 @@ fn tier_bounds_and_difficulty_monotonicity_invariants() {
 }
 
 #[test]
-fn t7_returns_clean_m4_pending_placeholder() {
-    for seed in [100_000_000, 123_456_789, 999_999_999] {
-        let problem = generate(seed);
-        assert_eq!(problem.tier, Tier::T7);
-        assert_eq!(problem.topic, Topic::M4Pending);
-        assert_eq!(problem.notes, Some("m4-pending"));
-        let ru = inspect_problem(problem.clone(), Locale::Ru);
-        let en = inspect_problem(problem, Locale::En);
-        assert_eq!(ru.status, "m4_pending");
-        assert_eq!(en.status, "m4_pending");
-        assert_eq!(ru.locale, "ru");
-        assert_eq!(en.locale, "en");
-        assert!(ru.error_localized.is_some() && en.error_localized.is_some());
+fn adding_dummy_family_never_changes_existing_family_coordinates() -> TestResult {
+    fn dummy_build(_ctx: &mut GenCtx) -> BuiltCase {
+        BuiltCase {
+            protocol: "{1+1}".to_owned(),
+            opts: Default::default(),
+            expected: ExpectedOutcome::Pending,
+            truth: PlantedTruth::StructuralOnly,
+            var: None,
+            notes: None,
+        }
     }
+    static DUMMY: FamilySpec = FamilySpec {
+        id: "zzz_dummy_extensibility_probe",
+        tier: Tier::T0,
+        topic: Topic::Arithmetic,
+        difficulty_weight: 999,
+        expected_methods: &[],
+        tags: &[],
+        allowed_vars: &[],
+        build: dummy_build,
+    };
+
+    let mut before = Vec::new();
+    for &f in all_families() {
+        let (p, _) = build_family(f, 7, 4_200, None, None)?;
+        before.push((f.id, p.protocol, p.opts, p.expected));
+    }
+    let mut expanded = families_in_tier(Tier::T0);
+    expanded.push(&DUMMY);
+    assert!(route_family(Tier::T0, 99, &expanded).is_some());
+    for (id, proto, opts, exp) in before {
+        let (p, _) = generate_for_family(id, 7, Some(4_200), None)?;
+        assert_eq!((p.protocol, p.opts, p.expected), (proto, opts, exp));
+    }
+    Ok(())
 }
 
 #[test]
-fn log_uniform_sampler_enforces_tier_and_rejects_disjoint_bounds() {
+fn non_t7_claiming_pending_is_rejected_by_oracle() {
+    let (problem, mut built) = generate_case(0);
+    assert_eq!(problem.tier, Tier::T0);
+    built.expected = ExpectedOutcome::Pending;
+    built.truth = PlantedTruth::StructuralOnly;
+    let rep = inspect_case(problem, &built, Locale::En);
+    assert!(rep.is_hard_error() && !rep.oracle_passed);
+    assert_eq!(
+        rep.oracle_mismatch.map(|m| m.code),
+        Some(MismatchCode::OutcomeKind)
+    );
+}
+
+#[test]
+fn every_family_passes_shape_pending_iff_t7_and_var_axis() -> TestResult {
+    for &spec in all_families() {
+        for k in 0..5usize {
+            let scale = scale_for_sample(k, 5);
+            let (problem, built) = build_family(spec, k as u64, scale, None, None)?;
+            assert_eq!(
+                spec.tier == Tier::T7,
+                built.expected == ExpectedOutcome::Pending,
+                "Pending iff T7 violated in {}",
+                spec.id
+            );
+            assert_eq!(
+                built.truth.shape_error(built.expected),
+                None,
+                "malformed plant in {} seed {k}",
+                spec.id
+            );
+            let gap = match_known_gap(&problem, &built);
+            let report = inspect_case(problem, &built, Locale::En);
+            let ok = !report.is_hard_error() && report.oracle_passed;
+            assert_eq!(
+                ok,
+                gap.is_none(),
+                "family {} seed {k} gap={:?}: status={} mismatch={:?} proto={}",
+                spec.id,
+                gap.map(|g| g.id),
+                report.status,
+                report.oracle_mismatch,
+                report.problem.protocol
+            );
+        }
+        for &var in spec.allowed_vars {
+            for seed in 0..3u64 {
+                let (problem, built) = build_family(
+                    spec,
+                    seed,
+                    scale_for_sample(seed as usize, 3),
+                    Some(var),
+                    None,
+                )?;
+                let gap = match_known_gap(&problem, &built);
+                let report = inspect_case(problem, &built, Locale::Ru);
+                let ok = !report.is_hard_error() && report.oracle_passed;
+                assert_eq!(
+                    ok,
+                    gap.is_none(),
+                    "family {} var {var} seed {seed} gap={:?}: mismatch={:?} proto={}",
+                    spec.id,
+                    gap.map(|g| g.id),
+                    report.oracle_mismatch,
+                    report.problem.protocol
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn fd_planted_bodies_match_parsed_protocol_bodies() -> TestResult {
+    for &spec in all_families() {
+        if spec.tier == Tier::T7 {
+            continue;
+        }
+        for k in 0..8u64 {
+            let (problem, built) = build_family(spec, k, default_scale_bps(k * 25), None, None)?;
+            let (planted, points) = match &built.truth {
+                PlantedTruth::DerivFiniteDiff1 { body, points } => (body, points),
+                PlantedTruth::AntiderivFiniteDiff { integrand, points } => (integrand, points),
+                _ => continue,
+            };
+            let node = parse_protocol(&problem.protocol).map_err(|e| format!("{e:?}"))?;
+            let parsed = to_expr(&node).map_err(|e| format!("{e:?}"))?;
+            let inner = match &parsed {
+                Expr::Deriv { body, .. } | Expr::Integral { body, .. } => body.as_ref(),
+                other => {
+                    return Err(format!(
+                        "unexpected FD protocol AST in {}: {other:?}",
+                        spec.id
+                    ));
+                }
+            };
+            let var = built.var.unwrap_or("x");
+            let mut matched = 0usize;
+            for &pt in points {
+                let env = [(var, pt)];
+                if let Ok(want) = eval(planted, &env) {
+                    let got = eval(inner, &env)
+                        .map_err(|e| format!("drift eval error in {} at {pt}: {e:?}", spec.id))?;
+                    assert!(
+                        approx_eq(got, want, 1e-9),
+                        "FD drift in {} at {pt}: parsed={got}, planted={want}",
+                        spec.id
+                    );
+                    matched += 1;
+                }
+            }
+            assert!(matched >= 6, "too few FD drift points in {}", spec.id);
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn t7_pending_log_uniform_topic_and_digest_invariants() -> TestResult {
+    for seed in [100_000_000, 123_456_789, 999_999_999] {
+        let (problem, built) = generate_case(seed);
+        assert_eq!(problem.tier, Tier::T7);
+        assert_eq!(problem.topic, Topic::M4Pending);
+        let ru = inspect_case(problem.clone(), &built, Locale::Ru);
+        let en = inspect_case(problem, &built, Locale::En);
+        assert_eq!(ru.status, "m4_pending");
+        assert_eq!(en.status, "m4_pending");
+        assert!(ru.oracle_passed && en.oracle_passed && !ru.is_hard_error());
+    }
     for entropy in 1..=64u64 {
         let s = sample_log_uniform(Some(Tier::T6), None, None, entropy);
         assert!(matches!(s, Ok(v) if Tier::from_seed(v) == Tier::T6));
         let r = sample_log_uniform(None, Some(100), Some(9_999), entropy);
         assert!(matches!(r, Ok(v) if (100..=9_999).contains(&v)));
-        let any = sample_log_uniform(None, None, None, entropy);
-        assert!(matches!(any, Ok(v) if Tier::from_seed(v) != Tier::T7 && v <= i32::MAX as u64));
     }
     assert!(sample_log_uniform(Some(Tier::T0), Some(500), Some(600), 1).is_err());
-    assert!(sample_log_uniform(None, Some(200), Some(100), 1).is_err());
-}
-
-#[test]
-fn pinned_methods_use_canonical_snake_case_slugs() {
-    let cases = [
-        (0, "arithmetic_standard"),
-        (150, "linear_standard"),
-        (3_500, "quadratic_factoring"),
-        (3_141_592, "deriv_standard"),
-        (25_000_000, "integral_substitution"),
-        (1_500_000_000, "integral_definite"),
-    ];
-    for (seed, expected_method) in cases {
-        let report = inspect_problem(generate(seed), Locale::En);
-        assert_eq!(
-            report.status, "ok",
-            "seed {seed} failed: {:?}",
-            report.error_raw
-        );
-        assert!(report.verify_passed);
-        assert_eq!(report.method, Some(expected_method));
-        assert!(!report.steps.is_empty());
-        assert!(report.steps.iter().all(|s| !s.explain_key.is_empty()));
-    }
-}
-
-#[test]
-fn topic_focused_is_canonical_replayable_and_metadata_consistent() {
-    let sweep = sweep_seeds(16, false);
-    assert_eq!(sweep.len(), 16);
-    assert!(sweep.windows(2).all(|w| w[0] <= w[1]));
 
     for &slug in Topic::active_slugs() {
-        let topic = Topic::from_name(slug);
-        assert!(topic.is_some(), "missing topic slug {slug}");
-        let Some(topic) = topic else { continue };
-        for local_seed in [0u64, 5, 25, 100] {
-            let p = generate_for_topic(topic, local_seed);
-            assert_eq!(p.topic, topic);
-            assert_eq!(Tier::from_seed(p.seed), p.tier);
-            assert_eq!(p.difficulty_score, difficulty_score(p.seed));
-            assert_eq!(generate(p.seed), p, "topic seed must replay identically");
-            let parsed = parse_protocol(&p.protocol).and_then(|n| to_expr(&n));
-            assert!(
-                parsed.is_ok(),
-                "topic {slug} invalid protocol: {}",
-                p.protocol
-            );
-        }
+        let topic = Topic::from_name(slug).ok_or_else(|| format!("missing topic {slug}"))?;
+        let p = generate_for_topic(topic, 3)?;
+        assert_eq!(p.topic, topic);
     }
-}
-
-fn check_note_alignment(seed: u64, note: Option<&'static str>, answer: &Answer) {
-    match note {
-        Some("diverges") => assert!(
-            matches!(answer, Answer::Diverges { .. }),
-            "seed {seed} tagged diverges but answered {answer:?}"
-        ),
-        Some("identity") => assert!(
-            matches!(answer, Answer::Identity(_)),
-            "seed {seed} tagged identity but answered {answer:?}"
-        ),
-        Some("no-solution") => assert!(
-            matches!(answer, Answer::NoSolution { .. }),
-            "seed {seed} tagged no-solution but answered {answer:?}"
-        ),
-        _ => {}
-    }
-}
-
-fn verify_one_seed(seed: u64, solved_per_tier: &mut BTreeMap<Tier, usize>) {
-    let problem = generate(seed);
-    let parsed = parse_protocol(&problem.protocol).and_then(|n| to_expr(&n));
-    assert!(
-        parsed.is_ok(),
-        "seed {seed} ({}) invalid protocol: {:?} for {}",
-        problem.subfamily,
-        parsed.err(),
-        problem.protocol
-    );
-    let Ok(expr) = parsed else { return };
-    match solve(&expr, &problem.opts.to_core_opts()) {
-        Ok(solution) => {
-            let report = verify(&solution);
-            assert!(
-                report.passed(),
-                "seed {seed} ({}) failed verify: {:?} for {}",
-                problem.subfamily,
-                report,
-                problem.protocol
-            );
-            check_note_alignment(seed, problem.notes, &solution.answer);
-            assert!(render_solution(&solution, Locale::Ru).is_ok());
-            assert!(render_solution(&solution, Locale::En).is_ok());
-            *solved_per_tier.entry(problem.tier).or_insert(0) += 1;
-        }
-        Err(unsupported) => {
-            let ru = render_unsupported(&unsupported, Locale::Ru);
-            let en = render_unsupported(&unsupported, Locale::En);
-            assert!(!ru.is_empty() && !en.is_empty());
-        }
-    }
+    // Two independent generation passes agree bit-for-bit; digest is sensitive to seed slices.
+    // (The hardcoded 10,000-seed digest pin lands at the end of Stage 3 once all ~75 families exist.)
+    let seeds = sweep_seeds(64, false);
+    assert_eq!(seeds.len(), 64);
+    assert!(seeds.windows(2).all(|w| w[0] <= w[1]));
+    let pass_a: Vec<_> = seeds.iter().copied().map(generate).collect();
+    let pass_b: Vec<_> = seeds.iter().copied().map(generate).collect();
+    assert_eq!(pass_a, pass_b);
+    assert_ne!(routing_digest(&seeds), routing_digest(&seeds[1..]));
+    Ok(())
 }
 
 #[test]
-fn thousand_seed_sweep_meets_per_tier_verification_floors() {
-    let mut solved_per_tier = BTreeMap::new();
-    for &tier in Tier::active_tiers() {
-        let start = tier.start();
-        let span = tier.sample_end() - start;
-        for k in 0..125u64 {
-            let seed = start + (span.saturating_mul(k)) / 124;
-            verify_one_seed(seed, &mut solved_per_tier);
-        }
-    }
-    let total: usize = solved_per_tier.values().sum();
-    for &tier in Tier::active_tiers() {
-        let got = solved_per_tier.get(&tier).copied().unwrap_or(0);
-        let floor = match tier {
-            Tier::T0 | Tier::T1 | Tier::T2 | Tier::T3 | Tier::T4 | Tier::T5 | Tier::T8 => 125,
-            Tier::T6 => 115,
-            Tier::T7 => 0,
-        };
-        assert!(
-            got >= floor,
-            "tier {} solved {got}/125 (floor {floor})",
-            tier.code()
-        );
-    }
-    assert!(total >= 980, "expected >= 980/1000 solved, got {total}");
+fn stage2_coverage_audit_16_samples_passes() {
+    let report = run_coverage(16, 50);
+    assert!(
+        report.passed,
+        "coverage failed:\n  hard_err={} oracle_fail={} var_fail={}\n  unexp_pass={:?} stale_gaps={:?}\n  missing_methods={:?} stale_m={:?} exp_m={:?}\n  unlisted_rules={:?} stale_rules={:?}\n  div={:?} lat={:?}",
+        report.hard_errors,
+        report.oracle_failures,
+        report.var_axis_failures,
+        report.xfail_unexpected_passes,
+        report.xfail_stale_gaps,
+        report.methods_missing,
+        report.methods_stale_allowlist,
+        report.expected_method_violations,
+        report.rules_unlisted_zero_hit,
+        report.rules_stale_allowlist,
+        report.diversity_violations,
+        report.latency_violations,
+    );
 }

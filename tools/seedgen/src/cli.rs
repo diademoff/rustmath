@@ -1,39 +1,10 @@
-//! Zero-dependency CLI argument parser and usage text for `seedgen`.
+//! Zero-dependency CLI argument parser for `seedgen`.
 
 use math_steps::Locale;
-use seedgen::{MAX_BATCH_SIZE, Tier, Topic};
+use seedgen::{MAX_BATCH_SIZE, Tag, Tier, Topic};
 
-#[derive(Debug)]
-pub enum Mode {
-    Single(u64),
-    Random {
-        tier: Option<Tier>,
-        min: Option<u64>,
-        max: Option<u64>,
-    },
-    Range {
-        start: u64,
-        end: u64,
-        step: u64,
-    },
-    Sweep(usize),
-    TopicFocused {
-        topic: Topic,
-        seed: u64,
-    },
-    Help,
-}
-
-#[derive(Debug)]
-pub struct CliConfig {
-    pub mode: Mode,
-    pub locale: Locale,
-    pub all_methods: bool,
-    pub only_gen: bool,
-    pub summary: bool,
-    pub only_interesting: bool,
-    pub json: bool,
-}
+use crate::cli_types::default_help;
+pub use crate::cli_types::{CliConfig, Mode, print_help};
 
 #[derive(Default)]
 struct RawArgs {
@@ -42,16 +13,28 @@ struct RawArgs {
     tier: Option<Tier>,
     min: Option<u64>,
     max: Option<u64>,
+    count: Option<usize>,
+    rng_seed: Option<u64>,
     range: Option<(u64, u64)>,
     step: u64,
     sweep: Option<usize>,
     topic: Option<Topic>,
-    topic_seed: Option<u64>,
+    family: Option<String>,
+    tag: Option<Tag>,
+    seed: Option<u64>,
+    scale: Option<u32>,
+    var: Option<String>,
+    list_families: bool,
+    coverage: bool,
+    samples: Option<usize>,
+    diversity: Option<usize>,
+    export_corpus: bool,
     locale: Option<Locale>,
     all_methods: bool,
     only_gen: bool,
     summary: bool,
     only_interesting: bool,
+    shrink: bool,
     json: bool,
     help: bool,
 }
@@ -80,6 +63,7 @@ pub fn parse_args(args: &[String]) -> Result<CliConfig, String> {
         only_gen: raw.only_gen,
         summary: raw.summary,
         only_interesting: raw.only_interesting,
+        shrink: raw.shrink,
         json: raw.json,
     })
 }
@@ -87,45 +71,29 @@ pub fn parse_args(args: &[String]) -> Result<CliConfig, String> {
 fn consume_arg(args: &[String], i: usize, raw: &mut RawArgs) -> Result<usize, String> {
     let arg = args[i].as_str();
     match arg {
-        "-h" | "--help" => {
-            raw.help = true;
-            Ok(i + 1)
-        }
-        "--random" => {
-            raw.random = true;
-            Ok(i + 1)
-        }
-        "--all-methods" => {
-            raw.all_methods = true;
-            Ok(i + 1)
-        }
-        "--only-gen" => {
-            raw.only_gen = true;
-            Ok(i + 1)
-        }
-        "--summary" => {
-            raw.summary = true;
-            Ok(i + 1)
-        }
-        "--only-interesting" => {
-            raw.only_interesting = true;
-            Ok(i + 1)
-        }
-        "--json" => {
-            raw.json = true;
-            Ok(i + 1)
-        }
-        "--lang" | "--tier" | "--min" | "--max" | "--range" | "--step" | "--sweep" | "--topic"
-        | "--seed" => consume_valued_flag(args, i, arg, raw),
-        s if s.starts_with('-') => Err(format!("unknown flag '{s}'")),
+        "-h" | "--help" => raw.help = true,
+        "--random" => raw.random = true,
+        "--list-families" => raw.list_families = true,
+        "--coverage" => raw.coverage = true,
+        "--export-corpus" => raw.export_corpus = true,
+        "--all-methods" => raw.all_methods = true,
+        "--only-gen" => raw.only_gen = true,
+        "--summary" => raw.summary = true,
+        "--only-interesting" => raw.only_interesting = true,
+        "--shrink" => raw.shrink = true,
+        "--json" => raw.json = true,
+        "--lang" | "--tier" | "--min" | "--max" | "--count" | "--rng-seed" | "--range"
+        | "--step" | "--sweep" | "--topic" | "--family" | "--tag" | "--seed" | "--scale"
+        | "--var" | "--samples" | "--diversity" => return consume_valued_flag(args, i, arg, raw),
+        s if s.starts_with('-') => return Err(format!("unknown flag '{s}'")),
         s => {
             if raw.positional.is_some() {
                 return Err(format!("unexpected extra argument '{s}'"));
             }
             raw.positional = Some(parse_u64(s, "SEED")?);
-            Ok(i + 1)
         }
     }
+    Ok(i + 1)
 }
 
 fn consume_valued_flag(
@@ -142,6 +110,8 @@ fn consume_valued_flag(
         }
         "--min" => raw.min = Some(parse_u64(val, "--min")?),
         "--max" => raw.max = Some(parse_u64(val, "--max")?),
+        "--count" => raw.count = Some(parse_bounded(val, "--count", 1, MAX_BATCH_SIZE)?),
+        "--rng-seed" => raw.rng_seed = Some(parse_u64(val, "--rng-seed")?),
         "--range" => raw.range = Some(parse_range(val)?),
         "--step" => {
             let step = parse_u64(val, "--step")?;
@@ -150,37 +120,67 @@ fn consume_valued_flag(
             }
             raw.step = step;
         }
-        "--sweep" => {
-            let n = parse_u64(val, "--sweep")? as usize;
-            if !(1..=MAX_BATCH_SIZE).contains(&n) {
-                return Err(format!("--sweep must be in 1..={MAX_BATCH_SIZE}"));
-            }
-            raw.sweep = Some(n);
-        }
+        "--sweep" => raw.sweep = Some(parse_bounded(val, "--sweep", 1, MAX_BATCH_SIZE)?),
         "--topic" => {
             raw.topic =
                 Some(Topic::from_name(val).ok_or_else(|| format!("unknown topic '{val}'"))?);
         }
-        "--seed" => raw.topic_seed = Some(parse_u64(val, "--seed")?),
+        "--family" => raw.family = Some(val.to_owned()),
+        "--tag" => {
+            raw.tag = Some(Tag::from_name(val).ok_or_else(|| format!("unknown tag '{val}'"))?);
+        }
+        "--seed" => raw.seed = Some(parse_u64(val, "--seed")?),
+        "--scale" => raw.scale = Some(parse_bounded(val, "--scale", 0, 10_000)? as u32),
+        "--var" => raw.var = Some(val.to_owned()),
+        "--samples" => raw.samples = Some(parse_bounded(val, "--samples", 1, 200)?),
+        "--diversity" => raw.diversity = Some(parse_bounded(val, "--diversity", 1, 1_000)?),
         _ => return Err(format!("unknown flag '{flag}'")),
     }
     Ok(i + 2)
 }
 
 fn resolve_mode(raw: &RawArgs) -> Result<Mode, String> {
-    let mode_count = usize::from(raw.topic.is_some())
+    if raw.list_families {
+        return Ok(Mode::ListFamilies {
+            tier: raw.tier,
+            topic: raw.topic,
+            tag: raw.tag,
+        });
+    }
+    if raw.coverage {
+        return Ok(Mode::Coverage {
+            samples: raw.samples.unwrap_or(16),
+            diversity: raw.diversity.unwrap_or(50),
+        });
+    }
+    if raw.export_corpus {
+        return Ok(Mode::ExportCorpus {
+            samples: raw.samples.unwrap_or(3),
+            tier: raw.tier,
+            topic: raw.topic,
+            family: raw.family.clone(),
+        });
+    }
+    resolve_generation_mode(raw)
+}
+
+fn resolve_generation_mode(raw: &RawArgs) -> Result<Mode, String> {
+    let focused = raw.family.is_some() || raw.tag.is_some() || raw.topic.is_some();
+    let mode_count = usize::from(raw.family.is_some())
+        + usize::from(raw.tag.is_some())
+        + usize::from(raw.topic.is_some())
         + usize::from(raw.range.is_some())
         + usize::from(raw.sweep.is_some())
         + usize::from(raw.random)
-        + usize::from(raw.positional.is_some() && raw.topic.is_none());
+        + usize::from(raw.positional.is_some() && !focused);
     if mode_count > 1 {
         return Err(
-            "specify only one of <SEED>, --random, --range, --sweep, or --topic".to_owned(),
+            "specify only one of <SEED>, --family, --tag, --topic, --random, --range, or --sweep"
+                .to_owned(),
         );
     }
-    if let Some(topic) = raw.topic {
-        let seed = raw.topic_seed.or(raw.positional).unwrap_or(0);
-        return Ok(Mode::TopicFocused { topic, seed });
+    if let Some(mode) = resolve_focused_mode(raw) {
+        return Ok(mode);
     }
     if let Some((start, end)) = raw.range {
         let count = (end - start) / raw.step + 1;
@@ -203,24 +203,67 @@ fn resolve_mode(raw: &RawArgs) -> Result<Mode, String> {
             tier: raw.tier,
             min: raw.min,
             max: raw.max,
+            count: raw.count.unwrap_or(1),
+            rng_seed: raw.rng_seed,
         });
     }
-    if let Some(seed) = raw.positional.or(raw.topic_seed) {
-        return Ok(Mode::Single(seed));
+    raw.positional
+        .or(raw.seed)
+        .map(|seed| Mode::Single {
+            seed,
+            var: raw.var.clone(),
+        })
+        .ok_or_else(|| {
+            "expected <SEED>, --family, --tag, --topic, --random, --range, --sweep, --list-families, --coverage, or --export-corpus".to_owned()
+        })
+}
+
+fn resolve_focused_mode(raw: &RawArgs) -> Option<Mode> {
+    let seed = raw.seed.or(raw.positional).unwrap_or(0);
+    if let Some(id) = &raw.family {
+        return Some(Mode::Family {
+            id: id.clone(),
+            seed,
+            scale: raw.scale,
+            var: raw.var.clone(),
+        });
     }
-    Err("expected <SEED>, --random, --range A..B, --sweep N, or --topic <name>".to_owned())
+    if let Some(tag) = raw.tag {
+        return Some(Mode::Tag {
+            tag,
+            seed,
+            var: raw.var.clone(),
+        });
+    }
+    raw.topic.map(|topic| Mode::TopicFocused {
+        topic,
+        seed,
+        var: raw.var.clone(),
+    })
 }
 
 fn validate_flags(raw: &RawArgs, mode: &Mode) -> Result<(), String> {
+    let allows_tier = matches!(
+        mode,
+        Mode::Random { .. } | Mode::ListFamilies { .. } | Mode::ExportCorpus { .. }
+    );
+    if !allows_tier && raw.tier.is_some() {
+        return Err(
+            "--tier is only valid with --random, --list-families, or --export-corpus".to_owned(),
+        );
+    }
     if !matches!(mode, Mode::Random { .. })
-        && (raw.tier.is_some() || raw.min.is_some() || raw.max.is_some())
+        && (raw.min.is_some() || raw.max.is_some() || raw.count.is_some() || raw.rng_seed.is_some())
     {
-        return Err("--tier, --min, and --max are only valid with --random".to_owned());
+        return Err(
+            "--min, --max, --count, and --rng-seed are only valid with --random".to_owned(),
+        );
     }
     if raw.only_gen && raw.only_interesting {
-        return Err(
-            "--only-interesting requires solving (cannot be combined with --only-gen)".to_owned(),
-        );
+        return Err("--only-interesting cannot be combined with --only-gen".to_owned());
+    }
+    if raw.shrink && !matches!(mode, Mode::Single { .. } | Mode::Family { .. }) {
+        return Err("--shrink is only valid with <SEED> or --family <ID>".to_owned());
     }
     Ok(())
 }
@@ -235,6 +278,14 @@ fn parse_u64(text: &str, label: &str) -> Result<u64, String> {
     text.replace('_', "")
         .parse::<u64>()
         .map_err(|_| format!("invalid integer for {label}: '{text}'"))
+}
+
+fn parse_bounded(text: &str, label: &str, lo: usize, hi: usize) -> Result<usize, String> {
+    let val = parse_u64(text, label)? as usize;
+    if !(lo..=hi).contains(&val) {
+        return Err(format!("{label} must be in {lo}..={hi}"));
+    }
+    Ok(val)
 }
 
 fn parse_locale(text: &str) -> Result<Locale, String> {
@@ -257,52 +308,4 @@ fn parse_range(text: &str) -> Result<(u64, u64), String> {
         return Err(format!("--range start ({lo}) must be <= end ({hi})"));
     }
     Ok((lo, hi))
-}
-
-fn default_help() -> CliConfig {
-    CliConfig {
-        mode: Mode::Help,
-        locale: Locale::Ru,
-        all_methods: false,
-        only_gen: false,
-        summary: false,
-        only_interesting: false,
-        json: false,
-    }
-}
-
-pub fn print_help() {
-    println!(
-        "seedgen — deterministic logarithmic (0..=i32::MAX) difficulty-ladder QA tool\n\n\
-USAGE:\n\
-  seedgen <SEED> [OPTIONS]\n\
-  seedgen --random [--tier T0..T8] [--min N] [--max M] [OPTIONS]\n\
-  seedgen --range A..B [--step K] [OPTIONS]   (max {MAX_BATCH_SIZE} seeds)\n\
-  seedgen --sweep N [OPTIONS]                 (N in 1..={MAX_BATCH_SIZE})\n\
-  seedgen --topic <NAME> [--seed N] [OPTIONS]\n\n\
-OPTIONS:\n\
-  --lang ru|en         Step language (default: ru)\n\
-  --all-methods        Render every verified alternative method\n\
-  --only-gen           Print generated protocol and metadata without solving\n\
-  --summary            Compact tabular output\n\
-  --only-interesting   Keep only verify failures, unsupported, numeric, <=1 step, or slow cases\n\
-  --json               Emit structured JSON (object for single seed, array for range/sweep)\n\
-  -h, --help           Show this help\n\n\
-EXIT CODES:\n\
-  0  All inspected seeds parsed, verified, and rendered cleanly\n\
-  1  At least one seed hit parse_error, verify_failed, or render_error\n\
-  2  Invalid CLI arguments\n\n\
-TIERS (digit count = tier):\n\
-  T0: 0..99              M1 arithmetic & fractions\n\
-  T1: 100..999           M1 linear equations\n\
-  T2: 1_000..9_999       M1 quadratics\n\
-  T3: 10_000..99_999     M2 polynomials & algebra equations\n\
-  T4: 100_000..999_999   M2 inequalities, parametric & systems\n\
-  T5: 1M..9_999_999      M3 trig, derivatives & limits\n\
-  T6: 10M..99_999_999    M3 integrals & area under curves\n\
-  T7: 100M..999_999_999  M4 placeholder (reserved)\n\
-  T8: 1B..i32::MAX (u64) Stress compositions\n\n\
-TOPICS: {}",
-        Topic::active_slugs().join(", ")
-    );
 }

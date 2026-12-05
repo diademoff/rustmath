@@ -1,109 +1,267 @@
-//! Deterministic logarithmic difficulty-ladder problem generator for RustMath.
+//! Deterministic logarithmic difficulty-ladder problem generator and independent QA core.
 //!
-//! Maps any `seed: u64` (`0..=i32::MAX` primary power-of-10 ladder, seamlessly
-//! extended for `u64 > i32::MAX`) to a valid keyboard-protocol problem whose
-//! complexity increases smoothly with `seed`.
+//! Routes any `seed: u64` (`0..=i32::MAX` primary power-of-10 ladder, seamlessly extended
+//! up to `u64::MAX`) via pure integer arithmetic to a parameterized family with planted
+//! mathematical ground truth verified independently of `math_core::verify`.
 
 #![forbid(unsafe_code)]
 
+pub mod coverage;
+pub mod coverage_dto;
+pub mod export;
+pub mod families;
 pub mod fmt_expr;
-pub mod gen_m1;
-pub mod gen_m2;
-pub mod gen_m2_t4;
-pub mod gen_m3;
-pub mod gen_m3_t6;
-pub mod gen_m4;
-pub mod gen_stress;
 pub mod inspect;
+pub mod inspect_dto;
+pub mod known_gaps;
+pub mod oracle_check;
+pub mod oracle_eval;
+pub mod oracle_leak;
+mod oracle_sets;
+mod oracle_truth;
+pub mod registry;
 pub mod render_out;
 pub mod rng;
+pub mod truth;
 pub mod types;
 
-pub use types::{GeneratedProblem, LADDER_MAX, ProblemOpts, Tier, Topic};
+pub use registry::{
+    FamilySpec, GenCtx, LADDER_VERSION, Tag, all_families, default_scale_bps, difficulty_score,
+    families_for_topic, families_in_tier, families_with_tag, find_family, progress_bps,
+    route_family,
+};
+pub use truth::{AnswerKind, BuiltCase, ExpectedOutcome, PlantedTruth};
+pub use types::{GeneratedProblem, LADDER_MAX, MeasuredComplexity, ProblemOpts, Tier, Topic};
+
+use math_steps::Locale;
+
+use crate::inspect::{InspectionReport, inspect_case};
+use crate::registry::build_family;
 
 /// Maximum number of seeds processed in one `--range` or `--sweep` batch.
 pub const MAX_BATCH_SIZE: usize = 10_000;
 
-/// Computes a monotonic difficulty score (`0..=100`) for any `seed`.
+/// Generates both the serializable problem descriptor and its independent [`BuiltCase`].
 #[must_use]
-pub fn difficulty_score(seed: u64) -> u8 {
+pub fn generate_case(seed: u64) -> (GeneratedProblem, BuiltCase) {
     let tier = Tier::from_seed(seed);
-    let (lo, hi) = tier.score_band();
-    let p = tier.progress(seed);
-    let offset = (f64::from(hi - lo) * p).floor() as u8;
-    lo.saturating_add(offset).min(hi)
+    let tier_fams = families_in_tier(tier);
+    if let Some((spec, local_seed, scale_bps)) = route_family(tier, seed, &tier_fams)
+        && let Ok(pair) = build_family(spec, local_seed, scale_bps, None, Some(seed))
+    {
+        return pair;
+    }
+    // Unreachable while every tier registers >= 1 family; fallback keeps API infallible.
+    let spec = &families::m4_pending::FAMILIES[0];
+    let fallback = (spec.build)(&mut GenCtx {
+        local_seed: 0,
+        scale_bps: 0,
+        rng: rng::Rng::new(seed, 0),
+        var: "x",
+    });
+    let prob = GeneratedProblem {
+        ladder_version: LADDER_VERSION,
+        seed: Some(seed),
+        tier,
+        difficulty_score: difficulty_score(seed),
+        topic: Topic::M4Pending,
+        family_id: spec.id,
+        local_seed: 0,
+        scale_bps: 0,
+        var: None,
+        expected: fallback.expected.slug(),
+        protocol: fallback.protocol.clone(),
+        opts: fallback.opts.clone(),
+        notes: fallback.notes,
+    };
+    (prob, fallback)
 }
 
-/// Generates the deterministic problem assigned to `seed`.
+/// Generates the deterministic problem assigned to global ladder `seed`.
 #[must_use]
 pub fn generate(seed: u64) -> GeneratedProblem {
-    let tier = Tier::from_seed(seed);
-    let progress = tier.progress(seed);
-    match tier {
-        Tier::T0 => gen_m1::generate_t0(seed, progress),
-        Tier::T1 => gen_m1::generate_t1(seed, progress),
-        Tier::T2 => gen_m1::generate_t2(seed, progress),
-        Tier::T3 => gen_m2::generate_t3(seed, progress),
-        Tier::T4 => gen_m2_t4::generate_t4(seed, progress),
-        Tier::T5 => gen_m3::generate_t5(seed, progress),
-        Tier::T6 => gen_m3_t6::generate_t6(seed, progress),
-        Tier::T7 => gen_m4::generate_t7(seed),
-        Tier::T8 => gen_stress::generate_t8(seed, progress),
-    }
+    generate_case(seed).0
 }
 
-/// Generates a replayable deterministic problem for one focused `topic` and `local_seed`.
+/// Generates a replayable `(GeneratedProblem, BuiltCase)` directly from immutable family coords.
 ///
-/// Maps `local_seed` monotonically into `topic.tier_seed_range()` and delegates
-/// to [`generate`], preserving `generate(p.seed) == p` and `Tier::from_seed(p.seed) == p.tier`.
-#[must_use]
-pub fn generate_for_topic(topic: Topic, local_seed: u64) -> GeneratedProblem {
-    let (lo, hi) = topic.tier_seed_range();
-    let span = hi.saturating_sub(lo);
-    let progress = 1.0 - 1.0 / (1.0 + (local_seed as f64) / 25.0);
-    let offset = ((span as f64) * progress).round() as u64;
-    let canonical_seed = lo.saturating_add(offset).min(hi);
-    generate(canonical_seed)
+/// # Errors
+///
+/// Returns an error if `family_id` is unknown or `var_override` is not in `allowed_vars`.
+pub fn generate_for_family(
+    family_id: &str,
+    local_seed: u64,
+    scale_bps: Option<u32>,
+    var_override: Option<&str>,
+) -> Result<(GeneratedProblem, BuiltCase), String> {
+    let spec = find_family(family_id).ok_or_else(|| format!("unknown family '{family_id}'"))?;
+    let scale = scale_bps.unwrap_or_else(|| default_scale_bps(local_seed));
+    build_family(spec, local_seed, scale, var_override, None)
 }
 
-/// Builds `count` evenly spaced replayable seeds across the active logarithmic ladder.
+/// Generates a deterministic problem for `topic` and `local_seed` (derived from the registry).
+///
+/// # Errors
+///
+/// Returns an error if `topic` has no families or `var_override` is invalid for the selected family.
+pub fn generate_for_topic_case(
+    topic: Topic,
+    local_seed: u64,
+    var_override: Option<&str>,
+) -> Result<(GeneratedProblem, BuiltCase), String> {
+    let fams = families_for_topic(topic);
+    if fams.is_empty() {
+        return Err(format!(
+            "no families registered for topic '{}'",
+            topic.slug()
+        ));
+    }
+    let fam_idx = (local_seed as usize) % fams.len();
+    let fam_local = local_seed / (fams.len() as u64);
+    let scale = default_scale_bps(local_seed);
+    build_family(fams[fam_idx], fam_local, scale, var_override, None)
+}
+
+/// Convenience wrapper returning only [`GeneratedProblem`] for `topic` and `local_seed`.
+///
+/// # Errors
+///
+/// Returns an error if `topic` has no registered families.
+pub fn generate_for_topic(topic: Topic, local_seed: u64) -> Result<GeneratedProblem, String> {
+    generate_for_topic_case(topic, local_seed, None).map(|(p, _)| p)
+}
+
+/// Builds `count` evenly spaced replayable seeds across the logarithmic ladder (zero `f64`).
 #[must_use]
 pub fn sweep_seeds(count: usize, include_t7: bool) -> Vec<u64> {
     if count == 0 {
         return Vec::new();
     }
-    let tiers: &[Tier] = if include_t7 {
-        &[
-            Tier::T0,
-            Tier::T1,
-            Tier::T2,
-            Tier::T3,
-            Tier::T4,
-            Tier::T5,
-            Tier::T6,
-            Tier::T7,
-            Tier::T8,
-        ]
-    } else {
-        Tier::active_tiers()
-    };
     if count == 1 {
         return vec![0];
     }
+    let tiers: &[Tier] = if include_t7 {
+        &Tier::ALL
+    } else {
+        Tier::active_tiers()
+    };
+    let tlen = tiers.len() as u128;
+    let denom = (count - 1) as u128;
     let mut seeds = Vec::with_capacity(count);
     for idx in 0..count {
-        let frac = (idx as f64) / ((count - 1) as f64);
-        let scaled = frac * (tiers.len() as f64);
-        let tier_idx = (scaled.floor() as usize).min(tiers.len() - 1);
-        let local_p = if idx == count - 1 {
-            0.95
-        } else {
-            (scaled - (tier_idx as f64)).clamp(0.0, 0.99)
-        };
+        let num = (idx as u128) * tlen;
+        let tier_idx = ((num / denom) as usize).min(tiers.len() - 1);
         let tier = tiers[tier_idx];
-        let span = (tier.sample_end() - tier.start()) as f64;
-        let seed = tier.start() + (span * local_p).round() as u64;
-        seeds.push(seed);
+        let span = u128::from(tier.sample_end() - tier.start());
+        let local_num = if idx == count - 1 {
+            95 * denom
+        } else {
+            ((num % denom) * 99).min(99 * denom)
+        };
+        let offset = ((span * local_num) / (100 * denom)) as u64;
+        seeds.push(tier.start() + offset);
     }
     seeds
+}
+
+/// Computes a bit-exact FNV-1a 64-bit routing + protocol digest over `seeds` (zero `f64`/`solve`).
+#[must_use]
+pub fn routing_digest(seeds: &[u64]) -> u64 {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    let mix = |hash: &mut u64, bytes: &[u8]| {
+        for &b in bytes {
+            *hash ^= u64::from(b);
+            *hash = hash.wrapping_mul(0x0100_0000_01b3);
+        }
+    };
+    mix(&mut h, &LADDER_VERSION.to_le_bytes());
+    for &seed in seeds {
+        let p = generate(seed);
+        mix(&mut h, &seed.to_le_bytes());
+        mix(&mut h, p.tier.code().as_bytes());
+        mix(&mut h, &[p.difficulty_score]);
+        mix(&mut h, p.family_id.as_bytes());
+        mix(&mut h, &[0xff]);
+        mix(&mut h, p.protocol.as_bytes());
+        mix(&mut h, &[0xfe]);
+        if let Some(v) = &p.opts.target_var {
+            mix(&mut h, v.as_bytes());
+        }
+        if let Some(vs) = &p.opts.system_vars {
+            for v in vs {
+                mix(&mut h, v.as_bytes());
+                mix(&mut h, &[0xfd]);
+            }
+        }
+        mix(&mut h, &[u8::from(p.opts.area_mode)]);
+        mix(&mut h, &[p.opts.deriv_order.unwrap_or(0)]);
+    }
+    h
+}
+
+/// Pure coordinate shrinker: binary-searches `scale_bps` downward, then probes `local_seed` `0..32`.
+pub(crate) fn shrink_coords(
+    start_local_seed: u64,
+    start_scale_bps: u32,
+    mut fails: impl FnMut(u64, u32) -> bool,
+) -> Option<(u64, u32)> {
+    if !fails(start_local_seed, start_scale_bps) {
+        return None;
+    }
+    let (mut lo, mut hi) = (0u32, start_scale_bps);
+    let mut best_scale = start_scale_bps;
+    while lo < hi {
+        let mid = lo + (hi - lo) / 2;
+        if fails(start_local_seed, mid) {
+            best_scale = mid;
+            hi = mid;
+        } else {
+            lo = mid + 1;
+        }
+    }
+    let mut best_seed = start_local_seed;
+    for probe_seed in 0..32u64 {
+        if probe_seed >= best_seed {
+            break;
+        }
+        if fails(probe_seed, best_scale) {
+            best_seed = probe_seed;
+            break;
+        }
+    }
+    Some((best_seed, best_scale))
+}
+
+/// Binary-searches `scale_bps` downward and probes `local_seed` in `0..32` to minimize a failure.
+#[must_use]
+pub fn shrink_failure(
+    family_id: &str,
+    start_local_seed: u64,
+    start_scale_bps: u32,
+    var: Option<&str>,
+    locale: Locale,
+) -> Option<InspectionReport> {
+    let spec = find_family(family_id)?;
+    let (best_seed, best_scale) = shrink_coords(start_local_seed, start_scale_bps, |s, sc| {
+        build_family(spec, s, sc, var, None)
+            .ok()
+            .is_some_and(|(p, b)| inspect_case(p, &b, locale).is_hard_error())
+    })?;
+    let (p, b) = build_family(spec, best_seed, best_scale, var, None).ok()?;
+    Some(inspect_case(p, &b, locale))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::shrink_coords;
+
+    #[test]
+    fn shrink_coords_isolates_minimal_scale_and_seed() {
+        assert_eq!(shrink_coords(50, 9_000, |_, _| false), None);
+        assert_eq!(
+            shrink_coords(50, 10_000, |seed, scale| scale >= 1_234 && seed >= 5),
+            Some((5, 1_234))
+        );
+        assert_eq!(shrink_coords(10, 8_000, |_, _| true), Some((0, 0)));
+    }
 }

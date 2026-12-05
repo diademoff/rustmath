@@ -1,27 +1,43 @@
-//! Human-readable RU/EN step card and compact summary table formatters.
+//! Human-readable RU/EN step card, family catalog, and compact summary table formatters.
 
 use std::fmt::Write as _;
 
 use math_steps::Locale;
 
 use crate::inspect::{AlternativeJson, InspectionReport, StepJson};
-use crate::{GeneratedProblem, ProblemOpts};
+use crate::registry::FamilySpec;
+use crate::types::{GeneratedProblem, ProblemOpts};
 
-/// Formats `--only-gen` metadata without invoking the solver.
+/// Formats `--only-gen` metadata with immutable `(family_id, local_seed, scale_bps)` triple.
 #[must_use]
 pub fn format_only_gen(problem: &GeneratedProblem) -> String {
     let mut out = String::new();
+    let seed_lbl = problem
+        .seed
+        .map_or_else(|| "-".to_owned(), |s| s.to_string());
     let _ = writeln!(
         out,
-        "Seed: {}  |  Tier: {}  |  Difficulty: {}/100  |  Topic: {} ({})",
-        problem.seed,
+        "Seed: {seed_lbl}  |  Tier: {}  |  Difficulty: {}/100  |  Topic: {}",
         problem.tier.code(),
         problem.difficulty_score,
-        problem.topic.slug(),
-        problem.subfamily
+        problem.topic.slug()
+    );
+    let _ = writeln!(
+        out,
+        "Replay: --family {} --seed {} --scale {}{}",
+        problem.family_id,
+        problem.local_seed,
+        problem.scale_bps,
+        problem
+            .var
+            .map_or_else(String::new, |v| format!(" --var {v}"))
     );
     if !problem.protocol.is_empty() {
-        let _ = writeln!(out, "Input: {}", problem.protocol);
+        let _ = writeln!(
+            out,
+            "Input: {}  [expected: {}]",
+            problem.protocol, problem.expected
+        );
     }
     if !problem.opts.is_default() {
         let _ = writeln!(out, "Opts:  {}", format_opts(&problem.opts));
@@ -37,7 +53,8 @@ pub fn format_only_gen(problem: &GeneratedProblem) -> String {
 pub fn format_card(report: &InspectionReport, locale: Locale, all_methods: bool) -> String {
     let ru = locale == Locale::Ru;
     let mut out = format_only_gen(&report.problem);
-    if report.status != "ok" && report.status != "verify_failed" {
+    if report.status != "ok" && report.status != "verify_failed" && report.status != "oracle_failed"
+    {
         if let Some(msg) = &report.error_localized {
             let _ = writeln!(out, "{}: {msg}", if ru { "Статус" } else { "Status" });
         }
@@ -46,23 +63,24 @@ pub fn format_card(report: &InspectionReport, locale: Locale, all_methods: bool)
         }
         return out;
     }
+    let oracle_txt = if report.oracle_passed { "OK" } else { "FAIL" };
     let _ = writeln!(
         out,
-        "{}: {}  |  {}: {}  |  {}: {}  |  {}: {} ({} us)",
+        "{}: {}  |  {}: {}  |  Verifier: {}  |  Oracle: {}  |  nodes={} steps={} rules={} ({}us)",
         if ru { "Метод" } else { "Method" },
         report.method_label.as_deref().unwrap_or("-"),
         if ru { "Проверка" } else { "Confidence" },
         report.confidence_label.as_deref().unwrap_or("-"),
-        if ru {
-            "Верификатор"
-        } else {
-            "Verifier"
-        },
         if report.verify_passed { "OK" } else { "FAIL" },
-        if ru { "Шагов" } else { "Steps" },
-        report.step_count,
+        oracle_txt,
+        report.complexity.expr_nodes,
+        report.complexity.step_count,
+        report.complexity.distinct_rules,
         report.elapsed_us
     );
+    if let Some(m) = &report.oracle_mismatch {
+        let _ = writeln!(out, "Oracle mismatch [{:?}]: {}", m.code, m.detail);
+    }
     write_steps(&mut out, &report.steps, ru);
     if let Some(ans) = &report.answer {
         let _ = writeln!(out, "{}: {ans}", if ru { "Ответ" } else { "Answer" });
@@ -140,6 +158,10 @@ pub fn format_summary_row(report: &InspectionReport) -> String {
     } else {
         report.interesting_flags.join(",")
     };
+    let seed_col = report.problem.seed.map_or_else(
+        || format!("L{}", report.problem.local_seed),
+        |s| s.to_string(),
+    );
     let base_input = if report.problem.protocol.is_empty() {
         "(m4-pending)".to_owned()
     } else if report.problem.opts.is_default() {
@@ -152,13 +174,13 @@ pub fn format_summary_row(report: &InspectionReport) -> String {
         )
     };
     format!(
-        "{:>10} | {} | {:>3} | {:<17} | {:<13} | {:<7} | {:>2} | {:>6}us | {} | {}",
-        report.problem.seed,
+        "{:>10} | {} | {:>3} | {:<24} | {:<13} | {:<3} | {:>2} | {:>6}us | {} | {}",
+        seed_col,
         report.problem.tier.code(),
         report.problem.difficulty_score,
-        report.problem.topic.slug(),
+        report.problem.family_id,
         report.status,
-        report.confidence.unwrap_or("-"),
+        if report.oracle_passed { "OK" } else { "ERR" },
         report.step_count,
         report.elapsed_us,
         base_input,
@@ -169,7 +191,40 @@ pub fn format_summary_row(report: &InspectionReport) -> String {
 /// Header line paired with [`format_summary_row`].
 #[must_use]
 pub fn summary_header() -> &'static str {
-    "      SEED | TR | DIF | TOPIC             | STATUS        | CONF    | ST |     TIME | INPUT | FLAGS"
+    "      SEED | TR | DIF | FAMILY                   | STATUS        | ORC | ST |     TIME | INPUT | FLAGS"
+}
+
+/// Formats `--list-families` tabular listing.
+#[must_use]
+pub fn format_family_list(families: &[&'static FamilySpec]) -> String {
+    let mut out =
+        String::from("TIER | WT | FAMILY                   | TOPIC             | VARS  | TAGS\n");
+    for f in families {
+        let vars = if f.allowed_vars.is_empty() {
+            "-".to_owned()
+        } else {
+            f.allowed_vars.join(",")
+        };
+        let tags = if f.tags.is_empty() {
+            "-".to_owned()
+        } else {
+            f.tags
+                .iter()
+                .map(|t| t.as_str())
+                .collect::<Vec<_>>()
+                .join(",")
+        };
+        let _ = writeln!(
+            out,
+            "{:<4} | {:>2} | {:<24} | {:<17} | {:<5} | {tags}",
+            f.tier.code(),
+            f.difficulty_weight,
+            f.id,
+            f.topic.slug(),
+            vars
+        );
+    }
+    out
 }
 
 fn format_opts(opts: &ProblemOpts) -> String {
