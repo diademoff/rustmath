@@ -33,10 +33,11 @@ fn rejects_opaque_input() {
 }
 
 #[test]
-fn rejects_complex_roots() {
+fn complex_roots_with_allow_complex() {
     let opts = Opts::new().with_allow_complex(true);
-    let error = solve(&expr("{x^2+1=0}"), &opts).unwrap_err();
-    assert_eq!(error, Unsupported::OutOfScope("m4_pending: complex"));
+    let solution = solve(&expr("{x^2+1=0}"), &opts).unwrap();
+    assert_eq!(solution.method, MethodId::ComplexPolyRoots);
+    assert!(passes(&solution));
 }
 
 #[test]

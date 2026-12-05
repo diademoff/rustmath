@@ -1,6 +1,10 @@
 //! M4 classification stubs: detect pending M4 nodes and option conflicts.
 
-use crate::ast::{AnalysisMode, Expr, FuncKind, MathConst, Opts, Unsupported};
+use crate::ast::{AnalysisMode, Expr, FuncKind, MathConst, MethodId, Opts, Unsupported};
+
+use super::classifier::{Classification, ProblemKind};
+use super::poly_extract;
+use super::{combinatorics, complex};
 
 /// Returns the pending M4 topic when `expr` needs an M4 solver.
 pub(super) fn pending_topic(expr: &Expr) -> Option<&'static str> {
@@ -61,8 +65,149 @@ pub(super) fn options_error(opts: &Opts) -> Option<Unsupported> {
     None
 }
 
-/// Combines node detection with the option conflict matrix.
-pub(super) fn pending_or_conflict(input: &Expr, opts: &Opts) -> Option<Unsupported> {
+/// Runs M4-06 classification first, then falls back to the pending-topic gate.
+pub(super) fn classify_or_pending(
+    input: &Expr,
+    opts: &Opts,
+) -> Result<Option<Classification>, Unsupported> {
+    if let Some(result) = classify_complex_comb(input, opts) {
+        return result.map(Some);
+    }
+    match pending_or_conflict(input, opts) {
+        Some(error) => Err(error),
+        None => Ok(None),
+    }
+}
+
+/// Routes M4-06 complex and combinatorics inputs to their problem kinds.
+///
+/// Returns `None` when the input belongs to another pipeline.
+pub(super) fn classify_complex_comb(
+    input: &Expr,
+    opts: &Opts,
+) -> Option<Result<Classification, Unsupported>> {
+    if let Some(method) = opts.method() {
+        return forced_method(input, opts, method);
+    }
+    if opts.analysis_mode() == Some(AnalysisMode::ComplexPolar)
+        && complex::contains_complex(input)
+        && input.free_symbols().is_empty()
+        && !matches!(input, Expr::Rel(_, _, _))
+    {
+        return Some(Ok(expression_kind(
+            input,
+            ProblemKind::ComplexComb(MethodId::ComplexPolar),
+        )));
+    }
+    if opts.allow_complex()
+        && let Some(classification) = poly_roots_auto(input, opts)
+    {
+        return Some(Ok(classification));
+    }
+    if !matches!(input, Expr::Rel(_, _, _)) && input.free_symbols().is_empty() {
+        if complex::contains_complex(input) {
+            return Some(Ok(expression_kind(
+                input,
+                ProblemKind::ComplexComb(MethodId::ComplexArith),
+            )));
+        }
+        if combinatorics::contains_comb(input) {
+            return Some(Ok(expression_kind(
+                input,
+                ProblemKind::ComplexComb(MethodId::CombinatoricsEval),
+            )));
+        }
+    }
+    None
+}
+
+fn forced_method(
+    input: &Expr,
+    opts: &Opts,
+    method: MethodId,
+) -> Option<Result<Classification, Unsupported>> {
+    match method {
+        MethodId::ComplexArith => Some(Ok(expression_kind(
+            input,
+            ProblemKind::ComplexComb(MethodId::ComplexArith),
+        ))),
+        MethodId::ComplexPolar => Some(Ok(expression_kind(
+            input,
+            ProblemKind::ComplexComb(MethodId::ComplexPolar),
+        ))),
+        MethodId::ComplexPolyRoots => Some(poly_roots_forced(input, opts)),
+        MethodId::CombinatoricsEval => Some(Ok(expression_kind(
+            input,
+            ProblemKind::ComplexComb(MethodId::CombinatoricsEval),
+        ))),
+        MethodId::BinomialExpansion => Some(Ok(expression_kind(
+            input,
+            ProblemKind::ComplexComb(MethodId::BinomialExpansion),
+        ))),
+        _ => None,
+    }
+}
+
+fn expression_kind(input: &Expr, kind: ProblemKind) -> Classification {
+    Classification {
+        problem: input.clone(),
+        kind,
+        target_vars: Vec::new(),
+        target: None,
+    }
+}
+
+/// Infers the polynomial target of a forced complex-roots method.
+fn poly_roots_forced(input: &Expr, opts: &Opts) -> Result<Classification, Unsupported> {
+    let mismatch = || Unsupported::OutOfScope("method_problem_mismatch");
+    let Expr::Rel(crate::ast::RelOp::Eq, _, _) = input else {
+        return Err(mismatch());
+    };
+    let target = opts.target_var().cloned().or_else(|| {
+        let symbols = input.free_symbols();
+        (symbols.len() == 1)
+            .then(|| symbols.into_iter().next())
+            .flatten()
+    });
+    let Some(var) = target else {
+        return Err(mismatch());
+    };
+    Ok(Classification {
+        problem: input.clone(),
+        kind: ProblemKind::ComplexPolyRoots { var: var.clone() },
+        target_vars: vec![var.clone()],
+        target: Some(var),
+    })
+}
+
+/// Auto-detects degree `2..=8` polynomial equations when complex roots apply.
+fn poly_roots_auto(input: &Expr, opts: &Opts) -> Option<Classification> {
+    let Expr::Rel(crate::ast::RelOp::Eq, _, _) = input else {
+        return None;
+    };
+    let target = opts.target_var().cloned().or_else(|| {
+        let symbols = input.free_symbols();
+        (symbols.len() == 1)
+            .then(|| symbols.into_iter().next())
+            .flatten()
+    })?;
+    let coefficients = poly_extract::polynomial_coefficients(input, &target).ok()??;
+    let degree = poly_extract::degree_of(&coefficients);
+    if !(2..=8).contains(&degree) {
+        return None;
+    }
+    Some(Classification {
+        problem: input.clone(),
+        kind: ProblemKind::ComplexPolyRoots {
+            var: target.clone(),
+        },
+        target_vars: vec![target.clone()],
+        target: Some(target),
+    })
+}
+
+/// Old pending-topic gate, now reached only for non-M4-06 inputs.
+fn pending_or_conflict(input: &Expr, opts: &Opts) -> Option<Unsupported> {
     if let Some(reason) = pending_topic(input) {
         if opts.area_mode() {
             return Some(Unsupported::OutOfScope("area_m4_conflict"));

@@ -5,6 +5,7 @@ use crate::ast::{
 };
 use crate::canon::{canon, canon_expand};
 
+use super::combinatorics::{eval_kernel, expand_kernel};
 use super::poly_extract;
 use super::{
     area, definite, deriv, eq_kernels, ineq_extra, ineq_param, ineq_trans, inequality,
@@ -155,6 +156,11 @@ pub(crate) fn apply_named(
         "eval_bar_solve" => definite::eval_bar_step(current, target),
         "integrate_improper" => definite::improper_step(current, target),
         "area_split_zeros" => area::step(current, target),
+        "complex_arith_eval" => super::complex::arith_kernel(problem, current),
+        "complex_polar_form" => super::complex_polar::polar_kernel(problem, current),
+        "complex_poly_roots" => super::complex_roots::poly_roots_kernel(problem, current, target),
+        "comb_factorial_eval" | "comb_choose_perm_eval" => eval_kernel(problem, current),
+        "comb_binomial_expand" => expand_kernel(problem, current),
         _ => Err(Unsupported::OutOfScope("unknown_kernel")),
     }
 }

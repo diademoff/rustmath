@@ -1,6 +1,6 @@
 //! Problem classification, target inference and exact polynomial extraction.
 
-use crate::ast::{Expr, Opts, RelOp, SymbolId, Unsupported};
+use crate::ast::{Expr, MethodId, Opts, RelOp, SymbolId, Unsupported};
 
 use super::classify_helpers::{
     check_relation, classify_parametric_equation, classify_parametric_inequality, classify_system,
@@ -67,6 +67,10 @@ pub(crate) enum ProblemKind {
     EvalBar { var: SymbolId },
     /// Geometric area under a curve with splits at real zeros.
     AreaUnderCurve { var: SymbolId },
+    /// M4-06 closed-form complex or combinatorics expression.
+    ComplexComb(MethodId),
+    /// M4-06 polynomial equation solved over the complex numbers.
+    ComplexPolyRoots { var: SymbolId },
 }
 
 /// A classified problem together with its resolved target.
@@ -82,15 +86,13 @@ pub(crate) struct Classification {
 ///
 /// # Errors
 ///
-/// Returns [`Unsupported`] for opaque nodes, complex roots, unsupported
-/// inequalities, parametric equations, or polynomial degrees outside the
-/// supported range.
+/// Returns [`Unsupported`] for opaque nodes or unsupported forms.
 pub(crate) fn classify(input: &Expr, opts: &Opts) -> Result<Classification, Unsupported> {
     if input.contains_opaque() {
         return Err(Unsupported::OutOfScope("opaque_node_not_supported_in_m1"));
     }
-    if let Some(error) = super::classify_m4::pending_or_conflict(input, opts) {
-        return Err(error);
+    if let Some(classification) = super::classify_m4::classify_or_pending(input, opts)? {
+        return Ok(classification);
     }
     if let Some(classification) = super::classifier_m3::classify(input, opts)? {
         return Ok(classification);

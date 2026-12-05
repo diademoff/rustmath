@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use crate::ast::{
-    Answer, Confidence, Constraint, Domain, Expr, MethodId, Opts, PhaseId, RuleId, Step,
+    Answer, BaseSet, Confidence, Constraint, Domain, Expr, MethodId, Opts, PhaseId, RuleId, Step,
     Unsupported, VerifyFailure,
 };
 use crate::canon::canon;
@@ -234,6 +234,9 @@ impl State<'_> {
         let mut next_domain = self.domain.clone();
         for guard in guards {
             next_domain.insert(guard.clone());
+        }
+        if self.method == MethodId::ComplexPolyRoots {
+            next_domain.base_set = BaseSet::Complex;
         }
         let key = (step.after.clone(), next_domain.clone());
         if !terminal && key == (self.current.clone(), self.domain.clone()) {

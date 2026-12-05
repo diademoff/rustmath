@@ -26,6 +26,10 @@ pub(crate) fn candidate_methods(
     if let Some(method) = opts.method() {
         return Ok(vec![method]);
     }
+    if let Some(methods) = super::m4_dispatch_complex_comb::candidate_methods(&classification.kind)
+    {
+        return Ok(methods);
+    }
     if let Some(methods) = m1_candidate_methods(classification)? {
         return Ok(methods);
     }
@@ -80,6 +84,9 @@ fn m1_candidate_methods(
 /// Returns the exact ordered phase list of a method from `docs/PLAN.md` §3.4.
 #[must_use]
 pub(crate) fn phases(method: MethodId) -> &'static [PhaseId] {
+    if let Some(phases) = super::m4_dispatch_complex_comb::phases(method) {
+        return phases;
+    }
     if let Some(phases) = m3_phases(method) {
         return phases;
     }

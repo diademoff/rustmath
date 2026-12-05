@@ -126,26 +126,12 @@ fn verify_steps(
     (reports, failures)
 }
 fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFailure> {
-    let Some(last) = steps.iter().rev().find(|step| {
-        matches!(
-            step.obligation,
-            Obligation::ExprIdentity
-                | Obligation::RootIsolation { .. }
-                | Obligation::NoSolutionProof
-                | Obligation::IdentityProof
-                | Obligation::DomainFilter { .. }
-                | Obligation::IntervalSignProof
-                | Obligation::ParametricCaseSplit
-                | Obligation::SystemSubstitution
-                | Obligation::DerivativeCheck
-                | Obligation::AntiderivativeCheck
-                | Obligation::LimitCheck
-                | Obligation::DefiniteIntegralCheck
-                | Obligation::AreaCheck
-        )
-    }) else {
+    let Some(last) = steps.iter().rev().find(|step| is_answer_step(step)) else {
         return Some(VerifyFailure::NonZeroResidual);
     };
+    if let Obligation::ComplexIdentity { .. } | Obligation::CombinatoricsCheck = &last.obligation {
+        return check_m4_answer(&last.obligation, answer, &last.after);
+    }
     match &last.obligation {
         Obligation::ExprIdentity => match answer {
             Answer::Expr(value) if eval::equivalent(value, &last.after) => None,
@@ -180,6 +166,25 @@ fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFailure> {
         | Obligation::LimitCheck
         | Obligation::DefiniteIntegralCheck
         | Obligation::AreaCheck => calc_answer(&last.obligation, answer, &last.after),
+        _ => Some(VerifyFailure::NonZeroResidual),
+    }
+}
+#[rustfmt::skip]
+fn is_answer_step(step: &Step) -> bool {
+    matches!(step.obligation, Obligation::ExprIdentity | Obligation::RootIsolation { .. } | Obligation::ComplexIdentity { .. } | Obligation::CombinatoricsCheck | Obligation::NoSolutionProof | Obligation::IdentityProof | Obligation::DomainFilter { .. } | Obligation::IntervalSignProof | Obligation::ParametricCaseSplit | Obligation::SystemSubstitution | Obligation::DerivativeCheck | Obligation::AntiderivativeCheck | Obligation::LimitCheck | Obligation::DefiniteIntegralCheck | Obligation::AreaCheck)
+}
+#[rustfmt::skip]
+fn check_m4_answer(obligation: &Obligation, answer: &Answer, after: &Expr) -> Option<VerifyFailure> {
+    match obligation {
+        Obligation::ComplexIdentity { check_polar } => match answer {
+            Answer::Expr(value) if !check_polar && *value == *after => None,
+            Answer::Complex(_) if *check_polar => None,
+            _ => Some(VerifyFailure::ComplexMismatch),
+        },
+        Obligation::CombinatoricsCheck => match answer {
+            Answer::Expr(value) if *value == *after => None,
+            _ => Some(VerifyFailure::CombinatoricsMismatch),
+        },
         _ => Some(VerifyFailure::NonZeroResidual),
     }
 }

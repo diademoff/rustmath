@@ -1,7 +1,7 @@
 //! M4-01 canon and options tests.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use math_core::ast::{AnalysisMode, Expr, FuncKind, MathConst, Opts, SymbolId};
+use math_core::ast::{AnalysisMode, Expr, FuncKind, MathConst, MethodId, Opts, SymbolId};
 use math_core::{canon, solve};
 
 fn matrix_a() -> Expr {
@@ -242,7 +242,7 @@ fn m4_nodes_report_pending_topics() {
         ),
         (matrix_a(), "m4_pending: matrices"),
         (
-            Expr::func(FuncKind::Factorial, vec![Expr::int(5)]),
+            Expr::func(FuncKind::Factorial, vec![Expr::sym("x")]),
             "m4_pending: combinatorics",
         ),
         (
@@ -254,6 +254,13 @@ fn m4_nodes_report_pending_topics() {
         let error = solve(&expr, &Opts::new()).unwrap_err();
         assert_eq!(error, math_core::Unsupported::OutOfScope(reason));
     }
+}
+
+#[test]
+fn closed_factorial_leaves_pending_gate() {
+    let problem = Expr::func(FuncKind::Factorial, vec![Expr::int(5)]);
+    let solution = solve(&problem, &Opts::new()).unwrap();
+    assert_eq!(solution.method, MethodId::CombinatoricsEval);
 }
 
 #[test]
