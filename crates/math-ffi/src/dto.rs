@@ -50,6 +50,12 @@ pub struct SolveRequest {
     pub method: Option<String>,
     /// Requested output locale.
     pub locale: LocaleDto,
+    /// Compute geometric area under the curve (`∫ |f| dx`) for definite integrals.
+    #[serde(default)]
+    pub area_mode: bool,
+    /// Explicit derivative order (`0..=6`) to differentiate the input expression.
+    #[serde(default)]
+    pub deriv_order: Option<u8>,
 }
 
 /// One rendered, verified step.
@@ -69,8 +75,11 @@ pub struct StepCardDto {
     pub after: String,
     /// Whether the step was proved.
     pub verified: bool,
-    /// Verification confidence label.
+    /// Verification confidence label (`proved`, `numeric`).
     pub confidence: String,
+    /// Localized verification status label (never says "proved" for `numeric`).
+    #[serde(default)]
+    pub confidence_label: String,
 }
 
 /// One rendered alternative method.
@@ -95,6 +104,9 @@ pub struct VerifySummaryDto {
     pub step_count: u32,
     /// `proved`, `numeric` or `none`.
     pub overall_confidence: String,
+    /// Localized verification status label (never says "proved" for `numeric`).
+    #[serde(default)]
+    pub confidence_label: String,
 }
 
 /// Structured error payload.

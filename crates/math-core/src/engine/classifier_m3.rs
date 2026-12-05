@@ -1,6 +1,6 @@
 //! M3 classification precedence: limits, derivatives, and exact trigonometric evaluation.
 
-use crate::ast::{Expr, FuncKind, MAX_DERIV_ORDER, Opts, SymbolId, Unsupported};
+use crate::ast::{Expr, FuncKind, MAX_DERIV_ORDER, MethodId, Opts, SymbolId, Unsupported};
 
 use super::classifier::{Classification, ProblemKind};
 
@@ -179,6 +179,12 @@ fn eval_bar(input: &Expr, opts: &Opts) -> Result<Option<Classification>, Unsuppo
 }
 
 fn area(input: &Expr, opts: &Opts) -> Result<Option<Classification>, Unsupported> {
+    if opts
+        .method()
+        .is_some_and(|method| method != MethodId::AreaSplitZeros)
+    {
+        return Err(Unsupported::OutOfScope("conflicting_area_method"));
+    }
     if !matches!(
         input,
         Expr::Integral {

@@ -7,10 +7,8 @@ use math_ffi::{LocaleDto, SolveRequest, SolveResponse, ffi_solve, ffi_solve_json
 fn request(protocol: &str, locale: LocaleDto) -> SolveRequest {
     SolveRequest {
         protocol_input: protocol.to_owned(),
-        target_var: None,
-        system_vars: None,
-        method: None,
         locale,
+        ..SolveRequest::default()
     }
 }
 

@@ -5,24 +5,23 @@
 
 mod json_out;
 mod json_out_m2;
-use std::collections::BTreeMap;
+mod json_out_m3;
 use std::env;
 use std::process::ExitCode;
 
 use math_core::ast::{
-    Answer, ConditionalBranch, Expr, MethodId, Opts, ParseError, Report, Solution, SymbolId,
-    Unsupported,
+    Confidence, MethodId, Opts, ParseError, Report, Solution, SymbolId, Unsupported,
 };
 use math_core::{parse_protocol, solve, to_expr, verify};
 
 use json_out::{EXIT_OK, EXIT_USAGE, EXIT_VERIFICATION};
 
 const USAGE: &str = "usage:
-  math-core solve '<proto>' [--steps] [--json] [--var <name>] [--vars x,y] [--method <method_id>]
+  math-core solve '<proto>' [--steps] [--json] [--var <name>] [--vars x,y] [--method <method_id>] [--area] [--deriv-order <N>]
   math-core verify '<proto>'
 methods: arithmetic_standard, linear_standard, quadratic_formula, quadratic_factoring,
-         poly_standard, rational_standard, parametric_standard, inequality_linear,
-         system_gaussian, system_parametric, ... (all 26 built-in method ids)";
+         poly_standard, system_gaussian, deriv_standard, limit_lhopital, integral_by_parts,
+         integral_definite, area_split_zeros, ... (all 40 built-in method ids)";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Command {
@@ -36,6 +35,8 @@ struct Cli {
     input: String,
     show_steps: bool,
     json: bool,
+    area: bool,
+    deriv_order: Option<u8>,
     var: Option<String>,
     vars: Option<Vec<String>>,
     method: Option<MethodId>,
@@ -80,6 +81,8 @@ fn parse_args(args: &[String]) -> Result<Cli, String> {
         input: String::new(),
         show_steps: false,
         json: false,
+        area: false,
+        deriv_order: None,
         var: None,
         vars: None,
         method: None,
@@ -90,6 +93,12 @@ fn parse_args(args: &[String]) -> Result<Cli, String> {
         match args[index].as_str() {
             "--steps" => cli.show_steps = true,
             "--json" => cli.json = true,
+            "--area" => cli.area = true,
+            "--deriv-order" => {
+                index += 1;
+                let raw = value_at(args, index, "--deriv-order")?;
+                cli.deriv_order = Some(json_out_m3::parse_deriv_order(&raw)?);
+            }
             "--var" => {
                 index += 1;
                 cli.var = Some(value_at(args, index, "--var")?);
@@ -171,6 +180,12 @@ fn prepare(cli: &Cli) -> Result<Solution, Failure> {
     if let Some(method) = cli.method {
         opts = opts.with_method(method);
     }
+    if cli.area {
+        opts = opts.with_area_mode(true);
+    }
+    if let Some(order) = cli.deriv_order {
+        opts = opts.with_deriv_order(order);
+    }
     solve(&expr, &opts).map_err(Failure::Solve)
 }
 
@@ -226,7 +241,7 @@ fn emit_failure(cli: &Cli, failure: &Failure, json: bool) -> u8 {
             if json {
                 println!("{}", json_out::render(&payload));
             } else {
-                eprintln!("error: {}", unsupported_text(error));
+                eprintln!("error: {}", json_out_m3::unsupported_text(error));
             }
             code
         }
@@ -252,7 +267,10 @@ fn print_text(solution: &Solution, report: &Report, show_steps: bool) {
     if show_steps {
         print_step_trace(&solution.steps);
     }
-    println!("answer: {}", answer_text(&solution.answer));
+    println!("answer: {}", json_out_m3::answer_text(&solution.answer));
+    if report.overall_confidence() == Some(Confidence::Numeric) {
+        println!("confidence: numeric (numerically checked)");
+    }
     println!("verified: {}", report.passed());
 }
 
@@ -269,81 +287,5 @@ fn print_step_trace(steps: &[math_core::ast::Step]) {
             "  confidence: {}",
             json_out::confidence_name(step.confidence)
         );
-    }
-}
-
-#[rustfmt::skip]
-fn answer_text(answer: &Answer) -> String {
-    match answer {
-        Answer::Expr(expr) => expr.to_string(),
-        Answer::RootSet { roots, completeness } => format!("{{{}}} (completeness: {})", roots.iter().map(|r| if r.multiplicity > 1 { format!("{} (multiplicity {})", r.expr, r.multiplicity) } else { r.expr.to_string() }).collect::<Vec<_>>().join(", "), json_out::completeness_name(*completeness)),
-        Answer::NoSolution { base_set } => format!("no solution in {}", json_out::base_set_name(*base_set)),
-        Answer::Identity(_) => "identity on the active domain".to_owned(),
-        Answer::IntervalSet { var, intervals } => format!("{} ∈ {}", var, intervals.iter().map(ToString::to_string).collect::<Vec<_>>().join(" ∪ ")),
-        Answer::SystemSolution { assignments, free_vars, .. } => system_text(assignments, free_vars),
-        Answer::Conditional { branches } => branches.iter().map(branch_text).collect::<Vec<_>>().join("; "),
-        Answer::Antiderivative { expr, constant, .. } => format!("{expr} + {constant}"),
-        Answer::Diverges { kind } => match kind {
-            math_core::DivergenceKind::PosInfinity => "+∞".to_owned(),
-            math_core::DivergenceKind::NegInfinity => "-∞".to_owned(),
-            math_core::DivergenceKind::DoesNotExist => "does not exist".to_owned(),
-            _ => "diverges".to_owned(),
-        },
-        _ => "unknown".to_owned(),
-    }
-}
-
-fn system_text(assignments: &BTreeMap<SymbolId, Expr>, free_vars: &[SymbolId]) -> String {
-    let assigned = assignments
-        .iter()
-        .map(|(var, value)| format!("{var} = {value}"))
-        .collect::<Vec<_>>();
-    if free_vars.is_empty() {
-        return assigned.join(", ");
-    }
-    let free = format!(
-        "free: {}",
-        free_vars
-            .iter()
-            .map(SymbolId::as_str)
-            .collect::<Vec<_>>()
-            .join(", ")
-    );
-    if assigned.is_empty() {
-        free
-    } else {
-        format!("{} ({free})", assigned.join(", "))
-    }
-}
-
-fn branch_text(branch: &ConditionalBranch) -> String {
-    let answer = answer_text(&branch.answer);
-    if branch.condition.is_empty() {
-        format!("otherwise: {answer}")
-    } else {
-        format!("if {}: {answer}", branch.condition)
-    }
-}
-
-fn unsupported_text(error: &Unsupported) -> String {
-    match error {
-        Unsupported::OutOfScope(reason) => format!("out of scope: {reason}"),
-        Unsupported::NeedsAssumption { reason, symbols } => {
-            let names = symbols
-                .iter()
-                .map(SymbolId::as_str)
-                .collect::<Vec<_>>()
-                .join(", ");
-            format!("needs assumption: {reason} ({names})")
-        }
-        Unsupported::StepLimitExceeded { method, limit } => format!(
-            "step limit exceeded: {} (limit {limit})",
-            json_out::method_name(*method)
-        ),
-        Unsupported::VerificationFailed { rule, failure } => {
-            format!("verification failed at {}: {failure:?}", rule.as_str())
-        }
-        Unsupported::ParseFailure(parse) => format!("parse error: {parse}"),
-        _ => "unsupported problem".to_owned(),
     }
 }

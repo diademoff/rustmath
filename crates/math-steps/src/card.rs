@@ -32,6 +32,8 @@ pub struct StepCard {
     pub verified: bool,
     /// Verification confidence carried by the step.
     pub confidence: Confidence,
+    /// Localized verification status label (never says "proved" for `Numeric`).
+    pub confidence_label: String,
 }
 
 /// Rendered alternative method.
@@ -66,6 +68,10 @@ pub struct DidacticSolution {
     pub alternatives: Vec<AlternativeCard>,
     /// Active domain description.
     pub domain: String,
-    /// Whether the whole solution is proved.
+    /// Whether the whole solution is symbolically proved.
     pub verified: bool,
+    /// Overall verification confidence of the solution.
+    pub confidence: Confidence,
+    /// Localized verification status label (never says "proved" for `Numeric`).
+    pub confidence_label: String,
 }

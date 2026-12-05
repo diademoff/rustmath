@@ -4,8 +4,8 @@ use std::collections::BTreeMap;
 
 use math_core::rules::{CompiledRule, RuleRegistry};
 use math_core::{
-    AlternativeSolution, Answer, BaseSet, ConditionalBranch, Confidence, Constraint, Domain, Expr,
-    MethodId, Solution, Step, SymbolId, Unsupported,
+    AlternativeSolution, Answer, BaseSet, ConditionalBranch, Confidence, Constraint,
+    DivergenceKind, Domain, Expr, MethodId, Solution, Step, SymbolId, Unsupported,
 };
 
 use crate::StepsError;
@@ -41,6 +41,8 @@ pub fn render_solution(
         alternatives,
         domain: render_domain(&solution.domain, locale),
         verified: solution.confidence == Confidence::Proved,
+        confidence: solution.confidence,
+        confidence_label: render_confidence(solution.confidence, locale),
     })
 }
 
@@ -96,6 +98,7 @@ fn render_step(
         after: step.after.to_string(),
         verified: step.confidence == Confidence::Proved,
         confidence: step.confidence,
+        confidence_label: render_confidence(step.confidence, locale),
     })
 }
 
@@ -229,11 +232,35 @@ fn render_answer(answer: &Answer, locale: Locale) -> String {
         } => render_system(assignments, free_vars, locale),
         Answer::Conditional { branches } => render_conditional(branches, locale),
         Answer::Antiderivative { expr, constant, .. } => format!("{expr} + {constant}"),
-        Answer::Diverges { .. } => match locale {
+        Answer::Diverges { kind } => render_divergence(*kind, locale),
+        _ => "Unsupported answer".to_owned(),
+    }
+}
+
+fn render_divergence(kind: DivergenceKind, locale: Locale) -> String {
+    match kind {
+        DivergenceKind::PosInfinity => "+∞".to_owned(),
+        DivergenceKind::NegInfinity => "-∞".to_owned(),
+        DivergenceKind::DoesNotExist => match locale {
+            Locale::En => "Does not exist".to_owned(),
+            Locale::Ru => "Не существует".to_owned(),
+        },
+        _ => match locale {
             Locale::En => "Diverges".to_owned(),
             Locale::Ru => "Расходится".to_owned(),
         },
-        _ => "Unsupported answer".to_owned(),
+    }
+}
+
+fn render_confidence(confidence: Confidence, locale: Locale) -> String {
+    match (confidence, locale) {
+        (Confidence::Proved, Locale::En) => "Symbolically proved".to_owned(),
+        (Confidence::Proved, Locale::Ru) => "Символически доказано".to_owned(),
+        // Numeric confidence must never claim symbolic proof in either locale.
+        (Confidence::Numeric, Locale::En) => "Numerically checked".to_owned(),
+        (Confidence::Numeric, Locale::Ru) => "Проверено численно".to_owned(),
+        (_, Locale::En) => "Unverified".to_owned(),
+        (_, Locale::Ru) => "Не проверено".to_owned(),
     }
 }
 

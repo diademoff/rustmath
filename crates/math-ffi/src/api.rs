@@ -54,6 +54,7 @@ pub fn ffi_solve(request: &SolveRequest) -> SolveResponse {
                     passed: report.passed(),
                     step_count: to_u32(total_step_count(&report)),
                     overall_confidence: confidence_label(report.overall_confidence()),
+                    confidence_label: didactic.confidence_label,
                 },
                 error: None,
             },
@@ -131,6 +132,12 @@ fn build_opts(request: &SolveRequest) -> Result<Opts, SolveErrorDto> {
             })?;
             opts = opts.with_method(method);
         }
+    }
+    if request.area_mode {
+        opts = opts.with_area_mode(true);
+    }
+    if let Some(order) = request.deriv_order {
+        opts = opts.with_deriv_order(order);
     }
     Ok(opts)
 }
@@ -214,6 +221,10 @@ fn error_response(
             passed: false,
             step_count: 0,
             overall_confidence: "none".to_owned(),
+            confidence_label: match request.locale {
+                LocaleDto::En => "Unverified".to_owned(),
+                LocaleDto::Ru => "Не проверено".to_owned(),
+            },
         },
         error: Some(SolveErrorDto {
             code,
@@ -235,6 +246,7 @@ fn map_steps(cards: &[StepCard]) -> Vec<StepCardDto> {
             after: card.after.clone(),
             verified: card.verified,
             confidence: confidence_label(Some(card.confidence)),
+            confidence_label: card.confidence_label.clone(),
         })
         .collect()
 }

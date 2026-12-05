@@ -16,10 +16,8 @@ const MULTI_VARIABLE: &str = "{x+y=1}";
 fn request(protocol: &str, locale: LocaleDto) -> SolveRequest {
     SolveRequest {
         protocol_input: protocol.to_owned(),
-        target_var: None,
-        system_vars: None,
-        method: None,
         locale,
+        ..SolveRequest::default()
     }
 }
 

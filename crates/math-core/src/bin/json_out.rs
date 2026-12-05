@@ -72,7 +72,7 @@ pub fn expr_json(expr: &Expr) -> Value {
         }),
         Expr::Opaque(node) => json!({ "opaque": node.to_string() }),
         Expr::Deriv { .. } | Expr::Limit { .. } | Expr::Integral { .. } | Expr::EvalBar { .. } => {
-            json!({ "calculus": expr.to_string() })
+            crate::json_out_m3::calculus_expr_json(expr)
         }
         _ => json!({ "unknown": expr.to_string() }),
     }
@@ -97,7 +97,7 @@ fn func_name(value: math_core::ast::FuncKind) -> &'static str {
         F::Ln => "ln",
         F::Log10 => "log10",
         F::Log => "log",
-        _ => "unknown",
+        other => crate::json_out_m3::func_name_m3(other),
     }
 }
 
@@ -174,6 +174,9 @@ pub fn solution_json(solution: &Solution, report: &Report, input: &str) -> Value
         "domain": domain_json(&solution.domain),
         "verified": report.passed(),
     });
+    if report.overall_confidence() == Some(Confidence::Numeric) {
+        payload["confidence"] = json!(confidence_name(Confidence::Numeric));
+    }
     add_branch_reports(&mut payload, report);
     payload
 }
@@ -205,6 +208,9 @@ pub fn report_json(report: &Report, input: &str) -> Value {
         "step_reports": step_reports,
         "cross_step_failures": failures,
     });
+    if report.overall_confidence() == Some(Confidence::Numeric) {
+        payload["confidence"] = json!("numeric");
+    }
     add_branch_reports(&mut payload, report);
     payload
 }
