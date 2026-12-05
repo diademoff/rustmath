@@ -17,7 +17,7 @@ use oracle_support::{TestResult, case, verdict_full, verdict_with};
 use seedgen::oracle_check::{MismatchCode, RenderedCard};
 use seedgen::registry::{all_families, build_family};
 use seedgen::truth::{BuiltCase, PlantedLinEq, PlantedTruth};
-use seedgen::{AnswerKind, ExpectedOutcome, ProblemOpts, Tier};
+use seedgen::{AnswerKind, ExpectedOutcome, ProblemOpts};
 
 const SEEDS_PER_FAMILY: usize = 6;
 
@@ -26,9 +26,6 @@ fn systematic_mutation_transformers_achieve_90_percent_kill_rate() -> TestResult
     let mut stats: BTreeMap<MutationClass, ClassStats> = BTreeMap::new();
     let mut active_families = 0usize;
     for &spec in all_families() {
-        if spec.tier == Tier::T7 {
-            continue;
-        }
         active_families += 1;
         let mut fam_total = 0usize;
         for k in 0..SEEDS_PER_FAMILY {
@@ -36,7 +33,7 @@ fn systematic_mutation_transformers_achieve_90_percent_kill_rate() -> TestResult
         }
         assert!(fam_total > 0, "family {} had 0 mutations applied", spec.id);
     }
-    assert!(active_families >= 75, "expected >= 75 active families");
+    assert!(active_families >= 100, "expected >= 100 active families");
 
     let (mut total_applied, mut total_killed) = (0usize, 0usize);
     for &class in MutationClass::ALL {

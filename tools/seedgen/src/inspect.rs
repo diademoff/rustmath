@@ -11,8 +11,8 @@ pub use crate::inspect_dto::{AlternativeJson, AuditOutcome, InspectionReport, St
 use crate::inspect_dto::{alt_to_json, conf_slug, failed_report, locale_slug, step_to_json};
 use crate::oracle_check::{Observed, OracleMismatch, RenderedCard, RenderedView, check_case};
 use crate::registry::{build_family, find_family};
-use crate::truth::BuiltCase;
-use crate::types::{GeneratedProblem, MeasuredComplexity, Tier};
+use crate::truth::{BuiltCase, ExpectedOutcome};
+use crate::types::{GeneratedProblem, MeasuredComplexity};
 
 const SLOW_THRESHOLD_US: u64 = 20_000;
 
@@ -60,9 +60,16 @@ pub fn inspect_case(
 /// Like [`inspect_case`], also returning all observed `MethodId` and `RuleId` hits.
 #[must_use]
 pub fn audit_case(problem: GeneratedProblem, built: &BuiltCase, locale: Locale) -> AuditOutcome {
-    // Decide Pending strictly from Tier::T7 so a non-T7 family cannot bypass solve() by claiming Pending.
-    if problem.tier == Tier::T7 {
-        let oracle = check_case(built, &Observed::Pending);
+    // Decide Pending strictly from the planted expectation so no solvable family
+    // can bypass solve() by claiming Pending; Tier::T7 has been solvable since M4.
+    // A non-empty protocol with a Pending expectation is a forged bypass attempt.
+    if built.expected == ExpectedOutcome::Pending {
+        let observed = if built.protocol.is_empty() {
+            Observed::Pending
+        } else {
+            Observed::ParseError
+        };
+        let oracle = check_case(built, &observed);
         return empty_audit(pending_report(problem, locale, oracle.err()));
     }
     let started = Instant::now();
@@ -313,13 +320,9 @@ fn pending_report(
     mismatch: Option<OracleMismatch>,
 ) -> InspectionReport {
     let msg = match locale {
-        Locale::Ru => {
-            "Уровень T7 (100_000_000..=999_999_999) зарезервирован для Milestone 4 (ряды, матрицы, комплексные числа, ОДУ)."
-        }
-        Locale::En => {
-            "Tier T7 (100_000_000..=999_999_999) is reserved for Milestone 4 (series, matrices, complex numbers, ODEs)."
-        }
-        _ => "Tier T7 is reserved for Milestone 4.",
+        Locale::Ru => "Уровень ожидает решения и зарезервирован для будущих этапов.",
+        Locale::En => "Tier is pending and reserved for future milestones.",
+        _ => "Tier is pending and reserved for future milestones.",
     };
     let passed = mismatch.is_none();
     failed_report(

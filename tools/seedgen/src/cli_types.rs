@@ -46,6 +46,7 @@ pub enum Mode {
     Coverage {
         samples: usize,
         diversity: usize,
+        strict: bool,
     },
     ExportCorpus {
         samples: usize,
@@ -93,7 +94,7 @@ USAGE:\n\
   seedgen --range A..B [--step K] [OPTIONS]          (max {MAX_BATCH_SIZE} seeds)\n\
   seedgen --sweep N [OPTIONS]                        (N in 1..={MAX_BATCH_SIZE})\n\
   seedgen --list-families [--tier T] [--topic P] [--tag G] [--json]\n\
-  seedgen --coverage [--samples K] [--diversity N] [--json]\n\
+  seedgen --coverage [--samples K | --per-family K] [--diversity N] [--strict] [--json]\n\
   seedgen --export-corpus [--samples K] [--tier T] [--topic P] [--family ID]\n\n\
 OPTIONS:\n\
   --lang ru|en         Step language (default: ru)\n\
@@ -101,6 +102,8 @@ OPTIONS:\n\
   --only-gen           Print generated protocol and replay coordinates without solving\n\
   --summary            Compact tabular output\n\
   --only-interesting   Keep only verify/oracle failures, numeric, <=1 step, or slow cases\n\
+  --per-family K       Alias for --samples K in --coverage mode\n\
+  --strict             Enforce the full rule audit at any sample count (coverage gate)\n\
   --json               Emit structured JSON\n\
   -h, --help           Show this help\n\n\
 EXIT CODES: 0 = pass, 1 = verify/oracle/coverage failure, 2 = invalid CLI arguments\n\

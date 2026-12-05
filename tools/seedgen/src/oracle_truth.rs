@@ -4,6 +4,11 @@ use math_core::ast::{Answer, ConditionalBranch, Expr, RelOp};
 
 use crate::oracle_check::{MismatchCode, OracleMismatch, mismatch, outcome_matches};
 use crate::oracle_eval::{EvalError, approx_eq, eval};
+use crate::oracle_m4::{
+    check_complex_roots, check_complex_value, check_eigen_values, check_matrix_values,
+    check_series_expect,
+};
+use crate::oracle_m4_geom::{check_conic_expect, check_func_expect, check_ode_expect};
 use crate::oracle_sets::{
     check_inequality, check_roots, check_system_values, check_underdetermined,
 };
@@ -86,6 +91,34 @@ pub(crate) fn check_truth(
         (PlantedTruth::Parametric { param, cases }, _) if env.is_empty() => cases
             .iter()
             .try_for_each(|case| check_param_case(param, case, answer, var)),
+        (truth, _) => check_m4_truth(truth, answer),
+    }
+}
+
+/// Checks M4 planted truth variants with the independent M4 oracle.
+fn check_m4_truth(truth: &PlantedTruth, answer: &Answer) -> Result<(), OracleMismatch> {
+    match truth {
+        PlantedTruth::ComplexValue { re, im } => check_complex_value(*re, *im, answer),
+        PlantedTruth::ComplexRoots(roots) => check_complex_roots(roots, answer),
+        PlantedTruth::MatrixValues(rows) => check_matrix_values(rows, answer),
+        PlantedTruth::EigenValues(values) => check_eigen_values(values, answer),
+        PlantedTruth::SeriesExpect {
+            verdict,
+            radius,
+            sum,
+        } => check_series_expect(*verdict, *radius, *sum, answer),
+        PlantedTruth::ConicExpect { kind, center } => check_conic_expect(*kind, *center, answer),
+        PlantedTruth::FuncExpect {
+            parity,
+            x_intercepts,
+            y_intercept,
+        } => check_func_expect(*parity, x_intercepts, *y_intercept, answer),
+        PlantedTruth::OdeExpect {
+            form,
+            probes,
+            singular,
+            excluded,
+        } => check_ode_expect(*form, probes, singular, excluded, answer),
         _ => Err(shape("unsupported truth/answer pair", answer)),
     }
 }

@@ -60,7 +60,8 @@ fn single_seed_json_and_replay_triple_round_trip() -> TestResult {
     let t7 = run(&["123456789", "--lang", "en", "--json"])?;
     assert_eq!(t7.status.code(), Some(0));
     let v7 = parse_json(&t7)?;
-    assert_eq!(v7["status"], "m4_pending");
+    assert_eq!(v7["status"], "ok");
+    assert_eq!(v7["problem"]["tier"], "T7");
     assert_eq!(v7["oracle_passed"], true);
     Ok(())
 }

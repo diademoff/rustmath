@@ -16,7 +16,13 @@ pub mod m3_int_def;
 pub mod m3_int_indef;
 pub mod m3_limits;
 pub mod m3_trig;
-pub mod m4_pending;
+pub mod m4_complex_comb;
+pub mod m4_conics_funcs;
+pub mod m4_matrix;
+pub mod m4_matrix_vec;
+pub mod m4_odes;
+pub mod m4_series;
+pub mod m4_vector;
 pub mod stress;
 
 use crate::registry::FamilySpec;
@@ -40,7 +46,12 @@ pub fn register_all_families() -> Vec<&'static FamilySpec> {
         m3_int_indef::FAMILIES,
         m3_int_def::FAMILIES,
         m3_area::FAMILIES,
-        m4_pending::FAMILIES,
+        m4_complex_comb::FAMILIES,
+        m4_matrix::FAMILIES,
+        m4_vector::FAMILIES,
+        m4_series::FAMILIES,
+        m4_conics_funcs::FAMILIES,
+        m4_odes::FAMILIES,
         stress::FAMILIES,
     ];
     groups.iter().flat_map(|slice| slice.iter()).collect()

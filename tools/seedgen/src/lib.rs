@@ -17,6 +17,8 @@ pub mod known_gaps;
 pub mod oracle_check;
 pub mod oracle_eval;
 pub mod oracle_leak;
+pub mod oracle_m4;
+mod oracle_m4_geom;
 mod oracle_sets;
 mod oracle_truth;
 pub mod registry;
@@ -24,6 +26,7 @@ pub mod render_out;
 pub mod rng;
 pub mod truth;
 pub mod types;
+mod types_opts;
 
 pub use registry::{
     FamilySpec, GenCtx, LADDER_VERSION, Tag, all_families, default_scale_bps, difficulty_score,
@@ -52,7 +55,36 @@ pub fn generate_case(seed: u64) -> (GeneratedProblem, BuiltCase) {
         return pair;
     }
     // Unreachable while every tier registers >= 1 family; fallback keeps API infallible.
-    let spec = &families::m4_pending::FAMILIES[0];
+    let spec = tier_fams
+        .first()
+        .copied()
+        .or_else(|| all_families().first().copied());
+    let Some(spec) = spec else {
+        let problem = GeneratedProblem {
+            ladder_version: LADDER_VERSION,
+            seed: Some(seed),
+            tier,
+            difficulty_score: difficulty_score(seed),
+            topic: Topic::Stress,
+            family_id: "unregistered",
+            local_seed: 0,
+            scale_bps: 0,
+            var: None,
+            expected: ExpectedOutcome::Pending.slug(),
+            protocol: String::new(),
+            opts: ProblemOpts::default(),
+            notes: None,
+        };
+        let fallback = BuiltCase {
+            protocol: String::new(),
+            opts: ProblemOpts::default(),
+            expected: ExpectedOutcome::Pending,
+            truth: PlantedTruth::StructuralOnly,
+            var: None,
+            notes: None,
+        };
+        return (problem, fallback);
+    };
     let fallback = (spec.build)(&mut GenCtx {
         local_seed: 0,
         scale_bps: 0,
@@ -64,7 +96,7 @@ pub fn generate_case(seed: u64) -> (GeneratedProblem, BuiltCase) {
         seed: Some(seed),
         tier,
         difficulty_score: difficulty_score(seed),
-        topic: Topic::M4Pending,
+        topic: spec.topic,
         family_id: spec.id,
         local_seed: 0,
         scale_bps: 0,
@@ -195,6 +227,21 @@ pub fn routing_digest(seeds: &[u64]) -> u64 {
         }
         mix(&mut h, &[u8::from(p.opts.area_mode)]);
         mix(&mut h, &[p.opts.deriv_order.unwrap_or(0)]);
+        mix(&mut h, &[u8::from(p.opts.allow_complex)]);
+        mix(
+            &mut h,
+            &[match p.opts.analysis_mode {
+                None => 0,
+                Some(math_core::ast::AnalysisMode::ConicSection) => 1,
+                Some(math_core::ast::AnalysisMode::FunctionProperties) => 2,
+                Some(math_core::ast::AnalysisMode::ComplexPolar) => 3,
+                Some(_) => 4,
+            }],
+        );
+        if let Some(name) = &p.opts.forced_method {
+            mix(&mut h, name.as_bytes());
+            mix(&mut h, &[0xfc]);
+        }
     }
     h
 }

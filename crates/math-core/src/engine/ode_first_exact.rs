@@ -14,9 +14,10 @@ pub(super) fn bernoulli_form(
     b: &Expr,
     y: &SymbolId,
 ) -> Result<Option<(Expr, Expr, Rat)>, Unsupported> {
+    let expanded = crate::canon::canon_expand(b)?;
     let mut p = Expr::int(0);
     let mut rest = Vec::new();
-    let items = match b {
+    let items = match &expanded {
         Expr::Add(items) => items.as_slice(),
         other => std::slice::from_ref(other),
     };
@@ -33,13 +34,27 @@ pub(super) fn bernoulli_form(
     if rest.is_empty() {
         return Ok(None);
     }
-    let remainder = canon(&Expr::add(rest))?;
-    let Some((q, power)) = ode_ivp::split_power(&remainder, y) else {
+    let mut power: Option<Rat> = None;
+    let mut q_terms = Vec::with_capacity(rest.len());
+    for item in &rest {
+        let Some((coeff, item_power)) = ode_ivp::split_power(item, y) else {
+            return Ok(None);
+        };
+        if item_power.is_one() || item_power.is_zero() || ode::contains_symbol(&coeff, y) {
+            return Ok(None);
+        }
+        if let Some(prev) = &power
+            && prev != &item_power
+        {
+            return Ok(None);
+        }
+        power = Some(item_power);
+        q_terms.push(coeff);
+    }
+    let Some(power) = power else {
         return Ok(None);
     };
-    if power.is_one() || power.is_zero() || ode::contains_symbol(&q, y) {
-        return Ok(None);
-    }
+    let q = canon(&Expr::add(q_terms))?;
     Ok(Some((p, q, power)))
 }
 

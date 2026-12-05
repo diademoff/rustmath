@@ -28,6 +28,7 @@ struct RawArgs {
     coverage: bool,
     samples: Option<usize>,
     diversity: Option<usize>,
+    strict: bool,
     export_corpus: bool,
     locale: Option<Locale>,
     all_methods: bool,
@@ -75,6 +76,7 @@ fn consume_arg(args: &[String], i: usize, raw: &mut RawArgs) -> Result<usize, St
         "--random" => raw.random = true,
         "--list-families" => raw.list_families = true,
         "--coverage" => raw.coverage = true,
+        "--strict" => raw.strict = true,
         "--export-corpus" => raw.export_corpus = true,
         "--all-methods" => raw.all_methods = true,
         "--only-gen" => raw.only_gen = true,
@@ -84,7 +86,9 @@ fn consume_arg(args: &[String], i: usize, raw: &mut RawArgs) -> Result<usize, St
         "--json" => raw.json = true,
         "--lang" | "--tier" | "--min" | "--max" | "--count" | "--rng-seed" | "--range"
         | "--step" | "--sweep" | "--topic" | "--family" | "--tag" | "--seed" | "--scale"
-        | "--var" | "--samples" | "--diversity" => return consume_valued_flag(args, i, arg, raw),
+        | "--var" | "--samples" | "--per-family" | "--diversity" => {
+            return consume_valued_flag(args, i, arg, raw);
+        }
         s if s.starts_with('-') => return Err(format!("unknown flag '{s}'")),
         s => {
             if raw.positional.is_some() {
@@ -132,7 +136,7 @@ fn consume_valued_flag(
         "--seed" => raw.seed = Some(parse_u64(val, "--seed")?),
         "--scale" => raw.scale = Some(parse_bounded(val, "--scale", 0, 10_000)? as u32),
         "--var" => raw.var = Some(val.to_owned()),
-        "--samples" => raw.samples = Some(parse_bounded(val, "--samples", 1, 200)?),
+        "--samples" | "--per-family" => raw.samples = Some(parse_bounded(val, flag, 1, 200)?),
         "--diversity" => raw.diversity = Some(parse_bounded(val, "--diversity", 1, 1_000)?),
         _ => return Err(format!("unknown flag '{flag}'")),
     }
@@ -151,6 +155,7 @@ fn resolve_mode(raw: &RawArgs) -> Result<Mode, String> {
         return Ok(Mode::Coverage {
             samples: raw.samples.unwrap_or(16),
             diversity: raw.diversity.unwrap_or(50),
+            strict: raw.strict,
         });
     }
     if raw.export_corpus {
@@ -264,6 +269,9 @@ fn validate_flags(raw: &RawArgs, mode: &Mode) -> Result<(), String> {
     }
     if raw.shrink && !matches!(mode, Mode::Single { .. } | Mode::Family { .. }) {
         return Err("--shrink is only valid with <SEED> or --family <ID>".to_owned());
+    }
+    if raw.strict && !matches!(mode, Mode::Coverage { .. }) {
+        return Err("--strict is only valid with --coverage".to_owned());
     }
     Ok(())
 }

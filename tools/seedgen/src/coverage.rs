@@ -30,25 +30,25 @@ pub fn scale_for_sample(k: usize, samples: usize) -> u32 {
 }
 
 /// Runs the full family, method, rule, xfail, variable-axis, diversity, and latency audit.
+///
+/// `strict` enforces the full rule audit even below `FULL_SWEEP_SAMPLES`
+/// (used by `--coverage --strict`).
 #[must_use]
-pub fn run_coverage(samples_per_family: usize, diversity_n: usize) -> CoverageReport {
+pub fn run_coverage(samples_per_family: usize, diversity_n: usize, strict: bool) -> CoverageReport {
     // Warm up one-time builtin rule registry init so T0 latency matches steady-state tiers.
     let _ = RuleRegistry::builtin_ref();
     let samples = samples_per_family.max(1);
     let div_n = diversity_n.max(1);
+    let full = strict || samples >= FULL_SWEEP_SAMPLES;
     let mut acc = AuditAcc::default();
     for &spec in all_families() {
-        if spec.tier == Tier::T7 {
-            acc.pending += 1;
-            continue;
-        }
         acc.active += 1;
-        audit_family_samples(spec, samples, &mut acc);
+        audit_family_samples(spec, samples, full, &mut acc);
         audit_family_vars(spec, &mut acc);
         audit_family_diversity(spec, div_n, &mut acc);
     }
     audit_known_gap_witnesses(&mut acc);
-    finalize_report(acc, samples, div_n)
+    finalize_report(acc, samples, div_n, full)
 }
 
 #[derive(Default)]
@@ -69,7 +69,7 @@ struct AuditAcc {
     diversity_violations: Vec<DiversityViolation>,
 }
 
-fn audit_family_samples(spec: &'static FamilySpec, samples: usize, acc: &mut AuditAcc) {
+fn audit_family_samples(spec: &'static FamilySpec, samples: usize, full: bool, acc: &mut AuditAcc) {
     let mut fam_methods: BTreeSet<MethodId> = BTreeSet::new();
     for k in 0..samples {
         let scale = scale_for_sample(k, samples);
@@ -102,7 +102,7 @@ fn audit_family_samples(spec: &'static FamilySpec, samples: usize, acc: &mut Aud
             check_primary_method(spec, &outcome.methods, acc);
         }
     }
-    if samples >= FULL_SWEEP_SAMPLES {
+    if full {
         for &want in spec.expected_methods {
             if !fam_methods.contains(&want) {
                 acc.expected_method_violations.push(format!(
@@ -263,14 +263,18 @@ fn summarize_gaps(
     (gaps, stale)
 }
 
-fn finalize_report(acc: AuditAcc, samples: usize, diversity_n: usize) -> CoverageReport {
+fn finalize_report(
+    acc: AuditAcc,
+    samples: usize,
+    diversity_n: usize,
+    full: bool,
+) -> CoverageReport {
     let (methods_allowlisted, methods_stale_allowlist, methods_missing) =
         audit_methods(&acc.methods_seen);
     let (rules_total, rules_zero_hit, rules_unlisted_zero_hit, rules_stale_allowlist) =
         audit_rules(&acc.rules_seen);
     let (tier_latency, latency_violations) = summarize_latency(acc.latencies);
     let (xfail_gaps, xfail_stale_gaps) = summarize_gaps(&acc.gap_hits);
-    let full = samples >= FULL_SWEEP_SAMPLES;
     let passed = acc.hard_errors == 0
         && acc.oracle_failures == 0
         && acc.var_axis_failures == 0

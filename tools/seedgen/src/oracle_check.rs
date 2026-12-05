@@ -165,6 +165,12 @@ fn answer_kind(answer: &Answer) -> Option<AnswerKind> {
         Answer::SystemSolution { .. } => Some(AnswerKind::SystemSolution),
         Answer::Conditional { .. } => Some(AnswerKind::Conditional),
         Answer::Antiderivative { .. } => Some(AnswerKind::Antiderivative),
+        Answer::Complex(_) => Some(AnswerKind::Complex),
+        Answer::Eigen(_) => Some(AnswerKind::Eigen),
+        Answer::Series(_) => Some(AnswerKind::Series),
+        Answer::Conic(_) => Some(AnswerKind::Conic),
+        Answer::FunctionAnalysis(_) => Some(AnswerKind::FunctionAnalysis),
+        Answer::Ode(_) => Some(AnswerKind::Ode),
         _ => None,
     }
 }

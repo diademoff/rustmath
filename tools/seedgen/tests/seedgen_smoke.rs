@@ -159,15 +159,15 @@ fn non_t7_claiming_pending_is_rejected_by_oracle() {
 }
 
 #[test]
-fn every_family_passes_shape_pending_iff_t7_and_var_axis() -> TestResult {
+fn every_family_passes_shape_soundness_and_var_axis() -> TestResult {
     for &spec in all_families() {
         for k in 0..5usize {
             let scale = scale_for_sample(k, 5);
             let (problem, built) = build_family(spec, k as u64, scale, None, None)?;
-            assert_eq!(
-                spec.tier == Tier::T7,
-                built.expected == ExpectedOutcome::Pending,
-                "Pending iff T7 violated in {}",
+            assert_ne!(
+                built.expected,
+                ExpectedOutcome::Pending,
+                "no registered family may claim Pending ({})",
                 spec.id
             );
             assert_eq!(
@@ -263,16 +263,22 @@ fn fd_planted_bodies_match_parsed_protocol_bodies() -> TestResult {
 }
 
 #[test]
-fn t7_pending_log_uniform_topic_and_digest_invariants() -> TestResult {
+fn t7_m4_ladder_version_3_topic_and_digest_invariants() -> TestResult {
     for seed in [100_000_000, 123_456_789, 999_999_999] {
         let (problem, built) = generate_case(seed);
         assert_eq!(problem.tier, Tier::T7);
-        assert_eq!(problem.topic, Topic::M4Pending);
+        assert!(
+            families_in_tier(Tier::T7)
+                .iter()
+                .any(|f| f.topic == problem.topic),
+            "{}",
+            problem.topic.slug()
+        );
         let ru = inspect_case(problem.clone(), &built, Locale::Ru);
         let en = inspect_case(problem, &built, Locale::En);
-        assert_eq!(ru.status, "m4_pending");
-        assert_eq!(en.status, "m4_pending");
-        assert!(ru.oracle_passed && en.oracle_passed && !ru.is_hard_error());
+        assert!(!ru.is_hard_error() && !en.is_hard_error());
+        assert!(ru.oracle_passed && en.oracle_passed);
+        assert!(ru.status == "ok" || ru.status == "out_of_scope");
     }
     for entropy in 1..=64u64 {
         let s = sample_log_uniform(Some(Tier::T6), None, None, entropy);
@@ -296,13 +302,13 @@ fn t7_pending_log_uniform_topic_and_digest_invariants() -> TestResult {
     assert_eq!(pass_a, pass_b);
     assert_ne!(routing_digest(&seeds), routing_digest(&seeds[1..]));
 
-    // Pinned bit-exact 10,000-seed routing+protocol digest for LADDER_VERSION = 2 (zero f64/solve).
+    // Pinned bit-exact 10,000-seed routing+protocol digest for LADDER_VERSION = 3 (zero f64/solve).
     let sweep10k = sweep_seeds(10_000, true);
     assert_eq!(sweep10k.len(), 10_000);
     let digest = routing_digest(&sweep10k);
     assert_eq!(
         (LADDER_VERSION, digest),
-        (2, 0xf7e9_5992_4362_bf0c),
+        (3, 0xdb67_b48b_186b_c607),
         "10k digest mismatch (got 0x{digest:016x}); bump LADDER_VERSION when family set changes"
     );
     for (seed, scale) in [(116, 5_829), (192, 9_648)] {
@@ -320,7 +326,7 @@ fn t7_pending_log_uniform_topic_and_digest_invariants() -> TestResult {
 
 #[test]
 fn coverage_audit_16_samples_passes() {
-    let report = run_coverage(16, 50);
+    let report = run_coverage(16, 50, false);
     assert!(
         report.passed,
         "coverage failed:\n  hard_err={} oracle_fail={} var_fail={}\n  unexp_pass={:?} stale_gaps={:?}\n  missing_methods={:?} stale_m={:?} exp_m={:?}\n  unlisted_rules={:?} stale_rules={:?}\n  div={:?} lat={:?}",

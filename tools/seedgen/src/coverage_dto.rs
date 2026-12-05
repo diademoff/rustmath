@@ -11,59 +11,32 @@ use crate::types::Tier;
 const MAX_P99_T0_T6_US: u64 = 200_000;
 const MAX_P99_T8_US: u64 = 2_000_000;
 
-/// Stage-2 method allowlist: M4 methods are contract-only until their solvers land.
-pub const STAGE2_METHOD_ALLOWLIST: &[MethodId] = &[
-    MethodId::ComplexArith,
-    MethodId::ComplexPolar,
-    MethodId::ComplexPolyRoots,
-    MethodId::CombinatoricsEval,
-    MethodId::BinomialExpansion,
-    MethodId::MatrixArith,
-    MethodId::MatrixDet,
-    MethodId::MatrixInverse,
-    MethodId::MatrixRank,
-    MethodId::MatrixEigen,
-    MethodId::VectorOps,
-    MethodId::SumFinite,
-    MethodId::SeriesConvergence,
-    MethodId::SeriesRadius,
-    MethodId::ConicClassify,
-    MethodId::FunctionAnalyze,
-    MethodId::OdeFirstOrder,
-    MethodId::OdeSecondOrder,
-];
+/// Stage-2 method allowlist: drained now that every M4 solver has landed.
+pub const STAGE2_METHOD_ALLOWLIST: &[MethodId] = &[];
 
 /// Reviewed zero-hit `RuleId` allowlist for rules structurally unreachable through `solve()`.
 ///
 /// Verified against `math-core`: `canon(&problem)` in `engine/runner.rs` folds 22 M1/M2
 /// arithmetic, polynomial, quadratic, and powers/logs rewrite patterns before `run_rule_phase`,
 /// and `rational_together` in `CombineFractions` cancels GCDs before `rational_cancel_gcd` in
-/// `ReduceFractions` (`engine/kernels.rs`). The 24 M4 kernel rules are contract-only until
-/// their solver engines land (M4-06..M4-10), mirroring `STAGE2_METHOD_ALLOWLIST`.
-/// Any unlisted zero-hit or newly hit entry fails CI.
+/// `ReduceFractions` (`engine/kernels.rs`). Six M4 kernel rules stay shadowed because
+/// `RuleRegistry::for_phase_method` tries higher-priority generic kernels first and the
+/// shared kernels succeed for every solvable input: `comb_factorial_eval` (priority 100)
+/// always wins `comb_evaluate` over `comb_choose_perm_eval` (90), and `ode_first_separable`
+/// (priority 100) always wins `ode_solve_general` over the linear/bernoulli/homogeneous/exact
+/// kernels while `ode_apply_ivp` never commits a second step (the general kernel already
+/// applies initial conditions). Any unlisted zero-hit or newly hit entry fails CI.
 pub const RULE_ZERO_HIT_ALLOWLIST: &[&str] = &[
     "abs_nonnegative_arg",
     "add_fractions_common_denom",
     "add_int",
-    "comb_binomial_expand",
     "comb_choose_perm_eval",
-    "comb_factorial_eval",
     "combine_linear_terms",
-    "complex_arith_eval",
-    "complex_polar_form",
-    "complex_poly_roots",
-    "conic_classify_canonical",
     "div_exact",
     "div_fractions",
     "exp_zero_or_one",
-    "func_analyze_properties",
     "log_exact_power",
     "log_product_to_sum",
-    "matrix_arith_eval",
-    "matrix_det_eval",
-    "matrix_eigen_eval",
-    "matrix_inverse_eval",
-    "matrix_rank_eval",
     "mul_fractions",
     "mul_int",
     "ode_apply_ivp",
@@ -71,8 +44,6 @@ pub const RULE_ZERO_HIT_ALLOWLIST: &[&str] = &[
     "ode_first_exact",
     "ode_first_homogeneous",
     "ode_first_linear",
-    "ode_first_separable",
-    "ode_second_const_coeff",
     "poly_diff_squares",
     "poly_factor_common",
     "pow_int",
@@ -83,12 +54,8 @@ pub const RULE_ZERO_HIT_ALLOWLIST: &[&str] = &[
     "rational_cancel_gcd",
     "reduce_fraction",
     "root_nth_exact",
-    "series_convergence_test",
-    "series_power_radius",
     "sqrt_perfect_square",
     "sub_int",
-    "sum_finite_eval",
-    "vector_ops_eval",
 ];
 
 /// Per-tier latency summary in microseconds.

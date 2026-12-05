@@ -2,6 +2,8 @@
 
 use serde::Serialize;
 
+use math_core::ast::AnalysisMode;
+
 use crate::coverage::scale_for_sample;
 use crate::known_gaps::match_known_gap;
 use crate::registry::{all_families, build_family};
@@ -22,6 +24,15 @@ pub struct ExportCase {
     pub area_mode: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub deriv_order: Option<u8>,
+    #[serde(skip_serializing_if = "is_false")]
+    pub allow_complex: bool,
+    #[serde(
+        serialize_with = "crate::types::ser_analysis_mode",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub analysis_mode: Option<AnalysisMode>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub forced_method: Option<&'static str>,
 }
 
 /// Top-level `math-oracle` `Corpus` payload (`{ "cases": [...] }`).
@@ -48,6 +59,9 @@ pub fn problem_to_export_case(problem: &GeneratedProblem) -> ExportCase {
         system_vars: problem.opts.system_vars.clone(),
         area_mode: problem.opts.area_mode,
         deriv_order: problem.opts.deriv_order,
+        allow_complex: problem.opts.allow_complex,
+        analysis_mode: problem.opts.analysis_mode,
+        forced_method: problem.opts.forced_method,
     }
 }
 
@@ -61,9 +75,6 @@ pub fn export_stratified_corpus(
 ) -> ExportCorpus {
     let mut cases = Vec::new();
     for &spec in all_families() {
-        if spec.tier == Tier::T7 {
-            continue;
-        }
         if tier_filter.is_some_and(|t| spec.tier != t) {
             continue;
         }

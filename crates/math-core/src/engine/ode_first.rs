@@ -47,8 +47,19 @@ pub(super) fn linear_rhs(p: &Expr, q: &Expr, var: &SymbolId) -> Result<Option<Ex
     };
     let e = Expr::constant(crate::ast::MathConst::E);
     let mu = canon(&Expr::pow(e.clone(), integral_p.clone()))?;
-    let product = Expr::mul(vec![mu, q.clone()]);
-    let integrand = ode_ivp::normalize_product(&canon(&product)?);
+    let integrand = match canon(q)? {
+        Expr::Add(terms) => {
+            let mut parts = Vec::with_capacity(terms.len());
+            for term in terms {
+                parts.push(ode_ivp::normalize_product(&canon(&Expr::mul(vec![
+                    mu.clone(),
+                    term,
+                ]))?));
+            }
+            canon(&Expr::add(parts))?
+        }
+        other => ode_ivp::normalize_product(&canon(&Expr::mul(vec![mu, other]))?),
+    };
     let Some(integral) = integrate::basic(&integrand, var, 0)? else {
         return Ok(None);
     };

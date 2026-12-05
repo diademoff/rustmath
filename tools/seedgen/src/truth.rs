@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 
-use math_core::ast::{DivergenceKind, Expr};
+use math_core::ast::{ConicKind, ConvergenceVerdict, DivergenceKind, Expr, OdeForm, Parity};
 
 use crate::types::ProblemOpts;
 
@@ -24,6 +24,18 @@ pub enum AnswerKind {
     Conditional,
     /// `Answer::Antiderivative`.
     Antiderivative,
+    /// `Answer::Complex`.
+    Complex,
+    /// `Answer::Eigen`.
+    Eigen,
+    /// `Answer::Series`.
+    Series,
+    /// `Answer::Conic`.
+    Conic,
+    /// `Answer::FunctionAnalysis`.
+    FunctionAnalysis,
+    /// `Answer::Ode`.
+    Ode,
 }
 
 /// Per-instance expected outcome; values live in [`PlantedTruth`].
@@ -55,6 +67,12 @@ impl ExpectedOutcome {
                 AnswerKind::SystemSolution => "solved_system_solution",
                 AnswerKind::Conditional => "solved_conditional",
                 AnswerKind::Antiderivative => "solved_antiderivative",
+                AnswerKind::Complex => "solved_complex",
+                AnswerKind::Eigen => "solved_eigen",
+                AnswerKind::Series => "solved_series",
+                AnswerKind::Conic => "solved_conic",
+                AnswerKind::FunctionAnalysis => "solved_function_analysis",
+                AnswerKind::Ode => "solved_ode",
             },
             Self::NoSolution => "no_solution",
             Self::Identity => "identity",
@@ -151,6 +169,70 @@ pub enum PlantedTruth {
         /// Probes hitting distinct branches.
         cases: Vec<ParamCase>,
     },
+    /// Planted complex value `(re, im)` for `Answer::Expr` or `Answer::Complex`.
+    ComplexValue {
+        /// Real part.
+        re: f64,
+        /// Imaginary part.
+        im: f64,
+    },
+    /// Planted complex roots as `(re, im)` pairs for `Answer::RootSet`.
+    ComplexRoots(Vec<(f64, f64)>),
+    /// Planted matrix (or scalar as `1x1`) entries for `Answer::Expr`.
+    MatrixValues(Vec<Vec<f64>>),
+    /// Planted eigenvalues in ascending order for `Answer::Eigen`.
+    EigenValues(Vec<f64>),
+    /// Planted series verdict, radius, and closed-form sum for `Answer::Series`.
+    SeriesExpect {
+        /// Expected convergence verdict.
+        verdict: Option<ConvergenceVerdict>,
+        /// Expected radius of convergence.
+        radius: Option<f64>,
+        /// Expected closed-form sum.
+        sum: Option<f64>,
+    },
+    /// Planted conic kind and center for `Answer::Conic`.
+    ConicExpect {
+        /// Expected conic kind.
+        kind: ConicKind,
+        /// Expected center, when the family pins one.
+        center: Option<(f64, f64)>,
+    },
+    /// Planted function properties for `Answer::FunctionAnalysis`.
+    FuncExpect {
+        /// Expected parity.
+        parity: Parity,
+        /// Expected `x`-intercepts in ascending order.
+        x_intercepts: Vec<f64>,
+        /// Expected `y`-intercept.
+        y_intercept: Option<f64>,
+    },
+    /// Planted ODE form and solution probes `(x, y)` for `Answer::Ode`.
+    OdeExpect {
+        /// Expected solution form.
+        form: OdeForm,
+        /// Points the planted solution must satisfy.
+        probes: Vec<(f64, f64)>,
+        /// Expected singular solutions.
+        singular: Vec<f64>,
+        /// Expected excluded values.
+        excluded: Vec<f64>,
+    },
+}
+
+impl BuiltCase {
+    /// Minimal blank case used only to assemble test fixtures field by field.
+    #[must_use]
+    pub fn blank() -> Self {
+        Self {
+            protocol: String::new(),
+            opts: ProblemOpts::default(),
+            expected: ExpectedOutcome::Pending,
+            truth: PlantedTruth::StructuralOnly,
+            var: None,
+            notes: None,
+        }
+    }
 }
 
 impl PlantedTruth {
@@ -183,6 +265,48 @@ impl PlantedTruth {
                 Self::Parametric { .. } => Some("nested parametric truth"),
                 ref inner => inner.shape_error(c.expected),
             }),
+            _ => self.m4_shape_error(solved),
+        }
+    }
+
+    /// Returns why an M4 plant is vacuous or malformed, or `None` when sound.
+    #[must_use]
+    fn m4_shape_error(&self, solved: bool) -> Option<&'static str> {
+        match self {
+            Self::ComplexRoots(roots)
+                if roots
+                    .windows(2)
+                    .any(|w| w[0].0 > w[1].0 || (w[0].0 == w[1].0 && w[0].1 > w[1].1)) =>
+            {
+                Some("planted complex roots not ascending")
+            }
+            Self::ComplexRoots(roots) if roots.is_empty() && solved => {
+                Some("solved complex root set with no roots")
+            }
+            Self::MatrixValues(rows)
+                if rows.is_empty()
+                    || rows.iter().any(Vec::is_empty)
+                    || rows.iter().any(|r| r.len() != rows[0].len()) =>
+            {
+                Some("ragged matrix plant")
+            }
+            Self::EigenValues(values)
+                if values.is_empty() || values.windows(2).any(|w| w[0] > w[1]) =>
+            {
+                Some("planted eigenvalues not ascending")
+            }
+            Self::SeriesExpect {
+                verdict,
+                radius,
+                sum,
+            } if verdict.is_none() && radius.is_none() && sum.is_none() => {
+                Some("vacuous series plant")
+            }
+            Self::OdeExpect { form, probes, .. }
+                if *form == OdeForm::Particular && probes.is_empty() =>
+            {
+                Some("particular ODE plant without probes")
+            }
             _ => None,
         }
     }

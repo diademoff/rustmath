@@ -39,7 +39,11 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Mode::ListFamilies { tier, topic, tag } => run_list_families(*tier, *topic, *tag, cfg.json),
-        Mode::Coverage { samples, diversity } => run_coverage_cmd(*samples, *diversity, cfg.json),
+        Mode::Coverage {
+            samples,
+            diversity,
+            strict,
+        } => run_coverage_cmd(*samples, *diversity, *strict, cfg.json),
         Mode::ExportCorpus {
             samples,
             tier,
@@ -106,8 +110,8 @@ fn run_list_families(
     ExitCode::SUCCESS
 }
 
-fn run_coverage_cmd(samples: usize, diversity: usize, json: bool) -> ExitCode {
-    let report = run_coverage(samples, diversity);
+fn run_coverage_cmd(samples: usize, diversity: usize, strict: bool, json: bool) -> ExitCode {
+    let report = run_coverage(samples, diversity, strict);
     if json {
         return print_json_result(serde_json::to_string_pretty(&report), !report.passed);
     }
