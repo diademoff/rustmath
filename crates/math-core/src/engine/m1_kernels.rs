@@ -31,11 +31,26 @@ pub(crate) fn formula_named(
         "quadratic_formula_double_root" => discriminant.is_zero(),
         _ => discriminant.is_negative(),
     };
-    if fires {
-        super::kernels::terminal(method, problem, current, target)
-    } else {
-        Ok(None)
+    if !fires {
+        return Ok(None);
     }
+    if discriminant.is_negative() {
+        return super::kernels::terminal(method, problem, current, target);
+    }
+    let roots = plan::quadratic_roots(&a, &b, &discriminant)?;
+    let after = Expr::rel(RelOp::Eq, plan::surd_product(var, &a, &roots), Expr::int(0));
+    if after == *current {
+        return Ok(None);
+    }
+    let mut args = vec![rat_expr(&discriminant)];
+    args.push(Expr::func(
+        crate::ast::FuncKind::Sqrt,
+        vec![rat_expr(&discriminant)],
+    ));
+    for (root, _) in &roots {
+        args.push(root.to_expr());
+    }
+    Ok(Some(outcome(after, Obligation::EqAddSub, None, args)))
 }
 
 pub(crate) fn divide_leading(
@@ -196,4 +211,45 @@ pub(crate) fn factor_quadratic(
     let roots = plan::rational_roots(&a, &b, &root)?;
     let product = plan::factored_product(var, &a, &roots);
     expression_step(current, Expr::rel(RelOp::Eq, product, Expr::int(0)))
+}
+
+pub(crate) fn zero_product_split(
+    problem: &Expr,
+    current: &Expr,
+    target: Option<&SymbolId>,
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    let Some(var) = target else {
+        return Ok(None);
+    };
+    let Some((a, b, c)) = plan::quadratic_coefficients(problem, var)? else {
+        return Ok(None);
+    };
+    let discriminant = plan::discriminant(&a, &b, &c)?;
+    if discriminant.is_negative() {
+        return Ok(None);
+    }
+    let Some(root) = discriminant
+        .checked_exact_sqrt()
+        .map_err(poly_extract::num_error)?
+    else {
+        return Ok(None);
+    };
+    let Some(mut result) = quadratic_final(problem, current, Some(var))? else {
+        return Ok(None);
+    };
+    let roots = plan::rational_roots(&a, &b, &root)?;
+    let equations = roots
+        .iter()
+        .flat_map(|(root, multiplicity)| {
+            let equation = Expr::rel(
+                RelOp::Eq,
+                Expr::add(vec![Expr::Symbol(var.clone()), rat_expr(&root.neg_val())]),
+                Expr::int(0),
+            );
+            core::iter::repeat_n(equation, usize::from(*multiplicity))
+        })
+        .collect();
+    result.step.after = Expr::system(equations);
+    result.step.args = roots.iter().map(|(root, _)| rat_expr(root)).collect();
+    Ok(Some(result))
 }

@@ -12,7 +12,7 @@ use crate::verify::{VerificationContext, verify_step};
 
 use super::classifier::Classification;
 use super::runner_helpers::{guard_constraint, kernel_rule};
-use super::{kernels, plan};
+use super::{kernels, plan, steps_m1_m2};
 
 /// A completely executed and per-step verified method.
 #[derive(Clone, Debug)]
@@ -59,7 +59,16 @@ pub(crate) fn run_method(
     classification: &Classification,
     opts: &Opts,
 ) -> Result<MethodRun, RunError> {
-    let current = canon(&classification.problem).map_err(RunError::Unsupported)?;
+    let chain = if method == MethodId::ArithmeticStandard {
+        steps_m1_m2::arithmetic_chain(&classification.problem).map_err(RunError::Unsupported)?
+    } else {
+        Vec::new()
+    };
+    let current = if chain.is_empty() {
+        canon(&classification.problem).map_err(RunError::Unsupported)?
+    } else {
+        classification.problem.clone()
+    };
     let mut state = State {
         classification,
         method,
@@ -75,6 +84,19 @@ pub(crate) fn run_method(
     state
         .visited
         .insert((state.current.clone(), state.domain.clone()));
+    for spec in chain {
+        let step = Step {
+            rule: RuleId::new(spec.rule),
+            before: state.current.clone(),
+            after: spec.after,
+            obligation: spec.obligation,
+            confidence: Confidence::Proved,
+            args: spec.args,
+        };
+        if !state.try_commit(step, None, false, &[])? {
+            break;
+        }
+    }
     let phases = plan::phases(method);
     for (index, phase) in phases.iter().enumerate() {
         let terminal = *phase == PhaseId::VerifyAnswer || index + 1 == phases.len();

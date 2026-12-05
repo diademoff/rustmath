@@ -30,7 +30,7 @@ expression: stdout(&output)
   "method": "quadratic_factoring",
   "plan": [
     "quad_factor_rational",
-    "kernel_verify_answer"
+    "kernel_zero_product_split"
   ],
   "problem": "x^2 - 5x + 6 = 0",
   "status": "solved",
@@ -48,13 +48,13 @@ expression: stdout(&output)
       "verify_ok": true
     },
     {
-      "after": "(x - 3)(x - 2) = 0",
+      "after": "system(x - 3 = 0, x - 2 = 0)",
       "args": [
         {
-          "int": "2"
+          "int": "3"
         },
         {
-          "int": "3"
+          "int": "2"
         }
       ],
       "before": "(x - 3)(x - 2) = 0",
@@ -64,7 +64,7 @@ expression: stdout(&output)
         "degree": 2,
         "kind": "root_isolation"
       },
-      "rule": "kernel_verify_answer",
+      "rule": "kernel_zero_product_split",
       "verify_ok": true
     }
   ],

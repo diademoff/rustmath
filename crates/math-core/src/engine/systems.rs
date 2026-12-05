@@ -41,7 +41,7 @@ pub(crate) fn named(
     vars: &[SymbolId],
 ) -> Result<Option<KernelOutcome>, Unsupported> {
     match name {
-        "system_gaussian_rref" => systems_methods::gaussian(current, problem, vars),
+        "system_gaussian_rref" => systems_methods::gaussian_eliminate(current, problem, vars),
         "system_substitution" => systems_methods::substitution(current, problem, vars),
         "system_elimination" => systems_methods::elimination(current, problem, vars),
         "system_cramer" => systems_methods::cramer(current, problem, vars),
@@ -59,8 +59,10 @@ pub(crate) fn phase(
     vars: &[SymbolId],
 ) -> Result<Option<KernelOutcome>, Unsupported> {
     match (phase, method) {
+        (PhaseId::NormalizeSides, MethodId::SystemGaussian) => Ok(None),
+        (PhaseId::NormalizeSides, _) => systems_methods::standard_form(current, vars),
         (PhaseId::EliminateVariable, MethodId::SystemGaussian) => {
-            systems_methods::gaussian(current, problem, vars)
+            systems_methods::gaussian_eliminate(current, problem, vars)
         }
         (PhaseId::EliminateVariable, MethodId::SystemSubstitution) => {
             systems_methods::substitution(current, problem, vars)
@@ -68,6 +70,7 @@ pub(crate) fn phase(
         (PhaseId::EliminateVariable, MethodId::SystemElimination) => {
             systems_methods::elimination(current, problem, vars)
         }
+        (PhaseId::BackSubstitute, _) => systems_methods::back_substitute(current, problem, vars),
         (PhaseId::ComputeDeterminants, MethodId::SystemCramer) => {
             systems_methods::cramer(current, problem, vars)
         }

@@ -2,7 +2,8 @@
 use super::poly_extract;
 use super::{
     area, definite, eq_kernels, ineq_extra, ineq_param, ineq_trans, inequality, integrate_kernel,
-    m1_kernels, matrix, parametric, radical_eq, rational_eq, systems, systems_methods,
+    m1_kernels, matrix, parametric, radical_eq, rational_eq, steps_m1_m2, steps_m2_sys, systems,
+    systems_methods,
 };
 use crate::ast::{
     Answer, BaseSet, Constraint, Expr, MethodId, Obligation, PhaseId, RelOp, SymbolId, Unsupported,
@@ -34,50 +35,16 @@ pub(crate) fn apply(
     vars: &[SymbolId],
     allow_complex: bool,
 ) -> Result<Option<KernelOutcome>, Unsupported> {
+    if let Some(result) = system_kernel(phase, method, current, problem, vars) {
+        return result;
+    }
+    if let Some(result) = equation_kernel(phase, method, current, problem, target) {
+        return result;
+    }
     match phase {
         PhaseId::NormalizeExpr => expression_step(current, canon(current)?),
         PhaseId::EvalExactArith => expression_step(current, canon_expand(current)?),
         PhaseId::ReduceFractions => expression_step(current, canon(current)?),
-        PhaseId::CollectDomain => collect_domain(current, problem, method, target),
-        PhaseId::CombineFractions => combine_fractions(current, target),
-        PhaseId::FactorPolynomial if method == MethodId::InequalitySignChart => Ok(None),
-        PhaseId::FactorPolynomial => factor_polynomial(current, target),
-        PhaseId::BuildSignChart => build_sign_chart(method, current, problem, target),
-        PhaseId::ClearDenominators => eq_kernels::clear_denominators(problem, target),
-        PhaseId::IsolateRadical => Ok(None),
-        PhaseId::RaiseBothSides => eq_kernels::raise_both_sides(problem, target),
-        PhaseId::ApplyInjective => eq_kernels::apply_injective(method, current, problem, target),
-        PhaseId::FilterDomainRoots => {
-            eq_kernels::filter_domain_roots(method, current, problem, target)
-        }
-        PhaseId::SimplifyRadicals | PhaseId::ApplyLogRules => {
-            expression_step(current, canon(current)?)
-        }
-        PhaseId::FinalCanonical => arithmetic_final(current),
-        PhaseId::NormalizeSides => expression_step(current, normalize_equation(current)?),
-        PhaseId::MoveVarsLeft | PhaseId::MoveConstsRight | PhaseId::CombineLikeTerms => {
-            expression_step(current, normalize_equation(current)?)
-        }
-        PhaseId::DivideLeadingCoeff => m1_kernels::divide_leading(current, target),
-        PhaseId::NormalizeStandardForm if method == MethodId::HigherPolyRationalRoots => Ok(None),
-        PhaseId::NormalizeStandardForm => standard_form(current),
-        PhaseId::AnalyzeParameters => {
-            if method == MethodId::InequalityParametric {
-                ineq_param::solve(current, problem, target)
-            } else {
-                parametric::solve(current, problem, target)
-            }
-        }
-        PhaseId::FactorQuadratic => m1_kernels::factor_quadratic(problem, current, target),
-        PhaseId::EliminateVariable
-        | PhaseId::BackSubstitute
-        | PhaseId::ComputeDeterminants
-        | PhaseId::InvertMatrix
-        | PhaseId::VerifyAnswer
-            if systems_methods::is_system(method) =>
-        {
-            systems::phase(phase, method, current, problem, vars)
-        }
         PhaseId::VerifyAnswer => terminal(method, problem, current, target),
         PhaseId::IntegrateStep => integrate_kernel::step(method, current, target),
         PhaseId::IntegrateEvalBounds => match method {
@@ -93,6 +60,91 @@ pub(crate) fn apply(
         PhaseId::FuncStudyProperty => super::functions::phase(phase, method, problem),
         phase => matrix::phase(phase, method, current, problem, allow_complex),
     }
+}
+
+fn system_kernel(
+    phase: PhaseId,
+    method: MethodId,
+    current: &Expr,
+    problem: &Expr,
+    vars: &[SymbolId],
+) -> Option<Result<Option<KernelOutcome>, Unsupported>> {
+    if !systems_methods::is_system(method) {
+        return None;
+    }
+    let result = match phase {
+        PhaseId::NormalizeSides
+        | PhaseId::EliminateVariable
+        | PhaseId::BackSubstitute
+        | PhaseId::ComputeDeterminants
+        | PhaseId::InvertMatrix
+        | PhaseId::VerifyAnswer => systems::phase(phase, method, current, problem, vars),
+        _ => return None,
+    };
+    Some(result)
+}
+
+fn equation_kernel(
+    phase: PhaseId,
+    method: MethodId,
+    current: &Expr,
+    problem: &Expr,
+    target: Option<&SymbolId>,
+) -> Option<Result<Option<KernelOutcome>, Unsupported>> {
+    let result = match phase {
+        PhaseId::CollectDomain => collect_domain(current, problem, method, target),
+        PhaseId::CombineFractions => combine_fractions(current, target),
+        PhaseId::FactorPolynomial if method == MethodId::InequalitySignChart => Ok(None),
+        PhaseId::FactorPolynomial => factor_polynomial(current, target),
+        PhaseId::BuildSignChart => build_sign_chart(method, current, problem, target),
+        PhaseId::ClearDenominators => eq_kernels::clear_denominators(problem, target),
+        PhaseId::IsolateRadical => steps_m2_sys::isolate_radical(current, problem, target),
+        PhaseId::RaiseBothSides => eq_kernels::raise_both_sides(problem, target),
+        PhaseId::ApplyInjective => eq_kernels::apply_injective(method, current, problem, target),
+        PhaseId::FilterDomainRoots => {
+            eq_kernels::filter_domain_roots(method, current, problem, target)
+        }
+        PhaseId::SimplifyRadicals if method == MethodId::QuadraticFormula => {
+            steps_m1_m2::simplify_radicals(problem, current, target)
+        }
+        PhaseId::SimplifyRadicals | PhaseId::ApplyLogRules => {
+            canon(current).and_then(|after| expression_step(current, after))
+        }
+        PhaseId::FinalCanonical => arithmetic_final(current),
+        PhaseId::NormalizeSides => {
+            normalize_equation(current).and_then(|after| expression_step(current, after))
+        }
+        PhaseId::MoveVarsLeft | PhaseId::MoveConstsRight | PhaseId::CombineLikeTerms
+            if method == MethodId::InequalityLinear =>
+        {
+            steps_m2_sys::linear_inequality_phase(phase, current, problem, target)
+        }
+        PhaseId::MoveVarsLeft | PhaseId::MoveConstsRight | PhaseId::CombineLikeTerms => {
+            normalize_equation(current).and_then(|after| expression_step(current, after))
+        }
+        PhaseId::DivideLeadingCoeff => m1_kernels::divide_leading(current, target),
+        PhaseId::NormalizeStandardForm if method == MethodId::HigherPolyRationalRoots => Ok(None),
+        PhaseId::NormalizeStandardForm => standard_form(current),
+        PhaseId::IdentifyCoeffs => steps_m1_m2::identify_coeffs(current, problem, target),
+        PhaseId::ComputeDiscriminant => steps_m1_m2::discriminant_step(current, problem, target),
+        PhaseId::ApplyQuadraticFormula => steps_m1_m2::formula_step(problem, current, target),
+        PhaseId::ZeroProductSplit if method == MethodId::QuadraticFactoring => {
+            m1_kernels::zero_product_split(problem, current, target)
+        }
+        PhaseId::ZeroProductSplit => Ok(None),
+        PhaseId::AlignExpBase => steps_m2_sys::align_exp_base(current, problem, target),
+        PhaseId::SplitCases => steps_m2_sys::abs_split(current, problem, target),
+        PhaseId::AnalyzeParameters => {
+            if method == MethodId::InequalityParametric {
+                ineq_param::solve(current, problem, target)
+            } else {
+                parametric::solve(current, problem, target)
+            }
+        }
+        PhaseId::FactorQuadratic => m1_kernels::factor_quadratic(problem, current, target),
+        _ => return None,
+    };
+    Some(result)
 }
 fn build_sign_chart(
     method: MethodId,

@@ -262,3 +262,28 @@ pub(crate) fn quadratic_roots(
     let minus = neg_b.checked_sub(&sqrt)?.checked_div(&two_a)?;
     Ok(vec![(plus, 1), (minus, 1)])
 }
+
+pub(crate) fn surd_product(var: &SymbolId, a: &Rat, roots: &[(QuadSurd, u8)]) -> Expr {
+    let mut factors = Vec::new();
+    if !a.is_one() {
+        factors.push(rat_expr(a));
+    }
+    for (root, multiplicity) in roots {
+        let linear = Expr::add(vec![
+            Expr::Symbol(var.clone()),
+            Expr::mul(vec![Expr::int(-1), root.to_expr()]),
+        ]);
+        for _ in 0..*multiplicity {
+            factors.push(linear.clone());
+        }
+    }
+    product(factors)
+}
+
+fn product(mut factors: Vec<Expr>) -> Expr {
+    match factors.len() {
+        0 => Expr::int(1),
+        1 => factors.remove(0),
+        _ => Expr::mul(factors),
+    }
+}

@@ -4,13 +4,14 @@
 //! shared terminal answer step. The independent verifier re-runs RREF on both
 //! sides of every intermediate step.
 
-use crate::ast::{Expr, MethodId, SymbolId, Unsupported};
+use crate::ast::{Expr, MethodId, Obligation, RelOp, SymbolId, Unsupported};
 use crate::num::Rat;
 
-use super::kernels::KernelOutcome;
+use super::kernels::{KernelOutcome, outcome};
 use super::poly_extract::num_error;
 use super::systems::{
-    Dense, Rows, coefficient_matrix, det, equiv_step, extract, rref, solved_system, system_expr,
+    Dense, Rows, coefficient_matrix, det, equiv_step, extract, rref, solution_answer,
+    solved_system, system_expr,
 };
 
 /// True for the five numeric system methods.
@@ -25,8 +26,33 @@ pub(crate) fn is_system(method: MethodId) -> bool {
     )
 }
 
-/// Gauss-Jordan: replaces the system with its exact rational RREF.
-pub(crate) fn gaussian(
+/// Brings every equation to `left - right = 0` before the row operations.
+pub(crate) fn standard_form(
+    current: &Expr,
+    _vars: &[SymbolId],
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    let Expr::System(equations) = current else {
+        return Ok(None);
+    };
+    let mut after = Vec::with_capacity(equations.len());
+    for equation in equations {
+        let Expr::Rel(RelOp::Eq, left, right) = equation else {
+            return Ok(None);
+        };
+        after.push(Expr::rel(
+            RelOp::Eq,
+            Expr::add(vec![
+                left.as_ref().clone(),
+                Expr::mul(vec![Expr::int(-1), right.as_ref().clone()]),
+            ]),
+            Expr::int(0),
+        ));
+    }
+    finish(current, Expr::system(after), Vec::new())
+}
+
+/// Gaussian forward phase: one row-echelon rewrite with the selected pivots.
+pub(crate) fn gaussian_eliminate(
     current: &Expr,
     problem: &Expr,
     vars: &[SymbolId],
@@ -34,8 +60,58 @@ pub(crate) fn gaussian(
     let Some(dense) = extract(problem, vars)? else {
         return Ok(None);
     };
+    let after = forward_elimination(dense.rows.clone(), vars.len())?;
+    let pivots = pivot_columns(&dense.rows, vars.len());
+    finish(
+        current,
+        system_expr(vars, &after),
+        pivots
+            .into_iter()
+            .map(index_expr)
+            .collect::<Result<Vec<_>, _>>()?,
+    )
+}
+
+/// Back-substitution phase: the exact reduced system with solved pivots.
+pub(crate) fn back_substitute(
+    _current: &Expr,
+    problem: &Expr,
+    vars: &[SymbolId],
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    let Some(dense) = extract(problem, vars)? else {
+        return Ok(None);
+    };
     let reduced = rref(dense.rows, vars.len())?;
-    finish(current, system_expr(vars, &reduced.matrix), Vec::new())
+    if reduced.inconsistent {
+        return Ok(None);
+    }
+    Ok(Some(outcome(
+        system_expr(vars, &reduced.matrix),
+        Obligation::SystemSubstitution,
+        Some(solution_answer(vars, &reduced)?),
+        reduced
+            .pivots
+            .iter()
+            .map(|index| index_expr(*index))
+            .collect::<Result<Vec<_>, _>>()?,
+    )))
+}
+
+fn index_expr(index: usize) -> Result<Expr, Unsupported> {
+    let value = i64::try_from(index).map_err(|_| Unsupported::OutOfScope("system_too_large"))?;
+    Ok(Expr::int(value))
+}
+
+fn pivot_columns(rows: &[Vec<Rat>], columns: usize) -> Vec<usize> {
+    let mut pivots = Vec::new();
+    let mut rank = 0;
+    for column in 0..columns {
+        if (rank..rows.len()).any(|row| !rows[row][column].is_zero()) {
+            pivots.push(column);
+            rank += 1;
+        }
+    }
+    pivots
 }
 
 /// Substitution: isolates one variable and substitutes it into the others.

@@ -64,13 +64,130 @@ expression: stdout(&output)
   "input": "{x^2-2x-1=0}",
   "method": "quadratic_formula",
   "plan": [
-    "quad_formula_two_real"
+    "kernel_identify_coeffs",
+    "kernel_compute_discriminant",
+    "quad_formula_two_real",
+    "kernel_verify_answer"
   ],
   "problem": "x^2 - 2x - 1 = 0",
   "status": "solved",
   "steps": [
     {
-      "after": "-1 + x^2 - 2x = 0",
+      "after": "x^2 - 2x - 1 = 0",
+      "args": [
+        {
+          "int": "1"
+        },
+        {
+          "int": "-2"
+        },
+        {
+          "int": "-1"
+        }
+      ],
+      "before": "-1 + x^2 - 2x = 0",
+      "confidence": "proved",
+      "index": 0,
+      "obligation": {
+        "kind": "eq_add_sub"
+      },
+      "rule": "kernel_identify_coeffs",
+      "verify_ok": true
+    },
+    {
+      "after": "x^2 - 2x = 1",
+      "args": [
+        {
+          "int": "1"
+        },
+        {
+          "int": "-2"
+        },
+        {
+          "int": "-1"
+        },
+        {
+          "int": "8"
+        }
+      ],
+      "before": "x^2 - 2x - 1 = 0",
+      "confidence": "proved",
+      "index": 1,
+      "obligation": {
+        "kind": "eq_add_sub"
+      },
+      "rule": "kernel_compute_discriminant",
+      "verify_ok": true
+    },
+    {
+      "after": "(x - (1 + sqrt(2)))(x - (1 - sqrt(2))) = 0",
+      "args": [
+        {
+          "int": "8"
+        },
+        {
+          "func": {
+            "args": [
+              {
+                "int": "8"
+              }
+            ],
+            "kind": "sqrt"
+          }
+        },
+        {
+          "add": [
+            {
+              "int": "1"
+            },
+            {
+              "func": {
+                "args": [
+                  {
+                    "int": "2"
+                  }
+                ],
+                "kind": "sqrt"
+              }
+            }
+          ]
+        },
+        {
+          "add": [
+            {
+              "int": "1"
+            },
+            {
+              "mul": [
+                {
+                  "int": "-1"
+                },
+                {
+                  "func": {
+                    "args": [
+                      {
+                        "int": "2"
+                      }
+                    ],
+                    "kind": "sqrt"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "before": "x^2 - 2x = 1",
+      "confidence": "proved",
+      "index": 2,
+      "obligation": {
+        "kind": "eq_add_sub"
+      },
+      "rule": "quad_formula_two_real",
+      "verify_ok": true
+    },
+    {
+      "after": "(x - (1 + sqrt(2)))(x - (1 - sqrt(2))) = 0",
       "args": [
         {
           "add": [
@@ -114,14 +231,14 @@ expression: stdout(&output)
           ]
         }
       ],
-      "before": "-1 + x^2 - 2x = 0",
+      "before": "(x - (1 + sqrt(2)))(x - (1 - sqrt(2))) = 0",
       "confidence": "proved",
-      "index": 0,
+      "index": 3,
       "obligation": {
         "degree": 2,
         "kind": "root_isolation"
       },
-      "rule": "quad_formula_two_real",
+      "rule": "kernel_verify_answer",
       "verify_ok": true
     }
   ],

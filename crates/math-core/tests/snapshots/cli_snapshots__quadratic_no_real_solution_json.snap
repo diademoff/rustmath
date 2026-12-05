@@ -15,17 +15,66 @@ expression: stdout(&output)
   "input": "{x^2+1=0}",
   "method": "quadratic_formula",
   "plan": [
+    "kernel_identify_coeffs",
+    "kernel_compute_discriminant",
     "quad_no_real_roots"
   ],
   "problem": "x^2 + 1 = 0",
   "status": "solved",
   "steps": [
     {
-      "after": "1 + x^2 = 0",
-      "args": [],
+      "after": "x^2 + 0*x + 1 = 0",
+      "args": [
+        {
+          "int": "1"
+        },
+        {
+          "int": "0"
+        },
+        {
+          "int": "1"
+        }
+      ],
       "before": "1 + x^2 = 0",
       "confidence": "proved",
       "index": 0,
+      "obligation": {
+        "kind": "eq_add_sub"
+      },
+      "rule": "kernel_identify_coeffs",
+      "verify_ok": true
+    },
+    {
+      "after": "x^2 + 0*x = -1",
+      "args": [
+        {
+          "int": "1"
+        },
+        {
+          "int": "0"
+        },
+        {
+          "int": "1"
+        },
+        {
+          "int": "-4"
+        }
+      ],
+      "before": "x^2 + 0*x + 1 = 0",
+      "confidence": "proved",
+      "index": 1,
+      "obligation": {
+        "kind": "eq_add_sub"
+      },
+      "rule": "kernel_compute_discriminant",
+      "verify_ok": true
+    },
+    {
+      "after": "x^2 + 0*x = -1",
+      "args": [],
+      "before": "x^2 + 0*x = -1",
+      "confidence": "proved",
+      "index": 2,
       "obligation": {
         "kind": "no_solution_proof"
       },

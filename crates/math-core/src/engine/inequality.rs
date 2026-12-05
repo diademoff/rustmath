@@ -184,7 +184,7 @@ fn polynomial_outcome(
         |sample| Ok(holds(op, poly.eval_surd(sample)?.sign_real()?)),
         |root| Ok(holds(op, poly.eval_surd(root)?.sign_real()?)),
     )?;
-    finish(current, var, intervals, guards)
+    with_critical_points(finish(current, var, intervals, guards)?, &critical)
 }
 
 fn rational_outcome(
@@ -225,7 +225,21 @@ fn rational_outcome(
             Ok(holds(op, ratio_sign(form, root)?))
         },
     )?;
-    finish(current, var, intervals, guards)
+    with_critical_points(finish(current, var, intervals, guards)?, &critical)
+}
+
+fn with_critical_points(
+    result: Option<KernelOutcome>,
+    critical: &[QuadSurd],
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    let Some(mut outcome) = result else {
+        return Ok(None);
+    };
+    outcome
+        .step
+        .args
+        .extend(critical.iter().map(QuadSurd::to_expr));
+    Ok(Some(outcome))
 }
 
 fn ratio_sign(form: &RationalForm, point: &QuadSurd) -> Result<Ordering, Unsupported> {

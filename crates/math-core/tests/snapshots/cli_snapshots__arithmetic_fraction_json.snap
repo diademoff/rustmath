@@ -20,17 +20,67 @@ expression: stdout(&output)
   "input": "{frac({2},{3})+frac({5},{6})}",
   "method": "arithmetic_standard",
   "plan": [
+    "kernel_combine_fractions",
+    "kernel_eval_exact_arith",
+    "kernel_normalize_expr",
     "kernel_final_canonical"
   ],
   "problem": "2/3 + 5/6",
   "status": "solved",
   "steps": [
     {
+      "after": "(2*6 + 5*3)/(3*6)",
+      "args": [
+        {
+          "mul": [
+            {
+              "int": "3"
+            },
+            {
+              "int": "6"
+            }
+          ]
+        }
+      ],
+      "before": "2/3 + 5/6",
+      "confidence": "proved",
+      "index": 0,
+      "obligation": {
+        "kind": "expr_identity"
+      },
+      "rule": "kernel_combine_fractions",
+      "verify_ok": true
+    },
+    {
+      "after": "27/18",
+      "args": [],
+      "before": "(2*6 + 5*3)/(3*6)",
+      "confidence": "proved",
+      "index": 1,
+      "obligation": {
+        "kind": "expr_identity"
+      },
+      "rule": "kernel_eval_exact_arith",
+      "verify_ok": true
+    },
+    {
+      "after": "3/2",
+      "args": [],
+      "before": "27/18",
+      "confidence": "proved",
+      "index": 2,
+      "obligation": {
+        "kind": "expr_identity"
+      },
+      "rule": "kernel_normalize_expr",
+      "verify_ok": true
+    },
+    {
       "after": "3/2",
       "args": [],
       "before": "3/2",
       "confidence": "proved",
-      "index": 0,
+      "index": 3,
       "obligation": {
         "kind": "expr_identity"
       },
