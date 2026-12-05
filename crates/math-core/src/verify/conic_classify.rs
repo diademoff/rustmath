@@ -4,14 +4,17 @@
 
 use core::cmp::Ordering;
 
-use crate::ast::{ConicKind, ConicProperties, Expr, RelOp, SymbolId, VerifyFailure};
+use crate::ast::{ConicKind, VerifyFailure};
 use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 
-use super::eval::{self, Polynomial};
+use super::eval::Polynomial;
 
-/// Exact point as quadratic-surd coordinates.
-pub(super) type Point = (QuadSurd, QuadSurd);
+pub(super) use super::conic_classify_helpers::{
+    Point, asymptote_slope2, axis_of, center_point, cross2, dot2, ellipse_major, eval_line,
+    hyperbola_axis, line_coeffs, norm2, point_value, qform, quad_coeffs, relation_residual, sub2,
+    substitute_pair,
+};
 
 pub(super) struct Coeffs {
     a: QuadSurd,
@@ -24,8 +27,8 @@ pub(super) struct Coeffs {
 
 pub(super) fn coefficients(
     poly: &Polynomial,
-    x: &SymbolId,
-    y: &SymbolId,
+    x: &crate::ast::SymbolId,
+    y: &crate::ast::SymbolId,
 ) -> Result<Coeffs, VerifyFailure> {
     let zero = q(0);
     let mut coeffs = Coeffs {
@@ -136,16 +139,16 @@ fn parallel_lines(c: &Coeffs) -> ConicKind {
     ConicKind::DegenerateEmpty
 }
 
-fn q(value: i64) -> QuadSurd {
+pub(super) fn q(value: i64) -> QuadSurd {
     QuadSurd::from_rat(&Rat::from_i64(value))
 }
 
-fn qadd(left: &QuadSurd, right: &QuadSurd) -> Result<QuadSurd, VerifyFailure> {
+pub(super) fn qadd(left: &QuadSurd, right: &QuadSurd) -> Result<QuadSurd, VerifyFailure> {
     left.checked_add(right)
         .map_err(|_| VerifyFailure::ConicMismatch)
 }
 
-fn qsub(left: &QuadSurd, right: &QuadSurd) -> Result<QuadSurd, VerifyFailure> {
+pub(super) fn qsub(left: &QuadSurd, right: &QuadSurd) -> Result<QuadSurd, VerifyFailure> {
     left.checked_sub(right)
         .map_err(|_| VerifyFailure::ConicMismatch)
 }
@@ -155,228 +158,12 @@ pub(super) fn qmul(left: &QuadSurd, right: &QuadSurd) -> Result<QuadSurd, Verify
         .map_err(|_| VerifyFailure::ConicMismatch)
 }
 
-fn qdiv(left: &QuadSurd, right: &QuadSurd) -> Result<QuadSurd, VerifyFailure> {
+pub(super) fn qdiv(left: &QuadSurd, right: &QuadSurd) -> Result<QuadSurd, VerifyFailure> {
     left.checked_div(right)
         .map_err(|_| VerifyFailure::ConicMismatch)
 }
 
-/// Reads the quadratic-part coefficients `(x^2, xy, y^2)`.
-pub(super) fn quad_coeffs(
-    poly: &Polynomial,
-    x: &SymbolId,
-    y: &SymbolId,
-) -> Option<(QuadSurd, QuadSurd, QuadSurd)> {
-    let zero = QuadSurd::from_rat(&Rat::zero());
-    let (mut qa, mut qb, mut qc) = (zero.clone(), zero.clone(), zero);
-    for (mon, coeff) in poly {
-        if mon.keys().any(|name| name != x && name != y) {
-            return None;
-        }
-        match (*mon.get(x).unwrap_or(&0), *mon.get(y).unwrap_or(&0)) {
-            (2, 0) => qa = coeff.clone(),
-            (1, 1) => qb = coeff.clone(),
-            (0, 2) => qc = coeff.clone(),
-            (0, 0) | (1, 0) | (0, 1) => {}
-            _ => return None,
-        }
-    }
-    Some((qa, qb, qc))
-}
-
-/// Reads a straight-line residual as `(x, y, constant)` coefficients.
-pub(super) fn line_coeffs(
-    residual: &Expr,
-    x: &SymbolId,
-    y: &SymbolId,
-) -> Option<(QuadSurd, QuadSurd, QuadSurd)> {
-    let poly = eval::polynomial(residual).ok().flatten()?;
-    let zero = QuadSurd::from_rat(&Rat::zero());
-    let (mut a, mut b, mut c) = (zero.clone(), zero.clone(), zero);
-    for (mon, coeff) in &poly {
-        if mon.keys().any(|name| name != x && name != y) {
-            return None;
-        }
-        match (*mon.get(x).unwrap_or(&0), *mon.get(y).unwrap_or(&0)) {
-            (1, 0) => a = coeff.clone(),
-            (0, 1) => b = coeff.clone(),
-            (0, 0) => c = coeff.clone(),
-            _ => return None,
-        }
-    }
-    if a.is_zero() && b.is_zero() {
-        return None;
-    }
-    Some((a, b, c))
-}
-
-/// Null direction of the quadratic part, or the transverse axis fallback.
-pub(super) fn axis_of(qa: &QuadSurd, qb: &QuadSurd, qc: &QuadSurd) -> Option<Point> {
-    if !qa.is_zero() || !qb.is_zero() {
-        Some((qb.clone(), qsub(&q(0), &qadd(qa, qa).ok()?).ok()?))
-    } else if !qc.is_zero() {
-        Some((qsub(&q(0), &qadd(qc, qc).ok()?).ok()?, qb.clone()))
-    } else {
-        None
-    }
-}
-
-/// Exact center of a claimed conic.
-pub(super) fn center_point(properties: &ConicProperties) -> Option<Point> {
-    let (h, k) = properties
-        .center
-        .clone()
-        .unwrap_or((Expr::int(0), Expr::int(0)));
-    Some((eval::constant_value(&h)?, eval::constant_value(&k)?))
-}
-
-/// Reads exact coordinates of a claimed point.
-pub(super) fn point_value(point: &(Expr, Expr)) -> Option<Point> {
-    Some((
-        eval::constant_value(&point.0)?,
-        eval::constant_value(&point.1)?,
-    ))
-}
-
-/// Transverse leg and squared semi-axis from symmetric vertices.
-pub(super) fn hyperbola_axis(
-    properties: &ConicProperties,
-    origin: &Point,
-) -> Option<(Point, QuadSurd)> {
-    let [first, second] = properties.vertices.as_slice() else {
-        return None;
-    };
-    let leg = |vertex: &(Expr, Expr)| sub2(&point_value(vertex)?, origin);
-    let first_leg = leg(first)?;
-    let second_leg = leg(second)?;
-    if norm2(&first_leg)? != norm2(&second_leg)? {
-        return None;
-    }
-    Some((first_leg, norm2(&second_leg)?))
-}
-
-/// Farthest vertex leg and squared distance, for the major axis.
-pub(super) fn ellipse_major(
-    properties: &ConicProperties,
-    origin: &Point,
-) -> Option<(Point, QuadSurd)> {
-    let mut best: Option<(Point, QuadSurd)> = None;
-    for vertex in &properties.vertices {
-        let leg = sub2(&point_value(vertex)?, origin)?;
-        let dist2 = norm2(&leg)?;
-        let keep = match &best {
-            Some((_, top)) => qsub(&dist2, top).ok()?.sign_real().ok()? == Ordering::Greater,
-            None => true,
-        };
-        if keep {
-            best = Some((leg, dist2));
-        }
-    }
-    best
-}
-
-/// Squared slope of an asymptote against the transverse leg.
-pub(super) fn asymptote_slope2(
-    line: &Expr,
-    axis: &Point,
-    x: &SymbolId,
-    y: &SymbolId,
-) -> Option<QuadSurd> {
-    let residual = relation_residual(line)?;
-    let (a, b, _) = line_coeffs(&residual, x, y)?;
-    let direction = (b, qsub(&q(0), &a).ok()?);
-    let along = dot2(&direction, axis)?;
-    if along.is_zero() {
-        return None;
-    }
-    let across = dot2(&direction, &(qsub(&q(0), &axis.1).ok()?, axis.0.clone()))?;
-    qdiv(&qmul(&across, &across).ok()?, &qmul(&along, &along).ok()?).ok()
-}
-
-/// Simultaneous substitution of both curve variables.
-pub(super) fn substitute_pair(expr: &Expr, x: &SymbolId, u: &Expr, y: &SymbolId, v: &Expr) -> Expr {
-    let go = |item: &Expr| substitute_pair(item, x, u, y, v);
-    match expr {
-        Expr::Symbol(name) if name == x => u.clone(),
-        Expr::Symbol(name) if name == y => v.clone(),
-        Expr::Pow(base, exponent) => Expr::pow(go(base), go(exponent)),
-        Expr::Mul(items) => Expr::mul(items.iter().map(go).collect()),
-        Expr::Add(items) => Expr::add(items.iter().map(go).collect()),
-        Expr::Func(kind, args) => Expr::func(*kind, args.iter().map(go).collect()),
-        Expr::System(items) => Expr::system(items.iter().map(go).collect()),
-        Expr::Rel(op, left, right) => Expr::rel(*op, go(left), go(right)),
-        _ => expr.clone(),
-    }
-}
-
-/// Residual of an equation, or the expression itself.
-pub(super) fn relation_residual(expr: &Expr) -> Option<Expr> {
-    match expr {
-        Expr::Rel(RelOp::Eq, left, right) => Some(Expr::add(vec![
-            left.as_ref().clone(),
-            Expr::mul(vec![Expr::int(-1), right.as_ref().clone()]),
-        ])),
-        _ => Some(expr.clone()),
-    }
-}
-
-/// Exact quadratic-form value along a direction.
-pub(super) fn qform(
-    qa: &QuadSurd,
-    qb: &QuadSurd,
-    qc: &QuadSurd,
-    direction: &Point,
-) -> Option<QuadSurd> {
-    let (dx, dy) = direction;
-    let xx = qmul(dx, dx).ok()?;
-    let xy = qmul(dx, dy).ok()?;
-    let yy = qmul(dy, dy).ok()?;
-    let first = qadd(&qmul(qa, &xx).ok()?, &qmul(qb, &xy).ok()?).ok()?;
-    qadd(&first, &qmul(qc, &yy).ok()?).ok()
-}
-
-/// Exact dot product.
-pub(super) fn dot2(first: &Point, second: &Point) -> Option<QuadSurd> {
-    qadd(
-        &qmul(&first.0, &second.0).ok()?,
-        &qmul(&first.1, &second.1).ok()?,
-    )
-    .ok()
-}
-
-/// Exact squared length.
-pub(super) fn norm2(point: &Point) -> Option<QuadSurd> {
-    dot2(point, point)
-}
-
-/// Exact 2D cross product.
-pub(super) fn cross2(first: &Point, second: &Point) -> Option<QuadSurd> {
-    qsub(
-        &qmul(&first.0, &second.1).ok()?,
-        &qmul(&first.1, &second.0).ok()?,
-    )
-    .ok()
-}
-
-/// Exact point difference.
-pub(super) fn sub2(first: &Point, second: &Point) -> Option<Point> {
-    Some((
-        qsub(&first.0, &second.0).ok()?,
-        qsub(&first.1, &second.1).ok()?,
-    ))
-}
-
-/// Exact line value at a point.
-pub(super) fn eval_line(
-    a: &QuadSurd,
-    b: &QuadSurd,
-    c: &QuadSurd,
-    point: &Point,
-) -> Option<QuadSurd> {
-    let through = qadd(&qmul(a, &point.0).ok()?, &qmul(b, &point.1).ok()?).ok()?;
-    qadd(&through, c).ok()
-}
-
-fn qsign(value: &QuadSurd) -> Option<Ordering> {
+pub(super) fn qsign(value: &QuadSurd) -> Option<Ordering> {
     value.sign_real().ok()
 }
 

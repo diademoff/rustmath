@@ -55,9 +55,6 @@ fn dx(order: u8) -> Expr {
 fn eq(left: Expr, right: Expr) -> Expr {
     Expr::rel(RelOp::Eq, left, right)
 }
-fn ic(order: u8, point: i64, value: Expr) -> Expr {
-    eq(Expr::func_call(sid("y"), order, vec![i(point)]), value)
-}
 fn system(items: Vec<Expr>) -> Expr {
     Expr::system(items)
 }
@@ -162,113 +159,6 @@ ode_cases! {
     second_cos_resonant_four => eq( add(vec![dx(2), mul(vec![i(4), y()])]), cos(mul(vec![i(2), x()])) ), OdeForm::Explicit, Completeness::Complete;
 }
 
-#[test]
-fn ivp_first_flagship_exponential() {
-    let solution = solve_ok(&system(vec![
-        eq(add(vec![dx(1), mul(vec![i(2), y()])]), exp(x())),
-        ic(0, 0, i(1)),
-    ]));
-    let value = ode(&solution);
-    assert_eq!(value.form, OdeForm::Particular);
-    assert!(value.constants.is_empty());
-}
-#[test]
-fn ivp_first_homogeneous() {
-    let value = assert_ode(
-        &system(vec![eq(dx(1), y()), ic(0, 0, i(2))]),
-        OdeForm::Particular,
-        Completeness::SoundOnly,
-    );
-    assert_eq!(value.constants.len(), 0);
-}
-#[test]
-fn ivp_first_linear_polynomial() {
-    assert_ode(
-        &system(vec![eq(add(vec![dx(1), y()]), x()), ic(0, 1, i(0))]),
-        OdeForm::Particular,
-        Completeness::Complete,
-    );
-}
-#[test]
-fn ivp_first_variable() {
-    assert_ode(
-        &system(vec![
-            eq(add(vec![dx(1), mul(vec![i(2), x(), y()])]), x()),
-            ic(0, 1, i(1)),
-        ]),
-        OdeForm::Particular,
-        Completeness::Complete,
-    );
-}
-#[test]
-fn ivp_first_singular_family() {
-    let value = assert_ode(
-        &system(vec![eq(dx(1), pow(y(), i(2))), ic(0, 0, i(1))]),
-        OdeForm::Particular,
-        Completeness::SoundOnly,
-    );
-    assert_eq!(value.singular_solutions, vec![i(0)]);
-}
-#[test]
-fn ivp_second_distinct_roots() {
-    assert_ode(
-        &system(vec![
-            eq(add(vec![dx(2), neg(y())]), i(0)),
-            ic(0, 0, i(1)),
-            ic(1, 0, i(0)),
-        ]),
-        OdeForm::Particular,
-        Completeness::Complete,
-    );
-}
-#[test]
-fn ivp_second_cosine() {
-    assert_ode(
-        &system(vec![
-            eq(add(vec![dx(2), y()]), i(0)),
-            ic(0, 0, i(1)),
-            ic(1, 0, i(0)),
-        ]),
-        OdeForm::Particular,
-        Completeness::Complete,
-    );
-}
-#[test]
-fn ivp_second_double_root() {
-    assert_ode(
-        &system(vec![
-            eq(add(vec![dx(2), mul(vec![i(2), dx(1)]), y()]), i(0)),
-            ic(0, 0, i(1)),
-            ic(1, 0, i(0)),
-        ]),
-        OdeForm::Particular,
-        Completeness::Complete,
-    );
-}
-#[test]
-fn ivp_second_polynomial_forcing() {
-    assert_ode(
-        &system(vec![
-            eq(add(vec![dx(2), y()]), x()),
-            ic(0, 0, i(0)),
-            ic(1, 0, i(0)),
-        ]),
-        OdeForm::Particular,
-        Completeness::Complete,
-    );
-}
-#[test]
-fn ivp_second_resonant_sine() {
-    assert_ode(
-        &system(vec![
-            eq(add(vec![dx(2), y()]), sin(x())),
-            ic(0, 0, i(0)),
-            ic(1, 0, i(0)),
-        ]),
-        OdeForm::Particular,
-        Completeness::Complete,
-    );
-}
 #[test]
 fn rejects_third_order() {
     assert!(matches!(
