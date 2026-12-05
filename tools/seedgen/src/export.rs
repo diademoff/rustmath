@@ -31,7 +31,7 @@ pub struct ExportCase {
         skip_serializing_if = "Option::is_none"
     )]
     pub analysis_mode: Option<AnalysisMode>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "method", skip_serializing_if = "Option::is_none")]
     pub forced_method: Option<&'static str>,
 }
 
@@ -65,7 +65,32 @@ pub fn problem_to_export_case(problem: &GeneratedProblem) -> ExportCase {
     }
 }
 
-/// Exports `samples_per_family` stratified solvable cases across matching active families.
+/// Explicit per-tier case quota caps. Hard strata get the largest budgets so
+/// easy tiers cannot drown them out at high `--samples` requests.
+#[must_use]
+pub const fn tier_quota_cap(tier: Tier) -> usize {
+    match tier {
+        Tier::T0 => 60,
+        Tier::T1 => 50,
+        Tier::T2 => 60,
+        Tier::T3 => 585,
+        Tier::T4 => 675,
+        Tier::T5 => 630,
+        Tier::T6 => 630,
+        Tier::T7 => 1_260,
+        Tier::T8 => 175,
+    }
+}
+
+fn tier_sample_count(tier: Tier, requested: usize) -> usize {
+    let families = all_families().iter().filter(|f| f.tier == tier).count();
+    requested.min(tier_quota_cap(tier).div_ceil(families.max(1)))
+}
+
+/// Exports a stratified solvable corpus across matching active families.
+///
+/// `samples_per_family` is an upper bound: each tier is additionally capped by
+/// [`tier_quota_cap`] so easy strata never dominate the exported corpus.
 #[must_use]
 pub fn export_stratified_corpus(
     samples_per_family: usize,
@@ -84,7 +109,7 @@ pub fn export_stratified_corpus(
         if family_filter.is_some_and(|id| spec.id != id) {
             continue;
         }
-        let count = samples_per_family.max(1);
+        let count = tier_sample_count(spec.tier, samples_per_family.max(1));
         for k in 0..count {
             let scale = scale_for_sample(k, count);
             // Skip pending, out-of-scope, parametric Conditional (unencoded by math-oracle), and tracked solver gaps.
