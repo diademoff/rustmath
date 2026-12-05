@@ -3,8 +3,8 @@
 use std::collections::BTreeMap;
 
 use crate::ast::{
-    Answer, Confidence, Constraint, Domain, Expr, Obligation, RelOp, Root, Step, StepReport,
-    SymbolId, VerifyFailure,
+    Answer, BaseSet, Confidence, Constraint, Domain, Expr, Obligation, RelOp, Root, Step,
+    StepReport, SymbolId, VerifyFailure,
 };
 use crate::canon::surd::QuadSurd;
 
@@ -16,6 +16,7 @@ use super::solution::{
     check_identity, check_no_solution, coefficient, difference_expr, vieta_totals,
 };
 use super::{calc_verify, domain_filter, ineq_verify, param_verify, sym_surd, system_verify};
+use super::{comb_verify, complex_verify, matrix_verify, root_check};
 
 /// Everything an independent decision procedure may rely on.
 #[derive(Debug)]
@@ -92,10 +93,16 @@ fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailur
             calc_gate(step, calc_verify::check_definite(ctx, step))
         }
         Obligation::AreaCheck => calc_gate(step, calc_verify::check_area(ctx, step)),
-        Obligation::ComplexIdentity { .. }
-        | Obligation::CombinatoricsCheck
-        | Obligation::MatrixCheck { .. }
-        | Obligation::SeriesCheck { .. }
+        Obligation::ComplexIdentity { check_polar } => {
+            calc_gate(step, complex_verify::check_complex(ctx, step, *check_polar))
+        }
+        Obligation::CombinatoricsCheck => {
+            calc_gate(step, comb_verify::check_combinatorics(ctx, step))
+        }
+        Obligation::MatrixCheck { kind } => {
+            calc_gate(step, matrix_verify::check_matrix(ctx, step, *kind))
+        }
+        Obligation::SeriesCheck { .. }
         | Obligation::ConicCheck
         | Obligation::FunctionAnalysisCheck
         | Obligation::OdeCheck { .. } => Some(VerifyFailure::OpaqueNotVerifiable),
@@ -185,34 +192,7 @@ fn check_substitution(ctx: &VerificationContext<'_>, step: &Step) -> Option<Veri
     if roots.is_empty() {
         return Some(VerifyFailure::InvalidRoot(step.after.clone()));
     }
-    check_roots(ctx, &var, &roots)
-}
-
-fn check_roots(
-    ctx: &VerificationContext<'_>,
-    var: &SymbolId,
-    roots: &[Root],
-) -> Option<VerifyFailure> {
-    for root in roots {
-        let Some(value) = eval::residual_at(ctx.original_problem, var, &root.expr) else {
-            return Some(VerifyFailure::InvalidRoot(root.expr.clone()));
-        };
-        if !value.is_zero() {
-            return Some(VerifyFailure::InvalidRoot(root.expr.clone()));
-        }
-        let Some(root_val) = eval::constant_value(&root.expr) else {
-            return Some(VerifyFailure::InvalidRoot(root.expr.clone()));
-        };
-        if let Some(constraint) = domain_check::violated_constraint(
-            ctx.active_domain,
-            ctx.original_problem,
-            var,
-            &root_val,
-        ) {
-            return Some(VerifyFailure::MissingDomainGuard(constraint));
-        }
-    }
-    None
+    root_check::check_roots(ctx, &var, &roots)
 }
 
 fn check_root_isolation(ctx: &VerificationContext<'_>, degree: u8) -> Option<VerifyFailure> {
@@ -222,6 +202,9 @@ fn check_root_isolation(ctx: &VerificationContext<'_>, degree: u8) -> Option<Ver
     let Some(Answer::RootSet { roots, .. }) = ctx.answer else {
         return Some(VerifyFailure::VietaMismatch);
     };
+    if ctx.active_domain.base_set == BaseSet::Complex {
+        return root_check::complex_root_isolation(ctx, &var, roots, degree);
+    }
     let coefficients = eval::equation_residual(ctx.original_problem)
         .ok()
         .flatten()
@@ -229,7 +212,7 @@ fn check_root_isolation(ctx: &VerificationContext<'_>, degree: u8) -> Option<Ver
     let Some(coefficients) = coefficients else {
         return symbolic_root_isolation(ctx, &var, roots, degree);
     };
-    if let Some(failure) = check_roots(ctx, &var, roots) {
+    if let Some(failure) = root_check::check_roots(ctx, &var, roots) {
         return Some(failure);
     }
     match degree {

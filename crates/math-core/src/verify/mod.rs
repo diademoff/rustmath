@@ -2,6 +2,10 @@
 mod branch_ineq;
 mod branch_ineq_helpers;
 mod calc_verify;
+mod comb_verify;
+mod complex_verify;
+mod complex_verify_core;
+mod complex_verify_polar;
 mod diagnostics;
 mod diff;
 mod diff_outer;
@@ -18,6 +22,10 @@ mod ineq_verify;
 mod interval_roots;
 mod interval_scan;
 mod limit_infinity;
+mod matrix_verify;
+mod matrix_verify_core;
+mod matrix_verify_eigen;
+mod matrix_verify_vector;
 mod numeric_eval;
 mod numeric_interval;
 mod numeric_scan;
@@ -25,6 +33,7 @@ mod obligations;
 mod param_partition;
 mod param_verify;
 mod rational_eval;
+mod root_check;
 mod solution;
 mod solution_sym;
 mod sturm;
@@ -39,12 +48,9 @@ pub use solution::verify;
 pub(crate) use sturm::real_root_count as sturm_real_root_count;
 /// Shared context extraction for the M3 calculus obligation checkers.
 pub(crate) mod calc_support {
-    use crate::ast::{Answer, DivergenceKind, Expr, LimitDir, Step, SymbolId};
-
     use super::obligations::VerificationContext;
-
+    use crate::ast::{Answer, DivergenceKind, Expr, LimitDir, Step, SymbolId};
     pub(crate) type Ctx<'a> = VerificationContext<'a>;
-
     pub(crate) fn derivative_parts(ctx: &Ctx<'_>, step: &Step) -> Option<(Expr, SymbolId, u8)> {
         let node = if matches!(step.before, Expr::Deriv { .. })
             || !matches!(ctx.original_problem, Expr::Deriv { .. })
@@ -156,12 +162,10 @@ pub(crate) mod calc_support {
             upper: upper.as_ref().clone(),
         })
     }
-
     pub(crate) enum IntegralClaim {
         Value(Expr),
         Diverges(DivergenceKind),
     }
-
     pub(crate) fn integral_claim(ctx: &Ctx<'_>, step: &Step) -> Option<IntegralClaim> {
         match ctx.answer {
             Some(Answer::Diverges { kind }) => Some(IntegralClaim::Diverges(*kind)),
@@ -169,7 +173,6 @@ pub(crate) mod calc_support {
         }
     }
 }
-
 /// Construction helpers for external test crates.
 ///
 /// The normative output structs are `#[non_exhaustive]`, so integration tests
@@ -184,6 +187,9 @@ pub mod fixtures {
     use crate::num::Rat;
     use crate::poly::unipoly::UniPoly;
     use std::collections::BTreeMap;
+
+    pub use super::complex_verify::fixtures::complex_form;
+    pub use super::matrix_verify_eigen::fixtures::{eigen_pair, eigen_result};
     /// Builds a flat conditional answer.
     #[must_use]
     pub fn conditional(branches: Vec<crate::ast::ConditionalBranch>) -> Answer {
