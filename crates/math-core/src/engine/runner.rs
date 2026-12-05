@@ -321,6 +321,7 @@ fn kernel_rule(phase: PhaseId) -> &'static str {
         PhaseId::RaiseBothSides => "kernel_raise_both_sides",
         PhaseId::ApplyInjective => "kernel_apply_injective",
         PhaseId::FilterDomainRoots => "kernel_filter_domain_roots",
+        PhaseId::AnalyzeParameters => "kernel_analyze_parameters",
         PhaseId::VerifyAnswer => "kernel_verify_answer", _ => "kernel_unsupported",
     }
 }

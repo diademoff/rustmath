@@ -236,6 +236,11 @@ pub(crate) fn check_no_solution(ctx: &VerificationContext<'_>) -> Option<VerifyF
     if empty_numerator(ctx) {
         return None;
     }
+    if let Some(var) = target_symbol(ctx, ctx.original_problem)
+        && check_symbolic_no_solution(ctx.original_problem, ctx.active_domain, &var).is_none()
+    {
+        return None;
+    }
     let Some(poly) = residual else {
         return Some(VerifyFailure::NoSolutionUnproved);
     };
@@ -300,10 +305,12 @@ pub(crate) fn check_identity(ctx: &VerificationContext<'_>) -> Option<VerifyFail
         return Some(VerifyFailure::IdentityUnproved);
     };
     if eval::eval_diff_is_zero(left, right) {
-        None
-    } else {
-        Some(VerifyFailure::IdentityUnproved)
+        return None;
     }
+    let Some(var) = target_symbol(ctx, ctx.original_problem) else {
+        return Some(VerifyFailure::IdentityUnproved);
+    };
+    check_symbolic_identity(ctx.original_problem, ctx.active_domain, &var)
 }
 /// Symbolic identity check reducing every coefficient modulo `Zero` guards.
 pub(crate) fn check_symbolic_identity(

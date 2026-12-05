@@ -7,6 +7,7 @@ mod classifier;
 mod eq_kernels;
 mod kernels;
 mod log_eq;
+mod parametric;
 mod plan;
 mod poly_extract;
 mod radical_eq;

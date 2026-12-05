@@ -15,7 +15,7 @@ use super::rational_eval::univariate;
 use super::solution::{
     check_identity, check_no_solution, coefficient, difference_expr, vieta_totals,
 };
-use super::{domain_filter, ineq_verify, param_verify, system_verify};
+use super::{domain_filter, ineq_verify, param_verify, sym_surd, system_verify};
 
 /// Everything an independent decision procedure may rely on.
 #[derive(Debug)]
@@ -202,21 +202,37 @@ fn check_root_isolation(ctx: &VerificationContext<'_>, degree: u8) -> Option<Ver
     let Some(roots) = answer_roots(ctx) else {
         return Some(VerifyFailure::VietaMismatch);
     };
-    if let Some(failure) = check_roots(ctx, &var, roots) {
-        return Some(failure);
-    }
     let coefficients = eval::equation_residual(ctx.original_problem)
         .ok()
         .flatten()
         .and_then(|poly| univariate(&poly, &var));
     let Some(coefficients) = coefficients else {
-        return Some(VerifyFailure::VietaMismatch);
+        return symbolic_root_isolation(ctx, &var, roots, degree);
     };
+    if let Some(failure) = check_roots(ctx, &var, roots) {
+        return Some(failure);
+    }
     match degree {
         1 => check_linear_vieta(&coefficients, roots),
         2 => check_quadratic_vieta(&coefficients, roots),
         _ => Some(VerifyFailure::VietaMismatch),
     }
+}
+
+fn symbolic_root_isolation(
+    ctx: &VerificationContext<'_>,
+    var: &SymbolId,
+    roots: &[Root],
+    degree: u8,
+) -> Option<VerifyFailure> {
+    let Some(coefficients) = sym_surd::equation_coeffs(ctx.original_problem, var) else {
+        return Some(VerifyFailure::VietaMismatch);
+    };
+    let actual = *coefficients.keys().next_back().unwrap_or(&0);
+    if actual != u32::from(degree) {
+        return Some(VerifyFailure::VietaMismatch);
+    }
+    sym_surd::check_roots(ctx.original_problem, ctx.active_domain, var, roots)
 }
 
 fn check_linear_vieta(

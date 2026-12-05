@@ -84,10 +84,10 @@ fn explicit_target_with_extra_symbol_is_parametric() {
         Expr::int(7),
     );
     let opts = Opts::new().with_target_var(math_core::ast::SymbolId::new("x"));
-    assert_eq!(
-        solve(&problem, &opts).unwrap_err(),
-        Unsupported::OutOfScope("parametric_equations: M2")
-    );
+    let solution = solve(&problem, &opts).unwrap();
+    assert_eq!(solution.method, MethodId::ParametricStandard);
+    assert!(matches!(solution.answer, Answer::RootSet { .. }));
+    assert!(verify(&solution).passed());
 }
 
 #[test]

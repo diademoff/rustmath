@@ -8,7 +8,7 @@ use crate::canon::{canon, canon_expand};
 
 use super::plan;
 use super::poly_extract::{self, rat_expr};
-use super::{eq_kernels, radical_eq, rational_eq};
+use super::{eq_kernels, parametric, radical_eq, rational_eq};
 
 /// One candidate kernel rewrite.
 #[derive(Clone, Debug)]
@@ -59,6 +59,7 @@ pub(crate) fn apply(
         PhaseId::DivideLeadingCoeff => divide_leading(current, target),
         PhaseId::NormalizeStandardForm if method == MethodId::HigherPolyRationalRoots => Ok(None),
         PhaseId::NormalizeStandardForm => standard_form(current),
+        PhaseId::AnalyzeParameters => parametric::solve(current, problem, target),
         PhaseId::FactorQuadratic => factor_quadratic(problem, current, target),
         PhaseId::VerifyAnswer => terminal(method, problem, current, target),
         _ => Ok(None),
@@ -86,6 +87,7 @@ pub(crate) fn apply_named(
         | "log_eq_solve" | "abs_eq_solve" => {
             eq_kernels::equation_solve_named(name, method, current, problem, target)
         }
+        "param_eq_solve" => parametric::solve(current, problem, target),
         "compute_discriminant" | "zero_product_split" => Ok(None),
         _ => Err(Unsupported::OutOfScope("unknown_kernel")),
     }

@@ -1,6 +1,7 @@
 //! Problem classification, target inference and exact polynomial extraction.
 
 use crate::ast::{Expr, FuncKind, MathConst, Opts, RelOp, SymbolId, Unsupported};
+use crate::poly::multivar::MultiPoly;
 use crate::poly::rational::extract_rational;
 
 use super::poly_extract::{self, degree_of};
@@ -26,6 +27,8 @@ pub(crate) enum ProblemKind {
     LogarithmicEq { var: SymbolId },
     /// Solve an absolute-value equation.
     AbsoluteEq { var: SymbolId },
+    /// Solve a degree-one or degree-two equation with symbolic parameters.
+    ParametricEq { var: SymbolId },
     /// Simplify a univariate polynomial expression.
     PolynomialExpr { var: SymbolId },
     /// Combine or cancel a univariate rational expression.
@@ -65,6 +68,15 @@ pub(crate) fn classify(input: &Expr, opts: &Opts) -> Result<Classification, Unsu
             .cloned()
             .collect::<Vec<_>>();
         if !extras.is_empty() {
+            if !symbols.contains(target) {
+                return Err(Unsupported::OutOfScope("parametric_equations: M2"));
+            }
+            if extras.len() > 6 {
+                return Err(Unsupported::OutOfScope("parametric_form_not_supported"));
+            }
+            if matches!(input, Expr::Rel(RelOp::Eq, _, _)) {
+                return classify_parametric_equation(input, target);
+            }
             return Err(Unsupported::OutOfScope("parametric_equations: M2"));
         }
     }
@@ -114,6 +126,29 @@ fn classify_equation_input(
             symbols: input.free_symbols().into_iter().collect(),
         }),
     }
+}
+
+fn classify_parametric_equation(
+    input: &Expr,
+    target: &SymbolId,
+) -> Result<Classification, Unsupported> {
+    let Some(residual) = poly_extract::equation_residual(input) else {
+        return Err(Unsupported::OutOfScope("parametric_form_not_supported"));
+    };
+    let Some(poly) = MultiPoly::from_expr(&residual)? else {
+        return Err(Unsupported::OutOfScope("parametric_form_not_supported"));
+    };
+    let degree = poly.degree_in(target);
+    if !(1..=2).contains(&degree) {
+        return Err(Unsupported::OutOfScope("parametric_form_not_supported"));
+    }
+    Ok(Classification {
+        problem: input.clone(),
+        kind: ProblemKind::ParametricEq {
+            var: target.clone(),
+        },
+        target: Some(target.clone()),
+    })
 }
 
 fn check_relation(input: &Expr) -> Result<(), Unsupported> {

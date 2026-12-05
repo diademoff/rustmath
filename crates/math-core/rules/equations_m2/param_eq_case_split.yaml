@@ -1,0 +1,39 @@
+id: param_eq_case_split
+version: 1
+topic: parametric_equations
+phase: analyze_parameters
+methods: [parametric_standard]
+priority: 100
+# The param_eq_solve kernel emits the minimal verified branch tree for a
+# degree-one or degree-two equation in the target variable.
+kernel: param_eq_solve
+require: []
+domain_add: []
+obligation:
+  kind: parametric_case_split
+explain_key: param_eq_case_split
+explain_args: []
+tests:
+  positive:
+    - input: "{a*x^2+b*x+c=0}"
+      target: "x"
+      expected_after: "{a*x^2+b*x+c=0}"
+    - input: "{a*y+b*x=c}"
+      target: "y"
+      expected_after: "{a*y+b*x=c}"
+  negative:
+    - input: "{a*x^3+b*x+c=0}"
+      target: "x"
+      reason: "a cubic parametric equation is out of scope"
+    - input: "{x+y=2}"
+      target: "x"
+      reason: "no symbolic parameter remains"
+  domain_boundary:
+    - input: "{2x+3y=6}"
+      target: "y"
+      expected_applicable: true
+      reason: "the leading coefficient is a nonzero constant"
+    - input: "{x^2+a*x+1=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "only the discriminant sign branches remain"

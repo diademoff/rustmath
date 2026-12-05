@@ -42,6 +42,7 @@ pub(crate) fn candidate_methods(
         ProblemKind::ExponentialEq { .. } => Ok(vec![MethodId::ExponentialEqStandard]),
         ProblemKind::LogarithmicEq { .. } => Ok(vec![MethodId::LogarithmicEqStandard]),
         ProblemKind::AbsoluteEq { .. } => Ok(vec![MethodId::AbsoluteEqSplit]),
+        ProblemKind::ParametricEq { .. } => Ok(vec![MethodId::ParametricStandard]),
         ProblemKind::PolynomialExpr { var } => {
             if poly_extract::has_nontrivial_factorization(&classification.problem, var)? {
                 Ok(vec![MethodId::PolyStandard, MethodId::PolyFactoring])
@@ -147,6 +148,9 @@ fn m2_phases(method: MethodId) -> &'static [PhaseId] {
             PhaseId::NormalizeStandardForm,
             PhaseId::FilterDomainRoots,
         ],
+        MethodId::ParametricStandard => {
+            &[PhaseId::NormalizeStandardForm, PhaseId::AnalyzeParameters]
+        }
         // Remaining M2 methods are classified and planned in later M2 tasks.
         _ => &[],
     }
