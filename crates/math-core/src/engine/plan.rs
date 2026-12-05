@@ -96,10 +96,11 @@ pub(crate) fn phases(method: MethodId) -> &'static [PhaseId] {
     if let Some(phases) = super::m4_dispatch_complex_comb::phases(method) {
         return phases;
     }
-    if let Some(phases) = m3_phases(method) {
-        return phases;
-    }
-    if let Some(phases) = m1_phases(method) {
+    if let Some(phases) = super::conics::phases(method)
+        .or_else(|| super::functions::phases(method))
+        .or_else(|| m3_phases(method))
+        .or_else(|| m1_phases(method))
+    {
         return phases;
     }
     m2_phases(method)

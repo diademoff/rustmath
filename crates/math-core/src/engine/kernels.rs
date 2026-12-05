@@ -89,6 +89,8 @@ pub(crate) fn apply(
         PhaseId::OdeSolveGeneral | PhaseId::OdeApplyIvp => {
             super::ode::phase(phase, method, problem)
         }
+        PhaseId::ConicCompleteSquare => super::conics::phase(phase, method, problem),
+        PhaseId::FuncStudyProperty => super::functions::phase(phase, method, problem),
         phase => matrix::phase(phase, method, current, problem, allow_complex),
     }
 }
@@ -178,6 +180,12 @@ fn apply_m4_named(
     allow_complex: bool,
 ) -> Option<Result<Option<KernelOutcome>, Unsupported>> {
     if let Some(outcome) = matrix::named_kernel(name, current, problem, allow_complex) {
+        return Some(outcome);
+    }
+    if let Some(outcome) = super::conics::named_kernel(name, problem) {
+        return Some(outcome);
+    }
+    if let Some(outcome) = super::functions::named_kernel(name, problem) {
         return Some(outcome);
     }
     if name.starts_with("ode_") {

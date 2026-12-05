@@ -168,6 +168,14 @@ fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFailure> {
             Answer::Ode(_) => None,
             _ => Some(VerifyFailure::OdeMismatch),
         },
+        Obligation::ConicCheck => match answer {
+            Answer::Conic(_) => None,
+            _ => Some(VerifyFailure::ConicMismatch),
+        },
+        Obligation::FunctionAnalysisCheck => match answer {
+            Answer::FunctionAnalysis(_) => None,
+            _ => Some(VerifyFailure::FunctionAnalysisMismatch),
+        },
         Obligation::DerivativeCheck
         | Obligation::AntiderivativeCheck
         | Obligation::LimitCheck
@@ -188,7 +196,7 @@ fn check_series_answer(k: &SeriesCheckKind, ans: &Answer, after: &Expr) -> Optio
 }
 #[rustfmt::skip]
 fn is_answer_step(step: &Step) -> bool {
-    matches!(step.obligation, Obligation::ExprIdentity | Obligation::RootIsolation { .. } | Obligation::ComplexIdentity { .. } | Obligation::CombinatoricsCheck | Obligation::MatrixCheck { .. } | Obligation::SeriesCheck { .. } | Obligation::NoSolutionProof | Obligation::IdentityProof | Obligation::DomainFilter { .. } | Obligation::IntervalSignProof | Obligation::ParametricCaseSplit | Obligation::SystemSubstitution | Obligation::OdeCheck { .. } | Obligation::DerivativeCheck | Obligation::AntiderivativeCheck | Obligation::LimitCheck | Obligation::DefiniteIntegralCheck | Obligation::AreaCheck)
+    matches!(step.obligation, Obligation::ExprIdentity | Obligation::RootIsolation { .. } | Obligation::ComplexIdentity { .. } | Obligation::CombinatoricsCheck | Obligation::MatrixCheck { .. } | Obligation::SeriesCheck { .. } | Obligation::NoSolutionProof | Obligation::IdentityProof | Obligation::DomainFilter { .. } | Obligation::IntervalSignProof | Obligation::ParametricCaseSplit | Obligation::SystemSubstitution | Obligation::OdeCheck { .. } | Obligation::ConicCheck | Obligation::FunctionAnalysisCheck | Obligation::DerivativeCheck | Obligation::AntiderivativeCheck | Obligation::LimitCheck | Obligation::DefiniteIntegralCheck | Obligation::AreaCheck)
 }
 fn validate_targets(target_vars: &[crate::ast::SymbolId], problem: &Expr) -> Option<VerifyFailure> {
     let symbols = problem.free_symbols();
