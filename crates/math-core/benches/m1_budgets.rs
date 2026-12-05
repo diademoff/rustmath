@@ -1,4 +1,4 @@
-//! M1 latency budgets and `criterion` baselines.
+//! M1 and M2 latency budgets and `criterion` baselines.
 //!
 //! `cargo bench -p math-core -- --quick` prints the Criterion baseline. The
 //! explicit p99 checks below fail the bench run when a budget regresses.
@@ -13,12 +13,17 @@ use math_core::{canon, parse_protocol, solve, to_expr};
 
 const TYPING_BUDGET: Duration = Duration::from_millis(20);
 const SOLVE_BUDGET: Duration = Duration::from_millis(5);
+const M2_SOLVE_BUDGET: Duration = Duration::from_millis(30);
 const BUDGET_SAMPLES: usize = 256;
 
 const TYPING_INPUTS: [&str; 2] = ["{2x+3=7}", "{frac({2},{3})+frac({5},{6})}"];
 const LINEAR: &str = "{3x-1=2x+4}";
 const QUADRATIC_FACTORABLE: &str = "{x^2-5x+6=0}";
 const QUADRATIC_IRRATIONAL: &str = "{x^2-2x-1=0}";
+const SYSTEM_3X3: &str = "{system({=({x+y+z},{6})},{=({x-y},{0})},{=({y-z},{0})})}";
+const SYSTEM_PARAM_3X3: &str = "{system({=({a*x+y},{1})},{=({x+a*y},{1})},{=({z},{a})})}";
+const POLY_DEG6_FACTOR: &str = "{x^6-1=0}";
+const INEQ_RATIONAL: &str = "{gte({frac({x-1},{x+1})},{0})}";
 
 fn parse(input: &str) -> Expr {
     let node = parse_protocol(input).unwrap();
@@ -33,8 +38,20 @@ fn typing_iteration() {
 }
 
 fn solve_once(input: &str) {
+    solve_once_with(input, &Opts::new());
+}
+
+fn solve_once_with(input: &str, opts: &Opts) {
     let problem = parse(input);
-    black_box(solve(&problem, &Opts::new()).unwrap());
+    black_box(solve(&problem, opts).unwrap());
+}
+
+fn vars_opts(vars: &[&str]) -> Opts {
+    Opts::new().with_system_vars(
+        vars.iter()
+            .map(|name| math_core::ast::SymbolId::new(*name))
+            .collect(),
+    )
 }
 
 fn p99(mut work: impl FnMut(), samples: usize) -> Duration {
@@ -66,6 +83,19 @@ fn enforce_budgets() {
     enforce("solve_quadratic_irrational", SOLVE_BUDGET, || {
         solve_once(QUADRATIC_IRRATIONAL);
     });
+    enforce("solve_system_3x3", M2_SOLVE_BUDGET, || {
+        solve_once(SYSTEM_3X3);
+    });
+    let system_opts = vars_opts(&["x", "y", "z"]);
+    enforce("solve_system_param_3x3", M2_SOLVE_BUDGET, || {
+        solve_once_with(SYSTEM_PARAM_3X3, &system_opts);
+    });
+    enforce("solve_poly_deg6_factor", M2_SOLVE_BUDGET, || {
+        solve_once(POLY_DEG6_FACTOR);
+    });
+    enforce("solve_ineq_rational", M2_SOLVE_BUDGET, || {
+        solve_once(INEQ_RATIONAL);
+    });
 }
 
 fn benchmarks(c: &mut Criterion) {
@@ -77,6 +107,17 @@ fn benchmarks(c: &mut Criterion) {
     });
     c.bench_function("solve_quadratic_irrational", |b| {
         b.iter(|| solve_once(QUADRATIC_IRRATIONAL));
+    });
+    c.bench_function("solve_system_3x3", |b| b.iter(|| solve_once(SYSTEM_3X3)));
+    let system_opts = vars_opts(&["x", "y", "z"]);
+    c.bench_function("solve_system_param_3x3", |b| {
+        b.iter(|| solve_once_with(SYSTEM_PARAM_3X3, &system_opts));
+    });
+    c.bench_function("solve_poly_deg6_factor", |b| {
+        b.iter(|| solve_once(POLY_DEG6_FACTOR));
+    });
+    c.bench_function("solve_ineq_rational", |b| {
+        b.iter(|| solve_once(INEQ_RATIONAL));
     });
 }
 

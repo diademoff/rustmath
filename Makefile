@@ -48,8 +48,10 @@ oracle:
 bench:
 	@if [ -d crates/math-core/benches ]; then \
 		cargo bench -p math-core -- --quick; \
+		cargo build --release -p math-core; \
+		BIN="$${CARGO_TARGET_DIR:-target}/release/math-core"; \
 		if command -v /usr/bin/time >/dev/null 2>&1; then \
-			/usr/bin/time -v cargo run --release -p math-core -- solve '{x^2-5x+6=0}' --steps --json >/dev/null; \
+			/usr/bin/time -v "$$BIN" solve '{x^2-5x+6=0}' --steps --json >/dev/null; \
 		fi; \
 	else \
 		echo "[skip] math-core benchmarks not yet initialized"; \

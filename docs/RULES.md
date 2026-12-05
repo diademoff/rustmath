@@ -1,4 +1,4 @@
-# Rule DSL and M1 Rule Registry
+# Rule DSL and Rule Registry (M1 + M2)
 
 Rules are declarative YAML documents embedded at compile time by
 `crates/math-core/src/rules/registry.rs` (`include_str!`, no `build.rs`, no
@@ -12,10 +12,14 @@ A rule mirrors `docs/PLAN.md` §3.1:
 ```yaml
 id: move_const_right          # unique snake_case id
 version: 1
-topic: linear_equations       # arithmetic | linear_equations | quadratic_equations
+topic: linear_equations       # arithmetic | linear_equations | quadratic_equations |
+                              # polynomials | powers_and_logs | rational_expressions |
+                              # absolute_equations | exponential_equations |
+                              # logarithmic_equations | parametric_equations |
+                              # radical_equations | rational_equations |
+                              # inequalities | linear_systems
 phase: move_consts_right      # closed PhaseId
-methods: [linear_standard]    # arithmetic_standard | linear_standard |
-                              # quadratic_formula | quadratic_factoring
+methods: [linear_standard]    # one or more closed MethodId values
 priority: 100
 match: "$lhs + $c = $rhs"     # pattern, mutually exclusive with kernel
 rewrite: "$lhs = $rhs - $c"
@@ -44,8 +48,19 @@ pattern  := expr_pat ("=" | "!=" | "<" | "<=" | ">" | ">=") expr_pat
 expr_pat := term_pat (("+" | "-") term_pat)*
 term_pat := factor_pat (("*" | "/") factor_pat)*
 factor_pat := atom_pat ("^" factor_pat)?
-atom_pat := METAVAR | INT | ("sqrt" | "abs") "(" expr_pat ")" | "(" expr_pat ")"
+atom_pat := METAVAR | INT | FUNC "(" expr_pat ("," expr_pat)? ")" | "(" expr_pat ")"
 ```
+
+`FUNC` is one of the typed pattern functions:
+
+| Function | Arity | `FuncKind` | Meaning |
+|---|---|---|---|
+| `sqrt` | 1 | `Sqrt` | square root |
+| `abs` | 1 | `Abs` | absolute value |
+| `root` | 2 | `Root` | `root(n, x)` = `n`-th root of `x` |
+| `ln` | 1 | `Ln` | natural logarithm |
+| `log10` | 1 | `Log10` | base-10 logarithm |
+| `log` | 2 | `Log` | `log(x, base)` |
 
 `-` desugars to `+ (-1) *` and `/` to `* (...)^(-1)`, matching canonical
 `Expr`. Sums and products match as canonical n-ary nodes: a binary pattern is
@@ -53,7 +68,7 @@ tried against every ordered partition of the actual terms in canonical index
 order, capped at `MAX_BINDINGS_PER_RULE = 32`. Repeated metavariables require
 structural equality. `Expr::Opaque` is never matched.
 
-## Closed predicate vocabulary (11)
+## Closed predicate vocabulary (16)
 
 | Predicate | Arity | Semantics |
 |---|---|---|
@@ -68,10 +83,20 @@ structural equality. `Expr::Opaque` is never matched.
 | `is_perfect_square` | 1 | non-negative integer/rational with exact root |
 | `degree_eq` | 3 | polynomial degree in the variable equals a `u8` literal |
 | `has_rational_roots` | 3 | discriminant `b^2 - 4ac` is a non-negative rational square |
+| `is_positive` | 1 | positive exact surd or a matching `Constraint::Positive` guard |
+| `is_negative` | 1 | negative exact surd or a matching `Constraint::Negative` guard |
+| `is_rational_expr` | 2 | rational expression in the variable; numerator and bounded denominator |
+| `is_even_int` | 1 | expression is an exact even integer |
+| `is_odd_int` | 1 | expression is an exact odd integer |
+
+The predicate evaluator is closed: unknown names, wrong arities and unbounded
+polynomials are rejected as `RuleError::InvalidPredicate`.
 
 ## Built-in rules
 
-The registry embeds the arithmetic, linear-equation and quadratic rule packs.
+The registry embeds 56 rules in nine packs: arithmetic/fractions, linear
+equations and quadratic equations (M1), plus polynomials, powers/roots/logs,
+rational expressions, M2 equations, inequalities and linear systems (M2).
 Arithmetic rules use `phase: eval_exact_arith` for integer identities and
 `phase: reduce_fractions` for fraction rewrites.
 
@@ -147,6 +172,105 @@ substitutes roots into the original equation and checks Vieta totals with exact
 multiplicities in `Q(sqrt(d))`. A negative discriminant is certified as
 `NoSolution { base_set: Real }` by `NoSolutionProof`; `a = 0` is classified as
 a linear equation and solved by `LinearStandard`.
+
+## M2 rule packs
+
+The six M2 packs add 31 rules. Pattern rules compile to the same matcher as
+M1; kernel rules keep the auditable metadata and test matrix in YAML while the
+algorithmic work lives in a named plan kernel.
+
+### Polynomials (`rules/polynomials/`)
+
+| Rule | Phase | Mode | Rewrite / effect | Obligation |
+|---|---|---|---|---|
+| `poly_expand` | `eval_exact_arith` | kernel `poly_expand` | expand products into canonical polynomial form | `expr_identity` |
+| `poly_factor_common` | `factor_polynomial` | pattern `$a * $b + $a * $c` | `$a * ($b + $c)` | `expr_identity` |
+| `poly_diff_squares` | `factor_polynomial` | pattern `$a ^ 2 - $b ^ 2` | `($a - $b) * ($a + $b)` | `expr_identity` |
+| `poly_factor_rational_roots` | `factor_polynomial` | kernel `poly_factor_rational_roots` | rational-root factorisation | `expr_identity` |
+
+### Powers, roots and logs (`rules/powers_logs/`)
+
+All six rules run under `powers_logs_standard`.
+
+| Rule | Phase | Mode | Rewrite / effect | Obligation |
+|---|---|---|---|---|
+| `pow_same_base_mul` | `simplify_radicals` | pattern `$a ^ $b * $a ^ $c` | `$a ^ ($b + $c)` | `expr_identity` |
+| `abs_nonnegative_arg` | `simplify_radicals` | pattern `abs($a ^ $n)` | `$a ^ $n` | `expr_identity` |
+| `exp_zero_or_one` | `simplify_radicals` | pattern `e ^ 0` | `1` | `expr_identity` |
+| `root_nth_exact` | `simplify_radicals` | kernel `powers_logs_simplify` | exact `n`-th root extraction | `expr_identity` |
+| `log_exact_power` | `apply_log_rules` | pattern `log($a ^ $b, $a)` | `$b` | `expr_identity` |
+| `log_product_to_sum` | `apply_log_rules` | pattern `log($a * $b, $c)` | `log($a, $c) + log($b, $c)` | `expr_identity` |
+
+### Rational expressions (`rules/rational_expr/`)
+
+These two rules run under `rational_standard`.
+
+| Rule | Phase | Mode | Effect | Obligation |
+|---|---|---|---|---|
+| `rational_cancel_gcd` | `reduce_fractions` | kernel `rational_cancel_gcd` | cancel a common polynomial factor | `expr_identity` |
+| `rational_combine_common_denom` | `combine_fractions` | kernel `rational_together` | combine terms over a common denominator | `expr_identity` |
+
+### M2 equations (`rules/equations_m2/`)
+
+| Rule | Phase | Method | Kernel | Obligation |
+|---|---|---|---|---|
+| `poly_higher_factor_roots` | `verify_answer` | `higher_poly_rational_roots` | `higher_poly_solve` | `domain_filter` |
+| `rational_eq_clear_denom` | `filter_domain_roots` | `rational_eq_standard` | `rational_eq_solve` | `domain_filter` |
+| `radical_eq_isolate_square` | `filter_domain_roots` | `radical_eq_isolate_square` | `radical_eq_solve` | `domain_filter` |
+| `exp_eq_same_base` | `filter_domain_roots` | `exponential_eq_standard` | `exp_eq_solve` | `domain_filter` |
+| `log_eq_exponentiate` | `filter_domain_roots` | `logarithmic_eq_standard` | `log_eq_solve` | `domain_filter` |
+| `abs_eq_split_cases` | `filter_domain_roots` | `absolute_eq_split` | `abs_eq_solve` | `domain_filter` |
+| `param_eq_case_split` | `analyze_parameters` | `parametric_standard` | `param_eq_solve` | `parametric_case_split` |
+
+The first six kernels emit candidate roots and a `DomainFilter` obligation; the
+verifier independently rejects extraneous candidates (poles, negative radicals,
+invalid log arguments, impossible absolute cases). `param_eq_case_split` emits
+the minimal verified branch tree for a degree-one or degree-two equation in the
+target variable.
+
+### Inequalities (`rules/inequalities/`)
+
+| Rule | Phase | Method | Priority | Kernel / effect | Obligation |
+|---|---|---|---|---|---|
+| `ineq_linear_isolate` | `divide_leading_coeff` | `inequality_linear` | 120 | isolate the linear interval | `inequality_preserved` |
+| `ineq_linear_flip_negative` | `divide_leading_coeff` | `inequality_linear` | 110 | negative coefficient, direction flips | `inequality_preserved` (`flipped: true`) |
+| `ineq_poly_sign_chart` | `build_sign_chart` | `inequality_sign_chart` | 120 | polynomial sign chart | `interval_sign_proof` |
+| `ineq_rational_sign_chart` | `build_sign_chart` | `inequality_sign_chart` | 110 | rational sign chart with poles | `interval_sign_proof` |
+| `ineq_abs_split` | `build_sign_chart` | `inequality_abs_split` | 120 | absolute-value split | `interval_sign_proof` |
+| `ineq_param_case_split` | `analyze_parameters` | `inequality_parametric` | 100 | single-parameter branch tree | `parametric_case_split` |
+
+Transcendental single-step inequalities (`root`, `abs`, powers) are driven by
+the `InequalityTranscendental` plan kernel `ineq_transcendental_solve` without a
+declarative YAML rule; each emitted interval is still checked by
+`IntervalSignProof`.
+
+### Linear systems (`rules/systems/`)
+
+| Rule | Phase | Method | Priority | Kernel | Obligation |
+|---|---|---|---|---|---|
+| `system_gaussian_rref` | `eliminate_variable` | `system_gaussian` | 100 | `system_gaussian_rref` | `system_equiv_step` |
+| `system_substitution` | `eliminate_variable` | `system_substitution` | 90 | `system_substitution` | `system_equiv_step` |
+| `system_elimination` | `eliminate_variable` | `system_elimination` | 80 | `system_elimination` | `system_equiv_step` |
+| `system_cramer` | `compute_determinants` | `system_cramer` | 100 | `system_cramer` | `system_equiv_step` |
+| `system_matrix_inverse` | `invert_matrix` | `system_matrix_inverse` | 100 | `system_matrix_inverse` | `system_equiv_step` |
+| `system_parametric_split` | `analyze_parameters` | `system_parametric` | 100 | `system_parametric_solve` | `parametric_case_split` |
+
+The numeric system methods share one exact rational Gauss-Jordan kernel; the
+primary `SystemGaussian` solution is paired with four independently verified
+alternatives (`SystemSubstitution`, `SystemElimination`, `SystemCramer`,
+`SystemMatrixInverse`) when the matrix is square and nonsingular.
+
+## M2 kernels
+
+`KNOWN_KERNELS` in `rules/mod.rs` closes the kernel vocabulary. The M2 hooks
+are: `poly_expand`, `poly_factor_rational_roots`, `rational_together`,
+`rational_cancel_gcd`, `powers_logs_simplify`, `higher_poly_solve`,
+`rational_eq_solve`, `radical_eq_solve`, `exp_eq_solve`, `log_eq_solve`,
+`abs_eq_solve`, `param_eq_solve`, `ineq_linear_solve`, `ineq_poly_sign_chart`,
+`ineq_rational_sign_chart`, `ineq_abs_solve`, `ineq_transcendental_solve`,
+`ineq_param_solve`, `system_gaussian_rref`, `system_substitution`,
+`system_elimination`, `system_cramer`, `system_matrix_inverse` and
+`system_parametric_solve`.
 
 ## Explanation keys and arities
 
