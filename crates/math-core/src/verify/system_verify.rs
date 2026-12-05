@@ -174,6 +174,9 @@ fn symbolic_nonzero(domain: &Domain, poly: &MultiPoly, depth: usize) -> bool {
     if matches!(sym_surd::sign_of(domain, poly), Some(Sign::Positive | Sign::Negative | Sign::NonZero)) {
         return true;
     }
+    if super::super::sturm::poly_has_no_real_roots(poly) {
+        return true;
+    }
     if depth > 8 {
         return false;
     }

@@ -21,6 +21,7 @@ mod rational_eq;
 mod runner;
 mod systems;
 mod systems_methods;
+mod systems_param;
 mod transcendental_eq;
 
 pub use api::solve;

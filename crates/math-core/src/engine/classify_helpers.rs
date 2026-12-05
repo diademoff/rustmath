@@ -213,7 +213,10 @@ pub(crate) fn classify_system(
         return Err(Unsupported::OutOfScope("nonlinear_systems: M4"));
     }
     match params.len() {
-        0 => Ok(super::classifier::Classification {
+        1 if equations.len() != unknowns.len() => {
+            Err(Unsupported::OutOfScope("non_square_parametric_system"))
+        }
+        0 | 1 => Ok(super::classifier::Classification {
             problem: input.clone(),
             kind: ProblemKind::LinearSystem {
                 vars: unknowns.clone(),
@@ -221,7 +224,6 @@ pub(crate) fn classify_system(
             target: None,
             target_vars: unknowns,
         }),
-        1 => Err(Unsupported::OutOfScope("parametric_systems_pending_m2_13b")),
         _ => Err(Unsupported::OutOfScope("multi_param_system")),
     }
 }

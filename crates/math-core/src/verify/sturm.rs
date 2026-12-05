@@ -1,9 +1,11 @@
 //! Independent Sturm real-root counter over `poly::unipoly::UniPoly`.
 
 use core::cmp::Ordering;
+use std::collections::BTreeSet;
 
-use crate::ast::Unsupported;
+use crate::ast::{Expr, Unsupported};
 use crate::num::Rat;
+use crate::poly::multivar::MultiPoly;
 use crate::poly::unipoly::UniPoly;
 
 /// Returns `p / gcd(p, p')`, the square-free part of `p`.
@@ -37,6 +39,46 @@ pub(crate) fn real_root_count_in(p: &UniPoly, low: &Rat, high: &Rat) -> Result<u
     let at_low = variations(&chain, |poly| sign_at_rat(poly, low))?;
     let at_high = variations(&chain, |poly| sign_at_rat(poly, high))?;
     Ok(at_low.saturating_sub(at_high))
+}
+
+/// Returns true when a multivariate polynomial is a nonzero constant or a
+/// univariate polynomial with no real root at all.
+pub(crate) fn poly_has_no_real_roots(poly: &MultiPoly) -> bool {
+    if poly.is_zero() {
+        return false;
+    }
+    if poly.as_constant().is_some() {
+        return true;
+    }
+    let vars = poly
+        .terms()
+        .keys()
+        .flat_map(|monomial| monomial.keys().cloned())
+        .collect::<BTreeSet<_>>();
+    if vars.len() != 1 {
+        return false;
+    }
+    let Some(var) = vars.into_iter().next() else {
+        return false;
+    };
+    let Ok(Some(uni)) = UniPoly::from_expr(&poly.to_expr(), &var) else {
+        return false;
+    };
+    if uni
+        .degree()
+        .is_none_or(|degree| degree > crate::poly::unipoly::MAX_POLY_DEGREE)
+    {
+        return false;
+    }
+    matches!(real_root_count(&uni), Ok(0))
+}
+
+/// Returns true when `expr` is a polynomial with no real root.
+pub(crate) fn expr_has_no_real_roots(expr: &Expr) -> bool {
+    match MultiPoly::from_expr(expr) {
+        Ok(Some(poly)) => poly_has_no_real_roots(&poly),
+        _ => false,
+    }
 }
 
 fn sturm_chain(p: &UniPoly) -> Result<Vec<UniPoly>, Unsupported> {

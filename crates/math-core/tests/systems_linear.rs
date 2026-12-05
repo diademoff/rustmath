@@ -425,15 +425,15 @@ rejects!(
 );
 
 #[test]
-fn declared_parametric_system_is_deferred() {
+fn declared_parametric_system_solves() {
     let opts = Opts::default().with_system_vars(vec![SymbolId::new("x"), SymbolId::new("y")]);
-    assert_eq!(
-        solve(
-            &expression("{system({=({a*x+y},{1})},{=({x+a*y},{1})})}"),
-            &opts
-        ),
-        Err(Unsupported::OutOfScope("parametric_systems_pending_m2_13b"))
-    );
+    let solution = solve(
+        &expression("{system({=({a*x+y},{1})},{=({x+a*y},{1})})}"),
+        &opts,
+    )
+    .unwrap();
+    assert_eq!(solution.method, MethodId::SystemParametric);
+    assert!(verify(&solution).passed());
 }
 
 rejects!(

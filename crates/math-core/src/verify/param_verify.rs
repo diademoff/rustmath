@@ -381,6 +381,9 @@ fn check_branch_answer(ctx: &VerificationContext<'_>) -> Option<VerifyFailure> {
     }
 }
 fn check_no_solution(ctx: &VerificationContext<'_>) -> Option<VerifyFailure> {
+    if matches!(ctx.original_problem, Expr::System(_)) {
+        return system_verify::check_system_no_solution(ctx);
+    }
     let Some(var) = target_symbol(ctx, ctx.original_problem) else {
         return Some(VerifyFailure::NoSolutionUnproved);
     };

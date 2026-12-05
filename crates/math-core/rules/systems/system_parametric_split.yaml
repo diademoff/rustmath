@@ -1,0 +1,33 @@
+id: system_parametric_split
+version: 1
+topic: linear_systems
+phase: analyze_parameters
+methods: [system_parametric]
+priority: 100
+# The system_parametric_solve kernel factors det(A)(p), solves every rational
+# exceptional parameter value by exact RREF and the generic branch by Cramer.
+kernel: system_parametric_solve
+require: []
+domain_add: []
+obligation:
+  kind: parametric_case_split
+explain_key: system_parametric_split
+explain_args: []
+tests:
+  positive:
+    - input: "{system({=({a*x+y},{1})},{=({x+a*y},{1})})}"
+      expected_after: "{system({=({a*x+y},{1})},{=({x+a*y},{1})})}"
+    - input: "{system({=({a*x+y},{1})},{=({x+a*y},{1})},{=({z},{a})})}"
+      expected_after: "{system({=({a*x+y},{1})},{=({x+a*y},{1})},{=({z},{a})})}"
+  negative:
+    - input: "{system({=({x+y},{3})},{=({x-y},{1})})}"
+      reason: "no symbolic parameter remains"
+    - input: "{system({=({a*x+b*y},{1})},{=({x+y},{2})})}"
+      reason: "only a single parameter is supported"
+  domain_boundary:
+    - input: "{system({=({a*x-y},{1})},{=({x+a*y},{1})})}"
+      expected_applicable: true
+      reason: "det(A) = a^2 + 1 has no real roots, so no case split is needed"
+    - input: "{system({=({a*x+y},{1})},{=({2x+a*y},{1})})}"
+      expected_applicable: false
+      reason: "det(A) = a^2 - 2 has irrational roots and is rejected"

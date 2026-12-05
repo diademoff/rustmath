@@ -11,8 +11,7 @@ use crate::ast::{BaseSet, Constraint, Domain, Expr, FuncKind, MathConst, VerifyF
 use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 
-use super::eval;
-use super::exact_eval;
+use super::{eval, exact_eval, sturm};
 
 /// Sign of `a + b * sqrt(d)` without floating point.
 pub(crate) fn surd_sign(value: &QuadSurd) -> Option<Ordering> {
@@ -191,24 +190,25 @@ fn known_positive(expr: &Expr) -> bool {
 }
 
 fn covers(active: &Domain, needed: &Constraint) -> bool {
-    for present in &active.constraints {
+    if active.constraints.iter().any(|present| {
         if same_constraint(present, needed) {
             return true;
         }
-        if let Constraint::Positive(expr) = present
-            && let Constraint::NonZero(target) | Constraint::NonNegative(target) = needed
-            && eval::equivalent(expr, target)
-        {
-            return true;
+        match (present, needed) {
+            (
+                Constraint::Positive(expr),
+                Constraint::NonZero(target) | Constraint::NonNegative(target),
+            )
+            | (Constraint::Negative(expr), Constraint::NonZero(target)) => {
+                eval::equivalent(expr, target)
+            }
+            _ => false,
         }
-        if let Constraint::Negative(expr) = present
-            && let Constraint::NonZero(target) = needed
-            && eval::equivalent(expr, target)
-        {
-            return true;
-        }
+    }) {
+        return true;
     }
-    false
+    active.base_set == BaseSet::Real
+        && matches!(needed, Constraint::NonZero(target) if sturm::expr_has_no_real_roots(target))
 }
 
 fn same_constraint(left: &Constraint, right: &Constraint) -> bool {

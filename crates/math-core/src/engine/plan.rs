@@ -40,7 +40,14 @@ pub(crate) fn candidate_methods(
         ProblemKind::HigherPolyEq { .. } => Ok(vec![MethodId::HigherPolyRationalRoots]),
         ProblemKind::RationalEq { .. } => Ok(vec![MethodId::RationalEqStandard]),
         ProblemKind::LinearSystem { vars } => {
-            if systems::nonsingular(&classification.problem, vars)? {
+            let parametric = classification
+                .problem
+                .free_symbols()
+                .iter()
+                .any(|symbol| !vars.contains(symbol));
+            if parametric {
+                Ok(vec![MethodId::SystemParametric])
+            } else if systems::nonsingular(&classification.problem, vars)? {
                 Ok(vec![
                     MethodId::SystemGaussian,
                     MethodId::SystemSubstitution,
@@ -200,6 +207,11 @@ fn system_phases(method: MethodId) -> Option<&'static [PhaseId]> {
             PhaseId::NormalizeSides,
             PhaseId::InvertMatrix,
             PhaseId::VerifyAnswer,
+        ],
+        MethodId::SystemParametric => &[
+            PhaseId::NormalizeSides,
+            PhaseId::ComputeDeterminants,
+            PhaseId::AnalyzeParameters,
         ],
         _ => return None,
     })

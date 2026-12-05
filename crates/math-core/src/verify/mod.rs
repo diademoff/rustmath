@@ -19,6 +19,7 @@ mod system_verify;
 pub use diagnostics::dump_failure;
 pub use obligations::{VerificationContext, verify_step};
 pub use solution::verify;
+pub(crate) use sturm::real_root_count as sturm_real_root_count;
 /// Construction helpers for external test crates.
 ///
 /// The normative output structs are `#[non_exhaustive]`, so integration tests
