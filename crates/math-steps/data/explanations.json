@@ -293,6 +293,13 @@
       "ru": "Решим каждый линейный множитель"
     }
   },
+  "kernel_unsupported": {
+    "arity": 0,
+    "templates": {
+      "default": "Continue the verified transformation",
+      "ru": "Продолжим проверенное преобразование"
+    }
+  },
   "kernel_verify_answer": {
     "arity": 0,
     "templates": {

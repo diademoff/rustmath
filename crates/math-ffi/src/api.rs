@@ -51,7 +51,7 @@ pub fn ffi_solve(request: &SolveRequest) -> SolveResponse {
                 alternatives: map_alternatives(&didactic.alternatives),
                 verify: VerifySummaryDto {
                     passed: report.passed(),
-                    step_count: to_u32(report.step_reports.len()),
+                    step_count: to_u32(total_step_count(&report)),
                     overall_confidence: confidence_label(report.overall_confidence()),
                 },
                 error: None,
@@ -107,6 +107,17 @@ fn build_opts(request: &SolveRequest) -> Result<Opts, SolveErrorDto> {
         let name = name.trim();
         if !name.is_empty() {
             opts = opts.with_target_var(SymbolId::new(name));
+        }
+    }
+    if let Some(names) = request.system_vars.as_ref() {
+        let vars = names
+            .iter()
+            .map(|name| name.trim())
+            .filter(|name| !name.is_empty())
+            .map(SymbolId::new)
+            .collect::<Vec<_>>();
+        if !vars.is_empty() {
+            opts = opts.with_system_vars(vars);
         }
     }
     if let Some(name) = request.method.as_deref() {
@@ -250,24 +261,47 @@ fn locale_of(locale: LocaleDto) -> Locale {
     }
 }
 
+#[rustfmt::skip]
+const METHODS: &[(&str, MethodId)] = &[
+    ("arithmetic_standard", MethodId::ArithmeticStandard), ("linear_standard", MethodId::LinearStandard),
+    ("quadratic_formula", MethodId::QuadraticFormula), ("quadratic_factoring", MethodId::QuadraticFactoring),
+    ("poly_standard", MethodId::PolyStandard), ("poly_factoring", MethodId::PolyFactoring),
+    ("rational_standard", MethodId::RationalStandard), ("powers_logs_standard", MethodId::PowersLogsStandard),
+    ("higher_poly_rational_roots", MethodId::HigherPolyRationalRoots),
+    ("rational_eq_standard", MethodId::RationalEqStandard),
+    ("radical_eq_isolate_square", MethodId::RadicalEqIsolateSquare),
+    ("exponential_eq_standard", MethodId::ExponentialEqStandard),
+    ("logarithmic_eq_standard", MethodId::LogarithmicEqStandard), ("absolute_eq_split", MethodId::AbsoluteEqSplit),
+    ("parametric_standard", MethodId::ParametricStandard), ("inequality_linear", MethodId::InequalityLinear),
+    ("inequality_sign_chart", MethodId::InequalitySignChart), ("inequality_abs_split", MethodId::InequalityAbsSplit),
+    ("inequality_transcendental", MethodId::InequalityTranscendental),
+    ("inequality_parametric", MethodId::InequalityParametric), ("system_gaussian", MethodId::SystemGaussian),
+    ("system_substitution", MethodId::SystemSubstitution), ("system_elimination", MethodId::SystemElimination),
+    ("system_cramer", MethodId::SystemCramer), ("system_matrix_inverse", MethodId::SystemMatrixInverse),
+    ("system_parametric", MethodId::SystemParametric),
+];
+
 fn method_from_str(name: &str) -> Option<MethodId> {
-    match name {
-        "arithmetic_standard" => Some(MethodId::ArithmeticStandard),
-        "linear_standard" => Some(MethodId::LinearStandard),
-        "quadratic_formula" => Some(MethodId::QuadraticFormula),
-        "quadratic_factoring" => Some(MethodId::QuadraticFactoring),
-        _ => None,
-    }
+    METHODS
+        .iter()
+        .find(|(key, _)| *key == name)
+        .map(|(_, method)| *method)
 }
 
 fn method_name(method: MethodId) -> &'static str {
-    match method {
-        MethodId::ArithmeticStandard => "arithmetic_standard",
-        MethodId::LinearStandard => "linear_standard",
-        MethodId::QuadraticFormula => "quadratic_formula",
-        MethodId::QuadraticFactoring => "quadratic_factoring",
-        _ => "unknown",
-    }
+    METHODS
+        .iter()
+        .find(|(_, candidate)| *candidate == method)
+        .map_or("unknown", |(name, _)| *name)
+}
+
+fn total_step_count(report: &Report) -> usize {
+    let branch_steps = report
+        .branch_reports
+        .iter()
+        .map(|branch| branch.step_reports.len())
+        .sum::<usize>();
+    report.step_reports.len() + branch_steps
 }
 
 fn confidence_label(confidence: Option<Confidence>) -> String {

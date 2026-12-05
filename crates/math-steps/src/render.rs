@@ -1,9 +1,11 @@
 //! Projection of verified solver output into localized didactic cards.
 
+use std::collections::BTreeMap;
+
 use math_core::rules::{CompiledRule, RuleRegistry};
 use math_core::{
-    AlternativeSolution, Answer, BaseSet, Confidence, Constraint, Domain, Expr, MethodId, Solution,
-    Step, Unsupported,
+    AlternativeSolution, Answer, BaseSet, ConditionalBranch, Confidence, Constraint, Domain, Expr,
+    MethodId, Solution, Step, SymbolId, Unsupported,
 };
 
 use crate::StepsError;
@@ -139,12 +141,35 @@ fn render_alternative(
     })
 }
 
+#[rustfmt::skip]
 fn method_key(method: MethodId) -> &'static str {
     match method {
         MethodId::ArithmeticStandard => "method_arithmetic_standard",
         MethodId::LinearStandard => "method_linear_standard",
         MethodId::QuadraticFormula => "method_quadratic_formula",
         MethodId::QuadraticFactoring => "method_quadratic_factoring",
+        MethodId::PolyStandard => "method_poly_standard",
+        MethodId::PolyFactoring => "method_poly_factoring",
+        MethodId::RationalStandard => "method_rational_standard",
+        MethodId::PowersLogsStandard => "method_powers_logs_standard",
+        MethodId::HigherPolyRationalRoots => "method_higher_poly_rational_roots",
+        MethodId::RationalEqStandard => "method_rational_eq_standard",
+        MethodId::RadicalEqIsolateSquare => "method_radical_eq_isolate_square",
+        MethodId::ExponentialEqStandard => "method_exponential_eq_standard",
+        MethodId::LogarithmicEqStandard => "method_logarithmic_eq_standard",
+        MethodId::AbsoluteEqSplit => "method_absolute_eq_split",
+        MethodId::ParametricStandard => "method_parametric_standard",
+        MethodId::InequalityLinear => "method_inequality_linear",
+        MethodId::InequalitySignChart => "method_inequality_sign_chart",
+        MethodId::InequalityAbsSplit => "method_inequality_abs_split",
+        MethodId::InequalityTranscendental => "method_inequality_transcendental",
+        MethodId::InequalityParametric => "method_inequality_parametric",
+        MethodId::SystemGaussian => "method_system_gaussian",
+        MethodId::SystemSubstitution => "method_system_substitution",
+        MethodId::SystemElimination => "method_system_elimination",
+        MethodId::SystemCramer => "method_system_cramer",
+        MethodId::SystemMatrixInverse => "method_system_matrix_inverse",
+        MethodId::SystemParametric => "method_system_parametric",
         _ => "method_arithmetic_standard",
     }
 }
@@ -174,8 +199,75 @@ fn render_answer(answer: &Answer, locale: Locale) -> String {
             Locale::En => "True for every value in the domain".to_owned(),
             Locale::Ru => "Верно при всех значениях из области определения".to_owned(),
         },
+        Answer::IntervalSet { var, intervals } => format!(
+            "{} ∈ {}",
+            var,
+            intervals
+                .iter()
+                .map(ToString::to_string)
+                .collect::<Vec<_>>()
+                .join(" ∪ ")
+        ),
+        Answer::SystemSolution {
+            assignments,
+            free_vars,
+            ..
+        } => render_system(assignments, free_vars, locale),
+        Answer::Conditional { branches } => render_conditional(branches, locale),
         _ => "Unsupported answer".to_owned(),
     }
+}
+
+fn render_system(
+    assignments: &BTreeMap<SymbolId, Expr>,
+    free_vars: &[SymbolId],
+    locale: Locale,
+) -> String {
+    let assigned = assignments
+        .iter()
+        .map(|(var, value)| format!("{var} = {value}"))
+        .collect::<Vec<_>>();
+    if free_vars.is_empty() {
+        return assigned.join(", ");
+    }
+    let label = match locale {
+        Locale::En => "free",
+        Locale::Ru => "свободные",
+    };
+    let free = format!(
+        "{label}: {}",
+        free_vars
+            .iter()
+            .map(SymbolId::as_str)
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
+    if assigned.is_empty() {
+        free
+    } else {
+        format!("{} ({free})", assigned.join(", "))
+    }
+}
+
+fn render_conditional(branches: &[ConditionalBranch], locale: Locale) -> String {
+    branches
+        .iter()
+        .map(|branch| {
+            let answer = render_answer(&branch.answer, locale);
+            if branch.condition.is_empty() {
+                match locale {
+                    Locale::En => format!("otherwise: {answer}"),
+                    Locale::Ru => format!("иначе: {answer}"),
+                }
+            } else {
+                match locale {
+                    Locale::En => format!("if {}: {answer}", branch.condition),
+                    Locale::Ru => format!("если {}: {answer}", branch.condition),
+                }
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("; ")
 }
 
 fn render_domain(domain: &Domain, locale: Locale) -> String {
@@ -204,6 +296,8 @@ fn render_constraint(constraint: &Constraint) -> String {
         Constraint::NonZero(expr) => format!("{expr} != 0"),
         Constraint::NonNegative(expr) => format!("{expr} >= 0"),
         Constraint::Positive(expr) => format!("{expr} > 0"),
+        Constraint::Negative(expr) => format!("{expr} < 0"),
+        Constraint::Zero(expr) => format!("{expr} = 0"),
         _ => "constraint".to_owned(),
     }
 }

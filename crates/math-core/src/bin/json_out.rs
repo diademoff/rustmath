@@ -1,28 +1,23 @@
 //! Deterministic JSON rendering for the `math-core` headless CLI.
 //!
 //! This module belongs to the binary only: the `math-core` library stays free
-//! of CLI formatting and serialization concerns.
+//! of CLI formatting and serialization concerns. M2 answer shapes live in
+//! `json_out_m2`.
 use math_core::ParseError;
 use math_core::ast::{
-    AlternativeSolution, Answer, BaseSet, Completeness, Confidence, Constraint, Domain, Expr,
-    MethodId, Obligation, Report, Solution, Step, Unsupported, VerifyFailure,
+    AlternativeSolution, BaseSet, BranchReport, Completeness, Confidence, Domain, Expr, Obligation,
+    Report, Solution, Step, Unsupported,
 };
 use serde_json::{Value, json};
+
+pub use crate::json_out_m2::{
+    answer_json, constraint_json, failure_json, method_name, obligation_name,
+};
 
 pub const EXIT_OK: u8 = 0;
 pub const EXIT_USAGE: u8 = 1;
 pub const EXIT_UNSUPPORTED: u8 = 2;
 pub const EXIT_VERIFICATION: u8 = 3;
-
-pub fn method_name(method: MethodId) -> &'static str {
-    match method {
-        MethodId::ArithmeticStandard => "arithmetic_standard",
-        MethodId::LinearStandard => "linear_standard",
-        MethodId::QuadraticFormula => "quadratic_formula",
-        MethodId::QuadraticFactoring => "quadratic_factoring",
-        _ => "unknown",
-    }
-}
 
 pub fn base_set_name(base_set: BaseSet) -> &'static str {
     match base_set {
@@ -49,19 +44,6 @@ pub fn confidence_name(confidence: Confidence) -> &'static str {
     }
 }
 
-pub fn obligation_name(obligation: &Obligation) -> &'static str {
-    match obligation {
-        Obligation::ExprIdentity => "expr_identity",
-        Obligation::EqAddSub => "eq_add_sub",
-        Obligation::EqScale { .. } => "eq_scale",
-        Obligation::Substitution => "substitution",
-        Obligation::RootIsolation { .. } => "root_isolation",
-        Obligation::NoSolutionProof => "no_solution_proof",
-        Obligation::IdentityProof => "identity_proof",
-        _ => "unknown",
-    }
-}
-
 pub fn render(value: &Value) -> String {
     serde_json::to_string_pretty(value).unwrap_or_else(|_| "{}".to_owned())
 }
@@ -84,6 +66,9 @@ pub fn expr_json(expr: &Expr) -> Value {
         }),
         Expr::Rel(op, left, right) => json!({
             "rel": { "op": op.as_str(), "lhs": expr_json(left), "rhs": expr_json(right) }
+        }),
+        Expr::System(items) => json!({
+            "system": items.iter().map(expr_json).collect::<Vec<_>>()
         }),
         Expr::Opaque(node) => json!({ "opaque": node.to_string() }),
         _ => json!({ "unknown": expr.to_string() }),
@@ -121,37 +106,6 @@ pub fn domain_json(domain: &Domain) -> Value {
     json!({ "base_set": base_set_name(domain.base_set), "constraints": constraints })
 }
 
-fn constraint_json(constraint: &Constraint) -> Value {
-    match constraint {
-        Constraint::NonZero(expr) => json!({ "kind": "nonzero", "expr": expr_json(expr) }),
-        Constraint::NonNegative(expr) => json!({ "kind": "nonnegative", "expr": expr_json(expr) }),
-        Constraint::Positive(expr) => json!({ "kind": "positive", "expr": expr_json(expr) }),
-        _ => json!({ "kind": "unknown" }),
-    }
-}
-
-pub fn answer_json(answer: &Answer) -> Value {
-    match answer {
-        Answer::Expr(expr) => json!({ "kind": "expr", "expr": expr_json(expr) }),
-        Answer::RootSet {
-            roots,
-            completeness,
-        } => json!({
-            "kind": "root_set",
-            "roots": roots.iter().map(|root| json!({
-                "expr": expr_json(&root.expr),
-                "multiplicity": root.multiplicity,
-            })).collect::<Vec<_>>(),
-            "completeness": completeness_name(*completeness),
-        }),
-        Answer::NoSolution { base_set } => json!({
-            "kind": "no_solution", "base_set": base_set_name(*base_set)
-        }),
-        Answer::Identity(domain) => json!({ "kind": "identity", "domain": domain_json(domain) }),
-        _ => json!({ "kind": "unknown" }),
-    }
-}
-
 pub fn step_json(index: usize, step: &Step, verify_ok: Option<bool>) -> Value {
     json!({
         "index": index,
@@ -173,7 +127,7 @@ fn obligation_json(obligation: &Obligation) -> Value {
         Obligation::RootIsolation { degree } => {
             json!({ "kind": "root_isolation", "degree": degree })
         }
-        _ => json!({ "kind": obligation_name(obligation) }),
+        _ => crate::json_out_m2::obligation_json(obligation),
     }
 }
 
@@ -204,7 +158,7 @@ pub fn solution_json(solution: &Solution, report: &Report, input: &str) -> Value
         alternatives.push(alternative_json(alternative, report, offset));
         offset += alternative.steps.len();
     }
-    json!({
+    let mut payload = json!({
         "status": if report.passed() { "solved" } else { "verification_failed" },
         "input": input,
         "problem": solution.problem.to_string(),
@@ -215,7 +169,9 @@ pub fn solution_json(solution: &Solution, report: &Report, input: &str) -> Value
         "alternatives": alternatives,
         "domain": domain_json(&solution.domain),
         "verified": report.passed(),
-    })
+    });
+    add_branch_reports(&mut payload, report);
+    payload
 }
 
 fn alternative_json(alternative: &AlternativeSolution, report: &Report, offset: usize) -> Value {
@@ -239,11 +195,45 @@ pub fn report_json(report: &Report, input: &str) -> Value {
         .iter()
         .map(failure_json)
         .collect::<Vec<_>>();
-    json!({
+    let mut payload = json!({
         "input": input,
         "verified": report.passed(),
         "step_reports": step_reports,
         "cross_step_failures": failures,
+    });
+    add_branch_reports(&mut payload, report);
+    payload
+}
+
+fn add_branch_reports(payload: &mut Value, report: &Report) {
+    if !report.branch_reports.is_empty() {
+        payload["branch_reports"] = Value::Array(
+            report
+                .branch_reports
+                .iter()
+                .map(branch_report_json)
+                .collect(),
+        );
+    }
+}
+
+fn branch_report_json(report: &BranchReport) -> Value {
+    let steps = report
+        .step_reports
+        .iter()
+        .map(|step| {
+            json!({
+                "step_index": step.step_index,
+                "rule": step.rule.as_str(),
+                "confidence": step.confidence.map(confidence_name),
+                "failure": step.failure.as_ref().map(failure_json),
+            })
+        })
+        .collect::<Vec<_>>();
+    json!({
+        "branch_index": report.branch_index,
+        "step_reports": steps,
+        "cross_step_failures": report.cross_step_failures.iter().map(failure_json).collect::<Vec<_>>(),
     })
 }
 
@@ -254,29 +244,6 @@ fn step_report_json(entry: &math_core::ast::StepReport) -> Value {
         "confidence": entry.confidence.map(confidence_name),
         "failure": entry.failure.as_ref().map(failure_json),
     })
-}
-
-pub fn failure_json(failure: &VerifyFailure) -> Value {
-    match failure {
-        VerifyFailure::NonZeroResidual => json!({ "kind": "non_zero_residual" }),
-        VerifyFailure::MissingDomainGuard(constraint) => json!({
-            "kind": "missing_domain_guard", "constraint": constraint_json(constraint)
-        }),
-        VerifyFailure::FactorNotProvablyNonZero(expr) => json!({
-            "kind": "factor_not_provably_nonzero", "expr": expr_json(expr)
-        }),
-        VerifyFailure::InvalidRoot(expr) => {
-            json!({ "kind": "invalid_root", "expr": expr_json(expr) })
-        }
-        VerifyFailure::VietaMismatch => json!({ "kind": "vieta_mismatch" }),
-        VerifyFailure::StepChainBroken { index } => json!({
-            "kind": "step_chain_broken", "index": index
-        }),
-        VerifyFailure::OpaqueNotVerifiable => json!({ "kind": "opaque_not_verifiable" }),
-        VerifyFailure::NoSolutionUnproved => json!({ "kind": "no_solution_unproved" }),
-        VerifyFailure::IdentityUnproved => json!({ "kind": "identity_unproved" }),
-        _ => json!({ "kind": "unknown" }),
-    }
 }
 
 pub fn parse_error_json(input: &str, error: &ParseError) -> Value {

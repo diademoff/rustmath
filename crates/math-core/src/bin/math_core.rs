@@ -4,19 +4,25 @@
 //! `math-core` library exposes only the solving and verification API.
 
 mod json_out;
-
+mod json_out_m2;
+use std::collections::BTreeMap;
 use std::env;
 use std::process::ExitCode;
 
-use math_core::ast::{Answer, MethodId, Opts, ParseError, Report, Solution, SymbolId, Unsupported};
+use math_core::ast::{
+    Answer, ConditionalBranch, Expr, MethodId, Opts, ParseError, Report, Solution, SymbolId,
+    Unsupported,
+};
 use math_core::{parse_protocol, solve, to_expr, verify};
 
 use json_out::{EXIT_OK, EXIT_USAGE, EXIT_VERIFICATION};
 
 const USAGE: &str = "usage:
-  math-core solve '<proto>' [--steps] [--json] [--var <name>] [--method <method_id>]
+  math-core solve '<proto>' [--steps] [--json] [--var <name>] [--vars x,y] [--method <method_id>]
   math-core verify '<proto>'
-methods: arithmetic_standard, linear_standard, quadratic_formula, quadratic_factoring";
+methods: arithmetic_standard, linear_standard, quadratic_formula, quadratic_factoring,
+         poly_standard, rational_standard, parametric_standard, inequality_linear,
+         system_gaussian, system_parametric, ... (all 26 built-in method ids)";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Command {
@@ -31,6 +37,7 @@ struct Cli {
     show_steps: bool,
     json: bool,
     var: Option<String>,
+    vars: Option<Vec<String>>,
     method: Option<MethodId>,
 }
 
@@ -74,6 +81,7 @@ fn parse_args(args: &[String]) -> Result<Cli, String> {
         show_steps: false,
         json: false,
         var: None,
+        vars: None,
         method: None,
     };
     let mut has_input = false;
@@ -85,6 +93,10 @@ fn parse_args(args: &[String]) -> Result<Cli, String> {
             "--var" => {
                 index += 1;
                 cli.var = Some(value_at(args, index, "--var")?);
+            }
+            "--vars" => {
+                index += 1;
+                cli.vars = Some(parse_vars(&value_at(args, index, "--vars")?)?);
             }
             "--method" => {
                 index += 1;
@@ -108,6 +120,13 @@ fn parse_args(args: &[String]) -> Result<Cli, String> {
     Ok(cli)
 }
 
+#[rustfmt::skip]
+fn parse_vars(value: &str) -> Result<Vec<String>, String> {
+    let names = value.split(',').map(str::trim).filter(|name| !name.is_empty()).map(str::to_owned).collect::<Vec<_>>();
+    if names.is_empty() { return Err("--vars requires at least one variable".to_owned()); }
+    Ok(names)
+}
+
 fn value_at(args: &[String], index: usize, flag: &str) -> Result<String, String> {
     args.get(index)
         .cloned()
@@ -115,13 +134,7 @@ fn value_at(args: &[String], index: usize, flag: &str) -> Result<String, String>
 }
 
 fn parse_method(name: &str) -> Result<MethodId, String> {
-    match name {
-        "arithmetic_standard" => Ok(MethodId::ArithmeticStandard),
-        "linear_standard" => Ok(MethodId::LinearStandard),
-        "quadratic_formula" => Ok(MethodId::QuadraticFormula),
-        "quadratic_factoring" => Ok(MethodId::QuadraticFactoring),
-        other => Err(format!("unknown method {other:?}")),
-    }
+    json_out_m2::parse_method(name)
 }
 
 fn report_usage(message: &str, json: bool) {
@@ -147,6 +160,13 @@ fn prepare(cli: &Cli) -> Result<Solution, Failure> {
     let mut opts = Opts::new();
     if let Some(name) = &cli.var {
         opts = opts.with_target_var(SymbolId::new(name.clone()));
+    }
+    if let Some(names) = &cli.vars {
+        let vars = names
+            .iter()
+            .map(|name| SymbolId::new(name.clone()))
+            .collect();
+        opts = opts.with_system_vars(vars);
     }
     if let Some(method) = cli.method {
         opts = opts.with_method(method);
@@ -252,34 +272,49 @@ fn print_step_trace(steps: &[math_core::ast::Step]) {
     }
 }
 
+#[rustfmt::skip]
 fn answer_text(answer: &Answer) -> String {
     match answer {
         Answer::Expr(expr) => expr.to_string(),
-        Answer::RootSet {
-            roots,
-            completeness,
-        } => {
-            let items = roots
-                .iter()
-                .map(|root| {
-                    if root.multiplicity > 1 {
-                        format!("{} (multiplicity {})", root.expr, root.multiplicity)
-                    } else {
-                        root.expr.to_string()
-                    }
-                })
-                .collect::<Vec<_>>();
-            format!(
-                "{{{}}} (completeness: {})",
-                items.join(", "),
-                json_out::completeness_name(*completeness)
-            )
-        }
-        Answer::NoSolution { base_set } => {
-            format!("no solution in {}", json_out::base_set_name(*base_set))
-        }
+        Answer::RootSet { roots, completeness } => format!("{{{}}} (completeness: {})", roots.iter().map(|r| if r.multiplicity > 1 { format!("{} (multiplicity {})", r.expr, r.multiplicity) } else { r.expr.to_string() }).collect::<Vec<_>>().join(", "), json_out::completeness_name(*completeness)),
+        Answer::NoSolution { base_set } => format!("no solution in {}", json_out::base_set_name(*base_set)),
         Answer::Identity(_) => "identity on the active domain".to_owned(),
+        Answer::IntervalSet { var, intervals } => format!("{} ∈ {}", var, intervals.iter().map(ToString::to_string).collect::<Vec<_>>().join(" ∪ ")),
+        Answer::SystemSolution { assignments, free_vars, .. } => system_text(assignments, free_vars),
+        Answer::Conditional { branches } => branches.iter().map(branch_text).collect::<Vec<_>>().join("; "),
         _ => "unknown".to_owned(),
+    }
+}
+
+fn system_text(assignments: &BTreeMap<SymbolId, Expr>, free_vars: &[SymbolId]) -> String {
+    let assigned = assignments
+        .iter()
+        .map(|(var, value)| format!("{var} = {value}"))
+        .collect::<Vec<_>>();
+    if free_vars.is_empty() {
+        return assigned.join(", ");
+    }
+    let free = format!(
+        "free: {}",
+        free_vars
+            .iter()
+            .map(SymbolId::as_str)
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
+    if assigned.is_empty() {
+        free
+    } else {
+        format!("{} ({free})", assigned.join(", "))
+    }
+}
+
+fn branch_text(branch: &ConditionalBranch) -> String {
+    let answer = answer_text(&branch.answer);
+    if branch.condition.is_empty() {
+        format!("otherwise: {answer}")
+    } else {
+        format!("if {}: {answer}", branch.condition)
     }
 }
 

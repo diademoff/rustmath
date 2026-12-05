@@ -43,6 +43,9 @@ pub struct SolveRequest {
     pub protocol_input: String,
     /// Target variable, for example `x`.
     pub target_var: Option<String>,
+    /// Explicit system unknowns, for example `["x", "y"]`.
+    #[serde(default)]
+    pub system_vars: Option<Vec<String>>,
     /// Forced method identifier, for example `quadratic_formula`.
     pub method: Option<String>,
     /// Requested output locale.
