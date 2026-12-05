@@ -5,7 +5,10 @@ use std::sync::OnceLock;
 
 use serde::Deserialize;
 
-use crate::{Locale, StepsError};
+use crate::{
+    Locale, StepsError,
+    theory::{TheoryCard, TheoryCatalog},
+};
 
 const CATALOG_JSON: &str = include_str!("../data/explanations.json");
 
@@ -53,6 +56,12 @@ impl Catalog {
             })
             .as_ref()
             .map_err(Clone::clone)
+    }
+
+    /// Looks up the theory card for one rule when the embedded set has it.
+    #[must_use]
+    pub fn theory_card(&self, rule_id: &str) -> Option<&TheoryCard> {
+        TheoryCatalog::builtin().get(rule_id)
     }
 
     /// Renders one template, substituting positional `ARGn` placeholders.

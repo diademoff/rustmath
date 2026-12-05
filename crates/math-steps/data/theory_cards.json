@@ -1,0 +1,35 @@
+{
+  "add_int": {
+    "formula": "a + 0 = a",
+    "text": {
+      "en": "Adding zero leaves any integer unchanged: the rule rewrites a sum with a zero addend to the other addend.",
+      "ru": "Прибавление нуля ничего не меняет: сумма целого числа и нуля переписывается в само число."
+    },
+    "example": {
+      "before": "{2+0}",
+      "after": "{2}"
+    }
+  },
+  "quad_formula_two_real": {
+    "formula": "x = (-b ± sqrt(b^2 - 4ac)) / (2a) for D > 0",
+    "text": {
+      "en": "With a positive discriminant the quadratic formula yields two distinct real roots; this step certifies the equation that carries them.",
+      "ru": "При положительном дискриминанте формула корней даёт два различных действительных корня; этот шаг удостоверяет уравнение, которое их содержит."
+    },
+    "example": {
+      "before": "{x^2-2x-1=0}",
+      "after": "{x^2-2x-1=0}"
+    }
+  },
+  "deriv_basic": {
+    "formula": "d/dx(x^n) = n * x^(n - 1)",
+    "text": {
+      "en": "The power rule differentiates x squared to two times x.",
+      "ru": "По правилу степени производная икс в квадрате равна двум икс."
+    },
+    "example": {
+      "before": "{derivation_diff({x},{x^2})}",
+      "after": "{2x}"
+    }
+  }
+}

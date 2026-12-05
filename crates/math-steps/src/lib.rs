@@ -11,12 +11,15 @@ mod catalog;
 mod render;
 mod render_m4;
 mod render_m4_text;
+mod theory;
+mod theory_audit;
 
 use core::fmt;
 
 pub use card::{AlternativeCard, DidacticSolution, Locale, StepCard};
 pub use catalog::Catalog;
 pub use render::{render_solution, render_unsupported};
+pub use theory::{TheoryCard, TheoryCardError, TheoryCatalog, TheoryExample, audit_theory_cards};
 
 /// Failure produced while loading or rendering didactic content.
 #[derive(Clone, Debug, PartialEq, Eq)]
