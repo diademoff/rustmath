@@ -64,7 +64,11 @@ pub(crate) fn is_positive_const(expr: &Expr) -> bool {
 /// relations, opaque nodes).
 pub(crate) fn is_total(expr: &Expr) -> bool {
     match expr {
-        Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) => true,
+        Expr::Int(_)
+        | Expr::Rat(_)
+        | Expr::Const(MathConst::Pi | MathConst::E | MathConst::I)
+        | Expr::Symbol(_) => true,
+        Expr::Const(MathConst::Infinity) => false,
         Expr::Add(items) | Expr::Mul(items) => items.iter().all(is_total),
         Expr::Pow(base, exponent) => {
             if matches!(base.as_ref(), Expr::Const(MathConst::E)) {
@@ -82,7 +86,11 @@ pub(crate) fn is_total(expr: &Expr) -> bool {
             args.len() == 1 && is_positive_const(&args[0])
         }
         Expr::Func(FuncKind::Log, args) => log_is_total(args),
+        Expr::Func(_, _) => false,
         Expr::Rel(_, _, _) | Expr::System(_) | Expr::Opaque(_) => false,
+        Expr::Deriv { .. } | Expr::Limit { .. } | Expr::Integral { .. } | Expr::EvalBar { .. } => {
+            false
+        }
     }
 }
 

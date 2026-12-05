@@ -71,6 +71,9 @@ pub fn expr_json(expr: &Expr) -> Value {
             "system": items.iter().map(expr_json).collect::<Vec<_>>()
         }),
         Expr::Opaque(node) => json!({ "opaque": node.to_string() }),
+        Expr::Deriv { .. } | Expr::Limit { .. } | Expr::Integral { .. } | Expr::EvalBar { .. } => {
+            json!({ "calculus": expr.to_string() })
+        }
         _ => json!({ "unknown": expr.to_string() }),
     }
 }
@@ -80,6 +83,7 @@ fn literal_name(value: math_core::ast::MathConst) -> &'static str {
         math_core::ast::MathConst::Pi => "pi",
         math_core::ast::MathConst::E => "e",
         math_core::ast::MathConst::I => "i",
+        math_core::ast::MathConst::Infinity => "inf",
         _ => "unknown",
     }
 }

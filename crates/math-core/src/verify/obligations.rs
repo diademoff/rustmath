@@ -86,6 +86,11 @@ fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailur
         Obligation::ParametricCaseSplit => param_verify::check_partition_ctx(ctx),
         Obligation::SystemEquivStep => system_verify::check_system_equiv_step(ctx, step),
         Obligation::SystemSubstitution => system_verify::check_system_substitution(ctx, step),
+        Obligation::DerivativeCheck => Some(VerifyFailure::DerivativeMismatch),
+        Obligation::AntiderivativeCheck => Some(VerifyFailure::AntiderivativeMismatch),
+        Obligation::LimitCheck => Some(VerifyFailure::LimitMismatch),
+        Obligation::DefiniteIntegralCheck => Some(VerifyFailure::DefiniteIntegralMismatch),
+        Obligation::AreaCheck => Some(VerifyFailure::AreaPartitionIncomplete),
     }
 }
 
@@ -322,6 +327,7 @@ fn roots_for(ctx: &VerificationContext<'_>, step: &Step, var: &SymbolId) -> Vec<
         }],
         Some(Answer::NoSolution { .. } | Answer::Identity(_) | Answer::IntervalSet { .. }
             | Answer::SystemSolution { .. } | Answer::Conditional { .. }) => Vec::new(),
+        Some(Answer::Antiderivative { .. } | Answer::Diverges { .. }) => Vec::new(),
         None => super::solution::root_from_after(step, var),
     }
 }

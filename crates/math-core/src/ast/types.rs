@@ -51,6 +51,18 @@ pub struct Root {
     pub multiplicity: u8,
 }
 
+/// How a divergent limit or integral fails to converge.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[non_exhaustive]
+pub enum DivergenceKind {
+    /// Diverges to positive infinity.
+    PosInfinity,
+    /// Diverges to negative infinity.
+    NegInfinity,
+    /// The limit does not exist.
+    DoesNotExist,
+}
+
 /// Final answer shape.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
@@ -93,6 +105,21 @@ pub enum Answer {
     Conditional {
         /// Flat mutually exclusive branches.
         branches: Vec<ConditionalBranch>,
+    },
+    // M3
+    /// Principal antiderivative without the integration constant.
+    Antiderivative {
+        /// Antiderivative expression.
+        expr: Expr,
+        /// Integration variable.
+        var: SymbolId,
+        /// Integration constant symbol.
+        constant: SymbolId,
+    },
+    /// A divergent limit or integral.
+    Diverges {
+        /// Kind of divergence.
+        kind: DivergenceKind,
     },
 }
 
@@ -149,6 +176,17 @@ pub enum Obligation {
     SystemEquivStep,
     /// System-solution residual and rank certificate.
     SystemSubstitution,
+    // M3
+    /// Independent differentiation proves `d/dx(before) == after`.
+    DerivativeCheck,
+    /// Independent differentiation proves `F'(x) == f(x)`.
+    AntiderivativeCheck,
+    /// Symbolic or directional-sequence limit check.
+    LimitCheck,
+    /// FTC plus continuity scan or quadrature check.
+    DefiniteIntegralCheck,
+    /// Partition at zeros and sum sub-integral magnitudes.
+    AreaCheck,
 }
 
 /// One verified rewrite step.

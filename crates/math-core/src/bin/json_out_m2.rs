@@ -44,6 +44,14 @@ method_catalog!(
     "system_substitution" => SystemSubstitution, "system_elimination" => SystemElimination,
     "system_cramer" => SystemCramer, "system_matrix_inverse" => SystemMatrixInverse,
     "system_parametric" => SystemParametric,
+    "trig_standard" => TrigStandard, "deriv_standard" => DerivStandard,
+    "deriv_higher_order" => DerivHigherOrder, "limit_direct" => LimitDirect,
+    "limit_algebraic" => LimitAlgebraic, "limit_lhopital" => LimitLHopital,
+    "limit_taylor" => LimitTaylor, "integral_table" => IntegralTable,
+    "integral_substitution" => IntegralSubstitution, "integral_by_parts" => IntegralByParts,
+    "integral_partial_fractions" => IntegralPartialFractions,
+    "integral_definite" => IntegralDefinite, "integral_improper" => IntegralImproper,
+    "area_split_zeros" => AreaSplitZeros,
 );
 
 #[rustfmt::skip]
@@ -62,6 +70,11 @@ pub fn obligation_name(obligation: &Obligation) -> &'static str {
         Obligation::ParametricCaseSplit => "parametric_case_split",
         Obligation::SystemEquivStep => "system_equiv_step",
         Obligation::SystemSubstitution => "system_substitution",
+        Obligation::DerivativeCheck => "derivative_check",
+        Obligation::AntiderivativeCheck => "antiderivative_check",
+        Obligation::LimitCheck => "limit_check",
+        Obligation::DefiniteIntegralCheck => "definite_integral_check",
+        Obligation::AreaCheck => "area_check",
         _ => "unknown",
     }
 }
@@ -141,6 +154,20 @@ pub fn answer_json(answer: &Answer) -> Value {
         Answer::Conditional { branches } => json!({
             "kind": "conditional",
             "branches": branches.iter().map(branch_json).collect::<Vec<_>>(),
+        }),
+        Answer::Antiderivative {
+            expr,
+            var,
+            constant,
+        } => json!({
+            "kind": "antiderivative",
+            "expr": crate::json_out::expr_json(expr),
+            "var": var.as_str(),
+            "constant": constant.as_str(),
+        }),
+        Answer::Diverges { kind } => json!({
+            "kind": "diverges",
+            "divergence": divergence_name(*kind),
         }),
         _ => json!({ "kind": "unknown" }),
     }
@@ -231,7 +258,24 @@ pub fn failure_json(failure: &VerifyFailure) -> Value {
         VerifyFailure::SystemResidualNonZero { equation_index } => json!({ "kind": "system_residual_nonzero", "equation_index": equation_index }),
         VerifyFailure::SystemRankMismatch => json!({ "kind": "system_rank_mismatch" }),
         VerifyFailure::BudgetExceeded(code) => json!({ "kind": "budget_exceeded", "code": code }),
+        VerifyFailure::DerivativeMismatch => json!({ "kind": "derivative_mismatch" }),
+        VerifyFailure::AntiderivativeMismatch => json!({ "kind": "antiderivative_mismatch" }),
+        VerifyFailure::LimitMismatch => json!({ "kind": "limit_mismatch" }),
+        VerifyFailure::DefiniteIntegralDiscontinuity => json!({ "kind": "definite_integral_discontinuity" }),
+        VerifyFailure::DefiniteIntegralMismatch => json!({ "kind": "definite_integral_mismatch" }),
+        VerifyFailure::AreaPartitionIncomplete => json!({ "kind": "area_partition_incomplete" }),
+        VerifyFailure::NumericCheckFailed => json!({ "kind": "numeric_check_failed" }),
+        VerifyFailure::FalseProvedDowngrade => json!({ "kind": "false_proved_downgrade" }),
         _ => json!({ "kind": "unknown" }),
+    }
+}
+
+fn divergence_name(kind: math_core::ast::DivergenceKind) -> &'static str {
+    match kind {
+        math_core::ast::DivergenceKind::PosInfinity => "pos_infinity",
+        math_core::ast::DivergenceKind::NegInfinity => "neg_infinity",
+        math_core::ast::DivergenceKind::DoesNotExist => "does_not_exist",
+        _ => "unknown",
     }
 }
 

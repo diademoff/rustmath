@@ -55,6 +55,23 @@ pub enum VerifyFailure {
     SystemRankMismatch,
     /// An explicit resource cap was exceeded inside verification.
     BudgetExceeded(&'static str),
+    // M3
+    /// The derivative does not match the expected result.
+    DerivativeMismatch,
+    /// The antiderivative does not differentiate back to the integrand.
+    AntiderivativeMismatch,
+    /// The claimed limit does not match the true limit.
+    LimitMismatch,
+    /// A definite integral crosses an interior discontinuity.
+    DefiniteIntegralDiscontinuity,
+    /// The definite integral value does not match.
+    DefiniteIntegralMismatch,
+    /// The area partition is incomplete or inconsistent.
+    AreaPartitionIncomplete,
+    /// The deterministic numerical check failed to pass.
+    NumericCheckFailed,
+    /// A step claimed `Proved` while only a numeric check succeeded.
+    FalseProvedDowngrade,
 }
 
 /// Verification outcome for one step.
@@ -206,7 +223,7 @@ impl Report {
                     all_proved = false;
                     any_numeric = true;
                 }
-                _ => all_proved = false,
+                None => return None,
             }
         }
         if total == 0 {

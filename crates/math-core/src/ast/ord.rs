@@ -1,6 +1,7 @@
 //! Pinned total order for [`Expr`] (PLAN §2.2).
 //!
-//! Rank: `Int < Rat < Const < Symbol < Pow < Mul < Add < Func < Rel < System < Opaque`.
+//! Rank: `Int < Rat < Const < Symbol < Pow < Mul < Add < Func < Rel < System
+//! < Deriv < Limit < Integral < EvalBar < Opaque`.
 
 use core::cmp::Ordering;
 
@@ -18,7 +19,11 @@ fn rank(expr: &Expr) -> u8 {
         Expr::Func(_, _) => 7,
         Expr::Rel(_, _, _) => 8,
         Expr::System(_) => 9,
-        Expr::Opaque(_) => 10,
+        Expr::Deriv { .. } => 10,
+        Expr::Limit { .. } => 11,
+        Expr::Integral { .. } => 12,
+        Expr::EvalBar { .. } => 13,
+        Expr::Opaque(_) => 14,
     }
 }
 
@@ -42,8 +47,106 @@ impl Ord for Expr {
             }
             (Self::System(left), Self::System(right)) => left.cmp(right),
             (Self::Opaque(left), Self::Opaque(right)) => left.cmp(right),
-            _ => Ordering::Equal,
+            _ => cmp_calculus(self, other),
         }
+    }
+}
+
+fn cmp_calculus(left: &Expr, right: &Expr) -> Ordering {
+    debug_assert_eq!(rank(left), rank(right));
+    match (left, right) {
+        (Expr::Deriv { .. }, Expr::Deriv { .. }) => cmp_deriv(left, right),
+        (Expr::Limit { .. }, Expr::Limit { .. }) => cmp_limit(left, right),
+        (Expr::Integral { .. }, Expr::Integral { .. }) => cmp_integral(left, right),
+        (Expr::EvalBar { .. }, Expr::EvalBar { .. }) => cmp_eval_bar(left, right),
+        _ => Ordering::Equal,
+    }
+}
+
+fn cmp_deriv(left: &Expr, right: &Expr) -> Ordering {
+    match (left, right) {
+        (
+            Expr::Deriv {
+                body: lb,
+                var: lv,
+                order: lo,
+            },
+            Expr::Deriv {
+                body: rb,
+                var: rv,
+                order: ro,
+            },
+        ) => lb.cmp(rb).then_with(|| lv.cmp(rv)).then_with(|| lo.cmp(ro)),
+        _ => Ordering::Equal,
+    }
+}
+
+fn cmp_limit(left: &Expr, right: &Expr) -> Ordering {
+    match (left, right) {
+        (
+            Expr::Limit {
+                body: lb,
+                var: lv,
+                point: lp,
+                dir: ld,
+            },
+            Expr::Limit {
+                body: rb,
+                var: rv,
+                point: rp,
+                dir: rd,
+            },
+        ) => lb
+            .cmp(rb)
+            .then_with(|| lv.cmp(rv))
+            .then_with(|| lp.cmp(rp))
+            .then_with(|| ld.cmp(rd)),
+        _ => Ordering::Equal,
+    }
+}
+
+fn cmp_integral(left: &Expr, right: &Expr) -> Ordering {
+    match (left, right) {
+        (
+            Expr::Integral {
+                body: lb,
+                var: lv,
+                bounds: lbounds,
+            },
+            Expr::Integral {
+                body: rb,
+                var: rv,
+                bounds: rbounds,
+            },
+        ) => lb
+            .cmp(rb)
+            .then_with(|| lv.cmp(rv))
+            .then_with(|| lbounds.cmp(rbounds)),
+        _ => Ordering::Equal,
+    }
+}
+
+fn cmp_eval_bar(left: &Expr, right: &Expr) -> Ordering {
+    match (left, right) {
+        (
+            Expr::EvalBar {
+                body: lb,
+                var: lv,
+                lower: ll,
+                upper: lu,
+            },
+            Expr::EvalBar {
+                body: rb,
+                var: rv,
+                lower: rl,
+                upper: ru,
+            },
+        ) => lb
+            .cmp(rb)
+            .then_with(|| lv.cmp(rv))
+            .then_with(|| ll.cmp(rl))
+            .then_with(|| lu.cmp(ru)),
+        _ => Ordering::Equal,
     }
 }
 

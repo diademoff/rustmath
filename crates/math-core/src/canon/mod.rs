@@ -10,6 +10,8 @@
 
 pub(crate) mod eval;
 mod normalize;
+mod normalize_collect;
+mod normalize_m3;
 mod powers_logs;
 
 pub mod interval;

@@ -84,6 +84,17 @@ pub enum TopicId {
     Inequalities,
     /// Linear systems.
     LinearSystems,
+    // M3
+    /// Exact trigonometry.
+    Trigonometry,
+    /// Limits.
+    Limits,
+    /// Derivatives.
+    Derivatives,
+    /// Integrals.
+    Integrals,
+    /// Geometric area under curves.
+    AreaUnderCurve,
 }
 
 /// Closed solving-method vocabulary.
@@ -144,6 +155,35 @@ pub enum MethodId {
     SystemMatrixInverse,
     /// Single-parameter system case split.
     SystemParametric,
+    // M3
+    /// Exact trigonometric evaluation.
+    TrigStandard,
+    /// First-order differentiation.
+    DerivStandard,
+    /// Higher-order differentiation.
+    DerivHigherOrder,
+    /// Direct limit evaluation.
+    LimitDirect,
+    /// Algebraic limit simplification.
+    LimitAlgebraic,
+    /// L'Hopital's rule.
+    LimitLHopital,
+    /// Truncated Taylor series limit.
+    LimitTaylor,
+    /// Table integration.
+    IntegralTable,
+    /// Substitution integration.
+    IntegralSubstitution,
+    /// Integration by parts.
+    IntegralByParts,
+    /// Partial-fraction integration.
+    IntegralPartialFractions,
+    /// Definite integration.
+    IntegralDefinite,
+    /// Improper integration.
+    IntegralImproper,
+    /// Area split at real zeros.
+    AreaSplitZeros,
 }
 
 /// Closed phase vocabulary used by solver plans.
@@ -226,6 +266,27 @@ pub enum PhaseId {
     InvertMatrix,
     /// Back-substitute.
     BackSubstitute,
+    // M3
+    /// Evaluate trigonometric functions.
+    TrigEvaluate,
+    /// Differentiate one step.
+    DifferentiateStep,
+    /// Substitute the limit point.
+    LimitSubstitute,
+    /// Simplify a limit expression.
+    LimitSimplify,
+    /// Apply L'Hopital's rule.
+    LimitApplyLHopital,
+    /// Expand a truncated series.
+    LimitExpandSeries,
+    /// Integrate one step.
+    IntegrateStep,
+    /// Back-substitute an integration variable.
+    IntegrateBackSub,
+    /// Evaluate integral bounds.
+    IntegrateEvalBounds,
+    /// Split an area integral at zeros.
+    SplitAtZeros,
 }
 
 /// Injective rewrite used to justify a non-equivalent implication step.

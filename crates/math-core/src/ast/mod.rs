@@ -2,10 +2,14 @@
 
 mod conditional;
 mod convert;
+mod convert_m3;
+mod convert_m3_wire;
 mod core_node;
 mod domain;
 mod error;
 mod expr;
+mod expr_m3;
+mod expr_walk;
 mod ids;
 mod interval;
 mod node_type;
@@ -18,12 +22,12 @@ pub use convert::{MAX_EXPR_DEPTH, to_core_node, to_expr};
 pub use core_node::CoreNode;
 pub use domain::{BaseSet, Constraint, Domain, Opts};
 pub use error::ParseError;
-pub use expr::{Expr, FuncKind, MAX_EXPR_NODES, MathConst, RelOp};
+pub use expr::{Expr, FuncKind, LimitDir, MAX_EXPR_NODES, MathConst, RelOp};
 pub use ids::{InjectiveKind, MethodId, PhaseId, RuleId, SymbolId, TopicId};
 pub use interval::{Bound, Endpoint, Interval};
 pub use node_type::{ALL_NODE_TYPES, CoreNodeType};
 pub use report::{BranchReport, Report, StepReport, VerifyFailure};
 pub use types::{
-    AlternativeSolution, Answer, Completeness, Confidence, Obligation, Root, Solution, Step,
-    Unsupported,
+    AlternativeSolution, Answer, Completeness, Confidence, DivergenceKind, Obligation, Root,
+    Solution, Step, Unsupported,
 };

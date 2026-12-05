@@ -13,7 +13,7 @@ pub fn to_expr(node: &CoreNode) -> Result<Expr, ParseError> {
     convert(node, 0)
 }
 
-fn convert(node: &CoreNode, depth: usize) -> Result<Expr, ParseError> {
+pub(super) fn convert(node: &CoreNode, depth: usize) -> Result<Expr, ParseError> {
     if depth > MAX_EXPR_DEPTH {
         return Err(ParseError::new(
             "max_depth",
@@ -57,7 +57,10 @@ fn convert(node: &CoreNode, depth: usize) -> Result<Expr, ParseError> {
         CoreNodeType::LessThanEqual => convert_relation(node, RelOp::Le, next),
         CoreNodeType::GreaterThan => convert_relation(node, RelOp::Gt, next),
         CoreNodeType::GreaterThanEqual => convert_relation(node, RelOp::Ge, next),
-        _ => Ok(Expr::opaque(node.clone())),
+        _ => match super::convert_m3::convert(node, next)? {
+            Some(expr) => Ok(expr),
+            None => Ok(Expr::opaque(node.clone())),
+        },
     }
 }
 
@@ -67,6 +70,7 @@ fn convert_constant(node: &CoreNode) -> Result<Expr, ParseError> {
         "pi" | "\\pi" | "π" => Some(MathConst::Pi),
         "e" | "\\e" => Some(MathConst::E),
         "i" | "\\i" => Some(MathConst::I),
+        "∞" | "inf" | "infty" | "\\infty" => Some(MathConst::Infinity),
         _ => None,
     };
     match named {
@@ -164,6 +168,12 @@ fn divide(left: Expr, right: Expr) -> Expr {
 ///
 /// `Expr::Opaque` is returned byte-identically.
 pub fn to_core_node(expr: &Expr) -> CoreNode {
+    if expr.is_neg_infinity() {
+        return CoreNode::branch(
+            CoreNodeType::Negative,
+            vec![CoreNode::leaf(CoreNodeType::Constant, "∞")],
+        );
+    }
     match expr {
         Expr::Int(value) => int_node(value),
         Expr::Rat(value) => CoreNode::branch(
@@ -184,6 +194,9 @@ pub fn to_core_node(expr: &Expr) -> CoreNode {
             vec![to_core_node(left), to_core_node(right)],
         ),
         Expr::System(items) => map_node(CoreNodeType::System, items),
+        Expr::Deriv { .. } | Expr::Limit { .. } | Expr::Integral { .. } | Expr::EvalBar { .. } => {
+            super::convert_m3_wire::to_core_node(expr)
+        }
         Expr::Opaque(node) => node.clone(),
     }
 }
@@ -201,6 +214,7 @@ fn const_name(value: MathConst) -> &'static str {
         MathConst::Pi => "pi",
         MathConst::E => "e",
         MathConst::I => "i",
+        MathConst::Infinity => "∞",
     }
 }
 
@@ -212,6 +226,7 @@ fn func_node_type(kind: FuncKind) -> CoreNodeType {
         FuncKind::Ln => CoreNodeType::Ln,
         FuncKind::Log10 => CoreNodeType::Log10,
         FuncKind::Log => CoreNodeType::Log,
+        other => super::convert_m3::func_node_type(other),
     }
 }
 

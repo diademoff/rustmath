@@ -281,12 +281,7 @@ fn from_expr(expr: &Expr, depth: usize) -> Result<Option<QuadSurd>, Unsupported>
         Expr::Mul(items) => fold_product(items, next),
         Expr::Pow(base, exponent) => fold_power(base, exponent, next),
         Expr::Func(kind, args) if kind == &FuncKind::Sqrt && args.len() == 1 => sqrt_expr(&args[0]),
-        Expr::Const(_)
-        | Expr::Symbol(_)
-        | Expr::Func(_, _)
-        | Expr::Rel(_, _, _)
-        | Expr::System(_)
-        | Expr::Opaque(_) => Ok(None),
+        _ => Ok(None),
     }
 }
 fn fold_sum(items: &[Expr], depth: usize) -> Result<Option<QuadSurd>, Unsupported> {

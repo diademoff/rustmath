@@ -4,8 +4,8 @@
 //! into DTOs. No math logic lives here.
 
 use math_core::{
-    Confidence, Expr, MethodId, Opts, ParseError, Report, Solution, SymbolId, Unsupported,
-    parse_protocol, solve, to_expr, verify,
+    Confidence, Expr, Opts, ParseError, Report, Solution, SymbolId, Unsupported, parse_protocol,
+    solve, to_expr, verify,
 };
 use math_steps::{AlternativeCard, Locale, StepCard, render_solution, render_unsupported};
 
@@ -13,6 +13,7 @@ use crate::dto::{
     AlternativeDto, ErrorCodeDto, LocaleDto, ParseResponse, SolveErrorDto, SolveRequest,
     SolveResponse, StepCardDto, VerifySummaryDto,
 };
+use crate::methods::{method_from_str, method_name};
 
 /// Parses a protocol input without solving it.
 #[must_use]
@@ -259,40 +260,6 @@ fn locale_of(locale: LocaleDto) -> Locale {
         LocaleDto::Ru => Locale::Ru,
         LocaleDto::En => Locale::En,
     }
-}
-
-#[rustfmt::skip]
-const METHODS: &[(&str, MethodId)] = &[
-    ("arithmetic_standard", MethodId::ArithmeticStandard), ("linear_standard", MethodId::LinearStandard),
-    ("quadratic_formula", MethodId::QuadraticFormula), ("quadratic_factoring", MethodId::QuadraticFactoring),
-    ("poly_standard", MethodId::PolyStandard), ("poly_factoring", MethodId::PolyFactoring),
-    ("rational_standard", MethodId::RationalStandard), ("powers_logs_standard", MethodId::PowersLogsStandard),
-    ("higher_poly_rational_roots", MethodId::HigherPolyRationalRoots),
-    ("rational_eq_standard", MethodId::RationalEqStandard),
-    ("radical_eq_isolate_square", MethodId::RadicalEqIsolateSquare),
-    ("exponential_eq_standard", MethodId::ExponentialEqStandard),
-    ("logarithmic_eq_standard", MethodId::LogarithmicEqStandard), ("absolute_eq_split", MethodId::AbsoluteEqSplit),
-    ("parametric_standard", MethodId::ParametricStandard), ("inequality_linear", MethodId::InequalityLinear),
-    ("inequality_sign_chart", MethodId::InequalitySignChart), ("inequality_abs_split", MethodId::InequalityAbsSplit),
-    ("inequality_transcendental", MethodId::InequalityTranscendental),
-    ("inequality_parametric", MethodId::InequalityParametric), ("system_gaussian", MethodId::SystemGaussian),
-    ("system_substitution", MethodId::SystemSubstitution), ("system_elimination", MethodId::SystemElimination),
-    ("system_cramer", MethodId::SystemCramer), ("system_matrix_inverse", MethodId::SystemMatrixInverse),
-    ("system_parametric", MethodId::SystemParametric),
-];
-
-fn method_from_str(name: &str) -> Option<MethodId> {
-    METHODS
-        .iter()
-        .find(|(key, _)| *key == name)
-        .map(|(_, method)| *method)
-}
-
-fn method_name(method: MethodId) -> &'static str {
-    METHODS
-        .iter()
-        .find(|(_, candidate)| *candidate == method)
-        .map_or("unknown", |(name, _)| *name)
 }
 
 fn total_step_count(report: &Report) -> usize {

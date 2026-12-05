@@ -282,6 +282,13 @@ fn answer_text(answer: &Answer) -> String {
         Answer::IntervalSet { var, intervals } => format!("{} ∈ {}", var, intervals.iter().map(ToString::to_string).collect::<Vec<_>>().join(" ∪ ")),
         Answer::SystemSolution { assignments, free_vars, .. } => system_text(assignments, free_vars),
         Answer::Conditional { branches } => branches.iter().map(branch_text).collect::<Vec<_>>().join("; "),
+        Answer::Antiderivative { expr, constant, .. } => format!("{expr} + {constant}"),
+        Answer::Diverges { kind } => match kind {
+            math_core::DivergenceKind::PosInfinity => "+∞".to_owned(),
+            math_core::DivergenceKind::NegInfinity => "-∞".to_owned(),
+            math_core::DivergenceKind::DoesNotExist => "does not exist".to_owned(),
+            _ => "diverges".to_owned(),
+        },
         _ => "unknown".to_owned(),
     }
 }

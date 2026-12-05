@@ -8,6 +8,7 @@
 
 pub mod api;
 pub mod dto;
+mod methods;
 
 pub use api::{ffi_parse, ffi_solve, ffi_solve_json};
 pub use dto::{

@@ -32,6 +32,7 @@ pub(crate) fn canon_func(kind: FuncKind, args: &[Expr]) -> Result<Option<Expr>, 
         FuncKind::Ln => canon_ln(args),
         FuncKind::Log10 => canon_log10(args),
         FuncKind::Log => canon_log(args),
+        _ => Ok(None),
     }
 }
 

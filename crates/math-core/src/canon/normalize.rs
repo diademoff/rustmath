@@ -6,6 +6,7 @@ use crate::ast::{Expr, FuncKind, Unsupported};
 use crate::num::{Int, Rat};
 
 use super::eval::{as_int, fold_pow, is_total, rat_to_expr, to_unsupported};
+use super::normalize_collect::{collect_product, collect_sum};
 use super::powers_logs;
 use super::{MAX_EXPAND_TERMS, MAX_EXPR_DEPTH};
 
@@ -16,7 +17,7 @@ pub(crate) fn canon(expr: &Expr) -> Result<Expr, Unsupported> {
     canon_at(expr, 0)
 }
 
-fn canon_at(expr: &Expr, depth: usize) -> Result<Expr, Unsupported> {
+pub(super) fn canon_at(expr: &Expr, depth: usize) -> Result<Expr, Unsupported> {
     if depth > MAX_EXPR_DEPTH {
         return Err(Unsupported::OutOfScope("expr_depth_exceeded"));
     }
@@ -40,6 +41,9 @@ fn canon_at(expr: &Expr, depth: usize) -> Result<Expr, Unsupported> {
                 .map(|item| canon_at(item, next))
                 .collect::<Result<Vec<_>, _>>()?,
         )),
+        Expr::Deriv { .. } | Expr::Limit { .. } | Expr::Integral { .. } | Expr::EvalBar { .. } => {
+            super::normalize_m3::canon(expr, next)
+        }
     }
 }
 
@@ -50,6 +54,9 @@ fn canon_add(items: &[Expr], depth: usize) -> Result<Expr, Unsupported> {
             Expr::Add(terms) => flat.extend(terms),
             other => flat.push(other),
         }
+    }
+    if let Some(result) = super::normalize_m3::canon_add_infinity(&flat, depth)? {
+        return Ok(result);
     }
     let mut coefficients: BTreeMap<Expr, Rat> = BTreeMap::new();
     for term in flat {
@@ -114,6 +121,9 @@ fn canon_mul(items: &[Expr], depth: usize) -> Result<Expr, Unsupported> {
             Expr::Mul(factors) => flat.extend(factors),
             other => flat.push(other),
         }
+    }
+    if let Some(result) = super::normalize_m3::canon_mul_infinity(&flat, depth)? {
+        return Ok(result);
     }
     let mut coefficient = Rat::one();
     let mut powers: BTreeMap<Expr, Rat> = BTreeMap::new();
@@ -195,6 +205,9 @@ fn positive_power(exponent: &Expr) -> Option<Rat> {
 fn canon_pow(base: &Expr, exponent: &Expr, depth: usize) -> Result<Expr, Unsupported> {
     let base = canon_at(base, depth)?;
     let exponent = canon_at(exponent, depth)?;
+    if let Some(result) = super::normalize_m3::canon_pow_infinity(&base, &exponent)? {
+        return Ok(result);
+    }
     if let Some(folded) = fold_pow(&base, &exponent)? {
         return Ok(folded);
     }
@@ -218,33 +231,13 @@ fn canon_func(kind: FuncKind, args: &[Expr], depth: usize) -> Result<Expr, Unsup
     }
 }
 
-fn collect_sum(mut terms: Vec<Expr>) -> Expr {
-    if terms.is_empty() {
-        Expr::int(0)
-    } else if terms.len() == 1 {
-        terms.remove(0)
-    } else {
-        Expr::add(terms)
-    }
-}
-
-fn collect_product(mut factors: Vec<Expr>) -> Expr {
-    if factors.is_empty() {
-        Expr::int(1)
-    } else if factors.len() == 1 {
-        factors.remove(0)
-    } else {
-        Expr::mul(factors)
-    }
-}
-
 pub(crate) fn canon_expand(expr: &Expr) -> Result<Expr, Unsupported> {
     let base = canon(expr)?;
     let expanded = expand_expr(&base, 0)?;
     canon(&expanded)
 }
 
-fn expand_expr(expr: &Expr, depth: usize) -> Result<Expr, Unsupported> {
+pub(super) fn expand_expr(expr: &Expr, depth: usize) -> Result<Expr, Unsupported> {
     if depth > MAX_EXPR_DEPTH {
         return Err(Unsupported::OutOfScope("expr_depth_exceeded"));
     }
@@ -277,6 +270,9 @@ fn expand_expr(expr: &Expr, depth: usize) -> Result<Expr, Unsupported> {
                 .map(|item| expand_expr(item, next))
                 .collect::<Result<Vec<_>, _>>()?,
         )),
+        Expr::Deriv { .. } | Expr::Limit { .. } | Expr::Integral { .. } | Expr::EvalBar { .. } => {
+            super::normalize_m3::expand(expr, next)
+        }
         Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => {
             Ok(expr.clone())
         }

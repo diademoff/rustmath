@@ -1,7 +1,8 @@
 //! Wire encoding of the typed IR and every M2 answer shape.
 
 use math_core::ast::{
-    Answer, BaseSet, Bound, Constraint, Endpoint, Expr, FuncKind, Interval, MathConst,
+    Answer, BaseSet, Bound, Constraint, DivergenceKind, Endpoint, Expr, FuncKind, Interval,
+    MathConst,
 };
 use serde_json::{Value, json};
 
@@ -30,6 +31,11 @@ pub(crate) fn wire(expr: &Expr) -> Result<Value, OracleError> {
         Expr::Opaque(_) => {
             return Err(OracleError::Encode(
                 "opaque node is out of scope".to_owned(),
+            ));
+        }
+        Expr::Deriv { .. } | Expr::Limit { .. } | Expr::Integral { .. } | Expr::EvalBar { .. } => {
+            return Err(OracleError::Encode(
+                "calculus expression is out of scope".to_owned(),
             ));
         }
         _ => return Err(OracleError::Encode("unknown expression variant".to_owned())),
@@ -91,6 +97,27 @@ pub(crate) fn wire_answer(answer: &Answer) -> Result<Value, OracleError> {
                 .map(constraint_json)
                 .collect::<Result<Vec<Value>, OracleError>>()?,
         }),
+        Answer::Antiderivative { .. } | Answer::Diverges { .. } => wire_m3_answer(answer)?,
+        _ => return Err(OracleError::Encode("unknown answer variant".to_owned())),
+    })
+}
+
+fn wire_m3_answer(answer: &Answer) -> Result<Value, OracleError> {
+    Ok(match answer {
+        Answer::Antiderivative {
+            expr,
+            var,
+            constant,
+        } => json!({
+            "kind": "antiderivative",
+            "expr": wire(expr)?,
+            "var": var.as_str(),
+            "constant": constant.as_str(),
+        }),
+        Answer::Diverges { kind } => json!({
+            "kind": "diverges",
+            "divergence": divergence_name(*kind),
+        }),
         _ => return Err(OracleError::Encode("unknown answer variant".to_owned())),
     })
 }
@@ -141,6 +168,16 @@ fn const_name(kind: MathConst) -> &'static str {
         MathConst::Pi => "pi",
         MathConst::E => "e",
         MathConst::I => "i",
+        MathConst::Infinity => "inf",
+        _ => "unknown",
+    }
+}
+
+fn divergence_name(kind: DivergenceKind) -> &'static str {
+    match kind {
+        DivergenceKind::PosInfinity => "pos_infinity",
+        DivergenceKind::NegInfinity => "neg_infinity",
+        DivergenceKind::DoesNotExist => "does_not_exist",
         _ => "unknown",
     }
 }
@@ -153,6 +190,31 @@ fn func_name(kind: FuncKind) -> &'static str {
         FuncKind::Ln => "ln",
         FuncKind::Log10 => "log10",
         FuncKind::Log => "log",
+        FuncKind::Sin => "sin",
+        FuncKind::Cos => "cos",
+        FuncKind::Tan => "tan",
+        FuncKind::Cot => "cot",
+        FuncKind::Sec => "sec",
+        FuncKind::Csc => "csc",
+        FuncKind::Asin => "asin",
+        FuncKind::Acos => "acos",
+        FuncKind::Atan => "atan",
+        FuncKind::Acot => "acot",
+        FuncKind::Asec => "asec",
+        FuncKind::Acsc => "acsc",
+        FuncKind::Sinh => "sinh",
+        FuncKind::Cosh => "cosh",
+        FuncKind::Tanh => "tanh",
+        FuncKind::Coth => "coth",
+        FuncKind::Sech => "sech",
+        FuncKind::Csch => "csch",
+        FuncKind::Asinh => "asinh",
+        FuncKind::Acosh => "acosh",
+        FuncKind::Atanh => "atanh",
+        FuncKind::Acoth => "acoth",
+        FuncKind::Asech => "asech",
+        FuncKind::Acsch => "acsch",
+        FuncKind::Sign => "sign",
         _ => "unknown",
     }
 }

@@ -157,27 +157,11 @@ fn resolve_arg(text: &str, env: &Bindings) -> Result<Expr, RuleError> {
 }
 
 fn contains_unknown(expr: &Expr) -> bool {
-    match expr {
-        Expr::Symbol(_) | Expr::Opaque(_) => true,
-        Expr::Pow(base, exponent) => contains_unknown(base) || contains_unknown(exponent),
-        Expr::Mul(items) | Expr::Add(items) | Expr::Func(_, items) | Expr::System(items) => {
-            items.iter().any(contains_unknown)
-        }
-        Expr::Rel(_, left, right) => contains_unknown(left) || contains_unknown(right),
-        Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) => false,
-    }
+    !expr.free_symbols().is_empty() || expr.contains_opaque()
 }
 
 fn contains_symbol(expr: &Expr, name: &SymbolId) -> bool {
-    match expr {
-        Expr::Symbol(found) => found == name,
-        Expr::Pow(base, exponent) => contains_symbol(base, name) || contains_symbol(exponent, name),
-        Expr::Mul(items) | Expr::Add(items) | Expr::Func(_, items) | Expr::System(items) => {
-            items.iter().any(|item| contains_symbol(item, name))
-        }
-        Expr::Rel(_, left, right) => contains_symbol(left, name) || contains_symbol(right, name),
-        Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Opaque(_) => false,
-    }
+    expr.free_symbols().contains(name)
 }
 
 fn symbol_arg(expr: &Expr, call: &PredicateCall) -> Result<SymbolId, RuleError> {
@@ -269,7 +253,7 @@ fn degree(expr: &Expr, var: &SymbolId) -> Option<u8> {
                 Some(0)
             }
         }
-        Expr::Rel(_, _, _) | Expr::System(_) | Expr::Opaque(_) => None,
+        _ => None,
     }
 }
 

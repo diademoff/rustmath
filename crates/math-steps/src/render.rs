@@ -170,6 +170,20 @@ fn method_key(method: MethodId) -> &'static str {
         MethodId::SystemCramer => "method_system_cramer",
         MethodId::SystemMatrixInverse => "method_system_matrix_inverse",
         MethodId::SystemParametric => "method_system_parametric",
+        MethodId::TrigStandard => "method_trig_standard",
+        MethodId::DerivStandard => "method_deriv_standard",
+        MethodId::DerivHigherOrder => "method_deriv_higher_order",
+        MethodId::LimitDirect => "method_limit_direct",
+        MethodId::LimitAlgebraic => "method_limit_algebraic",
+        MethodId::LimitLHopital => "method_limit_lhopital",
+        MethodId::LimitTaylor => "method_limit_taylor",
+        MethodId::IntegralTable => "method_integral_table",
+        MethodId::IntegralSubstitution => "method_integral_substitution",
+        MethodId::IntegralByParts => "method_integral_by_parts",
+        MethodId::IntegralPartialFractions => "method_integral_partial_fractions",
+        MethodId::IntegralDefinite => "method_integral_definite",
+        MethodId::IntegralImproper => "method_integral_improper",
+        MethodId::AreaSplitZeros => "method_area_split_zeros",
         _ => "method_arithmetic_standard",
     }
 }
@@ -214,6 +228,11 @@ fn render_answer(answer: &Answer, locale: Locale) -> String {
             ..
         } => render_system(assignments, free_vars, locale),
         Answer::Conditional { branches } => render_conditional(branches, locale),
+        Answer::Antiderivative { expr, constant, .. } => format!("{expr} + {constant}"),
+        Answer::Diverges { .. } => match locale {
+            Locale::En => "Diverges".to_owned(),
+            Locale::Ru => "Расходится".to_owned(),
+        },
         _ => "Unsupported answer".to_owned(),
     }
 }

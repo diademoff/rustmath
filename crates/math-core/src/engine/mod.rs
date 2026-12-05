@@ -4,6 +4,7 @@ mod abs_eq;
 mod alg_eq;
 mod api;
 mod classifier;
+mod classifier_m3;
 mod classify_helpers;
 mod eq_kernels;
 mod eq_kernels_trans;

@@ -13,6 +13,8 @@ pub struct Opts {
     method: Option<MethodId>,
     max_steps: usize,
     allow_complex: bool,
+    area_mode: bool,
+    deriv_order: Option<u8>,
 }
 
 impl Opts {
@@ -60,6 +62,20 @@ impl Opts {
         self
     }
 
+    /// Enables geometric area-under-curve mode.
+    #[must_use]
+    pub fn with_area_mode(mut self, area_mode: bool) -> Self {
+        self.area_mode = area_mode;
+        self
+    }
+
+    /// Requests the `n`-th derivative of a plain expression.
+    #[must_use]
+    pub fn with_deriv_order(mut self, deriv_order: u8) -> Self {
+        self.deriv_order = Some(deriv_order);
+        self
+    }
+
     /// Returns the target variable, if set.
     #[must_use]
     pub fn target_var(&self) -> Option<&SymbolId> {
@@ -89,6 +105,18 @@ impl Opts {
     pub fn allow_complex(&self) -> bool {
         self.allow_complex
     }
+
+    /// Returns true when area-under-curve mode is enabled.
+    #[must_use]
+    pub fn area_mode(&self) -> bool {
+        self.area_mode
+    }
+
+    /// Returns the requested derivative order, if any.
+    #[must_use]
+    pub fn deriv_order(&self) -> Option<u8> {
+        self.deriv_order
+    }
 }
 
 impl Default for Opts {
@@ -99,6 +127,8 @@ impl Default for Opts {
             method: None,
             max_steps: Self::DEFAULT_MAX_STEPS,
             allow_complex: false,
+            area_mode: false,
+            deriv_order: None,
         }
     }
 }

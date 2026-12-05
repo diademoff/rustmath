@@ -109,6 +109,9 @@ fn build(expr: &Expr, depth: usize) -> Result<Option<Polynomial>, Unsupported> {
         Expr::Func(FuncKind::Sqrt, args) => sqrt_poly(expr, args),
         Expr::Func(_, _) => reduced(expr, next),
         Expr::Const(_) | Expr::Rel(_, _, _) | Expr::System(_) | Expr::Opaque(_) => Ok(None),
+        Expr::Deriv { .. } | Expr::Limit { .. } | Expr::Integral { .. } | Expr::EvalBar { .. } => {
+            Ok(None)
+        }
     }
 }
 

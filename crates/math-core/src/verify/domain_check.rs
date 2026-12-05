@@ -80,6 +80,7 @@ pub(crate) fn collect_required(expr: &Expr, base_set: BaseSet, out: &mut BTreeSe
             collect_required(right, base_set, out);
         }
         Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => {}
+        Expr::Deriv { .. } | Expr::Limit { .. } | Expr::Integral { .. } | Expr::EvalBar { .. } => {}
     }
 }
 
@@ -132,6 +133,7 @@ fn function_required(
             }
         }
         FuncKind::Abs => {}
+        _ => {}
     }
 }
 

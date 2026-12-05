@@ -132,7 +132,7 @@ mod compact {
         let cases = [(CoreNodeType::Equals, RelOp::Eq), (CoreNodeType::NotEquals, RelOp::Neq), (CoreNodeType::LessThan, RelOp::Lt), (CoreNodeType::LessThanEqual, RelOp::Le), (CoreNodeType::GreaterThan, RelOp::Gt), (CoreNodeType::GreaterThanEqual, RelOp::Ge)];
         for (kind, op) in cases { assert_eq!(expr_of(&branch(kind, vec![sym("x"), num("1")])), Expr::rel(op, Expr::sym("x"), Expr::int(1))); }
     }
-    #[test] fn unknown_node_is_opaque() { let node = branch(CoreNodeType::Sin, vec![sym("x")]); assert_eq!(expr_of(&node), Expr::opaque(node.clone())); assert!(expr_of(&node).contains_opaque()); }
+    #[test] fn unknown_node_is_opaque() { let node = branch(CoreNodeType::Matrix, vec![sym("x")]); assert_eq!(expr_of(&node), Expr::opaque(node.clone())); assert!(expr_of(&node).contains_opaque()); }
     #[test] fn opaque_roundtrip_is_byte_identical() {
         for node in [leaf(CoreNodeType::Text, "hi"), branch(CoreNodeType::Matrix, vec![num("1")]), branch(CoreNodeType::Integral, vec![])] {
             assert_eq!(to_core_node(&Expr::opaque(node.clone())), node);

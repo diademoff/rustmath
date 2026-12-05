@@ -25,7 +25,7 @@ fn passes(solution: &Solution) -> bool {
 
 #[test]
 fn rejects_opaque_input() {
-    let error = run("{sin({x})=x}").unwrap_err();
+    let error = run("{sigma_def({i},{1},{5},{i})}").unwrap_err();
     assert_eq!(
         error,
         Unsupported::OutOfScope("opaque_node_not_supported_in_m1")

@@ -155,6 +155,9 @@ fn check_branch_answer(ctx: &VerificationContext<'_>) -> Option<VerifyFailure> {
         }
         Answer::SystemSolution { .. } => system_verify::check_system_answer(ctx),
         Answer::Expr(_) | Answer::Conditional { .. } => Some(VerifyFailure::NonZeroResidual),
+        Answer::Antiderivative { .. } | Answer::Diverges { .. } => {
+            Some(VerifyFailure::NonZeroResidual)
+        }
     }
 }
 fn check_no_solution(ctx: &VerificationContext<'_>) -> Option<VerifyFailure> {

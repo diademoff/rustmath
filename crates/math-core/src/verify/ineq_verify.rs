@@ -266,6 +266,7 @@ fn boundary_function(kind: &FuncKind, args: &[Expr], var: &SymbolId, out: &mut V
                 add_roots(&shifted, var, out);
             }
         }
+        _ => {}
     }
 }
 

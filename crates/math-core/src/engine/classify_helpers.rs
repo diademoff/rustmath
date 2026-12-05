@@ -66,14 +66,11 @@ pub(crate) fn contains_radical(expr: &Expr, var: &SymbolId) -> bool {
         Expr::Pow(base, exponent) => {
             let fractional = matches!(exponent.as_ref(), Expr::Rat(value)
                 if value.denom().to_i64().is_some_and(|denom| denom % 2 == 0));
-            (fractional && base.free_symbols().contains(var)) || contains_radical(base, var)
+            (fractional && base.free_symbols().contains(var))
+                || contains_radical(base, var)
+                || contains_radical(exponent, var)
         }
-        Expr::Func(_, args) => args.iter().any(|arg| contains_radical(arg, var)),
-        Expr::Add(items) | Expr::Mul(items) | Expr::System(items) => {
-            items.iter().any(|item| contains_radical(item, var))
-        }
-        Expr::Rel(_, left, right) => contains_radical(left, var) || contains_radical(right, var),
-        Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => false,
+        other => other.any_child(|child| contains_radical(child, var)),
     }
 }
 
@@ -99,13 +96,7 @@ pub(crate) fn transcendental_kind(
 pub(crate) fn contains_abs(expr: &Expr, var: &SymbolId) -> bool {
     match expr {
         Expr::Func(FuncKind::Abs, args) => args.iter().any(|arg| arg.free_symbols().contains(var)),
-        Expr::Pow(base, exponent) => contains_abs(base, var) || contains_abs(exponent, var),
-        Expr::Func(_, args) => args.iter().any(|arg| contains_abs(arg, var)),
-        Expr::Add(items) | Expr::Mul(items) | Expr::System(items) => {
-            items.iter().any(|item| contains_abs(item, var))
-        }
-        Expr::Rel(_, left, right) => contains_abs(left, var) || contains_abs(right, var),
-        Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => false,
+        other => other.any_child(|child| contains_abs(child, var)),
     }
 }
 
@@ -114,13 +105,7 @@ pub(crate) fn contains_log(expr: &Expr, var: &SymbolId) -> bool {
         Expr::Func(FuncKind::Ln | FuncKind::Log10 | FuncKind::Log, args) => {
             args.iter().any(|arg| arg.free_symbols().contains(var))
         }
-        Expr::Pow(base, exponent) => contains_log(base, var) || contains_log(exponent, var),
-        Expr::Func(_, args) => args.iter().any(|arg| contains_log(arg, var)),
-        Expr::Add(items) | Expr::Mul(items) | Expr::System(items) => {
-            items.iter().any(|item| contains_log(item, var))
-        }
-        Expr::Rel(_, left, right) => contains_log(left, var) || contains_log(right, var),
-        Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => false,
+        other => other.any_child(|child| contains_log(child, var)),
     }
 }
 
@@ -131,12 +116,7 @@ pub(crate) fn contains_exp(expr: &Expr, var: &SymbolId) -> bool {
                 || contains_exp(base, var)
                 || contains_exp(exponent, var)
         }
-        Expr::Func(_, args) => args.iter().any(|arg| contains_exp(arg, var)),
-        Expr::Add(items) | Expr::Mul(items) | Expr::System(items) => {
-            items.iter().any(|item| contains_exp(item, var))
-        }
-        Expr::Rel(_, left, right) => contains_exp(left, var) || contains_exp(right, var),
-        Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => false,
+        other => other.any_child(|child| contains_exp(child, var)),
     }
 }
 
@@ -156,11 +136,7 @@ pub(crate) fn contains_powers_logs(expr: &Expr) -> bool {
                 || contains_powers_logs(base)
                 || contains_powers_logs(exponent)
         }
-        Expr::Add(items) | Expr::Mul(items) | Expr::System(items) => {
-            items.iter().any(contains_powers_logs)
-        }
-        Expr::Rel(_, left, right) => contains_powers_logs(left) || contains_powers_logs(right),
-        Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => false,
+        other => other.any_child(contains_powers_logs),
     }
 }
 

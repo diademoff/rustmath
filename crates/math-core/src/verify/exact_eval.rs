@@ -81,6 +81,9 @@ fn eval_depth(expr: &Expr, values: &Values, depth: usize) -> Option<QuadSurd> {
             left.checked_sub(&right).ok()
         }
         Expr::Const(_) | Expr::Rel(_, _, _) | Expr::System(_) | Expr::Opaque(_) => None,
+        Expr::Deriv { .. } | Expr::Limit { .. } | Expr::Integral { .. } | Expr::EvalBar { .. } => {
+            None
+        }
     }
 }
 
