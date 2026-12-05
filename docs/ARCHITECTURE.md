@@ -1,4 +1,4 @@
-# Architecture (v0.4 — Normative Contract, M1 + M2 + M3)
+# Architecture (v0.5 — Normative Contract, M1 + M2 + M3 + M4)
 
 ## System Overview
 
@@ -55,7 +55,7 @@ pub fn verify(solution: &Solution) -> Report;
 pub fn verify_step(ctx: &VerificationContext<'_>, step: &Step, step_index: usize) -> StepReport;
 ```
 
-### Identifiers, Topics, Methods & Phases (M1 + M2 + M3)
+### Identifiers, Topics, Methods & Phases (M1 + M2 + M3 + M4)
 
 ```rust
 /// Deterministic, name-derived variable identifier (UTF-8 sorted, zero global interner state).
@@ -90,6 +90,14 @@ pub enum TopicId {
     Derivatives,
     Integrals,
     AreaUnderCurve,
+    // M4
+    ComplexNumbers,
+    Combinatorics,
+    MatricesVectors,
+    Series,
+    ConicSections,
+    FunctionProperties,
+    DiffEquations,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -138,6 +146,25 @@ pub enum MethodId {
     IntegralDefinite,
     IntegralImproper,
     AreaSplitZeros,
+    // M4 (total 58 entries in ast/method_names.rs)
+    ComplexArith,
+    ComplexPolar,
+    ComplexPolyRoots,
+    CombinatoricsEval,
+    BinomialExpansion,
+    MatrixArith,
+    MatrixDet,
+    MatrixInverse,
+    MatrixRank,
+    MatrixEigen,
+    VectorOps,
+    SumFinite,
+    SeriesConvergence,
+    SeriesRadius,
+    ConicClassify,
+    FunctionAnalyze,
+    OdeFirstOrder,
+    OdeSecondOrder,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -193,6 +220,22 @@ pub enum PhaseId {
     IntegrateBackSub,
     IntegrateEvalBounds,
     SplitAtZeros,
+    // M4
+    ComplexNormalize,
+    ComplexToPolar,
+    CombEvaluate,
+    BinomialExpand,
+    MatrixReduce,
+    MatrixCharPoly,
+    MatrixNullspace,
+    VectorCompute,
+    SumClosedForm,
+    SeriesTestConvergence,
+    SeriesFindRadius,
+    ConicCompleteSquare,
+    FuncStudyProperty,
+    OdeSolveGeneral,
+    OdeApplyIvp,
 }
 ```
 
@@ -226,6 +269,14 @@ pub enum FuncKind {
     Sinh, Cosh, Tanh, Coth, Sech, Csch,
     Asinh, Acosh, Atanh, Acoth, Asech, Acsch,
     Sign,
+    // M4
+    Factorial,
+    Choose,
+    Perm,
+    Re,
+    Im,
+    Conj,
+    Arg,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -247,12 +298,13 @@ pub enum RelOp {
     Ge,
 }
 
-/// Canonical algebraic & calculus IR for M1+M2+M3.
+/// Canonical algebraic & calculus IR for M1+M2+M3+M4.
 /// Pinned Ord variant rank:
 ///   Int(0) < Rat(1) < Const(2) < Symbol(3) < Pow(4) < Mul(5) < Add(6)
 ///   < Func(7) < Rel(8) < System(9) < Deriv(10) < Limit(11) < Integral(12)
-///   < EvalBar(13) < Opaque(14)
-/// M4 constructs (matrices, sets, intervals, series, ODE wrappers) stay `Opaque(CoreNode)`.
+///   < EvalBar(13) < Sum(14) < Matrix(15) < Det(16) < FuncCall(17) < Opaque(18)
+/// All M4 helper structs and enums live in `crates/math-core/src/ast/m4_types.rs`
+/// so that `crates/math-core/src/ast/types.rs` stays within the 350 LOC soft cap.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Expr {
@@ -271,6 +323,11 @@ pub enum Expr {
     Limit { body: Box<Expr>, var: Option<SymbolId>, point: Box<Expr>, dir: LimitDir },
     Integral { body: Box<Expr>, var: Option<SymbolId>, bounds: Option<(Box<Expr>, Box<Expr>)> },
     EvalBar { body: Box<Expr>, var: Option<SymbolId>, lower: Box<Expr>, upper: Box<Expr> },
+    // M4
+    Sum { body: Box<Expr>, var: SymbolId, lower: Box<Expr>, upper: Box<Expr> },
+    Matrix(Vec<Vec<Expr>>),
+    Det(Box<Expr>),
+    FuncCall { name: SymbolId, order: u8, args: Vec<Expr> },
     Opaque(CoreNode),
 }
 // Typed constructors prevent arg-order mistakes:
@@ -278,6 +335,25 @@ pub enum Expr {
 // Expr::system(equations), Expr::deriv(body, var, order), Expr::limit(body, var, point, dir),
 // Expr::integral(body, var, bounds), Expr::eval_bar(body, var, lower, upper),
 // Expr::infinity(), Expr::neg_infinity(), plus predicates is_pos_infinity() / is_neg_infinity().
+// Expr::sum(body, var, lower, upper), Expr::matrix(rows), Expr::det(inner),
+// Expr::func_call(name, order, args).
+// M4 wire promotions: `CoreNodeType::SigmaDefinite` ([var, lower, upper, body]) -> `Expr::Sum`;
+// `CoreNodeType::Matrix` + `MatrixRow` -> `Expr::Matrix` (validated rectangular
+// 1..=5 x 1..=5; nested `Matrix` in any cell is rejected in `to_expr` and `canon`);
+// `CoreNodeType::Determinant`, `Determinant2..5`, `Determinant3Sarrus` -> `Expr::Det`;
+// `CoreNodeType::Function` / `EvaluateExpression` for unknown-function evaluation
+// (`y(0)`, `y'(0)`) -> `Expr::FuncCall { name, order, args }` (`order: 0` for `y(a)`,
+// `order: 1` for `y'(a)`); strictly closed: only emitted for ODE function
+// evaluations and initial-value conditions.
+// M4 canon rules: `Matrix` is non-commutative inside `Mul` (never flattened or
+// reordered across matrix factors); `Det` of a 1x1 matrix reduces to the element;
+// `CoreNodeType::Imaginary` with 0 children or 1 `CoreNodeType::Empty` child
+// (`imag({})`) converts to `Expr::Const(MathConst::I)`; non-empty `imag({z})`
+// converts to `Expr::Func(FuncKind::Im, [z])`.
+// M4 `free_symbols()` additions: `Sum` binds `var` in `body` only
+// (`free(body) \ {var} ∪ free(lower) ∪ free(upper)`); `Matrix` is the union over
+// cells; `Det(inner)` is `free(inner)`; `FuncCall` is the union over `args`
+// plus `name` when it occurs as a free function symbol.
 ```
 
 ### Options, Domain, Intervals & Parametric Conditions
@@ -290,13 +366,35 @@ pub struct Opts {
     system_vars: Option<Vec<SymbolId>>, // M2: explicit unknowns for parametric systems
     method: Option<MethodId>,
     max_steps: usize,        // default: 128 (per method)
-    allow_complex: bool,     // default: false (M1-M3 real-only; true -> Unsupported::OutOfScope("complex_roots: M4"))
+    allow_complex: bool,     // default: false; true enables complex arithmetic in M4
     area_mode: bool,         // M3: default false; true computes geometric area integral |f(x)| dx
     deriv_order: Option<u8>, // M3: default None; computes n-th derivative (1..=6) of a plain expression
+    analysis_mode: Option<AnalysisMode>, // M4: default None; selects a dedicated analysis pipeline
 }
 // Constructors/setters: Opts::new(), Default::default(), with_target_var(...),
 // with_system_vars(...), with_method(...), with_max_steps(...), with_allow_complex(...),
-// with_area_mode(...), with_deriv_order(...), plus read getters.
+// with_area_mode(...), with_deriv_order(...), with_analysis_mode(...), plus read getters.
+// Behavioral note: `allow_complex: true` in M4 enables complex results; the M1-M3
+// `complex_roots: M4` out-of-scope gate is removed (see CHANGELOG for the additive
+// transition). `allow_complex` alone never selects polar output; polar form
+// requires `analysis_mode == Some(AnalysisMode::ComplexPolar)` or `--polar`.
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[non_exhaustive]
+pub enum AnalysisMode {
+    ConicSection,
+    FunctionProperties,
+    ComplexPolar,
+}
+// Opts conflict matrix (all return `Unsupported::OutOfScope(...)`):
+// | combination | result |
+// |---|---|
+// | `--area` + `--conic` | `OutOfScope("area_conic_conflict")` |
+// | `--conic` + `--analyze` | `OutOfScope("conic_analyze_conflict")` |
+// | ODE input + `--deriv-order` | `OutOfScope("ode_deriv_order_conflict")` |
+// | `--area` + any M4 `--complex/--polar/--conic/--analyze`/ODE input | `OutOfScope("area_m4_conflict")` |
+// | `--deriv-order` + any M4 analysis/ODE input | `OutOfScope("deriv_order_m4_conflict")` |
+// | `--method` forcing a method from another topic than the classified problem | `OutOfScope("method_problem_mismatch")` |
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[non_exhaustive]
@@ -441,7 +539,27 @@ pub enum Answer {
         constant: SymbolId, // Integration constant symbol (default "C", or "C1" on collision)
     },
     Diverges { kind: DivergenceKind },
+    // M4 (all helper types live in `crates/math-core/src/ast/m4_types.rs`;
+    // every `Vec` below is stored sorted by structural `Expr::Ord`)
+    Complex(ComplexForm),
+    Series(SeriesConvergence),
+    Eigen(EigenResult),
+    Conic(ConicProperties),
+    FunctionAnalysis(FunctionAnalysis),
+    Ode(OdeSolution),
 }
+
+// M4 normative helper types (all `Clone, Debug, PartialEq, Eq` with pinned sort order).
+// `ConvergenceVerdict`: ConvergesAbsolutely < ConvergesConditionally < Diverges.
+// `SeriesTestKind`: DirectFinite < Telescoping < Geometric < PSeries
+//   < NthTermDivergence < RatioTest < RootTest < AlternatingLeibniz < LimitComparison.
+// `ConicKind`: Circle < Ellipse < Parabola < Hyperbola
+//   < DegeneratePoint < DegenerateLines < DegenerateEmpty.
+// `Parity`: Even < Odd < Neither. `AsymptoteKind`: Vertical < Horizontal < Oblique.
+// `ExtremumKind`: LocalMin < LocalMax. `OdeForm`: Explicit < Implicit < Particular.
+// `Completeness` reuse: `Complete` ONLY for linear 1st-order and linear
+// constant-coefficient 2nd-order ODEs; `SoundOnly` for nonlinear separable,
+// Bernoulli, homogeneous, and exact forms.
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 #[non_exhaustive]
@@ -479,6 +597,14 @@ pub enum Obligation {
     LimitCheck,                               // Symbolic limit proof (Proved) or directional sequence check (Numeric)
     DefiniteIntegralCheck,                    // FTC + continuity scan + exact bounds (Proved) or Gauss-Legendre check (Numeric)
     AreaCheck,                                // Partition at all real zeros on (a,b) + sum of |sub-integrals|
+    // M4 (typed certificate payloads; Proved-only except SeriesCheck on Numeric limits)
+    ComplexIdentity { check_polar: bool },
+    CombinatoricsCheck,                       // calls math_core::num::{Int::factorial, Int::choose, Int::perm}
+    MatrixCheck { kind: MatrixCheckKind },
+    SeriesCheck { kind: SeriesCheckKind },
+    ConicCheck,
+    FunctionAnalysisCheck,
+    OdeCheck { form: OdeForm },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -559,6 +685,15 @@ pub enum VerifyFailure {
     AreaPartitionIncomplete,
     NumericCheckFailed,
     FalseProvedDowngrade,
+    // M4 (one leaf per typed M4 obligation)
+    ComplexMismatch,
+    CombinatoricsMismatch,
+    MatrixMismatch,
+    SeriesMismatch,
+    ConicMismatch,
+    FunctionAnalysisMismatch,
+    OdeMismatch,
+    OdeIvpMismatch,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -589,7 +724,186 @@ pub struct Report {
 // Report::overall_confidence(&self) -> Option<Confidence>: returns Some(Proved) iff passed() and all steps
 // (top-level + branches) have Some(Proved); Some(Numeric) iff passed() and at least one step has Some(Numeric)
 // with zero failures (explicit fold, never min()/max()); None otherwise.
+// M4 obligations verify to `Proved`, except `SeriesCheck` which downgrades to `Numeric`
+// if an underlying limit step is `Numeric` (never emitting `Proved` on a numeric limit).
 ```
+
+### M4 Helper Types (`crates/math-core/src/ast/m4_types.rs`)
+
+```rust
+pub const MAX_MATRIX_DIM: usize = 5;      // matrices/vectors are at most 5x5 (didactic scope)
+pub const MAX_FACTORIAL_N: u64 = 500;     // 500! stays exact and bounded
+pub const MAX_BINOMIAL_EXP: u32 = 16;     // (a+b)^n expansion stays readable
+pub const MAX_FINITE_SUM_DIRECT: i64 = 200; // direct finite-sum evaluation bound
+pub const MAX_ODE_ORDER: u8 = 2;          // only 1st-order and linear const-coeff 2nd-order ODEs
+pub const MAX_GRAPH_SAMPLES: usize = 200; // total graph samples across all segments
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[non_exhaustive]
+pub enum ConvergenceVerdict { ConvergesAbsolutely, ConvergesConditionally, Diverges }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[non_exhaustive]
+pub enum SeriesTestKind {
+    DirectFinite, Telescoping, Geometric, PSeries, NthTermDivergence,
+    RatioTest, RootTest, AlternatingLeibniz, LimitComparison,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct SeriesConvergence {
+    pub verdict: ConvergenceVerdict,
+    pub test: SeriesTestKind,
+    pub radius: Option<Expr>,
+    pub interval: Option<Interval>,
+    pub sum: Option<Expr>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct EigenPair {
+    pub eigenvalue: Expr, // sorted by structural Ord
+    pub multiplicity: u8,
+    pub eigenvectors: Vec<Vec<Expr>>, // each normalized to first non-zero entry = 1, sorted
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct EigenResult { pub char_poly: Expr, pub pairs: Vec<EigenPair> }
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct ComplexForm {
+    pub rectangular: Expr,
+    pub modulus: Expr,
+    pub argument: Expr, // principal value in (-pi, pi]
+    pub polar: Expr,
+    pub exponential: Expr,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[non_exhaustive]
+pub enum ConicKind {
+    Circle, Ellipse, Parabola, Hyperbola,
+    DegeneratePoint, DegenerateLines, DegenerateEmpty,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct ConicProperties {
+    pub kind: ConicKind, // from 2x2 (delta) and 3x3 (Delta) invariants
+    pub canonical_eq: Expr,
+    pub center: Option<(Expr, Expr)>,
+    pub rotation: Option<(Expr, Expr)>, // (cos t, sin t) for exact rotated conics
+    pub foci: Vec<(Expr, Expr)>,
+    pub vertices: Vec<(Expr, Expr)>,
+    pub eccentricity: Option<Expr>,
+    pub asymptotes: Vec<Expr>,
+    pub directrices: Vec<Expr>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[non_exhaustive]
+pub enum Parity { Even, Odd, Neither }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[non_exhaustive]
+pub enum AsymptoteKind { Vertical, Horizontal, Oblique }
+
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
+pub struct Asymptote { pub kind: AsymptoteKind, pub expr: Expr }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[non_exhaustive]
+pub enum ExtremumKind { LocalMin, LocalMax }
+
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
+pub struct Extremum { pub kind: ExtremumKind, pub x: Expr, pub y: Expr }
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct FunctionAnalysis {
+    pub var: SymbolId,
+    pub domain: Domain,
+    pub x_intercepts: Vec<Expr>,
+    pub y_intercept: Option<Expr>,
+    pub parity: Parity,
+    pub asymptotes: Vec<Asymptote>,
+    pub critical_points: Vec<Expr>,
+    pub extrema: Vec<Extremum>,
+    pub inflection_points: Vec<Expr>,
+    pub graph_samples: Vec<Vec<(i64, i64)>>, // fixed-point pairs, total <= MAX_GRAPH_SAMPLES
+}
+// `graph_samples` uses a pure-Rust deterministic fixed-point evaluator with zero
+// external float-library calls, clamped to [-10^12, 10^12] on a deterministic
+// feature-centered lattice, split on pole/domain breaks or |Δy| > 10^8.
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[non_exhaustive]
+pub enum OdeForm { Explicit, Implicit, Particular }
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct OdeSolution {
+    pub dependent_var: SymbolId,
+    pub independent_var: SymbolId,
+    pub form: OdeForm,
+    pub relation: Expr,
+    pub constants: Vec<SymbolId>,
+    pub singular_solutions: Vec<Expr>,
+    pub excluded_values: Vec<Expr>,
+    pub completeness: Completeness,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[non_exhaustive]
+pub enum MatrixCheckKind {
+    Arithmetic, Determinant, Inverse, Rank, Eigen, VectorDot, VectorCross, VectorNorm,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[non_exhaustive]
+pub enum SeriesCheckKind {
+    FiniteDirect, Telescoping, GeometricSum, ConvergenceTest, PowerRadiusAndInterval,
+}
+```
+
+### M4 `MethodId -> Answer -> Obligation` Dispatch
+
+| `MethodId` | `Answer` | `Obligation` |
+|---|---|---|
+| `ComplexArith` | `Expr` | `ComplexIdentity { check_polar: false }` |
+| `ComplexPolar` | `Complex(ComplexForm)` | `ComplexIdentity { check_polar: true }` |
+| `ComplexPolyRoots` | `RootSet` | `Substitution` + `RootIsolation` |
+| `CombinatoricsEval` | `Expr` | `CombinatoricsCheck` |
+| `BinomialExpansion` | `Expr` | `CombinatoricsCheck` |
+| `MatrixArith` | `Expr` (Matrix) | `MatrixCheck { kind: Arithmetic }` |
+| `MatrixDet` | `Expr` | `MatrixCheck { kind: Determinant }` |
+| `MatrixInverse` | `Expr` (Matrix) | `MatrixCheck { kind: Inverse }` |
+| `MatrixRank` | `Expr` | `MatrixCheck { kind: Rank }` |
+| `MatrixEigen` | `Eigen(EigenResult)` | `MatrixCheck { kind: Eigen }` |
+| `VectorOps` | `Expr` | `MatrixCheck { kind: VectorDot/VectorCross/VectorNorm }` |
+| `SumFinite` | `Expr` | `SeriesCheck { kind: FiniteDirect/Telescoping/GeometricSum }` |
+| `SeriesConvergence` | `Series(SeriesConvergence)` | `SeriesCheck { kind: ConvergenceTest }` |
+| `SeriesRadius` | `Series(SeriesConvergence)` | `SeriesCheck { kind: PowerRadiusAndInterval }` |
+| `ConicClassify` | `Conic(ConicProperties)` | `ConicCheck` |
+| `FunctionAnalyze` | `FunctionAnalysis(FunctionAnalysis)` | `FunctionAnalysisCheck` |
+| `OdeFirstOrder` | `Ode(OdeSolution)` | `OdeCheck { form }` |
+| `OdeSecondOrder` | `Ode(OdeSolution)` | `OdeCheck { form }` |
+
+M4 certificate rules: `SeriesCheck` explicitly verifies `sum`, `radius == 1/L`, and
+every finite endpoint of `interval`, and NEVER emits `Proved` when an underlying
+limit is `Numeric`. `ConicCheck` verifies the `(delta, Delta)` kind, the rotation
+substitution back to the original `(x, y)` proportional polynomial identity,
+vertices, foci, eccentricity, and asymptotes. `FunctionAnalysisCheck` verifies the
+domain, intercepts, parity, asymptotes, `f' = 0`, `f'' = 0`, and graph sample
+bounds. `OdeCheck` verifies explicit/particular forms by `y'`/`y''` substitution
+via `verify::diff` plus trig-equivalence (including `e^(a*x)*sin/cos(b*x)`
+products) and initial-value evaluation, implicit forms by
+`y' = -(dF/dx)/(dF/dy)` with `dF/dy != 0`, singular solutions by zero
+substitution, and excluded values against divisor zeros.
 
 ---
 
