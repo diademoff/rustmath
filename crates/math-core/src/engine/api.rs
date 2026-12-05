@@ -120,7 +120,7 @@ fn build_solution(
         answer: run.answer.clone(),
         alternatives,
         domain: run.domain.clone(),
-        confidence: Confidence::Proved,
+        confidence: run_confidence(run),
     }
 }
 
@@ -131,7 +131,19 @@ fn alternative_from_run(run: &MethodRun, target_vars: &[SymbolId]) -> Alternativ
         steps: run.steps.clone(),
         answer: run.answer.clone(),
         domain: run.domain.clone(),
-        confidence: Confidence::Proved,
+        confidence: run_confidence(run),
+    }
+}
+
+fn run_confidence(run: &MethodRun) -> Confidence {
+    if run
+        .steps
+        .iter()
+        .any(|step| step.confidence == Confidence::Numeric)
+    {
+        Confidence::Numeric
+    } else {
+        Confidence::Proved
     }
 }
 

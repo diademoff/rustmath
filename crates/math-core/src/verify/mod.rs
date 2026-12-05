@@ -16,6 +16,7 @@ mod ineq_shapes;
 mod ineq_verify;
 mod interval_roots;
 mod interval_scan;
+mod limit_infinity;
 mod numeric_eval;
 mod numeric_interval;
 mod numeric_scan;

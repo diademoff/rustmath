@@ -1,0 +1,309 @@
+//! Deterministic limit strategies: direct, algebraic, L'Hopital and Taylor.
+
+use std::collections::BTreeSet;
+
+use crate::ast::{
+    Answer, DivergenceKind, Expr, FuncKind, MAX_EXPR_NODES, MathConst, Obligation, SymbolId,
+    Unsupported,
+};
+use crate::canon::canon;
+use crate::canon::eval::as_rat;
+use crate::num::Rat;
+use crate::poly::rational;
+
+use super::deriv_rules;
+use super::kernels::{KernelOutcome, KernelStep};
+use super::limits_helpers::{self, LimitData, LimitValue};
+use super::{limits_asym, taylor_series};
+
+/// Hard cap on L'Hopital derivative rounds.
+const MAX_LHOPITAL_STEPS: usize = 4;
+
+/// Dispatches one limit kernel by name.
+pub(crate) fn solve(
+    name: &str,
+    current: &Expr,
+    target: Option<&SymbolId>,
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    let Some(data) = limits_helpers::extract(current, target) else {
+        return Ok(None);
+    };
+    let value = match name {
+        "limit_direct" => direct(&data)?,
+        "limit_algebraic" => algebraic(&data)?,
+        "limit_lhopital" => lhopital(&data)?,
+        "limit_taylor" => taylor_method(&data)?,
+        _ => return Ok(None),
+    };
+    Ok(value.map(|v| outcome(current, v)))
+}
+
+fn outcome(current: &Expr, value: LimitValue) -> KernelOutcome {
+    let (after, answer) = match value {
+        LimitValue::Finite(value) => (value.clone(), Answer::Expr(value)),
+        LimitValue::PosInfinity => (
+            Expr::infinity(),
+            Answer::Diverges {
+                kind: DivergenceKind::PosInfinity,
+            },
+        ),
+        LimitValue::NegInfinity => (
+            Expr::neg_infinity(),
+            Answer::Diverges {
+                kind: DivergenceKind::NegInfinity,
+            },
+        ),
+        LimitValue::DoesNotExist => (
+            current.clone(),
+            Answer::Diverges {
+                kind: DivergenceKind::DoesNotExist,
+            },
+        ),
+    };
+    KernelOutcome {
+        step: KernelStep {
+            after,
+            obligation: Obligation::LimitCheck,
+            args: Vec::new(),
+        },
+        answer: Some(answer),
+        guards: Vec::new(),
+    }
+}
+
+fn direct(data: &LimitData) -> Result<Option<LimitValue>, Unsupported> {
+    if !data.body.free_symbols().contains(&data.var) {
+        if let Ok(value) = canon(&data.body)
+            && is_defined_real_const(&value)
+        {
+            return Ok(Some(LimitValue::Finite(value)));
+        }
+        return Ok(None);
+    }
+    if data.point.is_pos_infinity() || data.point.is_neg_infinity() {
+        return Ok(None);
+    }
+    let substituted_raw = limits_helpers::substitute(&data.body, &data.var, &data.point);
+    if let Ok(substituted) = canon(&substituted_raw) {
+        if let Some(value) = limits_helpers::constant_value(&substituted) {
+            return Ok(Some(LimitValue::Finite(limits_helpers::rat_expr(&value))));
+        }
+        if is_defined_real_const(&substituted) {
+            return Ok(Some(LimitValue::Finite(substituted)));
+        }
+    }
+    let Some(x0) = as_rat(&data.point) else {
+        return Ok(None);
+    };
+    if let Some(series) = taylor_series::limit_at_finite(&data.body, &data.var, &x0, data.dir) {
+        let value = match series {
+            taylor_series::SeriesLimit::Finite(_) => return Ok(None),
+            taylor_series::SeriesLimit::PosInfinity => LimitValue::PosInfinity,
+            taylor_series::SeriesLimit::NegInfinity => LimitValue::NegInfinity,
+            taylor_series::SeriesLimit::DoesNotExist => LimitValue::DoesNotExist,
+        };
+        return Ok(Some(value));
+    }
+    if let Expr::Func(FuncKind::Ln, args) = &data.body
+        && args.first() == Some(&Expr::Symbol(data.var.clone()))
+        && x0.is_zero()
+    {
+        return match data.dir {
+            crate::ast::LimitDir::Right => Ok(Some(LimitValue::NegInfinity)),
+            crate::ast::LimitDir::Left | crate::ast::LimitDir::Both => {
+                Err(Unsupported::OutOfScope("log_outside_real_domain"))
+            }
+        };
+    }
+    Ok(None)
+}
+
+fn is_defined_real_const(expr: &Expr) -> bool {
+    match expr {
+        Expr::Int(_) | Expr::Rat(_) | Expr::Const(MathConst::E | MathConst::Pi) => true,
+        Expr::Add(items) | Expr::Mul(items) => items.iter().all(is_defined_real_const),
+        Expr::Pow(base, exponent) => {
+            if !is_defined_real_const(base) || !is_defined_real_const(exponent) {
+                return false;
+            }
+            if let Some(base_rat) = as_rat(base) {
+                if base_rat.is_zero() {
+                    return as_rat(exponent).is_some_and(|exp| exp.is_positive());
+                }
+                if base_rat.is_negative() {
+                    return as_rat(exponent).is_some_and(|exp| exp.is_integer());
+                }
+            }
+            true
+        }
+        Expr::Func(
+            FuncKind::Sin
+            | FuncKind::Cos
+            | FuncKind::Sinh
+            | FuncKind::Cosh
+            | FuncKind::Atan
+            | FuncKind::Asinh,
+            args,
+        ) => args.len() == 1 && is_defined_real_const(&args[0]),
+        Expr::Func(FuncKind::Ln, args) => args.first().is_some_and(|arg| {
+            as_rat(arg).is_some_and(|value| value.is_positive())
+                || matches!(arg, Expr::Const(MathConst::E | MathConst::Pi))
+        }),
+        Expr::Func(FuncKind::Sqrt, args) => args.first().is_some_and(|arg| {
+            as_rat(arg).is_some_and(|value| !value.is_negative())
+                || matches!(arg, Expr::Const(MathConst::E | MathConst::Pi))
+        }),
+        _ => false,
+    }
+}
+
+fn algebraic(data: &LimitData) -> Result<Option<LimitValue>, Unsupported> {
+    if data.point.is_pos_infinity() || data.point.is_neg_infinity() {
+        return Ok(limits_asym::infinity_limit(
+            &data.body,
+            &data.var,
+            data.point.is_pos_infinity(),
+        ));
+    }
+    let Some(x0) = as_rat(&data.point) else {
+        return Ok(None);
+    };
+    if let Some(form) = rational::extract_rational(&data.body, &data.var)?
+        && let (Ok(numer), Ok(denom)) = (form.numer.eval_rat(&x0), form.denom.eval_rat(&x0))
+        && !denom.is_zero()
+    {
+        let value = numer.checked_div(&denom).ok();
+        return Ok(value.map(|value| LimitValue::Finite(limits_helpers::rat_expr(&value))));
+    }
+    if !has_radical(&data.body) {
+        return Ok(None);
+    }
+    Ok(taylor_series::limit_at_finite(&data.body, &data.var, &x0, data.dir).map(series_value))
+}
+
+fn series_value(value: taylor_series::SeriesLimit) -> LimitValue {
+    match value {
+        taylor_series::SeriesLimit::Finite(value) => {
+            LimitValue::Finite(limits_helpers::rat_expr(&value))
+        }
+        taylor_series::SeriesLimit::PosInfinity => LimitValue::PosInfinity,
+        taylor_series::SeriesLimit::NegInfinity => LimitValue::NegInfinity,
+        taylor_series::SeriesLimit::DoesNotExist => LimitValue::DoesNotExist,
+    }
+}
+
+fn has_radical(expr: &Expr) -> bool {
+    match expr {
+        Expr::Func(FuncKind::Sqrt | FuncKind::Root, _) => true,
+        Expr::Pow(base, exponent) => has_radical(base) || has_radical(exponent),
+        Expr::Mul(items) | Expr::Add(items) | Expr::System(items) => items.iter().any(has_radical),
+        Expr::Func(_, args) => args.iter().any(has_radical),
+        Expr::Rel(_, left, right) => has_radical(left) || has_radical(right),
+        _ => false,
+    }
+}
+
+fn lhopital(data: &LimitData) -> Result<Option<LimitValue>, Unsupported> {
+    if let Some(x0) = as_rat(&data.point) {
+        return finite_lhopital(data, &x0);
+    }
+    if !data.point.is_pos_infinity() && !data.point.is_neg_infinity() {
+        return Ok(None);
+    }
+    let positive = data.point.is_pos_infinity();
+    let (mut numer, mut denom) = taylor_series::fraction(&data.body);
+    let mut seen = BTreeSet::new();
+    let mut current = data.body.clone();
+    for _ in 0..MAX_LHOPITAL_STEPS {
+        if current.node_count() > MAX_EXPR_NODES || !seen.insert(current.clone()) {
+            return Ok(None);
+        }
+        let top = limits_asym::infinity_limit(&numer, &data.var, positive);
+        let bottom = limits_asym::infinity_limit(&denom, &data.var, positive);
+        if !diverges(&top) || !diverges(&bottom) {
+            return Ok(limits_asym::infinity_limit(&current, &data.var, positive));
+        }
+        let Some(next) = differentiate_ratio(&numer, &denom, &data.var)? else {
+            return Ok(None);
+        };
+        (numer, denom, current) = next;
+    }
+    Ok(None)
+}
+
+fn finite_lhopital(data: &LimitData, x0: &Rat) -> Result<Option<LimitValue>, Unsupported> {
+    let (mut numer, mut denom) = taylor_series::fraction(&data.body);
+    let mut seen = BTreeSet::new();
+    let mut current = data.body.clone();
+    for round in 0..MAX_LHOPITAL_STEPS {
+        if current.node_count() > MAX_EXPR_NODES || !seen.insert(current.clone()) {
+            return Ok(None);
+        }
+        let top = limits_helpers::value_at(&numer, &data.var, x0);
+        let bottom = limits_helpers::value_at(&denom, &data.var, x0);
+        let (Some(top), Some(bottom)) = (top, bottom) else {
+            return Ok(None);
+        };
+        if !bottom.is_zero() {
+            if round == 0 {
+                return Ok(None);
+            }
+            let Some(value) = top.checked_div(&bottom).ok() else {
+                return Ok(None);
+            };
+            return Ok(Some(LimitValue::Finite(limits_helpers::rat_expr(&value))));
+        }
+        if !top.is_zero() {
+            return Ok(None);
+        }
+        let Some(next) = differentiate_ratio(&numer, &denom, &data.var)? else {
+            return Ok(None);
+        };
+        (numer, denom, current) = next;
+    }
+    Ok(None)
+}
+
+fn differentiate_ratio(
+    numer: &Expr,
+    denom: &Expr,
+    var: &SymbolId,
+) -> Result<Option<(Expr, Expr, Expr)>, Unsupported> {
+    let (top, _) = deriv_rules::differentiate(numer, var)?;
+    let (bottom, _) = deriv_rules::differentiate(denom, var)?;
+    let top = canon(&top)?;
+    let bottom = canon(&bottom)?;
+    if matches!(&bottom, Expr::Int(v) if v.is_zero())
+        || matches!(&bottom, Expr::Rat(v) if v.is_zero())
+    {
+        return Ok(None);
+    }
+    let ratio = canon(&Expr::mul(vec![
+        top.clone(),
+        Expr::pow(bottom.clone(), Expr::int(-1)),
+    ]))?;
+    Ok(Some((top, bottom, ratio)))
+}
+
+fn diverges(value: &Option<LimitValue>) -> bool {
+    matches!(
+        value,
+        Some(LimitValue::PosInfinity | LimitValue::NegInfinity)
+    )
+}
+
+fn taylor_method(data: &LimitData) -> Result<Option<LimitValue>, Unsupported> {
+    if let Some(x0) = as_rat(&data.point) {
+        return Ok(
+            taylor_series::limit_at_finite(&data.body, &data.var, &x0, data.dir).map(series_value),
+        );
+    }
+    if data.point.is_pos_infinity() || data.point.is_neg_infinity() {
+        return Ok(limits_helpers::power_infinity(
+            &data.body,
+            &data.var,
+            data.point.is_pos_infinity(),
+        ));
+    }
+    Ok(None)
+}

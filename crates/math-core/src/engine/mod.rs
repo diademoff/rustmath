@@ -17,6 +17,9 @@ mod ineq_roots;
 mod ineq_trans;
 mod inequality;
 mod kernels;
+mod limits;
+mod limits_asym;
+mod limits_helpers;
 mod log_eq;
 mod m1_kernels;
 mod parametric;
@@ -33,6 +36,8 @@ mod systems;
 mod systems_methods;
 mod systems_param;
 mod systems_param_helpers;
+mod taylor;
+mod taylor_series;
 mod transcendental_eq;
 
 pub use api::solve;

@@ -9,6 +9,12 @@ pub(super) fn candidate_methods(kind: &ProblemKind) -> Option<Vec<MethodId>> {
     Some(match kind {
         ProblemKind::Derivative { order, .. } if *order <= 1 => vec![MethodId::DerivStandard],
         ProblemKind::Derivative { .. } => vec![MethodId::DerivHigherOrder],
+        ProblemKind::Limit { .. } => vec![
+            MethodId::LimitDirect,
+            MethodId::LimitAlgebraic,
+            MethodId::LimitLHopital,
+            MethodId::LimitTaylor,
+        ],
         ProblemKind::TrigExpr => vec![MethodId::TrigStandard],
         _ => return None,
     })
@@ -18,6 +24,10 @@ pub(super) fn m3_phases(method: MethodId) -> Option<&'static [PhaseId]> {
     Some(match method {
         MethodId::TrigStandard => &[PhaseId::TrigEvaluate],
         MethodId::DerivStandard | MethodId::DerivHigherOrder => &[PhaseId::DifferentiateStep],
+        MethodId::LimitDirect => &[PhaseId::LimitSubstitute],
+        MethodId::LimitAlgebraic => &[PhaseId::LimitSimplify],
+        MethodId::LimitLHopital => &[PhaseId::LimitApplyLHopital],
+        MethodId::LimitTaylor => &[PhaseId::LimitExpandSeries],
         _ => return None,
     })
 }

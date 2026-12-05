@@ -35,6 +35,24 @@ pub(crate) fn numeric_value(expr: &Expr) -> Option<f64> {
     eval_real(expr, &BTreeMap::new())
 }
 
+/// Returns the exact rational held by a literal, if any.
+pub(crate) fn constant_rat(expr: &Expr) -> Option<Rat> {
+    match expr {
+        Expr::Int(value) => Some(Rat::from_int(value.clone())),
+        Expr::Rat(value) => Some(value.clone()),
+        _ => None,
+    }
+}
+
+/// Builds the canonical literal for an exact rational.
+pub(crate) fn rat_expr(value: &Rat) -> Expr {
+    if value.is_integer() {
+        Expr::Int(value.numer())
+    } else {
+        Expr::Rat(value.clone())
+    }
+}
+
 /// Converts a rational to `f64` using exact decimal parsing.
 pub(crate) fn rat_to_f64_opt(value: &Rat) -> Option<f64> {
     rat_to_f64(value)

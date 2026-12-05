@@ -226,7 +226,7 @@ impl State<'_> {
 
     fn try_commit(
         &mut self,
-        step: Step,
+        mut step: Step,
         answer: Option<Answer>,
         terminal: bool,
         guards: &[Constraint],
@@ -248,7 +248,7 @@ impl State<'_> {
                 limit: self.limit,
             });
         }
-        let report = {
+        let mut report = {
             let context = VerificationContext {
                 original_problem: &self.classification.problem,
                 target_var: self.classification.target.as_ref(),
@@ -258,6 +258,19 @@ impl State<'_> {
             };
             verify_step(&context, &step, self.steps.len())
         };
+        if report.failure == Some(VerifyFailure::FalseProvedDowngrade) {
+            step.confidence = Confidence::Numeric;
+            report = {
+                let context = VerificationContext {
+                    original_problem: &self.classification.problem,
+                    target_var: self.classification.target.as_ref(),
+                    target_vars: &self.classification.target_vars,
+                    active_domain: &next_domain,
+                    answer: answer.as_ref(),
+                };
+                verify_step(&context, &step, self.steps.len())
+            };
+        }
         if let Some(failure) = report.failure {
             self.last_failure = Some((step.rule.clone(), failure));
             return Ok(false);

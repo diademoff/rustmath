@@ -6,6 +6,7 @@
 //! `base > 0` for `u^v`, `u != 0` for `abs`/`sign`, and inverse-trig domains)
 //! are independently enforced by `verify::domain_check`.
 
+use super::numeric_eval::{constant_rat, rat_expr};
 use crate::ast::{
     Expr, FuncKind, MAX_DERIV_ORDER, MAX_EXPR_DEPTH, MAX_EXPR_NODES, MathConst, SymbolId,
     Unsupported,
@@ -313,6 +314,11 @@ fn neg(expr: Expr) -> Expr {
     mul(vec![Expr::int(-1), expr])
 }
 fn sub(left: Expr, right: Expr) -> Expr {
+    if let (Some(left), Some(right)) = (constant_rat(&left), constant_rat(&right))
+        && let Ok(value) = left.checked_sub(&right)
+    {
+        return rat_expr(&value);
+    }
     add(vec![left, neg(right)])
 }
 fn div(numerator: Expr, denominator: Expr) -> Expr {
@@ -324,7 +330,6 @@ fn square(expr: &Expr) -> Expr {
 fn one_minus_square(expr: &Expr) -> Expr {
     sub(one(), square(expr))
 }
-
 macro_rules! unary {
     ($($name:ident => $kind:ident),* $(,)?) => {
         $(fn $name(expr: Expr) -> Expr {

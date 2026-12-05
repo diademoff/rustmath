@@ -1,0 +1,26 @@
+id: limit_lhopital
+version: 1
+topic: limits
+phase: limit_apply_lhopital
+methods: [limit_lhopital]
+priority: 100
+kernel: limit_lhopital
+require: []
+domain_add: []
+obligation:
+  kind: limit_check
+explain_key: limit_lhopital
+explain_args: []
+tests:
+  positive:
+    - input: "{lim({0},{frac({sin({x})},{x})})}"
+      expected_after: "{1}"
+    - input: "{lim({inf},{frac({x^2},{\\e^x})})}"
+      expected_after: "{0}"
+  negative:
+    - input: "{lim({2},{x^2})}"
+      reason: "a determinate finite evaluation does not need L'Hopital"
+  domain_boundary:
+    - input: "{lim({0},{frac({1-cos({x})},{x^2})})}"
+      expected_applicable: true
+      reason: "two symbolic rounds resolve the indeterminate ratio"

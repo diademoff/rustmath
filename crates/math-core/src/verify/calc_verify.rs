@@ -64,6 +64,11 @@ fn limit(ctx: &Ctx<'_>, step: &Step) -> Option<Confidence> {
     {
         return Some(Confidence::Proved);
     }
+    if let Answer::Diverges { kind } = &claimed
+        && super::limit_infinity::exponential_divergence(&parts, *kind)
+    {
+        return Some(Confidence::Proved);
+    }
     numeric::check_limit_numeric(&parts.body, &parts.var, &parts.point, parts.dir, &claimed)
         .then_some(Confidence::Numeric)
 }
@@ -85,10 +90,7 @@ fn split_quotient(expr: &Expr) -> Option<(Expr, Expr)> {
         if let Expr::Pow(base, exponent) = expr
             && let Some(power) = negative_power(exponent)
         {
-            return Some((
-                Expr::int(1),
-                Expr::pow(base.as_ref().clone(), Expr::int(power)),
-            ));
+            return Some((Expr::int(1), positive_power(base.as_ref(), power)));
         }
         return Some((expr.clone(), Expr::int(1)));
     };
@@ -97,7 +99,7 @@ fn split_quotient(expr: &Expr) -> Option<(Expr, Expr)> {
         if let Expr::Pow(base, exponent) = item
             && let Some(power) = negative_power(exponent)
         {
-            bottom.push(Expr::pow(base.as_ref().clone(), Expr::int(power)));
+            bottom.push(positive_power(base.as_ref(), power));
         } else {
             top.push(item.clone());
         }
@@ -113,6 +115,14 @@ fn split_quotient(expr: &Expr) -> Option<(Expr, Expr)> {
         Expr::mul(bottom)
     };
     Some((top, bottom))
+}
+
+fn positive_power(base: &Expr, power: i64) -> Expr {
+    if power == 1 {
+        base.clone()
+    } else {
+        Expr::pow(base.clone(), Expr::int(power))
+    }
 }
 
 fn negative_power(exponent: &Expr) -> Option<i64> {
@@ -141,7 +151,8 @@ fn rational_limit(body: &Expr, var: &SymbolId) -> Option<Expr> {
 
 fn is_exact_zero_at(expr: &Expr, var: &SymbolId, point: &Expr) -> bool {
     let substituted = domain_check::substitute_expr(expr, var, point);
-    trig_equiv::equivalent(&substituted, &Expr::int(0))
+    eval::eval_diff_is_zero(&substituted, &Expr::int(0))
+        || trig_equiv::equivalent(&substituted, &Expr::int(0))
 }
 
 /// Strictly symbolic L'Hôpital check (NEVER accepts `f64` tolerances as `Proved`).

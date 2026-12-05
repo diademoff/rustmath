@@ -1,4 +1,4 @@
-//! M3 classification precedence: derivatives and exact trigonometric evaluation.
+//! M3 classification precedence: limits, derivatives, and exact trigonometric evaluation.
 
 use crate::ast::{Expr, FuncKind, MAX_DERIV_ORDER, Opts, SymbolId, Unsupported};
 
@@ -13,6 +13,9 @@ use super::classifier::{Classification, ProblemKind};
 pub(super) fn classify(input: &Expr, opts: &Opts) -> Result<Option<Classification>, Unsupported> {
     if opts.area_mode() {
         return Err(Unsupported::OutOfScope("calculus_pending_m3"));
+    }
+    if matches!(input, Expr::Limit { .. }) {
+        return limit(input, opts);
     }
     if let Expr::Deriv { body, var, order } = input {
         if opts.deriv_order().is_some() {
@@ -51,6 +54,35 @@ pub(super) fn classify(input: &Expr, opts: &Opts) -> Result<Option<Classificatio
         };
     }
     Ok(None)
+}
+
+fn limit(input: &Expr, opts: &Opts) -> Result<Option<Classification>, Unsupported> {
+    let Expr::Limit {
+        body,
+        var,
+        point,
+        dir,
+    } = input
+    else {
+        return Ok(None);
+    };
+    if contains_calculus(body) || contains_calculus(point) {
+        return Err(Unsupported::OutOfScope("calculus_pending_m3"));
+    }
+    let var = resolve_var(body, var.as_ref(), opts)?;
+    let flat = super::limits_helpers::flatten_powers(body);
+    let problem = Expr::limit(
+        crate::canon::canon(&flat)?,
+        Some(var.clone()),
+        crate::canon::canon(point)?,
+        *dir,
+    );
+    Ok(Some(Classification {
+        problem,
+        kind: ProblemKind::Limit { var: var.clone() },
+        target: Some(var),
+        target_vars: Vec::new(),
+    }))
 }
 
 fn derivative(problem: Expr, var: SymbolId, order: u8) -> Classification {

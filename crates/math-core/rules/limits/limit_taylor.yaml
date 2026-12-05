@@ -1,0 +1,26 @@
+id: limit_taylor
+version: 1
+topic: limits
+phase: limit_expand_series
+methods: [limit_taylor]
+priority: 100
+kernel: limit_taylor
+require: []
+domain_add: []
+obligation:
+  kind: limit_check
+explain_key: limit_taylor
+explain_args: []
+tests:
+  positive:
+    - input: "{lim({0},{frac({tan({x})-sin({x})},{x^3})})}"
+      expected_after: "{frac({1},{2})}"
+    - input: "{lim({inf},{(1+frac({2},{x}))^(3x)})}"
+      expected_after: "{\\e^6}"
+  negative:
+    - input: "{lim({2},{x^2})}"
+      reason: "a polynomial evaluation needs no series expansion"
+  domain_boundary:
+    - input: "{lim({0},{frac({1},{x})})}"
+      expected_applicable: false
+      reason: "a genuine pole is not a removable series cancellation"

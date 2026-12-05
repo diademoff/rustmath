@@ -55,6 +55,8 @@ pub(crate) enum ProblemKind {
     LinearSystem { vars: Vec<SymbolId> },
     /// Differentiate an expression to the given order.
     Derivative { var: SymbolId, order: u8 },
+    /// Evaluate a single-variable limit.
+    Limit { var: SymbolId },
     /// Evaluate an exact trigonometric or hyperbolic expression.
     TrigExpr,
 }

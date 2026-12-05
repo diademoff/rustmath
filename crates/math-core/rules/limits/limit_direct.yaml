@@ -1,0 +1,26 @@
+id: limit_direct
+version: 1
+topic: limits
+phase: limit_substitute
+methods: [limit_direct]
+priority: 100
+kernel: limit_direct
+require: []
+domain_add: []
+obligation:
+  kind: limit_check
+explain_key: limit_direct
+explain_args: []
+tests:
+  positive:
+    - input: "{lim({2},{x^2})}"
+      expected_after: "{4}"
+    - input: "{lim({3},{7})}"
+      expected_after: "{7}"
+  negative:
+    - input: "{lim({0},{frac({1},{x})})}"
+      reason: "a two-sided pole is not a continuous evaluation"
+  domain_boundary:
+    - input: "{lim_right({0},{frac({1},{x})})}"
+      expected_applicable: true
+      reason: "the one-sided pole is handled by signed asymptotic analysis"

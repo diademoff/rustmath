@@ -1,0 +1,26 @@
+id: limit_algebraic
+version: 1
+topic: limits
+phase: limit_simplify
+methods: [limit_algebraic]
+priority: 100
+kernel: limit_algebraic
+require: []
+domain_add: []
+obligation:
+  kind: limit_check
+explain_key: limit_algebraic
+explain_args: []
+tests:
+  positive:
+    - input: "{lim({1},{frac({x^2-1},{x-1})})}"
+      expected_after: "{2}"
+    - input: "{lim({inf},{frac({2x+1},{x-3})})}"
+      expected_after: "{2}"
+  negative:
+    - input: "{lim({0},{frac({sin({x})},{x})})}"
+      reason: "a trigonometric quotient belongs to the Taylor strategy"
+  domain_boundary:
+    - input: "{lim({inf},{frac({1},{x})})}"
+      expected_applicable: true
+      reason: "the degree comparison returns the exact zero limit"
