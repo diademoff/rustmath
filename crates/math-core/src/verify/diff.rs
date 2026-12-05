@@ -7,11 +7,9 @@
 //! are independently enforced by `verify::domain_check`.
 
 use crate::ast::{
-    Expr, FuncKind, MAX_EXPR_DEPTH, MAX_EXPR_NODES, MathConst, SymbolId, Unsupported,
+    Expr, FuncKind, MAX_DERIV_ORDER, MAX_EXPR_DEPTH, MAX_EXPR_NODES, MathConst, SymbolId,
+    Unsupported,
 };
-
-/// Highest derivative order accepted by the independent differencer.
-pub(crate) const MAX_DERIV_ORDER: u8 = 6;
 
 /// Live construction budget to prevent exponential allocation in `product_rule`.
 const DIFF_BUILD_BUDGET: usize = MAX_EXPR_NODES * 4;

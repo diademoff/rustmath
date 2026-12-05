@@ -7,8 +7,8 @@ use crate::canon::{canon, canon_expand};
 
 use super::poly_extract;
 use super::{
-    eq_kernels, ineq_extra, ineq_param, ineq_trans, inequality, m1_kernels, parametric, radical_eq,
-    rational_eq, systems, systems_methods, systems_param,
+    deriv, eq_kernels, ineq_extra, ineq_param, ineq_trans, inequality, m1_kernels, parametric,
+    radical_eq, rational_eq, systems, systems_methods, systems_param,
 };
 
 /// One candidate kernel rewrite.
@@ -130,6 +130,8 @@ pub(crate) fn apply_named(
         | "system_matrix_inverse" => systems::named(name, current, problem, vars),
         "system_parametric_solve" => systems_param::solve(current, problem, vars),
         "compute_discriminant" | "zero_product_split" => Ok(None),
+        "trig_evaluate" => deriv::trig_evaluate(current, problem),
+        "deriv_solve" | "deriv_higher_order" => deriv::differentiate(rule_id, current),
         _ => Err(Unsupported::OutOfScope("unknown_kernel")),
     }
 }

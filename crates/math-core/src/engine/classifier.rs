@@ -53,6 +53,10 @@ pub(crate) enum ProblemKind {
     PowersLogsExpr,
     /// Solve a numeric linear system in the given unknowns.
     LinearSystem { vars: Vec<SymbolId> },
+    /// Differentiate an expression to the given order.
+    Derivative { var: SymbolId, order: u8 },
+    /// Evaluate an exact trigonometric or hyperbolic expression.
+    TrigExpr,
 }
 
 /// A classified problem together with its resolved target.
@@ -78,8 +82,8 @@ pub(crate) fn classify(input: &Expr, opts: &Opts) -> Result<Classification, Unsu
     if opts.allow_complex() {
         return Err(Unsupported::OutOfScope("complex_roots: M4"));
     }
-    if let Some(error) = super::classifier_m3::out_of_scope(input, opts) {
-        return Err(error);
+    if let Some(classification) = super::classifier_m3::classify(input, opts)? {
+        return Ok(classification);
     }
     if matches!(input, Expr::System(_)) {
         return classify_system(input, opts);

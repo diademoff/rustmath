@@ -1,0 +1,27 @@
+id: deriv_basic
+version: 1
+topic: derivatives
+phase: differentiate_step
+methods: [deriv_standard]
+priority: 100
+kernel: deriv_solve
+require: []
+domain_add: []
+obligation:
+  kind: derivative_check
+explain_key: deriv_power
+explain_args: []
+tests:
+  positive:
+    - input: "{derivation_diff({x},{x^2})}"
+      expected_after: "{2x}"
+    - input: "{prime({x^3})}"
+      expected_after: "{3x^2}"
+  negative:
+    - input: "{x^2}"
+      target: "x"
+      reason: "a plain expression is not a derivative request"
+  domain_boundary:
+    - input: "{derivation_diff({y},{x})}"
+      expected_applicable: true
+      reason: "a foreign variable differentiates to zero"

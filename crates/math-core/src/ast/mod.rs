@@ -23,6 +23,7 @@ pub use core_node::CoreNode;
 pub use domain::{BaseSet, Constraint, Domain, Opts};
 pub use error::ParseError;
 pub use expr::{Expr, FuncKind, LimitDir, MAX_EXPR_NODES, MathConst, RelOp};
+pub use expr_m3::MAX_DERIV_ORDER;
 pub use ids::{InjectiveKind, MethodId, PhaseId, RuleId, SymbolId, TopicId};
 pub use interval::{Bound, Endpoint, Interval};
 pub use node_type::{ALL_NODE_TYPES, CoreNodeType};

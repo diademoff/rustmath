@@ -58,4 +58,8 @@ pub(super) const BUILTIN_SOURCES: &[&str] = &[
     include_str!("../../rules/systems/system_matrix_inverse.yaml"),
     include_str!("../../rules/systems/system_parametric_split.yaml"),
     include_str!("../../rules/systems/system_substitution.yaml"),
+    include_str!("../../rules/derivatives/deriv_basic.yaml"),
+    include_str!("../../rules/derivatives/deriv_higher_order.yaml"),
+    include_str!("../../rules/derivatives/deriv_product_quotient_chain.yaml"),
+    include_str!("../../rules/trig/trig_evaluate_special.yaml"),
 ];

@@ -1,6 +1,9 @@
-//! Ordered M2 phase plans for transcendental, inequality and system methods.
+//! Ordered M2 phase plans and method candidates.
 
-use crate::ast::{MethodId, PhaseId};
+use crate::ast::{Expr, MethodId, PhaseId, Unsupported};
+
+use super::classifier::ProblemKind;
+use super::poly_extract;
 
 pub(super) fn m2_phases(method: MethodId) -> &'static [PhaseId] {
     if let Some(phases) = transcendental_phases(method) {
@@ -140,4 +143,37 @@ fn transcendental_phases(method: MethodId) -> Option<&'static [PhaseId]> {
         ],
         _ => return None,
     })
+}
+
+/// Returns the candidate M2 methods for a kind, or `None` for non-M2 kinds.
+pub(super) fn candidate_methods(
+    kind: &ProblemKind,
+    problem: &Expr,
+) -> Result<Option<Vec<MethodId>>, Unsupported> {
+    let methods = match kind {
+        ProblemKind::RationalEq { .. } => vec![MethodId::RationalEqStandard],
+        ProblemKind::RadicalEq { .. } => vec![MethodId::RadicalEqIsolateSquare],
+        ProblemKind::ExponentialEq { .. } => vec![MethodId::ExponentialEqStandard],
+        ProblemKind::LogarithmicEq { .. } => vec![MethodId::LogarithmicEqStandard],
+        ProblemKind::AbsoluteEq { .. } => vec![MethodId::AbsoluteEqSplit],
+        ProblemKind::ParametricEq { .. } => vec![MethodId::ParametricStandard],
+        ProblemKind::LinearIneq { .. } => vec![MethodId::InequalityLinear],
+        ProblemKind::PolyIneq { .. } | ProblemKind::RationalIneq { .. } => {
+            vec![MethodId::InequalitySignChart]
+        }
+        ProblemKind::AbsIneq { .. } => vec![MethodId::InequalityAbsSplit],
+        ProblemKind::TranscendentalIneq { .. } => vec![MethodId::InequalityTranscendental],
+        ProblemKind::ParametricIneq { .. } => vec![MethodId::InequalityParametric],
+        ProblemKind::PolynomialExpr { var } => {
+            if poly_extract::has_nontrivial_factorization(problem, var)? {
+                vec![MethodId::PolyStandard, MethodId::PolyFactoring]
+            } else {
+                vec![MethodId::PolyStandard]
+            }
+        }
+        ProblemKind::RationalExpr { .. } => vec![MethodId::RationalStandard],
+        ProblemKind::PowersLogsExpr => vec![MethodId::PowersLogsStandard],
+        _ => return Ok(None),
+    };
+    Ok(Some(methods))
 }

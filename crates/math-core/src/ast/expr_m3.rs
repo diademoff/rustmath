@@ -3,6 +3,9 @@
 use super::{Expr, LimitDir, MathConst, SymbolId};
 use crate::num::Int;
 
+/// Highest derivative order accepted by both the engine and verifier.
+pub const MAX_DERIV_ORDER: u8 = 6;
+
 impl Expr {
     /// Builds a derivative of `body` with respect to `var`.
     #[must_use]

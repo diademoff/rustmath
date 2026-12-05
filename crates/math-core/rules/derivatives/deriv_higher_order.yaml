@@ -1,0 +1,27 @@
+id: deriv_higher_order
+version: 1
+topic: derivatives
+phase: differentiate_step
+methods: [deriv_higher_order]
+priority: 100
+kernel: deriv_higher_order
+require: []
+domain_add: []
+obligation:
+  kind: derivative_check
+explain_key: deriv_higher
+explain_args: []
+tests:
+  positive:
+    - input: "{derivation2_prime({x^3})}"
+      expected_after: "{6x}"
+    - input: "{nderivation_diff({x},{3},{x^4})}"
+      expected_after: "{24x}"
+  negative:
+    - input: "{prime({x^2})}"
+      target: "x"
+      reason: "a first derivative belongs to the standard method"
+  domain_boundary:
+    - input: "{nderivation_diff({x},{7},{x^2})}"
+      expected_applicable: false
+      reason: "orders above six exceed the derivative budget"

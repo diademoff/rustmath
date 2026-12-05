@@ -9,6 +9,7 @@ use crate::rules::{CompiledRule, ObligationKind, Pattern};
 
 use super::classifier::{Classification, ProblemKind};
 use super::plan_m2::m2_phases;
+use super::plan_m3::m3_phases;
 use super::poly_extract::{self, coefficient, num_error, rat_expr};
 use super::systems;
 
@@ -25,21 +26,32 @@ pub(crate) fn candidate_methods(
     if let Some(method) = opts.method() {
         return Ok(vec![method]);
     }
-    match &classification.kind {
-        ProblemKind::Arithmetic => Ok(vec![MethodId::ArithmeticStandard]),
-        ProblemKind::LinearEq { .. } => Ok(vec![MethodId::LinearStandard]),
+    if let Some(methods) = m1_candidate_methods(classification)? {
+        return Ok(methods);
+    }
+    if let Some(methods) = super::plan_m3::candidate_methods(&classification.kind) {
+        return Ok(methods);
+    }
+    match super::plan_m2::candidate_methods(&classification.kind, &classification.problem)? {
+        Some(methods) => Ok(methods),
+        None => Err(Unsupported::OutOfScope("method_not_applicable")),
+    }
+}
+
+fn m1_candidate_methods(
+    classification: &Classification,
+) -> Result<Option<Vec<MethodId>>, Unsupported> {
+    let methods = match &classification.kind {
+        ProblemKind::Arithmetic => vec![MethodId::ArithmeticStandard],
+        ProblemKind::LinearEq { .. } => vec![MethodId::LinearStandard],
         ProblemKind::QuadraticEq { var } => {
             if has_rational_roots(&classification.problem, var)? {
-                Ok(vec![
-                    MethodId::QuadraticFactoring,
-                    MethodId::QuadraticFormula,
-                ])
+                vec![MethodId::QuadraticFactoring, MethodId::QuadraticFormula]
             } else {
-                Ok(vec![MethodId::QuadraticFormula])
+                vec![MethodId::QuadraticFormula]
             }
         }
-        ProblemKind::HigherPolyEq { .. } => Ok(vec![MethodId::HigherPolyRationalRoots]),
-        ProblemKind::RationalEq { .. } => Ok(vec![MethodId::RationalEqStandard]),
+        ProblemKind::HigherPolyEq { .. } => vec![MethodId::HigherPolyRationalRoots],
         ProblemKind::LinearSystem { vars } => {
             let parametric = classification
                 .problem
@@ -47,46 +59,30 @@ pub(crate) fn candidate_methods(
                 .iter()
                 .any(|symbol| !vars.contains(symbol));
             if parametric {
-                Ok(vec![MethodId::SystemParametric])
+                vec![MethodId::SystemParametric]
             } else if systems::nonsingular(&classification.problem, vars)? {
-                Ok(vec![
+                vec![
                     MethodId::SystemGaussian,
                     MethodId::SystemSubstitution,
                     MethodId::SystemElimination,
                     MethodId::SystemCramer,
                     MethodId::SystemMatrixInverse,
-                ])
+                ]
             } else {
-                Ok(vec![MethodId::SystemGaussian])
+                vec![MethodId::SystemGaussian]
             }
         }
-        ProblemKind::RadicalEq { .. } => Ok(vec![MethodId::RadicalEqIsolateSquare]),
-        ProblemKind::ExponentialEq { .. } => Ok(vec![MethodId::ExponentialEqStandard]),
-        ProblemKind::LogarithmicEq { .. } => Ok(vec![MethodId::LogarithmicEqStandard]),
-        ProblemKind::AbsoluteEq { .. } => Ok(vec![MethodId::AbsoluteEqSplit]),
-        ProblemKind::ParametricEq { .. } => Ok(vec![MethodId::ParametricStandard]),
-        ProblemKind::LinearIneq { .. } => Ok(vec![MethodId::InequalityLinear]),
-        ProblemKind::PolyIneq { .. } | ProblemKind::RationalIneq { .. } => {
-            Ok(vec![MethodId::InequalitySignChart])
-        }
-        ProblemKind::AbsIneq { .. } => Ok(vec![MethodId::InequalityAbsSplit]),
-        ProblemKind::TranscendentalIneq { .. } => Ok(vec![MethodId::InequalityTranscendental]),
-        ProblemKind::ParametricIneq { .. } => Ok(vec![MethodId::InequalityParametric]),
-        ProblemKind::PolynomialExpr { var } => {
-            if poly_extract::has_nontrivial_factorization(&classification.problem, var)? {
-                Ok(vec![MethodId::PolyStandard, MethodId::PolyFactoring])
-            } else {
-                Ok(vec![MethodId::PolyStandard])
-            }
-        }
-        ProblemKind::RationalExpr { .. } => Ok(vec![MethodId::RationalStandard]),
-        ProblemKind::PowersLogsExpr => Ok(vec![MethodId::PowersLogsStandard]),
-    }
+        _ => return Ok(None),
+    };
+    Ok(Some(methods))
 }
 
 /// Returns the exact ordered phase list of a method from `docs/PLAN.md` §3.4.
 #[must_use]
 pub(crate) fn phases(method: MethodId) -> &'static [PhaseId] {
+    if let Some(phases) = m3_phases(method) {
+        return phases;
+    }
     if let Some(phases) = m1_phases(method) {
         return phases;
     }

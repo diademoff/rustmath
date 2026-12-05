@@ -1,0 +1,27 @@
+id: deriv_product_quotient_chain
+version: 1
+topic: derivatives
+phase: differentiate_step
+methods: [deriv_standard]
+priority: 90
+kernel: deriv_solve
+require: []
+domain_add: []
+obligation:
+  kind: derivative_check
+explain_key: deriv_chain
+explain_args: []
+tests:
+  positive:
+    - input: "{derivation_diff({x},{x*sin({x})})}"
+      expected_after: "{sin({x})+x*cos({x})}"
+    - input: "{derivation_diff({x},{frac({x},{x+1})})}"
+      expected_after: "{frac({1},{(x+1)^2})}"
+  negative:
+    - input: "{derivation_diff({x},{x})}"
+      target: "x"
+      reason: "a bare power only needs the power rule"
+  domain_boundary:
+    - input: "{derivation_diff({x},{abs({x})})}"
+      expected_applicable: true
+      reason: "the absolute value needs the nonzero guard"

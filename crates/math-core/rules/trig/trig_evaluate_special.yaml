@@ -1,0 +1,29 @@
+id: trig_evaluate_special
+version: 1
+topic: trigonometry
+phase: trig_evaluate
+methods: [trig_standard]
+priority: 100
+kernel: trig_evaluate
+require: []
+domain_add: []
+obligation:
+  kind: expr_identity
+explain_key: trig_eval
+explain_args: []
+tests:
+  positive:
+    - input: "{sin({deg({30})})}"
+      expected_after: "{frac({1},{2})}"
+    - input: "{cos({deg({60})})}"
+      expected_after: "{frac({1},{2})}"
+    - input: "{tan({deg({45})})}"
+      expected_after: "{1}"
+  negative:
+    - input: "{sin({x})}"
+      target: "x"
+      reason: "a symbolic sine is not an exact numeric value"
+  domain_boundary:
+    - input: "{tan({deg({90})})}"
+      expected_applicable: false
+      reason: "the tangent pole is not an exact finite value"

@@ -131,7 +131,49 @@ fn negate(expr: Expr) -> Expr {
 }
 
 pub(super) fn atom(tag: &str, argument: &Expr) -> SymbolId {
-    SymbolId::new(format!("{tag}\u{1}{argument:?}"))
+    let key = normalize_key(argument, 0);
+    SymbolId::new(format!("{tag}\u{1}{key:?}"))
+}
+
+/// Pure local AST key normalizer inside `verify` (folds exact constants and
+/// sorts commutative `Add`/`Mul` arguments so structurally equivalent atoms align).
+fn normalize_key(expr: &Expr, depth: usize) -> Expr {
+    if depth > 32 {
+        return expr.clone();
+    }
+    if expr.free_symbols().is_empty()
+        && let Some(val) = eval::constant_value(expr)
+    {
+        return val.to_expr();
+    }
+    let next = depth + 1;
+    match expr {
+        Expr::Add(items) => {
+            let mut flat = Vec::with_capacity(items.len());
+            for item in items {
+                match normalize_key(item, next) {
+                    Expr::Add(inner) => flat.extend(inner),
+                    other => flat.push(other),
+                }
+            }
+            add_expr(flat)
+        }
+        Expr::Mul(items) => {
+            let mut flat = Vec::with_capacity(items.len());
+            for item in items {
+                match normalize_key(item, next) {
+                    Expr::Mul(inner) => flat.extend(inner),
+                    other => flat.push(other),
+                }
+            }
+            mul_expr(flat)
+        }
+        Expr::Pow(base, exp) => Expr::pow(normalize_key(base, next), normalize_key(exp, next)),
+        Expr::Func(kind, args) => {
+            Expr::func(*kind, args.iter().map(|a| normalize_key(a, next)).collect())
+        }
+        other => other.clone(),
+    }
 }
 
 pub(super) fn integer(expr: &Expr) -> Option<i64> {
