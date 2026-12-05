@@ -22,6 +22,11 @@ pub(super) fn candidate_methods(kind: &ProblemKind) -> Option<Vec<MethodId>> {
             MethodId::IntegralByParts,
             MethodId::IntegralPartialFractions,
         ],
+        ProblemKind::DefiniteIntegral { .. } => {
+            vec![MethodId::IntegralDefinite, MethodId::IntegralImproper]
+        }
+        ProblemKind::EvalBar { .. } => vec![MethodId::IntegralDefinite],
+        ProblemKind::AreaUnderCurve { .. } => vec![MethodId::AreaSplitZeros],
         _ => return None,
     })
 }
@@ -38,6 +43,8 @@ pub(super) fn m3_phases(method: MethodId) -> Option<&'static [PhaseId]> {
         | MethodId::IntegralSubstitution
         | MethodId::IntegralByParts
         | MethodId::IntegralPartialFractions => &[PhaseId::IntegrateStep],
+        MethodId::IntegralDefinite | MethodId::IntegralImproper => &[PhaseId::IntegrateEvalBounds],
+        MethodId::AreaSplitZeros => &[PhaseId::SplitAtZeros],
         _ => return None,
     })
 }

@@ -12,15 +12,12 @@ use super::classifier::{Classification, ProblemKind};
 /// order, or an ambiguous differentiation variable.
 pub(super) fn classify(input: &Expr, opts: &Opts) -> Result<Option<Classification>, Unsupported> {
     if opts.area_mode() {
-        return Err(Unsupported::OutOfScope("calculus_pending_m3"));
+        return area(input, opts);
     }
     if matches!(input, Expr::Limit { .. }) {
         return limit(input, opts);
     }
     if let Expr::Deriv { body, var, order } = input {
-        if opts.deriv_order().is_some() {
-            return Err(Unsupported::OutOfScope("conflicting_deriv_order"));
-        }
         if opts.deriv_order().is_some() {
             return Err(Unsupported::OutOfScope("conflicting_deriv_order"));
         }
@@ -34,6 +31,15 @@ pub(super) fn classify(input: &Expr, opts: &Opts) -> Result<Option<Classificatio
     }
     if matches!(input, Expr::Integral { bounds: None, .. }) {
         return indefinite(input, opts);
+    }
+    if let Expr::Integral {
+        bounds: Some(_), ..
+    } = input
+    {
+        return definite(input, opts);
+    }
+    if matches!(input, Expr::EvalBar { .. }) {
+        return eval_bar(input, opts);
     }
     if let Some(order) = opts.deriv_order() {
         if contains_calculus(input) {
@@ -131,6 +137,102 @@ fn indefinite(input: &Expr, opts: &Opts) -> Result<Option<Classification>, Unsup
         kind: ProblemKind::IndefiniteIntegral { var: var.clone() },
         target: Some(var.clone()),
         target_vars: vec![var],
+    }))
+}
+
+fn definite(input: &Expr, opts: &Opts) -> Result<Option<Classification>, Unsupported> {
+    if opts.deriv_order().is_some() {
+        return Err(Unsupported::OutOfScope("conflicting_deriv_order"));
+    }
+    bounded_integral(input, opts, false)
+}
+
+fn eval_bar(input: &Expr, opts: &Opts) -> Result<Option<Classification>, Unsupported> {
+    let Expr::EvalBar {
+        body,
+        var,
+        lower,
+        upper,
+    } = input
+    else {
+        return Ok(None);
+    };
+    if opts.deriv_order().is_some() {
+        return Err(Unsupported::OutOfScope("conflicting_deriv_order"));
+    }
+    if contains_calculus(body) || contains_calculus(lower) || contains_calculus(upper) {
+        return Err(Unsupported::OutOfScope("calculus_pending_m3"));
+    }
+    let var = resolve_var(body, var.as_ref(), opts)?;
+    let problem = Expr::eval_bar(
+        body.as_ref().clone(),
+        Some(var.clone()),
+        lower.as_ref().clone(),
+        upper.as_ref().clone(),
+    );
+    Ok(Some(Classification {
+        problem,
+        kind: ProblemKind::EvalBar { var: var.clone() },
+        target: Some(var),
+        target_vars: Vec::new(),
+    }))
+}
+
+fn area(input: &Expr, opts: &Opts) -> Result<Option<Classification>, Unsupported> {
+    if !matches!(
+        input,
+        Expr::Integral {
+            bounds: Some(_),
+            ..
+        }
+    ) {
+        return Err(Unsupported::OutOfScope("area_requires_definite_integral"));
+    }
+    bounded_integral(input, opts, true)
+}
+
+fn bounded_integral(
+    input: &Expr,
+    opts: &Opts,
+    area_mode: bool,
+) -> Result<Option<Classification>, Unsupported> {
+    let reduced = super::definite::reduce_iterated(input, opts.target_var())?;
+    let problem = reduced.as_ref().unwrap_or(input);
+    let Expr::Integral {
+        body,
+        var,
+        bounds: Some((lower, upper)),
+    } = problem
+    else {
+        return Ok(None);
+    };
+    if contains_calculus(body) || contains_calculus(lower) || contains_calculus(upper) {
+        return Err(Unsupported::OutOfScope("calculus_pending_m3"));
+    }
+    let var = resolve_var(body, var.as_ref(), opts)?;
+    let extra = body.free_symbols().into_iter().any(|sym| sym != var)
+        || !lower.free_symbols().is_empty()
+        || !upper.free_symbols().is_empty();
+    if extra {
+        return Err(Unsupported::OutOfScope(
+            "parameterized_integrand_pole_undecidable",
+        ));
+    }
+    let problem = Expr::integral(
+        body.as_ref().clone(),
+        Some(var.clone()),
+        Some((lower.as_ref().clone(), upper.as_ref().clone())),
+    );
+    let kind = if area_mode {
+        ProblemKind::AreaUnderCurve { var: var.clone() }
+    } else {
+        ProblemKind::DefiniteIntegral { var: var.clone() }
+    };
+    Ok(Some(Classification {
+        problem,
+        kind,
+        target: Some(var),
+        target_vars: Vec::new(),
     }))
 }
 

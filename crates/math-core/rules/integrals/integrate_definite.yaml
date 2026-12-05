@@ -1,0 +1,27 @@
+id: integrate_definite
+version: 1
+topic: integrals
+phase: integrate_eval_bounds
+methods: [integral_definite]
+priority: 100
+kernel: integrate_definite
+require: []
+domain_add: []
+obligation:
+  kind: definite_integral_check
+explain_key: int_definite
+explain_args: []
+tests:
+  positive:
+    - input: "{integral_def({0},{2},{x^2})}"
+      target: "x"
+      expected_after: "{frac({8},{3})}"
+  negative:
+    - input: "{integral({x^2})}"
+      target: "x"
+      reason: "an indefinite integral has no bounds"
+  domain_boundary:
+    - input: "{integral_def({-1},{1},{frac({1},{x^2})})}"
+      target: "x"
+      expected_applicable: false
+      reason: "an interior pole must not be integrated across"

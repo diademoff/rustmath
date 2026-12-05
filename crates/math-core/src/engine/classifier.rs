@@ -61,6 +61,12 @@ pub(crate) enum ProblemKind {
     TrigExpr,
     /// Integrate an indefinite integral.
     IndefiniteIntegral { var: SymbolId },
+    /// Evaluate a proper or improper definite integral.
+    DefiniteIntegral { var: SymbolId },
+    /// Evaluate a direct evaluation bar `F(x)|_a^b`.
+    EvalBar { var: SymbolId },
+    /// Geometric area under a curve with splits at real zeros.
+    AreaUnderCurve { var: SymbolId },
 }
 
 /// A classified problem together with its resolved target.

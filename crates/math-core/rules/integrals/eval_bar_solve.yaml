@@ -1,0 +1,27 @@
+id: eval_bar_solve
+version: 1
+topic: integrals
+phase: integrate_eval_bounds
+methods: [integral_definite]
+priority: 90
+kernel: eval_bar_solve
+require: []
+domain_add: []
+obligation:
+  kind: definite_integral_check
+explain_key: int_eval_bar
+explain_args: []
+tests:
+  positive:
+    - input: "{integralrightdash({x^2},{0},{1})}"
+      target: "x"
+      expected_after: "{1}"
+  negative:
+    - input: "{integralrightdash({x^2},{0},{1},{y})}"
+      target: "x"
+      reason: "the evaluation variable is explicit"
+  domain_boundary:
+    - input: "{integralrightdash({frac({1},{x})},{1},{2})}"
+      target: "x"
+      expected_applicable: true
+      reason: "evaluation bars also work for rational bodies"

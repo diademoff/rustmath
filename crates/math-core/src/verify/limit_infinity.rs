@@ -53,3 +53,51 @@ fn linear_slope(expr: &Expr, var: &SymbolId) -> Option<Rat> {
         _ => None,
     }
 }
+
+/// Splits a multiplicative expression into `(numerator, denominator)` with positive powers.
+pub(crate) fn split_quotient(expr: &Expr) -> Option<(Expr, Expr)> {
+    let Expr::Mul(items) = expr else {
+        if let Expr::Pow(base, exponent) = expr
+            && let Some(power) = negative_power(exponent)
+        {
+            return Some((Expr::int(1), positive_power(base.as_ref(), power)));
+        }
+        return Some((expr.clone(), Expr::int(1)));
+    };
+    let (mut top, mut bottom) = (Vec::new(), Vec::new());
+    for item in items {
+        if let Expr::Pow(base, exponent) = item
+            && let Some(power) = negative_power(exponent)
+        {
+            bottom.push(positive_power(base.as_ref(), power));
+        } else {
+            top.push(item.clone());
+        }
+    }
+    let top = if top.is_empty() {
+        Expr::int(1)
+    } else {
+        Expr::mul(top)
+    };
+    let bottom = if bottom.is_empty() {
+        Expr::int(1)
+    } else {
+        Expr::mul(bottom)
+    };
+    Some((top, bottom))
+}
+
+fn positive_power(base: &Expr, power: i64) -> Expr {
+    if power == 1 {
+        base.clone()
+    } else {
+        Expr::pow(base.clone(), Expr::int(power))
+    }
+}
+
+fn negative_power(exponent: &Expr) -> Option<i64> {
+    match exponent {
+        Expr::Int(value) => value.to_i64().filter(|n| *n < 0).map(|n| -n),
+        _ => None,
+    }
+}

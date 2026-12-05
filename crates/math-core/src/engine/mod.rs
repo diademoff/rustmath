@@ -3,9 +3,12 @@
 mod abs_eq;
 mod alg_eq;
 mod api;
+mod area;
 mod classifier;
 mod classifier_m3;
 mod classify_helpers;
+mod definite;
+mod definite_endpoint;
 mod deriv;
 mod deriv_rules;
 mod eq_kernels;

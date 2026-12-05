@@ -1,0 +1,27 @@
+id: integrate_improper
+version: 1
+topic: integrals
+phase: integrate_eval_bounds
+methods: [integral_improper]
+priority: 100
+kernel: integrate_improper
+require: []
+domain_add: []
+obligation:
+  kind: definite_integral_check
+explain_key: int_improper
+explain_args: []
+tests:
+  positive:
+    - input: "{integral_def({1},{inf},{frac({1},{x^2})})}"
+      target: "x"
+      expected_after: "{1}"
+  negative:
+    - input: "{integral_def({0},{2},{x^2})}"
+      target: "x"
+      reason: "a proper integral is not improper"
+  domain_boundary:
+    - input: "{integral_def({1},{inf},{frac({1},{x})})}"
+      target: "x"
+      expected_applicable: true
+      reason: "a logarithmic antiderivative diverges at infinity"

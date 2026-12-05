@@ -2,6 +2,7 @@
 
 /// Built-in rule sources, lexicographically sorted by path.
 pub(super) const BUILTIN_SOURCES: &[&str] = &[
+    include_str!("../../rules/area/area_split_zeros.yaml"),
     include_str!("../../rules/arithmetic/add_fractions_common_denom.yaml"),
     include_str!("../../rules/arithmetic/add_int.yaml"),
     include_str!("../../rules/arithmetic/div_exact.yaml"),
@@ -52,7 +53,10 @@ pub(super) const BUILTIN_SOURCES: &[&str] = &[
     include_str!("../../rules/inequalities/ineq_param_case_split.yaml"),
     include_str!("../../rules/inequalities/ineq_poly_sign_chart.yaml"),
     include_str!("../../rules/inequalities/ineq_rational_sign_chart.yaml"),
+    include_str!("../../rules/integrals/eval_bar_solve.yaml"),
     include_str!("../../rules/integrals/integrate_by_parts.yaml"),
+    include_str!("../../rules/integrals/integrate_definite.yaml"),
+    include_str!("../../rules/integrals/integrate_improper.yaml"),
     include_str!("../../rules/integrals/integrate_partial_fractions.yaml"),
     include_str!("../../rules/integrals/integrate_substitution.yaml"),
     include_str!("../../rules/integrals/integrate_table.yaml"),

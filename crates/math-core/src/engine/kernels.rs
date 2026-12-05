@@ -7,8 +7,9 @@ use crate::canon::{canon, canon_expand};
 
 use super::poly_extract;
 use super::{
-    deriv, eq_kernels, ineq_extra, ineq_param, ineq_trans, inequality, integrate_kernel, limits,
-    m1_kernels, parametric, radical_eq, rational_eq, systems, systems_methods, systems_param,
+    area, definite, deriv, eq_kernels, ineq_extra, ineq_param, ineq_trans, inequality,
+    integrate_kernel, limits, m1_kernels, parametric, radical_eq, rational_eq, systems,
+    systems_methods, systems_param,
 };
 
 /// One candidate kernel rewrite.
@@ -88,6 +89,12 @@ pub(crate) fn apply(
         }
         PhaseId::VerifyAnswer => terminal(method, problem, current, target),
         PhaseId::IntegrateStep => integrate_kernel::step(method, current, target),
+        PhaseId::IntegrateEvalBounds => match method {
+            MethodId::IntegralDefinite => definite::proper_step(current, target),
+            MethodId::IntegralImproper => definite::improper_step(current, target),
+            _ => Ok(None),
+        },
+        PhaseId::SplitAtZeros => area::step(current, target),
         _ => Ok(None),
     }
 }
@@ -144,6 +151,10 @@ pub(crate) fn apply_named(
         "integrate_partial_fractions" => {
             integrate_kernel::step(MethodId::IntegralPartialFractions, current, target)
         }
+        "integrate_definite" => definite::proper_step(current, target),
+        "eval_bar_solve" => definite::eval_bar_step(current, target),
+        "integrate_improper" => definite::improper_step(current, target),
+        "area_split_zeros" => area::step(current, target),
         _ => Err(Unsupported::OutOfScope("unknown_kernel")),
     }
 }
@@ -312,7 +323,6 @@ fn arithmetic_final(current: &Expr) -> Result<Option<KernelOutcome>, Unsupported
     )))
 }
 
-#[rustfmt::skip]
 pub(crate) fn terminal(
     method: MethodId,
     problem: &Expr,
@@ -325,7 +335,9 @@ pub(crate) fn terminal(
         MethodId::QuadraticFactoring | MethodId::QuadraticFormula => {
             m1_kernels::quadratic_final(problem, current, target)
         }
-        MethodId::HigherPolyRationalRoots => eq_kernels::higher_poly_final(problem, current, target),
+        MethodId::HigherPolyRationalRoots => {
+            eq_kernels::higher_poly_final(problem, current, target)
+        }
         _ => Ok(None),
     }
 }

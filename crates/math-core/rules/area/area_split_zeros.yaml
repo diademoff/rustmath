@@ -1,0 +1,27 @@
+id: area_split_zeros
+version: 1
+topic: area_under_curve
+phase: split_at_zeros
+methods: [area_split_zeros]
+priority: 100
+kernel: area_split_zeros
+require: []
+domain_add: []
+obligation:
+  kind: area_check
+explain_key: area_split_zeros
+explain_args: []
+tests:
+  positive:
+    - input: "{integral_def({-1},{1},{x^3})}"
+      target: "x"
+      expected_after: "{frac({1},{2})}"
+  negative:
+    - input: "{integral_def({0},{2},{sin({x})})}"
+      target: "x"
+      reason: "zero isolation for this transcendental argument is incomplete"
+  domain_boundary:
+    - input: "{integral_def({0},{2*pi},{sin({x})})}"
+      target: "x"
+      expected_applicable: true
+      reason: "the sine zeros are exact multiples of pi"

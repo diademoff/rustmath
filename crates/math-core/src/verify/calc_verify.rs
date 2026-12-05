@@ -85,53 +85,6 @@ fn symbolic_limit(parts: &LimitParts, claimed: &Expr) -> bool {
     lhopital(&parts.body, &parts.var, &parts.point, claimed, 0)
 }
 
-fn split_quotient(expr: &Expr) -> Option<(Expr, Expr)> {
-    let Expr::Mul(items) = expr else {
-        if let Expr::Pow(base, exponent) = expr
-            && let Some(power) = negative_power(exponent)
-        {
-            return Some((Expr::int(1), positive_power(base.as_ref(), power)));
-        }
-        return Some((expr.clone(), Expr::int(1)));
-    };
-    let (mut top, mut bottom) = (Vec::new(), Vec::new());
-    for item in items {
-        if let Expr::Pow(base, exponent) = item
-            && let Some(power) = negative_power(exponent)
-        {
-            bottom.push(positive_power(base.as_ref(), power));
-        } else {
-            top.push(item.clone());
-        }
-    }
-    let top = if top.is_empty() {
-        Expr::int(1)
-    } else {
-        Expr::mul(top)
-    };
-    let bottom = if bottom.is_empty() {
-        Expr::int(1)
-    } else {
-        Expr::mul(bottom)
-    };
-    Some((top, bottom))
-}
-
-fn positive_power(base: &Expr, power: i64) -> Expr {
-    if power == 1 {
-        base.clone()
-    } else {
-        Expr::pow(base.clone(), Expr::int(power))
-    }
-}
-
-fn negative_power(exponent: &Expr) -> Option<i64> {
-    match exponent {
-        Expr::Int(value) => value.to_i64().filter(|n| *n < 0).map(|n| -n),
-        _ => None,
-    }
-}
-
 fn rational_limit(body: &Expr, var: &SymbolId) -> Option<Expr> {
     let (num, den) = rational_eval::fraction(body)?;
     let top = rational_eval::univariate(&num, var)?;
@@ -160,7 +113,7 @@ fn lhopital(body: &Expr, var: &SymbolId, point: &Expr, claimed: &Expr, depth: us
     if depth >= 4 {
         return false;
     }
-    let Some((num, den)) = split_quotient(body) else {
+    let Some((num, den)) = super::limit_infinity::split_quotient(body) else {
         return false;
     };
     if !is_exact_zero_at(&num, var, point) || !is_exact_zero_at(&den, var, point) {
@@ -184,6 +137,27 @@ fn lhopital(body: &Expr, var: &SymbolId, point: &Expr, claimed: &Expr, depth: us
 }
 
 pub(crate) fn check_definite(ctx: &Ctx<'_>, step: &Step) -> Calc {
+    if let Expr::EvalBar {
+        body,
+        var,
+        lower,
+        upper,
+    } = &step.before
+    {
+        let var = var
+            .clone()
+            .or_else(|| body.free_symbols().into_iter().next())
+            .unwrap_or_else(|| SymbolId::new("x"));
+        let parts = IntegralParts {
+            body: body.as_ref().clone(),
+            var,
+            lower: lower.as_ref().clone(),
+            upper: upper.as_ref().clone(),
+        };
+        return ftc_finite(&parts.body, &parts, &step.after)
+            .then_some(Confidence::Proved)
+            .ok_or(VerifyFailure::DefiniteIntegralMismatch);
+    }
     let Some(parts) = integral_parts(ctx, step) else {
         return Err(VerifyFailure::DefiniteIntegralMismatch);
     };
@@ -329,6 +303,9 @@ fn area(ctx: &Ctx<'_>, step: &Step) -> Option<Confidence> {
     {
         return None;
     }
+    if super::solution::exact_area(&parts, &claimed, step).unwrap_or(false) {
+        return Some(Confidence::Proved);
+    }
     let (a, b) = (numeric_value(&parts.lower)?, numeric_value(&parts.upper)?);
     let (lo, hi) = if a <= b { (a, b) } else { (b, a) };
     let absolute = Expr::func(FuncKind::Abs, vec![body.clone()]);
@@ -336,10 +313,5 @@ fn area(ctx: &Ctx<'_>, step: &Step) -> Option<Confidence> {
     if (quadrature - value).abs() > 1e-5 * (1.0 + value.abs()) {
         return None;
     }
-    let result = if super::solution::exact_area(&parts, &claimed, step).unwrap_or(false) {
-        Confidence::Proved
-    } else {
-        Confidence::Numeric
-    };
-    Some(result)
+    Some(Confidence::Numeric)
 }
