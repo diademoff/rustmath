@@ -36,6 +36,8 @@ RustMath is delivered in five strictly gated milestones. A milestone closes only
 - Criteria: 100% topic coverage; >= 10,000 fuzz cases per topic with zero panics.
 
 ## Milestone 5 — Content & Release Quality (`v1.0.0`)
+- Textbook-grade intermediate step depth across all M1–M4 solvers: explicit coefficient identification, discriminant (`D = b^2 - 4ac`) and quadratic-formula substitution steps, step-by-step common-denominator fraction addition and reduction, and full intermediate rewrites for every alternative method.
+- Precedence-aware human-readable expression rendering in `math-core` / `math-steps` (proper parenthesization of additive factors inside products such as `(x - 3)(x - 2)` and canonical subtraction formatting instead of `+ -`).
 - Explanation catalog expanded from 1,090 to 3,020+ RU+EN keys with strict `ARGn` arity checks and original phrasing.
 - "Why?" theory cards for every rule.
 - Automated `tools/screen` metric thresholds in CI, >= 5,000-problem corpus at >= 98% oracle agreement, on-device performance budgets verified.

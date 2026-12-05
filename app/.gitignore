@@ -1,0 +1,15 @@
+# Gradle and Kotlin build outputs
+.gradle/
+build/
+**/build/
+.kotlin/
+local.properties
+*.hprof
+
+# Native bridge build outputs
+rust-bridge/target/
+androidApp/src/main/jniLibs/
+desktopApp/native/
+*.so
+*.dylib
+*.dll
