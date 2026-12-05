@@ -1,0 +1,2125 @@
+{
+  "cases": [
+    {
+      "id": "arithmetic_01",
+      "category": "arithmetic",
+      "input": "{2+3}",
+      "display": "2 + 3",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_02",
+      "category": "arithmetic",
+      "input": "{2-3}",
+      "display": "2 - 3",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_03",
+      "category": "arithmetic",
+      "input": "{-2+3}",
+      "display": "-2 + 3",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_04",
+      "category": "arithmetic",
+      "input": "{-2-3}",
+      "display": "-2 - 3",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_05",
+      "category": "arithmetic",
+      "input": "{0+0}",
+      "display": "0 + 0",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_06",
+      "category": "arithmetic",
+      "input": "{100+200}",
+      "display": "100 + 200",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_07",
+      "category": "arithmetic",
+      "input": "{-100+200}",
+      "display": "-100 + 200",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_08",
+      "category": "arithmetic",
+      "input": "{2+3+4}",
+      "display": "2 + 3 + 4",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_09",
+      "category": "arithmetic",
+      "input": "{2-3+4}",
+      "display": "2 - 3 + 4",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_10",
+      "category": "arithmetic",
+      "input": "{2-3-4}",
+      "display": "2 - 3 - 4",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_11",
+      "category": "arithmetic",
+      "input": "{-2+3+4}",
+      "display": "-2 + 3 + 4",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_12",
+      "category": "arithmetic",
+      "input": "{2*3}",
+      "display": "2*3",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_13",
+      "category": "arithmetic",
+      "input": "{2*3*4}",
+      "display": "2*3*4",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_14",
+      "category": "arithmetic",
+      "input": "{2*3+4}",
+      "display": "2*3 + 4",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_15",
+      "category": "arithmetic",
+      "input": "{2+3*4}",
+      "display": "2 + 3*4",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_16",
+      "category": "arithmetic",
+      "input": "{2*(3+4)}",
+      "display": "2(3 + 4)",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_17",
+      "category": "arithmetic",
+      "input": "{(2+3)*4}",
+      "display": "(2 + 3)*4",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_18",
+      "category": "arithmetic",
+      "input": "{12/4}",
+      "display": "3",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_19",
+      "category": "arithmetic",
+      "input": "{12/5}",
+      "display": "12/5",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_20",
+      "category": "arithmetic",
+      "input": "{frac({2},{3})}",
+      "display": "2/3",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_21",
+      "category": "arithmetic",
+      "input": "{frac({2},{3})+frac({1},{6})}",
+      "display": "2/3 + 1/6",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_22",
+      "category": "arithmetic",
+      "input": "{frac({3},{4})-frac({1},{2})}",
+      "display": "3/4 - 1/2",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_23",
+      "category": "arithmetic",
+      "input": "{frac({-3},{4})+frac({1},{2})}",
+      "display": "-3/4 + 1/2",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_24",
+      "category": "arithmetic",
+      "input": "{2^3}",
+      "display": "2^3",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_25",
+      "category": "arithmetic",
+      "input": "{2^3^2}",
+      "display": "2^(3^2)",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_26",
+      "category": "arithmetic",
+      "input": "{(-2)^3}",
+      "display": "(-2)^3",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_27",
+      "category": "arithmetic",
+      "input": "{-2^2}",
+      "display": "-2^2",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_28",
+      "category": "arithmetic",
+      "input": "{2*3^2}",
+      "display": "2*3^2",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_29",
+      "category": "arithmetic",
+      "input": "{(2*3)^2}",
+      "display": "(2*3)^2",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_30",
+      "category": "arithmetic",
+      "input": "{10-2*3}",
+      "display": "10 - 2*3",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_31",
+      "category": "arithmetic",
+      "input": "{10-(2+3)}",
+      "display": "10 - (2 + 3)",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_32",
+      "category": "arithmetic",
+      "input": "{2+3*4-5}",
+      "display": "2 + 3*4 - 5",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_33",
+      "category": "arithmetic",
+      "input": "{2*3+4*5}",
+      "display": "2*3 + 4*5",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_34",
+      "category": "arithmetic",
+      "input": "{100-1-2}",
+      "display": "100 - 1 - 2",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_35",
+      "category": "arithmetic",
+      "input": "{frac({1},{2})+frac({1},{3})+frac({1},{6})}",
+      "display": "1/2 + 1/3 + 1/6",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_36",
+      "category": "arithmetic",
+      "input": "{0-5}",
+      "display": "0 - 5",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_37",
+      "category": "arithmetic",
+      "input": "{-0+5}",
+      "display": "-0 + 5",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_38",
+      "category": "arithmetic",
+      "input": "{5-0}",
+      "display": "5 - 0",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_39",
+      "category": "arithmetic",
+      "input": "{2^0}",
+      "display": "2^0",
+      "roundtrip": true
+    },
+    {
+      "id": "arithmetic_40",
+      "category": "arithmetic",
+      "input": "{0^2}",
+      "display": "0^2",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_01",
+      "category": "negative",
+      "input": "{x-3}",
+      "display": "x - 3",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_02",
+      "category": "negative",
+      "input": "{3-x}",
+      "display": "3 - x",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_03",
+      "category": "negative",
+      "input": "{-x+3}",
+      "display": "-x + 3",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_04",
+      "category": "negative",
+      "input": "{-x-3}",
+      "display": "-x - 3",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_05",
+      "category": "negative",
+      "input": "{x+(-3)}",
+      "display": "x - 3",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_06",
+      "category": "negative",
+      "input": "{x+(-y)}",
+      "display": "x - y",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_07",
+      "category": "negative",
+      "input": "{x-(-3)}",
+      "display": "x + 3",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_08",
+      "category": "negative",
+      "input": "{x-(-y)}",
+      "display": "x + y",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_09",
+      "category": "negative",
+      "input": "{2x-3}",
+      "display": "2x - 3",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_10",
+      "category": "negative",
+      "input": "{-2x+3}",
+      "display": "-2x + 3",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_11",
+      "category": "negative",
+      "input": "{x^2-2x+1}",
+      "display": "x^2 - 2x + 1",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_12",
+      "category": "negative",
+      "input": "{-x^2+1}",
+      "display": "-x^2 + 1",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_13",
+      "category": "negative",
+      "input": "{1-x^2}",
+      "display": "1 - x^2",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_14",
+      "category": "negative",
+      "input": "{a-b-c}",
+      "display": "a - b - c",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_15",
+      "category": "negative",
+      "input": "{-a-b-c}",
+      "display": "-a - b - c",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_16",
+      "category": "negative",
+      "input": "{x+(-2*y)}",
+      "display": "x - 2y",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_17",
+      "category": "negative",
+      "input": "{x-2*y}",
+      "display": "x - 2y",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_18",
+      "category": "negative",
+      "input": "{x+(-frac({1},{2}))}",
+      "display": "x - 1/2",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_19",
+      "category": "negative",
+      "input": "{frac({1},{2})-x}",
+      "display": "1/2 - x",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_20",
+      "category": "negative",
+      "input": "{-frac({1},{2})+x}",
+      "display": "-1/2 + x",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_21",
+      "category": "negative",
+      "input": "{y-1}",
+      "display": "y - 1",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_22",
+      "category": "negative",
+      "input": "{1-y}",
+      "display": "1 - y",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_23",
+      "category": "negative",
+      "input": "{a-b}",
+      "display": "a - b",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_24",
+      "category": "negative",
+      "input": "{b-a}",
+      "display": "b - a",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_25",
+      "category": "negative",
+      "input": "{-1+x}",
+      "display": "-1 + x",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_26",
+      "category": "negative",
+      "input": "{x-1}",
+      "display": "x - 1",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_27",
+      "category": "negative",
+      "input": "{-1-x}",
+      "display": "-1 - x",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_28",
+      "category": "negative",
+      "input": "{x+(-1)}",
+      "display": "x - 1",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_29",
+      "category": "negative",
+      "input": "{0-x}",
+      "display": "0 - x",
+      "roundtrip": true
+    },
+    {
+      "id": "negative_30",
+      "category": "negative",
+      "input": "{x-0}",
+      "display": "x - 0",
+      "roundtrip": true
+    },
+    {
+      "id": "products_01",
+      "category": "products",
+      "input": "{3(x+1)}",
+      "display": "3(x + 1)",
+      "roundtrip": true
+    },
+    {
+      "id": "products_02",
+      "category": "products",
+      "input": "{3*(x+1)}",
+      "display": "3(x + 1)",
+      "roundtrip": true
+    },
+    {
+      "id": "products_03",
+      "category": "products",
+      "input": "{(x-3)(x-2)}",
+      "display": "(x - 3)(x - 2)",
+      "roundtrip": true
+    },
+    {
+      "id": "products_04",
+      "category": "products",
+      "input": "{(x+1)(x-1)}",
+      "display": "(x + 1)(x - 1)",
+      "roundtrip": true
+    },
+    {
+      "id": "products_05",
+      "category": "products",
+      "input": "{(x+1)^2}",
+      "display": "(x + 1)^2",
+      "roundtrip": true
+    },
+    {
+      "id": "products_06",
+      "category": "products",
+      "input": "{2(x+1)}",
+      "display": "2(x + 1)",
+      "roundtrip": true
+    },
+    {
+      "id": "products_07",
+      "category": "products",
+      "input": "{-2(x+1)}",
+      "display": "-2(x + 1)",
+      "roundtrip": true
+    },
+    {
+      "id": "products_08",
+      "category": "products",
+      "input": "{(x+1)(x+2)(x+3)}",
+      "display": "(x + 1)(x + 2)(x + 3)",
+      "roundtrip": true
+    },
+    {
+      "id": "products_09",
+      "category": "products",
+      "input": "{2x*3}",
+      "display": "2x*3",
+      "roundtrip": true
+    },
+    {
+      "id": "products_10",
+      "category": "products",
+      "input": "{2*3x}",
+      "display": "2*3x",
+      "roundtrip": true
+    },
+    {
+      "id": "products_11",
+      "category": "products",
+      "input": "{2*3*4}",
+      "display": "2*3*4",
+      "roundtrip": true
+    },
+    {
+      "id": "products_12",
+      "category": "products",
+      "input": "{x*y}",
+      "display": "x*y",
+      "roundtrip": true
+    },
+    {
+      "id": "products_13",
+      "category": "products",
+      "input": "{2*x*y}",
+      "display": "2x*y",
+      "roundtrip": true
+    },
+    {
+      "id": "products_14",
+      "category": "products",
+      "input": "{2xy}",
+      "display": "2x*y",
+      "roundtrip": true
+    },
+    {
+      "id": "products_15",
+      "category": "products",
+      "input": "{3x^2}",
+      "display": "3*x^2",
+      "roundtrip": true
+    },
+    {
+      "id": "products_16",
+      "category": "products",
+      "input": "{(3x)^2}",
+      "display": "(3x)^2",
+      "roundtrip": true
+    },
+    {
+      "id": "products_17",
+      "category": "products",
+      "input": "{x*(x+1)}",
+      "display": "x*(x + 1)",
+      "roundtrip": true
+    },
+    {
+      "id": "products_18",
+      "category": "products",
+      "input": "{(a+b)(a-b)}",
+      "display": "(a + b)(a - b)",
+      "roundtrip": true
+    },
+    {
+      "id": "products_19",
+      "category": "products",
+      "input": "{(x+1)*y}",
+      "display": "(x + 1)*y",
+      "roundtrip": true
+    },
+    {
+      "id": "products_20",
+      "category": "products",
+      "input": "{y*(x+1)}",
+      "display": "y*(x + 1)",
+      "roundtrip": true
+    },
+    {
+      "id": "products_21",
+      "category": "products",
+      "input": "{2*(3+4)}",
+      "display": "2(3 + 4)",
+      "roundtrip": true
+    },
+    {
+      "id": "products_22",
+      "category": "products",
+      "input": "{(2+3)*(4+5)}",
+      "display": "(2 + 3)(4 + 5)",
+      "roundtrip": true
+    },
+    {
+      "id": "products_23",
+      "category": "products",
+      "input": "{-(x+1)}",
+      "display": "-(x + 1)",
+      "roundtrip": true
+    },
+    {
+      "id": "products_24",
+      "category": "products",
+      "input": "{-2(x-1)}",
+      "display": "-2(x - 1)",
+      "roundtrip": true
+    },
+    {
+      "id": "products_25",
+      "category": "products",
+      "input": "{3*frac({1},{2})}",
+      "display": "3*(1/2)",
+      "roundtrip": true
+    },
+    {
+      "id": "products_26",
+      "category": "products",
+      "input": "{frac({1},{2})*x}",
+      "display": "(1/2)*x",
+      "roundtrip": true
+    },
+    {
+      "id": "products_27",
+      "category": "products",
+      "input": "{x*frac({1},{2})}",
+      "display": "x*(1/2)",
+      "roundtrip": true
+    },
+    {
+      "id": "products_28",
+      "category": "products",
+      "input": "{2*pi}",
+      "display": "2*pi",
+      "roundtrip": true
+    },
+    {
+      "id": "products_29",
+      "category": "products",
+      "input": "{2pi}",
+      "display": "2*pi",
+      "roundtrip": true
+    },
+    {
+      "id": "products_30",
+      "category": "products",
+      "input": "{3*i}",
+      "display": "3*i",
+      "roundtrip": true
+    },
+    {
+      "id": "products_31",
+      "category": "products",
+      "input": "{2*3*i}",
+      "display": "2*3*i",
+      "roundtrip": true
+    },
+    {
+      "id": "products_32",
+      "category": "products",
+      "input": "{(-2)(x+1)}",
+      "display": "-2(x + 1)",
+      "roundtrip": true
+    },
+    {
+      "id": "products_33",
+      "category": "products",
+      "input": "{(x-1)(x+1)(x^2+1)}",
+      "display": "(x - 1)(x + 1)(x^2 + 1)",
+      "roundtrip": true
+    },
+    {
+      "id": "products_34",
+      "category": "products",
+      "input": "{(x+2)(x-2)}",
+      "display": "(x + 2)(x - 2)",
+      "roundtrip": true
+    },
+    {
+      "id": "products_35",
+      "category": "products",
+      "input": "{4(x-3)}",
+      "display": "4(x - 3)",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_01",
+      "category": "fractions",
+      "input": "{frac({1},{x})}",
+      "display": "1/x",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_02",
+      "category": "fractions",
+      "input": "{frac({1},{x+1})}",
+      "display": "1/(x + 1)",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_03",
+      "category": "fractions",
+      "input": "{frac({x},{x+1})}",
+      "display": "x/(x + 1)",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_04",
+      "category": "fractions",
+      "input": "{frac({x+1},{x-1})}",
+      "display": "(x + 1)/(x - 1)",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_05",
+      "category": "fractions",
+      "input": "{frac({2x},{x+1})}",
+      "display": "2x/(x + 1)",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_06",
+      "category": "fractions",
+      "input": "{frac({x^2-1},{x-1})}",
+      "display": "(x^2 - 1)/(x - 1)",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_07",
+      "category": "fractions",
+      "input": "{frac({a+b},{c+d})}",
+      "display": "(a + b)/(c + d)",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_08",
+      "category": "fractions",
+      "input": "{frac({1},{x^2})}",
+      "display": "1/x^2",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_09",
+      "category": "fractions",
+      "input": "{frac({1},{(x+1)^2})}",
+      "display": "1/(x + 1)^2",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_10",
+      "category": "fractions",
+      "input": "{frac({x+1},{x})}",
+      "display": "(x + 1)/x",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_11",
+      "category": "fractions",
+      "input": "{frac({2},{x})+frac({3},{x})}",
+      "display": "2/x + 3/x",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_12",
+      "category": "fractions",
+      "input": "{frac({1},{x})-frac({1},{y})}",
+      "display": "1/x - 1/y",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_13",
+      "category": "fractions",
+      "input": "{frac({1},{x+1})+frac({1},{x-1})}",
+      "display": "1/(x + 1) + 1/(x - 1)",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_14",
+      "category": "fractions",
+      "input": "{frac({x},{x^2+1})}",
+      "display": "x/(x^2 + 1)",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_15",
+      "category": "fractions",
+      "input": "{frac({x^2+1},{x})}",
+      "display": "(x^2 + 1)/x",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_16",
+      "category": "fractions",
+      "input": "{frac({2x+1},{3x-2})}",
+      "display": "(2x + 1)/(3x - 2)",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_17",
+      "category": "fractions",
+      "input": "{frac({1},{x*y})}",
+      "display": "1/(x*y)",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_18",
+      "category": "fractions",
+      "input": "{frac({x*y},{z})}",
+      "display": "x*y/z",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_19",
+      "category": "fractions",
+      "input": "{frac({1},{2})}",
+      "display": "1/2",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_20",
+      "category": "fractions",
+      "input": "{frac({-1},{2})}",
+      "display": "-1/2",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_21",
+      "category": "fractions",
+      "input": "{frac({1},{2})+x}",
+      "display": "1/2 + x",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_22",
+      "category": "fractions",
+      "input": "{x+frac({1},{2})}",
+      "display": "x + 1/2",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_23",
+      "category": "fractions",
+      "input": "{frac({1},{x})+frac({1},{x^2})}",
+      "display": "1/x + 1/x^2",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_24",
+      "category": "fractions",
+      "input": "{frac({x+1},{x-1})+frac({x-1},{x+1})}",
+      "display": "(x + 1)/(x - 1) + (x - 1)/(x + 1)",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_25",
+      "category": "fractions",
+      "input": "{frac({root2({x})},{x+1})}",
+      "display": "sqrt(x)/(x + 1)",
+      "roundtrip": false
+    },
+    {
+      "id": "fractions_26",
+      "category": "fractions",
+      "input": "{frac({1},{root2({x})})}",
+      "display": "1/sqrt(x)",
+      "roundtrip": false
+    },
+    {
+      "id": "fractions_27",
+      "category": "fractions",
+      "input": "{frac({1},{root({3},{x})})}",
+      "display": "1/root(3,x)",
+      "roundtrip": false
+    },
+    {
+      "id": "fractions_28",
+      "category": "fractions",
+      "input": "{frac({x^2},{y^2})}",
+      "display": "x^2/y^2",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_29",
+      "category": "fractions",
+      "input": "{frac({2},{3x})}",
+      "display": "2/(3x)",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_30",
+      "category": "fractions",
+      "input": "{frac({3x},{2})}",
+      "display": "3x/2",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_31",
+      "category": "fractions",
+      "input": "{frac({a},{b})*frac({c},{d})}",
+      "display": "a*c/(b*d)",
+      "roundtrip": false
+    },
+    {
+      "id": "fractions_32",
+      "category": "fractions",
+      "input": "{frac({1},{x+1})*frac({1},{x-1})}",
+      "display": "1/((x + 1)*(x - 1))",
+      "roundtrip": false
+    },
+    {
+      "id": "fractions_33",
+      "category": "fractions",
+      "input": "{frac({x},{2})+frac({y},{3})}",
+      "display": "x/2 + y/3",
+      "roundtrip": true
+    },
+    {
+      "id": "fractions_34",
+      "category": "fractions",
+      "input": "{frac({1},{2})^2}",
+      "display": "(1/2)^2",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_01",
+      "category": "powers",
+      "input": "{x^2}",
+      "display": "x^2",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_02",
+      "category": "powers",
+      "input": "{x^3}",
+      "display": "x^3",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_03",
+      "category": "powers",
+      "input": "{x^-1}",
+      "display": "1/x",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_04",
+      "category": "powers",
+      "input": "{(x+1)^2}",
+      "display": "(x + 1)^2",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_05",
+      "category": "powers",
+      "input": "{(x-1)^2}",
+      "display": "(x - 1)^2",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_06",
+      "category": "powers",
+      "input": "{(x+1)^3}",
+      "display": "(x + 1)^3",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_07",
+      "category": "powers",
+      "input": "{x^(a+b)}",
+      "display": "x^(a + b)",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_08",
+      "category": "powers",
+      "input": "{(a+b)^(c+d)}",
+      "display": "(a + b)^(c + d)",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_09",
+      "category": "powers",
+      "input": "{x^(2y)}",
+      "display": "x^(2y)",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_10",
+      "category": "powers",
+      "input": "{x^(y^2)}",
+      "display": "x^(y^2)",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_11",
+      "category": "powers",
+      "input": "{(x*y)^2}",
+      "display": "(x*y)^2",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_12",
+      "category": "powers",
+      "input": "{(x^2)^3}",
+      "display": "(x^2)^3",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_13",
+      "category": "powers",
+      "input": "{(-x)^2}",
+      "display": "(-x)^2",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_14",
+      "category": "powers",
+      "input": "{(-2)^x}",
+      "display": "(-2)^x",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_15",
+      "category": "powers",
+      "input": "{2^x}",
+      "display": "2^x",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_16",
+      "category": "powers",
+      "input": "{e^x}",
+      "display": "e^x",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_17",
+      "category": "powers",
+      "input": "{e^(x+1)}",
+      "display": "e^(x + 1)",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_18",
+      "category": "powers",
+      "input": "{(1+x)^-2}",
+      "display": "1/(1 + x)^2",
+      "roundtrip": false
+    },
+    {
+      "id": "powers_19",
+      "category": "powers",
+      "input": "{x^(-2)}",
+      "display": "1/x^2",
+      "roundtrip": false
+    },
+    {
+      "id": "powers_20",
+      "category": "powers",
+      "input": "{x^(1/2)}",
+      "display": "x^(1/2)",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_21",
+      "category": "powers",
+      "input": "{(a-b)^2}",
+      "display": "(a - b)^2",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_22",
+      "category": "powers",
+      "input": "{(a+b+c)^2}",
+      "display": "(a + b + c)^2",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_23",
+      "category": "powers",
+      "input": "{a^b^c}",
+      "display": "a^(b^c)",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_24",
+      "category": "powers",
+      "input": "{(x^2+1)^2}",
+      "display": "(x^2 + 1)^2",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_25",
+      "category": "powers",
+      "input": "{(x+1)*(x+1)^2}",
+      "display": "(x + 1)*(x + 1)^2",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_26",
+      "category": "powers",
+      "input": "{(2x)^2}",
+      "display": "(2x)^2",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_27",
+      "category": "powers",
+      "input": "{2x^2}",
+      "display": "2*x^2",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_28",
+      "category": "powers",
+      "input": "{(2^3)^2}",
+      "display": "(2^3)^2",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_29",
+      "category": "powers",
+      "input": "{x^2*y^2}",
+      "display": "x^2*y^2",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_30",
+      "category": "powers",
+      "input": "{(x+y)^(1/2)}",
+      "display": "(x + y)^(1/2)",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_31",
+      "category": "powers",
+      "input": "{pi^2}",
+      "display": "pi^2",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_32",
+      "category": "powers",
+      "input": "{i^2}",
+      "display": "i^2",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_33",
+      "category": "powers",
+      "input": "{(1+i)^2}",
+      "display": "(1 + i)^2",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_34",
+      "category": "powers",
+      "input": "{(a+b)^2+(a-b)^2}",
+      "display": "(a + b)^2 + (a - b)^2",
+      "roundtrip": true
+    },
+    {
+      "id": "powers_35",
+      "category": "powers",
+      "input": "{2^(x+1)}",
+      "display": "2^(x + 1)",
+      "roundtrip": true
+    },
+    {
+      "id": "functions_01",
+      "category": "functions",
+      "input": "{root2({2})}",
+      "display": "sqrt(2)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_02",
+      "category": "functions",
+      "input": "{root2({x})}",
+      "display": "sqrt(x)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_03",
+      "category": "functions",
+      "input": "{root2({x+1})}",
+      "display": "sqrt(x + 1)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_04",
+      "category": "functions",
+      "input": "{root2({x^2+1})}",
+      "display": "sqrt(x^2 + 1)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_05",
+      "category": "functions",
+      "input": "{root({3},{27})}",
+      "display": "root(3,27)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_06",
+      "category": "functions",
+      "input": "{root({3},{x+1})}",
+      "display": "root(3,x + 1)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_07",
+      "category": "functions",
+      "input": "{root({n},{x})}",
+      "display": "root(n,x)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_08",
+      "category": "functions",
+      "input": "{abs({x})}",
+      "display": "abs(x)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_09",
+      "category": "functions",
+      "input": "{abs({x-3})}",
+      "display": "abs(x - 3)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_10",
+      "category": "functions",
+      "input": "{ln({x})}",
+      "display": "ln(x)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_11",
+      "category": "functions",
+      "input": "{ln({x+1})}",
+      "display": "ln(x + 1)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_12",
+      "category": "functions",
+      "input": "{log10({1000})}",
+      "display": "log10(1000)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_13",
+      "category": "functions",
+      "input": "{log({8},{2})}",
+      "display": "log(8,2)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_14",
+      "category": "functions",
+      "input": "{log({x+1},{2})}",
+      "display": "log(x + 1,2)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_15",
+      "category": "functions",
+      "input": "{sin({x})}",
+      "display": "sin(x)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_16",
+      "category": "functions",
+      "input": "{sin({x+1})}",
+      "display": "sin(x + 1)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_17",
+      "category": "functions",
+      "input": "{cos({2x})}",
+      "display": "cos(2x)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_18",
+      "category": "functions",
+      "input": "{tan({x})}",
+      "display": "tan(x)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_19",
+      "category": "functions",
+      "input": "{sin({x})^2}",
+      "display": "sin(x)^2",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_20",
+      "category": "functions",
+      "input": "{sin({x^2})}",
+      "display": "sin(x^2)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_21",
+      "category": "functions",
+      "input": "{cos({x})*sin({x})}",
+      "display": "cos(x)*sin(x)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_22",
+      "category": "functions",
+      "input": "{root2({x})*root2({y})}",
+      "display": "sqrt(x)*sqrt(y)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_23",
+      "category": "functions",
+      "input": "{frac({1},{root2({x})})}",
+      "display": "1/sqrt(x)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_24",
+      "category": "functions",
+      "input": "{ln({x^2})}",
+      "display": "ln(x^2)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_25",
+      "category": "functions",
+      "input": "{log({x},{y})}",
+      "display": "log(x,y)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_26",
+      "category": "functions",
+      "input": "{root2({frac({1},{x})})}",
+      "display": "sqrt(1/x)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_27",
+      "category": "functions",
+      "input": "{abs({-x})}",
+      "display": "abs(-x)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_28",
+      "category": "functions",
+      "input": "{sign({x-1})}",
+      "display": "sign(x - 1)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_29",
+      "category": "functions",
+      "input": "{cos({0})}",
+      "display": "cos(0)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_30",
+      "category": "functions",
+      "input": "{ln({e^x})}",
+      "display": "ln(e^x)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_31",
+      "category": "functions",
+      "input": "{root2({4})}",
+      "display": "sqrt(4)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_32",
+      "category": "functions",
+      "input": "{root2({-1})}",
+      "display": "sqrt(-1)",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_33",
+      "category": "functions",
+      "input": "{abs({x})^2}",
+      "display": "abs(x)^2",
+      "roundtrip": false
+    },
+    {
+      "id": "functions_34",
+      "category": "functions",
+      "input": "{sin({pi})+cos({0})}",
+      "display": "sin(pi) + cos(0)",
+      "roundtrip": false
+    },
+    {
+      "id": "complex_01",
+      "category": "complex",
+      "input": "{2+3*imag({})}",
+      "display": "2 + 3*i",
+      "roundtrip": false
+    },
+    {
+      "id": "complex_02",
+      "category": "complex",
+      "input": "{2-3*imag({})}",
+      "display": "2 - 3*i",
+      "roundtrip": false
+    },
+    {
+      "id": "complex_03",
+      "category": "complex",
+      "input": "{-2+3*imag({})}",
+      "display": "-2 + 3*i",
+      "roundtrip": false
+    },
+    {
+      "id": "complex_04",
+      "category": "complex",
+      "input": "{-2-3*imag({})}",
+      "display": "-2 - 3*i",
+      "roundtrip": false
+    },
+    {
+      "id": "complex_05",
+      "category": "complex",
+      "input": "{imag({})}",
+      "display": "i",
+      "roundtrip": false
+    },
+    {
+      "id": "complex_06",
+      "category": "complex",
+      "input": "{-imag({})}",
+      "display": "-i",
+      "roundtrip": false
+    },
+    {
+      "id": "complex_07",
+      "category": "complex",
+      "input": "{1+imag({})}",
+      "display": "1 + i",
+      "roundtrip": false
+    },
+    {
+      "id": "complex_08",
+      "category": "complex",
+      "input": "{1-imag({})}",
+      "display": "1 - i",
+      "roundtrip": false
+    },
+    {
+      "id": "complex_09",
+      "category": "complex",
+      "input": "{(1+imag({}))+(2+3*imag({}))}",
+      "display": "1 + i + 2 + 3*i",
+      "roundtrip": false
+    },
+    {
+      "id": "complex_10",
+      "category": "complex",
+      "input": "{(1+imag({}))*(1-imag({}))}",
+      "display": "(1 + i)(1 - i)",
+      "roundtrip": false
+    },
+    {
+      "id": "complex_11",
+      "category": "complex",
+      "input": "{(2+3*imag({}))^2}",
+      "display": "(2 + 3*i)^2",
+      "roundtrip": false
+    },
+    {
+      "id": "complex_12",
+      "category": "complex",
+      "input": "{frac({1},{1+imag({})})}",
+      "display": "1/(1 + i)",
+      "roundtrip": false
+    },
+    {
+      "id": "complex_13",
+      "category": "complex",
+      "input": "{frac({1+imag({})},{1-imag({})})}",
+      "display": "(1 + i)/(1 - i)",
+      "roundtrip": false
+    },
+    {
+      "id": "complex_14",
+      "category": "complex",
+      "input": "{conj({1+imag({})})}",
+      "display": "conj(1 + i)",
+      "roundtrip": false
+    },
+    {
+      "id": "complex_15",
+      "category": "complex",
+      "input": "{real({1+imag({})})}",
+      "display": "re(1 + i)",
+      "roundtrip": false
+    },
+    {
+      "id": "complex_16",
+      "category": "complex",
+      "input": "{imag({2+3*imag({})})}",
+      "display": "im(2 + 3*i)",
+      "roundtrip": false
+    },
+    {
+      "id": "complex_17",
+      "category": "complex",
+      "input": "{2*imag({})}",
+      "display": "2*i",
+      "roundtrip": false
+    },
+    {
+      "id": "complex_18",
+      "category": "complex",
+      "input": "{frac({imag({})},{2})}",
+      "display": "i/2",
+      "roundtrip": false
+    },
+    {
+      "id": "complex_19",
+      "category": "complex",
+      "input": "{root2({-1})}",
+      "display": "sqrt(-1)",
+      "roundtrip": false
+    },
+    {
+      "id": "complex_20",
+      "category": "complex",
+      "input": "{(-1)^frac({1},{2})}",
+      "display": "(-1)^(1/2)",
+      "roundtrip": true
+    },
+    {
+      "id": "systems_01",
+      "category": "systems",
+      "input": "{system({=({x+y},{3})},{=({x-y},{1})})}",
+      "display": "system(x + y = 3, x - y = 1)",
+      "roundtrip": false
+    },
+    {
+      "id": "systems_02",
+      "category": "systems",
+      "input": "{system({=({2x+3y},{7})},{=({x-y},{1})})}",
+      "display": "system(2x + 3y = 7, x - y = 1)",
+      "roundtrip": false
+    },
+    {
+      "id": "systems_03",
+      "category": "systems",
+      "input": "{system({=({x+y+z},{6})},{=({x-y},{0})},{=({y-z},{0})})}",
+      "display": "system(x + y + z = 6, x - y = 0, y - z = 0)",
+      "roundtrip": false
+    },
+    {
+      "id": "systems_04",
+      "category": "systems",
+      "input": "{system({=({a*x+y},{1})},{=({x+a*y},{1})})}",
+      "display": "system(a*x + y = 1, x + a*y = 1)",
+      "roundtrip": false
+    },
+    {
+      "id": "systems_05",
+      "category": "systems",
+      "input": "{system({=({x^2+y^2},{5})},{=({x-y},{1})})}",
+      "display": "system(x^2 + y^2 = 5, x - y = 1)",
+      "roundtrip": false
+    },
+    {
+      "id": "systems_06",
+      "category": "systems",
+      "input": "{system({=({x+y},{2})},{=({2x+2y},{4})})}",
+      "display": "system(x + y = 2, 2x + 2y = 4)",
+      "roundtrip": false
+    },
+    {
+      "id": "systems_07",
+      "category": "systems",
+      "input": "{system({=({x+y},{1})},{=({x+y},{2})})}",
+      "display": "system(x + y = 1, x + y = 2)",
+      "roundtrip": false
+    },
+    {
+      "id": "systems_08",
+      "category": "systems",
+      "input": "{system({=({frac({1},{x})},{2})},{=({y},{3})})}",
+      "display": "system(1/x = 2, y = 3)",
+      "roundtrip": false
+    },
+    {
+      "id": "systems_09",
+      "category": "systems",
+      "input": "{system({=({x+y},{3})},{=({x-y},{1})},{=({2x+y},{5})})}",
+      "display": "system(x + y = 3, x - y = 1, 2x + y = 5)",
+      "roundtrip": false
+    },
+    {
+      "id": "systems_10",
+      "category": "systems",
+      "input": "{system({=({x+2y},{4})},{=({3x-y},{5})})}",
+      "display": "system(x + 2y = 4, 3x - y = 5)",
+      "roundtrip": false
+    },
+    {
+      "id": "calculus_01",
+      "category": "calculus",
+      "input": "{derivation_prime({x^2})}",
+      "display": "d(x^2)",
+      "roundtrip": false
+    },
+    {
+      "id": "calculus_02",
+      "category": "calculus",
+      "input": "{derivation_prime({x^2+1})}",
+      "display": "d(x^2 + 1)",
+      "roundtrip": false
+    },
+    {
+      "id": "calculus_03",
+      "category": "calculus",
+      "input": "{derivation2_prime({x^3})}",
+      "display": "d^2(x^3)",
+      "roundtrip": false
+    },
+    {
+      "id": "calculus_04",
+      "category": "calculus",
+      "input": "{derivation_diff({x},{x^2+1})}",
+      "display": "d/dx(x^2 + 1)",
+      "roundtrip": false
+    },
+    {
+      "id": "calculus_05",
+      "category": "calculus",
+      "input": "{lim({0},{x^2})}",
+      "display": "lim(x^2, ->0)",
+      "roundtrip": false
+    },
+    {
+      "id": "calculus_06",
+      "category": "calculus",
+      "input": "{lim({2},{x^2+1})}",
+      "display": "lim(x^2 + 1, ->2)",
+      "roundtrip": false
+    },
+    {
+      "id": "calculus_07",
+      "category": "calculus",
+      "input": "{lim_left({0},{frac({1},{x})})}",
+      "display": "lim(1/x, ->-0)",
+      "roundtrip": false
+    },
+    {
+      "id": "calculus_08",
+      "category": "calculus",
+      "input": "{lim_right({0},{frac({1},{x})})}",
+      "display": "lim(1/x, ->+0)",
+      "roundtrip": false
+    },
+    {
+      "id": "calculus_09",
+      "category": "calculus",
+      "input": "{integral({x^2})}",
+      "display": "integral(x^2)",
+      "roundtrip": false
+    },
+    {
+      "id": "calculus_10",
+      "category": "calculus",
+      "input": "{integral({x^2+1})}",
+      "display": "integral(x^2 + 1)",
+      "roundtrip": false
+    },
+    {
+      "id": "calculus_11",
+      "category": "calculus",
+      "input": "{integral_def({0},{1},{x^2})}",
+      "display": "integral(x^2, 0, 1)",
+      "roundtrip": false
+    },
+    {
+      "id": "calculus_12",
+      "category": "calculus",
+      "input": "{integral_def({0},{pi},{sin({x})})}",
+      "display": "integral(sin(x), 0, pi)",
+      "roundtrip": false
+    },
+    {
+      "id": "calculus_13",
+      "category": "calculus",
+      "input": "{integralrightdash({x^2},{0},{1})}",
+      "display": "evalbar(x^2, 0, 1)",
+      "roundtrip": false
+    },
+    {
+      "id": "calculus_14",
+      "category": "calculus",
+      "input": "{integralrightdash({x+1},{0},{2})}",
+      "display": "evalbar(x + 1, 0, 2)",
+      "roundtrip": false
+    },
+    {
+      "id": "calculus_15",
+      "category": "calculus",
+      "input": "{sigma_def({n},{1},{5},{n^2})}",
+      "display": "sum(n^2, n, 1, 5)",
+      "roundtrip": false
+    },
+    {
+      "id": "calculus_16",
+      "category": "calculus",
+      "input": "{sigma_def({k},{0},{inf},{frac({1},{k^2})})}",
+      "display": "sum(1/k^2, k, 0, inf)",
+      "roundtrip": false
+    },
+    {
+      "id": "calculus_17",
+      "category": "calculus",
+      "input": "{derivation_prime({sin({x})})}",
+      "display": "d(sin(x))",
+      "roundtrip": false
+    },
+    {
+      "id": "calculus_18",
+      "category": "calculus",
+      "input": "{derivation_prime({e^x})}",
+      "display": "d(e^x)",
+      "roundtrip": false
+    },
+    {
+      "id": "calculus_19",
+      "category": "calculus",
+      "input": "{derivation_prime({ln({x})})}",
+      "display": "d(ln(x))",
+      "roundtrip": false
+    },
+    {
+      "id": "calculus_20",
+      "category": "calculus",
+      "input": "{lim({inf},{frac({1},{x})})}",
+      "display": "lim(1/x, ->inf)",
+      "roundtrip": false
+    },
+    {
+      "id": "calculus_21",
+      "category": "calculus",
+      "input": "{integral_def({1},{2},{frac({1},{x})})}",
+      "display": "integral(1/x, 1, 2)",
+      "roundtrip": false
+    },
+    {
+      "id": "calculus_22",
+      "category": "calculus",
+      "input": "{derivation_diff({y},{x*y})}",
+      "display": "d/dy(x*y)",
+      "roundtrip": false
+    },
+    {
+      "id": "calculus_23",
+      "category": "calculus",
+      "input": "{derivation2_prime({x^4})}",
+      "display": "d^2(x^4)",
+      "roundtrip": false
+    },
+    {
+      "id": "calculus_24",
+      "category": "calculus",
+      "input": "{integral({frac({1},{x})})}",
+      "display": "integral(1/x)",
+      "roundtrip": false
+    },
+    {
+      "id": "calculus_25",
+      "category": "calculus",
+      "input": "{sigma_def({i},{1},{n},{i})}",
+      "display": "sum(i, i, 1, n)",
+      "roundtrip": false
+    },
+    {
+      "id": "matrices_01",
+      "category": "matrices",
+      "input": "{mat({mat_row({1},{2})},{mat_row({3},{4})})}",
+      "display": "mat({mat_row({1},{2})},{mat_row({3},{4})})",
+      "roundtrip": true
+    },
+    {
+      "id": "matrices_02",
+      "category": "matrices",
+      "input": "{mat({mat_row({1},{0})},{mat_row({0},{1})})}",
+      "display": "mat({mat_row({1},{0})},{mat_row({0},{1})})",
+      "roundtrip": true
+    },
+    {
+      "id": "matrices_03",
+      "category": "matrices",
+      "input": "{mat({mat_row({1},{2},{3})},{mat_row({4},{5},{6})})}",
+      "display": "mat({mat_row({1},{2},{3})},{mat_row({4},{5},{6})})",
+      "roundtrip": true
+    },
+    {
+      "id": "matrices_04",
+      "category": "matrices",
+      "input": "{mat({mat_row({a},{b})},{mat_row({c},{d})})}",
+      "display": "mat({mat_row({a},{b})},{mat_row({c},{d})})",
+      "roundtrip": true
+    },
+    {
+      "id": "matrices_05",
+      "category": "matrices",
+      "input": "{mat({mat_row({x+1},{y-1})},{mat_row({0},{2})})}",
+      "display": "mat({mat_row({x + 1},{y - 1})},{mat_row({0},{2})})",
+      "roundtrip": true
+    },
+    {
+      "id": "matrices_06",
+      "category": "matrices",
+      "input": "{mat({mat_row({-1},{2})},{mat_row({3},{4})})}",
+      "display": "mat({mat_row({-1},{2})},{mat_row({3},{4})})",
+      "roundtrip": true
+    },
+    {
+      "id": "matrices_07",
+      "category": "matrices",
+      "input": "{det({mat({mat_row({1},{2})},{mat_row({3},{4})})})}",
+      "display": "det(mat({mat_row({1},{2})},{mat_row({3},{4})}))",
+      "roundtrip": false
+    },
+    {
+      "id": "matrices_08",
+      "category": "matrices",
+      "input": "{det({mat({mat_row({a},{b})},{mat_row({c},{d})})})}",
+      "display": "det(mat({mat_row({a},{b})},{mat_row({c},{d})}))",
+      "roundtrip": false
+    },
+    {
+      "id": "matrices_09",
+      "category": "matrices",
+      "input": "{mat({mat_row({1},{2})},{mat_row({3},{4})})+mat({mat_row({5},{6})},{mat_row({7},{8})})}",
+      "display": "mat({mat_row({1},{2})},{mat_row({3},{4})}) + mat({mat_row({5},{6})},{mat_row({7},{8})})",
+      "roundtrip": true
+    },
+    {
+      "id": "matrices_10",
+      "category": "matrices",
+      "input": "{2*mat({mat_row({1},{2})},{mat_row({3},{4})})}",
+      "display": "2*mat({mat_row({1},{2})},{mat_row({3},{4})})",
+      "roundtrip": true
+    },
+    {
+      "id": "matrices_11",
+      "category": "matrices",
+      "input": "{-1*mat({mat_row({1},{2})},{mat_row({3},{4})})}",
+      "display": "-mat({mat_row({1},{2})},{mat_row({3},{4})})",
+      "roundtrip": true
+    },
+    {
+      "id": "matrices_12",
+      "category": "matrices",
+      "input": "{mat({mat_row({1},{2})},{mat_row({3},{4})})*mat({mat_row({5},{6})},{mat_row({7},{8})})}",
+      "display": "mat({mat_row({1},{2})},{mat_row({3},{4})})*mat({mat_row({5},{6})},{mat_row({7},{8})})",
+      "roundtrip": true
+    },
+    {
+      "id": "matrices_13",
+      "category": "matrices",
+      "input": "{mat({mat_row({1},{2})},{mat_row({3},{4})})^2}",
+      "display": "mat({mat_row({1},{2})},{mat_row({3},{4})})^2",
+      "roundtrip": true
+    },
+    {
+      "id": "matrices_14",
+      "category": "matrices",
+      "input": "{mat({mat_row({1},{0},{0})},{mat_row({0},{1},{0})},{mat_row({0},{0},{1})})}",
+      "display": "mat({mat_row({1},{0},{0})},{mat_row({0},{1},{0})},{mat_row({0},{0},{1})})",
+      "roundtrip": true
+    },
+    {
+      "id": "matrices_15",
+      "category": "matrices",
+      "input": "{mat({mat_row({frac({1},{2})},{0})},{mat_row({0},{frac({1},{3})})})}",
+      "display": "mat({mat_row({1/2},{0})},{mat_row({0},{1/3})})",
+      "roundtrip": true
+    },
+    {
+      "id": "matrices_16",
+      "category": "matrices",
+      "input": "{det({mat({mat_row({1},{2},{3})},{mat_row({4},{5},{6})},{mat_row({7},{8},{10})})})}",
+      "display": "det(mat({mat_row({1},{2},{3})},{mat_row({4},{5},{6})},{mat_row({7},{8},{10})}))",
+      "roundtrip": false
+    },
+    {
+      "id": "matrices_17",
+      "category": "matrices",
+      "input": "{mat({mat_row({root2({2})},{1})},{mat_row({0},{pi})})}",
+      "display": "mat({mat_row({sqrt(2)},{1})},{mat_row({0},{pi})})",
+      "roundtrip": false
+    },
+    {
+      "id": "matrices_18",
+      "category": "matrices",
+      "input": "{mat({mat_row({x},{y})},{mat_row({z},{w})})}",
+      "display": "mat({mat_row({x},{y})},{mat_row({z},{w})})",
+      "roundtrip": true
+    },
+    {
+      "id": "matrices_19",
+      "category": "matrices",
+      "input": "{mat({mat_row({1+imag({})},{0})},{mat_row({0},{1-imag({})})})}",
+      "display": "mat({mat_row({1 + i},{0})},{mat_row({0},{1 - i})})",
+      "roundtrip": false
+    },
+    {
+      "id": "matrices_20",
+      "category": "matrices",
+      "input": "{mat({mat_row({2},{0})},{mat_row({0},{3})})^-1}",
+      "display": "1/mat({mat_row({2},{0})},{mat_row({0},{3})})",
+      "roundtrip": true
+    },
+    {
+      "id": "ode_01",
+      "category": "ode",
+      "input": "{function({y},{0})}",
+      "display": "y(0)",
+      "roundtrip": false
+    },
+    {
+      "id": "ode_02",
+      "category": "ode",
+      "input": "{function({y},{x})}",
+      "display": "y(x)",
+      "roundtrip": false
+    },
+    {
+      "id": "ode_03",
+      "category": "ode",
+      "input": "{evaluate_expr({y},{1},{0})}",
+      "display": "y'(0)",
+      "roundtrip": false
+    },
+    {
+      "id": "ode_04",
+      "category": "ode",
+      "input": "{evaluate_expr({y},{2},{0})}",
+      "display": "y''(0)",
+      "roundtrip": false
+    },
+    {
+      "id": "ode_05",
+      "category": "ode",
+      "input": "{evaluate_expr({y},{3},{0})}",
+      "display": "y'''(0)",
+      "roundtrip": false
+    },
+    {
+      "id": "ode_06",
+      "category": "ode",
+      "input": "{evaluate_expr({y},{1},{1})}",
+      "display": "y'(1)",
+      "roundtrip": false
+    },
+    {
+      "id": "ode_07",
+      "category": "ode",
+      "input": "{evaluate_expr({z},{1},{0})}",
+      "display": "z'(0)",
+      "roundtrip": false
+    },
+    {
+      "id": "ode_08",
+      "category": "ode",
+      "input": "{evaluate_expr({y},{2},{1})}",
+      "display": "y''(1)",
+      "roundtrip": false
+    },
+    {
+      "id": "ode_09",
+      "category": "ode",
+      "input": "{evaluate_expr({f},{1},{a})}",
+      "display": "f'(a)",
+      "roundtrip": false
+    },
+    {
+      "id": "ode_10",
+      "category": "ode",
+      "input": "{evaluate_expr({y},{1},{x+1})}",
+      "display": "y'(x + 1)",
+      "roundtrip": false
+    },
+    {
+      "id": "ode_11",
+      "category": "ode",
+      "input": "{evaluate_expr({y},{1},{0})+evaluate_expr({y},{2},{0})}",
+      "display": "y'(0) + y''(0)",
+      "roundtrip": false
+    },
+    {
+      "id": "ode_12",
+      "category": "ode",
+      "input": "{function({y},{1})+function({y},{2})}",
+      "display": "y(1) + y(2)",
+      "roundtrip": false
+    },
+    {
+      "id": "ode_13",
+      "category": "ode",
+      "input": "{2*function({y},{0})}",
+      "display": "2*y(0)",
+      "roundtrip": false
+    },
+    {
+      "id": "ode_14",
+      "category": "ode",
+      "input": "{function({y},{0})*function({y},{1})}",
+      "display": "y(0)*y(1)",
+      "roundtrip": false
+    },
+    {
+      "id": "ode_15",
+      "category": "ode",
+      "input": "{evaluate_expr({y},{1},{0})^2}",
+      "display": "y'(0)^2",
+      "roundtrip": false
+    },
+    {
+      "id": "ode_16",
+      "category": "ode",
+      "input": "{system({=({evaluate_expr({y},{1},{x})},{y})},{=({y},{2})})}",
+      "display": "system(y'(x) = y, y = 2)",
+      "roundtrip": false
+    },
+    {
+      "id": "ode_17",
+      "category": "ode",
+      "input": "{evaluate_expr({g},{2},{0})}",
+      "display": "g''(0)",
+      "roundtrip": false
+    },
+    {
+      "id": "ode_18",
+      "category": "ode",
+      "input": "{evaluate_expr({y},{4},{0})}",
+      "display": "y''''(0)",
+      "roundtrip": false
+    },
+    {
+      "id": "ode_19",
+      "category": "ode",
+      "input": "{function({f},{2*x})}",
+      "display": "f(2x)",
+      "roundtrip": false
+    },
+    {
+      "id": "ode_20",
+      "category": "ode",
+      "input": "{derivation_prime({function({y},{x})})}",
+      "display": "d(y(x))",
+      "roundtrip": false
+    }
+  ]
+}

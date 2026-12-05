@@ -332,7 +332,7 @@ fn calculus_depth_and_node_count() {
 #[test]
 fn infinity_display_is_deterministic() {
     assert_eq!(Expr::infinity().to_string(), "inf");
-    assert_eq!(Expr::neg_infinity().to_string(), "-1*inf");
+    assert_eq!(Expr::neg_infinity().to_string(), "-inf");
 }
 
 #[test]

@@ -196,7 +196,7 @@ mod compact {
         assert_eq!(Expr::pow(Expr::add(vec![Expr::sym("x"), Expr::int(1)]), Expr::int(2)).depth(), 3);
     }
     #[test] fn display_is_deterministic() {
-        assert_eq!(Expr::add(vec![Expr::sym("x"), Expr::int(1)]).to_string(), "x+1");
+        assert_eq!(Expr::add(vec![Expr::sym("x"), Expr::int(1)]).to_string(), "x + 1");
         assert_eq!(Expr::rel(RelOp::Eq, Expr::sym("x"), Expr::int(1)).to_string(), "x = 1");
         assert_eq!(Expr::rat(3, 2).to_string(), "3/2");
     }

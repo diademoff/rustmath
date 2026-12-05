@@ -31,7 +31,7 @@ expression: stdout(&output)
       "method": "quadratic_formula",
       "steps": [
         {
-          "after": "6+x^2+-5*x = 0",
+          "after": "6 + x^2 - 5x = 0",
           "args": [
             {
               "int": "2"
@@ -40,7 +40,7 @@ expression: stdout(&output)
               "int": "3"
             }
           ],
-          "before": "6+x^2+-5*x = 0",
+          "before": "6 + x^2 - 5x = 0",
           "confidence": "proved",
           "index": 0,
           "obligation": {
@@ -81,13 +81,13 @@ expression: stdout(&output)
     "quad_factor_rational",
     "kernel_verify_answer"
   ],
-  "problem": "x^2+-1*5*x+6 = 0",
+  "problem": "x^2 - 5x + 6 = 0",
   "status": "solved",
   "steps": [
     {
-      "after": "(x+-3)*(x+-2) = 0",
+      "after": "(x - 3)(x - 2) = 0",
       "args": [],
-      "before": "6+x^2+-5*x = 0",
+      "before": "6 + x^2 - 5x = 0",
       "confidence": "proved",
       "index": 0,
       "obligation": {
@@ -97,7 +97,7 @@ expression: stdout(&output)
       "verify_ok": true
     },
     {
-      "after": "(x+-3)*(x+-2) = 0",
+      "after": "(x - 3)(x - 2) = 0",
       "args": [
         {
           "int": "2"
@@ -106,7 +106,7 @@ expression: stdout(&output)
           "int": "3"
         }
       ],
-      "before": "(x+-3)*(x+-2) = 0",
+      "before": "(x - 3)(x - 2) = 0",
       "confidence": "proved",
       "index": 1,
       "obligation": {

@@ -39,7 +39,7 @@ fn arithmetic_fraction_json() {
     assert_exit(&output, 0);
     let value = payload(&output);
     assert_eq!(value["status"], "solved");
-    assert_eq!(value["problem"], "2/3+5/6");
+    assert_eq!(value["problem"], "2/3 + 5/6");
     assert_eq!(value["answer"]["expr"]["rat"]["num"], "3");
     assert_eq!(value["answer"]["expr"]["rat"]["den"], "2");
     assert_eq!(value["verified"], true);

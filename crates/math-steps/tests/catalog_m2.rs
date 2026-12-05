@@ -32,7 +32,7 @@ fn polynomial_renders_in_both_locales() {
     for locale in [Locale::En, Locale::Ru] {
         let card = rendered("{(x+1)(x-1)}", locale);
         assert_eq!(card.method_id, MethodId::PolyStandard);
-        assert_eq!(card.answer, "-1+x^2");
+        assert_eq!(card.answer, "-1 + x^2");
         assert!(!card.method_label.is_empty());
         assert!(card.steps.iter().all(|step| !step.text.contains("ARG")));
     }
@@ -43,7 +43,7 @@ fn rational_expression_renders_in_both_locales() {
     for locale in [Locale::En, Locale::Ru] {
         let card = rendered("{frac({x^2-1},{x-1})}", locale);
         assert_eq!(card.method_id, MethodId::RationalStandard);
-        assert_eq!(card.answer, "1+x");
+        assert_eq!(card.answer, "1 + x");
     }
 }
 
@@ -114,9 +114,9 @@ fn parametric_quadratic_renders_all_six_branches() {
         assert!(en.answer.contains(text), "{}", en.answer);
     }
     for text in [
-        "-4*a*c+b^2 = 0",
-        "a != 0 and -4*a*c+b^2 < 0",
-        "a != 0 and -4*a*c+b^2 > 0",
+        "-4a*c + b^2 = 0",
+        "a != 0 and -4a*c + b^2 < 0",
+        "a != 0 and -4a*c + b^2 > 0",
     ] {
         assert!(en.answer.contains(text), "{}", en.answer);
     }
@@ -136,7 +136,7 @@ fn parametric_inequality_renders_three_branches() {
         "a < 0",
         "a > 0",
         "(-inf, +inf)",
-        "(-inf, -1*sqrt(a))",
+        "(-inf, -sqrt(a))",
         "∪",
     ] {
         assert!(en.answer.contains(text), "{}", en.answer);
@@ -178,10 +178,10 @@ fn numeric_3x3_system_renders_assignments() {
 #[test]
 fn underdetermined_system_labels_free_variable() {
     let input = "{system({=({x+y},{2})},{=({2x+2y},{4})})}";
-    assert_eq!(rendered(input, Locale::En).answer, "x = 2+-1*y (free: y)");
+    assert_eq!(rendered(input, Locale::En).answer, "x = 2 - y (free: y)");
     assert_eq!(
         rendered(input, Locale::Ru).answer,
-        "x = 2+-1*y (свободные: y)"
+        "x = 2 - y (свободные: y)"
     );
 }
 
@@ -201,7 +201,7 @@ fn parametric_system_renders_three_branches() {
     let input = "{system({=({a*x+y},{1})},{=({x+a*y},{1})})}";
     let en = rendered_with(input, &opts, Locale::En);
     assert_eq!(en.method_id, MethodId::SystemParametric);
-    for text in ["-1+a = 0", "1+a = 0", "x = 1+-1*y (free: y)"] {
+    for text in ["-1 + a = 0", "1 + a = 0", "x = 1 - y (free: y)"] {
         assert!(en.answer.contains(text), "{}", en.answer);
     }
     let ru = rendered_with(input, &opts, Locale::Ru);

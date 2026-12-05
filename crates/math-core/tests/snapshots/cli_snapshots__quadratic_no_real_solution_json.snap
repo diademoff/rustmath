@@ -17,13 +17,13 @@ expression: stdout(&output)
   "plan": [
     "quad_no_real_roots"
   ],
-  "problem": "x^2+1 = 0",
+  "problem": "x^2 + 1 = 0",
   "status": "solved",
   "steps": [
     {
-      "after": "1+x^2 = 0",
+      "after": "1 + x^2 = 0",
       "args": [],
-      "before": "1+x^2 = 0",
+      "before": "1 + x^2 = 0",
       "confidence": "proved",
       "index": 0,
       "obligation": {

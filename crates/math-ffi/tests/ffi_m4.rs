@@ -23,8 +23,8 @@ fn ffi_complex_arith_en_and_ru() {
     assert_ok(&en);
     assert_ok(&ru);
     assert_eq!(en.method_id, "complex_arith");
-    assert_eq!(en.answer, "4+6*i");
-    assert_eq!(ru.answer, "4+6*i");
+    assert_eq!(en.answer, "4 + 6*i");
+    assert_eq!(ru.answer, "4 + 6*i");
     assert_ne!(en.method_label, ru.method_label);
 }
 

@@ -24,19 +24,19 @@ fn display_parenthesizes_sums_in_products_and_complex_powers() {
         Expr::add(vec![Expr::sym("x"), Expr::int(-2)]),
         Expr::add(vec![Expr::sym("x"), Expr::int(4)]),
     ]);
-    assert_eq!(prod.to_string(), "(x+-2)*(x+4)");
+    assert_eq!(prod.to_string(), "(x - 2)(x + 4)");
 
     let recip_poly = Expr::pow(
         Expr::add(vec![Expr::pow(Expr::sym("x"), Expr::int(2)), Expr::int(-1)]),
         Expr::int(-1),
     );
-    assert_eq!(recip_poly.to_string(), "(x^2+-1)^-1");
+    assert_eq!(recip_poly.to_string(), "1/(x^2 - 1)");
 
     let exp_prod = Expr::pow(
         Expr::Const(math_core::MathConst::E),
         Expr::mul(vec![Expr::int(2), Expr::sym("x")]),
     );
-    assert_eq!(exp_prod.to_string(), "e^(2*x)");
+    assert_eq!(exp_prod.to_string(), "e^(2x)");
 
     let neg_base = Expr::pow(Expr::int(-2), Expr::sym("x"));
     assert_eq!(neg_base.to_string(), "(-2)^x");

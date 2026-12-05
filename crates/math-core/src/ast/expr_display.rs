@@ -2,7 +2,12 @@
 
 use core::fmt;
 
-use super::{Expr, FuncKind, LimitDir, MathConst};
+use super::{Expr, FuncKind, MathConst};
+
+mod calc;
+mod factors;
+mod m4;
+mod prec;
 
 impl fmt::Display for Expr {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -14,18 +19,18 @@ impl fmt::Display for Expr {
             Self::Const(MathConst::I) => f.write_str("i"),
             Self::Const(MathConst::Infinity) => f.write_str("inf"),
             Self::Symbol(name) => write!(f, "{name}"),
-            Self::Pow(base, exponent) => write_pow(f, base, exponent),
-            Self::Mul(items) => write_mul(f, items),
-            Self::Add(items) => write_sequence(f, items, "+"),
+            Self::Pow(base, exponent) => prec::write_pow(f, base, exponent),
+            Self::Mul(items) => prec::write_mul(f, items),
+            Self::Add(items) => prec::write_add(f, items),
             Self::Func(kind, args) => {
                 write!(f, "{}(", func_name(*kind))?;
-                write_sequence(f, args, ",")?;
+                prec::write_sequence(f, args, ",")?;
                 f.write_str(")")
             }
             Self::Rel(op, left, right) => write!(f, "{left} {} {right}", op.as_str()),
             Self::System(items) => {
                 f.write_str("system(")?;
-                write_sequence(f, items, ", ")?;
+                prec::write_sequence(f, items, ", ")?;
                 f.write_str(")")
             }
             Self::Deriv { .. }
@@ -35,84 +40,9 @@ impl fmt::Display for Expr {
             | Self::Sum { .. }
             | Self::Matrix(_)
             | Self::Det(_)
-            | Self::FuncCall { .. } => write_calculus(self, f),
+            | Self::FuncCall { .. } => calc::write_calculus(self, f),
             Self::Opaque(node) => write!(f, "{node}"),
         }
-    }
-}
-
-fn write_calculus(expr: &Expr, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-    match expr {
-        Expr::Deriv { body, var, order } => match (var, order) {
-            (Some(name), 1) => write!(f, "d/d{name}({body})"),
-            (Some(name), order) => write!(f, "d^{order}/d{name}^{order}({body})"),
-            (None, 1) => write!(f, "d({body})"),
-            (None, order) => write!(f, "d^{order}({body})"),
-        },
-        Expr::Limit {
-            body,
-            var,
-            point,
-            dir,
-        } => {
-            let arrow = match dir {
-                LimitDir::Both => "->",
-                LimitDir::Left => "->-",
-                LimitDir::Right => "->+",
-            };
-            match var {
-                Some(name) => write!(f, "lim({body}, {name}{arrow}{point})"),
-                None => write!(f, "lim({body}, {arrow}{point})"),
-            }
-        }
-        Expr::Integral { body, var, bounds } => match (var, bounds) {
-            (Some(name), Some((lower, upper))) => {
-                write!(f, "integral({body}, {name}, {lower}, {upper})")
-            }
-            (None, Some((lower, upper))) => write!(f, "integral({body}, {lower}, {upper})"),
-            (Some(name), None) => write!(f, "integral({body}, {name})"),
-            (None, None) => write!(f, "integral({body})"),
-        },
-        Expr::EvalBar {
-            body,
-            var,
-            lower,
-            upper,
-        } => match var {
-            Some(name) => write!(f, "evalbar({body}, {name}, {lower}, {upper})"),
-            None => write!(f, "evalbar({body}, {lower}, {upper})"),
-        },
-        _ => write_m4(expr, f),
-    }
-}
-
-fn write_m4(expr: &Expr, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-    match expr {
-        Expr::Sum {
-            body,
-            var,
-            lower,
-            upper,
-        } => write!(f, "sum({body}, {var}, {lower}, {upper})"),
-        Expr::Matrix(rows) => {
-            f.write_str("matrix(")?;
-            for (index, row) in rows.iter().enumerate() {
-                if index > 0 {
-                    f.write_str(",")?;
-                }
-                f.write_str("[")?;
-                write_sequence(f, row, ",")?;
-                f.write_str("]")?;
-            }
-            f.write_str(")")
-        }
-        Expr::Det(inner) => write!(f, "det({inner})"),
-        Expr::FuncCall { name, order, args } => {
-            write!(f, "{name}^{order}(")?;
-            write_sequence(f, args, ",")?;
-            f.write_str(")")
-        }
-        _ => Ok(()),
     }
 }
 
@@ -159,57 +89,44 @@ fn func_name(kind: FuncKind) -> &'static str {
     }
 }
 
-fn write_pow(f: &mut fmt::Formatter<'_>, base: &Expr, exponent: &Expr) -> fmt::Result {
-    if needs_pow_base_parens(base) {
-        write!(f, "({base})")?;
-    } else {
-        write!(f, "{base}")?;
-    }
-    f.write_str("^")?;
-    if needs_pow_exp_parens(exponent) {
-        write!(f, "({exponent})")
-    } else {
-        write!(f, "{exponent}")
-    }
-}
+#[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+mod tests {
+    use super::super::{Expr, FuncKind};
 
-fn write_mul(f: &mut fmt::Formatter<'_>, items: &[Expr]) -> fmt::Result {
-    for (index, item) in items.iter().enumerate() {
-        if index > 0 {
-            f.write_str("*")?;
-        }
-        if matches!(item, Expr::Add(_) | Expr::Rel(..)) {
-            write!(f, "({item})")?;
-        } else {
-            write!(f, "{item}")?;
-        }
+    #[test]
+    fn subtraction_is_canonical() {
+        let expr = Expr::add(vec![Expr::sym("x"), Expr::int(-3)]);
+        assert_eq!(expr.to_string(), "x - 3");
+        assert!(!expr.to_string().contains("+ -"));
     }
-    Ok(())
-}
 
-fn needs_pow_base_parens(expr: &Expr) -> bool {
-    match expr {
-        Expr::Add(_) | Expr::Mul(_) | Expr::Pow(_, _) | Expr::Rel(..) => true,
-        Expr::Int(value) => value.is_negative(),
-        Expr::Rat(value) => value.is_negative() || !value.is_integer(),
-        _ => false,
+    #[test]
+    fn product_juxtaposition() {
+        let expr = Expr::mul(vec![
+            Expr::add(vec![Expr::sym("x"), Expr::int(-3)]),
+            Expr::add(vec![Expr::sym("x"), Expr::int(-2)]),
+        ]);
+        assert_eq!(expr.to_string(), "(x - 3)(x - 2)");
     }
-}
 
-fn needs_pow_exp_parens(expr: &Expr) -> bool {
-    match expr {
-        Expr::Add(_) | Expr::Mul(_) | Expr::Pow(_, _) | Expr::Rel(..) => true,
-        Expr::Rat(value) => !value.is_integer(),
-        _ => false,
+    #[test]
+    fn numeric_coefficient_juxtaposes() {
+        let expr = Expr::mul(vec![
+            Expr::int(3),
+            Expr::add(vec![Expr::sym("x"), Expr::int(1)]),
+        ]);
+        assert_eq!(expr.to_string(), "3(x + 1)");
     }
-}
 
-fn write_sequence(f: &mut fmt::Formatter<'_>, items: &[Expr], separator: &str) -> fmt::Result {
-    for (index, item) in items.iter().enumerate() {
-        if index > 0 {
-            f.write_str(separator)?;
-        }
-        write!(f, "{item}")?;
+    #[test]
+    fn reciprocal_and_radical() {
+        let reciprocal = Expr::pow(Expr::add(vec![Expr::sym("x"), Expr::int(1)]), Expr::int(-1));
+        assert_eq!(reciprocal.to_string(), "1/(x + 1)");
+        let radical = Expr::func(
+            FuncKind::Sqrt,
+            vec![Expr::add(vec![Expr::sym("x"), Expr::int(1)])],
+        );
+        assert_eq!(radical.to_string(), "sqrt(x + 1)");
     }
-    Ok(())
 }

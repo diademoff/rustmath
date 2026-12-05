@@ -27,11 +27,11 @@ expression: stdout(&output)
     "divide_leading_coeff",
     "kernel_verify_answer"
   ],
-  "problem": "2*x+3 = 7",
+  "problem": "2x + 3 = 7",
   "status": "solved",
   "steps": [
     {
-      "after": "2*x = 4",
+      "after": "2x = 4",
       "args": [
         {
           "int": "3"
@@ -53,7 +53,7 @@ expression: stdout(&output)
           "symbol": "x"
         }
       ],
-      "before": "3+2*x = 7",
+      "before": "3 + 2x = 7",
       "confidence": "proved",
       "index": 0,
       "obligation": {
@@ -75,7 +75,7 @@ expression: stdout(&output)
           "symbol": "x"
         }
       ],
-      "before": "2*x = 4",
+      "before": "2x = 4",
       "confidence": "proved",
       "index": 1,
       "obligation": {
