@@ -1,12 +1,12 @@
 //! Problem classification, target inference and exact polynomial extraction.
 
 use crate::ast::{Expr, Opts, RelOp, SymbolId, Unsupported};
-use crate::poly::multivar::MultiPoly;
 
 use super::classify_helpers::{
-    classify_system, contains_abs, contains_exp, contains_log, contains_powers_logs,
-    contains_radical, expression_degree, inequality_degree, inequality_is_rational,
-    inequality_residual, is_rational, is_rational_equation, transcendental_kind,
+    check_relation, classify_parametric_equation, classify_parametric_inequality, classify_system,
+    contains_abs, contains_exp, contains_log, contains_powers_logs, contains_radical,
+    expression_degree, inequality_degree, inequality_is_rational, is_rational,
+    is_rational_equation, transcendental_kind,
 };
 use super::poly_extract::{self, degree_of};
 
@@ -218,76 +218,6 @@ fn classify_inequality_input(
         target_vars: vec![var.clone()],
         target: Some(var),
     })
-}
-
-fn classify_parametric_equation(
-    input: &Expr,
-    target: &SymbolId,
-) -> Result<Classification, Unsupported> {
-    let Some(residual) = poly_extract::equation_residual(input) else {
-        return Err(Unsupported::OutOfScope("parametric_form_not_supported"));
-    };
-    let Some(poly) = MultiPoly::from_expr(&residual)? else {
-        return Err(Unsupported::OutOfScope("parametric_form_not_supported"));
-    };
-    let degree = poly.degree_in(target);
-    if !(1..=2).contains(&degree) {
-        return Err(Unsupported::OutOfScope("parametric_form_not_supported"));
-    }
-    Ok(Classification {
-        problem: input.clone(),
-        kind: ProblemKind::ParametricEq {
-            var: target.clone(),
-        },
-        target_vars: vec![target.clone()],
-        target: Some(target.clone()),
-    })
-}
-
-fn classify_parametric_inequality(
-    input: &Expr,
-    target: &SymbolId,
-) -> Result<Classification, Unsupported> {
-    let residual = inequality_residual(input);
-    let Some(poly) = MultiPoly::from_expr(&residual)? else {
-        return Err(Unsupported::OutOfScope(
-            "parametric_ineq_form_not_supported",
-        ));
-    };
-    let coefficients = poly.coeffs_in(target);
-    let degree = coefficients.keys().next_back().copied().unwrap_or(0);
-    let supported = match degree {
-        1 => coefficients.get(&1).is_some_and(|value| !value.is_zero()),
-        2 => {
-            coefficients.get(&1).is_none_or(MultiPoly::is_zero)
-                && coefficients
-                    .get(&2)
-                    .and_then(MultiPoly::as_constant)
-                    .is_some_and(|value| !value.is_zero())
-        }
-        _ => false,
-    };
-    if !supported {
-        return Err(Unsupported::OutOfScope(
-            "parametric_ineq_form_not_supported",
-        ));
-    }
-    Ok(Classification {
-        problem: input.clone(),
-        kind: ProblemKind::ParametricIneq {
-            var: target.clone(),
-        },
-        target_vars: vec![target.clone()],
-        target: Some(target.clone()),
-    })
-}
-
-fn check_relation(input: &Expr) -> Result<(), Unsupported> {
-    match input {
-        Expr::Rel(_, _, _) => Ok(()),
-        Expr::System(_) => Err(Unsupported::OutOfScope("systems: M2")),
-        _ => Ok(()),
-    }
 }
 
 fn classify_equation(

@@ -3,18 +3,17 @@
 use core::cmp::Ordering;
 
 use crate::ast::{
-    Answer, BaseSet, Bound, Condition, Confidence, Constraint, Domain, Expr, FuncKind, Guard,
-    Interval, MAX_CONDITIONAL_BRANCHES, Obligation, RelOp, RuleId, Step, SymbolId, Unsupported,
+    Answer, Condition, Confidence, Constraint, Domain, Expr, Guard, MAX_CONDITIONAL_BRANCHES,
+    Obligation, RelOp, RuleId, Step, SymbolId, Unsupported,
 };
 use crate::canon::canon;
 use crate::canon::interval::canonical_guard;
-use crate::num::Rat;
 use crate::poly::multivar::MultiPoly;
 
+use super::ineq_param_quad::{all_reals, no_solution, quadratic_branches, ray};
 use super::kernels::{KernelOutcome, KernelStep};
-use super::poly_extract::num_error;
 
-struct Branch {
+pub(super) struct Branch {
     condition: Condition,
     answer: Answer,
     domain: Domain,
@@ -27,7 +26,7 @@ fn relation(expr: &Expr) -> Option<(RelOp, &Expr, &Expr)> {
     }
 }
 
-fn flip(op: RelOp) -> RelOp {
+pub(super) fn flip(op: RelOp) -> RelOp {
     match op {
         RelOp::Lt => RelOp::Gt,
         RelOp::Gt => RelOp::Lt,
@@ -48,91 +47,11 @@ fn holds(op: RelOp, sign: Ordering) -> bool {
     }
 }
 
-fn no_solution() -> Answer {
-    Answer::NoSolution {
-        base_set: BaseSet::Real,
-    }
-}
-
-fn all_reals(var: &SymbolId) -> Answer {
-    answer(var, vec![Interval::all_reals()])
-}
-
-fn answer(var: &SymbolId, intervals: Vec<Interval>) -> Answer {
-    Answer::IntervalSet {
-        var: var.clone(),
-        intervals,
-    }
-}
-
-fn point(var: &SymbolId, value: Expr) -> Answer {
-    answer(var, vec![Interval::point(value)])
-}
-
-fn rays(var: &SymbolId, value: Expr) -> Result<Answer, Unsupported> {
-    Ok(answer(
-        var,
-        vec![
-            Interval::new(Bound::neg_inf(), Bound::open(value.clone()))?,
-            Interval::new(Bound::open(value), Bound::pos_inf())?,
-        ],
-    ))
-}
-
-fn outside(var: &SymbolId, value: Expr, inside: bool) -> Result<Answer, Unsupported> {
-    let lower = Expr::mul(vec![Expr::int(-1), value.clone()]);
-    let (first, second) = if inside {
-        (Bound::open(lower), Bound::open(value))
-    } else {
-        (Bound::closed(lower), Bound::closed(value))
-    };
-    Ok(answer(
-        var,
-        vec![
-            Interval::new(Bound::neg_inf(), first)?,
-            Interval::new(second, Bound::pos_inf())?,
-        ],
-    ))
-}
-
-fn segment(var: &SymbolId, value: Expr, closed: bool) -> Result<Answer, Unsupported> {
-    let lower = Expr::mul(vec![Expr::int(-1), value.clone()]);
-    let (first, second) = if closed {
-        (Bound::closed(lower), Bound::closed(value))
-    } else {
-        (Bound::open(lower), Bound::open(value))
-    };
-    Ok(answer(var, vec![Interval::new(first, second)?]))
-}
-
-fn ray(var: &SymbolId, op: RelOp, value: Expr) -> Result<Answer, Unsupported> {
-    Ok(match op {
-        RelOp::Lt => answer(
-            var,
-            vec![Interval::new(Bound::neg_inf(), Bound::open(value))?],
-        ),
-        RelOp::Le => answer(
-            var,
-            vec![Interval::new(Bound::neg_inf(), Bound::closed(value))?],
-        ),
-        RelOp::Gt => answer(
-            var,
-            vec![Interval::new(Bound::open(value), Bound::pos_inf())?],
-        ),
-        RelOp::Ge => answer(
-            var,
-            vec![Interval::new(Bound::closed(value), Bound::pos_inf())?],
-        ),
-        RelOp::Neq => rays(var, value)?,
-        RelOp::Eq => point(var, value),
-    })
-}
-
-fn guard(op: RelOp, poly: &MultiPoly) -> Result<Guard, Unsupported> {
+pub(super) fn guard(op: RelOp, poly: &MultiPoly) -> Result<Guard, Unsupported> {
     canonical_guard(op, poly.to_expr(), Expr::int(0))
 }
 
-fn condition(guards: Vec<Guard>) -> Condition {
+pub(super) fn condition(guards: Vec<Guard>) -> Condition {
     Condition::from_guards(guards)
 }
 
@@ -154,97 +73,13 @@ fn domain_of(condition: &Condition) -> Domain {
     domain
 }
 
-fn branch(condition: Condition, answer: Answer) -> Branch {
+pub(super) fn branch(condition: Condition, answer: Answer) -> Branch {
     let domain = domain_of(&condition);
     Branch {
         condition,
         answer,
         domain,
     }
-}
-
-fn sqrt_expr(value: &MultiPoly) -> Expr {
-    Expr::func(FuncKind::Sqrt, vec![value.to_expr()])
-}
-
-fn quadratic_answer(
-    op: RelOp,
-    region: Ordering,
-    shift: &MultiPoly,
-    var: &SymbolId,
-) -> Result<Answer, Unsupported> {
-    let root = sqrt_expr(shift);
-    Ok(match region {
-        Ordering::Less => {
-            if matches!(op, RelOp::Gt | RelOp::Ge | RelOp::Neq) {
-                all_reals(var)
-            } else {
-                no_solution()
-            }
-        }
-        Ordering::Equal => match op {
-            RelOp::Gt | RelOp::Neq => rays(var, Expr::int(0))?,
-            RelOp::Ge => all_reals(var),
-            RelOp::Le => point(var, Expr::int(0)),
-            RelOp::Lt | RelOp::Eq => no_solution(),
-        },
-        Ordering::Greater => match op {
-            RelOp::Gt => outside(var, root, true)?,
-            RelOp::Ge => outside(var, root, false)?,
-            RelOp::Lt => segment(var, root, false)?,
-            RelOp::Le => segment(var, root, true)?,
-            RelOp::Neq => {
-                let lower = Expr::mul(vec![Expr::int(-1), root.clone()]);
-                answer(
-                    var,
-                    vec![
-                        Interval::new(Bound::neg_inf(), Bound::open(lower.clone()))?,
-                        Interval::new(Bound::open(lower), Bound::open(root.clone()))?,
-                        Interval::new(Bound::open(root), Bound::pos_inf())?,
-                    ],
-                )
-            }
-            RelOp::Eq => no_solution(),
-        },
-    })
-}
-
-fn quadratic_branches(
-    op: RelOp,
-    coefficient: &MultiPoly,
-    constant: &MultiPoly,
-    var: &SymbolId,
-) -> Result<Vec<Branch>, Unsupported> {
-    let Some(scale) = coefficient.as_constant() else {
-        return Ok(Vec::new());
-    };
-    if scale.is_zero() {
-        return Ok(Vec::new());
-    }
-    let (op, abs_scale, scaled_const) = if scale.is_negative() {
-        (flip(op), scale.neg_val(), constant.checked_neg()?)
-    } else {
-        (op, scale.clone(), constant.clone())
-    };
-    let inverse = Rat::one().checked_div(&abs_scale).map_err(num_error)?;
-    let shift = scaled_const.checked_neg()?.checked_scale(&inverse)?;
-    let negative = guard(RelOp::Lt, &shift)?;
-    let zero = guard(RelOp::Eq, &shift)?;
-    let positive = guard(RelOp::Gt, &shift)?;
-    Ok(vec![
-        branch(
-            condition(vec![negative]),
-            quadratic_answer(op, Ordering::Less, &shift, var)?,
-        ),
-        branch(
-            condition(vec![zero]),
-            quadratic_answer(op, Ordering::Equal, &shift, var)?,
-        ),
-        branch(
-            condition(vec![positive]),
-            quadratic_answer(op, Ordering::Greater, &shift, var)?,
-        ),
-    ])
 }
 
 fn ratio(numerator: &MultiPoly, denominator: &MultiPoly) -> Result<Expr, Unsupported> {
