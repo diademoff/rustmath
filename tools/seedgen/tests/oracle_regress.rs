@@ -65,6 +65,15 @@ fn alternative_cards_need_ru_en_parity() -> TestResult {
         },
     )?;
     assert_eq!(dropped_alt, Some(MismatchCode::StepParity));
+    let dropped_both_alts = verdict_full(
+        &good,
+        |_| {},
+        |v| {
+            v.ru_alts.pop();
+            v.en_alts.pop();
+        },
+    )?;
+    assert_eq!(dropped_both_alts, Some(MismatchCode::StepParity));
     let dropped_step = verdict_full(
         &good,
         |_| {},

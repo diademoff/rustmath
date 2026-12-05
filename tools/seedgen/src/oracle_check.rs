@@ -113,7 +113,7 @@ pub fn check_case(case: &BuiltCase, observed: &Observed<'_>) -> Result<(), Oracl
             )
         }
         Observed::Solved { solution, rendered } => {
-            check_rendered(rendered)?;
+            check_rendered(rendered, solution.alternatives.len())?;
             check_solution_leak(case, solution)?;
             check_answer(case, &solution.answer)?;
             solution
@@ -181,12 +181,12 @@ fn answer_label(answer: &Answer) -> &'static str {
     }
 }
 
-fn check_rendered(view: &RenderedView<'_>) -> Result<(), OracleMismatch> {
-    if view.ru_alts.len() != view.en_alts.len() {
+fn check_rendered(view: &RenderedView<'_>, expected_alts: usize) -> Result<(), OracleMismatch> {
+    if view.ru_alts.len() != expected_alts || view.en_alts.len() != expected_alts {
         return Err(mismatch(
             MismatchCode::StepParity,
             format!(
-                "ru {} alts vs en {}",
+                "expected {expected_alts} alts, got ru={} en={}",
                 view.ru_alts.len(),
                 view.en_alts.len()
             ),

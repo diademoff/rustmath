@@ -279,7 +279,10 @@ fn finalize_report(acc: AuditAcc, samples: usize, diversity_n: usize) -> Coverag
         && methods_missing.is_empty()
         && methods_stale_allowlist.is_empty()
         && acc.expected_method_violations.is_empty()
-        && (!full || (rules_unlisted_zero_hit.is_empty() && rules_stale_allowlist.is_empty()))
+        && (!full
+            || (rules_total > 0
+                && rules_unlisted_zero_hit.is_empty()
+                && rules_stale_allowlist.is_empty()))
         && acc.diversity_violations.is_empty()
         && latency_violations.is_empty();
     CoverageReport {
