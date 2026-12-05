@@ -1,0 +1,34 @@
+id: vector_ops_eval
+version: 1
+topic: matrices_vectors
+phase: vector_compute
+methods: [vector_ops]
+priority: 100
+# Exact dot products, cross products and norms are recomputed coordinate by
+# coordinate in the kernel; the YAML keeps the contract and test matrix.
+kernel: vector_ops_eval
+require: []
+domain_add: []
+obligation:
+  kind: matrix_check
+  matrix_kind: vector_dot
+explain_key: vector_ops_eval
+explain_args: []
+tests:
+  positive:
+    - input: "{mat({mat_row({1},{2},{3})})}"
+      expected_after: "{mat({mat_row({1},{2},{3})})}"
+    - input: "{mat({mat_row({3},{4})})}"
+      expected_after: "{mat({mat_row({3},{4})})}"
+  negative:
+    - input: "{1+2}"
+      reason: "scalar addition has no vector coordinates"
+    - input: "{det({mat({mat_row({1},{2})},{mat_row({3},{4})})})}"
+      reason: "a determinant is the determinant rule, not a vector operation"
+  domain_boundary:
+    - input: "{mat({mat_row({0},{0},{0})})}"
+      expected_applicable: true
+      reason: "the zero vector still has the exact norm zero"
+    - input: "{mat({mat_row({5})})}"
+      expected_applicable: true
+      reason: "a one-component vector reduces to its single coordinate"

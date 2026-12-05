@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use crate::ast::{Expr, InjectiveKind, MethodId, Obligation, Opts, PhaseId, SymbolId, Unsupported};
 use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
-use crate::rules::{CompiledRule, ObligationKind, Pattern};
+use crate::rules::{CompiledRule, ObligationKind, Pattern, m4_rule_obligation};
 
 use super::classifier::{Classification, ProblemKind};
 use super::plan_m2::m2_phases;
@@ -300,6 +300,13 @@ pub(crate) fn rule_obligation(
         ObligationKind::LimitCheck => Obligation::LimitCheck,
         ObligationKind::DefiniteIntegralCheck => Obligation::DefiniteIntegralCheck,
         ObligationKind::AreaCheck => Obligation::AreaCheck,
+        ObligationKind::ComplexIdentity
+        | ObligationKind::CombinatoricsCheck
+        | ObligationKind::MatrixCheck
+        | ObligationKind::SeriesCheck
+        | ObligationKind::ConicCheck
+        | ObligationKind::FunctionAnalysisCheck
+        | ObligationKind::OdeCheck => m4_rule_obligation(rule).unwrap_or(Obligation::ExprIdentity),
     }
 }
 

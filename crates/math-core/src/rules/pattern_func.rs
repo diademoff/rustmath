@@ -24,6 +24,13 @@ pub(super) fn lookup(name: &str) -> Option<(FuncKind, usize)> {
         "cosh" => (FuncKind::Cosh, 1),
         "tanh" => (FuncKind::Tanh, 1),
         "sign" => (FuncKind::Sign, 1),
+        "factorial" => (FuncKind::Factorial, 1),
+        "choose" => (FuncKind::Choose, 2),
+        "perm" => (FuncKind::Perm, 2),
+        "re" => (FuncKind::Re, 1),
+        "im" => (FuncKind::Im, 1),
+        "conj" => (FuncKind::Conj, 1),
+        "arg" => (FuncKind::Arg, 1),
         _ => return None,
     })
 }

@@ -1,0 +1,34 @@
+id: series_power_radius
+version: 1
+topic: series
+phase: series_find_radius
+methods: [series_radius]
+priority: 100
+# Radii and intervals of convergence are computed by the exact kernel with
+# endpoint checks; the YAML keeps the contract and co-located test matrix.
+kernel: series_power_radius
+require: []
+domain_add: []
+obligation:
+  kind: series_check
+  series_kind: power_radius_and_interval
+explain_key: series_power_radius
+explain_args: []
+tests:
+  positive:
+    - input: "{sigma_def({n},{0},{inf},{x^n})}"
+      expected_after: "{sigma_def({n},{0},{inf},{x^n})}"
+    - input: "{sigma_def({n},{0},{inf},{frac({x^n},{n})})}"
+      expected_after: "{sigma_def({n},{0},{inf},{frac({x^n},{n})})}"
+  negative:
+    - input: "{sigma_def({n},{1},{inf},{frac({1},{n^2})})}"
+      reason: "a constant-term series belongs to the convergence rule"
+    - input: "{sigma_def({i},{1},{5},{i})}"
+      reason: "a finite sum is the closed-form rule, not a radius"
+  domain_boundary:
+    - input: "{sigma_def({n},{0},{inf},{frac({x^n},{factorial({n})})})}"
+      expected_applicable: true
+      reason: "an infinite radius still carries endpoint checks"
+    - input: "{sigma_def({n},{1},{inf},{n*x^n})}"
+      expected_applicable: true
+      reason: "a unit radius still checks both finite endpoints"

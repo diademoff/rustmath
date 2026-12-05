@@ -38,19 +38,41 @@ pub const STAGE2_METHOD_ALLOWLIST: &[MethodId] = &[
 /// Verified against `math-core`: `canon(&problem)` in `engine/runner.rs` folds 22 M1/M2
 /// arithmetic, polynomial, quadratic, and powers/logs rewrite patterns before `run_rule_phase`,
 /// and `rational_together` in `CombineFractions` cancels GCDs before `rational_cancel_gcd` in
-/// `ReduceFractions` (`engine/kernels.rs`). Any unlisted zero-hit or newly hit entry fails CI.
+/// `ReduceFractions` (`engine/kernels.rs`). The 24 M4 kernel rules are contract-only until
+/// their solver engines land (M4-06..M4-10), mirroring `STAGE2_METHOD_ALLOWLIST`.
+/// Any unlisted zero-hit or newly hit entry fails CI.
 pub const RULE_ZERO_HIT_ALLOWLIST: &[&str] = &[
     "abs_nonnegative_arg",
     "add_fractions_common_denom",
     "add_int",
+    "comb_binomial_expand",
+    "comb_choose_perm_eval",
+    "comb_factorial_eval",
     "combine_linear_terms",
+    "complex_arith_eval",
+    "complex_polar_form",
+    "complex_poly_roots",
+    "conic_classify_canonical",
     "div_exact",
     "div_fractions",
     "exp_zero_or_one",
+    "func_analyze_properties",
     "log_exact_power",
     "log_product_to_sum",
+    "matrix_arith_eval",
+    "matrix_det_eval",
+    "matrix_eigen_eval",
+    "matrix_inverse_eval",
+    "matrix_rank_eval",
     "mul_fractions",
     "mul_int",
+    "ode_apply_ivp",
+    "ode_first_bernoulli",
+    "ode_first_exact",
+    "ode_first_homogeneous",
+    "ode_first_linear",
+    "ode_first_separable",
+    "ode_second_const_coeff",
     "poly_diff_squares",
     "poly_factor_common",
     "pow_int",
@@ -61,8 +83,12 @@ pub const RULE_ZERO_HIT_ALLOWLIST: &[&str] = &[
     "rational_cancel_gcd",
     "reduce_fraction",
     "root_nth_exact",
+    "series_convergence_test",
+    "series_power_radius",
     "sqrt_perfect_square",
     "sub_int",
+    "sum_finite_eval",
+    "vector_ops_eval",
 ];
 
 /// Per-tier latency summary in microseconds.

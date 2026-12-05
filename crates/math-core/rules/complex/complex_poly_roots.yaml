@@ -1,0 +1,38 @@
+id: complex_poly_roots
+version: 1
+topic: complex_numbers
+phase: complex_normalize
+methods: [complex_poly_roots]
+priority: 90
+# Quadratic and factorable higher-degree roots over the complex numbers are
+# produced by the exact kernel; the YAML keeps the contract and test matrix.
+kernel: complex_poly_roots
+require: []
+domain_add: []
+obligation:
+  kind: substitution
+explain_key: complex_poly_roots
+explain_args: []
+tests:
+  positive:
+    - input: "{x^2+1=0}"
+      target: "x"
+      expected_after: "{x^2+1=0}"
+    - input: "{x^2+2*x+5=0}"
+      target: "x"
+      expected_after: "{x^2+2*x+5=0}"
+  negative:
+    - input: "{x^2-5*x+6=0}"
+      target: "x"
+      reason: "rational roots stay in the real factoring plan"
+    - input: "{(1+imag({}))+(2+imag({}))}"
+      reason: "a rectangular expression has no roots to isolate"
+  domain_boundary:
+    - input: "{x^2+2*x+1=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "a double root is still a complete complex root set"
+    - input: "{x^3-1=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "a factorable cubic splits into linear complex factors"

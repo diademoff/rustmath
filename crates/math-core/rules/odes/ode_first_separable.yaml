@@ -1,0 +1,40 @@
+id: ode_first_separable
+version: 1
+topic: diff_equations
+phase: ode_solve_general
+methods: [ode_first_order]
+priority: 100
+# Separable first-order equations are integrated by the exact kernel with
+# singular and excluded-value bookkeeping; the YAML keeps the contract.
+kernel: ode_first_separable
+require: []
+domain_add: []
+obligation:
+  kind: ode_check
+  ode_form: explicit
+explain_key: ode_first_separable
+explain_args: []
+tests:
+  positive:
+    - input: "{derivation_diff({x},{y})=y}"
+      target: "x"
+      expected_after: "{derivation_diff({x},{y})=y}"
+    - input: "{derivation_diff({x},{y})=x*y}"
+      target: "x"
+      expected_after: "{derivation_diff({x},{y})=x*y}"
+  negative:
+    - input: "{derivation_diff({x},{y})+y=0}"
+      target: "x"
+      reason: "the linear standard form belongs to the linear rule"
+    - input: "{x^2-5*x+6=0}"
+      target: "x"
+      reason: "an algebraic equation has no derivative to separate"
+  domain_boundary:
+    - input: "{derivation_diff({x},{y})=1}"
+      target: "x"
+      expected_applicable: true
+      reason: "a constant slope still separates and integrates directly"
+    - input: "{derivation_diff({x},{y})=y^2}"
+      target: "x"
+      expected_applicable: true
+      reason: "a vanishing divisor adds a singular solution alongside"

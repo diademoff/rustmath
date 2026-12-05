@@ -1,0 +1,39 @@
+id: func_analyze_properties
+version: 1
+topic: function_properties
+phase: func_study_property
+methods: [function_analyze]
+priority: 100
+# Domain, intercepts, parity, asymptotes, critical and inflection points
+# with graph samples are computed by the kernel; the YAML keeps the contract.
+kernel: func_analyze_properties
+require: []
+domain_add: []
+obligation:
+  kind: function_analysis_check
+explain_key: func_analyze_properties
+explain_args: []
+tests:
+  positive:
+    - input: "{x^2-2*x+1}"
+      target: "x"
+      expected_after: "{x^2-2*x+1}"
+    - input: "{frac({1},{x})}"
+      target: "x"
+      expected_after: "{frac({1},{x})}"
+  negative:
+    - input: "{x^2-5*x+6=0}"
+      target: "x"
+      reason: "an equation belongs to the equation plans, not function study"
+    - input: "{x^2+y^2-1=0}"
+      target: "x"
+      reason: "an implicit conic belongs to the conic plan, not function study"
+  domain_boundary:
+    - input: "{frac({x^2-1},{x-1})}"
+      target: "x"
+      expected_applicable: true
+      reason: "a removable point still constrains the analysis domain"
+    - input: "{x^3}"
+      target: "x"
+      expected_applicable: true
+      reason: "an odd monomial still exercises parity and inflection checks"

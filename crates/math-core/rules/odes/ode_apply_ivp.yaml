@@ -1,0 +1,39 @@
+id: ode_apply_ivp
+version: 1
+topic: diff_equations
+phase: ode_apply_ivp
+methods: [ode_first_order, ode_second_order]
+priority: 100
+# Initial values are substituted into the general solution by the kernel to
+# fix the constants; the YAML keeps the contract and co-located test matrix.
+kernel: ode_apply_ivp
+require: []
+domain_add: []
+obligation:
+  kind: ode_check
+  ode_form: particular
+explain_key: ode_apply_ivp
+explain_args: []
+tests:
+  positive:
+    - input: "{derivation_diff({x},{y})=y}"
+      target: "x"
+      expected_after: "{derivation_diff({x},{y})=y}"
+    - input: "{nderivation_diff({x},{2},{y})+y=0}"
+      target: "x"
+      expected_after: "{nderivation_diff({x},{2},{y})+y=0}"
+  negative:
+    - input: "{x^2-5*x+6=0}"
+      target: "x"
+      reason: "an algebraic equation has no constants to fix"
+    - input: "{sigma_def({i},{1},{5},{i})}"
+      reason: "a finite sum has no initial value to apply"
+  domain_boundary:
+    - input: "{derivation_diff({x},{y})=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "the constant family still admits a pinned initial value"
+    - input: "{derivation_diff({x},{y})=y^2}"
+      target: "x"
+      expected_applicable: true
+      reason: "a singular solution may coexist with the particular one"

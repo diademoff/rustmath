@@ -1,0 +1,35 @@
+id: complex_polar_form
+version: 1
+topic: complex_numbers
+phase: complex_to_polar
+methods: [complex_polar]
+priority: 100
+# Modulus, principal argument, polar and exponential forms are computed by
+# the exact kernel; the YAML keeps the auditable contract and test matrix.
+kernel: complex_polar_form
+require: []
+domain_add: []
+obligation:
+  kind: complex_identity
+  check_polar: true
+explain_key: complex_polar_form
+explain_args: []
+tests:
+  positive:
+    - input: "{1+imag({})}"
+      expected_after: "{1+imag({})}"
+    - input: "{3-4*imag({})}"
+      expected_after: "{3-4*imag({})}"
+  negative:
+    - input: "{(1+imag({}))+(2+imag({}))}"
+      reason: "plain rectangular addition needs no polar certificate"
+    - input: "{x^2+1=0}"
+      target: "x"
+      reason: "root isolation belongs to the poly-roots rule"
+  domain_boundary:
+    - input: "{0+0*imag({})}"
+      expected_applicable: true
+      reason: "zero has modulus zero with an undefined principal argument"
+    - input: "{-1+0*imag({})}"
+      expected_applicable: true
+      reason: "the negative real axis maps to the principal argument pi"

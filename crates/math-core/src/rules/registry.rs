@@ -6,6 +6,7 @@ use std::sync::OnceLock;
 use crate::ast::{MethodId, PhaseId};
 
 use super::builtin_sources::BUILTIN_SOURCES;
+use super::m4_obligations::check_typed_obligation;
 use super::pattern::Pattern;
 use super::schema::{CompiledRule, ObligationKind, RuleSpec};
 use super::{KNOWN_KERNELS, RuleError};
@@ -260,6 +261,7 @@ fn check_obligation(spec: &RuleSpec, bound: &BTreeSet<String>) -> Result<(), Rul
             "apply_injective requires a known injective kind".to_string(),
         ));
     }
+    check_typed_obligation(spec)?;
     let sources = [&obligation.factor, &obligation.degree, &obligation.scale];
     for template in sources.into_iter().flatten() {
         check_names(&spec.id, text_metavars(template).iter(), bound)?;

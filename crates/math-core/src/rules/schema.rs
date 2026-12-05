@@ -70,6 +70,20 @@ pub enum ObligationKind {
     DefiniteIntegralCheck,
     /// Partition at zeros and sum sub-integral magnitudes.
     AreaCheck,
+    /// Complex identity with an optional polar certificate.
+    ComplexIdentity,
+    /// Exact combinatorics recomputation.
+    CombinatoricsCheck,
+    /// Matrix or vector exact recomputation.
+    MatrixCheck,
+    /// Series closed-form or convergence certificate.
+    SeriesCheck,
+    /// Conic invariant and extraction certificate.
+    ConicCheck,
+    /// Function analysis certificate.
+    FunctionAnalysisCheck,
+    /// ODE solution certificate.
+    OdeCheck,
 }
 
 /// Obligation section of a rule spec.
@@ -93,6 +107,18 @@ pub struct ObligationSpec {
     /// Injective rewrite name for [`ObligationKind::ApplyInjective`].
     #[serde(default)]
     pub injective: Option<String>,
+    /// Polar certificate flag for [`ObligationKind::ComplexIdentity`].
+    #[serde(default)]
+    pub check_polar: Option<bool>,
+    /// Certificate flavor for [`ObligationKind::MatrixCheck`].
+    #[serde(default)]
+    pub matrix_kind: Option<String>,
+    /// Certificate flavor for [`ObligationKind::SeriesCheck`].
+    #[serde(default)]
+    pub series_kind: Option<String>,
+    /// Solution form for [`ObligationKind::OdeCheck`].
+    #[serde(default)]
+    pub ode_form: Option<String>,
 }
 
 impl ObligationSpec {

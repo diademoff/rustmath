@@ -1,0 +1,40 @@
+id: ode_first_linear
+version: 1
+topic: diff_equations
+phase: ode_solve_general
+methods: [ode_first_order]
+priority: 90
+# Linear first-order equations are solved with the integrating factor by the
+# kernel; the YAML keeps the auditable contract and co-located test matrix.
+kernel: ode_first_linear
+require: []
+domain_add: []
+obligation:
+  kind: ode_check
+  ode_form: explicit
+explain_key: ode_first_linear
+explain_args: []
+tests:
+  positive:
+    - input: "{derivation_diff({x},{y})+y=0}"
+      target: "x"
+      expected_after: "{derivation_diff({x},{y})+y=0}"
+    - input: "{derivation_diff({x},{y})+2*x*y=x}"
+      target: "x"
+      expected_after: "{derivation_diff({x},{y})+2*x*y=x}"
+  negative:
+    - input: "{derivation_diff({x},{y})=y^2}"
+      target: "x"
+      reason: "a squared dependent variable belongs to the Bernoulli rule"
+    - input: "{x+y=0}"
+      target: "x"
+      reason: "an algebraic equation has no derivative to integrate"
+  domain_boundary:
+    - input: "{derivation_diff({x},{y})=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "a vanishing slope still yields the constant family"
+    - input: "{derivation_diff({x},{y})+frac({y},{x})=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "a pole in the coefficient adds an excluded value"

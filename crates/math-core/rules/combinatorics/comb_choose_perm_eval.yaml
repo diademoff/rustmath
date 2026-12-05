@@ -1,0 +1,33 @@
+id: comb_choose_perm_eval
+version: 1
+topic: combinatorics
+phase: comb_evaluate
+methods: [combinatorics_eval]
+priority: 90
+# Exact binomial coefficients and permutations are computed by the kernel
+# over the exact integer type; the YAML keeps the contract and test matrix.
+kernel: comb_choose_perm_eval
+require: []
+domain_add: []
+obligation:
+  kind: combinatorics_check
+explain_key: comb_choose_perm_eval
+explain_args: []
+tests:
+  positive:
+    - input: "{choose({5},{2})}"
+      expected_after: "{choose({5},{2})}"
+    - input: "{permutation({5},{2})}"
+      expected_after: "{permutation({5},{2})}"
+  negative:
+    - input: "{factorial({5})}"
+      reason: "a bare factorial is the factorial rule, not choose or perm"
+    - input: "{frac({5},{2})}"
+      reason: "a rational fraction is arithmetic, not a combinatorial count"
+  domain_boundary:
+    - input: "{choose({5},{0})}"
+      expected_applicable: true
+      reason: "choosing nothing is the unit boundary case"
+    - input: "{choose({5},{5})}"
+      expected_applicable: true
+      reason: "choosing everything is the unit boundary case"

@@ -1,0 +1,40 @@
+id: ode_second_const_coeff
+version: 1
+topic: diff_equations
+phase: ode_solve_general
+methods: [ode_second_order]
+priority: 100
+# Linear constant-coefficient second-order equations are solved by the exact
+# kernel through undetermined coefficients; the YAML keeps the contract.
+kernel: ode_second_const_coeff
+require: []
+domain_add: []
+obligation:
+  kind: ode_check
+  ode_form: explicit
+explain_key: ode_second_const_coeff
+explain_args: []
+tests:
+  positive:
+    - input: "{nderivation_diff({x},{2},{y})+y=0}"
+      target: "x"
+      expected_after: "{nderivation_diff({x},{2},{y})+y=0}"
+    - input: "{nderivation_diff({x},{2},{y})-3*derivation_diff({x},{y})+2*y=0}"
+      target: "x"
+      expected_after: "{nderivation_diff({x},{2},{y})-3*derivation_diff({x},{y})+2*y=0}"
+  negative:
+    - input: "{derivation_diff({x},{y})+y=0}"
+      target: "x"
+      reason: "a first-order equation belongs to the first-order rules"
+    - input: "{x*derivation_diff({x},{y})+y=0}"
+      target: "x"
+      reason: "a variable coefficient is out of scope for this milestone"
+  domain_boundary:
+    - input: "{nderivation_diff({x},{2},{y})=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "a vanishing characteristic still yields the linear family"
+    - input: "{nderivation_diff({x},{2},{y})+y=x}"
+      target: "x"
+      expected_applicable: true
+      reason: "a polynomial right-hand side still admits undetermined coefficients"

@@ -1,0 +1,40 @@
+id: ode_first_bernoulli
+version: 1
+topic: diff_equations
+phase: ode_solve_general
+methods: [ode_first_order]
+priority: 80
+# Bernoulli equations are linearized through the power substitution by the
+# kernel; the YAML keeps the auditable contract and co-located test matrix.
+kernel: ode_first_bernoulli
+require: []
+domain_add: []
+obligation:
+  kind: ode_check
+  ode_form: explicit
+explain_key: ode_first_bernoulli
+explain_args: []
+tests:
+  positive:
+    - input: "{derivation_diff({x},{y})+y=y^2}"
+      target: "x"
+      expected_after: "{derivation_diff({x},{y})+y=y^2}"
+    - input: "{derivation_diff({x},{y})=x*y^2}"
+      target: "x"
+      expected_after: "{derivation_diff({x},{y})=x*y^2}"
+  negative:
+    - input: "{derivation_diff({x},{y})+y=0}"
+      target: "x"
+      reason: "a linear equation needs no Bernoulli substitution"
+    - input: "{derivation_diff({x},{y})=x*y}"
+      target: "x"
+      reason: "a separable equation belongs to the separable rule"
+  domain_boundary:
+    - input: "{derivation_diff({x},{y})+y=y^3}"
+      target: "x"
+      expected_applicable: true
+      reason: "a higher Bernoulli power still linearizes exactly"
+    - input: "{derivation_diff({x},{y})=y^2}"
+      target: "x"
+      expected_applicable: true
+      reason: "a missing linear term still admits the substitution"

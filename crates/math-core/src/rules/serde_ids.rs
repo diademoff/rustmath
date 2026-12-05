@@ -28,6 +28,13 @@ pub(crate) fn de_topic<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Top
         "derivatives" => TopicId::Derivatives,
         "integrals" => TopicId::Integrals,
         "area_under_curve" => TopicId::AreaUnderCurve,
+        "complex_numbers" => TopicId::ComplexNumbers,
+        "combinatorics" => TopicId::Combinatorics,
+        "matrices_vectors" => TopicId::MatricesVectors,
+        "series" => TopicId::Series,
+        "conic_sections" => TopicId::ConicSections,
+        "function_properties" => TopicId::FunctionProperties,
+        "diff_equations" => TopicId::DiffEquations,
         other => return Err(de::Error::custom(format!("unknown topic {other:?}"))),
     };
     Ok(topic)
@@ -83,9 +90,35 @@ pub(crate) fn de_phase<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Pha
         "integrate_back_sub" => PhaseId::IntegrateBackSub,
         "integrate_eval_bounds" => PhaseId::IntegrateEvalBounds,
         "split_at_zeros" => PhaseId::SplitAtZeros,
-        other => return Err(de::Error::custom(format!("unknown phase {other:?}"))),
+        other => {
+            return de_m4_phase(other)
+                .ok_or_else(|| de::Error::custom(format!("unknown phase {other:?}")));
+        }
     };
     Ok(phase)
+}
+
+/// Resolves the M4 phase names added for complex, combinatorics, matrix,
+/// series, conic, function and ODE rules.
+fn de_m4_phase(text: &str) -> Option<PhaseId> {
+    Some(match text {
+        "complex_normalize" => PhaseId::ComplexNormalize,
+        "complex_to_polar" => PhaseId::ComplexToPolar,
+        "comb_evaluate" => PhaseId::CombEvaluate,
+        "binomial_expand" => PhaseId::BinomialExpand,
+        "matrix_reduce" => PhaseId::MatrixReduce,
+        "matrix_char_poly" => PhaseId::MatrixCharPoly,
+        "matrix_nullspace" => PhaseId::MatrixNullspace,
+        "vector_compute" => PhaseId::VectorCompute,
+        "sum_closed_form" => PhaseId::SumClosedForm,
+        "series_test_convergence" => PhaseId::SeriesTestConvergence,
+        "series_find_radius" => PhaseId::SeriesFindRadius,
+        "conic_complete_square" => PhaseId::ConicCompleteSquare,
+        "func_study_property" => PhaseId::FuncStudyProperty,
+        "ode_solve_general" => PhaseId::OdeSolveGeneral,
+        "ode_apply_ivp" => PhaseId::OdeApplyIvp,
+        _ => return None,
+    })
 }
 
 pub(crate) fn de_methods<'de, D: Deserializer<'de>>(

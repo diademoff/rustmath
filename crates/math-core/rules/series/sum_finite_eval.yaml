@@ -1,0 +1,34 @@
+id: sum_finite_eval
+version: 1
+topic: series
+phase: sum_closed_form
+methods: [sum_finite]
+priority: 100
+# Finite sums are evaluated directly or through closed forms by the exact
+# kernel; the YAML keeps the auditable contract and co-located test matrix.
+kernel: sum_finite_eval
+require: []
+domain_add: []
+obligation:
+  kind: series_check
+  series_kind: finite_direct
+explain_key: sum_finite_eval
+explain_args: []
+tests:
+  positive:
+    - input: "{sigma_def({i},{1},{5},{i})}"
+      expected_after: "{sigma_def({i},{1},{5},{i})}"
+    - input: "{sigma_def({i},{1},{4},{i^2})}"
+      expected_after: "{sigma_def({i},{1},{4},{i^2})}"
+  negative:
+    - input: "{1+2+3+4+5}"
+      reason: "an unfolded addition chain is arithmetic, not a sigma sum"
+    - input: "{sigma_def({n},{1},{inf},{frac({1},{n^2})})}"
+      reason: "an infinite series belongs to the convergence rule"
+  domain_boundary:
+    - input: "{sigma_def({i},{1},{1},{i})}"
+      expected_applicable: true
+      reason: "a single-term sum reduces to its only summand"
+    - input: "{sigma_def({i},{1},{200},{i})}"
+      expected_applicable: true
+      reason: "the direct-evaluation budget boundary still sums exactly"

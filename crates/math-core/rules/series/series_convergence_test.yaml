@@ -1,0 +1,34 @@
+id: series_convergence_test
+version: 1
+topic: series
+phase: series_test_convergence
+methods: [series_convergence]
+priority: 100
+# Convergence verdicts are established by the declared test battery in the
+# kernel; the YAML keeps the auditable contract and co-located test matrix.
+kernel: series_convergence_test
+require: []
+domain_add: []
+obligation:
+  kind: series_check
+  series_kind: convergence_test
+explain_key: series_convergence_test
+explain_args: []
+tests:
+  positive:
+    - input: "{sigma_def({n},{1},{inf},{frac({1},{n^2})})}"
+      expected_after: "{sigma_def({n},{1},{inf},{frac({1},{n^2})})}"
+    - input: "{sigma_def({n},{1},{inf},{frac({1},{n})})}"
+      expected_after: "{sigma_def({n},{1},{inf},{frac({1},{n})})}"
+  negative:
+    - input: "{sigma_def({i},{1},{5},{i})}"
+      reason: "a finite sum is the closed-form rule, not a convergence test"
+    - input: "{lim({inf},{frac({1},{n})})}"
+      reason: "a lone limit is the limit plan, not a series verdict"
+  domain_boundary:
+    - input: "{sigma_def({n},{1},{inf},{frac({(-1)^n},{n})})}"
+      expected_applicable: true
+      reason: "conditional convergence still yields a verdict"
+    - input: "{sigma_def({n},{1},{inf},{n})}"
+      expected_applicable: true
+      reason: "the nth-term divergence still yields a verdict"

@@ -1,0 +1,40 @@
+id: ode_first_homogeneous
+version: 1
+topic: diff_equations
+phase: ode_solve_general
+methods: [ode_first_order]
+priority: 70
+# Homogeneous equations are reduced through the ratio substitution by the
+# kernel; the YAML keeps the auditable contract and co-located test matrix.
+kernel: ode_first_homogeneous
+require: []
+domain_add: []
+obligation:
+  kind: ode_check
+  ode_form: explicit
+explain_key: ode_first_homogeneous
+explain_args: []
+tests:
+  positive:
+    - input: "{derivation_diff({x},{y})=frac({y},{x})}"
+      target: "x"
+      expected_after: "{derivation_diff({x},{y})=frac({y},{x})}"
+    - input: "{derivation_diff({x},{y})=frac({x+y},{x})}"
+      target: "x"
+      expected_after: "{derivation_diff({x},{y})=frac({x+y},{x})}"
+  negative:
+    - input: "{derivation_diff({x},{y})+y=0}"
+      target: "x"
+      reason: "a linear equation needs no ratio substitution"
+    - input: "{derivation_diff({x},{y})=x+y}"
+      target: "x"
+      reason: "a non-homogeneous slope is not scale invariant"
+  domain_boundary:
+    - input: "{derivation_diff({x},{y})=frac({x},{y})}"
+      target: "x"
+      expected_applicable: true
+      reason: "an inverted ratio still reduces through the substitution"
+    - input: "{derivation_diff({x},{y})=1+frac({y},{x})}"
+      target: "x"
+      expected_applicable: true
+      reason: "a shifted ratio still separates after substitution"

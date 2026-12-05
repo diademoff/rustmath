@@ -1,0 +1,39 @@
+id: conic_classify_canonical
+version: 1
+topic: conic_sections
+phase: conic_complete_square
+methods: [conic_classify]
+priority: 100
+# Invariant classification with completing the square and exact rotation is
+# computed by the kernel; the YAML keeps the contract and test matrix.
+kernel: conic_classify_canonical
+require: []
+domain_add: []
+obligation:
+  kind: conic_check
+explain_key: conic_classify_canonical
+explain_args: []
+tests:
+  positive:
+    - input: "{x^2+y^2-1=0}"
+      target: "x"
+      expected_after: "{x^2+y^2-1=0}"
+    - input: "{frac({x^2},{4})+frac({y^2},{9})-1=0}"
+      target: "x"
+      expected_after: "{frac({x^2},{4})+frac({y^2},{9})-1=0}"
+  negative:
+    - input: "{x^2+y=0}"
+      target: "x"
+      reason: "a lone quadratic in one variable is not a conic equation"
+    - input: "{x^2-5*x+6=0}"
+      target: "x"
+      reason: "a univariate polynomial belongs to the equation plans"
+  domain_boundary:
+    - input: "{x^2+y^2=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "a degenerate point is still a classified conic"
+    - input: "{x^2-y^2=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "degenerate lines are still a classified conic"

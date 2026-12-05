@@ -7,6 +7,7 @@
 use core::fmt;
 
 mod builtin_sources;
+pub(crate) mod m4_obligations;
 pub mod matcher;
 pub mod pattern;
 mod pattern_func;
@@ -16,6 +17,7 @@ pub mod schema;
 
 mod serde_ids;
 
+pub(crate) use m4_obligations::m4_rule_obligation;
 pub use matcher::{MAX_BINDINGS_PER_RULE, match_pattern};
 pub use pattern::Pattern;
 pub use predicates::{PredicateKind, eval_predicate, eval_require};
@@ -108,6 +110,15 @@ pub const KNOWN_KERNELS: &[&str] = &[
     "limit_direct", "limit_algebraic", "limit_lhopital", "limit_taylor",
     "integrate_table", "integrate_substitution", "integrate_by_parts", "integrate_partial_fractions",
     "integrate_definite", "integrate_improper", "eval_bar_solve", "area_split_zeros",
+    // M4 (one kernel per M4 rule; engines land in M4-06..M4-10)
+    "complex_arith_eval", "complex_polar_form", "complex_poly_roots",
+    "comb_factorial_eval", "comb_choose_perm_eval", "comb_binomial_expand",
+    "matrix_arith_eval", "matrix_det_eval", "matrix_inverse_eval", "matrix_rank_eval",
+    "matrix_eigen_eval", "vector_ops_eval",
+    "sum_finite_eval", "series_convergence_test", "series_power_radius",
+    "conic_classify_canonical", "func_analyze_properties",
+    "ode_first_separable", "ode_first_linear", "ode_first_bernoulli", "ode_first_homogeneous",
+    "ode_first_exact", "ode_second_const_coeff", "ode_apply_ivp",
 ];
 
 impl fmt::Display for RuleError {

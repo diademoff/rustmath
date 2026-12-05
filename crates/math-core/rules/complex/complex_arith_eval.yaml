@@ -1,0 +1,35 @@
+id: complex_arith_eval
+version: 1
+topic: complex_numbers
+phase: complex_normalize
+methods: [complex_arith]
+priority: 100
+# Rectangular complex arithmetic is computed by the exact kernel; the YAML
+# keeps the auditable contract, explanation key and co-located test matrix.
+kernel: complex_arith_eval
+require: []
+domain_add: []
+obligation:
+  kind: complex_identity
+  check_polar: false
+explain_key: complex_arith_eval
+explain_args: []
+tests:
+  positive:
+    - input: "{(1+imag({}))+(2+imag({}))}"
+      expected_after: "{(1+imag({}))+(2+imag({}))}"
+    - input: "{(2+imag({}))*(1-imag({}))}"
+      expected_after: "{(2+imag({}))*(1-imag({}))}"
+  negative:
+    - input: "{x^2+1=0}"
+      target: "x"
+      reason: "solving a polynomial is the poly-roots rule, not rectangular arithmetic"
+    - input: "{1+imag({})}"
+      reason: "a lone polar conversion belongs to the polar-form rule"
+  domain_boundary:
+    - input: "{(1+imag({}))-(1+imag({}))}"
+      expected_applicable: true
+      reason: "cancellation down to a real zero still evaluates exactly"
+    - input: "{frac({1},{imag({})})}"
+      expected_applicable: true
+      reason: "division by the imaginary unit reduces to a rectangular result"

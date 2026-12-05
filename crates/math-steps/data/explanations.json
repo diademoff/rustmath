@@ -1391,5 +1391,320 @@
       "default": "Solve the second-order ODE",
       "ru": "Решим дифференциальное уравнение второго порядка"
     }
+  },
+  "complex_arith_eval": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate the complex expression in rectangular form",
+      "ru": "Вычислим комплексное выражение в алгебраической форме"
+    }
+  },
+  "complex_polar_form": {
+    "arity": 0,
+    "templates": {
+      "default": "Write the complex number in polar form",
+      "ru": "Запишем комплексное число в тригонометрической форме"
+    }
+  },
+  "complex_poly_roots": {
+    "arity": 0,
+    "templates": {
+      "default": "Find the complex roots of the polynomial",
+      "ru": "Найдём комплексные корни многочлена"
+    }
+  },
+  "comb_factorial_eval": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate the factorial",
+      "ru": "Вычислим факториал"
+    }
+  },
+  "comb_choose_perm_eval": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate the binomial coefficient or permutation",
+      "ru": "Вычислим число сочетаний или размещений"
+    }
+  },
+  "comb_binomial_expand": {
+    "arity": 0,
+    "templates": {
+      "default": "Expand the binomial power",
+      "ru": "Разложим степень бинома"
+    }
+  },
+  "matrix_arith_eval": {
+    "arity": 0,
+    "templates": {
+      "default": "Add or multiply the matrices",
+      "ru": "Сложим или перемножим матрицы"
+    }
+  },
+  "matrix_det_eval": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate the matrix determinant",
+      "ru": "Вычислим определитель матрицы"
+    }
+  },
+  "matrix_inverse_eval": {
+    "arity": 0,
+    "templates": {
+      "default": "Invert the matrix",
+      "ru": "Обратим матрицу"
+    }
+  },
+  "matrix_rank_eval": {
+    "arity": 0,
+    "templates": {
+      "default": "Find the rank of the matrix",
+      "ru": "Найдём ранг матрицы"
+    }
+  },
+  "matrix_eigen_eval": {
+    "arity": 0,
+    "templates": {
+      "default": "Find the eigenvalues and eigenvectors",
+      "ru": "Найдём собственные значения и векторы"
+    }
+  },
+  "vector_ops_eval": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate the vector operation",
+      "ru": "Вычислим операцию над векторами"
+    }
+  },
+  "sum_finite_eval": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate the finite sum in closed form",
+      "ru": "Вычислим конечную сумму в замкнутом виде"
+    }
+  },
+  "series_convergence_test": {
+    "arity": 0,
+    "templates": {
+      "default": "Test the series for convergence",
+      "ru": "Исследуем ряд на сходимость"
+    }
+  },
+  "series_power_radius": {
+    "arity": 0,
+    "templates": {
+      "default": "Find the radius and interval of convergence",
+      "ru": "Найдём радиус и интервал сходимости"
+    }
+  },
+  "conic_classify_canonical": {
+    "arity": 0,
+    "templates": {
+      "default": "Classify the conic and complete the square",
+      "ru": "Классифицируем кривую второго порядка и выделим полный квадрат"
+    }
+  },
+  "func_analyze_properties": {
+    "arity": 0,
+    "templates": {
+      "default": "Analyze the domain, parity, asymptotes and extrema",
+      "ru": "Исследуем область определения, чётность, асимптоты и экстремумы"
+    }
+  },
+  "ode_first_separable": {
+    "arity": 0,
+    "templates": {
+      "default": "Separate the variables and integrate",
+      "ru": "Разделим переменные и проинтегрируем"
+    }
+  },
+  "ode_first_linear": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply the integrating factor",
+      "ru": "Применим интегрирующий множитель"
+    }
+  },
+  "ode_first_bernoulli": {
+    "arity": 0,
+    "templates": {
+      "default": "Linearize the Bernoulli equation",
+      "ru": "Линеаризуем уравнение Бернулли"
+    }
+  },
+  "ode_first_homogeneous": {
+    "arity": 0,
+    "templates": {
+      "default": "Substitute the ratio of the variables",
+      "ru": "Сделаем замену отношения переменных"
+    }
+  },
+  "ode_first_exact": {
+    "arity": 0,
+    "templates": {
+      "default": "Integrate the exact differential",
+      "ru": "Проинтегрируем полный дифференциал"
+    }
+  },
+  "ode_second_const_coeff": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the constant-coefficient equation",
+      "ru": "Решим уравнение с постоянными коэффициентами"
+    }
+  },
+  "ode_apply_ivp": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply the initial values to fix the constants",
+      "ru": "Подставим начальные условия и найдём постоянные"
+    }
+  },
+  "kernel_complex_normalize": {
+    "arity": 0,
+    "templates": {
+      "default": "Normalize the complex expression",
+      "ru": "Приведём комплексное выражение к нормальному виду"
+    }
+  },
+  "kernel_complex_to_polar": {
+    "arity": 0,
+    "templates": {
+      "default": "Convert to polar form",
+      "ru": "Перейдём к полярной форме"
+    }
+  },
+  "kernel_comb_evaluate": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate the combinatorial numbers",
+      "ru": "Вычислим комбинаторные числа"
+    }
+  },
+  "kernel_binomial_expand": {
+    "arity": 0,
+    "templates": {
+      "default": "Expand the binomial",
+      "ru": "Разложим бином"
+    }
+  },
+  "kernel_matrix_reduce": {
+    "arity": 0,
+    "templates": {
+      "default": "Reduce the matrix",
+      "ru": "Преобразуем матрицу"
+    }
+  },
+  "kernel_matrix_char_poly": {
+    "arity": 0,
+    "templates": {
+      "default": "Build the characteristic polynomial",
+      "ru": "Составим характеристический многочлен"
+    }
+  },
+  "kernel_matrix_nullspace": {
+    "arity": 0,
+    "templates": {
+      "default": "Study the nullspace",
+      "ru": "Исследуем ядро матрицы"
+    }
+  },
+  "kernel_vector_compute": {
+    "arity": 0,
+    "templates": {
+      "default": "Compute the vector operation",
+      "ru": "Вычислим операцию над векторами"
+    }
+  },
+  "kernel_sum_closed_form": {
+    "arity": 0,
+    "templates": {
+      "default": "Sum in closed form",
+      "ru": "Просуммируем в замкнутом виде"
+    }
+  },
+  "kernel_series_test_convergence": {
+    "arity": 0,
+    "templates": {
+      "default": "Test the series for convergence",
+      "ru": "Исследуем ряд на сходимость"
+    }
+  },
+  "kernel_series_find_radius": {
+    "arity": 0,
+    "templates": {
+      "default": "Find the radius of convergence",
+      "ru": "Найдём радиус сходимости"
+    }
+  },
+  "kernel_conic_complete_square": {
+    "arity": 0,
+    "templates": {
+      "default": "Complete the square",
+      "ru": "Выделим полный квадрат"
+    }
+  },
+  "kernel_func_study_property": {
+    "arity": 0,
+    "templates": {
+      "default": "Study the function property",
+      "ru": "Исследуем свойство функции"
+    }
+  },
+  "kernel_ode_solve_general": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the general equation",
+      "ru": "Решим уравнение в общем виде"
+    }
+  },
+  "kernel_ode_apply_ivp": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply the initial-value conditions",
+      "ru": "Применим начальные условия"
+    }
+  },
+  "answer_complex": {
+    "arity": 0,
+    "templates": {
+      "default": "Complex form",
+      "ru": "Комплексная форма"
+    }
+  },
+  "answer_series": {
+    "arity": 0,
+    "templates": {
+      "default": "Series result",
+      "ru": "Результат анализа ряда"
+    }
+  },
+  "answer_eigen": {
+    "arity": 0,
+    "templates": {
+      "default": "Eigenvalues and eigenvectors",
+      "ru": "Собственные значения и векторы"
+    }
+  },
+  "answer_conic": {
+    "arity": 0,
+    "templates": {
+      "default": "Conic section",
+      "ru": "Кривая второго порядка"
+    }
+  },
+  "answer_function_analysis": {
+    "arity": 0,
+    "templates": {
+      "default": "Function analysis",
+      "ru": "Исследование функции"
+    }
+  },
+  "answer_ode": {
+    "arity": 0,
+    "templates": {
+      "default": "Differential equation solution",
+      "ru": "Решение дифференциального уравнения"
+    }
   }
 }

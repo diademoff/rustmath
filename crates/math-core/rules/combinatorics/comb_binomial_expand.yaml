@@ -1,0 +1,39 @@
+id: comb_binomial_expand
+version: 1
+topic: combinatorics
+phase: binomial_expand
+methods: [binomial_expansion]
+priority: 100
+# Binomial expansions within the exponent budget are computed by the exact
+# kernel; the YAML keeps the auditable contract and co-located test matrix.
+kernel: comb_binomial_expand
+require: []
+domain_add: []
+obligation:
+  kind: combinatorics_check
+explain_key: comb_binomial_expand
+explain_args: []
+tests:
+  positive:
+    - input: "{(x+1)^2}"
+      target: "x"
+      expected_after: "{(x+1)^2}"
+    - input: "{(x+y)^3}"
+      target: "x"
+      expected_after: "{(x+y)^3}"
+  negative:
+    - input: "{x^2+2*x+1}"
+      target: "x"
+      reason: "an already expanded polynomial needs no binomial expansion"
+    - input: "{x^2}"
+      target: "x"
+      reason: "a lone power has no binomial sum to expand"
+  domain_boundary:
+    - input: "{(x+1)^1}"
+      target: "x"
+      expected_applicable: true
+      reason: "the unit exponent is the trivial expansion boundary"
+    - input: "{(x+y)^16}"
+      target: "x"
+      expected_applicable: true
+      reason: "the exponent budget boundary still expands exactly"

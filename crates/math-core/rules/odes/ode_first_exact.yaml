@@ -1,0 +1,40 @@
+id: ode_first_exact
+version: 1
+topic: diff_equations
+phase: ode_solve_general
+methods: [ode_first_order]
+priority: 60
+# Exact equations are integrated into an implicit potential by the kernel
+# with a nonzero divisor guard; the YAML keeps the contract and matrix.
+kernel: ode_first_exact
+require: []
+domain_add: []
+obligation:
+  kind: ode_check
+  ode_form: implicit
+explain_key: ode_first_exact
+explain_args: []
+tests:
+  positive:
+    - input: "{2*x*y+x^2*derivation_diff({x},{y})=0}"
+      target: "x"
+      expected_after: "{2*x*y+x^2*derivation_diff({x},{y})=0}"
+    - input: "{y+x*derivation_diff({x},{y})=0}"
+      target: "x"
+      expected_after: "{y+x*derivation_diff({x},{y})=0}"
+  negative:
+    - input: "{derivation_diff({x},{y})=x*y}"
+      target: "x"
+      reason: "a separated slope belongs to the separable rule"
+    - input: "{derivation_diff({x},{y})+y=0}"
+      target: "x"
+      reason: "a linear equation belongs to the integrating-factor rule"
+  domain_boundary:
+    - input: "{2*x+2*y*derivation_diff({x},{y})=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "a circular potential still integrates term by term"
+    - input: "{y^2+2*x*y*derivation_diff({x},{y})=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "a vanishing divisor guard still admits the implicit form"

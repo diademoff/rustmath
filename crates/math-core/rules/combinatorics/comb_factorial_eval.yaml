@@ -1,0 +1,33 @@
+id: comb_factorial_eval
+version: 1
+topic: combinatorics
+phase: comb_evaluate
+methods: [combinatorics_eval]
+priority: 100
+# Exact factorial values within the budget are computed by the kernel over
+# the exact integer type; the YAML keeps the contract and test matrix.
+kernel: comb_factorial_eval
+require: []
+domain_add: []
+obligation:
+  kind: combinatorics_check
+explain_key: comb_factorial_eval
+explain_args: []
+tests:
+  positive:
+    - input: "{factorial({5})}"
+      expected_after: "{factorial({5})}"
+    - input: "{factorial({0})}"
+      expected_after: "{factorial({0})}"
+  negative:
+    - input: "{choose({5},{2})}"
+      reason: "a binomial coefficient is the choose rule, not a factorial"
+    - input: "{5^2}"
+      reason: "a power is arithmetic, not a combinatorial evaluation"
+  domain_boundary:
+    - input: "{factorial({1})}"
+      expected_applicable: true
+      reason: "the unit factorial is the multiplicative identity"
+    - input: "{factorial({500})}"
+      expected_applicable: true
+      reason: "the budget boundary input stays exact and bounded"
