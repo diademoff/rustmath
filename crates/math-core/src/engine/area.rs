@@ -282,7 +282,7 @@ pub(crate) fn step(
     let (primitive, _) = integrate::find_antiderivative(body, &var)?;
     let (start, end) = ordered(lower, upper);
     let mut points = vec![start.clone()];
-    points.extend(zeros);
+    points.extend(zeros.clone());
     points.push(end.clone());
     let mut total = Vec::new();
     for window in points.windows(2) {
@@ -292,11 +292,16 @@ pub(crate) fn step(
         total.push(magnitude);
     }
     let value = canon(&Expr::add(total))?;
+    let mut args = vec![primitive];
+    for split in &zeros {
+        super::steps_m3::push_unique(&mut args, split.clone(), &value);
+    }
+    args.push(super::steps_m3_integral::split_marker(points.len()));
     Ok(Some(outcome(
         value.clone(),
         Obligation::AreaCheck,
         Some(crate::ast::Answer::Expr(value)),
-        vec![primitive],
+        args,
     )))
 }
 

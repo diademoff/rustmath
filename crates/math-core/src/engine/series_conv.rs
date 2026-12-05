@@ -292,6 +292,9 @@ pub(crate) fn kernel(problem: &Expr, current: &Expr) -> Result<Option<KernelOutc
     if let Some(reference) = &found.comparison {
         args.push(reference.clone());
     }
+    for shape in super::steps_m4_series::series_shapes(body, var, found.comparison.as_ref()) {
+        super::steps_m4::push_unique(&mut args, shape, node);
+    }
     let answer = SeriesConvergence {
         verdict: found.verdict,
         test: found.test,

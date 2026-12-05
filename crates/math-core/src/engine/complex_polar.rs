@@ -147,15 +147,19 @@ pub(crate) fn polar_kernel(
     ]);
     let form = ComplexForm {
         rectangular: rect.clone(),
-        modulus,
-        argument,
+        modulus: modulus.clone(),
+        argument: argument.clone(),
         polar,
         exponential,
     };
+    let mut args = Vec::new();
+    for shape in super::steps_m4_alg::polar_shapes(&form) {
+        super::steps_m4::push_unique(&mut args, shape, &rect);
+    }
     Ok(Some(outcome(
         rect,
         Obligation::ComplexIdentity { check_polar: true },
         Some(Answer::Complex(form)),
-        Vec::new(),
+        args,
     )))
 }

@@ -33,11 +33,15 @@ pub(crate) fn eval_bar_step(
         return Ok(None);
     }
     let value = antiderivative_difference(body, &var, lower, upper)?;
+    let mut args = Vec::new();
+    if let Some(bar) = super::steps_m3_integral::ftc_bar(body, &var, lower, upper) {
+        super::steps_m3::push_unique(&mut args, bar, &value);
+    }
     Ok(Some(outcome(
         value.clone(),
         Obligation::DefiniteIntegralCheck,
         Some(Answer::Expr(value)),
-        Vec::new(),
+        args,
     )))
 }
 
@@ -126,11 +130,15 @@ pub(crate) fn proper_step(
     }
     let (primitive, _) = integrate::find_antiderivative(&body, &var)?;
     let value = antiderivative_difference(&primitive, &var, &lower, &upper)?;
+    let mut args = vec![primitive.clone()];
+    if let Some(bar) = super::steps_m3_integral::ftc_bar(&primitive, &var, &lower, &upper) {
+        super::steps_m3::push_unique(&mut args, bar, &value);
+    }
     Ok(Some(outcome(
         value.clone(),
         Obligation::DefiniteIntegralCheck,
         Some(Answer::Expr(value)),
-        vec![primitive],
+        args,
     )))
 }
 
@@ -161,7 +169,11 @@ pub(crate) fn improper_step(
     let (Some(high), Some(low)) = (high, low) else {
         return Ok(None);
     };
-    Ok(Some(combine(current, high, low, primitive)?))
+    let mut outcome = combine(current, high, low, primitive.clone())?;
+    if let Some(bar) = super::steps_m3_integral::ftc_bar(&primitive, &var, &lower, &upper) {
+        super::steps_m3::push_unique(&mut outcome.step.args, bar, &outcome.step.after);
+    }
+    Ok(Some(outcome))
 }
 
 fn parts(node: &Expr, target: Option<&SymbolId>) -> Option<(Expr, SymbolId, Expr, Expr)> {

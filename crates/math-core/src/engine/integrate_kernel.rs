@@ -25,12 +25,13 @@ pub(crate) fn step(
     match integrate::solve(method, body, &var, 0)? {
         Some((antiderivative, _)) => {
             let antiderivative = crate::canon::canon(&drop_positive_abs(&antiderivative, &var))?;
-            let answer = integrate::antiderivative_answer(antiderivative.clone(), var);
+            let answer = integrate::antiderivative_answer(antiderivative.clone(), var.clone());
+            let args = super::steps_m3_integral::method_shapes(method, body, &var);
             Ok(Some(outcome(
                 antiderivative,
                 Obligation::AntiderivativeCheck,
                 Some(answer),
-                Vec::new(),
+                args,
             )))
         }
         None => Err(Unsupported::OutOfScope("non_elementary_integral")),

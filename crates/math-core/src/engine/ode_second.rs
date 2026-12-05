@@ -45,6 +45,25 @@ pub(super) fn coefficients(
     })
 }
 
+/// Characteristic equation `a r^2 + b r + c = 0` intermediate.
+pub(super) fn characteristic_shape(problem: &OdeProblem) -> Option<Expr> {
+    let coeffs = coefficients(&problem.equation, &problem.dependent, &problem.independent)?;
+    let var = Expr::Symbol(SymbolId::new("r"));
+    let equation = Expr::rel(
+        RelOp::Eq,
+        Expr::add(vec![
+            Expr::mul(vec![
+                ode::number(&coeffs.a),
+                Expr::pow(var.clone(), Expr::int(2)),
+            ]),
+            Expr::mul(vec![ode::number(&coeffs.b), var.clone()]),
+            ode::number(&coeffs.c),
+        ]),
+        Expr::int(0),
+    );
+    Some(equation)
+}
+
 pub(super) fn solve(problem: &OdeProblem) -> Result<Option<OdeSolution>, Unsupported> {
     let Some(coeffs) = coefficients(&problem.equation, &problem.dependent, &problem.independent)
     else {

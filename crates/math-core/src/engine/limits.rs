@@ -35,10 +35,11 @@ pub(crate) fn solve(
         "limit_taylor" => taylor_method(&data)?,
         _ => return Ok(None),
     };
-    Ok(value.map(|v| outcome(current, v)))
+    Ok(value.map(|v| outcome(current, name, &data, v)))
 }
 
-fn outcome(current: &Expr, value: LimitValue) -> KernelOutcome {
+fn outcome(current: &Expr, name: &str, data: &LimitData, value: LimitValue) -> KernelOutcome {
+    let args = super::steps_m3_calc::limit_shapes(name, &data.body, &data.var, &data.point);
     let (after, answer) = match value {
         LimitValue::Finite(value) => (value.clone(), Answer::Expr(value)),
         LimitValue::PosInfinity => (
@@ -64,7 +65,7 @@ fn outcome(current: &Expr, value: LimitValue) -> KernelOutcome {
         step: KernelStep {
             after,
             obligation: Obligation::LimitCheck,
-            args: Vec::new(),
+            args,
         },
         answer: Some(answer),
         guards: Vec::new(),

@@ -207,13 +207,17 @@ pub(crate) fn det_kernel(
 ) -> Result<Option<KernelOutcome>, Unsupported> {
     let matrix = det_operand(problem, current)?;
     let after = canon(&matrix_ops::determinant(&matrix)?)?;
+    let mut args = vec![matrix_expr(&matrix)?];
+    if let Some(expansion) = super::steps_m4_alg::cofactor_expansion(&matrix) {
+        super::steps_m4::push_unique(&mut args, expansion, &after);
+    }
     Ok(Some(outcome(
         after.clone(),
         Obligation::MatrixCheck {
             kind: MatrixCheckKind::Determinant,
         },
         Some(Answer::Expr(after)),
-        vec![matrix_expr(&matrix)?],
+        args,
     )))
 }
 
@@ -226,13 +230,17 @@ pub(crate) fn inverse_kernel(
     let inverse = matrix_ops::inverse(&matrix)?;
     let before = matrix_expr(&matrix)?;
     let after = matrix_expr(&inverse)?;
+    let mut args = vec![before, after.clone()];
+    if let Some(det) = super::steps_m4_alg::determinant_scalar(&matrix) {
+        super::steps_m4::push_unique(&mut args, det, &after);
+    }
     Ok(Some(outcome(
         after.clone(),
         Obligation::MatrixCheck {
             kind: MatrixCheckKind::Inverse,
         },
         Some(Answer::Expr(after.clone())),
-        vec![before, after],
+        args,
     )))
 }
 
@@ -244,13 +252,19 @@ pub(crate) fn rank_kernel(
     let matrix = operand(problem, current)?;
     let rank = matrix_ops::rank(&matrix)?;
     let after = Expr::int(rank as i64);
+    let mut args = vec![matrix_expr(&matrix)?];
+    if let Some(reduced) = super::steps_m4_alg::rref_matrix(&matrix)
+        && let Some(evidence) = super::steps_m4_alg::matrix_arg(&reduced)
+    {
+        super::steps_m4::push_unique(&mut args, evidence, &after);
+    }
     Ok(Some(outcome(
         after.clone(),
         Obligation::MatrixCheck {
             kind: MatrixCheckKind::Rank,
         },
         Some(Answer::Expr(after)),
-        vec![matrix_expr(&matrix)?],
+        args,
     )))
 }
 

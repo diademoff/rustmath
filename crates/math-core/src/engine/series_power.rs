@@ -243,13 +243,14 @@ pub(crate) fn kernel(problem: &Expr, current: &Expr) -> Result<Option<KernelOutc
         interval: Some(interval),
         sum: None,
     };
+    let args = super::steps_m4_series::series_shapes(body, var, None);
     Ok(Some(outcome(
         node.clone(),
         Obligation::SeriesCheck {
             kind: SeriesCheckKind::PowerRadiusAndInterval,
         },
         Some(Answer::Series(answer)),
-        Vec::new(),
+        args,
     )))
 }
 fn split_power(body: &Expr, var: &SymbolId, center_var: &SymbolId) -> Option<(Expr, Expr)> {

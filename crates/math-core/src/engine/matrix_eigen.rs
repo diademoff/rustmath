@@ -267,12 +267,14 @@ pub(crate) fn kernel(
         pairs,
     });
     let after = canon(&Expr::Matrix(matrix))?;
+    let mut args = Vec::new();
+    super::steps_m4::push_unique(&mut args, char_poly, &after);
     Ok(Some(outcome(
         after,
         Obligation::MatrixCheck {
             kind: crate::ast::MatrixCheckKind::Eigen,
         },
         Some(answer),
-        Vec::new(),
+        args,
     )))
 }

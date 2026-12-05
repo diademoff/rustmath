@@ -104,11 +104,19 @@ fn solve_kernel(problem: &Expr) -> Result<Option<KernelOutcome>, Unsupported> {
     let obligation = Obligation::OdeCheck {
         form: solution.form,
     };
+    let mut args = match parsed.order {
+        1 => super::steps_m4_series::ode_first_shapes(&parsed),
+        _ => super::steps_m4_series::ode_second_shapes(&parsed),
+    };
+    args.extend(super::steps_m4_series::ode_forcing_shapes(&parsed));
+    if args.contains(&relation) {
+        args.retain(|item| *item != relation);
+    }
     Ok(Some(outcome(
         relation,
         obligation,
         Some(Answer::Ode(solution)),
-        Vec::new(),
+        args,
     )))
 }
 

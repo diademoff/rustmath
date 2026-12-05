@@ -241,11 +241,12 @@ fn solve_kernel(problem: &Expr) -> Result<Option<KernelOutcome>, Unsupported> {
     let Some(props) = properties(problem)? else {
         return Ok(None);
     };
+    let args = super::steps_m4_series::conic_shapes(problem);
     Ok(Some(outcome(
         problem.clone(),
         Obligation::ConicCheck,
         Some(Answer::Conic(props)),
-        Vec::new(),
+        args,
     )))
 }
 

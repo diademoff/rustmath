@@ -9,6 +9,22 @@ use super::ode::{self, OdeProblem};
 use super::ode_first_exact::{bernoulli, exact_integrating_factor, exact_natural};
 use super::ode_ivp;
 
+/// Slope-field `dy/dx` intermediate for textbook separation depth.
+pub(super) fn slope_shape(problem: &OdeProblem) -> Option<Expr> {
+    let (first, second) = ode::derivative_form(
+        &problem.equation,
+        &problem.dependent,
+        &problem.independent,
+        1,
+    )?;
+    let slope = Expr::mul(vec![
+        Expr::int(-1),
+        second.clone(),
+        Expr::pow(first.clone(), Expr::int(-1)),
+    ]);
+    canon(&slope).ok()
+}
+
 pub(super) fn solve(problem: &OdeProblem) -> Result<Option<OdeSolution>, Unsupported> {
     let Some((a, b)) = ode::derivative_form(
         &problem.equation,

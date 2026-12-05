@@ -104,6 +104,11 @@ pub(crate) fn differentiate(
     if *order > 1 {
         intermediates.pop();
     }
+    if *order <= 1
+        && let Some(shape) = super::steps_m3_calc::deriv_rule_shape(body, var)
+    {
+        super::steps_m3::push_unique(&mut intermediates, shape, &after);
+    }
     let answer = Answer::Expr(after.clone());
     Ok(Some(KernelOutcome {
         step: KernelStep {
