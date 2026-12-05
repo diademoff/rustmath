@@ -5,6 +5,56 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-05
+
+Milestone 3 Rust core: verified single-variable calculus (trigonometry,
+derivatives, limits, indefinite/definite/improper/iterated integrals and area
+under curves) with strict `Confidence::Numeric` honesty, a 10,000-integrand
+fuzz & 2,400-mutation soundness gate, and 100% offline SymPy 1.14.0 agreement.
+
+### Added
+- Exact trigonometric, inverse-trigonometric, hyperbolic, degree and `sign`
+  canonicalization across all 16 special quadrant angles, preserving poles and
+  never applying domain-dropping folds.
+- Independent M3 verifier (`verify/{diff,trig_equiv,trig_equiv_angles,domain_check_m3,numeric_eval,numeric_interval,numeric_scan,limit_infinity,calc_verify}.rs`):
+  symbolic differentiation, exact circular/hyperbolic identity reduction,
+  adaptive Gauss-Legendre quadrature, Sturm + IVT interior-singularity scanner,
+  strict symbolic-only `Confidence::Proved` gating and `FalseProvedDowngrade`
+  enforcement.
+- Symbolic differentiation engine (1st..6th order, `derivation_diff`,
+  `derivation_prime`, `derivation2_prime`, `--deriv-order`, logarithmic
+  differentiation for `x^x`, exact `|x|` domain guard).
+- Limits engine: direct domain-safe evaluation, algebraic factoring &
+  rationalization, formal Taylor series expansion, exact L'Hopital rounds,
+  asymptotic leading-term analysis at `±∞`, one-sided poles and `DoesNotExist`.
+- Indefinite integration engine: table + linearity, linear & general
+  u-substitution, LIATE integration by parts (including cyclic `e^(ax)*sin/cos`
+  and trig powers), exact rational partial fractions (distinct/repeated linear
+  and irreducible quadratics for both positive and negative discriminants),
+  and deterministic `C`/`C1`/`C2` constant collision avoidance.
+- Definite, improper, `EvalBar`, rectangular iterated double integrals and
+  geometric area under curves (`--area` / `area_mode`, exact polynomial/surd
+  and trig zero splitting).
+- CLI `--area` and `--deriv-order <N>` flags, structured M3 JSON AST encoding,
+  RU/EN localized `confidence_label` badges in `math-steps` (`Numerically
+  checked` / `Проверено численно`, never claiming proof for `Numeric`), and
+  backward-compatible M3 DTOs in `math-ffi`.
+- Flagship soundness gate: 10,000 deterministic randomized integrands (**0
+  panics**, **0 false `Confidence::Proved`** labels, 98.9% symbolically proved)
+  and 2,400 categorized adversarial mutations + 50 interior-pole FTC attacks
+  rejected at 100%.
+- 260-case M3 calculus corpus and offline SymPy 1.14.0 comparator
+  (`crates/math-oracle`), plus 5 M3 latency budgets (`325–611 µs` p99 vs `30 ms`
+  limit; release binary peak RSS `5.73 MiB`).
+- `docs/RULES.md` updated for all 72 built-in YAML rules across 14 packs and
+  `docs/known-gaps.md` updated with M3 oracle results and scope boundaries.
+
+### Verified
+- `make ci` (0 clippy warnings, 0 modularity warnings, 2,347 workspace tests),
+  `make oracle` (**M1 101/101, M2 412/412, M3 260/260 — 773/773 = 100%**
+  SymPy 1.14.0 agreement, zero unexplained disagreements), `make bench`, and
+  `make deny` all pass locally.
+
 ## [0.2.0] - 2026-12-05
 
 Milestone 2 Rust core: the full exact solver surface for polynomials,

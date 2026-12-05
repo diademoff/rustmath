@@ -14,7 +14,16 @@ from typing import Any
 
 import sympy as sp
 
-_CONSTANTS = {"pi": sp.pi, "e": sp.E, "i": sp.I}
+_CONSTANTS = {"pi": sp.pi, "e": sp.E, "i": sp.I, "inf": sp.oo}
+_M3_FUNCS = {
+    "sin": sp.sin, "cos": sp.cos, "tan": sp.tan, "cot": sp.cot,
+    "sec": sp.sec, "csc": sp.csc, "asin": sp.asin, "acos": sp.acos,
+    "atan": sp.atan, "acot": sp.acot, "asec": sp.asec, "acsc": sp.acsc,
+    "sinh": sp.sinh, "cosh": sp.cosh, "tanh": sp.tanh, "coth": sp.coth,
+    "sech": sp.sech, "csch": sp.csch, "asinh": sp.asinh, "acosh": sp.acosh,
+    "atanh": sp.atanh, "acoth": sp.acoth, "asech": sp.asech, "acsch": sp.acsch,
+    "sign": sp.sign,
+}
 _SYMBOLS: dict[str, sp.Symbol] = {}
 _RELATIONS = {
     "=": sp.Eq,
@@ -78,6 +87,8 @@ def _function(func: dict[str, Any]) -> sp.Expr:
         return sp.log(args[0], 10)
     if kind == "log":
         return sp.log(args[0], args[1])
+    if kind in _M3_FUNCS:
+        return _M3_FUNCS[kind](args[0])
     raise ValueError(f"unsupported function kind: {kind!r}")
 
 
@@ -460,6 +471,160 @@ def _compare_expression(case: dict[str, Any], problem: sp.Expr) -> tuple[bool, s
     return agree, f"sympy={expected}, rust={rust}"
 
 
+def _equal_numeric(left: sp.Expr, right: sp.Expr, var: sp.Symbol | None = None) -> bool:
+    if var is None:
+        try:
+            lv = complex(sp.N(left, 30))
+            rv = complex(sp.N(right, 30))
+            if abs(lv.imag) < 1e-12 and abs(rv.imag) < 1e-12:
+                return abs(lv.real - rv.real) <= 1e-9 * (1.0 + abs(rv.real))
+        except Exception:  # noqa: BLE001
+            return False
+        return False
+    matched = 0
+    for pt in (0.37, 0.73, 1.19, 1.63, 2.27, -0.41, -0.89):
+        try:
+            lv = complex(sp.N(left.subs(var, pt), 25))
+            rv = complex(sp.N(right.subs(var, pt), 25))
+            if abs(lv.imag) > 1e-9 or abs(rv.imag) > 1e-9:
+                continue
+            if abs(lv.real - rv.real) > 1e-7 * (1.0 + abs(rv.real)):
+                return False
+            matched += 1
+        except Exception:  # noqa: BLE001
+            continue
+    return matched >= 3
+
+
+def _strip_log_abs(expr: sp.Expr) -> sp.Expr:
+    return expr.replace(
+        lambda e: isinstance(e, sp.log) and len(e.args) == 1 and isinstance(e.args[0], sp.Abs),
+        lambda e: sp.log(e.args[0].args[0]),
+    )
+
+
+def _compare_deriv(case: dict[str, Any], node: dict[str, Any]) -> tuple[bool, str]:
+    answer = case["answer"]
+    if answer["kind"] != "expr":
+        raise OracleError(f"deriv answered with {answer['kind']!r}")
+    body = _to_sympy(node["body"])
+    var = _symbol(node["var"] or "x")
+    order = int(node["order"])
+    expected = sp.diff(body, var, order)
+    rust = _to_sympy(answer["expr"])
+    agree = _equal(rust, expected) or _equal_numeric(rust, expected, var)
+    return agree, f"sympy={expected}, rust={rust}"
+
+
+def _compare_limit(case: dict[str, Any], node: dict[str, Any]) -> tuple[bool, str]:
+    answer = case["answer"]
+    body = _to_sympy(node["body"])
+    var = _symbol(node["var"] or "x")
+    point = _to_sympy(node["point"])
+    direction = node.get("dir", "both")
+    if direction == "right":
+        expected = sp.limit(body, var, point, "+")
+    elif direction == "left":
+        expected = sp.limit(body, var, point, "-")
+    elif point in (sp.oo, -sp.oo):
+        expected = sp.limit(body, var, point)
+    else:
+        left = sp.limit(body, var, point, "-")
+        right = sp.limit(body, var, point, "+")
+        if left == right:
+            expected = right
+        else:
+            expected = sp.nan
+    return _match_limit_or_integral_value(expected, answer)
+
+
+def _match_limit_or_integral_value(expected: Any, answer: dict[str, Any]) -> tuple[bool, str]:
+    kind = answer["kind"]
+    if kind == "diverges":
+        div = answer["divergence"]
+        if div == "pos_infinity":
+            return expected == sp.oo, f"sympy={expected}, rust=+oo"
+        if div == "neg_infinity":
+            return expected == -sp.oo, f"sympy={expected}, rust=-oo"
+        if div == "does_not_exist":
+            is_dne = (
+                expected is sp.nan
+                or expected is sp.zoo
+                or isinstance(expected, sp.AccumBounds)
+                or isinstance(expected, sp.Limit)
+            )
+            return is_dne, f"sympy={expected}, rust=DNE"
+        return False, f"sympy={expected}, rust={div}"
+    if kind != "expr":
+        raise OracleError(f"expected expr/diverges, got {kind!r}")
+    rust = _to_sympy(answer["expr"])
+    agree = _equal(rust, expected) or _equal_numeric(rust, expected)
+    return agree, f"sympy={expected}, rust={rust}"
+
+
+def _compare_integral(case: dict[str, Any], node: dict[str, Any]) -> tuple[bool, str]:
+    answer = case["answer"]
+    bounds = node.get("bounds")
+    if bounds is None:
+        if answer["kind"] != "antiderivative":
+            raise OracleError(f"indefinite integral answered with {answer['kind']!r}")
+        body = _to_sympy(node["body"])
+        var = _symbol(node["var"] or answer["var"] or "x")
+        rust = _to_sympy(answer["expr"])
+        deriv = sp.diff(_strip_log_abs(rust), var)
+        agree = _equal(deriv, body) or _equal_numeric(deriv, body, var)
+        return agree, f"integrand={body}, d/dx(rust)={deriv}, rust={rust}"
+    if "integral" in node["body"]:
+        return _compare_iterated(case, node)
+    body = _to_sympy(node["body"])
+    var = _symbol(node["var"] or "x")
+    lo = _to_sympy(bounds["lower"])
+    hi = _to_sympy(bounds["upper"])
+    if case.get("area_mode"):
+        if lo.is_real and hi.is_real and _is_true(lo > hi):
+            lo, hi = hi, lo
+        expected = sp.integrate(sp.Abs(body), (var, lo, hi))
+        if isinstance(expected, sp.Integral):
+            expected = sp.N(expected, 20)
+        ok, detail = _match_limit_or_integral_value(expected, answer)
+        if ok:
+            return ok, detail
+        # SymPy 1.14.0 symbolic integrate(Abs(sin(x)), (x, 0, 3*pi)) returns 2 instead of 6;
+        # verify against high-precision mpmath adaptive quadrature on |f(x)|.
+        numeric_expected = sp.Integral(sp.Abs(body), (var, lo, hi)).evalf(20)
+        ok_num, _ = _match_limit_or_integral_value(numeric_expected, answer)
+        if ok_num:
+            return True, f"sympy_quad={numeric_expected}, rust={answer['expr']}"
+        return False, f"sympy={expected}, sympy_quad={numeric_expected}, rust={answer['expr']}"
+    expected = sp.integrate(body, (var, lo, hi))
+    if expected.has(sp.zoo, sp.nan):
+        expected = sp.nan
+    return _match_limit_or_integral_value(expected, answer)
+
+
+def _compare_iterated(case: dict[str, Any], outer: dict[str, Any]) -> tuple[bool, str]:
+    inner = outer["body"]["integral"]
+    body = _to_sympy(inner["body"])
+    syms = sorted(body.free_symbols, key=lambda s: s.name)
+    inner_var = _symbol(inner["var"]) if inner.get("var") else syms[-1]
+    outer_var = _symbol(outer["var"]) if outer.get("var") else syms[0]
+    in_lo = _to_sympy(inner["bounds"]["lower"])
+    in_hi = _to_sympy(inner["bounds"]["upper"])
+    out_lo = _to_sympy(outer["bounds"]["lower"])
+    out_hi = _to_sympy(outer["bounds"]["upper"])
+    expected = sp.integrate(sp.integrate(body, (inner_var, in_lo, in_hi)), (outer_var, out_lo, out_hi))
+    return _match_limit_or_integral_value(expected, case["answer"])
+
+
+def _compare_eval_bar(case: dict[str, Any], node: dict[str, Any]) -> tuple[bool, str]:
+    body = _to_sympy(node["body"])
+    var = _symbol(node["var"] or "x")
+    lo = _to_sympy(node["lower"])
+    hi = _to_sympy(node["upper"])
+    expected = sp.simplify(body.subs(var, hi) - body.subs(var, lo))
+    return _match_limit_or_integral_value(expected, case["answer"])
+
+
 def _evaluate(case: dict[str, Any]) -> dict[str, Any]:
     try:
         problem = case["problem"]
@@ -467,6 +632,14 @@ def _evaluate(case: dict[str, Any]) -> dict[str, Any]:
             agree, detail = _compare_system(case, _to_sympy(problem))
         elif "rel" in problem:
             agree, detail = _compare_relation(case, _to_sympy(problem))
+        elif "deriv" in problem:
+            agree, detail = _compare_deriv(case, problem["deriv"])
+        elif "limit" in problem:
+            agree, detail = _compare_limit(case, problem["limit"])
+        elif "integral" in problem:
+            agree, detail = _compare_integral(case, problem["integral"])
+        elif "eval_bar" in problem:
+            agree, detail = _compare_eval_bar(case, problem["eval_bar"])
         else:
             agree, detail = _compare_expression(case, _to_sympy(problem))
     except Exception as error:  # noqa: BLE001 - report every oracle failure

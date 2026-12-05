@@ -1,0 +1,1357 @@
+{
+  "cases": [
+    {
+      "id": "trig_001",
+      "topic": "trigonometry",
+      "input": "{sin({0})}"
+    },
+    {
+      "id": "trig_002",
+      "topic": "trigonometry",
+      "input": "{sin({frac({pi},{6})})}"
+    },
+    {
+      "id": "trig_003",
+      "topic": "trigonometry",
+      "input": "{sin({frac({pi},{4})})}"
+    },
+    {
+      "id": "trig_004",
+      "topic": "trigonometry",
+      "input": "{sin({frac({pi},{3})})}"
+    },
+    {
+      "id": "trig_005",
+      "topic": "trigonometry",
+      "input": "{sin({frac({pi},{2})})}"
+    },
+    {
+      "id": "trig_006",
+      "topic": "trigonometry",
+      "input": "{sin({frac({2*pi},{3})})}"
+    },
+    {
+      "id": "trig_007",
+      "topic": "trigonometry",
+      "input": "{sin({frac({3*pi},{4})})}"
+    },
+    {
+      "id": "trig_008",
+      "topic": "trigonometry",
+      "input": "{sin({frac({5*pi},{6})})}"
+    },
+    {
+      "id": "trig_009",
+      "topic": "trigonometry",
+      "input": "{sin({pi})}"
+    },
+    {
+      "id": "trig_010",
+      "topic": "trigonometry",
+      "input": "{sin({frac({7*pi},{6})})}"
+    },
+    {
+      "id": "trig_011",
+      "topic": "trigonometry",
+      "input": "{sin({frac({3*pi},{2})})}"
+    },
+    {
+      "id": "trig_012",
+      "topic": "trigonometry",
+      "input": "{cos({0})}"
+    },
+    {
+      "id": "trig_013",
+      "topic": "trigonometry",
+      "input": "{cos({frac({pi},{6})})}"
+    },
+    {
+      "id": "trig_014",
+      "topic": "trigonometry",
+      "input": "{cos({frac({pi},{4})})}"
+    },
+    {
+      "id": "trig_015",
+      "topic": "trigonometry",
+      "input": "{cos({frac({pi},{3})})}"
+    },
+    {
+      "id": "trig_016",
+      "topic": "trigonometry",
+      "input": "{cos({frac({pi},{2})})}"
+    },
+    {
+      "id": "trig_017",
+      "topic": "trigonometry",
+      "input": "{cos({pi})}"
+    },
+    {
+      "id": "trig_018",
+      "topic": "trigonometry",
+      "input": "{cos({frac({5*pi},{3})})}"
+    },
+    {
+      "id": "trig_019",
+      "topic": "trigonometry",
+      "input": "{tan({0})}"
+    },
+    {
+      "id": "trig_020",
+      "topic": "trigonometry",
+      "input": "{tan({frac({pi},{6})})}"
+    },
+    {
+      "id": "trig_021",
+      "topic": "trigonometry",
+      "input": "{tan({frac({pi},{4})})}"
+    },
+    {
+      "id": "trig_022",
+      "topic": "trigonometry",
+      "input": "{tan({frac({pi},{3})})}"
+    },
+    {
+      "id": "trig_023",
+      "topic": "trigonometry",
+      "input": "{cot({frac({pi},{4})})}"
+    },
+    {
+      "id": "trig_024",
+      "topic": "trigonometry",
+      "input": "{sec({frac({pi},{3})})}"
+    },
+    {
+      "id": "trig_025",
+      "topic": "trigonometry",
+      "input": "{csc({frac({pi},{6})})}"
+    },
+    {
+      "id": "trig_026",
+      "topic": "trigonometry",
+      "input": "{sin({deg({30})})}"
+    },
+    {
+      "id": "trig_027",
+      "topic": "trigonometry",
+      "input": "{cos({deg({60})})}"
+    },
+    {
+      "id": "trig_028",
+      "topic": "trigonometry",
+      "input": "{tan({deg({45})})}"
+    },
+    {
+      "id": "trig_029",
+      "topic": "trigonometry",
+      "input": "{sin({deg({-30})})}"
+    },
+    {
+      "id": "trig_030",
+      "topic": "trigonometry",
+      "input": "{asin({frac({1},{2})})}"
+    },
+    {
+      "id": "trig_031",
+      "topic": "trigonometry",
+      "input": "{acos({frac({1},{2})})}"
+    },
+    {
+      "id": "trig_032",
+      "topic": "trigonometry",
+      "input": "{atan({1})}"
+    },
+    {
+      "id": "trig_033",
+      "topic": "trigonometry",
+      "input": "{sinh({0})}"
+    },
+    {
+      "id": "trig_034",
+      "topic": "trigonometry",
+      "input": "{cosh({0})}"
+    },
+    {
+      "id": "trig_035",
+      "topic": "trigonometry",
+      "input": "{sin({frac({pi},{6})})+cos({frac({pi},{3})})}"
+    },
+    {
+      "id": "deriv_001",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{5})}"
+    },
+    {
+      "id": "deriv_002",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{x})}"
+    },
+    {
+      "id": "deriv_003",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{x^2})}"
+    },
+    {
+      "id": "deriv_004",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{x^5})}"
+    },
+    {
+      "id": "deriv_005",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{3x^3-4x^2+7x-2})}"
+    },
+    {
+      "id": "deriv_006",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{frac({1},{x})})}"
+    },
+    {
+      "id": "deriv_007",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{frac({1},{x^3})})}"
+    },
+    {
+      "id": "deriv_008",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{root2({x})})}"
+    },
+    {
+      "id": "deriv_009",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{root({3},{x})})}"
+    },
+    {
+      "id": "deriv_010",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{sin({x})})}"
+    },
+    {
+      "id": "deriv_011",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{cos({x})})}"
+    },
+    {
+      "id": "deriv_012",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{tan({x})})}"
+    },
+    {
+      "id": "deriv_013",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{cot({x})})}"
+    },
+    {
+      "id": "deriv_014",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{sec({x})})}"
+    },
+    {
+      "id": "deriv_015",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{csc({x})})}"
+    },
+    {
+      "id": "deriv_016",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{\\e^x})}"
+    },
+    {
+      "id": "deriv_017",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{2^x})}"
+    },
+    {
+      "id": "deriv_018",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{ln({x})})}"
+    },
+    {
+      "id": "deriv_019",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{log10({x})})}"
+    },
+    {
+      "id": "deriv_020",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{asin({x})})}"
+    },
+    {
+      "id": "deriv_021",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{acos({x})})}"
+    },
+    {
+      "id": "deriv_022",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{atan({x})})}"
+    },
+    {
+      "id": "deriv_023",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{sinh({x})})}"
+    },
+    {
+      "id": "deriv_024",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{cosh({x})})}"
+    },
+    {
+      "id": "deriv_025",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{tanh({x})})}"
+    },
+    {
+      "id": "deriv_026",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{asinh({x})})}"
+    },
+    {
+      "id": "deriv_027",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{sin({3x})})}"
+    },
+    {
+      "id": "deriv_028",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{cos({2x+1})})}"
+    },
+    {
+      "id": "deriv_029",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{\\e^(x^2)})}"
+    },
+    {
+      "id": "deriv_030",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{ln({x^2+1})})}"
+    },
+    {
+      "id": "deriv_031",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{x*sin({x})})}"
+    },
+    {
+      "id": "deriv_032",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{x^2*\\e^x})}"
+    },
+    {
+      "id": "deriv_033",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{sin({x})*cos({x})})}"
+    },
+    {
+      "id": "deriv_034",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{frac({x},{x+1})})}"
+    },
+    {
+      "id": "deriv_035",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{frac({sin({x})},{x})})}"
+    },
+    {
+      "id": "deriv_036",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{frac({x^2+1},{x-1})})}"
+    },
+    {
+      "id": "deriv_037",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{(2x+3)^4})}"
+    },
+    {
+      "id": "deriv_038",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{root2({x^2+1})})}"
+    },
+    {
+      "id": "deriv_039",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{atan({2x})})}"
+    },
+    {
+      "id": "deriv_040",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{x*\\e^(-x)})}"
+    },
+    {
+      "id": "deriv_041",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{x*ln({x})})}"
+    },
+    {
+      "id": "deriv_042",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{\\e^x*cos({2x})})}"
+    },
+    {
+      "id": "deriv_043",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{sin({x^2+1})})}"
+    },
+    {
+      "id": "deriv_044",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{x^x})}"
+    },
+    {
+      "id": "deriv_045",
+      "topic": "derivatives",
+      "input": "{derivation_prime({x^3+2x})}"
+    },
+    {
+      "id": "hderiv_001",
+      "topic": "higher_derivatives",
+      "input": "{x^3}",
+      "deriv_order": 0
+    },
+    {
+      "id": "hderiv_002",
+      "topic": "higher_derivatives",
+      "input": "{x^3}",
+      "deriv_order": 1
+    },
+    {
+      "id": "hderiv_003",
+      "topic": "higher_derivatives",
+      "input": "{x^3}",
+      "deriv_order": 2
+    },
+    {
+      "id": "hderiv_004",
+      "topic": "higher_derivatives",
+      "input": "{x^3}",
+      "deriv_order": 3
+    },
+    {
+      "id": "hderiv_005",
+      "topic": "higher_derivatives",
+      "input": "{x^3}",
+      "deriv_order": 4
+    },
+    {
+      "id": "hderiv_006",
+      "topic": "higher_derivatives",
+      "input": "{x^4+2x^2}",
+      "deriv_order": 2
+    },
+    {
+      "id": "hderiv_007",
+      "topic": "higher_derivatives",
+      "input": "{x^4+2x^2}",
+      "deriv_order": 3
+    },
+    {
+      "id": "hderiv_008",
+      "topic": "higher_derivatives",
+      "input": "{x^5}",
+      "deriv_order": 4
+    },
+    {
+      "id": "hderiv_009",
+      "topic": "higher_derivatives",
+      "input": "{x^6}",
+      "deriv_order": 5
+    },
+    {
+      "id": "hderiv_010",
+      "topic": "higher_derivatives",
+      "input": "{x^6}",
+      "deriv_order": 6
+    },
+    {
+      "id": "hderiv_011",
+      "topic": "higher_derivatives",
+      "input": "{sin({x})}",
+      "deriv_order": 2
+    },
+    {
+      "id": "hderiv_012",
+      "topic": "higher_derivatives",
+      "input": "{sin({x})}",
+      "deriv_order": 3
+    },
+    {
+      "id": "hderiv_013",
+      "topic": "higher_derivatives",
+      "input": "{sin({x})}",
+      "deriv_order": 4
+    },
+    {
+      "id": "hderiv_014",
+      "topic": "higher_derivatives",
+      "input": "{cos({x})}",
+      "deriv_order": 2
+    },
+    {
+      "id": "hderiv_015",
+      "topic": "higher_derivatives",
+      "input": "{cos({x})}",
+      "deriv_order": 3
+    },
+    {
+      "id": "hderiv_016",
+      "topic": "higher_derivatives",
+      "input": "{cos({x})}",
+      "deriv_order": 4
+    },
+    {
+      "id": "hderiv_017",
+      "topic": "higher_derivatives",
+      "input": "{\\e^x}",
+      "deriv_order": 2
+    },
+    {
+      "id": "hderiv_018",
+      "topic": "higher_derivatives",
+      "input": "{\\e^x}",
+      "deriv_order": 4
+    },
+    {
+      "id": "hderiv_019",
+      "topic": "higher_derivatives",
+      "input": "{\\e^(2x)}",
+      "deriv_order": 2
+    },
+    {
+      "id": "hderiv_020",
+      "topic": "higher_derivatives",
+      "input": "{\\e^(2x)}",
+      "deriv_order": 3
+    },
+    {
+      "id": "hderiv_021",
+      "topic": "higher_derivatives",
+      "input": "{sin({2x})}",
+      "deriv_order": 2
+    },
+    {
+      "id": "hderiv_022",
+      "topic": "higher_derivatives",
+      "input": "{cos({3x})}",
+      "deriv_order": 2
+    },
+    {
+      "id": "hderiv_023",
+      "topic": "higher_derivatives",
+      "input": "{ln({x})}",
+      "deriv_order": 2
+    },
+    {
+      "id": "hderiv_024",
+      "topic": "higher_derivatives",
+      "input": "{ln({x})}",
+      "deriv_order": 3
+    },
+    {
+      "id": "hderiv_025",
+      "topic": "higher_derivatives",
+      "input": "{frac({1},{x})}",
+      "deriv_order": 2
+    },
+    {
+      "id": "hderiv_026",
+      "topic": "higher_derivatives",
+      "input": "{frac({1},{x})}",
+      "deriv_order": 3
+    },
+    {
+      "id": "hderiv_027",
+      "topic": "higher_derivatives",
+      "input": "{sinh({x})}",
+      "deriv_order": 2
+    },
+    {
+      "id": "hderiv_028",
+      "topic": "higher_derivatives",
+      "input": "{cosh({x})}",
+      "deriv_order": 3
+    },
+    {
+      "id": "hderiv_029",
+      "topic": "higher_derivatives",
+      "input": "{derivation2_prime({x^4})}"
+    },
+    {
+      "id": "hderiv_030",
+      "topic": "higher_derivatives",
+      "input": "{derivation2_prime({sin({x})})}"
+    },
+    {
+      "id": "lim_001",
+      "topic": "limits",
+      "input": "{lim({2},{x^2+3x-1})}"
+    },
+    {
+      "id": "lim_002",
+      "topic": "limits",
+      "input": "{lim({0},{5})}"
+    },
+    {
+      "id": "lim_003",
+      "topic": "limits",
+      "input": "{lim({1},{frac({x+1},{x+2})})}"
+    },
+    {
+      "id": "lim_004",
+      "topic": "limits",
+      "input": "{lim({4},{root2({x})})}"
+    },
+    {
+      "id": "lim_005",
+      "topic": "limits",
+      "input": "{lim({1},{\\e^x})}"
+    },
+    {
+      "id": "lim_006",
+      "topic": "limits",
+      "input": "{lim({0},{cos({x})})}"
+    },
+    {
+      "id": "lim_007",
+      "topic": "limits",
+      "input": "{lim({1},{frac({x^2-1},{x-1})})}"
+    },
+    {
+      "id": "lim_008",
+      "topic": "limits",
+      "input": "{lim({2},{frac({x^2-4},{x-2})})}"
+    },
+    {
+      "id": "lim_009",
+      "topic": "limits",
+      "input": "{lim({3},{frac({x^2-9},{x-3})})}"
+    },
+    {
+      "id": "lim_010",
+      "topic": "limits",
+      "input": "{lim({2},{frac({x^3-8},{x-2})})}"
+    },
+    {
+      "id": "lim_011",
+      "topic": "limits",
+      "input": "{lim({1},{frac({x^3-1},{x-1})})}"
+    },
+    {
+      "id": "lim_012",
+      "topic": "limits",
+      "input": "{lim({0},{frac({root2({1+x})-1},{x})})}"
+    },
+    {
+      "id": "lim_013",
+      "topic": "limits",
+      "input": "{lim({0},{frac({sin({x})},{x})})}"
+    },
+    {
+      "id": "lim_014",
+      "topic": "limits",
+      "input": "{lim({0},{frac({sin({2x})},{x})})}"
+    },
+    {
+      "id": "lim_015",
+      "topic": "limits",
+      "input": "{lim({0},{frac({sin({3x})},{2x})})}"
+    },
+    {
+      "id": "lim_016",
+      "topic": "limits",
+      "input": "{lim({0},{frac({tan({x})},{x})})}"
+    },
+    {
+      "id": "lim_017",
+      "topic": "limits",
+      "input": "{lim({0},{frac({1-cos({x})},{x^2})})}"
+    },
+    {
+      "id": "lim_018",
+      "topic": "limits",
+      "input": "{lim({0},{frac({1-cos({x})},{x})})}"
+    },
+    {
+      "id": "lim_019",
+      "topic": "limits",
+      "input": "{lim({0},{frac({\\e^x-1},{x})})}"
+    },
+    {
+      "id": "lim_020",
+      "topic": "limits",
+      "input": "{lim({0},{frac({\\e^(2x)-1},{x})})}"
+    },
+    {
+      "id": "lim_021",
+      "topic": "limits",
+      "input": "{lim({0},{frac({ln({1+x})},{x})})}"
+    },
+    {
+      "id": "lim_022",
+      "topic": "limits",
+      "input": "{lim({0},{frac({sin({x})-x},{x^3})})}"
+    },
+    {
+      "id": "lim_023",
+      "topic": "limits",
+      "input": "{lim({0},{frac({tan({x})-sin({x})},{x^3})})}"
+    },
+    {
+      "id": "lim_024",
+      "topic": "limits",
+      "input": "{lim({0},{frac({\\e^x-1-x},{x^2})})}"
+    },
+    {
+      "id": "lim_025",
+      "topic": "limits",
+      "input": "{lim({inf},{frac({2x^2+3x+1},{x^2-5})})}"
+    },
+    {
+      "id": "lim_026",
+      "topic": "limits",
+      "input": "{lim({inf},{frac({3x+1},{x^2+1})})}"
+    },
+    {
+      "id": "lim_027",
+      "topic": "limits",
+      "input": "{lim({inf},{frac({4x^3-x},{2x^3+7})})}"
+    },
+    {
+      "id": "lim_028",
+      "topic": "limits",
+      "input": "{lim({inf},{frac({1},{x})})}"
+    },
+    {
+      "id": "lim_029",
+      "topic": "limits",
+      "input": "{lim({inf},{(1+frac({1},{x}))^x})}"
+    },
+    {
+      "id": "lim_030",
+      "topic": "limits",
+      "input": "{lim({inf},{(1+frac({2},{x}))^x})}"
+    },
+    {
+      "id": "lim_031",
+      "topic": "limits",
+      "input": "{lim({inf},{(1-frac({1},{x}))^x})}"
+    },
+    {
+      "id": "lim_032",
+      "topic": "limits",
+      "input": "{lim({inf},{atan({x})})}"
+    },
+    {
+      "id": "lim_033",
+      "topic": "limits",
+      "input": "{lim({-inf},{atan({x})})}"
+    },
+    {
+      "id": "lim_034",
+      "topic": "limits",
+      "input": "{lim({inf},{atan({frac({1},{x})})})}"
+    },
+    {
+      "id": "lim_035",
+      "topic": "limits",
+      "input": "{lim({inf},{sin({frac({1},{x})})})}"
+    },
+    {
+      "id": "lim_036",
+      "topic": "limits",
+      "input": "{lim({inf},{\\e^(-x)})}"
+    },
+    {
+      "id": "lim_037",
+      "topic": "limits",
+      "input": "{lim({inf},{x*\\e^(-x)})}"
+    },
+    {
+      "id": "lim_038",
+      "topic": "limits",
+      "input": "{lim({inf},{frac({ln({x})},{x})})}"
+    },
+    {
+      "id": "lim_039",
+      "topic": "limits",
+      "input": "{lim({inf},{x^2})}"
+    },
+    {
+      "id": "lim_040",
+      "topic": "limits",
+      "input": "{lim({-inf},{x^3})}"
+    },
+    {
+      "id": "lim_041",
+      "topic": "limits",
+      "input": "{lim_right({0},{frac({1},{x})})}"
+    },
+    {
+      "id": "lim_042",
+      "topic": "limits",
+      "input": "{lim_left({0},{frac({1},{x})})}"
+    },
+    {
+      "id": "lim_043",
+      "topic": "limits",
+      "input": "{lim({0},{frac({1},{x})})}"
+    },
+    {
+      "id": "lim_044",
+      "topic": "limits",
+      "input": "{lim({0},{frac({1},{x^2})})}"
+    },
+    {
+      "id": "lim_045",
+      "topic": "limits",
+      "input": "{lim_right({0},{ln({x})})}"
+    },
+    {
+      "id": "int_001",
+      "topic": "indefinite_integrals",
+      "input": "{integral({5})}"
+    },
+    {
+      "id": "int_002",
+      "topic": "indefinite_integrals",
+      "input": "{integral({x})}"
+    },
+    {
+      "id": "int_003",
+      "topic": "indefinite_integrals",
+      "input": "{integral({x^2})}"
+    },
+    {
+      "id": "int_004",
+      "topic": "indefinite_integrals",
+      "input": "{integral({x^5})}"
+    },
+    {
+      "id": "int_005",
+      "topic": "indefinite_integrals",
+      "input": "{integral({3x^2-4x+7})}"
+    },
+    {
+      "id": "int_006",
+      "topic": "indefinite_integrals",
+      "input": "{integral({frac({1},{x})})}"
+    },
+    {
+      "id": "int_007",
+      "topic": "indefinite_integrals",
+      "input": "{integral({frac({1},{x^2})})}"
+    },
+    {
+      "id": "int_008",
+      "topic": "indefinite_integrals",
+      "input": "{integral({root2({x})})}"
+    },
+    {
+      "id": "int_009",
+      "topic": "indefinite_integrals",
+      "input": "{integral({sin({x})})}"
+    },
+    {
+      "id": "int_010",
+      "topic": "indefinite_integrals",
+      "input": "{integral({cos({x})})}"
+    },
+    {
+      "id": "int_011",
+      "topic": "indefinite_integrals",
+      "input": "{integral({\\e^x})}"
+    },
+    {
+      "id": "int_012",
+      "topic": "indefinite_integrals",
+      "input": "{integral({2^x})}"
+    },
+    {
+      "id": "int_013",
+      "topic": "indefinite_integrals",
+      "input": "{integral({sec({x})^2})}"
+    },
+    {
+      "id": "int_014",
+      "topic": "indefinite_integrals",
+      "input": "{integral({csc({x})^2})}"
+    },
+    {
+      "id": "int_015",
+      "topic": "indefinite_integrals",
+      "input": "{integral({tan({x})})}"
+    },
+    {
+      "id": "int_016",
+      "topic": "indefinite_integrals",
+      "input": "{integral({cot({x})})}"
+    },
+    {
+      "id": "int_017",
+      "topic": "indefinite_integrals",
+      "input": "{integral({sinh({x})})}"
+    },
+    {
+      "id": "int_018",
+      "topic": "indefinite_integrals",
+      "input": "{integral({cosh({x})})}"
+    },
+    {
+      "id": "int_019",
+      "topic": "indefinite_integrals",
+      "input": "{integral({frac({1},{x^2+1})})}"
+    },
+    {
+      "id": "int_020",
+      "topic": "indefinite_integrals",
+      "input": "{integral({frac({1},{x^2+4})})}"
+    },
+    {
+      "id": "int_021",
+      "topic": "indefinite_integrals",
+      "input": "{integral({frac({1},{root2({1-x^2})})})}"
+    },
+    {
+      "id": "int_022",
+      "topic": "indefinite_integrals",
+      "input": "{integral({frac({1},{root2({x^2+1})})})}"
+    },
+    {
+      "id": "int_023",
+      "topic": "indefinite_integrals",
+      "input": "{integral({sin({2x})})}"
+    },
+    {
+      "id": "int_024",
+      "topic": "indefinite_integrals",
+      "input": "{integral({cos({3x+1})})}"
+    },
+    {
+      "id": "int_025",
+      "topic": "indefinite_integrals",
+      "input": "{integral({\\e^(3x+1)})}"
+    },
+    {
+      "id": "int_026",
+      "topic": "indefinite_integrals",
+      "input": "{integral({frac({1},{2x+1})})}"
+    },
+    {
+      "id": "int_027",
+      "topic": "indefinite_integrals",
+      "input": "{integral({root2({2x+1})})}"
+    },
+    {
+      "id": "int_028",
+      "topic": "indefinite_integrals",
+      "input": "{integral({(3x+1)^4})}"
+    },
+    {
+      "id": "int_029",
+      "topic": "indefinite_integrals",
+      "input": "{integral({x*\\e^(x^2)})}"
+    },
+    {
+      "id": "int_030",
+      "topic": "indefinite_integrals",
+      "input": "{integral({sin({x})*cos({x})})}"
+    },
+    {
+      "id": "int_031",
+      "topic": "indefinite_integrals",
+      "input": "{integral({frac({2x},{x^2+1})})}"
+    },
+    {
+      "id": "int_032",
+      "topic": "indefinite_integrals",
+      "input": "{integral({frac({ln({x})},{x})})}"
+    },
+    {
+      "id": "int_033",
+      "topic": "indefinite_integrals",
+      "input": "{integral({frac({cos({x})},{1+sin({x})})})}"
+    },
+    {
+      "id": "int_034",
+      "topic": "indefinite_integrals",
+      "input": "{integral({x*\\e^x})}"
+    },
+    {
+      "id": "int_035",
+      "topic": "indefinite_integrals",
+      "input": "{integral({x^2*\\e^x})}"
+    },
+    {
+      "id": "int_036",
+      "topic": "indefinite_integrals",
+      "input": "{integral({x*sin({x})})}"
+    },
+    {
+      "id": "int_037",
+      "topic": "indefinite_integrals",
+      "input": "{integral({x*cos({x})})}"
+    },
+    {
+      "id": "int_038",
+      "topic": "indefinite_integrals",
+      "input": "{integral({ln({x})})}"
+    },
+    {
+      "id": "int_039",
+      "topic": "indefinite_integrals",
+      "input": "{integral({x*ln({x})})}"
+    },
+    {
+      "id": "int_040",
+      "topic": "indefinite_integrals",
+      "input": "{integral({atan({x})})}"
+    },
+    {
+      "id": "int_041",
+      "topic": "indefinite_integrals",
+      "input": "{integral({\\e^x*sin({x})})}"
+    },
+    {
+      "id": "int_042",
+      "topic": "indefinite_integrals",
+      "input": "{integral({sin({x})^2})}"
+    },
+    {
+      "id": "int_043",
+      "topic": "indefinite_integrals",
+      "input": "{integral({frac({1},{x^2-1})})}"
+    },
+    {
+      "id": "int_044",
+      "topic": "indefinite_integrals",
+      "input": "{integral({frac({2x+3},{x^2+x-2})})}"
+    },
+    {
+      "id": "int_045",
+      "topic": "indefinite_integrals",
+      "input": "{integral({frac({x+2},{x^2+4x+5})})}"
+    },
+    {
+      "id": "defint_001",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({0},{1},{x})}"
+    },
+    {
+      "id": "defint_002",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({0},{2},{x^2})}"
+    },
+    {
+      "id": "defint_003",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({0},{2},{x^3})}"
+    },
+    {
+      "id": "defint_004",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({0},{1},{2x+1})}"
+    },
+    {
+      "id": "defint_005",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({-1},{1},{x^3})}"
+    },
+    {
+      "id": "defint_006",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({-1},{1},{x^2})}"
+    },
+    {
+      "id": "defint_007",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({2},{0},{x^2})}"
+    },
+    {
+      "id": "defint_008",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({0},{pi},{sin({x})})}"
+    },
+    {
+      "id": "defint_009",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({0},{frac({pi},{2})},{sin({x})})}"
+    },
+    {
+      "id": "defint_010",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({0},{pi},{cos({x})})}"
+    },
+    {
+      "id": "defint_011",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({0},{frac({pi},{2})},{cos({x})})}"
+    },
+    {
+      "id": "defint_012",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({1},{2},{frac({1},{x})})}"
+    },
+    {
+      "id": "defint_013",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({1},{2},{frac({1},{x^2})})}"
+    },
+    {
+      "id": "defint_014",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({0},{1},{\\e^x})}"
+    },
+    {
+      "id": "defint_015",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({0},{1},{frac({1},{1+x^2})})}"
+    },
+    {
+      "id": "defint_016",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({0},{1},{5})}"
+    },
+    {
+      "id": "defint_017",
+      "topic": "definite_improper_integrals",
+      "input": "{integralrightdash({x^2},{0},{1})}"
+    },
+    {
+      "id": "defint_018",
+      "topic": "definite_improper_integrals",
+      "input": "{integralrightdash({x^3},{1},{2})}"
+    },
+    {
+      "id": "defint_019",
+      "topic": "definite_improper_integrals",
+      "input": "{integralrightdash({sin({x})},{0},{frac({pi},{2})})}"
+    },
+    {
+      "id": "defint_020",
+      "topic": "definite_improper_integrals",
+      "input": "{integralrightdash({frac({1},{x})},{1},{2})}"
+    },
+    {
+      "id": "defint_021",
+      "topic": "definite_improper_integrals",
+      "input": "{integralrightdash({frac({1},{x})},{-1},{1})}"
+    },
+    {
+      "id": "defint_022",
+      "topic": "definite_improper_integrals",
+      "input": "{integralrightdash({\\e^(x^2)},{0},{1})}"
+    },
+    {
+      "id": "defint_023",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({1},{inf},{frac({1},{x^2})})}"
+    },
+    {
+      "id": "defint_024",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({1},{inf},{frac({1},{x^3})})}"
+    },
+    {
+      "id": "defint_025",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({0},{inf},{\\e^(-x)})}"
+    },
+    {
+      "id": "defint_026",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({0},{inf},{\\e^(-2x)})}"
+    },
+    {
+      "id": "defint_027",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({0},{1},{frac({1},{root2({x})})})}"
+    },
+    {
+      "id": "defint_028",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({-inf},{inf},{frac({1},{1+x^2})})}"
+    },
+    {
+      "id": "defint_029",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({0},{inf},{frac({1},{1+x^2})})}"
+    },
+    {
+      "id": "defint_030",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({0},{1},{ln({x})})}"
+    },
+    {
+      "id": "defint_031",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({1},{inf},{frac({1},{x})})}"
+    },
+    {
+      "id": "defint_032",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({0},{1},{frac({1},{x})})}"
+    },
+    {
+      "id": "defint_033",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({0},{1},{frac({-1},{x})})}"
+    },
+    {
+      "id": "defint_034",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({0},{1},{integral_def({0},{2},{x*y^2})})}"
+    },
+    {
+      "id": "defint_035",
+      "topic": "definite_improper_integrals",
+      "input": "{integral_def({0},{1},{integral_def({0},{2},{x+y})})}"
+    },
+    {
+      "id": "area_001",
+      "topic": "area_under_curve",
+      "input": "{integral_def({-1},{1},{x^3})}",
+      "area_mode": true
+    },
+    {
+      "id": "area_002",
+      "topic": "area_under_curve",
+      "input": "{integral_def({0},{2},{x^2})}",
+      "area_mode": true
+    },
+    {
+      "id": "area_003",
+      "topic": "area_under_curve",
+      "input": "{integral_def({-2},{2},{x^2-1})}",
+      "area_mode": true
+    },
+    {
+      "id": "area_004",
+      "topic": "area_under_curve",
+      "input": "{integral_def({0},{2},{x^2-1})}",
+      "area_mode": true
+    },
+    {
+      "id": "area_005",
+      "topic": "area_under_curve",
+      "input": "{integral_def({-1},{1},{x})}",
+      "area_mode": true
+    },
+    {
+      "id": "area_006",
+      "topic": "area_under_curve",
+      "input": "{integral_def({-2},{2},{x^3})}",
+      "area_mode": true
+    },
+    {
+      "id": "area_007",
+      "topic": "area_under_curve",
+      "input": "{integral_def({0},{3},{x-1})}",
+      "area_mode": true
+    },
+    {
+      "id": "area_008",
+      "topic": "area_under_curve",
+      "input": "{integral_def({-1},{3},{x^2-2x})}",
+      "area_mode": true
+    },
+    {
+      "id": "area_009",
+      "topic": "area_under_curve",
+      "input": "{integral_def({-2},{2},{2x^2-2})}",
+      "area_mode": true
+    },
+    {
+      "id": "area_010",
+      "topic": "area_under_curve",
+      "input": "{integral_def({0},{2},{(x-1)^2})}",
+      "area_mode": true
+    },
+    {
+      "id": "area_011",
+      "topic": "area_under_curve",
+      "input": "{integral_def({-2},{2},{x^2-2})}",
+      "area_mode": true
+    },
+    {
+      "id": "area_012",
+      "topic": "area_under_curve",
+      "input": "{integral_def({0},{1},{x})}",
+      "area_mode": true
+    },
+    {
+      "id": "area_013",
+      "topic": "area_under_curve",
+      "input": "{integral_def({-1},{2},{x^2-x})}",
+      "area_mode": true
+    },
+    {
+      "id": "area_014",
+      "topic": "area_under_curve",
+      "input": "{integral_def({0},{2*pi},{sin({x})})}",
+      "area_mode": true
+    },
+    {
+      "id": "area_015",
+      "topic": "area_under_curve",
+      "input": "{integral_def({0},{pi},{sin({x})})}",
+      "area_mode": true
+    },
+    {
+      "id": "area_016",
+      "topic": "area_under_curve",
+      "input": "{integral_def({0},{frac({pi},{2})},{sin({x})})}",
+      "area_mode": true
+    },
+    {
+      "id": "area_017",
+      "topic": "area_under_curve",
+      "input": "{integral_def({0},{pi},{cos({x})})}",
+      "area_mode": true
+    },
+    {
+      "id": "area_018",
+      "topic": "area_under_curve",
+      "input": "{integral_def({0},{2*pi},{cos({x})})}",
+      "area_mode": true
+    },
+    {
+      "id": "area_019",
+      "topic": "area_under_curve",
+      "input": "{integral_def({-pi},{pi},{sin({x})})}",
+      "area_mode": true
+    },
+    {
+      "id": "area_020",
+      "topic": "area_under_curve",
+      "input": "{integral_def({0},{pi},{sin({2x})})}",
+      "area_mode": true
+    },
+    {
+      "id": "area_021",
+      "topic": "area_under_curve",
+      "input": "{integral_def({0},{pi},{cos({2x})})}",
+      "area_mode": true
+    },
+    {
+      "id": "area_022",
+      "topic": "area_under_curve",
+      "input": "{integral_def({0},{2*pi},{sin({-x})})}",
+      "area_mode": true
+    },
+    {
+      "id": "area_023",
+      "topic": "area_under_curve",
+      "input": "{integral_def({0},{2*pi},{2*sin({x})})}",
+      "area_mode": true
+    },
+    {
+      "id": "area_024",
+      "topic": "area_under_curve",
+      "input": "{integral_def({0},{3*pi},{sin({x})})}",
+      "area_mode": true
+    },
+    {
+      "id": "area_025",
+      "topic": "area_under_curve",
+      "input": "{integral_def({-1},{1},{1-x^2})}",
+      "area_mode": true
+    }
+  ]
+}

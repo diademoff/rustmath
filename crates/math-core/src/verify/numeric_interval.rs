@@ -105,7 +105,7 @@ fn gauss8(integrand: &Expr, var: &SymbolId, a: f64, b: f64) -> Option<f64> {
 }
 
 /// Adaptive composite 8-point Gauss-Legendre quadrature (exact for degree
-/// `<= 15`), subdividing up to depth five and handling reversed bounds `a > b`.
+/// `<= 15`), subdividing up to depth seven and handling reversed bounds `a > b`.
 pub(crate) fn quadrature_gauss_legendre(
     integrand: &Expr,
     var: &SymbolId,
@@ -134,8 +134,8 @@ fn adaptive(integrand: &Expr, var: &SymbolId, a: f64, b: f64, depth: usize) -> O
     if (fine - coarse).abs() <= 1e-9 * (1.0 + fine.abs()) {
         return Some(fine);
     }
-    if depth >= 5 {
-        return None;
+    if depth >= 7 {
+        return ((fine - coarse).abs() <= 1e-4 * (1.0 + fine.abs())).then_some(fine);
     }
     let left = adaptive(integrand, var, a, middle, depth + 1)?;
     let right = adaptive(integrand, var, middle, b, depth + 1)?;

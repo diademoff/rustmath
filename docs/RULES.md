@@ -1,4 +1,4 @@
-# Rule DSL and Rule Registry (M1 + M2)
+# Rule DSL and Rule Registry (M1 + M2 + M3)
 
 Rules are declarative YAML documents embedded at compile time by
 `crates/math-core/src/rules/registry.rs` (`include_str!`, no `build.rs`, no
@@ -94,9 +94,10 @@ polynomials are rejected as `RuleError::InvalidPredicate`.
 
 ## Built-in rules
 
-The registry embeds 56 rules in nine packs: arithmetic/fractions, linear
-equations and quadratic equations (M1), plus polynomials, powers/roots/logs,
-rational expressions, M2 equations, inequalities and linear systems (M2).
+The registry embeds 72 rules in fourteen packs: arithmetic/fractions, linear
+equations and quadratic equations (M1); polynomials, powers/roots/logs,
+rational expressions, M2 equations, inequalities and linear systems (M2); and
+trigonometry, derivatives, limits, integrals and area under curves (M3).
 Arithmetic rules use `phase: eval_exact_arith` for integer identities and
 `phase: reduce_fractions` for fraction rewrites.
 
@@ -332,6 +333,49 @@ The quadratic matrices and end-to-end `solve()` cases live in
 both methods (`alternatives.len() == 1`), irrational roots are verified
 symbolically in `Q(sqrt(d))`, double roots carry `multiplicity: 2`, and
 `D < 0` must yield `Answer::NoSolution { base_set: BaseSet::Real }`.
+
+## Milestone 3 Calculus Rule Packs (16 Rules)
+
+### Trigonometry (`rules/trig/`)
+
+| Rule | Phase | Kernel | Obligation |
+|---|---|---|---|
+| `trig_eval_exact` | `trig_evaluate` | `trig_evaluate` | `expr_identity` |
+
+### Derivatives (`rules/derivatives/`)
+
+| Rule | Phase | Kernel | Obligation |
+|---|---|---|---|
+| `deriv_basic` | `differentiate_step` | `deriv_solve` | `derivative_check` |
+| `deriv_product_quotient_chain` | `differentiate_step` | `deriv_solve` | `derivative_check` |
+| `deriv_higher_order` | `differentiate_step` | `deriv_higher_order` | `derivative_check` |
+
+### Limits (`rules/limits/`)
+
+| Rule | Phase | Kernel | Obligation |
+|---|---|---|---|
+| `limit_direct` | `limit_substitute` | `limit_direct` | `limit_check` |
+| `limit_algebraic` | `limit_simplify` | `limit_algebraic` | `limit_check` |
+| `limit_lhopital` | `limit_apply_lhopital` | `limit_lhopital` | `limit_check` |
+| `limit_taylor` | `limit_expand_series` | `limit_taylor` | `limit_check` |
+
+### Integrals (`rules/integrals/`)
+
+| Rule | Phase | Kernel | Obligation |
+|---|---|---|---|
+| `integrate_table` | `integrate_step` | `integrate_table` | `antiderivative_check` |
+| `integrate_substitution` | `integrate_step` | `integrate_substitution` | `antiderivative_check` |
+| `integrate_by_parts` | `integrate_step` | `integrate_by_parts` | `antiderivative_check` |
+| `integrate_partial_fractions` | `integrate_step` | `integrate_partial_fractions` | `antiderivative_check` |
+| `integrate_definite` | `integrate_eval_bounds` | `integrate_definite` | `definite_integral_check` |
+| `eval_bar_solve` | `integrate_eval_bounds` | `eval_bar_solve` | `definite_integral_check` |
+| `integrate_improper` | `integrate_eval_bounds` | `integrate_improper` | `definite_integral_check` |
+
+### Area Under Curves (`rules/area/`)
+
+| Rule | Phase | Kernel | Obligation |
+|---|---|---|---|
+| `area_split_zeros` | `split_at_zeros` | `area_split_zeros` | `area_check` |
 
 ## Test execution contract
 

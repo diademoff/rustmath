@@ -2,7 +2,7 @@
 
 use math_core::ast::{
     Answer, BaseSet, Bound, Constraint, DivergenceKind, Endpoint, Expr, FuncKind, Interval,
-    MathConst,
+    LimitDir, MathConst,
 };
 use serde_json::{Value, json};
 
@@ -34,9 +34,7 @@ pub(crate) fn wire(expr: &Expr) -> Result<Value, OracleError> {
             ));
         }
         Expr::Deriv { .. } | Expr::Limit { .. } | Expr::Integral { .. } | Expr::EvalBar { .. } => {
-            return Err(OracleError::Encode(
-                "calculus expression is out of scope".to_owned(),
-            ));
+            wire_calculus(expr)?
         }
         _ => return Err(OracleError::Encode("unknown expression variant".to_owned())),
     })
@@ -44,6 +42,64 @@ pub(crate) fn wire(expr: &Expr) -> Result<Value, OracleError> {
 
 fn wire_all(items: &[Expr]) -> Result<Vec<Value>, OracleError> {
     items.iter().map(wire).collect()
+}
+
+fn wire_calculus(expr: &Expr) -> Result<Value, OracleError> {
+    Ok(match expr {
+        Expr::Deriv { body, var, order } => json!({
+            "deriv": {
+                "body": wire(body)?,
+                "var": var.as_ref().map(|v| v.as_str()),
+                "order": order,
+            }
+        }),
+        Expr::Limit {
+            body,
+            var,
+            point,
+            dir,
+        } => json!({
+            "limit": {
+                "body": wire(body)?,
+                "var": var.as_ref().map(|v| v.as_str()),
+                "point": wire(point)?,
+                "dir": limit_dir_name(*dir),
+            }
+        }),
+        Expr::Integral { body, var, bounds } => json!({
+            "integral": {
+                "body": wire(body)?,
+                "var": var.as_ref().map(|v| v.as_str()),
+                "bounds": match bounds {
+                    Some((lo, hi)) => Some(json!({ "lower": wire(lo)?, "upper": wire(hi)? })),
+                    None => None,
+                },
+            }
+        }),
+        Expr::EvalBar {
+            body,
+            var,
+            lower,
+            upper,
+        } => json!({
+            "eval_bar": {
+                "body": wire(body)?,
+                "var": var.as_ref().map(|v| v.as_str()),
+                "lower": wire(lower)?,
+                "upper": wire(upper)?,
+            }
+        }),
+        _ => return Err(OracleError::Encode("non-calculus node".to_owned())),
+    })
+}
+
+fn limit_dir_name(dir: LimitDir) -> &'static str {
+    match dir {
+        LimitDir::Both => "both",
+        LimitDir::Left => "left",
+        LimitDir::Right => "right",
+        _ => "both",
+    }
 }
 
 pub(crate) fn wire_answer(answer: &Answer) -> Result<Value, OracleError> {

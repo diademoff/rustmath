@@ -23,6 +23,12 @@ pub struct CorpusCase {
     /// Optional explicit system unknowns.
     #[serde(default)]
     pub system_vars: Option<Vec<String>>,
+    /// Optional geometric area mode (`∫ |f| dx`).
+    #[serde(default)]
+    pub area_mode: bool,
+    /// Optional explicit derivative order.
+    #[serde(default)]
+    pub deriv_order: Option<u8>,
 }
 
 /// Curated corpus file.
@@ -48,6 +54,12 @@ fn options(case: &CorpusCase) -> Opts {
     if let Some(names) = &case.system_vars {
         opts = opts.with_system_vars(names.iter().map(SymbolId::new).collect());
     }
+    if case.area_mode {
+        opts = opts.with_area_mode(true);
+    }
+    if let Some(order) = case.deriv_order {
+        opts = opts.with_deriv_order(order);
+    }
     opts
 }
 
@@ -64,15 +76,25 @@ fn solve_case(case: &CorpusCase) -> Result<Value, OracleError> {
         case: case.id.clone(),
         message: format!("{error:?}"),
     })?;
-    if solution.confidence != Confidence::Proved || !verify(&solution).passed() {
+    let report = verify(&solution);
+    if !report.passed()
+        || report.overall_confidence() != Some(solution.confidence)
+        || (solution.confidence != Confidence::Proved && solution.confidence != Confidence::Numeric)
+    {
         return Err(OracleError::Verification {
             case: case.id.clone(),
         });
     }
+    // Preserve nested iterated double integrals so SymPy integrates both levels independently.
+    let wire_problem = match &problem {
+        Expr::Integral { body, .. } if matches!(body.as_ref(), Expr::Integral { .. }) => &problem,
+        _ => &solution.problem,
+    };
     let mut payload = json!({
         "id": case.id,
-        "problem": encode::wire(&solution.problem)?,
+        "problem": encode::wire(wire_problem)?,
         "answer": encode::wire_answer(&solution.answer)?,
+        "area_mode": case.area_mode,
     });
     // A relation solves for one variable; a system solves for a sorted set.
     match &solution.problem {
