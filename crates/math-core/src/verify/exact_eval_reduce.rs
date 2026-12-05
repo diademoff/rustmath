@@ -29,6 +29,9 @@ pub(crate) fn reduction(expr: &Expr) -> Option<Expr> {
 }
 
 pub(crate) fn power_reduction(base: &Expr, exponent: &Expr) -> Option<Expr> {
+    if let Some(simplified) = simplify_arg(exponent) {
+        return Some(Expr::pow(base.clone(), simplified));
+    }
     if base == &Expr::Const(MathConst::E)
         && let Expr::Func(FuncKind::Ln, args) = exponent
         && let [argument] = args.as_slice()

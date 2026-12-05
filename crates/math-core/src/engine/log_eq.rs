@@ -55,6 +55,28 @@ pub(crate) fn log_guards(problem: &Expr, var: &SymbolId) -> Vec<Constraint> {
     guards
 }
 
+pub(crate) fn powers_logs_guards(
+    problem: &Expr,
+    current: &Expr,
+    var: &SymbolId,
+) -> Vec<Constraint> {
+    let mut guards = log_guards(problem, var);
+    for g in log_guards(current, var) {
+        if !guards.contains(&g) {
+            guards.push(g);
+        }
+    }
+    for g in super::radical_eq::radical_guards(problem, var)
+        .into_iter()
+        .chain(super::radical_eq::radical_guards(current, var))
+    {
+        if !guards.contains(&g) {
+            guards.push(g);
+        }
+    }
+    guards
+}
+
 fn first_log_base(expr: &Expr) -> Option<Expr> {
     if let Some((_, base)) = log_parts(expr) {
         return Some(base);

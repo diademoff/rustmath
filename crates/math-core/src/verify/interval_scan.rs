@@ -34,6 +34,16 @@ pub(crate) fn in_domain(ctx: &VerificationContext<'_>, var: &SymbolId, point: &Q
     domain_check::violated_constraint(ctx.active_domain, ctx.original_problem, var, point).is_none()
 }
 
+/// Checks only the problem's intrinsic domain constraints (ignoring untrusted `solution.domain`)
+/// so a forged constraint cannot shrink the domain to certify a false `NoSolution`.
+fn in_intrinsic_domain(ctx: &VerificationContext<'_>, var: &SymbolId, point: &QuadSurd) -> bool {
+    let intrinsic = crate::ast::Domain {
+        base_set: ctx.active_domain.base_set,
+        constraints: std::collections::BTreeSet::new(),
+    };
+    domain_check::violated_constraint(&intrinsic, ctx.original_problem, var, point).is_none()
+}
+
 pub(crate) fn point_in_intervals(intervals: &[Interval], point: &QuadSurd) -> bool {
     let condition = Condition::empty();
     let endpoint = Endpoint::Finite(point.to_expr());
@@ -106,10 +116,45 @@ fn same_base_log_empty(ctx: &VerificationContext<'_>, left: &Expr, right: &Expr)
     let Some(roots) = roots_of(&numer) else {
         return false;
     };
-    roots.iter().all(|root| !in_domain(ctx, &var, root))
+    roots
+        .iter()
+        .all(|root| !in_intrinsic_domain(ctx, &var, root))
 }
+fn sqrt_equation_empty(ctx: &VerificationContext<'_>, left: &Expr, right: &Expr) -> bool {
+    let (radicand, other) = match (sqrt_argument(left), sqrt_argument(right)) {
+        (Some(r), None) => (r, right),
+        (None, Some(r)) => (r, left),
+        _ => return false,
+    };
+    let Some(var) = super::obligations::target_symbol(ctx, ctx.original_problem) else {
+        return false;
+    };
+    let squared = Expr::pow(other.clone(), Expr::int(2));
+    let Some((numer, _)) = rational_eval::univariate_fraction(radicand, &squared, &var) else {
+        return false;
+    };
+    if numer.is_zero() {
+        return false;
+    }
+    if sturm::real_root_count(&numer) == Ok(0) {
+        return true;
+    }
+    let Some(roots) = roots_of(&numer) else {
+        return false;
+    };
+    if sturm::real_root_count(&numer) != Ok(roots.len()) {
+        return false;
+    }
+    roots.iter().all(|root| {
+        !in_intrinsic_domain(ctx, &var, root)
+            || super::exact_eval::eval_at_point(other, &var, root)
+                .and_then(|value| value.sign_real().ok())
+                == Some(Ordering::Less)
+    })
+}
+
 fn empty_equation(ctx: &VerificationContext<'_>, left: &Expr, right: &Expr) -> bool {
-    if same_base_log_empty(ctx, left, right) {
+    if same_base_log_empty(ctx, left, right) || sqrt_equation_empty(ctx, left, right) {
         return true;
     }
     let Some(value) = super::exact_eval::constant_expr_value(right) else {

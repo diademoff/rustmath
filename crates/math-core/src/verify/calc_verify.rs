@@ -3,7 +3,7 @@
 //! `Confidence::Proved` rests exclusively on exact symbolic checks; floating-point
 //! paths may only ever certify `Confidence::Numeric`.
 
-use crate::ast::{Answer, Confidence, Expr, FuncKind, LimitDir, Step, SymbolId, VerifyFailure};
+use crate::ast::{Answer, Confidence, Expr, LimitDir, Step, SymbolId, VerifyFailure};
 
 use super::calc_support::{
     Ctx, IntegralClaim, IntegralParts, LimitParts, derivative_parts, integral_claim,
@@ -271,8 +271,8 @@ fn improper_integral(
                     Confidence::Numeric
                 });
             }
-            let upper = numeric::limit_value(&f, &parts.var, &upper_point, upper_dir)?;
-            let lower = numeric::limit_value(&f, &parts.var, &lower_point, lower_dir)?;
+            let upper = endpoint_limit_val(&f, parts, &upper_point, upper_dir)?;
+            let lower = endpoint_limit_val(&f, parts, &lower_point, lower_dir)?;
             let value = numeric_value(claimed)?;
             ((upper - lower - value).abs() <= 1e-3 * (1.0 + value.abs()))
                 .then_some(Confidence::Numeric)
@@ -284,6 +284,23 @@ fn improper_integral(
             (combined == *kind).then_some(Confidence::Numeric)
         }
     }
+}
+
+fn endpoint_limit_val(f: &Expr, parts: &IntegralParts, point: &Expr, dir: LimitDir) -> Option<f64> {
+    if let Some(pt) = numeric_value(point)
+        && !endpoint_singular(&parts.body, &parts.var, point)
+        && let Some(val) = eval_at(f, &parts.var, pt)
+        && let Some(step_sign) = match dir {
+            LimitDir::Left => Some(-1.0),
+            LimitDir::Right => Some(1.0),
+            LimitDir::Both => None,
+        }
+        && eval_at(f, &parts.var, pt + step_sign * 1e-7)
+            .is_some_and(|near| (near - val).abs() <= 1e-4 * (1.0 + val.abs()))
+    {
+        return Some(val);
+    }
+    numeric::limit_value(f, &parts.var, point, dir)
 }
 
 /// Non-negative total area against `|f|` quadrature, exact partition when proved.
@@ -308,8 +325,7 @@ fn area(ctx: &Ctx<'_>, step: &Step) -> Option<Confidence> {
     }
     let (a, b) = (numeric_value(&parts.lower)?, numeric_value(&parts.upper)?);
     let (lo, hi) = if a <= b { (a, b) } else { (b, a) };
-    let absolute = Expr::func(FuncKind::Abs, vec![body.clone()]);
-    let quadrature = numeric::quadrature_gauss_legendre(&absolute, &parts.var, lo, hi)?;
+    let quadrature = numeric::quadrature_abs_partitioned(body, &parts.var, lo, hi)?;
     if (quadrature - value).abs() > 1e-5 * (1.0 + value.abs()) {
         return None;
     }

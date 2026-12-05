@@ -321,6 +321,11 @@
       "input": "{abs({(6*x)^2})+root({3},{x^3})+root2({4})}"
     },
     {
+      "id": "seedgen_m2_powers_logs_1_5000",
+      "topic": "polynomials",
+      "input": "{log({25*(x^2+7)},{5})}"
+    },
+    {
       "id": "seedgen_m2_powers_logs_2_10000",
       "topic": "polynomials",
       "input": "{exp({ln({7})})+abs({15*x^2})+exp({0})+2}"
@@ -419,6 +424,11 @@
       "id": "seedgen_m2_eq_exp_ext_0_0",
       "topic": "algebra_equations",
       "input": "{2^(3*x+4)=frac({1},{2})}"
+    },
+    {
+      "id": "seedgen_m2_eq_exp_ext_1_5000",
+      "topic": "algebra_equations",
+      "input": "{\\e^(x-3)=10}"
     },
     {
       "id": "seedgen_m2_eq_exp_ext_2_10000",

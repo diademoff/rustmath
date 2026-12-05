@@ -239,6 +239,7 @@ fn collect_domain(
             .collect(),
         MethodId::RadicalEqIsolateSquare => radical_eq::radical_guards(problem, var),
         MethodId::LogarithmicEqStandard => super::log_eq::log_guards(problem, var),
+        MethodId::PowersLogsStandard => super::log_eq::powers_logs_guards(problem, current, var),
         _ => return Ok(None),
     };
     if guards.is_empty() {

@@ -141,9 +141,7 @@ pub(crate) fn rat_expr(value: &Rat) -> Expr {
 }
 
 pub(crate) fn power_infinity(body: &Expr, var: &SymbolId, positive: bool) -> Option<LimitValue> {
-    let Expr::Pow(base, exponent) = body else {
-        return None;
-    };
+    let (consts, base, exponent) = split_scaled_power(body, var)?;
     let _ = positive;
     let existing = body.free_symbols();
     let mut u = SymbolId::new("__limit_u");
@@ -163,6 +161,40 @@ pub(crate) fn power_infinity(body: &Expr, var: &SymbolId, positive: bool) -> Opt
     let growth = slope
         .checked_mul(&taylor_series::laurent_minus_one(&exponent, &u)?)
         .ok()?;
-    let value = canon(&Expr::pow(Expr::constant(MathConst::E), rat_expr(&growth))).ok()?;
+    let pow_val = canon(&Expr::pow(Expr::constant(MathConst::E), rat_expr(&growth))).ok()?;
+    let value = if consts.is_empty() {
+        pow_val
+    } else {
+        let mut factors = consts;
+        factors.push(pow_val);
+        canon(&Expr::mul(factors)).ok()?
+    };
     Some(LimitValue::Finite(value))
+}
+
+fn split_scaled_power<'a>(
+    body: &'a Expr,
+    var: &SymbolId,
+) -> Option<(Vec<Expr>, &'a Expr, &'a Expr)> {
+    match body {
+        Expr::Pow(base, exponent) => Some((Vec::new(), base, exponent)),
+        Expr::Mul(items) => {
+            let mut consts = Vec::new();
+            let mut pow_item: Option<(&'a Expr, &'a Expr)> = None;
+            for item in items {
+                if !item.free_symbols().contains(var) {
+                    consts.push(item.clone());
+                } else if pow_item.is_none()
+                    && let Expr::Pow(base, exponent) = item
+                {
+                    pow_item = Some((base, exponent));
+                } else {
+                    return None;
+                }
+            }
+            let (base, exponent) = pow_item?;
+            Some((consts, base, exponent))
+        }
+        _ => None,
+    }
 }

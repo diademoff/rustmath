@@ -118,7 +118,7 @@ fn list_families_tag_topic_range_sweep_and_shrink() -> TestResult {
     assert_eq!(lf.status.code(), Some(0));
     assert!(parse_json(&lf)?.as_array().is_some_and(|a| !a.is_empty()));
 
-    let tag = run(&["--tag", "no_solution", "--seed", "2", "--summary"])?;
+    let tag = run(&["--tag", "no_solution", "--seed", "1", "--summary"])?;
     assert_eq!(tag.status.code(), Some(0));
     assert!(stdout(&tag).contains("FAMILY"));
 

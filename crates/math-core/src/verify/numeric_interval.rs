@@ -124,6 +124,68 @@ pub(crate) fn quadrature_gauss_legendre(
     adaptive(integrand, var, a, b, 0)
 }
 
+/// Integrates `|body|` over `[lo, hi]`, independently splitting at detected sign changes so
+/// adaptive Gauss-Legendre integrates smooth pieces rather than straddling V-cusps.
+pub(crate) fn quadrature_abs_partitioned(
+    body: &Expr,
+    var: &SymbolId,
+    lo: f64,
+    hi: f64,
+) -> Option<f64> {
+    if !lo.is_finite() || !hi.is_finite() || lo > hi {
+        return None;
+    }
+    if (hi - lo).abs() == 0.0 {
+        return Some(0.0);
+    }
+    let steps = 64usize;
+    let h = (hi - lo) / steps as f64;
+    let mut splits = vec![lo];
+    let mut prev_x = lo;
+    let mut prev_y = eval_at(body, var, lo);
+    for i in 1..=steps {
+        let cur_x = if i == steps { hi } else { lo + i as f64 * h };
+        let cur_y = eval_at(body, var, cur_x);
+        if i < steps && cur_y.is_some_and(|y1| y1.abs() <= 1e-14) {
+            splits.push(cur_x);
+        } else if let (Some(y0), Some(y1)) = (prev_y, cur_y)
+            && ((y0 < 0.0 && y1 > 0.0) || (y0 > 0.0 && y1 < 0.0))
+        {
+            let root = bisect_zero(body, var, prev_x, cur_x, y0);
+            if root > lo + 1e-12 && root < hi - 1e-12 {
+                splits.push(root);
+            }
+        }
+        prev_x = cur_x;
+        prev_y = cur_y;
+    }
+    splits.push(hi);
+    let absolute = Expr::func(crate::ast::FuncKind::Abs, vec![body.clone()]);
+    let mut total = 0.0;
+    for pair in splits.windows(2) {
+        if pair[1] > pair[0] + 1e-12 {
+            total += quadrature_gauss_legendre(&absolute, var, pair[0], pair[1])?;
+        }
+    }
+    Some(total)
+}
+
+fn bisect_zero(body: &Expr, var: &SymbolId, mut a: f64, mut b: f64, mut fa: f64) -> f64 {
+    for _ in 0..32 {
+        let mid = 0.5 * (a + b);
+        let Some(fm) = eval_at(body, var, mid) else {
+            break;
+        };
+        if (fa < 0.0 && fm <= 0.0) || (fa > 0.0 && fm >= 0.0) {
+            a = mid;
+            fa = fm;
+        } else {
+            b = mid;
+        }
+    }
+    0.5 * (a + b)
+}
+
 fn adaptive(integrand: &Expr, var: &SymbolId, a: f64, b: f64, depth: usize) -> Option<f64> {
     let coarse = gauss8(integrand, var, a, b)?;
     let middle = 0.5 * (a + b);
@@ -229,7 +291,11 @@ pub(crate) fn limit_value(body: &Expr, var: &SymbolId, point: &Expr, dir: LimitD
 fn sequences(body: &Expr, var: &SymbolId, point: &Expr, dir: LimitDir) -> Option<Vec<Vec<f64>>> {
     if point.is_pos_infinity() || point.is_neg_infinity() {
         let sign = if point.is_pos_infinity() { 1.0 } else { -1.0 };
-        let xs: Vec<f64> = (1..=6).map(|k| sign * 10f64.powi(k)).collect();
+        // Keep |x| <= 1e6 to avoid f64 cancellation on O(1/x^2) forms while tightening the tail.
+        let xs: Vec<f64> = [1e2, 1e3, 1e4, 1e5, 3e5, 1e6]
+            .into_iter()
+            .map(|x| sign * x)
+            .collect();
         return Some(vec![sequence(body, var, &xs)?]);
     }
     let center = numeric_value(point)?;
