@@ -167,7 +167,7 @@ pub fn answer_text(answer: &Answer) -> String {
             .join("; "),
         Answer::Antiderivative { expr, constant, .. } => format!("{expr} + {constant}"),
         Answer::Diverges { kind } => divergence_text(*kind).to_owned(),
-        _ => "unknown".to_owned(),
+        other => crate::json_out_m4::answer_text_m4(other).unwrap_or("unknown".to_owned()),
     }
 }
 

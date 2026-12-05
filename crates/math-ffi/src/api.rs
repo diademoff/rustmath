@@ -143,6 +143,29 @@ fn build_opts(request: &SolveRequest) -> Result<Opts, SolveErrorDto> {
     if let Some(order) = request.deriv_order {
         opts = opts.with_deriv_order(order);
     }
+    if request.allow_complex {
+        opts = opts.with_allow_complex(true);
+    }
+    if let Some(mode) = request
+        .analysis_mode
+        .as_deref()
+        .map(str::trim)
+        .filter(|m| !m.is_empty())
+    {
+        let analysis = match mode.to_lowercase().as_str() {
+            "conic" => math_core::AnalysisMode::ConicSection,
+            "function" => math_core::AnalysisMode::FunctionProperties,
+            "polar" => math_core::AnalysisMode::ComplexPolar,
+            _ => {
+                return Err(SolveErrorDto {
+                    code: ErrorCodeDto::ParseError,
+                    message: fixed_message(ErrorCodeDto::ParseError, request.locale),
+                    detail: format!("unknown analysis_mode {mode:?}"),
+                });
+            }
+        };
+        opts = opts.with_analysis_mode(analysis);
+    }
     Ok(opts)
 }
 

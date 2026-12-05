@@ -74,6 +74,9 @@ pub fn expr_json(expr: &Expr) -> Value {
         Expr::Deriv { .. } | Expr::Limit { .. } | Expr::Integral { .. } | Expr::EvalBar { .. } => {
             crate::json_out_m3::calculus_expr_json(expr)
         }
+        Expr::Sum { .. } | Expr::Matrix(_) | Expr::Det(_) | Expr::FuncCall { .. } => {
+            crate::json_out_m4::expr_json_m4(expr).unwrap_or(json!({ "unknown": expr.to_string() }))
+        }
         _ => json!({ "unknown": expr.to_string() }),
     }
 }
@@ -97,7 +100,14 @@ fn func_name(value: math_core::ast::FuncKind) -> &'static str {
         F::Ln => "ln",
         F::Log10 => "log10",
         F::Log => "log",
-        other => crate::json_out_m3::func_name_m3(other),
+        other => {
+            let name = crate::json_out_m3::func_name_m3(other);
+            if name == "unknown" {
+                crate::json_out_m4::func_name_m4(other)
+            } else {
+                name
+            }
+        }
     }
 }
 

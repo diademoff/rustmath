@@ -37,7 +37,7 @@ pub fn render_solution(
         method_id: solution.method,
         method_label,
         steps,
-        answer: render_answer(&solution.answer, catalog, locale),
+        answer: render_answer(&solution.answer, catalog, locale, solution.confidence),
         alternatives,
         domain: render_domain(&solution.domain, locale),
         verified: solution.confidence == Confidence::Proved,
@@ -140,7 +140,7 @@ fn render_alternative(
         method_id: alternative.method,
         method_label: catalog.render(&method_key(alternative.method), &[], locale)?,
         steps: render_steps(catalog, registry, &alternative.steps, locale)?,
-        answer: render_answer(&alternative.answer, catalog, locale),
+        answer: render_answer(&alternative.answer, catalog, locale, alternative.confidence),
     })
 }
 
@@ -148,13 +148,12 @@ fn method_key(method: MethodId) -> String {
     format!("method_{}", method.as_str())
 }
 
-fn render_answer(answer: &Answer, catalog: &Catalog, locale: Locale) -> String {
-    let label = |key: &str| {
-        catalog
-            .render(key, &[], locale)
-            .unwrap_or_else(|_| key.to_owned())
-    };
-    let tag = |key: &str, value: &dyn core::fmt::Display| format!("{}: {value}", label(key));
+fn render_answer(
+    answer: &Answer,
+    catalog: &Catalog,
+    locale: Locale,
+    confidence: Confidence,
+) -> String {
     match answer {
         Answer::Expr(expr) => expr.to_string(),
         Answer::RootSet { roots, .. } => roots
@@ -196,16 +195,8 @@ fn render_answer(answer: &Answer, catalog: &Catalog, locale: Locale) -> String {
         Answer::Conditional { branches } => render_conditional(branches, catalog, locale),
         Answer::Antiderivative { expr, constant, .. } => format!("{expr} + {constant}"),
         Answer::Diverges { kind } => render_divergence(*kind, locale),
-        Answer::Complex(form) => tag("answer_complex", &form.rectangular),
-        Answer::Series(convergence) => match &convergence.sum {
-            Some(sum) => tag("answer_series", sum),
-            None => label("answer_series"),
-        },
-        Answer::Eigen(eigen) => tag("answer_eigen", &eigen.char_poly),
-        Answer::Conic(conic) => tag("answer_conic", &conic.canonical_eq),
-        Answer::FunctionAnalysis(analysis) => tag("answer_function_analysis", &analysis.var),
-        Answer::Ode(solution) => tag("answer_ode", &solution.relation),
-        _ => "Unsupported answer".to_owned(),
+        other => crate::render_m4::render_answer_m4(other, catalog, locale, confidence)
+            .unwrap_or_else(|| "Unsupported answer".to_owned()),
     }
 }
 
@@ -271,7 +262,7 @@ fn render_conditional(branches: &[ConditionalBranch], catalog: &Catalog, locale:
     branches
         .iter()
         .map(|branch| {
-            let answer = render_answer(&branch.answer, catalog, locale);
+            let answer = render_answer(&branch.answer, catalog, locale, branch.confidence);
             if branch.condition.is_empty() {
                 match locale {
                     Locale::En => format!("otherwise: {answer}"),

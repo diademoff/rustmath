@@ -14,6 +14,21 @@ pub fn alternative_forms(answer: &Answer, rendered_answer: &str) -> Vec<String> 
         Answer::RootSet { roots, .. } if (2..=4).contains(&roots.len()) => {
             root_set_forms(roots).unwrap_or_default()
         }
+        Answer::Complex(form) => match expr_forms(&form.rectangular) {
+            out if out.is_empty() => expr_forms(&form.modulus),
+            out => out,
+        },
+        Answer::Series(value) => value.sum.as_ref().map(expr_forms).unwrap_or_default(),
+        Answer::Eigen(result) if !result.pairs.is_empty() && result.pairs.len() <= 4 => result
+            .pairs
+            .iter()
+            .map(|pair| {
+                expr_forms(&pair.eigenvalue)
+                    .into_iter()
+                    .find(|item| item.starts_with('≈'))
+            })
+            .collect::<Option<Vec<_>>>()
+            .unwrap_or_default(),
         _ => Vec::new(),
     };
     let mut out = Vec::new();

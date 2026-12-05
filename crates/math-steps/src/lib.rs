@@ -9,6 +9,7 @@
 mod card;
 mod catalog;
 mod render;
+mod render_m4;
 
 use core::fmt;
 

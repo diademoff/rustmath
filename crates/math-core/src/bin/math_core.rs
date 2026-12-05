@@ -6,22 +6,24 @@
 mod json_out;
 mod json_out_m2;
 mod json_out_m3;
+mod json_out_m4;
 use std::env;
 use std::process::ExitCode;
 
 use math_core::ast::{
-    Confidence, MethodId, Opts, ParseError, Report, Solution, SymbolId, Unsupported,
+    AnalysisMode, Confidence, MethodId, Opts, ParseError, Report, Solution, SymbolId, Unsupported,
 };
 use math_core::{parse_protocol, solve, to_expr, verify};
 
 use json_out::{EXIT_OK, EXIT_USAGE, EXIT_VERIFICATION};
 
 const USAGE: &str = "usage:
-  math-core solve '<proto>' [--steps] [--json] [--var <name>] [--vars x,y] [--method <method_id>] [--area] [--deriv-order <N>]
+  math-core solve '<proto>' [--steps] [--json] [--var <name>] [--vars x,y] [--method <method_id>] [--area] [--deriv-order <N>] [--complex] [--polar] [--conic] [--analyze]
   math-core verify '<proto>'
 methods: arithmetic_standard, linear_standard, quadratic_formula, quadratic_factoring,
          poly_standard, system_gaussian, deriv_standard, limit_lhopital, integral_by_parts,
-         integral_definite, area_split_zeros, ... (all 58 built-in method ids)";
+         integral_definite, area_split_zeros, complex_arith, matrix_det, series_convergence,
+         conic_classify, function_analyze, ode_first_order, ... (all 58 built-in method ids)";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Command {
@@ -37,6 +39,10 @@ struct Cli {
     json: bool,
     area: bool,
     deriv_order: Option<u8>,
+    allow_complex: bool,
+    polar: bool,
+    conic: bool,
+    analyze: bool,
     var: Option<String>,
     vars: Option<Vec<String>>,
     method: Option<MethodId>,
@@ -83,6 +89,10 @@ fn parse_args(args: &[String]) -> Result<Cli, String> {
         json: false,
         area: false,
         deriv_order: None,
+        allow_complex: false,
+        polar: false,
+        conic: false,
+        analyze: false,
         var: None,
         vars: None,
         method: None,
@@ -90,43 +100,67 @@ fn parse_args(args: &[String]) -> Result<Cli, String> {
     let mut has_input = false;
     let mut index = 1;
     while index < args.len() {
-        match args[index].as_str() {
-            "--steps" => cli.show_steps = true,
-            "--json" => cli.json = true,
-            "--area" => cli.area = true,
-            "--deriv-order" => {
-                index += 1;
-                let raw = value_at(args, index, "--deriv-order")?;
-                cli.deriv_order = Some(json_out_m3::parse_deriv_order(&raw)?);
-            }
-            "--var" => {
-                index += 1;
-                cli.var = Some(value_at(args, index, "--var")?);
-            }
-            "--vars" => {
-                index += 1;
-                cli.vars = Some(parse_vars(&value_at(args, index, "--vars")?)?);
-            }
-            "--method" => {
-                index += 1;
-                let name = value_at(args, index, "--method")?;
-                cli.method = Some(parse_method(&name)?);
-            }
-            flag if flag.starts_with("--") => return Err(format!("unknown option {flag:?}")),
-            positional => {
-                if has_input {
-                    return Err("unexpected extra input".to_owned());
-                }
-                cli.input = positional.to_owned();
-                has_input = true;
-            }
-        }
-        index += 1;
+        index = parse_one(&mut cli, args, index, &mut has_input)?;
     }
     if !has_input {
         return Err("missing protocol input".to_owned());
     }
+    check_analysis_flags(&cli)?;
     Ok(cli)
+}
+
+fn parse_one(
+    cli: &mut Cli,
+    args: &[String],
+    index: usize,
+    has_input: &mut bool,
+) -> Result<usize, String> {
+    match args[index].as_str() {
+        "--steps" => cli.show_steps = true,
+        "--json" => cli.json = true,
+        "--area" => cli.area = true,
+        "--complex" => cli.allow_complex = true,
+        "--polar" => cli.polar = true,
+        "--conic" => cli.conic = true,
+        "--analyze" => cli.analyze = true,
+        "--deriv-order" | "--var" | "--vars" | "--method" => {
+            return parse_valued(cli, args, index);
+        }
+        flag if flag.starts_with("--") => return Err(format!("unknown option {flag:?}")),
+        positional => {
+            if *has_input {
+                return Err("unexpected extra input".to_owned());
+            }
+            cli.input = positional.to_owned();
+            *has_input = true;
+        }
+    }
+    Ok(index + 1)
+}
+
+fn parse_valued(cli: &mut Cli, args: &[String], index: usize) -> Result<usize, String> {
+    let next = index + 1;
+    match args[index].as_str() {
+        "--deriv-order" => {
+            let raw = value_at(args, next, "--deriv-order")?;
+            cli.deriv_order = Some(json_out_m3::parse_deriv_order(&raw)?);
+        }
+        "--var" => cli.var = Some(value_at(args, next, "--var")?),
+        "--vars" => cli.vars = Some(parse_vars(&value_at(args, next, "--vars")?)?),
+        "--method" => cli.method = Some(parse_method(&value_at(args, next, "--method")?)?),
+        _ => return Err("unknown option".to_owned()),
+    }
+    Ok(next + 1)
+}
+
+fn check_analysis_flags(cli: &Cli) -> Result<(), String> {
+    let analyses = u8::from(cli.polar) + u8::from(cli.conic) + u8::from(cli.analyze);
+    if analyses > 1 {
+        return Err(
+            "conflicting analysis flags: use only one of --polar, --conic, --analyze".to_owned(),
+        );
+    }
+    Ok(())
 }
 
 #[rustfmt::skip]
@@ -185,6 +219,16 @@ fn prepare(cli: &Cli) -> Result<Solution, Failure> {
     }
     if let Some(order) = cli.deriv_order {
         opts = opts.with_deriv_order(order);
+    }
+    if cli.allow_complex {
+        opts = opts.with_allow_complex(true);
+    }
+    if cli.polar {
+        opts = opts.with_analysis_mode(AnalysisMode::ComplexPolar);
+    } else if cli.conic {
+        opts = opts.with_analysis_mode(AnalysisMode::ConicSection);
+    } else if cli.analyze {
+        opts = opts.with_analysis_mode(AnalysisMode::FunctionProperties);
     }
     solve(&expr, &opts).map_err(Failure::Solve)
 }

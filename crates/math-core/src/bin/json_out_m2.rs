@@ -37,7 +37,7 @@ pub fn obligation_name(obligation: &Obligation) -> &'static str {
         Obligation::LimitCheck => "limit_check",
         Obligation::DefiniteIntegralCheck => "definite_integral_check",
         Obligation::AreaCheck => "area_check",
-        _ => "unknown",
+        other => crate::json_out_m4::obligation_name_m4(other),
     }
 }
 
@@ -56,7 +56,8 @@ pub fn obligation_json(obligation: &Obligation) -> Value {
             "kind": "domain_filter",
             "discarded": discarded.iter().map(crate::json_out::expr_json).collect::<Vec<_>>(),
         }),
-        _ => json!({ "kind": obligation_name(obligation) }),
+        other => crate::json_out_m4::obligation_json_m4(other)
+            .unwrap_or(json!({ "kind": obligation_name(obligation) })),
     }
 }
 
@@ -131,7 +132,7 @@ pub fn answer_json(answer: &Answer) -> Value {
             "kind": "diverges",
             "divergence": divergence_name(*kind),
         }),
-        _ => json!({ "kind": "unknown" }),
+        other => crate::json_out_m4::answer_json_m4(other).unwrap_or(json!({ "kind": "unknown" })),
     }
 }
 
@@ -228,7 +229,7 @@ pub fn failure_json(failure: &VerifyFailure) -> Value {
         VerifyFailure::AreaPartitionIncomplete => json!({ "kind": "area_partition_incomplete" }),
         VerifyFailure::NumericCheckFailed => json!({ "kind": "numeric_check_failed" }),
         VerifyFailure::FalseProvedDowngrade => json!({ "kind": "false_proved_downgrade" }),
-        _ => json!({ "kind": "unknown" }),
+        other => crate::json_out_m4::failure_json_m4(other).unwrap_or(json!({ "kind": "unknown" })),
     }
 }
 

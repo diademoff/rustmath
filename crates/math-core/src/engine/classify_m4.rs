@@ -65,11 +65,34 @@ pub(super) fn options_error(opts: &Opts) -> Option<Unsupported> {
     None
 }
 
+/// Returns `method_problem_mismatch` when a forced M4 matrix/vector method
+/// meets an input without any matrix or determinant shape.
+fn forced_matrix_mismatch(input: &Expr, opts: &Opts) -> Option<Unsupported> {
+    let forced = opts.method()?;
+    if !matches!(
+        forced,
+        MethodId::MatrixArith
+            | MethodId::MatrixDet
+            | MethodId::MatrixInverse
+            | MethodId::MatrixRank
+            | MethodId::MatrixEigen
+            | MethodId::VectorOps
+    ) {
+        return None;
+    }
+    let shaped = matches!(input, Expr::Matrix(_) | Expr::Det(_))
+        || input.any_child(|child| matches!(child, Expr::Matrix(_) | Expr::Det(_)));
+    (!shaped).then_some(Unsupported::OutOfScope("method_problem_mismatch"))
+}
+
 /// Runs M4-06 classification first, then falls back to the pending-topic gate.
 pub(super) fn classify_or_pending(
     input: &Expr,
     opts: &Opts,
 ) -> Result<Option<Classification>, Unsupported> {
+    if let Some(error) = forced_matrix_mismatch(input, opts) {
+        return Err(error);
+    }
     if let Some(result) = classify_complex_comb(input, opts) {
         return result.map(Some);
     }
@@ -141,25 +164,49 @@ fn forced_method(
     opts: &Opts,
     method: MethodId,
 ) -> Option<Result<Classification, Unsupported>> {
+    let mismatch = || Some(Err(Unsupported::OutOfScope("method_problem_mismatch")));
     match method {
-        MethodId::ComplexArith => Some(Ok(expression_kind(
-            input,
-            ProblemKind::ComplexComb(MethodId::ComplexArith),
-        ))),
-        MethodId::ComplexPolar => Some(Ok(expression_kind(
-            input,
-            ProblemKind::ComplexComb(MethodId::ComplexPolar),
-        ))),
+        MethodId::ComplexArith => Some(if complex::contains_complex(input) {
+            Ok(expression_kind(
+                input,
+                ProblemKind::ComplexComb(MethodId::ComplexArith),
+            ))
+        } else {
+            return mismatch();
+        }),
+        MethodId::ComplexPolar => Some(if complex::contains_complex(input) {
+            Ok(expression_kind(
+                input,
+                ProblemKind::ComplexComb(MethodId::ComplexPolar),
+            ))
+        } else {
+            return mismatch();
+        }),
         MethodId::ComplexPolyRoots => Some(poly_roots_forced(input, opts)),
-        MethodId::CombinatoricsEval => Some(Ok(expression_kind(
-            input,
-            ProblemKind::ComplexComb(MethodId::CombinatoricsEval),
-        ))),
-        MethodId::BinomialExpansion => Some(Ok(expression_kind(
-            input,
-            ProblemKind::ComplexComb(MethodId::BinomialExpansion),
-        ))),
+        MethodId::CombinatoricsEval => Some(if combinatorics::contains_comb(input) {
+            Ok(expression_kind(
+                input,
+                ProblemKind::ComplexComb(MethodId::CombinatoricsEval),
+            ))
+        } else {
+            return mismatch();
+        }),
+        MethodId::BinomialExpansion => Some(if is_binomial_shape(input) {
+            Ok(expression_kind(
+                input,
+                ProblemKind::ComplexComb(MethodId::BinomialExpansion),
+            ))
+        } else {
+            return mismatch();
+        }),
         _ => None,
+    }
+}
+
+fn is_binomial_shape(input: &Expr) -> bool {
+    match input {
+        Expr::Pow(base, _) => matches!(base.as_ref(), Expr::Add(_)),
+        _ => false,
     }
 }
 

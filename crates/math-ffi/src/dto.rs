@@ -56,6 +56,12 @@ pub struct SolveRequest {
     /// Explicit derivative order (`0..=6`) to differentiate the input expression.
     #[serde(default)]
     pub deriv_order: Option<u8>,
+    /// Enable complex arithmetic for M4 complex roots and eigenproblems.
+    #[serde(default)]
+    pub allow_complex: bool,
+    /// Dedicated M4 analysis pipeline (`"conic"`, `"function"`, `"polar"`).
+    #[serde(default)]
+    pub analysis_mode: Option<String>,
 }
 
 /// One rendered, verified step.
