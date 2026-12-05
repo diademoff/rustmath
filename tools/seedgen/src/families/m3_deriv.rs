@@ -1,7 +1,7 @@
 //! M3 `T5` first-order and higher-order derivative families.
 
 use math_core::MethodId;
-use math_core::ast::Expr;
+use math_core::ast::{Expr, FuncKind};
 
 use crate::families::helpers::{
     VARS_SINGLE, ast_cos, ast_div, ast_exp, ast_ln, ast_poly, ast_sin, deriv_cos_ax, deriv_exp_ax,
@@ -47,6 +47,16 @@ pub const FAMILIES: &[FamilySpec] = &[
         tags: &[],
         allowed_vars: VARS_SINGLE,
         build: build_prod_quot,
+    },
+    FamilySpec {
+        id: "m3_deriv_inv_hyp",
+        tier: Tier::T5,
+        topic: Topic::Derivatives,
+        difficulty_weight: 55,
+        expected_methods: &[MethodId::DerivStandard],
+        tags: &[],
+        allowed_vars: VARS_SINGLE,
+        build: build_inv_hyp,
     },
     FamilySpec {
         id: "m3_deriv_higher",
@@ -152,6 +162,51 @@ fn build_prod_quot(ctx: &mut GenCtx) -> BuiltCase {
             let expr = frac(&linear(a, b, v), &quadratic(1, 0, c, v));
             let body = ast_div(ast_poly(&[a, b], v), ast_poly(&[1, 0, c], v));
             deriv1_case(&expr, body, FD_POINTS_DEFAULT.to_vec(), v)
+        }
+    }
+}
+
+fn build_inv_hyp(ctx: &mut GenCtx) -> BuiltCase {
+    let max_c = ctx.scaled(12, 22);
+    let k = ctx.rng.range_i64(1, max_c);
+    let a = ctx.rng.range_i64(1, 5);
+    let b = ctx.rng.nonzero_i64(-max_c, max_c);
+    let ah = ctx.rng.range_i64(1, 2);
+    let bh = ctx.rng.range_i64(-3, 3);
+    let v = ctx.var;
+    match ctx.rng.range_usize(0, 3) {
+        0 => {
+            let expr = mul_coeff(k, &format!("atan({{{}}})", linear(a, b, v)));
+            let body = Expr::mul(vec![
+                Expr::int(k),
+                Expr::func(FuncKind::Atan, vec![ast_poly(&[a, b], v)]),
+            ]);
+            deriv1_case(&expr, body, FD_POINTS_DEFAULT.to_vec(), v)
+        }
+        1 => {
+            let expr = mul_coeff(k, &format!("sinh({{{}}})", linear(ah, bh, v)));
+            let body = Expr::mul(vec![
+                Expr::int(k),
+                Expr::func(FuncKind::Sinh, vec![ast_poly(&[ah, bh], v)]),
+            ]);
+            deriv1_case(&expr, body, FD_POINTS_UNIT.to_vec(), v)
+        }
+        2 => {
+            let expr = mul_coeff(k, &format!("cosh({{{}}})", linear(ah, bh, v)));
+            let body = Expr::mul(vec![
+                Expr::int(k),
+                Expr::func(FuncKind::Cosh, vec![ast_poly(&[ah, bh], v)]),
+            ]);
+            deriv1_case(&expr, body, FD_POINTS_UNIT.to_vec(), v)
+        }
+        _ => {
+            let base = *ctx.rng.pick(&[2_i64, 3, 5]).unwrap_or(&2);
+            let expr = mul_coeff(k, &format!("{base}^({})", linear(ah, bh, v)));
+            let body = Expr::mul(vec![
+                Expr::int(k),
+                Expr::pow(Expr::int(base), ast_poly(&[ah, bh], v)),
+            ]);
+            deriv1_case(&expr, body, FD_POINTS_UNIT.to_vec(), v)
         }
     }
 }

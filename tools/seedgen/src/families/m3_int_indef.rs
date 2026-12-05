@@ -46,6 +46,16 @@ pub const FAMILIES: &[FamilySpec] = &[
         build: build_parts,
     },
     FamilySpec {
+        id: "m3_int_trig_pow",
+        tier: Tier::T6,
+        topic: Topic::Integrals,
+        difficulty_weight: 35,
+        expected_methods: &[MethodId::IntegralByParts, MethodId::IntegralSubstitution],
+        tags: &[],
+        allowed_vars: VARS_SINGLE,
+        build: build_trig_pow,
+    },
+    FamilySpec {
         id: "m3_int_partial_frac",
         tier: Tier::T6,
         topic: Topic::Integrals,
@@ -189,6 +199,33 @@ fn build_parts(ctx: &mut GenCtx) -> BuiltCase {
                 ast_sin(ast_poly(&[b, 0], v)),
             ]);
             indef_case(&expr, ast, FD_POINTS_UNIT.to_vec(), v)
+        }
+    }
+}
+
+fn build_trig_pow(ctx: &mut GenCtx) -> BuiltCase {
+    let max_c = ctx.scaled(14, 24);
+    let a = ctx.rng.range_i64(1, max_c);
+    let k = ctx.rng.range_i64(1, max_c);
+    let v = ctx.var;
+    let ax = linear(a, 0, v);
+    let ax_ast = ast_poly(&[a, 0], v);
+    let pts = FD_POINTS_DEFAULT.to_vec();
+    match ctx.rng.range_usize(0, 2) {
+        0 => {
+            let expr = mul_coeff(k, &format!("sin({{{ax}}})^2"));
+            let ast = Expr::mul(vec![Expr::int(k), Expr::pow(ast_sin(ax_ast), Expr::int(2))]);
+            indef_case(&expr, ast, pts, v)
+        }
+        1 => {
+            let expr = mul_coeff(k, &format!("cos({{{ax}}})^2"));
+            let ast = Expr::mul(vec![Expr::int(k), Expr::pow(ast_cos(ax_ast), Expr::int(2))]);
+            indef_case(&expr, ast, pts, v)
+        }
+        _ => {
+            let expr = format!("{}*cos({{{ax}}})", mul_coeff(k, &format!("sin({{{ax}}})")));
+            let ast = Expr::mul(vec![Expr::int(k), ast_sin(ax_ast.clone()), ast_cos(ax_ast)]);
+            indef_case(&expr, ast, pts, v)
         }
     }
 }

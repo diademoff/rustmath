@@ -75,6 +75,16 @@ pub const FAMILIES: &[FamilySpec] = &[
         allowed_vars: VARS_NONE,
         build: build_hyp_sum,
     },
+    FamilySpec {
+        id: "m3_trig_deg_recip",
+        tier: Tier::T5,
+        topic: Topic::Trigonometry,
+        difficulty_weight: 25,
+        expected_methods: M_TRIG,
+        tags: &[],
+        allowed_vars: VARS_NONE,
+        build: build_deg_recip,
+    },
 ];
 
 fn trig_case(body: &str, value: f64) -> BuiltCase {
@@ -161,5 +171,66 @@ fn build_hyp_sum(ctx: &mut GenCtx) -> BuiltCase {
         let body = format!("{term}+cos({{{s2}}})");
         let val = k as f64 * rad(n1, d1).sin() + rad(n2, d2).cos();
         trig_case(&body, val)
+    }
+}
+
+fn build_deg_recip(ctx: &mut GenCtx) -> BuiltCase {
+    const DEG_ANGLES: &[i64] = &[-60, -45, -30, 0, 30, 45, 60, 120, 135, 150, 180];
+    const RECIP_ANGLES: &[(&str, i64, i64)] = &[
+        ("frac({pi},{6})", 1, 6),
+        ("frac({pi},{4})", 1, 4),
+        ("frac({pi},{3})", 1, 3),
+        ("frac({2*pi},{3})", 2, 3),
+        ("frac({3*pi},{4})", 3, 4),
+        ("frac({5*pi},{6})", 5, 6),
+    ];
+    let max_k = ctx.scaled(5, 10);
+    let k = ctx.rng.range_i64(1, max_k);
+    let shift = ctx.rng.range_i64(-max_k, max_k);
+    match ctx.rng.range_usize(0, 2) {
+        0 => {
+            let deg = *ctx.rng.pick(DEG_ANGLES).unwrap_or(&30);
+            let r = (deg as f64) * PI / 180.0;
+            let (fn_name, val) = match ctx.rng.range_usize(0, 2) {
+                0 => ("sin", r.sin()),
+                1 => ("cos", r.cos()),
+                _ => ("tan", r.tan()),
+            };
+            let term = mul_coeff(k, &format!("{fn_name}({{deg({{{deg}}})}})"));
+            let body = if shift == 0 {
+                term
+            } else if shift > 0 {
+                format!("{term}+{shift}")
+            } else {
+                format!("{term}{shift}")
+            };
+            trig_case(&body, k as f64 * val + shift as f64)
+        }
+        1 => {
+            let &(s, n, d) = ctx.rng.pick(RECIP_ANGLES).unwrap_or(&RECIP_ANGLES[0]);
+            let r = rad(n, d);
+            let (fn_name, val) = match ctx.rng.range_usize(0, 2) {
+                0 => ("sec", 1.0 / r.cos()),
+                1 => ("csc", 1.0 / r.sin()),
+                _ => ("cot", r.cos() / r.sin()),
+            };
+            let term = mul_coeff(k, &format!("{fn_name}({{{s}}})"));
+            let body = if shift == 0 {
+                term
+            } else if shift > 0 {
+                format!("{term}+{shift}")
+            } else {
+                format!("{term}{shift}")
+            };
+            trig_case(&body, k as f64 * val + shift as f64)
+        }
+        _ => {
+            let deg = *ctx.rng.pick(DEG_ANGLES).unwrap_or(&45);
+            let &(s, n, d) = ctx.rng.pick(RECIP_ANGLES).unwrap_or(&RECIP_ANGLES[1]);
+            let r_deg = (deg as f64) * PI / 180.0;
+            let term = mul_coeff(k, &format!("sin({{deg({{{deg}}})}})"));
+            let body = format!("{term}+sec({{{s}}})");
+            trig_case(&body, k as f64 * r_deg.sin() + 1.0 / rad(n, d).cos())
+        }
     }
 }

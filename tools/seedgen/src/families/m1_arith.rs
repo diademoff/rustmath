@@ -1,4 +1,4 @@
-//! M1 `T0` (`0..=99`) families: exact integer, fraction, and power-root arithmetic.
+//! M1 `T0` (`0..=99`) families: exact integer, fraction, mixed/decimal, and power-root arithmetic.
 
 use math_core::MethodId;
 
@@ -41,6 +41,26 @@ pub const FAMILIES: &[FamilySpec] = &[
         tags: &[],
         allowed_vars: VARS_NONE,
         build: build_frac,
+    },
+    FamilySpec {
+        id: "m1_arith_mixed_div",
+        tier: Tier::T0,
+        topic: Topic::Arithmetic,
+        difficulty_weight: 35,
+        expected_methods: M_ARITH,
+        tags: &[],
+        allowed_vars: VARS_NONE,
+        build: build_mixed_div,
+    },
+    FamilySpec {
+        id: "m1_arith_decimal",
+        tier: Tier::T0,
+        topic: Topic::Arithmetic,
+        difficulty_weight: 38,
+        expected_methods: M_ARITH,
+        tags: &[],
+        allowed_vars: VARS_NONE,
+        build: build_decimal,
     },
     FamilySpec {
         id: "m1_arith_power_root",
@@ -106,6 +126,56 @@ fn build_frac(ctx: &mut GenCtx) -> BuiltCase {
         0 => (format!("{f1}+{f2}"), v1 + v2),
         1 => (format!("{f1}-{f2}"), v1 - v2),
         _ => (format!("{f1}*{f2}"), v1 * v2),
+    };
+    arith_case(&body, val)
+}
+
+fn build_mixed_div(ctx: &mut GenCtx) -> BuiltCase {
+    let max_n = ctx.scaled(6, 14);
+    if ctx.rng.chance(50) {
+        let w = ctx.rng.range_i64(1, max_n);
+        let d = ctx.rng.range_i64(2, 9);
+        let n = ctx.rng.range_i64(1, d - 1);
+        let a = ctx.rng.range_i64(1, max_n);
+        let b = ctx.rng.range_i64(2, 9);
+        let body = format!(
+            "mfrac({{{w}}},{{{n}}},{{{d}}})+{}",
+            frac(&a.to_string(), &b.to_string())
+        );
+        let val = w as f64 + n as f64 / d as f64 + a as f64 / b as f64;
+        arith_case(&body, val)
+    } else {
+        let a = ctx.rng.nonzero_i64(-max_n, max_n);
+        let b = ctx.rng.range_i64(2, 9);
+        let c = ctx.rng.range_i64(1, max_n);
+        let d = ctx.rng.range_i64(2, 9);
+        let f1 = frac(&a.to_string(), &b.to_string());
+        let f2 = frac(&c.to_string(), &d.to_string());
+        arith_case(&format!("{f1}/{f2}"), (a * d) as f64 / (b * c) as f64)
+    }
+}
+
+fn build_decimal(ctx: &mut GenCtx) -> BuiltCase {
+    let max_w = ctx.scaled(6, 18);
+    let w1 = ctx.rng.range_i64(0, max_w);
+    let mut f1 = ctx.rng.range_i64(1, 99);
+    if f1 % 10 == 0 {
+        f1 += 1;
+    }
+    let w2 = ctx.rng.range_i64(0, max_w);
+    let mut f2 = ctx.rng.range_i64(1, 99);
+    if f2 % 10 == 0 {
+        f2 += 1;
+    }
+    // Format purely from integer hundredths (zero f64 in protocol generation).
+    let s1 = format!("{w1}.{f1:02}");
+    let s2 = format!("{w2}.{f2:02}");
+    let v1 = (w1 * 100 + f1) as f64 / 100.0;
+    let v2 = (w2 * 100 + f2) as f64 / 100.0;
+    let (body, val) = match ctx.rng.range_usize(0, 2) {
+        0 => (format!("{s1}+{s2}"), v1 + v2),
+        1 => (format!("{s1}-{s2}"), v1 - v2),
+        _ => (format!("{s1}*{s2}"), v1 * v2),
     };
     arith_case(&body, val)
 }

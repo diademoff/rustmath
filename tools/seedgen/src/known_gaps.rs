@@ -38,6 +38,13 @@ impl fmt::Debug for KnownSolverGap {
 /// Active reviewed `math-core` solver gaps (target: drain to `&[]` before Stage 4 sign-off).
 pub const KNOWN_SOLVER_GAPS: &[KnownSolverGap] = &[
     KnownSolverGap {
+        id: "powers_logs_log_domain_guard",
+        family_id: "m2_powers_logs",
+        witness: (1, 5_000),
+        summary: "symbolic log(scale*(x^2+c), b) returns VerificationFailed(MissingDomainGuard)",
+        matches: |p, _| p.family_id == "m2_powers_logs" && p.protocol.starts_with("{log({"),
+    },
+    KnownSolverGap {
         id: "radical_linear_rhs_nosol",
         family_id: "m2_eq_radical",
         witness: (8, 0),
@@ -47,6 +54,13 @@ pub const KNOWN_SOLVER_GAPS: &[KnownSolverGap] = &[
                 && b.expected == ExpectedOutcome::NoSolution
                 && b.notes == Some("extraneous-root")
         },
+    },
+    KnownSolverGap {
+        id: "exp_linear_arg_verify",
+        family_id: "m2_eq_exp_ext",
+        witness: (1, 666),
+        summary: "e^(a*x+b)=k with a!=1 or b!=0 fails domain filter (ExtraneousRootKept)",
+        matches: |p, _| p.family_id == "m2_eq_exp_ext" && p.protocol.starts_with("{\\e^("),
     },
     KnownSolverGap {
         id: "limit_scaled_euler",
@@ -83,6 +97,17 @@ pub const KNOWN_SOLVER_GAPS: &[KnownSolverGap] = &[
         witness: (32, 5_000),
         summary: "integral_def(0, inf, k*e^(-a*x)) fails 0+ sequence spread when +1 shift cancels k/a",
         matches: |p, _| p.family_id == "m3_int_improper" && is_improper_exp_cancel(&p.protocol),
+    },
+    KnownSolverGap {
+        id: "area_trig_multi_cusp_quad",
+        family_id: "m3_area_signed_irrat",
+        witness: (16, 8_421),
+        summary: "area of k*sin/cos(2x) on [0, 3*pi] with k>=6 exceeds single-interval quadrature tolerance across 6 cusps",
+        matches: |p, _| {
+            p.family_id == "m3_area_signed_irrat"
+                && p.protocol.contains("{3*pi}")
+                && extract_trig_amp(&p.protocol).is_some_and(|k| k >= 6)
+        },
     },
 ];
 
@@ -138,6 +163,15 @@ fn extract_improper_exp_params(protocol: &str) -> Option<(i64, i64)> {
     Some((k, a))
 }
 
+/// Extracts integer amplitude `k` from `{k*sin(` or `{k*cos(` inside a trig area protocol.
+fn extract_trig_amp(protocol: &str) -> Option<i64> {
+    let prefix = protocol
+        .split_once("*sin(")
+        .or_else(|| protocol.split_once("*cos("))?
+        .0;
+    prefix.rsplit('{').next()?.parse::<i64>().ok()
+}
+
 /// Evaluates three-way xfail accounting over a list of `(gap_id, passed)` outcomes.
 #[must_use]
 pub fn evaluate_xfail_outcomes(
@@ -174,7 +208,7 @@ pub fn evaluate_xfail_outcomes(
 mod tests {
     use super::{
         evaluate_xfail_outcomes, extract_euler_arg, extract_frac_numerator,
-        extract_improper_exp_params, is_improper_exp_cancel,
+        extract_improper_exp_params, extract_trig_amp, is_improper_exp_cancel,
     };
 
     #[test]
@@ -198,6 +232,14 @@ mod tests {
         assert!(!is_improper_exp_cancel(
             "{integral_def({0},{inf},{5*\\e^(-16*x)},{x})}"
         ));
+        assert_eq!(
+            extract_trig_amp("{integral_def({0},{3*pi},{14*cos({2*x})},{x})}"),
+            Some(14)
+        );
+        assert_eq!(
+            extract_trig_amp("{integral_def({0},{3*pi},{cos({2*x})},{x})}"),
+            None
+        );
     }
 
     #[test]

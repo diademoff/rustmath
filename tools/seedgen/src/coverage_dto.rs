@@ -14,7 +14,12 @@ const MAX_P99_T8_US: u64 = 2_000_000;
 /// Stage-2 method allowlist (empty: all 40/40 `MethodId::ALL` are hit).
 pub const STAGE2_METHOD_ALLOWLIST: &[MethodId] = &[];
 
-/// Reviewed Stage-2 zero-hit `RuleId` allowlist (drained further in Stage 3).
+/// Reviewed zero-hit `RuleId` allowlist for rules structurally unreachable through `solve()`.
+///
+/// Verified against `math-core`: `canon(&problem)` in `engine/runner.rs` folds 22 M1/M2
+/// arithmetic, polynomial, quadratic, and powers/logs rewrite patterns before `run_rule_phase`,
+/// and `rational_together` in `CombineFractions` cancels GCDs before `rational_cancel_gcd` in
+/// `ReduceFractions` (`engine/kernels.rs`). Any unlisted zero-hit or newly hit entry fails CI.
 pub const RULE_ZERO_HIT_ALLOWLIST: &[&str] = &[
     "abs_nonnegative_arg",
     "add_fractions_common_denom",

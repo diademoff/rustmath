@@ -43,6 +43,16 @@ pub const FAMILIES: &[FamilySpec] = &[
         build: build_improper,
     },
     FamilySpec {
+        id: "m3_int_endpoint_rev",
+        tier: Tier::T6,
+        topic: Topic::Integrals,
+        difficulty_weight: 65,
+        expected_methods: &[MethodId::IntegralImproper, MethodId::IntegralDefinite],
+        tags: &[],
+        allowed_vars: VARS_SINGLE,
+        build: build_endpoint_rev,
+    },
+    FamilySpec {
         id: "m3_int_double",
         tier: Tier::T6,
         topic: Topic::Integrals,
@@ -177,6 +187,37 @@ fn build_improper(ctx: &mut GenCtx) -> BuiltCase {
             }
         }
     }
+}
+
+fn build_endpoint_rev(ctx: &mut GenCtx) -> BuiltCase {
+    let max_c = ctx.scaled(8, 14);
+    let v = ctx.var;
+    if ctx.rng.chance(45) {
+        let a = ctx.rng.range_i64(1, 5);
+        let k = ctx.rng.range_i64(1, max_c);
+        let f = frac(&k.to_string(), &format!("root2({{{v}}})"));
+        return def_val(
+            &format!("integral_def({{0}},{{{}}},{{{f}}},{{{v}}})", a * a),
+            Some(v),
+            (2 * k * a) as f64,
+        );
+    }
+    // Reversed bounds hi > lo flip the definite integral sign.
+    let lo = ctx.rng.range_i64(0, 3);
+    let hi = lo + ctx.rng.range_i64(1, 5);
+    let c = ctx.rng.range_i64(1, max_c);
+    let b = ctx.rng.nonzero_i64(-max_c, max_c);
+    let d = ctx.rng.range_i64(1, max_c);
+    let q = quadratic(c, b, d, v);
+    let ant = |x: i64| {
+        let xf = x as f64;
+        c as f64 * xf.powi(3) / 3.0 + 0.5 * b as f64 * xf * xf + d as f64 * xf
+    };
+    def_val(
+        &format!("integral_def({{{hi}}},{{{lo}}},{{{q}}},{{{v}}})"),
+        Some(v),
+        ant(lo) - ant(hi),
+    )
 }
 
 fn build_double(ctx: &mut GenCtx) -> BuiltCase {

@@ -31,6 +31,16 @@ pub const FAMILIES: &[FamilySpec] = &[
         build: build_rational,
     },
     FamilySpec {
+        id: "m2_eq_two_frac",
+        tier: Tier::T3,
+        topic: Topic::AlgebraEquations,
+        difficulty_weight: 55,
+        expected_methods: &[MethodId::RationalEqStandard],
+        tags: &[],
+        allowed_vars: VARS_SINGLE,
+        build: build_two_frac,
+    },
+    FamilySpec {
         id: "m2_eq_radical",
         tier: Tier::T3,
         topic: Topic::AlgebraEquations,
@@ -107,6 +117,32 @@ fn build_rational(ctx: &mut GenCtx) -> BuiltCase {
     let root = (-d * pole - b) as f64 / (a - d) as f64;
     BuiltCase {
         protocol: wrap(&format!("{lhs}={d}")),
+        opts: Default::default(),
+        expected: ExpectedOutcome::Solved(AnswerKind::RootSet),
+        truth: roots_sorted(vec![root]),
+        var: Some(ctx.var),
+        notes: None,
+    }
+}
+
+fn build_two_frac(ctx: &mut GenCtx) -> BuiltCase {
+    let max_c = ctx.scaled(6, 12);
+    let p1 = ctx.rng.nonzero_i64(-max_c, max_c);
+    let mut p2 = ctx.rng.nonzero_i64(-max_c, max_c);
+    if p2 == p1 {
+        p2 = -p1;
+    }
+    let a = ctx.rng.nonzero_i64(-6, 6);
+    let mut b = ctx.rng.nonzero_i64(-6, 6);
+    if a + b == 0 {
+        b += if b > 0 { 1 } else { -1 };
+    }
+    // a/(v - p1) + b/(v - p2) = 0 => v = (a*p2 + b*p1)/(a + b), never equal to p1 or p2.
+    let f1 = frac(&a.to_string(), &linear(1, -p1, ctx.var));
+    let f2 = frac(&b.to_string(), &linear(1, -p2, ctx.var));
+    let root = (a * p2 + b * p1) as f64 / (a + b) as f64;
+    BuiltCase {
+        protocol: wrap(&format!("{f1}+{f2}=0")),
         opts: Default::default(),
         expected: ExpectedOutcome::Solved(AnswerKind::RootSet),
         truth: roots_sorted(vec![root]),

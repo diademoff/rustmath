@@ -24,6 +24,16 @@ pub const FAMILIES: &[FamilySpec] = &[
         build: build_monic,
     },
     FamilySpec {
+        id: "m1_quad_double_root",
+        tier: Tier::T2,
+        topic: Topic::Quadratic,
+        difficulty_weight: 15,
+        expected_methods: M_QUAD_BOTH,
+        tags: &[],
+        allowed_vars: VARS_SINGLE,
+        build: build_double_root,
+    },
+    FamilySpec {
         id: "m1_quad_rational",
         tier: Tier::T2,
         topic: Topic::Quadratic,
@@ -87,6 +97,19 @@ fn build_monic(ctx: &mut GenCtx) -> BuiltCase {
         roots_sorted(vec![r1 as f64, r2 as f64])
     };
     quad_roots_case(&body, ctx.var, truth)
+}
+
+fn build_double_root(ctx: &mut GenCtx) -> BuiltCase {
+    let max_c = ctx.scaled(6, 12);
+    let a = ctx.rng.nonzero_i64(-3, 3);
+    let p = ctx.rng.range_i64(1, 3);
+    let q = ctx.rng.nonzero_i64(-max_c, max_c);
+    // a*(p*v - q)^2 = (a*p^2)*v^2 - (2*a*p*q)*v + a*q^2 = 0.
+    let body = format!(
+        "{}=0",
+        quadratic(a * p * p, -2 * a * p * q, a * q * q, ctx.var)
+    );
+    quad_roots_case(&body, ctx.var, double_root(q as f64 / p as f64))
 }
 
 fn build_rational(ctx: &mut GenCtx) -> BuiltCase {

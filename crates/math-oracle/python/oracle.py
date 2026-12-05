@@ -92,11 +92,26 @@ def _function(func: dict[str, Any]) -> sp.Expr:
     raise ValueError(f"unsupported function kind: {kind!r}")
 
 
+def _piecewise_is_zero(expr: sp.Expr) -> bool:
+    if not isinstance(expr, sp.Piecewise):
+        return False
+    for branch_expr, cond in expr.args:
+        if branch_expr == 0 or sp.simplify(branch_expr) == 0:
+            continue
+        if isinstance(cond, sp.Eq):
+            sols = sp.solve(cond, dict=True)
+            if sols and all(sp.simplify(branch_expr.subs(sol)) == 0 for sol in sols):
+                continue
+        return False
+    return True
+
+
 def _equal(left: sp.Expr, right: sp.Expr) -> bool:
     if left == right:
         return True
     difference = left - right
-    if sp.simplify(difference) == 0:
+    simplified = sp.simplify(difference)
+    if simplified == 0 or _piecewise_is_zero(simplified):
         return True
     # `equals` returns a tri-state; only an explicit True counts as agreement.
     return _is_true(left.equals(right))

@@ -2,8 +2,10 @@
 
 use serde::Serialize;
 
-use crate::registry::{all_families, build_family, default_scale_bps};
-use crate::truth::ExpectedOutcome;
+use crate::coverage::scale_for_sample;
+use crate::known_gaps::match_known_gap;
+use crate::registry::{all_families, build_family};
+use crate::truth::{AnswerKind, ExpectedOutcome};
 use crate::types::{GeneratedProblem, Tier, Topic};
 
 /// One `math-oracle` `CorpusCase` record.
@@ -71,13 +73,18 @@ pub fn export_stratified_corpus(
         if family_filter.is_some_and(|id| spec.id != id) {
             continue;
         }
-        for k in 0..samples_per_family.max(1) as u64 {
-            let scale = default_scale_bps(k * 40);
-            if let Ok((problem, built)) = build_family(spec, k, scale, None, None)
+        let count = samples_per_family.max(1);
+        for k in 0..count {
+            let scale = scale_for_sample(k, count);
+            // Skip pending, out-of-scope, parametric Conditional (unencoded by math-oracle), and tracked solver gaps.
+            if let Ok((problem, built)) = build_family(spec, k as u64, scale, None, None)
                 && !matches!(
                     built.expected,
-                    ExpectedOutcome::Pending | ExpectedOutcome::OutOfScope
+                    ExpectedOutcome::Pending
+                        | ExpectedOutcome::OutOfScope
+                        | ExpectedOutcome::Solved(AnswerKind::Conditional)
                 )
+                && match_known_gap(&problem, &built).is_none()
             {
                 cases.push(problem_to_export_case(&problem));
             }

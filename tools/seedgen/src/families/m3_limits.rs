@@ -41,6 +41,16 @@ pub const FAMILIES: &[FamilySpec] = &[
         build: build_lhopital_taylor,
     },
     FamilySpec {
+        id: "m3_limit_taylor_adv",
+        tier: Tier::T5,
+        topic: Topic::Limits,
+        difficulty_weight: 82,
+        expected_methods: &[MethodId::LimitLHopital, MethodId::LimitAlgebraic],
+        tags: &[],
+        allowed_vars: VARS_SINGLE,
+        build: build_taylor_adv,
+    },
+    FamilySpec {
         id: "m3_limit_inf_pole",
         tier: Tier::T5,
         topic: Topic::Limits,
@@ -165,6 +175,61 @@ fn build_lhopital_taylor(ctx: &mut GenCtx) -> BuiltCase {
                 v,
                 -((m * k * k * k) as f64) / (6 * b) as f64,
             )
+        }
+    }
+}
+
+fn build_taylor_adv(ctx: &mut GenCtx) -> BuiltCase {
+    let max_c = ctx.scaled(8, 14);
+    let b = ctx.rng.range_i64(1, max_c);
+    let v = ctx.var;
+    match ctx.rng.range_usize(0, 3) {
+        0 => {
+            let a = ctx.rng.range_i64(1, 5);
+            let ax = linear(a, 0, v);
+            let f = frac(
+                &format!("tan({{{ax}}})-sin({{{ax}}})"),
+                &mul_coeff(b, &format!("{v}^3")),
+            );
+            lim_val(
+                &format!("lim({{{v}}},{{0}},{{{f}}})"),
+                v,
+                (a * a * a) as f64 / (2 * b) as f64,
+            )
+        }
+        1 => {
+            let a = ctx.rng.range_i64(1, 6);
+            let ax = linear(a, 0, v);
+            let f = frac(
+                &format!("\\e^({ax})-1-{ax}"),
+                &mul_coeff(b, &format!("{v}^2")),
+            );
+            lim_val(
+                &format!("lim({{{v}}},{{0}},{{{f}}})"),
+                v,
+                (a * a) as f64 / (2 * b) as f64,
+            )
+        }
+        2 => {
+            let a = ctx.rng.range_i64(1, max_c);
+            let f = frac(&format!("ln({{1+{}}})", linear(a, 0, v)), &linear(b, 0, v));
+            lim_val(
+                &format!("lim({{{v}}},{{0}},{{{f}}})"),
+                v,
+                a as f64 / b as f64,
+            )
+        }
+        _ => {
+            let a = ctx.rng.range_i64(1, max_c);
+            let decay = ctx.rng.range_i64(1, 6);
+            let c = ctx.rng.nonzero_i64(-max_c, max_c);
+            let term = mul_coeff(a, &format!("\\e^({})", linear(-decay, 0, v)));
+            let expr = if c > 0 {
+                format!("{term}+{c}")
+            } else {
+                format!("{term}{c}")
+            };
+            lim_val(&format!("lim({{{v}}},{{inf}},{{{expr}}})"), v, c as f64)
         }
     }
 }

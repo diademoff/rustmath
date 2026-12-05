@@ -32,6 +32,16 @@ pub const FAMILIES: &[FamilySpec] = &[
         allowed_vars: VARS_SINGLE,
         build: build_trig,
     },
+    FamilySpec {
+        id: "m3_area_signed_irrat",
+        tier: Tier::T6,
+        topic: Topic::Area,
+        difficulty_weight: 95,
+        expected_methods: M_AREA,
+        tags: &[Tag::Area],
+        allowed_vars: VARS_SINGLE,
+        build: build_signed_irrat,
+    },
 ];
 
 fn area_case(body: &str, var: &'static str, area: f64) -> BuiltCase {
@@ -91,4 +101,45 @@ fn build_trig(ctx: &mut GenCtx) -> BuiltCase {
         mul_coeff(k, &format!("sin({{{v}}})"))
     );
     area_case(&body, v, (2 * k * periods) as f64)
+}
+
+fn build_signed_irrat(ctx: &mut GenCtx) -> BuiltCase {
+    const NONSQ: &[i64] = &[2, 3, 5, 6, 7];
+    let max_c = ctx.scaled(12, 22);
+    let k = ctx.rng.range_i64(1, max_c);
+    let v = ctx.var;
+    match ctx.rng.range_usize(0, 2) {
+        0 => {
+            let r = ctx.rng.range_i64(1, 9);
+            let hi = r + ctx.rng.range_i64(1, 6);
+            let q = quadratic(-k, 0, k * r * r, v);
+            let (rf, hf) = (r as f64, hi as f64);
+            let inner =
+                (2.0 / 3.0) * rf.powi(3) + (hf.powi(3) - rf.powi(3)) / 3.0 - rf * rf * (hf - rf);
+            let body = format!("integral_def({{-{hi}}},{{{hi}}},{{{q}}},{{{v}}})");
+            area_case(&body, v, 2.0 * k as f64 * inner)
+        }
+        1 => {
+            let d = *ctx.rng.pick(NONSQ).unwrap_or(&2);
+            let hi = ctx.rng.range_i64(3, 10);
+            let q = quadratic(k, 0, -(k * d), v);
+            let (df, hf) = (d as f64, hi as f64);
+            // 2 * k * (int_0^{sqrt(d)} (d - t^2) dt + int_{sqrt(d)}^hi (t^2 - d) dt).
+            let inner = (4.0 / 3.0) * df * df.sqrt() + hf.powi(3) / 3.0 - df * hf;
+            let body = format!("integral_def({{-{hi}}},{{{hi}}},{{{q}}},{{{v}}})");
+            area_case(&body, v, 2.0 * k as f64 * inner)
+        }
+        _ => {
+            let periods = ctx.rng.range_i64(1, 3);
+            let hi = if periods == 1 {
+                "pi".to_owned()
+            } else {
+                format!("{periods}*pi")
+            };
+            let trig = if ctx.rng.chance(50) { "sin" } else { "cos" };
+            let inner = mul_coeff(k, &format!("{trig}({{2*{v}}})"));
+            let body = format!("integral_def({{0}},{{{hi}}},{{{inner}}},{{{v}}})");
+            area_case(&body, v, (2 * k * periods) as f64)
+        }
+    }
 }

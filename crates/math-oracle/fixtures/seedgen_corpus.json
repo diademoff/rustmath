@@ -1,0 +1,1192 @@
+{
+  "cases": [
+    {
+      "id": "seedgen_m1_arith_basic_0_0",
+      "topic": "arithmetic",
+      "input": "{2+3}"
+    },
+    {
+      "id": "seedgen_m1_arith_basic_1_5000",
+      "topic": "arithmetic",
+      "input": "{5+15}"
+    },
+    {
+      "id": "seedgen_m1_arith_basic_2_10000",
+      "topic": "arithmetic",
+      "input": "{11-9}"
+    },
+    {
+      "id": "seedgen_m1_arith_multi_term_0_0",
+      "topic": "arithmetic",
+      "input": "{(4+4)*3-4}"
+    },
+    {
+      "id": "seedgen_m1_arith_multi_term_1_5000",
+      "topic": "arithmetic",
+      "input": "{(5+12)*8-16}"
+    },
+    {
+      "id": "seedgen_m1_arith_multi_term_2_10000",
+      "topic": "arithmetic",
+      "input": "{24*4+18-17}"
+    },
+    {
+      "id": "seedgen_m1_arith_frac_0_0",
+      "topic": "arithmetic",
+      "input": "{frac({-5},{4})-frac({2},{6})}"
+    },
+    {
+      "id": "seedgen_m1_arith_frac_1_5000",
+      "topic": "arithmetic",
+      "input": "{frac({-1},{11})-frac({11},{11})}"
+    },
+    {
+      "id": "seedgen_m1_arith_frac_2_10000",
+      "topic": "arithmetic",
+      "input": "{frac({-7},{12})-frac({8},{3})}"
+    },
+    {
+      "id": "seedgen_m1_arith_mixed_div_0_0",
+      "topic": "arithmetic",
+      "input": "{frac({2},{6})/frac({6},{5})}"
+    },
+    {
+      "id": "seedgen_m1_arith_mixed_div_1_5000",
+      "topic": "arithmetic",
+      "input": "{frac({-2},{5})/frac({10},{7})}"
+    },
+    {
+      "id": "seedgen_m1_arith_mixed_div_2_10000",
+      "topic": "arithmetic",
+      "input": "{frac({4},{8})/frac({6},{7})}"
+    },
+    {
+      "id": "seedgen_m1_arith_decimal_0_0",
+      "topic": "arithmetic",
+      "input": "{5.31*2.75}"
+    },
+    {
+      "id": "seedgen_m1_arith_decimal_1_5000",
+      "topic": "arithmetic",
+      "input": "{8.17+7.14}"
+    },
+    {
+      "id": "seedgen_m1_arith_decimal_2_10000",
+      "topic": "arithmetic",
+      "input": "{5.49-10.79}"
+    },
+    {
+      "id": "seedgen_m1_arith_power_root_0_0",
+      "topic": "arithmetic",
+      "input": "{3*((3+1)^3-5)+frac({1},{4})}"
+    },
+    {
+      "id": "seedgen_m1_arith_power_root_1_5000",
+      "topic": "arithmetic",
+      "input": "{5*((3+1)^2-2)+frac({8},{7})}"
+    },
+    {
+      "id": "seedgen_m1_arith_power_root_2_10000",
+      "topic": "arithmetic",
+      "input": "{1*((2+1)^3-9)+frac({12},{11})}"
+    },
+    {
+      "id": "seedgen_m1_linear_one_step_0_0",
+      "topic": "linear",
+      "input": "{x-12=9}"
+    },
+    {
+      "id": "seedgen_m1_linear_one_step_1_5000",
+      "topic": "linear",
+      "input": "{x+7=3}"
+    },
+    {
+      "id": "seedgen_m1_linear_one_step_2_10000",
+      "topic": "linear",
+      "input": "{x-18=19}"
+    },
+    {
+      "id": "seedgen_m1_linear_two_step_0_0",
+      "topic": "linear",
+      "input": "{4*x+9=0}"
+    },
+    {
+      "id": "seedgen_m1_linear_two_step_1_5000",
+      "topic": "linear",
+      "input": "{3*x-1=-2}"
+    },
+    {
+      "id": "seedgen_m1_linear_two_step_2_10000",
+      "topic": "linear",
+      "input": "{7*x+4=-11}"
+    },
+    {
+      "id": "seedgen_m1_linear_both_sides_0_0",
+      "topic": "linear",
+      "input": "{x+2=2*x+8}"
+    },
+    {
+      "id": "seedgen_m1_linear_both_sides_1_5000",
+      "topic": "linear",
+      "input": "{4*x-12=11*x-7}"
+    },
+    {
+      "id": "seedgen_m1_linear_both_sides_2_10000",
+      "topic": "linear",
+      "input": "{3*x+4=-2*x+7}"
+    },
+    {
+      "id": "seedgen_m1_linear_distributive_0_0",
+      "topic": "linear",
+      "input": "{3*(2*x+5)=2*(-3*x-3)}"
+    },
+    {
+      "id": "seedgen_m1_linear_distributive_1_5000",
+      "topic": "linear",
+      "input": "{8*(2*x-1)=8*(3*x+3)}"
+    },
+    {
+      "id": "seedgen_m1_linear_distributive_2_10000",
+      "topic": "linear",
+      "input": "{6*(-4*x-6)=5*(-4*x+6)}"
+    },
+    {
+      "id": "seedgen_m1_linear_frac_edge_0_0",
+      "topic": "linear",
+      "input": "{2*x-2=2*x-2}"
+    },
+    {
+      "id": "seedgen_m1_linear_frac_edge_1_5000",
+      "topic": "linear",
+      "input": "{frac({4*x+10},{6})=-2}"
+    },
+    {
+      "id": "seedgen_m1_linear_frac_edge_2_10000",
+      "topic": "linear",
+      "input": "{frac({10*x-7},{3})=-14}"
+    },
+    {
+      "id": "seedgen_m1_quad_monic_0_0",
+      "topic": "quadratic",
+      "input": "{x^2+5*x+6=0}"
+    },
+    {
+      "id": "seedgen_m1_quad_monic_1_5000",
+      "topic": "quadratic",
+      "input": "{x^2-7*x-44=0}"
+    },
+    {
+      "id": "seedgen_m1_quad_monic_2_10000",
+      "topic": "quadratic",
+      "input": "{x^2+23*x+120=0}"
+    },
+    {
+      "id": "seedgen_m1_quad_double_root_0_0",
+      "topic": "quadratic",
+      "input": "{8*x^2+8*x+2=0}"
+    },
+    {
+      "id": "seedgen_m1_quad_double_root_1_5000",
+      "topic": "quadratic",
+      "input": "{12*x^2+96*x+192=0}"
+    },
+    {
+      "id": "seedgen_m1_quad_double_root_2_10000",
+      "topic": "quadratic",
+      "input": "{x^2-2*x+1=0}"
+    },
+    {
+      "id": "seedgen_m1_quad_rational_0_0",
+      "topic": "quadratic",
+      "input": "{10*x^2+25*x+15=0}"
+    },
+    {
+      "id": "seedgen_m1_quad_rational_1_5000",
+      "topic": "quadratic",
+      "input": "{3*x^2-14*x-5=0}"
+    },
+    {
+      "id": "seedgen_m1_quad_rational_2_10000",
+      "topic": "quadratic",
+      "input": "{6*x^2-4*x-42=0}"
+    },
+    {
+      "id": "seedgen_m1_quad_irrational_0_0",
+      "topic": "quadratic",
+      "input": "{3*x^2+6*x-7=0}"
+    },
+    {
+      "id": "seedgen_m1_quad_irrational_1_5000",
+      "topic": "quadratic",
+      "input": "{3*x^2-2*x-4=0}"
+    },
+    {
+      "id": "seedgen_m1_quad_irrational_2_10000",
+      "topic": "quadratic",
+      "input": "{x^2+3*x-13=0}"
+    },
+    {
+      "id": "seedgen_m1_quad_no_real_0_0",
+      "topic": "quadratic",
+      "input": "{3*x^2+4*x+3=0}"
+    },
+    {
+      "id": "seedgen_m1_quad_no_real_1_5000",
+      "topic": "quadratic",
+      "input": "{4*x^2-2*x+2=0}"
+    },
+    {
+      "id": "seedgen_m1_quad_no_real_2_10000",
+      "topic": "quadratic",
+      "input": "{3*x^2+2*x+2=0}"
+    },
+    {
+      "id": "seedgen_m1_quad_unnormalized_0_0",
+      "topic": "quadratic",
+      "input": "{3*x^2-6*x-11=3*x+1}"
+    },
+    {
+      "id": "seedgen_m1_quad_unnormalized_1_5000",
+      "topic": "quadratic",
+      "input": "{4*x^2-13*x-30=-5*x+2}"
+    },
+    {
+      "id": "seedgen_m1_quad_unnormalized_2_10000",
+      "topic": "quadratic",
+      "input": "{4*x^2+7*x-221=-5*x-5}"
+    },
+    {
+      "id": "seedgen_m2_poly_expand_0_0",
+      "topic": "polynomials",
+      "input": "{(2*x-1)*(3*x-3)}"
+    },
+    {
+      "id": "seedgen_m2_poly_expand_1_5000",
+      "topic": "polynomials",
+      "input": "{(4*x+2)*(4*x-4)}"
+    },
+    {
+      "id": "seedgen_m2_poly_expand_2_10000",
+      "topic": "polynomials",
+      "input": "{(4*x-6)^2}"
+    },
+    {
+      "id": "seedgen_m2_poly_factor_0_0",
+      "topic": "polynomials",
+      "input": "{3*x^2+27*x+42}"
+    },
+    {
+      "id": "seedgen_m2_poly_factor_1_5000",
+      "topic": "polynomials",
+      "input": "{2*x^2-4*x-286}"
+    },
+    {
+      "id": "seedgen_m2_poly_factor_2_10000",
+      "topic": "polynomials",
+      "input": "{4*x^2+40*x-44}"
+    },
+    {
+      "id": "seedgen_m2_rational_simplify_0_0",
+      "topic": "polynomials",
+      "input": "{frac({x^2+8*x+15},{x^2-2*x-15})}"
+    },
+    {
+      "id": "seedgen_m2_rational_simplify_1_5000",
+      "topic": "polynomials",
+      "input": "{frac({x^2+4*x-12},{x^2-6*x+8})}"
+    },
+    {
+      "id": "seedgen_m2_rational_simplify_2_10000",
+      "topic": "polynomials",
+      "input": "{frac({x^2-x-20},{x^2-2*x-24})}"
+    },
+    {
+      "id": "seedgen_m2_rational_combine_0_0",
+      "topic": "polynomials",
+      "input": "{frac({4},{x-5})+frac({6},{x+3})}"
+    },
+    {
+      "id": "seedgen_m2_rational_combine_1_5000",
+      "topic": "polynomials",
+      "input": "{frac({2},{x-9})-frac({3},{x+6})}"
+    },
+    {
+      "id": "seedgen_m2_rational_combine_2_10000",
+      "topic": "polynomials",
+      "input": "{frac({3},{x-9})-frac({5},{x-11})}"
+    },
+    {
+      "id": "seedgen_m2_powers_logs_0_0",
+      "topic": "polynomials",
+      "input": "{abs({(6*x)^2})+root({3},{x^3})+root2({4})}"
+    },
+    {
+      "id": "seedgen_m2_powers_logs_2_10000",
+      "topic": "polynomials",
+      "input": "{exp({ln({7})})+abs({15*x^2})+exp({0})+2}"
+    },
+    {
+      "id": "seedgen_m2_eq_higher_poly_0_0",
+      "topic": "algebra_equations",
+      "input": "{x^3+2*x^2-25*x-50=0}"
+    },
+    {
+      "id": "seedgen_m2_eq_higher_poly_1_5000",
+      "topic": "algebra_equations",
+      "input": "{x^3+3*x^2-40*x-84=0}"
+    },
+    {
+      "id": "seedgen_m2_eq_higher_poly_2_10000",
+      "topic": "algebra_equations",
+      "input": "{x^3+4*x^2-35*x-150=0}"
+    },
+    {
+      "id": "seedgen_m2_eq_rational_0_0",
+      "topic": "algebra_equations",
+      "input": "{frac({x-2},{x-4})=2}"
+    },
+    {
+      "id": "seedgen_m2_eq_rational_1_5000",
+      "topic": "algebra_equations",
+      "input": "{frac({x-4},{x-4})=0}"
+    },
+    {
+      "id": "seedgen_m2_eq_rational_2_10000",
+      "topic": "algebra_equations",
+      "input": "{frac({4*x+1},{x-1})=-1}"
+    },
+    {
+      "id": "seedgen_m2_eq_two_frac_0_0",
+      "topic": "algebra_equations",
+      "input": "{frac({-4},{x+6})+frac({-5},{x-4})=0}"
+    },
+    {
+      "id": "seedgen_m2_eq_two_frac_1_5000",
+      "topic": "algebra_equations",
+      "input": "{frac({-1},{x+1})+frac({-6},{x+5})=0}"
+    },
+    {
+      "id": "seedgen_m2_eq_two_frac_2_10000",
+      "topic": "algebra_equations",
+      "input": "{frac({1},{x-6})+frac({-4},{x-9})=0}"
+    },
+    {
+      "id": "seedgen_m2_eq_radical_0_0",
+      "topic": "algebra_equations",
+      "input": "{root2({3*x+8})=9}"
+    },
+    {
+      "id": "seedgen_m2_eq_radical_1_5000",
+      "topic": "algebra_equations",
+      "input": "{root2({6*x-13})=1}"
+    },
+    {
+      "id": "seedgen_m2_eq_radical_2_10000",
+      "topic": "algebra_equations",
+      "input": "{root2({3*x-10})=4}"
+    },
+    {
+      "id": "seedgen_m2_eq_abs_0_0",
+      "topic": "algebra_equations",
+      "input": "{abs({4*x-3})=-1}"
+    },
+    {
+      "id": "seedgen_m2_eq_abs_1_5000",
+      "topic": "algebra_equations",
+      "input": "{abs({2*x-3})=abs({4*x+7})}"
+    },
+    {
+      "id": "seedgen_m2_eq_abs_2_10000",
+      "topic": "algebra_equations",
+      "input": "{abs({2*x+1})=abs({x+9})}"
+    },
+    {
+      "id": "seedgen_m2_eq_exp_log_0_0",
+      "topic": "algebra_equations",
+      "input": "{5^x=125}"
+    },
+    {
+      "id": "seedgen_m2_eq_exp_log_1_5000",
+      "topic": "algebra_equations",
+      "input": "{log({x+7},{2})=2}"
+    },
+    {
+      "id": "seedgen_m2_eq_exp_log_2_10000",
+      "topic": "algebra_equations",
+      "input": "{log({x-5},{2})=2}"
+    },
+    {
+      "id": "seedgen_m2_eq_exp_ext_0_0",
+      "topic": "algebra_equations",
+      "input": "{2^(3*x+4)=frac({1},{2})}"
+    },
+    {
+      "id": "seedgen_m2_eq_exp_ext_2_10000",
+      "topic": "algebra_equations",
+      "input": "{3^(3*x-9)=frac({1},{27})}"
+    },
+    {
+      "id": "seedgen_m2_eq_log_ext_0_0",
+      "topic": "algebra_equations",
+      "input": "{ln({2*x+7})=ln({x+8})}"
+    },
+    {
+      "id": "seedgen_m2_eq_log_ext_1_5000",
+      "topic": "algebra_equations",
+      "input": "{ln({3*x-12})=ln({2*x-5})}"
+    },
+    {
+      "id": "seedgen_m2_eq_log_ext_2_10000",
+      "topic": "algebra_equations",
+      "input": "{log10({x+18})=3}"
+    },
+    {
+      "id": "seedgen_m2_ineq_linear_0_0",
+      "topic": "inequalities",
+      "input": "{x-4<3*x+2}"
+    },
+    {
+      "id": "seedgen_m2_ineq_linear_1_5000",
+      "topic": "inequalities",
+      "input": "{4*x-7>=5*x+7}"
+    },
+    {
+      "id": "seedgen_m2_ineq_linear_2_10000",
+      "topic": "inequalities",
+      "input": "{-8*x-6>=3*x+3}"
+    },
+    {
+      "id": "seedgen_m2_ineq_poly_0_0",
+      "topic": "inequalities",
+      "input": "{x^2-9>=0}"
+    },
+    {
+      "id": "seedgen_m2_ineq_poly_1_5000",
+      "topic": "inequalities",
+      "input": "{x^2-3*x+2>0}"
+    },
+    {
+      "id": "seedgen_m2_ineq_poly_2_10000",
+      "topic": "inequalities",
+      "input": "{x^3-21*x^2+116*x-96<=0}"
+    },
+    {
+      "id": "seedgen_m2_ineq_poly_signed_0_0",
+      "topic": "inequalities",
+      "input": "{-2*x^2-2*x+24<0}"
+    },
+    {
+      "id": "seedgen_m2_ineq_poly_signed_1_5000",
+      "topic": "inequalities",
+      "input": "{3*x^2+36*x+108>0}"
+    },
+    {
+      "id": "seedgen_m2_ineq_poly_signed_2_10000",
+      "topic": "inequalities",
+      "input": "{x^2-400!=0}"
+    },
+    {
+      "id": "seedgen_m2_ineq_rational_0_0",
+      "topic": "inequalities",
+      "input": "{frac({x+3},{x+5})>0}"
+    },
+    {
+      "id": "seedgen_m2_ineq_rational_1_5000",
+      "topic": "inequalities",
+      "input": "{frac({x-3},{x+6})<=0}"
+    },
+    {
+      "id": "seedgen_m2_ineq_rational_2_10000",
+      "topic": "inequalities",
+      "input": "{frac({x-2},{x+4})<0}"
+    },
+    {
+      "id": "seedgen_m2_ineq_abs_trans_0_0",
+      "topic": "inequalities",
+      "input": "{abs({x+2})<4}"
+    },
+    {
+      "id": "seedgen_m2_ineq_abs_trans_1_5000",
+      "topic": "inequalities",
+      "input": "{log({x-1},{3})>1}"
+    },
+    {
+      "id": "seedgen_m2_ineq_abs_trans_2_10000",
+      "topic": "inequalities",
+      "input": "{5^(x-3)>=25}"
+    },
+    {
+      "id": "seedgen_m2_ineq_radical_log_0_0",
+      "topic": "inequalities",
+      "input": "{root2({2*x-3})<4}"
+    },
+    {
+      "id": "seedgen_m2_ineq_radical_log_1_5000",
+      "topic": "inequalities",
+      "input": "{root2({2*x+4})<1}"
+    },
+    {
+      "id": "seedgen_m2_ineq_radical_log_2_10000",
+      "topic": "inequalities",
+      "input": "{log10({3*x-10})<0}"
+    },
+    {
+      "id": "seedgen_m2_sys_2x2_unique_0_0",
+      "topic": "systems",
+      "input": "{system({=({x+y},{5})},{=({4*x+5*y},{21})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_2x2_unique_1_5000",
+      "topic": "systems",
+      "input": "{system({=({x-y},{7})},{=({3*x-2*y},{15})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_2x2_unique_2_10000",
+      "topic": "systems",
+      "input": "{system({=({x+2*y},{-15})},{=({3*x+7*y},{-52})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_general_0_0",
+      "topic": "systems",
+      "input": "{system({=({4*x-y},{-2})},{=({5*x-2*y},{2})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_general_1_5000",
+      "topic": "systems",
+      "input": "{system({=({2*x+2*y},{6})},{=({5*x-y},{-8})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_general_2_10000",
+      "topic": "systems",
+      "input": "{system({=({2*x-y+z},{-13})},{=({-2*x+3*y-z},{25})},{=({x-y+3*z},{-7})})}",
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_2x2_edge_2_10000",
+      "topic": "systems",
+      "input": "{system({=({4*x+4*y},{-2})},{=({4*x+4*y},{0})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_3x3_unique_0_0",
+      "topic": "systems",
+      "input": "{system({=({x-y+z},{7})},{=({-x+2*y-z},{-9})},{=({x+2*z},{8})})}",
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_3x3_unique_1_5000",
+      "topic": "systems",
+      "input": "{system({=({x-2*y+z},{-1})},{=({-2*x+5*y-2*z},{4})},{=({x-y+2*z},{0})})}",
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_3x3_unique_2_10000",
+      "topic": "systems",
+      "input": "{system({=({x-y+z},{10})},{=({-x+2*y-z},{-10})},{=({x+2*z},{16})})}",
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_3x3_edge_0_0",
+      "topic": "systems",
+      "input": "{system({=({x+y+z},{4})},{=({x+y+z},{5})},{=({x-y},{0})})}",
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_3x3_edge_1_5000",
+      "topic": "systems",
+      "input": "{system({=({x+y-2*z},{2})},{=({2*x+2*y-4*z},{4})},{=({x-y},{-3})})}",
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_3x3_edge_2_10000",
+      "topic": "systems",
+      "input": "{system({=({x+y+2*z},{9})},{=({2*x+2*y+4*z},{18})},{=({x-y},{-1})})}",
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ]
+    },
+    {
+      "id": "seedgen_m3_trig_exact_0_0",
+      "topic": "trigonometry",
+      "input": "{cos({frac({5*pi},{3})})}"
+    },
+    {
+      "id": "seedgen_m3_trig_exact_1_5000",
+      "topic": "trigonometry",
+      "input": "{cos({frac({4*pi},{3})})}"
+    },
+    {
+      "id": "seedgen_m3_trig_exact_2_10000",
+      "topic": "trigonometry",
+      "input": "{cos({pi})}"
+    },
+    {
+      "id": "seedgen_m3_trig_inverse_0_0",
+      "topic": "trigonometry",
+      "input": "{acos({frac({1},{2})})}"
+    },
+    {
+      "id": "seedgen_m3_trig_inverse_1_5000",
+      "topic": "trigonometry",
+      "input": "{atan({1})}"
+    },
+    {
+      "id": "seedgen_m3_trig_inverse_2_10000",
+      "topic": "trigonometry",
+      "input": "{asin({frac({1},{2})})}"
+    },
+    {
+      "id": "seedgen_m3_trig_hyp_sum_0_0",
+      "topic": "trigonometry",
+      "input": "{3*sin({0})+cos({frac({pi},{3})})}"
+    },
+    {
+      "id": "seedgen_m3_trig_hyp_sum_1_5000",
+      "topic": "trigonometry",
+      "input": "{sin({frac({pi},{2})})+asinh({0})}"
+    },
+    {
+      "id": "seedgen_m3_trig_hyp_sum_2_10000",
+      "topic": "trigonometry",
+      "input": "{sin({frac({7*pi},{6})})+cos({frac({5*pi},{4})})}"
+    },
+    {
+      "id": "seedgen_m3_trig_deg_recip_0_0",
+      "topic": "trigonometry",
+      "input": "{3*tan({deg({60})})+5}"
+    },
+    {
+      "id": "seedgen_m3_trig_deg_recip_1_5000",
+      "topic": "trigonometry",
+      "input": "{6*cot({frac({2*pi},{3})})-8}"
+    },
+    {
+      "id": "seedgen_m3_trig_deg_recip_2_10000",
+      "topic": "trigonometry",
+      "input": "{8*cos({deg({120})})-3}"
+    },
+    {
+      "id": "seedgen_m3_deriv_poly_0_0",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{3*x^3+2*x^2-2*x+1})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_poly_1_5000",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{6*x^3+x^2-5*x+1})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_poly_2_10000",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{4*x^3-6*x^2-x+1})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_chain_0_0",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{sin({6*x-9})})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_chain_1_5000",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{ln({5*x^2+5})})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_chain_2_10000",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{sin({14*x+3})})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_prod_quot_0_0",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{5*x^4*cos({6*x})})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_prod_quot_1_5000",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{6*x^4*cos({5*x})})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_prod_quot_2_10000",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{9*x^3*cos({5*x})})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_inv_hyp_0_0",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{11*atan({x+2})})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_inv_hyp_1_5000",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{9*5^(x-3)})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_inv_hyp_2_10000",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{8*atan({5*x+8})})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_higher_0_0",
+      "topic": "derivatives",
+      "input": "{4*x^5+7*x^4+9*x^3-8*x^2+3*x+1}",
+      "target_var": "x",
+      "deriv_order": 2
+    },
+    {
+      "id": "seedgen_m3_deriv_higher_1_5000",
+      "topic": "derivatives",
+      "input": "{3*x^5-6*x^4+6*x^3-8*x^2+3*x+1}",
+      "target_var": "x",
+      "deriv_order": 3
+    },
+    {
+      "id": "seedgen_m3_deriv_higher_2_10000",
+      "topic": "derivatives",
+      "input": "{4*x^5-8*x^4+10*x^3-x^2+3*x+1}",
+      "target_var": "x",
+      "deriv_order": 5
+    },
+    {
+      "id": "seedgen_m3_limit_direct_0_0",
+      "topic": "limits",
+      "input": "{lim({x},{3},{3*x^2-2*x+4})}"
+    },
+    {
+      "id": "seedgen_m3_limit_direct_1_5000",
+      "topic": "limits",
+      "input": "{lim({x},{-3},{2*x^2+6*x+3})}"
+    },
+    {
+      "id": "seedgen_m3_limit_direct_2_10000",
+      "topic": "limits",
+      "input": "{lim({x},{4},{2*x^2-2*x+6})}"
+    },
+    {
+      "id": "seedgen_m3_limit_zero_over_zero_0_0",
+      "topic": "limits",
+      "input": "{lim({x},{12},{frac({x^2-19*x+84},{x-12})})}"
+    },
+    {
+      "id": "seedgen_m3_limit_zero_over_zero_1_5000",
+      "topic": "limits",
+      "input": "{lim({x},{9},{frac({x^2-21*x+108},{x-9})})}"
+    },
+    {
+      "id": "seedgen_m3_limit_zero_over_zero_2_10000",
+      "topic": "limits",
+      "input": "{lim({x},{21},{frac({x^2+x-462},{x-21})})}"
+    },
+    {
+      "id": "seedgen_m3_limit_lhopital_taylor_0_0",
+      "topic": "limits",
+      "input": "{lim({x},{0},{frac({sin({3*x})},{8*x})})}"
+    },
+    {
+      "id": "seedgen_m3_limit_lhopital_taylor_1_5000",
+      "topic": "limits",
+      "input": "{lim({x},{0},{frac({sin({13*x})},{3*x})})}"
+    },
+    {
+      "id": "seedgen_m3_limit_lhopital_taylor_2_10000",
+      "topic": "limits",
+      "input": "{lim({x},{0},{frac({sin({8*x})},{5*x})})}"
+    },
+    {
+      "id": "seedgen_m3_limit_taylor_adv_0_0",
+      "topic": "limits",
+      "input": "{lim({x},{inf},{5*\\e^(-2*x)-5})}"
+    },
+    {
+      "id": "seedgen_m3_limit_taylor_adv_1_5000",
+      "topic": "limits",
+      "input": "{lim({x},{inf},{11*\\e^(-6*x)+5})}"
+    },
+    {
+      "id": "seedgen_m3_limit_taylor_adv_2_10000",
+      "topic": "limits",
+      "input": "{lim({x},{0},{frac({tan({5*x})-sin({5*x})},{6*x^3})})}"
+    },
+    {
+      "id": "seedgen_m3_limit_inf_pole_0_0",
+      "topic": "limits",
+      "input": "{lim({x},{4},{frac({9},{x-4})})}"
+    },
+    {
+      "id": "seedgen_m3_limit_inf_pole_1_5000",
+      "topic": "limits",
+      "input": "{lim({x},{inf},{frac({15*x^2+14*x+1},{12*x^2-14*x+2})})}"
+    },
+    {
+      "id": "seedgen_m3_limit_inf_pole_2_10000",
+      "topic": "limits",
+      "input": "{lim_left({x},{4},{frac({20},{x-4})})}"
+    },
+    {
+      "id": "seedgen_m3_int_poly_0_0",
+      "topic": "integrals",
+      "input": "{integral({7*x^2-5*x+6},{x})}"
+    },
+    {
+      "id": "seedgen_m3_int_poly_1_5000",
+      "topic": "integrals",
+      "input": "{integral({6*x^2-4*x+6},{x})}"
+    },
+    {
+      "id": "seedgen_m3_int_poly_2_10000",
+      "topic": "integrals",
+      "input": "{integral({10*x^2+2*x+14},{x})}"
+    },
+    {
+      "id": "seedgen_m3_int_usub_0_0",
+      "topic": "integrals",
+      "input": "{integral({22*x*\\e^(x^2+4)},{x})}"
+    },
+    {
+      "id": "seedgen_m3_int_usub_1_5000",
+      "topic": "integrals",
+      "input": "{integral({10*\\e^(2*x-1)},{x})}"
+    },
+    {
+      "id": "seedgen_m3_int_usub_2_10000",
+      "topic": "integrals",
+      "input": "{integral({16*x*\\e^(x^2+4)},{x})}"
+    },
+    {
+      "id": "seedgen_m3_int_parts_0_0",
+      "topic": "integrals",
+      "input": "{integral({13*\\e^(2*x)*sin({5*x})},{x})}"
+    },
+    {
+      "id": "seedgen_m3_int_parts_1_5000",
+      "topic": "integrals",
+      "input": "{integral({6*x*\\e^(4*x)},{x})}"
+    },
+    {
+      "id": "seedgen_m3_int_parts_2_10000",
+      "topic": "integrals",
+      "input": "{integral({14*x*sin({7*x})},{x})}"
+    },
+    {
+      "id": "seedgen_m3_int_trig_pow_0_0",
+      "topic": "integrals",
+      "input": "{integral({3*sin({4*x})^2},{x})}"
+    },
+    {
+      "id": "seedgen_m3_int_trig_pow_1_5000",
+      "topic": "integrals",
+      "input": "{integral({3*cos({16*x})^2},{x})}"
+    },
+    {
+      "id": "seedgen_m3_int_trig_pow_2_10000",
+      "topic": "integrals",
+      "input": "{integral({20*sin({8*x})^2},{x})}"
+    },
+    {
+      "id": "seedgen_m3_int_partial_frac_0_0",
+      "topic": "integrals",
+      "input": "{integral({frac({x+8},{x^2-15*x+54})},{x})}"
+    },
+    {
+      "id": "seedgen_m3_int_partial_frac_1_5000",
+      "topic": "integrals",
+      "input": "{integral({frac({x+5},{x^2-6*x+8})},{x})}"
+    },
+    {
+      "id": "seedgen_m3_int_partial_frac_2_10000",
+      "topic": "integrals",
+      "input": "{integral({frac({x+8},{x^2-11*x+30})},{x})}"
+    },
+    {
+      "id": "seedgen_m3_int_definite_0_0",
+      "topic": "integrals",
+      "input": "{integral_def({0},{1},{\\e^x+6},{x})}"
+    },
+    {
+      "id": "seedgen_m3_int_definite_1_5000",
+      "topic": "integrals",
+      "input": "{integral_def({0},{frac({pi},{2})},{6*sin({x})+3},{x})}"
+    },
+    {
+      "id": "seedgen_m3_int_definite_2_10000",
+      "topic": "integrals",
+      "input": "{integral_def({0},{3},{12*\\e^x+5},{x})}"
+    },
+    {
+      "id": "seedgen_m3_int_improper_0_0",
+      "topic": "integrals",
+      "input": "{integral_def({6},{inf},{frac({15},{x^2})},{x})}"
+    },
+    {
+      "id": "seedgen_m3_int_improper_1_5000",
+      "topic": "integrals",
+      "input": "{integral_def({8},{inf},{frac({18},{x})},{x})}"
+    },
+    {
+      "id": "seedgen_m3_int_improper_2_10000",
+      "topic": "integrals",
+      "input": "{integral_def({7},{inf},{frac({11},{x})},{x})}"
+    },
+    {
+      "id": "seedgen_m3_int_endpoint_rev_0_0",
+      "topic": "integrals",
+      "input": "{integral_def({0},{9},{frac({4},{root2({x})})},{x})}"
+    },
+    {
+      "id": "seedgen_m3_int_endpoint_rev_1_5000",
+      "topic": "integrals",
+      "input": "{integral_def({0},{16},{frac({7},{root2({x})})},{x})}"
+    },
+    {
+      "id": "seedgen_m3_int_endpoint_rev_2_10000",
+      "topic": "integrals",
+      "input": "{integral_def({5},{0},{11*x^2+3*x+10},{x})}"
+    },
+    {
+      "id": "seedgen_m3_int_double_0_0",
+      "topic": "integrals",
+      "input": "{integral_def({2},{3},{integral_def({2},{4},{x+3*y},{y})},{x})}"
+    },
+    {
+      "id": "seedgen_m3_int_double_1_5000",
+      "topic": "integrals",
+      "input": "{integral_def({2},{4},{integral_def({2},{5},{4*x+7*y},{y})},{x})}"
+    },
+    {
+      "id": "seedgen_m3_int_double_2_10000",
+      "topic": "integrals",
+      "input": "{integral_def({0},{3},{integral_def({2},{5},{8*x+6*y},{y})},{x})}"
+    },
+    {
+      "id": "seedgen_m3_area_poly_0_0",
+      "topic": "area",
+      "input": "{integral_def({-12},{12},{5*x^2-320},{x})}",
+      "area_mode": true
+    },
+    {
+      "id": "seedgen_m3_area_poly_1_5000",
+      "topic": "area",
+      "input": "{integral_def({-15},{15},{10*x^2-810},{x})}",
+      "area_mode": true
+    },
+    {
+      "id": "seedgen_m3_area_poly_2_10000",
+      "topic": "area",
+      "input": "{integral_def({-6},{6},{14*x^3},{x})}",
+      "area_mode": true
+    },
+    {
+      "id": "seedgen_m3_area_trig_0_0",
+      "topic": "area",
+      "input": "{integral_def({0},{2*pi},{3*sin({x})},{x})}",
+      "area_mode": true
+    },
+    {
+      "id": "seedgen_m3_area_trig_1_5000",
+      "topic": "area",
+      "input": "{integral_def({0},{pi},{2*sin({x})},{x})}",
+      "area_mode": true
+    },
+    {
+      "id": "seedgen_m3_area_trig_2_10000",
+      "topic": "area",
+      "input": "{integral_def({0},{2*pi},{5*sin({x})},{x})}",
+      "area_mode": true
+    },
+    {
+      "id": "seedgen_m3_area_signed_irrat_0_0",
+      "topic": "area",
+      "input": "{integral_def({-7},{7},{10*x^2-20},{x})}",
+      "area_mode": true
+    },
+    {
+      "id": "seedgen_m3_area_signed_irrat_1_5000",
+      "topic": "area",
+      "input": "{integral_def({-13},{13},{-5*x^2+405},{x})}",
+      "area_mode": true
+    },
+    {
+      "id": "seedgen_m3_area_signed_irrat_2_10000",
+      "topic": "area",
+      "input": "{integral_def({0},{pi},{16*sin({2*x})},{x})}",
+      "area_mode": true
+    },
+    {
+      "id": "seedgen_stress_multi_integrand_0_0",
+      "topic": "stress",
+      "input": "{integral({3*x^2+2*x+5+3*\\e^(3*x)+5*cos({3*x})},{x})}"
+    },
+    {
+      "id": "seedgen_stress_multi_integrand_1_5000",
+      "topic": "stress",
+      "input": "{integral({5*x^2+x+5+2*\\e^(3*x)+5*cos({5*x})},{x})}"
+    },
+    {
+      "id": "seedgen_stress_multi_integrand_2_10000",
+      "topic": "stress",
+      "input": "{integral({4*x^2+2*x+5+2*\\e^(4*x)+5*cos({4*x})},{x})}"
+    },
+    {
+      "id": "seedgen_stress_higher_deriv_0_0",
+      "topic": "stress",
+      "input": "{9*cos({2*x})+2*x^5+x^4+9*x^3-4*x^2+3*x-1}",
+      "target_var": "x",
+      "deriv_order": 6
+    },
+    {
+      "id": "seedgen_stress_higher_deriv_1_5000",
+      "topic": "stress",
+      "input": "{3*sin({5*x})+6*\\e^(x)}",
+      "target_var": "x",
+      "deriv_order": 5
+    },
+    {
+      "id": "seedgen_stress_higher_deriv_2_10000",
+      "topic": "stress",
+      "input": "{6*sin({2*x})+8*\\e^(6*x)}",
+      "target_var": "x",
+      "deriv_order": 5
+    },
+    {
+      "id": "seedgen_stress_limit_0_0",
+      "topic": "stress",
+      "input": "{lim({x},{0},{frac({8*sin({6*x})-48*x},{x^3})})}"
+    },
+    {
+      "id": "seedgen_stress_limit_1_5000",
+      "topic": "stress",
+      "input": "{lim({x},{inf},{frac({7*x^3+8*x^2-9*x+10},{10*x^3-7*x^2+9*x+1})})}"
+    },
+    {
+      "id": "seedgen_stress_limit_2_10000",
+      "topic": "stress",
+      "input": "{lim({x},{0},{frac({7*sin({3*x})-21*x},{x^3})})}"
+    },
+    {
+      "id": "seedgen_stress_trig_area_0_0",
+      "topic": "stress",
+      "input": "{integral_def({0},{2*pi},{4*cos({x})},{x})}",
+      "area_mode": true
+    },
+    {
+      "id": "seedgen_stress_trig_area_1_5000",
+      "topic": "stress",
+      "input": "{integral_def({0},{3*pi},{2*cos({x})},{x})}",
+      "area_mode": true
+    },
+    {
+      "id": "seedgen_stress_trig_area_2_10000",
+      "topic": "stress",
+      "input": "{integral_def({0},{3*pi},{6*sin({x})},{x})}",
+      "area_mode": true
+    },
+    {
+      "id": "seedgen_stress_double_int_0_0",
+      "topic": "stress",
+      "input": "{integral_def({0},{4},{integral_def({0},{3},{x^2+y+x*y},{y})},{x})}"
+    },
+    {
+      "id": "seedgen_stress_double_int_1_5000",
+      "topic": "stress",
+      "input": "{integral_def({-2},{0},{integral_def({-1},{1},{2*x^2+3*y+3*x*y},{y})},{x})}"
+    },
+    {
+      "id": "seedgen_stress_double_int_2_10000",
+      "topic": "stress",
+      "input": "{integral_def({1},{5},{integral_def({-1},{2},{4*x^2+6*y-x*y},{y})},{x})}"
+    },
+    {
+      "id": "seedgen_stress_cubic_ineq_0_0",
+      "topic": "stress",
+      "input": "{x^3+7*x^2-6*x-72>=0}"
+    },
+    {
+      "id": "seedgen_stress_cubic_ineq_1_5000",
+      "topic": "stress",
+      "input": "{x^3+3*x^2-25*x-75>=0}"
+    },
+    {
+      "id": "seedgen_stress_cubic_ineq_2_10000",
+      "topic": "stress",
+      "input": "{x^3+12*x^2+32*x<0}"
+    },
+    {
+      "id": "seedgen_stress_system_3x3_0_0",
+      "topic": "stress",
+      "input": "{system({=({x+2*y+z},{0})},{=({-2*x-3*y-2*z},{0})},{=({x+3*y+2*z},{-3})})}",
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ]
+    },
+    {
+      "id": "seedgen_stress_system_3x3_1_5000",
+      "topic": "stress",
+      "input": "{system({=({x+2*y+z},{3})},{=({-x-y-z},{-4})},{=({x+3*y+2*z},{4})})}",
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ]
+    },
+    {
+      "id": "seedgen_stress_system_3x3_2_10000",
+      "topic": "stress",
+      "input": "{system({=({x+y+z},{-10})},{=({3*x+4*y+3*z},{-32})},{=({x+2*y+2*z},{-19})})}",
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ]
+    }
+  ]
+}
