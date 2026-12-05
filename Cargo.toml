@@ -4,6 +4,7 @@ members = [
     "crates/math-steps",
     "crates/math-ffi",
     "crates/math-oracle",
+    "tools/seedgen",
 ]
 resolver = "2"
 

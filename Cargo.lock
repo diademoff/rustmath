@@ -821,6 +821,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "seedgen"
+version = "0.1.0"
+dependencies = [
+ "math-core",
+ "math-steps",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "serde"
 version = "1.0.229"
 source = "registry+https://github.com/rust-lang/crates.io-index"

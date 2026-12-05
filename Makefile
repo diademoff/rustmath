@@ -1,7 +1,7 @@
 SHELL := /usr/bin/bash
 
 .DEFAULT_GOAL := help
-.PHONY: help fmt lint modularity test oracle bench deny ci clean
+.PHONY: help fmt lint modularity test oracle bench deny ci seedgen clean
 
 help:
 	@echo "make fmt        - check Rust formatting"
@@ -12,6 +12,7 @@ help:
 	@echo "make bench      - execute latency benchmarks and peak RSS check"
 	@echo "make deny       - check dependency licenses against deny.toml"
 	@echo "make ci         - run full per-task local CI suite (fmt, lint, modularity, test)"
+	@echo "make seedgen    - run seedgen difficulty-ladder inspector (pass ARGS=\"...\")"
 	@echo "make clean      - remove build artifacts"
 
 fmt:
@@ -66,6 +67,9 @@ deny:
 
 ci: fmt lint modularity test
 	@echo "Local CI passed."
+
+seedgen:
+	@cargo run -q -p seedgen -- $(ARGS)
 
 clean:
 	@if [ -f Cargo.toml ]; then cargo clean; fi

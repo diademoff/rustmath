@@ -10,7 +10,11 @@ SOFT_LOC=350
 HARD_LOC=500
 FAIL=0
 
-if [[ -d crates ]]; then
+SCAN_DIRS=()
+[[ -d crates ]] && SCAN_DIRS+=(crates)
+[[ -d tools ]] && SCAN_DIRS+=(tools)
+
+if (( ${#SCAN_DIRS[@]} > 0 )); then
   # 1. File size limits across all Rust sources (excluding generated files and data tables)
   while IFS= read -r -d '' f; do
     [[ "$f" == *"generated"* || "$f" == *"tables"* || "$f" == *"fixtures"* ]] && continue
@@ -21,7 +25,10 @@ if [[ -d crates ]]; then
     elif (( LINES > SOFT_LOC )); then
       echo "WARN:  ${f} has ${LINES} LOC (soft cap: ${SOFT_LOC})"
     fi
-  done < <(find crates -name '*.rs' -print0)
+  done < <(find "${SCAN_DIRS[@]}" -name '*.rs' -print0)
+fi
+
+if [[ -d crates ]]; then
 
   # 2. verify/ trust boundary: no dependence on rules, engine, parser, poly::factor, or canon (except surd/interval).
   if [[ -d crates/math-core/src/verify ]]; then
