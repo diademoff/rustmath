@@ -43,3 +43,14 @@ RustMath is delivered in five strictly gated milestones. A milestone closes only
 - Explanation catalog expanded from 1,090 to 3,020+ RU+EN keys with strict `ARGn` arity checks and original phrasing.
 - "Why?" theory cards for every rule.
 - Interactive didactic QA and bug-hunting sweep using `tools/seedgen` (`--random`, `--sweep`, `--only-interesting`, `--all-methods`) alongside automated `tools/screen` metric thresholds in CI, >= 5,000-problem corpus at >= 98% oracle agreement, on-device performance budgets verified.
+- Pre-release verification gate (`v1.0.0`):
+  - `make seedgen-audit` passing in release mode (100% method coverage, zero open known solver gaps, per-tier p99 latency budgets, and `>= 90%` mutation-gate kill rate across all answer/step mutation classes).
+  - Metamorphic property-test suite across M1–M4 solvers (equation scaling and term/row reordering invariance, `A * A^-1 = I`, `d/dx(integral(f)) = f`, and variable-renaming invariance).
+  - Dedicated parser and keyboard-protocol fuzzing campaign (`cargo-fuzz` over malformed and arbitrary byte inputs) with zero panics, stack overflows, or resource-budget bypasses.
+
+## Post-v1.0 — Formal TCB Hardening (`v1.1+`)
+- Bounded model checking with [Kani](https://model-checking.github.io/kani/) scoped strictly to the compact Trusted Computing Base (TCB) rather than the full rule search engine:
+  - Total-order axioms (antisymmetry, transitivity) for `Ord` on `Expr` up to bounded tree depth.
+  - Panic-freedom and slice/overflow safety across keyboard-protocol lexing, parsing, and budget guards on bounded input lengths.
+  - `Domain` and interval/boundary monotonicity proofs (guaranteed preservation of pole exclusions and non-zero side conditions).
+  - Soundness proofs for core `verify` obligation checkers (`EqScale`, `RootIsolation`, `NoSolutionProof`) on bounded integer coefficients, ensuring forged zero-factor steps or false `NoSolution` proofs cannot pass `Confidence::Proved`.
