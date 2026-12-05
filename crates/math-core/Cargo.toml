@@ -73,5 +73,9 @@ bench = false
 name = "verify_adversarial"
 bench = false
 
+[[bench]]
+name = "m4_budgets"
+harness = false
+
 [lints]
 workspace = true

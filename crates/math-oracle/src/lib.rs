@@ -9,6 +9,7 @@ use std::path::PathBuf;
 
 mod compare;
 mod encode;
+mod encode_m4;
 mod sympy_bridge;
 
 pub use compare::{Corpus, CorpusCase};

@@ -5,6 +5,63 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-06
+
+Milestone 4 Rust core: advanced topics and differential equations (complex
+numbers, combinatorics, matrices and vectors, finite sums and series, conics,
+function properties with graph sampling, and first/second-order ODEs), with a
+353-case offline SymPy 1.14.0 differential gate, M4 Criterion budgets, and the
+additive `allow_complex` transition from the M1-M3 `complex_roots: M4` gate.
+
+### Added
+- Complex engine: exact rectangular arithmetic, `Re`/`Im`/`Conj`/`Arg`,
+  special-angle polar/exponential certificates, and factorable complex
+  polynomial roots over `C`.
+- Combinatorics engine: bounded `factorial`, `choose`, `perm` and binomial
+  expansion over the exact integer type.
+- Matrix/vector engine: exact entry-wise arithmetic, determinant, inverse,
+  rank, characteristic polynomial, eigenpairs for degree-`<= 2` characteristic
+  factors, and vector dot/cross/norm.
+- Sums/series engine: closed-form finite sums, telescoping and geometric sums,
+  a convergence battery, and power-series radius plus endpoint-checked interval.
+- Conic engine: `(\delta, \Delta)` invariant classification, completing the
+  square, exact rotation handling, and center/foci/vertices/eccentricity/
+  asymptotes/directrices extraction.
+- Function-analysis engine: domain, intercepts, parity, asymptotes,
+  critical/inflection points, extrema, and deterministic fixed-point graph
+  sampling within `MAX_GRAPH_SAMPLES`.
+- ODE engine: first-order separable/linear/Bernoulli/homogeneous/exact forms,
+  constant-coefficient second-order equations with polynomial/exp/trig
+  right-hand sides, initial-value application, and singular/excluded-value
+  bookkeeping.
+- Independent M4 verifier modules (`verify/{complex,comb,matrix,series,conic,
+  func,ode}_verify*.rs`) and the 24 M4 YAML rules across seven packs.
+- `math-oracle` M4 wire encoding for sums, matrices, determinants, function
+  calls, combinatorics/complex functions and every M4 answer shape, plus a new
+  `oracle_m4.py` symbolic comparator.
+- 353-case M4 differential corpus (`complex` 49, `combinatorics` 53,
+  `matrices_vectors` 63, `sums_series` 40, `conics` 41, `function_properties`
+  42, `odes` 65) and the `m4_oracle` test gate (`>= 280` cases, `>= 40`/topic,
+  `>= 98%` agreement, zero unexplained disagreements).
+- `crates/math-core/benches/m4_budgets.rs` with representative M4 Criterion
+  benchmarks and explicit `<= 30 ms` p99 budgets across all seven topics.
+- `docs/RULES.md` now documents the 24 M4 rules; `docs/known-gaps.md` records
+  the exact M4 non-goal reason strings; M1-M3 and seedgen oracle gates remain
+  green.
+
+### Changed
+- `allow_complex` (CLI `--complex`) is now an additive behavioral transition:
+  complex polynomial roots are returned instead of the former
+  `complex_roots: M4` gate. `--polar` implies complex polar form without
+  requiring `--complex`.
+
+### Verified
+- `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --
+  -D warnings`, `./tools/ci/check_modularity.sh`, `cargo test --workspace`,
+  `cargo test -p math-oracle` (**M1 101/101, M2 412/412, M3 260/260,
+  M4 353/353, seedgen 220/220 — zero unexplained disagreements**), and
+  `cargo bench -p math-core --no-run` with M4 p99 budgets below `30 ms`.
+
 ## [0.3.0] - 2026-12-05
 
 Milestone 3 Rust core: verified single-variable calculus (trigonometry,

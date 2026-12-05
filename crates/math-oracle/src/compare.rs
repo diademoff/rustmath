@@ -1,6 +1,6 @@
 //! Corpus decoding, case solving and report comparison.
 
-use math_core::ast::{Confidence, Expr, Opts, SymbolId};
+use math_core::ast::{AnalysisMode, Confidence, Expr, MethodId, Opts, SymbolId};
 use math_core::{parse_protocol, solve, to_expr, verify};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -29,6 +29,15 @@ pub struct CorpusCase {
     /// Optional explicit derivative order.
     #[serde(default)]
     pub deriv_order: Option<u8>,
+    /// Enables M4 complex arithmetic and complex polynomial roots.
+    #[serde(default)]
+    pub allow_complex: bool,
+    /// Optional M4 analysis pipeline (`conic_section`, `function_properties`, `complex_polar`).
+    #[serde(default)]
+    pub analysis_mode: Option<String>,
+    /// Optional forced method identifier.
+    #[serde(default)]
+    pub method: Option<String>,
 }
 
 /// Curated corpus file.
@@ -46,7 +55,7 @@ pub(crate) fn build_request(corpus: &Corpus) -> Result<Value, OracleError> {
     Ok(json!({ "cases": cases }))
 }
 
-fn options(case: &CorpusCase) -> Opts {
+fn options(case: &CorpusCase) -> Result<Opts, OracleError> {
     let mut opts = Opts::new();
     if let Some(name) = &case.target_var {
         opts = opts.with_target_var(SymbolId::new(name));
@@ -60,7 +69,30 @@ fn options(case: &CorpusCase) -> Opts {
     if let Some(order) = case.deriv_order {
         opts = opts.with_deriv_order(order);
     }
-    opts
+    if case.allow_complex {
+        opts = opts.with_allow_complex(true);
+    }
+    if let Some(mode) = &case.analysis_mode {
+        let mode = match mode.as_str() {
+            "conic_section" => AnalysisMode::ConicSection,
+            "function_properties" => AnalysisMode::FunctionProperties,
+            "complex_polar" => AnalysisMode::ComplexPolar,
+            other => {
+                return Err(OracleError::InvalidCorpus(format!(
+                    "case {}: unknown analysis_mode {other}",
+                    case.id
+                )));
+            }
+        };
+        opts = opts.with_analysis_mode(mode);
+    }
+    if let Some(name) = &case.method {
+        let method = MethodId::from_str_name(name).ok_or_else(|| {
+            OracleError::InvalidCorpus(format!("case {}: unknown method {name}", case.id))
+        })?;
+        opts = opts.with_method(method);
+    }
+    Ok(opts)
 }
 
 fn solve_case(case: &CorpusCase) -> Result<Value, OracleError> {
@@ -72,7 +104,7 @@ fn solve_case(case: &CorpusCase) -> Result<Value, OracleError> {
         case: case.id.clone(),
         message: error.to_string(),
     })?;
-    let solution = solve(&problem, &options(case)).map_err(|error| OracleError::CaseSolve {
+    let solution = solve(&problem, &options(case)?).map_err(|error| OracleError::CaseSolve {
         case: case.id.clone(),
         message: format!("{error:?}"),
     })?;
@@ -95,6 +127,9 @@ fn solve_case(case: &CorpusCase) -> Result<Value, OracleError> {
         "problem": encode::wire(wire_problem)?,
         "answer": encode::wire_answer(&solution.answer)?,
         "area_mode": case.area_mode,
+        "base_set": crate::encode::base_name(solution.domain.base_set),
+        "method": solution.method.as_str(),
+        "m4": is_m4_method(solution.method),
     });
     // A relation solves for one variable; a system solves for a sorted set.
     match &solution.problem {
@@ -103,6 +138,30 @@ fn solve_case(case: &CorpusCase) -> Result<Value, OracleError> {
         _ => {}
     }
     Ok(payload)
+}
+
+fn is_m4_method(method: MethodId) -> bool {
+    matches!(
+        method,
+        MethodId::ComplexArith
+            | MethodId::ComplexPolar
+            | MethodId::ComplexPolyRoots
+            | MethodId::CombinatoricsEval
+            | MethodId::BinomialExpansion
+            | MethodId::MatrixArith
+            | MethodId::MatrixDet
+            | MethodId::MatrixInverse
+            | MethodId::MatrixRank
+            | MethodId::MatrixEigen
+            | MethodId::VectorOps
+            | MethodId::SumFinite
+            | MethodId::SeriesConvergence
+            | MethodId::SeriesRadius
+            | MethodId::ConicClassify
+            | MethodId::FunctionAnalyze
+            | MethodId::OdeFirstOrder
+            | MethodId::OdeSecondOrder
+    )
 }
 
 fn relation_var(case: &CorpusCase, problem: &Expr) -> String {

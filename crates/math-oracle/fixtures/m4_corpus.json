@@ -1,0 +1,1961 @@
+{
+ "cases": [
+  {
+   "id": "complex_0000",
+   "topic": "complex",
+   "input": "{(1+2*imag({}))+(3+4*imag({}))}"
+  },
+  {
+   "id": "complex_0001",
+   "topic": "complex",
+   "input": "{(3+4*imag({}))-(1+2*imag({}))}"
+  },
+  {
+   "id": "complex_0002",
+   "topic": "complex",
+   "input": "{(1+2*imag({}))*(3-4*imag({}))}"
+  },
+  {
+   "id": "complex_0003",
+   "topic": "complex",
+   "input": "{(2+imag({}))^2}"
+  },
+  {
+   "id": "complex_0004",
+   "topic": "complex",
+   "input": "{(1+imag({}))^3}"
+  },
+  {
+   "id": "complex_0005",
+   "topic": "complex",
+   "input": "{(2-imag({}))^2}"
+  },
+  {
+   "id": "complex_0006",
+   "topic": "complex",
+   "input": "{(1+imag({}))*(1-imag({}))}"
+  },
+  {
+   "id": "complex_0007",
+   "topic": "complex",
+   "input": "{(2+3*imag({}))*(2-3*imag({}))}"
+  },
+  {
+   "id": "complex_0008",
+   "topic": "complex",
+   "input": "{(4+2*imag({}))+(1-imag({}))}"
+  },
+  {
+   "id": "complex_0009",
+   "topic": "complex",
+   "input": "{(5-imag({}))-(2+3*imag({}))}"
+  },
+  {
+   "id": "complex_0010",
+   "topic": "complex",
+   "input": "{(1+imag({}))+(2-imag({}))+(3+imag({}))}"
+  },
+  {
+   "id": "complex_0011",
+   "topic": "complex",
+   "input": "{(3*imag({}))*(2*imag({}))}"
+  },
+  {
+   "id": "complex_0012",
+   "topic": "complex",
+   "input": "{(1+imag({}))*(2+imag({}))*(1-imag({}))}"
+  },
+  {
+   "id": "complex_0013",
+   "topic": "complex",
+   "input": "{(2+2*imag({}))^2}"
+  },
+  {
+   "id": "complex_0014",
+   "topic": "complex",
+   "input": "{(1-imag({}))^4}"
+  },
+  {
+   "id": "complex_0015",
+   "topic": "complex",
+   "input": "{real({3+4*imag({})})}",
+   "allow_complex": true
+  },
+  {
+   "id": "complex_0016",
+   "topic": "complex",
+   "input": "{imag({3+4*imag({})})}",
+   "allow_complex": true
+  },
+  {
+   "id": "complex_0017",
+   "topic": "complex",
+   "input": "{conj({3+4*imag({})})}",
+   "allow_complex": true
+  },
+  {
+   "id": "complex_0018",
+   "topic": "complex",
+   "input": "{real({-2+5*imag({})})}",
+   "allow_complex": true
+  },
+  {
+   "id": "complex_0019",
+   "topic": "complex",
+   "input": "{imag({-2+5*imag({})})}",
+   "allow_complex": true
+  },
+  {
+   "id": "complex_0020",
+   "topic": "complex",
+   "input": "{conj({-2+5*imag({})})}",
+   "allow_complex": true
+  },
+  {
+   "id": "complex_0021",
+   "topic": "complex",
+   "input": "{real({frac({1},{2})+frac({3},{4})*imag({})})}",
+   "allow_complex": true
+  },
+  {
+   "id": "complex_0022",
+   "topic": "complex",
+   "input": "{imag({frac({1},{2})+frac({3},{4})*imag({})})}",
+   "allow_complex": true
+  },
+  {
+   "id": "complex_0023",
+   "topic": "complex",
+   "input": "{conj({frac({1},{2})+frac({3},{4})*imag({})})}",
+   "allow_complex": true
+  },
+  {
+   "id": "complex_0024",
+   "topic": "complex",
+   "input": "{conj({1-imag({})})}",
+   "allow_complex": true
+  },
+  {
+   "id": "complex_0025",
+   "topic": "complex",
+   "input": "{x^2+1=0}",
+   "allow_complex": true
+  },
+  {
+   "id": "complex_0026",
+   "topic": "complex",
+   "input": "{x^2+2*x+5=0}",
+   "allow_complex": true
+  },
+  {
+   "id": "complex_0027",
+   "topic": "complex",
+   "input": "{x^2-2*x+2=0}",
+   "allow_complex": true
+  },
+  {
+   "id": "complex_0028",
+   "topic": "complex",
+   "input": "{x^2+4=0}",
+   "allow_complex": true
+  },
+  {
+   "id": "complex_0029",
+   "topic": "complex",
+   "input": "{x^2+x+1=0}",
+   "allow_complex": true
+  },
+  {
+   "id": "complex_0030",
+   "topic": "complex",
+   "input": "{x^2-4*x+13=0}",
+   "allow_complex": true
+  },
+  {
+   "id": "complex_0031",
+   "topic": "complex",
+   "input": "{x^2+6*x+13=0}",
+   "allow_complex": true
+  },
+  {
+   "id": "complex_0032",
+   "topic": "complex",
+   "input": "{x^2+2*x+10=0}",
+   "allow_complex": true
+  },
+  {
+   "id": "complex_0033",
+   "topic": "complex",
+   "input": "{x^2-6*x+25=0}",
+   "allow_complex": true
+  },
+  {
+   "id": "complex_0034",
+   "topic": "complex",
+   "input": "{x^3-1=0}",
+   "allow_complex": true
+  },
+  {
+   "id": "complex_0035",
+   "topic": "complex",
+   "input": "{x^3+1=0}",
+   "allow_complex": true
+  },
+  {
+   "id": "complex_0036",
+   "topic": "complex",
+   "input": "{x^4-1=0}",
+   "allow_complex": true
+  },
+  {
+   "id": "complex_0037",
+   "topic": "complex",
+   "input": "{x^2+9=0}",
+   "allow_complex": true
+  },
+  {
+   "id": "complex_0038",
+   "topic": "complex",
+   "input": "{x^2+2*x+2=0}",
+   "allow_complex": true
+  },
+  {
+   "id": "complex_0039",
+   "topic": "complex",
+   "input": "{1+imag({})}",
+   "analysis_mode": "complex_polar"
+  },
+  {
+   "id": "complex_0040",
+   "topic": "complex",
+   "input": "{imag({})}",
+   "analysis_mode": "complex_polar"
+  },
+  {
+   "id": "complex_0041",
+   "topic": "complex",
+   "input": "{1-imag({})}",
+   "analysis_mode": "complex_polar"
+  },
+  {
+   "id": "complex_0042",
+   "topic": "complex",
+   "input": "{-1+imag({})}",
+   "analysis_mode": "complex_polar"
+  },
+  {
+   "id": "complex_0043",
+   "topic": "complex",
+   "input": "{2+2*imag({})}",
+   "analysis_mode": "complex_polar"
+  },
+  {
+   "id": "complex_0044",
+   "topic": "complex",
+   "input": "{-2*imag({})}",
+   "analysis_mode": "complex_polar"
+  },
+  {
+   "id": "complex_0045",
+   "topic": "complex",
+   "input": "{-1-imag({})}",
+   "analysis_mode": "complex_polar"
+  },
+  {
+   "id": "complex_0046",
+   "topic": "complex",
+   "input": "{3+3*imag({})}",
+   "analysis_mode": "complex_polar"
+  },
+  {
+   "id": "complex_0047",
+   "topic": "complex",
+   "input": "{2-2*imag({})}",
+   "analysis_mode": "complex_polar"
+  },
+  {
+   "id": "complex_0048",
+   "topic": "complex",
+   "input": "{-3*imag({})}",
+   "analysis_mode": "complex_polar"
+  },
+  {
+   "id": "combinatorics_0049",
+   "topic": "combinatorics",
+   "input": "{factorial({0})}"
+  },
+  {
+   "id": "combinatorics_0050",
+   "topic": "combinatorics",
+   "input": "{factorial({1})}"
+  },
+  {
+   "id": "combinatorics_0051",
+   "topic": "combinatorics",
+   "input": "{factorial({2})}"
+  },
+  {
+   "id": "combinatorics_0052",
+   "topic": "combinatorics",
+   "input": "{factorial({3})}"
+  },
+  {
+   "id": "combinatorics_0053",
+   "topic": "combinatorics",
+   "input": "{factorial({4})}"
+  },
+  {
+   "id": "combinatorics_0054",
+   "topic": "combinatorics",
+   "input": "{factorial({5})}"
+  },
+  {
+   "id": "combinatorics_0055",
+   "topic": "combinatorics",
+   "input": "{factorial({6})}"
+  },
+  {
+   "id": "combinatorics_0056",
+   "topic": "combinatorics",
+   "input": "{factorial({7})}"
+  },
+  {
+   "id": "combinatorics_0057",
+   "topic": "combinatorics",
+   "input": "{factorial({8})}"
+  },
+  {
+   "id": "combinatorics_0058",
+   "topic": "combinatorics",
+   "input": "{factorial({9})}"
+  },
+  {
+   "id": "combinatorics_0059",
+   "topic": "combinatorics",
+   "input": "{factorial({10})}"
+  },
+  {
+   "id": "combinatorics_0060",
+   "topic": "combinatorics",
+   "input": "{factorial({12})}"
+  },
+  {
+   "id": "combinatorics_0061",
+   "topic": "combinatorics",
+   "input": "{factorial({15})}"
+  },
+  {
+   "id": "combinatorics_0062",
+   "topic": "combinatorics",
+   "input": "{factorial({20})}"
+  },
+  {
+   "id": "combinatorics_0063",
+   "topic": "combinatorics",
+   "input": "{choose({5},{0})}"
+  },
+  {
+   "id": "combinatorics_0064",
+   "topic": "combinatorics",
+   "input": "{choose({5},{1})}"
+  },
+  {
+   "id": "combinatorics_0065",
+   "topic": "combinatorics",
+   "input": "{choose({5},{2})}"
+  },
+  {
+   "id": "combinatorics_0066",
+   "topic": "combinatorics",
+   "input": "{choose({6},{3})}"
+  },
+  {
+   "id": "combinatorics_0067",
+   "topic": "combinatorics",
+   "input": "{choose({7},{3})}"
+  },
+  {
+   "id": "combinatorics_0068",
+   "topic": "combinatorics",
+   "input": "{choose({8},{4})}"
+  },
+  {
+   "id": "combinatorics_0069",
+   "topic": "combinatorics",
+   "input": "{choose({9},{2})}"
+  },
+  {
+   "id": "combinatorics_0070",
+   "topic": "combinatorics",
+   "input": "{choose({10},{3})}"
+  },
+  {
+   "id": "combinatorics_0071",
+   "topic": "combinatorics",
+   "input": "{choose({10},{5})}"
+  },
+  {
+   "id": "combinatorics_0072",
+   "topic": "combinatorics",
+   "input": "{choose({12},{4})}"
+  },
+  {
+   "id": "combinatorics_0073",
+   "topic": "combinatorics",
+   "input": "{choose({12},{6})}"
+  },
+  {
+   "id": "combinatorics_0074",
+   "topic": "combinatorics",
+   "input": "{choose({15},{5})}"
+  },
+  {
+   "id": "combinatorics_0075",
+   "topic": "combinatorics",
+   "input": "{choose({16},{8})}"
+  },
+  {
+   "id": "combinatorics_0076",
+   "topic": "combinatorics",
+   "input": "{choose({20},{10})}"
+  },
+  {
+   "id": "combinatorics_0077",
+   "topic": "combinatorics",
+   "input": "{choose({30},{1})}"
+  },
+  {
+   "id": "combinatorics_0078",
+   "topic": "combinatorics",
+   "input": "{permutation({5},{2})}"
+  },
+  {
+   "id": "combinatorics_0079",
+   "topic": "combinatorics",
+   "input": "{permutation({6},{2})}"
+  },
+  {
+   "id": "combinatorics_0080",
+   "topic": "combinatorics",
+   "input": "{permutation({6},{3})}"
+  },
+  {
+   "id": "combinatorics_0081",
+   "topic": "combinatorics",
+   "input": "{permutation({7},{3})}"
+  },
+  {
+   "id": "combinatorics_0082",
+   "topic": "combinatorics",
+   "input": "{permutation({8},{2})}"
+  },
+  {
+   "id": "combinatorics_0083",
+   "topic": "combinatorics",
+   "input": "{permutation({8},{4})}"
+  },
+  {
+   "id": "combinatorics_0084",
+   "topic": "combinatorics",
+   "input": "{permutation({9},{3})}"
+  },
+  {
+   "id": "combinatorics_0085",
+   "topic": "combinatorics",
+   "input": "{permutation({10},{4})}"
+  },
+  {
+   "id": "combinatorics_0086",
+   "topic": "combinatorics",
+   "input": "{permutation({12},{3})}"
+  },
+  {
+   "id": "combinatorics_0087",
+   "topic": "combinatorics",
+   "input": "{permutation({15},{2})}"
+  },
+  {
+   "id": "combinatorics_0088",
+   "topic": "combinatorics",
+   "input": "{(x+1)^2}",
+   "method": "binomial_expansion"
+  },
+  {
+   "id": "combinatorics_0089",
+   "topic": "combinatorics",
+   "input": "{(x+1)^3}",
+   "method": "binomial_expansion"
+  },
+  {
+   "id": "combinatorics_0090",
+   "topic": "combinatorics",
+   "input": "{(x+1)^4}",
+   "method": "binomial_expansion"
+  },
+  {
+   "id": "combinatorics_0091",
+   "topic": "combinatorics",
+   "input": "{(x+1)^5}",
+   "method": "binomial_expansion"
+  },
+  {
+   "id": "combinatorics_0092",
+   "topic": "combinatorics",
+   "input": "{(x+1)^6}",
+   "method": "binomial_expansion"
+  },
+  {
+   "id": "combinatorics_0093",
+   "topic": "combinatorics",
+   "input": "{(x+2)^3}",
+   "method": "binomial_expansion"
+  },
+  {
+   "id": "combinatorics_0094",
+   "topic": "combinatorics",
+   "input": "{(x-3)^2}",
+   "method": "binomial_expansion"
+  },
+  {
+   "id": "combinatorics_0095",
+   "topic": "combinatorics",
+   "input": "{(2x-1)^2}",
+   "method": "binomial_expansion"
+  },
+  {
+   "id": "combinatorics_0096",
+   "topic": "combinatorics",
+   "input": "{(2x+1)^3}",
+   "method": "binomial_expansion"
+  },
+  {
+   "id": "combinatorics_0097",
+   "topic": "combinatorics",
+   "input": "{(x-2)^4}",
+   "method": "binomial_expansion"
+  },
+  {
+   "id": "combinatorics_0098",
+   "topic": "combinatorics",
+   "input": "{(3x+2)^2}",
+   "method": "binomial_expansion"
+  },
+  {
+   "id": "combinatorics_0099",
+   "topic": "combinatorics",
+   "input": "{(x+y)^2}",
+   "method": "binomial_expansion"
+  },
+  {
+   "id": "combinatorics_0100",
+   "topic": "combinatorics",
+   "input": "{(x+y)^3}",
+   "method": "binomial_expansion"
+  },
+  {
+   "id": "combinatorics_0101",
+   "topic": "combinatorics",
+   "input": "{(x-y)^3}",
+   "method": "binomial_expansion"
+  },
+  {
+   "id": "matrices_vectors_0102",
+   "topic": "matrices_vectors",
+   "input": "{det({mat({mat_row({1},{2})},{mat_row({3},{4})})})}",
+   "method": "matrix_det"
+  },
+  {
+   "id": "matrices_vectors_0103",
+   "topic": "matrices_vectors",
+   "input": "{det({mat({mat_row({2},{0})},{mat_row({0},{3})})})}",
+   "method": "matrix_det"
+  },
+  {
+   "id": "matrices_vectors_0104",
+   "topic": "matrices_vectors",
+   "input": "{det({mat({mat_row({1},{0})},{mat_row({0},{1})})})}",
+   "method": "matrix_det"
+  },
+  {
+   "id": "matrices_vectors_0105",
+   "topic": "matrices_vectors",
+   "input": "{det({mat({mat_row({4},{1})},{mat_row({2},{3})})})}",
+   "method": "matrix_det"
+  },
+  {
+   "id": "matrices_vectors_0106",
+   "topic": "matrices_vectors",
+   "input": "{det({mat({mat_row({-1},{2})},{mat_row({3},{5})})})}",
+   "method": "matrix_det"
+  },
+  {
+   "id": "matrices_vectors_0107",
+   "topic": "matrices_vectors",
+   "input": "{det({mat({mat_row({7},{2})},{mat_row({4},{1})})})}",
+   "method": "matrix_det"
+  },
+  {
+   "id": "matrices_vectors_0108",
+   "topic": "matrices_vectors",
+   "input": "{det({mat({mat_row({0},{1})},{mat_row({1},{0})})})}",
+   "method": "matrix_det"
+  },
+  {
+   "id": "matrices_vectors_0109",
+   "topic": "matrices_vectors",
+   "input": "{det({mat({mat_row({5},{6})},{mat_row({7},{8})})})}",
+   "method": "matrix_det"
+  },
+  {
+   "id": "matrices_vectors_0110",
+   "topic": "matrices_vectors",
+   "input": "{det({mat({mat_row({2},{4})},{mat_row({1},{3})})})}",
+   "method": "matrix_det"
+  },
+  {
+   "id": "matrices_vectors_0111",
+   "topic": "matrices_vectors",
+   "input": "{det({mat({mat_row({9},{2})},{mat_row({3},{1})})})}",
+   "method": "matrix_det"
+  },
+  {
+   "id": "matrices_vectors_0112",
+   "topic": "matrices_vectors",
+   "input": "{det({mat({mat_row({1},{2},{3})},{mat_row({0},{1},{4})},{mat_row({5},{6},{0})})})}",
+   "method": "matrix_det"
+  },
+  {
+   "id": "matrices_vectors_0113",
+   "topic": "matrices_vectors",
+   "input": "{det({mat({mat_row({2},{0},{1})},{mat_row({1},{3},{2})},{mat_row({1},{1},{1})})})}",
+   "method": "matrix_det"
+  },
+  {
+   "id": "matrices_vectors_0114",
+   "topic": "matrices_vectors",
+   "input": "{det({mat({mat_row({1},{2},{0})},{mat_row({0},{3},{1})},{mat_row({2},{0},{1})})})}",
+   "method": "matrix_det"
+  },
+  {
+   "id": "matrices_vectors_0115",
+   "topic": "matrices_vectors",
+   "input": "{det({mat({mat_row({4},{1},{2})},{mat_row({0},{3},{1})},{mat_row({1},{0},{2})})})}",
+   "method": "matrix_det"
+  },
+  {
+   "id": "matrices_vectors_0116",
+   "topic": "matrices_vectors",
+   "input": "{det({mat({mat_row({1},{0},{0})},{mat_row({0},{2},{0})},{mat_row({0},{0},{3})})})}",
+   "method": "matrix_det"
+  },
+  {
+   "id": "matrices_vectors_0117",
+   "topic": "matrices_vectors",
+   "input": "{det({mat({mat_row({1},{2},{3})},{mat_row({4},{5},{6})},{mat_row({7},{8},{10})})})}",
+   "method": "matrix_det"
+  },
+  {
+   "id": "matrices_vectors_0118",
+   "topic": "matrices_vectors",
+   "input": "{det({mat({mat_row({2},{1},{1})},{mat_row({1},{3},{1})},{mat_row({1},{1},{4})})})}",
+   "method": "matrix_det"
+  },
+  {
+   "id": "matrices_vectors_0119",
+   "topic": "matrices_vectors",
+   "input": "{det({mat({mat_row({0},{1},{2})},{mat_row({1},{0},{1})},{mat_row({2},{1},{0})})})}",
+   "method": "matrix_det"
+  },
+  {
+   "id": "matrices_vectors_0120",
+   "topic": "matrices_vectors",
+   "input": "{det({mat({mat_row({1},{0},{0},{0})},{mat_row({0},{2},{0},{0})},{mat_row({0},{0},{3},{0})},{mat_row({0},{0},{0},{4})})})}",
+   "method": "matrix_det"
+  },
+  {
+   "id": "matrices_vectors_0121",
+   "topic": "matrices_vectors",
+   "input": "{det({mat({mat_row({1},{2},{0},{0})},{mat_row({0},{1},{0},{0})},{mat_row({0},{0},{2},{1})},{mat_row({0},{0},{0},{2})})})}",
+   "method": "matrix_det"
+  },
+  {
+   "id": "matrices_vectors_0122",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({1},{2})},{mat_row({3},{4})})}",
+   "method": "matrix_inverse"
+  },
+  {
+   "id": "matrices_vectors_0123",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({2},{0})},{mat_row({0},{3})})}",
+   "method": "matrix_inverse"
+  },
+  {
+   "id": "matrices_vectors_0124",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({1},{0})},{mat_row({0},{1})})}",
+   "method": "matrix_inverse"
+  },
+  {
+   "id": "matrices_vectors_0125",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({4},{1})},{mat_row({2},{3})})}",
+   "method": "matrix_inverse"
+  },
+  {
+   "id": "matrices_vectors_0126",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({-1},{2})},{mat_row({3},{5})})}",
+   "method": "matrix_inverse"
+  },
+  {
+   "id": "matrices_vectors_0127",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({7},{2})},{mat_row({4},{1})})}",
+   "method": "matrix_inverse"
+  },
+  {
+   "id": "matrices_vectors_0128",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({0},{1})},{mat_row({1},{0})})}",
+   "method": "matrix_inverse"
+  },
+  {
+   "id": "matrices_vectors_0129",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({5},{6})},{mat_row({7},{8})})}",
+   "method": "matrix_inverse"
+  },
+  {
+   "id": "matrices_vectors_0130",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({2},{4})},{mat_row({1},{3})})}",
+   "method": "matrix_inverse"
+  },
+  {
+   "id": "matrices_vectors_0131",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({9},{2})},{mat_row({3},{1})})}",
+   "method": "matrix_inverse"
+  },
+  {
+   "id": "matrices_vectors_0132",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({2},{1})},{mat_row({1},{1})})}",
+   "method": "matrix_inverse"
+  },
+  {
+   "id": "matrices_vectors_0133",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({3},{1})},{mat_row({2},{1})})}",
+   "method": "matrix_inverse"
+  },
+  {
+   "id": "matrices_vectors_0134",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({1},{2})},{mat_row({2},{5})})}",
+   "method": "matrix_inverse"
+  },
+  {
+   "id": "matrices_vectors_0135",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({4},{3})},{mat_row({2},{2})})}",
+   "method": "matrix_inverse"
+  },
+  {
+   "id": "matrices_vectors_0136",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({2},{5})},{mat_row({1},{3})})}",
+   "method": "matrix_inverse"
+  },
+  {
+   "id": "matrices_vectors_0137",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({2},{4})},{mat_row({1},{3})})}",
+   "method": "matrix_inverse"
+  },
+  {
+   "id": "matrices_vectors_0138",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({1},{2})},{mat_row({3},{4})})}",
+   "method": "matrix_rank"
+  },
+  {
+   "id": "matrices_vectors_0139",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({1},{2})},{mat_row({2},{4})})}",
+   "method": "matrix_rank"
+  },
+  {
+   "id": "matrices_vectors_0140",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({1},{2},{3})},{mat_row({0},{1},{4})})}",
+   "method": "matrix_rank"
+  },
+  {
+   "id": "matrices_vectors_0141",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({2},{4},{6})},{mat_row({1},{2},{3})},{mat_row({1},{1},{1})})}",
+   "method": "matrix_rank"
+  },
+  {
+   "id": "matrices_vectors_0142",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({1},{0},{0})},{mat_row({0},{1},{0})},{mat_row({0},{0},{1})})}",
+   "method": "matrix_rank"
+  },
+  {
+   "id": "matrices_vectors_0143",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({2},{0})},{mat_row({0},{3})})}",
+   "method": "matrix_eigen"
+  },
+  {
+   "id": "matrices_vectors_0144",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({1},{1})},{mat_row({0},{2})})}",
+   "method": "matrix_eigen"
+  },
+  {
+   "id": "matrices_vectors_0145",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({2},{1})},{mat_row({1},{2})})}",
+   "method": "matrix_eigen"
+  },
+  {
+   "id": "matrices_vectors_0146",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({3},{1})},{mat_row({0},{3})})}",
+   "method": "matrix_eigen"
+  },
+  {
+   "id": "matrices_vectors_0147",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({2},{0})},{mat_row({0},{2})})}",
+   "method": "matrix_eigen"
+  },
+  {
+   "id": "matrices_vectors_0148",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({1},{2})},{mat_row({2},{1})})}",
+   "method": "matrix_eigen"
+  },
+  {
+   "id": "matrices_vectors_0149",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({4},{1})},{mat_row({1},{4})})}",
+   "method": "matrix_eigen"
+  },
+  {
+   "id": "matrices_vectors_0150",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({3},{2})},{mat_row({1},{4})})}",
+   "method": "matrix_eigen"
+  },
+  {
+   "id": "matrices_vectors_0151",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({2},{1})},{mat_row({1},{3})})}",
+   "method": "matrix_eigen"
+  },
+  {
+   "id": "matrices_vectors_0152",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({0},{1})},{mat_row({1},{0})})}",
+   "method": "matrix_eigen"
+  },
+  {
+   "id": "matrices_vectors_0153",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({0},{-1})},{mat_row({1},{0})})}",
+   "method": "matrix_eigen",
+   "allow_complex": true
+  },
+  {
+   "id": "matrices_vectors_0154",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({1},{-1})},{mat_row({1},{1})})}",
+   "method": "matrix_eigen",
+   "allow_complex": true
+  },
+  {
+   "id": "matrices_vectors_0155",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({1},{2})})*mat({mat_row({3},{4})})}",
+   "method": "vector_ops"
+  },
+  {
+   "id": "matrices_vectors_0156",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({1},{2},{3})})*mat({mat_row({4},{5},{6})})}",
+   "method": "vector_ops"
+  },
+  {
+   "id": "matrices_vectors_0157",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({2},{3})})*mat({mat_row({5},{7})})}",
+   "method": "vector_ops"
+  },
+  {
+   "id": "matrices_vectors_0158",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({1},{1})})*mat({mat_row({1},{-1})})}",
+   "method": "vector_ops"
+  },
+  {
+   "id": "matrices_vectors_0159",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({1},{2},{0})})*mat({mat_row({0},{0},{1})})}",
+   "method": "vector_ops"
+  },
+  {
+   "id": "matrices_vectors_0160",
+   "topic": "matrices_vectors",
+   "input": "{mat({mat_row({1},{0},{0})})*mat({mat_row({0},{1},{0})})}",
+   "method": "vector_ops"
+  },
+  {
+   "id": "matrices_vectors_0161",
+   "topic": "matrices_vectors",
+   "input": "{abs({mat({mat_row({3},{4})})})}"
+  },
+  {
+   "id": "matrices_vectors_0162",
+   "topic": "matrices_vectors",
+   "input": "{abs({mat({mat_row({1},{2},{2})})})}"
+  },
+  {
+   "id": "matrices_vectors_0163",
+   "topic": "matrices_vectors",
+   "input": "{abs({mat({mat_row({6},{8})})})}"
+  },
+  {
+   "id": "matrices_vectors_0164",
+   "topic": "matrices_vectors",
+   "input": "{abs({mat({mat_row({1},{1})})})}"
+  },
+  {
+   "id": "sums_series_0165",
+   "topic": "sums_series",
+   "input": "{sigma_def({k},{1},{4},{k})}"
+  },
+  {
+   "id": "sums_series_0166",
+   "topic": "sums_series",
+   "input": "{sigma_def({k},{1},{5},{k})}"
+  },
+  {
+   "id": "sums_series_0167",
+   "topic": "sums_series",
+   "input": "{sigma_def({k},{1},{6},{k})}"
+  },
+  {
+   "id": "sums_series_0168",
+   "topic": "sums_series",
+   "input": "{sigma_def({k},{1},{8},{k})}"
+  },
+  {
+   "id": "sums_series_0169",
+   "topic": "sums_series",
+   "input": "{sigma_def({k},{1},{10},{k})}"
+  },
+  {
+   "id": "sums_series_0170",
+   "topic": "sums_series",
+   "input": "{sigma_def({k},{1},{12},{k})}"
+  },
+  {
+   "id": "sums_series_0171",
+   "topic": "sums_series",
+   "input": "{sigma_def({k},{1},{100},{k})}"
+  },
+  {
+   "id": "sums_series_0172",
+   "topic": "sums_series",
+   "input": "{sigma_def({k},{1},{20},{k^2})}"
+  },
+  {
+   "id": "sums_series_0173",
+   "topic": "sums_series",
+   "input": "{sigma_def({k},{1},{10},{k^2})}"
+  },
+  {
+   "id": "sums_series_0174",
+   "topic": "sums_series",
+   "input": "{sigma_def({k},{1},{8},{k^3})}"
+  },
+  {
+   "id": "sums_series_0175",
+   "topic": "sums_series",
+   "input": "{sigma_def({k},{1},{7},{k^4})}"
+  },
+  {
+   "id": "sums_series_0176",
+   "topic": "sums_series",
+   "input": "{sigma_def({k},{1},{6},{2*k+1})}"
+  },
+  {
+   "id": "sums_series_0177",
+   "topic": "sums_series",
+   "input": "{sigma_def({k},{1},{5},{5*k-3})}"
+  },
+  {
+   "id": "sums_series_0178",
+   "topic": "sums_series",
+   "input": "{sigma_def({k},{1},{5},{k*(k+1)})}"
+  },
+  {
+   "id": "sums_series_0179",
+   "topic": "sums_series",
+   "input": "{sigma_def({k},{1},{5},{k*(k+1)*(k+2)})}"
+  },
+  {
+   "id": "sums_series_0180",
+   "topic": "sums_series",
+   "input": "{sigma_def({k},{1},{7},{k^2+k+1})}"
+  },
+  {
+   "id": "sums_series_0181",
+   "topic": "sums_series",
+   "input": "{sigma_def({k},{1},{5},{frac({1},{k})})}"
+  },
+  {
+   "id": "sums_series_0182",
+   "topic": "sums_series",
+   "input": "{sigma_def({k},{1},{6},{2^(-k)})}"
+  },
+  {
+   "id": "sums_series_0183",
+   "topic": "sums_series",
+   "input": "{sigma_def({k},{1},{5},{3^k})}"
+  },
+  {
+   "id": "sums_series_0184",
+   "topic": "sums_series",
+   "input": "{sigma_def({k},{1},{9},{frac({1},{k*(k+1)})})}"
+  },
+  {
+   "id": "sums_series_0185",
+   "topic": "sums_series",
+   "input": "{sigma_def({k},{1},{6},{frac({1},{k^2})})}"
+  },
+  {
+   "id": "sums_series_0186",
+   "topic": "sums_series",
+   "input": "{sigma_def({k},{1},{5},{frac({1},{k*(k+1)*(k+2)})})}"
+  },
+  {
+   "id": "sums_series_0187",
+   "topic": "sums_series",
+   "input": "{sigma_def({k},{1},{7},{k^3+k})}"
+  },
+  {
+   "id": "sums_series_0188",
+   "topic": "sums_series",
+   "input": "{sigma_def({n},{1},{inf},{frac({1},{n^2})})}"
+  },
+  {
+   "id": "sums_series_0189",
+   "topic": "sums_series",
+   "input": "{sigma_def({n},{1},{inf},{frac({1},{n^3})})}"
+  },
+  {
+   "id": "sums_series_0190",
+   "topic": "sums_series",
+   "input": "{sigma_def({n},{1},{inf},{frac({1},{n})})}"
+  },
+  {
+   "id": "sums_series_0191",
+   "topic": "sums_series",
+   "input": "{sigma_def({n},{1},{inf},{frac({1},{n^4})})}"
+  },
+  {
+   "id": "sums_series_0192",
+   "topic": "sums_series",
+   "input": "{sigma_def({n},{1},{inf},{frac({1},{n^5})})}"
+  },
+  {
+   "id": "sums_series_0193",
+   "topic": "sums_series",
+   "input": "{sigma_def({n},{1},{inf},{2^(-n)})}"
+  },
+  {
+   "id": "sums_series_0194",
+   "topic": "sums_series",
+   "input": "{sigma_def({n},{1},{inf},{3^(-n)})}"
+  },
+  {
+   "id": "sums_series_0195",
+   "topic": "sums_series",
+   "input": "{sigma_def({n},{1},{inf},{2^n})}"
+  },
+  {
+   "id": "sums_series_0196",
+   "topic": "sums_series",
+   "input": "{sigma_def({n},{1},{inf},{frac({n},{n+1})})}"
+  },
+  {
+   "id": "sums_series_0197",
+   "topic": "sums_series",
+   "input": "{sigma_def({n},{1},{inf},{frac({1},{n*(n+1)*(n+2)})})}"
+  },
+  {
+   "id": "sums_series_0198",
+   "topic": "sums_series",
+   "input": "{sigma_def({n},{1},{inf},{frac({1},{n*(n+1)})})}"
+  },
+  {
+   "id": "sums_series_0199",
+   "topic": "sums_series",
+   "input": "{sigma_def({n},{1},{inf},{frac({n+1},{n^3})})}"
+  },
+  {
+   "id": "sums_series_0200",
+   "topic": "sums_series",
+   "input": "{sigma_def({n},{1},{inf},{frac({1},{n^2+1})})}"
+  },
+  {
+   "id": "sums_series_0201",
+   "topic": "sums_series",
+   "input": "{sigma_def({n},{1},{inf},{frac({5},{n^2})})}"
+  },
+  {
+   "id": "sums_series_0202",
+   "topic": "sums_series",
+   "input": "{sigma_def({n},{0},{inf},{x^n})}"
+  },
+  {
+   "id": "sums_series_0203",
+   "topic": "sums_series",
+   "input": "{sigma_def({n},{1},{inf},{x^n})}"
+  },
+  {
+   "id": "sums_series_0204",
+   "topic": "sums_series",
+   "input": "{sigma_def({n},{1},{inf},{frac({x^n},{n})})}"
+  },
+  {
+   "id": "conics_0205",
+   "topic": "conics",
+   "input": "{x^2+y^2-1=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0206",
+   "topic": "conics",
+   "input": "{x^2+y^2-4=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0207",
+   "topic": "conics",
+   "input": "{x^2+y^2-9=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0208",
+   "topic": "conics",
+   "input": "{(x-1)^2+y^2-1=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0209",
+   "topic": "conics",
+   "input": "{x^2+(y-2)^2-4=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0210",
+   "topic": "conics",
+   "input": "{(x+1)^2+(y-1)^2-4=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0211",
+   "topic": "conics",
+   "input": "{x^2+y^2-2*x-2*y+1=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0212",
+   "topic": "conics",
+   "input": "{x^2+y^2-4*x+6*y+9=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0213",
+   "topic": "conics",
+   "input": "{frac({x^2},{9})+frac({y^2},{4})-1=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0214",
+   "topic": "conics",
+   "input": "{frac({x^2},{4})+frac({y^2},{9})-1=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0215",
+   "topic": "conics",
+   "input": "{frac({x^2},{16})+frac({y^2},{1})-1=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0216",
+   "topic": "conics",
+   "input": "{frac({x^2},{25})+frac({y^2},{9})-1=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0217",
+   "topic": "conics",
+   "input": "{frac({(x-1)^2},{4})+frac({y^2},{9})-1=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0218",
+   "topic": "conics",
+   "input": "{frac({x^2},{9})+frac({(y+2)^2},{4})-1=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0219",
+   "topic": "conics",
+   "input": "{2*x^2+3*y^2-6=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0220",
+   "topic": "conics",
+   "input": "{4*x^2+y^2-16=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0221",
+   "topic": "conics",
+   "input": "{frac({(x-1)^2},{16})+frac({(y+1)^2},{4})-1=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0222",
+   "topic": "conics",
+   "input": "{frac({x^2},{4})-frac({y^2},{9})-1=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0223",
+   "topic": "conics",
+   "input": "{frac({x^2},{9})-frac({y^2},{4})-1=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0224",
+   "topic": "conics",
+   "input": "{x^2-y^2-1=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0225",
+   "topic": "conics",
+   "input": "{x^2-y^2-4=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0226",
+   "topic": "conics",
+   "input": "{frac({(x-1)^2},{4})-frac({y^2},{9})-1=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0227",
+   "topic": "conics",
+   "input": "{frac({x^2},{16})-frac({(y+1)^2},{9})-1=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0228",
+   "topic": "conics",
+   "input": "{x*y-1=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0229",
+   "topic": "conics",
+   "input": "{x*y-4=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0230",
+   "topic": "conics",
+   "input": "{x^2-4*y=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0231",
+   "topic": "conics",
+   "input": "{x^2-2*y=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0232",
+   "topic": "conics",
+   "input": "{x^2+4*y=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0233",
+   "topic": "conics",
+   "input": "{y^2-4*x=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0234",
+   "topic": "conics",
+   "input": "{y^2+2*x=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0235",
+   "topic": "conics",
+   "input": "{(x-1)^2-4*y=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0236",
+   "topic": "conics",
+   "input": "{x^2-4*(y-1)=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0237",
+   "topic": "conics",
+   "input": "{(y-1)^2-4*x=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0238",
+   "topic": "conics",
+   "input": "{x^2+x*y+y^2-1=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0239",
+   "topic": "conics",
+   "input": "{x^2-x*y+y^2-1=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0240",
+   "topic": "conics",
+   "input": "{5*x^2+6*x*y+5*y^2-8=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0241",
+   "topic": "conics",
+   "input": "{x^2+y^2=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0242",
+   "topic": "conics",
+   "input": "{x^2-y^2=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0243",
+   "topic": "conics",
+   "input": "{(x-y)*(x+y)=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0244",
+   "topic": "conics",
+   "input": "{x^2+y^2+1=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "conics_0245",
+   "topic": "conics",
+   "input": "{4*x^2+9*y^2=0}",
+   "analysis_mode": "conic_section"
+  },
+  {
+   "id": "function_properties_0246",
+   "topic": "function_properties",
+   "input": "{x^2-1}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0247",
+   "topic": "function_properties",
+   "input": "{x^2-4}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0248",
+   "topic": "function_properties",
+   "input": "{x^2-4*x+3}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0249",
+   "topic": "function_properties",
+   "input": "{x^2+2*x+1}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0250",
+   "topic": "function_properties",
+   "input": "{-x^2+2*x}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0251",
+   "topic": "function_properties",
+   "input": "{x^3}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0252",
+   "topic": "function_properties",
+   "input": "{x^3-3*x}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0253",
+   "topic": "function_properties",
+   "input": "{x^3-x}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0254",
+   "topic": "function_properties",
+   "input": "{x^3-6*x^2+9*x}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0255",
+   "topic": "function_properties",
+   "input": "{2*x^3-3*x^2}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0256",
+   "topic": "function_properties",
+   "input": "{x^4-2*x^2}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0257",
+   "topic": "function_properties",
+   "input": "{x^4-5*x^2+4}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0258",
+   "topic": "function_properties",
+   "input": "{x^4-4*x^3}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0259",
+   "topic": "function_properties",
+   "input": "{x^4+2*x^2}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0260",
+   "topic": "function_properties",
+   "input": "{x^3+x}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0261",
+   "topic": "function_properties",
+   "input": "{-2*x^2+8*x}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0262",
+   "topic": "function_properties",
+   "input": "{x^2+1}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0263",
+   "topic": "function_properties",
+   "input": "{x^3-2*x^2+x}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0264",
+   "topic": "function_properties",
+   "input": "{x^4-1}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0265",
+   "topic": "function_properties",
+   "input": "{x^2-6*x+9}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0266",
+   "topic": "function_properties",
+   "input": "{x^3+3*x^2+3*x}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0267",
+   "topic": "function_properties",
+   "input": "{x^4-8*x^2+16}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0268",
+   "topic": "function_properties",
+   "input": "{frac({1},{x})}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0269",
+   "topic": "function_properties",
+   "input": "{frac({1},{x^2})}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0270",
+   "topic": "function_properties",
+   "input": "{frac({1},{x^2-1})}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0271",
+   "topic": "function_properties",
+   "input": "{frac({x},{x^2+1})}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0272",
+   "topic": "function_properties",
+   "input": "{frac({x^2+1},{x})}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0273",
+   "topic": "function_properties",
+   "input": "{frac({x+1},{x-1})}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0274",
+   "topic": "function_properties",
+   "input": "{frac({x^2},{x^2-1})}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0275",
+   "topic": "function_properties",
+   "input": "{frac({1},{x^2+4})}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0276",
+   "topic": "function_properties",
+   "input": "{frac({x},{x-1})}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0277",
+   "topic": "function_properties",
+   "input": "{frac({x^2-1},{x})}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0278",
+   "topic": "function_properties",
+   "input": "{frac({2*x+1},{x-2})}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0279",
+   "topic": "function_properties",
+   "input": "{frac({1},{x^2+2*x+2})}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0280",
+   "topic": "function_properties",
+   "input": "{frac({x^2+1},{x^2-4})}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0281",
+   "topic": "function_properties",
+   "input": "{frac({1},{x^2-9})}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0282",
+   "topic": "function_properties",
+   "input": "{frac({2*x^2-2},{x})}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0283",
+   "topic": "function_properties",
+   "input": "{frac({x^2},{x+1})}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0284",
+   "topic": "function_properties",
+   "input": "{frac({x^2+x},{x^2-1})}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0285",
+   "topic": "function_properties",
+   "input": "{frac({4*x},{x^2+1})}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0286",
+   "topic": "function_properties",
+   "input": "{frac({x^2+1},{x+2})}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "function_properties_0287",
+   "topic": "function_properties",
+   "input": "{frac({3*x^2},{x^2-4})}",
+   "analysis_mode": "function_properties"
+  },
+  {
+   "id": "odes_0288",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})=y}"
+  },
+  {
+   "id": "odes_0289",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})=x*y}"
+  },
+  {
+   "id": "odes_0290",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})=y^2}"
+  },
+  {
+   "id": "odes_0291",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})=x*y^2}"
+  },
+  {
+   "id": "odes_0292",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})=3*y}"
+  },
+  {
+   "id": "odes_0293",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})=-y}"
+  },
+  {
+   "id": "odes_0294",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})=x^2*y}"
+  },
+  {
+   "id": "odes_0295",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})=2*x}"
+  },
+  {
+   "id": "odes_0296",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})=x+1}"
+  },
+  {
+   "id": "odes_0297",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})=y^3}"
+  },
+  {
+   "id": "odes_0298",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})=x^2+x}"
+  },
+  {
+   "id": "odes_0299",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})=2*x*y^2}"
+  },
+  {
+   "id": "odes_0300",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})+2*y=\\e^x}"
+  },
+  {
+   "id": "odes_0301",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})+y=x}"
+  },
+  {
+   "id": "odes_0302",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})+y=sin({x})}"
+  },
+  {
+   "id": "odes_0303",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})+y=cos({x})}"
+  },
+  {
+   "id": "odes_0304",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})+2*x*y=x}"
+  },
+  {
+   "id": "odes_0305",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})+3*y=2}"
+  },
+  {
+   "id": "odes_0306",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})+2*y=\\e^(2*x)}"
+  },
+  {
+   "id": "odes_0307",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})+4*y=x^2}"
+  },
+  {
+   "id": "odes_0308",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})+y=x+\\e^(2*x)}"
+  },
+  {
+   "id": "odes_0309",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})+2*x*y=2*x}"
+  },
+  {
+   "id": "odes_0310",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})+y=x*y^2}"
+  },
+  {
+   "id": "odes_0311",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})+2*y=\\e^x*y^2}"
+  },
+  {
+   "id": "odes_0312",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})+3*y=x*y^2}"
+  },
+  {
+   "id": "odes_0313",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})=frac({y},{x})+frac({x},{y})}"
+  },
+  {
+   "id": "odes_0314",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})=frac({y^2},{x^2})}"
+  },
+  {
+   "id": "odes_0315",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})=frac({x},{y})+frac({y},{x})}"
+  },
+  {
+   "id": "odes_0316",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})=frac({y},{x})+frac({y^2},{x^2})}"
+  },
+  {
+   "id": "odes_0317",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})=frac({-y},{x})}"
+  },
+  {
+   "id": "odes_0318",
+   "topic": "odes",
+   "input": "{derivation_diff({x},{y})=frac({-x},{y})}"
+  },
+  {
+   "id": "odes_0319",
+   "topic": "odes",
+   "input": "{2*x*y+x^2*derivation_diff({x},{y})=0}"
+  },
+  {
+   "id": "odes_0320",
+   "topic": "odes",
+   "input": "{y^2+2*x*y*derivation_diff({x},{y})=0}"
+  },
+  {
+   "id": "odes_0321",
+   "topic": "odes",
+   "input": "{2*x+2*y*derivation_diff({x},{y})=0}"
+  },
+  {
+   "id": "odes_0322",
+   "topic": "odes",
+   "input": "{y+x*derivation_diff({x},{y})=0}"
+  },
+  {
+   "id": "odes_0323",
+   "topic": "odes",
+   "input": "{nderivation_diff({x},{2},{y})-y=0}"
+  },
+  {
+   "id": "odes_0324",
+   "topic": "odes",
+   "input": "{nderivation_diff({x},{2},{y})-3*derivation_diff({x},{y})+2*y=0}"
+  },
+  {
+   "id": "odes_0325",
+   "topic": "odes",
+   "input": "{nderivation_diff({x},{2},{y})+derivation_diff({x},{y})=0}"
+  },
+  {
+   "id": "odes_0326",
+   "topic": "odes",
+   "input": "{nderivation_diff({x},{2},{y})=0}"
+  },
+  {
+   "id": "odes_0327",
+   "topic": "odes",
+   "input": "{nderivation_diff({x},{2},{y})+2*derivation_diff({x},{y})+y=0}"
+  },
+  {
+   "id": "odes_0328",
+   "topic": "odes",
+   "input": "{nderivation_diff({x},{2},{y})+y=0}"
+  },
+  {
+   "id": "odes_0329",
+   "topic": "odes",
+   "input": "{nderivation_diff({x},{2},{y})+2*derivation_diff({x},{y})+5*y=0}"
+  },
+  {
+   "id": "odes_0330",
+   "topic": "odes",
+   "input": "{nderivation_diff({x},{2},{y})+4*y=0}"
+  },
+  {
+   "id": "odes_0331",
+   "topic": "odes",
+   "input": "{nderivation_diff({x},{2},{y})-4*y=0}"
+  },
+  {
+   "id": "odes_0332",
+   "topic": "odes",
+   "input": "{nderivation_diff({x},{2},{y})=x}"
+  },
+  {
+   "id": "odes_0333",
+   "topic": "odes",
+   "input": "{nderivation_diff({x},{2},{y})+derivation_diff({x},{y})=x}"
+  },
+  {
+   "id": "odes_0334",
+   "topic": "odes",
+   "input": "{nderivation_diff({x},{2},{y})=x^2}"
+  },
+  {
+   "id": "odes_0335",
+   "topic": "odes",
+   "input": "{nderivation_diff({x},{2},{y})+y=x}"
+  },
+  {
+   "id": "odes_0336",
+   "topic": "odes",
+   "input": "{nderivation_diff({x},{2},{y})-y=x^2+1}"
+  },
+  {
+   "id": "odes_0337",
+   "topic": "odes",
+   "input": "{nderivation_diff({x},{2},{y})-y=\\e^x}"
+  },
+  {
+   "id": "odes_0338",
+   "topic": "odes",
+   "input": "{nderivation_diff({x},{2},{y})-y=\\e^(2*x)}"
+  },
+  {
+   "id": "odes_0339",
+   "topic": "odes",
+   "input": "{nderivation_diff({x},{2},{y})+y=\\e^x}"
+  },
+  {
+   "id": "odes_0340",
+   "topic": "odes",
+   "input": "{nderivation_diff({x},{2},{y})-2*derivation_diff({x},{y})+y=\\e^x}"
+  },
+  {
+   "id": "odes_0341",
+   "topic": "odes",
+   "input": "{nderivation_diff({x},{2},{y})+derivation_diff({x},{y})=\\e^x}"
+  },
+  {
+   "id": "odes_0342",
+   "topic": "odes",
+   "input": "{nderivation_diff({x},{2},{y})+y=sin({x})}"
+  },
+  {
+   "id": "odes_0343",
+   "topic": "odes",
+   "input": "{nderivation_diff({x},{2},{y})+y=cos({x})}"
+  },
+  {
+   "id": "odes_0344",
+   "topic": "odes",
+   "input": "{nderivation_diff({x},{2},{y})+y=sin({2*x})}"
+  },
+  {
+   "id": "odes_0345",
+   "topic": "odes",
+   "input": "{nderivation_diff({x},{2},{y})+4*y=cos({2*x})}"
+  },
+  {
+   "id": "odes_0346",
+   "topic": "odes",
+   "input": "{nderivation_diff({x},{2},{y})-y=sin({x})}"
+  },
+  {
+   "id": "odes_0347",
+   "topic": "odes",
+   "input": "{system({=({derivation_diff({x},{y})+2*y},{\\e^x})},{=({function({y},{0})},{1})})}"
+  },
+  {
+   "id": "odes_0348",
+   "topic": "odes",
+   "input": "{system({=({derivation_diff({x},{y})},{y})},{=({function({y},{0})},{2})})}"
+  },
+  {
+   "id": "odes_0349",
+   "topic": "odes",
+   "input": "{system({=({derivation_diff({x},{y})+y},{x})},{=({function({y},{0})},{1})})}"
+  },
+  {
+   "id": "odes_0350",
+   "topic": "odes",
+   "input": "{system({=({nderivation_diff({x},{2},{y})+y},{0})},{=({function({y},{0})},{1})},{=({eval_expr({y},{1},{0})},{0})})}"
+  },
+  {
+   "id": "odes_0351",
+   "topic": "odes",
+   "input": "{system({=({nderivation_diff({x},{2},{y})-y},{0})},{=({function({y},{0})},{1})},{=({eval_expr({y},{1},{0})},{1})})}"
+  },
+  {
+   "id": "odes_0352",
+   "topic": "odes",
+   "input": "{system({=({nderivation_diff({x},{2},{y})},{x})},{=({function({y},{0})},{0})},{=({eval_expr({y},{1},{0})},{0})})}"
+  }
+ ]
+}

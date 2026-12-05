@@ -1,4 +1,4 @@
-# Rule DSL and Rule Registry (M1 + M2 + M3)
+# Rule DSL and Rule Registry (M1 + M2 + M3 + M4)
 
 Rules are declarative YAML documents embedded at compile time by
 `crates/math-core/src/rules/registry.rs` (`include_str!`, no `build.rs`, no
@@ -376,6 +376,71 @@ symbolically in `Q(sqrt(d))`, double roots carry `multiplicity: 2`, and
 | Rule | Phase | Kernel | Obligation |
 |---|---|---|---|
 | `area_split_zeros` | `split_at_zeros` | `area_split_zeros` | `area_check` |
+
+## Milestone 4 Advanced-Topic Rule Packs (24 Rules)
+
+The M4 packs follow the same schema, validation, and test-matrix contract as the
+M1-M3 packs. Every M4 rule is kernel-backed; the `obligation` column names the
+independent certificate that `verify()` must prove.
+
+### Complex numbers (`rules/complex/`)
+
+| Rule | Phase | Kernel | Obligation |
+|---|---|---|---|
+| `complex_arith_eval` | `complex_normalize` | `complex_arith_eval` | `complex_identity` |
+| `complex_polar_form` | `complex_to_polar` | `complex_polar_form` | `complex_identity` |
+| `complex_poly_roots` | `complex_normalize` | `complex_poly_roots` | `substitution` |
+
+### Combinatorics (`rules/combinatorics/`)
+
+| Rule | Phase | Kernel | Obligation |
+|---|---|---|---|
+| `comb_factorial_eval` | `comb_evaluate` | `comb_factorial_eval` | `combinatorics_check` |
+| `comb_choose_perm_eval` | `comb_evaluate` | `comb_choose_perm_eval` | `combinatorics_check` |
+| `comb_binomial_expand` | `binomial_expand` | `comb_binomial_expand` | `combinatorics_check` |
+
+### Matrices and vectors (`rules/matrices/`)
+
+| Rule | Phase | Kernel | Obligation |
+|---|---|---|---|
+| `matrix_arith_eval` | `matrix_reduce` | `matrix_arith_eval` | `matrix_check` |
+| `matrix_det_eval` | `matrix_reduce` | `matrix_det_eval` | `matrix_check` |
+| `matrix_inverse_eval` | `matrix_reduce` | `matrix_inverse_eval` | `matrix_check` |
+| `matrix_rank_eval` | `matrix_nullspace` | `matrix_rank_eval` | `matrix_check` |
+| `matrix_eigen_eval` | `matrix_char_poly` | `matrix_eigen_eval` | `matrix_check` |
+| `vector_ops_eval` | `vector_compute` | `vector_ops_eval` | `matrix_check` |
+
+### Sums and series (`rules/series/`)
+
+| Rule | Phase | Kernel | Obligation |
+|---|---|---|---|
+| `sum_finite_eval` | `sum_closed_form` | `sum_finite_eval` | `series_check` |
+| `series_convergence_test` | `series_test_convergence` | `series_convergence_test` | `series_check` |
+| `series_power_radius` | `series_find_radius` | `series_power_radius` | `series_check` |
+
+### Conic sections (`rules/conics/`)
+
+| Rule | Phase | Kernel | Obligation |
+|---|---|---|---|
+| `conic_classify_canonical` | `conic_complete_square` | `conic_classify_canonical` | `conic_check` |
+
+### Function properties (`rules/functions/`)
+
+| Rule | Phase | Kernel | Obligation |
+|---|---|---|---|
+| `func_analyze_properties` | `func_study_property` | `func_analyze_properties` | `function_analysis_check` |
+
+### Differential equations (`rules/odes/`)
+
+| Rule | Phase | Kernel | Obligation |
+|---|---|---|---|
+| `ode_first_separable` | `ode_solve_general` | `ode_first_separable` | `ode_check` |
+| `ode_first_linear` | `ode_solve_general` | `ode_first_linear` | `ode_check` |
+| `ode_first_bernoulli` | `ode_solve_general` | `ode_first_bernoulli` | `ode_check` |
+| `ode_first_homogeneous` | `ode_solve_general` | `ode_first_homogeneous` | `ode_check` |
+| `ode_first_exact` | `ode_solve_general` | `ode_first_exact` | `ode_check` |
+| `ode_second_const_coeff` | `ode_solve_general` | `ode_second_const_coeff` | `ode_check` |
+| `ode_apply_ivp` | `ode_apply_ivp` | `ode_apply_ivp` | `ode_check` |
 
 ## Test execution contract
 

@@ -1,7 +1,7 @@
-# Known Gaps — M1, M2 & M3 (v0.3.0)
+# Known Gaps — M1, M2, M3 & M4 (v0.4.0)
 
-This file records intentional M1, M2 and M3 scope boundaries and the
-differential oracle results against offline SymPy 1.14.0. A gap listed here is
+This file records intentional M1-M4 scope boundaries and the differential oracle
+results against offline SymPy 1.14.0. A gap listed here is
 not a failing step: every emitted step is machine-verified
 (`Confidence::Proved` or explicitly labeled `Confidence::Numeric`) or rejected
 cleanly with `Unsupported::OutOfScope`.
@@ -27,6 +27,17 @@ cleanly with `Unsupported::OutOfScope`.
   algebraic, Taylor, L'Hopital, infinite/one-sided poles), indefinite integrals,
   definite/improper/`EvalBar`/iterated integrals and geometric area under
   curves. (Total across M1+M2+M3: **773/773 = 100%**.)
+- **M4 corpus: 353 curated cases, `353/353` agree (100%) with zero unexplained
+  disagreements across all 7 advanced topics** — complex arithmetic, polar form
+  and complex polynomial roots; factorial/choose/permutation and binomial
+  expansion; matrix arithmetic, determinant, inverse, rank, eigenpairs and
+  vector dot/cross/norm; finite sums, convergence verdicts, closed-form sums and
+  power-series radius/interval; conic classification and geometric extraction;
+  function domain/intercepts/parity/asymptotes/extrema/inflection points and
+  graph samples; first/second-order ODEs and initial-value problems. Each topic
+  carries at least 40 cases. The M4 comparators substitute the Rust answer back
+  into the problem (`sp.diff`, `sp.limit`, `sp.solve`, `sp.summation`) instead of
+  comparing display strings.
 - **M3 randomized soundness gate**: 10,000 deterministic randomized integrands
   verified with **0 panics** and **0 false `Confidence::Proved` labels** (98.9%
   symbolically `Proved`), plus 2,400 categorized adversarial antiderivative
@@ -35,9 +46,11 @@ cleanly with `Unsupported::OutOfScope`.
 
 ## Intentional M1 scope boundaries
 
-1. **Complex roots** — `D < 0` returns `NoSolution { base_set: Real }`.
-   `Opts::allow_complex = true` returns
-   `Unsupported::OutOfScope("complex_roots: M4")` (`a + bi` arithmetic is M4).
+1. **Complex roots** — with the default options `D < 0` returns
+   `NoSolution { base_set: Real }`. `Opts::allow_complex = true` (CLI
+   `--complex`) is an additive M4 transition: complex polynomial roots are now
+   returned as a `RootSet { base_set: Complex }` instead of the former
+   `complex_roots: M4` gate.
 2. **Inequalities and systems** — these are implemented in M2; the M1 engine
    itself only solved single-variable equations.
 3. **Trigonometry, calculus, matrices, sets, intervals** — parse into
@@ -122,6 +135,42 @@ cleanly with `Unsupported::OutOfScope`.
    `math-ffi`, and any forged `Confidence::Proved` claim fails verification with
    `VerifyFailure::FalseProvedDowngrade`.
 9. **Series, matrices, complex arithmetic and ODEs** — deferred to Milestone 4.
+
+## M4 advanced-topic scope boundaries
+
+The following forms are fail-closed with `Unsupported::OutOfScope` and carry the
+exact reason string used in `docs/PLAN-M4.md` §1.2:
+
+| Excluded form | Reason string |
+|---|---|
+| Eigenproblem whose characteristic polynomial has an irreducible factor of degree `>= 3` | `"eigen_irreducible_charpoly_deg_gt_2"` |
+| Polynomial root requiring an irreducible factor of degree `>= 3` over the complex numbers | `"complex_irreducible_deg_gt_2"` |
+| Rotated conic whose rotation angle is irrational (not exactly recoverable as `(cos t, sin t)`) | `"conic_irrational_rotation"` |
+| Second-order ODE with non-constant coefficients | `"ode_variable_coefficients: M5"` |
+| ODE systems, Laplace transforms and series solutions of ODEs | `"ode_systems_laplace_series: M5"` |
+| Matrix dimensions outside `1..=5 x 1..=5`, nested matrices | `"matrix_dim_or_nesting"` |
+| Factorial input `n > MAX_FACTORIAL_N`, binomial exponent `> MAX_BINOMIAL_EXP` | `"combinatorics_budget"` |
+| Finite sum whose direct evaluation exceeds `MAX_FINITE_SUM_DIRECT` without a closed form | `"sum_direct_budget"` |
+| ODE order `> MAX_ODE_ORDER` | `"ode_order_budget"` |
+
+Additional M4 boundaries:
+
+1. **Polar form is restricted to exact special angles** — polar/exponential
+   output is emitted only for arguments that are exact multiples of `pi/6`,
+   `pi/4`, `pi/3` or `pi/2`; other arguments return
+   `Unsupported::OutOfScope("complex_polar_nonspecial_argument")`.
+2. **Power-series radius is restricted to closed coefficient forms** — the
+   radius/interval kernel accepts `x^n`, `x^n/n` and their exact scalar or
+   shifted variants; other coefficient patterns fail closed rather than guess.
+3. **ODE completeness is licensed narrowly** — `Complete` is emitted only for
+   linear first-order and linear constant-coefficient second-order equations;
+   nonlinear first-order classes emit `SoundOnly`.
+4. **Implicit ODE solutions are general solutions only** — an initial-value
+   problem whose general solution is implicit returns
+   `Unsupported::OutOfScope("ode_implicit_ivp")`.
+5. **Graph sampling is exact fixed-point** — samples are deterministic and
+   capped by `MAX_GRAPH_SAMPLES = 200`; no platform floating-point or libm call
+   is used.
 
 ## Deliberate behavioral notes
 

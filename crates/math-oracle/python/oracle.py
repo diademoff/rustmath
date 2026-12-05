@@ -69,6 +69,22 @@ def _to_sympy(node: dict[str, Any]) -> sp.Expr:
         )
     if "system" in node:
         return sp.Tuple(*[_to_sympy(item) for item in node["system"]])
+    if "matrix" in node:
+        return sp.Matrix([[_to_sympy(cell) for cell in row] for row in node["matrix"]])
+    if "det" in node:
+        inner = _to_sympy(node["det"])
+        if isinstance(inner, sp.MatrixBase):
+            return inner.det()
+        raise ValueError("determinant outside a matrix is out of scope")
+    if "sum" in node:
+        item = node["sum"]
+        variable = _symbol(item["var"])
+        return sp.Sum(
+            _to_sympy(item["body"]),
+            (variable, _to_sympy(item["lower"]), _to_sympy(item["upper"])),
+        )
+    if "func_call" in node:
+        raise ValueError(f"function call is only decoded by the ODE comparator: {node!r}")
     raise ValueError(f"unsupported expression node: {node!r}")
 
 
@@ -89,6 +105,20 @@ def _function(func: dict[str, Any]) -> sp.Expr:
         return sp.log(args[0], args[1])
     if kind in _M3_FUNCS:
         return _M3_FUNCS[kind](args[0])
+    if kind == "factorial":
+        return sp.factorial(args[0])
+    if kind == "choose":
+        return sp.binomial(args[0], args[1])
+    if kind == "perm":
+        return sp.ff(args[0], args[1])
+    if kind == "re":
+        return sp.re(args[0])
+    if kind == "im":
+        return sp.im(args[0])
+    if kind == "conj":
+        return sp.conjugate(args[0])
+    if kind == "arg":
+        return sp.arg(args[0])
     raise ValueError(f"unsupported function kind: {kind!r}")
 
 
@@ -107,6 +137,12 @@ def _piecewise_is_zero(expr: sp.Expr) -> bool:
 
 
 def _equal(left: sp.Expr, right: sp.Expr) -> bool:
+    if isinstance(left, sp.MatrixBase) or isinstance(right, sp.MatrixBase):
+        if not (isinstance(left, sp.MatrixBase) and isinstance(right, sp.MatrixBase)):
+            return False
+        if left.shape != right.shape:
+            return False
+        return all(_equal(left[i], right[i]) for i in range(left.rows * left.cols))
     if left == right:
         return True
     difference = left - right
@@ -642,6 +678,10 @@ def _compare_eval_bar(case: dict[str, Any], node: dict[str, Any]) -> tuple[bool,
 
 def _evaluate(case: dict[str, Any]) -> dict[str, Any]:
     try:
+        if case.get("m4"):
+            import oracle_m4
+
+            return oracle_m4.evaluate(case, sys.modules[__name__])
         problem = case["problem"]
         if "system" in problem:
             agree, detail = _compare_system(case, _to_sympy(problem))

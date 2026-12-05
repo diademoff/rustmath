@@ -36,11 +36,14 @@ pub(crate) fn wire(expr: &Expr) -> Result<Value, OracleError> {
         Expr::Deriv { .. } | Expr::Limit { .. } | Expr::Integral { .. } | Expr::EvalBar { .. } => {
             wire_calculus(expr)?
         }
+        Expr::Sum { .. } | Expr::Matrix(_) | Expr::Det(_) | Expr::FuncCall { .. } => {
+            crate::encode_m4::wire_expr(expr)?
+        }
         _ => return Err(OracleError::Encode("unknown expression variant".to_owned())),
     })
 }
 
-fn wire_all(items: &[Expr]) -> Result<Vec<Value>, OracleError> {
+pub(crate) fn wire_all(items: &[Expr]) -> Result<Vec<Value>, OracleError> {
     items.iter().map(wire).collect()
 }
 
@@ -154,6 +157,12 @@ pub(crate) fn wire_answer(answer: &Answer) -> Result<Value, OracleError> {
                 .collect::<Result<Vec<Value>, OracleError>>()?,
         }),
         Answer::Antiderivative { .. } | Answer::Diverges { .. } => wire_m3_answer(answer)?,
+        Answer::Complex(_)
+        | Answer::Series(_)
+        | Answer::Eigen(_)
+        | Answer::Conic(_)
+        | Answer::FunctionAnalysis(_)
+        | Answer::Ode(_) => crate::encode_m4::wire_answer_m4(answer)?,
         _ => return Err(OracleError::Encode("unknown answer variant".to_owned())),
     })
 }
@@ -178,7 +187,7 @@ fn wire_m3_answer(answer: &Answer) -> Result<Value, OracleError> {
     })
 }
 
-fn interval_json(interval: &Interval) -> Result<Value, OracleError> {
+pub(crate) fn interval_json(interval: &Interval) -> Result<Value, OracleError> {
     Ok(json!({
         "lower": bound_json(interval.lower())?,
         "upper": bound_json(interval.upper())?,
@@ -198,7 +207,7 @@ fn bound_json(bound: &Bound) -> Result<Value, OracleError> {
     })
 }
 
-fn constraint_json(constraint: &Constraint) -> Result<Value, OracleError> {
+pub(crate) fn constraint_json(constraint: &Constraint) -> Result<Value, OracleError> {
     let (op, expr) = match constraint {
         Constraint::NonZero(expr) => ("ne", expr),
         Constraint::NonNegative(expr) => ("ge", expr),
@@ -210,7 +219,7 @@ fn constraint_json(constraint: &Constraint) -> Result<Value, OracleError> {
     Ok(json!({ "op": op, "expr": wire(expr)? }))
 }
 
-fn base_name(base: BaseSet) -> &'static str {
+pub(crate) fn base_name(base: BaseSet) -> &'static str {
     match base {
         BaseSet::Real => "real",
         BaseSet::Complex => "complex",
@@ -271,6 +280,13 @@ fn func_name(kind: FuncKind) -> &'static str {
         FuncKind::Asech => "asech",
         FuncKind::Acsch => "acsch",
         FuncKind::Sign => "sign",
+        FuncKind::Factorial => "factorial",
+        FuncKind::Choose => "choose",
+        FuncKind::Perm => "perm",
+        FuncKind::Re => "re",
+        FuncKind::Im => "im",
+        FuncKind::Conj => "conj",
+        FuncKind::Arg => "arg",
         _ => "unknown",
     }
 }
