@@ -95,6 +95,14 @@ pub enum TopicId {
     Integrals,
     /// Geometric area under curves.
     AreaUnderCurve,
+    // M4
+    ComplexNumbers,
+    Combinatorics,
+    MatricesVectors,
+    Series,
+    ConicSections,
+    FunctionProperties,
+    DiffEquations,
 }
 
 /// Closed solving-method vocabulary.
@@ -184,6 +192,25 @@ pub enum MethodId {
     IntegralImproper,
     /// Area split at real zeros.
     AreaSplitZeros,
+    // M4
+    ComplexArith,
+    ComplexPolar,
+    ComplexPolyRoots,
+    CombinatoricsEval,
+    BinomialExpansion,
+    MatrixArith,
+    MatrixDet,
+    MatrixInverse,
+    MatrixRank,
+    MatrixEigen,
+    VectorOps,
+    SumFinite,
+    SeriesConvergence,
+    SeriesRadius,
+    ConicClassify,
+    FunctionAnalyze,
+    OdeFirstOrder,
+    OdeSecondOrder,
 }
 
 /// Closed phase vocabulary used by solver plans.
@@ -287,6 +314,22 @@ pub enum PhaseId {
     IntegrateEvalBounds,
     /// Split an area integral at zeros.
     SplitAtZeros,
+    // M4
+    ComplexNormalize,
+    ComplexToPolar,
+    CombEvaluate,
+    BinomialExpand,
+    MatrixReduce,
+    MatrixCharPoly,
+    MatrixNullspace,
+    VectorCompute,
+    SumClosedForm,
+    SeriesTestConvergence,
+    SeriesFindRadius,
+    ConicCompleteSquare,
+    FuncStudyProperty,
+    OdeSolveGeneral,
+    OdeApplyIvp,
 }
 
 /// Injective rewrite used to justify a non-equivalent implication step.

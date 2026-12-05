@@ -72,6 +72,23 @@ pub enum VerifyFailure {
     NumericCheckFailed,
     /// A step claimed `Proved` while only a numeric check succeeded.
     FalseProvedDowngrade,
+    // M4
+    /// The complex identity or polar certificate does not hold.
+    ComplexMismatch,
+    /// The combinatorics value does not match.
+    CombinatoricsMismatch,
+    /// The matrix/vector certificate does not hold.
+    MatrixMismatch,
+    /// The series certificate does not hold.
+    SeriesMismatch,
+    /// The conic certificate does not hold.
+    ConicMismatch,
+    /// The function-analysis certificate does not hold.
+    FunctionAnalysisMismatch,
+    /// The ODE residual does not vanish.
+    OdeMismatch,
+    /// The ODE initial value does not match.
+    OdeIvpMismatch,
 }
 
 /// Verification outcome for one step.

@@ -222,7 +222,7 @@ fn ffi_parse_reports_kind_and_no_opaque() {
 
 #[test]
 fn ffi_parse_flags_opaque_subtrees() {
-    let response = ffi_parse(OUT_OF_SCOPE);
+    let response = ffi_parse("{order({1})}");
     assert!(response.ok);
     assert!(response.contains_opaque);
 }

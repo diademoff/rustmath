@@ -6,6 +6,7 @@
 //! `base > 0` for `u^v`, `u != 0` for `abs`/`sign`, and inverse-trig domains)
 //! are independently enforced by `verify::domain_check`.
 
+use super::diff_outer::{log_outer, root_outer};
 use super::numeric_eval::{constant_rat, rat_expr};
 use crate::ast::{
     Expr, FuncKind, MAX_DERIV_ORDER, MAX_EXPR_DEPTH, MAX_EXPR_NODES, MathConst, SymbolId,
@@ -90,7 +91,11 @@ fn diff(
         | Expr::Deriv { .. }
         | Expr::Limit { .. }
         | Expr::Integral { .. }
-        | Expr::EvalBar { .. } => Err(Unsupported::OutOfScope("differentiation_not_supported")),
+        | Expr::EvalBar { .. }
+        | Expr::Sum { .. }
+        | Expr::Matrix(_)
+        | Expr::Det(_)
+        | Expr::FuncCall { .. } => Err(Unsupported::OutOfScope("differentiation_not_supported")),
     }
 }
 
@@ -252,32 +257,23 @@ fn outer_derivative(kind: FuncKind, args: &[Expr]) -> Result<Expr, Unsupported> 
             mul(vec![abs(u.clone()), sqrt(add(vec![square(&u), one()]))]),
         )),
         FuncKind::Sign => zero(),
+        FuncKind::Factorial
+        | FuncKind::Choose
+        | FuncKind::Perm
+        | FuncKind::Re
+        | FuncKind::Im
+        | FuncKind::Conj
+        | FuncKind::Arg => {
+            return Err(Unsupported::OutOfScope("differentiation_not_supported"));
+        }
     };
     Ok(value)
-}
-
-fn root_outer(args: &[Expr]) -> Result<Expr, Unsupported> {
-    let [degree, radicand] = args else {
-        return Err(Unsupported::OutOfScope("root_arity"));
-    };
-    let exponent = sub(pow(degree.clone(), Expr::int(-1)), one());
-    Ok(div(pow(radicand.clone(), exponent), degree.clone()))
-}
-
-fn log_outer(args: &[Expr]) -> Result<Expr, Unsupported> {
-    let [argument, base] = args else {
-        return Err(Unsupported::OutOfScope("log_arity"));
-    };
-    Ok(div(
-        one(),
-        mul(vec![argument.clone(), Expr::ln(base.clone())]),
-    ))
 }
 
 fn zero() -> Expr {
     Expr::int(0)
 }
-fn one() -> Expr {
+pub(super) fn one() -> Expr {
     Expr::int(1)
 }
 fn is_zero(expr: &Expr) -> bool {
@@ -296,7 +292,7 @@ fn add(items: Vec<Expr>) -> Expr {
     }
 }
 
-fn mul(items: Vec<Expr>) -> Expr {
+pub(super) fn mul(items: Vec<Expr>) -> Expr {
     if items.iter().any(is_zero) {
         return zero();
     }
@@ -308,7 +304,7 @@ fn mul(items: Vec<Expr>) -> Expr {
     }
 }
 
-fn pow(base: Expr, exponent: Expr) -> Expr {
+pub(super) fn pow(base: Expr, exponent: Expr) -> Expr {
     if is_zero(&exponent) {
         return one();
     }
@@ -321,7 +317,7 @@ fn pow(base: Expr, exponent: Expr) -> Expr {
 fn neg(expr: Expr) -> Expr {
     mul(vec![Expr::int(-1), expr])
 }
-fn sub(left: Expr, right: Expr) -> Expr {
+pub(super) fn sub(left: Expr, right: Expr) -> Expr {
     if let (Some(left), Some(right)) = (constant_rat(&left), constant_rat(&right))
         && let Ok(value) = left.checked_sub(&right)
     {
@@ -329,7 +325,7 @@ fn sub(left: Expr, right: Expr) -> Expr {
     }
     add(vec![left, neg(right)])
 }
-fn div(numerator: Expr, denominator: Expr) -> Expr {
+pub(super) fn div(numerator: Expr, denominator: Expr) -> Expr {
     mul(vec![numerator, pow(denominator, Expr::int(-1))])
 }
 fn square(expr: &Expr) -> Expr {

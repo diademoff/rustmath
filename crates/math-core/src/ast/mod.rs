@@ -4,6 +4,8 @@ mod conditional;
 mod convert;
 mod convert_m3;
 mod convert_m3_wire;
+mod convert_m4;
+mod convert_m4_wire;
 mod core_node;
 mod domain;
 mod error;
@@ -13,6 +15,7 @@ mod expr_m3;
 mod expr_walk;
 mod ids;
 mod interval;
+mod m4_types;
 mod method_names;
 mod node_type;
 mod ord;
@@ -28,6 +31,13 @@ pub use expr::{Expr, FuncKind, LimitDir, MAX_EXPR_NODES, MathConst, RelOp};
 pub use expr_m3::MAX_DERIV_ORDER;
 pub use ids::{InjectiveKind, MethodId, PhaseId, RuleId, SymbolId, TopicId};
 pub use interval::{Bound, Endpoint, Interval};
+pub use m4_types::{
+    AnalysisMode, Asymptote, AsymptoteKind, ComplexForm, ConicKind, ConicProperties,
+    ConvergenceVerdict, EigenPair, EigenResult, Extremum, ExtremumKind, FunctionAnalysis,
+    MAX_BINOMIAL_EXP, MAX_FACTORIAL_N, MAX_FINITE_SUM_DIRECT, MAX_GRAPH_SAMPLES, MAX_MATRIX_DIM,
+    MAX_ODE_ORDER, MatrixCheckKind, OdeForm, OdeSolution, Parity, SeriesCheckKind,
+    SeriesConvergence, SeriesTestKind,
+};
 pub use node_type::{ALL_NODE_TYPES, CoreNodeType};
 pub use report::{BranchReport, Report, StepReport, VerifyFailure};
 pub use types::{

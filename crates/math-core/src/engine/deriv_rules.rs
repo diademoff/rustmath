@@ -3,10 +3,11 @@
 //! Separate from `verify::diff`: the verifier recomputes every derivative with
 //! its own independent implementation.
 
+use super::deriv_outer::{log_outer, root_outer};
 use crate::ast::{
     Expr, FuncKind, MAX_EXPR_DEPTH, MAX_EXPR_NODES, MathConst, SymbolId, Unsupported,
 };
-use crate::num::{Int, Rat};
+use crate::num::Rat;
 
 /// Live construction budget to prevent exponential allocation in `product_rule`.
 const DIFF_BUILD_BUDGET: usize = MAX_EXPR_NODES * 4;
@@ -65,7 +66,11 @@ fn diff(
         | Expr::Deriv { .. }
         | Expr::Limit { .. }
         | Expr::Integral { .. }
-        | Expr::EvalBar { .. } => Err(Unsupported::OutOfScope("differentiation_not_supported")),
+        | Expr::EvalBar { .. }
+        | Expr::Sum { .. }
+        | Expr::Matrix(_)
+        | Expr::Det(_)
+        | Expr::FuncCall { .. } => Err(Unsupported::OutOfScope("differentiation_not_supported")),
     }
 }
 
@@ -228,42 +233,23 @@ fn outer_derivative(
             mul(vec![abs(u.clone()), sqrt(add(vec![square(&u), one()]))]),
         )),
         FuncKind::Sign => zero(),
+        FuncKind::Factorial
+        | FuncKind::Choose
+        | FuncKind::Perm
+        | FuncKind::Re
+        | FuncKind::Im
+        | FuncKind::Conj
+        | FuncKind::Arg => {
+            return Err(Unsupported::OutOfScope("differentiation_not_supported"));
+        }
     };
     Ok(value)
-}
-
-fn root_outer(args: &[Expr]) -> Result<Expr, Unsupported> {
-    let [degree, radicand] = args else {
-        return Err(Unsupported::OutOfScope("root_arity"));
-    };
-    if let Expr::Int(n) = degree
-        && n.is_positive()
-        && let Ok(inv) = Rat::new(Int::one(), n.clone())
-        && let Ok(exp) = inv.checked_sub(&Rat::one())
-    {
-        return Ok(mul(vec![
-            Expr::Rat(inv),
-            pow(radicand.clone(), rat_expr(exp)),
-        ]));
-    }
-    let exponent = sub(pow(degree.clone(), Expr::int(-1)), one());
-    Ok(div(pow(radicand.clone(), exponent), degree.clone()))
-}
-
-fn log_outer(args: &[Expr]) -> Result<Expr, Unsupported> {
-    let [argument, base] = args else {
-        return Err(Unsupported::OutOfScope("log_arity"));
-    };
-    Ok(div(
-        one(),
-        mul(vec![argument.clone(), Expr::ln(base.clone())]),
-    ))
 }
 
 fn zero() -> Expr {
     Expr::int(0)
 }
-fn one() -> Expr {
+pub(super) fn one() -> Expr {
     Expr::int(1)
 }
 fn is_zero(expr: &Expr) -> bool {
@@ -279,7 +265,7 @@ fn as_rat(expr: &Expr) -> Option<Rat> {
         _ => None,
     }
 }
-fn rat_expr(value: Rat) -> Expr {
+pub(super) fn rat_expr(value: Rat) -> Expr {
     if value.is_integer() {
         Expr::Int(value.numer())
     } else {
@@ -294,7 +280,7 @@ fn add(items: Vec<Expr>) -> Expr {
         _ => Expr::add(kept),
     }
 }
-fn mul(items: Vec<Expr>) -> Expr {
+pub(super) fn mul(items: Vec<Expr>) -> Expr {
     if items.iter().any(is_zero) {
         return zero();
     }
@@ -305,7 +291,7 @@ fn mul(items: Vec<Expr>) -> Expr {
         _ => Expr::mul(kept),
     }
 }
-fn pow(base: Expr, exponent: Expr) -> Expr {
+pub(super) fn pow(base: Expr, exponent: Expr) -> Expr {
     if is_zero(&exponent) {
         return one();
     }
@@ -317,7 +303,7 @@ fn pow(base: Expr, exponent: Expr) -> Expr {
 fn neg(expr: Expr) -> Expr {
     mul(vec![Expr::int(-1), expr])
 }
-fn sub(left: Expr, right: Expr) -> Expr {
+pub(super) fn sub(left: Expr, right: Expr) -> Expr {
     if let (Some(a), Some(b)) = (as_rat(&left), as_rat(&right))
         && let Ok(diff) = a.checked_sub(&b)
     {
@@ -325,7 +311,7 @@ fn sub(left: Expr, right: Expr) -> Expr {
     }
     add(vec![left, neg(right)])
 }
-fn div(numerator: Expr, denominator: Expr) -> Expr {
+pub(super) fn div(numerator: Expr, denominator: Expr) -> Expr {
     mul(vec![numerator, pow(denominator, Expr::int(-1))])
 }
 fn square(expr: &Expr) -> Expr {

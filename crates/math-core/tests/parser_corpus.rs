@@ -106,7 +106,7 @@ mod corpus {
     #[test] fn fixture_ids_cover_m1_topics() { let ids: BTreeSet<String> = fixtures().into_iter().map(|entry| entry.id).collect(); for id in ["arith_order", "lin_basic", "quad_factor", "quad_lead", "frac_add"] { assert!(ids.contains(id), "{id}"); } }
     #[test] fn all_entries_parse() { for entry in fixtures() { let node = parse_protocol(&entry.proto).unwrap_or_else(|error| panic!("{} failed: {error}", entry.id)); assert!(!node.kind.as_str().is_empty()); } }
     #[test] fn all_entries_convert_to_expr() { for entry in fixtures() { let node = parse_protocol(&entry.proto).unwrap(); to_expr(&node).unwrap_or_else(|error| panic!("{} failed: {error}", entry.id)); } }
-    #[test] fn opaque_roots_roundtrip_byte_identical() { for id in ["mat_det", "sum_i", "perm_52"] { let node = parsed(id); let expr = to_expr(&node).unwrap(); assert_eq!(expr, Expr::opaque(node.clone()), "{id}"); assert_eq!(to_core_node(&expr), node, "{id}"); } }
+    #[test] fn m4_roots_roundtrip_through_typed_ir() { for id in ["mat_det", "sum_i", "perm_52"] { let node = parsed(id); let expr = to_expr(&node).unwrap(); assert!(!expr.contains_opaque(), "{id}"); let wired = to_core_node(&expr); assert_eq!(to_expr(&wired).unwrap(), expr, "{id}"); } }
     #[test] fn system_entry_is_typed() { let node = parsed("sys_lin"); let expr = to_expr(&node).unwrap(); assert!(matches!(expr, Expr::System(_))); assert!(!expr.contains_opaque()); let wired = to_core_node(&expr); assert_eq!(wired.kind, CoreNodeType::System); assert_eq!(to_expr(&wired).unwrap(), expr); }
 
     #[test] fn representative_arith_order_ast() { let expected = branch(CoreNodeType::Add, vec![num("2"), branch(CoreNodeType::Multiply, vec![num("3"), num("4")])]); assert_eq!(parsed("arith_order"), expected); }
@@ -126,9 +126,9 @@ mod corpus {
     #[test] fn to_expr_linear_relation() { let expected = Expr::rel(RelOp::Eq, Expr::add(vec![Expr::mul(vec![Expr::int(2), Expr::sym("x")]), Expr::int(3)]), Expr::int(7)); assert_eq!(to_expr(&parsed("lin_basic")).unwrap(), expected); }
     #[test] fn to_expr_quadratic_is_relation() { let expr = to_expr(&parsed("quad_factor")).unwrap(); assert!(matches!(expr, Expr::Rel(RelOp::Eq, _, _))); let names: Vec<String> = expr.free_symbols().into_iter().map(|symbol| symbol.as_str().to_owned()).collect(); assert_eq!(names, vec!["x".to_owned()]); }
 
-    #[test] fn m2_m4_entries_are_opaque() { for id in ["mat_det", "sum_i", "cplx_mul"] { let expr = to_expr(&parsed(id)).unwrap(); assert!(expr.contains_opaque(), "{id}"); } }
+    #[test] fn m4_entries_are_typed() { for id in ["mat_det", "sum_i", "cplx_mul"] { let expr = to_expr(&parsed(id)).unwrap(); assert!(!expr.contains_opaque(), "{id}"); } }
     #[test] fn m3_entries_are_typed() { for id in ["d_x2", "int_x2", "lim_x2", "trig_value"] { let expr = to_expr(&parsed(id)).unwrap(); assert!(!expr.contains_opaque(), "{id}"); } }
-    #[test] fn opaque_inside_typed_tree() { let expr = to_expr(&parsed("mat_add")).unwrap(); assert!(matches!(expr, Expr::Add(_))); assert!(expr.contains_opaque()); let product = to_expr(&parsed("cplx_mul")).unwrap(); assert!(matches!(product, Expr::Mul(_))); assert!(product.contains_opaque()); }
+    #[test] fn m4_nodes_inside_typed_tree() { let expr = to_expr(&parsed("mat_add")).unwrap(); assert!(matches!(expr, Expr::Add(_))); assert!(!expr.contains_opaque()); let product = to_expr(&parsed("cplx_mul")).unwrap(); assert!(matches!(product, Expr::Mul(_))); assert!(!product.contains_opaque()); }
 
     #[test] fn empty_input_error() { assert_eq!(parse_protocol("").unwrap_err().code, "empty_input"); }
     #[test] fn whitespace_input_error() { assert_eq!(parse_protocol("  \n\t").unwrap_err().code, "empty_input"); }

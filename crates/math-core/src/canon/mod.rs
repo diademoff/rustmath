@@ -12,6 +12,7 @@ pub(crate) mod eval;
 mod normalize;
 mod normalize_collect;
 mod normalize_m3;
+mod normalize_m4;
 mod powers_logs;
 mod trig;
 mod trig_special;

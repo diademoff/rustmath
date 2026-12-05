@@ -3,8 +3,9 @@
 use std::collections::BTreeMap;
 
 use super::{
-    BaseSet, ConditionalBranch, Domain, Expr, InjectiveKind, Interval, MethodId, ParseError,
-    RuleId, SymbolId, VerifyFailure,
+    BaseSet, ComplexForm, ConditionalBranch, ConicProperties, Domain, EigenResult, Expr,
+    FunctionAnalysis, InjectiveKind, Interval, MatrixCheckKind, MethodId, OdeForm, OdeSolution,
+    ParseError, RuleId, SeriesCheckKind, SeriesConvergence, SymbolId, VerifyFailure,
 };
 
 /// How strongly a result was established.
@@ -121,6 +122,19 @@ pub enum Answer {
         /// Kind of divergence.
         kind: DivergenceKind,
     },
+    // M4
+    /// Complex rectangular/polar/exponential form.
+    Complex(ComplexForm),
+    /// Series convergence result.
+    Series(SeriesConvergence),
+    /// Matrix eigenpairs.
+    Eigen(EigenResult),
+    /// Conic properties.
+    Conic(ConicProperties),
+    /// Function analysis.
+    FunctionAnalysis(FunctionAnalysis),
+    /// ODE solution.
+    Ode(OdeSolution),
 }
 
 /// What `verify` must prove for a step.
@@ -187,6 +201,33 @@ pub enum Obligation {
     DefiniteIntegralCheck,
     /// Partition at zeros and sum sub-integral magnitudes.
     AreaCheck,
+    // M4
+    /// Complex identity plus optional polar certificate.
+    ComplexIdentity {
+        /// Whether the polar/exponential certificate must also hold.
+        check_polar: bool,
+    },
+    /// Exact combinatorics recomputation.
+    CombinatoricsCheck,
+    /// Matrix/vector certificate.
+    MatrixCheck {
+        /// Kind of matrix/vector check.
+        kind: MatrixCheckKind,
+    },
+    /// Series certificate.
+    SeriesCheck {
+        /// Kind of series check.
+        kind: SeriesCheckKind,
+    },
+    /// Conic invariant and extraction certificate.
+    ConicCheck,
+    /// Function analysis certificate.
+    FunctionAnalysisCheck,
+    /// ODE solution certificate.
+    OdeCheck {
+        /// Solution form to verify.
+        form: OdeForm,
+    },
 }
 
 /// One verified rewrite step.

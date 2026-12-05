@@ -51,7 +51,6 @@ pub fn verify_step(ctx: &VerificationContext<'_>, step: &Step, step_index: usize
 fn self_guarding(obligation: &Obligation) -> bool {
     matches!(obligation, Obligation::ImplicationStep | Obligation::ApplyInjective { .. } | Obligation::DomainFilter { .. } | Obligation::IntervalSignProof | Obligation::NoSolutionProof | Obligation::DerivativeCheck | Obligation::AntiderivativeCheck | Obligation::LimitCheck | Obligation::DefiniteIntegralCheck | Obligation::AreaCheck)
 }
-
 fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailure> {
     if step.before.contains_opaque() || step.after.contains_opaque() {
         return Some(VerifyFailure::OpaqueNotVerifiable);
@@ -93,9 +92,15 @@ fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailur
             calc_gate(step, calc_verify::check_definite(ctx, step))
         }
         Obligation::AreaCheck => calc_gate(step, calc_verify::check_area(ctx, step)),
+        Obligation::ComplexIdentity { .. }
+        | Obligation::CombinatoricsCheck
+        | Obligation::MatrixCheck { .. }
+        | Obligation::SeriesCheck { .. }
+        | Obligation::ConicCheck
+        | Obligation::FunctionAnalysisCheck
+        | Obligation::OdeCheck { .. } => Some(VerifyFailure::OpaqueNotVerifiable),
     }
 }
-
 fn calc_gate(step: &Step, result: Result<Confidence, VerifyFailure>) -> Option<VerifyFailure> {
     match result {
         Err(failure) => Some(failure),
@@ -105,7 +110,6 @@ fn calc_gate(step: &Step, result: Result<Confidence, VerifyFailure>) -> Option<V
         Ok(_) => None,
     }
 }
-
 fn check_expr_identity(step: &Step) -> Option<VerifyFailure> {
     let relational =
         matches!(step.before, Expr::Rel(_, _, _)) || matches!(step.after, Expr::Rel(_, _, _));
@@ -115,7 +119,6 @@ fn check_expr_identity(step: &Step) -> Option<VerifyFailure> {
         None
     }
 }
-
 fn check_eq_add_sub(step: &Step) -> Option<VerifyFailure> {
     match (&step.before, &step.after) {
         (Expr::Rel(RelOp::Eq, l1, r1), Expr::Rel(RelOp::Eq, l2, r2)) => {
@@ -339,7 +342,9 @@ fn roots_for(ctx: &VerificationContext<'_>, step: &Step, var: &SymbolId) -> Vec<
         }],
         Some(Answer::NoSolution { .. } | Answer::Identity(_) | Answer::IntervalSet { .. }
             | Answer::SystemSolution { .. } | Answer::Conditional { .. }
-            | Answer::Antiderivative { .. } | Answer::Diverges { .. }) => Vec::new(),
+            | Answer::Antiderivative { .. } | Answer::Diverges { .. }
+            | Answer::Complex(_) | Answer::Series(_) | Answer::Eigen(_)
+            | Answer::Conic(_) | Answer::FunctionAnalysis(_) | Answer::Ode(_)) => Vec::new(),
         None => super::solution::root_from_after(step, var),
     }
 }

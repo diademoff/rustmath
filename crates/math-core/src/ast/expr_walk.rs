@@ -27,6 +27,12 @@ impl Expr {
             Self::EvalBar {
                 body, lower, upper, ..
             } => body.contains_opaque() || lower.contains_opaque() || upper.contains_opaque(),
+            Self::Sum {
+                body, lower, upper, ..
+            } => body.contains_opaque() || lower.contains_opaque() || upper.contains_opaque(),
+            Self::Matrix(rows) => rows.iter().flatten().any(Self::contains_opaque),
+            Self::Det(inner) => inner.contains_opaque(),
+            Self::FuncCall { args, .. } => args.iter().any(Self::contains_opaque),
             Self::Int(_) | Self::Rat(_) | Self::Const(_) | Self::Symbol(_) => false,
         }
     }
@@ -63,6 +69,12 @@ impl Expr {
             Self::EvalBar {
                 body, lower, upper, ..
             } => pred(body) || pred(lower) || pred(upper),
+            Self::Sum {
+                body, lower, upper, ..
+            } => pred(body) || pred(lower) || pred(upper),
+            Self::Matrix(rows) => rows.iter().flatten().any(&mut pred),
+            Self::Det(inner) => pred(inner),
+            Self::FuncCall { args, .. } => args.iter().any(pred),
             Self::Int(_) | Self::Rat(_) | Self::Const(_) | Self::Symbol(_) | Self::Opaque(_) => {
                 false
             }
@@ -87,6 +99,12 @@ impl Expr {
             Self::EvalBar {
                 body, lower, upper, ..
             } => 1 + body.depth().max(lower.depth()).max(upper.depth()),
+            Self::Sum {
+                body, lower, upper, ..
+            } => 1 + body.depth().max(lower.depth()).max(upper.depth()),
+            Self::Matrix(rows) => 1 + matrix_depth(rows),
+            Self::Det(inner) => 1 + inner.depth(),
+            Self::FuncCall { args, .. } => 1 + sequence_depth(args),
             Self::Int(_) | Self::Rat(_) | Self::Const(_) | Self::Symbol(_) | Self::Opaque(_) => 1,
         }
     }
@@ -112,11 +130,20 @@ impl Expr {
             Self::EvalBar {
                 body, lower, upper, ..
             } => 1 + body.node_count() + lower.node_count() + upper.node_count(),
+            Self::Sum {
+                body, lower, upper, ..
+            } => 1 + body.node_count() + lower.node_count() + upper.node_count(),
+            Self::Matrix(rows) => 1 + matrix_node_count(rows),
+            Self::Det(inner) => 1 + inner.node_count(),
+            Self::FuncCall { args, .. } => 1 + args.iter().map(Self::node_count).sum::<usize>(),
             Self::Int(_) | Self::Rat(_) | Self::Const(_) | Self::Symbol(_) | Self::Opaque(_) => 1,
         }
     }
 
     fn collect_symbols(&self, symbols: &mut BTreeSet<SymbolId>) {
+        if collect_m4_symbols(self, symbols) || collect_scoped_symbols(self, symbols) {
+            return;
+        }
         match self {
             Self::Symbol(name) => {
                 symbols.insert(name.clone());
@@ -145,38 +172,82 @@ impl Expr {
                     symbols.insert(name.clone());
                 }
             }
-            Self::Limit {
-                body, var, point, ..
-            } => {
-                collect_scoped(body, var, symbols);
-                point.collect_symbols(symbols);
-            }
-            Self::Integral { body, var, bounds } => match bounds {
-                Some((lower, upper)) => {
-                    collect_scoped(body, var, symbols);
-                    lower.collect_symbols(symbols);
-                    upper.collect_symbols(symbols);
-                }
-                None => {
-                    body.collect_symbols(symbols);
-                    if let Some(name) = var {
-                        symbols.insert(name.clone());
-                    }
-                }
-            },
-            Self::EvalBar {
-                body,
-                var,
-                lower,
-                upper,
-            } => {
+            Self::Limit { .. } | Self::Integral { .. } | Self::EvalBar { .. } => {}
+            Self::Int(_)
+            | Self::Rat(_)
+            | Self::Const(_)
+            | Self::Opaque(_)
+            | Self::Sum { .. }
+            | Self::Matrix(_)
+            | Self::Det(_)
+            | Self::FuncCall { .. } => {}
+        }
+    }
+}
+
+fn collect_scoped_symbols(expr: &Expr, symbols: &mut BTreeSet<SymbolId>) -> bool {
+    match expr {
+        Expr::Limit {
+            body, var, point, ..
+        } => {
+            collect_scoped(body, var, symbols);
+            point.collect_symbols(symbols);
+        }
+        Expr::Integral { body, var, bounds } => match bounds {
+            Some((lower, upper)) => {
                 collect_scoped(body, var, symbols);
                 lower.collect_symbols(symbols);
                 upper.collect_symbols(symbols);
             }
-            Self::Int(_) | Self::Rat(_) | Self::Const(_) | Self::Opaque(_) => {}
+            None => {
+                body.collect_symbols(symbols);
+                if let Some(name) = var {
+                    symbols.insert(name.clone());
+                }
+            }
+        },
+        Expr::EvalBar {
+            body,
+            var,
+            lower,
+            upper,
+        } => {
+            collect_scoped(body, var, symbols);
+            lower.collect_symbols(symbols);
+            upper.collect_symbols(symbols);
         }
+        _ => return false,
     }
+    true
+}
+
+fn collect_m4_symbols(expr: &Expr, symbols: &mut BTreeSet<SymbolId>) -> bool {
+    match expr {
+        Expr::Sum {
+            body,
+            var,
+            lower,
+            upper,
+        } => {
+            collect_scoped(body, &Some(var.clone()), symbols);
+            lower.collect_symbols(symbols);
+            upper.collect_symbols(symbols);
+        }
+        Expr::Matrix(rows) => {
+            for cell in rows.iter().flatten() {
+                cell.collect_symbols(symbols);
+            }
+        }
+        Expr::Det(inner) => inner.collect_symbols(symbols),
+        Expr::FuncCall { name, args, .. } => {
+            symbols.insert(name.clone());
+            for arg in args {
+                arg.collect_symbols(symbols);
+            }
+        }
+        _ => return false,
+    }
+    true
 }
 
 fn collect_scoped(body: &Expr, var: &Option<SymbolId>, symbols: &mut BTreeSet<SymbolId>) {
@@ -190,4 +261,15 @@ fn collect_scoped(body: &Expr, var: &Option<SymbolId>, symbols: &mut BTreeSet<Sy
 
 fn sequence_depth(items: &[Expr]) -> usize {
     items.iter().map(Expr::depth).max().unwrap_or(0)
+}
+
+fn matrix_depth(rows: &[Vec<Expr>]) -> usize {
+    rows.iter()
+        .map(|row| sequence_depth(row))
+        .max()
+        .unwrap_or(0)
+}
+
+fn matrix_node_count(rows: &[Vec<Expr>]) -> usize {
+    rows.iter().flatten().map(Expr::node_count).sum::<usize>()
 }

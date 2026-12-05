@@ -74,7 +74,11 @@ fn polynomial_map(
         | Expr::Deriv { .. }
         | Expr::Limit { .. }
         | Expr::Integral { .. }
-        | Expr::EvalBar { .. } => Ok(None),
+        | Expr::EvalBar { .. }
+        | Expr::Sum { .. }
+        | Expr::Matrix(_)
+        | Expr::Det(_)
+        | Expr::FuncCall { .. } => Ok(None),
         Expr::Add(items) => fold_sum(items, var, next),
         Expr::Mul(items) => fold_product(items, var, next),
         Expr::Pow(base, exponent) => fold_power(base, exponent, var, next),

@@ -83,6 +83,9 @@ pub(crate) fn collect_required(expr: &Expr, base_set: BaseSet, out: &mut BTreeSe
         Expr::Deriv { .. } | Expr::Limit { .. } | Expr::Integral { .. } | Expr::EvalBar { .. } => {
             super::domain_check_m3::collect_calculus(expr, base_set, out);
         }
+        Expr::Sum { .. } | Expr::Matrix(_) | Expr::Det(_) | Expr::FuncCall { .. } => {
+            super::domain_check_m3::collect_m4(expr, base_set, out);
+        }
     }
 }
 fn power_required(base: &Expr, exponent: &Expr, base_set: BaseSet, out: &mut BTreeSet<Constraint>) {

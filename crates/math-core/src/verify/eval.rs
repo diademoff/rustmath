@@ -112,6 +112,7 @@ fn build(expr: &Expr, depth: usize) -> Result<Option<Polynomial>, Unsupported> {
         Expr::Deriv { .. } | Expr::Limit { .. } | Expr::Integral { .. } | Expr::EvalBar { .. } => {
             Ok(None)
         }
+        Expr::Sum { .. } | Expr::Matrix(_) | Expr::Det(_) | Expr::FuncCall { .. } => Ok(None),
     }
 }
 

@@ -4,6 +4,7 @@ mod branch_ineq_helpers;
 mod calc_verify;
 mod diagnostics;
 mod diff;
+mod diff_outer;
 mod domain_check;
 mod domain_check_m3;
 mod domain_filter;

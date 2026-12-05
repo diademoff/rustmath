@@ -2,8 +2,11 @@
 //!
 //! The backend (Malachite) is fully encapsulated; only [`Int`] and [`Rat`] leave this module.
 
+mod combinatorics;
 mod int;
 mod rat;
+
+pub mod fixed_eval;
 
 pub use int::Int;
 pub use rat::Rat;

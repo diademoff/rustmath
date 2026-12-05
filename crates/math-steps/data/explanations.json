@@ -1265,5 +1265,131 @@
       "default": "The Taylor order exceeds the supported maximum",
       "ru": "Порядок ряда Тейлора превышает поддерживаемый максимум"
     }
+  },
+  "method_complex_arith": {
+    "arity": 0,
+    "templates": {
+      "default": "Complex arithmetic",
+      "ru": "Арифметика комплексных чисел"
+    }
+  },
+  "method_complex_polar": {
+    "arity": 0,
+    "templates": {
+      "default": "Complex polar form",
+      "ru": "Полярная форма комплексного числа"
+    }
+  },
+  "method_complex_poly_roots": {
+    "arity": 0,
+    "templates": {
+      "default": "Complex polynomial roots",
+      "ru": "Комплексные корни многочлена"
+    }
+  },
+  "method_combinatorics_eval": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate the combinatorial expression",
+      "ru": "Вычислим комбинаторное выражение"
+    }
+  },
+  "method_binomial_expansion": {
+    "arity": 0,
+    "templates": {
+      "default": "Expand the binomial",
+      "ru": "Разложим бином"
+    }
+  },
+  "method_matrix_arith": {
+    "arity": 0,
+    "templates": {
+      "default": "Matrix arithmetic",
+      "ru": "Арифметика матриц"
+    }
+  },
+  "method_matrix_det": {
+    "arity": 0,
+    "templates": {
+      "default": "Matrix determinant",
+      "ru": "Определитель матрицы"
+    }
+  },
+  "method_matrix_inverse": {
+    "arity": 0,
+    "templates": {
+      "default": "Matrix inverse",
+      "ru": "Обратная матрица"
+    }
+  },
+  "method_matrix_rank": {
+    "arity": 0,
+    "templates": {
+      "default": "Matrix rank",
+      "ru": "Ранг матрицы"
+    }
+  },
+  "method_matrix_eigen": {
+    "arity": 0,
+    "templates": {
+      "default": "Matrix eigenvalues",
+      "ru": "Собственные значения матрицы"
+    }
+  },
+  "method_vector_ops": {
+    "arity": 0,
+    "templates": {
+      "default": "Vector operations",
+      "ru": "Операции над векторами"
+    }
+  },
+  "method_sum_finite": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate the finite sum",
+      "ru": "Вычислим конечную сумму"
+    }
+  },
+  "method_series_convergence": {
+    "arity": 0,
+    "templates": {
+      "default": "Test series convergence",
+      "ru": "Исследуем сходимость ряда"
+    }
+  },
+  "method_series_radius": {
+    "arity": 0,
+    "templates": {
+      "default": "Find the radius of convergence",
+      "ru": "Найдём радиус сходимости"
+    }
+  },
+  "method_conic_classify": {
+    "arity": 0,
+    "templates": {
+      "default": "Classify the conic section",
+      "ru": "Классифицируем коническое сечение"
+    }
+  },
+  "method_function_analyze": {
+    "arity": 0,
+    "templates": {
+      "default": "Analyze the function",
+      "ru": "Исследуем функцию"
+    }
+  },
+  "method_ode_first_order": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the first-order ODE",
+      "ru": "Решим дифференциальное уравнение первого порядка"
+    }
+  },
+  "method_ode_second_order": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the second-order ODE",
+      "ru": "Решим дифференциальное уравнение второго порядка"
+    }
   }
 }

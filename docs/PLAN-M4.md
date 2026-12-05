@@ -122,7 +122,7 @@ Int(0) < Rat(1) < Const(2) < Symbol(3) < Pow(4) < Mul(5) < Add(6)
 - `Det` of a 1x1 matrix reduces to the element; `Det` of a non-square matrix
   is rejected.
 - `Sum` binds `var` in `body` only for `free_symbols()`; `FuncCall` free
-  symbols are the union over `args`.
+  symbols are the union over `args` plus `name`.
 
 ### 2.3 `Opts` Decision & Conflict Matrix
 

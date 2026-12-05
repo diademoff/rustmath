@@ -21,7 +21,7 @@ const USAGE: &str = "usage:
   math-core verify '<proto>'
 methods: arithmetic_standard, linear_standard, quadratic_formula, quadratic_factoring,
          poly_standard, system_gaussian, deriv_standard, limit_lhopital, integral_by_parts,
-         integral_definite, area_split_zeros, ... (all 40 built-in method ids)";
+         integral_definite, area_split_zeros, ... (all 58 built-in method ids)";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Command {

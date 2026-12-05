@@ -91,6 +91,7 @@ pub(crate) fn is_total(expr: &Expr) -> bool {
         Expr::Deriv { .. } | Expr::Limit { .. } | Expr::Integral { .. } | Expr::EvalBar { .. } => {
             false
         }
+        Expr::Sum { .. } | Expr::Matrix(_) | Expr::Det(_) | Expr::FuncCall { .. } => false,
     }
 }
 

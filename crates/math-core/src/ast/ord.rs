@@ -1,7 +1,7 @@
 //! Pinned total order for [`Expr`] (PLAN §2.2).
 //!
 //! Rank: `Int < Rat < Const < Symbol < Pow < Mul < Add < Func < Rel < System
-//! < Deriv < Limit < Integral < EvalBar < Opaque`.
+//! < Deriv < Limit < Integral < EvalBar < Sum < Matrix < Det < FuncCall < Opaque`.
 
 use core::cmp::Ordering;
 
@@ -23,7 +23,11 @@ fn rank(expr: &Expr) -> u8 {
         Expr::Limit { .. } => 11,
         Expr::Integral { .. } => 12,
         Expr::EvalBar { .. } => 13,
-        Expr::Opaque(_) => 14,
+        Expr::Sum { .. } => 14,
+        Expr::Matrix(_) => 15,
+        Expr::Det(_) => 16,
+        Expr::FuncCall { .. } => 17,
+        Expr::Opaque(_) => 18,
     }
 }
 
@@ -46,6 +50,20 @@ impl Ord for Expr {
                 lo.cmp(ro).then_with(|| ll.cmp(rl)).then_with(|| lr.cmp(rr))
             }
             (Self::System(left), Self::System(right)) => left.cmp(right),
+            (Self::Matrix(left), Self::Matrix(right)) => left.cmp(right),
+            (Self::Det(left), Self::Det(right)) => left.cmp(right),
+            (
+                Self::FuncCall {
+                    name: ln,
+                    order: lo,
+                    args: la,
+                },
+                Self::FuncCall {
+                    name: rn,
+                    order: ro,
+                    args: ra,
+                },
+            ) => ln.cmp(rn).then_with(|| lo.cmp(ro)).then_with(|| la.cmp(ra)),
             (Self::Opaque(left), Self::Opaque(right)) => left.cmp(right),
             _ => cmp_calculus(self, other),
         }
@@ -59,6 +77,31 @@ fn cmp_calculus(left: &Expr, right: &Expr) -> Ordering {
         (Expr::Limit { .. }, Expr::Limit { .. }) => cmp_limit(left, right),
         (Expr::Integral { .. }, Expr::Integral { .. }) => cmp_integral(left, right),
         (Expr::EvalBar { .. }, Expr::EvalBar { .. }) => cmp_eval_bar(left, right),
+        (Expr::Sum { .. }, Expr::Sum { .. }) => cmp_sum(left, right),
+        _ => Ordering::Equal,
+    }
+}
+
+fn cmp_sum(left: &Expr, right: &Expr) -> Ordering {
+    match (left, right) {
+        (
+            Expr::Sum {
+                body: lb,
+                var: lv,
+                lower: ll,
+                upper: lu,
+            },
+            Expr::Sum {
+                body: rb,
+                var: rv,
+                lower: rl,
+                upper: ru,
+            },
+        ) => lb
+            .cmp(rb)
+            .then_with(|| lv.cmp(rv))
+            .then_with(|| ll.cmp(rl))
+            .then_with(|| lu.cmp(ru)),
         _ => Ordering::Equal,
     }
 }

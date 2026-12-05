@@ -44,9 +44,11 @@ pub(super) fn canon_at(expr: &Expr, depth: usize) -> Result<Expr, Unsupported> {
         Expr::Deriv { .. } | Expr::Limit { .. } | Expr::Integral { .. } | Expr::EvalBar { .. } => {
             super::normalize_m3::canon(expr, next)
         }
+        Expr::Sum { .. } | Expr::Matrix(_) | Expr::Det(_) | Expr::FuncCall { .. } => {
+            super::normalize_m4::canon(expr, next)
+        }
     }
 }
-
 fn canon_add(items: &[Expr], depth: usize) -> Result<Expr, Unsupported> {
     let mut flat = Vec::new();
     for item in items {
@@ -73,7 +75,6 @@ fn canon_add(items: &[Expr], depth: usize) -> Result<Expr, Unsupported> {
     terms.sort();
     Ok(collect_sum(terms))
 }
-
 fn split_coefficient(term: Expr) -> Result<(Rat, Expr), Unsupported> {
     match term {
         Expr::Int(value) => Ok((Rat::from_int(value), Expr::int(1))),
@@ -95,7 +96,6 @@ fn split_coefficient(term: Expr) -> Result<(Rat, Expr), Unsupported> {
         other => Ok((Rat::one(), other)),
     }
 }
-
 fn scale(core: Expr, coefficient: &Rat) -> Expr {
     if core == Expr::int(1) {
         return rat_to_expr(coefficient);
@@ -124,6 +124,9 @@ fn canon_mul(items: &[Expr], depth: usize) -> Result<Expr, Unsupported> {
     }
     if let Some(result) = super::normalize_m3::canon_mul_infinity(&flat, depth)? {
         return Ok(result);
+    }
+    if flat.iter().any(|factor| matches!(factor, Expr::Matrix(_))) {
+        return super::normalize_m4::canon_mul_matrix(flat, depth);
     }
     let mut coefficient = Rat::one();
     let mut powers: BTreeMap<Expr, Rat> = BTreeMap::new();
@@ -272,6 +275,9 @@ pub(super) fn expand_expr(expr: &Expr, depth: usize) -> Result<Expr, Unsupported
         )),
         Expr::Deriv { .. } | Expr::Limit { .. } | Expr::Integral { .. } | Expr::EvalBar { .. } => {
             super::normalize_m3::expand(expr, next)
+        }
+        Expr::Sum { .. } | Expr::Matrix(_) | Expr::Det(_) | Expr::FuncCall { .. } => {
+            super::normalize_m4::expand(expr, next)
         }
         Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => {
             Ok(expr.clone())

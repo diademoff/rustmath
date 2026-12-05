@@ -25,7 +25,7 @@ fn passes(solution: &Solution) -> bool {
 
 #[test]
 fn rejects_opaque_input() {
-    let error = run("{sigma_def({i},{1},{5},{i})}").unwrap_err();
+    let error = run("{order({1})}").unwrap_err();
     assert_eq!(
         error,
         Unsupported::OutOfScope("opaque_node_not_supported_in_m1")
@@ -36,7 +36,7 @@ fn rejects_opaque_input() {
 fn rejects_complex_roots() {
     let opts = Opts::new().with_allow_complex(true);
     let error = solve(&expr("{x^2+1=0}"), &opts).unwrap_err();
-    assert_eq!(error, Unsupported::OutOfScope("complex_roots: M4"));
+    assert_eq!(error, Unsupported::OutOfScope("m4_pending: complex"));
 }
 
 #[test]

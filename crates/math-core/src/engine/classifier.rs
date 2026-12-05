@@ -89,8 +89,8 @@ pub(crate) fn classify(input: &Expr, opts: &Opts) -> Result<Classification, Unsu
     if input.contains_opaque() {
         return Err(Unsupported::OutOfScope("opaque_node_not_supported_in_m1"));
     }
-    if opts.allow_complex() {
-        return Err(Unsupported::OutOfScope("complex_roots: M4"));
+    if let Some(error) = super::classify_m4::pending_or_conflict(input, opts) {
+        return Err(error);
     }
     if let Some(classification) = super::classifier_m3::classify(input, opts)? {
         return Ok(classification);
@@ -139,7 +139,6 @@ pub(crate) fn classify(input: &Expr, opts: &Opts) -> Result<Classification, Unsu
     };
     classify_expression(input, target)
 }
-
 fn classify_equation_input(
     input: &Expr,
     explicit: Option<SymbolId>,
@@ -172,7 +171,6 @@ fn classify_equation_input(
         }),
     }
 }
-
 fn classify_inequality_input(
     input: &Expr,
     explicit: Option<SymbolId>,
@@ -236,7 +234,6 @@ fn classify_inequality_input(
         target: Some(var),
     })
 }
-
 fn classify_equation(
     input: &Expr,
     target: Option<SymbolId>,
@@ -291,7 +288,6 @@ fn classify_equation(
         target: Some(var),
     })
 }
-
 fn classify_expression(
     input: &Expr,
     target: Option<SymbolId>,

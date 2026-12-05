@@ -59,7 +59,10 @@ pub(super) fn convert(node: &CoreNode, depth: usize) -> Result<Expr, ParseError>
         CoreNodeType::GreaterThanEqual => convert_relation(node, RelOp::Ge, next),
         _ => match super::convert_m3::convert(node, next)? {
             Some(expr) => Ok(expr),
-            None => Ok(Expr::opaque(node.clone())),
+            None => match super::convert_m4::convert(node, next)? {
+                Some(expr) => Ok(expr),
+                None => Ok(Expr::opaque(node.clone())),
+            },
         },
     }
 }
@@ -180,6 +183,7 @@ pub fn to_core_node(expr: &Expr) -> CoreNode {
             CoreNodeType::Fraction,
             vec![int_node(&value.numer()), int_node(&value.denom())],
         ),
+        Expr::Const(MathConst::I) => CoreNode::empty(CoreNodeType::Imaginary),
         Expr::Const(value) => CoreNode::leaf(CoreNodeType::Constant, const_name(*value)),
         Expr::Symbol(name) => CoreNode::leaf(CoreNodeType::Variable, name.as_str()),
         Expr::Pow(base, exponent) => CoreNode::branch(
@@ -188,7 +192,16 @@ pub fn to_core_node(expr: &Expr) -> CoreNode {
         ),
         Expr::Mul(items) => map_node(CoreNodeType::Multiply, items),
         Expr::Add(items) => map_node(CoreNodeType::Add, items),
-        Expr::Func(kind, args) => map_node(func_node_type(*kind), args),
+        Expr::Func(kind, args) => match kind {
+            FuncKind::Factorial
+            | FuncKind::Choose
+            | FuncKind::Perm
+            | FuncKind::Re
+            | FuncKind::Im
+            | FuncKind::Conj
+            | FuncKind::Arg => super::convert_m4_wire::to_core_node(expr),
+            _ => map_node(func_node_type(*kind), args),
+        },
         Expr::Rel(op, left, right) => CoreNode::branch(
             rel_node_type(*op),
             vec![to_core_node(left), to_core_node(right)],
@@ -196,6 +209,9 @@ pub fn to_core_node(expr: &Expr) -> CoreNode {
         Expr::System(items) => map_node(CoreNodeType::System, items),
         Expr::Deriv { .. } | Expr::Limit { .. } | Expr::Integral { .. } | Expr::EvalBar { .. } => {
             super::convert_m3_wire::to_core_node(expr)
+        }
+        Expr::Sum { .. } | Expr::Matrix(_) | Expr::Det(_) | Expr::FuncCall { .. } => {
+            super::convert_m4_wire::to_core_node(expr)
         }
         Expr::Opaque(node) => node.clone(),
     }

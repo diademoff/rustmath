@@ -69,6 +69,24 @@ define_method_names!(
     IntegralDefinite => "integral_definite",
     IntegralImproper => "integral_improper",
     AreaSplitZeros => "area_split_zeros",
+    ComplexArith => "complex_arith",
+    ComplexPolar => "complex_polar",
+    ComplexPolyRoots => "complex_poly_roots",
+    CombinatoricsEval => "combinatorics_eval",
+    BinomialExpansion => "binomial_expansion",
+    MatrixArith => "matrix_arith",
+    MatrixDet => "matrix_det",
+    MatrixInverse => "matrix_inverse",
+    MatrixRank => "matrix_rank",
+    MatrixEigen => "matrix_eigen",
+    VectorOps => "vector_ops",
+    SumFinite => "sum_finite",
+    SeriesConvergence => "series_convergence",
+    SeriesRadius => "series_radius",
+    ConicClassify => "conic_classify",
+    FunctionAnalyze => "function_analyze",
+    OdeFirstOrder => "ode_first_order",
+    OdeSecondOrder => "ode_second_order",
 );
 
 #[cfg(test)]
@@ -79,7 +97,7 @@ mod tests {
 
     #[test]
     fn method_names_round_trip_and_are_unique() {
-        assert_eq!(MethodId::ALL.len(), 40);
+        assert_eq!(MethodId::ALL.len(), 58);
         let mut seen_ids = BTreeSet::new();
         let mut seen_names = BTreeSet::new();
         for &method in MethodId::ALL {

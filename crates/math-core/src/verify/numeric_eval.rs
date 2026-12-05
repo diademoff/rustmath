@@ -184,6 +184,13 @@ fn apply(kind: FuncKind, values: &[f64]) -> Option<f64> {
         } else {
             0.0
         }),
+        FuncKind::Factorial
+        | FuncKind::Choose
+        | FuncKind::Perm
+        | FuncKind::Re
+        | FuncKind::Im
+        | FuncKind::Conj
+        | FuncKind::Arg => None,
     }
 }
 

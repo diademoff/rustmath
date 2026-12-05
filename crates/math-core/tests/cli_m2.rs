@@ -322,5 +322,5 @@ fn method_flag_accepts_m2_method_names() {
 fn help_mentions_vars_and_methods() {
     let text = stdout(&run(&["--help"]));
     assert!(text.contains("--vars x,y"), "{text}");
-    assert!(text.contains("all 40 built-in method ids"), "{text}");
+    assert!(text.contains("all 58 built-in method ids"), "{text}");
 }

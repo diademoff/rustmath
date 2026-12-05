@@ -158,6 +158,12 @@ fn check_branch_answer(ctx: &VerificationContext<'_>) -> Option<VerifyFailure> {
         Answer::Antiderivative { .. } | Answer::Diverges { .. } => {
             Some(VerifyFailure::NonZeroResidual)
         }
+        Answer::Complex(_)
+        | Answer::Series(_)
+        | Answer::Eigen(_)
+        | Answer::Conic(_)
+        | Answer::FunctionAnalysis(_)
+        | Answer::Ode(_) => Some(VerifyFailure::NonZeroResidual),
     }
 }
 fn check_no_solution(ctx: &VerificationContext<'_>) -> Option<VerifyFailure> {

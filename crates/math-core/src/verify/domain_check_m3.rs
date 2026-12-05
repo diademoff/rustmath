@@ -150,3 +150,28 @@ fn cos(argument: &Expr) -> Expr {
 fn sinh(argument: &Expr) -> Expr {
     Expr::func(FuncKind::Sinh, vec![argument.clone()])
 }
+
+/// Collects M4 guards by traversing summands, matrix cells, determinants and calls.
+pub(super) fn collect_m4(expr: &Expr, base_set: BaseSet, out: &mut BTreeSet<Constraint>) {
+    match expr {
+        Expr::Sum {
+            body, lower, upper, ..
+        } => {
+            super::domain_check::collect_required(body, base_set, out);
+            super::domain_check::collect_required(lower, base_set, out);
+            super::domain_check::collect_required(upper, base_set, out);
+        }
+        Expr::Matrix(rows) => {
+            for cell in rows.iter().flatten() {
+                super::domain_check::collect_required(cell, base_set, out);
+            }
+        }
+        Expr::Det(inner) => super::domain_check::collect_required(inner, base_set, out),
+        Expr::FuncCall { args, .. } => {
+            for arg in args {
+                super::domain_check::collect_required(arg, base_set, out);
+            }
+        }
+        _ => {}
+    }
+}

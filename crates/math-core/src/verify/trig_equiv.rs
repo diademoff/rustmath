@@ -151,7 +151,11 @@ fn convert(expr: &Expr, depth: usize) -> Option<Frac> {
         | Expr::Deriv { .. }
         | Expr::Limit { .. }
         | Expr::Integral { .. }
-        | Expr::EvalBar { .. } => None,
+        | Expr::EvalBar { .. }
+        | Expr::Sum { .. }
+        | Expr::Matrix(_)
+        | Expr::Det(_)
+        | Expr::FuncCall { .. } => None,
     }
 }
 

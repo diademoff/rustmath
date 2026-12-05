@@ -315,4 +315,27 @@ mod tests {
             (Int::one(), Int::one())
         );
     }
+
+    #[test]
+    fn factorial_basics() {
+        assert_eq!(Int::factorial(0).unwrap(), Int::one());
+        assert_eq!(Int::factorial(5).unwrap(), Int::from_u64(120));
+        assert_eq!(Int::factorial(500).unwrap().bit_len(), 3768);
+    }
+
+    #[test]
+    fn choose_basics() {
+        assert_eq!(Int::choose(5, 2).unwrap(), Int::from_u64(10));
+        assert_eq!(Int::choose(10, 0).unwrap(), Int::one());
+        assert_eq!(Int::choose(10, 10).unwrap(), Int::one());
+        assert_eq!(Int::choose(5, 9).unwrap(), Int::zero());
+    }
+
+    #[test]
+    fn perm_basics() {
+        assert_eq!(Int::perm(5, 2).unwrap(), Int::from_u64(20));
+        assert_eq!(Int::perm(5, 0).unwrap(), Int::one());
+        assert_eq!(Int::perm(5, 5).unwrap(), Int::from_u64(120));
+        assert_eq!(Int::perm(5, 9).unwrap(), Int::zero());
+    }
 }

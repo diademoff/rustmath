@@ -11,8 +11,27 @@ use crate::types::Tier;
 const MAX_P99_T0_T6_US: u64 = 200_000;
 const MAX_P99_T8_US: u64 = 2_000_000;
 
-/// Stage-2 method allowlist (empty: all 40/40 `MethodId::ALL` are hit).
-pub const STAGE2_METHOD_ALLOWLIST: &[MethodId] = &[];
+/// Stage-2 method allowlist: M4 methods are contract-only until their solvers land.
+pub const STAGE2_METHOD_ALLOWLIST: &[MethodId] = &[
+    MethodId::ComplexArith,
+    MethodId::ComplexPolar,
+    MethodId::ComplexPolyRoots,
+    MethodId::CombinatoricsEval,
+    MethodId::BinomialExpansion,
+    MethodId::MatrixArith,
+    MethodId::MatrixDet,
+    MethodId::MatrixInverse,
+    MethodId::MatrixRank,
+    MethodId::MatrixEigen,
+    MethodId::VectorOps,
+    MethodId::SumFinite,
+    MethodId::SeriesConvergence,
+    MethodId::SeriesRadius,
+    MethodId::ConicClassify,
+    MethodId::FunctionAnalyze,
+    MethodId::OdeFirstOrder,
+    MethodId::OdeSecondOrder,
+];
 
 /// Reviewed zero-hit `RuleId` allowlist for rules structurally unreachable through `solve()`.
 ///

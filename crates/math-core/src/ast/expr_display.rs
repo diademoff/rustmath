@@ -31,7 +31,11 @@ impl fmt::Display for Expr {
             Self::Deriv { .. }
             | Self::Limit { .. }
             | Self::Integral { .. }
-            | Self::EvalBar { .. } => write_calculus(self, f),
+            | Self::EvalBar { .. }
+            | Self::Sum { .. }
+            | Self::Matrix(_)
+            | Self::Det(_)
+            | Self::FuncCall { .. } => write_calculus(self, f),
             Self::Opaque(node) => write!(f, "{node}"),
         }
     }
@@ -78,6 +82,36 @@ fn write_calculus(expr: &Expr, f: &mut fmt::Formatter<'_>) -> fmt::Result {
             Some(name) => write!(f, "evalbar({body}, {name}, {lower}, {upper})"),
             None => write!(f, "evalbar({body}, {lower}, {upper})"),
         },
+        _ => write_m4(expr, f),
+    }
+}
+
+fn write_m4(expr: &Expr, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+    match expr {
+        Expr::Sum {
+            body,
+            var,
+            lower,
+            upper,
+        } => write!(f, "sum({body}, {var}, {lower}, {upper})"),
+        Expr::Matrix(rows) => {
+            f.write_str("matrix(")?;
+            for (index, row) in rows.iter().enumerate() {
+                if index > 0 {
+                    f.write_str(",")?;
+                }
+                f.write_str("[")?;
+                write_sequence(f, row, ",")?;
+                f.write_str("]")?;
+            }
+            f.write_str(")")
+        }
+        Expr::Det(inner) => write!(f, "det({inner})"),
+        Expr::FuncCall { name, order, args } => {
+            write!(f, "{name}^{order}(")?;
+            write_sequence(f, args, ",")?;
+            f.write_str(")")
+        }
         _ => Ok(()),
     }
 }
@@ -115,6 +149,13 @@ fn func_name(kind: FuncKind) -> &'static str {
         FuncKind::Asech => "asech",
         FuncKind::Acsch => "acsch",
         FuncKind::Sign => "sign",
+        FuncKind::Factorial => "factorial",
+        FuncKind::Choose => "choose",
+        FuncKind::Perm => "perm",
+        FuncKind::Re => "re",
+        FuncKind::Im => "im",
+        FuncKind::Conj => "conj",
+        FuncKind::Arg => "arg",
     }
 }
 

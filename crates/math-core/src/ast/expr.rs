@@ -64,6 +64,21 @@ pub enum FuncKind {
     Acsch,
     /// Sign function.
     Sign,
+    // M4 combinatorics and complex functions.
+    /// Factorial.
+    Factorial,
+    /// Binomial coefficient `(n choose k)`.
+    Choose,
+    /// Partial permutation `P(n, k)`.
+    Perm,
+    /// Real part.
+    Re,
+    /// Imaginary part.
+    Im,
+    /// Complex conjugate.
+    Conj,
+    /// Principal argument.
+    Arg,
 }
 
 /// Direction of a limit.
@@ -175,6 +190,30 @@ pub enum Expr {
         /// Upper evaluation point.
         upper: Box<Expr>,
     },
+    /// Definite sum `sum(body, var, lower, upper)`.
+    Sum {
+        /// Summand.
+        body: Box<Expr>,
+        /// Summation variable.
+        var: SymbolId,
+        /// Lower bound.
+        lower: Box<Expr>,
+        /// Upper bound.
+        upper: Box<Expr>,
+    },
+    /// Rectangular matrix with exact cells.
+    Matrix(Vec<Vec<Expr>>),
+    /// Determinant of a square matrix expression.
+    Det(Box<Expr>),
+    /// Unknown-function evaluation such as `y(a)` or `y'(a)`.
+    FuncCall {
+        /// Function name.
+        name: SymbolId,
+        /// Derivative order (`0` for `y(a)`).
+        order: u8,
+        /// Evaluated arguments.
+        args: Vec<Expr>,
+    },
     /// Unconverted presentation subtree, preserved byte-identically.
     Opaque(CoreNode),
 }
@@ -270,6 +309,35 @@ impl Expr {
     #[must_use]
     pub fn system(equations: Vec<Self>) -> Self {
         Self::System(equations)
+    }
+
+    /// Builds a definite sum.
+    #[must_use]
+    pub fn sum(body: Self, var: SymbolId, lower: Self, upper: Self) -> Self {
+        Self::Sum {
+            body: Box::new(body),
+            var,
+            lower: Box::new(lower),
+            upper: Box::new(upper),
+        }
+    }
+
+    /// Builds a rectangular matrix.
+    #[must_use]
+    pub fn matrix(rows: Vec<Vec<Self>>) -> Self {
+        Self::Matrix(rows)
+    }
+
+    /// Builds a determinant.
+    #[must_use]
+    pub fn det(inner: Self) -> Self {
+        Self::Det(Box::new(inner))
+    }
+
+    /// Builds an unknown-function evaluation.
+    #[must_use]
+    pub fn func_call(name: SymbolId, order: u8, args: Vec<Self>) -> Self {
+        Self::FuncCall { name, order, args }
     }
 
     /// Wraps a presentation subtree.

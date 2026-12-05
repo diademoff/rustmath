@@ -38,6 +38,9 @@ pub(crate) fn canon_func(kind: FuncKind, args: &[Expr]) -> Result<Option<Expr>, 
 
 /// Canonicalizes `Pow(base, exponent)` for a positive-exponential base.
 pub(crate) fn canon_pow(base: &Expr, exponent: &Expr) -> Result<Option<Expr>, Unsupported> {
+    if let Some(folded) = super::normalize_m4::canon_i_power(base, exponent) {
+        return Ok(Some(folded));
+    }
     if !is_e(base) {
         return Ok(None);
     }
@@ -81,7 +84,6 @@ pub(crate) fn split_combining_power(expr: &Expr) -> Option<(Expr, Rat)> {
 fn is_e(expr: &Expr) -> bool {
     matches!(expr, Expr::Const(MathConst::E))
 }
-
 fn canon_sqrt(args: &[Expr]) -> Result<Option<Expr>, Unsupported> {
     match args {
         [radicand] => try_sqrt(radicand),

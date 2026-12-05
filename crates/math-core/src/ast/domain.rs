@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use super::{Expr, MethodId, SymbolId};
+use super::{AnalysisMode, Expr, MethodId, SymbolId};
 
 /// Options passed to `solve`.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -15,6 +15,7 @@ pub struct Opts {
     allow_complex: bool,
     area_mode: bool,
     deriv_order: Option<u8>,
+    analysis_mode: Option<AnalysisMode>,
 }
 
 impl Opts {
@@ -76,6 +77,13 @@ impl Opts {
         self
     }
 
+    /// Selects a dedicated M4 analysis pipeline.
+    #[must_use]
+    pub fn with_analysis_mode(mut self, analysis_mode: AnalysisMode) -> Self {
+        self.analysis_mode = Some(analysis_mode);
+        self
+    }
+
     /// Returns the target variable, if set.
     #[must_use]
     pub fn target_var(&self) -> Option<&SymbolId> {
@@ -117,6 +125,12 @@ impl Opts {
     pub fn deriv_order(&self) -> Option<u8> {
         self.deriv_order
     }
+
+    /// Returns the selected M4 analysis mode, if any.
+    #[must_use]
+    pub fn analysis_mode(&self) -> Option<AnalysisMode> {
+        self.analysis_mode
+    }
 }
 
 impl Default for Opts {
@@ -129,6 +143,7 @@ impl Default for Opts {
             allow_complex: false,
             area_mode: false,
             deriv_order: None,
+            analysis_mode: None,
         }
     }
 }

@@ -84,6 +84,7 @@ fn eval_depth(expr: &Expr, values: &Values, depth: usize) -> Option<QuadSurd> {
         Expr::Deriv { .. } | Expr::Limit { .. } | Expr::Integral { .. } | Expr::EvalBar { .. } => {
             None
         }
+        Expr::Sum { .. } | Expr::Matrix(_) | Expr::Det(_) | Expr::FuncCall { .. } => None,
     }
 }
 
