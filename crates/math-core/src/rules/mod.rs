@@ -6,6 +6,7 @@
 
 use core::fmt;
 
+mod builtin_sources;
 pub mod matcher;
 pub mod pattern;
 pub mod predicates;

@@ -5,41 +5,10 @@ use std::sync::OnceLock;
 
 use crate::ast::{MethodId, PhaseId};
 
+use super::builtin_sources::BUILTIN_SOURCES;
 use super::pattern::Pattern;
 use super::schema::{CompiledRule, ObligationKind, RuleSpec};
 use super::{KNOWN_KERNELS, RuleError};
-
-/// Built-in rule sources, lexicographically sorted by path.
-#[rustfmt::skip]
-const BUILTIN_SOURCES: &[&str] = &[
-    include_str!("../../rules/arithmetic/add_fractions_common_denom.yaml"), include_str!("../../rules/arithmetic/add_int.yaml"), include_str!("../../rules/arithmetic/div_exact.yaml"), include_str!("../../rules/arithmetic/div_fractions.yaml"), include_str!("../../rules/arithmetic/mul_fractions.yaml"),
-    include_str!("../../rules/arithmetic/mul_int.yaml"), include_str!("../../rules/arithmetic/pow_int.yaml"), include_str!("../../rules/arithmetic/reduce_fraction.yaml"), include_str!("../../rules/arithmetic/sqrt_perfect_square.yaml"), include_str!("../../rules/arithmetic/sub_int.yaml"),
-    include_str!("../../rules/linear_equations/combine_linear_terms.yaml"), include_str!("../../rules/linear_equations/divide_leading_coeff.yaml"), include_str!("../../rules/linear_equations/expand_linear_parens.yaml"), include_str!("../../rules/linear_equations/linear_identity.yaml"),
-    include_str!("../../rules/linear_equations/linear_no_solution.yaml"), include_str!("../../rules/linear_equations/move_const_right.yaml"), include_str!("../../rules/linear_equations/move_var_left.yaml"),
-    include_str!("../../rules/quadratic_equations/quad_degenerate_linear.yaml"), include_str!("../../rules/quadratic_equations/quad_discriminant.yaml"), include_str!("../../rules/quadratic_equations/quad_factor_rational.yaml"),
-    include_str!("../../rules/quadratic_equations/quad_formula_double_root.yaml"), include_str!("../../rules/quadratic_equations/quad_formula_two_real.yaml"), include_str!("../../rules/quadratic_equations/quad_no_real_roots.yaml"),
-    include_str!("../../rules/quadratic_equations/quad_standard_form.yaml"), include_str!("../../rules/quadratic_equations/quad_zero_product.yaml"),
-    include_str!("../../rules/polynomials/poly_diff_squares.yaml"), include_str!("../../rules/polynomials/poly_expand.yaml"),
-    include_str!("../../rules/polynomials/poly_factor_common.yaml"), include_str!("../../rules/polynomials/poly_factor_rational_roots.yaml"),
-    include_str!("../../rules/powers_logs/abs_nonnegative_arg.yaml"), include_str!("../../rules/powers_logs/exp_zero_or_one.yaml"),
-    include_str!("../../rules/powers_logs/log_exact_power.yaml"), include_str!("../../rules/powers_logs/log_product_to_sum.yaml"),
-    include_str!("../../rules/powers_logs/pow_same_base_mul.yaml"), include_str!("../../rules/powers_logs/root_nth_exact.yaml"),
-    include_str!("../../rules/rational_expr/rational_cancel_gcd.yaml"), include_str!("../../rules/rational_expr/rational_combine_common_denom.yaml"),
-    include_str!("../../rules/equations_m2/abs_eq_split_cases.yaml"), include_str!("../../rules/equations_m2/exp_eq_same_base.yaml"),
-    include_str!("../../rules/equations_m2/log_eq_exponentiate.yaml"), include_str!("../../rules/equations_m2/param_eq_case_split.yaml"), include_str!("../../rules/equations_m2/poly_higher_factor_roots.yaml"),
-    include_str!("../../rules/equations_m2/radical_eq_isolate_square.yaml"),
-    include_str!("../../rules/equations_m2/rational_eq_clear_denom.yaml"),
-    include_str!("../../rules/inequalities/ineq_abs_split.yaml"),
-    include_str!("../../rules/inequalities/ineq_linear_flip_negative.yaml"),
-    include_str!("../../rules/inequalities/ineq_linear_isolate.yaml"),
-    include_str!("../../rules/inequalities/ineq_param_case_split.yaml"),
-    include_str!("../../rules/inequalities/ineq_poly_sign_chart.yaml"),
-    include_str!("../../rules/inequalities/ineq_rational_sign_chart.yaml"),
-    include_str!("../../rules/systems/system_cramer.yaml"), include_str!("../../rules/systems/system_elimination.yaml"),
-    include_str!("../../rules/systems/system_gaussian_rref.yaml"), include_str!("../../rules/systems/system_matrix_inverse.yaml"),
-    include_str!("../../rules/systems/system_parametric_split.yaml"),
-    include_str!("../../rules/systems/system_substitution.yaml"),
-];
 
 /// Deterministic ordered collection of compiled rules.
 #[derive(Clone, Debug, Default)]

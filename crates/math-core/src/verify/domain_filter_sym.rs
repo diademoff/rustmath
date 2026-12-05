@@ -1,0 +1,192 @@
+//! Symbolic exponential and logarithm domain transformations.
+
+use super::domain_check;
+use super::domain_filter::{after_is, rel_parts, require};
+use super::eval;
+use super::exact_eval;
+use super::obligations::VerificationContext;
+use crate::ast::{Expr, FuncKind, InjectiveKind, RelOp, VerifyFailure};
+use crate::num::Int;
+
+pub(crate) fn check_apply_injective(
+    ctx: &VerificationContext<'_>,
+    step: &crate::ast::Step,
+    kind: InjectiveKind,
+) -> Option<VerifyFailure> {
+    match kind {
+        InjectiveKind::ExpSameBase => exp_same_base(step),
+        InjectiveKind::ExpTakeLog => exp_take_log(ctx, step),
+        InjectiveKind::LogSameBase => log_same_base(ctx, step),
+        InjectiveKind::LogLift => log_lift(ctx, step),
+        InjectiveKind::OddRoot => odd_root(step),
+    }
+}
+fn exp_same_base(step: &crate::ast::Step) -> Option<VerifyFailure> {
+    let (RelOp::Eq, left, right) = rel_parts(&step.before)? else {
+        return Some(VerifyFailure::NonZeroResidual);
+    };
+    let Expr::Pow(base, first) = left else {
+        return Some(VerifyFailure::NonZeroResidual);
+    };
+    if !exact_eval::valid_exp_base(base) {
+        return Some(VerifyFailure::FactorNotProvablyNonZero(
+            base.as_ref().clone(),
+        ));
+    }
+    if let Expr::Pow(other, second) = right {
+        if !exact_eval::valid_exp_base(other) {
+            return Some(VerifyFailure::NonZeroResidual);
+        }
+        if eval::equivalent(base, other) {
+            return require(after_is(&step.after, first, second));
+        }
+        let (Some(first_value), Some(second_value)) = (
+            exact_eval::constant_expr_value(base),
+            exact_eval::constant_expr_value(other),
+        ) else {
+            return Some(VerifyFailure::NonZeroResidual);
+        };
+        let Some(log) = exact_eval::log_value(&second_value, &first_value) else {
+            return Some(VerifyFailure::NonZeroResidual);
+        };
+        let expected = Expr::mul(vec![log.to_expr(), (**second).clone()]);
+        return require(after_is(&step.after, first, &expected));
+    }
+    if matches!(base.as_ref(), Expr::Const(crate::ast::MathConst::E)) {
+        let expected = if exact_eval::constant_expr_value(right) == Some(eval::one_surd()) {
+            Expr::int(0)
+        } else if right == &Expr::Const(crate::ast::MathConst::E) {
+            Expr::int(1)
+        } else {
+            return Some(VerifyFailure::NonZeroResidual);
+        };
+        return require(after_is(&step.after, first, &expected));
+    }
+    let (Some(value), Some(base_value)) = (
+        exact_eval::constant_expr_value(right),
+        exact_eval::constant_expr_value(base),
+    ) else {
+        return Some(VerifyFailure::NonZeroResidual);
+    };
+    let Some(log) = exact_eval::log_value(&value, &base_value) else {
+        return Some(VerifyFailure::NonZeroResidual);
+    };
+    require(after_is(&step.after, first, &log.to_expr()))
+}
+
+fn exp_take_log(ctx: &VerificationContext<'_>, step: &crate::ast::Step) -> Option<VerifyFailure> {
+    let (RelOp::Eq, left, right) = rel_parts(&step.before)? else {
+        return Some(VerifyFailure::NonZeroResidual);
+    };
+    let Expr::Pow(base, exponent) = left else {
+        return Some(VerifyFailure::NonZeroResidual);
+    };
+    if !exact_eval::valid_exp_base(base) {
+        return Some(VerifyFailure::FactorNotProvablyNonZero(
+            base.as_ref().clone(),
+        ));
+    }
+    if let Err(failure) = domain_check::require_positive(ctx.active_domain, right) {
+        return Some(failure);
+    }
+    let Some((RelOp::Eq, after_left, after_right)) = rel_parts(&step.after) else {
+        return Some(VerifyFailure::NonZeroResidual);
+    };
+    if !eval::equivalent(after_left, exponent) {
+        return Some(VerifyFailure::NonZeroResidual);
+    }
+    let candidates: Vec<Expr> = if matches!(base.as_ref(), Expr::Const(crate::ast::MathConst::E)) {
+        vec![
+            Expr::ln(right.clone()),
+            Expr::log(right.clone(), base.as_ref().clone()),
+        ]
+    } else if matches!(base.as_ref(), Expr::Int(value) if *value == Int::from_u64(10)) {
+        vec![
+            Expr::log10(right.clone()),
+            Expr::log(right.clone(), base.as_ref().clone()),
+        ]
+    } else {
+        vec![Expr::log(right.clone(), base.as_ref().clone())]
+    };
+    if candidates
+        .iter()
+        .any(|candidate| eval::equivalent(after_right, candidate))
+    {
+        return None;
+    }
+    let exact = exact_eval::constant_expr_value(right)
+        .zip(exact_eval::constant_expr_value(base))
+        .zip(exact_eval::constant_expr_value(after_right))
+        .and_then(|((argument, base), found)| {
+            (exact_eval::log_value(&argument, &base)? == found).then_some(())
+        });
+    require(exact.is_some())
+}
+fn log_operands(expr: &Expr) -> Option<(&Expr, Expr)> {
+    match expr {
+        Expr::Func(FuncKind::Log, args) if args.len() == 2 => Some((&args[0], args[1].clone())),
+        Expr::Func(FuncKind::Ln, args) => args
+            .first()
+            .map(|arg| (arg, Expr::constant(crate::ast::MathConst::E))),
+        Expr::Func(FuncKind::Log10, args) => args.first().map(|arg| (arg, Expr::int(10))),
+        _ => None,
+    }
+}
+fn log_same_base(ctx: &VerificationContext<'_>, step: &crate::ast::Step) -> Option<VerifyFailure> {
+    let (RelOp::Eq, left, right) = rel_parts(&step.before)? else {
+        return Some(VerifyFailure::NonZeroResidual);
+    };
+    let (Some((first_arg, first_base)), Some((second_arg, second_base))) =
+        (log_operands(left), log_operands(right))
+    else {
+        return Some(VerifyFailure::NonZeroResidual);
+    };
+    if !eval::equivalent(&first_base, &second_base) || !exact_eval::valid_exp_base(&first_base) {
+        return Some(VerifyFailure::NonZeroResidual);
+    }
+    for argument in [first_arg, second_arg] {
+        if let Err(failure) = domain_check::require_positive(ctx.active_domain, argument) {
+            return Some(failure);
+        }
+    }
+    require(after_is(&step.after, first_arg, second_arg))
+}
+fn log_lift(ctx: &VerificationContext<'_>, step: &crate::ast::Step) -> Option<VerifyFailure> {
+    let (RelOp::Eq, left, right) = rel_parts(&step.before)? else {
+        return Some(VerifyFailure::NonZeroResidual);
+    };
+    let Some((argument, base)) = log_operands(left) else {
+        return Some(VerifyFailure::NonZeroResidual);
+    };
+    if !exact_eval::valid_exp_base(&base) {
+        return Some(VerifyFailure::NonZeroResidual);
+    }
+    if let Err(failure) = domain_check::require_positive(ctx.active_domain, argument) {
+        return Some(failure);
+    }
+    let lifted = Expr::pow(base, right.clone());
+    require(after_is(&step.after, argument, &lifted))
+}
+fn odd_root(step: &crate::ast::Step) -> Option<VerifyFailure> {
+    let (RelOp::Eq, left, right) = rel_parts(&step.before)? else {
+        return Some(VerifyFailure::NonZeroResidual);
+    };
+    if let Expr::Pow(base, exponent) = left
+        && let Some(degree) = exact_eval::as_int(exponent).and_then(|value| value.to_i64())
+        && degree >= 3
+        && degree % 2 == 1
+    {
+        let expected = Expr::root(Expr::int(degree), right.clone());
+        return require(after_is(&step.after, base, &expected));
+    }
+    if let Expr::Func(FuncKind::Root, args) = left
+        && let [degree, radicand] = args.as_slice()
+        && let Some(value) = exact_eval::as_int(degree).and_then(|value| value.to_i64())
+        && value >= 3
+        && value % 2 == 1
+    {
+        let expected = Expr::pow(right.clone(), Expr::int(value));
+        return require(after_is(&step.after, radicand, &expected));
+    }
+    Some(VerifyFailure::NonZeroResidual)
+}

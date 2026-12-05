@@ -1,20 +1,27 @@
 //! Independent verification engine using only exact arithmetic.
 mod branch_ineq;
+mod branch_ineq_helpers;
 mod diagnostics;
 mod domain_check;
 mod domain_filter;
+mod domain_filter_sym;
 mod eval;
 mod exact_eval;
+mod exact_eval_reduce;
 mod filter_cert;
 mod ineq_shapes;
 mod ineq_verify;
+mod interval_roots;
 mod interval_scan;
 mod obligations;
+mod param_partition;
 mod param_verify;
 mod rational_eval;
 mod solution;
+mod solution_sym;
 mod sturm;
 mod sym_surd;
+mod sym_surd_check;
 mod system_verify;
 pub use diagnostics::dump_failure;
 pub use obligations::{VerificationContext, verify_step};
