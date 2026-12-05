@@ -23,12 +23,16 @@ if [[ -d crates ]]; then
     fi
   done < <(find crates -name '*.rs' -print0)
 
-  # 2. verify/ trust boundary: no dependence on rules, engine or canonicalization.
+  # 2. verify/ trust boundary: no dependence on rules, engine, parser, poly::factor, or canon (except surd/interval).
   if [[ -d crates/math-core/src/verify ]]; then
     while IFS= read -r -d '' f; do
       if awk '
         /#\[cfg\(test\)\]/ { exit }
-        /crate::(poly::factor|rules|engine|canon::(normalize|eval))/ {
+        /crate::(poly::factor|rules|engine|parser)/ {
+          print FILENAME ":" FNR ": " $0
+          found = 1
+        }
+        /crate::canon/ && !/crate::canon::(surd|interval)/ {
           print FILENAME ":" FNR ": " $0
           found = 1
         }
@@ -39,7 +43,7 @@ if [[ -d crates ]]; then
         echo "ERROR: forbidden import in ${f} (verify/ may only use num, ast, canon::surd, canon::interval, poly::unipoly, poly::multivar)" >&2
         FAIL=1
       fi
-    done < <(find crates/math-core/src/verify -maxdepth 1 -name '*.rs' -print0)
+    done < <(find crates/math-core/src/verify -name '*.rs' -print0)
   fi
 
   # 3. Strict crate dependency boundaries (matches both inline and [dependencies.<name>] tables)

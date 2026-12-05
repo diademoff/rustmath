@@ -1,4 +1,4 @@
-# Architecture (v0.3 — Normative Contract, M1 + M2)
+# Architecture (v0.4 — Normative Contract, M1 + M2 + M3)
 
 ## System Overview
 
@@ -55,7 +55,7 @@ pub fn verify(solution: &Solution) -> Report;
 pub fn verify_step(ctx: &VerificationContext<'_>, step: &Step, step_index: usize) -> StepReport;
 ```
 
-### Identifiers, Topics, Methods & Phases (M1 + M2)
+### Identifiers, Topics, Methods & Phases (M1 + M2 + M3)
 
 ```rust
 /// Deterministic, name-derived variable identifier (UTF-8 sorted, zero global interner state).
@@ -84,6 +84,12 @@ pub enum TopicId {
     ParametricEquations,
     Inequalities,
     LinearSystems,
+    // M3
+    Trigonometry,
+    Limits,
+    Derivatives,
+    Integrals,
+    AreaUnderCurve,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -117,6 +123,21 @@ pub enum MethodId {
     SystemCramer,
     SystemMatrixInverse,
     SystemParametric,
+    // M3
+    TrigStandard,
+    DerivStandard,
+    DerivHigherOrder,
+    LimitDirect,
+    LimitAlgebraic,
+    LimitLHopital,
+    LimitTaylor,
+    IntegralTable,
+    IntegralSubstitution,
+    IntegralByParts,
+    IntegralPartialFractions,
+    IntegralDefinite,
+    IntegralImproper,
+    AreaSplitZeros,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -161,6 +182,17 @@ pub enum PhaseId {
     ComputeDeterminants,
     InvertMatrix,
     BackSubstitute,
+    // M3
+    TrigEvaluate,
+    DifferentiateStep,
+    LimitSubstitute,
+    LimitSimplify,
+    LimitApplyLHopital,
+    LimitExpandSeries,
+    IntegrateStep,
+    IntegrateBackSub,
+    IntegrateEvalBounds,
+    SplitAtZeros,
 }
 ```
 
@@ -173,6 +205,8 @@ pub enum MathConst {
     Pi,
     E,
     I,
+    // M3
+    Infinity, // +infinity; -infinity is Mul([-1, Const(Infinity)])
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -186,6 +220,20 @@ pub enum FuncKind {
     Ln,     // args: [arg]; Log(x, E) canonicalizes to Ln(x)
     Log10,  // args: [arg]; Log(x, 10) canonicalizes to Log10(x)
     Log,    // args: [arg, base] (matches wire protocol log({arg},{base}))
+    // M3 (CoreNodeType::Degree converts to arg * pi / 180 in to_expr)
+    Sin, Cos, Tan, Cot, Sec, Csc,
+    Asin, Acos, Atan, Acot, Asec, Acsc,
+    Sinh, Cosh, Tanh, Coth, Sech, Csch,
+    Asinh, Acosh, Atanh, Acoth, Asech, Acsch,
+    Sign,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[non_exhaustive]
+pub enum LimitDir {
+    Both,
+    Left,
+    Right,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -199,11 +247,12 @@ pub enum RelOp {
     Ge,
 }
 
-/// Canonical algebraic IR for M1+M2.
+/// Canonical algebraic & calculus IR for M1+M2+M3.
 /// Pinned Ord variant rank:
 ///   Int(0) < Rat(1) < Const(2) < Symbol(3) < Pow(4) < Mul(5) < Add(6)
-///   < Func(7) < Rel(8) < System(9) < Opaque(10)
-/// M3-M4 constructs (trig, calculus, matrices, sets, intervals) stay `Opaque(CoreNode)`.
+///   < Func(7) < Rel(8) < System(9) < Deriv(10) < Limit(11) < Integral(12)
+///   < EvalBar(13) < Opaque(14)
+/// M4 constructs (matrices, sets, intervals, series, ODE wrappers) stay `Opaque(CoreNode)`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Expr {
@@ -217,11 +266,18 @@ pub enum Expr {
     Func(FuncKind, Vec<Expr>),
     Rel(RelOp, Box<Expr>, Box<Expr>),
     System(Vec<Expr>), // M2: ordered list of equation Expr::Rel(RelOp::Eq, _, _)
+    // M3
+    Deriv { body: Box<Expr>, var: Option<SymbolId>, order: u8 },
+    Limit { body: Box<Expr>, var: Option<SymbolId>, point: Box<Expr>, dir: LimitDir },
+    Integral { body: Box<Expr>, var: Option<SymbolId>, bounds: Option<(Box<Expr>, Box<Expr>)> },
+    EvalBar { body: Box<Expr>, var: Option<SymbolId>, lower: Box<Expr>, upper: Box<Expr> },
     Opaque(CoreNode),
 }
 // Typed constructors prevent arg-order mistakes:
-// Expr::root(degree, radicand), Expr::ln(arg), Expr::log10(arg),
-// Expr::log(arg, base), Expr::system(equations).
+// Expr::root(degree, radicand), Expr::ln(arg), Expr::log10(arg), Expr::log(arg, base),
+// Expr::system(equations), Expr::deriv(body, var, order), Expr::limit(body, var, point, dir),
+// Expr::integral(body, var, bounds), Expr::eval_bar(body, var, lower, upper),
+// Expr::infinity(), Expr::neg_infinity(), plus predicates is_pos_infinity() / is_neg_infinity().
 ```
 
 ### Options, Domain, Intervals & Parametric Conditions
@@ -234,11 +290,13 @@ pub struct Opts {
     system_vars: Option<Vec<SymbolId>>, // M2: explicit unknowns for parametric systems
     method: Option<MethodId>,
     max_steps: usize,        // default: 128 (per method)
-    allow_complex: bool,     // default: false (M1-M2 real-only; true -> Unsupported::OutOfScope("complex_roots: M4"))
+    allow_complex: bool,     // default: false (M1-M3 real-only; true -> Unsupported::OutOfScope("complex_roots: M4"))
+    area_mode: bool,         // M3: default false; true computes geometric area integral |f(x)| dx
+    deriv_order: Option<u8>, // M3: default None; computes n-th derivative (1..=6) of a plain expression
 }
 // Constructors/setters: Opts::new(), Default::default(), with_target_var(...),
 // with_system_vars(...), with_method(...), with_max_steps(...), with_allow_complex(...),
-// plus read getters.
+// with_area_mode(...), with_deriv_order(...), plus read getters.
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[non_exhaustive]
@@ -352,6 +410,14 @@ pub struct ConditionalBranch {
 }
 // Constructor: ConditionalBranch::new(condition, steps, answer, domain, confidence)
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[non_exhaustive]
+pub enum DivergenceKind {
+    PosInfinity,
+    NegInfinity,
+    DoesNotExist,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Answer {
@@ -368,6 +434,13 @@ pub enum Answer {
         completeness: Completeness,
     },
     Conditional { branches: Vec<ConditionalBranch> },
+    // M3
+    Antiderivative {
+        expr: Expr,         // Principal antiderivative F(x) without + C
+        var: SymbolId,      // Integration variable
+        constant: SymbolId, // Integration constant symbol (default "C", or "C1" on collision)
+    },
+    Diverges { kind: DivergenceKind },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -400,6 +473,12 @@ pub enum Obligation {
     ParametricCaseSplit,                      // Certifies Answer::Conditional partition completeness + every branch
     SystemEquivStep,                          // Certifies row/substitution equivalence on Expr::System
     SystemSubstitution,                       // Certifies Answer::SystemSolution residual == 0 + canonical RREF rank
+    // M3
+    DerivativeCheck,                          // Independent verify::diff proves d/dx(before) == after (Proved)
+    AntiderivativeCheck,                      // Independent verify::diff proves F'(x) == f(x) (Proved) or interval check (Numeric)
+    LimitCheck,                               // Symbolic limit proof (Proved) or directional sequence check (Numeric)
+    DefiniteIntegralCheck,                    // FTC + continuity scan + exact bounds (Proved) or Gauss-Legendre check (Numeric)
+    AreaCheck,                                // Partition at all real zeros on (a,b) + sum of |sub-integrals|
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -471,6 +550,15 @@ pub enum VerifyFailure {
     SystemResidualNonZero { equation_index: usize },
     SystemRankMismatch,
     BudgetExceeded(&'static str),
+    // M3
+    DerivativeMismatch,
+    AntiderivativeMismatch,
+    LimitMismatch,
+    DefiniteIntegralDiscontinuity,
+    DefiniteIntegralMismatch,
+    AreaPartitionIncomplete,
+    NumericCheckFailed,
+    FalseProvedDowngrade,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -498,6 +586,9 @@ pub struct Report {
     pub cross_step_failures: Vec<VerifyFailure>,
 }
 // Report::passed(&self) checks step_reports, branch_reports, and cross_step_failures are all error-free.
+// Report::overall_confidence(&self) -> Option<Confidence>: returns Some(Proved) iff passed() and all steps
+// (top-level + branches) have Some(Proved); Some(Numeric) iff passed() and at least one step has Some(Numeric)
+// with zero failures (explicit fold, never min()/max()); None otherwise.
 ```
 
 ---
