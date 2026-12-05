@@ -8,15 +8,14 @@ use crate::ast::{
 };
 use crate::canon::surd::QuadSurd;
 
-use super::diagnostics::dump_failure;
-use super::domain_check;
-use super::eval;
-use super::rational_eval::univariate;
 use super::solution::{
     check_identity, check_no_solution, coefficient, difference_expr, vieta_totals,
 };
-use super::{calc_verify, domain_filter, ineq_verify, param_verify, sym_surd, system_verify};
-use super::{comb_verify, complex_verify, matrix_verify, root_check};
+use super::{
+    calc_verify, comb_verify, complex_verify, conic_verify, diagnostics::dump_failure,
+    domain_check, domain_filter, eval, func_verify, ineq_verify, matrix_verify, ode_verify,
+    param_verify, rational_eval::univariate, root_check, series_verify, sym_surd, system_verify,
+};
 
 /// Everything an independent decision procedure may rely on.
 #[derive(Debug)]
@@ -50,7 +49,7 @@ pub fn verify_step(ctx: &VerificationContext<'_>, step: &Step, step_index: usize
 }
 #[rustfmt::skip]
 fn self_guarding(obligation: &Obligation) -> bool {
-    matches!(obligation, Obligation::ImplicationStep | Obligation::ApplyInjective { .. } | Obligation::DomainFilter { .. } | Obligation::IntervalSignProof | Obligation::NoSolutionProof | Obligation::DerivativeCheck | Obligation::AntiderivativeCheck | Obligation::LimitCheck | Obligation::DefiniteIntegralCheck | Obligation::AreaCheck)
+    matches!(obligation, Obligation::ImplicationStep | Obligation::ApplyInjective { .. } | Obligation::DomainFilter { .. } | Obligation::IntervalSignProof | Obligation::NoSolutionProof | Obligation::DerivativeCheck | Obligation::AntiderivativeCheck | Obligation::LimitCheck | Obligation::DefiniteIntegralCheck | Obligation::AreaCheck | Obligation::SeriesCheck { .. } | Obligation::ConicCheck | Obligation::FunctionAnalysisCheck | Obligation::OdeCheck { .. })
 }
 fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailure> {
     if step.before.contains_opaque() || step.after.contains_opaque() {
@@ -102,10 +101,14 @@ fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailur
         Obligation::MatrixCheck { kind } => {
             calc_gate(step, matrix_verify::check_matrix(ctx, step, *kind))
         }
-        Obligation::SeriesCheck { .. }
-        | Obligation::ConicCheck
-        | Obligation::FunctionAnalysisCheck
-        | Obligation::OdeCheck { .. } => Some(VerifyFailure::OpaqueNotVerifiable),
+        Obligation::SeriesCheck { kind } => {
+            calc_gate(step, series_verify::check_series(ctx, step, *kind))
+        }
+        Obligation::ConicCheck => calc_gate(step, conic_verify::check_conic(ctx, step)),
+        Obligation::FunctionAnalysisCheck => {
+            calc_gate(step, func_verify::check_func_analysis(ctx, step))
+        }
+        Obligation::OdeCheck { form } => calc_gate(step, ode_verify::check_ode(ctx, step, *form)),
     }
 }
 fn calc_gate(step: &Step, result: Result<Confidence, VerifyFailure>) -> Option<VerifyFailure> {
@@ -140,7 +143,6 @@ fn check_eq_add_sub(step: &Step) -> Option<VerifyFailure> {
         _ => Some(VerifyFailure::NonZeroResidual),
     }
 }
-
 fn check_eq_scale(
     ctx: &VerificationContext<'_>,
     step: &Step,
@@ -166,7 +168,6 @@ fn check_eq_scale(
         _ => Some(VerifyFailure::NonZeroResidual),
     }
 }
-
 fn factor_is_nonzero(ctx: &VerificationContext<'_>, factor: &Expr) -> bool {
     if let Some(value) = eval::constant_value(factor) {
         return !value.is_zero();
@@ -183,7 +184,6 @@ fn factor_is_nonzero(ctx: &VerificationContext<'_>, factor: &Expr) -> bool {
     }
     false
 }
-
 fn check_substitution(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailure> {
     let Some(var) = target_symbol(ctx, ctx.original_problem) else {
         return Some(VerifyFailure::InvalidRoot(step.after.clone()));
@@ -194,7 +194,6 @@ fn check_substitution(ctx: &VerificationContext<'_>, step: &Step) -> Option<Veri
     }
     root_check::check_roots(ctx, &var, &roots)
 }
-
 fn check_root_isolation(ctx: &VerificationContext<'_>, degree: u8) -> Option<VerifyFailure> {
     let Some(var) = target_symbol(ctx, ctx.original_problem) else {
         return Some(VerifyFailure::VietaMismatch);
@@ -221,7 +220,6 @@ fn check_root_isolation(ctx: &VerificationContext<'_>, degree: u8) -> Option<Ver
         _ => Some(VerifyFailure::VietaMismatch),
     }
 }
-
 fn symbolic_root_isolation(
     ctx: &VerificationContext<'_>,
     var: &SymbolId,
