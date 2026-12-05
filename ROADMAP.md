@@ -28,11 +28,13 @@ RustMath is delivered in five strictly gated milestones. A milestone closes only
 
 ## Milestone 3 — Calculus (`v0.3.0`)
 - Limits (Taylor series, L'Hopital, equivalent infinitesimals), symbolic differentiation, indefinite/definite/improper integrals, area under curves.
+- Developer QA utility `tools/seedgen`: deterministic seed-indexed difficulty ladder over `0..=i32::MAX` (power-of-10 tiers `T0..T6` covering M1–M3, `T8` stress compositions, plus log-uniform `--random`, `--range --only-interesting`, and live RU/EN step inspection via `math-core` + `math-steps`).
 - Criteria: 100% steps either symbolically proved or explicitly tagged `Confidence::Numeric`; 10,000 randomized integrand numerical checks with zero false "proved" labels.
 
 ## Milestone 4 — Advanced Topics & ODEs (`v0.4.0`)
 - Series, finite sums, convergence tests, radius of convergence, matrices/vectors, complex numbers, combinatorics, conic sections, function properties & graph sampling.
 - ODEs: 1st-order (separable, linear, Bernoulli, homogeneous, exact), 2nd-order linear constant-coefficient (homogeneous + polynomial/exp/trig RHS), initial value problems (Cauchy), singular/excluded solutions — all verified by symbolic substitution.
+- Extend `tools/seedgen` with Tier `T7` (`100_000_000..=999_999_999`) covering all M4 topics while keeping all earlier seeds `0..=99_999_999` strictly immutable.
 - Criteria: 100% topic coverage; >= 10,000 fuzz cases per topic with zero panics.
 
 ## Milestone 5 — Content & Release Quality (`v1.0.0`)
@@ -40,4 +42,4 @@ RustMath is delivered in five strictly gated milestones. A milestone closes only
 - Precedence-aware human-readable expression rendering in `math-core` / `math-steps` (proper parenthesization of additive factors inside products such as `(x - 3)(x - 2)` and canonical subtraction formatting instead of `+ -`).
 - Explanation catalog expanded from 1,090 to 3,020+ RU+EN keys with strict `ARGn` arity checks and original phrasing.
 - "Why?" theory cards for every rule.
-- Automated `tools/screen` metric thresholds in CI, >= 5,000-problem corpus at >= 98% oracle agreement, on-device performance budgets verified.
+- Interactive didactic QA and bug-hunting sweep using `tools/seedgen` (`--random`, `--sweep`, `--only-interesting`, `--all-methods`) alongside automated `tools/screen` metric thresholds in CI, >= 5,000-problem corpus at >= 98% oracle agreement, on-device performance budgets verified.
