@@ -35,6 +35,9 @@ const BUILTIN_SOURCES: &[&str] = &[
     include_str!("../../rules/inequalities/ineq_param_case_split.yaml"),
     include_str!("../../rules/inequalities/ineq_poly_sign_chart.yaml"),
     include_str!("../../rules/inequalities/ineq_rational_sign_chart.yaml"),
+    include_str!("../../rules/systems/system_cramer.yaml"), include_str!("../../rules/systems/system_elimination.yaml"),
+    include_str!("../../rules/systems/system_gaussian_rref.yaml"), include_str!("../../rules/systems/system_matrix_inverse.yaml"),
+    include_str!("../../rules/systems/system_substitution.yaml"),
 ];
 
 /// Deterministic ordered collection of compiled rules.

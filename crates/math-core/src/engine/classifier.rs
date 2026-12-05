@@ -4,9 +4,9 @@ use crate::ast::{Expr, Opts, RelOp, SymbolId, Unsupported};
 use crate::poly::multivar::MultiPoly;
 
 use super::classify_helpers::{
-    contains_abs, contains_exp, contains_log, contains_powers_logs, contains_radical,
-    expression_degree, inequality_degree, inequality_is_rational, inequality_residual, is_rational,
-    is_rational_equation, transcendental_kind,
+    classify_system, contains_abs, contains_exp, contains_log, contains_powers_logs,
+    contains_radical, expression_degree, inequality_degree, inequality_is_rational,
+    inequality_residual, is_rational, is_rational_equation, transcendental_kind,
 };
 use super::poly_extract::{self, degree_of};
 
@@ -51,6 +51,8 @@ pub(crate) enum ProblemKind {
     RationalExpr { var: SymbolId },
     /// Simplify roots, logarithms, exponentials or absolute values.
     PowersLogsExpr,
+    /// Solve a numeric linear system in the given unknowns.
+    LinearSystem { vars: Vec<SymbolId> },
 }
 
 /// A classified problem together with its resolved target.
@@ -59,6 +61,7 @@ pub(crate) struct Classification {
     pub(crate) problem: Expr,
     pub(crate) kind: ProblemKind,
     pub(crate) target: Option<SymbolId>,
+    pub(crate) target_vars: Vec<SymbolId>,
 }
 
 /// Rejects unsupported inputs and infers the problem family.
@@ -74,6 +77,9 @@ pub(crate) fn classify(input: &Expr, opts: &Opts) -> Result<Classification, Unsu
     }
     if opts.allow_complex() {
         return Err(Unsupported::OutOfScope("complex_roots: M4"));
+    }
+    if matches!(input, Expr::System(_)) {
+        return classify_system(input, opts);
     }
     check_relation(input)?;
     let symbols = input.free_symbols();
@@ -129,6 +135,7 @@ fn classify_equation_input(
         0 => Ok(Classification {
             problem: input.clone(),
             kind: ProblemKind::LinearEq { var: None },
+            target_vars: Vec::new(),
             target: None,
         }),
         1 => {
@@ -136,6 +143,7 @@ fn classify_equation_input(
                 return Ok(Classification {
                     problem: input.clone(),
                     kind: ProblemKind::Arithmetic,
+                    target_vars: Vec::new(),
                     target: None,
                 });
             };
@@ -173,6 +181,7 @@ fn classify_inequality_input(
         return Ok(Classification {
             problem: input.clone(),
             kind: ProblemKind::AbsIneq { var: var.clone() },
+            target_vars: vec![var.clone()],
             target: Some(var),
         });
     }
@@ -180,6 +189,7 @@ fn classify_inequality_input(
         return Ok(Classification {
             problem: input.clone(),
             kind: ProblemKind::TranscendentalIneq { var: var.clone() },
+            target_vars: vec![var.clone()],
             target: Some(var),
         });
     }
@@ -190,6 +200,7 @@ fn classify_inequality_input(
         return Ok(Classification {
             problem: input.clone(),
             kind: ProblemKind::RationalIneq { var: var.clone() },
+            target_vars: vec![var.clone()],
             target: Some(var),
         });
     }
@@ -204,6 +215,7 @@ fn classify_inequality_input(
     Ok(Classification {
         problem: input.clone(),
         kind,
+        target_vars: vec![var.clone()],
         target: Some(var),
     })
 }
@@ -227,6 +239,7 @@ fn classify_parametric_equation(
         kind: ProblemKind::ParametricEq {
             var: target.clone(),
         },
+        target_vars: vec![target.clone()],
         target: Some(target.clone()),
     })
 }
@@ -264,6 +277,7 @@ fn classify_parametric_inequality(
         kind: ProblemKind::ParametricIneq {
             var: target.clone(),
         },
+        target_vars: vec![target.clone()],
         target: Some(target.clone()),
     })
 }
@@ -284,6 +298,7 @@ fn classify_equation(
         return Ok(Classification {
             problem: input.clone(),
             kind: ProblemKind::LinearEq { var: None },
+            target_vars: Vec::new(),
             target: None,
         });
     };
@@ -291,6 +306,7 @@ fn classify_equation(
         return Ok(Classification {
             problem: input.clone(),
             kind,
+            target_vars: vec![var.clone()],
             target: Some(var),
         });
     }
@@ -298,6 +314,7 @@ fn classify_equation(
         return Ok(Classification {
             problem: input.clone(),
             kind: ProblemKind::RadicalEq { var: var.clone() },
+            target_vars: vec![var.clone()],
             target: Some(var),
         });
     }
@@ -305,6 +322,7 @@ fn classify_equation(
         return Ok(Classification {
             problem: input.clone(),
             kind: ProblemKind::RationalEq { var: var.clone() },
+            target_vars: vec![var.clone()],
             target: Some(var),
         });
     }
@@ -322,6 +340,7 @@ fn classify_equation(
     Ok(Classification {
         problem: input.clone(),
         kind,
+        target_vars: vec![var.clone()],
         target: Some(var),
     })
 }
@@ -338,6 +357,7 @@ fn classify_expression(
         return Ok(Classification {
             problem: input.clone(),
             kind: ProblemKind::PowersLogsExpr,
+            target_vars: present.iter().cloned().collect(),
             target: present,
         });
     }
@@ -345,6 +365,7 @@ fn classify_expression(
         return Ok(Classification {
             problem: input.clone(),
             kind: ProblemKind::Arithmetic,
+            target_vars: Vec::new(),
             target: None,
         });
     };
@@ -352,6 +373,7 @@ fn classify_expression(
         return Ok(Classification {
             problem: input.clone(),
             kind: ProblemKind::RationalExpr { var: var.clone() },
+            target_vars: vec![var.clone()],
             target: Some(var),
         });
     }
@@ -363,6 +385,7 @@ fn classify_expression(
     Ok(Classification {
         problem: input.clone(),
         kind,
+        target_vars: vec![var.clone()],
         target: Some(var),
     })
 }

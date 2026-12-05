@@ -120,6 +120,7 @@ impl State<'_> {
                     &self.current,
                     &self.classification.problem,
                     self.classification.target.as_ref(),
+                    &self.classification.target_vars,
                 )
                 .map_err(RunError::Unsupported)?;
                 let Some(outcome) = outcome else {
@@ -205,6 +206,7 @@ impl State<'_> {
             &self.current,
             &self.classification.problem,
             self.classification.target.as_ref(),
+            &self.classification.target_vars,
         )
         .map_err(RunError::Unsupported)?;
         let Some(outcome) = outcome else {
@@ -249,7 +251,7 @@ impl State<'_> {
             let context = VerificationContext {
                 original_problem: &self.classification.problem,
                 target_var: self.classification.target.as_ref(),
-                target_vars: self.classification.target.as_slice(),
+                target_vars: &self.classification.target_vars,
                 active_domain: &next_domain,
                 answer: answer.as_ref(),
             };

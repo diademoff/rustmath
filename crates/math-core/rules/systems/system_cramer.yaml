@@ -1,0 +1,27 @@
+id: system_cramer
+version: 1
+topic: linear_systems
+phase: compute_determinants
+methods: [system_cramer]
+priority: 100
+# Exact 2x2 and 3x3 determinants with every column replaced in turn.
+kernel: system_cramer
+require: []
+domain_add: []
+obligation:
+  kind: system_equiv_step
+explain_key: system_cramer
+explain_args: []
+tests:
+  positive:
+    - input: "{system({=({x+y},{3})},{=({x-y},{1})})}"
+      expected_after: "{system({=({x},{2})},{=({y},{1})})}"
+    - input: "{system({=({x+y+z},{6})},{=({x-y},{0})},{=({y-z},{0})})}"
+      expected_after: "{system({=({x},{2})},{=({y},{2})},{=({z},{2})})}"
+  negative:
+    - input: "{system({=({x+y},{2})},{=({2x+2y},{4})})}"
+      reason: "Cramer's rule needs a nonzero determinant"
+  domain_boundary:
+    - input: "{system({=({2x+3y},{12})},{=({x-y},{1})})}"
+      expected_applicable: true
+      reason: "rational determinants are exact"

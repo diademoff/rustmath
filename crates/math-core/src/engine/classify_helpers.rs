@@ -162,3 +162,87 @@ pub(crate) fn contains_powers_logs(expr: &Expr) -> bool {
         Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => false,
     }
 }
+
+pub(crate) fn classify_system(
+    input: &Expr,
+    opts: &crate::ast::Opts,
+) -> Result<super::classifier::Classification, Unsupported> {
+    let Expr::System(equations) = input else {
+        return Err(Unsupported::OutOfScope("invalid_system"));
+    };
+    if equations.len() < 2
+        || !equations
+            .iter()
+            .all(|equation| matches!(equation, Expr::Rel(crate::ast::RelOp::Eq, _, _)))
+    {
+        return Err(Unsupported::OutOfScope("invalid_system"));
+    }
+    let symbols = input.free_symbols();
+    let (unknowns, params) = match opts.system_vars() {
+        Some(vars) => {
+            let mut unknowns = vars.to_vec();
+            unknowns.sort();
+            unknowns.dedup();
+            if unknowns.iter().any(|var| !symbols.contains(var)) {
+                return Err(Unsupported::OutOfScope("invalid_system"));
+            }
+            let params = symbols
+                .iter()
+                .filter(|symbol| !unknowns.contains(symbol))
+                .cloned()
+                .collect::<Vec<_>>();
+            (unknowns, params)
+        }
+        None if symbols.len() <= equations.len() => {
+            (symbols.iter().cloned().collect::<Vec<_>>(), Vec::new())
+        }
+        None => {
+            return Err(Unsupported::NeedsAssumption {
+                reason: "parametric_system_specify_unknowns",
+                symbols: symbols.into_iter().collect(),
+            });
+        }
+    };
+    if equations.len() > 3 || unknowns.len() > 3 || unknowns.is_empty() {
+        return Err(Unsupported::OutOfScope("systems_over_3x3: M4"));
+    }
+    if !equations
+        .iter()
+        .all(|equation| linear_in_unknowns(equation, &unknowns))
+    {
+        return Err(Unsupported::OutOfScope("nonlinear_systems: M4"));
+    }
+    match params.len() {
+        0 => Ok(super::classifier::Classification {
+            problem: input.clone(),
+            kind: ProblemKind::LinearSystem {
+                vars: unknowns.clone(),
+            },
+            target: None,
+            target_vars: unknowns,
+        }),
+        1 => Err(Unsupported::OutOfScope("parametric_systems_pending_m2_13b")),
+        _ => Err(Unsupported::OutOfScope("multi_param_system")),
+    }
+}
+
+fn linear_in_unknowns(equation: &Expr, unknowns: &[SymbolId]) -> bool {
+    let Some(residual) = poly_extract::equation_residual(equation) else {
+        return false;
+    };
+    let Ok(Some(poly)) = crate::poly::multivar::MultiPoly::from_expr(&residual) else {
+        return false;
+    };
+    poly.terms().keys().all(|monomial| {
+        let mut seen = 0_usize;
+        for (var, exponent) in monomial {
+            if unknowns.contains(var) {
+                if *exponent != 1 {
+                    return false;
+                }
+                seen += 1;
+            }
+        }
+        seen <= 1
+    })
+}

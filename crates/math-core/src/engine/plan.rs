@@ -9,6 +9,7 @@ use crate::rules::{CompiledRule, ObligationKind, Pattern};
 
 use super::classifier::{Classification, ProblemKind};
 use super::poly_extract::{self, coefficient, num_error, rat_expr};
+use super::systems;
 
 /// Returns the candidate methods for one classification, in priority order.
 ///
@@ -38,6 +39,19 @@ pub(crate) fn candidate_methods(
         }
         ProblemKind::HigherPolyEq { .. } => Ok(vec![MethodId::HigherPolyRationalRoots]),
         ProblemKind::RationalEq { .. } => Ok(vec![MethodId::RationalEqStandard]),
+        ProblemKind::LinearSystem { vars } => {
+            if systems::nonsingular(&classification.problem, vars)? {
+                Ok(vec![
+                    MethodId::SystemGaussian,
+                    MethodId::SystemSubstitution,
+                    MethodId::SystemElimination,
+                    MethodId::SystemCramer,
+                    MethodId::SystemMatrixInverse,
+                ])
+            } else {
+                Ok(vec![MethodId::SystemGaussian])
+            }
+        }
         ProblemKind::RadicalEq { .. } => Ok(vec![MethodId::RadicalEqIsolateSquare]),
         ProblemKind::ExponentialEq { .. } => Ok(vec![MethodId::ExponentialEqStandard]),
         ProblemKind::LogarithmicEq { .. } => Ok(vec![MethodId::LogarithmicEqStandard]),
@@ -113,6 +127,9 @@ fn m2_phases(method: MethodId) -> &'static [PhaseId] {
     if let Some(phases) = inequality_phases(method) {
         return phases;
     }
+    if let Some(phases) = system_phases(method) {
+        return phases;
+    }
     match method {
         MethodId::PolyStandard => &[
             PhaseId::NormalizeExpr,
@@ -164,6 +181,28 @@ fn m2_phases(method: MethodId) -> &'static [PhaseId] {
         // Remaining M2 methods are classified and planned in later M2 tasks.
         _ => &[],
     }
+}
+
+fn system_phases(method: MethodId) -> Option<&'static [PhaseId]> {
+    Some(match method {
+        MethodId::SystemGaussian | MethodId::SystemSubstitution | MethodId::SystemElimination => &[
+            PhaseId::NormalizeSides,
+            PhaseId::EliminateVariable,
+            PhaseId::BackSubstitute,
+            PhaseId::VerifyAnswer,
+        ],
+        MethodId::SystemCramer => &[
+            PhaseId::NormalizeSides,
+            PhaseId::ComputeDeterminants,
+            PhaseId::VerifyAnswer,
+        ],
+        MethodId::SystemMatrixInverse => &[
+            PhaseId::NormalizeSides,
+            PhaseId::InvertMatrix,
+            PhaseId::VerifyAnswer,
+        ],
+        _ => return None,
+    })
 }
 
 fn inequality_phases(method: MethodId) -> Option<&'static [PhaseId]> {

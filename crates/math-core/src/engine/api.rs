@@ -22,11 +22,7 @@ pub fn solve(input: &Expr, opts: &Opts) -> Result<Solution, Unsupported> {
     let registry = RuleRegistry::builtin_ref()
         .map_err(|_| Unsupported::OutOfScope("invalid_builtin_rules"))?;
     let methods = plan::candidate_methods(&classification, opts)?;
-    let target_vars = classification
-        .target
-        .iter()
-        .cloned()
-        .collect::<Vec<SymbolId>>();
+    let target_vars = classification.target_vars.clone();
     let mut runs = Vec::new();
     let mut last_verification = None;
     let mut last_limit = None;

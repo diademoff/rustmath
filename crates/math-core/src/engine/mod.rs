@@ -12,12 +12,15 @@ mod ineq_trans;
 mod inequality;
 mod kernels;
 mod log_eq;
+mod m1_kernels;
 mod parametric;
 mod plan;
 mod poly_extract;
 mod radical_eq;
 mod rational_eq;
 mod runner;
+mod systems;
+mod systems_methods;
 mod transcendental_eq;
 
 pub use api::solve;
