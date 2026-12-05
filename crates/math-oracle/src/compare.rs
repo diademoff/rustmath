@@ -1,10 +1,11 @@
-//! Corpus decoding, wire encoding and report comparison.
+//! Corpus decoding, case solving and report comparison.
 
-use math_core::ast::{Answer, Expr, FuncKind, MathConst, Opts};
+use math_core::ast::{Confidence, Expr, Opts, SymbolId};
 use math_core::{parse_protocol, solve, to_expr, verify};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
+use crate::encode;
 use crate::{CaseDisagreement, OracleError, OracleSummary};
 
 /// One curated corpus entry.
@@ -16,9 +17,15 @@ pub struct CorpusCase {
     pub topic: String,
     /// Keyboard-protocol input.
     pub input: String,
+    /// Optional explicit target variable.
+    #[serde(default)]
+    pub target_var: Option<String>,
+    /// Optional explicit system unknowns.
+    #[serde(default)]
+    pub system_vars: Option<Vec<String>>,
 }
 
-/// Curated M1 corpus file.
+/// Curated corpus file.
 #[derive(Clone, Debug, Deserialize)]
 pub struct Corpus {
     /// All cases to run.
@@ -33,6 +40,17 @@ pub(crate) fn build_request(corpus: &Corpus) -> Result<Value, OracleError> {
     Ok(json!({ "cases": cases }))
 }
 
+fn options(case: &CorpusCase) -> Opts {
+    let mut opts = Opts::new();
+    if let Some(name) = &case.target_var {
+        opts = opts.with_target_var(SymbolId::new(name));
+    }
+    if let Some(names) = &case.system_vars {
+        opts = opts.with_system_vars(names.iter().map(SymbolId::new).collect());
+    }
+    opts
+}
+
 fn solve_case(case: &CorpusCase) -> Result<Value, OracleError> {
     let node = parse_protocol(&case.input).map_err(|error| OracleError::CaseParse {
         case: case.id.clone(),
@@ -42,102 +60,56 @@ fn solve_case(case: &CorpusCase) -> Result<Value, OracleError> {
         case: case.id.clone(),
         message: error.to_string(),
     })?;
-    let solution = solve(&problem, &Opts::new()).map_err(|error| OracleError::CaseSolve {
+    let solution = solve(&problem, &options(case)).map_err(|error| OracleError::CaseSolve {
         case: case.id.clone(),
         message: format!("{error:?}"),
     })?;
-    if !verify(&solution).passed() {
+    if solution.confidence != Confidence::Proved || !verify(&solution).passed() {
         return Err(OracleError::Verification {
             case: case.id.clone(),
         });
     }
     let mut payload = json!({
         "id": case.id,
-        "problem": wire(&solution.problem)?,
-        "answer": wire_answer(&solution.answer)?,
+        "problem": encode::wire(&solution.problem)?,
+        "answer": encode::wire_answer(&solution.answer)?,
     });
-    if matches!(solution.problem, Expr::Rel(..)) {
-        payload["var"] = json!(target_variable(&solution.problem));
+    // A relation solves for one variable; a system solves for a sorted set.
+    match &solution.problem {
+        Expr::Rel(..) => payload["var"] = json!(relation_var(case, &solution.problem)),
+        Expr::System(_) => payload["vars"] = json!(system_targets(case, &solution.problem)),
+        _ => {}
     }
     Ok(payload)
 }
 
-fn target_variable(problem: &Expr) -> String {
+fn relation_var(case: &CorpusCase, problem: &Expr) -> String {
+    case.target_var
+        .clone()
+        .unwrap_or_else(|| first_symbol(problem))
+}
+
+fn system_targets(case: &CorpusCase, problem: &Expr) -> Vec<String> {
+    match &case.system_vars {
+        Some(names) => {
+            let mut names = names.clone();
+            names.sort();
+            names
+        }
+        None => problem
+            .free_symbols()
+            .iter()
+            .map(|symbol| symbol.as_str().to_owned())
+            .collect(),
+    }
+}
+
+fn first_symbol(problem: &Expr) -> String {
     problem
         .free_symbols()
         .iter()
         .next()
         .map_or_else(|| "x".to_owned(), |symbol| symbol.as_str().to_owned())
-}
-
-fn wire(expr: &Expr) -> Result<Value, OracleError> {
-    Ok(match expr {
-        Expr::Int(value) => json!({ "int": value.to_string() }),
-        Expr::Rat(value) => json!({
-            "rat": { "num": value.numer().to_string(), "den": value.denom().to_string() }
-        }),
-        Expr::Const(kind) => json!({ "const": const_name(*kind) }),
-        Expr::Symbol(name) => json!({ "symbol": name.as_str() }),
-        Expr::Pow(base, exponent) => {
-            json!({ "pow": { "base": wire(base)?, "exp": wire(exponent)? } })
-        }
-        Expr::Mul(items) => json!({ "mul": wire_all(items)? }),
-        Expr::Add(items) => json!({ "add": wire_all(items)? }),
-        Expr::Func(kind, args) => json!({
-            "func": { "kind": func_name(*kind), "args": wire_all(args)? }
-        }),
-        Expr::Rel(op, left, right) => json!({
-            "rel": { "op": op.as_str(), "left": wire(left)?, "right": wire(right)? }
-        }),
-        Expr::Opaque(_) => {
-            return Err(OracleError::Encode(
-                "opaque node is out of scope".to_owned(),
-            ));
-        }
-        _ => return Err(OracleError::Encode("unknown expression variant".to_owned())),
-    })
-}
-
-fn wire_all(items: &[Expr]) -> Result<Vec<Value>, OracleError> {
-    items.iter().map(wire).collect()
-}
-
-fn wire_answer(answer: &Answer) -> Result<Value, OracleError> {
-    Ok(match answer {
-        Answer::Expr(expr) => json!({ "kind": "expr", "expr": wire(expr)? }),
-        Answer::RootSet { roots, .. } => {
-            let encoded = roots
-                .iter()
-                .map(|root| {
-                    Ok(json!({
-                        "expr": wire(&root.expr)?,
-                        "multiplicity": root.multiplicity,
-                    }))
-                })
-                .collect::<Result<Vec<Value>, OracleError>>()?;
-            json!({ "kind": "roots", "roots": encoded })
-        }
-        Answer::NoSolution { .. } => json!({ "kind": "no_solution" }),
-        Answer::Identity(_) => json!({ "kind": "identity" }),
-        _ => return Err(OracleError::Encode("unknown answer variant".to_owned())),
-    })
-}
-
-fn const_name(kind: MathConst) -> &'static str {
-    match kind {
-        MathConst::Pi => "pi",
-        MathConst::E => "e",
-        MathConst::I => "i",
-        _ => "unknown",
-    }
-}
-
-fn func_name(kind: FuncKind) -> &'static str {
-    match kind {
-        FuncKind::Sqrt => "sqrt",
-        FuncKind::Abs => "abs",
-        _ => "unknown",
-    }
 }
 
 pub(crate) fn summarize_response(response: &Value) -> Result<OracleSummary, OracleError> {

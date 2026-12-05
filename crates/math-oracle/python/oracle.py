@@ -1,4 +1,4 @@
-"""Offline SymPy 1.14.0 differential oracle for the M1 corpus.
+"""Offline SymPy 1.14.0 differential oracle for the M1 and M2 corpora.
 
 Reads one batch JSON request from stdin and writes one JSON report to stdout.
 The Rust bridge sends both the problem and its Rust answer as small expression
@@ -15,6 +15,25 @@ from typing import Any
 import sympy as sp
 
 _CONSTANTS = {"pi": sp.pi, "e": sp.E, "i": sp.I}
+_SYMBOLS: dict[str, sp.Symbol] = {}
+_RELATIONS = {
+    "=": sp.Eq,
+    "!=": sp.Ne,
+    "<": sp.Lt,
+    "<=": sp.Le,
+    ">": sp.Gt,
+    ">=": sp.Ge,
+}
+
+
+class OracleError(Exception):
+    """A single case could not be compared."""
+
+
+def _symbol(name: str) -> sp.Symbol:
+    if name not in _SYMBOLS:
+        _SYMBOLS[name] = sp.Symbol(name, real=True)
+    return _SYMBOLS[name]
 
 
 def _to_sympy(node: dict[str, Any]) -> sp.Expr:
@@ -25,7 +44,7 @@ def _to_sympy(node: dict[str, Any]) -> sp.Expr:
     if "const" in node:
         return _CONSTANTS[node["const"]]
     if "symbol" in node:
-        return sp.Symbol(node["symbol"])
+        return _symbol(node["symbol"])
     if "pow" in node:
         return _to_sympy(node["pow"]["base"]) ** _to_sympy(node["pow"]["exp"])
     if "mul" in node:
@@ -33,106 +52,423 @@ def _to_sympy(node: dict[str, Any]) -> sp.Expr:
     if "add" in node:
         return sp.Add(*[_to_sympy(item) for item in node["add"]])
     if "func" in node:
-        kind = node["func"]["kind"]
-        args = [_to_sympy(item) for item in node["func"]["args"]]
-        if kind == "sqrt":
-            return sp.sqrt(args[0])
-        if kind == "abs":
-            return sp.Abs(args[0])
+        return _function(node["func"])
     if "rel" in node:
-        left = _to_sympy(node["rel"]["left"])
-        right = _to_sympy(node["rel"]["right"])
-        return sp.Eq(left, right)
+        relation = node["rel"]
+        return _RELATIONS[relation["op"]](
+            _to_sympy(relation["left"]), _to_sympy(relation["right"])
+        )
+    if "system" in node:
+        return sp.Tuple(*[_to_sympy(item) for item in node["system"]])
     raise ValueError(f"unsupported expression node: {node!r}")
 
 
-def _simplifies_to_zero(expr: sp.Expr) -> bool:
-    return sp.simplify(expr) == 0
+def _function(func: dict[str, Any]) -> sp.Expr:
+    kind = func["kind"]
+    args = [_to_sympy(item) for item in func["args"]]
+    if kind == "sqrt":
+        return sp.sqrt(args[0])
+    if kind == "abs":
+        return sp.Abs(args[0])
+    if kind == "root":
+        return sp.real_root(args[1], args[0])
+    if kind == "ln":
+        return sp.log(args[0])
+    if kind == "log10":
+        return sp.log(args[0], 10)
+    if kind == "log":
+        return sp.log(args[0], args[1])
+    raise ValueError(f"unsupported function kind: {kind!r}")
 
 
-def _equal_roots(expected: sp.Expr, actual: sp.Expr) -> bool:
-    return _simplifies_to_zero(expected - actual)
+def _equal(left: sp.Expr, right: sp.Expr) -> bool:
+    if left == right:
+        return True
+    difference = left - right
+    if sp.simplify(difference) == 0:
+        return True
+    # `equals` returns a tri-state; only an explicit True counts as agreement.
+    return _is_true(left.equals(right))
 
 
-def _finite_equal(expected: sp.FiniteSet, actual: sp.FiniteSet) -> bool:
-    unmatched = list(actual)
-    for root in expected:
-        found = next(
-            (item for item in unmatched if _equal_roots(root, item)),
-            None,
-        )
-        if found is None:
-            return False
-        unmatched.remove(found)
-    return not unmatched
+def _real_roots(expr: sp.Expr, variable: sp.Symbol) -> dict[sp.Expr, int] | None:
+    try:
+        polynomial = sp.Poly(expr, variable)
+        roots = sp.roots(polynomial)
+    except (sp.PolynomialError, NotImplementedError):
+        return None
+    if sum(roots.values()) != polynomial.degree() or len(roots) == 0:
+        return None
+    real = {root: mult for root, mult in roots.items() if _is_true(root.is_real)}
+    if len(real) != len(roots):
+        # Complex roots are outside the real answer set.
+        return real
+    return real
 
 
-def _multiset_equal(
-    expected: dict[sp.Expr, int], actual: list[tuple[sp.Expr, int]]
-) -> bool:
+def _multiset_equal(expected: dict[sp.Expr, int], actual: list[tuple[sp.Expr, int]]) -> bool:
     unmatched = list(actual)
     for root, multiplicity in expected.items():
         index = next(
-            (
-                position
-                for position, (item, _) in enumerate(unmatched)
-                if _equal_roots(root, item)
-            ),
+            (i for i, (item, _) in enumerate(unmatched) if _equal(root, item)),
             None,
         )
-        if index is None:
-            return False
-        if unmatched[index][1] != multiplicity:
+        if index is None or unmatched[index][1] != multiplicity:
             return False
         unmatched.pop(index)
     return not unmatched
 
 
-def _compare_expression(case: dict[str, Any]) -> tuple[bool, str]:
-    problem = _to_sympy(case["problem"])
-    rust = _to_sympy(case["answer"]["expr"])
-    expected = sp.simplify(problem)
-    if _simplifies_to_zero(rust - expected):
-        return True, "simplify(rust - sympy) == 0"
-    return False, f"rust={rust}, sympy={expected}"
-
-
-def _compare_equation(case: dict[str, Any]) -> tuple[bool, str]:
-    problem = _to_sympy(case["problem"])
-    variable = sp.Symbol(case["var"])
-    expected = sp.solveset(problem, variable, domain=sp.S.Reals)
-    answer = case["answer"]
-    kind = answer["kind"]
-    if kind == "no_solution":
-        return (expected is sp.S.EmptySet, f"rust=NoSolution, sympy={expected}")
-    if kind == "identity":
-        return (expected == sp.S.Reals, f"rust=Identity, sympy={expected}")
-    if kind != "roots":
-        return False, f"unknown answer kind: {kind!r}"
-    actual = [
-        (_to_sympy(root["expr"]), int(root["multiplicity"]))
-        for root in answer["roots"]
-    ]
+def _finite_equal(expected: sp.Set, actual: list[sp.Expr]) -> bool:
     if not isinstance(expected, sp.FiniteSet):
-        return False, f"rust={actual}, sympy={expected}"
-    polynomial = sp.Poly(problem.lhs - problem.rhs, variable)
-    multiplicities = sp.roots(polynomial)
-    if multiplicities:
-        agree = _multiset_equal(multiplicities, actual)
-        detail = f"sympy roots={multiplicities}, rust roots={actual}"
-    else:
-        agree = _finite_equal(expected, sp.FiniteSet(*[root for root, _ in actual]))
-        detail = f"sympy roots={expected}, rust roots={actual}"
-    return agree, detail
+        return False
+    unmatched = list(actual)
+    for root in expected:
+        index = next((i for i, item in enumerate(unmatched) if _equal(root, item)), None)
+        if index is None:
+            return False
+        unmatched.pop(index)
+    return not unmatched
+
+
+def _other_symbols(expr: sp.Expr, variable: sp.Symbol) -> set[sp.Symbol]:
+    return {symbol for symbol in expr.free_symbols if symbol != variable}
+
+
+def _is_true(value: Any) -> bool:
+    return value is True or value is sp.true
+
+
+def _relation_expr(relation: Any) -> sp.Expr:
+    if relation is sp.true or relation is sp.false:
+        return sp.Integer(0)
+    return relation.lhs - relation.rhs
+
+
+def _relation_domain(relation: Any, variable: sp.Symbol) -> sp.Set:
+    if relation is sp.true or relation is sp.false:
+        return sp.S.Reals
+    return _domain_set(relation.lhs - relation.rhs, variable)
+
+
+def _domain_set(expr: sp.Expr, variable: sp.Symbol) -> sp.Set:
+    result: sp.Set = sp.S.Reals
+    for sub in sp.preorder_traversal(expr):
+        if isinstance(sub, sp.log):
+            argument = sub.args[0]
+            if variable in argument.free_symbols:
+                result = sp.Intersection(result, _real_solution_set(sp.Gt(argument, 0), variable))
+            if len(sub.args) > 1:
+                base = sub.args[1]
+                result = sp.Intersection(result, _real_solution_set(sp.Gt(base, 0), variable))
+                result = sp.Intersection(result, sp.Complement(sp.S.Reals, {1}))
+        if isinstance(sub, sp.Pow) and sub.exp.is_Rational and sub.exp.q % 2 == 0:
+            base = sub.base
+            if variable in base.free_symbols:
+                result = sp.Intersection(result, _real_solution_set(sp.Ge(base, 0), variable))
+    _numerator, denominator = sp.fraction(sp.together(expr))
+    if variable in denominator.free_symbols:
+        zeros = sp.solveset(sp.Eq(denominator, 0), variable, domain=sp.S.Reals)
+        result = sp.Complement(result, zeros)
+    return result
+
+
+def _wire_domain(node: dict[str, Any], variable: sp.Symbol) -> sp.Set:
+    result: sp.Set = sp.S.Reals
+    if "pow" in node:
+        base_node = node["pow"]["base"]
+        exponent_node = node["pow"]["exp"]
+        base = _to_sympy(base_node)
+        exponent = _to_sympy(exponent_node)
+        if exponent.is_negative and variable in base.free_symbols:
+            zeros = sp.solveset(sp.Eq(base, 0), variable, domain=sp.S.Reals)
+            result = sp.Complement(result, zeros)
+        if exponent.is_Rational and exponent.q % 2 == 0 and variable in base.free_symbols:
+            result = sp.Intersection(result, _real_solution_set(sp.Ge(base, 0), variable))
+        result = sp.Intersection(result, _wire_domain(base_node, variable))
+        result = sp.Intersection(result, _wire_domain(exponent_node, variable))
+    elif "mul" in node:
+        for item in node["mul"]:
+            result = sp.Intersection(result, _wire_domain(item, variable))
+    elif "add" in node:
+        for item in node["add"]:
+            result = sp.Intersection(result, _wire_domain(item, variable))
+    elif "func" in node:
+        kind = node["func"]["kind"]
+        args = node["func"]["args"]
+        if kind in {"ln", "log10", "log"}:
+            argument = _to_sympy(args[0])
+            if variable in argument.free_symbols:
+                result = sp.Intersection(result, _real_solution_set(sp.Gt(argument, 0), variable))
+            if kind == "log" and len(args) > 1:
+                base = _to_sympy(args[1])
+                if variable in base.free_symbols:
+                    result = sp.Intersection(result, _real_solution_set(sp.Gt(base, 0), variable))
+                    result = sp.Intersection(result, sp.Complement(sp.S.Reals, {1}))
+        if kind == "sqrt":
+            radicand = _to_sympy(args[0])
+            if variable in radicand.free_symbols:
+                result = sp.Intersection(result, _real_solution_set(sp.Ge(radicand, 0), variable))
+        if kind == "root" and len(args) == 2:
+            degree = _to_sympy(args[0])
+            radicand = _to_sympy(args[1])
+            if degree.is_integer and degree.is_even and variable in radicand.free_symbols:
+                result = sp.Intersection(result, _real_solution_set(sp.Ge(radicand, 0), variable))
+        for item in args:
+            result = sp.Intersection(result, _wire_domain(item, variable))
+    elif "rel" in node:
+        result = sp.Intersection(
+            _wire_domain(node["rel"]["left"], variable),
+            _wire_domain(node["rel"]["right"], variable),
+        )
+    elif "system" in node:
+        for item in node["system"]:
+            result = sp.Intersection(result, _wire_domain(item, variable))
+    return result
+
+
+def _valid_roots(
+    expr: sp.Expr, variable: sp.Symbol, candidates: list[sp.Expr], domain: sp.Set
+) -> list[sp.Expr]:
+    domain = sp.Intersection(domain, _domain_set(expr, variable))
+    valid = []
+    for root in candidates:
+        if not _is_true(root.is_real):
+            continue
+        if sp.simplify(expr.subs(variable, root)) != 0:
+            continue
+        if _is_true(domain.contains(root)):
+            valid.append(root)
+    return valid
+
+
+def _root_set_answer(
+    case: dict[str, Any], relation: Any, problem_node: dict[str, Any]
+) -> tuple[bool, str]:
+    answer = case["answer"]
+    variable = _symbol(case["var"])
+    expected_expr = _relation_expr(relation)
+    actual = [(_to_sympy(root["expr"]), int(root["multiplicity"])) for root in answer["roots"]]
+    if _other_symbols(expected_expr, variable):
+        return _symbolic_roots(relation, variable, actual)
+    real = _real_roots(expected_expr, variable)
+    if real is not None:
+        return _multiset_equal(real, actual), f"sympy roots={real}, rust roots={actual}"
+    expected = sp.solveset(relation, variable, domain=sp.S.Reals)
+    candidates = (
+        list(expected) if isinstance(expected, sp.FiniteSet) else sp.solve(relation, variable)
+    )
+    domain = _wire_domain(problem_node, variable)
+    roots = _valid_roots(expected_expr, variable, candidates, domain)
+    agree = _finite_equal(sp.FiniteSet(*roots), [root for root, _ in actual])
+    return agree, f"sympy roots={roots}, rust roots={actual}"
+
+
+def _symbolic_roots(
+    relation: sp.Rel, variable: sp.Symbol, actual: list[tuple[sp.Expr, int]]
+) -> tuple[bool, str]:
+    expected = sp.solve(relation, variable)
+    unmatched = [root for root, _ in actual]
+    for root in expected:
+        index = next((i for i, item in enumerate(unmatched) if _equal(root, item)), None)
+        if index is None:
+            return False, f"sympy roots={expected}, rust roots={unmatched}"
+        unmatched.pop(index)
+    return not unmatched, f"sympy roots={expected}, rust roots={[root for root, _ in actual]}"
+
+
+def _normalize_set(value: sp.Set) -> sp.Set:
+    if isinstance(value, sp.Interval):
+        return sp.Interval(
+            sp.simplify(value.start),
+            sp.simplify(value.end),
+            left_open=value.left_open,
+            right_open=value.right_open,
+        )
+    if isinstance(value, sp.Union):
+        return sp.Union(*[_normalize_set(argument) for argument in value.args])
+    if isinstance(value, sp.Complement):
+        return sp.Complement(_normalize_set(value.args[0]), _normalize_set(value.args[1]))
+    if isinstance(value, sp.FiniteSet):
+        return sp.FiniteSet(*[sp.simplify(item) for item in value])
+    return value
+
+
+def _set_equal(left: sp.Set, right: sp.Set) -> bool:
+    left = _normalize_set(left)
+    right = _normalize_set(right)
+    if left == right:
+        return True
+    try:
+        difference = sp.simplify(left.symmetric_difference(right))
+    except (TypeError, NotImplementedError, AttributeError):
+        return False
+    return difference == sp.S.EmptySet
+
+
+def _interval_set(answer: dict[str, Any]) -> sp.Set:
+    intervals = []
+    for item in answer["intervals"]:
+        lower = _endpoint(item["lower"])
+        upper = _endpoint(item["upper"])
+        intervals.append(
+            sp.Interval(
+                lower,
+                upper,
+                left_open=not item["lower"].get("inclusive", False),
+                right_open=not item["upper"].get("inclusive", False),
+            )
+        )
+    return sp.Union(*intervals)
+
+
+def _endpoint(bound: dict[str, Any]) -> sp.Expr:
+    kind = bound["kind"]
+    if kind == "neg_inf":
+        return -sp.oo
+    if kind == "pos_inf":
+        return sp.oo
+    return _to_sympy(bound["expr"])
+
+
+def _real_solution_set(relation: Any, variable: sp.Symbol) -> sp.Set:
+    if relation is sp.true:
+        return sp.S.Reals
+    if relation is sp.false:
+        return sp.S.EmptySet
+    expected = sp.solveset(relation, variable, domain=sp.S.Reals)
+    if isinstance(expected, sp.ConditionSet):
+        expected = sp.reduce_inequalities(relation, variable).as_set()
+    return expected
+
+
+def _compare_intervals(case: dict[str, Any], relation: sp.Rel) -> tuple[bool, str]:
+    variable = _symbol(case["var"])
+    rust_set = _interval_set(case["answer"])
+    expected = _real_solution_set(relation, variable)
+    domain = sp.Intersection(
+        _relation_domain(relation, variable), _wire_domain(case["problem"], variable)
+    )
+    expected = sp.Intersection(expected, domain)
+    agree = _set_equal(rust_set, expected)
+    return agree, f"sympy set={expected}, rust set={rust_set}"
+
+
+def _constraint_set(answer: dict[str, Any], variable: sp.Symbol) -> sp.Set:
+    constraints = answer.get("constraints", [])
+    result: sp.Set = sp.S.Reals
+    for constraint in constraints:
+        expr = _to_sympy(constraint["expr"])
+        op = constraint["op"]
+        if op == "ne":
+            zeros = sp.solveset(sp.Eq(expr, 0), variable, domain=sp.S.Reals)
+            result = sp.Complement(result, zeros)
+        else:
+            relation = _RELATIONS[op](expr, 0)
+            result = sp.Intersection(result, _real_solution_set(relation, variable))
+    return result
+
+
+def _compare_identity(case: dict[str, Any], relation: sp.Rel) -> tuple[bool, str]:
+    answer = case["answer"]
+    variable = _symbol(case["var"])
+    rust_set = _constraint_set(answer, variable)
+    expected = _real_solution_set(relation, variable)
+    domain = sp.Intersection(
+        _relation_domain(relation, variable), _wire_domain(case["problem"], variable)
+    )
+    expected = sp.Intersection(expected, domain)
+    agree = _set_equal(rust_set, expected)
+    return agree, f"sympy identity set={expected}, rust identity set={rust_set}"
+
+
+def _empty_answer(case: dict[str, Any], relation: sp.Rel) -> tuple[bool, str]:
+    variable = _symbol(case["var"])
+    expected = _real_solution_set(relation, variable)
+    domain = sp.Intersection(
+        _relation_domain(relation, variable), _wire_domain(case["problem"], variable)
+    )
+    expected = sp.Intersection(expected, domain)
+    agree = expected == sp.S.EmptySet
+    return agree, f"sympy set={expected}, rust=NoSolution"
+
+
+def _compare_relation(case: dict[str, Any], relation: sp.Rel) -> tuple[bool, str]:
+    kind = case["answer"]["kind"]
+    if kind == "roots":
+        return _root_set_answer(case, relation, case["problem"])
+    if kind == "intervals":
+        return _compare_intervals(case, relation)
+    if kind == "identity":
+        return _compare_identity(case, relation)
+    if kind == "no_solution":
+        return _empty_answer(case, relation)
+    raise OracleError(f"unknown relation answer kind: {kind!r}")
+
+
+def _system_equations(problem: sp.Tuple) -> list[sp.Eq]:
+    return [equation for equation in problem.args]
+
+
+def _substitute(expr: sp.Expr, assignments: dict[sp.Symbol, sp.Expr]) -> sp.Expr:
+    return sp.simplify(expr.subs(assignments))
+
+
+def _compare_system(case: dict[str, Any], system: sp.Tuple) -> tuple[bool, str]:
+    answer = case["answer"]
+    variables = [_symbol(name) for name in case["vars"]]
+    equations = _system_equations(system)
+    kind = answer["kind"]
+    solution = sp.linsolve(equations, variables)
+    if kind == "no_solution":
+        agree = solution == sp.S.EmptySet
+        return agree, f"sympy linsolve={solution}, rust=NoSolution"
+    if kind != "system":
+        raise OracleError(f"unknown system answer kind: {kind!r}")
+    assignments = {
+        _symbol(name): _to_sympy(expr) for name, expr in answer["assignments"].items()
+    }
+    residuals = [
+        _substitute(equation.lhs - equation.rhs, assignments) for equation in equations
+    ]
+    if any(residual != 0 for residual in residuals):
+        return False, f"substituted residuals={residuals}"
+    if not isinstance(solution, sp.FiniteSet) or len(solution) != 1:
+        return False, f"sympy linsolve={solution}"
+    expected = dict(zip(variables, solution.args[0]))
+    for variable in variables:
+        rust_value = assignments.get(variable, variable)
+        if not _equal(rust_value, expected[variable]):
+            return False, f"sympy={expected}, rust={assignments}"
+    free = sorted(
+        variable.name
+        for variable, expression in expected.items()
+        if sp.simplify(expression - variable) == 0
+    )
+    if free != sorted(answer["free_vars"]):
+        return False, f"sympy free vars={free}, rust={answer['free_vars']}"
+    return True, f"sympy linsolve={solution}"
+
+
+def _compare_expression(case: dict[str, Any], problem: sp.Expr) -> tuple[bool, str]:
+    answer = case["answer"]
+    if answer["kind"] != "expr":
+        raise OracleError(f"expression problem answered with {answer['kind']!r}")
+    rust = _to_sympy(answer["expr"])
+    expected = sp.simplify(problem)
+    agree = _equal(rust, expected)
+    return agree, f"sympy={expected}, rust={rust}"
 
 
 def _evaluate(case: dict[str, Any]) -> dict[str, Any]:
     try:
         problem = case["problem"]
-        if "rel" in problem:
-            agree, detail = _compare_equation(case)
+        if "system" in problem:
+            agree, detail = _compare_system(case, _to_sympy(problem))
+        elif "rel" in problem:
+            agree, detail = _compare_relation(case, _to_sympy(problem))
         else:
-            agree, detail = _compare_expression(case)
+            agree, detail = _compare_expression(case, _to_sympy(problem))
     except Exception as error:  # noqa: BLE001 - report every oracle failure
         return {"id": case.get("id", "?"), "agree": False, "detail": str(error)}
     return {"id": case.get("id", "?"), "agree": agree, "detail": detail}
@@ -151,7 +487,7 @@ def main() -> int:
     }
     json.dump(report, sys.stdout)
     sys.stdout.write("\n")
-    return 0 if agreed == len(results) else 1
+    return 0
 
 
 if __name__ == "__main__":

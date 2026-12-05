@@ -1,0 +1,2069 @@
+{
+  "cases": [
+    {
+      "id": "poly-expand-two-binomials",
+      "topic": "polynomials",
+      "input": "{(x+1)*(x+2)}"
+    },
+    {
+      "id": "poly-expand-shifted",
+      "topic": "polynomials",
+      "input": "{(x-3)*(x+4)}"
+    },
+    {
+      "id": "poly-expand-scaled",
+      "topic": "polynomials",
+      "input": "{(2*x+1)*(x-5)}"
+    },
+    {
+      "id": "poly-expand-square",
+      "topic": "polynomials",
+      "input": "{(x+1)^2}"
+    },
+    {
+      "id": "poly-expand-square-shifted",
+      "topic": "polynomials",
+      "input": "{(x-2)^2}"
+    },
+    {
+      "id": "poly-expand-cube",
+      "topic": "polynomials",
+      "input": "{(x+1)^3}"
+    },
+    {
+      "id": "poly-expand-scaled-square",
+      "topic": "polynomials",
+      "input": "{(2*x-3)^2}"
+    },
+    {
+      "id": "poly-expand-difference-squares",
+      "topic": "polynomials",
+      "input": "{(x+2)*(x-2)}"
+    },
+    {
+      "id": "poly-expand-difference-squares-five",
+      "topic": "polynomials",
+      "input": "{(x+5)*(x-5)}"
+    },
+    {
+      "id": "poly-expand-scaled-difference",
+      "topic": "polynomials",
+      "input": "{(2*x+1)*(2*x-1)}"
+    },
+    {
+      "id": "poly-expand-monomial",
+      "topic": "polynomials",
+      "input": "{x*(x+3)}"
+    },
+    {
+      "id": "poly-expand-scaled-monomial",
+      "topic": "polynomials",
+      "input": "{3*x*(2*x-1)}"
+    },
+    {
+      "id": "poly-expand-sum-of-cubes",
+      "topic": "polynomials",
+      "input": "{(x+1)*(x^2-x+1)}"
+    },
+    {
+      "id": "poly-expand-difference-cubes",
+      "topic": "polynomials",
+      "input": "{(x-1)*(x^2+x+1)}"
+    },
+    {
+      "id": "poly-expand-mixed",
+      "topic": "polynomials",
+      "input": "{(2*x+3)*(x^2-x+1)}"
+    },
+    {
+      "id": "poly-expand-three-factors",
+      "topic": "polynomials",
+      "input": "{(x+1)*(x+2)*(x+3)}"
+    },
+    {
+      "id": "poly-factor-monic",
+      "topic": "polynomials",
+      "input": "{x^2+5*x+6}"
+    },
+    {
+      "id": "poly-factor-monic-minus",
+      "topic": "polynomials",
+      "input": "{x^2-5*x+6}"
+    },
+    {
+      "id": "poly-factor-difference",
+      "topic": "polynomials",
+      "input": "{x^2-9}"
+    },
+    {
+      "id": "poly-factor-difference-four",
+      "topic": "polynomials",
+      "input": "{x^2-16}"
+    },
+    {
+      "id": "poly-factor-cube-minus",
+      "topic": "polynomials",
+      "input": "{x^3-8}"
+    },
+    {
+      "id": "poly-factor-cube-plus",
+      "topic": "polynomials",
+      "input": "{x^3+27}"
+    },
+    {
+      "id": "poly-factor-scaled",
+      "topic": "polynomials",
+      "input": "{2*x^2+7*x+3}"
+    },
+    {
+      "id": "poly-factor-scaled-cross",
+      "topic": "polynomials",
+      "input": "{6*x^2-5*x-6}"
+    },
+    {
+      "id": "poly-factor-cubic",
+      "topic": "polynomials",
+      "input": "{x^3-6*x^2+11*x-6}"
+    },
+    {
+      "id": "poly-factor-biquadratic",
+      "topic": "polynomials",
+      "input": "{x^4-5*x^2+4}"
+    },
+    {
+      "id": "poly-factor-common-three",
+      "topic": "polynomials",
+      "input": "{3*x^2-12}"
+    },
+    {
+      "id": "poly-factor-common-monomial",
+      "topic": "polynomials",
+      "input": "{x^3+x^2}"
+    },
+    {
+      "id": "rat-combine-reciprocals",
+      "topic": "rational_expressions",
+      "input": "{frac({1},{x})+frac({1},{x+1})}"
+    },
+    {
+      "id": "rat-combine-shifted-difference",
+      "topic": "rational_expressions",
+      "input": "{frac({1},{x-1})-frac({1},{x+1})}"
+    },
+    {
+      "id": "rat-combine-same-denominator",
+      "topic": "rational_expressions",
+      "input": "{frac({x},{x+1})+frac({1},{x+1})}"
+    },
+    {
+      "id": "rat-combine-power-denominator",
+      "topic": "rational_expressions",
+      "input": "{frac({1},{x})+frac({1},{x^2})}"
+    },
+    {
+      "id": "rat-combine-two-denominators",
+      "topic": "rational_expressions",
+      "input": "{frac({2},{x-1})+frac({3},{x+2})}"
+    },
+    {
+      "id": "rat-cancel-difference-squares",
+      "topic": "rational_expressions",
+      "input": "{frac({x^2-1},{x-1})}"
+    },
+    {
+      "id": "rat-cancel-shifted",
+      "topic": "rational_expressions",
+      "input": "{frac({x^2-4},{x-2})}"
+    },
+    {
+      "id": "rat-cancel-nine",
+      "topic": "rational_expressions",
+      "input": "{frac({x^2-9},{x-3})}"
+    },
+    {
+      "id": "rat-cancel-square",
+      "topic": "rational_expressions",
+      "input": "{frac({x^2+2*x+1},{x+1})}"
+    },
+    {
+      "id": "rat-cancel-cubic",
+      "topic": "rational_expressions",
+      "input": "{frac({x^3-1},{x-1})}"
+    },
+    {
+      "id": "rat-cancel-quadratic",
+      "topic": "rational_expressions",
+      "input": "{frac({x^2-5*x+6},{x-2})}"
+    },
+    {
+      "id": "rat-cancel-scaled",
+      "topic": "rational_expressions",
+      "input": "{frac({2*x^2-5*x+2},{x-2})}"
+    },
+    {
+      "id": "rat-cancel-ratio",
+      "topic": "rational_expressions",
+      "input": "{frac({x^2-1},{x^2+2*x+1})}"
+    },
+    {
+      "id": "rat-cancel-cube",
+      "topic": "rational_expressions",
+      "input": "{frac({x^3-8},{x-2})}"
+    },
+    {
+      "id": "rat-multiply-cancel",
+      "topic": "rational_expressions",
+      "input": "{frac({x},{x^2-1})*frac({x+1},{x})}"
+    },
+    {
+      "id": "rat-multiply-simple",
+      "topic": "rational_expressions",
+      "input": "{frac({1},{x})*frac({x},{x+1})}"
+    },
+    {
+      "id": "rat-divide-common",
+      "topic": "rational_expressions",
+      "input": "{frac({x+1},{x})/frac({x+1},{1})}"
+    },
+    {
+      "id": "rat-combine-linear",
+      "topic": "rational_expressions",
+      "input": "{frac({x},{x-1})+frac({1},{x-1})}"
+    },
+    {
+      "id": "rat-subtract-linear",
+      "topic": "rational_expressions",
+      "input": "{frac({x},{x-1})-frac({1},{x-1})}"
+    },
+    {
+      "id": "rat-combine-symmetric",
+      "topic": "rational_expressions",
+      "input": "{frac({2},{x+1})+frac({2},{x-1})}"
+    },
+    {
+      "id": "rat-cancel-linear",
+      "topic": "rational_expressions",
+      "input": "{frac({x^2-1},{x+1})}"
+    },
+    {
+      "id": "rat-cancel-constant",
+      "topic": "rational_expressions",
+      "input": "{frac({x^2+3*x+2},{x+2})}"
+    },
+    {
+      "id": "pow-cube-root",
+      "topic": "powers_logs",
+      "input": "{root({3},{27})}"
+    },
+    {
+      "id": "pow-square-root",
+      "topic": "powers_logs",
+      "input": "{root2({49})}"
+    },
+    {
+      "id": "pow-fourth-root",
+      "topic": "powers_logs",
+      "input": "{root({4},{16})}"
+    },
+    {
+      "id": "pow-odd-negative-root",
+      "topic": "powers_logs",
+      "input": "{root({3},{-8})}"
+    },
+    {
+      "id": "pow-fifth-root",
+      "topic": "powers_logs",
+      "input": "{root({5},{32})}"
+    },
+    {
+      "id": "pow-square-root-sixteen",
+      "topic": "powers_logs",
+      "input": "{root2({16})}"
+    },
+    {
+      "id": "pow-ln-e",
+      "topic": "powers_logs",
+      "input": "{ln({\\e})}"
+    },
+    {
+      "id": "pow-ln-one",
+      "topic": "powers_logs",
+      "input": "{ln({1})}"
+    },
+    {
+      "id": "pow-ln-power",
+      "topic": "powers_logs",
+      "input": "{ln({\\e^2})}"
+    },
+    {
+      "id": "pow-log10-thousand",
+      "topic": "powers_logs",
+      "input": "{log10({1000})}"
+    },
+    {
+      "id": "pow-log10-one",
+      "topic": "powers_logs",
+      "input": "{log10({1})}"
+    },
+    {
+      "id": "pow-log-eight-base-two",
+      "topic": "powers_logs",
+      "input": "{log({8},{2})}"
+    },
+    {
+      "id": "pow-log-nine-base-three",
+      "topic": "powers_logs",
+      "input": "{log({9},{3})}"
+    },
+    {
+      "id": "pow-log-one",
+      "topic": "powers_logs",
+      "input": "{log({1},{5})}"
+    },
+    {
+      "id": "pow-log-sixteen",
+      "topic": "powers_logs",
+      "input": "{log({16},{2})}"
+    },
+    {
+      "id": "pow-exp-zero",
+      "topic": "powers_logs",
+      "input": "{exp({0})}"
+    },
+    {
+      "id": "pow-exp-one",
+      "topic": "powers_logs",
+      "input": "{exp({1})}"
+    },
+    {
+      "id": "pow-exp-ln",
+      "topic": "powers_logs",
+      "input": "{exp({ln({3})})}"
+    },
+    {
+      "id": "pow-same-base-product",
+      "topic": "powers_logs",
+      "input": "{2^3*2^4}"
+    },
+    {
+      "id": "pow-power-of-power",
+      "topic": "powers_logs",
+      "input": "{(x^2)^3}"
+    },
+    {
+      "id": "pow-abs-negative",
+      "topic": "powers_logs",
+      "input": "{abs({-5})}"
+    },
+    {
+      "id": "pow-abs-square",
+      "topic": "powers_logs",
+      "input": "{abs({x^2})}"
+    },
+    {
+      "id": "pow-sixth-root",
+      "topic": "powers_logs",
+      "input": "{root({6},{64})}"
+    },
+    {
+      "id": "pow-log-base-ten",
+      "topic": "powers_logs",
+      "input": "{log({100},{10})}"
+    },
+    {
+      "id": "hp-cubic-three-roots",
+      "topic": "higher_poly_equations",
+      "input": "{x^3-6*x^2+11*x-6=0}"
+    },
+    {
+      "id": "hp-cubic-roots-three-two-minus-two",
+      "topic": "higher_poly_equations",
+      "input": "{x^3-3*x^2-4*x+12=0}"
+    },
+    {
+      "id": "hp-cubic-minus-two",
+      "topic": "higher_poly_equations",
+      "input": "{x^3+2*x^2-x-2=0}"
+    },
+    {
+      "id": "hp-cubic-missing-linear",
+      "topic": "higher_poly_equations",
+      "input": "{x^3-4*x=0}"
+    },
+    {
+      "id": "hp-cubic-simple",
+      "topic": "higher_poly_equations",
+      "input": "{x^3-x=0}"
+    },
+    {
+      "id": "hp-cubic-triple-root",
+      "topic": "higher_poly_equations",
+      "input": "{x^3+3*x^2+3*x+1=0}"
+    },
+    {
+      "id": "hp-cubic-triple-root-minus",
+      "topic": "higher_poly_equations",
+      "input": "{x^3-3*x^2+3*x-1=0}"
+    },
+    {
+      "id": "hp-biquadratic-four-roots",
+      "topic": "higher_poly_equations",
+      "input": "{x^4-5*x^2+4=0}"
+    },
+    {
+      "id": "hp-biquadratic-surd",
+      "topic": "higher_poly_equations",
+      "input": "{x^4-3*x^2+2=0}"
+    },
+    {
+      "id": "hp-biquadratic-six",
+      "topic": "higher_poly_equations",
+      "input": "{x^4-13*x^2+36=0}"
+    },
+    {
+      "id": "hp-quartic-one",
+      "topic": "higher_poly_equations",
+      "input": "{x^4-1=0}"
+    },
+    {
+      "id": "hp-quartic-sixteen",
+      "topic": "higher_poly_equations",
+      "input": "{x^4-16=0}"
+    },
+    {
+      "id": "hp-quartic-four-roots",
+      "topic": "higher_poly_equations",
+      "input": "{x^4+2*x^3-x^2-2*x=0}"
+    },
+    {
+      "id": "hp-fifth-binomial",
+      "topic": "higher_poly_equations",
+      "input": "{x^5=32}"
+    },
+    {
+      "id": "hp-cubic-binomial",
+      "topic": "higher_poly_equations",
+      "input": "{x^3=2}"
+    },
+    {
+      "id": "hp-cubic-negative",
+      "topic": "higher_poly_equations",
+      "input": "{x^3=-8}"
+    },
+    {
+      "id": "hp-cubic-plus-twenty-seven",
+      "topic": "higher_poly_equations",
+      "input": "{x^3+27=0}"
+    },
+    {
+      "id": "hp-quartic-binomial",
+      "topic": "higher_poly_equations",
+      "input": "{x^4=2}"
+    },
+    {
+      "id": "hp-quartic-binomial-sixteen",
+      "topic": "higher_poly_equations",
+      "input": "{x^4=16}"
+    },
+    {
+      "id": "hp-sixth-binomial",
+      "topic": "higher_poly_equations",
+      "input": "{x^6=64}"
+    },
+    {
+      "id": "hp-quartic-negative",
+      "topic": "higher_poly_equations",
+      "input": "{x^4=-2}"
+    },
+    {
+      "id": "hp-quartic-negative-sixteen",
+      "topic": "higher_poly_equations",
+      "input": "{x^4=-16}"
+    },
+    {
+      "id": "hp-fifth-negative",
+      "topic": "higher_poly_equations",
+      "input": "{x^5=-32}"
+    },
+    {
+      "id": "hp-sixth-one",
+      "topic": "higher_poly_equations",
+      "input": "{x^6=1}"
+    },
+    {
+      "id": "rateq-linear-over-linear",
+      "topic": "rational_equations",
+      "input": "{frac({x},{x-2})=3}"
+    },
+    {
+      "id": "rateq-reciprocal",
+      "topic": "rational_equations",
+      "input": "{frac({1},{x-1})=2}"
+    },
+    {
+      "id": "rateq-cancelled-pole",
+      "topic": "rational_equations",
+      "input": "{frac({x^2-1},{x-1})=0}"
+    },
+    {
+      "id": "rateq-cancelled-pole-minus",
+      "topic": "rational_equations",
+      "input": "{frac({x^2-4},{x-2})=0}"
+    },
+    {
+      "id": "rateq-shifted",
+      "topic": "rational_equations",
+      "input": "{frac({x^2-9},{x-3})=4}"
+    },
+    {
+      "id": "rateq-surd",
+      "topic": "rational_equations",
+      "input": "{frac({x^2-3},{x})=0}"
+    },
+    {
+      "id": "rateq-cancelled-square",
+      "topic": "rational_equations",
+      "input": "{frac({x^2+2*x+1},{x+1})=4}"
+    },
+    {
+      "id": "rateq-no-solution",
+      "topic": "rational_equations",
+      "input": "{frac({1},{x-1})=frac({1},{x-2})}"
+    },
+    {
+      "id": "rateq-shifted-linear",
+      "topic": "rational_equations",
+      "input": "{frac({x+1},{x-1})=2}"
+    },
+    {
+      "id": "rateq-two-over-linear",
+      "topic": "rational_equations",
+      "input": "{frac({2},{x-3})=5}"
+    },
+    {
+      "id": "rateq-three-over-linear",
+      "topic": "rational_equations",
+      "input": "{frac({3},{x+1})=1}"
+    },
+    {
+      "id": "rateq-x-over-linear",
+      "topic": "rational_equations",
+      "input": "{frac({x},{x+1})=2}"
+    },
+    {
+      "id": "rateq-minus-over-plus",
+      "topic": "rational_equations",
+      "input": "{frac({x-1},{x+2})=3}"
+    },
+    {
+      "id": "rateq-pole-minus-one",
+      "topic": "rational_equations",
+      "input": "{frac({x^2-1},{x+1})=0}"
+    },
+    {
+      "id": "rateq-pole-minus-two",
+      "topic": "rational_equations",
+      "input": "{frac({x^2-4},{x+2})=0}"
+    },
+    {
+      "id": "rateq-pole-minus-three",
+      "topic": "rational_equations",
+      "input": "{frac({x^2-9},{x+3})=0}"
+    },
+    {
+      "id": "rateq-surd-two",
+      "topic": "rational_equations",
+      "input": "{frac({x^2-2},{x})=0}"
+    },
+    {
+      "id": "rateq-surd-five",
+      "topic": "rational_equations",
+      "input": "{frac({x^2-5},{x-1})=0}"
+    },
+    {
+      "id": "rateq-numerator-linear",
+      "topic": "rational_equations",
+      "input": "{frac({x-3},{x-1})=0}"
+    },
+    {
+      "id": "rateq-numerator-scaled",
+      "topic": "rational_equations",
+      "input": "{frac({2*x-1},{x+2})=0}"
+    },
+    {
+      "id": "rateq-pole-four",
+      "topic": "rational_equations",
+      "input": "{frac({x^2-16},{x-4})=0}"
+    },
+    {
+      "id": "rateq-pole-two",
+      "topic": "rational_equations",
+      "input": "{frac({x^2-x-2},{x-2})=0}"
+    },
+    {
+      "id": "rateq-identity-constant",
+      "topic": "rational_equations",
+      "input": "{frac({1},{x})=frac({1},{x})}"
+    },
+    {
+      "id": "rateq-identity-linear",
+      "topic": "rational_equations",
+      "input": "{frac({x+1},{x+1})=1}"
+    },
+    {
+      "id": "rateq-identity-cancelled",
+      "topic": "rational_equations",
+      "input": "{frac({x^2-1},{x-1})=x+1}"
+    },
+    {
+      "id": "rad-simple",
+      "topic": "radical_equations",
+      "input": "{root2({x})=2}"
+    },
+    {
+      "id": "rad-zero",
+      "topic": "radical_equations",
+      "input": "{root2({x})=0}"
+    },
+    {
+      "id": "rad-extraneous",
+      "topic": "radical_equations",
+      "input": "{root2({x+1})=x-1}"
+    },
+    {
+      "id": "rad-shifted",
+      "topic": "radical_equations",
+      "input": "{root2({x-1})=2}"
+    },
+    {
+      "id": "rad-linear-argument",
+      "topic": "radical_equations",
+      "input": "{root2({x+1})=3}"
+    },
+    {
+      "id": "rad-quadratic-candidate",
+      "topic": "radical_equations",
+      "input": "{root2({2*x+3})=x}"
+    },
+    {
+      "id": "rad-second-extraneous",
+      "topic": "radical_equations",
+      "input": "{root2({x+4})=x+2}"
+    },
+    {
+      "id": "rad-negative-rhs",
+      "topic": "radical_equations",
+      "input": "{root2({x})=-1}"
+    },
+    {
+      "id": "rad-two-roots",
+      "topic": "radical_equations",
+      "input": "{root2({x+1})+root2({x-2})=3}"
+    },
+    {
+      "id": "rad-odd-root",
+      "topic": "radical_equations",
+      "input": "{root({3},{x-1})=2}"
+    },
+    {
+      "id": "rad-fifth-root",
+      "topic": "radical_equations",
+      "input": "{root({5},{x+2})=2}"
+    },
+    {
+      "id": "rad-fourth-root",
+      "topic": "radical_equations",
+      "input": "{root({4},{x})=2}"
+    },
+    {
+      "id": "rad-scaled",
+      "topic": "radical_equations",
+      "input": "{root2({2*x+1})=3}"
+    },
+    {
+      "id": "rad-scaled-minus",
+      "topic": "radical_equations",
+      "input": "{root2({3*x-2})=4}"
+    },
+    {
+      "id": "rad-extraneous-two",
+      "topic": "radical_equations",
+      "input": "{root2({x+5})=x-1}"
+    },
+    {
+      "id": "rad-extraneous-three",
+      "topic": "radical_equations",
+      "input": "{root2({x+3})=x+1}"
+    },
+    {
+      "id": "rad-surd-root",
+      "topic": "radical_equations",
+      "input": "{root2({2*x-3})=x-2}"
+    },
+    {
+      "id": "rad-golden",
+      "topic": "radical_equations",
+      "input": "{root2({x+2})=x}"
+    },
+    {
+      "id": "rad-extraneous-four",
+      "topic": "radical_equations",
+      "input": "{root2({2*x+5})=x+1}"
+    },
+    {
+      "id": "rad-cube-root-unknown",
+      "topic": "radical_equations",
+      "input": "{root({3},{x})=2}"
+    },
+    {
+      "id": "rad-cube-root-scaled",
+      "topic": "radical_equations",
+      "input": "{root({3},{2*x+1})=3}"
+    },
+    {
+      "id": "rad-square-abs",
+      "topic": "radical_equations",
+      "input": "{root2({x^2})=3}"
+    },
+    {
+      "id": "exp-two-cubed",
+      "topic": "exponential_equations",
+      "input": "{2^x=8}"
+    },
+    {
+      "id": "exp-log-result",
+      "topic": "exponential_equations",
+      "input": "{2^x=5}"
+    },
+    {
+      "id": "exp-e-log-result",
+      "topic": "exponential_equations",
+      "input": "{\\e^x=3}"
+    },
+    {
+      "id": "exp-ten-log-result",
+      "topic": "exponential_equations",
+      "input": "{10^x=7}"
+    },
+    {
+      "id": "exp-negative-rhs",
+      "topic": "exponential_equations",
+      "input": "{2^x=-1}"
+    },
+    {
+      "id": "exp-align-bases",
+      "topic": "exponential_equations",
+      "input": "{4^x=8^(x-1)}"
+    },
+    {
+      "id": "exp-quadratic-in-two",
+      "topic": "exponential_equations",
+      "input": "{4^x-3*2^x+2=0}"
+    },
+    {
+      "id": "exp-quadratic-discard-negative",
+      "topic": "exponential_equations",
+      "input": "{4^x+2^x-2=0}"
+    },
+    {
+      "id": "exp-zero",
+      "topic": "exponential_equations",
+      "input": "{2^x=1}"
+    },
+    {
+      "id": "exp-one",
+      "topic": "exponential_equations",
+      "input": "{2^x=2}"
+    },
+    {
+      "id": "exp-three-squared",
+      "topic": "exponential_equations",
+      "input": "{3^x=9}"
+    },
+    {
+      "id": "exp-five-squared",
+      "topic": "exponential_equations",
+      "input": "{5^x=25}"
+    },
+    {
+      "id": "exp-rational-exponent",
+      "topic": "exponential_equations",
+      "input": "{4^x=2}"
+    },
+    {
+      "id": "exp-linear-exponent",
+      "topic": "exponential_equations",
+      "input": "{2^(x+1)=8}"
+    },
+    {
+      "id": "exp-scaled-exponent",
+      "topic": "exponential_equations",
+      "input": "{4^(2*x)=16}"
+    },
+    {
+      "id": "exp-e-zero",
+      "topic": "exponential_equations",
+      "input": "{\\e^x=1}"
+    },
+    {
+      "id": "exp-ten-squared",
+      "topic": "exponential_equations",
+      "input": "{10^x=100}"
+    },
+    {
+      "id": "exp-ten-zero",
+      "topic": "exponential_equations",
+      "input": "{10^x=1}"
+    },
+    {
+      "id": "exp-seven-one",
+      "topic": "exponential_equations",
+      "input": "{7^x=7}"
+    },
+    {
+      "id": "exp-negative-rhs-two",
+      "topic": "exponential_equations",
+      "input": "{4^x=-2}"
+    },
+    {
+      "id": "exp-negative-exponent",
+      "topic": "exponential_equations",
+      "input": "{3^x=1/9}"
+    },
+    {
+      "id": "exp-double-exponent",
+      "topic": "exponential_equations",
+      "input": "{2^(2*x)=16}"
+    },
+    {
+      "id": "exp-nine-half",
+      "topic": "exponential_equations",
+      "input": "{9^x=3}"
+    },
+    {
+      "id": "exp-triple-exponent",
+      "topic": "exponential_equations",
+      "input": "{2^(3*x)=8}"
+    },
+    {
+      "id": "exp-five-negative",
+      "topic": "exponential_equations",
+      "input": "{5^x=1/25}"
+    },
+    {
+      "id": "exp-three-linear",
+      "topic": "exponential_equations",
+      "input": "{3^(x+1)=27}"
+    },
+    {
+      "id": "exp-nine-squared",
+      "topic": "exponential_equations",
+      "input": "{9^x=81}"
+    },
+    {
+      "id": "log-base-two-cubed",
+      "topic": "logarithmic_equations",
+      "input": "{log({x},{2})=3}"
+    },
+    {
+      "id": "log-natural-same",
+      "topic": "logarithmic_equations",
+      "input": "{ln({x})=ln({3})}"
+    },
+    {
+      "id": "log-product-extraneous",
+      "topic": "logarithmic_equations",
+      "input": "{ln({x})+ln({x-3})=ln({4})}"
+    },
+    {
+      "id": "log-base-ten-shift",
+      "topic": "logarithmic_equations",
+      "input": "{log10({x-1})=2}"
+    },
+    {
+      "id": "log-disjoint-domains",
+      "topic": "logarithmic_equations",
+      "input": "{ln({x-2})=ln({1-x})}"
+    },
+    {
+      "id": "log-base-three-squared",
+      "topic": "logarithmic_equations",
+      "input": "{log({x},{3})=2}"
+    },
+    {
+      "id": "log-zero",
+      "topic": "logarithmic_equations",
+      "input": "{log({x},{2})=0}"
+    },
+    {
+      "id": "log-negative-one",
+      "topic": "logarithmic_equations",
+      "input": "{log({x},{2})=-1}"
+    },
+    {
+      "id": "log-natural-zero",
+      "topic": "logarithmic_equations",
+      "input": "{ln({x})=0}"
+    },
+    {
+      "id": "log-natural-five",
+      "topic": "logarithmic_equations",
+      "input": "{ln({x})=ln({5})}"
+    },
+    {
+      "id": "log-ten-cubed",
+      "topic": "logarithmic_equations",
+      "input": "{log10({x})=3}"
+    },
+    {
+      "id": "log-ten-zero",
+      "topic": "logarithmic_equations",
+      "input": "{log10({x})=0}"
+    },
+    {
+      "id": "log-quotient-rule",
+      "topic": "logarithmic_equations",
+      "input": "{log({x},{2})-log({x-2},{2})=1}"
+    },
+    {
+      "id": "log-shifted",
+      "topic": "logarithmic_equations",
+      "input": "{ln({x+1})=ln({2*x-1})}"
+    },
+    {
+      "id": "log-sum-product",
+      "topic": "logarithmic_equations",
+      "input": "{log({x},{2})+log({x-2},{2})=3}"
+    },
+    {
+      "id": "log-natural-two",
+      "topic": "logarithmic_equations",
+      "input": "{ln({x})=2}"
+    },
+    {
+      "id": "log-ten-two",
+      "topic": "logarithmic_equations",
+      "input": "{log10({x})=2}"
+    },
+    {
+      "id": "log-base-five-squared",
+      "topic": "logarithmic_equations",
+      "input": "{log({x},{5})=2}"
+    },
+    {
+      "id": "log-base-three-negative",
+      "topic": "logarithmic_equations",
+      "input": "{log({x},{3})=-2}"
+    },
+    {
+      "id": "log-shifted-zero",
+      "topic": "logarithmic_equations",
+      "input": "{ln({x+1})=0}"
+    },
+    {
+      "id": "log-ten-shifted",
+      "topic": "logarithmic_equations",
+      "input": "{log10({x+1})=1}"
+    },
+    {
+      "id": "log-base-two-shifted",
+      "topic": "logarithmic_equations",
+      "input": "{log({x-1},{2})=2}"
+    },
+    {
+      "id": "log-base-two-four",
+      "topic": "logarithmic_equations",
+      "input": "{log({x+4},{2})=3}"
+    },
+    {
+      "id": "log-scaled-argument",
+      "topic": "logarithmic_equations",
+      "input": "{ln({2*x})=ln({6})}"
+    },
+    {
+      "id": "abs-three",
+      "topic": "absolute_equations",
+      "input": "{abs({x})=3}"
+    },
+    {
+      "id": "abs-zero",
+      "topic": "absolute_equations",
+      "input": "{abs({x})=0}"
+    },
+    {
+      "id": "abs-negative",
+      "topic": "absolute_equations",
+      "input": "{abs({x})=-1}"
+    },
+    {
+      "id": "abs-linear-rhs",
+      "topic": "absolute_equations",
+      "input": "{abs({x-1})=2*x-5}"
+    },
+    {
+      "id": "abs-two-sides",
+      "topic": "absolute_equations",
+      "input": "{abs({2*x-1})=abs({x+3})}"
+    },
+    {
+      "id": "abs-two-terms",
+      "topic": "absolute_equations",
+      "input": "{abs({x-1})+abs({x-3})=4}"
+    },
+    {
+      "id": "abs-shifted",
+      "topic": "absolute_equations",
+      "input": "{abs({x+2})=5}"
+    },
+    {
+      "id": "abs-two-sides-constant",
+      "topic": "absolute_equations",
+      "input": "{abs({x})=abs({4})}"
+    },
+    {
+      "id": "abs-scaled",
+      "topic": "absolute_equations",
+      "input": "{abs({2*x})=6}"
+    },
+    {
+      "id": "abs-zero-shift",
+      "topic": "absolute_equations",
+      "input": "{abs({x-2})=0}"
+    },
+    {
+      "id": "abs-linear-rhs-zero",
+      "topic": "absolute_equations",
+      "input": "{abs({x-1})=x+1}"
+    },
+    {
+      "id": "abs-linear-rhs-one",
+      "topic": "absolute_equations",
+      "input": "{abs({x+1})=2*x}"
+    },
+    {
+      "id": "abs-two-terms-six",
+      "topic": "absolute_equations",
+      "input": "{abs({x-1})+abs({x-3})=6}"
+    },
+    {
+      "id": "abs-scaled-shift",
+      "topic": "absolute_equations",
+      "input": "{abs({3*x-2})=7}"
+    },
+    {
+      "id": "abs-four",
+      "topic": "absolute_equations",
+      "input": "{abs({x-4})=2}"
+    },
+    {
+      "id": "abs-plus-three",
+      "topic": "absolute_equations",
+      "input": "{abs({x+3})=1}"
+    },
+    {
+      "id": "abs-scaled-plus",
+      "topic": "absolute_equations",
+      "input": "{abs({2*x+1})=5}"
+    },
+    {
+      "id": "abs-fraction",
+      "topic": "absolute_equations",
+      "input": "{abs({x/2})=3}"
+    },
+    {
+      "id": "abs-two-sides-shift",
+      "topic": "absolute_equations",
+      "input": "{abs({x+1})=abs({x-1})}"
+    },
+    {
+      "id": "abs-mirrored",
+      "topic": "absolute_equations",
+      "input": "{abs({3-x})=2}"
+    },
+    {
+      "id": "abs-two-scaled",
+      "topic": "absolute_equations",
+      "input": "{abs({2*x-3})=1}"
+    },
+    {
+      "id": "abs-seven",
+      "topic": "absolute_equations",
+      "input": "{abs({x-7})=0}"
+    },
+    {
+      "id": "abs-plus-five",
+      "topic": "absolute_equations",
+      "input": "{abs({x+5})=2}"
+    },
+    {
+      "id": "abs-explicit-target",
+      "topic": "absolute_equations",
+      "input": "{abs({x-2})=3}",
+      "target_var": "x"
+    },
+    {
+      "id": "liniq-two-x",
+      "topic": "linear_inequalities",
+      "input": "{2*x+1<5}"
+    },
+    {
+      "id": "liniq-negative-flip",
+      "topic": "linear_inequalities",
+      "input": "{-2*x<4}"
+    },
+    {
+      "id": "liniq-ge-three",
+      "topic": "linear_inequalities",
+      "input": "{x>=3}"
+    },
+    {
+      "id": "liniq-le-six",
+      "topic": "linear_inequalities",
+      "input": "{3*x<=6}"
+    },
+    {
+      "id": "liniq-ne-two",
+      "topic": "linear_inequalities",
+      "input": "{x!=2}"
+    },
+    {
+      "id": "liniq-shift",
+      "topic": "linear_inequalities",
+      "input": "{x+3>5}"
+    },
+    {
+      "id": "liniq-negative-le",
+      "topic": "linear_inequalities",
+      "input": "{-3*x+6<=0}"
+    },
+    {
+      "id": "liniq-scaled",
+      "topic": "linear_inequalities",
+      "input": "{5*x<5}"
+    },
+    {
+      "id": "liniq-ne-zero",
+      "topic": "linear_inequalities",
+      "input": "{x!=0}"
+    },
+    {
+      "id": "liniq-negative-ne",
+      "topic": "linear_inequalities",
+      "input": "{-x!=2}"
+    },
+    {
+      "id": "liniq-ge-zero",
+      "topic": "linear_inequalities",
+      "input": "{x>=0}"
+    },
+    {
+      "id": "liniq-four",
+      "topic": "linear_inequalities",
+      "input": "{4*x+2>10}"
+    },
+    {
+      "id": "liniq-two-le",
+      "topic": "linear_inequalities",
+      "input": "{2*x-3<=7}"
+    },
+    {
+      "id": "liniq-mirrored",
+      "topic": "linear_inequalities",
+      "input": "{1-2*x>=5}"
+    },
+    {
+      "id": "liniq-fraction",
+      "topic": "linear_inequalities",
+      "input": "{x/2+1<3}"
+    },
+    {
+      "id": "liniq-scaled-shift",
+      "topic": "linear_inequalities",
+      "input": "{3*(x-2)>9}"
+    },
+    {
+      "id": "liniq-mirrored-le",
+      "topic": "linear_inequalities",
+      "input": "{-(x+1)<=2}"
+    },
+    {
+      "id": "liniq-seven",
+      "topic": "linear_inequalities",
+      "input": "{7*x>0}"
+    },
+    {
+      "id": "liniq-false",
+      "topic": "linear_inequalities",
+      "input": "{0*x-1>0}"
+    },
+    {
+      "id": "liniq-false-two",
+      "topic": "linear_inequalities",
+      "input": "{0*x+1<0}"
+    },
+    {
+      "id": "liniq-false-ne",
+      "topic": "linear_inequalities",
+      "input": "{0*x+0!=0}"
+    },
+    {
+      "id": "liniq-ne-five",
+      "topic": "linear_inequalities",
+      "input": "{x-5!=0}"
+    },
+    {
+      "id": "liniq-ne-scaled",
+      "topic": "linear_inequalities",
+      "input": "{2*x+1!=3}"
+    },
+    {
+      "id": "liniq-fraction-ge",
+      "topic": "linear_inequalities",
+      "input": "{x/3>=2}"
+    },
+    {
+      "id": "liniq-rational-scale",
+      "topic": "linear_inequalities",
+      "input": "{frac({2},{3})*x<4}"
+    },
+    {
+      "id": "liniq-mirrored-gt",
+      "topic": "linear_inequalities",
+      "input": "{5-2*x>1}"
+    },
+    {
+      "id": "liniq-identity",
+      "topic": "linear_inequalities",
+      "input": "{x+1<=x+2}"
+    },
+    {
+      "id": "liniq-false-three",
+      "topic": "linear_inequalities",
+      "input": "{2*x+1>2*x+1}"
+    },
+    {
+      "id": "polyiq-quad-between",
+      "topic": "poly_inequalities",
+      "input": "{x^2-5*x+6<0}"
+    },
+    {
+      "id": "polyiq-quad-outside",
+      "topic": "poly_inequalities",
+      "input": "{x^2-5*x+6>0}"
+    },
+    {
+      "id": "polyiq-quad-closed",
+      "topic": "poly_inequalities",
+      "input": "{x^2-5*x+6<=0}"
+    },
+    {
+      "id": "polyiq-quad-surd",
+      "topic": "poly_inequalities",
+      "input": "{x^2-2*x-1<0}"
+    },
+    {
+      "id": "polyiq-quad-surd-closed",
+      "topic": "poly_inequalities",
+      "input": "{x^2-2*x-1<=0}"
+    },
+    {
+      "id": "polyiq-double-gt",
+      "topic": "poly_inequalities",
+      "input": "{(x-1)^2>0}"
+    },
+    {
+      "id": "polyiq-double-le",
+      "topic": "poly_inequalities",
+      "input": "{(x-1)^2<=0}"
+    },
+    {
+      "id": "polyiq-double-all",
+      "topic": "poly_inequalities",
+      "input": "{x^2-2*x+1>=0}"
+    },
+    {
+      "id": "polyiq-difference",
+      "topic": "poly_inequalities",
+      "input": "{x^2-4<0}"
+    },
+    {
+      "id": "polyiq-difference-outside",
+      "topic": "poly_inequalities",
+      "input": "{x^2-4>=0}"
+    },
+    {
+      "id": "polyiq-quad-ne",
+      "topic": "poly_inequalities",
+      "input": "{x^2-5*x+6!=0}"
+    },
+    {
+      "id": "polyiq-quad-scaled",
+      "topic": "poly_inequalities",
+      "input": "{2*x^2-8<=0}"
+    },
+    {
+      "id": "polyiq-quad-nine",
+      "topic": "poly_inequalities",
+      "input": "{x^2-9>0}"
+    },
+    {
+      "id": "polyiq-double-singleton",
+      "topic": "poly_inequalities",
+      "input": "{x^2-6*x+9<=0}"
+    },
+    {
+      "id": "polyiq-cubic-positive",
+      "topic": "poly_inequalities",
+      "input": "{x^3-6*x^2+11*x-6>0}"
+    },
+    {
+      "id": "polyiq-cubic-negative",
+      "topic": "poly_inequalities",
+      "input": "{x^3-6*x^2+11*x-6<0}"
+    },
+    {
+      "id": "polyiq-cubic-closed",
+      "topic": "poly_inequalities",
+      "input": "{x^3-6*x^2+11*x-6<=0}"
+    },
+    {
+      "id": "polyiq-cubic-three",
+      "topic": "poly_inequalities",
+      "input": "{x^3-x>0}"
+    },
+    {
+      "id": "polyiq-quartic-closed",
+      "topic": "poly_inequalities",
+      "input": "{x^4-5*x^2+4<=0}"
+    },
+    {
+      "id": "polyiq-quartic-outside",
+      "topic": "poly_inequalities",
+      "input": "{x^4-5*x^2+4>0}"
+    },
+    {
+      "id": "polyiq-quartic-inside",
+      "topic": "poly_inequalities",
+      "input": "{x^4-5*x^2+4<0}"
+    },
+    {
+      "id": "polyiq-quartic-ge",
+      "topic": "poly_inequalities",
+      "input": "{x^4-5*x^2+4>=0}"
+    },
+    {
+      "id": "polyiq-quartic-ne",
+      "topic": "poly_inequalities",
+      "input": "{x^4-5*x^2+4!=0}"
+    },
+    {
+      "id": "polyiq-no-roots",
+      "topic": "poly_inequalities",
+      "input": "{x^2+1<0}"
+    },
+    {
+      "id": "polyiq-no-roots-four",
+      "topic": "poly_inequalities",
+      "input": "{x^2+4<0}"
+    },
+    {
+      "id": "polyiq-double-lt",
+      "topic": "poly_inequalities",
+      "input": "{(x-1)^2<0}"
+    },
+    {
+      "id": "polyiq-double-negative",
+      "topic": "poly_inequalities",
+      "input": "{x^2-6*x+9<0}"
+    },
+    {
+      "id": "polyiq-positive-all",
+      "topic": "poly_inequalities",
+      "input": "{x^2+1>0}"
+    },
+    {
+      "id": "polyiq-positive-shift",
+      "topic": "poly_inequalities",
+      "input": "{x^2+2*x+2>0}"
+    },
+    {
+      "id": "polyiq-quartic-positive-all",
+      "topic": "poly_inequalities",
+      "input": "{x^4+1>0}"
+    },
+    {
+      "id": "ratiq-reciprocal-lt",
+      "topic": "rational_inequalities",
+      "input": "{frac({1},{x-1})<2}"
+    },
+    {
+      "id": "ratiq-reciprocal-gt",
+      "topic": "rational_inequalities",
+      "input": "{frac({1},{x-1})>2}"
+    },
+    {
+      "id": "ratiq-reciprocal-ge",
+      "topic": "rational_inequalities",
+      "input": "{frac({1},{x-1})>=2}"
+    },
+    {
+      "id": "ratiq-reciprocal-le",
+      "topic": "rational_inequalities",
+      "input": "{frac({1},{x-1})<=2}"
+    },
+    {
+      "id": "ratiq-x-over-gt",
+      "topic": "rational_inequalities",
+      "input": "{frac({x},{x-2})>3}"
+    },
+    {
+      "id": "ratiq-x-over-lt",
+      "topic": "rational_inequalities",
+      "input": "{frac({x},{x-2})<3}"
+    },
+    {
+      "id": "ratiq-x-over-ge",
+      "topic": "rational_inequalities",
+      "input": "{frac({x},{x-2})>=3}"
+    },
+    {
+      "id": "ratiq-linear-ge",
+      "topic": "rational_inequalities",
+      "input": "{frac({x-1},{x+1})>=0}"
+    },
+    {
+      "id": "ratiq-linear-lt",
+      "topic": "rational_inequalities",
+      "input": "{frac({x-1},{x+1})<0}"
+    },
+    {
+      "id": "ratiq-linear-le",
+      "topic": "rational_inequalities",
+      "input": "{frac({x-1},{x+1})<=0}"
+    },
+    {
+      "id": "ratiq-linear-gt",
+      "topic": "rational_inequalities",
+      "input": "{frac({x-1},{x+1})>0}"
+    },
+    {
+      "id": "ratiq-cancelled-ge",
+      "topic": "rational_inequalities",
+      "input": "{frac({x^2-1},{x-1})>=0}"
+    },
+    {
+      "id": "ratiq-cancelled-gt",
+      "topic": "rational_inequalities",
+      "input": "{frac({x^2-1},{x-1})>0}"
+    },
+    {
+      "id": "ratiq-cancelled-le",
+      "topic": "rational_inequalities",
+      "input": "{frac({x^2-1},{x-1})<=0}"
+    },
+    {
+      "id": "ratiq-ne-zero",
+      "topic": "rational_inequalities",
+      "input": "{frac({1},{x-1})!=0}"
+    },
+    {
+      "id": "ratiq-double-singleton",
+      "topic": "rational_inequalities",
+      "input": "{frac({(x-1)^2},{x^2+1})<=0}"
+    },
+    {
+      "id": "ratiq-identity-guard",
+      "topic": "rational_inequalities",
+      "input": "{frac({x-1},{x-1})>=0}"
+    },
+    {
+      "id": "ratiq-false",
+      "topic": "rational_inequalities",
+      "input": "{frac({1},{x^2+1})<0}"
+    },
+    {
+      "id": "ratiq-false-two",
+      "topic": "rational_inequalities",
+      "input": "{frac({(x-1)^2},{x^2+1})<0}"
+    },
+    {
+      "id": "ratiq-two-positive",
+      "topic": "rational_inequalities",
+      "input": "{frac({2},{x-1})>0}"
+    },
+    {
+      "id": "ratiq-two-negative",
+      "topic": "rational_inequalities",
+      "input": "{frac({2},{x-1})<0}"
+    },
+    {
+      "id": "ratiq-linear-ge-two",
+      "topic": "rational_inequalities",
+      "input": "{frac({x-2},{x+3})>=0}"
+    },
+    {
+      "id": "ratiq-linear-le-two",
+      "topic": "rational_inequalities",
+      "input": "{frac({x-2},{x+3})<=0}"
+    },
+    {
+      "id": "ratiq-linear-gt-two",
+      "topic": "rational_inequalities",
+      "input": "{frac({x+1},{x-2})>0}"
+    },
+    {
+      "id": "ratiq-linear-lt-two",
+      "topic": "rational_inequalities",
+      "input": "{frac({x+1},{x-2})<0}"
+    },
+    {
+      "id": "ratiq-quad-over-linear",
+      "topic": "rational_inequalities",
+      "input": "{frac({x^2-4},{x-1})<0}"
+    },
+    {
+      "id": "ratiq-shifted-ge",
+      "topic": "rational_inequalities",
+      "input": "{frac({1},{x+2})>=1}"
+    },
+    {
+      "id": "ratiq-shifted-le",
+      "topic": "rational_inequalities",
+      "input": "{frac({1},{x-1})<=1}"
+    },
+    {
+      "id": "ratiq-x-shifted-ge",
+      "topic": "rational_inequalities",
+      "input": "{frac({x},{x+1})>=1}"
+    },
+    {
+      "id": "ratiq-x-shifted-le",
+      "topic": "rational_inequalities",
+      "input": "{frac({x},{x+1})<=1}"
+    },
+    {
+      "id": "ratiq-even-ge",
+      "topic": "rational_inequalities",
+      "input": "{frac({x^2-1},{x^2+1})>=0}"
+    },
+    {
+      "id": "ratiq-even-lt",
+      "topic": "rational_inequalities",
+      "input": "{frac({x^2-1},{x^2+1})<0}"
+    },
+    {
+      "id": "ratiq-ne-two-points",
+      "topic": "rational_inequalities",
+      "input": "{frac({x+2},{x-3})!=0}"
+    },
+    {
+      "id": "ratiq-ne-two-points-two",
+      "topic": "rational_inequalities",
+      "input": "{frac({x-1},{x+1})!=0}"
+    },
+    {
+      "id": "absiq-lt-two",
+      "topic": "abs_inequalities",
+      "input": "{abs({x})<2}"
+    },
+    {
+      "id": "absiq-gt-three",
+      "topic": "abs_inequalities",
+      "input": "{abs({x})>3}"
+    },
+    {
+      "id": "absiq-shifted-le",
+      "topic": "abs_inequalities",
+      "input": "{abs({x-1})<=2}"
+    },
+    {
+      "id": "absiq-linear-rhs-all",
+      "topic": "abs_inequalities",
+      "input": "{abs({x-1})>x-3}"
+    },
+    {
+      "id": "absiq-two-sides",
+      "topic": "abs_inequalities",
+      "input": "{abs({2*x-1})<=abs({x+2})}"
+    },
+    {
+      "id": "absiq-gt-zero",
+      "topic": "abs_inequalities",
+      "input": "{abs({x})>0}"
+    },
+    {
+      "id": "absiq-le-zero",
+      "topic": "abs_inequalities",
+      "input": "{abs({x})<=0}"
+    },
+    {
+      "id": "absiq-scaled-le",
+      "topic": "abs_inequalities",
+      "input": "{abs({2*x-1})<=5}"
+    },
+    {
+      "id": "absiq-two-sides-shift",
+      "topic": "abs_inequalities",
+      "input": "{abs({x})>=abs({x-2})}"
+    },
+    {
+      "id": "absiq-lt-zero",
+      "topic": "abs_inequalities",
+      "input": "{abs({x})<0}"
+    },
+    {
+      "id": "absiq-le-negative",
+      "topic": "abs_inequalities",
+      "input": "{abs({x})<=-1}"
+    },
+    {
+      "id": "absiq-ge-zero",
+      "topic": "abs_inequalities",
+      "input": "{abs({x})>=0}"
+    },
+    {
+      "id": "absiq-gt-negative",
+      "topic": "abs_inequalities",
+      "input": "{abs({x})>-2}"
+    },
+    {
+      "id": "absiq-shifted-three",
+      "topic": "abs_inequalities",
+      "input": "{abs({x-3})<1}"
+    },
+    {
+      "id": "absiq-shifted-three-le",
+      "topic": "abs_inequalities",
+      "input": "{abs({x-3})<=1}"
+    },
+    {
+      "id": "absiq-plus-two",
+      "topic": "abs_inequalities",
+      "input": "{abs({x+2})>1}"
+    },
+    {
+      "id": "absiq-plus-two-ge",
+      "topic": "abs_inequalities",
+      "input": "{abs({x+2})>=1}"
+    },
+    {
+      "id": "absiq-scaled-plus",
+      "topic": "abs_inequalities",
+      "input": "{abs({2*x+1})<3}"
+    },
+    {
+      "id": "absiq-scaled-minus",
+      "topic": "abs_inequalities",
+      "input": "{abs({2*x-3})<=5}"
+    },
+    {
+      "id": "absiq-shifted-ge",
+      "topic": "abs_inequalities",
+      "input": "{abs({x-1})>=2}"
+    },
+    {
+      "id": "absiq-shifted-gt",
+      "topic": "abs_inequalities",
+      "input": "{abs({x-1})>2}"
+    },
+    {
+      "id": "absiq-ge-three",
+      "topic": "abs_inequalities",
+      "input": "{abs({x})>=3}"
+    },
+    {
+      "id": "absiq-le-three",
+      "topic": "abs_inequalities",
+      "input": "{abs({x})<=3}"
+    },
+    {
+      "id": "absiq-lt-zero-shift",
+      "topic": "abs_inequalities",
+      "input": "{abs({x-4})<0}"
+    },
+    {
+      "id": "absiq-gt-zero-shift",
+      "topic": "abs_inequalities",
+      "input": "{abs({x-4})>0}"
+    },
+    {
+      "id": "absiq-ge-zero-shift",
+      "topic": "abs_inequalities",
+      "input": "{abs({x-4})>=0}"
+    },
+    {
+      "id": "absiq-scaled-shift",
+      "topic": "abs_inequalities",
+      "input": "{abs({3*x-2})<=4}"
+    },
+    {
+      "id": "absiq-plus-one",
+      "topic": "abs_inequalities",
+      "input": "{abs({2*x+3})>1}"
+    },
+    {
+      "id": "absiq-mirrored",
+      "topic": "abs_inequalities",
+      "input": "{abs({5-x})<2}"
+    },
+    {
+      "id": "absiq-shifted-two-le",
+      "topic": "abs_inequalities",
+      "input": "{abs({x+2})<=2}"
+    },
+    {
+      "id": "transiq-sqrt-lt-linear",
+      "topic": "transcendental_inequalities",
+      "input": "{root2({x+1})<x-1}"
+    },
+    {
+      "id": "transiq-sqrt-le",
+      "topic": "transcendental_inequalities",
+      "input": "{root2({x})<=3}"
+    },
+    {
+      "id": "transiq-sqrt-gt",
+      "topic": "transcendental_inequalities",
+      "input": "{root2({x})>2}"
+    },
+    {
+      "id": "transiq-sqrt-mirrored",
+      "topic": "transcendental_inequalities",
+      "input": "{3>=root2({x})}"
+    },
+    {
+      "id": "transiq-exp-lt",
+      "topic": "transcendental_inequalities",
+      "input": "{2^x<8}"
+    },
+    {
+      "id": "transiq-exp-mirrored",
+      "topic": "transcendental_inequalities",
+      "input": "{8<2^x}"
+    },
+    {
+      "id": "transiq-exp-half",
+      "topic": "transcendental_inequalities",
+      "input": "{(1/2)^x<8}"
+    },
+    {
+      "id": "transiq-exp-ge",
+      "topic": "transcendental_inequalities",
+      "input": "{2^x>=8}"
+    },
+    {
+      "id": "transiq-log-ge",
+      "topic": "transcendental_inequalities",
+      "input": "{log({x},{2})>=3}"
+    },
+    {
+      "id": "transiq-log-lt",
+      "topic": "transcendental_inequalities",
+      "input": "{log({x},{2})<3}"
+    },
+    {
+      "id": "transiq-ln-ge",
+      "topic": "transcendental_inequalities",
+      "input": "{ln({x})>=0}"
+    },
+    {
+      "id": "transiq-logten-lt",
+      "topic": "transcendental_inequalities",
+      "input": "{log10({x})<1}"
+    },
+    {
+      "id": "transiq-sqrt-negative",
+      "topic": "transcendental_inequalities",
+      "input": "{root2({x})<-1}"
+    },
+    {
+      "id": "transiq-exp-nonpositive",
+      "topic": "transcendental_inequalities",
+      "input": "{2^x<=0}"
+    },
+    {
+      "id": "transiq-exp-func-nonpositive",
+      "topic": "transcendental_inequalities",
+      "input": "{exp({x})<=0}"
+    },
+    {
+      "id": "transiq-exp-gt-negative",
+      "topic": "transcendental_inequalities",
+      "input": "{2^x>-1}"
+    },
+    {
+      "id": "transiq-exp-func-gt-negative",
+      "topic": "transcendental_inequalities",
+      "input": "{exp({x})>-1}"
+    },
+    {
+      "id": "transiq-exp-nonnegative",
+      "topic": "transcendental_inequalities",
+      "input": "{2^x>=0}"
+    },
+    {
+      "id": "transiq-sqrt-lt-three",
+      "topic": "transcendental_inequalities",
+      "input": "{root2({x})<3}"
+    },
+    {
+      "id": "transiq-sqrt-ge-three",
+      "topic": "transcendental_inequalities",
+      "input": "{root2({x})>=3}"
+    },
+    {
+      "id": "transiq-sqrt-plus-ge",
+      "topic": "transcendental_inequalities",
+      "input": "{root2({x+1})>=2}"
+    },
+    {
+      "id": "transiq-sqrt-shifted-gt",
+      "topic": "transcendental_inequalities",
+      "input": "{root2({x-2})>1}"
+    },
+    {
+      "id": "transiq-sqrt-shift",
+      "topic": "transcendental_inequalities",
+      "input": "{root2({x-1})<2}"
+    },
+    {
+      "id": "transiq-sqrt-plus",
+      "topic": "transcendental_inequalities",
+      "input": "{root2({x+2})>=3}"
+    },
+    {
+      "id": "transiq-exp-three",
+      "topic": "transcendental_inequalities",
+      "input": "{3^x<27}"
+    },
+    {
+      "id": "transiq-exp-three-gt",
+      "topic": "transcendental_inequalities",
+      "input": "{3^x>27}"
+    },
+    {
+      "id": "transiq-exp-five",
+      "topic": "transcendental_inequalities",
+      "input": "{5^x<=25}"
+    },
+    {
+      "id": "transiq-exp-five-ge",
+      "topic": "transcendental_inequalities",
+      "input": "{5^x>=25}"
+    },
+    {
+      "id": "transiq-exp-four",
+      "topic": "transcendental_inequalities",
+      "input": "{4^x<16}"
+    },
+    {
+      "id": "transiq-exp-four-ge",
+      "topic": "transcendental_inequalities",
+      "input": "{4^x>=4}"
+    },
+    {
+      "id": "transiq-exp-ten",
+      "topic": "transcendental_inequalities",
+      "input": "{10^x<=100}"
+    },
+    {
+      "id": "transiq-exp-ten-gt",
+      "topic": "transcendental_inequalities",
+      "input": "{10^x>1}"
+    },
+    {
+      "id": "transiq-log-three",
+      "topic": "transcendental_inequalities",
+      "input": "{log({x},{3})<2}"
+    },
+    {
+      "id": "transiq-log-three-ge",
+      "topic": "transcendental_inequalities",
+      "input": "{log({x},{3})>=2}"
+    },
+    {
+      "id": "transiq-logten-ge",
+      "topic": "transcendental_inequalities",
+      "input": "{log10({x})>=1}"
+    },
+    {
+      "id": "transiq-logten-gt",
+      "topic": "transcendental_inequalities",
+      "input": "{log10({x})>1}"
+    },
+    {
+      "id": "transiq-ln-le",
+      "topic": "transcendental_inequalities",
+      "input": "{ln({x})<=0}"
+    },
+    {
+      "id": "transiq-logten-le",
+      "topic": "transcendental_inequalities",
+      "input": "{log10({x})<=1}"
+    },
+    {
+      "id": "transiq-exp-lt-one",
+      "topic": "transcendental_inequalities",
+      "input": "{2^x<1}"
+    },
+    {
+      "id": "transiq-exp-positive-all",
+      "topic": "transcendental_inequalities",
+      "input": "{2^x>0}"
+    },
+    {
+      "id": "transiq-exp-three-nonneg",
+      "topic": "transcendental_inequalities",
+      "input": "{3^x>=0}"
+    },
+    {
+      "id": "transiq-log-negative",
+      "topic": "transcendental_inequalities",
+      "input": "{log({x},{2})<-1}"
+    },
+    {
+      "id": "transiq-sqrt-plus-four",
+      "topic": "transcendental_inequalities",
+      "input": "{root2({x+4})<=2}"
+    },
+    {
+      "id": "sys-unique-2x2",
+      "topic": "linear_systems",
+      "input": "{system({=({x+y},{3})},{=({x-y},{1})})}"
+    },
+    {
+      "id": "sys-unique-2x2-fractions",
+      "topic": "linear_systems",
+      "input": "{system({=({2*x+3*y},{12})},{=({x-y},{1})})}"
+    },
+    {
+      "id": "sys-unique-2x2-rational",
+      "topic": "linear_systems",
+      "input": "{system({=({2*x+3*y},{1})},{=({x-y},{2})})}"
+    },
+    {
+      "id": "sys-unique-2x2-minus",
+      "topic": "linear_systems",
+      "input": "{system({=({3*x+2*y},{1})},{=({2*x-5*y},{7})})}"
+    },
+    {
+      "id": "sys-unique-2x2-four",
+      "topic": "linear_systems",
+      "input": "{system({=({x+y},{4})},{=({x-y},{2})})}"
+    },
+    {
+      "id": "sys-unique-2x2-one-three",
+      "topic": "linear_systems",
+      "input": "{system({=({2*x+y},{5})},{=({x+3*y},{10})})}"
+    },
+    {
+      "id": "sys-unique-2x2-three-one",
+      "topic": "linear_systems",
+      "input": "{system({=({3*x+y},{7})},{=({x+2*y},{9})})}"
+    },
+    {
+      "id": "sys-unique-2x2-fractions-two",
+      "topic": "linear_systems",
+      "input": "{system({=({4*x-3*y},{1})},{=({2*x+y},{5})})}"
+    },
+    {
+      "id": "sys-unique-2x2-one-two",
+      "topic": "linear_systems",
+      "input": "{system({=({x+2*y},{5})},{=({3*x-y},{1})})}"
+    },
+    {
+      "id": "sys-unique-2x2-seven",
+      "topic": "linear_systems",
+      "input": "{system({=({5*x+2*y},{9})},{=({x-y},{0})})}"
+    },
+    {
+      "id": "sys-underdetermined-2x2",
+      "topic": "linear_systems",
+      "input": "{system({=({x+y},{2})},{=({2*x+2*y},{4})})}"
+    },
+    {
+      "id": "sys-inconsistent-2x2",
+      "topic": "linear_systems",
+      "input": "{system({=({x+y},{1})},{=({x+y},{2})})}"
+    },
+    {
+      "id": "sys-underdetermined-2x2-two",
+      "topic": "linear_systems",
+      "input": "{system({=({x+2*y},{3})},{=({2*x+4*y},{6})})}"
+    },
+    {
+      "id": "sys-inconsistent-2x2-two",
+      "topic": "linear_systems",
+      "input": "{system({=({x-y},{0})},{=({x-y},{1})})}"
+    },
+    {
+      "id": "sys-unique-3x3",
+      "topic": "linear_systems",
+      "input": "{system({=({x+y+z},{6})},{=({x-y},{0})},{=({y-z},{0})})}"
+    },
+    {
+      "id": "sys-unique-3x3-zero-pivot",
+      "topic": "linear_systems",
+      "input": "{system({=({y+z},{5})},{=({x+z},{4})},{=({x+y},{3})})}"
+    },
+    {
+      "id": "sys-degenerate-3x3",
+      "topic": "linear_systems",
+      "input": "{system({=({x+y+z},{3})},{=({2*x+2*y+2*z},{6})},{=({x-y},{1})})}"
+    },
+    {
+      "id": "sys-underdetermined-3x3",
+      "topic": "linear_systems",
+      "input": "{system({=({x+y+z},{3})},{=({2*x+2*y+2*z},{6})},{=({3*x+3*y+3*z},{9})})}"
+    },
+    {
+      "id": "sys-unique-3x3-mixed",
+      "topic": "linear_systems",
+      "input": "{system({=({x+2*y+3*z},{6})},{=({2*x-y+z},{1})},{=({x+y-z},{2})})}"
+    },
+    {
+      "id": "sys-unique-3x3-zero",
+      "topic": "linear_systems",
+      "input": "{system({=({x+y},{0})},{=({y+z},{0})},{=({x+z},{0})})}"
+    },
+    {
+      "id": "sys-unique-3x3-scaled",
+      "topic": "linear_systems",
+      "input": "{system({=({2*x+3*y+z},{1})},{=({x-y+z},{2})},{=({3*x+2*y-z},{3})})}"
+    },
+    {
+      "id": "sys-unique-3x3-cycle",
+      "topic": "linear_systems",
+      "input": "{system({=({x+y},{5})},{=({y+z},{7})},{=({x+z},{8})})}"
+    },
+    {
+      "id": "sys-unique-3x3-symmetric",
+      "topic": "linear_systems",
+      "input": "{system({=({x+y+z},{1})},{=({x-y+z},{1})},{=({x+y-z},{1})})}"
+    },
+    {
+      "id": "sys-overdetermined-2x2",
+      "topic": "linear_systems",
+      "input": "{system({=({x+y},{3})},{=({x-y},{1})},{=({2*x},{4})})}"
+    },
+    {
+      "id": "sys-overdetermined-2x2-two",
+      "topic": "linear_systems",
+      "input": "{system({=({x+y},{2})},{=({x-y},{0})},{=({x},{1})})}"
+    },
+    {
+      "id": "sys-inconsistent-overdetermined",
+      "topic": "linear_systems",
+      "input": "{system({=({x+y},{1})},{=({x+y},{2})},{=({x},{0})})}"
+    },
+    {
+      "id": "sys-explicit-vars",
+      "topic": "linear_systems",
+      "input": "{system({=({x+y},{3})},{=({x-y},{1})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    }
+  ]
+}

@@ -1,13 +1,14 @@
 //! Dev-only differential oracle against offline SymPy 1.14.0.
 //!
-//! The crate is excluded from the default workspace test run. It loads the
-//! curated M1 corpus, solves and verifies every case with `math-core`, then
+//! The crate is excluded from the default workspace test run. It loads a
+//! curated corpus, solves and verifies every case with `math-core`, then
 //! sends the whole batch to the pinned Python oracle in one process.
 
 use std::fmt;
 use std::path::PathBuf;
 
 mod compare;
+mod encode;
 mod sympy_bridge;
 
 pub use compare::{Corpus, CorpusCase};
