@@ -1,8 +1,8 @@
 //! Regression and adversarial soundness tests for the 8 M1-M3 solver/verifier fixes.
 
 use math_core::ast::{
-    Answer, BaseSet, Confidence, Constraint, Expr, MethodId, Obligation, Opts, Solution,
-    VerifyFailure,
+    Answer, BaseSet, Confidence, Constraint, DivergenceKind, Expr, MethodId, Obligation, Opts,
+    Solution, VerifyFailure,
 };
 use math_core::{parse_protocol, solve, to_expr, verify};
 
@@ -158,6 +158,55 @@ fn forged_solutions_are_still_rejected_by_verifier() -> TestResult {
     assert!(
         !verify(&imp_sol).passed(),
         "forged improper integral must be rejected"
+    );
+    Ok(())
+}
+
+#[test]
+fn forged_eval_bar_step_cannot_bypass_integral_discontinuity() -> TestResult {
+    // Forging an EvalBar(-1/x, -1, 1) -> -2 step on integral_def(-1, 1, 1/x^2) must fail
+    // DefiniteIntegralDiscontinuity instead of certifying -2 as Proved.
+    let int_expr = to_expr(
+        &parse_protocol("{integral_def({-1},{1},{frac({1},{x^2})},{x})}")
+            .map_err(|e| format!("{e:?}"))?,
+    )
+    .map_err(|e| format!("{e:?}"))?;
+    let bar_expr = to_expr(
+        &parse_protocol("{integralrightdash({frac({-1},{x})},{x},{-1},{1})}")
+            .map_err(|e| format!("{e:?}"))?,
+    )
+    .map_err(|e| format!("{e:?}"))?;
+    let mut forged = solve_verified("{integralrightdash({x^2},{x},{0},{2})}", &Opts::new())?;
+    forged.problem = int_expr;
+    forged.answer = Answer::Expr(Expr::int(-2));
+    if let Some(step) = forged.steps.first_mut() {
+        step.before = bar_expr;
+        step.after = Expr::int(-2);
+    }
+    let rep = verify(&forged);
+    let saw_disc = rep
+        .step_reports
+        .iter()
+        .any(|s| s.failure == Some(VerifyFailure::DefiniteIntegralDiscontinuity));
+    assert!(
+        !rep.passed() && saw_disc,
+        "forged EvalBar step on singular integral must fail DefiniteIntegralDiscontinuity: {rep:?}"
+    );
+    // Legitimate EvalBar problems still solve and verify as Proved, and forging Diverges fails.
+    let mut legit = solve_verified("{integralrightdash({x^2+2*x},{x},{1},{3})}", &Opts::new())?;
+    assert_eq!(legit.answer, Answer::Expr(Expr::int(12)));
+    assert_eq!(legit.confidence, Confidence::Proved);
+    legit.answer = Answer::Diverges {
+        kind: DivergenceKind::PosInfinity,
+    };
+    let div_rep = verify(&legit);
+    let saw_mismatch = div_rep
+        .step_reports
+        .iter()
+        .any(|s| s.failure == Some(VerifyFailure::DefiniteIntegralMismatch));
+    assert!(
+        !div_rep.passed() && saw_mismatch,
+        "forged Diverges answer on EvalBar must fail DefiniteIntegralMismatch: {div_rep:?}"
     );
     Ok(())
 }

@@ -137,13 +137,20 @@ fn lhopital(body: &Expr, var: &SymbolId, point: &Expr, claimed: &Expr, depth: us
 }
 
 pub(crate) fn check_definite(ctx: &Ctx<'_>, step: &Step) -> Calc {
+    // Bind `EvalBar` verification strictly to `ctx.original_problem` so a forged `EvalBar` step
+    // on an `Integral` problem cannot bypass `has_interior_discontinuity_for`.
     if let Expr::EvalBar {
         body,
         var,
         lower,
         upper,
-    } = &step.before
+    } = ctx.original_problem
     {
+        if !matches!(step.before, Expr::EvalBar { .. })
+            || !matches!(ctx.answer, None | Some(Answer::Expr(_)))
+        {
+            return Err(VerifyFailure::DefiniteIntegralMismatch);
+        }
         let var = var
             .clone()
             .or_else(|| body.free_symbols().into_iter().next())
