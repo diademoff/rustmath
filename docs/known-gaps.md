@@ -1,10 +1,20 @@
-# Known Gaps — M1, M2, M3 & M4 (v0.4.0)
+# Known Gaps — M1, M2, M3 & M4 (`v1.0.0`)
 
 This file records intentional M1-M4 scope boundaries and the differential oracle
 results against offline SymPy 1.14.0. A gap listed here is
 not a failing step: every emitted step is machine-verified
 (`Confidence::Proved` or explicitly labeled `Confidence::Numeric`) or rejected
 cleanly with `Unsupported::OutOfScope`.
+
+## M5 release-quality status
+
+Milestone 5 adds no mathematics, rules, IR nodes, `MethodId`s, obligations,
+locales, seedgen families, or tiers. It is release quality only: precedence-aware
+display, textbook intermediate steps, 3,201 RU/EN explanation keys, 96 verified
+theory cards, metamorphic and fuzz evidence, and the expanded oracle. There are
+**zero open solver gaps** at `v1.0.0`; every exclusion below remains intentional
+and fail-closed, and the historical `: M5` suffix on two ODE reason strings is a
+stable diagnostic label rather than a promise to add those forms in M5.
 
 ## Oracle status
 
@@ -38,6 +48,19 @@ cleanly with `Unsupported::OutOfScope`.
   carries at least 40 cases. The M4 comparators substitute the Rust answer back
   into the problem (`sp.diff`, `sp.limit`, `sp.solve`, `sp.summation`) instead of
   comparing display strings.
+- **M5 stratified corpus: 3,790 cases, `3,790/3,790` agree (100%)** — seedgen
+  exports from the immutable `T0..T8` ladder with per-tier quotas, covering every
+  topic, every `MethodId`, difficulty tier, and edge class (empty set, identity,
+  irrational, complex, singular, divergent). Combined with M1–M4 and seedgen:
+  **5,136/5,136 = 100% agreement, zero unexplained disagreements**.
+- **M5 parser and keyboard fuzzing**: a 545-input deterministic regression corpus
+  is green, and a 10,000,000-execution release campaign across four targets found
+  zero panics, stack overflows, hangs, or resource-budget bypasses. The campaign
+  also covers 70,000 M4 fuzz cases, 10,000 M3 integrand checks, and 1,500+
+  metamorphic property comparisons across all 58 methods.
+- **M5 seedgen audit**: `make seedgen-audit` reports 58/58 method coverage, zero
+  open gaps, passing per-tier p99 budgets, a 98.2% mutation kill rate, and an
+  unchanged `T0..T8` routing digest.
 - **M3 randomized soundness gate**: 10,000 deterministic randomized integrands
   verified with **0 panics** and **0 false `Confidence::Proved` labels** (98.9%
   symbolically `Proved`), plus 2,400 categorized adversarial antiderivative

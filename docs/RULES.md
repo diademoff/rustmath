@@ -1,4 +1,4 @@
-# Rule DSL and Rule Registry (M1 + M2 + M3 + M4)
+# Rule DSL and Rule Registry (M1 + M2 + M3 + M4 + M5)
 
 Rules are declarative YAML documents embedded at compile time by
 `crates/math-core/src/rules/registry.rs` (`include_str!`, no `build.rs`, no
@@ -94,12 +94,16 @@ polynomials are rejected as `RuleError::InvalidPredicate`.
 
 ## Built-in rules
 
-The registry embeds 72 rules in fourteen packs: arithmetic/fractions, linear
+The registry embeds 96 rules in twenty-one packs: arithmetic/fractions, linear
 equations and quadratic equations (M1); polynomials, powers/roots/logs,
-rational expressions, M2 equations, inequalities and linear systems (M2); and
-trigonometry, derivatives, limits, integrals and area under curves (M3).
-Arithmetic rules use `phase: eval_exact_arith` for integer identities and
-`phase: reduce_fractions` for fraction rewrites.
+rational expressions, M2 equations, inequalities and linear systems (M2);
+trigonometry, derivatives, limits, integrals and area under curves (M3); and
+complex numbers, combinatorics, matrices/vectors, series, conics, function
+properties and ODEs (M4). Arithmetic rules use `phase: eval_exact_arith` for
+integer identities and `phase: reduce_fractions` for fraction rewrites.
+
+M5 freezes this rule set. It adds no YAML rule and no `MethodId`; every
+intermediate step is produced by an existing phase plan and an existing rule.
 
 ### Arithmetic and fractions (`rules/arithmetic/`)
 
@@ -441,6 +445,40 @@ independent certificate that `verify()` must prove.
 | `ode_first_exact` | `ode_solve_general` | `ode_first_exact` | `ode_check` |
 | `ode_second_const_coeff` | `ode_solve_general` | `ode_second_const_coeff` | `ode_check` |
 | `ode_apply_ivp` | `ode_apply_ivp` | `ode_apply_ivp` | `ode_check` |
+
+## M5 theory cards, explanations & display
+
+Every one of the 96 built-in rules has exactly one verified theory card in
+`crates/math-steps/data/theory_cards.json`:
+
+```text
+{ "<rule_id>": { "formula": "ARG1 + ARG2 = ARG3",
+                 "text": { "en": "...", "ru": "..." },
+                 "example": { "before": "{2+3}", "after": "{5}" } } }
+```
+
+The card formula may reference only `ARG1..ARGn` for the rule's declared
+explanation arity. EN and RU prose are both non-empty, and each micro-example
+is matched through the rule and requires a `Proved` `verify_step`. Cards are
+embedded at compile time and exposed through `Catalog::theory_card(rule_id)`;
+the additive `StepCard::why` / `StepCardDto::why` path carries the localized
+card to the UI, which falls back to the step text when no card exists.
+
+`crates/math-steps/data/explanations.json` holds 3,201 RU/EN keys. The audit
+enforces non-empty text in both locales, identical placeholder sets, exact
+`{1..=arity}` coverage with no gaps, and an `explain_key` for every rule whose
+arity equals `explain_args.len()`. Namespaced keys cover phases
+(`phase_<phase>`), textbook substeps (`substep_<method>_<n>`), hints
+(`hint_<topic>_<n>`), and diagnostics (`err_*` / `err_hint_*`).
+
+M5 rendering is precedence-aware and presentation-only: `Expr::Display` is
+implemented in `crates/math-core/src/ast/expr_display.rs` and its
+`ast/expr_display/` submodules, pinned by a 303-case golden corpus. It never
+feeds canonical ordering, hashing, verification, or answers. The dev-only
+`fuzz/` crate exercises `parse_protocol`, `protocol_to_expr`,
+`keyboard_lexer_infix`, and `display_roundtrip`; its 545-input deterministic
+corpus lives in `crates/math-core/tests/fixtures/parser_fuzz_corpus.txt` and runs
+as an ordinary regression test.
 
 ## Test execution contract
 

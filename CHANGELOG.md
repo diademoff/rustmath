@@ -5,6 +5,81 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-12-06
+
+Milestone 5 release quality: textbook-grade intermediate steps, precedence-aware
+rendering, a 3,201-key RU/EN catalog, a verified "Why?" card for every built-in
+rule, metamorphic and fuzz evidence, and a 5,136-case offline SymPy 1.14.0
+differential gate. No mathematics, rules, IR nodes, methods, obligations,
+locales, seedgen families, or tiers were added.
+
+### Added
+- **M5-01 — Precedence-aware display.** `Expr::Display` is split into
+  `ast/expr_display.rs` and `ast/expr_display/{prec,factors,calc,m4}.rs`.
+  Subtraction renders as ` - |term|`, additive product factors are
+  parenthesized (`(x - 3)(x - 2)`), juxtaposition is used only where
+  unambiguous, and powers, radicals, complex values, matrices, and ODE calls
+  stay parser-round-trip safe. Pinned by a 303-case exact golden corpus and
+  display round-trip tests.
+- **M5-02 — Theory-card contract.** New `math-steps` `TheoryCard` /
+  `TheoryCatalog` with strict deserialization, duplicate and unknown-rule
+  rejection, exact `ARGn` parity, and a direct rule-match + `verify_step`
+  micro-example check. Cards are embedded at compile time; `StepCard` gains
+  additive `why: Option<TheoryCard>` and `StepCardDto` gains
+  `serde(default) why: Option<TheoryCardDto>`.
+- **M5-03 / M5-04 — Textbook step depth.** Explicit coefficient,
+  discriminant, formula, common-denominator, sign-chart, system-elimination,
+  calculus, matrix, conic, series, function, and ODE rewrites across all
+  M1–M4 solvers and alternative methods. Every new step carries an existing
+  obligation and passes independent verification; final answers are unchanged.
+- **M5-05 — Catalog and theory content.** 3,201 RU/EN explanation keys with
+  exact arity and placeholder parity, plus 96 theory cards (one per built-in
+  rule) with verified micro-examples.
+- **M5-06 — FFI and UI wiring.** `TheoryCardDto` round-trips through
+  `math-ffi`; the Compose Multiplatform Android/Desktop UI renders localized
+  RU/EN "Why?" cards with a step-text fallback.
+- **M5-07 — Metamorphic suite.** More than 1,500 property comparisons across
+  all 58 methods (equation scaling, term/row reordering, `A * A^-1 = I`, FTC
+  round-trip, variable renaming, sign flip, scalar factors) at 100% pass.
+- **M5-08 — Parser and keyboard fuzzing.** New non-workspace `fuzz/` crate
+  with `parse_protocol`, `protocol_to_expr`, `keyboard_lexer_infix`, and
+  `display_roundtrip` targets; a 545-input deterministic regression corpus;
+  a 10,000,000-execution release campaign with zero panics, overflows, hangs,
+  or budget bypasses; 70,000 M4 fuzz cases and 10,000 M3 integrand checks.
+- **M5-09 — Oracle and seedgen audit.** 3,790 stratified M5 cases added to the
+  existing 1,346 M1–M4 and seedgen cases for a 5,136-case corpus at 100%
+  SymPy 1.14.0 agreement with zero unexplained disagreements.
+  `make seedgen-audit` reports 58/58 method coverage, 98.2% mutation kill,
+  zero open gaps, and an unchanged immutable `T0..T8` ladder.
+- **M5-10 — Release documentation.** README, architecture, rules, known gaps,
+  changelog, workspace/bridge versions, and the Android release metadata are
+  updated for `v1.0.0` (`versionCode = 2`).
+
+### Changed
+- Workspace and bridge crate versions are `1.0.0`; the Android release build
+  reports `versionName = "1.0.0"`.
+- Display strings and snapshots may differ from `v0.4.0` in formatting only;
+  `method_id`, `answer`, `verified`, and `confidence` are unchanged.
+
+### Verified
+- **AC-1**: 303-case display corpus exact, no `+ -`, no unparenthesized
+  additive product factor, 100% parse round-trip.
+- **AC-2**: depth sequences for 58/58 methods; every new step independently
+  verified; no final-answer changes.
+- **AC-3**: 3,201 catalog keys, exact RU/EN `ARGn` parity, 96/96 theory cards
+  with verified micro-examples.
+- **AC-4**: `TheoryCardDto` round-trip and RU/EN Why rendering with fallback.
+- **AC-5**: 1,500+ metamorphic comparisons at 100% pass.
+- **AC-6**: 10,000,000 fuzz executions, zero panics/overflows/budget bypasses,
+  deterministic corpus green.
+- **AC-7**: 5,136 oracle cases at 100% agreement, zero unexplained; the
+  original 1,346 cases remain at 100%.
+- **AC-8**: `make seedgen-audit` green at 58/58, zero open gaps, passing p99
+  budgets, 98.2% mutation kill, unchanged `T0..T8` digest.
+- **AC-9**: `make ci`, `make deny`, `make oracle` (5,136 cases), `make seedgen-audit`,
+  `make bench`, zero-`.py` Android release-bundle verification, and full workspace +
+  bridge + Compose Multiplatform desktop tests all pass with zero modularity warnings.
+
 ## [0.4.0] - 2026-12-06
 
 Milestone 4 Rust core: advanced topics and differential equations (complex

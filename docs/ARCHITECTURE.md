@@ -1,31 +1,34 @@
-# Architecture (v0.5 — Normative Contract, M1 + M2 + M3 + M4)
+# Architecture (v0.5 — Normative Contract, M1 + M2 + M3 + M4 + M5)
 
 ## System Overview
 
-RustMath (`rustmath`) is an offline, deterministic symbolic math solver shipped as an Android application (Flutter UI + Rust native library). All mathematical parsing, rewriting, and verification execute exclusively inside Rust — zero Python runtime, zero network access, zero telemetry.
+RustMath (`rustmath`) is an offline, deterministic symbolic math solver shipped as a Compose Multiplatform application for Android and Desktop over a Rust native library. All mathematical parsing, rewriting, and verification execute exclusively inside Rust — zero Python runtime, zero network access, zero telemetry.
 
 ```text
-┌─────────────────── Flutter App (app/) ───────────────────┐
+┌──────────── Compose Multiplatform App (app/) ────────────┐
 │ Structural Editor & Keyboard -> Protocol / CoreNode JSON │
 │ Step Screen / "Why?" / Graphs <- SolveResponse DTO       │
 └───────────────────────────┬──────────────────────────────┘
-                            │ flutter_rust_bridge (FFI, deferred to v0.1.0)
+                            │ JNI bridge (app/rust-bridge)
 ┌───────────────────────────▼──────────────────────────────┐
 │ crates/math-ffi (cdylib + rlib, thin DTO glue, 0 math)   │
 └───────────────────────────┬──────────────────────────────┘
                             │ Rust API
 ┌───────────────────────────▼──────────────────────────────┐
-│ crates/math-steps (didactics, explanations.json RU+EN)   │
+│ crates/math-steps (didactics, explanations.json +        │
+│   theory_cards.json, RU+EN step and "Why?" text)          │
 └───────────────────────────┬──────────────────────────────┘
                             │ Solution / Step / Report
 ┌───────────────────────────▼──────────────────────────────┐
 │ crates/math-core (CoreNode, Expr IR, parser, canon,      │
-│   exact poly, YAML rule engine, independent verify, CLI) │
+│   exact poly, YAML rule engine, independent verify, CLI, │
+│   precedence-aware Display)                              │
 └──────────────────────────────────────────────────────────┘
 
    [Dev / Local CI Only — NEVER compiled into release builds]
 ┌──────────────────────────────────────────────────────────┐
-│ crates/math-oracle (offline SymPy 1.14.0 diff harness)   │
+│ crates/math-oracle (5,136-case SymPy 1.14.0 harness)     │
+│ fuzz/ (parser and keyboard-protocol campaign harness)    │
 └──────────────────────────────────────────────────────────┘
 ```
 
@@ -33,10 +36,11 @@ RustMath (`rustmath`) is an offline, deterministic symbolic math solver shipped 
 
 | Crate | Responsibility | Strictly Forbidden |
 |---|---|---|
-| `math-core` | 143-node `CoreNode` wire AST, keyboard protocol parser, exact `num::{Int, Rat}`, canonical `Expr`, exact univariate `poly`, embedded YAML rule registry & planner, independent `verify`, headless CLI (`--steps --json`) | UI screens, locale strings, `explanations.json`, HTTP/network, Flutter/FFI types, `unsafe`, `unwrap`/`expect`/`panic` outside tests |
-| `math-steps` | Projects `Solution` + `RuleId` + `Step::args` into didactic `StepCard`s, loads & validates `data/explanations.json` (`default` EN + `ru`, `ARGn` arity) | Flutter types, solving/rewriting math logic, `unsafe`, `unwrap`/`expect`/`panic` outside tests |
-| `math-ffi` | Thin `cdylib` + `rlib` DTO facade (`SolveRequest`, `SolveResponse`, `StepCardDto`, `VerifySummaryDto`, `Locale`) | Math logic, rule definitions, template parsing. Handwritten code is `#![forbid(unsafe_code)]`; if `flutter_rust_bridge` later generates `frb_generated.rs`, only that isolated generated file may allow `unsafe` if FRB requires it |
-| `math-oracle` | Dev-only differential oracle against offline SymPy 1.14.0 (`uv` venv) and fuzzing runner; excluded from `cargo test --workspace` | Being listed as a dependency of any runtime crate or Android build |
+| `math-core` | 143-node `CoreNode` wire AST, keyboard protocol parser, exact `num::{Int, Rat}`, canonical `Expr`, exact univariate `poly`, embedded YAML rule registry & planner, independent `verify`, headless CLI (`--steps --json`) | UI screens, locale strings, `explanations.json`, HTTP/network, UI/FFI types, `unsafe`, `unwrap`/`expect`/`panic` outside tests |
+| `math-steps` | Projects `Solution` + `RuleId` + `Step::args` into didactic `StepCard`s, loads & validates `data/explanations.json` (`default` EN + `ru`, `ARGn` arity) and `data/theory_cards.json` (96 verified "Why?" cards) | UI types, solving/rewriting math logic, `unsafe`, `unwrap`/`expect`/`panic` outside tests |
+| `math-ffi` | Thin `cdylib` + `rlib` DTO facade (`SolveRequest`, `SolveResponse`, `StepCardDto`, `TheoryCardDto`, `VerifySummaryDto`, `Locale`) | Math logic, rule definitions, template parsing. Handwritten code is `#![forbid(unsafe_code)]` |
+| `math-oracle` | Dev-only differential oracle against offline SymPy 1.14.0 (`uv` venv) with a 5,136-case corpus; excluded from `cargo test --workspace` | Being listed as a dependency of any runtime crate or Android build |
+| `fuzz/` | Dev-only `cargo-fuzz` harness for protocol parsing, conversion, keyboard lexing, and display round-trips; excluded from the workspace | Runtime dependencies, release builds, or library math logic |
 
 ---
 
@@ -904,6 +908,56 @@ via `verify::diff` plus trig-equivalence (including `e^(a*x)*sin/cos(b*x)`
 products) and initial-value evaluation, implicit forms by
 `y' = -(dF/dx)/(dF/dy)` with `dF/dy != 0`, singular solutions by zero
 substitution, and excluded values against divisor zeros.
+
+### M5 Presentation & Content Additions (`v1.0.0`)
+
+M5 is presentation-only: it changes no `MethodId`, `Obligation`, `Answer`,
+canonical ordering, hashing, verification path, or solver result.
+
+**Precedence-aware display.** `impl Display for Expr` lives in
+`crates/math-core/src/ast/expr_display.rs` with the `ast/expr_display/`
+submodules `prec.rs`, `factors.rs`, `calc.rs`, and `m4.rs`. It renders
+subtraction as ` - |term|`, parenthesizes additive/lower-precedence factors
+inside products, uses juxtaposition only where unambiguous, and keeps powers,
+radicals, complex values, matrices, and ODE calls round-trip safe. Display is
+presentation-only and never feeds canonical form or verification. The pinned
+303-case golden corpus is `crates/math-core/tests/fixtures/display_corpus.json`.
+
+**Theory cards.** `crates/math-steps/data/theory_cards.json` is embedded at
+compile time and exposes exactly one card for each of the 96 built-in rules:
+
+```rust
+pub struct TheoryCard {
+    pub rule_id: String,
+    pub formula: String,       // uses only ARG1..ARGn for the rule's arity
+    pub text_en: String,
+    pub text_ru: String,
+    pub example_before: String,
+    pub example_after: String,
+}
+```
+
+`Catalog::theory_card(rule_id)` returns the embedded card. `StepCard` gains
+an additive `why: Option<TheoryCard>`; `StepCardDto` gains
+`#[serde(default, skip_serializing_if = "Option::is_none")] why:
+Option<TheoryCardDto>`, where `TheoryCardDto` carries the rule id, substituted
+formula, locale-selected prose, and example pair. The UI Why sheet renders the
+card for both RU and EN and falls back to the step explanation when no card
+exists. Strict loading rejects duplicate or unknown rule ids, empty prose,
+out-of-range `ARGn` placeholders, and arity mismatches.
+
+**Content catalog.** `crates/math-steps/data/explanations.json` contains 3,201
+RU/EN keys. The audit requires non-empty text in both locales, identical
+placeholder sets, exact `{1..=arity}` coverage with no gaps, and a key for every
+rule's `explain_key` whose arity equals `explain_args.len()`.
+
+**Dev-only fuzzing.** `fuzz/` is a non-workspace crate
+(`exclude = ["fuzz"]`) with four targets: `parse_protocol`, `protocol_to_expr`,
+`keyboard_lexer_infix`, and `display_roundtrip`. The deterministic 545-input
+regression corpus lives in
+`crates/math-core/tests/fixtures/parser_fuzz_corpus.txt` and runs in
+`cargo test`; the release campaign runs 10,000,000 executions with zero panics,
+stack overflows, hangs, or budget bypasses.
 
 ---
 

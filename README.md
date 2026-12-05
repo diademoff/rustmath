@@ -1,38 +1,83 @@
-# RustMath (`rustmath`)
+# RustMath (`rustmath`) — `v1.0.0`
 
-An offline, deterministic symbolic mathematics solver written in Rust, designed to produce step-by-step solutions where **every step carries a machine-verified obligation**.
+An offline, deterministic symbolic mathematics solver written in Rust, designed
+to produce step-by-step solutions where **every step carries a machine-verified
+obligation**.
+
+## `v1.0.0` Release Overview
+
+- **58 solving methods** across arithmetic, algebra, calculus, and advanced
+  topics (M1–M4), backed by **96 declarative rules** and **96 verified "Why?"
+  theory cards** — one card per built-in rule.
+- **3,201 RU/EN explanation keys** with a strict `ARGn` arity audit: both
+  locales are non-empty, placeholder sets match exactly, and every rule's
+  declared arity equals its `explain_args` length.
+- **Precedence-aware `Expr::Display`** with a **303-case golden corpus**:
+  subtraction instead of `+ -`, parenthesized additive factors such as
+  `(x - 3)(x - 2)`, safe juxtaposition, and parser round-trip safety.
+- **Textbook-grade intermediate step depth** across all M1–M4 solvers:
+  coefficient and discriminant identification, formula substitution,
+  common-denominator fraction rewrites, inequality sign charts, system
+  elimination, calculus rewrites, and M4 certificate steps.
+- **5,136-problem offline differential oracle** against SymPy 1.14.0 at **100%
+  agreement**: **3,790** stratified M5 cases plus **1,346** M1–M4 and seedgen
+  cases, with **0 unexplained disagreements**.
+- **10,000,000-execution parser and keyboard-protocol fuzzing campaign**
+  (`fuzz/` plus a **545-input regression corpus**) with **0 panics**,
+  **0 overflows**, and **0 resource-budget bypasses**; also **70,000** M4 fuzz
+  cases, **10,000** M3 integrand checks, and **1,500+** metamorphic property
+  comparisons across all 58 methods.
+- **`make seedgen-audit`**: **58/58** methods hit, **98.2%** mutation kill rate,
+  **0 open gaps**, and an immutable `T0..T8` difficulty ladder.
+- **Zero Python in the runtime**, `#![forbid(unsafe_code)]`, and a **Compose
+  Multiplatform Android/Desktop UI** with localized "Why?" cards, smart
+  parentheses, and alternative answer forms.
 
 ## Core Principles
 
-- **100% Rust math engine** — zero Python in the runtime or mobile release builds, zero network calls, zero telemetry.
-- **Verified steps only** — every rewrite step carries a formal `Obligation` checked by an independent `verify` pass. Unverified steps are never emitted; steps verified only numerically are explicitly tagged `Confidence::Numeric`.
-- **Byte-for-byte determinism** — identical input always yields identical output regardless of rule order, threading, or locale.
-- **Data-driven rule engine** — mathematical rewrite rules are declarative YAML specifications with mandatory positive, negative, and domain-boundary tests.
-- **Zero library panics** — `#![forbid(unsafe_code)]`, zero `unwrap`/`expect`/`panic` in library crates; unsupported inputs return `Unsupported` with a clear reason.
+- **100% Rust math engine** — zero Python in the runtime or Android release
+  build, zero network calls, zero telemetry.
+- **Verified steps only** — every rewrite step carries a formal `Obligation`
+  checked by an independent `verify` pass. Unverified steps are never emitted;
+  steps verified only numerically are explicitly tagged `Confidence::Numeric`.
+- **Byte-for-byte determinism** — identical input always yields identical output
+  regardless of rule order, threading, or locale.
+- **Data-driven rule engine** — mathematical rewrite rules are declarative YAML
+  specifications with mandatory positive, negative, and domain-boundary tests.
+- **Zero library panics** — zero `unwrap`/`expect`/`panic` in library crates;
+  unsupported inputs return `Unsupported` with a clear reason.
 
 ## Workspace Architecture
 
 ```text
 crates/
-  math-core/     # IR (143 node types), keyboard parser, canonical forms, rule engine, verify, CLI
-  math-steps/    # Didactics: rule -> step card, alternative methods, RU/EN templates (explanations.json)
-  math-ffi/      # Thin Flutter FFI bridge (flutter_rust_bridge), zero math logic
-  math-oracle/   # Dev-only offline SymPy differential testing bridge (never shipped in app)
-app/             # Flutter frontend
-docs/            # Architecture, rule DSL plan, rule catalog, known oracle gaps, license decision
+  math-core/     # IR, keyboard parser, canonical forms, rule engine, verify, CLI,
+                 # precedence-aware Display, parser fuzz regression corpus
+  math-steps/    # Didactics: step cards, theory cards, alternative methods,
+                 # RU/EN catalog (explanations.json, theory_cards.json)
+  math-ffi/      # Thin DTO bridge, zero math logic
+  math-oracle/   # Dev-only offline SymPy 1.14.0 differential harness (never shipped)
+app/             # Compose Multiplatform frontend (Android + Desktop)
+fuzz/            # Dev-only parser and keyboard-protocol fuzz harness (not in runtime workspace)
+docs/            # Architecture, rule DSL, plan, known gaps, license decision
 tools/ci/        # Local-first CI quality and modularity checks
+tools/seedgen/   # Deterministic difficulty-ladder QA and audit tool
 ```
 
 ## Local Development & CI
 
 ```bash
-make help        # list available local targets
-make ci          # run full local quality gate (fmt, clippy, modularity, tests)
-make modularity  # check file LOC caps, panic/unsafe bans, crate boundaries
+make help            # list available local targets
+make ci              # full local quality gate (fmt, clippy, modularity, tests)
+make modularity      # file LOC caps, panic/unsafe bans, crate boundaries
+make oracle          # offline SymPy 1.14.0 differential corpus
+make seedgen-audit   # coverage, mutation kill rate, and routing invariants
 ```
 
-See [ROADMAP.md](ROADMAP.md) for milestone criteria and [CHANGELOG.md](CHANGELOG.md) for release history.
+See [ROADMAP.md](ROADMAP.md) for milestone criteria and
+[CHANGELOG.md](CHANGELOG.md) for release history.
 
 ## License
 
-Licensed under the [GNU General Public License v3.0](LICENSE). See `docs/LICENSE-DECISION.md` for dependency licensing rationale.
+Licensed under the [GNU General Public License v3.0](LICENSE). See
+`docs/LICENSE-DECISION.md` for dependency licensing rationale.
