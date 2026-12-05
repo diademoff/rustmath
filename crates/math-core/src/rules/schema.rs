@@ -208,7 +208,7 @@ impl RuleSpec {
     ///
     /// Returns [`RuleError::Yaml`] for unreadable YAML.
     pub fn from_yaml(source: &str) -> Result<Self, RuleError> {
-        serde_yml::from_str(source).map_err(|error| RuleError::Yaml(error.to_string()))
+        serde_norway::from_str(source).map_err(|error| RuleError::Yaml(error.to_string()))
     }
 }
 
