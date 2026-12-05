@@ -25,7 +25,7 @@ pub fn render_solution(
     let catalog = Catalog::embedded_ref()?;
     let registry =
         RuleRegistry::builtin_ref().map_err(|error| StepsError::Registry(error.to_string()))?;
-    let method_label = catalog.render(method_key(solution.method), &[], locale)?;
+    let method_label = catalog.render(&method_key(solution.method), &[], locale)?;
     let steps = render_steps(catalog, registry, &solution.steps, locale)?;
     let alternatives = solution
         .alternatives
@@ -138,57 +138,14 @@ fn render_alternative(
 ) -> Result<AlternativeCard, StepsError> {
     Ok(AlternativeCard {
         method_id: alternative.method,
-        method_label: catalog.render(method_key(alternative.method), &[], locale)?,
+        method_label: catalog.render(&method_key(alternative.method), &[], locale)?,
         steps: render_steps(catalog, registry, &alternative.steps, locale)?,
         answer: render_answer(&alternative.answer, locale),
     })
 }
 
-#[rustfmt::skip]
-fn method_key(method: MethodId) -> &'static str {
-    match method {
-        MethodId::ArithmeticStandard => "method_arithmetic_standard",
-        MethodId::LinearStandard => "method_linear_standard",
-        MethodId::QuadraticFormula => "method_quadratic_formula",
-        MethodId::QuadraticFactoring => "method_quadratic_factoring",
-        MethodId::PolyStandard => "method_poly_standard",
-        MethodId::PolyFactoring => "method_poly_factoring",
-        MethodId::RationalStandard => "method_rational_standard",
-        MethodId::PowersLogsStandard => "method_powers_logs_standard",
-        MethodId::HigherPolyRationalRoots => "method_higher_poly_rational_roots",
-        MethodId::RationalEqStandard => "method_rational_eq_standard",
-        MethodId::RadicalEqIsolateSquare => "method_radical_eq_isolate_square",
-        MethodId::ExponentialEqStandard => "method_exponential_eq_standard",
-        MethodId::LogarithmicEqStandard => "method_logarithmic_eq_standard",
-        MethodId::AbsoluteEqSplit => "method_absolute_eq_split",
-        MethodId::ParametricStandard => "method_parametric_standard",
-        MethodId::InequalityLinear => "method_inequality_linear",
-        MethodId::InequalitySignChart => "method_inequality_sign_chart",
-        MethodId::InequalityAbsSplit => "method_inequality_abs_split",
-        MethodId::InequalityTranscendental => "method_inequality_transcendental",
-        MethodId::InequalityParametric => "method_inequality_parametric",
-        MethodId::SystemGaussian => "method_system_gaussian",
-        MethodId::SystemSubstitution => "method_system_substitution",
-        MethodId::SystemElimination => "method_system_elimination",
-        MethodId::SystemCramer => "method_system_cramer",
-        MethodId::SystemMatrixInverse => "method_system_matrix_inverse",
-        MethodId::SystemParametric => "method_system_parametric",
-        MethodId::TrigStandard => "method_trig_standard",
-        MethodId::DerivStandard => "method_deriv_standard",
-        MethodId::DerivHigherOrder => "method_deriv_higher_order",
-        MethodId::LimitDirect => "method_limit_direct",
-        MethodId::LimitAlgebraic => "method_limit_algebraic",
-        MethodId::LimitLHopital => "method_limit_lhopital",
-        MethodId::LimitTaylor => "method_limit_taylor",
-        MethodId::IntegralTable => "method_integral_table",
-        MethodId::IntegralSubstitution => "method_integral_substitution",
-        MethodId::IntegralByParts => "method_integral_by_parts",
-        MethodId::IntegralPartialFractions => "method_integral_partial_fractions",
-        MethodId::IntegralDefinite => "method_integral_definite",
-        MethodId::IntegralImproper => "method_integral_improper",
-        MethodId::AreaSplitZeros => "method_area_split_zeros",
-        _ => "method_arithmetic_standard",
-    }
+fn method_key(method: MethodId) -> String {
+    format!("method_{}", method.as_str())
 }
 
 fn render_answer(answer: &Answer, locale: Locale) -> String {
@@ -345,5 +302,34 @@ fn render_constraint(constraint: &Constraint) -> String {
         Constraint::Negative(expr) => format!("{expr} < 0"),
         Constraint::Zero(expr) => format!("{expr} = 0"),
         _ => "constraint".to_owned(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use math_core::MethodId;
+
+    use crate::Locale;
+    use crate::catalog::Catalog;
+
+    use super::method_key;
+
+    #[test]
+    fn every_method_id_has_en_and_ru_catalog_labels() {
+        let catalog = Catalog::embedded_ref();
+        assert!(catalog.is_ok(), "embedded catalog must load");
+        let Ok(catalog) = catalog else {
+            return;
+        };
+        for &method in MethodId::ALL {
+            let key = method_key(method);
+            for locale in [Locale::En, Locale::Ru] {
+                let rendered = catalog.render(&key, &[], locale);
+                assert!(
+                    rendered.as_ref().is_ok_and(|text| !text.is_empty()),
+                    "missing or empty catalog label for {key} ({locale:?})"
+                );
+            }
+        }
     }
 }

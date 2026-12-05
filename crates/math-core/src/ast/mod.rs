@@ -13,6 +13,7 @@ mod expr_m3;
 mod expr_walk;
 mod ids;
 mod interval;
+mod method_names;
 mod node_type;
 mod ord;
 mod report;

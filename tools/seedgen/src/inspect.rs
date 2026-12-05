@@ -2,7 +2,7 @@
 
 use std::time::Instant;
 
-use math_core::{Confidence, MethodId, parse_protocol, solve, to_expr, verify};
+use math_core::{Confidence, parse_protocol, solve, to_expr, verify};
 use math_steps::{
     AlternativeCard, DidacticSolution, Locale, StepCard, render_solution, render_unsupported,
 };
@@ -175,7 +175,7 @@ fn from_didactic(
         locale: locale_slug(locale),
         problem,
         status: if verify_passed { "ok" } else { "verify_failed" },
-        method: Some(method_slug(card.method_id)),
+        method: Some(card.method_id.as_str()),
         method_label: Some(card.method_label),
         confidence: Some(conf_slug(card.confidence)),
         confidence_label: Some(card.confidence_label),
@@ -259,7 +259,7 @@ fn step_to_json(step: &StepCard) -> StepJson {
 
 fn alt_to_json(alt: &AlternativeCard) -> AlternativeJson {
     AlternativeJson {
-        method: method_slug(alt.method_id),
+        method: alt.method_id.as_str(),
         method_label: alt.method_label.clone(),
         steps: alt.steps.iter().map(step_to_json).collect(),
         answer: alt.answer.clone(),
@@ -278,54 +278,6 @@ fn locale_slug(locale: Locale) -> &'static str {
     match locale {
         Locale::Ru => "ru",
         Locale::En => "en",
-        _ => "unknown",
-    }
-}
-
-/// Canonical snake_case method slug matching `math-core --json` and `math-ffi`.
-#[must_use]
-pub fn method_slug(method: MethodId) -> &'static str {
-    match method {
-        MethodId::ArithmeticStandard => "arithmetic_standard",
-        MethodId::LinearStandard => "linear_standard",
-        MethodId::QuadraticFormula => "quadratic_formula",
-        MethodId::QuadraticFactoring => "quadratic_factoring",
-        MethodId::PolyStandard => "poly_standard",
-        MethodId::PolyFactoring => "poly_factoring",
-        MethodId::RationalStandard => "rational_standard",
-        MethodId::PowersLogsStandard => "powers_logs_standard",
-        MethodId::HigherPolyRationalRoots => "higher_poly_rational_roots",
-        MethodId::RationalEqStandard => "rational_eq_standard",
-        MethodId::RadicalEqIsolateSquare => "radical_eq_isolate_square",
-        MethodId::ExponentialEqStandard => "exponential_eq_standard",
-        MethodId::LogarithmicEqStandard => "logarithmic_eq_standard",
-        MethodId::AbsoluteEqSplit => "absolute_eq_split",
-        MethodId::ParametricStandard => "parametric_standard",
-        MethodId::InequalityLinear => "inequality_linear",
-        MethodId::InequalitySignChart => "inequality_sign_chart",
-        MethodId::InequalityAbsSplit => "inequality_abs_split",
-        MethodId::InequalityTranscendental => "inequality_transcendental",
-        MethodId::InequalityParametric => "inequality_parametric",
-        MethodId::SystemGaussian => "system_gaussian",
-        MethodId::SystemSubstitution => "system_substitution",
-        MethodId::SystemElimination => "system_elimination",
-        MethodId::SystemCramer => "system_cramer",
-        MethodId::SystemMatrixInverse => "system_matrix_inverse",
-        MethodId::SystemParametric => "system_parametric",
-        MethodId::TrigStandard => "trig_standard",
-        MethodId::DerivStandard => "deriv_standard",
-        MethodId::DerivHigherOrder => "deriv_higher_order",
-        MethodId::LimitDirect => "limit_direct",
-        MethodId::LimitAlgebraic => "limit_algebraic",
-        MethodId::LimitLHopital => "limit_lhopital",
-        MethodId::LimitTaylor => "limit_taylor",
-        MethodId::IntegralTable => "integral_table",
-        MethodId::IntegralSubstitution => "integral_substitution",
-        MethodId::IntegralByParts => "integral_by_parts",
-        MethodId::IntegralPartialFractions => "integral_partial_fractions",
-        MethodId::IntegralDefinite => "integral_definite",
-        MethodId::IntegralImproper => "integral_improper",
-        MethodId::AreaSplitZeros => "area_split_zeros",
         _ => "unknown",
     }
 }

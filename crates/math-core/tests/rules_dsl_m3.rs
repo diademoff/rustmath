@@ -109,6 +109,18 @@ fn unknown_method_is_rejected() {
 }
 
 #[test]
+fn all_methods_deserialize_via_yaml() {
+    for &id in MethodId::ALL {
+        let spec = spec_with(
+            "methods: [limit_direct]",
+            &format!("methods: [{}]", id.as_str()),
+        );
+        assert_eq!(spec.methods, vec![id]);
+        assert!(validate_rule(&spec).is_ok(), "{}", id.as_str());
+    }
+}
+
+#[test]
 fn m3_phases_deserialize() {
     for (name, id) in [
         ("trig_evaluate", PhaseId::TrigEvaluate),

@@ -4,8 +4,8 @@
 //! into DTOs. No math logic lives here.
 
 use math_core::{
-    Confidence, Expr, Opts, ParseError, Report, Solution, SymbolId, Unsupported, parse_protocol,
-    solve, to_expr, verify,
+    Confidence, Expr, MethodId, Opts, ParseError, Report, Solution, SymbolId, Unsupported,
+    parse_protocol, solve, to_expr, verify,
 };
 use math_steps::{AlternativeCard, Locale, StepCard, render_solution, render_unsupported};
 
@@ -13,7 +13,6 @@ use crate::dto::{
     AlternativeDto, ErrorCodeDto, LocaleDto, ParseResponse, SolveErrorDto, SolveRequest,
     SolveResponse, StepCardDto, VerifySummaryDto,
 };
-use crate::methods::{method_from_str, method_name};
 
 /// Parses a protocol input without solving it.
 #[must_use]
@@ -44,7 +43,7 @@ pub fn ffi_solve(request: &SolveRequest) -> SolveResponse {
             Ok(didactic) => SolveResponse {
                 ok: true,
                 problem: didactic.problem,
-                method_id: method_name(solution.method).to_owned(),
+                method_id: solution.method.as_str().to_owned(),
                 method_label: didactic.method_label,
                 answer: didactic.answer,
                 domain: didactic.domain,
@@ -125,7 +124,7 @@ fn build_opts(request: &SolveRequest) -> Result<Opts, SolveErrorDto> {
     if let Some(name) = request.method.as_deref() {
         let name = name.trim();
         if !name.is_empty() {
-            let method = method_from_str(name).ok_or_else(|| SolveErrorDto {
+            let method = MethodId::from_str_name(name).ok_or_else(|| SolveErrorDto {
                 code: ErrorCodeDto::ParseError,
                 message: fixed_message(ErrorCodeDto::ParseError, request.locale),
                 detail: format!("unknown method {name:?}"),
@@ -192,7 +191,7 @@ fn unsupported_detail(error: &Unsupported) -> String {
             format!("{reason}: {names}")
         }
         Unsupported::StepLimitExceeded { method, limit } => {
-            format!("{} (limit {limit})", method_name(*method))
+            format!("{} (limit {limit})", method.as_str())
         }
         Unsupported::VerificationFailed { rule, failure } => {
             format!("{}: {failure:?}", rule.as_str())
@@ -255,7 +254,7 @@ fn map_alternatives(cards: &[AlternativeCard]) -> Vec<AlternativeDto> {
     cards
         .iter()
         .map(|card| AlternativeDto {
-            method_id: method_name(card.method_id).to_owned(),
+            method_id: card.method_id.as_str().to_owned(),
             method_label: card.method_label.clone(),
             steps: map_steps(&card.steps),
             answer: card.answer.clone(),

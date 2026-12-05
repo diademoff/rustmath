@@ -8,51 +8,13 @@ use math_core::ast::{
 };
 use serde_json::{Value, json};
 
-macro_rules! method_catalog {
-    ($($name:literal => $variant:ident),+ $(,)?) => {
-        pub fn method_name(method: MethodId) -> &'static str {
-            match method {
-                $(MethodId::$variant => $name,)+
-                _ => "unknown",
-            }
-        }
-
-        pub fn parse_method(name: &str) -> Result<MethodId, String> {
-            match name {
-                $($name => Ok(MethodId::$variant),)+
-                other => Err(format!("unknown method {other:?}")),
-            }
-        }
-    };
+pub fn method_name(method: MethodId) -> &'static str {
+    method.as_str()
 }
 
-#[rustfmt::skip]
-method_catalog!(
-    "arithmetic_standard" => ArithmeticStandard, "linear_standard" => LinearStandard,
-    "quadratic_formula" => QuadraticFormula, "quadratic_factoring" => QuadraticFactoring,
-    "poly_standard" => PolyStandard, "poly_factoring" => PolyFactoring,
-    "rational_standard" => RationalStandard, "powers_logs_standard" => PowersLogsStandard,
-    "higher_poly_rational_roots" => HigherPolyRationalRoots,
-    "rational_eq_standard" => RationalEqStandard,
-    "radical_eq_isolate_square" => RadicalEqIsolateSquare,
-    "exponential_eq_standard" => ExponentialEqStandard,
-    "logarithmic_eq_standard" => LogarithmicEqStandard, "absolute_eq_split" => AbsoluteEqSplit,
-    "parametric_standard" => ParametricStandard, "inequality_linear" => InequalityLinear,
-    "inequality_sign_chart" => InequalitySignChart, "inequality_abs_split" => InequalityAbsSplit,
-    "inequality_transcendental" => InequalityTranscendental,
-    "inequality_parametric" => InequalityParametric, "system_gaussian" => SystemGaussian,
-    "system_substitution" => SystemSubstitution, "system_elimination" => SystemElimination,
-    "system_cramer" => SystemCramer, "system_matrix_inverse" => SystemMatrixInverse,
-    "system_parametric" => SystemParametric,
-    "trig_standard" => TrigStandard, "deriv_standard" => DerivStandard,
-    "deriv_higher_order" => DerivHigherOrder, "limit_direct" => LimitDirect,
-    "limit_algebraic" => LimitAlgebraic, "limit_lhopital" => LimitLHopital,
-    "limit_taylor" => LimitTaylor, "integral_table" => IntegralTable,
-    "integral_substitution" => IntegralSubstitution, "integral_by_parts" => IntegralByParts,
-    "integral_partial_fractions" => IntegralPartialFractions,
-    "integral_definite" => IntegralDefinite, "integral_improper" => IntegralImproper,
-    "area_split_zeros" => AreaSplitZeros,
-);
+pub fn parse_method(name: &str) -> Result<MethodId, String> {
+    MethodId::from_str_name(name).ok_or_else(|| format!("unknown method {name:?}"))
+}
 
 #[rustfmt::skip]
 pub fn obligation_name(obligation: &Obligation) -> &'static str {
