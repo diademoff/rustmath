@@ -31,7 +31,14 @@ pub fn solve(input: &Expr, opts: &Opts) -> Result<Solution, Unsupported> {
         match runner::run_method(registry, method, &classification, opts) {
             Ok(run) => match verified_run(&classification.problem, &run, &target_vars) {
                 Err(failure) => last_verification = Some(failure),
-                Ok(()) => runs.push(run),
+                Ok(()) => {
+                    let stop =
+                        is_calculus_cascade(method) && run_confidence(&run) == Confidence::Proved;
+                    runs.push(run);
+                    if stop {
+                        break;
+                    }
+                }
             },
             Err(RunError::Verification { rule, failure }) => {
                 last_verification = Some((rule, failure));
@@ -45,23 +52,40 @@ pub fn solve(input: &Expr, opts: &Opts) -> Result<Solution, Unsupported> {
     if runs.is_empty() {
         return Err(empty_error(last_verification, last_limit, last_unsupported));
     }
+    finalize_solution(&classification.problem, runs, &target_vars)
+}
+
+fn finalize_solution(
+    problem: &Expr,
+    mut runs: Vec<MethodRun>,
+    target_vars: &[SymbolId],
+) -> Result<Solution, Unsupported> {
+    // Prefer symbolically proved runs over numerically checked fallbacks.
+    runs.sort_by_key(|run| usize::from(run_confidence(run) != Confidence::Proved));
     let primary = runs.remove(0);
+    let primary_conf = run_confidence(&primary);
     let alternatives = runs
         .iter()
-        .map(|run| alternative_from_run(run, &target_vars))
+        .filter(|run| {
+            primary_conf != Confidence::Proved || run_confidence(run) == Confidence::Proved
+        })
+        .map(|run| alternative_from_run(run, target_vars))
         .collect();
-    let solution = build_solution(
-        &classification.problem,
-        &primary,
-        alternatives,
-        &target_vars,
-    );
+    let mut solution = build_solution(problem, &primary, alternatives, target_vars);
     let report = verify(&solution);
     if report.passed() {
+        // Normative contract: Solution::confidence is strictly Report::overall_confidence().
+        if let Some(confidence) = report.overall_confidence() {
+            solution.confidence = confidence;
+        }
         return Ok(solution);
     }
-    let fallback = build_solution(&classification.problem, &primary, Vec::new(), &target_vars);
-    if verify(&fallback).passed() {
+    let mut fallback = build_solution(problem, &primary, Vec::new(), target_vars);
+    let fallback_report = verify(&fallback);
+    if fallback_report.passed() {
+        if let Some(confidence) = fallback_report.overall_confidence() {
+            fallback.confidence = confidence;
+        }
         return Ok(fallback);
     }
     let (rule, failure) = report_failure(&report, &primary).unwrap_or_else(|| {
@@ -112,6 +136,15 @@ fn build_solution(
     alternatives: Vec<AlternativeSolution>,
     target_vars: &[SymbolId],
 ) -> Solution {
+    let confidence = if run_confidence(run) == Confidence::Numeric
+        || alternatives
+            .iter()
+            .any(|alt| alt.confidence == Confidence::Numeric)
+    {
+        Confidence::Numeric
+    } else {
+        Confidence::Proved
+    };
     Solution {
         problem: problem.clone(),
         method: run.method,
@@ -120,8 +153,24 @@ fn build_solution(
         answer: run.answer.clone(),
         alternatives,
         domain: run.domain.clone(),
-        confidence: run_confidence(run),
+        confidence,
     }
+}
+
+fn is_calculus_cascade(method: MethodId) -> bool {
+    matches!(
+        method,
+        MethodId::LimitDirect
+            | MethodId::LimitAlgebraic
+            | MethodId::LimitLHopital
+            | MethodId::LimitTaylor
+            | MethodId::IntegralTable
+            | MethodId::IntegralSubstitution
+            | MethodId::IntegralByParts
+            | MethodId::IntegralPartialFractions
+            | MethodId::IntegralDefinite
+            | MethodId::IntegralImproper
+    )
 }
 
 fn alternative_from_run(run: &MethodRun, target_vars: &[SymbolId]) -> AlternativeSolution {
