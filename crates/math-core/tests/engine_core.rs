@@ -40,38 +40,48 @@ fn rejects_complex_roots() {
 }
 
 #[test]
-fn rejects_neq_relation() {
+fn solves_neq_relation() {
     let problem = Expr::rel(RelOp::Neq, Expr::sym("x"), Expr::int(1));
-    let error = solve(&problem, &Opts::new()).unwrap_err();
-    assert_eq!(error, Unsupported::OutOfScope("inequalities: M2"));
+    let solution = solve(&problem, &Opts::new()).unwrap();
+    assert_eq!(solution.method, MethodId::InequalityLinear);
+    assert!(matches!(solution.answer, Answer::IntervalSet { .. }));
+    assert!(verify(&solution).passed());
 }
 
 #[test]
-fn rejects_less_than_relation() {
+fn solves_less_than_relation() {
     let problem = Expr::rel(RelOp::Lt, Expr::sym("x"), Expr::int(1));
-    let error = solve(&problem, &Opts::new()).unwrap_err();
-    assert_eq!(error, Unsupported::OutOfScope("inequalities: M2"));
+    let solution = solve(&problem, &Opts::new()).unwrap();
+    assert_eq!(solution.method, MethodId::InequalityLinear);
+    assert!(matches!(solution.answer, Answer::IntervalSet { .. }));
+    assert!(verify(&solution).passed());
 }
 
 #[test]
-fn rejects_less_equal_relation() {
+fn solves_less_equal_relation() {
     let problem = Expr::rel(RelOp::Le, Expr::sym("x"), Expr::int(1));
-    let error = solve(&problem, &Opts::new()).unwrap_err();
-    assert_eq!(error, Unsupported::OutOfScope("inequalities: M2"));
+    let solution = solve(&problem, &Opts::new()).unwrap();
+    assert_eq!(solution.method, MethodId::InequalityLinear);
+    assert!(matches!(solution.answer, Answer::IntervalSet { .. }));
+    assert!(verify(&solution).passed());
 }
 
 #[test]
-fn rejects_greater_than_relation() {
+fn solves_greater_than_relation() {
     let problem = Expr::rel(RelOp::Gt, Expr::sym("x"), Expr::int(1));
-    let error = solve(&problem, &Opts::new()).unwrap_err();
-    assert_eq!(error, Unsupported::OutOfScope("inequalities: M2"));
+    let solution = solve(&problem, &Opts::new()).unwrap();
+    assert_eq!(solution.method, MethodId::InequalityLinear);
+    assert!(matches!(solution.answer, Answer::IntervalSet { .. }));
+    assert!(verify(&solution).passed());
 }
 
 #[test]
-fn rejects_greater_equal_relation() {
+fn solves_greater_equal_relation() {
     let problem = Expr::rel(RelOp::Ge, Expr::sym("x"), Expr::int(1));
-    let error = solve(&problem, &Opts::new()).unwrap_err();
-    assert_eq!(error, Unsupported::OutOfScope("inequalities: M2"));
+    let solution = solve(&problem, &Opts::new()).unwrap();
+    assert_eq!(solution.method, MethodId::InequalityLinear);
+    assert!(matches!(solution.answer, Answer::IntervalSet { .. }));
+    assert!(verify(&solution).passed());
 }
 
 #[test]

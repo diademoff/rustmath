@@ -1,0 +1,36 @@
+id: ineq_linear_flip_negative
+version: 1
+topic: inequalities
+phase: divide_leading_coeff
+methods: [inequality_linear]
+priority: 110
+# Division by a negative coefficient flips the relation; the kernel proves the
+# sign of the scale before emitting the rewritten inequality.
+kernel: ineq_linear_solve
+require: []
+domain_add: []
+obligation:
+  kind: inequality_preserved
+  flipped: true
+explain_key: ineq_linear_flip_negative
+explain_args: []
+tests:
+  positive:
+    - input: "{-2x<4}"
+      target: "x"
+      expected_after: "{x>-2}"
+    - input: "{-x>=3}"
+      target: "x"
+      expected_after: "{x<=-3}"
+  negative:
+    - input: "{2x+1<5}"
+      target: "x"
+      reason: "a positive leading coefficient does not flip the relation"
+    - input: "{x^2-1>0}"
+      target: "x"
+      reason: "quadratic inequalities use the sign chart method"
+  domain_boundary:
+    - input: "{0x-1>0}"
+      target: "x"
+      expected_applicable: false
+      reason: "a zero leading coefficient is a constant inequality"

@@ -8,7 +8,7 @@ use crate::canon::{canon, canon_expand};
 
 use super::plan;
 use super::poly_extract::{self, rat_expr};
-use super::{eq_kernels, parametric, radical_eq, rational_eq};
+use super::{eq_kernels, inequality, parametric, radical_eq, rational_eq};
 
 /// One candidate kernel rewrite.
 #[derive(Clone, Debug)]
@@ -40,7 +40,9 @@ pub(crate) fn apply(
         PhaseId::ReduceFractions => expression_step(current, canon(current)?),
         PhaseId::CollectDomain => collect_domain(current, problem, method, target),
         PhaseId::CombineFractions => combine_fractions(current, target),
+        PhaseId::FactorPolynomial if method == MethodId::InequalitySignChart => Ok(None),
         PhaseId::FactorPolynomial => factor_polynomial(current, target),
+        PhaseId::BuildSignChart => inequality::build_sign_chart(method, current, problem, target),
         PhaseId::ClearDenominators => eq_kernels::clear_denominators(problem, target),
         PhaseId::IsolateRadical => Ok(None),
         PhaseId::RaiseBothSides => eq_kernels::raise_both_sides(problem, target),
@@ -69,12 +71,16 @@ pub(crate) fn apply(
 /// Dispatches one named YAML kernel.
 pub(crate) fn apply_named(
     name: &str,
+    rule_id: &str,
     method: MethodId,
     current: &Expr,
     problem: &Expr,
     target: Option<&SymbolId>,
 ) -> Result<Option<KernelOutcome>, Unsupported> {
     match name {
+        "ineq_linear_solve" => inequality::linear_scaling(rule_id, current, problem, target),
+        "ineq_poly_sign_chart" => inequality::polynomial_final(current, problem, target),
+        "ineq_rational_sign_chart" => inequality::rational_final(current, problem, target),
         "factor_quadratic" => factor_quadratic(problem, current, target),
         "quadratic_formula_two_real"
         | "quadratic_formula_double_root"
@@ -166,10 +172,13 @@ fn expression_step(current: &Expr, after: Expr) -> Result<Option<KernelOutcome>,
     if after == *current {
         return Ok(None);
     }
-    let obligation = if matches!(current, Expr::Rel(_, _, _)) {
-        Obligation::EqAddSub
-    } else {
-        Obligation::ExprIdentity
+    let obligation = match current {
+        Expr::Rel(RelOp::Eq, _, _) => Obligation::EqAddSub,
+        Expr::Rel(_, _, _) => Obligation::InequalityPreserved {
+            scale: None,
+            flipped: false,
+        },
+        _ => Obligation::ExprIdentity,
     };
     Ok(Some(outcome(after, obligation, None, Vec::new())))
 }

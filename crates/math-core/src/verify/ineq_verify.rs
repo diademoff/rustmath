@@ -138,6 +138,7 @@ pub(crate) fn check_interval_sign_proof(
     let mut critical = endpoints(intervals);
     shape_boundaries(ctx.original_problem, var, &mut critical);
     derived_boundaries(ctx.original_problem, var, &mut critical);
+    rational_fraction_roots(ctx.original_problem, var, &mut critical);
     let Some(critical) = interval_scan::sorted_critical(critical) else {
         return Some(VerifyFailure::IntervalSignMismatch);
     };
@@ -222,6 +223,21 @@ fn derived_boundaries(expr: &Expr, var: &SymbolId, out: &mut Vec<QuadSurd>) {
             }
         }
         _ => {}
+    }
+}
+
+fn rational_fraction_roots(expr: &Expr, var: &SymbolId, out: &mut Vec<QuadSurd>) {
+    let Some((_, left, right)) = rel_parts(expr) else {
+        return;
+    };
+    let Some((numer, denom)) = super::rational_eval::univariate_fraction(left, right, var) else {
+        return;
+    };
+    if let Some(roots) = interval_scan::roots_of(&numer) {
+        out.extend(roots);
+    }
+    if let Some(roots) = interval_scan::roots_of(&denom) {
+        out.extend(roots);
     }
 }
 

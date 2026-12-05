@@ -1,0 +1,42 @@
+id: ineq_poly_sign_chart
+version: 1
+topic: inequalities
+phase: build_sign_chart
+methods: [inequality_sign_chart]
+priority: 120
+# Exact real roots partition the line into sign cells; every endpoint and cell
+# sample is checked against the untouched original inequality.
+kernel: ineq_poly_sign_chart
+require: []
+domain_add: []
+obligation:
+  kind: interval_sign_proof
+explain_key: ineq_poly_sign_chart
+explain_args: []
+tests:
+  positive:
+    - input: "{x^2-5x+6<0}"
+      target: "x"
+      expected_after: "{x^2-5x+6<0}"
+    - input: "{x^2-2x-1<0}"
+      target: "x"
+      expected_after: "{x^2-2x-1<0}"
+    - input: "{x^3-6x^2+11x-6>0}"
+      target: "x"
+      expected_after: "{x^3-6x^2+11x-6>0}"
+  negative:
+    - input: "{1/(x-1)<2}"
+      target: "x"
+      reason: "a variable denominator belongs to the rational sign chart"
+    - input: "{2x+1<5}"
+      target: "x"
+      reason: "linear inequalities use the linear method"
+  domain_boundary:
+    - input: "{x^2+1<0}"
+      target: "x"
+      expected_applicable: true
+      reason: "an always-false quadratic still has a sign-chart answer"
+    - input: "{(x-1)^2<=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "a double root is a closed singleton interval"

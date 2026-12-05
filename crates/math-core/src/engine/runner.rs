@@ -115,6 +115,7 @@ impl State<'_> {
             if let Some(kernel_name) = rule.spec().kernel.as_deref() {
                 let outcome = kernels::apply_named(
                     kernel_name,
+                    rule.id(),
                     self.method,
                     &self.current,
                     &self.classification.problem,
@@ -320,6 +321,7 @@ fn kernel_rule(phase: PhaseId) -> &'static str {
         PhaseId::IsolateRadical => "kernel_isolate_radical",
         PhaseId::RaiseBothSides => "kernel_raise_both_sides",
         PhaseId::ApplyInjective => "kernel_apply_injective",
+        PhaseId::BuildSignChart => "kernel_build_sign_chart",
         PhaseId::FilterDomainRoots => "kernel_filter_domain_roots",
         PhaseId::AnalyzeParameters => "kernel_analyze_parameters",
         PhaseId::VerifyAnswer => "kernel_verify_answer", _ => "kernel_unsupported",

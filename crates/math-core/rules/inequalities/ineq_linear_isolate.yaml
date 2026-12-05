@@ -1,0 +1,38 @@
+id: ineq_linear_isolate
+version: 1
+topic: inequalities
+phase: divide_leading_coeff
+methods: [inequality_linear]
+priority: 120
+# Positive leading coefficient isolation; the kernel emits the verified scaling
+# step and the terminal sign-chart phase produces the interval answer.
+kernel: ineq_linear_solve
+require: []
+domain_add: []
+obligation:
+  kind: inequality_preserved
+explain_key: ineq_linear_isolate
+explain_args: []
+tests:
+  positive:
+    - input: "{2x+1<5}"
+      target: "x"
+      expected_after: "{x<2}"
+    - input: "{x>=3}"
+      target: "x"
+      expected_after: "{x>=3}"
+    - input: "{3x<=6}"
+      target: "x"
+      expected_after: "{x<=2}"
+  negative:
+    - input: "{-2x<4}"
+      target: "x"
+      reason: "a negative leading coefficient belongs to the flip rule"
+    - input: "{x^2-1>0}"
+      target: "x"
+      reason: "quadratic inequalities use the sign chart method"
+  domain_boundary:
+    - input: "{0x+2>0}"
+      target: "x"
+      expected_applicable: false
+      reason: "a zero leading coefficient is a constant inequality"

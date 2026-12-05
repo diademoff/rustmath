@@ -1,0 +1,164 @@
+//! Structural predicates and degree helpers shared by `classifier`.
+
+use crate::ast::{Expr, FuncKind, MathConst, SymbolId, Unsupported};
+use crate::poly::rational::extract_rational;
+
+use super::classifier::ProblemKind;
+use super::poly_extract::{self, degree_of};
+
+pub(crate) fn inequality_residual(input: &Expr) -> Expr {
+    match input {
+        Expr::Rel(_, left, right) => Expr::add(vec![
+            left.as_ref().clone(),
+            Expr::mul(vec![Expr::int(-1), right.as_ref().clone()]),
+        ]),
+        _ => input.clone(),
+    }
+}
+
+pub(crate) fn inequality_is_rational(input: &Expr, var: &SymbolId) -> Result<bool, Unsupported> {
+    let Some(form) = extract_rational(&inequality_residual(input), var)? else {
+        return Ok(false);
+    };
+    Ok(form.denom.degree().is_some_and(|degree| degree >= 1) || !form.guards.is_empty())
+}
+
+pub(crate) fn inequality_degree(input: &Expr, var: &SymbolId) -> Result<u8, Unsupported> {
+    let Some(coefficients) =
+        poly_extract::expression_coefficients(&inequality_residual(input), var)?
+    else {
+        return Err(Unsupported::OutOfScope("inequality_degree_or_form: M2"));
+    };
+    Ok(degree_of(&coefficients))
+}
+
+pub(crate) fn is_rational_equation(input: &Expr, var: &SymbolId) -> Result<bool, Unsupported> {
+    let Some(residual) = poly_extract::equation_residual(input) else {
+        return Ok(false);
+    };
+    let Some(form) = extract_rational(&residual, var)? else {
+        return Ok(false);
+    };
+    Ok(form.denom.degree().is_some_and(|degree| degree >= 1) || !form.guards.is_empty())
+}
+
+pub(crate) fn is_rational(input: &Expr, var: &SymbolId) -> Result<bool, Unsupported> {
+    let Some(form) = extract_rational(input, var)? else {
+        return Ok(false);
+    };
+    Ok(form.denom.degree().is_some_and(|degree| degree >= 1) || !form.guards.is_empty())
+}
+
+pub(crate) fn expression_degree(input: &Expr, var: &SymbolId) -> Result<Option<u8>, Unsupported> {
+    let coefficients = poly_extract::expression_coefficients(input, var)?;
+    Ok(coefficients.as_ref().map(degree_of))
+}
+
+pub(crate) fn contains_radical(expr: &Expr, var: &SymbolId) -> bool {
+    match expr {
+        Expr::Func(FuncKind::Sqrt, args) => args
+            .first()
+            .is_some_and(|radicand| radicand.free_symbols().contains(var)),
+        Expr::Func(FuncKind::Root, args) => args
+            .get(1)
+            .is_some_and(|radicand| radicand.free_symbols().contains(var)),
+        Expr::Pow(base, exponent) => {
+            let fractional = matches!(exponent.as_ref(), Expr::Rat(value)
+                if value.denom().to_i64().is_some_and(|denom| denom % 2 == 0));
+            (fractional && base.free_symbols().contains(var)) || contains_radical(base, var)
+        }
+        Expr::Func(_, args) => args.iter().any(|arg| contains_radical(arg, var)),
+        Expr::Add(items) | Expr::Mul(items) | Expr::System(items) => {
+            items.iter().any(|item| contains_radical(item, var))
+        }
+        Expr::Rel(_, left, right) => contains_radical(left, var) || contains_radical(right, var),
+        Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => false,
+    }
+}
+
+pub(crate) fn transcendental_kind(
+    input: &Expr,
+    var: &SymbolId,
+) -> Result<Option<ProblemKind>, Unsupported> {
+    if contains_abs(input, var) {
+        return Ok(Some(ProblemKind::AbsoluteEq { var: var.clone() }));
+    }
+    if contains_log(input, var) {
+        if contains_exp(input, var) {
+            return Err(Unsupported::OutOfScope("mixed_transcendental_equation"));
+        }
+        return Ok(Some(ProblemKind::LogarithmicEq { var: var.clone() }));
+    }
+    if contains_exp(input, var) {
+        return Ok(Some(ProblemKind::ExponentialEq { var: var.clone() }));
+    }
+    Ok(None)
+}
+
+pub(crate) fn contains_abs(expr: &Expr, var: &SymbolId) -> bool {
+    match expr {
+        Expr::Func(FuncKind::Abs, args) => args.iter().any(|arg| arg.free_symbols().contains(var)),
+        Expr::Pow(base, exponent) => contains_abs(base, var) || contains_abs(exponent, var),
+        Expr::Func(_, args) => args.iter().any(|arg| contains_abs(arg, var)),
+        Expr::Add(items) | Expr::Mul(items) | Expr::System(items) => {
+            items.iter().any(|item| contains_abs(item, var))
+        }
+        Expr::Rel(_, left, right) => contains_abs(left, var) || contains_abs(right, var),
+        Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => false,
+    }
+}
+
+pub(crate) fn contains_log(expr: &Expr, var: &SymbolId) -> bool {
+    match expr {
+        Expr::Func(FuncKind::Ln | FuncKind::Log10 | FuncKind::Log, args) => {
+            args.iter().any(|arg| arg.free_symbols().contains(var))
+        }
+        Expr::Pow(base, exponent) => contains_log(base, var) || contains_log(exponent, var),
+        Expr::Func(_, args) => args.iter().any(|arg| contains_log(arg, var)),
+        Expr::Add(items) | Expr::Mul(items) | Expr::System(items) => {
+            items.iter().any(|item| contains_log(item, var))
+        }
+        Expr::Rel(_, left, right) => contains_log(left, var) || contains_log(right, var),
+        Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => false,
+    }
+}
+
+pub(crate) fn contains_exp(expr: &Expr, var: &SymbolId) -> bool {
+    match expr {
+        Expr::Pow(base, exponent) => {
+            exponent.free_symbols().contains(var)
+                || contains_exp(base, var)
+                || contains_exp(exponent, var)
+        }
+        Expr::Func(_, args) => args.iter().any(|arg| contains_exp(arg, var)),
+        Expr::Add(items) | Expr::Mul(items) | Expr::System(items) => {
+            items.iter().any(|item| contains_exp(item, var))
+        }
+        Expr::Rel(_, left, right) => contains_exp(left, var) || contains_exp(right, var),
+        Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => false,
+    }
+}
+
+pub(crate) fn contains_powers_logs(expr: &Expr) -> bool {
+    match expr {
+        Expr::Func(
+            FuncKind::Sqrt
+            | FuncKind::Root
+            | FuncKind::Ln
+            | FuncKind::Log10
+            | FuncKind::Log
+            | FuncKind::Abs,
+            _,
+        ) => true,
+        Expr::Pow(base, exponent) => {
+            matches!(base.as_ref(), Expr::Const(MathConst::E))
+                || contains_powers_logs(base)
+                || contains_powers_logs(exponent)
+        }
+        Expr::Add(items) | Expr::Mul(items) | Expr::System(items) => {
+            items.iter().any(contains_powers_logs)
+        }
+        Expr::Rel(_, left, right) => contains_powers_logs(left) || contains_powers_logs(right),
+        Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => false,
+    }
+}

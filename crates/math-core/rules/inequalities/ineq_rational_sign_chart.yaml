@@ -1,0 +1,45 @@
+id: ineq_rational_sign_chart
+version: 1
+topic: inequalities
+phase: build_sign_chart
+methods: [inequality_sign_chart]
+priority: 110
+# Poles from the reduced denominator and every collected guard stay open even
+# for non-strict inequalities; numerator roots may stay closed.
+kernel: ineq_rational_sign_chart
+require: []
+domain_add: []
+obligation:
+  kind: interval_sign_proof
+explain_key: ineq_rational_sign_chart
+explain_args: []
+tests:
+  positive:
+    - input: "{1/(x-1)<2}"
+      target: "x"
+      expected_after: "{1/(x-1)<2}"
+    - input: "{x/(x-2)>3}"
+      target: "x"
+      expected_after: "{x/(x-2)>3}"
+    - input: "{(x-1)/(x+1)>=0}"
+      target: "x"
+      expected_after: "{(x-1)/(x+1)>=0}"
+    - input: "{(x^2-1)/(x-1)>=0}"
+      target: "x"
+      expected_after: "{(x^2-1)/(x-1)>=0}"
+  negative:
+    - input: "{x^2-5x+6<0}"
+      target: "x"
+      reason: "a polynomial inequality has no collected pole"
+    - input: "{2x+1<5}"
+      target: "x"
+      reason: "linear inequalities use the linear method"
+  domain_boundary:
+    - input: "{1/(x^2+1)<0}"
+      target: "x"
+      expected_applicable: true
+      reason: "a pole-free rational inequality may still be always false"
+    - input: "{(x-1)/(x+1)>=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "the pole at -1 stays open while the root at 1 stays closed"

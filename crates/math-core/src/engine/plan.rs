@@ -43,6 +43,10 @@ pub(crate) fn candidate_methods(
         ProblemKind::LogarithmicEq { .. } => Ok(vec![MethodId::LogarithmicEqStandard]),
         ProblemKind::AbsoluteEq { .. } => Ok(vec![MethodId::AbsoluteEqSplit]),
         ProblemKind::ParametricEq { .. } => Ok(vec![MethodId::ParametricStandard]),
+        ProblemKind::LinearIneq { .. } => Ok(vec![MethodId::InequalityLinear]),
+        ProblemKind::PolyIneq { .. } | ProblemKind::RationalIneq { .. } => {
+            Ok(vec![MethodId::InequalitySignChart])
+        }
         ProblemKind::PolynomialExpr { var } => {
             if poly_extract::has_nontrivial_factorization(&classification.problem, var)? {
                 Ok(vec![MethodId::PolyStandard, MethodId::PolyFactoring])
@@ -103,6 +107,9 @@ fn m2_phases(method: MethodId) -> &'static [PhaseId] {
     if let Some(phases) = transcendental_phases(method) {
         return phases;
     }
+    if let Some(phases) = inequality_phases(method) {
+        return phases;
+    }
     match method {
         MethodId::PolyStandard => &[
             PhaseId::NormalizeExpr,
@@ -154,6 +161,26 @@ fn m2_phases(method: MethodId) -> &'static [PhaseId] {
         // Remaining M2 methods are classified and planned in later M2 tasks.
         _ => &[],
     }
+}
+
+fn inequality_phases(method: MethodId) -> Option<&'static [PhaseId]> {
+    Some(match method {
+        MethodId::InequalityLinear => &[
+            PhaseId::NormalizeSides,
+            PhaseId::MoveVarsLeft,
+            PhaseId::MoveConstsRight,
+            PhaseId::CombineLikeTerms,
+            PhaseId::DivideLeadingCoeff,
+            PhaseId::BuildSignChart,
+        ],
+        MethodId::InequalitySignChart => &[
+            PhaseId::CollectDomain,
+            PhaseId::NormalizeStandardForm,
+            PhaseId::FactorPolynomial,
+            PhaseId::BuildSignChart,
+        ],
+        _ => return None,
+    })
 }
 
 fn transcendental_phases(method: MethodId) -> Option<&'static [PhaseId]> {

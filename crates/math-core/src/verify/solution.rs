@@ -233,6 +233,9 @@ pub(crate) fn check_no_solution(ctx: &VerificationContext<'_>) -> Option<VerifyF
     if interval_scan::proves_empty_solution_set(ctx) {
         return None;
     }
+    if inequality_empty(ctx) {
+        return None;
+    }
     if empty_numerator(ctx) {
         return None;
     }
@@ -253,6 +256,46 @@ pub(crate) fn check_no_solution(ctx: &VerificationContext<'_>) -> Option<VerifyF
         Some(VerifyFailure::NoSolutionUnproved)
     }
 }
+/// True when an inequality is false on every cell and boundary point.
+fn inequality_empty(ctx: &VerificationContext<'_>) -> bool {
+    let Some((op, left, right)) = interval_scan::rel_parts(ctx.original_problem) else {
+        return false;
+    };
+    if op == RelOp::Eq {
+        return false;
+    }
+    let Some(var) = target_symbol(ctx, ctx.original_problem) else {
+        return false;
+    };
+    let Some((numer, denom)) = univariate_fraction(left, right, &var) else {
+        return false;
+    };
+    let (Some(numer_roots), Some(denom_roots)) = (real_roots(&numer), real_roots(&denom)) else {
+        return false;
+    };
+    let mut critical = numer_roots;
+    critical.extend(denom_roots);
+    let Some(critical) = interval_scan::sorted_critical(critical) else {
+        return false;
+    };
+    let Some(samples) = interval_scan::cell_samples(&critical) else {
+        return false;
+    };
+    !samples.iter().chain(critical.iter()).any(|point| {
+        interval_scan::in_domain(ctx, &var, point)
+            && interval_scan::holds_at(ctx.original_problem, &var, point, op)
+    })
+}
+
+fn real_roots(poly: &crate::poly::unipoly::UniPoly) -> Option<Vec<QuadSurd>> {
+    interval_scan::roots_of(poly).or_else(|| {
+        sturm::real_root_count(poly)
+            .ok()
+            .filter(|count| *count == 0)
+            .map(|_| Vec::new())
+    })
+}
+
 /// True when the equation's cleared numerator has no real root.
 fn empty_numerator(ctx: &VerificationContext<'_>) -> bool {
     let Expr::Rel(RelOp::Eq, left, right) = ctx.original_problem else {

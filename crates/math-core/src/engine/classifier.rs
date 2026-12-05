@@ -1,9 +1,12 @@
 //! Problem classification, target inference and exact polynomial extraction.
 
-use crate::ast::{Expr, FuncKind, MathConst, Opts, RelOp, SymbolId, Unsupported};
+use crate::ast::{Expr, Opts, RelOp, SymbolId, Unsupported};
 use crate::poly::multivar::MultiPoly;
-use crate::poly::rational::extract_rational;
 
+use super::classify_helpers::{
+    contains_powers_logs, contains_radical, expression_degree, inequality_degree,
+    inequality_is_rational, is_rational, is_rational_equation, transcendental_kind,
+};
 use super::poly_extract::{self, degree_of};
 
 /// The M1 and M2 expression problem families the engine can solve.
@@ -29,6 +32,12 @@ pub(crate) enum ProblemKind {
     AbsoluteEq { var: SymbolId },
     /// Solve a degree-one or degree-two equation with symbolic parameters.
     ParametricEq { var: SymbolId },
+    /// Solve a linear inequality.
+    LinearIneq { var: Option<SymbolId> },
+    /// Solve a polynomial inequality with a sign chart.
+    PolyIneq { var: SymbolId },
+    /// Solve a rational inequality with a sign chart.
+    RationalIneq { var: SymbolId },
     /// Simplify a univariate polynomial expression.
     PolynomialExpr { var: SymbolId },
     /// Combine or cancel a univariate rational expression.
@@ -49,8 +58,9 @@ pub(crate) struct Classification {
 ///
 /// # Errors
 ///
-/// Returns [`Unsupported`] for opaque nodes, complex roots, inequalities,
-/// parametric equations, or polynomial degrees outside the supported range.
+/// Returns [`Unsupported`] for opaque nodes, complex roots, unsupported
+/// inequalities, parametric equations, or polynomial degrees outside the
+/// supported range.
 pub(crate) fn classify(input: &Expr, opts: &Opts) -> Result<Classification, Unsupported> {
     if input.contains_opaque() {
         return Err(Unsupported::OutOfScope("opaque_node_not_supported_in_m1"));
@@ -77,11 +87,16 @@ pub(crate) fn classify(input: &Expr, opts: &Opts) -> Result<Classification, Unsu
             if matches!(input, Expr::Rel(RelOp::Eq, _, _)) {
                 return classify_parametric_equation(input, target);
             }
-            return Err(Unsupported::OutOfScope("parametric_equations: M2"));
+            return Err(Unsupported::OutOfScope(
+                "parametric_ineq_form_not_supported",
+            ));
         }
     }
     if matches!(input, Expr::Rel(RelOp::Eq, _, _)) {
         return classify_equation_input(input, explicit, symbols.len());
+    }
+    if matches!(input, Expr::Rel(_, _, _)) {
+        return classify_inequality_input(input, explicit, &symbols);
     }
     let target = match (explicit, symbols.len()) {
         (Some(target), _) => Some(target),
@@ -128,6 +143,52 @@ fn classify_equation_input(
     }
 }
 
+fn classify_inequality_input(
+    input: &Expr,
+    explicit: Option<SymbolId>,
+    symbols: &std::collections::BTreeSet<SymbolId>,
+) -> Result<Classification, Unsupported> {
+    let target = match explicit {
+        Some(target) => Some(target),
+        None => match symbols.len() {
+            0 => None,
+            1 => symbols.iter().next().cloned(),
+            _ => {
+                return Err(Unsupported::NeedsAssumption {
+                    reason: "multiple_variables_specify_target",
+                    symbols: symbols.iter().cloned().collect(),
+                });
+            }
+        },
+    };
+    let Some(var) = target else {
+        return Err(Unsupported::OutOfScope("constant_inequality"));
+    };
+    if contains_powers_logs(input) {
+        return Err(Unsupported::OutOfScope("inequality_form_not_supported"));
+    }
+    if inequality_is_rational(input, &var)? {
+        return Ok(Classification {
+            problem: input.clone(),
+            kind: ProblemKind::RationalIneq { var: var.clone() },
+            target: Some(var),
+        });
+    }
+    let degree = inequality_degree(input, &var)?;
+    let kind = match degree {
+        0 | 1 => ProblemKind::LinearIneq {
+            var: Some(var.clone()),
+        },
+        2..=8 => ProblemKind::PolyIneq { var: var.clone() },
+        _ => return Err(Unsupported::OutOfScope("inequality_degree_or_form: M2")),
+    };
+    Ok(Classification {
+        problem: input.clone(),
+        kind,
+        target: Some(var),
+    })
+}
+
 fn classify_parametric_equation(
     input: &Expr,
     target: &SymbolId,
@@ -153,8 +214,7 @@ fn classify_parametric_equation(
 
 fn check_relation(input: &Expr) -> Result<(), Unsupported> {
     match input {
-        Expr::Rel(RelOp::Eq, _, _) => Ok(()),
-        Expr::Rel(_, _, _) => Err(Unsupported::OutOfScope("inequalities: M2")),
+        Expr::Rel(_, _, _) => Ok(()),
         Expr::System(_) => Err(Unsupported::OutOfScope("systems: M2")),
         _ => Ok(()),
     }
@@ -210,98 +270,6 @@ fn classify_equation(
     })
 }
 
-fn contains_radical(expr: &Expr, var: &SymbolId) -> bool {
-    match expr {
-        Expr::Func(FuncKind::Sqrt, args) => args
-            .first()
-            .is_some_and(|radicand| radicand.free_symbols().contains(var)),
-        Expr::Func(FuncKind::Root, args) => args
-            .get(1)
-            .is_some_and(|radicand| radicand.free_symbols().contains(var)),
-        Expr::Pow(base, exponent) => {
-            let fractional = matches!(exponent.as_ref(), Expr::Rat(value)
-                if value.denom().to_i64().is_some_and(|denom| denom % 2 == 0));
-            (fractional && base.free_symbols().contains(var)) || contains_radical(base, var)
-        }
-        Expr::Func(_, args) => args.iter().any(|arg| contains_radical(arg, var)),
-        Expr::Add(items) | Expr::Mul(items) | Expr::System(items) => {
-            items.iter().any(|item| contains_radical(item, var))
-        }
-        Expr::Rel(_, left, right) => contains_radical(left, var) || contains_radical(right, var),
-        Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => false,
-    }
-}
-
-fn transcendental_kind(input: &Expr, var: &SymbolId) -> Result<Option<ProblemKind>, Unsupported> {
-    if contains_abs(input, var) {
-        return Ok(Some(ProblemKind::AbsoluteEq { var: var.clone() }));
-    }
-    if contains_log(input, var) {
-        if contains_exp(input, var) {
-            return Err(Unsupported::OutOfScope("mixed_transcendental_equation"));
-        }
-        return Ok(Some(ProblemKind::LogarithmicEq { var: var.clone() }));
-    }
-    if contains_exp(input, var) {
-        return Ok(Some(ProblemKind::ExponentialEq { var: var.clone() }));
-    }
-    Ok(None)
-}
-
-fn contains_abs(expr: &Expr, var: &SymbolId) -> bool {
-    match expr {
-        Expr::Func(FuncKind::Abs, args) => args.iter().any(|arg| arg.free_symbols().contains(var)),
-        Expr::Pow(base, exponent) => contains_abs(base, var) || contains_abs(exponent, var),
-        Expr::Func(_, args) => args.iter().any(|arg| contains_abs(arg, var)),
-        Expr::Add(items) | Expr::Mul(items) | Expr::System(items) => {
-            items.iter().any(|item| contains_abs(item, var))
-        }
-        Expr::Rel(_, left, right) => contains_abs(left, var) || contains_abs(right, var),
-        Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => false,
-    }
-}
-
-fn contains_log(expr: &Expr, var: &SymbolId) -> bool {
-    match expr {
-        Expr::Func(FuncKind::Ln | FuncKind::Log10 | FuncKind::Log, args) => {
-            args.iter().any(|arg| arg.free_symbols().contains(var))
-        }
-        Expr::Pow(base, exponent) => contains_log(base, var) || contains_log(exponent, var),
-        Expr::Func(_, args) => args.iter().any(|arg| contains_log(arg, var)),
-        Expr::Add(items) | Expr::Mul(items) | Expr::System(items) => {
-            items.iter().any(|item| contains_log(item, var))
-        }
-        Expr::Rel(_, left, right) => contains_log(left, var) || contains_log(right, var),
-        Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => false,
-    }
-}
-
-fn contains_exp(expr: &Expr, var: &SymbolId) -> bool {
-    match expr {
-        Expr::Pow(base, exponent) => {
-            exponent.free_symbols().contains(var)
-                || contains_exp(base, var)
-                || contains_exp(exponent, var)
-        }
-        Expr::Func(_, args) => args.iter().any(|arg| contains_exp(arg, var)),
-        Expr::Add(items) | Expr::Mul(items) | Expr::System(items) => {
-            items.iter().any(|item| contains_exp(item, var))
-        }
-        Expr::Rel(_, left, right) => contains_exp(left, var) || contains_exp(right, var),
-        Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => false,
-    }
-}
-
-fn is_rational_equation(input: &Expr, var: &SymbolId) -> Result<bool, Unsupported> {
-    let Some(residual) = poly_extract::equation_residual(input) else {
-        return Ok(false);
-    };
-    let Some(form) = extract_rational(&residual, var)? else {
-        return Ok(false);
-    };
-    Ok(form.denom.degree().is_some_and(|degree| degree >= 1) || !form.guards.is_empty())
-}
-
 fn classify_expression(
     input: &Expr,
     target: Option<SymbolId>,
@@ -341,42 +309,6 @@ fn classify_expression(
         kind,
         target: Some(var),
     })
-}
-
-fn is_rational(input: &Expr, var: &SymbolId) -> Result<bool, Unsupported> {
-    let Some(form) = extract_rational(input, var)? else {
-        return Ok(false);
-    };
-    Ok(form.denom.degree().is_some_and(|degree| degree >= 1) || !form.guards.is_empty())
-}
-
-fn expression_degree(input: &Expr, var: &SymbolId) -> Result<Option<u8>, Unsupported> {
-    let coefficients = poly_extract::expression_coefficients(input, var)?;
-    Ok(coefficients.as_ref().map(degree_of))
-}
-
-fn contains_powers_logs(expr: &Expr) -> bool {
-    match expr {
-        Expr::Func(
-            FuncKind::Sqrt
-            | FuncKind::Root
-            | FuncKind::Ln
-            | FuncKind::Log10
-            | FuncKind::Log
-            | FuncKind::Abs,
-            _,
-        ) => true,
-        Expr::Pow(base, exponent) => {
-            matches!(base.as_ref(), Expr::Const(MathConst::E))
-                || contains_powers_logs(base)
-                || contains_powers_logs(exponent)
-        }
-        Expr::Add(items) | Expr::Mul(items) | Expr::System(items) => {
-            items.iter().any(contains_powers_logs)
-        }
-        Expr::Rel(_, left, right) => contains_powers_logs(left) || contains_powers_logs(right),
-        Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => false,
-    }
 }
 
 /// Returns the polynomial degree of the equation residual in `var`.

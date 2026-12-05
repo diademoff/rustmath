@@ -76,11 +76,19 @@ fn between(low: &QuadSurd, high: &QuadSurd) -> Option<QuadSurd> {
     if let Some(middle) = exact_midpoint(low, high) {
         return Some(middle);
     }
-    let candidate = QuadSurd::from_rat(&Rat::from_int(
-        floor_surd(low)?.checked_add(&Int::one()).ok()?,
-    ));
-    (compare(&candidate, low)? == Ordering::Greater && compare(&candidate, high)? == Ordering::Less)
-        .then_some(candidate)
+    let mut lo = Rat::from_int(floor_surd(low)?);
+    let mut hi = Rat::from_int(floor_surd(high)?.checked_add(&Int::one()).ok()?);
+    let two = Rat::from_i64(2);
+    for _ in 0..64 {
+        let mid = lo.checked_add(&hi).ok()?.checked_div(&two).ok()?;
+        let candidate = QuadSurd::from_rat(&mid);
+        match (compare(&candidate, low)?, compare(&candidate, high)?) {
+            (Ordering::Greater, Ordering::Less) => return Some(candidate),
+            (Ordering::Less | Ordering::Equal, _) => lo = mid,
+            (_, Ordering::Greater | Ordering::Equal) => hi = mid,
+        }
+    }
+    None
 }
 fn exact_midpoint(low: &QuadSurd, high: &QuadSurd) -> Option<QuadSurd> {
     let sum = low.checked_add(high).ok()?;
@@ -194,7 +202,7 @@ pub(crate) fn roots_of(poly: &UniPoly) -> Option<Vec<QuadSurd>> {
         return Some(vec![QuadSurd::from_rat(&root)]);
     }
     if degree > 2 {
-        return None;
+        return higher_degree_roots(poly);
     }
     let a = poly.coeff(2);
     let b = poly.coeff(1);
@@ -205,6 +213,9 @@ pub(crate) fn roots_of(poly: &UniPoly) -> Option<Vec<QuadSurd>> {
         .checked_mul(&c)
         .ok()?;
     let discriminant = b.checked_mul(&b).ok()?.checked_sub(&four_ac).ok()?;
+    if discriminant.is_negative() {
+        return Some(Vec::new());
+    }
     let root = QuadSurd::from_sqrt_rat(&discriminant).ok()?;
     let two_a = QuadSurd::from_rat(&a.checked_mul(&Rat::from_i64(2)).ok()?);
     let minus_b = QuadSurd::from_rat(&Rat::zero().checked_sub(&b).ok()?);
@@ -214,6 +225,37 @@ pub(crate) fn roots_of(poly: &UniPoly) -> Option<Vec<QuadSurd>> {
     }
     let second = minus_b.checked_sub(&root).ok()?.checked_div(&two_a).ok()?;
     Some(vec![first, second])
+}
+fn higher_degree_roots(poly: &UniPoly) -> Option<Vec<QuadSurd>> {
+    if sturm::real_root_count(poly).ok()? == 0 {
+        return Some(Vec::new());
+    }
+    let deriv = poly.derivative().ok()?;
+    let gcd = poly.checked_gcd(&deriv).ok()?;
+    let (mut sqfree, _) = poly.checked_div_rem(&gcd).ok()?;
+    if sqfree.degree()? <= 2 {
+        return roots_of(&sqfree);
+    }
+    let mut found = if gcd.degree().is_some_and(|d| d >= 1) {
+        roots_of(&gcd).unwrap_or_default()
+    } else {
+        Vec::new()
+    };
+    for root in &found {
+        if root.b().is_zero() {
+            let linear = UniPoly::from_coeffs(vec![root.a().neg_val(), Rat::one()]).ok()?;
+            while let Ok((quot, rem)) = sqfree.checked_div_rem(&linear)
+                && rem.is_zero()
+            {
+                sqfree = quot;
+            }
+        }
+    }
+    if sqfree.degree().is_some_and(|d| d <= 2) {
+        found.extend(roots_of(&sqfree)?);
+        return Some(found);
+    }
+    (sturm::real_root_count(&sqfree).ok()? == 0).then_some(found)
 }
 pub(crate) fn proves_empty_solution_set(ctx: &VerificationContext<'_>) -> bool {
     let Some((op, left, right)) = rel_parts(ctx.original_problem) else {
