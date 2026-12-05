@@ -2,7 +2,7 @@
 
 #![forbid(unsafe_code)]
 
-use crate::ast::{Confidence, Expr, MatrixCheckKind, Step, VerifyFailure};
+use crate::ast::{Answer, Confidence, Expr, MatrixCheckKind, Obligation, Step, VerifyFailure};
 
 use super::eval;
 use super::matrix_verify_core::{
@@ -12,6 +12,41 @@ use super::matrix_verify_core::{
 use super::matrix_verify_eigen;
 use super::matrix_verify_vector;
 use super::obligations::VerificationContext;
+
+/// Checks that the final answer matches an M4 certificate step.
+pub(super) fn check_m4_answer(
+    obligation: &Obligation,
+    answer: &Answer,
+    after: &Expr,
+) -> Option<VerifyFailure> {
+    match obligation {
+        Obligation::ComplexIdentity { check_polar } => match answer {
+            Answer::Expr(value) if !check_polar && *value == *after => None,
+            Answer::Complex(_) if *check_polar => None,
+            _ => Some(VerifyFailure::ComplexMismatch),
+        },
+        Obligation::CombinatoricsCheck => match answer {
+            Answer::Expr(value) if *value == *after => None,
+            _ => Some(VerifyFailure::CombinatoricsMismatch),
+        },
+        Obligation::MatrixCheck { kind } => check_matrix_answer(*kind, answer, after),
+        _ => Some(VerifyFailure::NonZeroResidual),
+    }
+}
+
+/// Checks that the final answer matches a matrix certificate step.
+pub(super) fn check_matrix_answer(
+    kind: MatrixCheckKind,
+    answer: &Answer,
+    after: &Expr,
+) -> Option<VerifyFailure> {
+    match (kind, answer) {
+        (MatrixCheckKind::Eigen, Answer::Eigen(_)) => None,
+        (MatrixCheckKind::Eigen, _) => Some(VerifyFailure::MatrixMismatch),
+        (_, Answer::Expr(value)) if eval::equivalent(value, after) => None,
+        _ => Some(VerifyFailure::MatrixMismatch),
+    }
+}
 
 pub(super) fn check_matrix(
     ctx: &VerificationContext<'_>,

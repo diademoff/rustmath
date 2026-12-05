@@ -129,10 +129,12 @@ fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFailure> {
     let Some(last) = steps.iter().rev().find(|step| is_answer_step(step)) else {
         return Some(VerifyFailure::NonZeroResidual);
     };
-    if let Obligation::ComplexIdentity { .. } | Obligation::CombinatoricsCheck = &last.obligation {
-        return check_m4_answer(&last.obligation, answer, &last.after);
-    }
     match &last.obligation {
+        Obligation::ComplexIdentity { .. }
+        | Obligation::CombinatoricsCheck
+        | Obligation::MatrixCheck { .. } => {
+            super::matrix_verify::check_m4_answer(&last.obligation, answer, &last.after)
+        }
         Obligation::ExprIdentity => match answer {
             Answer::Expr(value) if eval::equivalent(value, &last.after) => None,
             _ => Some(VerifyFailure::NonZeroResidual),
@@ -171,22 +173,7 @@ fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFailure> {
 }
 #[rustfmt::skip]
 fn is_answer_step(step: &Step) -> bool {
-    matches!(step.obligation, Obligation::ExprIdentity | Obligation::RootIsolation { .. } | Obligation::ComplexIdentity { .. } | Obligation::CombinatoricsCheck | Obligation::NoSolutionProof | Obligation::IdentityProof | Obligation::DomainFilter { .. } | Obligation::IntervalSignProof | Obligation::ParametricCaseSplit | Obligation::SystemSubstitution | Obligation::DerivativeCheck | Obligation::AntiderivativeCheck | Obligation::LimitCheck | Obligation::DefiniteIntegralCheck | Obligation::AreaCheck)
-}
-#[rustfmt::skip]
-fn check_m4_answer(obligation: &Obligation, answer: &Answer, after: &Expr) -> Option<VerifyFailure> {
-    match obligation {
-        Obligation::ComplexIdentity { check_polar } => match answer {
-            Answer::Expr(value) if !check_polar && *value == *after => None,
-            Answer::Complex(_) if *check_polar => None,
-            _ => Some(VerifyFailure::ComplexMismatch),
-        },
-        Obligation::CombinatoricsCheck => match answer {
-            Answer::Expr(value) if *value == *after => None,
-            _ => Some(VerifyFailure::CombinatoricsMismatch),
-        },
-        _ => Some(VerifyFailure::NonZeroResidual),
-    }
+    matches!(step.obligation, Obligation::ExprIdentity | Obligation::RootIsolation { .. } | Obligation::ComplexIdentity { .. } | Obligation::CombinatoricsCheck | Obligation::MatrixCheck { .. } | Obligation::NoSolutionProof | Obligation::IdentityProof | Obligation::DomainFilter { .. } | Obligation::IntervalSignProof | Obligation::ParametricCaseSplit | Obligation::SystemSubstitution | Obligation::DerivativeCheck | Obligation::AntiderivativeCheck | Obligation::LimitCheck | Obligation::DefiniteIntegralCheck | Obligation::AreaCheck)
 }
 fn validate_targets(target_vars: &[crate::ast::SymbolId], problem: &Expr) -> Option<VerifyFailure> {
     let symbols = problem.free_symbols();

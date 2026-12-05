@@ -73,6 +73,9 @@ pub(super) fn classify_or_pending(
     if let Some(result) = classify_complex_comb(input, opts) {
         return result.map(Some);
     }
+    if let Some(result) = super::matrix::classify(input, opts) {
+        return result.map(Some);
+    }
     match pending_or_conflict(input, opts) {
         Some(error) => Err(error),
         None => Ok(None),

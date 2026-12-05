@@ -38,6 +38,9 @@ mod limits_helpers;
 mod log_eq;
 mod m1_kernels;
 mod m4_dispatch_complex_comb;
+mod matrix;
+mod matrix_eigen;
+mod matrix_ops;
 mod parametric;
 mod parametric_helpers;
 mod plan;
@@ -55,5 +58,6 @@ mod systems_param_helpers;
 mod taylor;
 mod taylor_series;
 mod transcendental_eq;
+mod vector;
 
 pub use api::solve;

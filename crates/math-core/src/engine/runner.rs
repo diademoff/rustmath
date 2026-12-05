@@ -41,6 +41,7 @@ struct State<'a> {
     classification: &'a Classification,
     method: MethodId,
     limit: usize,
+    allow_complex: bool,
     current: Expr,
     domain: Domain,
     steps: Vec<Step>,
@@ -63,6 +64,7 @@ pub(crate) fn run_method(
         classification,
         method,
         limit: opts.max_steps(),
+        allow_complex: opts.allow_complex(),
         current,
         domain: Domain::real(),
         steps: Vec::new(),
@@ -122,6 +124,7 @@ impl State<'_> {
                     &self.classification.problem,
                     self.classification.target.as_ref(),
                     &self.classification.target_vars,
+                    self.allow_complex,
                 )
                 .map_err(RunError::Unsupported)?;
                 let Some(outcome) = outcome else {
@@ -208,6 +211,7 @@ impl State<'_> {
             &self.classification.problem,
             self.classification.target.as_ref(),
             &self.classification.target_vars,
+            self.allow_complex,
         )
         .map_err(RunError::Unsupported)?;
         let Some(outcome) = outcome else {

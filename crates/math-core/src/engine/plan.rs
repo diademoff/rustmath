@@ -84,6 +84,9 @@ fn m1_candidate_methods(
 /// Returns the exact ordered phase list of a method from `docs/PLAN.md` §3.4.
 #[must_use]
 pub(crate) fn phases(method: MethodId) -> &'static [PhaseId] {
+    if let Some(phases) = super::matrix::phases(method) {
+        return phases;
+    }
     if let Some(phases) = super::m4_dispatch_complex_comb::phases(method) {
         return phases;
     }

@@ -1,18 +1,15 @@
 //! Deterministic kernel hooks for algorithmic plan phases.
-
-use crate::ast::{
-    Answer, BaseSet, Constraint, Expr, MethodId, Obligation, PhaseId, RelOp, SymbolId, Unsupported,
-};
-use crate::canon::{canon, canon_expand};
-
 use super::combinatorics::{eval_kernel, expand_kernel};
 use super::poly_extract;
 use super::{
     area, definite, deriv, eq_kernels, ineq_extra, ineq_param, ineq_trans, inequality,
-    integrate_kernel, limits, m1_kernels, parametric, radical_eq, rational_eq, systems,
+    integrate_kernel, limits, m1_kernels, matrix, parametric, radical_eq, rational_eq, systems,
     systems_methods, systems_param,
 };
-
+use crate::ast::{
+    Answer, BaseSet, Constraint, Expr, MethodId, Obligation, PhaseId, RelOp, SymbolId, Unsupported,
+};
+use crate::canon::{canon, canon_expand};
 /// One candidate kernel rewrite.
 #[derive(Clone, Debug)]
 pub(crate) struct KernelStep {
@@ -20,7 +17,6 @@ pub(crate) struct KernelStep {
     pub(crate) obligation: Obligation,
     pub(crate) args: Vec<Expr>,
 }
-
 /// A kernel step plus the answer it establishes, when terminal.
 #[derive(Clone, Debug)]
 pub(crate) struct KernelOutcome {
@@ -28,7 +24,6 @@ pub(crate) struct KernelOutcome {
     pub(crate) answer: Option<Answer>,
     pub(crate) guards: Vec<Constraint>,
 }
-
 /// Dispatches one plan phase to its kernel hook.
 pub(crate) fn apply(
     phase: PhaseId,
@@ -37,6 +32,7 @@ pub(crate) fn apply(
     problem: &Expr,
     target: Option<&SymbolId>,
     vars: &[SymbolId],
+    allow_complex: bool,
 ) -> Result<Option<KernelOutcome>, Unsupported> {
     match phase {
         PhaseId::NormalizeExpr => expression_step(current, canon(current)?),
@@ -46,13 +42,7 @@ pub(crate) fn apply(
         PhaseId::CombineFractions => combine_fractions(current, target),
         PhaseId::FactorPolynomial if method == MethodId::InequalitySignChart => Ok(None),
         PhaseId::FactorPolynomial => factor_polynomial(current, target),
-        PhaseId::BuildSignChart => match method {
-            MethodId::InequalityAbsSplit => ineq_extra::abs_solve(current, problem, target),
-            MethodId::InequalityTranscendental => {
-                ineq_trans::transcendental_solve(current, problem, target)
-            }
-            _ => inequality::build_sign_chart(method, current, problem, target),
-        },
+        PhaseId::BuildSignChart => build_sign_chart(method, current, problem, target),
         PhaseId::ClearDenominators => eq_kernels::clear_denominators(problem, target),
         PhaseId::IsolateRadical => Ok(None),
         PhaseId::RaiseBothSides => eq_kernels::raise_both_sides(problem, target),
@@ -96,11 +86,25 @@ pub(crate) fn apply(
             _ => Ok(None),
         },
         PhaseId::SplitAtZeros => area::step(current, target),
-        _ => Ok(None),
+        phase => matrix::phase(phase, method, current, problem, allow_complex),
     }
 }
-
+fn build_sign_chart(
+    method: MethodId,
+    current: &Expr,
+    problem: &Expr,
+    target: Option<&SymbolId>,
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    match method {
+        MethodId::InequalityAbsSplit => ineq_extra::abs_solve(current, problem, target),
+        MethodId::InequalityTranscendental => {
+            ineq_trans::transcendental_solve(current, problem, target)
+        }
+        _ => inequality::build_sign_chart(method, current, problem, target),
+    }
+}
 /// Dispatches one named YAML kernel.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn apply_named(
     name: &str,
     rule_id: &str,
@@ -109,7 +113,11 @@ pub(crate) fn apply_named(
     problem: &Expr,
     target: Option<&SymbolId>,
     vars: &[SymbolId],
+    allow_complex: bool,
 ) -> Result<Option<KernelOutcome>, Unsupported> {
+    if let Some(outcome) = matrix::named_kernel(name, current, problem, allow_complex) {
+        return outcome;
+    }
     match name {
         "ineq_linear_solve" => inequality::linear_scaling(rule_id, current, problem, target),
         "ineq_poly_sign_chart" => inequality::polynomial_final(current, problem, target),
@@ -164,7 +172,6 @@ pub(crate) fn apply_named(
         _ => Err(Unsupported::OutOfScope("unknown_kernel")),
     }
 }
-
 pub(crate) fn outcome(
     after: Expr,
     obligation: Obligation,
@@ -181,7 +188,6 @@ pub(crate) fn outcome(
         guards: Vec::new(),
     }
 }
-
 fn guarded_outcome(after: Expr, guards: Vec<Constraint>, args: Vec<Expr>) -> KernelOutcome {
     KernelOutcome {
         step: KernelStep {
@@ -193,7 +199,6 @@ fn guarded_outcome(after: Expr, guards: Vec<Constraint>, args: Vec<Expr>) -> Ker
         guards,
     }
 }
-
 pub(crate) fn no_solution(current: &Expr) -> KernelOutcome {
     outcome(
         current.clone(),
@@ -204,7 +209,6 @@ pub(crate) fn no_solution(current: &Expr) -> KernelOutcome {
         Vec::new(),
     )
 }
-
 pub(crate) fn expression_step(
     current: &Expr,
     after: Expr,
@@ -222,7 +226,6 @@ pub(crate) fn expression_step(
     };
     Ok(Some(outcome(after, obligation, None, Vec::new())))
 }
-
 fn collect_domain(
     current: &Expr,
     problem: &Expr,
@@ -266,7 +269,6 @@ fn collect_domain(
         guards,
     }))
 }
-
 fn combine_fractions(
     current: &Expr,
     target: Option<&SymbolId>,
@@ -286,7 +288,6 @@ fn combine_fractions(
         Vec::new(),
     )))
 }
-
 fn factor_polynomial(
     current: &Expr,
     target: Option<&SymbolId>,
@@ -299,14 +300,12 @@ fn factor_polynomial(
     };
     expression_step(current, after)
 }
-
 fn normalize_equation(current: &Expr) -> Result<Expr, Unsupported> {
     match current {
         Expr::Rel(RelOp::Eq, left, right) => Ok(Expr::rel(RelOp::Eq, canon(left)?, canon(right)?)),
         _ => canon(current),
     }
 }
-
 fn standard_form(current: &Expr) -> Result<Option<KernelOutcome>, Unsupported> {
     let Expr::Rel(RelOp::Eq, left, right) = current else {
         return Ok(None);
@@ -318,7 +317,6 @@ fn standard_form(current: &Expr) -> Result<Option<KernelOutcome>, Unsupported> {
     let expanded = canon_expand(&residual)?;
     expression_step(current, Expr::rel(RelOp::Eq, expanded, Expr::int(0)))
 }
-
 fn arithmetic_final(current: &Expr) -> Result<Option<KernelOutcome>, Unsupported> {
     let value = canon(current)?;
     let answer = Answer::Expr(value.clone());
@@ -329,7 +327,6 @@ fn arithmetic_final(current: &Expr) -> Result<Option<KernelOutcome>, Unsupported
         Vec::new(),
     )))
 }
-
 pub(crate) fn terminal(
     method: MethodId,
     problem: &Expr,
