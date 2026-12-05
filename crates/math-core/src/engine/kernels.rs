@@ -118,11 +118,8 @@ pub(crate) fn apply_named(
     vars: &[SymbolId],
     allow_complex: bool,
 ) -> Result<Option<KernelOutcome>, Unsupported> {
-    if let Some(outcome) = matrix::named_kernel(name, current, problem, allow_complex) {
+    if let Some(outcome) = apply_m4_named(name, current, problem, target, allow_complex) {
         return outcome;
-    }
-    if name.starts_with("ode_") {
-        return super::ode::named_kernel(name, problem);
     }
     match name {
         "ineq_linear_solve" => inequality::linear_scaling(rule_id, current, problem, target),
@@ -170,13 +167,33 @@ pub(crate) fn apply_named(
         "eval_bar_solve" => definite::eval_bar_step(current, target),
         "integrate_improper" => definite::improper_step(current, target),
         "area_split_zeros" => area::step(current, target),
+        _ => Err(Unsupported::OutOfScope("unknown_kernel")),
+    }
+}
+fn apply_m4_named(
+    name: &str,
+    current: &Expr,
+    problem: &Expr,
+    target: Option<&SymbolId>,
+    allow_complex: bool,
+) -> Option<Result<Option<KernelOutcome>, Unsupported>> {
+    if let Some(outcome) = matrix::named_kernel(name, current, problem, allow_complex) {
+        return Some(outcome);
+    }
+    if name.starts_with("ode_") {
+        return Some(super::ode::named_kernel(name, problem));
+    }
+    Some(match name {
         "complex_arith_eval" => super::complex::arith_kernel(problem, current),
         "complex_polar_form" => super::complex_polar::polar_kernel(problem, current),
         "complex_poly_roots" => super::complex_roots::poly_roots_kernel(problem, current, target),
         "comb_factorial_eval" | "comb_choose_perm_eval" => eval_kernel(problem, current),
         "comb_binomial_expand" => expand_kernel(problem, current),
-        _ => Err(Unsupported::OutOfScope("unknown_kernel")),
-    }
+        "sum_finite_eval" => super::series::finite_kernel(problem, current),
+        "series_convergence_test" => super::series_conv::kernel(problem, current),
+        "series_power_radius" => super::series_power::kernel(problem, current),
+        _ => return None,
+    })
 }
 pub(crate) fn outcome(
     after: Expr,

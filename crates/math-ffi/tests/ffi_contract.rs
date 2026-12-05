@@ -10,7 +10,7 @@ const LINEAR: &str = "{2x+3=7}";
 const QUADRATIC_FACTORABLE: &str = "{x^2-5x+6=0}";
 const QUADRATIC_IRRATIONAL: &str = "{x^2-2x-1=0}";
 const QUADRATIC_NO_REAL: &str = "{x^2+1=0}";
-const OUT_OF_SCOPE: &str = "{sigma_def({i},{1},{5},{i})}";
+const OUT_OF_SCOPE: &str = "{sigma_def({i},{n},{5},{i})}";
 const MULTI_VARIABLE: &str = "{x+y=1}";
 
 fn request(protocol: &str, locale: LocaleDto) -> SolveRequest {

@@ -235,7 +235,7 @@ fn m4_nodes_report_pending_topics() {
             Expr::sum(
                 Expr::sym("i"),
                 SymbolId::new("i"),
-                Expr::int(1),
+                Expr::sym("n"),
                 Expr::int(5),
             ),
             "m4_pending: series",

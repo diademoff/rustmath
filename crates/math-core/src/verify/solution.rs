@@ -7,8 +7,8 @@ use super::obligations::{VerificationContext, target_symbol, verify_step};
 use super::{domain_check, eval, interval_roots, sturm, trig_equiv};
 use super::{param_verify, system_verify};
 use crate::ast::{
-    AlternativeSolution, Answer, Confidence, Expr, Obligation, RelOp, Report, Root, Solution, Step,
-    StepReport, SymbolId, VerifyFailure,
+    AlternativeSolution, Answer, Confidence, Expr, Obligation, RelOp, Report, Root,
+    SeriesCheckKind, Solution, Step, StepReport, SymbolId, VerifyFailure,
 };
 use crate::canon::surd::QuadSurd;
 use crate::num::{Int, Rat};
@@ -135,6 +135,7 @@ fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFailure> {
         | Obligation::MatrixCheck { .. } => {
             super::matrix_verify::check_m4_answer(&last.obligation, answer, &last.after)
         }
+        Obligation::SeriesCheck { kind } => check_series_answer(kind, answer, &last.after),
         Obligation::ExprIdentity => match answer {
             Answer::Expr(value) if eval::equivalent(value, &last.after) => None,
             _ => Some(VerifyFailure::NonZeroResidual),
@@ -175,9 +176,19 @@ fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFailure> {
         _ => Some(VerifyFailure::NonZeroResidual),
     }
 }
+fn check_series_answer(k: &SeriesCheckKind, ans: &Answer, after: &Expr) -> Option<VerifyFailure> {
+    use SeriesCheckKind::*;
+    let ok = match k {
+        FiniteDirect | Telescoping | GeometricSum => {
+            matches!(ans, Answer::Expr(value) if eval::equivalent(value, after))
+        }
+        ConvergenceTest | PowerRadiusAndInterval => matches!(ans, Answer::Series(_)),
+    };
+    (!ok).then_some(VerifyFailure::SeriesMismatch)
+}
 #[rustfmt::skip]
 fn is_answer_step(step: &Step) -> bool {
-    matches!(step.obligation, Obligation::ExprIdentity | Obligation::RootIsolation { .. } | Obligation::ComplexIdentity { .. } | Obligation::CombinatoricsCheck | Obligation::MatrixCheck { .. } | Obligation::NoSolutionProof | Obligation::IdentityProof | Obligation::DomainFilter { .. } | Obligation::IntervalSignProof | Obligation::ParametricCaseSplit | Obligation::SystemSubstitution | Obligation::OdeCheck { .. } | Obligation::DerivativeCheck | Obligation::AntiderivativeCheck | Obligation::LimitCheck | Obligation::DefiniteIntegralCheck | Obligation::AreaCheck)
+    matches!(step.obligation, Obligation::ExprIdentity | Obligation::RootIsolation { .. } | Obligation::ComplexIdentity { .. } | Obligation::CombinatoricsCheck | Obligation::MatrixCheck { .. } | Obligation::SeriesCheck { .. } | Obligation::NoSolutionProof | Obligation::IdentityProof | Obligation::DomainFilter { .. } | Obligation::IntervalSignProof | Obligation::ParametricCaseSplit | Obligation::SystemSubstitution | Obligation::OdeCheck { .. } | Obligation::DerivativeCheck | Obligation::AntiderivativeCheck | Obligation::LimitCheck | Obligation::DefiniteIntegralCheck | Obligation::AreaCheck)
 }
 fn validate_targets(target_vars: &[crate::ast::SymbolId], problem: &Expr) -> Option<VerifyFailure> {
     let symbols = problem.free_symbols();
