@@ -60,6 +60,16 @@ pub enum ObligationKind {
     SystemEquivStep,
     /// System-solution residual and rank certificate.
     SystemSubstitution,
+    /// Independent differentiation proves `d/dx(before) == after`.
+    DerivativeCheck,
+    /// Independent differentiation proves `F'(x) == f(x)`.
+    AntiderivativeCheck,
+    /// Symbolic or directional-sequence limit check.
+    LimitCheck,
+    /// FTC plus continuity scan or quadrature check.
+    DefiniteIntegralCheck,
+    /// Partition at zeros and sum sub-integral magnitudes.
+    AreaCheck,
 }
 
 /// Obligation section of a rule spec.

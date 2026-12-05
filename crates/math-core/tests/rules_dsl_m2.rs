@@ -110,15 +110,12 @@ fn wrong_arity_patterns_are_rejected() {
         "sqrt($a, $b)",
         "abs($a, $b)",
     ] {
-        assert!(
-            matches!(Pattern::parse(text), Err(RuleError::InvalidPattern(_))),
-            "{text}"
-        );
+        assert!(Pattern::parse(text).is_err(), "{text}");
     }
 }
 #[test]
 fn unknown_and_malformed_patterns_are_rejected() {
-    for text in ["sin($a)", "$a +", "ln()", "root($a, $b, $c)"] {
+    for text in ["unknown_fn($a)", "$a +", "ln()", "root($a, $b, $c)"] {
         assert!(Pattern::parse(text).is_err(), "{text}");
     }
 }

@@ -9,6 +9,7 @@ use core::fmt;
 mod builtin_sources;
 pub mod matcher;
 pub mod pattern;
+mod pattern_func;
 pub mod predicates;
 pub mod registry;
 pub mod schema;
@@ -88,40 +89,25 @@ pub enum RuleError {
     },
 }
 
-/// Kernel hook names dispatched by the M1 and M2 runtimes.
+/// Kernel hook names dispatched by the M1, M2 and M3 runtimes.
+#[rustfmt::skip]
 pub const KNOWN_KERNELS: &[&str] = &[
     // M1
-    "compute_discriminant",
-    "factor_quadratic",
-    "zero_product_split",
-    "quadratic_formula_two_real",
-    "quadratic_formula_double_root",
-    "quadratic_no_real_roots",
+    "compute_discriminant", "factor_quadratic", "zero_product_split",
+    "quadratic_formula_two_real", "quadratic_formula_double_root", "quadratic_no_real_roots",
     // M2
-    "poly_expand",
-    "poly_factor_rational_roots",
-    "rational_together",
-    "rational_cancel_gcd",
-    "powers_logs_simplify",
-    "higher_poly_solve",
-    "rational_eq_solve",
-    "radical_eq_solve",
-    "exp_eq_solve",
-    "log_eq_solve",
-    "abs_eq_solve",
-    "param_eq_solve",
-    "ineq_linear_solve",
-    "ineq_poly_sign_chart",
-    "ineq_rational_sign_chart",
-    "ineq_abs_solve",
-    "ineq_transcendental_solve",
-    "ineq_param_solve",
-    "system_gaussian_rref",
-    "system_substitution",
-    "system_elimination",
-    "system_cramer",
-    "system_matrix_inverse",
-    "system_parametric_solve",
+    "poly_expand", "poly_factor_rational_roots", "rational_together", "rational_cancel_gcd",
+    "powers_logs_simplify", "higher_poly_solve", "rational_eq_solve", "radical_eq_solve",
+    "exp_eq_solve", "log_eq_solve", "abs_eq_solve", "param_eq_solve",
+    "ineq_linear_solve", "ineq_poly_sign_chart", "ineq_rational_sign_chart", "ineq_abs_solve",
+    "ineq_transcendental_solve", "ineq_param_solve", "system_gaussian_rref", "system_substitution",
+    "system_elimination", "system_cramer", "system_matrix_inverse", "system_parametric_solve",
+    // M3
+    "trig_evaluate",
+    "deriv_solve", "deriv_higher_order",
+    "limit_direct", "limit_algebraic", "limit_lhopital", "limit_taylor",
+    "integrate_table", "integrate_substitution", "integrate_by_parts", "integrate_partial_fractions",
+    "integrate_definite", "integrate_improper", "eval_bar_solve", "area_split_zeros",
 ];
 
 impl fmt::Display for RuleError {
@@ -213,7 +199,7 @@ mod tests {
 
     #[test]
     fn malformed_patterns_and_metavars() {
-        for text in ["$a $b", "$a +", "($a", "sin($a)", "-x"] {
+        for text in ["$a $b", "$a +", "($a", "unknown_fn($a)", "-x"] {
             assert!(Pattern::parse(text).is_err(), "{text}");
         }
         let names: Vec<_> = Pattern::parse("$a + $a * $b")

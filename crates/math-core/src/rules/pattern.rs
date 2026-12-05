@@ -312,14 +312,8 @@ impl Parser<'_> {
         if name == "e" && self.peek() != Some(b'(') {
             return Ok(Pattern::Const(MathConst::E));
         }
-        let (kind, arity) = match name {
-            "sqrt" => (FuncKind::Sqrt, 1),
-            "abs" => (FuncKind::Abs, 1),
-            "ln" => (FuncKind::Ln, 1),
-            "log10" => (FuncKind::Log10, 1),
-            "log" => (FuncKind::Log, 2),
-            "root" => (FuncKind::Root, 2),
-            _ => return Err(self.error("unknown function")),
+        let Some((kind, arity)) = super::pattern_func::lookup(name) else {
+            return Err(self.error("unknown function"));
         };
         self.skip_ws();
         if self.peek() != Some(b'(') {

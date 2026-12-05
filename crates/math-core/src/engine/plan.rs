@@ -271,20 +271,7 @@ pub(crate) fn rule_obligation(
         },
         ObligationKind::Substitution => Obligation::Substitution,
         ObligationKind::RootIsolation => Obligation::RootIsolation {
-            degree: rule
-                .spec()
-                .obligation
-                .degree
-                .as_deref()
-                .and_then(|text| instantiate_text(text, env))
-                .and_then(|expr| match expr {
-                    Expr::Int(value) => value.to_i64().and_then(|n| u8::try_from(n).ok()),
-                    _ => None,
-                })
-                .unwrap_or(match kind {
-                    ProblemKind::QuadraticEq { .. } => 2,
-                    _ => 1,
-                }),
+            degree: root_isolation_degree(rule, kind, env),
         },
         ObligationKind::NoSolutionProof => Obligation::NoSolutionProof,
         ObligationKind::IdentityProof => Obligation::IdentityProof,
@@ -312,7 +299,32 @@ pub(crate) fn rule_obligation(
         ObligationKind::ParametricCaseSplit => Obligation::ParametricCaseSplit,
         ObligationKind::SystemEquivStep => Obligation::SystemEquivStep,
         ObligationKind::SystemSubstitution => Obligation::SystemSubstitution,
+        ObligationKind::DerivativeCheck => Obligation::DerivativeCheck,
+        ObligationKind::AntiderivativeCheck => Obligation::AntiderivativeCheck,
+        ObligationKind::LimitCheck => Obligation::LimitCheck,
+        ObligationKind::DefiniteIntegralCheck => Obligation::DefiniteIntegralCheck,
+        ObligationKind::AreaCheck => Obligation::AreaCheck,
     }
+}
+
+fn root_isolation_degree(
+    rule: &CompiledRule,
+    kind: &ProblemKind,
+    env: &BTreeMap<String, Expr>,
+) -> u8 {
+    rule.spec()
+        .obligation
+        .degree
+        .as_deref()
+        .and_then(|text| instantiate_text(text, env))
+        .and_then(|expr| match expr {
+            Expr::Int(value) => value.to_i64().and_then(|n| u8::try_from(n).ok()),
+            _ => None,
+        })
+        .unwrap_or(match kind {
+            ProblemKind::QuadraticEq { .. } => 2,
+            _ => 1,
+        })
 }
 
 fn instantiate_text(text: &str, env: &BTreeMap<String, Expr>) -> Option<Expr> {

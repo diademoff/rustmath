@@ -873,5 +873,397 @@
       "default": "Back-substitute to finish the solution",
       "ru": "Выполним обратную подстановку"
     }
+  },
+  "trig_eval": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate the trigonometric expression",
+      "ru": "Вычислим тригонометрическое выражение"
+    }
+  },
+  "deriv_const": {
+    "arity": 0,
+    "templates": {
+      "default": "Differentiate a constant",
+      "ru": "Продифференцируем константу"
+    }
+  },
+  "deriv_power": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply the power rule",
+      "ru": "Применим правило степени"
+    }
+  },
+  "deriv_sum": {
+    "arity": 0,
+    "templates": {
+      "default": "Differentiate the sum term by term",
+      "ru": "Продифференцируем сумму почленно"
+    }
+  },
+  "deriv_product": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply the product rule",
+      "ru": "Применим правило произведения"
+    }
+  },
+  "deriv_quotient": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply the quotient rule",
+      "ru": "Применим правило частного"
+    }
+  },
+  "deriv_chain": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply the chain rule",
+      "ru": "Применим цепное правило"
+    }
+  },
+  "deriv_table": {
+    "arity": 0,
+    "templates": {
+      "default": "Use a derivative table entry",
+      "ru": "Используем табличную производную"
+    }
+  },
+  "deriv_higher": {
+    "arity": 0,
+    "templates": {
+      "default": "Differentiate to the requested order",
+      "ru": "Продифференцируем до нужного порядка"
+    }
+  },
+  "limit_direct": {
+    "arity": 0,
+    "templates": {
+      "default": "Substitute the limit point",
+      "ru": "Подставим точку предела"
+    }
+  },
+  "limit_algebraic": {
+    "arity": 0,
+    "templates": {
+      "default": "Simplify the limit expression algebraically",
+      "ru": "Упростим выражение предела алгебраически"
+    }
+  },
+  "limit_infinity": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate the limit at infinity",
+      "ru": "Вычислим предел на бесконечности"
+    }
+  },
+  "limit_one_sided": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate the one-sided limit",
+      "ru": "Вычислим односторонний предел"
+    }
+  },
+  "limit_remarkable": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply a remarkable limit",
+      "ru": "Применим замечательный предел"
+    }
+  },
+  "limit_lhopital": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply L'Hopital's rule",
+      "ru": "Применим правило Лопиталя"
+    }
+  },
+  "limit_taylor": {
+    "arity": 0,
+    "templates": {
+      "default": "Expand the truncated Taylor series",
+      "ru": "Разложим в усечённый ряд Тейлора"
+    }
+  },
+  "int_table": {
+    "arity": 0,
+    "templates": {
+      "default": "Use a table integral",
+      "ru": "Используем табличный интеграл"
+    }
+  },
+  "int_linear": {
+    "arity": 0,
+    "templates": {
+      "default": "Integrate the linear combination term by term",
+      "ru": "Проинтегрируем линейную комбинацию почленно"
+    }
+  },
+  "int_substitution": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply the substitution rule",
+      "ru": "Применим правило подстановки"
+    }
+  },
+  "int_by_parts": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply integration by parts",
+      "ru": "Применим интегрирование по частям"
+    }
+  },
+  "int_partial_fractions": {
+    "arity": 0,
+    "templates": {
+      "default": "Decompose into partial fractions",
+      "ru": "Разложим на простейшие дроби"
+    }
+  },
+  "int_definite": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply the fundamental theorem of calculus",
+      "ru": "Применим основную теорему анализа"
+    }
+  },
+  "int_improper": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate the improper integral by limits",
+      "ru": "Вычислим несобственный интеграл через пределы"
+    }
+  },
+  "int_eval_bar": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate the antiderivative at the bounds",
+      "ru": "Вычислим первообразную на границах"
+    }
+  },
+  "area_split_zeros": {
+    "arity": 0,
+    "templates": {
+      "default": "Split the area integral at real zeros",
+      "ru": "Разобьём интеграл площади в действительных нулях"
+    }
+  },
+  "method_trig_standard": {
+    "arity": 0,
+    "templates": {
+      "default": "Exact trigonometric evaluation",
+      "ru": "Точное вычисление тригонометрии"
+    }
+  },
+  "method_deriv_standard": {
+    "arity": 0,
+    "templates": {
+      "default": "Differentiate the expression",
+      "ru": "Продифференцируем выражение"
+    }
+  },
+  "method_deriv_higher_order": {
+    "arity": 0,
+    "templates": {
+      "default": "Compute the higher-order derivative",
+      "ru": "Вычислим производную высшего порядка"
+    }
+  },
+  "method_limit_direct": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate the limit directly",
+      "ru": "Вычислим предел напрямую"
+    }
+  },
+  "method_limit_algebraic": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate the limit by algebraic simplification",
+      "ru": "Вычислим предел алгебраическим упрощением"
+    }
+  },
+  "method_limit_lhopital": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate the limit with L'Hopital's rule",
+      "ru": "Вычислим предел по правилу Лопиталя"
+    }
+  },
+  "method_limit_taylor": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate the limit with a Taylor series",
+      "ru": "Вычислим предел с помощью ряда Тейлора"
+    }
+  },
+  "method_integral_table": {
+    "arity": 0,
+    "templates": {
+      "default": "Integrate using the table",
+      "ru": "Проинтегрируем по таблице"
+    }
+  },
+  "method_integral_substitution": {
+    "arity": 0,
+    "templates": {
+      "default": "Integrate by substitution",
+      "ru": "Проинтегрируем подстановкой"
+    }
+  },
+  "method_integral_by_parts": {
+    "arity": 0,
+    "templates": {
+      "default": "Integrate by parts",
+      "ru": "Проинтегрируем по частям"
+    }
+  },
+  "method_integral_partial_fractions": {
+    "arity": 0,
+    "templates": {
+      "default": "Integrate by partial fractions",
+      "ru": "Проинтегрируем разложением на простейшие дроби"
+    }
+  },
+  "method_integral_definite": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate the definite integral",
+      "ru": "Вычислим определённый интеграл"
+    }
+  },
+  "method_integral_improper": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate the improper integral",
+      "ru": "Вычислим несобственный интеграл"
+    }
+  },
+  "method_area_split_zeros": {
+    "arity": 0,
+    "templates": {
+      "default": "Find the area with splits at real zeros",
+      "ru": "Найдём площадь с разбиением в действительных нулях"
+    }
+  },
+  "kernel_trig_evaluate": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate trigonometric values",
+      "ru": "Вычислим тригонометрические значения"
+    }
+  },
+  "kernel_differentiate_step": {
+    "arity": 0,
+    "templates": {
+      "default": "Differentiate one step",
+      "ru": "Продифференцируем один шаг"
+    }
+  },
+  "kernel_limit_substitute": {
+    "arity": 0,
+    "templates": {
+      "default": "Substitute the limit point",
+      "ru": "Подставим точку предела"
+    }
+  },
+  "kernel_limit_simplify": {
+    "arity": 0,
+    "templates": {
+      "default": "Simplify the limit expression",
+      "ru": "Упростим выражение предела"
+    }
+  },
+  "kernel_limit_apply_lhopital": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply L'Hopital's rule",
+      "ru": "Применим правило Лопиталя"
+    }
+  },
+  "kernel_limit_expand_series": {
+    "arity": 0,
+    "templates": {
+      "default": "Expand the truncated series",
+      "ru": "Разложим усечённый ряд"
+    }
+  },
+  "kernel_integrate_step": {
+    "arity": 0,
+    "templates": {
+      "default": "Integrate one step",
+      "ru": "Проинтегрируем один шаг"
+    }
+  },
+  "kernel_integrate_back_sub": {
+    "arity": 0,
+    "templates": {
+      "default": "Back-substitute the integration variable",
+      "ru": "Выполним обратную подстановку переменной интегрирования"
+    }
+  },
+  "kernel_integrate_eval_bounds": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate the integral bounds",
+      "ru": "Вычислим границы интеграла"
+    }
+  },
+  "kernel_split_at_zeros": {
+    "arity": 0,
+    "templates": {
+      "default": "Split the integral at real zeros",
+      "ru": "Разобьём интеграл в действительных нулях"
+    }
+  },
+  "err_deriv_order_budget": {
+    "arity": 0,
+    "templates": {
+      "default": "The derivative order exceeds the supported maximum",
+      "ru": "Порядок производной превышает поддерживаемый максимум"
+    }
+  },
+  "err_area_requires_definite_integral": {
+    "arity": 0,
+    "templates": {
+      "default": "Area mode requires a definite integral",
+      "ru": "Режим площади требует определённого интеграла"
+    }
+  },
+  "err_iterated_variable_bounds": {
+    "arity": 0,
+    "templates": {
+      "default": "Variable bounds of iterated integrals are not supported",
+      "ru": "Переменные пределы повторных интегралов не поддерживаются"
+    }
+  },
+  "err_area_zeros_not_isolated": {
+    "arity": 0,
+    "templates": {
+      "default": "The real zeros of the integrand could not be isolated",
+      "ru": "Не удалось изолировать действительные нули подынтегральной функции"
+    }
+  },
+  "err_irreducible_denominator": {
+    "arity": 0,
+    "templates": {
+      "default": "The denominator has an irreducible factor of too high degree",
+      "ru": "Знаменатель содержит неприводимый множитель слишком высокой степени"
+    }
+  },
+  "err_lhopital_budget": {
+    "arity": 0,
+    "templates": {
+      "default": "L'Hopital's rule exceeded the step budget",
+      "ru": "Правило Лопиталя превысило лимит шагов"
+    }
+  },
+  "err_taylor_order_budget": {
+    "arity": 0,
+    "templates": {
+      "default": "The Taylor order exceeds the supported maximum",
+      "ru": "Порядок ряда Тейлора превышает поддерживаемый максимум"
+    }
   }
 }
