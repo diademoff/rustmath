@@ -1,0 +1,26 @@
+id: integrate_partial_fractions
+version: 1
+topic: integrals
+phase: integrate_step
+methods: [integral_partial_fractions]
+priority: 100
+kernel: integrate_partial_fractions
+require: []
+domain_add: []
+obligation:
+  kind: antiderivative_check
+explain_key: int_partial_fractions
+explain_args: []
+tests:
+  positive:
+    - input: "{integral({frac({1},{x^2-1})})}"
+      expected_after: "{frac({ln({abs({x-1})})-ln({abs({x+1})})},{2})}"
+    - input: "{integral({frac({x+2},{x^2+4x+5})})}"
+      expected_after: "{frac({ln({x^2+4x+5})},{2})}"
+  negative:
+    - input: "{integral({frac({1},{x^3+1})})}"
+      reason: "a cubic irreducible denominator is out of scope"
+  domain_boundary:
+    - input: "{integral({frac({1},{x*(x^2+1)})})}"
+      expected_applicable: true
+      reason: "one linear and one irreducible quadratic factor are supported"

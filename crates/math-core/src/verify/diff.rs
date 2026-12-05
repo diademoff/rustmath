@@ -188,6 +188,14 @@ fn function_rule(
         }
         _ => {}
     }
+    if kind == FuncKind::Ln
+        && let [Expr::Func(FuncKind::Abs, inner)] = args
+        && let [inner_arg] = inner.as_slice()
+    {
+        let du = diff(inner_arg, var, depth, budget)?;
+        spend(budget, 4)?;
+        return Ok(div(du, inner_arg.clone()));
+    }
     let argument = match kind {
         FuncKind::Root => args.get(1),
         _ => args.first(),
@@ -331,15 +339,6 @@ fn one_minus_square(expr: &Expr) -> Expr {
     sub(one(), square(expr))
 }
 macro_rules! unary {
-    ($($name:ident => $kind:ident),* $(,)?) => {
-        $(fn $name(expr: Expr) -> Expr {
-            Expr::func(FuncKind::$kind, vec![expr])
-        })*
-    };
+    ($($n:ident => $k:ident),* $(,)?) => { $(fn $n(e: Expr) -> Expr { Expr::func(FuncKind::$k, vec![e]) })* };
 }
-
-unary!(
-    sqrt => Sqrt, abs => Abs, sin => Sin, cos => Cos, tan => Tan, cot => Cot,
-    sec => Sec, csc => Csc, sinh => Sinh, cosh => Cosh, tanh => Tanh,
-    coth => Coth, sech => Sech, csch => Csch,
-);
+unary!(sqrt => Sqrt, abs => Abs, sin => Sin, cos => Cos, tan => Tan, cot => Cot, sec => Sec, csc => Csc, sinh => Sinh, cosh => Cosh, tanh => Tanh, coth => Coth, sech => Sech, csch => Csch);

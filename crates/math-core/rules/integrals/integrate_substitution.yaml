@@ -1,0 +1,26 @@
+id: integrate_substitution
+version: 1
+topic: integrals
+phase: integrate_step
+methods: [integral_substitution]
+priority: 100
+kernel: integrate_substitution
+require: []
+domain_add: []
+obligation:
+  kind: antiderivative_check
+explain_key: int_substitution
+explain_args: []
+tests:
+  positive:
+    - input: "{integral({sin({2x})})}"
+      expected_after: "{frac({-cos({2x})},{2})}"
+    - input: "{integral({x*exp({x^2})})}"
+      expected_after: "{frac({exp({x^2})},{2})}"
+  negative:
+    - input: "{integral({exp({x^2})})}"
+      reason: "without the chain factor the substitution does not apply"
+  domain_boundary:
+    - input: "{integral({frac({1},{2x+1})})}"
+      expected_applicable: true
+      reason: "a linear inner function keeps the substitution valid"

@@ -1,0 +1,270 @@
+//! End-to-end coverage for verified indefinite integration.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
+use math_core::ast::{Answer, Confidence, Expr, MethodId, Opts, SymbolId, Unsupported};
+use math_core::{parse_protocol, solve, to_expr, verify};
+
+fn expr(input: &str) -> Expr {
+    to_expr(&parse_protocol(input).unwrap()).unwrap()
+}
+
+fn solution(input: &str) -> math_core::Solution {
+    let problem = expr(input);
+    let solution = solve(&problem, &Opts::new()).unwrap();
+    let report = verify(&solution);
+    assert!(report.passed(), "{input}: {report:?}");
+    solution
+}
+
+fn antiderivative(input: &str) -> Expr {
+    let solution = solution(input);
+    match &solution.answer {
+        Answer::Antiderivative {
+            expr,
+            var,
+            constant,
+        } => {
+            assert_ne!(var, constant, "{input}");
+            assert!(!expr.free_symbols().contains(constant), "{input}");
+            expr.clone()
+        }
+        other => panic!("{input}: expected an antiderivative, got {other:?}"),
+    }
+}
+
+fn rejects(input: &str) {
+    assert_out_of_scope(input, "non_elementary_integral");
+}
+
+fn assert_out_of_scope(input: &str, expected: &str) {
+    match solve(&expr(input), &Opts::new()) {
+        Err(Unsupported::OutOfScope(reason)) => {
+            assert_eq!(reason, expected, "{input}")
+        }
+        other => panic!("{input}: expected a clean rejection, got {other:?}"),
+    }
+}
+
+macro_rules! integrates {
+    ($(($name:ident, $input:literal)),* $(,)?) => {
+        $(#[test] fn $name() { let _ = antiderivative($input); })*
+    };
+}
+
+integrates! {
+    (constant, "{integral({5})}"),
+    (linear_combination, "{integral({3x^2+2x})}"),
+    (square, "{integral({x^2})}"),
+    (fifth_power, "{integral({x^5})}"),
+    (reciprocal, "{integral({frac({1},{x})})}"),
+    (inverse_square, "{integral({frac({1},{x^2})})}"),
+    (sine, "{integral({sin({x})})}"),
+    (cosine, "{integral({cos({x})})}"),
+    (exponential, "{integral({\\e^x})}"),
+    (general_base, "{integral({2^x})}"),
+    (sec_squared, "{integral({sec({x})^2})}"),
+    (reciprocal_cos_squared, "{integral({frac({1},{cos({x})^2})})}"),
+    (csc_squared, "{integral({csc({x})^2})}"),
+    (reciprocal_sin_squared, "{integral({frac({1},{sin({x})^2})})}"),
+    (tangent, "{integral({tan({x})})}"),
+    (cotangent, "{integral({cot({x})})}"),
+    (hyperbolic_sine, "{integral({sinh({x})})}"),
+    (hyperbolic_cosine, "{integral({cosh({x})})}"),
+    (arctangent_form, "{integral({frac({1},{x^2+4})})}"),
+    (arcsine_form, "{integral({frac({1},{root2({1-x^2})})})}"),
+    (asinh_form, "{integral({frac({1},{root2({x^2+1})})})}"),
+    (polynomial_sum, "{integral({x^3-4x+7})}"),
+    (linear_sine, "{integral({sin({2x})})}"),
+    (linear_cosine, "{integral({cos({3x})})}"),
+    (linear_exponential, "{integral({\\e^(3x+1)})}"),
+    (linear_reciprocal, "{integral({frac({1},{2x+1})})}"),
+    (linear_root, "{integral({root2({2x+1})})}"),
+    (linear_sine_shift, "{integral({sin({5x+2})})}"),
+    (linear_negative, "{integral({\\e^(-x)})}"),
+    (linear_shift_reciprocal, "{integral({frac({1},{x-3})})}"),
+    (linear_power, "{integral({(3x+1)^4})}"),
+    (substitution_exp_square, "{integral({x*\\e^(x^2)})}"),
+    (substitution_sine_cosine, "{integral({sin({x})*cos({x})})}"),
+    (substitution_rational, "{integral({frac({2x},{x^2+1})})}"),
+    (substitution_log, "{integral({frac({ln({x})},{x})})}"),
+    (substitution_angle, "{integral({frac({cos({x})},{1+sin({x})})})}"),
+    (substitution_cube, "{integral({x^2*\\e^(x^3)})}"),
+    (substitution_half, "{integral({frac({x},{x^2+1})})}"),
+    (substitution_sine_square, "{integral({sin({x})^2*cos({x})})}"),
+    (substitution_derivative_sum, "{integral({frac({2x+1},{x^2+x})})}"),
+    (parts_x_exp, "{integral({x*\\e^x})}"),
+    (parts_x_squared_exp, "{integral({x^2*\\e^x})}"),
+    (parts_x_sine, "{integral({x*sin({x})})}"),
+    (parts_x_cosine, "{integral({x*cos({x})})}"),
+    (parts_log, "{integral({ln({x})})}"),
+    (parts_x_log, "{integral({x*ln({x})})}"),
+    (parts_arctangent, "{integral({atan({x})})}"),
+    (parts_arcsine, "{integral({asin({x})})}"),
+    (parts_cyclic_sine, "{integral({\\e^x*sin({x})})}"),
+    (parts_cyclic_cosine, "{integral({\\e^(2x)*cos({3x})})}"),
+    (parts_cyclic_decay, "{integral({\\e^(-x)*sin({2x})})}"),
+    (parts_x_squared_log, "{integral({x^2*ln({x})})}"),
+    (trig_sine_squared, "{integral({sin({x})^2})}"),
+    (trig_cosine_squared, "{integral({cos({x})^2})}"),
+    (trig_sine_cubed, "{integral({sin({x})^3})}"),
+    (trig_cosine_cubed, "{integral({cos({x})^3})}"),
+    (trig_product, "{integral({sin({2x})*cos({3x})})}"),
+    (trig_product_equal, "{integral({sin({3x})*cos({3x})})}"),
+    (trig_cosine_scaled_squared, "{integral({cos({2x})^2})}"),
+    (fractions_distinct, "{integral({frac({1},{x^2-1})})}"),
+    (fractions_two_linear, "{integral({frac({2x+3},{x^2+x-2})})}"),
+    (fractions_repeated, "{integral({frac({1},{x^2*(x+1)})})}"),
+    (fractions_quadratic, "{integral({frac({1},{x*(x^2+1)})})}"),
+    (fractions_complete_square, "{integral({frac({x+2},{x^2+4x+5})})}"),
+    (fractions_linear, "{integral({frac({1},{x+2})})}"),
+    (fractions_improper, "{integral({frac({x^3+1},{x})})}"),
+    (fractions_quadratic_over_linear, "{integral({frac({x^2},{x+1})})}"),
+    (fractions_irreducible, "{integral({frac({1},{x^2+4x+13})})}"),
+    (fractions_quadratic_numerator, "{integral({frac({x+1},{x^2+1})})}"),
+    (fractions_three_linear, "{integral({frac({1},{x^3-x})})}"),
+    (fractions_repeated_linear, "{integral({frac({1},{(x-1)^2})})}"),
+}
+
+#[test]
+fn constant_skips_used_symbol() {
+    let solution = solution("{integral({C*x},{x})}");
+    match &solution.answer {
+        Answer::Antiderivative { expr, constant, .. } => {
+            assert_eq!(constant, &SymbolId::new("C1"));
+            assert!(expr.free_symbols().contains(&SymbolId::new("C")));
+            assert!(!expr.free_symbols().contains(constant));
+        }
+        other => panic!("unexpected answer {other:?}"),
+    }
+}
+
+#[test]
+fn constant_skips_several_symbols() {
+    let body = Expr::mul(vec![Expr::sym("C"), Expr::sym("C1"), Expr::sym("x")]);
+    let problem = Expr::integral(body, Some(SymbolId::new("x")), None);
+    let solution = solve(&problem, &Opts::new()).unwrap();
+    assert!(verify(&solution).passed());
+    match &solution.answer {
+        Answer::Antiderivative { constant, .. } => {
+            assert_eq!(constant, &SymbolId::new("C2"));
+        }
+        other => panic!("unexpected answer {other:?}"),
+    }
+}
+
+#[test]
+fn reports_named_method() {
+    let solution = solution("{integral({x*\\e^x})}");
+    assert!(matches!(
+        solution.method,
+        MethodId::IntegralByParts | MethodId::IntegralSubstitution
+    ));
+}
+
+#[test]
+fn rejects_exponential_square() {
+    rejects("{integral({\\e^(x^2)})}");
+}
+
+#[test]
+fn rejects_sine_over_x() {
+    rejects("{integral({frac({sin({x})},{x})})}");
+}
+
+#[test]
+fn rejects_reciprocal_log() {
+    rejects("{integral({frac({1},{ln({x})})})}");
+}
+
+#[test]
+fn rejects_cubic_denominator() {
+    assert_out_of_scope(
+        "{integral({frac({1},{x^3+x+1})})}",
+        "irreducible_denominator_degree_gt_2",
+    );
+}
+
+#[test]
+fn rejects_repeated_quadratic() {
+    assert_out_of_scope(
+        "{integral({frac({1},{(x^2+1)^2})})}",
+        "repeated_irreducible_quadratic",
+    );
+}
+
+#[test]
+fn c1_integral_with_deriv_order_is_rejected() {
+    let opts = Opts::new().with_deriv_order(2);
+    assert!(matches!(
+        solve(&expr("{integral({x^2})}"), &opts),
+        Err(Unsupported::OutOfScope("conflicting_deriv_order"))
+    ));
+}
+
+#[test]
+fn c2_non_monic_partial_fraction_denominators_are_proved() {
+    for input in [
+        "{integral({frac({1},{2x^2+8})})}",
+        "{integral({frac({1},{2x+6})})}",
+    ] {
+        let sol = solution(input);
+        assert_eq!(sol.confidence, Confidence::Proved, "{input}");
+    }
+}
+
+#[test]
+fn m3_real_irrational_quadratic_denominator_integrates() {
+    let sol = solution("{integral({frac({1},{x^2-2})})}");
+    assert!(verify(&sol).passed());
+}
+
+#[test]
+fn m8_linear_argument_sec_and_csc_squared_integrate() {
+    for input in [
+        "{integral({sec({2x})^2})}",
+        "{integral({frac({1},{cos({3x+1})^2})})}",
+        "{integral({csc({2x})^2})}",
+    ] {
+        let sol = solution(input);
+        assert_eq!(sol.confidence, Confidence::Proved, "{input}");
+    }
+}
+
+#[test]
+fn n1_zero_integral_wrt_c_avoids_constant_collision() {
+    let problem = Expr::integral(Expr::int(0), Some(SymbolId::new("C")), None);
+    let sol = solve(&problem, &Opts::new()).unwrap();
+    assert!(verify(&sol).passed());
+    match sol.answer {
+        Answer::Antiderivative { var, constant, .. } => {
+            assert_eq!(var, SymbolId::new("C"));
+            assert_eq!(constant, SymbolId::new("C1"));
+        }
+        other => panic!("unexpected answer {other:?}"),
+    }
+}
+
+#[test]
+fn scaled_trig_power_mixed_sum_and_neg_half_power_are_verified() {
+    let trig_sol = solution("{integral({3*sin({x})^2})}");
+    assert!(verify(&trig_sol).passed());
+    for input in [
+        "{integral({x*\\e^x+sin({x})})}",
+        "{integral({(3x+1)^(-frac({1},{2}))})}",
+        "{integral({x^2})}",
+        "{integral({x*\\e^(x^2)})}",
+        "{integral({x*\\e^x})}",
+        "{integral({frac({1},{x^2-1})})}",
+    ] {
+        let sol = solution(input);
+        assert_eq!(sol.confidence, Confidence::Proved, "{input}");
+    }
+}
+
+#[test]
+fn multivariable_integral_without_target_needs_assumption() {
+    assert!(matches!(
+        solve(&expr("{integral({a*x})}"), &Opts::new()),
+        Err(Unsupported::NeedsAssumption { .. })
+    ));
+}

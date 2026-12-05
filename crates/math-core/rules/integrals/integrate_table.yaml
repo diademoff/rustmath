@@ -1,0 +1,26 @@
+id: integrate_table
+version: 1
+topic: integrals
+phase: integrate_step
+methods: [integral_table]
+priority: 100
+kernel: integrate_table
+require: []
+domain_add: []
+obligation:
+  kind: antiderivative_check
+explain_key: int_table
+explain_args: []
+tests:
+  positive:
+    - input: "{integral({x^2})}"
+      expected_after: "{frac({x^3},{3})}"
+    - input: "{integral({3x^2+2x})}"
+      expected_after: "{x^3+x^2}"
+  negative:
+    - input: "{integral({frac({sin({x})},{x})})}"
+      reason: "a non-elementary quotient is not a table entry"
+  domain_boundary:
+    - input: "{integral({frac({1},{x})})}"
+      expected_applicable: true
+      reason: "the reciprocal integrates to a logarithm"

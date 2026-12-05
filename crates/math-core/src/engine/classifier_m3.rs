@@ -21,6 +21,9 @@ pub(super) fn classify(input: &Expr, opts: &Opts) -> Result<Option<Classificatio
         if opts.deriv_order().is_some() {
             return Err(Unsupported::OutOfScope("conflicting_deriv_order"));
         }
+        if opts.deriv_order().is_some() {
+            return Err(Unsupported::OutOfScope("conflicting_deriv_order"));
+        }
         if contains_calculus(body) {
             return Err(Unsupported::OutOfScope("calculus_pending_m3"));
         }
@@ -29,7 +32,13 @@ pub(super) fn classify(input: &Expr, opts: &Opts) -> Result<Option<Classificatio
         let problem = Expr::deriv(body.as_ref().clone(), Some(var.clone()), *order);
         return Ok(Some(derivative(problem, var, *order)));
     }
+    if matches!(input, Expr::Integral { bounds: None, .. }) {
+        return indefinite(input, opts);
+    }
     if let Some(order) = opts.deriv_order() {
+        if contains_calculus(input) {
+            return Err(Unsupported::OutOfScope("conflicting_deriv_order"));
+        }
         if matches!(input, Expr::Rel(_, _, _) | Expr::System(_)) {
             return Err(Unsupported::OutOfScope("calculus_pending_m3"));
         }
@@ -66,6 +75,9 @@ fn limit(input: &Expr, opts: &Opts) -> Result<Option<Classification>, Unsupporte
     else {
         return Ok(None);
     };
+    if opts.deriv_order().is_some() {
+        return Err(Unsupported::OutOfScope("conflicting_deriv_order"));
+    }
     if contains_calculus(body) || contains_calculus(point) {
         return Err(Unsupported::OutOfScope("calculus_pending_m3"));
     }
@@ -95,6 +107,31 @@ fn derivative(problem: Expr, var: SymbolId, order: u8) -> Classification {
         target: Some(var.clone()),
         target_vars: vec![var],
     }
+}
+
+fn indefinite(input: &Expr, opts: &Opts) -> Result<Option<Classification>, Unsupported> {
+    let Expr::Integral {
+        body,
+        var,
+        bounds: None,
+    } = input
+    else {
+        return Ok(None);
+    };
+    if opts.deriv_order().is_some() {
+        return Err(Unsupported::OutOfScope("conflicting_deriv_order"));
+    }
+    if contains_calculus(body) {
+        return Err(Unsupported::OutOfScope("calculus_pending_m3"));
+    }
+    let var = resolve_var(body, var.as_ref(), opts)?;
+    let problem = Expr::integral(body.as_ref().clone(), Some(var.clone()), None);
+    Ok(Some(Classification {
+        problem,
+        kind: ProblemKind::IndefiniteIntegral { var: var.clone() },
+        target: Some(var.clone()),
+        target_vars: vec![var],
+    }))
 }
 
 fn check_order(order: u8) -> Result<(), Unsupported> {

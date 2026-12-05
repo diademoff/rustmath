@@ -7,8 +7,8 @@ use crate::canon::{canon, canon_expand};
 
 use super::poly_extract;
 use super::{
-    deriv, eq_kernels, ineq_extra, ineq_param, ineq_trans, inequality, limits, m1_kernels,
-    parametric, radical_eq, rational_eq, systems, systems_methods, systems_param,
+    deriv, eq_kernels, ineq_extra, ineq_param, ineq_trans, inequality, integrate_kernel, limits,
+    m1_kernels, parametric, radical_eq, rational_eq, systems, systems_methods, systems_param,
 };
 
 /// One candidate kernel rewrite.
@@ -87,6 +87,7 @@ pub(crate) fn apply(
             systems::phase(phase, method, current, problem, vars)
         }
         PhaseId::VerifyAnswer => terminal(method, problem, current, target),
+        PhaseId::IntegrateStep => integrate_kernel::step(method, current, target),
         _ => Ok(None),
     }
 }
@@ -134,6 +135,14 @@ pub(crate) fn apply_named(
         "deriv_solve" | "deriv_higher_order" => deriv::differentiate(rule_id, current),
         "limit_direct" | "limit_algebraic" | "limit_lhopital" | "limit_taylor" => {
             limits::solve(name, current, target)
+        }
+        "integrate_table" => integrate_kernel::step(MethodId::IntegralTable, current, target),
+        "integrate_substitution" => {
+            integrate_kernel::step(MethodId::IntegralSubstitution, current, target)
+        }
+        "integrate_by_parts" => integrate_kernel::step(MethodId::IntegralByParts, current, target),
+        "integrate_partial_fractions" => {
+            integrate_kernel::step(MethodId::IntegralPartialFractions, current, target)
         }
         _ => Err(Unsupported::OutOfScope("unknown_kernel")),
     }

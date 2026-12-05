@@ -59,6 +59,8 @@ pub(crate) enum ProblemKind {
     Limit { var: SymbolId },
     /// Evaluate an exact trigonometric or hyperbolic expression.
     TrigExpr,
+    /// Integrate an indefinite integral.
+    IndefiniteIntegral { var: SymbolId },
 }
 
 /// A classified problem together with its resolved target.

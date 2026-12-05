@@ -1,0 +1,26 @@
+id: integrate_by_parts
+version: 1
+topic: integrals
+phase: integrate_step
+methods: [integral_by_parts]
+priority: 100
+kernel: integrate_by_parts
+require: []
+domain_add: []
+obligation:
+  kind: antiderivative_check
+explain_key: int_by_parts
+explain_args: []
+tests:
+  positive:
+    - input: "{integral({x*exp({x})})}"
+      expected_after: "{(x-1)*exp({x})}"
+    - input: "{integral({sin({x})^2})}"
+      expected_after: "{frac({x},{2})-frac({sin({2x})},{4})}"
+  negative:
+    - input: "{integral({exp({x^2})})}"
+      reason: "no polynomial factor is available for the parts rule"
+  domain_boundary:
+    - input: "{integral({ln({x})})}"
+      expected_applicable: true
+      reason: "the logarithm uses the implicit unit differential"

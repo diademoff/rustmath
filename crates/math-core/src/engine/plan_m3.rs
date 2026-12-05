@@ -16,6 +16,12 @@ pub(super) fn candidate_methods(kind: &ProblemKind) -> Option<Vec<MethodId>> {
             MethodId::LimitTaylor,
         ],
         ProblemKind::TrigExpr => vec![MethodId::TrigStandard],
+        ProblemKind::IndefiniteIntegral { .. } => vec![
+            MethodId::IntegralTable,
+            MethodId::IntegralSubstitution,
+            MethodId::IntegralByParts,
+            MethodId::IntegralPartialFractions,
+        ],
         _ => return None,
     })
 }
@@ -28,6 +34,10 @@ pub(super) fn m3_phases(method: MethodId) -> Option<&'static [PhaseId]> {
         MethodId::LimitAlgebraic => &[PhaseId::LimitSimplify],
         MethodId::LimitLHopital => &[PhaseId::LimitApplyLHopital],
         MethodId::LimitTaylor => &[PhaseId::LimitExpandSeries],
+        MethodId::IntegralTable
+        | MethodId::IntegralSubstitution
+        | MethodId::IntegralByParts
+        | MethodId::IntegralPartialFractions => &[PhaseId::IntegrateStep],
         _ => return None,
     })
 }
