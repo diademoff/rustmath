@@ -24,8 +24,8 @@ fn has(errors: &[String], part: &str) -> bool {
 }
 
 #[test]
-fn builtin_has_three_seed_cards() {
-    assert_eq!(TheoryCatalog::builtin().len(), 3);
+fn builtin_has_all_rule_cards() {
+    assert_eq!(TheoryCatalog::builtin().len(), 96);
 }
 
 #[test]
@@ -60,10 +60,8 @@ fn builtin_passes_lenient_audit() {
 }
 
 #[test]
-fn builtin_require_complete_reports_missing() {
-    let errors = audit_theory_cards(TheoryCatalog::builtin(), true);
-    assert_eq!(errors.len(), 93);
-    assert!(has(&errors, "missing theory card"));
+fn builtin_require_complete_is_clean() {
+    assert!(audit_theory_cards(TheoryCatalog::builtin(), true).is_empty());
 }
 
 #[test]
