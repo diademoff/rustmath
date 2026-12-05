@@ -80,10 +80,11 @@ pub(crate) fn collect_required(expr: &Expr, base_set: BaseSet, out: &mut BTreeSe
             collect_required(right, base_set, out);
         }
         Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) | Expr::Opaque(_) => {}
-        Expr::Deriv { .. } | Expr::Limit { .. } | Expr::Integral { .. } | Expr::EvalBar { .. } => {}
+        Expr::Deriv { .. } | Expr::Limit { .. } | Expr::Integral { .. } | Expr::EvalBar { .. } => {
+            super::domain_check_m3::collect_calculus(expr, base_set, out);
+        }
     }
 }
-
 fn power_required(base: &Expr, exponent: &Expr, base_set: BaseSet, out: &mut BTreeSet<Constraint>) {
     let symbolic = !base.free_symbols().is_empty();
     match exponent {
@@ -102,7 +103,6 @@ fn power_required(base: &Expr, exponent: &Expr, base_set: BaseSet, out: &mut BTr
         _ => {}
     }
 }
-
 fn function_required(
     kind: &FuncKind,
     args: &[Expr],
@@ -110,6 +110,9 @@ fn function_required(
     out: &mut BTreeSet<Constraint>,
 ) {
     if !matches!(base_set, BaseSet::Real | BaseSet::Integer) {
+        return;
+    }
+    if super::domain_check_m3::function_required(kind, args, base_set, out) {
         return;
     }
     match kind {
@@ -136,7 +139,6 @@ fn function_required(
         _ => {}
     }
 }
-
 fn root_required(args: &[Expr], out: &mut BTreeSet<Constraint>) {
     let [degree, radicand] = args else {
         return;
@@ -149,14 +151,12 @@ fn root_required(args: &[Expr], out: &mut BTreeSet<Constraint>) {
         out.insert(Constraint::NonNegative(radicand.clone()));
     }
 }
-
 fn insert_positive(argument: &Expr, out: &mut BTreeSet<Constraint>) {
     if argument.free_symbols().is_empty() && known_positive(argument) {
         return;
     }
     out.insert(Constraint::Positive(argument.clone()));
 }
-
 fn require_log_base(base: &Expr, out: &mut BTreeSet<Constraint>) {
     if !base.free_symbols().is_empty() {
         out.insert(Constraint::Positive(base.clone()));
@@ -176,11 +176,9 @@ fn require_log_base(base: &Expr, out: &mut BTreeSet<Constraint>) {
         out.insert(Constraint::NonZero(minus_one(base)));
     }
 }
-
 fn minus_one(expr: &Expr) -> Expr {
     Expr::add(vec![expr.clone(), Expr::int(-1)])
 }
-
 fn known_positive(expr: &Expr) -> bool {
     match expr {
         Expr::Int(value) => value.is_positive(),
@@ -190,7 +188,6 @@ fn known_positive(expr: &Expr) -> bool {
             .is_some_and(|value| matches!(surd_sign(&value), Some(Ordering::Greater))),
     }
 }
-
 fn covers(active: &Domain, needed: &Constraint) -> bool {
     if active.constraints.iter().any(|present| {
         if same_constraint(present, needed) {
@@ -212,7 +209,6 @@ fn covers(active: &Domain, needed: &Constraint) -> bool {
     active.base_set == BaseSet::Real
         && matches!(needed, Constraint::NonZero(target) if sturm::expr_has_no_real_roots(target))
 }
-
 fn same_constraint(left: &Constraint, right: &Constraint) -> bool {
     match (left, right) {
         (Constraint::NonZero(a), Constraint::NonZero(b))
@@ -271,7 +267,6 @@ pub(crate) fn substituted_residual_is_zero(
 pub(crate) fn substitute_expr(expr: &Expr, var: &crate::ast::SymbolId, root: &Expr) -> Expr {
     substitute(expr, var, root, 0)
 }
-
 fn substitute(expr: &Expr, var: &crate::ast::SymbolId, root: &Expr, depth: usize) -> Expr {
     if depth > 128 {
         return expr.clone();
@@ -325,7 +320,6 @@ pub(crate) fn violated_constraint(
     }
     None
 }
-
 fn constraint_holds(constraint: &Constraint, var: &crate::ast::SymbolId, point: &QuadSurd) -> bool {
     let (expr, kind) = match constraint {
         Constraint::NonZero(expr) => (expr, 0u8),

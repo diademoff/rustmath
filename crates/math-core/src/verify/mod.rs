@@ -2,7 +2,9 @@
 mod branch_ineq;
 mod branch_ineq_helpers;
 mod diagnostics;
+mod diff;
 mod domain_check;
+mod domain_check_m3;
 mod domain_filter;
 mod domain_filter_sym;
 mod eval;
@@ -23,6 +25,8 @@ mod sturm;
 mod sym_surd;
 mod sym_surd_check;
 mod system_verify;
+mod trig_equiv;
+mod trig_equiv_angles;
 pub use diagnostics::dump_failure;
 pub use obligations::{VerificationContext, verify_step};
 pub use solution::verify;
@@ -163,5 +167,17 @@ pub mod fixtures {
             domain,
             confidence: Confidence::Proved,
         }
+    }
+    /// Differentiates once with the independent differencer.
+    pub fn verify_diff(expr: &Expr, var: &str) -> Result<Expr, Unsupported> {
+        super::diff::differentiate(expr, &SymbolId::new(var))
+    }
+    /// Differentiates `order` times with the independent differencer.
+    pub fn verify_diff_n(expr: &Expr, var: &str, order: u8) -> Result<Expr, Unsupported> {
+        super::diff::differentiate_n(expr, &SymbolId::new(var), order)
+    }
+    /// Checks a trig/hyperbolic identity with the independent checker.
+    pub fn verify_trig_equiv(left: &Expr, right: &Expr) -> bool {
+        super::trig_equiv::equivalent(left, right)
     }
 }
