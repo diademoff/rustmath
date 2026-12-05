@@ -64,6 +64,21 @@ pub struct SolveRequest {
     pub analysis_mode: Option<String>,
 }
 
+/// Localized "Why?" theory card attached to one step.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TheoryCardDto {
+    /// Rule that the card explains.
+    pub rule_id: String,
+    /// Generic formula of the rule (placeholders already substituted).
+    pub formula: String,
+    /// Localized explanation prose.
+    pub explanation: String,
+    /// Human-readable expression before the rewrite.
+    pub example_before: String,
+    /// Human-readable expression after the rewrite.
+    pub example_after: String,
+}
+
 /// One rendered, verified step.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct StepCardDto {
@@ -86,6 +101,9 @@ pub struct StepCardDto {
     /// Localized verification status label (never says "proved" for `numeric`).
     #[serde(default)]
     pub confidence_label: String,
+    /// Theory card behind the rule, when the embedded catalog has one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub why: Option<TheoryCardDto>,
 }
 
 /// One rendered alternative method.

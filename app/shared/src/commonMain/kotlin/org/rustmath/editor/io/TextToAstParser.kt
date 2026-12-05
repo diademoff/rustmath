@@ -147,6 +147,11 @@ object TextToAstParser {
                         raw.add(MathNode.Token(TokenKind.OPERATOR, display))
                     }
 
+                    ch == '\'' || ch == '′' -> {
+                        pos++
+                        raw.add(MathNode.Token(TokenKind.OPERATOR, "′"))
+                    }
+
                     ch == ',' -> {
                         pos++
                         raw.add(MathNode.Token(TokenKind.COMMA, ","))

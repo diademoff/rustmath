@@ -44,7 +44,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.rustmath.editor.io.TextToAstParser
@@ -427,60 +426,7 @@ fun StepsScreen(
 
     val selectedWhy = whyStep
     if (selectedWhy != null) {
-        ModalBottomSheet(onDismissRequest = { whyStep = null }) {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
-            ) {
-                Text(text = strings.whyTitle, style = MaterialTheme.typography.titleLarge)
-                Text(
-                    text = selectedWhy.text,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.padding(14.dp),
-                    ) {
-                        val beforeAst = remember(selectedWhy.before) { TextToAstParser.parseForDisplay(selectedWhy.before) }
-                        val afterAst = remember(selectedWhy.after) { TextToAstParser.parseForDisplay(selectedWhy.after) }
-                        Box(modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                            MathFormulaView(root = beforeAst, baseFontSize = 20.sp)
-                        }
-                        Text("↓", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                        Box(modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                            MathFormulaView(
-                                root = afterAst,
-                                baseFontSize = 20.sp,
-                                textColor = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-                    }
-                }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(
-                        text = "${strings.ruleLabel}: ${selectedWhy.ruleId}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    if (selectedWhy.verified) {
-                        VerificationBadge(confidence = selectedWhy.confidence, strings = strings)
-                    }
-                }
-                Spacer(Modifier.height(24.dp))
-            }
-        }
+        WhySheet(step = selectedWhy, strings = strings, onDismiss = { whyStep = null })
     }
 }
 
@@ -515,36 +461,13 @@ private fun StepCardView(
                 )
             }
 
-            val beforeAst = remember(step.before) { TextToAstParser.parseForDisplay(step.before) }
-            val afterAst = remember(step.after) { TextToAstParser.parseForDisplay(step.after) }
-
-            Box(modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                MathFormulaView(
-                    root = beforeAst,
-                    baseFontSize = 20.sp,
-                    textColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    text = "↓",
-                    fontSize = 18.sp,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold,
-                )
-                Box(modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                    MathFormulaView(
-                        root = afterAst,
-                        baseFontSize = 22.sp,
-                        textColor = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-            }
+            RewriteTransition(
+                before = step.before,
+                after = step.after,
+                beforeFontSize = 20.sp,
+                afterFontSize = 22.sp,
+                afterColor = MaterialTheme.colorScheme.onSurface,
+            )
 
             OutlinedButton(
                 onClick = onOpenWhy,

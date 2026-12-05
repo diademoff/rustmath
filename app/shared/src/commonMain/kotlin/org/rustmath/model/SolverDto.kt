@@ -51,6 +51,18 @@ data class SolveRequest(
 )
 
 @Serializable
+data class TheoryCardDto(
+    @SerialName("rule_id")
+    val ruleId: String = "",
+    val formula: String = "",
+    val explanation: String = "",
+    @SerialName("example_before")
+    val exampleBefore: String = "",
+    @SerialName("example_after")
+    val exampleAfter: String = "",
+)
+
+@Serializable
 data class StepCardDto(
     val index: Int = 0,
     @SerialName("rule_id")
@@ -62,6 +74,7 @@ data class StepCardDto(
     val after: String = "",
     val verified: Boolean = false,
     val confidence: String = "none",
+    val why: TheoryCardDto? = null,
 )
 
 @Serializable

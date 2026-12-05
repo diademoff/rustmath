@@ -12,7 +12,7 @@ use math_steps::{AlternativeCard, Locale, StepCard, render_solution, render_unsu
 use crate::api_errors::{error_response, fixed_message, parse_message};
 use crate::dto::{
     AlternativeDto, ErrorCodeDto, LocaleDto, ParseResponse, SolveErrorDto, SolveRequest,
-    SolveResponse, StepCardDto, VerifySummaryDto,
+    SolveResponse, StepCardDto, TheoryCardDto, VerifySummaryDto,
 };
 
 /// Parses a protocol input without solving it.
@@ -52,8 +52,12 @@ pub fn ffi_solve(request: &SolveRequest) -> SolveResponse {
                     answer: didactic.answer,
                     alternative_forms,
                     domain: didactic.domain,
-                    steps: map_steps(&didactic.steps),
-                    alternatives: map_alternatives(&solution.alternatives, &didactic.alternatives),
+                    steps: map_steps(&didactic.steps, request.locale),
+                    alternatives: map_alternatives(
+                        &solution.alternatives,
+                        &didactic.alternatives,
+                        request.locale,
+                    ),
                     verify: VerifySummaryDto {
                         passed: report.passed(),
                         step_count: to_u32(total_step_count(&report)),
@@ -230,7 +234,7 @@ fn unsupported_detail(error: &Unsupported) -> String {
     }
 }
 
-fn map_steps(cards: &[StepCard]) -> Vec<StepCardDto> {
+fn map_steps(cards: &[StepCard], locale: LocaleDto) -> Vec<StepCardDto> {
     cards
         .iter()
         .map(|card| StepCardDto {
@@ -243,13 +247,36 @@ fn map_steps(cards: &[StepCard]) -> Vec<StepCardDto> {
             verified: card.verified,
             confidence: confidence_label(Some(card.confidence)),
             confidence_label: card.confidence_label.clone(),
+            why: card.why.as_ref().map(|card| map_theory_card(card, locale)),
         })
         .collect()
+}
+
+fn map_theory_card(card: &math_steps::TheoryCard, locale: LocaleDto) -> TheoryCardDto {
+    let explanation = match locale {
+        LocaleDto::En => card.text_en.clone(),
+        LocaleDto::Ru => card.text_ru.clone(),
+    };
+    TheoryCardDto {
+        rule_id: card.rule_id.clone(),
+        formula: card.formula.clone(),
+        explanation,
+        example_before: render_example(&card.example_before),
+        example_after: render_example(&card.example_after),
+    }
+}
+
+fn render_example(raw: &str) -> String {
+    let Ok(node) = parse_protocol(raw) else {
+        return raw.to_owned();
+    };
+    to_expr(&node).map_or_else(|_| raw.to_owned(), |expr| expr.to_string())
 }
 
 fn map_alternatives(
     solutions: &[AlternativeSolution],
     cards: &[AlternativeCard],
+    locale: LocaleDto,
 ) -> Vec<AlternativeDto> {
     cards
         .iter()
@@ -262,7 +289,7 @@ fn map_alternatives(
             AlternativeDto {
                 method_id: card.method_id.as_str().to_owned(),
                 method_label: card.method_label.clone(),
-                steps: map_steps(&card.steps),
+                steps: map_steps(&card.steps, locale),
                 answer: card.answer.clone(),
                 alternative_forms,
             }

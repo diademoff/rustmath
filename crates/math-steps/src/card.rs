@@ -2,6 +2,8 @@
 
 use math_core::{Confidence, MethodId};
 
+use crate::TheoryCard;
+
 /// Output locale for didactic templates.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
@@ -34,6 +36,8 @@ pub struct StepCard {
     pub confidence: Confidence,
     /// Localized verification status label (never says "proved" for `Numeric`).
     pub confidence_label: String,
+    /// Theory card explaining the applied rule, when one exists.
+    pub why: Option<TheoryCard>,
 }
 
 /// Rendered alternative method.

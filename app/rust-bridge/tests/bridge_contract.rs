@@ -1,6 +1,6 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use math_ffi::{ErrorCodeDto, ParseResponse, SolveResponse};
+use math_ffi::{ErrorCodeDto, ParseResponse, SolveResponse, StepCardDto};
 use rustmath_bridge::{bridge_version, parse_json, solve_json};
 
 #[test]
@@ -60,4 +60,69 @@ fn solve_json_needs_assumption_and_recovery() {
     let resolved: SolveResponse = serde_json::from_str(&resolved_raw).unwrap();
     assert!(resolved.ok);
     assert!(resolved.verify.passed);
+}
+
+#[test]
+fn solve_json_steps_carry_localized_why_cards() {
+    let en_raw = solve_json(r#"{"protocol_input":"{x^2-5x+6=0}","locale":"en"}"#);
+    let en: SolveResponse = serde_json::from_str(&en_raw).unwrap();
+    assert!(en.ok);
+    assert!(!en.steps.is_empty());
+    let mut en_cards = 0;
+    for step in &en.steps {
+        let Some(why) = step.why.as_ref() else {
+            continue;
+        };
+        en_cards += 1;
+        assert_eq!(why.rule_id, step.rule_id);
+        assert!(!why.explanation.is_empty());
+        assert!(!why.formula.is_empty());
+        assert!(!why.example_after.starts_with('{'));
+    }
+    assert!(en_cards > 0, "english steps must expose why cards");
+
+    let ru_raw = solve_json(r#"{"protocol_input":"{x^2-5x+6=0}","locale":"ru"}"#);
+    let ru: SolveResponse = serde_json::from_str(&ru_raw).unwrap();
+    assert!(ru.ok);
+    let localized = en
+        .steps
+        .iter()
+        .zip(&ru.steps)
+        .any(|(lhs, rhs)| match (&lhs.why, &rhs.why) {
+            (Some(lhs), Some(rhs)) => lhs.explanation != rhs.explanation,
+            _ => false,
+        });
+    assert!(
+        localized,
+        "RU and EN theory cards must be localized differently"
+    );
+}
+
+#[test]
+fn bridge_json_round_trips_why_cards() {
+    let raw = solve_json(r#"{"protocol_input":"{2x+3=7}","locale":"ru"}"#);
+    let response: SolveResponse = serde_json::from_str(&raw).unwrap();
+    let encoded = serde_json::to_string(&response).unwrap();
+    assert!(encoded.contains("\"why\""));
+    let decoded: SolveResponse = serde_json::from_str(&encoded).unwrap();
+    assert_eq!(decoded, response);
+}
+
+#[test]
+fn bridge_json_accepts_legacy_steps_without_why() {
+    let raw = r#"{
+        "index": 0,
+        "rule_id": "linear_standard",
+        "explain_key": "rel_move_const",
+        "text": "Move the constant",
+        "before": "2x + 3 = 7",
+        "after": "2x = 4",
+        "verified": true,
+        "confidence": "proved",
+        "confidence_label": "Symbolically proved"
+    }"#;
+    let step: StepCardDto = serde_json::from_str(raw).unwrap();
+    assert!(step.why.is_none());
+    let encoded = serde_json::to_string(&step).unwrap();
+    assert!(!encoded.contains("\"why\""));
 }

@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use math_core::rules::{CompiledRule, RuleRegistry};
 use math_core::{
     AlternativeSolution, Answer, BaseSet, ConditionalBranch, Confidence, Constraint,
-    DivergenceKind, Domain, Expr, MethodId, Solution, Step, SymbolId, Unsupported,
+    DivergenceKind, Domain, Expr, Solution, Step, SymbolId, Unsupported,
 };
 
 use crate::StepsError;
@@ -25,7 +25,8 @@ pub fn render_solution(
     let catalog = Catalog::embedded_ref()?;
     let registry =
         RuleRegistry::builtin_ref().map_err(|error| StepsError::Registry(error.to_string()))?;
-    let method_label = catalog.render(&method_key(solution.method), &[], locale)?;
+    let method_label =
+        catalog.render(&format!("method_{}", solution.method.as_str()), &[], locale)?;
     let steps = render_steps(catalog, registry, &solution.steps, locale)?;
     let alternatives = solution
         .alternatives
@@ -89,6 +90,13 @@ fn render_step(
         .unwrap_or_else(|| rule_id.to_owned());
     let args = rule.map_or_else(|| step.args.clone(), |rule| ordered_args(rule, step));
     let text = catalog.render(&explain_key, &args, locale)?;
+    let why = catalog.theory_card(rule_id).cloned().map(|mut card| {
+        for (position, arg) in args.iter().enumerate().rev() {
+            let placeholder = format!("ARG{}", position + 1);
+            card.formula = card.formula.replace(&placeholder, &arg.to_string());
+        }
+        card
+    });
     Ok(StepCard {
         index,
         rule_id: rule_id.to_owned(),
@@ -99,6 +107,7 @@ fn render_step(
         verified: step.confidence == Confidence::Proved,
         confidence: step.confidence,
         confidence_label: render_confidence(step.confidence, locale),
+        why,
     })
 }
 
@@ -138,14 +147,14 @@ fn render_alternative(
 ) -> Result<AlternativeCard, StepsError> {
     Ok(AlternativeCard {
         method_id: alternative.method,
-        method_label: catalog.render(&method_key(alternative.method), &[], locale)?,
+        method_label: catalog.render(
+            &format!("method_{}", alternative.method.as_str()),
+            &[],
+            locale,
+        )?,
         steps: render_steps(catalog, registry, &alternative.steps, locale)?,
         answer: render_answer(&alternative.answer, catalog, locale, alternative.confidence),
     })
-}
-
-fn method_key(method: MethodId) -> String {
-    format!("method_{}", method.as_str())
 }
 
 fn render_answer(
@@ -159,25 +168,23 @@ fn render_answer(
         Answer::RootSet { roots, .. } => roots
             .iter()
             .map(|root| {
-                if root.multiplicity > 1 {
-                    match locale {
-                        Locale::En => format!("{} (multiplicity {})", root.expr, root.multiplicity),
-                        Locale::Ru => format!("{} (кратность {})", root.expr, root.multiplicity),
-                    }
-                } else {
-                    root.expr.to_string()
-                }
+                let suffix = match (root.multiplicity > 1, locale) {
+                    (false, _) => String::new(),
+                    (true, Locale::En) => format!(" (multiplicity {})", root.multiplicity),
+                    (true, Locale::Ru) => format!(" (кратность {})", root.multiplicity),
+                };
+                format!("{}{suffix}", root.expr)
             })
             .collect::<Vec<_>>()
             .join(", "),
-        Answer::NoSolution { .. } => match locale {
-            Locale::En => "No real solution".to_owned(),
-            Locale::Ru => "Действительных корней нет".to_owned(),
-        },
-        Answer::Identity(_) => match locale {
-            Locale::En => "True for every value in the domain".to_owned(),
-            Locale::Ru => "Верно при всех значениях из области определения".to_owned(),
-        },
+        Answer::NoSolution { .. } => {
+            localized(locale, "No real solution", "Действительных корней нет")
+        }
+        Answer::Identity(_) => localized(
+            locale,
+            "True for every value in the domain",
+            "Верно при всех значениях из области определения",
+        ),
         Answer::IntervalSet { var, intervals } => format!(
             "{} ∈ {}",
             var,
@@ -204,26 +211,24 @@ fn render_divergence(kind: DivergenceKind, locale: Locale) -> String {
     match kind {
         DivergenceKind::PosInfinity => "+∞".to_owned(),
         DivergenceKind::NegInfinity => "-∞".to_owned(),
-        DivergenceKind::DoesNotExist => match locale {
-            Locale::En => "Does not exist".to_owned(),
-            Locale::Ru => "Не существует".to_owned(),
-        },
-        _ => match locale {
-            Locale::En => "Diverges".to_owned(),
-            Locale::Ru => "Расходится".to_owned(),
-        },
+        DivergenceKind::DoesNotExist => localized(locale, "Does not exist", "Не существует"),
+        _ => localized(locale, "Diverges", "Расходится"),
+    }
+}
+
+fn localized(locale: Locale, en: &str, ru: &str) -> String {
+    match locale {
+        Locale::En => en.to_owned(),
+        Locale::Ru => ru.to_owned(),
     }
 }
 
 fn render_confidence(confidence: Confidence, locale: Locale) -> String {
-    match (confidence, locale) {
-        (Confidence::Proved, Locale::En) => "Symbolically proved".to_owned(),
-        (Confidence::Proved, Locale::Ru) => "Символически доказано".to_owned(),
+    match confidence {
+        Confidence::Proved => localized(locale, "Symbolically proved", "Символически доказано"),
         // Numeric confidence must never claim symbolic proof in either locale.
-        (Confidence::Numeric, Locale::En) => "Numerically checked".to_owned(),
-        (Confidence::Numeric, Locale::Ru) => "Проверено численно".to_owned(),
-        (_, Locale::En) => "Unverified".to_owned(),
-        (_, Locale::Ru) => "Не проверено".to_owned(),
+        Confidence::Numeric => localized(locale, "Numerically checked", "Проверено численно"),
+        _ => localized(locale, "Unverified", "Не проверено"),
     }
 }
 
@@ -239,10 +244,7 @@ fn render_system(
     if free_vars.is_empty() {
         return assigned.join(", ");
     }
-    let label = match locale {
-        Locale::En => "free",
-        Locale::Ru => "свободные",
-    };
+    let label = localized(locale, "free", "свободные");
     let free = format!(
         "{label}: {}",
         free_vars
@@ -259,20 +261,18 @@ fn render_system(
 }
 
 fn render_conditional(branches: &[ConditionalBranch], catalog: &Catalog, locale: Locale) -> String {
+    let (when, otherwise) = match locale {
+        Locale::En => ("if", "otherwise"),
+        Locale::Ru => ("если", "иначе"),
+    };
     branches
         .iter()
         .map(|branch| {
             let answer = render_answer(&branch.answer, catalog, locale, branch.confidence);
             if branch.condition.is_empty() {
-                match locale {
-                    Locale::En => format!("otherwise: {answer}"),
-                    Locale::Ru => format!("иначе: {answer}"),
-                }
+                format!("{otherwise}: {answer}")
             } else {
-                match locale {
-                    Locale::En => format!("if {}: {answer}", branch.condition),
-                    Locale::Ru => format!("если {}: {answer}", branch.condition),
-                }
+                format!("{when} {}: {answer}", branch.condition)
             }
         })
         .collect::<Vec<_>>()
@@ -280,24 +280,16 @@ fn render_conditional(branches: &[ConditionalBranch], catalog: &Catalog, locale:
 }
 
 fn render_domain(domain: &Domain, locale: Locale) -> String {
-    let base = match (domain.base_set, locale) {
-        (BaseSet::Real, Locale::En) => "real",
-        (BaseSet::Real, Locale::Ru) => "действительные числа",
-        (BaseSet::Integer, Locale::En) => "integer",
-        (BaseSet::Integer, Locale::Ru) => "целые числа",
-        (_, Locale::En) => "complex",
-        (_, Locale::Ru) => "комплексные числа",
+    let base = match domain.base_set {
+        BaseSet::Real => localized(locale, "real", "действительные числа"),
+        BaseSet::Integer => localized(locale, "integer", "целые числа"),
+        _ => localized(locale, "complex", "комплексные числа"),
     };
-    let constraints = domain
-        .constraints
-        .iter()
-        .map(render_constraint)
-        .collect::<Vec<_>>();
+    let constraints: Vec<_> = domain.constraints.iter().map(render_constraint).collect();
     if constraints.is_empty() {
-        base.to_owned()
-    } else {
-        format!("{base}; {}", constraints.join("; "))
+        return base;
     }
+    format!("{base}; {}", constraints.join("; "))
 }
 
 fn render_constraint(constraint: &Constraint) -> String {
@@ -315,10 +307,7 @@ fn render_constraint(constraint: &Constraint) -> String {
 mod tests {
     use math_core::MethodId;
 
-    use crate::Locale;
-    use crate::catalog::Catalog;
-
-    use super::method_key;
+    use crate::{Locale, catalog::Catalog};
 
     #[test]
     fn every_method_id_has_en_and_ru_catalog_labels() {
@@ -328,7 +317,7 @@ mod tests {
             return;
         };
         for &method in MethodId::ALL {
-            let key = method_key(method);
+            let key = format!("method_{}", method.as_str());
             for locale in [Locale::En, Locale::Ru] {
                 let rendered = catalog.render(&key, &[], locale);
                 assert!(
