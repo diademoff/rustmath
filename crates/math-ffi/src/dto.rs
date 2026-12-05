@@ -93,6 +93,9 @@ pub struct AlternativeDto {
     pub steps: Vec<StepCardDto>,
     /// Localized final answer.
     pub answer: String,
+    /// Alternative numeric or mixed-number forms of `answer`.
+    #[serde(default)]
+    pub alternative_forms: Vec<String>,
 }
 
 /// Compact result of the independent verifier.
@@ -133,6 +136,9 @@ pub struct SolveResponse {
     pub method_label: String,
     /// Localized final answer.
     pub answer: String,
+    /// Alternative numeric or mixed-number forms of `answer`.
+    #[serde(default)]
+    pub alternative_forms: Vec<String>,
     /// Localized active domain.
     pub domain: String,
     /// Rendered primary steps.

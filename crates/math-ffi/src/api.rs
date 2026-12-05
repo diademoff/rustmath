@@ -4,8 +4,8 @@
 //! into DTOs. No math logic lives here.
 
 use math_core::{
-    Confidence, Expr, MethodId, Opts, ParseError, Report, Solution, SymbolId, Unsupported,
-    parse_protocol, solve, to_expr, verify,
+    AlternativeSolution, Confidence, Expr, MethodId, Opts, ParseError, Report, Solution, SymbolId,
+    Unsupported, parse_protocol, solve, to_expr, verify,
 };
 use math_steps::{AlternativeCard, Locale, StepCard, render_solution, render_unsupported};
 
@@ -40,23 +40,28 @@ pub fn ffi_solve(request: &SolveRequest) -> SolveResponse {
     let locale = locale_of(request.locale);
     match solve_checked(request) {
         Ok((solution, report)) => match render_solution(&solution, locale) {
-            Ok(didactic) => SolveResponse {
-                ok: true,
-                problem: didactic.problem,
-                method_id: solution.method.as_str().to_owned(),
-                method_label: didactic.method_label,
-                answer: didactic.answer,
-                domain: didactic.domain,
-                steps: map_steps(&didactic.steps),
-                alternatives: map_alternatives(&didactic.alternatives),
-                verify: VerifySummaryDto {
-                    passed: report.passed(),
-                    step_count: to_u32(total_step_count(&report)),
-                    overall_confidence: confidence_label(report.overall_confidence()),
-                    confidence_label: didactic.confidence_label,
-                },
-                error: None,
-            },
+            Ok(didactic) => {
+                let alternative_forms =
+                    crate::alt_forms::alternative_forms(&solution.answer, &didactic.answer);
+                SolveResponse {
+                    ok: true,
+                    problem: didactic.problem,
+                    method_id: solution.method.as_str().to_owned(),
+                    method_label: didactic.method_label,
+                    answer: didactic.answer,
+                    alternative_forms,
+                    domain: didactic.domain,
+                    steps: map_steps(&didactic.steps),
+                    alternatives: map_alternatives(&solution.alternatives, &didactic.alternatives),
+                    verify: VerifySummaryDto {
+                        passed: report.passed(),
+                        step_count: to_u32(total_step_count(&report)),
+                        overall_confidence: confidence_label(report.overall_confidence()),
+                        confidence_label: didactic.confidence_label,
+                    },
+                    error: None,
+                }
+            }
             Err(error) => error_response(
                 request,
                 ErrorCodeDto::InternalRenderError,
@@ -213,6 +218,7 @@ fn error_response(
         method_id: String::new(),
         method_label: String::new(),
         answer: String::new(),
+        alternative_forms: Vec::new(),
         domain: String::new(),
         steps: Vec::new(),
         alternatives: Vec::new(),
@@ -250,14 +256,25 @@ fn map_steps(cards: &[StepCard]) -> Vec<StepCardDto> {
         .collect()
 }
 
-fn map_alternatives(cards: &[AlternativeCard]) -> Vec<AlternativeDto> {
+fn map_alternatives(
+    solutions: &[AlternativeSolution],
+    cards: &[AlternativeCard],
+) -> Vec<AlternativeDto> {
     cards
         .iter()
-        .map(|card| AlternativeDto {
-            method_id: card.method_id.as_str().to_owned(),
-            method_label: card.method_label.clone(),
-            steps: map_steps(&card.steps),
-            answer: card.answer.clone(),
+        .enumerate()
+        .map(|(idx, card)| {
+            let alternative_forms = solutions
+                .get(idx)
+                .map(|sol| crate::alt_forms::alternative_forms(&sol.answer, &card.answer))
+                .unwrap_or_default();
+            AlternativeDto {
+                method_id: card.method_id.as_str().to_owned(),
+                method_label: card.method_label.clone(),
+                steps: map_steps(&card.steps),
+                answer: card.answer.clone(),
+                alternative_forms,
+            }
         })
         .collect()
 }

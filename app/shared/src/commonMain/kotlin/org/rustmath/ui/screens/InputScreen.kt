@@ -381,6 +381,14 @@ private fun LiveResultCard(
                         }
                     }
 
+                    if (response.alternativeForms.isNotEmpty()) {
+                        Text(
+                            text = "${strings.alternateForms}: ${response.alternativeForms.joinToString("  ·  ")}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+
                     if (response.domain.isNotBlank()) {
                         Text(
                             text = "${strings.domainLabel}: ${response.domain}",

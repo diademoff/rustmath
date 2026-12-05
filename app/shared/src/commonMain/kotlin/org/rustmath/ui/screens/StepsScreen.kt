@@ -58,6 +58,7 @@ private data class MethodOption(
     val methodId: String,
     val label: String,
     val answer: String,
+    val alternativeForms: List<String>,
     val steps: List<StepCardDto>,
 )
 
@@ -79,6 +80,7 @@ fun StepsScreen(
                     methodId = response.methodId,
                     label = response.methodLabel.ifBlank { response.methodId },
                     answer = response.answer,
+                    alternativeForms = response.alternativeForms,
                     steps = response.steps,
                 ),
             )
@@ -88,6 +90,7 @@ fun StepsScreen(
                         methodId = alt.methodId,
                         label = alt.methodLabel.ifBlank { alt.methodId },
                         answer = alt.answer,
+                        alternativeForms = alt.alternativeForms,
                         steps = alt.steps,
                     ),
                 )
@@ -128,6 +131,9 @@ fun StepsScreen(
                             val summary = buildString {
                                 appendLine(response.problem)
                                 appendLine("${strings.answerLabel}: ${activeMethod.answer}")
+                                if (activeMethod.alternativeForms.isNotEmpty()) {
+                                    appendLine("${strings.alternateForms}: ${activeMethod.alternativeForms.joinToString(" · ")}")
+                                }
                                 activeMethod.steps.forEach { s ->
                                     appendLine("${s.index + 1}. ${s.text}: ${s.before} -> ${s.after}")
                                 }
@@ -244,6 +250,14 @@ fun StepsScreen(
                                         color = MaterialTheme.colorScheme.onSurface,
                                     )
                                 }
+                            }
+
+                            if (activeMethod.alternativeForms.isNotEmpty()) {
+                                Text(
+                                    text = "${strings.alternateForms}: ${activeMethod.alternativeForms.joinToString("  ·  ")}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
                             }
 
                             if (response.domain.isNotBlank()) {

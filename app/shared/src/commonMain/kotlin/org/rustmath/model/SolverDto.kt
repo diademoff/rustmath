@@ -72,6 +72,8 @@ data class AlternativeDto(
     val methodLabel: String = "",
     val steps: List<StepCardDto> = emptyList(),
     val answer: String = "",
+    @SerialName("alternative_forms")
+    val alternativeForms: List<String> = emptyList(),
 )
 
 @Serializable
@@ -99,6 +101,8 @@ data class SolveResponse(
     @SerialName("method_label")
     val methodLabel: String = "",
     val answer: String = "",
+    @SerialName("alternative_forms")
+    val alternativeForms: List<String> = emptyList(),
     val domain: String = "",
     val steps: List<StepCardDto> = emptyList(),
     val alternatives: List<AlternativeDto> = emptyList(),

@@ -6,6 +6,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod alt_forms;
 pub mod api;
 pub mod dto;
 
