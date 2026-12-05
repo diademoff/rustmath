@@ -1,6 +1,6 @@
 //! Lossless bridge between the wire `CoreNode` tree and canonical [`Expr`].
 
-use super::{CoreNode, CoreNodeType, Expr, FuncKind, MathConst, ParseError, RelOp};
+use super::{CoreNode, CoreNodeType, Expr, FuncKind, MAX_EXPR_NODES, MathConst, ParseError, RelOp};
 use crate::num::{Int, Rat};
 
 /// Maximum structural depth accepted by [`to_expr`].
@@ -10,7 +10,15 @@ pub const MAX_EXPR_DEPTH: usize = 128;
 ///
 /// Typed nodes outside M1 and every unknown kind stay `Expr::Opaque`.
 pub fn to_expr(node: &CoreNode) -> Result<Expr, ParseError> {
-    convert(node, 0)
+    let expr = convert(node, 0)?;
+    if expr.node_count() > MAX_EXPR_NODES {
+        return Err(ParseError::new(
+            "too_many_nodes",
+            0,
+            format!("expression exceeds {MAX_EXPR_NODES} nodes"),
+        ));
+    }
+    Ok(expr)
 }
 
 pub(super) fn convert(node: &CoreNode, depth: usize) -> Result<Expr, ParseError> {

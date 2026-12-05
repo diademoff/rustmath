@@ -3,6 +3,7 @@
 use crate::ast::{CoreNode, CoreNodeType, ParseError};
 
 use super::IMPLICIT_MUL;
+use super::MAX_PARSE_DEPTH;
 use super::keywords;
 
 /// One item of an infix sequence: an operand or an operator sign.
@@ -49,7 +50,7 @@ fn build_infix(items: Vec<Item>) -> Result<CoreNode, ParseError> {
         items: &items,
         pos: 0,
     };
-    let node = parser.parse(1)?;
+    let node = parser.parse(1, 0)?;
     if parser.pos != items.len() {
         return Err(ParseError::new(
             "unparsed_expression",
@@ -60,13 +61,25 @@ fn build_infix(items: Vec<Item>) -> Result<CoreNode, ParseError> {
     Ok(node)
 }
 
+fn check_depth(depth: usize) -> Result<(), ParseError> {
+    if depth > MAX_PARSE_DEPTH {
+        Err(ParseError::new(
+            "max_depth",
+            0,
+            format!("parse depth exceeds {MAX_PARSE_DEPTH}"),
+        ))
+    } else {
+        Ok(())
+    }
+}
+
 struct Infix<'a> {
     items: &'a [Item],
     pos: usize,
 }
 
 impl Infix<'_> {
-    fn parse_unary(&mut self) -> Result<CoreNode, ParseError> {
+    fn parse_unary(&mut self, depth: usize) -> Result<CoreNode, ParseError> {
         let unary_sign = if self.pos + 1 < self.items.len() {
             match &self.items[self.pos] {
                 Item::Sign(sign) if sign == "-" || sign == "+" => Some(sign.clone()),
@@ -78,7 +91,7 @@ impl Infix<'_> {
         if let Some(sign) = unary_sign {
             self.pos += 1;
             // Unary signs bind weaker than `^`: `-x^2` is `-(x^2)`.
-            let operand = self.parse(5)?;
+            let operand = self.parse(5, depth + 1)?;
             let kind = if sign == "-" {
                 CoreNodeType::Negative
             } else {
@@ -100,8 +113,9 @@ impl Infix<'_> {
         }
     }
 
-    fn parse(&mut self, min_prec: u8) -> Result<CoreNode, ParseError> {
-        let mut left = self.parse_unary()?;
+    fn parse(&mut self, min_prec: u8, depth: usize) -> Result<CoreNode, ParseError> {
+        check_depth(depth)?;
+        let mut left = self.parse_unary(depth)?;
         while self.pos < self.items.len() {
             let Item::Sign(op) = &self.items[self.pos] else {
                 break;
@@ -116,7 +130,7 @@ impl Infix<'_> {
             self.pos += 1;
             // `^` is right-associative: `2^3^2` is `2^(3^2)`.
             let next_min = if op == "^" { prec } else { prec + 1 };
-            let right = self.parse(next_min)?;
+            let right = self.parse(next_min, depth + 1)?;
             let kind = operator_type(&op).ok_or_else(|| {
                 ParseError::new("unknown_operator", 0, format!("unknown operator {op:?}"))
             })?;

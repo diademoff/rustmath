@@ -1,0 +1,30 @@
+[package]
+name = "rustmath-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+math-core = { path = "../crates/math-core" }
+
+[[bin]]
+name = "parse_protocol"
+path = "fuzz_targets/parse_protocol.rs"
+
+[[bin]]
+name = "protocol_to_expr"
+path = "fuzz_targets/protocol_to_expr.rs"
+
+[[bin]]
+name = "keyboard_lexer_infix"
+path = "fuzz_targets/keyboard_lexer_infix.rs"
+
+[[bin]]
+name = "display_roundtrip"
+path = "fuzz_targets/display_roundtrip.rs"
+
+[workspace]

@@ -1,4 +1,5 @@
 [workspace]
+exclude = ["fuzz"]
 members = [
     "crates/math-core",
     "crates/math-steps",
