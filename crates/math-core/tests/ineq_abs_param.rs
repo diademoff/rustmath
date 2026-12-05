@@ -1,0 +1,161 @@
+//! End-to-end coverage for absolute and transcendental inequalities.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
+use math_core::ast::{Answer, Confidence, Expr, Interval, MethodId, Opts, Solution};
+use math_core::{parse_protocol, solve, to_expr, verify};
+
+fn expression(input: &str) -> Expr {
+    to_expr(&parse_protocol(input).unwrap()).unwrap()
+}
+
+fn solve_ok(input: &str) -> Solution {
+    let solution = solve(&expression(input), &Opts::default()).unwrap();
+    assert!(verify(&solution).passed(), "{input}");
+    assert_eq!(solution.confidence, Confidence::Proved, "{input}");
+    solution
+}
+
+fn display_intervals(solution: &Solution) -> Vec<String> {
+    match &solution.answer {
+        Answer::IntervalSet { intervals, .. } => {
+            intervals.iter().map(Interval::to_string).collect()
+        }
+        Answer::NoSolution { .. } => vec!["NoSolution".to_string()],
+        other => panic!("unexpected answer: {other:?}"),
+    }
+}
+
+fn assert_intervals(input: &str, expected: &[&str]) {
+    let solution = solve_ok(input);
+    let expected = expected
+        .iter()
+        .map(|value| (*value).to_string())
+        .collect::<Vec<_>>();
+    assert_eq!(display_intervals(&solution), expected, "{input}");
+}
+
+fn assert_no_solution(input: &str) {
+    let solution = solve_ok(input);
+    assert!(
+        matches!(solution.answer, Answer::NoSolution { .. }),
+        "{input}"
+    );
+}
+
+fn assert_all_reals(input: &str) {
+    assert_intervals(input, &["(-inf, +inf)"]);
+}
+
+#[rustfmt::skip]
+macro_rules! interval_suite {
+    ($(($name:ident, $input:literal, [$($expected:literal),* $(,)?])),+ $(,)?) => {
+        $(#[test] fn $name() { assert_intervals($input, &[$($expected),*]); })+
+    };
+}
+#[rustfmt::skip]
+macro_rules! no_solution_suite {
+    ($(($name:ident, $input:literal)),+ $(,)?) => {
+        $(#[test] fn $name() { assert_no_solution($input); })+
+    };
+}
+#[rustfmt::skip]
+macro_rules! all_reals_suite {
+    ($(($name:ident, $input:literal)),+ $(,)?) => {
+        $(#[test] fn $name() { assert_all_reals($input); })+
+    };
+}
+
+#[rustfmt::skip]
+mod abs_cases {
+    use super::*;
+
+    interval_suite!(
+        (abs_lt_two, "{abs({x})<2}", ["(-2, 2)"]),
+        (abs_gt_three, "{abs({x})>3}", ["(-inf, -3)", "(3, +inf)"]),
+        (abs_x_minus_one_le_two, "{abs({x-1})<=2}", ["[-1, 3]"]),
+        (abs_x_minus_one_gt_x_minus_three, "{abs({x-1})>x-3}", ["(-inf, +inf)"]),
+        (abs_two_x_le_abs_x_plus_two, "{abs({2x-1})<=abs({x+2})}", ["[-1/3, 3]"]),
+        (abs_gt_zero, "{abs({x})>0}", ["(-inf, 0)", "(0, +inf)"]),
+        (abs_le_zero, "{abs({x})<=0}", ["[0, 0]"]),
+        (abs_linear_le, "{abs({2x-1})<=5}", ["[-2, 3]"]),
+        (abs_ge_abs, "{abs({x})>=abs({x-2})}", ["[1, +inf)"]),
+    );
+    no_solution_suite!(
+        (abs_lt_zero, "{abs({x})<0}"),
+        (abs_le_negative, "{abs({x})<=-1}"),
+    );
+    all_reals_suite!(
+        (abs_ge_zero, "{abs({x})>=0}"),
+        (abs_gt_negative, "{abs({x})>-2}"),
+    );
+
+    #[test]
+    fn abs_uses_abs_split_method() {
+        assert_eq!(solve_ok("{abs({x})<2}").method, MethodId::InequalityAbsSplit);
+    }
+
+    #[test]
+    fn abs_answer_ends_with_sign_proof() {
+        let solution = solve_ok("{abs({x})<2}");
+        assert!(matches!(
+            solution.steps.last().map(|step| &step.obligation),
+            Some(math_core::ast::Obligation::IntervalSignProof)
+        ));
+    }
+}
+
+#[rustfmt::skip]
+mod transcendental_cases {
+    use super::*;
+
+    interval_suite!(
+        (sqrt_lt_linear, "{root2({x+1})<x-1}", ["(3, +inf)"]),
+        (sqrt_le_constant, "{root2({x})<=3}", ["[0, 9]"]),
+        (sqrt_gt_constant, "{root2({x})>2}", ["(4, +inf)"]),
+        (sqrt_mirrored_rhs, "{3>=root2({x})}", ["[0, 9]"]),
+        (abs_mirrored_rhs, "{3<abs({x})}", ["(-inf, -3)", "(3, +inf)"]),
+        (exp_lt_constant, "{2^x<8}", ["(-inf, 3)"]),
+        (exp_mirrored_rhs, "{8<2^x}", ["(3, +inf)"]),
+        (exp_half_base_lt, "{(1/2)^x<8}", ["(-3, +inf)"]),
+        (exp_ge_constant, "{2^x>=8}", ["[3, +inf)"]),
+        (log_ge_constant, "{log({x},{2})>=3}", ["[8, +inf)"]),
+        (log_lt_constant, "{log({x},{2})<3}", ["(0, 8)"]),
+        (ln_ge_zero, "{ln({x})>=0}", ["[1, +inf)"]),
+        (log10_lt_one, "{log10({x})<1}", ["(0, 10)"]),
+    );
+    no_solution_suite!(
+        (sqrt_lt_negative, "{root2({x})<-1}"),
+        (exp_lt_non_positive, "{2^x<=0}"),
+        (exp_e_le_zero, "{exp({x})<=0}"),
+        (abs_mirrored_negative, "{-1>abs({x})}"),
+    );
+    all_reals_suite!(
+        (exp_gt_negative, "{2^x>-1}"),
+        (exp_e_gt_negative, "{exp({x})>-1}"),
+        (exp_ge_zero, "{2^x>=0}"),
+    );
+
+    #[test]
+    fn transcendental_uses_dedicated_method() {
+        assert_eq!(solve_ok("{root2({x})<2}").method, MethodId::InequalityTranscendental);
+        assert_eq!(solve_ok("{2^x<8}").method, MethodId::InequalityTranscendental);
+    }
+
+    #[test]
+    fn radical_domain_guard_is_collected() {
+        let solution = solve_ok("{root2({x+1})<x-1}");
+        let x = math_core::ast::SymbolId::new("x");
+        assert!(solution.domain.constraints.iter().any(|constraint| {
+            matches!(constraint, math_core::ast::Constraint::NonNegative(expr) if expr.free_symbols().contains(&x))
+        }));
+    }
+
+    #[test]
+    fn log_domain_guard_is_collected() {
+        let solution = solve_ok("{log({x},{2})>=3}");
+        let x = math_core::ast::SymbolId::new("x");
+        assert!(solution.domain.constraints.iter().any(|constraint| {
+            matches!(constraint, math_core::ast::Constraint::Positive(expr) if expr.free_symbols().contains(&x))
+        }));
+    }
+}

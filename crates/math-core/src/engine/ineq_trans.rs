@@ -1,0 +1,324 @@
+//! Radical, exponential and logarithmic inequality kernels.
+
+use core::cmp::Ordering;
+
+use crate::ast::{Constraint, Expr, FuncKind, Interval, MathConst, RelOp, SymbolId, Unsupported};
+use crate::canon::canon;
+use crate::canon::surd::QuadSurd;
+use crate::num::Rat;
+use crate::poly::unipoly::UniPoly;
+
+use super::ineq_extra::{finish, holds, intervals_from_checks, relation, roots_of, sorted_roots};
+use super::kernels::KernelOutcome;
+use super::transcendental_eq::is_valid_base;
+
+fn sqrt_argument(expr: &Expr) -> Option<&Expr> {
+    match expr {
+        Expr::Func(FuncKind::Sqrt, args) => args.first(),
+        _ => None,
+    }
+}
+
+fn log_parts(expr: &Expr) -> Option<(&Expr, Expr)> {
+    match expr {
+        Expr::Func(FuncKind::Ln, args) => {
+            args.first().map(|arg| (arg, Expr::constant(MathConst::E)))
+        }
+        Expr::Func(FuncKind::Log10, args) => args.first().map(|arg| (arg, Expr::int(10))),
+        Expr::Func(FuncKind::Log, args) if args.len() == 2 => Some((&args[0], args[1].clone())),
+        _ => None,
+    }
+}
+
+fn const_surd(expr: &Expr) -> Option<QuadSurd> {
+    QuadSurd::try_from_expr(&canon(expr).ok()?).ok().flatten()
+}
+
+fn base_order(base: &Expr) -> Result<Option<Ordering>, Unsupported> {
+    if matches!(base, Expr::Const(MathConst::E)) {
+        return Ok(Some(Ordering::Greater));
+    }
+    let Some(radix) = const_surd(base) else {
+        return Ok(None);
+    };
+    Ok(Some(
+        radix
+            .checked_sub(&QuadSurd::from_rat(&Rat::one()))?
+            .sign_real()?,
+    ))
+}
+
+enum Form {
+    Radical {
+        radicand: Expr,
+        other: Expr,
+    },
+    Exponential {
+        base: Expr,
+        exponent: Expr,
+        constant: Expr,
+    },
+    Logarithmic {
+        argument: Expr,
+        base: Expr,
+        constant: Expr,
+    },
+}
+
+fn parse_form(problem: &Expr, var: &SymbolId) -> Option<(RelOp, Form)> {
+    let (op, left, right) = relation(problem)?;
+    if let Some(form) = left_form(left, right, var) {
+        return Some((op, form));
+    }
+    left_form(right, left, var).map(|form| (super::ineq_extra::flip_op(op), form))
+}
+
+fn left_form(left: &Expr, right: &Expr, var: &SymbolId) -> Option<Form> {
+    if let Some(radicand) = sqrt_argument(left) {
+        return Some(Form::Radical {
+            radicand: radicand.clone(),
+            other: right.clone(),
+        });
+    }
+    if let Expr::Pow(base, exponent) = left
+        && is_valid_base(base)
+        && exponent.free_symbols().contains(var)
+        && right.free_symbols().is_empty()
+    {
+        return Some(Form::Exponential {
+            base: base.as_ref().clone(),
+            exponent: exponent.as_ref().clone(),
+            constant: right.clone(),
+        });
+    }
+    log_parts(left).map(|(argument, base)| Form::Logarithmic {
+        argument: argument.clone(),
+        base,
+        constant: right.clone(),
+    })
+}
+
+fn exact_log(argument: &QuadSurd, base: &QuadSurd) -> Option<QuadSurd> {
+    if !argument.b().is_zero() || !base.b().is_zero() {
+        return None;
+    }
+    let target = argument.a();
+    let radix = base.a();
+    if !radix.is_positive() || radix.is_one() || !target.is_positive() {
+        return None;
+    }
+    let mut power = Rat::one();
+    for exponent in 0..=64i64 {
+        if power == *target {
+            return Some(QuadSurd::from_rat(&Rat::from_i64(exponent)));
+        }
+        power = power.checked_mul(radix).ok()?;
+    }
+    let mut power = Rat::one();
+    for exponent in 1..=64i64 {
+        power = power.checked_div(radix).ok()?;
+        if power == *target {
+            return Some(QuadSurd::from_rat(&Rat::from_i64(-exponent)));
+        }
+    }
+    None
+}
+
+fn radical_holds(
+    op: RelOp,
+    radicand: &UniPoly,
+    other: &UniPoly,
+    point: &QuadSurd,
+) -> Result<bool, Unsupported> {
+    let value = radicand.eval_surd(point)?;
+    let rhs = other.eval_surd(point)?;
+    if value.sign_real()? == Ordering::Less {
+        return Ok(false);
+    }
+    if rhs.sign_real()? == Ordering::Less {
+        return Ok(holds(op, Ordering::Greater));
+    }
+    Ok(holds(
+        op,
+        value.checked_sub(&rhs.checked_pow(2)?)?.sign_real()?,
+    ))
+}
+
+fn radical(
+    current: &Expr,
+    op: RelOp,
+    radicand: &Expr,
+    other: &Expr,
+    var: &SymbolId,
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    let Some(inner) = UniPoly::from_expr(radicand, var)? else {
+        return Ok(None);
+    };
+    let Some(rhs) = UniPoly::from_expr(other, var)? else {
+        return Ok(None);
+    };
+    let mut critical = roots_of(&inner)?;
+    critical.extend(roots_of(&rhs)?);
+    let squared = Expr::add(vec![
+        radicand.clone(),
+        Expr::mul(vec![Expr::int(-1), Expr::pow(other.clone(), Expr::int(2))]),
+    ]);
+    let Some(shifted) = UniPoly::from_expr(&squared, var)? else {
+        return Ok(None);
+    };
+    critical.extend(roots_of(&shifted)?);
+    let critical = sorted_roots(critical)?;
+    let intervals = intervals_from_checks(
+        &critical,
+        |point| radical_holds(op, &inner, &rhs, point),
+        |point| radical_holds(op, &inner, &rhs, point),
+    )?;
+    finish(
+        current,
+        var,
+        intervals,
+        vec![Constraint::non_negative(radicand.clone())],
+    )
+}
+
+fn exponential(
+    current: &Expr,
+    op: RelOp,
+    base: &Expr,
+    exponent: &Expr,
+    constant: &Expr,
+    var: &SymbolId,
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    if !is_valid_base(base) {
+        return Ok(None);
+    }
+    let Some(poly) = UniPoly::from_expr(exponent, var)? else {
+        return Ok(None);
+    };
+    let Some(value) = const_surd(constant) else {
+        return Ok(None);
+    };
+    // Positive exponential base is defined for all real exponents and strictly positive.
+    if value.sign_real()? != Ordering::Greater {
+        let intervals = if matches!(op, RelOp::Gt | RelOp::Ge | RelOp::Neq) {
+            vec![Interval::all_reals()]
+        } else {
+            Vec::new()
+        };
+        return finish(current, var, intervals, Vec::new());
+    }
+    let Some(radix) = const_surd(base) else {
+        return Ok(None);
+    };
+    let Some(log) = exact_log(&value, &radix) else {
+        return Ok(None);
+    };
+    if !log.b().is_zero() {
+        return Ok(None);
+    }
+    let shifted = Expr::add(vec![
+        exponent.clone(),
+        Expr::mul(vec![Expr::int(-1), log.to_expr()]),
+    ]);
+    let Some(shifted) = UniPoly::from_expr(&shifted, var)? else {
+        return Ok(None);
+    };
+    let critical = sorted_roots(roots_of(&shifted)?)?;
+    let base_order = radix
+        .checked_sub(&QuadSurd::from_rat(&Rat::one()))?
+        .sign_real()?;
+    let effective = if base_order == Ordering::Greater {
+        op
+    } else {
+        super::ineq_extra::flip_op(op)
+    };
+    let check = |point: &QuadSurd| {
+        Ok(holds(
+            effective,
+            poly.eval_surd(point)?.checked_sub(&log)?.sign_real()?,
+        ))
+    };
+    let intervals = intervals_from_checks(&critical, check, check)?;
+    finish(current, var, intervals, Vec::new())
+}
+
+fn logarithmic(
+    current: &Expr,
+    op: RelOp,
+    argument: &Expr,
+    base: &Expr,
+    constant: &Expr,
+    var: &SymbolId,
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    if !is_valid_base(base) {
+        return Ok(None);
+    }
+    let Some(poly) = UniPoly::from_expr(argument, var)? else {
+        return Ok(None);
+    };
+    let Some(bound) = const_surd(&canon(&Expr::pow(base.clone(), constant.clone()))?) else {
+        return Ok(None);
+    };
+    if !bound.b().is_zero() {
+        return Ok(None);
+    }
+    let Some(order) = base_order(base)? else {
+        return Ok(None);
+    };
+    let shifted = Expr::add(vec![
+        argument.clone(),
+        Expr::mul(vec![Expr::int(-1), bound.to_expr()]),
+    ]);
+    let Some(shifted) = UniPoly::from_expr(&shifted, var)? else {
+        return Ok(None);
+    };
+    let mut critical = roots_of(&poly)?;
+    critical.extend(roots_of(&shifted)?);
+    let critical = sorted_roots(critical)?;
+    let effective = if order == Ordering::Greater {
+        op
+    } else {
+        super::ineq_extra::flip_op(op)
+    };
+    let check = |point: &QuadSurd| -> Result<bool, Unsupported> {
+        let value = poly.eval_surd(point)?;
+        if value.sign_real()? != Ordering::Greater {
+            return Ok(false);
+        }
+        Ok(holds(effective, value.checked_sub(&bound)?.sign_real()?))
+    };
+    let intervals = intervals_from_checks(&critical, check, check)?;
+    finish(
+        current,
+        var,
+        intervals,
+        vec![Constraint::positive(argument.clone())],
+    )
+}
+
+/// Solves single-step radical, exponential and logarithmic inequalities.
+pub(crate) fn transcendental_solve(
+    current: &Expr,
+    problem: &Expr,
+    target: Option<&SymbolId>,
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    let Some(var) = target else {
+        return Ok(None);
+    };
+    let Some((op, form)) = parse_form(problem, var) else {
+        return Ok(None);
+    };
+    match form {
+        Form::Radical { radicand, other } => radical(current, op, &radicand, &other, var),
+        Form::Exponential {
+            base,
+            exponent,
+            constant,
+        } => exponential(current, op, &base, &exponent, &constant, var),
+        Form::Logarithmic {
+            argument,
+            base,
+            constant,
+        } => logarithmic(current, op, &argument, &base, &constant, var),
+    }
+}

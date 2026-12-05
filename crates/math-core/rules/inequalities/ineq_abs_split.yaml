@@ -1,0 +1,42 @@
+id: ineq_abs_split
+version: 1
+topic: inequalities
+phase: build_sign_chart
+methods: [inequality_abs_split]
+priority: 120
+# The kernel partitions the line at |f|=g sign changes and certifies every
+# cell against the untouched absolute-value inequality.
+kernel: ineq_abs_solve
+require: []
+domain_add: []
+obligation:
+  kind: interval_sign_proof
+explain_key: ineq_abs_split
+explain_args: []
+tests:
+  positive:
+    - input: "{abs(x)<2}"
+      target: "x"
+      expected_after: "{abs(x)<2}"
+    - input: "{abs(x-1)<=2}"
+      target: "x"
+      expected_after: "{abs(x-1)<=2}"
+    - input: "{abs(2x-1)<=abs(x+2)}"
+      target: "x"
+      expected_after: "{abs(2x-1)<=abs(x+2)}"
+  negative:
+    - input: "{abs(x)=2}"
+      target: "x"
+      reason: "absolute-value equations use the equation method"
+    - input: "{x^2>4}"
+      target: "x"
+      reason: "polynomial inequalities use the sign-chart method"
+  domain_boundary:
+    - input: "{abs(x)<0}"
+      target: "x"
+      expected_applicable: true
+      reason: "the empty solution set is still a sign-chart answer"
+    - input: "{abs(x)>=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "the universal solution set is still a sign-chart answer"

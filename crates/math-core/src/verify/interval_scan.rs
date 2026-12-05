@@ -22,12 +22,13 @@ pub(crate) fn holds_at(problem: &Expr, var: &SymbolId, point: &QuadSurd, op: Rel
         return false;
     };
     let residual = difference_expr(left, right);
-    let Some(value) = super::exact_eval::eval_at_point(&residual, var, point) else {
-        return false;
-    };
-    value
-        .sign_real()
-        .is_ok_and(|sign| super::ineq_verify::holds(op, sign))
+    if let Some(value) = super::exact_eval::eval_at_point(&residual, var, point) {
+        return value
+            .sign_real()
+            .is_ok_and(|sign| super::ineq_verify::holds(op, sign));
+    }
+    super::ineq_shapes::transcendental_sign(problem, var, point)
+        .is_some_and(|sign| super::ineq_verify::holds(op, sign))
 }
 pub(crate) fn in_domain(ctx: &VerificationContext<'_>, var: &SymbolId, point: &QuadSurd) -> bool {
     domain_check::violated_constraint(ctx.active_domain, ctx.original_problem, var, point).is_none()
@@ -330,13 +331,47 @@ fn empty_equation(ctx: &VerificationContext<'_>, left: &Expr, right: &Expr) -> b
         _ => false,
     }
 }
-fn empty_inequality(ctx: &VerificationContext<'_>, op: RelOp, left: &Expr, right: &Expr) -> bool {
+fn flip_rel(op: RelOp) -> RelOp {
+    match op {
+        RelOp::Lt => RelOp::Gt,
+        RelOp::Gt => RelOp::Lt,
+        RelOp::Le => RelOp::Ge,
+        RelOp::Ge => RelOp::Le,
+        RelOp::Eq | RelOp::Neq => op,
+    }
+}
+fn empty_shape_pair(op: RelOp, left: &Expr, right: &Expr) -> bool {
     if let Expr::Func(FuncKind::Abs, args) = left
         && let Some(value) = super::exact_eval::constant_expr_value(right)
-        && value.sign_real().ok() == Some(Ordering::Less)
+        && let Ok(sign) = value.sign_real()
         && args.len() == 1
+        && ((sign == Ordering::Less && matches!(op, RelOp::Lt | RelOp::Le))
+            || (sign == Ordering::Equal && op == RelOp::Lt))
     {
-        return matches!(op, RelOp::Lt | RelOp::Le);
+        return true;
+    }
+    if matches!(left, Expr::Func(FuncKind::Sqrt, args) if args.len() == 1)
+        && let Some(value) = super::exact_eval::constant_expr_value(right)
+        && value.sign_real().ok() == Some(Ordering::Less)
+        && matches!(op, RelOp::Lt | RelOp::Le)
+    {
+        return true;
+    }
+    if let Expr::Pow(base, _) = left
+        && super::exact_eval::valid_exp_base(base)
+        && let Some(value) = super::exact_eval::constant_expr_value(right)
+        && value
+            .sign_real()
+            .is_ok_and(|sign| sign != Ordering::Greater)
+        && matches!(op, RelOp::Lt | RelOp::Le)
+    {
+        return true;
+    }
+    false
+}
+fn empty_inequality(ctx: &VerificationContext<'_>, op: RelOp, left: &Expr, right: &Expr) -> bool {
+    if empty_shape_pair(op, left, right) || empty_shape_pair(flip_rel(op), right, left) {
+        return true;
     }
     let Some(var) = super::obligations::target_symbol(ctx, ctx.original_problem) else {
         return false;

@@ -29,8 +29,10 @@ const BUILTIN_SOURCES: &[&str] = &[
     include_str!("../../rules/equations_m2/log_eq_exponentiate.yaml"), include_str!("../../rules/equations_m2/param_eq_case_split.yaml"), include_str!("../../rules/equations_m2/poly_higher_factor_roots.yaml"),
     include_str!("../../rules/equations_m2/radical_eq_isolate_square.yaml"),
     include_str!("../../rules/equations_m2/rational_eq_clear_denom.yaml"),
+    include_str!("../../rules/inequalities/ineq_abs_split.yaml"),
     include_str!("../../rules/inequalities/ineq_linear_flip_negative.yaml"),
     include_str!("../../rules/inequalities/ineq_linear_isolate.yaml"),
+    include_str!("../../rules/inequalities/ineq_param_case_split.yaml"),
     include_str!("../../rules/inequalities/ineq_poly_sign_chart.yaml"),
     include_str!("../../rules/inequalities/ineq_rational_sign_chart.yaml"),
 ];

@@ -2,7 +2,9 @@
 
 use crate::ast::{Expr, FuncKind, MathConst, RelOp, SymbolId};
 use crate::canon::surd::QuadSurd;
+use crate::num::Rat;
 use crate::poly::unipoly::UniPoly;
+use core::cmp::Ordering;
 
 use super::interval_scan::rel_parts;
 use super::solution::difference_expr;
@@ -13,6 +15,17 @@ pub(crate) fn shape_boundaries(problem: &Expr, var: &SymbolId, out: &mut Vec<Qua
     let Some((_, left, right)) = rel_parts(problem) else {
         return;
     };
+    if !shape_boundaries_pair(left, right, var, out) {
+        let _ = shape_boundaries_pair(right, left, var, out);
+    }
+}
+
+fn shape_boundaries_pair(
+    left: &Expr,
+    right: &Expr,
+    var: &SymbolId,
+    out: &mut Vec<QuadSurd>,
+) -> bool {
     if let Some(argument) = interval_scan::sqrt_argument(left) {
         add_roots(right, var, out);
         add_roots(
@@ -20,14 +33,21 @@ pub(crate) fn shape_boundaries(problem: &Expr, var: &SymbolId, out: &mut Vec<Qua
             var,
             out,
         );
-        return;
+        return true;
     }
     if let Expr::Func(FuncKind::Abs, args) = left
         && let [argument] = args.as_slice()
     {
-        add_roots(&difference_expr(argument, right), var, out);
-        add_roots(&Expr::add(vec![argument.clone(), right.clone()]), var, out);
-        return;
+        if let Expr::Func(FuncKind::Abs, inner) = right
+            && let [other] = inner.as_slice()
+        {
+            add_roots(&difference_expr(argument, other), var, out);
+            add_roots(&Expr::add(vec![argument.clone(), other.clone()]), var, out);
+        } else {
+            add_roots(&difference_expr(argument, right), var, out);
+            add_roots(&Expr::add(vec![argument.clone(), right.clone()]), var, out);
+        }
+        return true;
     }
     if let Expr::Pow(base, exponent) = left
         && exact_eval::constant_positive_non_one(base)
@@ -36,13 +56,15 @@ pub(crate) fn shape_boundaries(problem: &Expr, var: &SymbolId, out: &mut Vec<Qua
         && let Some(log) = exact_eval::log_value(&value, &base_value)
     {
         add_roots(&difference_expr(exponent, &log.to_expr()), var, out);
-        return;
+        return true;
     }
     if let Some((argument, base)) = log_form(left)
         && let Some(value) = exact_eval::constant_expr_value(&Expr::pow(base, right.clone()))
     {
         add_roots(&difference_expr(argument, &value.to_expr()), var, out);
+        return true;
     }
+    false
 }
 
 fn log_form(expr: &Expr) -> Option<(&Expr, Expr)> {
@@ -98,6 +120,11 @@ fn shape_complete(problem: &Expr, var: &SymbolId, critical: &[QuadSurd]) -> bool
     let Some((_, left, right)) = rel_parts(problem) else {
         return false;
     };
+    shape_complete_pair(left, right, var, critical)
+        || shape_complete_pair(right, left, var, critical)
+}
+
+fn shape_complete_pair(left: &Expr, right: &Expr, var: &SymbolId, critical: &[QuadSurd]) -> bool {
     if let Some(argument) = interval_scan::sqrt_argument(left) {
         return covered_expr(argument, var, critical)
             && covered_expr(right, var, critical)
@@ -110,6 +137,18 @@ fn shape_complete(problem: &Expr, var: &SymbolId, critical: &[QuadSurd]) -> bool
     if let Expr::Func(FuncKind::Abs, args) = left
         && let [argument] = args.as_slice()
     {
+        if let Expr::Func(FuncKind::Abs, inner) = right
+            && let [other] = inner.as_slice()
+        {
+            return covered_expr(argument, var, critical)
+                && covered_expr(other, var, critical)
+                && covered_expr(&difference_expr(argument, other), var, critical)
+                && covered_expr(
+                    &Expr::add(vec![argument.clone(), other.clone()]),
+                    var,
+                    critical,
+                );
+        }
         return covered_expr(argument, var, critical)
             && covered_expr(&difference_expr(argument, right), var, critical)
             && covered_expr(
@@ -119,8 +158,13 @@ fn shape_complete(problem: &Expr, var: &SymbolId, critical: &[QuadSurd]) -> bool
             );
     }
     if let Expr::Pow(base, exponent) = left
-        && exact_eval::constant_positive_non_one(base)
+        && exact_eval::valid_exp_base(base)
     {
+        if let Some(value) = exact_eval::constant_expr_value(right)
+            && value.sign_real().ok() != Some(core::cmp::Ordering::Greater)
+        {
+            return true;
+        }
         return exp_complete(base, exponent, right, var, critical);
     }
     if let Some((argument, base)) = log_form(left) {
@@ -162,7 +206,7 @@ fn log_complete(
     var: &SymbolId,
     critical: &[QuadSurd],
 ) -> bool {
-    if !exact_eval::constant_positive_non_one(base) {
+    if !exact_eval::valid_exp_base(base) {
         return false;
     }
     let Some(value) = exact_eval::constant_expr_value(&Expr::pow(base.clone(), right.clone()))
@@ -193,4 +237,65 @@ fn poly_roots_covered(poly: &UniPoly, critical: &[QuadSurd]) -> bool {
 
 fn poly_zero_at(poly: &UniPoly, point: &QuadSurd) -> bool {
     poly.eval_surd(point).is_ok_and(|value| value.is_zero())
+}
+
+/// Exact sign of `left - right` at `point` for exponential and log shapes.
+pub(crate) fn transcendental_sign(
+    problem: &Expr,
+    var: &SymbolId,
+    point: &QuadSurd,
+) -> Option<Ordering> {
+    let (_, left, right) = rel_parts(problem)?;
+    shape_sign(left, right, var, point)
+        .or_else(|| shape_sign(right, left, var, point).map(Ordering::reverse))
+}
+
+fn shape_sign(left: &Expr, right: &Expr, var: &SymbolId, point: &QuadSurd) -> Option<Ordering> {
+    let one = QuadSurd::from_rat(&Rat::one());
+    match left {
+        Expr::Pow(base, exponent)
+            if exact_eval::valid_exp_base(base) && exponent.free_symbols().contains(var) =>
+        {
+            let value = exact_eval::eval_at_point(right, var, point)?;
+            if value.sign_real().ok()? != Ordering::Greater {
+                return Some(Ordering::Greater);
+            }
+            let radix = exact_eval::constant_expr_value(base)?;
+            let log = exact_eval::log_value(&value, &radix)?;
+            let exponent_value = exact_eval::eval_at_point(exponent, var, point)?;
+            let difference = exponent_value.checked_sub(&log).ok()?;
+            let relation = difference.sign_real().ok()?;
+            let base = radix.checked_sub(&one).ok()?.sign_real().ok()?;
+            Some(if base == Ordering::Greater {
+                relation
+            } else {
+                relation.reverse()
+            })
+        }
+        Expr::Func(FuncKind::Ln | FuncKind::Log10 | FuncKind::Log, _) => {
+            let (argument, base) = log_form(left)?;
+            if !exact_eval::valid_exp_base(&base) {
+                return None;
+            }
+            let base_order = if base == Expr::Const(MathConst::E) {
+                Ordering::Greater
+            } else {
+                let radix = exact_eval::constant_expr_value(&base)?;
+                radix.checked_sub(&one).ok()?.sign_real().ok()?
+            };
+            let argument_value = exact_eval::eval_at_point(argument, var, point)?;
+            if argument_value.sign_real().ok()? != Ordering::Greater {
+                return None;
+            }
+            let bound = exact_eval::constant_expr_value(&Expr::pow(base, right.clone()))?;
+            let difference = argument_value.checked_sub(&bound).ok()?;
+            let relation = difference.sign_real().ok()?;
+            Some(if base_order == Ordering::Greater {
+                relation
+            } else {
+                relation.reverse()
+            })
+        }
+        _ => None,
+    }
 }

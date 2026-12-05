@@ -4,8 +4,9 @@ use crate::ast::{Expr, Opts, RelOp, SymbolId, Unsupported};
 use crate::poly::multivar::MultiPoly;
 
 use super::classify_helpers::{
-    contains_powers_logs, contains_radical, expression_degree, inequality_degree,
-    inequality_is_rational, is_rational, is_rational_equation, transcendental_kind,
+    contains_abs, contains_exp, contains_log, contains_powers_logs, contains_radical,
+    expression_degree, inequality_degree, inequality_is_rational, inequality_residual, is_rational,
+    is_rational_equation, transcendental_kind,
 };
 use super::poly_extract::{self, degree_of};
 
@@ -38,6 +39,12 @@ pub(crate) enum ProblemKind {
     PolyIneq { var: SymbolId },
     /// Solve a rational inequality with a sign chart.
     RationalIneq { var: SymbolId },
+    /// Solve an absolute-value inequality.
+    AbsIneq { var: SymbolId },
+    /// Solve a single-step radical, exponential or logarithmic inequality.
+    TranscendentalIneq { var: SymbolId },
+    /// Solve a single-parameter inequality by exact case analysis.
+    ParametricIneq { var: SymbolId },
     /// Simplify a univariate polynomial expression.
     PolynomialExpr { var: SymbolId },
     /// Combine or cancel a univariate rational expression.
@@ -87,9 +94,7 @@ pub(crate) fn classify(input: &Expr, opts: &Opts) -> Result<Classification, Unsu
             if matches!(input, Expr::Rel(RelOp::Eq, _, _)) {
                 return classify_parametric_equation(input, target);
             }
-            return Err(Unsupported::OutOfScope(
-                "parametric_ineq_form_not_supported",
-            ));
+            return classify_parametric_inequality(input, target);
         }
     }
     if matches!(input, Expr::Rel(RelOp::Eq, _, _)) {
@@ -164,6 +169,20 @@ fn classify_inequality_input(
     let Some(var) = target else {
         return Err(Unsupported::OutOfScope("constant_inequality"));
     };
+    if contains_abs(input, &var) {
+        return Ok(Classification {
+            problem: input.clone(),
+            kind: ProblemKind::AbsIneq { var: var.clone() },
+            target: Some(var),
+        });
+    }
+    if contains_radical(input, &var) || contains_log(input, &var) || contains_exp(input, &var) {
+        return Ok(Classification {
+            problem: input.clone(),
+            kind: ProblemKind::TranscendentalIneq { var: var.clone() },
+            target: Some(var),
+        });
+    }
     if contains_powers_logs(input) {
         return Err(Unsupported::OutOfScope("inequality_form_not_supported"));
     }
@@ -206,6 +225,43 @@ fn classify_parametric_equation(
     Ok(Classification {
         problem: input.clone(),
         kind: ProblemKind::ParametricEq {
+            var: target.clone(),
+        },
+        target: Some(target.clone()),
+    })
+}
+
+fn classify_parametric_inequality(
+    input: &Expr,
+    target: &SymbolId,
+) -> Result<Classification, Unsupported> {
+    let residual = inequality_residual(input);
+    let Some(poly) = MultiPoly::from_expr(&residual)? else {
+        return Err(Unsupported::OutOfScope(
+            "parametric_ineq_form_not_supported",
+        ));
+    };
+    let coefficients = poly.coeffs_in(target);
+    let degree = coefficients.keys().next_back().copied().unwrap_or(0);
+    let supported = match degree {
+        1 => coefficients.get(&1).is_some_and(|value| !value.is_zero()),
+        2 => {
+            coefficients.get(&1).is_none_or(MultiPoly::is_zero)
+                && coefficients
+                    .get(&2)
+                    .and_then(MultiPoly::as_constant)
+                    .is_some_and(|value| !value.is_zero())
+        }
+        _ => false,
+    };
+    if !supported {
+        return Err(Unsupported::OutOfScope(
+            "parametric_ineq_form_not_supported",
+        ));
+    }
+    Ok(Classification {
+        problem: input.clone(),
+        kind: ProblemKind::ParametricIneq {
             var: target.clone(),
         },
         target: Some(target.clone()),

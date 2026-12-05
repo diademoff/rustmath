@@ -8,7 +8,9 @@ use crate::canon::{canon, canon_expand};
 
 use super::plan;
 use super::poly_extract::{self, rat_expr};
-use super::{eq_kernels, inequality, parametric, radical_eq, rational_eq};
+use super::{
+    eq_kernels, ineq_extra, ineq_param, ineq_trans, inequality, parametric, radical_eq, rational_eq,
+};
 
 /// One candidate kernel rewrite.
 #[derive(Clone, Debug)]
@@ -42,7 +44,13 @@ pub(crate) fn apply(
         PhaseId::CombineFractions => combine_fractions(current, target),
         PhaseId::FactorPolynomial if method == MethodId::InequalitySignChart => Ok(None),
         PhaseId::FactorPolynomial => factor_polynomial(current, target),
-        PhaseId::BuildSignChart => inequality::build_sign_chart(method, current, problem, target),
+        PhaseId::BuildSignChart => match method {
+            MethodId::InequalityAbsSplit => ineq_extra::abs_solve(current, problem, target),
+            MethodId::InequalityTranscendental => {
+                ineq_trans::transcendental_solve(current, problem, target)
+            }
+            _ => inequality::build_sign_chart(method, current, problem, target),
+        },
         PhaseId::ClearDenominators => eq_kernels::clear_denominators(problem, target),
         PhaseId::IsolateRadical => Ok(None),
         PhaseId::RaiseBothSides => eq_kernels::raise_both_sides(problem, target),
@@ -61,7 +69,13 @@ pub(crate) fn apply(
         PhaseId::DivideLeadingCoeff => divide_leading(current, target),
         PhaseId::NormalizeStandardForm if method == MethodId::HigherPolyRationalRoots => Ok(None),
         PhaseId::NormalizeStandardForm => standard_form(current),
-        PhaseId::AnalyzeParameters => parametric::solve(current, problem, target),
+        PhaseId::AnalyzeParameters => {
+            if method == MethodId::InequalityParametric {
+                ineq_param::solve(current, problem, target)
+            } else {
+                parametric::solve(current, problem, target)
+            }
+        }
         PhaseId::FactorQuadratic => factor_quadratic(problem, current, target),
         PhaseId::VerifyAnswer => terminal(method, problem, current, target),
         _ => Ok(None),
@@ -81,6 +95,9 @@ pub(crate) fn apply_named(
         "ineq_linear_solve" => inequality::linear_scaling(rule_id, current, problem, target),
         "ineq_poly_sign_chart" => inequality::polynomial_final(current, problem, target),
         "ineq_rational_sign_chart" => inequality::rational_final(current, problem, target),
+        "ineq_abs_solve" => ineq_extra::abs_solve(current, problem, target),
+        "ineq_transcendental_solve" => ineq_trans::transcendental_solve(current, problem, target),
+        "ineq_param_solve" => ineq_param::solve(current, problem, target),
         "factor_quadratic" => factor_quadratic(problem, current, target),
         "quadratic_formula_two_real"
         | "quadratic_formula_double_root"

@@ -47,6 +47,9 @@ pub(crate) fn candidate_methods(
         ProblemKind::PolyIneq { .. } | ProblemKind::RationalIneq { .. } => {
             Ok(vec![MethodId::InequalitySignChart])
         }
+        ProblemKind::AbsIneq { .. } => Ok(vec![MethodId::InequalityAbsSplit]),
+        ProblemKind::TranscendentalIneq { .. } => Ok(vec![MethodId::InequalityTranscendental]),
+        ProblemKind::ParametricIneq { .. } => Ok(vec![MethodId::InequalityParametric]),
         ProblemKind::PolynomialExpr { var } => {
             if poly_extract::has_nontrivial_factorization(&classification.problem, var)? {
                 Ok(vec![MethodId::PolyStandard, MethodId::PolyFactoring])
@@ -179,6 +182,9 @@ fn inequality_phases(method: MethodId) -> Option<&'static [PhaseId]> {
             PhaseId::FactorPolynomial,
             PhaseId::BuildSignChart,
         ],
+        MethodId::InequalityAbsSplit => &[PhaseId::BuildSignChart],
+        MethodId::InequalityTranscendental => &[PhaseId::BuildSignChart],
+        MethodId::InequalityParametric => &[PhaseId::AnalyzeParameters],
         _ => return None,
     })
 }

@@ -1,0 +1,42 @@
+id: ineq_param_case_split
+version: 1
+topic: inequalities
+phase: analyze_parameters
+methods: [inequality_parametric]
+priority: 100
+# The ineq_param_solve kernel emits a flat, mutually exclusive and exhaustive
+# branch tree over the sign of the parameter-dependent constant/coefficient.
+kernel: ineq_param_solve
+require: []
+domain_add: []
+obligation:
+  kind: parametric_case_split
+explain_key: ineq_param_case_split
+explain_args: []
+tests:
+  positive:
+    - input: "{x^2>a}"
+      target: "x"
+      expected_after: "{x^2>a}"
+    - input: "{a*x>b}"
+      target: "x"
+      expected_after: "{a*x>b}"
+    - input: "{a*x+b>=0}"
+      target: "x"
+      expected_after: "{a*x+b>=0}"
+  negative:
+    - input: "{x^2>4}"
+      target: "x"
+      reason: "no symbolic parameter remains"
+    - input: "{a*x^2+b*x+c>0}"
+      target: "x"
+      reason: "only the single-parameter templates are supported"
+  domain_boundary:
+    - input: "{x^2+b<a}"
+      target: "x"
+      expected_applicable: true
+      reason: "the shift is a parameter expression"
+    - input: "{a*x+b<0}"
+      target: "x"
+      expected_applicable: true
+      reason: "the strict inequality mirrors the non-strict case"

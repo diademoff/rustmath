@@ -218,7 +218,7 @@ mod cases {
 
     #[test]
     fn unsupported_transcendental_inequality_is_rejected() {
-        let result = solve(&expression("{root2({x})<2}"), &Opts::default());
+        let result = solve(&expression("{root2({x})+x<2}"), &Opts::default());
         assert!(matches!(result, Err(Unsupported::OutOfScope(_))));
     }
 
