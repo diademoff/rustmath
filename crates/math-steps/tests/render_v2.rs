@@ -107,13 +107,15 @@ fn theory_cards_are_deduplicated_and_never_substituted() {
     assert!(!card.theory_cards.is_empty());
     assert!(card.theory_cards.len() <= card.steps.len());
     let builtin = TheoryCatalog::builtin();
-    let mut generic_formulas = 0;
     for (rule_id, theory) in &card.theory_cards {
         assert_eq!(builtin.get(rule_id), Some(theory), "cards stay unmutated");
-        assert!(theory.formula.contains("ARG") || !theory.formula.is_empty());
-        if theory.formula.contains("ARG") {
-            generic_formulas += 1;
-        }
+        assert!(!theory.formula.is_empty());
+        assert!(
+            !theory.formula.contains("ARG"),
+            "theory formulas stay generic without placeholders"
+        );
+        assert!(!theory.formula_spans_en.is_empty());
+        assert!(!theory.formula_spans_ru.is_empty());
         assert!(
             card.steps
                 .iter()
@@ -121,10 +123,6 @@ fn theory_cards_are_deduplicated_and_never_substituted() {
             "every cached card is referenced by a step"
         );
     }
-    assert!(
-        generic_formulas > 0,
-        "linear steps must expose an unsubstituted generic formula"
-    );
 }
 
 #[test]

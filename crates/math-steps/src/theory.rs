@@ -5,11 +5,13 @@
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
-use math_core::rules::RuleRegistry;
+use math_core::display_ast::{DisplayNode, expr_to_display};
+use math_core::{AnalysisMode, Expr, MethodId, Opts, SymbolId, parse_protocol, to_expr};
 use serde::{Deserialize, Serialize};
 
+use crate::card::TextSpan;
 pub use crate::theory_audit::audit_theory_cards;
-use crate::theory_audit::{explanation_arities, formula_refs_error};
+use crate::theory_audit::{duplicate_top_key, solve_conclusion};
 
 const CARDS_JSON: &str = include_str!("../data/theory_cards.json");
 static BUILTIN_CARDS: OnceLock<TheoryCatalog> = OnceLock::new();
@@ -21,6 +23,60 @@ pub struct TheoryExample {
     pub after: String,
 }
 
+/// Solver options needed to reproduce one theory-card example.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TheoryExampleOpts {
+    #[serde(default)]
+    pub area_mode: bool,
+    #[serde(default)]
+    pub allow_complex: bool,
+    #[serde(default)]
+    pub analysis_mode: Option<String>,
+    #[serde(default)]
+    pub deriv_order: Option<u8>,
+    #[serde(default)]
+    pub method: Option<String>,
+    #[serde(default)]
+    pub target_var: Option<String>,
+    #[serde(default)]
+    pub system_vars: Option<Vec<String>>,
+}
+
+impl TheoryExampleOpts {
+    pub(crate) fn to_opts(&self) -> Result<Opts, String> {
+        let mut opts = Opts::new();
+        if self.area_mode {
+            opts = opts.with_area_mode(true);
+        }
+        if self.allow_complex {
+            opts = opts.with_allow_complex(true);
+        }
+        if let Some(mode) = &self.analysis_mode {
+            opts = opts.with_analysis_mode(match mode.as_str() {
+                "conic" | "conic_section" => AnalysisMode::ConicSection,
+                "function" | "function_properties" => AnalysisMode::FunctionProperties,
+                "polar" | "complex_polar" => AnalysisMode::ComplexPolar,
+                other => return Err(format!("unknown analysis mode '{other}'")),
+            });
+        }
+        if let Some(order) = self.deriv_order {
+            opts = opts.with_deriv_order(order);
+        }
+        if let Some(method) = &self.method {
+            let method = MethodId::from_str_name(method)
+                .ok_or_else(|| format!("unknown method '{method}'"))?;
+            opts = opts.with_method(method);
+        }
+        if let Some(var) = &self.target_var {
+            opts = opts.with_target_var(SymbolId::new(var.clone()));
+        }
+        if let Some(vars) = &self.system_vars {
+            opts = opts.with_system_vars(vars.iter().map(SymbolId::new).collect());
+        }
+        Ok(opts)
+    }
+}
+
 /// Verified didactic theory card attached to one built-in rule.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TheoryCard {
@@ -28,8 +84,22 @@ pub struct TheoryCard {
     pub formula: String,
     pub text_en: String,
     pub text_ru: String,
+    #[serde(default)]
+    pub formula_spans_en: Vec<TextSpan>,
+    #[serde(default)]
+    pub formula_spans_ru: Vec<TextSpan>,
     pub example_before: String,
     pub example_after: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub example_before_display: Option<DisplayNode>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub example_after_display: Option<DisplayNode>,
+    #[serde(default)]
+    pub example_after_spans_en: Vec<TextSpan>,
+    #[serde(default)]
+    pub example_after_spans_ru: Vec<TextSpan>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub example_opts: Option<TheoryExampleOpts>,
 }
 
 /// Strict validation or deserialization error for a theory-card catalog.
@@ -39,7 +109,7 @@ pub struct TheoryCardError {
 }
 
 impl TheoryCardError {
-    fn new(message: String) -> Self {
+    pub(crate) fn new(message: String) -> Self {
         Self { message }
     }
 }
@@ -51,9 +121,19 @@ struct RawText {
 }
 
 #[derive(Deserialize)]
+#[serde(tag = "k", rename_all = "snake_case")]
+enum RawSpan {
+    Text { text: String },
+    Math { proto: String },
+}
+
+#[derive(Deserialize)]
 struct RawExample {
     before: String,
-    after: String,
+    #[serde(default)]
+    after: Option<String>,
+    #[serde(default)]
+    opts: Option<TheoryExampleOpts>,
 }
 
 #[derive(Deserialize)]
@@ -61,17 +141,14 @@ struct RawCard {
     formula: String,
     text: RawText,
     example: RawExample,
+    #[serde(default)]
+    formula_spans_en: Option<Vec<RawSpan>>,
+    #[serde(default)]
+    formula_spans_ru: Option<Vec<RawSpan>>,
 }
 
 impl RawCard {
     fn into_card(self, id: &str) -> Result<TheoryCard, TheoryCardError> {
-        for (locale, text) in [("English", &self.text.en), ("Russian", &self.text.ru)] {
-            if text.trim().is_empty() {
-                return Err(TheoryCardError::new(format!(
-                    "theory card '{id}': empty {locale} prose"
-                )));
-            }
-        }
         let RawCard {
             formula,
             text: RawText {
@@ -80,19 +157,109 @@ impl RawCard {
             },
             example:
                 RawExample {
-                    before: example_before,
-                    after: example_after,
+                    before,
+                    after,
+                    opts,
                 },
+            formula_spans_en,
+            formula_spans_ru,
         } = self;
+        validate_prose(id, &formula, &text_en, &text_ru)?;
+        let before_expr = parse_expr(id, "before", &before)?;
+        let before_display = expr_to_display(&before_expr);
+        let parsed_opts = opts
+            .clone()
+            .unwrap_or_default()
+            .to_opts()
+            .map_err(|detail| {
+                TheoryCardError::new(format!("theory card '{id}': bad example options: {detail}"))
+            })?;
+        let (example_after, after_display, after_en, after_ru) = match after {
+            Some(proto) => {
+                let after_expr = parse_expr(id, "after", &proto)?;
+                let display = expr_to_display(&after_expr);
+                let span = TextSpan::math(display.clone());
+                (proto, Some(display), vec![span.clone()], vec![span])
+            }
+            None => solve_conclusion(id, &before_expr, &parsed_opts)?,
+        };
         Ok(TheoryCard {
             rule_id: id.to_owned(),
+            formula_spans_en: parse_spans(id, formula_spans_en, &formula)?,
+            formula_spans_ru: parse_spans(id, formula_spans_ru, &formula)?,
             formula,
             text_en,
             text_ru,
-            example_before,
+            example_before: before,
             example_after,
+            example_before_display: Some(before_display),
+            example_after_display: after_display,
+            example_after_spans_en: after_en,
+            example_after_spans_ru: after_ru,
+            example_opts: opts,
         })
     }
+}
+
+fn validate_prose(
+    id: &str,
+    formula: &str,
+    text_en: &str,
+    text_ru: &str,
+) -> Result<(), TheoryCardError> {
+    if text_en.trim().is_empty() {
+        return Err(TheoryCardError::new(format!(
+            "theory card '{id}': empty English prose"
+        )));
+    }
+    if text_ru.trim().is_empty() {
+        return Err(TheoryCardError::new(format!(
+            "theory card '{id}': empty Russian prose"
+        )));
+    }
+    reject_placeholders(id, "formula", formula)?;
+    reject_placeholders(id, "English prose", text_en)?;
+    reject_placeholders(id, "Russian prose", text_ru)
+}
+
+fn parse_expr(id: &str, what: &str, raw: &str) -> Result<Expr, TheoryCardError> {
+    let node = parse_protocol(raw).map_err(|detail| {
+        TheoryCardError::new(format!("theory card '{id}': bad {what}: {detail}"))
+    })?;
+    to_expr(&node)
+        .map_err(|detail| TheoryCardError::new(format!("theory card '{id}': bad {what}: {detail}")))
+}
+
+fn parse_spans(
+    id: &str,
+    raw: Option<Vec<RawSpan>>,
+    formula: &str,
+) -> Result<Vec<TextSpan>, TheoryCardError> {
+    let Some(raw) = raw else {
+        return Ok(vec![TextSpan::text(formula)]);
+    };
+    raw.into_iter()
+        .map(|span| match span {
+            RawSpan::Text { text } => Ok(TextSpan::text(text)),
+            RawSpan::Math { proto } => {
+                let expr = parse_expr(id, "formula span", &proto)?;
+                Ok(TextSpan::math(expr_to_display(&expr)))
+            }
+        })
+        .collect()
+}
+
+fn reject_placeholders(id: &str, field: &str, text: &str) -> Result<(), TheoryCardError> {
+    let bytes = text.as_bytes();
+    let found = bytes
+        .windows(4)
+        .any(|window| &window[..3] == b"ARG" && window[3].is_ascii_digit());
+    if found {
+        return Err(TheoryCardError::new(format!(
+            "theory card '{id}': {field} must stay generic without ARGn placeholders"
+        )));
+    }
+    Ok(())
 }
 
 /// Compile-time embedded catalog of per-rule "Why?" theory cards.
@@ -112,27 +279,17 @@ impl TheoryCatalog {
     ///
     /// # Errors
     ///
-    /// Returns [`TheoryCardError`] on duplicate keys, bad JSON, empty
-    /// prose, or out-of-range `ARGn` placeholders.
+    /// Returns [`TheoryCardError`] on duplicate keys, bad JSON, empty prose,
+    /// malformed examples, or `ARGn` placeholders.
     pub fn from_json(raw: &str) -> Result<Self, TheoryCardError> {
         if let Some(key) = duplicate_top_key(raw) {
             return Err(TheoryCardError::new(format!("duplicate card '{key}'")));
         }
         let parsed: BTreeMap<String, RawCard> = serde_json::from_str(raw)
             .map_err(|detail| TheoryCardError::new(format!("invalid JSON: {detail}")))?;
-        let registry = RuleRegistry::builtin()
-            .map_err(|detail| TheoryCardError::new(format!("registry failed: {detail}")))?;
-        let arities = explanation_arities().map_err(TheoryCardError::new)?;
         let mut cards = BTreeMap::new();
         for (id, raw_card) in parsed {
-            let card = raw_card.into_card(&id)?;
-            if let Some(rule) = registry.get(&id)
-                && let Some(arity) = arities.get(rule.spec().explain_key.as_str())
-                && let Some(detail) = formula_refs_error(&id, &card.formula, *arity)
-            {
-                return Err(TheoryCardError::new(detail));
-            }
-            cards.insert(id, card);
+            cards.insert(id.clone(), raw_card.into_card(&id)?);
         }
         Ok(Self { cards })
     }
@@ -159,37 +316,4 @@ impl TheoryCatalog {
     pub fn iter(&self) -> impl Iterator<Item = (&String, &TheoryCard)> {
         self.cards.iter()
     }
-}
-
-fn duplicate_top_key(raw: &str) -> Option<String> {
-    let bytes = raw.as_bytes();
-    let (mut depth, mut index, mut seen) = (0usize, 0usize, Vec::new());
-    while index < bytes.len() {
-        if bytes[index] != b'"' {
-            if bytes[index] == b'{' {
-                depth += 1;
-            } else if bytes[index] == b'}' {
-                depth = depth.saturating_sub(1);
-            }
-            index += 1;
-            continue;
-        }
-        let mut end = index + 1;
-        while end < bytes.len() && bytes[end] != b'"' {
-            end += usize::from(bytes[end] == b'\\') + 1;
-        }
-        let mut next = end + 1;
-        while next < bytes.len() && bytes[next].is_ascii_whitespace() {
-            next += 1;
-        }
-        if end < bytes.len() && depth == 1 && next < bytes.len() && bytes[next] == b':' {
-            let key = &raw[index + 1..end.min(raw.len())];
-            if seen.contains(&key) {
-                return Some(key.to_owned());
-            }
-            seen.push(key);
-        }
-        index = end + 1;
-    }
-    None
 }

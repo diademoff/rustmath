@@ -1,10 +1,16 @@
 //! Theory-card schema, loader, and audit harness tests.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
-use math_steps::{Catalog, TheoryCatalog, audit_theory_cards};
+use math_steps::{Catalog, TextSpan, TheoryCatalog, audit_theory_cards};
 
 fn card(id: &str, formula: &str, en: &str, ru: &str, before: &str, after: &str) -> String {
     format!(
         "\"{id}\":{{\"formula\":\"{formula}\",\"text\":{{\"en\":\"{en}\",\"ru\":\"{ru}\"}},\"example\":{{\"before\":\"{before}\",\"after\":\"{after}\"}}}}"
+    )
+}
+
+fn conclusion_card(id: &str, formula: &str, en: &str, ru: &str, before: &str) -> String {
+    format!(
+        "\"{id}\":{{\"formula\":\"{formula}\",\"text\":{{\"en\":\"{en}\",\"ru\":\"{ru}\"}},\"example\":{{\"before\":\"{before}\",\"after\":null}}}}"
     )
 }
 
@@ -101,7 +107,7 @@ fn empty_object_parses_to_empty_catalog() {
 fn valid_pattern_card_parses() {
     let raw = card(
         "reduce_fraction",
-        "ARG1 / ARG1 = 1",
+        "p / p = 1 for p != 0",
         "en",
         "ru",
         "{frac({x},{x})}",
@@ -111,10 +117,10 @@ fn valid_pattern_card_parses() {
 }
 
 #[test]
-fn valid_two_placeholder_card_parses() {
+fn valid_two_variable_card_parses() {
     let raw = card(
         "combine_linear_terms",
-        "ARG1 + ARG2",
+        "a*x + b*x = (a + b)*x",
         "en",
         "ru",
         "{2x+3x=0}",
@@ -152,7 +158,7 @@ fn unknown_rule_loads_but_fails_audit() {
 }
 
 #[test]
-fn arg_out_of_range_rejected() {
+fn arg_placeholder_in_formula_rejected() {
     let raw = wrap(&card(
         "reduce_fraction",
         "ARG1 / ARG2 = 1",
@@ -161,26 +167,26 @@ fn arg_out_of_range_rejected() {
         "{frac({x},{x})}",
         "{1}",
     ));
-    assert!(has(&audit(&raw, false), "arity"), "{raw}");
+    assert!(has(&audit(&raw, false), "generic"), "{raw}");
 }
 
 #[test]
-fn arg_zero_rejected() {
+fn arg_zero_in_formula_rejected() {
     let raw = wrap(&card("add_int", "ARG0 + 0 = 0", "en", "ru", "{2+0}", "{2}"));
-    assert!(has(&audit(&raw, false), "ARG0"), "{raw}");
+    assert!(has(&audit(&raw, false), "generic"), "{raw}");
 }
 
 #[test]
-fn arg_missing_index_rejected() {
+fn arg_placeholder_in_prose_rejected() {
     let raw = wrap(&card(
         "combine_linear_terms",
-        "ARG1",
-        "en",
+        "a*x + b*x = (a + b)*x",
+        "ARG1 is a coefficient",
         "ru",
         "{2x+3x=0}",
         "{5x=0}",
     ));
-    assert!(has(&audit(&raw, false), "arity"), "{raw}");
+    assert!(has(&audit(&raw, false), "generic"), "{raw}");
 }
 
 #[test]
@@ -229,16 +235,16 @@ fn forged_deriv_rejected() {
 }
 
 #[test]
-fn forged_quad_rejected() {
+fn degenerate_transform_rejected() {
     let raw = wrap(&card(
         "quad_formula_two_real",
         "quadratic formula",
         "en",
         "ru",
         "{x^2-2x-1=0}",
-        "{x=999}",
+        "{x^2-2x-1=0}",
     ));
-    assert!(has(&audit(&raw, false), "does not verify"), "{raw}");
+    assert!(has(&audit(&raw, false), "degenerate"), "{raw}");
 }
 
 #[test]
@@ -249,7 +255,7 @@ fn rule_mismatch_rejected() {
         "en",
         "ru",
         "{x^2-2x-1=0}",
-        "{x^2-2x-1=0}",
+        "{x^2-2x-2=0}",
     ));
     assert!(has(&audit(&raw, false), "does not rewrite"), "{raw}");
 }
@@ -276,6 +282,43 @@ fn error_message_mentions_rule() {
         Ok(_) => panic!("duplicate must fail"),
         Err(detail) => assert!(detail.message.contains("add_int"), "{detail:?}"),
     }
+}
+
+#[test]
+fn conclusion_card_without_after_parses() {
+    let raw = wrap(&conclusion_card(
+        "abs_eq_split_cases",
+        "|a| = c with c >= 0 gives a = c or a = -c",
+        "An absolute value splits into two signed cases.",
+        "Модуль распадается на два случая со знаком.",
+        "{abs({x})=3}",
+    ));
+    let catalog = TheoryCatalog::from_json(&raw).expect("conclusion card");
+    let card = catalog.get("abs_eq_split_cases").expect("card");
+    assert!(card.example_after_display.is_none());
+    assert!(!card.example_after_spans_en.is_empty());
+    assert!(!card.example_after_spans_ru.is_empty());
+    assert_ne!(card.example_after, card.example_before);
+}
+
+#[test]
+fn formula_spans_load_from_protocols() {
+    let raw = r#"{"add_int":{"formula":"a + 0 = a","formula_spans_en":[{"k":"math","proto":"{a+0=a}"},{"k":"text","text":" identity"}],"formula_spans_ru":[{"k":"math","proto":"{a+0=a}"},{"k":"text","text":" тождество"}],"text":{"en":"en","ru":"ru"},"example":{"before":"{2+0}","after":"{2}"}}}"#;
+    let catalog = TheoryCatalog::from_json(raw).expect("spans card");
+    let card = catalog.get("add_int").expect("card");
+    assert_eq!(card.formula_spans_en.len(), 2);
+    assert!(matches!(card.formula_spans_en[0], TextSpan::Math { .. }));
+    assert!(matches!(card.formula_spans_en[1], TextSpan::Text { .. }));
+    assert_ne!(card.formula_spans_en, card.formula_spans_ru);
+}
+
+#[test]
+fn formula_spans_fall_back_to_formula_text() {
+    let raw = wrap(&card("add_int", "a + 0 = a", "en", "ru", "{2+0}", "{2}"));
+    let catalog = TheoryCatalog::from_json(&raw).expect("fallback card");
+    let card = catalog.get("add_int").expect("card");
+    assert_eq!(card.formula_spans_en, vec![TextSpan::text("a + 0 = a")]);
+    assert_eq!(card.formula_spans_ru, vec![TextSpan::text("a + 0 = a")]);
 }
 
 #[test]
