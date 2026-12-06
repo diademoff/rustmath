@@ -35,7 +35,7 @@ if [[ -d crates ]]; then
     while IFS= read -r -d '' f; do
       if awk '
         /#\[cfg\(test\)\]/ { exit }
-        /crate::(poly::factor|rules|engine|parser)/ {
+        /crate::(poly::factor|rules|engine|parser|display_ast)/ {
           print FILENAME ":" FNR ": " $0
           found = 1
         }
@@ -83,7 +83,7 @@ if [[ -d tools/seedgen/src ]]; then
         line = $0
         sub(/\/\/.*$/, "", line)
         if (line ~ /math_core::(verify|engine|parser|canon|rules|poly)/ ||
-            line ~ /(^|[^A-Za-z0-9_])(solve|verify|parse_protocol|to_expr)([^A-Za-z0-9_]|$)/) {
+            line ~ /(^|[^A-Za-z0-9_])(solve|solve_with_report|verify|parse_protocol|to_expr|to_expr_for_solve)([^A-Za-z0-9_]|$)/) {
           print FILENAME ":" FNR ": " $0
           found = 1
         }

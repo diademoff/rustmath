@@ -42,6 +42,18 @@ name = "cli_snapshots"
 bench = false
 
 [[test]]
+name = "display_ast"
+bench = false
+
+[[test]]
+name = "display_ast_order"
+bench = false
+
+[[test]]
+name = "display_ast_json"
+bench = false
+
+[[test]]
 name = "engine_core"
 bench = false
 

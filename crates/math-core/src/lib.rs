@@ -5,6 +5,7 @@
 
 pub mod ast;
 pub mod canon;
+pub mod display_ast;
 pub mod engine;
 pub mod num;
 pub mod parser;
