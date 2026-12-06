@@ -293,7 +293,7 @@ mod cases {
         let solution = fixtures::solution(linear(), MethodId::LinearStandard, linear_steps(), roots2(), vec![alternative], d0());
         let report = verify(&solution);
         assert!(!report.passed());
-        assert!(!report.cross_step_failures.is_empty());
+        assert!(!report.alternative_reports[0].passed());
     }
 
     #[test]

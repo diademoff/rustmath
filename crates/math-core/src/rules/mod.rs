@@ -65,6 +65,13 @@ pub enum RuleError {
         /// Metavariable name.
         name: String,
     },
+    /// A kernel explanation argument is not a valid identifier.
+    UnknownMetavar {
+        /// Rule id (empty when instantiation is caller-driven).
+        rule: String,
+        /// Metavariable name.
+        name: String,
+    },
     /// Predicate arguments are malformed.
     InvalidPredicate {
         /// Rule id.
@@ -142,6 +149,9 @@ impl fmt::Display for RuleError {
             Self::InvalidPattern(detail) => write!(f, "invalid pattern: {detail}"),
             Self::UnboundMetavar { rule, name } => {
                 write!(f, "rule {rule:?} references unbound metavariable {name}")
+            }
+            Self::UnknownMetavar { rule, name } => {
+                write!(f, "rule {rule:?} has invalid explanation argument {name:?}")
             }
             Self::InvalidPredicate { rule, pred, detail } => {
                 write!(f, "rule {rule:?} predicate {pred:?}: {detail}")

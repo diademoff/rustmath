@@ -168,32 +168,22 @@ impl BranchReport {
     }
 }
 
-/// Whole-solution verification report.
+/// Verification outcome for one alternative solution.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
-pub struct Report {
-    /// Per-step outcomes.
+pub struct AlternativeReport {
+    /// Per-step outcomes of the alternative.
     pub step_reports: Vec<StepReport>,
-    /// Per-branch outcomes for `Answer::Conditional`.
+    /// Per-branch outcomes of a conditional alternative answer.
     pub branch_reports: Vec<BranchReport>,
     /// Failures that span multiple steps.
     pub cross_step_failures: Vec<VerifyFailure>,
 }
 
-impl Report {
-    /// Builds a report from its parts with no branch reports.
+impl AlternativeReport {
+    /// Builds an alternative report from its parts.
     #[must_use]
-    pub fn new(step_reports: Vec<StepReport>, cross_step_failures: Vec<VerifyFailure>) -> Self {
-        Self {
-            step_reports,
-            branch_reports: Vec::new(),
-            cross_step_failures,
-        }
-    }
-
-    /// Builds a report including parametric branch reports.
-    #[must_use]
-    pub fn with_branches(
+    pub fn new(
         step_reports: Vec<StepReport>,
         branch_reports: Vec<BranchReport>,
         cross_step_failures: Vec<VerifyFailure>,
@@ -216,42 +206,119 @@ impl Report {
             && self.branch_reports.iter().all(BranchReport::passed)
     }
 
+    /// Returns the overall confidence, or `None` when verification failed.
+    #[must_use]
+    pub fn overall_confidence(&self) -> Option<super::Confidence> {
+        if !self.passed() {
+            return None;
+        }
+        fold_confidence(&self.step_reports, &self.branch_reports)
+    }
+}
+
+/// Whole-solution verification report.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct Report {
+    /// Per-step outcomes.
+    pub step_reports: Vec<StepReport>,
+    /// Per-branch outcomes for `Answer::Conditional`.
+    pub branch_reports: Vec<BranchReport>,
+    /// Per-alternative outcomes.
+    pub alternative_reports: Vec<AlternativeReport>,
+    /// Failures that span multiple steps.
+    pub cross_step_failures: Vec<VerifyFailure>,
+}
+
+impl Report {
+    /// Builds a report from its parts with no branch or alternative reports.
+    #[must_use]
+    pub fn new(step_reports: Vec<StepReport>, cross_step_failures: Vec<VerifyFailure>) -> Self {
+        Self {
+            step_reports,
+            branch_reports: Vec::new(),
+            alternative_reports: Vec::new(),
+            cross_step_failures,
+        }
+    }
+
+    /// Builds a report including parametric branch reports.
+    #[must_use]
+    pub fn with_branches(
+        step_reports: Vec<StepReport>,
+        branch_reports: Vec<BranchReport>,
+        cross_step_failures: Vec<VerifyFailure>,
+    ) -> Self {
+        Self {
+            step_reports,
+            branch_reports,
+            alternative_reports: Vec::new(),
+            cross_step_failures,
+        }
+    }
+
+    /// Builds a report including branch and alternative reports.
+    #[must_use]
+    pub fn with_all(
+        step_reports: Vec<StepReport>,
+        branch_reports: Vec<BranchReport>,
+        alternative_reports: Vec<AlternativeReport>,
+        cross_step_failures: Vec<VerifyFailure>,
+    ) -> Self {
+        Self {
+            step_reports,
+            branch_reports,
+            alternative_reports,
+            cross_step_failures,
+        }
+    }
+
+    /// Returns true when every step, branch, alternative and cross-step check passed.
+    #[must_use]
+    pub fn passed(&self) -> bool {
+        self.cross_step_failures.is_empty()
+            && self
+                .step_reports
+                .iter()
+                .all(|report| report.failure.is_none())
+            && self.branch_reports.iter().all(BranchReport::passed)
+            && self
+                .alternative_reports
+                .iter()
+                .all(AlternativeReport::passed)
+    }
+
     /// Returns the overall confidence, or `None` when verification failed or nothing was proved.
     #[must_use]
     pub fn overall_confidence(&self) -> Option<super::Confidence> {
         if !self.passed() {
             return None;
         }
-        let mut total = 0usize;
-        let mut all_proved = true;
-        let mut any_numeric = false;
-        let branch_steps = self
-            .branch_reports
-            .iter()
-            .flat_map(|branch| branch.step_reports.iter());
-        for report in self.step_reports.iter().chain(branch_steps) {
-            total += 1;
-            if report.failure.is_some() {
-                return None;
-            }
-            match report.confidence {
-                Some(super::Confidence::Proved) => {}
-                Some(super::Confidence::Numeric) => {
-                    all_proved = false;
-                    any_numeric = true;
-                }
-                None => return None,
-            }
+        let mut total = fold_confidence(&self.step_reports, &self.branch_reports)?;
+        for report in &self.alternative_reports {
+            total = total.combine(report.overall_confidence()?);
         }
-        if total == 0 {
+        Some(total)
+    }
+}
+
+fn fold_confidence(
+    step_reports: &[StepReport],
+    branch_reports: &[BranchReport],
+) -> Option<super::Confidence> {
+    let branch_steps = branch_reports
+        .iter()
+        .flat_map(|branch| branch.step_reports.iter());
+    let mut total: Option<super::Confidence> = None;
+    for report in step_reports.iter().chain(branch_steps) {
+        let confidence = report.confidence?;
+        if report.failure.is_some() {
             return None;
         }
-        if all_proved {
-            Some(super::Confidence::Proved)
-        } else if any_numeric {
-            Some(super::Confidence::Numeric)
-        } else {
-            None
-        }
+        total = Some(match total {
+            Some(previous) => previous.combine(confidence),
+            None => confidence,
+        });
     }
+    total
 }

@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use super::{
     BaseSet, ComplexForm, ConditionalBranch, ConicProperties, Domain, EigenResult, Expr,
     FunctionAnalysis, InjectiveKind, Interval, MatrixCheckKind, MethodId, OdeForm, OdeSolution,
-    ParseError, RuleId, SeriesCheckKind, SeriesConvergence, SymbolId, VerifyFailure,
+    ParseError, RuleId, SeriesCheckKind, SeriesConvergence, Step, SymbolId, VerifyFailure,
 };
 
 /// How strongly a result was established.
@@ -29,6 +29,15 @@ impl Confidence {
     #[must_use]
     pub fn numeric() -> Self {
         Self::Numeric
+    }
+
+    /// Combines two confidences, keeping the weaker one.
+    #[must_use]
+    pub fn combine(self, other: Self) -> Self {
+        match (self, other) {
+            (Self::Proved, Self::Proved) => Self::Proved,
+            _ => Self::Numeric,
+        }
     }
 }
 
@@ -230,24 +239,6 @@ pub enum Obligation {
     },
 }
 
-/// One verified rewrite step.
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[non_exhaustive]
-pub struct Step {
-    /// Rule that produced the step.
-    pub rule: RuleId,
-    /// Expression before rewriting.
-    pub before: Expr,
-    /// Expression after rewriting.
-    pub after: Expr,
-    /// Obligation checked by `verify`.
-    pub obligation: Obligation,
-    /// Verification confidence.
-    pub confidence: Confidence,
-    /// Rule-side arguments kept for didactics.
-    pub args: Vec<Expr>,
-}
-
 /// A complete alternative method result.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
@@ -286,6 +277,8 @@ pub struct Solution {
     pub domain: Domain,
     /// Verification confidence.
     pub confidence: Confidence,
+    /// Number of methods that could produce an alternative result.
+    pub alternative_eligible_count: u32,
 }
 
 /// Structured out-of-scope or budget failure.

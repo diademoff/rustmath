@@ -16,6 +16,7 @@ pub struct Opts {
     area_mode: bool,
     deriv_order: Option<u8>,
     analysis_mode: Option<AnalysisMode>,
+    preview_only: bool,
 }
 
 impl Opts {
@@ -84,6 +85,13 @@ impl Opts {
         self
     }
 
+    /// Requests a fast primary-only preview.
+    #[must_use]
+    pub fn with_preview_only(mut self, preview_only: bool) -> Self {
+        self.preview_only = preview_only;
+        self
+    }
+
     /// Returns the target variable, if set.
     #[must_use]
     pub fn target_var(&self) -> Option<&SymbolId> {
@@ -131,6 +139,12 @@ impl Opts {
     pub fn analysis_mode(&self) -> Option<AnalysisMode> {
         self.analysis_mode
     }
+
+    /// Returns true when a fast primary-only preview was requested.
+    #[must_use]
+    pub fn preview_only(&self) -> bool {
+        self.preview_only
+    }
 }
 
 impl Default for Opts {
@@ -144,6 +158,7 @@ impl Default for Opts {
             area_mode: false,
             deriv_order: None,
             analysis_mode: None,
+            preview_only: false,
         }
     }
 }

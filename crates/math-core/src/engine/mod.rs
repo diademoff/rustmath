@@ -91,4 +91,4 @@ mod taylor_series;
 mod transcendental_eq;
 mod vector;
 
-pub use api::solve;
+pub use api::{solve, solve_with_report};

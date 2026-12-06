@@ -196,7 +196,14 @@ fn verify_report_covers_every_step() {
         .as_array()
         .map(Vec::len)
         .unwrap_or(0);
-    assert_eq!(step_count + alternative_count, report_count);
+    assert_eq!(report_count, step_count);
+    assert_eq!(
+        verified["alternative_reports"][0]["step_reports"]
+            .as_array()
+            .map(Vec::len)
+            .unwrap_or(0),
+        alternative_count
+    );
     assert!(
         verified["step_reports"]
             .as_array()

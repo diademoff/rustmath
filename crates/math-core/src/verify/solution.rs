@@ -1,9 +1,9 @@
 //! Whole-solution cross-step audit.
 use super::obligations::{VerificationContext, target_symbol, verify_step};
-use super::{eval, param_verify, system_verify};
+use super::{eval, param_verify, solution_alt, system_verify};
 use crate::ast::{
-    AlternativeSolution, Answer, Confidence, Expr, Obligation, RelOp, Report, Root,
-    SeriesCheckKind, Solution, Step, StepReport, SymbolId, VerifyFailure,
+    Answer, BranchReport, Confidence, Expr, Obligation, RelOp, Report, Root, SeriesCheckKind,
+    Solution, Step, StepReport, SymbolId, VerifyFailure,
 };
 use crate::canon::surd::QuadSurd;
 use crate::num::{Int, Rat};
@@ -25,7 +25,7 @@ pub fn verify(solution: &Solution) -> Report {
         active_domain: &solution.domain,
         answer: Some(&solution.answer),
     };
-    let (mut step_reports, mut cross_step_failures) = verify_steps(&context, &solution.steps);
+    let (step_reports, mut cross_step_failures) = verify_steps(&context, &solution.steps);
     let mut branch_reports = Vec::new();
     if let Some(failure) = check_answer(&solution.steps, &solution.answer) {
         cross_step_failures.push(failure);
@@ -51,62 +51,33 @@ pub fn verify(solution: &Solution) -> Report {
     if let Some(failure) = implication_closure(&solution.problem, &solution.steps) {
         cross_step_failures.push(failure);
     }
-    let primary_has_numeric = step_reports
-        .iter()
-        .any(|r| r.confidence == Some(Confidence::Numeric));
-    if solution.confidence == Confidence::Proved && primary_has_numeric {
+    if solution.confidence == Confidence::Proved && has_numeric(&step_reports, &branch_reports) {
         cross_step_failures.push(VerifyFailure::FalseProvedDowngrade);
     }
-    verify_alternatives(
+    let alternative_reports = solution_alt::verify_alternatives(
         &solution.problem,
         target.as_ref(),
         &solution.alternatives,
-        &mut step_reports,
-        &mut cross_step_failures,
     );
-    Report::with_branches(step_reports, branch_reports, cross_step_failures)
+    Report::with_all(
+        step_reports,
+        branch_reports,
+        alternative_reports,
+        cross_step_failures,
+    )
 }
-fn verify_alternatives(
-    problem: &Expr,
-    target: Option<&SymbolId>,
-    alternatives: &[AlternativeSolution],
-    step_reports: &mut Vec<StepReport>,
-    failures: &mut Vec<VerifyFailure>,
-) {
-    for alternative in alternatives {
-        let context = VerificationContext {
-            original_problem: problem,
-            target_var: target,
-            target_vars: &alternative.target_vars,
-            active_domain: &alternative.domain,
-            answer: Some(&alternative.answer),
-        };
-        let (reports, step_failures) = verify_steps(&context, &alternative.steps);
-        let alt_has_numeric = reports
+
+fn has_numeric(step_reports: &[StepReport], branch_reports: &[BranchReport]) -> bool {
+    step_reports
+        .iter()
+        .any(|report| report.confidence == Some(Confidence::Numeric))
+        || branch_reports
             .iter()
-            .any(|r| r.confidence == Some(Confidence::Numeric));
-        if alternative.confidence == Confidence::Proved && alt_has_numeric {
-            failures.push(VerifyFailure::FalseProvedDowngrade);
-        }
-        for report in &reports {
-            if let Some(failure) = &report.failure {
-                failures.push(failure.clone());
-            }
-        }
-        step_reports.extend(reports);
-        failures.extend(step_failures);
-        if let Some(failure) = check_answer(&alternative.steps, &alternative.answer) {
-            failures.push(failure);
-        }
-        if let Some(failure) = validate_targets(&alternative.target_vars, problem) {
-            failures.push(failure);
-        }
-        if let Some(failure) = implication_closure(problem, &alternative.steps) {
-            failures.push(failure);
-        }
-    }
+            .flat_map(|branch| branch.step_reports.iter())
+            .any(|report| report.confidence == Some(Confidence::Numeric))
 }
-fn verify_steps(
+
+pub(crate) fn verify_steps(
     ctx: &VerificationContext<'_>,
     steps: &[Step],
 ) -> (Vec<StepReport>, Vec<VerifyFailure>) {
@@ -122,8 +93,8 @@ fn verify_steps(
     }
     (reports, failures)
 }
-fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFailure> {
-    let Some(last) = steps.iter().rev().find(|step| is_answer_step(step)) else {
+pub(crate) fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFailure> {
+    let Some(last) = steps.last().filter(|step| is_answer_step(step)) else {
         return Some(VerifyFailure::NonZeroResidual);
     };
     match &last.obligation {
@@ -191,11 +162,35 @@ fn check_series_answer(k: &SeriesCheckKind, ans: &Answer, after: &Expr) -> Optio
     };
     (!ok).then_some(VerifyFailure::SeriesMismatch)
 }
-#[rustfmt::skip]
 fn is_answer_step(step: &Step) -> bool {
-    matches!(step.obligation, Obligation::ExprIdentity | Obligation::RootIsolation { .. } | Obligation::ComplexIdentity { .. } | Obligation::CombinatoricsCheck | Obligation::MatrixCheck { .. } | Obligation::SeriesCheck { .. } | Obligation::NoSolutionProof | Obligation::IdentityProof | Obligation::DomainFilter { .. } | Obligation::IntervalSignProof | Obligation::ParametricCaseSplit | Obligation::SystemSubstitution | Obligation::OdeCheck { .. } | Obligation::ConicCheck | Obligation::FunctionAnalysisCheck | Obligation::DerivativeCheck | Obligation::AntiderivativeCheck | Obligation::LimitCheck | Obligation::DefiniteIntegralCheck | Obligation::AreaCheck)
+    matches!(
+        step.obligation,
+        Obligation::ExprIdentity
+            | Obligation::RootIsolation { .. }
+            | Obligation::ComplexIdentity { .. }
+            | Obligation::CombinatoricsCheck
+            | Obligation::MatrixCheck { .. }
+            | Obligation::SeriesCheck { .. }
+            | Obligation::NoSolutionProof
+            | Obligation::IdentityProof
+            | Obligation::DomainFilter { .. }
+            | Obligation::IntervalSignProof
+            | Obligation::ParametricCaseSplit
+            | Obligation::SystemSubstitution
+            | Obligation::OdeCheck { .. }
+            | Obligation::ConicCheck
+            | Obligation::FunctionAnalysisCheck
+            | Obligation::DerivativeCheck
+            | Obligation::AntiderivativeCheck
+            | Obligation::LimitCheck
+            | Obligation::DefiniteIntegralCheck
+            | Obligation::AreaCheck
+    )
 }
-fn validate_targets(target_vars: &[crate::ast::SymbolId], problem: &Expr) -> Option<VerifyFailure> {
+pub(crate) fn validate_targets(
+    target_vars: &[crate::ast::SymbolId],
+    problem: &Expr,
+) -> Option<VerifyFailure> {
     let symbols = problem.free_symbols();
     for var in target_vars {
         if !symbols.contains(var) {
@@ -204,7 +199,7 @@ fn validate_targets(target_vars: &[crate::ast::SymbolId], problem: &Expr) -> Opt
     }
     None
 }
-fn implication_closure(problem: &Expr, steps: &[Step]) -> Option<VerifyFailure> {
+pub(crate) fn implication_closure(problem: &Expr, steps: &[Step]) -> Option<VerifyFailure> {
     let inequality = matches!(problem, Expr::Rel(op, _, _) if *op != crate::ast::RelOp::Eq);
     for (index, step) in steps.iter().enumerate() {
         if step.obligation != Obligation::ImplicationStep {

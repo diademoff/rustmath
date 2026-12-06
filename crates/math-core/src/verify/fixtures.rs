@@ -2,7 +2,7 @@
 
 use crate::ast::{
     AlternativeSolution, Answer, BaseSet, Completeness, Confidence, DivergenceKind, Domain, Expr,
-    Interval, MethodId, Obligation, Root, RuleId, Solution, Step, SymbolId, Unsupported,
+    Interval, MethodId, Obligation, Root, RuleId, Solution, Step, StepKind, SymbolId, Unsupported,
 };
 use crate::num::Rat;
 use crate::poly::unipoly::UniPoly;
@@ -27,6 +27,7 @@ pub fn system_solution(assignments: BTreeMap<SymbolId, Expr>, free_vars: Vec<Sym
 /// Builds a proved step.
 #[must_use]
 pub fn step(rule: &str, before: Expr, after: Expr, obligation: Obligation) -> Step {
+    let kind = Step::default_kind_for(&obligation);
     Step {
         rule: RuleId::new(rule),
         before,
@@ -34,7 +35,15 @@ pub fn step(rule: &str, before: Expr, after: Expr, obligation: Obligation) -> St
         obligation,
         confidence: Confidence::Proved,
         args: Vec::new(),
+        kind,
     }
+}
+/// Builds a proved conclusion step.
+#[must_use]
+pub fn conclusion(rule: &str, before: Expr, after: Expr, obligation: Obligation) -> Step {
+    let mut step = step(rule, before, after, obligation);
+    step.kind = StepKind::Conclusion;
+    step
 }
 /// Builds one root.
 #[must_use]
@@ -227,6 +236,7 @@ pub fn solution(
         target_vars: Vec::new(),
         steps,
         answer,
+        alternative_eligible_count: 1 + alternatives.len() as u32,
         alternatives,
         domain,
         confidence: Confidence::Proved,

@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use crate::ast::{
-    Answer, DivergenceKind, Expr, FuncKind, MAX_EXPR_NODES, MathConst, Obligation, SymbolId,
+    Answer, DivergenceKind, Expr, FuncKind, MAX_EXPR_NODES, MathConst, Obligation, Step, SymbolId,
     Unsupported,
 };
 use crate::canon::canon;
@@ -66,6 +66,7 @@ fn outcome(current: &Expr, name: &str, data: &LimitData, value: LimitValue) -> K
             after,
             obligation: Obligation::LimitCheck,
             args,
+            kind: Step::default_kind_for(&Obligation::LimitCheck),
         },
         answer: Some(answer),
         guards: Vec::new(),

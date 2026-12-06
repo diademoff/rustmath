@@ -170,16 +170,19 @@ fn finish(
         branches: branches
             .into_iter()
             .map(|branch| {
+                let obligation = Obligation::InequalityPreserved {
+                    scale: None,
+                    flipped: false,
+                };
+                let kind = Step::default_kind_for(&obligation);
                 let step = Step {
                     rule: RuleId::new("ineq_param_case_split"),
                     before: problem.clone(),
                     after: problem.clone(),
-                    obligation: Obligation::InequalityPreserved {
-                        scale: None,
-                        flipped: false,
-                    },
+                    obligation,
                     confidence: Confidence::Proved,
                     args: Vec::new(),
+                    kind,
                 };
                 crate::ast::ConditionalBranch::new(
                     branch.condition,
@@ -196,6 +199,7 @@ fn finish(
             after: current.clone(),
             obligation: Obligation::ParametricCaseSplit,
             args: Vec::new(),
+            kind: Step::default_kind_for(&Obligation::ParametricCaseSplit),
         },
         answer: Some(answer),
         guards: Vec::new(),

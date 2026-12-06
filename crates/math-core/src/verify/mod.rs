@@ -47,6 +47,7 @@ mod series_convergence;
 mod series_sums;
 mod series_verify;
 mod solution;
+mod solution_alt;
 mod solution_area;
 mod solution_sym;
 mod sturm;

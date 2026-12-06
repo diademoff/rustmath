@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use crate::ast::{
-    Answer, Constraint, Expr, FuncKind, MAX_EXPR_NODES, Obligation, SymbolId, Unsupported,
+    Answer, Constraint, Expr, FuncKind, MAX_EXPR_NODES, Obligation, Step, SymbolId, Unsupported,
 };
 use crate::canon::canon;
 
@@ -115,6 +115,7 @@ pub(crate) fn differentiate(
             after,
             obligation: Obligation::DerivativeCheck,
             args: intermediates,
+            kind: Step::default_kind_for(&Obligation::DerivativeCheck),
         },
         answer: Some(answer),
         guards: guards.into_iter().map(Constraint::non_zero).collect(),

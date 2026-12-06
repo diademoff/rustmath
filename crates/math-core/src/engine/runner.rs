@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 
 use crate::ast::{
     Answer, BaseSet, Confidence, Constraint, Domain, Expr, MethodId, Opts, PhaseId, RuleId, Step,
-    Unsupported, VerifyFailure,
+    StepKind, Unsupported, VerifyFailure,
 };
 use crate::canon::canon;
 use crate::rules::{CompiledRule, Pattern, RuleRegistry, eval_require, match_pattern};
@@ -89,6 +89,7 @@ pub(crate) fn run_method(
             rule: RuleId::new(spec.rule),
             before: state.current.clone(),
             after: spec.after,
+            kind: Step::default_kind_for(&spec.obligation),
             obligation: spec.obligation,
             confidence: Confidence::Proved,
             args: spec.args,
@@ -159,6 +160,7 @@ impl State<'_> {
                     obligation: outcome.step.obligation,
                     confidence: Confidence::Proved,
                     args: outcome.step.args,
+                    kind: outcome.step.kind,
                 };
                 let terminal = terminal || outcome.answer.is_some();
                 if self.try_commit(step, outcome.answer, terminal, &outcome.guards)? {
@@ -204,11 +206,13 @@ impl State<'_> {
             if after == self.current {
                 continue;
             }
+            let obligation = plan::rule_obligation(rule, &self.classification.kind, &env);
             let step = Step {
                 rule: RuleId::new(rule.id()),
                 before: self.current.clone(),
                 after,
-                obligation: plan::rule_obligation(rule, &self.classification.kind, &env),
+                kind: Step::default_kind_for(&obligation),
+                obligation,
                 confidence: Confidence::Proved,
                 args: env.values().cloned().collect(),
             };
@@ -239,6 +243,15 @@ impl State<'_> {
         let Some(outcome) = outcome else {
             return Ok(false);
         };
+        let kind = if phase == PhaseId::FinalCanonical
+            && self.steps.is_empty()
+            && outcome.step.after == self.current
+            && outcome.answer.is_some()
+        {
+            StepKind::Conclusion
+        } else {
+            outcome.step.kind
+        };
         let step = Step {
             rule: RuleId::new(kernel_rule(phase)),
             before: self.current.clone(),
@@ -246,6 +259,7 @@ impl State<'_> {
             obligation: outcome.step.obligation,
             confidence: Confidence::Proved,
             args: outcome.step.args,
+            kind,
         };
         self.try_commit(step, outcome.answer, terminal, &outcome.guards)
     }
@@ -265,10 +279,9 @@ impl State<'_> {
             next_domain.base_set = BaseSet::Complex;
         }
         let key = (step.after.clone(), next_domain.clone());
-        if !terminal && key == (self.current.clone(), self.domain.clone()) {
-            return Ok(false);
-        }
-        if !terminal && self.visited.contains(&key) {
+        if !terminal
+            && (key == (self.current.clone(), self.domain.clone()) || self.visited.contains(&key))
+        {
             return Ok(false);
         }
         if self.steps.len() >= self.limit {
@@ -277,7 +290,7 @@ impl State<'_> {
                 limit: self.limit,
             });
         }
-        let mut report = {
+        let check = |step: &Step| {
             let context = VerificationContext {
                 original_problem: &self.classification.problem,
                 target_var: self.classification.target.as_ref(),
@@ -285,20 +298,12 @@ impl State<'_> {
                 active_domain: &next_domain,
                 answer: answer.as_ref(),
             };
-            verify_step(&context, &step, self.steps.len())
+            verify_step(&context, step, self.steps.len())
         };
+        let mut report = check(&step);
         if report.failure == Some(VerifyFailure::FalseProvedDowngrade) {
             step.confidence = Confidence::Numeric;
-            report = {
-                let context = VerificationContext {
-                    original_problem: &self.classification.problem,
-                    target_var: self.classification.target.as_ref(),
-                    target_vars: &self.classification.target_vars,
-                    active_domain: &next_domain,
-                    answer: answer.as_ref(),
-                };
-                verify_step(&context, &step, self.steps.len())
-            };
+            report = check(&step);
         }
         if let Some(failure) = report.failure {
             self.last_failure = Some((step.rule.clone(), failure));

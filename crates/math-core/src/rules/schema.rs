@@ -326,3 +326,10 @@ impl CompiledRule {
         Ok(results)
     }
 }
+
+pub(crate) fn is_valid_identifier(value: &str) -> bool {
+    !value.trim().is_empty()
+        && value
+            .chars()
+            .all(|ch| ch.is_ascii_alphanumeric() || ch == '_' || ch == '$')
+}

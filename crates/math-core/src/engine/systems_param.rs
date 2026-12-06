@@ -48,6 +48,7 @@ pub(crate) fn solve(
                 after: current.clone(),
                 obligation: Obligation::SystemSubstitution,
                 args: Vec::new(),
+                kind: Step::default_kind_for(&Obligation::SystemSubstitution),
             },
             answer: Some(symbolic_answer(vars, &matrix, &rhs, &determinant, param)?),
             guards: Vec::new(),
@@ -59,6 +60,7 @@ pub(crate) fn solve(
             after: current.clone(),
             obligation: Obligation::ParametricCaseSplit,
             args: Vec::new(),
+            kind: Step::default_kind_for(&Obligation::ParametricCaseSplit),
         },
         answer: Some(Answer::Conditional { branches }),
         guards: Vec::new(),
@@ -245,6 +247,7 @@ fn branch(
     obligation: Obligation,
     domain: Domain,
 ) -> crate::ast::ConditionalBranch {
+    let kind = Step::default_kind_for(&obligation);
     let step = Step {
         rule: RuleId::new("system_parametric_split"),
         before: problem.clone(),
@@ -252,6 +255,7 @@ fn branch(
         obligation,
         confidence: Confidence::Proved,
         args: Vec::new(),
+        kind,
     };
     crate::ast::ConditionalBranch::new(condition, vec![step], answer, domain, Confidence::Proved)
 }

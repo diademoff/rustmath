@@ -3,7 +3,7 @@
 
 use crate::ast::{
     BaseSet, Confidence, CoreNode, CoreNodeType, Expr, MathConst, Obligation, RuleId, Step,
-    VerifyFailure,
+    StepKind, VerifyFailure,
 };
 use crate::verify::{
     calc_gate, eq_scale_factor_allowed, no_solution_base_set_allowed, no_solution_constant_verdict,
@@ -34,6 +34,7 @@ fn dummy_step(before: Expr, after: Expr, confidence: Confidence) -> Step {
         after,
         obligation: Obligation::ExprIdentity,
         confidence,
+        kind: StepKind::Transform,
     }
 }
 

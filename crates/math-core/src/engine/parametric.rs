@@ -1,6 +1,6 @@
 //! Verified parametric equations and solve-for-variable case analysis.
 
-use crate::ast::{Expr, SymbolId, Unsupported};
+use crate::ast::{Expr, Step, SymbolId, Unsupported};
 use crate::poly::multivar::MultiPoly;
 
 use super::kernels::{KernelOutcome, KernelStep};
@@ -24,11 +24,13 @@ pub(crate) fn solve(
         _ => return Ok(None),
     };
     let (answer, obligation) = finish(branches, problem)?;
+    let kind = Step::default_kind_for(&obligation);
     Ok(Some(KernelOutcome {
         step: KernelStep {
             after: current.clone(),
             obligation,
             args: Vec::new(),
+            kind,
         },
         answer: Some(answer),
         guards: Vec::new(),

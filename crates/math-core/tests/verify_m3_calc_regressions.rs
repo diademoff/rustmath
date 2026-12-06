@@ -327,7 +327,8 @@ fn m7_primary_proved_survives_numeric_alternative_while_forged_alt_fails() {
     let rep = verify(&sol2);
     assert!(!rep.passed());
     assert!(
-        rep.cross_step_failures
+        rep.alternative_reports[0]
+            .cross_step_failures
             .contains(&VerifyFailure::FalseProvedDowngrade)
     );
 }

@@ -32,6 +32,7 @@ pub(super) fn finish(
     let leaves = branches
         .into_iter()
         .map(|branch| {
+            let kind = Step::default_kind_for(&branch.obligation);
             let reader = Step {
                 rule: RuleId::new("param_eq_case_split"),
                 before: problem.clone(),
@@ -39,6 +40,7 @@ pub(super) fn finish(
                 obligation: branch.obligation,
                 confidence: Confidence::Proved,
                 args: Vec::new(),
+                kind,
             };
             crate::ast::ConditionalBranch::new(
                 branch.condition.clone(),

@@ -5,8 +5,8 @@
 //! `json_out_m2`.
 use math_core::ParseError;
 use math_core::ast::{
-    AlternativeSolution, BaseSet, BranchReport, Completeness, Confidence, Domain, Expr, Obligation,
-    Report, Solution, Step, Unsupported,
+    AlternativeReport, AlternativeSolution, BaseSet, BranchReport, Completeness, Confidence,
+    Domain, Expr, Obligation, Report, Solution, Step, StepReport, Unsupported,
 };
 use serde_json::{Value, json};
 
@@ -145,19 +145,12 @@ fn obligation_json(obligation: &Obligation) -> Value {
     }
 }
 
-fn steps_json(steps: &[Step], report: &Report, offset: usize) -> Value {
-    let rendered = steps
-        .iter()
-        .enumerate()
-        .map(|(index, step)| {
-            let ok = report
-                .step_reports
-                .get(offset + index)
-                .map(|entry| entry.failure.is_none());
-            step_json(index, step, ok)
-        })
-        .collect();
-    Value::Array(rendered)
+fn steps_json(steps: &[Step], step_reports: &[StepReport]) -> Value {
+    let rendered = steps.iter().enumerate().map(|(index, step)| {
+        let ok = step_reports.get(index).map(|entry| entry.failure.is_none());
+        step_json(index, step, ok)
+    });
+    Value::Array(rendered.collect())
 }
 
 pub fn solution_json(solution: &Solution, report: &Report, input: &str) -> Value {
@@ -166,19 +159,21 @@ pub fn solution_json(solution: &Solution, report: &Report, input: &str) -> Value
         .iter()
         .map(|step| step.rule.as_str())
         .collect::<Vec<_>>();
-    let mut offset = solution.steps.len();
-    let mut alternatives = Vec::with_capacity(solution.alternatives.len());
-    for alternative in &solution.alternatives {
-        alternatives.push(alternative_json(alternative, report, offset));
-        offset += alternative.steps.len();
-    }
+    let alternatives = solution
+        .alternatives
+        .iter()
+        .enumerate()
+        .map(|(index, alternative)| {
+            alternative_json(alternative, report.alternative_reports.get(index))
+        })
+        .collect::<Vec<_>>();
     let mut payload = json!({
         "status": if report.passed() { "solved" } else { "verification_failed" },
         "input": input,
         "problem": solution.problem.to_string(),
         "method": method_name(solution.method),
         "plan": plan,
-        "steps": steps_json(&solution.steps, report, 0),
+        "steps": steps_json(&solution.steps, &report.step_reports),
         "answer": answer_json(&solution.answer),
         "alternatives": alternatives,
         "domain": domain_json(&solution.domain),
@@ -191,41 +186,23 @@ pub fn solution_json(solution: &Solution, report: &Report, input: &str) -> Value
     payload
 }
 
-fn alternative_json(alternative: &AlternativeSolution, report: &Report, offset: usize) -> Value {
+fn alternative_json(
+    alternative: &AlternativeSolution,
+    alt_report: Option<&AlternativeReport>,
+) -> Value {
+    let step_reports = alt_report.map(|report| report.step_reports.as_slice());
     json!({
         "method": method_name(alternative.method),
-        "steps": steps_json(&alternative.steps, report, offset),
+        "steps": steps_json(&alternative.steps, step_reports.unwrap_or(&[])),
         "answer": answer_json(&alternative.answer),
         "domain": domain_json(&alternative.domain),
         "confidence": confidence_name(alternative.confidence),
     })
 }
 
-pub fn report_json(report: &Report, input: &str) -> Value {
-    let step_reports = report
-        .step_reports
-        .iter()
-        .map(step_report_json)
-        .collect::<Vec<_>>();
-    let failures = report
-        .cross_step_failures
-        .iter()
-        .map(failure_json)
-        .collect::<Vec<_>>();
-    let mut payload = json!({
-        "input": input,
-        "verified": report.passed(),
-        "step_reports": step_reports,
-        "cross_step_failures": failures,
-    });
-    if report.overall_confidence() == Some(Confidence::Numeric) {
-        payload["confidence"] = json!("numeric");
-    }
-    add_branch_reports(&mut payload, report);
-    payload
-}
+pub use crate::json_out_m2::report_json;
 
-fn add_branch_reports(payload: &mut Value, report: &Report) {
+pub(crate) fn add_branch_reports(payload: &mut Value, report: &Report) {
     if !report.branch_reports.is_empty() {
         payload["branch_reports"] = Value::Array(
             report
@@ -237,7 +214,7 @@ fn add_branch_reports(payload: &mut Value, report: &Report) {
     }
 }
 
-fn branch_report_json(report: &BranchReport) -> Value {
+pub(crate) fn branch_report_json(report: &BranchReport) -> Value {
     let steps = report
         .step_reports
         .iter()
@@ -254,15 +231,6 @@ fn branch_report_json(report: &BranchReport) -> Value {
         "branch_index": report.branch_index,
         "step_reports": steps,
         "cross_step_failures": report.cross_step_failures.iter().map(failure_json).collect::<Vec<_>>(),
-    })
-}
-
-fn step_report_json(entry: &math_core::ast::StepReport) -> Value {
-    json!({
-        "step_index": entry.step_index,
-        "rule": entry.rule.as_str(),
-        "confidence": entry.confidence.map(confidence_name),
-        "failure": entry.failure.as_ref().map(failure_json),
     })
 }
 

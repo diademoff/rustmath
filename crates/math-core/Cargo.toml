@@ -85,6 +85,10 @@ bench = false
 name = "verify_adversarial"
 bench = false
 
+[[test]]
+name = "v13_contracts"
+bench = false
+
 [[bench]]
 name = "m4_budgets"
 harness = false

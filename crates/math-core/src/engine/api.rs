@@ -1,13 +1,14 @@
 //! Public `solve` entry point and whole-solution audit gate.
 
 use crate::ast::{
-    AlternativeSolution, Confidence, Expr, MethodId, Opts, RuleId, Solution, SymbolId, Unsupported,
-    VerifyFailure,
+    AlternativeSolution, BranchReport, Confidence, Expr, MethodId, Opts, Report, RuleId, Solution,
+    StepReport, SymbolId, Unsupported, VerifyFailure,
 };
 use crate::rules::RuleRegistry;
 use crate::verify::verify;
 
 use super::classifier;
+use super::classifier::Classification;
 use super::plan;
 use super::runner::{self, MethodRun, RunError};
 
@@ -18,28 +19,42 @@ use super::runner::{self, MethodRun, RunError};
 /// Returns [`Unsupported`] for out-of-scope constructs, exhausted step
 /// budgets, or when every candidate method fails independent verification.
 pub fn solve(input: &Expr, opts: &Opts) -> Result<Solution, Unsupported> {
+    solve_with_report(input, opts).map(|(solution, _report)| solution)
+}
+
+/// Solves and returns the independent verification report for the result.
+///
+/// # Errors
+///
+/// Returns [`Unsupported`] for out-of-scope constructs, exhausted step
+/// budgets, or when every candidate method fails independent verification.
+pub fn solve_with_report(input: &Expr, opts: &Opts) -> Result<(Solution, Report), Unsupported> {
     let classification = classifier::classify(input, opts)?;
     let registry = RuleRegistry::builtin_ref()
         .map_err(|_| Unsupported::OutOfScope("invalid_builtin_rules"))?;
     let methods = plan::candidate_methods(&classification, opts)?;
     let target_vars = classification.target_vars.clone();
-    let mut runs = Vec::new();
+    let mut verified = Vec::new();
     let mut last_verification = None;
     let mut last_limit = None;
     let mut last_unsupported = None;
     for method in methods {
         match runner::run_method(registry, method, &classification, opts) {
-            Ok(run) => match verified_run(&classification.problem, &run, &target_vars) {
-                Err(failure) => last_verification = Some(failure),
-                Ok(()) => {
-                    let stop =
-                        is_calculus_cascade(method) && run_confidence(&run) == Confidence::Proved;
-                    runs.push(run);
+            Ok(run) => {
+                let candidate =
+                    build_solution(&classification.problem, &run, Vec::new(), &target_vars);
+                let report = verify(&candidate);
+                if report.passed() {
+                    let stop = (opts.preview_only() || is_calculus_cascade(method))
+                        && run_confidence(&run) == Confidence::Proved;
+                    verified.push((run, report));
                     if stop {
                         break;
                     }
+                } else {
+                    last_verification = report_failure(&report, &run);
                 }
-            },
+            }
             Err(RunError::Verification { rule, failure }) => {
                 last_verification = Some((rule, failure));
             }
@@ -49,44 +64,50 @@ pub fn solve(input: &Expr, opts: &Opts) -> Result<Solution, Unsupported> {
             Err(RunError::Unsupported(error)) => last_unsupported = Some(error),
         }
     }
-    if runs.is_empty() {
+    if verified.is_empty() {
         return Err(empty_error(last_verification, last_limit, last_unsupported));
     }
-    finalize_solution(&classification.problem, runs, &target_vars)
+    finalize_solution(&classification, opts, verified, &target_vars)
 }
 
 fn finalize_solution(
-    problem: &Expr,
-    mut runs: Vec<MethodRun>,
+    classification: &Classification,
+    opts: &Opts,
+    mut verified: Vec<(MethodRun, Report)>,
     target_vars: &[SymbolId],
-) -> Result<Solution, Unsupported> {
-    // Prefer symbolically proved runs over numerically checked fallbacks.
-    runs.sort_by_key(|run| usize::from(run_confidence(run) != Confidence::Proved));
-    let primary = runs.remove(0);
+) -> Result<(Solution, Report), Unsupported> {
+    verified.sort_by_key(|(run, _)| usize::from(run_confidence(run) != Confidence::Proved));
+    let (primary, primary_report) = verified.remove(0);
+    let problem = &classification.problem;
+    if opts.preview_only() {
+        let mut solution = build_solution(problem, &primary, Vec::new(), target_vars);
+        solution.alternative_eligible_count =
+            plan::alternative_eligible_count(classification, opts)?;
+        return Ok(checked_solution(solution, primary_report));
+    }
     let primary_conf = run_confidence(&primary);
-    let alternatives = runs
+    let alternatives = verified
         .iter()
-        .filter(|run| {
+        .filter(|(run, _)| {
             primary_conf != Confidence::Proved || run_confidence(run) == Confidence::Proved
         })
-        .map(|run| alternative_from_run(run, target_vars))
+        .map(|(run, _)| alternative_from_run(run, target_vars))
         .collect();
     let mut solution = build_solution(problem, &primary, alternatives, target_vars);
-    let report = verify(&solution);
+    solution.alternative_eligible_count = 1 + solution.alternatives.len() as u32;
+    let report = if solution.alternatives.is_empty() {
+        primary_report
+    } else {
+        verify(&solution)
+    };
     if report.passed() {
-        // Normative contract: Solution::confidence is strictly Report::overall_confidence().
-        if let Some(confidence) = report.overall_confidence() {
-            solution.confidence = confidence;
-        }
-        return Ok(solution);
+        return Ok(checked_solution(solution, report));
     }
     let mut fallback = build_solution(problem, &primary, Vec::new(), target_vars);
+    fallback.alternative_eligible_count = 1;
     let fallback_report = verify(&fallback);
     if fallback_report.passed() {
-        if let Some(confidence) = fallback_report.overall_confidence() {
-            fallback.confidence = confidence;
-        }
-        return Ok(fallback);
+        return Ok(checked_solution(fallback, fallback_report));
     }
     let (rule, failure) = report_failure(&report, &primary).unwrap_or_else(|| {
         (
@@ -95,6 +116,13 @@ fn finalize_solution(
         )
     });
     Err(Unsupported::VerificationFailed { rule, failure })
+}
+
+fn checked_solution(mut solution: Solution, report: Report) -> (Solution, Report) {
+    if let Some(confidence) = report.overall_confidence() {
+        solution.confidence = confidence;
+    }
+    (solution, report)
 }
 
 fn empty_error(
@@ -109,25 +137,6 @@ fn empty_error(
         return Unsupported::StepLimitExceeded { method, limit };
     }
     unsupported.unwrap_or(Unsupported::OutOfScope("method_not_applicable"))
-}
-
-fn verified_run(
-    problem: &Expr,
-    run: &MethodRun,
-    target_vars: &[SymbolId],
-) -> Result<(), (RuleId, VerifyFailure)> {
-    let candidate = build_solution(problem, run, Vec::new(), target_vars);
-    let report = verify(&candidate);
-    if report.passed() {
-        Ok(())
-    } else {
-        Err(report_failure(&report, run).unwrap_or_else(|| {
-            (
-                RuleId::new("solution_audit"),
-                VerifyFailure::NonZeroResidual,
-            )
-        }))
-    }
 }
 
 fn build_solution(
@@ -151,6 +160,7 @@ fn build_solution(
         target_vars: target_vars.to_vec(),
         steps: run.steps.clone(),
         answer: run.answer.clone(),
+        alternative_eligible_count: 1 + alternatives.len() as u32,
         alternatives,
         domain: run.domain.clone(),
         confidence,
@@ -196,17 +206,54 @@ fn run_confidence(run: &MethodRun) -> Confidence {
     }
 }
 
-fn report_failure(report: &crate::ast::Report, run: &MethodRun) -> Option<(RuleId, VerifyFailure)> {
-    for step in &report.step_reports {
-        if let Some(failure) = &step.failure {
-            return Some((step.rule.clone(), failure.clone()));
+fn report_failure(report: &Report, run: &MethodRun) -> Option<(RuleId, VerifyFailure)> {
+    if let Some(found) = first_failure(&report.step_reports) {
+        return Some(found);
+    }
+    if let Some(found) = first_branch_failure(&report.branch_reports, run) {
+        return Some(found);
+    }
+    for alternative in &report.alternative_reports {
+        if let Some(found) = first_failure(&alternative.step_reports) {
+            return Some(found);
+        }
+        if let Some(found) = first_branch_failure(&alternative.branch_reports, run) {
+            return Some(found);
+        }
+        if let Some(failure) = alternative.cross_step_failures.first() {
+            return Some((run_rule(run), failure.clone()));
         }
     }
     let failure = report.cross_step_failures.first()?.clone();
-    let rule = run
-        .steps
+    Some((run_rule(run), failure))
+}
+
+fn first_failure(steps: &[StepReport]) -> Option<(RuleId, VerifyFailure)> {
+    steps.iter().find_map(|step| {
+        step.failure
+            .as_ref()
+            .map(|failure| (step.rule.clone(), failure.clone()))
+    })
+}
+
+fn first_branch_failure(
+    branches: &[BranchReport],
+    run: &MethodRun,
+) -> Option<(RuleId, VerifyFailure)> {
+    for branch in branches {
+        if let Some(found) = first_failure(&branch.step_reports) {
+            return Some(found);
+        }
+        if let Some(failure) = branch.cross_step_failures.first() {
+            return Some((run_rule(run), failure.clone()));
+        }
+    }
+    None
+}
+
+fn run_rule(run: &MethodRun) -> RuleId {
+    run.steps
         .last()
         .map(|step| step.rule.clone())
-        .unwrap_or_else(|| RuleId::new("solution_audit"));
-    Some((rule, failure))
+        .unwrap_or_else(|| RuleId::new("solution_audit"))
 }

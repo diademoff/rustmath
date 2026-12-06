@@ -6,7 +6,8 @@ use super::{
     systems_methods,
 };
 use crate::ast::{
-    Answer, BaseSet, Constraint, Expr, MethodId, Obligation, PhaseId, RelOp, SymbolId, Unsupported,
+    Answer, BaseSet, Constraint, Expr, MethodId, Obligation, PhaseId, RelOp, Step, StepKind,
+    SymbolId, Unsupported,
 };
 use crate::canon::{canon, canon_expand};
 
@@ -17,6 +18,7 @@ pub(crate) struct KernelStep {
     pub(crate) after: Expr,
     pub(crate) obligation: Obligation,
     pub(crate) args: Vec<Expr>,
+    pub(crate) kind: StepKind,
 }
 /// A kernel step plus the answer it establishes, when terminal.
 #[derive(Clone, Debug)]
@@ -166,11 +168,13 @@ pub(crate) fn outcome(
     answer: Option<Answer>,
     args: Vec<Expr>,
 ) -> KernelOutcome {
+    let kind = Step::default_kind_for(&obligation);
     KernelOutcome {
         step: KernelStep {
             after,
             obligation,
             args,
+            kind,
         },
         answer,
         guards: Vec::new(),
@@ -182,6 +186,7 @@ fn guarded_outcome(after: Expr, guards: Vec<Constraint>, args: Vec<Expr>) -> Ker
             after,
             obligation: Obligation::ExprIdentity,
             args,
+            kind: StepKind::Transform,
         },
         answer: None,
         guards,
@@ -252,6 +257,7 @@ fn collect_domain(
             after: current.clone(),
             obligation,
             args: Vec::new(),
+            kind: StepKind::Transform,
         },
         answer: None,
         guards,

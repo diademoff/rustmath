@@ -218,12 +218,20 @@ fn text_metavars(text: &str) -> Vec<String> {
 
 fn check_explanation(spec: &RuleSpec, bound: &BTreeSet<String>) -> Result<(), RuleError> {
     for arg in &spec.explain_args {
-        check_names(&spec.id, text_metavars(arg).iter(), bound)?;
+        if spec.kernel.is_some() {
+            if !super::schema::is_valid_identifier(arg) {
+                return Err(RuleError::UnknownMetavar {
+                    rule: spec.id.clone(),
+                    name: arg.clone(),
+                });
+            }
+        } else {
+            check_names(&spec.id, text_metavars(arg).iter(), bound)?;
+        }
     }
-    for guard in &spec.domain_add {
-        check_names(&spec.id, text_metavars(guard).iter(), bound)?;
-    }
-    Ok(())
+    spec.domain_add
+        .iter()
+        .try_for_each(|guard| check_names(&spec.id, text_metavars(guard).iter(), bound))
 }
 
 fn check_predicates(spec: &RuleSpec, bound: &BTreeSet<String>) -> Result<(), RuleError> {

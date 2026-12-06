@@ -1,6 +1,7 @@
 //! Ordered M1 method and phase plans plus quadratic eligibility helpers.
 
 use crate::ast::{Expr, MethodId, Opts, PhaseId, SymbolId, Unsupported};
+use crate::canon::canon;
 use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 
@@ -38,6 +39,58 @@ pub(crate) fn candidate_methods(
     match super::plan_m2::candidate_methods(&classification.kind, &classification.problem)? {
         Some(methods) => Ok(methods),
         None => Err(Unsupported::OutOfScope("method_not_applicable")),
+    }
+}
+
+/// Counts the methods that could produce an alternative result.
+///
+/// # Errors
+///
+/// Propagates coefficient, factorization and canonicalization failures.
+pub(crate) fn alternative_eligible_count(
+    classification: &Classification,
+    opts: &Opts,
+) -> Result<u32, Unsupported> {
+    if opts.method().is_some() {
+        return Ok(1);
+    }
+    match &classification.kind {
+        ProblemKind::QuadraticEq { var } => {
+            Ok(if has_rational_roots(&classification.problem, var)? {
+                2
+            } else {
+                1
+            })
+        }
+        ProblemKind::LinearSystem { vars } => {
+            let parametric = classification
+                .problem
+                .free_symbols()
+                .iter()
+                .any(|symbol| !vars.contains(symbol));
+            Ok(
+                if !parametric && systems::nonsingular(&classification.problem, vars)? {
+                    5
+                } else {
+                    1
+                },
+            )
+        }
+        ProblemKind::PolynomialExpr { var } => {
+            if !poly_extract::has_nontrivial_factorization(&classification.problem, var)? {
+                return Ok(1);
+            }
+            let Some(factored) = poly_extract::factored_expression(&classification.problem, var)?
+            else {
+                return Ok(1);
+            };
+            Ok(if factored == canon(&classification.problem)? {
+                1
+            } else {
+                2
+            })
+        }
+        _ => Ok(1),
     }
 }
 

@@ -3,10 +3,12 @@
 use std::collections::BTreeMap;
 
 use math_core::ast::{
-    Answer, Bound, ConditionalBranch, Constraint, Endpoint, Expr, InjectiveKind, Interval,
-    MethodId, Obligation, SymbolId, VerifyFailure,
+    AlternativeReport, Answer, Bound, ConditionalBranch, Confidence, Constraint, Endpoint, Expr,
+    InjectiveKind, Interval, MethodId, Obligation, Report, StepReport, SymbolId, VerifyFailure,
 };
 use serde_json::{Value, json};
+
+use crate::json_out::{add_branch_reports, branch_report_json, confidence_name};
 
 pub fn method_name(method: MethodId) -> &'static str {
     method.as_str()
@@ -251,4 +253,70 @@ fn injective_name(kind: InjectiveKind) -> &'static str {
         InjectiveKind::OddRoot => "odd_root",
         _ => "unknown",
     }
+}
+
+pub fn report_json(report: &Report, input: &str) -> Value {
+    let step_reports = report
+        .step_reports
+        .iter()
+        .map(step_report_json)
+        .collect::<Vec<_>>();
+    let failures = report
+        .cross_step_failures
+        .iter()
+        .map(failure_json)
+        .collect::<Vec<_>>();
+    let mut payload = json!({
+        "input": input,
+        "verified": report.passed(),
+        "step_reports": step_reports,
+        "cross_step_failures": failures,
+    });
+    if report.overall_confidence() == Some(Confidence::Numeric) {
+        payload["confidence"] = json!("numeric");
+    }
+    add_branch_reports(&mut payload, report);
+    if !report.alternative_reports.is_empty() {
+        payload["alternative_reports"] = Value::Array(
+            report
+                .alternative_reports
+                .iter()
+                .map(alternative_report_json)
+                .collect(),
+        );
+    }
+    payload
+}
+
+fn alternative_report_json(report: &AlternativeReport) -> Value {
+    let steps = report
+        .step_reports
+        .iter()
+        .map(step_report_json)
+        .collect::<Vec<_>>();
+    let failures = report
+        .cross_step_failures
+        .iter()
+        .map(failure_json)
+        .collect::<Vec<_>>();
+    let mut payload = json!({ "step_reports": steps, "cross_step_failures": failures });
+    if !report.branch_reports.is_empty() {
+        payload["branch_reports"] = Value::Array(
+            report
+                .branch_reports
+                .iter()
+                .map(branch_report_json)
+                .collect(),
+        );
+    }
+    payload
+}
+
+fn step_report_json(entry: &StepReport) -> Value {
+    json!({
+        "step_index": entry.step_index,
+        "rule": entry.rule.as_str(),
+        "confidence": entry.confidence.map(confidence_name),
+        "failure": entry.failure.as_ref().map(failure_json),
+    })
 }

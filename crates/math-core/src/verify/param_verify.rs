@@ -67,6 +67,9 @@ fn verify_branch(
     if let Some(failure) = check_branch_answer(&ctx) {
         failures.push(failure);
     }
+    if let Some(failure) = super::solution::implication_closure(&substituted, &branch.steps) {
+        failures.push(failure);
+    }
     BranchReport::new(index, step_reports, failures)
 }
 fn branch_domain(domain: &Domain, condition: &Condition) -> Domain {

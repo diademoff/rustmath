@@ -20,6 +20,7 @@ mod method_names;
 mod node_type;
 mod ord;
 mod report;
+mod step;
 mod types;
 
 pub use conditional::{Condition, ConditionalBranch, Guard, MAX_CONDITIONAL_BRANCHES};
@@ -41,8 +42,9 @@ pub use m4_types::{
 pub use node_type::{ALL_NODE_TYPES, CoreNodeType};
 #[cfg(kani)]
 pub(crate) use ord::rank;
-pub use report::{BranchReport, Report, StepReport, VerifyFailure};
+pub use report::{AlternativeReport, BranchReport, Report, StepReport, VerifyFailure};
+pub use step::{Step, StepKind};
 pub use types::{
     AlternativeSolution, Answer, Completeness, Confidence, DivergenceKind, Obligation, Root,
-    Solution, Step, Unsupported,
+    Solution, Unsupported,
 };

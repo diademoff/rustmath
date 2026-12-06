@@ -58,14 +58,14 @@ pub(crate) fn limit_confidence(
     let before = Expr::limit(body, Some(var.clone()), point, dir);
     let answer = Answer::Expr(claimed.clone());
     let domain = Domain::real();
-    let step = Step {
-        rule: RuleId::new("m4-limit"),
+    let step = Step::conclusion(
+        RuleId::new("m4-limit"),
         before,
-        after: claimed.clone(),
-        obligation: Obligation::LimitCheck,
-        confidence: Confidence::Proved,
-        args: Vec::new(),
-    };
+        claimed.clone(),
+        Obligation::LimitCheck,
+        Confidence::Proved,
+        Vec::new(),
+    );
     let ctx = VerificationContext {
         original_problem: problem,
         target_var: Some(var),
