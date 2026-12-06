@@ -1,22 +1,37 @@
-# RustMath (`rustmath`) — `v1.2.0`
+# RustMath (`rustmath`) — `v1.3.0`
 
 An offline, deterministic symbolic mathematics solver written in Rust, designed
 to produce step-by-step solutions where **every step carries a machine-verified
 obligation**.
 
-## `v1.2.0` Release Overview
+## `v1.3.0` Release Overview
 
+- **Presentation-Only Display AST (`display_ast`) & Lossless 2D UI Rendering** —
+  22-variant tagged `DisplayNodeKind` IR in `math-core` (textbook ordering,
+  numeric root sorting, `EndpointDto`/`IntervalItemDto`, isolated from solver
+  equality and `verify/`), paired with read-only Compose Multiplatform
+  `DisplayFormulaView` and `TextSpansView` over shared layout primitives.
+- **Frozen FFI DTO v2 & Progressive Disclosure UX** — single-pass
+  `solve_with_report`, `preview_only` fast path with 8-entry LRU caching and
+  single-flight upgrade, server-driven `available_actions` chips, deduplicated
+  `theory_cards` map, clean solution spine without repeated `before ↓ after`
+  cards, `Conclusion` `summary_spans`, tap-to-expand detail/substep accordions,
+  and `AppPersistence` schema v5 (`expandAllSubstepsByDefault` toggle).
+- **Honest "Why?" Theory Cards & Live Catalog** — all **96/96** theory cards
+  carry non-degenerate 2D examples (`0` `before == after` cards) and `formula_spans`
+  in RU/EN, backed by **244** live verified RU/EN explanation keys (pruned of
+  unused stubs).
+- **Steps-First Real-World QA & Topic Coverage Matrix** — structured multi-method
+  rubric evaluator (`seedgen`), auto-generated
+  [docs/TOPIC-COVERAGE.md](docs/TOPIC-COVERAGE.md) (`make matrix-check`) tracking
+  **100 subtopics** across M1–M4, and a multi-method SymPy 1.14.0 oracle harness.
 - **Redesigned 2D Formula Editor & 3-Sheet Keyboard (Compose Multiplatform)** —
   structured AST v2 editor (`Sup`/`Sub`, unified `Root`/`IntegralNode`, `Binom`,
   `MatrixNode`, prefix heads `FuncHead`/`DerivHead`/`LimitHead`/`SigmaHead`)
   with 3-pass mathematical layout, fluid and ghost parentheses, `CaretMap`
   Voronoi hit-testing, zero-jitter canvas overlays, balanced selection handles,
   atomic `MoveRange` drag-and-drop, smart undo coalescing, smart paste, hardware
-  keyboard support, and a constant-height 3-sheet keyboard (`123`/`ƒ`/`abc`)
-  with flicks, press-slide-release popups, and a 2D navigation trackpad.
-  Verified by 190 Kotlin unit/fuzz tests (including a 64-case cross-language
-  Rust↔Kotlin protocol contract, 45 edit-cost benchmarks, and 1,200 random
-  editing fuzz sessions).
+  keyboard support, and a constant-height 3-sheet keyboard (`123`/`ƒ`/`abc`).
 - **Formal TCB Hardening (Kani 0.68.0 / CBMC 6.11.0)** — **23/23 verified
   bounded model-checking proofs** scoped to the compact `math-core` Trusted
   Computing Base (`Expr::Ord` total-order axioms across all 19 variants,
@@ -28,7 +43,7 @@ obligation**.
 - **58 solving methods** across arithmetic, algebra, calculus, and advanced
   topics (M1–M4), backed by **96 declarative rules** and **96 verified "Why?"
   theory cards** — one card per built-in rule.
-- **3,201 RU/EN explanation keys** with a strict `ARGn` arity audit: both
+- **244 live RU/EN explanation keys** with a strict `ARGn` arity audit: both
   locales are non-empty, placeholder sets match exactly, and every rule's
   declared arity equals its `explain_args` length.
 - **Precedence-aware `Expr::Display`** with a **303-case golden corpus**:

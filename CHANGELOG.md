@@ -5,6 +5,45 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-07
+
+Frozen FFI DTO v2, Presentation-Only Display AST (`display_ast`), Lossless 2D
+`DisplayFormulaView` / `TextSpansView` rendering, Progressive Disclosure UX,
+Honest "Why?" Theory Cards, and Steps-First Real-World QA Matrix infrastructure.
+
+### Added
+- **Presentation-Only Display AST (`math-core::display_ast`)**: 22 struct-only
+  `DisplayNodeKind` variants with `#[serde(tag = "k")]`, textbook ordering,
+  numeric root sorting with big-integer fallback, `EndpointDto`/`IntervalItemDto`,
+  and modularity guards keeping `display_ast` out of `verify/`.
+- **Single-Pass Verification & Preview Fast Path**: `StepKind::{Transform, Conclusion}`,
+  `Confidence::combine`, `Opts::with_preview_only`, `Solution.alternative_eligible_count`,
+  `AlternativeReport`, `solve_with_report`, and tightened `check_answer` /
+  `implication_closure`.
+- **Didactic Render v2 (`math-steps`)**: `TextSpan`, `PropertySection`,
+  `ConditionalBranchCard`, `render_solution_with_report`, `render_preview_with_report`,
+  honest `Numeric` confidence labels, deduplicated `theory_cards`, and 2D
+  `formula_spans` + verified non-degenerate examples across all 96 theory cards.
+- **Frozen FFI DTO v2 (`math-ffi` & Kotlin `app/shared`)**: `DisplayAstDto`,
+  `StepDetailDto`, isolated `FfiJson`, `available_actions` hints, `AppPersistence`
+  schema v5 (`expandAllSubstepsByDefault`), and `:shared:checkKotlinModularity`.
+- **Read-Only 2D Math Renderer & Progressive Disclosure UI**: shared read-only
+  layout primitives (`MatrixDelimitedGrid`, `SystemDelimitedStack`,
+  `HeadWithSubscriptLayout`), `DisplayFormulaView` covering all 22 display node
+  variants, `TextSpansView`, decomposed `RustMathController` (`SolverModeController`
+  + `LiveSolveCoordinator` with 8-entry LRU and preview-to-full upgrade),
+  decomposed `StepsScreen` (`StepCardView`, `FocusModeView`, `WhySheet`), and
+  expandable substeps/details settings toggle.
+- **Steps-First Real-World QA & Coverage Matrix**: rubric evaluator,
+  `tools/seedgen/corpora/topic_matrix.json` (100 subtopics), auto-generated
+  `docs/TOPIC-COVERAGE.md` (`make matrix-check` wired into `make ci`), and
+  multi-method SymPy 1.14.0 oracle harness (`crates/math-oracle/tests/realworld_oracle.rs`).
+
+### Changed
+- Pruned 2,957 unused stub entries from `crates/math-steps/data/explanations.json`,
+  leaving 244 live verified RU/EN explanation keys.
+- Hid internal `rule_id` identifiers from the user-facing `WhySheet` footer.
+
 ## [1.2.0] - 2026-12-06
 
 2D Formula Editor & Math Keyboard Redesign across the Compose Multiplatform
