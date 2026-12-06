@@ -38,6 +38,7 @@ import org.rustmath.model.extractCandidateVariables
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
 import org.rustmath.ui.math.MathFormulaView
+import org.rustmath.ui.math.TextSpansView
 
 @Composable
 internal fun LiveResultCard(
@@ -121,22 +122,31 @@ private fun LiveAnswerBody(
         }
     }
 
-    val answerAst = remember(response.answer) { TextToAstParser.parseForDisplay(response.answer) }
-    val containsNaturalProse = remember(response.answer) { isNaturalProseAnswer(response.answer) }
-    Box(modifier = Modifier.horizontalScroll(rememberScrollState())) {
-        if (answerAst.size > 0 && !containsNaturalProse) {
-            MathFormulaView(
-                root = answerAst,
-                baseFontSize = 22.sp,
-                textColor = MaterialTheme.colorScheme.onSurface,
-                editable = false,
-            )
-        } else {
-            Text(
-                text = response.answer,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
+    if (response.answerSpans.isNotEmpty()) {
+        TextSpansView(
+            spans = response.answerSpans,
+            textStyle = MaterialTheme.typography.titleMedium,
+            mathFontSize = 22.sp,
+            textColor = MaterialTheme.colorScheme.onSurface,
+        )
+    } else {
+        val answerAst = remember(response.answer) { TextToAstParser.parseForDisplay(response.answer) }
+        val containsNaturalProse = remember(response.answer) { isNaturalProseAnswer(response.answer) }
+        Box(modifier = Modifier.horizontalScroll(rememberScrollState())) {
+            if (answerAst.size > 0 && !containsNaturalProse) {
+                MathFormulaView(
+                    root = answerAst,
+                    baseFontSize = 22.sp,
+                    textColor = MaterialTheme.colorScheme.onSurface,
+                    editable = false,
+                )
+            } else {
+                Text(
+                    text = response.answer,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
         }
     }
     LiveAnswerMetadata(response = response, strings = strings)
@@ -185,6 +195,13 @@ private fun LiveAnswerMetadata(
             text = "${strings.domainLabel}: ${response.domain}",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    if (response.verify.confidenceLabel.isNotBlank()) {
+        Text(
+            text = response.verify.confidenceLabel,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary,
         )
     }
     val methodCount = maxOf(response.alternativeEligibleCount, 1 + response.alternatives.size)

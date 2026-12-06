@@ -21,16 +21,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -47,18 +43,20 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.rustmath.editor.io.TextToAstParser
+import org.rustmath.model.ConditionalBranchDto
+import org.rustmath.model.PropertySectionDto
 import org.rustmath.model.SolveResponse
 import org.rustmath.model.StepCardDto
+import org.rustmath.model.TextSpanDto
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
 import org.rustmath.ui.math.MathFormulaView
+import org.rustmath.ui.math.TextSpansView
 
 private data class MethodOption(
-    val methodId: String,
-    val label: String,
-    val answer: String,
-    val alternativeForms: List<String>,
-    val steps: List<StepCardDto>,
+    val methodId: String, val label: String, val answer: String, val answerSpans: List<TextSpanDto>,
+    val alternativeForms: List<String>, val domain: String, val verified: Boolean, val confidence: String, val confidenceLabel: String,
+    val branches: List<ConditionalBranchDto>, val structuredSections: List<PropertySectionDto>, val steps: List<StepCardDto>,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,38 +69,14 @@ fun StepsScreen(
     onCopySolution: (String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    expandAllSubstepsByDefault: Boolean = false,
 ) {
-    val methods = remember(response) {
-        buildList {
-            add(
-                MethodOption(
-                    methodId = response.methodId,
-                    label = response.methodLabel.ifBlank { response.methodId },
-                    answer = response.answer,
-                    alternativeForms = response.alternativeForms,
-                    steps = response.steps,
-                ),
-            )
-            response.alternatives.forEach { alt ->
-                add(
-                    MethodOption(
-                        methodId = alt.methodId,
-                        label = alt.methodLabel.ifBlank { alt.methodId },
-                        answer = alt.answer,
-                        alternativeForms = alt.alternativeForms,
-                        steps = alt.steps,
-                    ),
-                )
-            }
-        }
-    }
-
-    val safeMethodIdx = selectedMethodIndex.coerceIn(0, methods.lastIndex.coerceAtLeast(0))
-    val activeMethod = methods[safeMethodIdx]
-
-    var stepByStepMode by remember { mutableStateOf(false) }
-    var focusedStepIdx by remember(safeMethodIdx) { mutableStateOf(0) }
-    var showMethodPicker by remember { mutableStateOf(false) }
+    val methods = remember(response) { buildMethods(response) }
+    val safeIdx = selectedMethodIndex.coerceIn(0, methods.lastIndex.coerceAtLeast(0))
+    val method = methods[safeIdx]
+    var focusMode by remember { mutableStateOf(false) }
+    var focused by remember(safeIdx) { mutableStateOf(0) }
+    var showPicker by remember { mutableStateOf(false) }
     var whyStep by remember { mutableStateOf<StepCardDto?>(null) }
 
     Scaffold(
@@ -110,382 +84,225 @@ fun StepsScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                ),
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(RustMathIcons.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                title = {
-                    Text(
-                        text = strings.stepsTitle,
-                        style = MaterialTheme.typography.titleLarge,
-                    )
-                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                navigationIcon = { IconButton(onClick = onBack) { Icon(RustMathIcons.ArrowBack, contentDescription = "Back") } },
+                title = { Text(strings.stepsTitle, style = MaterialTheme.typography.titleLarge) },
                 actions = {
-                    IconButton(
-                        onClick = {
-                            val summary = buildString {
-                                appendLine(response.problem)
-                                appendLine("${strings.answerLabel}: ${activeMethod.answer}")
-                                if (activeMethod.alternativeForms.isNotEmpty()) {
-                                    appendLine("${strings.alternateForms}: ${activeMethod.alternativeForms.joinToString(" · ")}")
-                                }
-                                activeMethod.steps.forEach { s ->
-                                    appendLine("${s.index + 1}. ${s.text}: ${s.before} -> ${s.after}")
-                                }
-                            }
-                            onCopySolution(summary.trim())
-                        },
-                    ) {
+                    IconButton(onClick = { onCopySolution(copySummary(response, method, strings)) }) {
                         Icon(RustMathIcons.Copy, contentDescription = strings.copy)
                     }
                 },
             )
         },
         bottomBar = {
-            if (stepByStepMode && activeMethod.steps.isNotEmpty()) {
-                Surface(
-                    tonalElevation = 3.dp,
-                    color = MaterialTheme.colorScheme.surface,
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                    ) {
-                        OutlinedButton(
-                            onClick = { if (focusedStepIdx > 0) focusedStepIdx-- },
-                            enabled = focusedStepIdx > 0,
-                            shape = RoundedCornerShape(24.dp),
-                        ) {
-                            Icon(RustMathIcons.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp))
-                        }
-
-                        Text(
-                            text = strings.stepOf(focusedStepIdx + 1, activeMethod.steps.size),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-
-                        Button(
-                            onClick = {
-                                if (focusedStepIdx < activeMethod.steps.lastIndex) {
-                                    focusedStepIdx++
-                                } else {
-                                    stepByStepMode = false
-                                }
-                            },
-                            shape = RoundedCornerShape(24.dp),
-                        ) {
-                            Text(strings.nextStep)
-                            Spacer(Modifier.width(6.dp))
-                            Icon(RustMathIcons.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp))
-                        }
-                    }
-                }
+            if (focusMode && method.steps.isNotEmpty()) {
+                FocusModeView(
+                    currentIndex = focused,
+                    total = method.steps.size,
+                    strings = strings,
+                    onPrevious = { if (focused > 0) focused-- },
+                    onNext = { if (focused < method.steps.lastIndex) focused++ else focusMode = false },
+                )
             }
         },
-    ) { innerPadding ->
+    ) { padding ->
         LazyColumn(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
+            modifier = Modifier.fillMaxSize().padding(padding),
         ) {
-            // Summary Answer Card
+            item { AnswerCard(method, response, strings) }
             item {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(modifier = Modifier.height(IntrinsicSize.Min)) {
-                        Box(
-                            modifier = Modifier
-                                .width(4.dp)
-                                .fillMaxHeight()
-                                .background(MaterialTheme.colorScheme.primary),
-                        )
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Text(
-                                    text = strings.answerLabel,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
-                                VerificationBadge(
-                                    confidence = response.verify.overallConfidence,
-                                    strings = strings,
-                                )
-                            }
-
-                            val ansAst = remember(activeMethod.answer) { TextToAstParser.parseForDisplay(activeMethod.answer) }
-                            Box(modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                                if (ansAst.size > 0 && !isNaturalProseAnswer(activeMethod.answer)) {
-                                    MathFormulaView(
-                                        root = ansAst,
-                                        baseFontSize = 24.sp,
-                                        textColor = MaterialTheme.colorScheme.onSurface,
-                                    )
-                                } else {
-                                    Text(
-                                        text = activeMethod.answer,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                    )
-                                }
-                            }
-
-                            if (activeMethod.alternativeForms.isNotEmpty()) {
-                                Text(
-                                    text = "${strings.alternateForms}: ${activeMethod.alternativeForms.joinToString("  ·  ")}",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-
-                            if (response.domain.isNotBlank()) {
-                                Text(
-                                    text = "${strings.domainLabel}: ${response.domain}",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            Text(
-                                text = strings.verifiedStepsCount(response.verify.stepCount),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-            }
-
-            // Method Switcher & View Mode Controls
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(
-                            text = strings.chooseMethod,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        if (methods.size > 1) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .clickable { showMethodPicker = true }
-                                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                            ) {
-                                Text(
-                                    text = "${safeMethodIdx + 1}/${methods.size}",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                Icon(
-                                    imageVector = RustMathIcons.SwapHoriz,
-                                    contentDescription = strings.chooseMethod,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            }
-                        }
-                    }
-
-                    Text(
-                        text = activeMethod.label,
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-
-                    if (methods.size > 1) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState()),
-                        ) {
-                            methods.forEachIndexed { idx, opt ->
-                                FilterChip(
-                                    selected = idx == safeMethodIdx,
-                                    onClick = { onSelectMethod(idx) },
-                                    label = { Text(opt.label, maxLines = 1) },
-                                )
-                            }
-                        }
-                    }
-
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(
-                            selected = !stepByStepMode,
-                            onClick = { stepByStepMode = false },
-                            label = { Text(strings.allStepsMode) },
-                        )
-                        FilterChip(
-                            selected = stepByStepMode,
-                            onClick = {
-                                focusedStepIdx = 0
-                                stepByStepMode = true
-                            },
-                            label = { Text(strings.stepByStepMode) },
-                        )
-                    }
-                }
-            }
-
-            // Step Cards
-            val visibleSteps = if (stepByStepMode && activeMethod.steps.isNotEmpty()) {
-                listOf(activeMethod.steps[focusedStepIdx.coerceIn(0, activeMethod.steps.lastIndex)])
-            } else {
-                activeMethod.steps
-            }
-
-            items(visibleSteps, key = { "${activeMethod.methodId}_${it.index}" }) { step ->
-                StepCardView(
-                    step = step,
+                MethodHeader(
+                    methods = methods,
+                    method = method,
+                    safeIdx = safeIdx,
+                    focusMode = focusMode,
                     strings = strings,
-                    onOpenWhy = { whyStep = step },
+                    onSelectMethod = onSelectMethod,
+                    onOpenPicker = { showPicker = true },
+                    onModeChange = { focusMode = it; if (it) focused = 0 },
                 )
             }
+            if (method.structuredSections.isNotEmpty()) item { SectionList(method.structuredSections) }
+            if (method.branches.isNotEmpty()) item { BranchList(method.branches, strings) }
 
+            val visible = if (focusMode && method.steps.isNotEmpty()) {
+                listOf(method.steps[focused.coerceIn(0, method.steps.lastIndex)])
+            } else {
+                method.steps
+            }
+            items(visible, key = { "${method.methodId}_${it.index}" }) { step ->
+                StepCardView(step, strings, expandAllSubstepsByDefault, showBefore = focusMode, onOpenWhy = { whyStep = it })
+            }
             item { Spacer(Modifier.height(16.dp)) }
         }
     }
+    if (showPicker) {
+        MethodPicker(methods, safeIdx, strings, { onSelectMethod(it); showPicker = false }) { showPicker = false }
+    }
+    whyStep?.let { WhySheet(it, response.theoryCards, strings) { whyStep = null } }
+}
+private fun buildMethods(r: SolveResponse): List<MethodOption> =
+    listOf(MethodOption(r.methodId, r.methodLabel.ifBlank { r.methodId }, r.answer, r.answerSpans, r.alternativeForms, r.domain, r.verified, r.confidence, r.confidenceLabel, r.branches, r.structuredSections, r.steps)) +
+        r.alternatives.map { a ->
+            MethodOption(a.methodId, a.methodLabel.ifBlank { a.methodId }, a.answer, a.answerSpans, a.alternativeForms, a.domain, a.verified, a.confidence, a.confidenceLabel, a.branches, a.structuredSections, a.steps)
+        }
 
-    if (showMethodPicker) {
-        ModalBottomSheet(onDismissRequest = { showMethodPicker = false }) {
+private fun copySummary(response: SolveResponse, method: MethodOption, strings: UiStrings): String = buildString {
+    appendLine(response.problem)
+    appendLine("${strings.answerLabel}: ${method.answer}")
+    if (method.alternativeForms.isNotEmpty()) appendLine("${strings.alternateForms}: ${method.alternativeForms.joinToString(" · ")}")
+    method.steps.forEach { appendLine("${it.index + 1}. ${it.text}: ${it.before} -> ${it.after}") }
+}.trim()
+@Composable
+private fun AnswerCard(method: MethodOption, response: SolveResponse, strings: UiStrings) {
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(Modifier.height(IntrinsicSize.Min)) {
+            Box(Modifier.width(4.dp).fillMaxHeight().background(MaterialTheme.colorScheme.primary))
             Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
             ) {
-                Text(
-                    text = strings.chooseMethod,
-                    style = MaterialTheme.typography.titleLarge,
-                )
-                methods.forEachIndexed { idx, opt ->
-                    val selected = idx == safeMethodIdx
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = if (selected) {
-                            MaterialTheme.colorScheme.primaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.surfaceContainerLow
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                onSelectMethod(idx)
-                                showMethodPicker = false
-                            },
-                    ) {
-                        Column(modifier = Modifier.padding(14.dp)) {
-                            Text(
-                                text = opt.label,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = if (selected) {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface
-                                },
-                            )
-                            Text(
-                                text = strings.verifiedStepsCount(opt.steps.size),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(strings.answerLabel, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    VerificationBadge(method.confidence.ifBlank { response.verify.overallConfidence }, strings)
                 }
-                Spacer(Modifier.height(20.dp))
+                AnswerBody(method)
+                if (method.verified) Text(method.confidenceLabel.ifBlank { strings.verifiedProved }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                if (method.alternativeForms.isNotEmpty()) Text("${strings.alternateForms}: ${method.alternativeForms.joinToString("  ·  ")}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val domain = method.domain.ifBlank { response.domain }
+                if (domain.isNotBlank()) Text("${strings.domainLabel}: $domain", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(strings.verifiedStepsCount(method.steps.size.coerceAtLeast(if (method.methodId == response.methodId) response.verify.stepCount else 0)), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
-
-    val selectedWhy = whyStep
-    if (selectedWhy != null) {
-        WhySheet(step = selectedWhy, strings = strings, onDismiss = { whyStep = null })
+}
+@Composable
+private fun AnswerBody(method: MethodOption) {
+    if (method.answerSpans.isNotEmpty()) {
+        TextSpansView(method.answerSpans, MaterialTheme.typography.titleMedium, 22.sp, MaterialTheme.colorScheme.onSurface)
+        return
+    }
+    val ast = remember(method.answer) { TextToAstParser.parseForDisplay(method.answer) }
+    Box(Modifier.horizontalScroll(rememberScrollState())) {
+        if (ast.size > 0 && !isNaturalProseAnswer(method.answer)) {
+            MathFormulaView(root = ast, baseFontSize = 24.sp, textColor = MaterialTheme.colorScheme.onSurface)
+        } else {
+            Text(method.answer, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+        }
+    }
+}
+@Composable
+private fun MethodHeader(
+    methods: List<MethodOption>,
+    method: MethodOption,
+    safeIdx: Int,
+    focusMode: Boolean,
+    strings: UiStrings,
+    onSelectMethod: (Int) -> Unit,
+    onOpenPicker: () -> Unit,
+    onModeChange: (Boolean) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(strings.chooseMethod, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            if (methods.size > 1) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onOpenPicker).padding(horizontal = 8.dp, vertical = 4.dp),
+                ) {
+                    Text("${safeIdx + 1}/${methods.size}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(RustMathIcons.SwapHoriz, strings.chooseMethod, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                }
+            }
+        }
+        Text(method.label, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground)
+        if (methods.size > 1) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+                methods.forEachIndexed { idx, option ->
+                    FilterChip(selected = idx == safeIdx, onClick = { onSelectMethod(idx) }, label = { Text(option.label, maxLines = 1) })
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = !focusMode, onClick = { onModeChange(false) }, label = { Text(strings.allStepsMode) })
+            FilterChip(selected = focusMode, onClick = { onModeChange(true) }, label = { Text(strings.stepByStepMode) })
+        }
+    }
+}
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MethodPicker(
+    methods: List<MethodOption>,
+    safeIdx: Int,
+    strings: UiStrings,
+    onSelect: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
+            Text(strings.chooseMethod, style = MaterialTheme.typography.titleLarge)
+            methods.forEachIndexed { idx, option ->
+                val selected = idx == safeIdx
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                    modifier = Modifier.fillMaxWidth().clickable { onSelect(idx) },
+                ) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text(option.label, style = MaterialTheme.typography.titleMedium, color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)
+                        Text(strings.verifiedStepsCount(option.steps.size), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            Spacer(Modifier.height(20.dp))
+        }
+    }
+}
+@Composable
+private fun SectionList(sections: List<PropertySectionDto>) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        sections.forEach { section ->
+            Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(14.dp)) {
+                    if (section.title.isNotBlank()) Text(section.title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    section.rows.forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                            Text("${row.label}:", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            TextSpansView(row.valueSpans, MaterialTheme.typography.bodyMedium, 16.sp, MaterialTheme.colorScheme.onSurface, Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun StepCardView(
-    step: StepCardDto,
-    strings: UiStrings,
-    onOpenWhy: () -> Unit,
-) {
-    ElevatedCard(
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-        ),
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier.padding(16.dp),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    text = "${step.index + 1}. ${step.text}",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-
-            RewriteTransition(
-                before = step.before,
-                after = step.after,
-                beforeFontSize = 20.sp,
-                afterFontSize = 22.sp,
-                afterColor = MaterialTheme.colorScheme.onSurface,
-            )
-
-            OutlinedButton(
-                onClick = onOpenWhy,
-                shape = RoundedCornerShape(20.dp),
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-            ) {
-                Icon(
-                    imageVector = RustMathIcons.Lightbulb,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(16.dp),
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = strings.whyButton,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
+private fun BranchList(branches: List<ConditionalBranchDto>, strings: UiStrings) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        branches.forEach { branch ->
+            Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(14.dp)) {
+                    if (branch.conditionSpans.isNotEmpty()) {
+                        TextSpansView(branch.conditionSpans, MaterialTheme.typography.labelLarge, 16.sp, MaterialTheme.colorScheme.primary)
+                    }
+                    if (branch.answerSpans.isNotEmpty()) {
+                        TextSpansView(branch.answerSpans, MaterialTheme.typography.bodyLarge, 18.sp, MaterialTheme.colorScheme.onSurface)
+                    }
+                    if (branch.domain.isNotBlank()) {
+                        Text("${strings.domainLabel}: ${branch.domain}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    if (branch.confidenceLabel.isNotBlank()) {
+                        Text(branch.confidenceLabel, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    }
+                }
             }
         }
     }

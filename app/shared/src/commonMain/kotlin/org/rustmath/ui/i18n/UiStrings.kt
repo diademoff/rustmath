@@ -53,6 +53,10 @@ data class UiStrings(
     val themeLight: String,
     val themeDark: String,
     val dynamicColorLabel: String,
+    val expandAllSubstepsLabel: String,
+    val showCalculations: String,
+    val hideCalculations: String,
+    val domainRestrictionsLabel: String,
     val nodeKindLabel: (String?) -> String,
     val tabMain: String,
     val tabFunctions: String,
@@ -127,6 +131,10 @@ fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
         themeLight = "Светлая",
         themeDark = "Тёмная",
         dynamicColorLabel = "Динамические цвета Android",
+        expandAllSubstepsLabel = "Раскрывать все подшаги сразу",
+        showCalculations = "Показать вычисления",
+        hideCalculations = "Скрыть вычисления",
+        domainRestrictionsLabel = "Область определения",
         nodeKindLabel = { kind ->
             when (kind) {
                 "EQUALS" -> "Уравнение"
@@ -208,6 +216,10 @@ fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
         themeLight = "Light",
         themeDark = "Dark",
         dynamicColorLabel = "Android Dynamic Color",
+        expandAllSubstepsLabel = "Expand all substeps by default",
+        showCalculations = "Show calculations",
+        hideCalculations = "Hide calculations",
+        domainRestrictionsLabel = "Domain restrictions",
         nodeKindLabel = { kind ->
             when (kind) {
                 "EQUALS" -> "Equation"

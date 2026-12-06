@@ -7,9 +7,14 @@ import org.rustmath.editor.model.TokenKind
 import org.rustmath.model.LocaleDto
 import org.rustmath.model.SolveResponse
 import org.rustmath.model.SolverJson
+import org.rustmath.model.StepCardDto
+import org.rustmath.model.TheoryCardDto
 import org.rustmath.ui.i18n.uiStringsFor
+import org.rustmath.ui.screens.resolveTheory
+import org.rustmath.ui.screens.whyVerificationText
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -80,6 +85,44 @@ class WhyCardAndDisplayTest {
         assertEquals("Формула правила", uiStringsFor(LocaleDto.RU).whyFormula)
         assertEquals("Worked example", uiStringsFor(LocaleDto.EN).whyExample)
         assertEquals("Разобранный пример", uiStringsFor(LocaleDto.RU).whyExample)
+    }
+
+    @Test
+    fun whySheetPrefersTheoryCardLookupByWhyId() {
+        val step = StepCardDto(
+            whyId = "rule_a",
+            why = TheoryCardDto(explanation = "inline"),
+        )
+        val cards = mapOf("rule_a" to TheoryCardDto(explanation = "from map"))
+        val resolved = assertNotNull(resolveTheory(step, cards))
+        assertEquals("from map", resolved.explanation)
+    }
+
+    @Test
+    fun whySheetFallsBackToInlineTheoryWhenCardMissing() {
+        val step = StepCardDto(whyId = "missing", why = TheoryCardDto(explanation = "inline"))
+        val resolved = assertNotNull(resolveTheory(step, emptyMap()))
+        assertEquals("inline", resolved.explanation)
+    }
+
+    @Test
+    fun whyVerificationTextNeverExposesInternalRuleId() {
+        val strings = uiStringsFor(LocaleDto.EN)
+        val step = StepCardDto(
+            ruleId = "internal_secret_rule",
+            verified = true,
+            confidence = "proved",
+        )
+        val footer = whyVerificationText(step, strings)
+        assertEquals(strings.verifiedProved, footer)
+        assertFalse(footer.contains(step.ruleId))
+    }
+
+    @Test
+    fun whyVerificationTextPrefersProvidedConfidenceLabel() {
+        val strings = uiStringsFor(LocaleDto.EN)
+        val step = StepCardDto(verified = true, confidence = "numeric", confidenceLabel = "Numeric verified")
+        assertEquals("Numeric verified", whyVerificationText(step, strings))
     }
 
     @Test

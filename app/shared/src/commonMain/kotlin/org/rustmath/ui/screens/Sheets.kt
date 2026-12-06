@@ -26,14 +26,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.rustmath.editor.io.TextToAstParser
 import org.rustmath.model.LocaleDto
-import org.rustmath.model.StepCardDto
 import org.rustmath.state.BuiltinExamples
 import org.rustmath.state.ExampleItem
 import org.rustmath.state.HistoryEntry
@@ -231,6 +227,18 @@ fun SettingsSheet(
                 )
             }
 
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(text = strings.expandAllSubstepsLabel, style = MaterialTheme.typography.bodyLarge)
+                Switch(
+                    checked = controller.expandAllSubstepsByDefault,
+                    onCheckedChange = { controller.updateExpandAllSubstepsByDefault(it) },
+                )
+            }
+
             Text(
                 text = "RustMath native engine v${controller.bridgeVersion}",
                 style = MaterialTheme.typography.labelMedium,
@@ -242,112 +250,3 @@ fun SettingsSheet(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun WhySheet(
-    step: StepCardDto,
-    strings: UiStrings,
-    onDismiss: () -> Unit,
-) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 8.dp),
-        ) {
-            Text(text = strings.whyTitle, style = MaterialTheme.typography.titleLarge)
-            val theory = step.why
-            if (theory != null) {
-                Text(
-                    text = theory.explanation,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = "${strings.whyFormula}: ${theory.formula}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    text = strings.whyExample,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                RewriteTransition(
-                    before = theory.exampleBefore,
-                    after = theory.exampleAfter,
-                    beforeFontSize = 20.sp,
-                    afterFontSize = 20.sp,
-                    afterColor = MaterialTheme.colorScheme.primary,
-                )
-            } else {
-                Text(
-                    text = step.text,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                RewriteTransition(
-                    before = step.before,
-                    after = step.after,
-                    beforeFontSize = 20.sp,
-                    afterFontSize = 20.sp,
-                    afterColor = MaterialTheme.colorScheme.primary,
-                )
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    text = "${strings.ruleLabel}: ${step.ruleId}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (step.verified) {
-                    Text(
-                        text = if (step.confidence == "numeric") strings.verifiedNumeric else strings.verifiedProved,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
-            Spacer(Modifier.height(24.dp))
-        }
-    }
-}
-
-@Composable
-internal fun RewriteTransition(
-    before: String,
-    after: String,
-    beforeFontSize: TextUnit,
-    afterFontSize: TextUnit,
-    afterColor: Color,
-) {
-    val beforeAst = remember(before) { TextToAstParser.parseForDisplay(before) }
-    val afterAst = remember(after) { TextToAstParser.parseForDisplay(after) }
-    Box(modifier = Modifier.horizontalScroll(rememberScrollState())) {
-        MathFormulaView(
-            root = beforeAst,
-            baseFontSize = beforeFontSize,
-            textColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Text(
-            text = "↓",
-            fontSize = beforeFontSize,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.Bold,
-        )
-        Box(modifier = Modifier.horizontalScroll(rememberScrollState())) {
-            MathFormulaView(root = afterAst, baseFontSize = afterFontSize, textColor = afterColor)
-        }
-    }
-}
