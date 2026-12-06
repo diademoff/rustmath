@@ -3,7 +3,6 @@ package org.rustmath.ui.math
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -35,6 +34,7 @@ import org.rustmath.editor.engine.NodeTarget
 import org.rustmath.editor.model.LimitDirection
 import org.rustmath.editor.model.MathNode
 import org.rustmath.editor.model.SlotPath
+import org.rustmath.model.StackDelimDto
 
 private fun TextUnit.mathLineHeight(): TextUnit = (value * 1.2f).sp
 
@@ -222,22 +222,7 @@ internal fun SystemNodeView(
             .padding(horizontal = 3.dp)
             .reportBounds("sys:$nodeTag", ctx.onInspectBounds),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .drawBehind {
-                    val w = 12.dp.toPx()
-                    val h = size.height
-                    val mid = h / 2f
-                    val path = Path().apply {
-                        moveTo(w, 2f)
-                        cubicTo(w * 0.3f, 2f, w * 0.55f, mid - 6f, 2f, mid)
-                        cubicTo(w * 0.55f, mid + 6f, w * 0.3f, h - 2f, w, h - 2f)
-                    }
-                    drawPath(path, ctx.textColor, style = Stroke(1.8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-                }
-                .padding(start = 15.dp, top = 2.dp, bottom = 2.dp),
-        ) {
+        SystemDelimitedStack(delim = StackDelimDto.BRACE, strokeColor = ctx.textColor) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 node.rows.forEachIndexed { rIdx, eqRow ->
                     MathRowView(eqRow, parentPath.child(nodeIndex, rIdx), nextDepth, ctx, scriptLevel = scriptLevel)

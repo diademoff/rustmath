@@ -30,8 +30,8 @@ object MathNotation {
             "asec" -> if (ru) FuncHeadDisplay("arcsec") else FuncHeadDisplay("sec", superscript = "−1")
             "acsc" -> if (ru) FuncHeadDisplay("arccsc") else FuncHeadDisplay("csc", superscript = "−1")
             "log10" -> if (ru) FuncHeadDisplay("lg") else FuncHeadDisplay("log", subscript = "10")
-            "real" -> FuncHeadDisplay("Re")
-            "imag" -> FuncHeadDisplay("Im")
+            "re", "real" -> FuncHeadDisplay("Re")
+            "im", "imag" -> FuncHeadDisplay("Im")
             else -> FuncHeadDisplay(name)
         }
     }

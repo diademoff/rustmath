@@ -16,16 +16,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -39,6 +32,7 @@ import org.rustmath.editor.model.BinomKind
 import org.rustmath.editor.model.MathNode
 import org.rustmath.editor.model.SlotPath
 import org.rustmath.model.LocaleDto
+import org.rustmath.model.MatrixDelimDto
 
 /**
  * Renders combinatorial `Binom` (`0 = n`, `1 = k`):
@@ -134,9 +128,11 @@ internal fun MatrixNodeView(
             .reportBounds("mat:$nodeTag", ctx.onInspectBounds),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            MatrixBracketGrid(
+            MatrixDelimitedGrid(
                 rowCount = node.rowCount,
                 colCount = node.colCount,
+                delim = MatrixDelimDto.BRACKET,
+                augmentedCol = null,
                 strokeColor = ctx.textColor,
             ) {
                 for (r in 0 until node.rowCount) {
@@ -172,77 +168,6 @@ internal fun MatrixNodeView(
             )
         }
     }
-}
-
-@Composable
-private fun MatrixBracketGrid(
-    rowCount: Int,
-    colCount: Int,
-    strokeColor: Color,
-    content: @Composable () -> Unit,
-) {
-    val policy = remember(rowCount, colCount) {
-        MeasurePolicy { measurables, constraints ->
-            val loose = constraints.copy(minWidth = 0, minHeight = 0)
-            val cells = measurables.map { it.measure(loose) }
-            val colGap = 10.dp.roundToPx()
-            val rowGap = 6.dp.roundToPx()
-            val bracketPadX = 9.dp.roundToPx()
-            val padY = 4.dp.roundToPx()
-
-            val colWidths = IntArray(colCount)
-            val rowHeights = IntArray(rowCount)
-            for (r in 0 until rowCount) {
-                for (c in 0 until colCount) {
-                    val p = cells.getOrNull(r * colCount + c) ?: continue
-                    colWidths[c] = maxOf(colWidths[c], p.width)
-                    rowHeights[r] = maxOf(rowHeights[r], p.height)
-                }
-            }
-
-            val gridW = colWidths.sum() + (colCount - 1).coerceAtLeast(0) * colGap
-            val gridH = rowHeights.sum() + (rowCount - 1).coerceAtLeast(0) * rowGap
-            val totalW = gridW + bracketPadX * 2
-            val totalH = gridH + padY * 2
-
-            layout(totalW, totalH, alignmentLines = mapOf(MathAxis to totalH / 2)) {
-                var y = padY
-                for (r in 0 until rowCount) {
-                    var x = bracketPadX
-                    for (c in 0 until colCount) {
-                        val p = cells.getOrNull(r * colCount + c)
-                        if (p != null) {
-                            val cellX = x + (colWidths[c] - p.width) / 2
-                            val cellY = y + (rowHeights[r] - p.height) / 2
-                            p.placeRelative(cellX, cellY)
-                        }
-                        x += colWidths[c] + colGap
-                    }
-                    y += rowHeights[r] + rowGap
-                }
-            }
-        }
-    }
-
-    Layout(
-        content = content,
-        measurePolicy = policy,
-        modifier = Modifier.drawBehind {
-            val stroke = 1.7.dp.toPx()
-            val hook = 5.dp.toPx()
-            val inset = 2.dp.toPx()
-            val w = size.width
-            val h = size.height
-            // Left square bracket `[`
-            drawLine(strokeColor, Offset(inset, inset), Offset(inset, h - inset), stroke, StrokeCap.Round)
-            drawLine(strokeColor, Offset(inset, inset), Offset(inset + hook, inset), stroke, StrokeCap.Round)
-            drawLine(strokeColor, Offset(inset, h - inset), Offset(inset + hook, h - inset), stroke, StrokeCap.Round)
-            // Right square bracket `]`
-            drawLine(strokeColor, Offset(w - inset, inset), Offset(w - inset, h - inset), stroke, StrokeCap.Round)
-            drawLine(strokeColor, Offset(w - inset - hook, inset), Offset(w - inset, inset), stroke, StrokeCap.Round)
-            drawLine(strokeColor, Offset(w - inset - hook, h - inset), Offset(w - inset, h - inset), stroke, StrokeCap.Round)
-        },
-    )
 }
 
 /**
