@@ -9,7 +9,7 @@ use crate::encode;
 use crate::{CaseDisagreement, OracleError, OracleSummary};
 
 /// One curated corpus entry.
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, serde::Serialize)]
 pub struct CorpusCase {
     /// Stable case identifier.
     pub id: String,

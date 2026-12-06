@@ -1,13 +1,14 @@
 SHELL := /usr/bin/bash
 
 .DEFAULT_GOAL := help
-.PHONY: help fmt lint modularity test oracle bench deny ci kani seedgen seedgen-audit clean
+.PHONY: help fmt lint modularity test matrix-check oracle bench deny ci kani seedgen seedgen-audit clean
 
 help:
 	@echo "make fmt        - check Rust formatting"
 	@echo "make lint       - run cargo clippy with -D warnings"
 	@echo "make modularity - enforce file LOC caps and crate boundaries"
 	@echo "make test       - run workspace Rust tests (excluding Python math-oracle)"
+	@echo "make matrix-check - verify the generated topic coverage document"
 	@echo "make oracle     - run offline SymPy 1.14.0 differential tests (dev-only)"
 	@echo "make bench      - execute latency benchmarks and peak RSS check"
 	@echo "make deny       - check dependency licenses against deny.toml"
@@ -41,6 +42,9 @@ test:
 		echo "[skip] Cargo.toml not yet initialized"; \
 	fi
 
+matrix-check:
+	@cargo run -q -p seedgen -- --matrix --check-docs
+
 oracle:
 	@if [ -d crates/math-oracle ]; then \
 		cargo test -p math-oracle -- --nocapture; \
@@ -67,7 +71,7 @@ deny:
 		echo "[skip] deny.toml or cargo-deny not yet available"; \
 	fi
 
-ci: fmt lint modularity test
+ci: fmt lint modularity test matrix-check
 	@echo "Local CI passed."
 
 kani:

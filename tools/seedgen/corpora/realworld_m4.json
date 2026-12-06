@@ -1,0 +1,97 @@
+{
+  "cases": [
+    {
+      "id": "rw_m4_xfail_factorial_detail",
+      "subtopic_id": "m4.comb.factorial",
+      "target_stage": "v1.7.0",
+      "status": "xfail",
+      "input": "{factorial({5})}",
+      "description": "Factorial calculation witness",
+      "oracle_check": false,
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 30,
+        "required_details": [
+          "calculations"
+        ]
+      }
+    },
+    {
+      "id": "rw_m4_xfail_choose_obligation",
+      "subtopic_id": "m4.comb.choose_perm",
+      "target_stage": "v1.7.0",
+      "status": "xfail",
+      "input": "{choose({6},{2})}",
+      "description": "Binomial coefficient sum witness",
+      "oracle_check": false,
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 30,
+        "required_obligations": [
+          "sum_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m4_xfail_permutation_detail",
+      "subtopic_id": "m4.comb.choose_perm",
+      "target_stage": "v1.7.0",
+      "status": "xfail",
+      "input": "{permutation({5},{2})}",
+      "description": "Permutation expression-chain witness",
+      "oracle_check": false,
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 30,
+        "required_details": [
+          "calculations:expr_chain"
+        ]
+      }
+    },
+    {
+      "id": "rw_m4_xfail_ode_detail",
+      "subtopic_id": "m4.ode.second_homog",
+      "target_stage": "v1.7.0",
+      "status": "xfail",
+      "input": "{y''+y=0}",
+      "description": "ODE characteristic-polynomial witness",
+      "oracle_check": false,
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:ode_char_poly"
+        ]
+      }
+    },
+    {
+      "id": "rw_m4_oos_ode_system",
+      "subtopic_id": "oos.odes.system",
+      "target_stage": "v2.1+",
+      "status": "out_of_scope",
+      "input": "{ode_system(y,z)}",
+      "description": "ODE system guard",
+      "oracle_check": false,
+      "expected_reject": "parse_error"
+    },
+    {
+      "id": "rw_m4_oos_multivar_series",
+      "subtopic_id": "oos.odes.system",
+      "target_stage": "v2.1+",
+      "status": "out_of_scope",
+      "input": "{x''+y=0, y''+x=0}",
+      "description": "Coupled ODE guard",
+      "oracle_check": false,
+      "expected_reject": "parse_error"
+    },
+    {
+      "id": "rw_m4_oos_singular_integral",
+      "subtopic_id": "oos.integrals.singular",
+      "target_stage": "v2.1+",
+      "status": "out_of_scope",
+      "input": "{frac({1},{0})}",
+      "description": "Singular integrand guard",
+      "oracle_check": false
+    }
+  ]
+}

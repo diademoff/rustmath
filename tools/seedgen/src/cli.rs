@@ -3,42 +3,9 @@
 use math_steps::Locale;
 use seedgen::{MAX_BATCH_SIZE, Tag, Tier, Topic};
 
-use crate::cli_types::default_help;
 pub use crate::cli_types::{CliConfig, Mode, print_help};
-
-#[derive(Default)]
-struct RawArgs {
-    positional: Option<u64>,
-    random: bool,
-    tier: Option<Tier>,
-    min: Option<u64>,
-    max: Option<u64>,
-    count: Option<usize>,
-    rng_seed: Option<u64>,
-    range: Option<(u64, u64)>,
-    step: u64,
-    sweep: Option<usize>,
-    topic: Option<Topic>,
-    family: Option<String>,
-    tag: Option<Tag>,
-    seed: Option<u64>,
-    scale: Option<u32>,
-    var: Option<String>,
-    list_families: bool,
-    coverage: bool,
-    samples: Option<usize>,
-    diversity: Option<usize>,
-    strict: bool,
-    export_corpus: bool,
-    locale: Option<Locale>,
-    all_methods: bool,
-    only_gen: bool,
-    summary: bool,
-    only_interesting: bool,
-    shrink: bool,
-    json: bool,
-    help: bool,
-}
+use crate::cli_types::{RawArgs, default_help};
+use crate::cli_validate::validate_flags;
 
 pub fn parse_args(args: &[String]) -> Result<CliConfig, String> {
     if args.is_empty() {
@@ -78,6 +45,9 @@ fn consume_arg(args: &[String], i: usize, raw: &mut RawArgs) -> Result<usize, St
         "--coverage" => raw.coverage = true,
         "--strict" => raw.strict = true,
         "--export-corpus" => raw.export_corpus = true,
+        "--matrix" => raw.matrix = true,
+        "--markdown" => raw.markdown = true,
+        "--check-docs" => raw.check_docs = true,
         "--all-methods" => raw.all_methods = true,
         "--only-gen" => raw.only_gen = true,
         "--summary" => raw.summary = true,
@@ -86,7 +56,7 @@ fn consume_arg(args: &[String], i: usize, raw: &mut RawArgs) -> Result<usize, St
         "--json" => raw.json = true,
         "--lang" | "--tier" | "--min" | "--max" | "--count" | "--rng-seed" | "--range"
         | "--step" | "--sweep" | "--topic" | "--family" | "--tag" | "--seed" | "--scale"
-        | "--var" | "--samples" | "--per-family" | "--diversity" => {
+        | "--var" | "--samples" | "--per-family" | "--diversity" | "--eval-corpus" | "--stage" => {
             return consume_valued_flag(args, i, arg, raw);
         }
         s if s.starts_with('-') => return Err(format!("unknown flag '{s}'")),
@@ -138,12 +108,24 @@ fn consume_valued_flag(
         "--var" => raw.var = Some(val.to_owned()),
         "--samples" | "--per-family" => raw.samples = Some(parse_bounded(val, flag, 1, 200)?),
         "--diversity" => raw.diversity = Some(parse_bounded(val, "--diversity", 1, 1_000)?),
+        "--eval-corpus" => raw.eval_corpus = Some(val.to_owned()),
+        "--stage" => raw.stage = Some(val.to_owned()),
         _ => return Err(format!("unknown flag '{flag}'")),
     }
     Ok(i + 2)
 }
 
 fn resolve_mode(raw: &RawArgs) -> Result<Mode, String> {
+    if raw.matrix {
+        return Ok(Mode::Matrix {
+            markdown: raw.markdown,
+            check_docs: raw.check_docs,
+            stage: raw.stage.clone(),
+        });
+    }
+    if let Some(path) = &raw.eval_corpus {
+        return Ok(Mode::EvalCorpus { path: path.clone() });
+    }
     if raw.list_families {
         return Ok(Mode::ListFamilies {
             tier: raw.tier,
@@ -245,35 +227,6 @@ fn resolve_focused_mode(raw: &RawArgs) -> Option<Mode> {
         seed,
         var: raw.var.clone(),
     })
-}
-
-fn validate_flags(raw: &RawArgs, mode: &Mode) -> Result<(), String> {
-    let allows_tier = matches!(
-        mode,
-        Mode::Random { .. } | Mode::ListFamilies { .. } | Mode::ExportCorpus { .. }
-    );
-    if !allows_tier && raw.tier.is_some() {
-        return Err(
-            "--tier is only valid with --random, --list-families, or --export-corpus".to_owned(),
-        );
-    }
-    if !matches!(mode, Mode::Random { .. })
-        && (raw.min.is_some() || raw.max.is_some() || raw.count.is_some() || raw.rng_seed.is_some())
-    {
-        return Err(
-            "--min, --max, --count, and --rng-seed are only valid with --random".to_owned(),
-        );
-    }
-    if raw.only_gen && raw.only_interesting {
-        return Err("--only-interesting cannot be combined with --only-gen".to_owned());
-    }
-    if raw.shrink && !matches!(mode, Mode::Single { .. } | Mode::Family { .. }) {
-        return Err("--shrink is only valid with <SEED> or --family <ID>".to_owned());
-    }
-    if raw.strict && !matches!(mode, Mode::Coverage { .. }) {
-        return Err("--strict is only valid with --coverage".to_owned());
-    }
-    Ok(())
 }
 
 fn next_val<'a>(args: &'a [String], i: usize, flag: &str) -> Result<&'a str, String> {

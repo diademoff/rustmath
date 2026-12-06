@@ -124,3 +124,28 @@ pub fn run_corpus(corpus_json: &str) -> Result<OracleSummary, OracleError> {
     let response = sympy_bridge::run(&request)?;
     compare::summarize_response(&response)
 }
+
+/// Solves and verifies an in-memory case list, then compares it with SymPy.
+///
+/// Returns an empty summary without invoking Python when `cases` is empty.
+///
+/// # Errors
+///
+/// Returns [`OracleError`] when a case cannot be parsed, solved or verified,
+/// the Python process fails, or its report is malformed.
+pub fn run_cases(cases: &[CorpusCase]) -> Result<OracleSummary, OracleError> {
+    if cases.is_empty() {
+        return Ok(OracleSummary {
+            total: 0,
+            agreed: 0,
+            disagreements: Vec::new(),
+            sympy_version: String::new(),
+        });
+    }
+    let corpus = Corpus {
+        cases: cases.to_vec(),
+    };
+    let request = compare::build_request(&corpus)?;
+    let response = sympy_bridge::run(&request)?;
+    compare::summarize_response(&response)
+}

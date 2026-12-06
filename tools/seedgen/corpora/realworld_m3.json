@@ -1,0 +1,107 @@
+{
+  "cases": [
+    {
+      "id": "rw_m3_xfail_deriv_detail",
+      "subtopic_id": "m3.deriv.poly",
+      "target_stage": "v1.6.0",
+      "status": "xfail",
+      "input": "{derivation_diff({x},{x^3+2*x})}",
+      "description": "Derivative detail witness",
+      "oracle_check": false,
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 30,
+        "required_details": [
+          "calculations:deriv"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_xfail_integral_obligation",
+      "subtopic_id": "m3.int.poly",
+      "target_stage": "v1.6.0",
+      "status": "xfail",
+      "input": "{integral({x^2},{x})}",
+      "description": "Integral forward obligation witness",
+      "oracle_check": false,
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step:forward"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_xfail_limit_detail",
+      "subtopic_id": "m3.deriv.chain",
+      "target_stage": "v1.6.0",
+      "status": "xfail",
+      "input": "{derivation_diff({x},{sin({x})})}",
+      "description": "Limit detail witness",
+      "oracle_check": false,
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 30,
+        "required_details": [
+          "calculations:limit"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_xfail_area_detail",
+      "subtopic_id": "m3.area.poly",
+      "target_stage": "v1.6.0",
+      "status": "xfail",
+      "input": "{integral_def({0},{2},{x},{x})}",
+      "description": "Definite integral split witness",
+      "oracle_check": false,
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 30,
+        "required_details": [
+          "calculations:integral_split"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_oos_pde",
+      "subtopic_id": "oos.pde.first_order",
+      "target_stage": "v2.1+",
+      "status": "out_of_scope",
+      "input": "{diff(u(x,t),x)+diff(u(x,t),t)=0}",
+      "description": "PDE guard",
+      "oracle_check": false,
+      "expected_reject": "parse_error"
+    },
+    {
+      "id": "rw_m3_oos_triple_integral",
+      "subtopic_id": "oos.integrals.triple",
+      "target_stage": "v2.1+",
+      "status": "out_of_scope",
+      "input": "{int(int(int(1,x,0,1),y,0,1),z,0,1)}",
+      "description": "Triple integral guard",
+      "oracle_check": false,
+      "expected_reject": "parse_error"
+    },
+    {
+      "id": "rw_m3_oos_laplace",
+      "subtopic_id": "oos.odes.laplace",
+      "target_stage": "v2.1+",
+      "status": "out_of_scope",
+      "input": "{laplace(y,t,s)}",
+      "description": "Laplace transform guard",
+      "oracle_check": false,
+      "expected_reject": "parse_error"
+    },
+    {
+      "id": "rw_m3_oos_indeterminate",
+      "subtopic_id": "oos.algebra.indeterminate",
+      "target_stage": "v2.1+",
+      "status": "out_of_scope",
+      "input": "{0^0}",
+      "description": "Indeterminate power guard",
+      "oracle_check": false
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "cases": [
+    {
+      "id": "rw_m1_smoke_linear",
+      "subtopic_id": "m1.linear.two_step",
+      "target_stage": "v1.3.0",
+      "status": "active",
+      "input": "{2*x=6}",
+      "description": "Two-step linear smoke case",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 20
+      }
+    },
+    {
+      "id": "rw_m1_smoke_linear_one",
+      "subtopic_id": "m1.linear.one_step",
+      "target_stage": "v1.3.0",
+      "status": "active",
+      "input": "{x=5}",
+      "description": "One-step linear smoke case",
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 20
+      }
+    },
+    {
+      "id": "rw_m1_smoke_no_solution",
+      "subtopic_id": "m1.linear.one_step",
+      "target_stage": "v1.3.0",
+      "status": "active",
+      "input": "{0=5}",
+      "description": "No-solution linear smoke case",
+      "oracle_check": false,
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 20
+      }
+    },
+    {
+      "id": "rw_m1_smoke_identity",
+      "subtopic_id": "m1.linear.one_step",
+      "target_stage": "v1.3.0",
+      "status": "active",
+      "input": "{0=0}",
+      "description": "Identity linear smoke case",
+      "oracle_check": false,
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 20
+      }
+    },
+    {
+      "id": "rw_m1_xfail_quad_complex",
+      "subtopic_id": "m1.quad.no_real",
+      "target_stage": "v1.4.0",
+      "status": "xfail",
+      "input": "{x^2+1=0}",
+      "description": "Complex roots need detail witnesses",
+      "oracle_check": false,
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 20,
+        "required_details": [
+          "calculations"
+        ]
+      }
+    },
+    {
+      "id": "rw_m1_xfail_quad_four_methods",
+      "subtopic_id": "m1.quad.multi_method",
+      "target_stage": "v1.4.0",
+      "status": "xfail",
+      "input": "{x^2-5*x+6=0}",
+      "description": "Four-method quadratic witnesses",
+      "oracle_check": false,
+      "required_alternatives": [
+        "quadratic_formula",
+        "quadratic_factoring",
+        "higher_poly_rational_roots",
+        "system_cramer"
+      ]
+    },
+    {
+      "id": "rw_m1_xfail_fraction_reduce",
+      "subtopic_id": "m1.arith.fractions",
+      "target_stage": "v1.4.0",
+      "status": "xfail",
+      "input": "{frac({-6},{8})}",
+      "description": "Fraction reduction needs a quotient split",
+      "oracle_check": false,
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 20,
+        "required_details": [
+          "calculations:quotient_split"
+        ]
+      }
+    },
+    {
+      "id": "rw_m1_xfail_linear_both_sides",
+      "subtopic_id": "m1.linear.both_sides",
+      "target_stage": "v1.4.0",
+      "status": "xfail",
+      "input": "{2*(x-3)+4=3*x-1}",
+      "description": "Both-sides linear equation needs derivative witness",
+      "oracle_check": false,
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 20,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    }
+  ]
+}

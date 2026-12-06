@@ -4,18 +4,16 @@
 
 mod cli;
 mod cli_types;
+mod cli_validate;
+mod dispatch;
 
 use std::env;
 use std::process::ExitCode;
 
 use cli::{CliConfig, Mode, parse_args, print_help};
-use seedgen::coverage::{format_coverage, run_coverage};
-use seedgen::export::export_stratified_corpus;
 use seedgen::inspect::{InspectionReport, inspect_case};
-use seedgen::registry::{all_families, families_with_tag};
-use seedgen::render_out::{
-    format_card, format_family_list, format_only_gen, format_summary_row, summary_header,
-};
+use seedgen::registry::families_with_tag;
+use seedgen::render_out::{format_card, format_only_gen, format_summary_row, summary_header};
 use seedgen::rng::{Rng, sample_log_uniform, system_entropy};
 use seedgen::{
     BuiltCase, GeneratedProblem, generate_case, generate_for_family, generate_for_topic_case,
@@ -38,18 +36,26 @@ fn main() -> ExitCode {
             print_help();
             ExitCode::SUCCESS
         }
-        Mode::ListFamilies { tier, topic, tag } => run_list_families(*tier, *topic, *tag, cfg.json),
+        Mode::ListFamilies { tier, topic, tag } => {
+            dispatch::run_list_families(*tier, *topic, *tag, cfg.json)
+        }
         Mode::Coverage {
             samples,
             diversity,
             strict,
-        } => run_coverage_cmd(*samples, *diversity, *strict, cfg.json),
+        } => dispatch::run_coverage_cmd(*samples, *diversity, *strict, cfg.json),
         Mode::ExportCorpus {
             samples,
             tier,
             topic,
             family,
-        } => run_export(*samples, *tier, *topic, family.as_deref()),
+        } => dispatch::run_export(*samples, *tier, *topic, family.as_deref()),
+        Mode::EvalCorpus { path } => dispatch::run_eval_corpus(path, cfg.json),
+        Mode::Matrix {
+            markdown,
+            check_docs,
+            stage,
+        } => dispatch::run_matrix(*markdown, *check_docs, stage.clone()),
         _ => run_generation_cmd(&cfg),
     }
 }
@@ -73,64 +79,6 @@ fn run_generation_cmd(cfg: &CliConfig) -> ExitCode {
         return emit_json_reports(cases, cfg);
     }
     stream_text_reports(cases, cfg)
-}
-
-fn run_list_families(
-    tier: Option<seedgen::Tier>,
-    topic: Option<seedgen::Topic>,
-    tag: Option<seedgen::Tag>,
-    json: bool,
-) -> ExitCode {
-    let list: Vec<_> = all_families()
-        .iter()
-        .copied()
-        .filter(|f| {
-            tier.is_none_or(|t| f.tier == t)
-                && topic.is_none_or(|t| f.topic == t)
-                && tag.is_none_or(|g| f.tags.contains(&g))
-        })
-        .collect();
-    if json {
-        let rows: Vec<_> = list
-            .iter()
-            .map(|f| {
-                serde_json::json!({
-                    "id": f.id,
-                    "tier": f.tier.code(),
-                    "topic": f.topic.slug(),
-                    "difficulty_weight": f.difficulty_weight,
-                    "allowed_vars": f.allowed_vars,
-                    "tags": f.tags.iter().map(|t| t.as_str()).collect::<Vec<_>>(),
-                })
-            })
-            .collect();
-        return print_json_result(serde_json::to_string_pretty(&rows), false);
-    }
-    print!("{}", format_family_list(&list));
-    ExitCode::SUCCESS
-}
-
-fn run_coverage_cmd(samples: usize, diversity: usize, strict: bool, json: bool) -> ExitCode {
-    let report = run_coverage(samples, diversity, strict);
-    if json {
-        return print_json_result(serde_json::to_string_pretty(&report), !report.passed);
-    }
-    print!("{}", format_coverage(&report));
-    if report.passed {
-        ExitCode::SUCCESS
-    } else {
-        ExitCode::from(1)
-    }
-}
-
-fn run_export(
-    samples: usize,
-    tier: Option<seedgen::Tier>,
-    topic: Option<seedgen::Topic>,
-    family: Option<&str>,
-) -> ExitCode {
-    let corpus = export_stratified_corpus(samples, tier, topic, family);
-    print_json_result(serde_json::to_string_pretty(&corpus), false)
 }
 
 fn run_shrink(cases: &[CasePair], cfg: &CliConfig) -> ExitCode {

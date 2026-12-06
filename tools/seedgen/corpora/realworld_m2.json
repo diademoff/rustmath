@@ -1,0 +1,94 @@
+{
+  "cases": [
+    {
+      "id": "rw_m2_xfail_higher_poly",
+      "subtopic_id": "m2.eq.higher_poly",
+      "target_stage": "v1.5.0",
+      "status": "xfail",
+      "input": "{x^3-6*x^2+11*x-6=0}",
+      "description": "Polynomial factoring detail witness",
+      "oracle_check": false,
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 30,
+        "required_details": [
+          "calculations:factor_split"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_xfail_rational_simplify",
+      "subtopic_id": "m2.expr.rational_simplify",
+      "target_stage": "v1.5.0",
+      "status": "xfail",
+      "input": "{frac({x^2-1},{x-1})}",
+      "description": "Rational simplification obligation witness",
+      "oracle_check": false,
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_xfail_system_details",
+      "subtopic_id": "m2.sys.2x2_unique",
+      "target_stage": "v1.5.0",
+      "status": "xfail",
+      "input": "system({=({x+y},{3})},{=({x-y},{1})})",
+      "description": "Linear system coefficient witness",
+      "oracle_check": false,
+      "system_vars": [
+        "x",
+        "y"
+      ],
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 30,
+        "required_details": [
+          "calculations:poly_coeff"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_xfail_exp_log",
+      "subtopic_id": "m2.eq.exp_log",
+      "target_stage": "v1.5.0",
+      "status": "xfail",
+      "input": "{2^x=8}",
+      "description": "Exponential equation obligation witness",
+      "oracle_check": false,
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:algebraic"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_oos_nonlinear_system",
+      "subtopic_id": "oos.systems.nonlinear",
+      "target_stage": "v2.1+",
+      "status": "out_of_scope",
+      "input": "system({=({x^2+y^2},{1})},{=({x*y},{0})})",
+      "description": "Nonlinear system guard",
+      "oracle_check": false,
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "rw_m2_oos_multivar_relation",
+      "subtopic_id": "oos.algebra.multivar",
+      "target_stage": "v2.1+",
+      "status": "out_of_scope",
+      "input": "{x^2+y^2+z^2=1}",
+      "description": "Multivariable relation guard",
+      "oracle_check": false
+    }
+  ]
+}

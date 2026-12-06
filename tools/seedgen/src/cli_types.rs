@@ -54,6 +54,14 @@ pub enum Mode {
         topic: Option<Topic>,
         family: Option<String>,
     },
+    EvalCorpus {
+        path: String,
+    },
+    Matrix {
+        markdown: bool,
+        check_docs: bool,
+        stage: Option<String>,
+    },
     Help,
 }
 
@@ -67,6 +75,45 @@ pub struct CliConfig {
     pub only_interesting: bool,
     pub shrink: bool,
     pub json: bool,
+}
+
+#[derive(Default)]
+pub(crate) struct RawArgs {
+    pub(crate) positional: Option<u64>,
+    pub(crate) random: bool,
+    pub(crate) tier: Option<Tier>,
+    pub(crate) min: Option<u64>,
+    pub(crate) max: Option<u64>,
+    pub(crate) count: Option<usize>,
+    pub(crate) rng_seed: Option<u64>,
+    pub(crate) range: Option<(u64, u64)>,
+    pub(crate) step: u64,
+    pub(crate) sweep: Option<usize>,
+    pub(crate) topic: Option<Topic>,
+    pub(crate) family: Option<String>,
+    pub(crate) tag: Option<Tag>,
+    pub(crate) seed: Option<u64>,
+    pub(crate) scale: Option<u32>,
+    pub(crate) var: Option<String>,
+    pub(crate) list_families: bool,
+    pub(crate) coverage: bool,
+    pub(crate) samples: Option<usize>,
+    pub(crate) diversity: Option<usize>,
+    pub(crate) strict: bool,
+    pub(crate) export_corpus: bool,
+    pub(crate) eval_corpus: Option<String>,
+    pub(crate) matrix: bool,
+    pub(crate) markdown: bool,
+    pub(crate) check_docs: bool,
+    pub(crate) stage: Option<String>,
+    pub(crate) locale: Option<Locale>,
+    pub(crate) all_methods: bool,
+    pub(crate) only_gen: bool,
+    pub(crate) summary: bool,
+    pub(crate) only_interesting: bool,
+    pub(crate) shrink: bool,
+    pub(crate) json: bool,
+    pub(crate) help: bool,
 }
 
 pub fn default_help() -> CliConfig {
@@ -95,7 +142,9 @@ USAGE:\n\
   seedgen --sweep N [OPTIONS]                        (N in 1..={MAX_BATCH_SIZE})\n\
   seedgen --list-families [--tier T] [--topic P] [--tag G] [--json]\n\
   seedgen --coverage [--samples K | --per-family K] [--diversity N] [--strict] [--json]\n\
-  seedgen --export-corpus [--samples K] [--tier T] [--topic P] [--family ID]\n\n\
+  seedgen --export-corpus [--samples K] [--tier T] [--topic P] [--family ID]\n\
+  seedgen --eval-corpus <PATH> [--json]\n\
+  seedgen --matrix [--markdown] [--check-docs] [--stage vX.Y.Z]\n\n\
 OPTIONS:\n\
   --lang ru|en         Step language (default: ru)\n\
   --all-methods        Render every verified alternative method\n\

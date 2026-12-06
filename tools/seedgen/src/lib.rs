@@ -8,6 +8,9 @@
 
 pub mod coverage;
 pub mod coverage_dto;
+pub mod eval_corpus;
+pub mod eval_rubric;
+pub mod eval_schema;
 pub mod export;
 pub mod families;
 pub mod fmt_expr;
@@ -24,6 +27,7 @@ mod oracle_truth;
 pub mod registry;
 pub mod render_out;
 pub mod rng;
+pub mod topic_matrix;
 pub mod truth;
 pub mod types;
 mod types_opts;

@@ -1,0 +1,1111 @@
+{
+  "stages": [
+    {
+      "stage": "v1.4.0",
+      "milestone": "M1"
+    },
+    {
+      "stage": "v1.5.0",
+      "milestone": "M2"
+    },
+    {
+      "stage": "v1.6.0",
+      "milestone": "M3"
+    },
+    {
+      "stage": "v1.7.0",
+      "milestone": "M4"
+    },
+    {
+      "stage": "v2.1+",
+      "milestone": "OOS"
+    }
+  ],
+  "subtopics": [
+    {
+      "id": "m1.arith.integers",
+      "stage": "v1.4.0",
+      "milestone": "M1",
+      "domain": "arithmetic",
+      "title": "Exact integer arithmetic",
+      "seedgen_families": [
+        "m1_arith_basic"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m1.arith.multi_term",
+      "stage": "v1.4.0",
+      "milestone": "M1",
+      "domain": "arithmetic",
+      "title": "Multi-term integer arithmetic",
+      "seedgen_families": [
+        "m1_arith_multi_term"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m1.arith.decimals",
+      "stage": "v1.4.0",
+      "milestone": "M1",
+      "domain": "arithmetic",
+      "title": "Decimal arithmetic",
+      "seedgen_families": [
+        "m1_arith_decimal"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m1.arith.fractions",
+      "stage": "v1.4.0",
+      "milestone": "M1",
+      "domain": "arithmetic",
+      "title": "Fraction reduction",
+      "seedgen_families": [
+        "m1_arith_frac"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m1.arith.mixed_division",
+      "stage": "v1.4.0",
+      "milestone": "M1",
+      "domain": "arithmetic",
+      "title": "Mixed exact division",
+      "seedgen_families": [
+        "m1_arith_mixed_div"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m1.arith.powers_roots",
+      "stage": "v1.4.0",
+      "milestone": "M1",
+      "domain": "arithmetic",
+      "title": "Integer powers and roots",
+      "seedgen_families": [
+        "m1_arith_power_root"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m1.linear.one_step",
+      "stage": "v1.4.0",
+      "milestone": "M1",
+      "domain": "linear",
+      "title": "One-step linear equations",
+      "seedgen_families": [
+        "m1_linear_one_step"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m1.linear.two_step",
+      "stage": "v1.4.0",
+      "milestone": "M1",
+      "domain": "linear",
+      "title": "Two-step linear equations",
+      "seedgen_families": [
+        "m1_linear_two_step"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m1.linear.both_sides",
+      "stage": "v1.4.0",
+      "milestone": "M1",
+      "domain": "linear",
+      "title": "Linear equations with both sides",
+      "seedgen_families": [
+        "m1_linear_both_sides"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m1.linear.distributive",
+      "stage": "v1.4.0",
+      "milestone": "M1",
+      "domain": "linear",
+      "title": "Distributive linear equations",
+      "seedgen_families": [
+        "m1_linear_distributive"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m1.linear.fractional",
+      "stage": "v1.4.0",
+      "milestone": "M1",
+      "domain": "linear",
+      "title": "Fractional linear equations",
+      "seedgen_families": [
+        "m1_linear_frac_edge"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m1.quad.monic",
+      "stage": "v1.4.0",
+      "milestone": "M1",
+      "domain": "quadratic",
+      "title": "Monic quadratic equations",
+      "seedgen_families": [
+        "m1_quad_monic"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m1.quad.unnormalized",
+      "stage": "v1.4.0",
+      "milestone": "M1",
+      "domain": "quadratic",
+      "title": "Unnormalized quadratic equations",
+      "seedgen_families": [
+        "m1_quad_unnormalized"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m1.quad.rational",
+      "stage": "v1.4.0",
+      "milestone": "M1",
+      "domain": "quadratic",
+      "title": "Rational quadratic roots",
+      "seedgen_families": [
+        "m1_quad_rational"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m1.quad.irrational",
+      "stage": "v1.4.0",
+      "milestone": "M1",
+      "domain": "quadratic",
+      "title": "Irrational quadratic roots",
+      "seedgen_families": [
+        "m1_quad_irrational"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m1.quad.double_root",
+      "stage": "v1.4.0",
+      "milestone": "M1",
+      "domain": "quadratic",
+      "title": "Double-root quadratic equations",
+      "seedgen_families": [
+        "m1_quad_double_root"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m1.quad.no_real",
+      "stage": "v1.4.0",
+      "milestone": "M1",
+      "domain": "quadratic",
+      "title": "Quadratic equations without real roots",
+      "seedgen_families": [
+        "m1_quad_no_real"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m1.quad.multi_method",
+      "stage": "v1.4.0",
+      "milestone": "M1",
+      "domain": "quadratic",
+      "title": "Quadratic equations with multiple methods",
+      "seedgen_families": [
+        "m1_quad_monic",
+        "m1_quad_unnormalized"
+      ],
+      "multi_method": true
+    },
+    {
+      "id": "m2.eq.abs",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "equations",
+      "title": "Absolute-value equations",
+      "seedgen_families": [
+        "m2_eq_abs"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m2.eq.exp_ext",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "equations",
+      "title": "Exponential equations",
+      "seedgen_families": [
+        "m2_eq_exp_ext"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m2.eq.exp_log",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "equations",
+      "title": "Exponential-logarithmic equations",
+      "seedgen_families": [
+        "m2_eq_exp_log"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m2.eq.higher_poly",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "equations",
+      "title": "Higher-degree polynomial equations",
+      "seedgen_families": [
+        "m2_eq_higher_poly"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m2.eq.log_ext",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "equations",
+      "title": "Logarithmic equations",
+      "seedgen_families": [
+        "m2_eq_log_ext"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m2.eq.radical",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "equations",
+      "title": "Radical equations",
+      "seedgen_families": [
+        "m2_eq_radical"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m2.eq.rational",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "equations",
+      "title": "Rational equations",
+      "seedgen_families": [
+        "m2_eq_rational"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m2.eq.two_frac",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "equations",
+      "title": "Two-fraction equations",
+      "seedgen_families": [
+        "m2_eq_two_frac"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m2.expr.poly_expand",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "expressions",
+      "title": "Polynomial expansion",
+      "seedgen_families": [
+        "m2_poly_expand"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m2.expr.poly_factor",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "expressions",
+      "title": "Polynomial factoring",
+      "seedgen_families": [
+        "m2_poly_factor"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m2.expr.powers_logs",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "expressions",
+      "title": "Powers and logarithms",
+      "seedgen_families": [
+        "m2_powers_logs"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m2.expr.rational_combine",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "expressions",
+      "title": "Rational expression combination",
+      "seedgen_families": [
+        "m2_rational_combine"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m2.expr.rational_simplify",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "expressions",
+      "title": "Rational expression simplification",
+      "seedgen_families": [
+        "m2_rational_simplify"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m2.ineq.linear",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "inequalities",
+      "title": "Linear inequalities",
+      "seedgen_families": [
+        "m2_ineq_linear"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m2.ineq.poly",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "inequalities",
+      "title": "Polynomial inequalities",
+      "seedgen_families": [
+        "m2_ineq_poly"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m2.ineq.poly_signed",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "inequalities",
+      "title": "Signed polynomial inequalities",
+      "seedgen_families": [
+        "m2_ineq_poly_signed"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m2.ineq.abs_trans",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "inequalities",
+      "title": "Absolute and transcendental inequalities",
+      "seedgen_families": [
+        "m2_ineq_abs_trans"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m2.ineq.radical_log",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "inequalities",
+      "title": "Radical and logarithmic inequalities",
+      "seedgen_families": [
+        "m2_ineq_radical_log"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m2.ineq.rational",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "inequalities",
+      "title": "Rational inequalities",
+      "seedgen_families": [
+        "m2_ineq_rational"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m2.param.linear_eq",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "parametric",
+      "title": "Parametric linear equations",
+      "seedgen_families": [
+        "m2_param_linear_eq"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m2.param.linear_ineq",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "parametric",
+      "title": "Parametric linear inequalities",
+      "seedgen_families": [
+        "m2_param_linear_ineq"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m2.param.quad_eq",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "parametric",
+      "title": "Parametric quadratic equations",
+      "seedgen_families": [
+        "m2_param_quad_eq"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m2.param.quad_ineq",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "parametric",
+      "title": "Parametric quadratic inequalities",
+      "seedgen_families": [
+        "m2_param_quad_ineq"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m2.sys.2x2_unique",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "systems",
+      "title": "Unique 2x2 linear systems",
+      "seedgen_families": [
+        "m2_sys_2x2_unique"
+      ],
+      "multi_method": true
+    },
+    {
+      "id": "m2.sys.2x2_edge",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "systems",
+      "title": "Edge-case 2x2 linear systems",
+      "seedgen_families": [
+        "m2_sys_2x2_edge"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m2.sys.3x3_unique",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "systems",
+      "title": "Unique 3x3 linear systems",
+      "seedgen_families": [
+        "m2_sys_3x3_unique"
+      ],
+      "multi_method": true
+    },
+    {
+      "id": "m2.sys.3x3_edge",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "systems",
+      "title": "Edge-case 3x3 linear systems",
+      "seedgen_families": [
+        "m2_sys_3x3_edge"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m2.sys.general",
+      "stage": "v1.5.0",
+      "milestone": "M2",
+      "domain": "systems",
+      "title": "General linear systems",
+      "seedgen_families": [
+        "m2_sys_general"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m3.trig.exact",
+      "stage": "v1.6.0",
+      "milestone": "M3",
+      "domain": "trigonometry",
+      "title": "Exact trigonometric values",
+      "seedgen_families": [
+        "m3_trig_exact"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m3.trig.inverse",
+      "stage": "v1.6.0",
+      "milestone": "M3",
+      "domain": "trigonometry",
+      "title": "Inverse trigonometric values",
+      "seedgen_families": [
+        "m3_trig_inverse"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m3.trig.hyp_sum",
+      "stage": "v1.6.0",
+      "milestone": "M3",
+      "domain": "trigonometry",
+      "title": "Hyperbolic and sum identities",
+      "seedgen_families": [
+        "m3_trig_hyp_sum"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m3.trig.deg_recip",
+      "stage": "v1.6.0",
+      "milestone": "M3",
+      "domain": "trigonometry",
+      "title": "Degree and reciprocal identities",
+      "seedgen_families": [
+        "m3_trig_deg_recip"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m3.deriv.poly",
+      "stage": "v1.6.0",
+      "milestone": "M3",
+      "domain": "derivatives",
+      "title": "Polynomial derivatives",
+      "seedgen_families": [
+        "m3_deriv_poly"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m3.deriv.chain",
+      "stage": "v1.6.0",
+      "milestone": "M3",
+      "domain": "derivatives",
+      "title": "Chain-rule derivatives",
+      "seedgen_families": [
+        "m3_deriv_chain"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m3.deriv.prod_quot",
+      "stage": "v1.6.0",
+      "milestone": "M3",
+      "domain": "derivatives",
+      "title": "Product and quotient derivatives",
+      "seedgen_families": [
+        "m3_deriv_prod_quot"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m3.deriv.inv_hyp",
+      "stage": "v1.6.0",
+      "milestone": "M3",
+      "domain": "derivatives",
+      "title": "Inverse and hyperbolic derivatives",
+      "seedgen_families": [
+        "m3_deriv_inv_hyp"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m3.deriv.higher",
+      "stage": "v1.6.0",
+      "milestone": "M3",
+      "domain": "derivatives",
+      "title": "Higher-order derivatives",
+      "seedgen_families": [
+        "m3_deriv_higher"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m3.limit.direct",
+      "stage": "v1.6.0",
+      "milestone": "M3",
+      "domain": "limits",
+      "title": "Direct limits",
+      "seedgen_families": [
+        "m3_limit_direct"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m3.limit.zero_over_zero",
+      "stage": "v1.6.0",
+      "milestone": "M3",
+      "domain": "limits",
+      "title": "Zero-over-zero limits",
+      "seedgen_families": [
+        "m3_limit_zero_over_zero"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m3.limit.lhopital_taylor",
+      "stage": "v1.6.0",
+      "milestone": "M3",
+      "domain": "limits",
+      "title": "L'Hopital and Taylor limits",
+      "seedgen_families": [
+        "m3_limit_lhopital_taylor"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m3.limit.taylor_adv",
+      "stage": "v1.6.0",
+      "milestone": "M3",
+      "domain": "limits",
+      "title": "Advanced Taylor limits",
+      "seedgen_families": [
+        "m3_limit_taylor_adv"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m3.limit.inf_pole",
+      "stage": "v1.6.0",
+      "milestone": "M3",
+      "domain": "limits",
+      "title": "Infinite and pole limits",
+      "seedgen_families": [
+        "m3_limit_inf_pole"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m3.int.poly",
+      "stage": "v1.6.0",
+      "milestone": "M3",
+      "domain": "integrals",
+      "title": "Polynomial integrals",
+      "seedgen_families": [
+        "m3_int_poly"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m3.int.usub",
+      "stage": "v1.6.0",
+      "milestone": "M3",
+      "domain": "integrals",
+      "title": "Substitution integrals",
+      "seedgen_families": [
+        "m3_int_usub"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m3.int.parts",
+      "stage": "v1.6.0",
+      "milestone": "M3",
+      "domain": "integrals",
+      "title": "Integration by parts",
+      "seedgen_families": [
+        "m3_int_parts"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m3.int.partial_frac",
+      "stage": "v1.6.0",
+      "milestone": "M3",
+      "domain": "integrals",
+      "title": "Partial-fraction integrals",
+      "seedgen_families": [
+        "m3_int_partial_frac"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m3.int.definite",
+      "stage": "v1.6.0",
+      "milestone": "M3",
+      "domain": "integrals",
+      "title": "Definite integrals",
+      "seedgen_families": [
+        "m3_int_definite"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m3.int.improper",
+      "stage": "v1.6.0",
+      "milestone": "M3",
+      "domain": "integrals",
+      "title": "Improper integrals",
+      "seedgen_families": [
+        "m3_int_improper"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m3.int.double",
+      "stage": "v1.6.0",
+      "milestone": "M3",
+      "domain": "integrals",
+      "title": "Double integrals",
+      "seedgen_families": [
+        "m3_int_double"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m3.area.poly",
+      "stage": "v1.6.0",
+      "milestone": "M3",
+      "domain": "area",
+      "title": "Polynomial area under curves",
+      "seedgen_families": [
+        "m3_area_poly"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m3.area.trig",
+      "stage": "v1.6.0",
+      "milestone": "M3",
+      "domain": "area",
+      "title": "Trigonometric area under curves",
+      "seedgen_families": [
+        "m3_area_trig"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m3.area.signed_irrational",
+      "stage": "v1.6.0",
+      "milestone": "M3",
+      "domain": "area",
+      "title": "Signed irrational area",
+      "seedgen_families": [
+        "m3_area_signed_irrat"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.complex.addsub",
+      "stage": "v1.7.0",
+      "milestone": "M4",
+      "domain": "complex",
+      "title": "Complex addition and subtraction",
+      "seedgen_families": [
+        "m4_complex_addsub"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.complex.muldiv",
+      "stage": "v1.7.0",
+      "milestone": "M4",
+      "domain": "complex",
+      "title": "Complex multiplication and division",
+      "seedgen_families": [
+        "m4_complex_muldiv"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.complex.polar",
+      "stage": "v1.7.0",
+      "milestone": "M4",
+      "domain": "complex",
+      "title": "Complex polar form",
+      "seedgen_families": [
+        "m4_complex_polar"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.complex.roots_quad",
+      "stage": "v1.7.0",
+      "milestone": "M4",
+      "domain": "complex",
+      "title": "Complex quadratic roots",
+      "seedgen_families": [
+        "m4_complex_roots_quad"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.comb.factorial",
+      "stage": "v1.7.0",
+      "milestone": "M4",
+      "domain": "combinatorics",
+      "title": "Factorials",
+      "seedgen_families": [
+        "m4_comb_factorial"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.comb.choose_perm",
+      "stage": "v1.7.0",
+      "milestone": "M4",
+      "domain": "combinatorics",
+      "title": "Binomial coefficients and permutations",
+      "seedgen_families": [
+        "m4_comb_choose_perm"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.comb.binomial",
+      "stage": "v1.7.0",
+      "milestone": "M4",
+      "domain": "combinatorics",
+      "title": "Binomial expansion",
+      "seedgen_families": [
+        "m4_comb_binomial"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.matrix.addsub",
+      "stage": "v1.7.0",
+      "milestone": "M4",
+      "domain": "matrices",
+      "title": "Matrix addition and subtraction",
+      "seedgen_families": [
+        "m4_matrix_addsub"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.matrix.mul",
+      "stage": "v1.7.0",
+      "milestone": "M4",
+      "domain": "matrices",
+      "title": "Matrix multiplication",
+      "seedgen_families": [
+        "m4_matrix_mul"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.matrix.det",
+      "stage": "v1.7.0",
+      "milestone": "M4",
+      "domain": "matrices",
+      "title": "Matrix determinants",
+      "seedgen_families": [
+        "m4_matrix_det"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.matrix.inv",
+      "stage": "v1.7.0",
+      "milestone": "M4",
+      "domain": "matrices",
+      "title": "Matrix inverses",
+      "seedgen_families": [
+        "m4_matrix_inv"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.matrix.rank",
+      "stage": "v1.7.0",
+      "milestone": "M4",
+      "domain": "matrices",
+      "title": "Matrix rank",
+      "seedgen_families": [
+        "m4_matrix_rank"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.matrix.eigen",
+      "stage": "v1.7.0",
+      "milestone": "M4",
+      "domain": "matrices",
+      "title": "Matrix eigenvalues",
+      "seedgen_families": [
+        "m4_matrix_eigen"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.vector.dot",
+      "stage": "v1.7.0",
+      "milestone": "M4",
+      "domain": "vectors",
+      "title": "Vector dot products",
+      "seedgen_families": [
+        "m4_vector_dot"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.vector.cross_norm",
+      "stage": "v1.7.0",
+      "milestone": "M4",
+      "domain": "vectors",
+      "title": "Vector cross products and norms",
+      "seedgen_families": [
+        "m4_vector_cross_norm"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.series.finite",
+      "stage": "v1.7.0",
+      "milestone": "M4",
+      "domain": "series",
+      "title": "Finite series",
+      "seedgen_families": [
+        "m4_series_finite"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.series.converge",
+      "stage": "v1.7.0",
+      "milestone": "M4",
+      "domain": "series",
+      "title": "Series convergence",
+      "seedgen_families": [
+        "m4_series_converge"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.series.radius",
+      "stage": "v1.7.0",
+      "milestone": "M4",
+      "domain": "series",
+      "title": "Series radius of convergence",
+      "seedgen_families": [
+        "m4_series_radius"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.conic.central",
+      "stage": "v1.7.0",
+      "milestone": "M4",
+      "domain": "conics",
+      "title": "Central conic sections",
+      "seedgen_families": [
+        "m4_conic_central"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.conic.parhyp",
+      "stage": "v1.7.0",
+      "milestone": "M4",
+      "domain": "conics",
+      "title": "Parabolic and hyperbolic conics",
+      "seedgen_families": [
+        "m4_conic_parhyp"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.ode.first_classes",
+      "stage": "v1.7.0",
+      "milestone": "M4",
+      "domain": "odes",
+      "title": "First-order ODE classes",
+      "seedgen_families": [
+        "m4_ode_first_classes"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.ode.second_homog",
+      "stage": "v1.7.0",
+      "milestone": "M4",
+      "domain": "odes",
+      "title": "Second-order homogeneous ODEs",
+      "seedgen_families": [
+        "m4_ode_second_homog"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "oos.odes.system",
+      "stage": "v2.1+",
+      "milestone": "OOS",
+      "domain": "odes",
+      "title": "ODE systems are out of scope",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "oos.odes.laplace",
+      "stage": "v2.1+",
+      "milestone": "OOS",
+      "domain": "odes",
+      "title": "Laplace transforms are out of scope",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "oos.systems.nonlinear",
+      "stage": "v2.1+",
+      "milestone": "OOS",
+      "domain": "systems",
+      "title": "Nonlinear systems are out of scope",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "oos.pde.first_order",
+      "stage": "v2.1+",
+      "milestone": "OOS",
+      "domain": "pde",
+      "title": "Partial differential equations are out of scope",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "oos.integrals.triple",
+      "stage": "v2.1+",
+      "milestone": "OOS",
+      "domain": "integrals",
+      "title": "Triple integrals are out of scope",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "oos.algebra.multivar",
+      "stage": "v2.1+",
+      "milestone": "OOS",
+      "domain": "algebra",
+      "title": "Multivariable relations are out of scope",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "oos.algebra.indeterminate",
+      "stage": "v2.1+",
+      "milestone": "OOS",
+      "domain": "algebra",
+      "title": "Indeterminate powers are out of scope",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "oos.integrals.singular",
+      "stage": "v2.1+",
+      "milestone": "OOS",
+      "domain": "integrals",
+      "title": "Singular integrands are out of scope",
+      "seedgen_families": [],
+      "multi_method": false
+    }
+  ]
+}
