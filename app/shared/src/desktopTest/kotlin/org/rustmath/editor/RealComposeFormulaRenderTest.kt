@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Density
@@ -13,34 +14,33 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.skia.EncodedImageFormat
 import org.rustmath.editor.headless.HeadlessEditorSession
+import org.rustmath.editor.model.Cursor
+import org.rustmath.editor.model.Selection
+import org.rustmath.editor.model.SlotPath
+import org.rustmath.ui.math.CaretMap
 import org.rustmath.ui.math.MathFormulaView
 import org.rustmath.ui.theme.RustMathTheme
 import org.rustmath.ui.theme.ThemeMode
 import java.io.File
 import kotlin.math.abs
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
- * Real Compose + Skia rendering tests for [MathFormulaView].
- *
- * Unlike abstract geometry mocks, these tests render the ACTUAL Compose UI tree with
- * `ImageComposeScene` and assert real measured pixel coordinates (`boundsInRoot`) —
- * proving zero overlaps and exact TeX [MathAxis] alignment on asymmetric multi-story formulas.
+ * Real Compose + Skia rendering and layout-invariance tests for [MathFormulaView].
  */
 class RealComposeFormulaRenderTest {
     private fun renderAndInspect(
         session: HeadlessEditorSession,
         editable: Boolean = true,
+        selection: Selection = session.state.selection,
+        caretMap: CaretMap = CaretMap(),
         pngOutputName: String? = null,
     ): Map<String, Rect> {
         val bounds = linkedMapOf<String, Rect>()
-        val scene = ImageComposeScene(
-            width = 760,
-            height = 360,
-            density = Density(2f),
-        ) {
+        val scene = ImageComposeScene(width = 760, height = 360, density = Density(2f)) {
             RustMathTheme(themeMode = ThemeMode.LIGHT) {
                 Box(
                     modifier = Modifier
@@ -52,7 +52,8 @@ class RealComposeFormulaRenderTest {
                         baseFontSize = 28.sp,
                         textColor = MaterialTheme.colorScheme.onSurface,
                         editable = editable,
-                        selection = session.state.selection,
+                        selection = selection,
+                        caretMap = caretMap,
                         onInspectBounds = { tag, rect -> bounds[tag] = rect },
                     )
                 }
@@ -63,9 +64,7 @@ class RealComposeFormulaRenderTest {
             if (pngOutputName != null) {
                 val outDir = File("build/formula-previews").apply { mkdirs() }
                 val bytes = image.encodeToData(EncodedImageFormat.PNG)?.bytes
-                if (bytes != null) {
-                    File(outDir, pngOutputName).writeBytes(bytes)
-                }
+                if (bytes != null) File(outDir, pngOutputName).writeBytes(bytes)
             }
         } finally {
             scene.close()
@@ -76,7 +75,6 @@ class RealComposeFormulaRenderTest {
     @Test
     fun threeStoryFractionWithCubeRoot_alignsMainVinculumWithEqualsOnMathAxis() {
         val s = HeadlessEditorSession()
-        // Asymmetric 3-story fraction: top has cbrt((a+b)/c), bottom has single `d`, followed by `= 5`
         s.runScript("( a + b ) / c -> / d up expand expand cbrt end = 5")
         val bounds = renderAndInspect(s, editable = false, pngOutputName = "three_story_cbrt_eq.png")
 
@@ -85,26 +83,16 @@ class RealComposeFormulaRenderTest {
         val outerDen = assertNotNull(bounds["frac_den:root#0"], "Missing outer denominator bounds")
         val eqToken = assertNotNull(bounds["tok:root#1:="], "Missing '=' token bounds")
 
-        // 1. Strict vertical non-overlap: numerator above bar, bar above denominator
         assertTrue(outerNum.bottom <= outerBar.top + 0.5f, "Outer num overlaps bar: $outerNum vs $outerBar")
         assertTrue(outerBar.bottom <= outerDen.top + 0.5f, "Outer bar overlaps den: $outerBar vs $outerDen")
 
-        // 2. TeX MathAxis alignment: main vinculum center MUST align with '=' center within 3px!
         val barCenterY = (outerBar.top + outerBar.bottom) / 2f
         val eqCenterY = (eqToken.top + eqToken.bottom) / 2f
-        val deltaY = abs(barCenterY - eqCenterY)
-        assertTrue(
-            deltaY <= 3.0f,
-            "Expected '=' aligned to 3-story fraction main vinculum axis, but barCenterY=$barCenterY vs eqCenterY=$eqCenterY (delta=$deltaY px)",
-        )
+        assertTrue(abs(barCenterY - eqCenterY) <= 3.0f, "Expected '=' aligned to bar: barY=$barCenterY eqY=$eqCenterY")
 
-        // 3. Inner cube root degree must NOT overlap inner radicand
         val rootDeg = assertNotNull(bounds["root_deg:0_0#0"], "Missing cube root degree bounds")
         val rootRad = assertNotNull(bounds["root_rad:0_0#0"], "Missing cube root radicand bounds")
-        assertTrue(
-            rootDeg.right <= rootRad.left + 1.0f,
-            "Cube root degree overlaps radicand: deg=$rootDeg vs rad=$rootRad",
-        )
+        assertTrue(rootDeg.right <= rootRad.left + 1.0f, "Cube root degree overlaps radicand: $rootDeg vs $rootRad")
     }
 
     @Test
@@ -112,7 +100,6 @@ class RealComposeFormulaRenderTest {
         val s = HeadlessEditorSession()
         s.runScript("( a + b ) / c -> / d up expand expand")
         val bounds = renderAndInspect(s, editable = true, pngOutputName = "three_story_selected_numerator.png")
-        assertTrue(bounds.isNotEmpty())
         val outerFrac = assertNotNull(bounds["frac:root#0"])
         assertTrue(outerFrac.width > 40f && outerFrac.height > 80f)
     }
@@ -132,5 +119,73 @@ class RealComposeFormulaRenderTest {
         val powBounds = renderAndInspect(pow, editable = false, pngOutputName = "nested_power_nthroot.png")
         val pBox = assertNotNull(powBounds["pow:root#0"])
         assertTrue(pBox.width > 20f && pBox.height > 30f)
+    }
+
+    @Test
+    fun zeroLayoutShiftAcrossCursorMovesAndSelections() {
+        val s = HeadlessEditorSession()
+        s.runScript("( x ^ 2 -> + 1 ) / ( y - 3 ) -> = sqrt z")
+        val rootPath = SlotPath()
+        val numPath = rootPath.child(0, 0)
+        val denPath = rootPath.child(0, 1)
+        val powExpPath = numPath.child(0, 1)
+        val sqrtPath = rootPath.child(2, 0)
+
+        val states = listOf(
+            Selection.collapsed(rootPath, 0),
+            Selection.collapsed(rootPath, s.state.root.size),
+            Selection.collapsed(numPath, 0),
+            Selection.collapsed(numPath, 2),
+            Selection.collapsed(powExpPath, 1),
+            Selection.collapsed(denPath, 1),
+            Selection.collapsed(sqrtPath, 1),
+            Selection(Cursor(numPath, 0), Cursor(numPath, 3)),
+            Selection(Cursor(rootPath, 0), Cursor(rootPath, s.state.root.size)),
+        )
+
+        val baseline = renderAndInspect(s, editable = true, selection = states.first())
+        assertTrue(baseline.isNotEmpty())
+
+        for (sel in states.drop(1)) {
+            val current = renderAndInspect(s, editable = true, selection = sel)
+            assertEquals(baseline.keys, current.keys, "Measured tag set changed for selection=$sel")
+            for ((tag, expected) in baseline) {
+                val actual = assertNotNull(current[tag], "Missing tag $tag for selection=$sel")
+                val maxDelta = maxOf(
+                    abs(expected.left - actual.left),
+                    abs(expected.top - actual.top),
+                    abs(expected.right - actual.right),
+                    abs(expected.bottom - actual.bottom),
+                )
+                assertTrue(maxDelta <= 0.01f, "Layout shift for tag=$tag sel=$sel: delta=$maxDelta px")
+            }
+        }
+    }
+
+    @Test
+    fun everyAnchorInRenderedFormulaSuiteHitsItselfOnFrame1() {
+        val scripts = listOf(
+            "x ^ 2 -> + a /",
+            "1 / x + 1 + y + 2",
+            "intdef 0 -> 1 -> x sq",
+            "log 2 -> x",
+            "lim 0 -> sin x",
+            "nroot 3 -> x",
+            "/",
+        )
+        for (script in scripts) {
+            val s = HeadlessEditorSession()
+            s.runScript(script)
+            val caretMap = CaretMap()
+            renderAndInspect(s, editable = true, caretMap = caretMap)
+
+            val anchors = caretMap.allAnchors()
+            assertTrue(anchors.isNotEmpty(), "No anchors published on Frame 1 for '$script'")
+            for (anchor in anchors) {
+                val expected = Cursor(anchor.path, anchor.index)
+                val hit = caretMap.hitTest(Offset(anchor.x, anchor.midY))
+                assertEquals(expected, hit, "Anchor self-hit failed for script='$script' anchor=$anchor")
+            }
+        }
     }
 }

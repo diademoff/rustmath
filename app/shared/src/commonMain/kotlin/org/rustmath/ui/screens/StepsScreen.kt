@@ -236,7 +236,7 @@ fun StepsScreen(
 
                             val ansAst = remember(activeMethod.answer) { TextToAstParser.parseForDisplay(activeMethod.answer) }
                             Box(modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                                if (ansAst.size > 0 && !activeMethod.answer.contains("если ") && !activeMethod.answer.contains("if ")) {
+                                if (ansAst.size > 0 && !isNaturalProseAnswer(activeMethod.answer)) {
                                     MathFormulaView(
                                         root = ansAst,
                                         baseFontSize = 24.sp,

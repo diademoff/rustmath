@@ -58,6 +58,9 @@ data class UiStrings(
     val tabAlgebra: String,
     val tabAbc: String,
     val tabCalculus: String,
+    val formulaEditorLabel: String,
+    val clearAllLabel: String,
+    val toggleKeyboardLabel: String,
 )
 
 fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
@@ -125,6 +128,9 @@ fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
         tabAlgebra = "Σ",
         tabAbc = "ABC",
         tabCalculus = "f(x)",
+        formulaEditorLabel = "Редактор математической формулы",
+        clearAllLabel = "Очистить формулу",
+        toggleKeyboardLabel = "Показать или скрыть клавиатуру",
     )
 
     LocaleDto.EN -> UiStrings(
@@ -191,5 +197,8 @@ fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
         tabAlgebra = "Σ",
         tabAbc = "ABC",
         tabCalculus = "f(x)",
+        formulaEditorLabel = "Math formula editor",
+        clearAllLabel = "Clear formula",
+        toggleKeyboardLabel = "Toggle keyboard",
     )
 }
