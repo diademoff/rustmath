@@ -2,7 +2,7 @@
 use crate::eval_rubric::{CaseOutcome, Verdict, evaluate_case};
 use crate::eval_schema::{RealWorldCase, RealWorldCorpus, StageVersion};
 use math_core::ast::{MethodId, Opts, SymbolId};
-use math_core::{Expr, parse_protocol, to_expr};
+use math_core::{Expr, parse_protocol, to_expr_for_solve};
 use math_steps::{Locale, TextSpan, TheoryCard};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -102,7 +102,7 @@ fn check_method(name: Option<&str>) -> Result<(), String> {
 }
 pub(crate) fn parse_problem(case: &RealWorldCase) -> Result<Expr, String> {
     let node = parse_protocol(&case.input).map_err(|error| format!("parse: {error:?}"))?;
-    to_expr(&node).map_err(|error| format!("convert: {error:?}"))
+    to_expr_for_solve(&node).map_err(|error| format!("convert: {error:?}"))
 }
 pub(crate) fn build_opts(case: &RealWorldCase) -> Result<Opts, String> {
     let mut opts = Opts::new();

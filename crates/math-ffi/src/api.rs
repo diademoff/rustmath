@@ -5,7 +5,7 @@
 
 use math_core::{
     Expr, MethodId, Opts, ParseError, Report, Solution, SymbolId, Unsupported, parse_protocol,
-    solve_with_report, to_expr,
+    solve_with_report, to_expr, to_expr_for_solve,
 };
 use math_steps::{
     Locale, render_preview_with_report, render_solution_with_report, render_unsupported,
@@ -73,7 +73,8 @@ pub fn ffi_solve_json(request_json: &str) -> String {
 fn prepare(request: &SolveRequest) -> Result<(Expr, Opts), Box<SolveResponse>> {
     let node = parse_protocol(&request.protocol_input)
         .map_err(|error| Box::new(parse_failure_response(request, &error)))?;
-    let expr = to_expr(&node).map_err(|error| Box::new(parse_failure_response(request, &error)))?;
+    let expr = to_expr_for_solve(&node)
+        .map_err(|error| Box::new(parse_failure_response(request, &error)))?;
     let opts =
         build_opts(request).map_err(|error| Box::new(error_from(request, error, Vec::new())))?;
     Ok((expr, opts))

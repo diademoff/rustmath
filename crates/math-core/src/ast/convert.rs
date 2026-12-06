@@ -21,6 +21,16 @@ pub fn to_expr(node: &CoreNode) -> Result<Expr, ParseError> {
     Ok(expr)
 }
 
+/// Converts a `CoreNode` for solving, keeping reducible integer fractions open.
+///
+/// Root-level pure constant arithmetic keeps fractions with a common divisor or
+/// a negative denominator as `numer * denom^-1` so the arithmetic solver can
+/// show GCD reduction. Irreducible positive-denominator fractions stay
+/// [`Expr::Rat`]; non-arithmetic roots convert exactly like [`to_expr`].
+pub fn to_expr_for_solve(node: &CoreNode) -> Result<Expr, ParseError> {
+    super::convert_solve::to_expr_for_solve(node)
+}
+
 pub(super) fn convert(node: &CoreNode, depth: usize) -> Result<Expr, ParseError> {
     if depth > MAX_EXPR_DEPTH {
         return Err(ParseError::new(
@@ -157,7 +167,7 @@ fn read_value(node: &CoreNode) -> Result<&str, ParseError> {
     })
 }
 
-fn negate(expr: Expr) -> Expr {
+pub(super) fn negate(expr: Expr) -> Expr {
     Expr::mul(vec![Expr::int(-1), expr])
 }
 

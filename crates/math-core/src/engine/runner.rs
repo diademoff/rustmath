@@ -93,6 +93,8 @@ pub(crate) fn run_method(
             obligation: spec.obligation,
             confidence: Confidence::Proved,
             args: spec.args,
+            detail: None,
+            substeps: Vec::new(),
         };
         if !state.try_commit(step, None, false, &[])? {
             break;
@@ -118,7 +120,6 @@ pub(crate) fn run_method(
         domain: state.domain,
     })
 }
-
 impl State<'_> {
     fn final_error(&self) -> RunError {
         match &self.last_failure {
@@ -129,7 +130,6 @@ impl State<'_> {
             None => RunError::Unsupported(Unsupported::OutOfScope("method_not_applicable")),
         }
     }
-
     fn run_rule_phase(
         &mut self,
         registry: &RuleRegistry,
@@ -161,6 +161,8 @@ impl State<'_> {
                     confidence: Confidence::Proved,
                     args: outcome.step.args,
                     kind: outcome.step.kind,
+                    detail: None,
+                    substeps: Vec::new(),
                 };
                 let terminal = terminal || outcome.answer.is_some();
                 if self.try_commit(step, outcome.answer, terminal, &outcome.guards)? {
@@ -182,7 +184,6 @@ impl State<'_> {
         }
         Ok(false)
     }
-
     fn try_rule_bindings(
         &mut self,
         rule: &CompiledRule,
@@ -215,6 +216,8 @@ impl State<'_> {
                 obligation,
                 confidence: Confidence::Proved,
                 args: env.values().cloned().collect(),
+                detail: None,
+                substeps: Vec::new(),
             };
             let guards = rule
                 .spec()
@@ -228,7 +231,6 @@ impl State<'_> {
         }
         Ok(false)
     }
-
     fn run_kernel_phase(&mut self, phase: PhaseId, terminal: bool) -> Result<bool, RunError> {
         let outcome = kernels::apply(
             phase,
@@ -260,10 +262,11 @@ impl State<'_> {
             confidence: Confidence::Proved,
             args: outcome.step.args,
             kind,
+            detail: None,
+            substeps: Vec::new(),
         };
         self.try_commit(step, outcome.answer, terminal, &outcome.guards)
     }
-
     fn try_commit(
         &mut self,
         mut step: Step,
@@ -319,12 +322,10 @@ impl State<'_> {
         Ok(true)
     }
 }
-
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 mod tests {
     use super::*;
-
     #[test]
     fn visited_set_detects_cycles() {
         let mut visited = BTreeSet::new();
@@ -333,7 +334,6 @@ mod tests {
         assert!(visited.contains(&state));
         assert!(!visited.contains(&(Expr::int(2), Domain::real())));
     }
-
     #[test]
     fn rule_obligation_tracks_quadratic_degree() {
         let registry = RuleRegistry::builtin().unwrap();

@@ -256,6 +256,8 @@ fn branch(
         confidence: Confidence::Proved,
         args: Vec::new(),
         kind,
+        detail: None,
+        substeps: Vec::new(),
     };
     crate::ast::ConditionalBranch::new(condition, vec![step], answer, domain, Confidence::Proved)
 }

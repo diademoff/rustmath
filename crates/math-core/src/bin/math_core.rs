@@ -14,7 +14,7 @@ use std::process::ExitCode;
 use math_core::ast::{
     AnalysisMode, Confidence, MethodId, Opts, ParseError, Report, Solution, SymbolId, Unsupported,
 };
-use math_core::{parse_protocol, solve, to_expr, verify};
+use math_core::{parse_protocol, solve, to_expr_for_solve, verify};
 
 use json_out::{EXIT_OK, EXIT_USAGE, EXIT_VERIFICATION};
 
@@ -200,7 +200,7 @@ fn run(cli: &Cli) -> u8 {
 
 fn prepare(cli: &Cli) -> Result<Solution, Failure> {
     let node = parse_protocol(&cli.input).map_err(Failure::Parse)?;
-    let expr = to_expr(&node).map_err(Failure::Parse)?;
+    let expr = to_expr_for_solve(&node).map_err(Failure::Parse)?;
     let mut opts = Opts::new();
     if let Some(name) = &cli.var {
         opts = opts.with_target_var(SymbolId::new(name.clone()));

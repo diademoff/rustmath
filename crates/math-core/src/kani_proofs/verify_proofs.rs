@@ -35,6 +35,8 @@ fn dummy_step(before: Expr, after: Expr, confidence: Confidence) -> Step {
         obligation: Obligation::ExprIdentity,
         confidence,
         kind: StepKind::Transform,
+        detail: None,
+        substeps: Vec::new(),
     }
 }
 

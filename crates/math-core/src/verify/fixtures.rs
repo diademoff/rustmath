@@ -36,6 +36,8 @@ pub fn step(rule: &str, before: Expr, after: Expr, obligation: Obligation) -> St
         confidence: Confidence::Proved,
         args: Vec::new(),
         kind,
+        detail: None,
+        substeps: Vec::new(),
     }
 }
 /// Builds a proved conclusion step.

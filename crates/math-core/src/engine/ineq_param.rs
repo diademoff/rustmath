@@ -183,6 +183,8 @@ fn finish(
                     confidence: Confidence::Proved,
                     args: Vec::new(),
                     kind,
+                    detail: None,
+                    substeps: Vec::new(),
                 };
                 crate::ast::ConditionalBranch::new(
                     branch.condition,

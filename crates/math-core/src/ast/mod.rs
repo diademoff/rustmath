@@ -6,7 +6,9 @@ mod convert_m3;
 mod convert_m3_wire;
 mod convert_m4;
 mod convert_m4_wire;
+mod convert_solve;
 mod core_node;
+mod detail;
 mod domain;
 mod error;
 mod expr;
@@ -19,18 +21,24 @@ mod m4_types;
 mod method_names;
 mod node_type;
 mod ord;
+mod phase;
 mod report;
 mod step;
 mod types;
 
 pub use conditional::{Condition, ConditionalBranch, Guard, MAX_CONDITIONAL_BRANCHES};
-pub use convert::{MAX_EXPR_DEPTH, to_core_node, to_expr};
+pub use convert::{MAX_EXPR_DEPTH, to_core_node, to_expr, to_expr_for_solve};
 pub use core_node::CoreNode;
+pub use detail::{
+    AssignRole, BranchConnector, CalcKind, CalcLine, CaseItem, CaseSplitKind, CriticalPoint,
+    DomainGuardItem, IndeterminateForm, RootCheckItem, RootVerdict, SignInterval, SignValue,
+    StepDetail, SubProof, SubProofRole,
+};
 pub use domain::{BaseSet, Constraint, Domain, Opts};
 pub use error::ParseError;
 pub use expr::{Expr, FuncKind, LimitDir, MAX_EXPR_NODES, MathConst, RelOp};
 pub use expr_m3::MAX_DERIV_ORDER;
-pub use ids::{InjectiveKind, MethodId, PhaseId, RuleId, SymbolId, TopicId};
+pub use ids::{InjectiveKind, MethodId, RuleId, SymbolId, TopicId};
 pub use interval::{Bound, Endpoint, Interval};
 pub use m4_types::{
     AnalysisMode, Asymptote, AsymptoteKind, ComplexForm, ConicKind, ConicProperties,
@@ -42,6 +50,7 @@ pub use m4_types::{
 pub use node_type::{ALL_NODE_TYPES, CoreNodeType};
 #[cfg(kani)]
 pub(crate) use ord::rank;
+pub use phase::PhaseId;
 pub use report::{AlternativeReport, BranchReport, Report, StepReport, VerifyFailure};
 pub use step::{Step, StepKind};
 pub use types::{

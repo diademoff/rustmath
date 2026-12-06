@@ -90,6 +90,8 @@ pub(crate) fn de_phase<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Pha
         "integrate_back_sub" => PhaseId::IntegrateBackSub,
         "integrate_eval_bounds" => PhaseId::IntegrateEvalBounds,
         "split_at_zeros" => PhaseId::SplitAtZeros,
+        "apply_vieta" => PhaseId::ApplyVieta,
+        "complete_square" => PhaseId::CompleteSquare,
         other => {
             return de_m4_phase(other)
                 .ok_or_else(|| de::Error::custom(format!("unknown phase {other:?}")));

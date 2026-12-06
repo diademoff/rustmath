@@ -1,7 +1,7 @@
 //! Corpus decoding, case solving and report comparison.
 
 use math_core::ast::{AnalysisMode, Confidence, Expr, MethodId, Opts, SymbolId};
-use math_core::{parse_protocol, solve, to_expr, verify};
+use math_core::{parse_protocol, solve_with_report, to_expr_for_solve};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -100,15 +100,15 @@ fn solve_case(case: &CorpusCase) -> Result<Value, OracleError> {
         case: case.id.clone(),
         message: error.to_string(),
     })?;
-    let problem = to_expr(&node).map_err(|error| OracleError::CaseParse {
+    let problem = to_expr_for_solve(&node).map_err(|error| OracleError::CaseParse {
         case: case.id.clone(),
         message: error.to_string(),
     })?;
-    let solution = solve(&problem, &options(case)?).map_err(|error| OracleError::CaseSolve {
-        case: case.id.clone(),
-        message: format!("{error:?}"),
-    })?;
-    let report = verify(&solution);
+    let (solution, report) =
+        solve_with_report(&problem, &options(case)?).map_err(|error| OracleError::CaseSolve {
+            case: case.id.clone(),
+            message: format!("{error:?}"),
+        })?;
     if !report.passed()
         || report.overall_confidence() != Some(solution.confidence)
         || (solution.confidence != Confidence::Proved && solution.confidence != Confidence::Numeric)

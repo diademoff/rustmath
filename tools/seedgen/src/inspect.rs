@@ -4,7 +4,9 @@ use std::collections::BTreeSet;
 use std::time::Instant;
 
 use math_core::ast::{Answer, Solution, Step};
-use math_core::{Confidence, MethodId, Unsupported, parse_protocol, solve, to_expr, verify};
+use math_core::{
+    Confidence, MethodId, Unsupported, parse_protocol, solve, to_expr_for_solve, verify,
+};
 use math_steps::{DidacticSolution, Locale, StepCard, render_solution, render_unsupported};
 
 pub use crate::inspect_dto::{AlternativeJson, AuditOutcome, InspectionReport, StepJson};
@@ -73,7 +75,7 @@ pub fn audit_case(problem: GeneratedProblem, built: &BuiltCase, locale: Locale) 
         return empty_audit(pending_report(problem, locale, oracle.err()));
     }
     let started = Instant::now();
-    let expr = match parse_protocol(&problem.protocol).and_then(|n| to_expr(&n)) {
+    let expr = match parse_protocol(&problem.protocol).and_then(|n| to_expr_for_solve(&n)) {
         Ok(e) => e,
         Err(err) => {
             let us = started.elapsed().as_micros() as u64;

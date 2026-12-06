@@ -2,7 +2,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 use math_core::{
     Expr, MethodId, Opts, ParseError, RuleId, Solution, SymbolId, Unsupported, VerifyFailure,
-    parse_protocol, rules::RuleRegistry, solve, to_expr,
+    parse_protocol, rules::RuleRegistry, solve, to_expr_for_solve,
 };
 use math_steps::{Catalog, Locale, render_solution, render_unsupported};
 type Map = serde_json::Map<String, serde_json::Value>;
@@ -62,7 +62,7 @@ fn placeholders(text: &str) -> Vec<usize> {
     found
 }
 fn expr(input: &str) -> Expr {
-    to_expr(&parse_protocol(input).unwrap()).unwrap()
+    to_expr_for_solve(&parse_protocol(input).unwrap()).unwrap()
 }
 fn sol(input: &str) -> Solution {
     solve(&expr(input), &Opts::new()).unwrap()

@@ -46,6 +46,8 @@ pub fn verify_step(ctx: &VerificationContext<'_>, step: &Step, step_index: usize
                 rule: step.rule.clone(),
                 confidence: None,
                 failure: Some(failure),
+                detail_failures: Vec::new(),
+                substep_reports: Vec::new(),
             }
         }
     }
