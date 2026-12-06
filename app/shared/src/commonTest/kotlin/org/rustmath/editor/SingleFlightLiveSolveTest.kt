@@ -3,17 +3,19 @@ package org.rustmath.editor
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.encodeToString
 import org.rustmath.bridge.SolverClient
 import org.rustmath.editor.engine.EditorCommand
+import org.rustmath.model.ActionHintDto
 import org.rustmath.model.ErrorCodeDto
 import org.rustmath.model.LocaleDto
 import org.rustmath.model.ParseResponse
 import org.rustmath.model.SolveErrorDto
+import org.rustmath.model.SolveModePatchDto
 import org.rustmath.model.SolveRequest
 import org.rustmath.model.SolveResponse
 import org.rustmath.state.ActiveScreen
@@ -23,6 +25,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -42,34 +45,47 @@ class SingleFlightLiveSolveTest {
             SolveResponse(ok = true, answer = "ans:${request.protocolInput}")
     }
 
+    private fun TestScope.controllerWith(
+        evaluate: suspend (SolveRequest) -> Pair<ParseResponse, SolveResponse?>,
+    ) = RustMathController(
+        scope = this,
+        solver = DummySolver(),
+        computeDispatcher = StandardTestDispatcher(testScheduler),
+        storage = MemoryStorage(),
+        evaluate = evaluate,
+    )
+
+    private fun parseOk() = ParseResponse(ok = true, nodeKind = "ADD")
+
+    private fun solvedFull(answer: String) = SolveResponse(ok = true, answer = answer)
+
+    private fun solvedPreview(answer: String) = SolveResponse(ok = true, answer = answer, isPreview = true)
+
+    private fun hint(patch: SolveModePatchDto) = ActionHintDto(id = "hint", label = "Hint", patch = patch)
+
+    private fun modeEcho(request: SolveRequest) = parseOk() to SolveResponse(
+        ok = true,
+        answer = "${request.locale}:${if (request.previewOnly) "p" else "f"}",
+        isPreview = request.previewOnly,
+    )
+
     @Test
     fun overlappingEditsCoalesceToSingleFlightLatestWinsAndDropStaleResult() = runTest {
-        val dispatcher = StandardTestDispatcher(testScheduler)
-        val storage = MemoryStorage()
         val started = mutableListOf<String>()
         val gates = mutableMapOf<String, CompletableDeferred<Pair<ParseResponse, SolveResponse?>>>()
+        val controller = controllerWith { request ->
+            started.add(request.protocolInput)
+            CompletableDeferred<Pair<ParseResponse, SolveResponse?>>()
+                .also { gates[request.protocolInput] = it }
+                .await()
+        }
 
-        val controller = RustMathController(
-            scope = this,
-            solver = DummySolver(),
-            computeDispatcher = dispatcher,
-            storage = storage,
-            evaluate = { proto, _, _ ->
-                started.add(proto)
-                val gate = CompletableDeferred<Pair<ParseResponse, SolveResponse?>>()
-                gates[proto] = gate
-                gate.await()
-            },
-        )
-
-        // Request A enters flight after debounce.
         controller.dispatch(EditorCommand.InsertDigit('1'))
         advanceTimeBy(260)
         runCurrent()
-        assertEquals(listOf("{1}"), started)
         assertTrue(controller.isSolving)
 
-        // While A is in flight, user edits to B (`1+2`) and then C (`1+2+3`); B must be superseded.
+        // B is superseded while A is in flight.
         controller.dispatch(EditorCommand.InsertOperator("+"))
         controller.dispatch(EditorCommand.InsertDigit('2'))
         advanceTimeBy(260)
@@ -79,19 +95,13 @@ class SingleFlightLiveSolveTest {
         advanceTimeBy(260)
         runCurrent()
 
-        // Complete A — its stale result must NOT overwrite UI, and C (not B) must start next.
-        gates.getValue("{1}").complete(
-            ParseResponse(ok = true, nodeKind = "CONSTANT") to SolveResponse(ok = true, answer = "1"),
-        )
+        gates.getValue("{1}").complete(parseOk() to solvedFull("1"))
         runCurrent()
         assertEquals(listOf("{1}", "{1+2+3}"), started)
-        assertEquals(null, controller.liveSolve)
+        assertNull(controller.liveSolve)
         assertTrue(controller.isSolving)
 
-        // Complete C — fresh answer appears and isSolving clears.
-        gates.getValue("{1+2+3}").complete(
-            ParseResponse(ok = true, nodeKind = "ADD") to SolveResponse(ok = true, answer = "6"),
-        )
+        gates.getValue("{1+2+3}").complete(parseOk() to solvedFull("6"))
         runCurrent()
         assertEquals("6", controller.liveSolve?.answer)
         assertFalse(controller.isLiveSolveStale)
@@ -100,93 +110,98 @@ class SingleFlightLiveSolveTest {
 
     @Test
     fun openStepsFlushesPendingDebounceAndOpensOnlyWithFreshAnswer() = runTest {
-        val dispatcher = StandardTestDispatcher(testScheduler)
-        val storage = MemoryStorage()
-        val gates = mutableMapOf<String, CompletableDeferred<Pair<ParseResponse, SolveResponse?>>>()
+        val requests = mutableListOf<SolveRequest>()
+        val gate = CompletableDeferred<Pair<ParseResponse, SolveResponse?>>()
+        val controller = controllerWith { request ->
+            requests.add(request)
+            gate.await()
+        }
 
-        val controller = RustMathController(
-            scope = this,
-            solver = DummySolver(),
-            computeDispatcher = dispatcher,
-            storage = storage,
-            evaluate = { proto, _, _ ->
-                val gate = CompletableDeferred<Pair<ParseResponse, SolveResponse?>>()
-                gates[proto] = gate
-                gate.await()
-            },
-        )
-
-        // Type `2+3` and press Enter immediately before 250ms debounce expires.
         controller.dispatch(EditorCommand.InsertDigit('2'))
         controller.dispatch(EditorCommand.InsertOperator("+"))
         controller.dispatch(EditorCommand.InsertDigit('3'))
         controller.openSteps()
         runCurrent()
 
-        // Still on INPUT until fresh solve arrives, but evaluation started immediately without waiting 250ms.
         assertEquals(ActiveScreen.INPUT, controller.activeScreen)
-        assertTrue(gates.containsKey("{2+3}"))
+        assertEquals(1, requests.size)
+        assertFalse(requests.single().previewOnly)
+        assertTrue(controller.isOpeningSteps)
 
-        gates.getValue("{2+3}").complete(
-            ParseResponse(ok = true, nodeKind = "ADD") to SolveResponse(ok = true, answer = "5"),
-        )
+        gate.complete(parseOk() to solvedFull("5"))
         runCurrent()
         assertEquals(ActiveScreen.STEPS, controller.activeScreen)
         assertEquals("5", controller.liveSolve?.answer)
+        assertFalse(controller.isOpeningSteps)
     }
 
     @Test
-    fun openStepsWhileSameRequestInFlightDoesNotReRunDuplicateSolve() = runTest {
-        val dispatcher = StandardTestDispatcher(testScheduler)
-        val storage = MemoryStorage()
-        val started = mutableListOf<String>()
-        val gate = CompletableDeferred<Pair<ParseResponse, SolveResponse?>>()
+    fun openStepsWhilePreviewInFlightUpgradesToFullSolve() = runTest {
+        val started = mutableListOf<SolveRequest>()
+        val gates = mutableMapOf<Boolean, CompletableDeferred<Pair<ParseResponse, SolveResponse?>>>()
+        val controller = controllerWith { request ->
+            started.add(request)
+            CompletableDeferred<Pair<ParseResponse, SolveResponse?>>()
+                .also { gates[request.previewOnly] = it }
+                .await()
+        }
 
-        val controller = RustMathController(
-            scope = this,
-            solver = DummySolver(),
-            computeDispatcher = dispatcher,
-            storage = storage,
-            evaluate = { proto, _, _ ->
-                started.add(proto)
-                gate.await()
-            },
-        )
-
-        // Start request A and let debounce fire so A is actively in flight.
         controller.dispatch(EditorCommand.InsertDigit('4'))
         controller.dispatch(EditorCommand.InsertOperator("+"))
         controller.dispatch(EditorCommand.InsertDigit('5'))
         advanceTimeBy(260)
         runCurrent()
-        assertEquals(listOf("{4+5}"), started)
-        assertTrue(controller.isSolving)
+        assertEquals(1, started.size)
+        assertTrue(started.single().previewOnly)
 
-        // User presses Enter while A is still running: must wait for A without queuing duplicate A'.
+        // Enter while the preview runs queues the full upgrade behind it.
         controller.openSteps()
         runCurrent()
-        assertEquals(ActiveScreen.INPUT, controller.activeScreen)
+        assertTrue(controller.isOpeningSteps)
+        assertEquals(1, started.size)
 
-        gate.complete(ParseResponse(ok = true, nodeKind = "ADD") to SolveResponse(ok = true, answer = "9"))
+        gates.getValue(true).complete(parseOk() to solvedPreview("9"))
         runCurrent()
+        assertEquals(2, started.size)
+        assertFalse(started.last().previewOnly)
+        assertEquals(ActiveScreen.INPUT, controller.activeScreen)
+        assertTrue(controller.isOpeningSteps)
+        assertTrue(controller.liveSolve?.isPreview == true)
 
-        assertEquals(listOf("{4+5}"), started)
+        gates.getValue(false).complete(parseOk() to solvedFull("9"))
+        runCurrent()
         assertEquals(ActiveScreen.STEPS, controller.activeScreen)
+        assertFalse(controller.isOpeningSteps)
         assertEquals("9", controller.liveSolve?.answer)
-        assertFalse(controller.isSolving)
+    }
+
+    @Test
+    fun identicalFullRequestInFlightDoesNotRunDuplicateSolve() = runTest {
+        val started = mutableListOf<SolveRequest>()
+        val gate = CompletableDeferred<Pair<ParseResponse, SolveResponse?>>()
+        val controller = controllerWith { request ->
+            started.add(request)
+            gate.await()
+        }
+
+        controller.dispatch(EditorCommand.InsertDigit('6'))
+        controller.openSteps()
+        runCurrent()
+        assertEquals(1, started.size)
+        assertFalse(started.single().previewOnly)
+
+        controller.openSteps()
+        runCurrent()
+        assertEquals(1, started.size)
+
+        gate.complete(parseOk() to solvedFull("6"))
+        runCurrent()
+        assertEquals(ActiveScreen.STEPS, controller.activeScreen)
     }
 
     @Test
     fun exceptionDuringSolveDoesNotCrashAndResetsIsSolving() = runTest {
-        val dispatcher = StandardTestDispatcher(testScheduler)
-        val storage = MemoryStorage()
-        val controller = RustMathController(
-            scope = this,
-            solver = DummySolver(),
-            computeDispatcher = dispatcher,
-            storage = storage,
-            evaluate = { _, _, _ -> throw IllegalStateException("bridge crash") },
-        )
+        val controller = controllerWith { throw IllegalStateException("bridge crash") }
 
         controller.dispatch(EditorCommand.InsertDigit('7'))
         advanceUntilIdle()
@@ -200,24 +215,19 @@ class SingleFlightLiveSolveTest {
 
     @Test
     fun targetVariableAndLocaleUpdatesTriggerFreshEvaluations() = runTest {
-        val dispatcher = StandardTestDispatcher(testScheduler)
-        val storage = MemoryStorage()
-        val calls = mutableListOf<Triple<String, String?, LocaleDto>>()
-
-        val controller = RustMathController(
-            scope = this,
-            solver = DummySolver(),
-            computeDispatcher = dispatcher,
-            storage = storage,
-            evaluate = { proto, target, loc ->
-                calls.add(Triple(proto, target, loc))
-                ParseResponse(ok = true, nodeKind = "EQUALS") to SolveResponse(
-                    ok = target != null,
-                    answer = if (target != null) "solved:$target:$loc" else "",
-                    error = if (target == null) SolveErrorDto(ErrorCodeDto.NEEDS_ASSUMPTION, "pick") else null,
-                )
-            },
-        )
+        val requests = mutableListOf<SolveRequest>()
+        val controller = controllerWith { request ->
+            requests.add(request)
+            parseOk() to SolveResponse(
+                ok = request.targetVar != null,
+                answer = "solved:${request.targetVar}:${request.locale}",
+                error = if (request.targetVar == null) {
+                    SolveErrorDto(ErrorCodeDto.NEEDS_ASSUMPTION, "pick")
+                } else {
+                    null
+                },
+            )
+        }
 
         controller.dispatch(EditorCommand.InsertVariable("x"))
         controller.dispatch(EditorCommand.InsertRelation("="))
@@ -231,6 +241,87 @@ class SingleFlightLiveSolveTest {
         controller.updateLocale(LocaleDto.EN)
         advanceUntilIdle()
         assertEquals("solved:x:EN", controller.liveSolve?.answer)
-        assertEquals(3, calls.size)
+        assertEquals(3, requests.size)
+    }
+
+    @Test
+    fun cachedFullSolutionReopensStepsInstantlyAndLocalePreviewStillUpdates() = runTest {
+        val requests = mutableListOf<SolveRequest>()
+        val controller = controllerWith { request ->
+            requests.add(request)
+            modeEcho(request)
+        }
+
+        controller.dispatch(EditorCommand.InsertDigit('8'))
+        advanceUntilIdle()
+        controller.openSteps()
+        advanceUntilIdle()
+        assertEquals(ActiveScreen.STEPS, controller.activeScreen)
+        assertEquals("RU:f", controller.liveSolve?.answer)
+        controller.closeSteps()
+
+        // A full answer is on screen; a later locale preview may still replace it.
+        controller.updateLocale(LocaleDto.EN)
+        advanceUntilIdle()
+        assertEquals("EN:p", controller.liveSolve?.answer)
+        assertTrue(controller.liveSolve?.isPreview == true)
+        assertFalse(controller.isLiveSolveStale)
+
+        controller.updateLocale(LocaleDto.RU)
+        advanceUntilIdle()
+        val callsBeforeReopen = requests.size
+        controller.openSteps()
+        advanceUntilIdle()
+        assertEquals(ActiveScreen.STEPS, controller.activeScreen)
+        assertEquals("RU:f", controller.liveSolve?.answer)
+        assertEquals(callsBeforeReopen, requests.size)
+    }
+
+    @Test
+    fun applyActionHintPatchesModesAndClearsTargetVariable() = runTest {
+        val requests = mutableListOf<SolveRequest>()
+        val controller = controllerWith { request ->
+            requests.add(request)
+            parseOk() to solvedFull("ok")
+        }
+
+        controller.dispatch(EditorCommand.InsertDigit('2'))
+        advanceUntilIdle()
+        controller.selectTargetVariable("x")
+        advanceUntilIdle()
+        assertEquals("x", controller.selectedTargetVar)
+
+        controller.applyActionHint(
+            hint(SolveModePatchDto(allowComplex = true, analysisMode = "real", clearTargetVar = true)),
+        )
+        advanceUntilIdle()
+
+        assertTrue(controller.allowComplex)
+        assertEquals("real", controller.analysisMode)
+        assertNull(controller.selectedTargetVar)
+        val last = requests.last()
+        assertTrue(last.allowComplex)
+        assertEquals("real", last.analysisMode)
+        assertNull(last.targetVar)
+        assertTrue(last.previewOnly)
+    }
+
+    @Test
+    fun rootEditResetsSolverModesAndOpeningFlag() = runTest {
+        val controller = controllerWith { parseOk() to solvedFull("ok") }
+
+        controller.dispatch(EditorCommand.InsertDigit('2'))
+        advanceUntilIdle()
+        controller.applyActionHint(hint(SolveModePatchDto(allowComplex = true, analysisMode = "real")))
+        advanceUntilIdle()
+        assertTrue(controller.allowComplex)
+
+        controller.dispatch(EditorCommand.InsertDigit('3'))
+        advanceUntilIdle()
+
+        assertFalse(controller.allowComplex)
+        assertNull(controller.analysisMode)
+        assertNull(controller.selectedTargetVar)
+        assertFalse(controller.isOpeningSteps)
     }
 }

@@ -3,7 +3,6 @@ package org.rustmath.state
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,6 +20,7 @@ import org.rustmath.editor.io.TextToAstParser
 import org.rustmath.editor.model.ContextCapabilities
 import org.rustmath.editor.model.EditorState
 import org.rustmath.editor.model.InputValidation
+import org.rustmath.model.ActionHintDto
 import org.rustmath.model.ErrorCodeDto
 import org.rustmath.model.LocaleDto
 import org.rustmath.model.ParseResponse
@@ -34,25 +34,19 @@ enum class ActiveScreen {
     STEPS,
 }
 
-/**
- * Application state controller. All state mutations and `scope` coroutines execute on the
- * UI/Main dispatcher, while native solver work runs via [evaluate].
- */
+/** Application state; mutations run on the caller scope, solver work runs via [evaluate]. */
 class RustMathController(
     private val scope: CoroutineScope,
     private val solver: SolverClient = NativeSolverClient,
     private val computeDispatcher: CoroutineDispatcher = Dispatchers.Default,
     private val storage: StateStorage = DefaultStateStorage,
-    private val evaluate: suspend (String, String?, LocaleDto) -> Pair<ParseResponse, SolveResponse?> = { proto, targetVar, loc ->
+    private val evaluate: suspend (SolveRequest) -> Pair<ParseResponse, SolveResponse?> = { request ->
         withContext(computeDispatcher) {
-            val parsed = solver.parse(proto)
+            val parsed = solver.parse(request.protocolInput)
             val solved = if (parsed.ok) {
-                solver.solve(SolveRequest(protocolInput = proto, targetVar = targetVar, locale = loc))
+                solver.solve(request)
             } else {
-                SolveResponse(
-                    ok = false,
-                    error = parsed.error ?: SolveErrorDto(ErrorCodeDto.PARSE_ERROR, "Parse error"),
-                )
+                SolveResponse(false, error = parsed.error ?: SolveErrorDto(ErrorCodeDto.PARSE_ERROR, "Parse error"))
             }
             parsed to solved
         }
@@ -60,12 +54,10 @@ class RustMathController(
 ) {
     var editorState by mutableStateOf(EditorState.EMPTY)
         private set
-
     var activeTab by mutableStateOf(KeyboardTab.MAIN)
     var keyboardVisible by mutableStateOf(true)
     var keyboardCollapsedByHardware by mutableStateOf(false)
     var activeScreen by mutableStateOf(ActiveScreen.INPUT)
-
     var locale by mutableStateOf(LocaleDto.RU)
         private set
     var themeMode by mutableStateOf(ThemeMode.SYSTEM)
@@ -74,11 +66,6 @@ class RustMathController(
         private set
     var expandAllSubstepsByDefault by mutableStateOf(false)
         private set
-
-    var selectedTargetVar by mutableStateOf<String?>(null)
-        private set
-    var selectedMethodIndex by mutableStateOf(0)
-
     var validation by mutableStateOf<InputValidation>(InputValidation.Empty)
         private set
     var liveParse by mutableStateOf<ParseResponse?>(null)
@@ -89,25 +76,33 @@ class RustMathController(
         private set
     var isSolving by mutableStateOf(false)
         private set
+    var isOpeningSteps by mutableStateOf(false)
+        private set
     var enterErrorStatus by mutableStateOf<String?>(null)
         private set
     var enterShakeTick by mutableStateOf(0)
         private set
-
     var history by mutableStateOf<List<HistoryEntry>>(emptyList())
         private set
 
-    private data class PendingEval(
-        val proto: String,
-        val targetVar: String?,
-        val locale: LocaleDto,
-    )
+    private val modes = SolverModeController()
 
-    private var debounceJob: Job? = null
-    private var inFlightJob: Job? = null
-    private var inFlightEval: PendingEval? = null
-    private var queuedEval: PendingEval? = null
-    private var pendingOpenSteps: Boolean = false
+    val selectedTargetVar: String? get() = modes.selectedTargetVar
+    val allowComplex: Boolean get() = modes.allowComplex
+    val analysisMode: String? get() = modes.analysisMode
+    val areaMode: Boolean get() = modes.areaMode
+    val derivOrder: Int? get() = modes.derivOrder
+    var selectedMethodIndex: Int
+        get() = modes.selectedMethodIndex
+        set(value) { modes.selectedMethodIndex = value }
+
+    private val coordinator = LiveSolveCoordinator(
+        scope = scope,
+        evaluate = evaluate,
+        isCurrent = ::isRequestCurrent,
+        onSolvingChanged = { isSolving = it },
+        onResult = ::applyEvalResult,
+    )
     private var persistJob: Job? = null
 
     init {
@@ -116,71 +111,54 @@ class RustMathController(
 
     val capabilities: ContextCapabilities
         get() = MathEditorEngine.capabilities(editorState)
-
     val bridgeVersion: String
         get() = solver.version()
 
-    fun onHardwareKeyboardUsed() {
-        keyboardCollapsedByHardware = true
-    }
+    fun onHardwareKeyboardUsed() { keyboardCollapsedByHardware = true }
 
     fun toggleOnScreenKeyboard() {
-        if (keyboardCollapsedByHardware) {
-            keyboardCollapsedByHardware = false
-            keyboardVisible = true
-        } else {
-            keyboardVisible = !keyboardVisible
-        }
+        val wasCollapsed = keyboardCollapsedByHardware
+        keyboardCollapsedByHardware = false
+        keyboardVisible = if (wasCollapsed) true else !keyboardVisible
     }
 
     fun dispatch(command: EditorCommand) {
         val previousRoot = editorState.root
         editorState = MathEditorEngine.reduce(editorState, command)
-        if (editorState.root != previousRoot) {
-            pendingOpenSteps = false
-            enterErrorStatus = null
-            selectedTargetVar = null
-            selectedMethodIndex = 0
-            scheduleEvaluation()
-            schedulePersist()
-        }
+        if (editorState.root == previousRoot) return
+        resetSolverModes()
+        scheduleEvaluation()
+        schedulePersist()
     }
 
     fun selectTargetVariable(variable: String) {
         if (isLiveSolveStale) return
-        pendingOpenSteps = false
-        selectedTargetVar = variable
-        selectedMethodIndex = 0
+        isOpeningSteps = false
+        modes.selectTarget(variable)
         scheduleEvaluation(debounceMs = 0L)
     }
 
     fun updateLocale(newLocale: LocaleDto) {
         if (locale == newLocale) return
-        pendingOpenSteps = false
+        isOpeningSteps = false
         locale = newLocale
-        scheduleEvaluation(debounceMs = 0L)
+        scheduleEvaluation(debounceMs = 0L, previewOnly = activeScreen != ActiveScreen.STEPS)
         schedulePersist()
     }
 
-    fun updateThemeMode(mode: ThemeMode) {
-        themeMode = mode
-        schedulePersist()
+    fun applyActionHint(hint: ActionHintDto) {
+        isOpeningSteps = false
+        modes.applyPatch(hint.patch)
+        scheduleEvaluation(debounceMs = 0L, previewOnly = activeScreen != ActiveScreen.STEPS)
     }
 
-    fun updateUseDynamicColor(enabled: Boolean) {
-        useDynamicColor = enabled
-        schedulePersist()
-    }
-
-    fun updateExpandAllSubstepsByDefault(enabled: Boolean) {
-        expandAllSubstepsByDefault = enabled
-        schedulePersist()
-    }
+    fun updateThemeMode(mode: ThemeMode) { themeMode = mode; schedulePersist() }
+    fun updateUseDynamicColor(enabled: Boolean) { useDynamicColor = enabled; schedulePersist() }
+    fun updateExpandAllSubstepsByDefault(enabled: Boolean) { expandAllSubstepsByDefault = enabled; schedulePersist() }
 
     fun loadExample(example: ExampleItem) {
         val parsed = TextToAstParser.parse(example.protocol)
-        selectedTargetVar = example.targetVar
-        selectedMethodIndex = 0
+        resetSolverModes(example.targetVar)
         editorState = MathEditorEngine.reduce(editorState, EditorCommand.LoadAst(parsed))
         activeScreen = ActiveScreen.INPUT
         scheduleEvaluation(debounceMs = 0L)
@@ -188,167 +166,128 @@ class RustMathController(
     }
 
     fun loadHistoryEntry(entry: HistoryEntry) {
-        selectedTargetVar = null
-        selectedMethodIndex = 0
+        resetSolverModes()
         editorState = MathEditorEngine.reduce(editorState, EditorCommand.LoadAst(entry.root))
         activeScreen = ActiveScreen.INPUT
         scheduleEvaluation(debounceMs = 0L)
         schedulePersist()
     }
 
-    fun clearHistory() {
-        history = emptyList()
-        schedulePersist()
-    }
+    fun clearHistory() { history = emptyList(); schedulePersist() }
 
     fun onEnterPressed() {
-        val currentValidation = validation
-        if (currentValidation is InputValidation.Incomplete && currentValidation.firstEmptySlot != null) {
+        val current = validation
+        if (current is InputValidation.Incomplete && current.firstEmptySlot != null) {
             jumpToFirstEmptySlot()
             return
         }
         val resp = liveSolve
-        if (resp != null && !resp.ok && !isLiveSolveStale) {
-            enterErrorStatus = resp.error?.message
-            enterShakeTick++
-            return
-        }
-        if (currentValidation is InputValidation.Ready) {
-            openSteps()
-        } else if (currentValidation is InputValidation.Incomplete) {
-            enterShakeTick++
+        when {
+            resp != null && !resp.ok && !isLiveSolveStale -> {
+                enterErrorStatus = resp.error?.message
+                enterShakeTick++
+            }
+            current is InputValidation.Ready -> openSteps()
+            current is InputValidation.Incomplete -> enterShakeTick++
         }
     }
 
     fun openSteps() {
+        val current = ProtocolSerializer.validate(editorState.root)
+        if (current !is InputValidation.Ready) return
         val resp = liveSolve
-        if (resp != null && resp.ok && !isLiveSolveStale) {
-            pendingOpenSteps = false
-            recordHistory(resp)
-            selectedMethodIndex = 0
-            activeScreen = ActiveScreen.STEPS
+        if (resp != null && resp.ok && !isLiveSolveStale && !resp.isPreview) {
+            enterSteps(resp)
             return
         }
-        val current = ProtocolSerializer.validate(editorState.root)
-        if (current is InputValidation.Ready) {
-            val request = PendingEval(current.protocol, selectedTargetVar, locale)
-            debounceJob?.cancel()
-            pendingOpenSteps = true
-            if (inFlightJob?.isActive == true && request == inFlightEval) return
-            enqueueSingleFlight(request)
+        val key = modes.buildKey(current.protocol, locale)
+        val cached = coordinator.lookupFullCache(key)
+        if (cached != null) {
+            liveSolve = cached
+            isLiveSolveStale = false
+            coordinator.liveSolveKey = key
+            enterSteps(cached)
+            return
         }
+        isOpeningSteps = true
+        coordinator.cancelDebounce()
+        coordinator.enqueue(modes.buildRequest(current.protocol, locale, previewOnly = false))
     }
 
-    fun closeSteps() {
-        activeScreen = ActiveScreen.INPUT
-    }
+    fun closeSteps() { isOpeningSteps = false; activeScreen = ActiveScreen.INPUT }
 
     fun jumpToFirstEmptySlot() {
-        val v = validation
-        if (v is InputValidation.Incomplete && v.firstEmptySlot != null) {
-            dispatch(EditorCommand.TapSlot(v.firstEmptySlot, v.firstEmptyIndex))
+        val current = validation
+        if (current is InputValidation.Incomplete && current.firstEmptySlot != null) {
+            dispatch(EditorCommand.TapSlot(current.firstEmptySlot, current.firstEmptyIndex))
         }
+    }
+
+    private fun enterSteps(response: SolveResponse) {
+        enterErrorStatus = null
+        recordHistory(response)
+        selectedMethodIndex = 0
+        activeScreen = ActiveScreen.STEPS
+    }
+
+    private fun resetSolverModes(targetVar: String? = null) {
+        modes.reset(targetVar)
+        isOpeningSteps = false
+        enterErrorStatus = null
     }
 
     private fun recordHistory(response: SolveResponse) {
         val proto = ProtocolSerializer.serialize(editorState.root)
         if (proto.isBlank()) return
-        val entry = HistoryEntry(
-            protocol = proto,
-            answer = response.answer,
-            methodLabel = response.methodLabel,
-            root = editorState.root,
-        )
+        val entry = HistoryEntry(proto, response.answer, response.methodLabel, editorState.root)
         history = (listOf(entry) + history.filterNot { it.protocol == proto }).take(30)
         schedulePersist()
     }
 
-    private fun scheduleEvaluation(debounceMs: Long = 250L) {
-        val currentValidation = ProtocolSerializer.validate(editorState.root)
-        validation = currentValidation
-        debounceJob?.cancel()
-        queuedEval = null
-
-        if (currentValidation is InputValidation.Empty) {
-            liveParse = null
-            liveSolve = null
-            isLiveSolveStale = false
-            isSolving = false
-            return
-        }
-
-        if (currentValidation !is InputValidation.Ready) {
-            isLiveSolveStale = liveSolve != null
-            isSolving = false
-            return
-        }
-
-        val request = PendingEval(currentValidation.protocol, selectedTargetVar, locale)
+    private fun scheduleEvaluation(debounceMs: Long = 250L, previewOnly: Boolean = true) {
+        val current = ProtocolSerializer.validate(editorState.root)
+        validation = current
+        coordinator.cancelDebounce()
+        coordinator.cancelQueued()
         isLiveSolveStale = liveSolve != null
-        debounceJob = scope.launch {
-            if (debounceMs > 0L) delay(debounceMs)
-            enqueueSingleFlight(request)
+        when (current) {
+            is InputValidation.Empty -> {
+                liveParse = null; liveSolve = null; coordinator.liveSolveKey = null
+                isLiveSolveStale = false; isSolving = false
+            }
+            is InputValidation.Ready -> coordinator.schedule(
+                modes.buildRequest(current.protocol, locale, previewOnly),
+                debounceMs,
+            )
+            else -> isSolving = false
         }
     }
 
-    private fun isRequestCurrent(req: PendingEval): Boolean {
+    private fun isRequestCurrent(request: SolveRequest): Boolean {
         val latest = ProtocolSerializer.validate(editorState.root)
         return latest is InputValidation.Ready &&
-            latest.protocol == req.proto &&
-            selectedTargetVar == req.targetVar &&
-            locale == req.locale
+            request.toKey() == modes.buildKey(latest.protocol, locale)
     }
 
-    private fun enqueueSingleFlight(request: PendingEval) {
-        if (inFlightJob?.isActive == true && request == inFlightEval) {
-            queuedEval = null
-            return
+    private fun applyEvalResult(request: SolveRequest, parsed: ParseResponse, solved: SolveResponse?) {
+        val completedKey = request.toKey()
+        val previewWouldDowngrade = solved != null && solved.isPreview &&
+            liveSolve?.isPreview == false && coordinator.liveSolveKey == completedKey
+        if (!previewWouldDowngrade) {
+            liveParse = parsed
+            liveSolve = solved
+            coordinator.liveSolveKey = completedKey
         }
-        queuedEval = request
-        if (inFlightJob?.isActive == true) return
-        inFlightJob = scope.launch {
-            try {
-                while (true) {
-                    val next = queuedEval ?: break
-                    queuedEval = null
-                    if (!isRequestCurrent(next)) continue
-                    inFlightEval = next
-                    isSolving = true
-                    val (parsed, solved) = runEvaluation(next)
-                    inFlightEval = null
-                    if (isRequestCurrent(next)) {
-                        applyEvalResult(parsed, solved)
-                    }
-                }
-            } finally {
-                inFlightEval = null
-                isSolving = false
-            }
-        }
-    }
-
-    private suspend fun runEvaluation(next: PendingEval): Pair<ParseResponse, SolveResponse?> = try {
-        evaluate(next.proto, next.targetVar, next.locale)
-    } catch (ce: CancellationException) {
-        throw ce
-    } catch (err: Throwable) {
-        val msg = err.message ?: "Solver invocation failed"
-        ParseResponse(ok = false, error = SolveErrorDto(ErrorCodeDto.INTERNAL_RENDER_ERROR, msg)) to
-            SolveResponse(ok = false, error = SolveErrorDto(ErrorCodeDto.INTERNAL_RENDER_ERROR, msg))
-    }
-
-    private fun applyEvalResult(parsed: ParseResponse, solved: SolveResponse?) {
-        liveParse = parsed
-        liveSolve = solved
         isLiveSolveStale = false
-        if (pendingOpenSteps && solved != null && solved.ok) {
-            pendingOpenSteps = false
-            enterErrorStatus = null
-            recordHistory(solved)
-            selectedMethodIndex = 0
-            activeScreen = ActiveScreen.STEPS
-        } else if (pendingOpenSteps) {
-            pendingOpenSteps = false
+        if (solved != null && solved.ok && !solved.isPreview) {
+            coordinator.storeFullCache(completedKey, solved)
+        }
+        if (isOpeningSteps && solved != null && solved.ok && !solved.isPreview) {
+            isOpeningSteps = false
+            enterSteps(solved)
+        } else if (isOpeningSteps && (solved == null || !solved.ok)) {
+            isOpeningSteps = false
+            coordinator.cancelQueued()
             enterErrorStatus = solved?.error?.message
             enterShakeTick++
         }
@@ -359,13 +298,9 @@ class RustMathController(
         persistJob = scope.launch(computeDispatcher) {
             delay(250L)
             val payload = PersistedAppState(
-                schemaVersion = CURRENT_SCHEMA_VERSION,
-                snapshot = editorState.snapshot(),
-                locale = locale,
-                themeMode = themeMode,
-                useDynamicColor = useDynamicColor,
+                snapshot = editorState.snapshot(), locale = locale, themeMode = themeMode,
+                useDynamicColor = useDynamicColor, history = history,
                 expandAllSubstepsByDefault = expandAllSubstepsByDefault,
-                history = history,
             )
             runCatching { storage.writeText(STORAGE_KEY, AppStateCodec.encode(payload)) }
         }
@@ -375,7 +310,7 @@ class RustMathController(
         val raw = storage.readText(STORAGE_KEY) ?: return
         val restored = when (val result = AppStateCodec.decode(raw)) {
             is AppStateDecodeResult.Ok -> result.state
-            is AppStateDecodeResult.NewerVersion, AppStateDecodeResult.Corrupt -> {
+            else -> {
                 // Fail-closed: preserve the unreadable or newer-schema blob before starting clean.
                 runCatching { storage.writeText(BACKUP_STORAGE_KEY, raw) }
                 return
@@ -388,6 +323,7 @@ class RustMathController(
         history = restored.history
         editorState = EditorState.fromSnapshot(restored.snapshot)
         if (!editorState.isEmpty) {
+            resetSolverModes()
             scheduleEvaluation(debounceMs = 0L)
         }
     }

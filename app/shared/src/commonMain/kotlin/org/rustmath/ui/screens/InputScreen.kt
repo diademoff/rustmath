@@ -144,6 +144,7 @@ private fun InputContentBody(
                 isStale = controller.isLiveSolveStale,
                 strings = strings,
                 onSelectTargetVar = { controller.selectTargetVariable(it) },
+                onApplyActionHint = { controller.applyActionHint(it) },
                 modifier = Modifier.alpha(if (controller.isLiveSolveStale) 0.45f else 1f),
             )
         }
@@ -151,7 +152,8 @@ private fun InputContentBody(
             Spacer(Modifier.height(20.dp))
             ShowStepsButton(
                 label = strings.showSteps,
-                enabled = !controller.isLiveSolveStale || validation is InputValidation.Ready,
+                enabled = !controller.isOpeningSteps &&
+                    (!controller.isLiveSolveStale || validation is InputValidation.Ready),
                 onClick = { controller.openSteps() },
             )
         }

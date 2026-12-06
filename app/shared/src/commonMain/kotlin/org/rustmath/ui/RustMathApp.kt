@@ -87,7 +87,7 @@ fun RustMathApp(
 
                     ActiveScreen.STEPS -> {
                         val response = controller.liveSolve
-                        if (response != null && response.ok) {
+                        if (response != null && response.ok && !response.isPreview) {
                             StepsScreen(
                                 response = response,
                                 selectedMethodIndex = controller.selectedMethodIndex,

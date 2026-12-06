@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.rustmath.editor.io.TextToAstParser
+import org.rustmath.model.ActionHintDto
 import org.rustmath.model.ErrorCodeDto
 import org.rustmath.model.SolveResponse
 import org.rustmath.model.extractCandidateVariables
@@ -45,6 +46,7 @@ internal fun LiveResultCard(
     isStale: Boolean,
     strings: UiStrings,
     onSelectTargetVar: (String) -> Unit,
+    onApplyActionHint: ((ActionHintDto) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val isOk = response.ok
@@ -73,7 +75,12 @@ internal fun LiveResultCard(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (isOk) {
-                    LiveAnswerBody(response = response, strings = strings)
+                    LiveAnswerBody(
+                        response = response,
+                        isStale = isStale,
+                        strings = strings,
+                        onApplyActionHint = onApplyActionHint,
+                    )
                 } else {
                     LiveErrorBody(
                         response = response,
@@ -81,6 +88,7 @@ internal fun LiveResultCard(
                         isStale = isStale,
                         strings = strings,
                         onSelectTargetVar = onSelectTargetVar,
+                        onApplyActionHint = onApplyActionHint,
                     )
                 }
             }
@@ -94,7 +102,9 @@ internal fun isNaturalProseAnswer(answer: String): Boolean =
 @Composable
 private fun LiveAnswerBody(
     response: SolveResponse,
+    isStale: Boolean,
     strings: UiStrings,
+    onApplyActionHint: ((ActionHintDto) -> Unit)?,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -130,6 +140,32 @@ private fun LiveAnswerBody(
         }
     }
     LiveAnswerMetadata(response = response, strings = strings)
+    if (onApplyActionHint != null && response.availableActions.isNotEmpty()) {
+        ActionHintChips(
+            actions = response.availableActions,
+            isStale = isStale,
+            onApplyActionHint = onApplyActionHint,
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ActionHintChips(
+    actions: List<ActionHintDto>,
+    isStale: Boolean,
+    onApplyActionHint: (ActionHintDto) -> Unit,
+) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        actions.forEach { action ->
+            FilterChip(
+                selected = action.active,
+                enabled = !isStale,
+                onClick = { onApplyActionHint(action) },
+                label = { Text(action.label) },
+            )
+        }
+    }
 }
 
 @Composable
@@ -151,9 +187,10 @@ private fun LiveAnswerMetadata(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    if (response.alternatives.isNotEmpty()) {
+    val methodCount = maxOf(response.alternativeEligibleCount, 1 + response.alternatives.size)
+    if (methodCount > 1) {
         Text(
-            text = strings.methodsAvailable(1 + response.alternatives.size),
+            text = strings.methodsAvailable(methodCount),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary,
         )
@@ -168,6 +205,7 @@ private fun LiveErrorBody(
     isStale: Boolean,
     strings: UiStrings,
     onSelectTargetVar: (String) -> Unit,
+    onApplyActionHint: ((ActionHintDto) -> Unit)?,
 ) {
     val err = response.error
     val candidates = remember(err) { err?.extractCandidateVariables().orEmpty() }
@@ -192,6 +230,13 @@ private fun LiveErrorBody(
                 )
             }
         }
+    }
+    if (onApplyActionHint != null && response.availableActions.isNotEmpty()) {
+        ActionHintChips(
+            actions = response.availableActions,
+            isStale = isStale,
+            onApplyActionHint = onApplyActionHint,
+        )
     }
 }
 
