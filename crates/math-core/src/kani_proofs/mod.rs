@@ -5,3 +5,4 @@
 mod domain_proofs;
 mod ord_proofs;
 mod parser_proofs;
+mod verify_proofs;

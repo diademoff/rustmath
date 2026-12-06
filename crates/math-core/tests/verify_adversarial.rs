@@ -335,4 +335,13 @@ mod cases {
         let solution = fixtures::solution(quadratic(), MethodId::QuadraticFormula, vec![fixtures::step("isolate", quadratic(), quadratic(), Obligation::RootIsolation { degree: 2 })], roots23(), Vec::new(), d0());
         assert!(verify(&solution).passed());
     }
+
+    #[test]
+    fn rejects_zero_multiplicity_entry_in_quadratic_vieta() {
+        let forged = rs(vec![r(i(2), 1), r(i(3), 1), r(i(2), 0)]);
+        let solution = fixtures::solution(quadratic(), MethodId::QuadraticFormula, vec![fixtures::step("isolate", quadratic(), quadratic(), Obligation::RootIsolation { degree: 2 })], forged, Vec::new(), d0());
+        let report = verify(&solution);
+        assert!(!report.passed());
+        assert_eq!(report.step_reports[0].failure, Some(VerifyFailure::VietaMismatch));
+    }
 }

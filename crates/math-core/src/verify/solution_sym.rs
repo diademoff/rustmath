@@ -8,6 +8,9 @@ use super::solution::coefficient;
 use super::sturm;
 use super::sym_surd::{self, Sign};
 use super::system_verify;
+use super::tcb_gates::{
+    no_solution_base_set_allowed, no_solution_constant_verdict, quadratic_discriminant_negative_i64,
+};
 use crate::ast::{Answer, BaseSet, Domain, Expr, RelOp, SymbolId, VerifyFailure};
 use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
@@ -18,18 +21,13 @@ pub(crate) fn check_no_solution(ctx: &VerificationContext<'_>) -> Option<VerifyF
     }
     let residual = eval::equation_residual(ctx.original_problem).ok().flatten();
     if let Some(value) = residual.as_ref().and_then(eval::constant_of) {
-        return if value.is_zero() {
-            Some(VerifyFailure::NoSolutionUnproved)
-        } else {
-            None
-        };
+        return no_solution_constant_verdict(value.is_zero());
     }
-    if let Some(Answer::NoSolution { base_set }) = ctx.answer
-        && *base_set != ctx.active_domain.base_set
-    {
-        return Some(VerifyFailure::NoSolutionUnproved);
-    }
-    if ctx.active_domain.base_set != BaseSet::Real {
+    let claimed = match ctx.answer {
+        Some(Answer::NoSolution { base_set }) => Some(*base_set),
+        _ => None,
+    };
+    if !no_solution_base_set_allowed(ctx.active_domain.base_set, claimed) {
         return Some(VerifyFailure::NoSolutionUnproved);
     }
     if interval_scan::proves_empty_solution_set(ctx) {
@@ -154,6 +152,13 @@ fn negative_quadratic_discriminant(poly: &eval::Polynomial, var: &SymbolId) -> b
     let Some(c) = rational(&coefficient(&coefficients, 0)) else {
         return false;
     };
+    if let (Some(ai), Some(bi), Some(ci)) = (
+        a.is_integer().then(|| a.numer().to_i64()).flatten(),
+        b.is_integer().then(|| b.numer().to_i64()).flatten(),
+        c.is_integer().then(|| c.numer().to_i64()).flatten(),
+    ) {
+        return quadratic_discriminant_negative_i64(ai, bi, ci);
+    }
     let (Some(b_squared), Some(product)) = (b.checked_mul(&b).ok(), a.checked_mul(&c).ok()) else {
         return false;
     };

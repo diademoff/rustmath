@@ -3,13 +3,16 @@
 use std::collections::BTreeMap;
 
 use crate::ast::{
-    Answer, BaseSet, Confidence, Constraint, Domain, Expr, Obligation, RelOp, Root, Step,
-    StepReport, SymbolId, VerifyFailure,
+    Answer, BaseSet, Constraint, Domain, Expr, Obligation, RelOp, Root, Step, StepReport, SymbolId,
+    VerifyFailure,
 };
 use crate::canon::surd::QuadSurd;
 
 use super::solution::{
     check_identity, check_no_solution, coefficient, difference_expr, vieta_totals,
+};
+use super::tcb_gates::{
+    calc_gate, check_opaque_guard, eq_scale_factor_allowed, root_isolation_shape_ok,
 };
 use super::{
     calc_verify, comb_verify, complex_verify, conic_verify, diagnostics::dump_failure,
@@ -52,8 +55,8 @@ fn self_guarding(obligation: &Obligation) -> bool {
     matches!(obligation, Obligation::ImplicationStep | Obligation::ApplyInjective { .. } | Obligation::DomainFilter { .. } | Obligation::IntervalSignProof | Obligation::NoSolutionProof | Obligation::DerivativeCheck | Obligation::AntiderivativeCheck | Obligation::LimitCheck | Obligation::DefiniteIntegralCheck | Obligation::AreaCheck | Obligation::SeriesCheck { .. } | Obligation::ConicCheck | Obligation::FunctionAnalysisCheck | Obligation::OdeCheck { .. })
 }
 fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailure> {
-    if step.before.contains_opaque() || step.after.contains_opaque() {
-        return Some(VerifyFailure::OpaqueNotVerifiable);
+    if let Some(failure) = check_opaque_guard(step) {
+        return Some(failure);
     }
     if !self_guarding(&step.obligation)
         && let Err(failure) =
@@ -111,15 +114,6 @@ fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailur
         Obligation::OdeCheck { form } => calc_gate(step, ode_verify::check_ode(ctx, step, *form)),
     }
 }
-fn calc_gate(step: &Step, result: Result<Confidence, VerifyFailure>) -> Option<VerifyFailure> {
-    match result {
-        Err(failure) => Some(failure),
-        Ok(Confidence::Numeric) if step.confidence == Confidence::Proved => {
-            Some(VerifyFailure::FalseProvedDowngrade)
-        }
-        Ok(_) => None,
-    }
-}
 fn check_expr_identity(step: &Step) -> Option<VerifyFailure> {
     let relational =
         matches!(step.before, Expr::Rel(_, _, _)) || matches!(step.after, Expr::Rel(_, _, _));
@@ -169,20 +163,21 @@ fn check_eq_scale(
     }
 }
 fn factor_is_nonzero(ctx: &VerificationContext<'_>, factor: &Expr) -> bool {
-    if let Some(value) = eval::constant_value(factor) {
-        return !value.is_zero();
+    let const_nonzero = eval::constant_value(factor).map(|value| !value.is_zero());
+    if const_nonzero.is_some() {
+        return eq_scale_factor_allowed(const_nonzero, false);
     }
-    for constraint in &ctx.active_domain.constraints {
-        match constraint {
-            Constraint::NonZero(expr) | Constraint::Positive(expr) | Constraint::Negative(expr)
-                if eval::equivalent(expr, factor) =>
-            {
-                return true;
+    let needed = Constraint::NonZero(factor.clone());
+    let guarded = ctx.active_domain.constraints.iter().any(|c| {
+        let same_expr = match c {
+            Constraint::NonZero(e) | Constraint::Positive(e) | Constraint::Negative(e) => {
+                eval::equivalent(e, factor)
             }
-            _ => {}
-        }
-    }
-    false
+            _ => false,
+        };
+        domain_check::constraint_kind_implies(c, &needed, same_expr)
+    });
+    eq_scale_factor_allowed(None, guarded)
 }
 fn check_substitution(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailure> {
     let Some(var) = target_symbol(ctx, ctx.original_problem) else {
@@ -240,11 +235,10 @@ fn check_linear_vieta(
     coefficients: &BTreeMap<u32, QuadSurd>,
     roots: &[Root],
 ) -> Option<VerifyFailure> {
-    if coefficients.keys().any(|degree| *degree > 1) {
-        return Some(VerifyFailure::VietaMismatch);
-    }
+    let max_deg = coefficients.keys().copied().max().unwrap_or(0);
     let a = coefficient(coefficients, 1);
-    if a.is_zero() || roots.len() != 1 || roots[0].multiplicity != 1 {
+    let mults: Vec<u8> = roots.iter().map(|r| r.multiplicity).collect();
+    if !root_isolation_shape_ok(1, max_deg, a.is_zero(), &mults) {
         return Some(VerifyFailure::VietaMismatch);
     }
     let expected = match eval::zero_surd()
@@ -264,23 +258,14 @@ fn check_quadratic_vieta(
     coefficients: &BTreeMap<u32, QuadSurd>,
     roots: &[Root],
 ) -> Option<VerifyFailure> {
-    if coefficients.keys().any(|degree| *degree > 2) {
-        return Some(VerifyFailure::VietaMismatch);
-    }
+    let max_deg = coefficients.keys().copied().max().unwrap_or(0);
     let a = coefficient(coefficients, 2);
-    if a.is_zero() {
+    let mults: Vec<u8> = roots.iter().map(|r| r.multiplicity).collect();
+    if !root_isolation_shape_ok(2, max_deg, a.is_zero(), &mults) {
         return Some(VerifyFailure::VietaMismatch);
     }
     let b = coefficient(coefficients, 1);
     let c = coefficient(coefficients, 0);
-    if roots
-        .iter()
-        .map(|root| u32::from(root.multiplicity))
-        .sum::<u32>()
-        != 2
-    {
-        return Some(VerifyFailure::VietaMismatch);
-    }
     let expected_sum = match eval::zero_surd()
         .checked_sub(&b)
         .and_then(|value| value.checked_div(&a))

@@ -53,6 +53,7 @@ mod sturm;
 mod sym_surd;
 mod sym_surd_check;
 mod system_verify;
+mod tcb_gates;
 mod trig_equiv;
 mod trig_equiv_angles;
 pub use diagnostics::dump_failure;
@@ -61,6 +62,11 @@ pub(crate) use domain_check::constraint_kind_implies;
 pub use obligations::{VerificationContext, verify_step};
 pub use solution::verify;
 pub(crate) use sturm::real_root_count as sturm_real_root_count;
+#[cfg(kani)]
+pub(crate) use tcb_gates::{
+    calc_gate, eq_scale_factor_allowed, no_solution_base_set_allowed, no_solution_constant_verdict,
+    opaque_guard_verdict, quadratic_discriminant_negative_i64, root_isolation_shape_ok,
+};
 pub mod fixtures;
 /// Small shared helpers for the independent M4 obligation checkers.
 pub(crate) mod m4_support;
