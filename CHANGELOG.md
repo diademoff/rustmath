@@ -5,6 +5,52 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-06
+
+Post-v1.0 Formal TCB Hardening: bounded model checking with Kani 0.68.0 /
+CBMC 6.11.0 scoped strictly to the compact `math-core` Trusted Computing Base
+(23/23 harnesses `VERIFICATION:- SUCCESSFUL`, zero runtime dependencies added).
+
+### Added
+- **Kani TCB Proof Suite (`crates/math-core/src/kani_proofs/`)** compiled only
+  under `#[cfg(kani)]` with zero runtime overhead:
+  - `ord_proofs.rs` (5 harnesses): total-order axioms (reflexivity,
+    antisymmetry, transitivity, `PartialOrd`/`Eq` consistency) on `Expr::Int`
+    leaves, depth-2 `Rel`/`Limit` composites, cross-rank ordering, and
+    injective rank mapping across all 19 `Expr` variants.
+  - `parser_proofs.rs` (7 harnesses): panic-freedom, UTF-8 boundary validity,
+    and strict forward progress for `lexer::scan_token`, `split_number_prefix`,
+    pairwise-disjoint token classifiers (`is_number`/`is_identifier`/`is_greek_command`),
+    `infix::precedence`/`operator_type`, and full-`usize` `MAX_PARSE_DEPTH`
+    enforcement.
+  - `domain_proofs.rs` (4 harnesses): `Interval::bounds_valid` infinity
+    rejection across all 16 bound combinations, `Domain` constraint-implication
+    lattice soundness (reflexivity, transitivity, pole-exclusion preservation),
+    domain-extension monotonicity, and constructor invariants.
+  - `verify_proofs.rs` (7 harnesses): `EqScale` zero-factor and unguarded
+    symbol rejection, `RootIsolation` structural shape and bounded-integer
+    linear/quadratic Vieta soundness, `NoSolutionProof` constant-identity,
+    base-set, and quadratic-discriminant soundness, `calc_gate` anti-downgrade,
+    and `Opaque` rejection.
+- **Compact TCB Gate Module (`crates/math-core/src/verify/tcb_gates.rs`)**:
+  centralizes the core obligation decision predicates invoked directly by
+  `verify/obligations.rs` and `verify/solution_sym.rs`.
+- **`make kani` target** and **`docs/VERIFICATION-KANI.md`** proof catalog.
+
+### Fixed
+- **Zero-multiplicity root loophole in quadratic Vieta (`verify/tcb_gates.rs`)**:
+  `check_quadratic_vieta` now explicitly rejects any `Root` entry with
+  `multiplicity == 0` via `root_isolation_shape_ok`, pinned by both Kani and an
+  adversarial regression test in `crates/math-core/tests/verify_adversarial.rs`.
+- **Allocation-free lexer scanner & byte-loop number check**: extracted
+  `lexer::scan_token` without `core::fmt` or Boyer-Moore substring search and
+  simplified `keywords::is_number` to a direct byte scan.
+
+### Changed
+- Workspace and bridge crate versions bumped to `1.1.0`; Android release
+  metadata bumped to `versionCode = 3`, `versionName = "1.1.0"`.
+- Added `[workspace.lints.rust] unexpected_cfgs` allowlist for `cfg(kani)`.
+
 ## [1.0.0] - 2026-12-06
 
 Milestone 5 release quality: textbook-grade intermediate steps, precedence-aware

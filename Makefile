@@ -1,7 +1,7 @@
 SHELL := /usr/bin/bash
 
 .DEFAULT_GOAL := help
-.PHONY: help fmt lint modularity test oracle bench deny ci seedgen seedgen-audit clean
+.PHONY: help fmt lint modularity test oracle bench deny ci kani seedgen seedgen-audit clean
 
 help:
 	@echo "make fmt        - check Rust formatting"
@@ -12,6 +12,7 @@ help:
 	@echo "make bench      - execute latency benchmarks and peak RSS check"
 	@echo "make deny       - check dependency licenses against deny.toml"
 	@echo "make ci         - run full per-task local CI suite (fmt, lint, modularity, test)"
+	@echo "make kani       - run Kani bounded model checking on the math-core TCB"
 	@echo "make seedgen       - run seedgen difficulty-ladder inspector (pass ARGS=\"...\")"
 	@echo "make seedgen-audit - run release-mode seedgen coverage and 5k sweep audit"
 	@echo "make clean      - remove build artifacts"
@@ -68,6 +69,14 @@ deny:
 
 ci: fmt lint modularity test
 	@echo "Local CI passed."
+
+kani:
+	@if cargo kani --version >/dev/null 2>&1; then \
+		cargo kani -p math-core --lib; \
+	else \
+		echo "Error: cargo-kani is not installed (run: cargo install --locked kani-verifier && cargo kani setup)" >&2; \
+		exit 1; \
+	fi
 
 seedgen:
 	@cargo run -q -p seedgen -- $(ARGS)

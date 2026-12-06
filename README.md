@@ -1,10 +1,18 @@
-# RustMath (`rustmath`) — `v1.0.0`
+# RustMath (`rustmath`) — `v1.1.0`
 
 An offline, deterministic symbolic mathematics solver written in Rust, designed
 to produce step-by-step solutions where **every step carries a machine-verified
 obligation**.
 
-## `v1.0.0` Release Overview
+## `v1.1.0` Release Overview
+
+- **Formal TCB Hardening (Kani 0.68.0 / CBMC 6.11.0)** — **23/23 verified
+  bounded model-checking proofs** scoped to the compact `math-core` Trusted
+  Computing Base (`Expr::Ord` total-order axioms across all 19 variants,
+  keyboard-protocol lexer/parser/depth-budget panic-freedom, `Domain`/`Interval`
+  monotonicity and pole-exclusion lattice, and `verify` obligation soundness for
+  `EqScale`, `RootIsolation`, `NoSolutionProof`, anti-downgrade, and `Opaque`
+  rejection). See [docs/VERIFICATION-KANI.md](docs/VERIFICATION-KANI.md).
 
 - **58 solving methods** across arithmetic, algebra, calculus, and advanced
   topics (M1–M4), backed by **96 declarative rules** and **96 verified "Why?"
@@ -69,6 +77,7 @@ tools/seedgen/   # Deterministic difficulty-ladder QA and audit tool
 ```bash
 make help            # list available local targets
 make ci              # full local quality gate (fmt, clippy, modularity, tests)
+make kani            # Kani bounded model checking on the math-core TCB
 make modularity      # file LOC caps, panic/unsafe bans, crate boundaries
 make oracle          # offline SymPy 1.14.0 differential corpus
 make seedgen-audit   # coverage, mutation kill rate, and routing invariants
