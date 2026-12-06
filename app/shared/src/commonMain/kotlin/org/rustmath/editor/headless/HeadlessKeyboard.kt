@@ -627,7 +627,7 @@ class HeadlessEditorSession(
         }
 
         is MathNode.DerivNode ->
-            "Deriv(${renderRowDebug(node.body, parentPath.child(idx, 0), sel)}, ${renderRowDebug(node.variable, parentPath.child(idx, 1), sel)})"
+            "Deriv(${renderRowDebug(node.variable, parentPath.child(idx, 0), sel)}, ${renderRowDebug(node.body, parentPath.child(idx, 1), sel)})"
 
         is MathNode.LimitNode ->
             "Lim(${renderRowDebug(node.variable, parentPath.child(idx, 0), sel)}->${renderRowDebug(node.target, parentPath.child(idx, 1), sel)}, ${renderRowDebug(node.body, parentPath.child(idx, 2), sel)})"

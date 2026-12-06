@@ -40,17 +40,17 @@ class SmartParensAndSlurpTest {
         nested.runScript(")")
         assertEquals("(52·(11+22))|", nested.toDebugTree())
 
-        // Never pairs across a relation `=`
+        // Never pairs across a relation `=` and never silently wraps trailing terms
         val eq = HeadlessEditorSession()
         eq.runScript("( -> 1 = 2 )")
-        assertEquals("()1=(2)|", eq.toDebugTree())
+        assertEquals("()1=2|", eq.toDebugTree())
     }
 
     @Test
-    fun rightParenStillWrapsPrecedingTermWhenNoEmptyParensExists() {
+    fun rightParenDoesNotSilentlyWrapTermWhenNoEmptyParensExists() {
         val s = HeadlessEditorSession()
         s.runScript("( x ) + 1 )")
-        assertEquals("{(x)+(1)}", s.toProtocol())
+        assertEquals("{(x)+1}", s.toProtocol())
     }
 
     @Test

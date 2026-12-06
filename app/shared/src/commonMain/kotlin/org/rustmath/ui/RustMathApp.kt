@@ -4,12 +4,15 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -42,10 +45,17 @@ fun RustMathApp(
     val controller = remember { RustMathController(scope) }
     val strings = uiStringsFor(controller.locale)
     val clipboard = LocalClipboardManager.current
+    val focusRequester = remember { FocusRequester() }
 
     var showExamples by remember { mutableStateOf(false) }
     var showHistory by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
+
+    LaunchedEffect(controller.activeScreen, showExamples, showHistory, showSettings) {
+        if (controller.activeScreen == ActiveScreen.INPUT && !showExamples && !showHistory && !showSettings) {
+            runCatching { focusRequester.requestFocus() }
+        }
+    }
 
     RustMathTheme(
         themeMode = controller.themeMode,
@@ -54,6 +64,7 @@ fun RustMathApp(
         Box(
             modifier = modifier
                 .fillMaxSize()
+                .focusRequester(focusRequester)
                 .focusable()
                 .onPreviewKeyEvent { event ->
                     handleHardwareKeyEvent(
@@ -235,7 +246,9 @@ private fun handleHardwareKeyEvent(
         ch == '=' -> EditorCommand.InsertRelation("=")
         ch == '<' -> EditorCommand.InsertRelation("<")
         ch == '>' -> EditorCommand.InsertRelation(">")
-        ch.isLetter() -> EditorCommand.InsertVariable(ch.lowercaseChar().toString())
+        ch == 'e' -> EditorCommand.InsertConstant("e")
+        ch == 'π' -> EditorCommand.InsertConstant("π")
+        isSupportedHardwareVarLetter(ch) -> EditorCommand.InsertVariable(ch.toString())
         else -> null
     }
     if (cmd != null) {
@@ -244,3 +257,6 @@ private fun handleHardwareKeyEvent(
     }
     return false
 }
+
+private fun isSupportedHardwareVarLetter(ch: Char): Boolean =
+    ch in 'a'..'z' || ch in 'A'..'Z' || ch in '\u0391'..'\u03A9' || ch in '\u03B1'..'\u03C9'

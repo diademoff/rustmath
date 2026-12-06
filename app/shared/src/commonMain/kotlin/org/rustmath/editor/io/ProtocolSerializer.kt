@@ -31,12 +31,15 @@ object ProtocolSerializer {
 
     fun serializeRow(row: RowNode): String {
         val sb = StringBuilder()
+        var prevWire = ""
         for ((idx, node) in row.children.withIndex()) {
             val piece = serializeNode(node)
-            if (idx > 0 && needsExplicitMultiplicationSpace(row.children[idx - 1], node)) {
-                sb.append('*')
+            if (idx > 0) {
+                val sep = multiplicationSeparator(row.children[idx - 1], prevWire, node, piece)
+                if (sep.isNotEmpty()) sb.append(sep)
             }
             sb.append(piece)
+            prevWire = piece
         }
         return sb.toString()
     }
@@ -56,8 +59,13 @@ object ProtocolSerializer {
         is MathNode.Abs -> "abs({${serializeRow(node.inner)}})"
         is MathNode.Parens -> "(${serializeRow(node.inner)})"
         is MathNode.FuncCall -> {
-            val renderedArgs = node.args.joinToString(",") { "{${serializeRow(it)}}" }
-            "${node.name}($renderedArgs)"
+            if (node.name == "log" && node.args.size == 2) {
+                // Wire protocol for `log` is argument first, base second; UI slot 0 is base (left).
+                "log({${serializeRow(node.args[1])}},{${serializeRow(node.args[0])}})"
+            } else {
+                val renderedArgs = node.args.joinToString(",") { "{${serializeRow(it)}}" }
+                "${node.name}($renderedArgs)"
+            }
         }
 
         is MathNode.SystemNode -> {
@@ -66,7 +74,7 @@ object ProtocolSerializer {
         }
 
         is MathNode.DerivNode ->
-            "derivation_diff({${serializeRow(node.body)}},{${serializeRow(node.variable)}})"
+            "derivation_diff({${serializeRow(node.variable)}},{${serializeRow(node.body)}})"
 
         is MathNode.LimitNode -> {
             val kw = when (node.direction) {
@@ -120,10 +128,10 @@ object ProtocolSerializer {
 
     private fun serializeToken(token: MathNode.Token): String = when (token.kind) {
         TokenKind.CONSTANT -> when (token.text) {
-            "π", "pi", "\\pi" -> "pi"
+            "π", "pi", "\\pi" -> "\\pi"
             "e", "\\e" -> "\\e"
             "i", "\\i" -> "\\i"
-            "∞", "inf", "\\infty" -> "inf"
+            "∞", "inf", "infty", "\\infty" -> "\\infty"
             else -> token.text
         }
 
@@ -144,14 +152,61 @@ object ProtocolSerializer {
         else -> token.text
     }
 
-    private fun needsExplicitMultiplicationSpace(prev: MathNode, next: MathNode): Boolean {
-        // Avoid merging two separate multi-char identifiers or a structural node followed by a digit (e.g. `frac(1,2)3`)
-        val prevIsStructural = prev !is MathNode.Token
-        val nextIsDigit = next is MathNode.Token && (next.kind == TokenKind.DIGIT || next.kind == TokenKind.DECIMAL)
-        if (prevIsStructural && nextIsDigit) return true
-        val prevIsConst = prev is MathNode.Token && prev.kind == TokenKind.CONSTANT
-        val nextIsVarOrConst = next is MathNode.Token && (next.kind == TokenKind.VARIABLE || next.kind == TokenKind.CONSTANT)
-        if (prevIsConst && (nextIsDigit || nextIsVarOrConst)) return true
+    private val EXPLICIT_MUL_BEFORE_FUNCS = setOf(
+        "factorial", "derivation_prime", "derivation2_prime", "deg",
+    )
+
+    /**
+     * Chooses the wire separator between two adjacent nodes:
+     * - `""` for non-operands, numeric digits, and compact implicit forms (`2x`, `2\pi`, `(x+1)(x-1)`).
+     * - `"*"` where Rust grammar would misread `name(` as a function call or before postfix wrappers.
+     * - `" "` everywhere else so the lexer splits tokens cleanly while preserving `MULTIPLY_IMPLICIT` precedence.
+     */
+    private fun multiplicationSeparator(
+        prev: MathNode,
+        prevWire: String,
+        next: MathNode,
+        nextWire: String,
+    ): String {
+        if (isNonOperand(prev) || isNonOperand(next)) return ""
+        if (isNumericToken(prev) && isNumericToken(next)) return ""
+        if (next is MathNode.FuncCall && next.name in EXPLICIT_MUL_BEFORE_FUNCS) return "*"
+        // Any wire segment ending with an identifier token (`x`, `e^x`, `a_1`, `x^a_1`) before `(`
+        // would be parsed as a function call in Rust unless separated by explicit `*`.
+        if (nextWire.startsWith("(") && endsWithIdentifierToken(prevWire)) return "*"
+        if (isCompactImplicitPair(prev, next, nextWire)) return ""
+        return " "
+    }
+
+    private fun endsWithIdentifierToken(wire: String): Boolean {
+        if (wire.isEmpty()) return false
+        var i = wire.lastIndex
+        while (i >= 0 && (wire[i].isLetterOrDigit() || wire[i] == '_')) {
+            if (wire[i].isLetter() || wire[i] == '_') return true
+            i--
+        }
+        return false
+    }
+
+    private fun isNonOperand(node: MathNode): Boolean =
+        node is MathNode.Token && (
+            node.kind == TokenKind.OPERATOR ||
+                node.kind == TokenKind.RELATION ||
+                node.kind == TokenKind.COMMA
+            )
+
+    private fun isNumericToken(node: MathNode): Boolean =
+        node is MathNode.Token && (node.kind == TokenKind.DIGIT || node.kind == TokenKind.DECIMAL)
+
+    private fun isCompactImplicitPair(prev: MathNode, next: MathNode, nextWire: String): Boolean {
+        if (prev is MathNode.Token && prev.kind == TokenKind.DIGIT) {
+            if (next is MathNode.Token && next.kind == TokenKind.VARIABLE && next.text.length == 1) return true
+            if (next is MathNode.Token && next.kind == TokenKind.CONSTANT) return true
+            if (next is MathNode.Parens) return true
+            if (next is MathNode.Power && nextWire.isNotEmpty() && nextWire[0].isLetter()) return true
+            return false
+        }
+        if (prev is MathNode.Parens && next is MathNode.Parens) return true
         return false
     }
 

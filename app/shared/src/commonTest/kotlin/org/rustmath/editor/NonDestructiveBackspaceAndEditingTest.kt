@@ -47,11 +47,11 @@ class NonDestructiveBackspaceAndEditingTest {
     }
 
     @Test
-    fun backspaceAtStartOfNonEmptyNumeratorFlattensWithoutDataLoss() {
+    fun backspaceAtStartOfNonEmptyNumeratorExitsBeforeFractionWithoutDataLoss() {
         val s = HeadlessEditorSession()
         s.runScript("a / b <- <- <- bs")
-        assertEquals("|a÷b", s.toDebugTree())
-        assertEquals("{a/b}", s.toProtocol())
+        assertEquals("|Frac(a, b)", s.toDebugTree())
+        assertEquals("{frac({a},{b})}", s.toProtocol())
     }
 
     @Test

@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
@@ -422,9 +423,10 @@ private fun MathKeyButton(
         }
 
         if (showVariants && spec.variants.isNotEmpty()) {
+            val popupOffsetY = with(LocalDensity.current) { -56.dp.roundToPx() }
             Popup(
                 alignment = Alignment.TopCenter,
-                offset = IntOffset(0, -140),
+                offset = IntOffset(0, popupOffsetY),
                 onDismissRequest = { showVariants = false },
                 properties = PopupProperties(focusable = true),
             ) {

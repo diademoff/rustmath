@@ -1,0 +1,281 @@
+package org.rustmath.editor
+
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.encodeToString
+import org.rustmath.bridge.SolverClient
+import org.rustmath.editor.engine.EditorCommand
+import org.rustmath.editor.model.EditorSnapshot
+import org.rustmath.editor.model.MathNode
+import org.rustmath.editor.model.RowNode
+import org.rustmath.editor.model.TokenKind
+import org.rustmath.model.ErrorCodeDto
+import org.rustmath.model.LocaleDto
+import org.rustmath.model.ParseResponse
+import org.rustmath.model.SolveErrorDto
+import org.rustmath.model.SolveRequest
+import org.rustmath.model.SolveResponse
+import org.rustmath.model.SolverJson
+import org.rustmath.state.ActiveScreen
+import org.rustmath.state.HistoryEntry
+import org.rustmath.state.RustMathController
+import org.rustmath.state.StateStorage
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class SingleFlightLiveSolveTest {
+    private class MemoryStorage : StateStorage {
+        val data = mutableMapOf<String, String>()
+        override fun readText(key: String): String? = data[key]
+        override fun writeText(key: String, value: String) {
+            data[key] = value
+        }
+    }
+
+    private class DummySolver : SolverClient {
+        override fun version(): String = "test"
+        override fun parse(protocolInput: String): ParseResponse = ParseResponse(ok = true, nodeKind = "ADD")
+        override fun solve(request: SolveRequest): SolveResponse =
+            SolveResponse(ok = true, answer = "ans:${request.protocolInput}")
+    }
+
+    @Test
+    fun overlappingEditsCoalesceToSingleFlightLatestWinsAndDropStaleResult() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val storage = MemoryStorage()
+        val started = mutableListOf<String>()
+        val gates = mutableMapOf<String, CompletableDeferred<Pair<ParseResponse, SolveResponse?>>>()
+
+        val controller = RustMathController(
+            scope = this,
+            solver = DummySolver(),
+            computeDispatcher = dispatcher,
+            storage = storage,
+            evaluate = { proto, _, _ ->
+                started.add(proto)
+                val gate = CompletableDeferred<Pair<ParseResponse, SolveResponse?>>()
+                gates[proto] = gate
+                gate.await()
+            },
+        )
+
+        // Request A enters flight after debounce.
+        controller.dispatch(EditorCommand.InsertDigit('1'))
+        advanceTimeBy(260)
+        runCurrent()
+        assertEquals(listOf("{1}"), started)
+        assertTrue(controller.isSolving)
+
+        // While A is in flight, user edits to B (`1+2`) and then C (`1+2+3`); B must be superseded.
+        controller.dispatch(EditorCommand.InsertOperator("+"))
+        controller.dispatch(EditorCommand.InsertDigit('2'))
+        advanceTimeBy(260)
+        runCurrent()
+        controller.dispatch(EditorCommand.InsertOperator("+"))
+        controller.dispatch(EditorCommand.InsertDigit('3'))
+        advanceTimeBy(260)
+        runCurrent()
+
+        // Complete A — its stale result must NOT overwrite UI, and C (not B) must start next.
+        gates.getValue("{1}").complete(
+            ParseResponse(ok = true, nodeKind = "CONSTANT") to SolveResponse(ok = true, answer = "1"),
+        )
+        runCurrent()
+        assertEquals(listOf("{1}", "{1+2+3}"), started)
+        assertEquals(null, controller.liveSolve)
+        assertTrue(controller.isSolving)
+
+        // Complete C — fresh answer appears and isSolving clears.
+        gates.getValue("{1+2+3}").complete(
+            ParseResponse(ok = true, nodeKind = "ADD") to SolveResponse(ok = true, answer = "6"),
+        )
+        runCurrent()
+        assertEquals("6", controller.liveSolve?.answer)
+        assertFalse(controller.isLiveSolveStale)
+        assertFalse(controller.isSolving)
+    }
+
+    @Test
+    fun openStepsFlushesPendingDebounceAndOpensOnlyWithFreshAnswer() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val storage = MemoryStorage()
+        val gates = mutableMapOf<String, CompletableDeferred<Pair<ParseResponse, SolveResponse?>>>()
+
+        val controller = RustMathController(
+            scope = this,
+            solver = DummySolver(),
+            computeDispatcher = dispatcher,
+            storage = storage,
+            evaluate = { proto, _, _ ->
+                val gate = CompletableDeferred<Pair<ParseResponse, SolveResponse?>>()
+                gates[proto] = gate
+                gate.await()
+            },
+        )
+
+        // Type `2+3` and press Enter immediately before 250ms debounce expires.
+        controller.dispatch(EditorCommand.InsertDigit('2'))
+        controller.dispatch(EditorCommand.InsertOperator("+"))
+        controller.dispatch(EditorCommand.InsertDigit('3'))
+        controller.openSteps()
+        runCurrent()
+
+        // Still on INPUT until fresh solve arrives, but evaluation started immediately without waiting 250ms.
+        assertEquals(ActiveScreen.INPUT, controller.activeScreen)
+        assertTrue(gates.containsKey("{2+3}"))
+
+        gates.getValue("{2+3}").complete(
+            ParseResponse(ok = true, nodeKind = "ADD") to SolveResponse(ok = true, answer = "5"),
+        )
+        runCurrent()
+        assertEquals(ActiveScreen.STEPS, controller.activeScreen)
+        assertEquals("5", controller.liveSolve?.answer)
+    }
+
+    @Test
+    fun openStepsWhileSameRequestInFlightDoesNotReRunDuplicateSolve() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val storage = MemoryStorage()
+        val started = mutableListOf<String>()
+        val gate = CompletableDeferred<Pair<ParseResponse, SolveResponse?>>()
+
+        val controller = RustMathController(
+            scope = this,
+            solver = DummySolver(),
+            computeDispatcher = dispatcher,
+            storage = storage,
+            evaluate = { proto, _, _ ->
+                started.add(proto)
+                gate.await()
+            },
+        )
+
+        // Start request A and let debounce fire so A is actively in flight.
+        controller.dispatch(EditorCommand.InsertDigit('4'))
+        controller.dispatch(EditorCommand.InsertOperator("+"))
+        controller.dispatch(EditorCommand.InsertDigit('5'))
+        advanceTimeBy(260)
+        runCurrent()
+        assertEquals(listOf("{4+5}"), started)
+        assertTrue(controller.isSolving)
+
+        // User presses Enter while A is still running: must wait for A without queuing duplicate A'.
+        controller.openSteps()
+        runCurrent()
+        assertEquals(ActiveScreen.INPUT, controller.activeScreen)
+
+        gate.complete(ParseResponse(ok = true, nodeKind = "ADD") to SolveResponse(ok = true, answer = "9"))
+        runCurrent()
+
+        assertEquals(listOf("{4+5}"), started)
+        assertEquals(ActiveScreen.STEPS, controller.activeScreen)
+        assertEquals("9", controller.liveSolve?.answer)
+        assertFalse(controller.isSolving)
+    }
+
+    @Test
+    fun exceptionDuringSolveDoesNotCrashAndResetsIsSolving() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val storage = MemoryStorage()
+        val controller = RustMathController(
+            scope = this,
+            solver = DummySolver(),
+            computeDispatcher = dispatcher,
+            storage = storage,
+            evaluate = { _, _, _ -> throw IllegalStateException("bridge crash") },
+        )
+
+        controller.dispatch(EditorCommand.InsertDigit('7'))
+        advanceUntilIdle()
+
+        assertFalse(controller.isSolving)
+        assertFalse(controller.isLiveSolveStale)
+        assertNotNull(controller.liveSolve)
+        assertFalse(controller.liveSolve!!.ok)
+        assertEquals(ErrorCodeDto.INTERNAL_RENDER_ERROR, controller.liveSolve?.error?.code)
+    }
+
+    @Test
+    fun targetVariableAndLocaleUpdatesTriggerFreshEvaluations() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val storage = MemoryStorage()
+        val calls = mutableListOf<Triple<String, String?, LocaleDto>>()
+
+        val controller = RustMathController(
+            scope = this,
+            solver = DummySolver(),
+            computeDispatcher = dispatcher,
+            storage = storage,
+            evaluate = { proto, target, loc ->
+                calls.add(Triple(proto, target, loc))
+                ParseResponse(ok = true, nodeKind = "EQUALS") to SolveResponse(
+                    ok = target != null,
+                    answer = if (target != null) "solved:$target:$loc" else "",
+                    error = if (target == null) SolveErrorDto(ErrorCodeDto.NEEDS_ASSUMPTION, "pick") else null,
+                )
+            },
+        )
+
+        controller.dispatch(EditorCommand.InsertVariable("x"))
+        controller.dispatch(EditorCommand.InsertRelation("="))
+        controller.dispatch(EditorCommand.InsertVariable("a"))
+        advanceUntilIdle()
+
+        controller.selectTargetVariable("x")
+        advanceUntilIdle()
+        assertEquals("solved:x:RU", controller.liveSolve?.answer)
+
+        controller.updateLocale(LocaleDto.EN)
+        advanceUntilIdle()
+        assertEquals("solved:x:EN", controller.liveSolve?.answer)
+        assertEquals(3, calls.size)
+    }
+
+    @Test
+    fun v1PersistedStateMigratesTwoArgLogSlotsAndHistoryProtocols() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val storage = MemoryStorage()
+        // Legacy v1 stored FuncCall("log", [arg=x, base=2]) and reversed DerivNode protocol.
+        val v1LogRoot = RowNode(
+            listOf(
+                MathNode.FuncCall(
+                    name = "log",
+                    args = listOf(
+                        RowNode(listOf(MathNode.Token(TokenKind.VARIABLE, "x"))),
+                        RowNode(listOf(MathNode.Token(TokenKind.DIGIT, "2"))),
+                    ),
+                ),
+            ),
+        )
+        val legacyJson = """
+            {
+              "snapshot": ${SolverJson.codec.encodeToString(EditorSnapshot(root = v1LogRoot))},
+              "history": [${SolverJson.codec.encodeToString(HistoryEntry(protocol = "{log({2},{x})}", answer = "3", methodLabel = "Log", root = v1LogRoot))}]
+            }
+        """.trimIndent()
+        storage.writeText(RustMathController.STORAGE_KEY, legacyJson)
+
+        val controller = RustMathController(
+            scope = this,
+            solver = DummySolver(),
+            computeDispatcher = dispatcher,
+            storage = storage,
+        )
+        advanceUntilIdle()
+
+        // Migrated v2 root puts base `2` at slot 0 and arg `x` at slot 1, serializing `{log({x},{2})}`.
+        val migratedCall = controller.editorState.root.children.single() as MathNode.FuncCall
+        assertEquals("2", (migratedCall.args[0].children.single() as MathNode.Token).text)
+        assertEquals("x", (migratedCall.args[1].children.single() as MathNode.Token).text)
+        assertEquals("{log({x},{2})}", controller.history.single().protocol)
+    }
+}

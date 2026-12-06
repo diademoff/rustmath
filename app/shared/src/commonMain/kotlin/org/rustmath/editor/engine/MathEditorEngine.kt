@@ -191,12 +191,18 @@ object MathEditorEngine {
         val enclosingSys = findEnclosingOfType<MathNode.SystemNode>(state.root, range.path)
         val expanded = SelectionOps.expandSelection(state.root, state.selection)
 
+        val canUnwrapEnclosing = when (val enc = enclosing?.first) {
+            null, is MathNode.SystemNode -> false
+            is MathNode.Fraction -> enc.num.isEmpty || enc.den.isEmpty
+            else -> true
+        }
+
         return ContextCapabilities(
             canExpandSelection = !state.isEmpty && expanded != state.selection,
             canShrinkSelection = !range.isEmpty,
             hasSelection = !range.isEmpty,
             canSlurpRight = canSlurpRightNow(state),
-            canUnwrap = enclosing != null && enclosing.first !is MathNode.SystemNode,
+            canUnwrap = canUnwrapEnclosing,
             canConvertSqrtToNthRoot = enclosingSqrt != null,
             canConvertNthRootToSqrt = enclosingNth != null,
             canSwapFraction = enclosingFrac != null,
@@ -250,17 +256,27 @@ object MathEditorEngine {
     private fun insertDecimal(state: EditorState): EditorState {
         val range = TreeOps.normalizeSelection(state.root, state.selection)
         val row = TreeOps.rowAt(state.root, range.path) ?: return state
-        // Prevent duplicate decimal point inside the same numeric literal
-        if (range.isEmpty && range.start > 0) {
-            var i = range.start - 1
-            while (i >= 0) {
-                val t = row.children[i] as? MathNode.Token ?: break
-                if (t.kind == TokenKind.DECIMAL) return state
-                if (t.kind != TokenKind.DIGIT) break
-                i--
-            }
-        }
+        // Prevent duplicate decimal point anywhere in the contiguous numeric literal (left and right).
+        if (hasDecimalInAdjacentDigits(row, range.start, range.end)) return state
         return insertToken(state, MathNode.Token(TokenKind.DECIMAL, "."))
+    }
+
+    private fun hasDecimalInAdjacentDigits(row: RowNode, leftEdge: Int, rightEdge: Int): Boolean {
+        var i = leftEdge - 1
+        while (i >= 0) {
+            val t = row.children[i] as? MathNode.Token ?: break
+            if (t.kind == TokenKind.DECIMAL) return true
+            if (t.kind != TokenKind.DIGIT) break
+            i--
+        }
+        var j = rightEdge
+        while (j < row.size) {
+            val t = row.children[j] as? MathNode.Token ?: break
+            if (t.kind == TokenKind.DECIMAL) return true
+            if (t.kind != TokenKind.DIGIT) break
+            j++
+        }
+        return false
     }
 
     private fun insertFraction(state: EditorState): EditorState {
@@ -393,13 +409,8 @@ object MathEditorEngine {
             val parentPath = cursor.path.parent() ?: SlotPath()
             return state.copy(selection = Selection.collapsed(parentPath, parent.second.nodeIndex + 1))
         }
-        // If not inside parens, wrap preceding term or jump out of current slot
-        val term = SelectionOps.precedingTermBounds(row, cursor.index)
-        if (term != null && term.first < term.second) {
-            val selected = state.copy(selection = Selection.range(cursor.path, term.first, term.second))
-            return insertOrWrapUnary(selected, WrapKind.PARENS)
-        }
-        return moveCollapsed(state, collapseToStart = false) { NavigationOps.moveRight(state.root, it) }
+        // Outside parens with no unmatched empty opener: no-op instead of moving or wrapping.
+        return state
     }
 
     private fun findNearestEmptyParensIndex(row: RowNode, cursorIndex: Int): Int? {
@@ -416,8 +427,14 @@ object MathEditorEngine {
     private fun insertFunction(state: EditorState, name: String, argCount: Int): EditorState {
         val range = TreeOps.normalizeSelection(state.root, state.selection)
         val row = TreeOps.rowAt(state.root, range.path) ?: return state
-        val arg0 = if (!range.isEmpty) RowNode(row.children.subList(range.start, range.end).toList()) else RowNode()
-        val args = List(argCount.coerceAtLeast(1)) { idx -> if (idx == 0) arg0 else RowNode() }
+        val selected = if (!range.isEmpty) RowNode(row.children.subList(range.start, range.end).toList()) else RowNode()
+        val isCustomLog = name == "log" && argCount == 2
+        val args = if (isCustomLog) {
+            // Slot 0 = base (left), slot 1 = argument (right) matching visual reading order.
+            listOf(RowNode(), selected)
+        } else {
+            List(argCount.coerceAtLeast(1)) { idx -> if (idx == 0) selected else RowNode() }
+        }
         val node = MathNode.FuncCall(name, args)
         val newRoot = TreeOps.replaceRow(state.root, range.path) { r ->
             val list = r.children.toMutableList()
@@ -425,7 +442,11 @@ object MathEditorEngine {
             list.add(range.start, node)
             RowNode(list)
         }
-        val focusSlot = if (!range.isEmpty && argCount > 1) 1 else 0
+        val focusSlot = when {
+            isCustomLog -> 0
+            !range.isEmpty && argCount > 1 -> 1
+            else -> 0
+        }
         val nextSel = if (!range.isEmpty && argCount == 1) {
             Selection.collapsed(range.path, range.start + 1)
         } else {
@@ -476,7 +497,8 @@ object MathEditorEngine {
             list.add(range.start, node)
             RowNode(list)
         }
-        return mutate(state, newRoot, Selection.collapsed(range.path.child(range.start, 0), body.size))
+        // Slot 0 = variable (prefilled x), slot 1 = body (focus target).
+        return mutate(state, newRoot, Selection.collapsed(range.path.child(range.start, 1), body.size))
     }
 
     private fun insertLimit(state: EditorState, direction: LimitDirection): EditorState {
@@ -513,8 +535,7 @@ object MathEditorEngine {
             list.add(range.start, node)
             RowNode(list)
         }
-        val focusSlot = if (definite) 0 else 0
-        return mutate(state, newRoot, Selection.collapsed(range.path.child(range.start, focusSlot), 0))
+        return mutate(state, newRoot, Selection.collapsed(range.path.child(range.start, 0), 0))
     }
 
     private fun wrapSelectionOrCurrent(state: EditorState, kind: WrapKind): EditorState {
@@ -631,20 +652,18 @@ object MathEditorEngine {
             is MathNode.Fraction -> when {
                 node.den.isEmpty -> node.num.children
                 node.num.isEmpty -> node.den.children
-                else -> node.num.children + opToken("÷") + node.den.children
+                else -> return state // Never flatten a complete fraction into `÷`.
             }
 
             is MathNode.Power -> node.base.children
             else -> node.slotAt(node.primarySlotIndex).children
         }
 
-        val newRoot = TreeOps.replaceRow(state.root, parentPath) { r ->
-            val list = r.children.toMutableList()
-            list.removeAt(nodeIndex)
-            list.addAll(nodeIndex, replacement)
-            RowNode(list)
+        return if (node is MathNode.Parens) {
+            spliceReplacement(state, parentPath, nodeIndex, replacement, cursorOffset = replacement.size)
+        } else {
+            spliceGrouped(state, parentPath, nodeIndex, replacement, cursorAtEnd = true)
         }
-        return mutate(state, newRoot, Selection.collapsed(parentPath, nodeIndex + replacement.size))
     }
 
     private fun convertSqrtToNthRoot(state: EditorState, defaultDegree: String): EditorState {
@@ -761,15 +780,26 @@ object MathEditorEngine {
         val parentNode = parentRow.children.getOrNull(step.nodeIndex) ?: return state
 
         return when (parentNode) {
-            is MathNode.Sqrt, is MathNode.Abs, is MathNode.Parens -> {
-                val kept = parentNode.slotAt(0).children
+            is MathNode.Parens -> {
+                val kept = parentNode.inner.children
                 spliceReplacement(state, parentPath, step.nodeIndex, kept, cursorOffset = 0)
+            }
+
+            is MathNode.Sqrt, is MathNode.Abs -> {
+                val kept = parentNode.slotAt(0).children
+                spliceGrouped(state, parentPath, step.nodeIndex, kept, cursorAtEnd = false)
             }
 
             is MathNode.FuncCall -> {
                 if (step.slotIndex == 0) {
-                    val kept = parentNode.args[0].children
-                    spliceReplacement(state, parentPath, step.nodeIndex, kept, cursorOffset = 0)
+                    val hasOtherNonEmpty = (1 until parentNode.args.size).any { !parentNode.args[it].isEmpty }
+                    if (parentNode.args.size > 1 && (!parentNode.args[0].isEmpty || hasOtherNonEmpty)) {
+                        // Exit cleanly before multi-arg calls without silently discarding other slots.
+                        state.copy(selection = Selection.collapsed(parentPath, step.nodeIndex))
+                    } else {
+                        val kept = parentNode.slotAt(parentNode.primarySlotIndex).children
+                        spliceGrouped(state, parentPath, step.nodeIndex, kept, cursorAtEnd = false)
+                    }
                 } else {
                     val prevSlot = parentNode.args[step.slotIndex - 1]
                     state.copy(selection = Selection.collapsed(parentPath.child(step.nodeIndex, step.slotIndex - 1), prevSlot.size))
@@ -779,7 +809,7 @@ object MathEditorEngine {
             is MathNode.NthRoot -> when (step.slotIndex) {
                 1 -> {
                     if (parentNode.degree.isEmpty) {
-                        spliceReplacement(state, parentPath, step.nodeIndex, parentNode.radicand.children, cursorOffset = 0)
+                        spliceGrouped(state, parentPath, step.nodeIndex, parentNode.radicand.children, cursorAtEnd = false)
                     } else {
                         // Move into degree so user can edit or delete the degree first!
                         state.copy(selection = Selection.collapsed(parentPath.child(step.nodeIndex, 0), parentNode.degree.size))
@@ -810,7 +840,7 @@ object MathEditorEngine {
             is MathNode.Fraction -> when (step.slotIndex) {
                 1 -> {
                     if (parentNode.den.isEmpty) {
-                        spliceReplacement(state, parentPath, step.nodeIndex, parentNode.num.children, cursorOffset = parentNode.num.size)
+                        spliceGrouped(state, parentPath, step.nodeIndex, parentNode.num.children, cursorAtEnd = true)
                     } else {
                         state.copy(selection = Selection.collapsed(parentPath.child(step.nodeIndex, 0), parentNode.num.size))
                     }
@@ -819,15 +849,14 @@ object MathEditorEngine {
                 0 -> {
                     when {
                         parentNode.den.isEmpty ->
-                            spliceReplacement(state, parentPath, step.nodeIndex, parentNode.num.children, cursorOffset = 0)
+                            spliceGrouped(state, parentPath, step.nodeIndex, parentNode.num.children, cursorAtEnd = false)
 
                         parentNode.num.isEmpty ->
-                            spliceReplacement(state, parentPath, step.nodeIndex, parentNode.den.children, cursorOffset = 0)
+                            spliceGrouped(state, parentPath, step.nodeIndex, parentNode.den.children, cursorAtEnd = false)
 
-                        else -> {
-                            val flattened = parentNode.num.children + opToken("÷") + parentNode.den.children
-                            spliceReplacement(state, parentPath, step.nodeIndex, flattened, cursorOffset = 0)
-                        }
+                        else ->
+                            // Non-destructive exit before fraction; never silently flatten into `÷`.
+                            state.copy(selection = Selection.collapsed(parentPath, step.nodeIndex))
                     }
                 }
 
@@ -837,7 +866,7 @@ object MathEditorEngine {
             is MathNode.Power -> when (step.slotIndex) {
                 1 -> {
                     if (parentNode.exp.isEmpty) {
-                        spliceReplacement(state, parentPath, step.nodeIndex, parentNode.base.children, cursorOffset = parentNode.base.size)
+                        spliceGrouped(state, parentPath, step.nodeIndex, parentNode.base.children, cursorAtEnd = true)
                     } else {
                         state.copy(selection = Selection.collapsed(parentPath.child(step.nodeIndex, 0), parentNode.base.size))
                     }
@@ -845,7 +874,7 @@ object MathEditorEngine {
 
                 0 -> {
                     if (parentNode.exp.isEmpty) {
-                        spliceReplacement(state, parentPath, step.nodeIndex, parentNode.base.children, cursorOffset = 0)
+                        spliceGrouped(state, parentPath, step.nodeIndex, parentNode.base.children, cursorAtEnd = false)
                     } else {
                         state.copy(selection = Selection.collapsed(parentPath, step.nodeIndex))
                     }
@@ -875,7 +904,8 @@ object MathEditorEngine {
                     val prevSlot = parentNode.slotAt(step.slotIndex - 1)
                     state.copy(selection = Selection.collapsed(parentPath.child(step.nodeIndex, step.slotIndex - 1), prevSlot.size))
                 } else {
-                    spliceReplacement(state, parentPath, step.nodeIndex, parentNode.slotAt(parentNode.primarySlotIndex).children, 0)
+                    // At start of slot 0 on multi-slot calculus nodes: exit before node without losing other slots.
+                    state.copy(selection = Selection.collapsed(parentPath, step.nodeIndex))
                 }
             }
         }
@@ -1007,6 +1037,24 @@ object MathEditorEngine {
             undoStack = nextUndo,
             redoStack = remainingRedo,
         )
+    }
+
+    private fun spliceGrouped(
+        state: EditorState,
+        parentPath: SlotPath,
+        nodeIndex: Int,
+        replacement: List<MathNode>,
+        cursorAtEnd: Boolean,
+    ): EditorState {
+        val parentRow = TreeOps.rowAt(state.root, parentPath) ?: return state
+        val hasTopLevelOp = replacement.any { it is MathNode.Token && (it.kind == TokenKind.OPERATOR || it.kind == TokenKind.RELATION) }
+        val finalNodes = if (parentRow.size > 1 && hasTopLevelOp) {
+            listOf(MathNode.Parens(RowNode(replacement)))
+        } else {
+            replacement
+        }
+        val offset = if (cursorAtEnd) finalNodes.size else 0
+        return spliceReplacement(state, parentPath, nodeIndex, finalNodes, cursorOffset = offset)
     }
 
     private fun unwrapIfSingleParens(nodes: List<MathNode>): List<MathNode> =

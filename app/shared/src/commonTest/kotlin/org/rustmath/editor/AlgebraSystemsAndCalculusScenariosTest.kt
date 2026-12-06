@@ -46,8 +46,9 @@ class AlgebraSystemsAndCalculusScenariosTest {
         s1.runScript("ln x + 1 -> = 2")
         assertEquals("{ln({x+1})=2}", s1.toProtocol())
 
+        // Custom-base log: slot 0 is base (left), slot 1 is argument (right) matching reading order.
         val s2 = HeadlessEditorSession()
-        s2.runScript("log x -> 2 -> = 3")
+        s2.runScript("log 2 -> x -> = 3")
         assertEquals("{log({x},{2})=3}", s2.toProtocol())
 
         val s3 = HeadlessEditorSession()
@@ -110,7 +111,7 @@ class AlgebraSystemsAndCalculusScenariosTest {
     fun m3ReadyCalculusTemplatesSerializeCleanly() {
         val s1 = HeadlessEditorSession()
         s1.runScript("deriv x sq")
-        assertEquals("{derivation_diff({x^2},{x})}", s1.toProtocol())
+        assertEquals("{derivation_diff({x},{x^2})}", s1.toProtocol())
 
         val s2 = HeadlessEditorSession()
         s2.runScript("lim 0 -> sin x -> / x")
@@ -141,14 +142,14 @@ class AlgebraSystemsAndCalculusScenariosTest {
     }
 
     @Test
-    fun rightParenExitsParensAndWrapsPrecedingTermWhenOutside() {
+    fun rightParenExitsParensWithoutSilentlyWrappingOutsideTerms() {
         val s1 = HeadlessEditorSession()
         s1.runScript("( x + 1 ) sq")
         assertEquals("{(x+1)^2}", s1.toProtocol())
 
         val s2 = HeadlessEditorSession()
-        s2.runScript("2 + 3 x ) sq")
-        assertEquals("{2+(3x)^2}", s2.toProtocol())
+        s2.runScript("2 + 3 )")
+        assertEquals("{2+3}", s2.toProtocol())
     }
 
     @Test

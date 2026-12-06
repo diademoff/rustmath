@@ -1,0 +1,377 @@
+[
+  {
+    "id": "arith_add_int",
+    "proto": "{2+3}",
+    "script": "2 + 3",
+    "expected_kind": "ADD",
+    "expected_answer": "5"
+  },
+  {
+    "id": "arith_mul_neg",
+    "proto": "{2*-3}",
+    "script": "2 * - 3",
+    "expected_kind": "MULTIPLY",
+    "expected_answer": "-6"
+  },
+  {
+    "id": "arith_fraction",
+    "proto": "{frac({2},{3})+frac({5},{6})}",
+    "script": "2 / 3 -> + 5 / 6",
+    "expected_kind": "ADD",
+    "expected_answer": "3/2"
+  },
+  {
+    "id": "implicit_mul_power_precedence",
+    "proto": "{2x^3}",
+    "script": "2 x ^ 3",
+    "expected_kind": "MULTIPLY_IMPLICIT"
+  },
+  {
+    "id": "implicit_div_precedence_digit_var",
+    "proto": "{6/2x=1}",
+    "script": "6 div 2 x = 1",
+    "expected_kind": "EQUALS",
+    "expected_answer": "3"
+  },
+  {
+    "id": "implicit_div_precedence_space_mul",
+    "proto": "{6/2 3}",
+    "expected_kind": "DIVIDE",
+    "expected_answer": "1",
+    "roundtrip_exact": false,
+    "skip_roundtrip": true
+  },
+  {
+    "id": "explicit_div_precedence_star_mul",
+    "proto": "{6/2*3}",
+    "script": "6 div 2 * 3",
+    "expected_kind": "MULTIPLY",
+    "expected_answer": "9"
+  },
+  {
+    "id": "implicit_div_var_space_var",
+    "proto": "{6/x y}",
+    "script": "6 div x y",
+    "expected_kind": "DIVIDE"
+  },
+  {
+    "id": "explicit_div_var_star_var",
+    "proto": "{6/x*y}",
+    "script": "6 div x * y",
+    "expected_kind": "MULTIPLY"
+  },
+  {
+    "id": "var_times_parens_explicit_mul",
+    "proto": "{x*(x-3)=0}",
+    "script": "x ( x - 3 ) = 0",
+    "expected_kind": "EQUALS",
+    "expected_answer": "0, 3"
+  },
+  {
+    "id": "var_times_parens_power_explicit_mul",
+    "proto": "{x*(x+1)^2}",
+    "script": "x ( x + 1 ) sq",
+    "expected_kind": "MULTIPLY"
+  },
+  {
+    "id": "exp_var_times_parens_explicit_mul",
+    "proto": "{\\e^x*(x+1)}",
+    "script": "e ^ x -> ( x + 1 )",
+    "expected_kind": "MULTIPLY"
+  },
+  {
+    "id": "pow_var_times_parens_explicit_mul",
+    "proto": "{2^x*(x+1)}",
+    "script": "2 ^ x -> ( x + 1 )",
+    "expected_kind": "MULTIPLY"
+  },
+  {
+    "id": "var_times_digit_space_mul",
+    "proto": "{x 2=6}",
+    "script": "x 2 = 6",
+    "expected_kind": "EQUALS",
+    "expected_answer": "3"
+  },
+  {
+    "id": "var_times_pi_space_mul",
+    "proto": "{x \\pi=\\pi}",
+    "script": "x pi = pi",
+    "expected_kind": "EQUALS"
+  },
+  {
+    "id": "var_times_var_space_mul",
+    "proto": "{l n+p k}",
+    "script": "l n + p k",
+    "expected_kind": "ADD"
+  },
+  {
+    "id": "digit_space_sin",
+    "proto": "{2 sin({0})}",
+    "script": "2 sin 0",
+    "expected_kind": "MULTIPLY_IMPLICIT",
+    "expected_answer": "0"
+  },
+  {
+    "id": "digit_space_frac",
+    "proto": "{2 frac({1},{2})}",
+    "script": "2 1 / 2",
+    "expected_kind": "MULTIPLY_IMPLICIT",
+    "expected_answer": "1",
+    "roundtrip_exact": false,
+    "skip_script": true
+  },
+  {
+    "id": "digit_space_root2",
+    "proto": "{2 root2({9})}",
+    "script": "2 sqrt 9",
+    "expected_kind": "MULTIPLY_IMPLICIT",
+    "expected_answer": "6"
+  },
+  {
+    "id": "digit_space_abs",
+    "proto": "{2 abs({-3})}",
+    "script": "2 abs - 3",
+    "expected_kind": "MULTIPLY_IMPLICIT",
+    "expected_answer": "6"
+  },
+  {
+    "id": "digit_space_log10",
+    "proto": "{2 log10({100})}",
+    "script": "2 log10 100",
+    "expected_kind": "MULTIPLY_IMPLICIT",
+    "expected_answer": "4"
+  },
+  {
+    "id": "digit_space_digit_power",
+    "proto": "{2 2^3}",
+    "expected_kind": "MULTIPLY_IMPLICIT",
+    "expected_answer": "16",
+    "roundtrip_exact": false,
+    "skip_roundtrip": true
+  },
+  {
+    "id": "constants_backslash",
+    "proto": "{2\\pi+\\e^0+\\i^2}",
+    "script": "2 pi + e ^ 0 -> + i sq",
+    "expected_kind": "ADD"
+  },
+  {
+    "id": "root2_template",
+    "proto": "{root2({16})}",
+    "script": "sqrt 16",
+    "expected_kind": "ROOT2",
+    "expected_answer": "4"
+  },
+  {
+    "id": "nth_root_arg_order",
+    "proto": "{root({3},{8})}",
+    "script": "cbrt 8",
+    "expected_kind": "ROOT",
+    "expected_answer": "2"
+  },
+  {
+    "id": "abs_template",
+    "proto": "{abs({-5})}",
+    "script": "abs - 5",
+    "expected_kind": "ABS",
+    "expected_answer": "5"
+  },
+  {
+    "id": "ln_template",
+    "proto": "{ln({\\e})}",
+    "script": "ln e",
+    "expected_kind": "LN",
+    "expected_answer": "1"
+  },
+  {
+    "id": "log10_template",
+    "proto": "{log10({100})}",
+    "script": "log10 100",
+    "expected_kind": "LOG10",
+    "expected_answer": "2"
+  },
+  {
+    "id": "log_arg_first_base_second",
+    "proto": "{log({8},{2})}",
+    "script": "log 2 -> 8",
+    "expected_kind": "LOG",
+    "expected_answer": "3"
+  },
+  {
+    "id": "log_equation_arg_order",
+    "proto": "{log({x},{2})=3}",
+    "script": "log 2 -> x -> = 3",
+    "expected_kind": "EQUALS",
+    "expected_answer": "8"
+  },
+  {
+    "id": "trig_sin_cos_tan_cot",
+    "proto": "{sin({0})+cos({0})+tan({0})}",
+    "script": "sin 0 -> + cos 0 -> + tan 0",
+    "expected_kind": "ADD",
+    "expected_answer": "1"
+  },
+  {
+    "id": "trig_deg_postfix",
+    "proto": "{sin({deg({90})})}",
+    "expected_kind": "SIN",
+    "expected_answer": "1"
+  },
+  {
+    "id": "inverse_trig_asin",
+    "proto": "{asin({0})}",
+    "expected_kind": "ASIN",
+    "expected_answer": "0"
+  },
+  {
+    "id": "hyperbolic_cosh",
+    "proto": "{cosh({0})}",
+    "expected_kind": "COSH",
+    "expected_answer": "1"
+  },
+  {
+    "id": "inequality_le",
+    "proto": "{2x+3<=7}",
+    "script": "2 x + 3 <= 7",
+    "expected_kind": "LESS_THAN_EQUAL"
+  },
+  {
+    "id": "system_2x2",
+    "proto": "{system({=({2x+y},{5})},{=({x-y},{1})})}",
+    "script": "2 x + y = 5 sys2 x - y = 1",
+    "expected_kind": "SYSTEM",
+    "expected_answer": "x = 2, y = 1"
+  },
+  {
+    "id": "deriv_var_first_body_second",
+    "proto": "{derivation_diff({x},{x^2})}",
+    "script": "deriv x sq",
+    "expected_kind": "DERIVATION1_DIFF",
+    "expected_answer": "2x"
+  },
+  {
+    "id": "nderiv_var_order_body",
+    "proto": "{nderivation_diff({x},{2},{x^3})}",
+    "expected_kind": "DERIVATION_DIFF",
+    "expected_answer": "6x"
+  },
+  {
+    "id": "deriv_prime_first",
+    "proto": "{derivation_prime({y})=y}",
+    "expected_kind": "EQUALS"
+  },
+  {
+    "id": "deriv_prime_second",
+    "proto": "{derivation2_prime({y})+y=0}",
+    "expected_kind": "EQUALS"
+  },
+  {
+    "id": "ode_ivp_first_order",
+    "proto": "{system({=({derivation_diff({x},{y})},{y})},{=({function({y},{0})},{2})})}",
+    "expected_kind": "SYSTEM",
+    "expected_answer_contains": "y = 2*e^x"
+  },
+  {
+    "id": "ode_ivp_second_order",
+    "proto": "{system({=({nderivation_diff({x},{2},{y})},{x})},{=({function({y},{0})},{0})},{=({eval_expr({y},{1},{0})},{0})})}",
+    "expected_kind": "SYSTEM",
+    "expected_answer_contains": "y = (1/6)*x^3"
+  },
+  {
+    "id": "limit_two_sided",
+    "proto": "{lim({x},{0},{frac({sin({x})},{x})})}",
+    "script": "lim 0 -> sin x -> / x",
+    "expected_kind": "LIMIT",
+    "expected_answer": "1"
+  },
+  {
+    "id": "limit_left",
+    "proto": "{lim_left({x},{0},{frac({1},{x})})}",
+    "expected_kind": "LIMIT_LEFT",
+    "expected_answer": "-∞"
+  },
+  {
+    "id": "limit_right",
+    "proto": "{lim_right({x},{0},{frac({1},{x})})}",
+    "expected_kind": "LIMIT_RIGHT",
+    "expected_answer": "+∞"
+  },
+  {
+    "id": "limit_to_inf",
+    "proto": "{lim({x},{\\infty},{frac({1},{x})})}",
+    "script": "lim inf -> 1 / x",
+    "expected_kind": "LIMIT",
+    "expected_answer": "0"
+  },
+  {
+    "id": "integral_indefinite",
+    "proto": "{integral({x^2},{x})}",
+    "script": "int x sq",
+    "expected_kind": "INTEGRAL",
+    "expected_answer": "(1/3)*x^3 + C"
+  },
+  {
+    "id": "integral_definite",
+    "proto": "{integral_def({0},{1},{x^2},{x})}",
+    "script": "intdef 0 -> 1 -> x sq",
+    "expected_kind": "INTEGRAL_DEFINITE",
+    "expected_answer": "1/3"
+  },
+  {
+    "id": "sigma_definite_arg_order",
+    "proto": "{sigma_def({k},{1},{4},{k})}",
+    "expected_kind": "SIGMA_DEFINITE",
+    "expected_answer_contains": "10"
+  },
+  {
+    "id": "matrix_2x2",
+    "proto": "{mat({mat_row({1},{2})},{mat_row({3},{4})})}",
+    "expected_kind": "MATRIX"
+  },
+  {
+    "id": "matrix_det_2x2",
+    "proto": "{det({mat({mat_row({1},{2})},{mat_row({3},{4})})})}",
+    "expected_kind": "DETERMINANT",
+    "expected_answer": "-2"
+  },
+  {
+    "id": "combinatorics_factorial",
+    "proto": "{factorial({5})}",
+    "expected_kind": "FACTORIAL",
+    "expected_answer": "120"
+  },
+  {
+    "id": "combinatorics_mul_factorial",
+    "proto": "{2*factorial({4})}",
+    "expected_kind": "MULTIPLY",
+    "expected_answer": "48"
+  },
+  {
+    "id": "combinatorics_choose_arg_order",
+    "proto": "{choose({5},{2})}",
+    "expected_kind": "CHOOSE",
+    "expected_answer": "10"
+  },
+  {
+    "id": "combinatorics_perm_arg_order",
+    "proto": "{permutation({5},{2})}",
+    "expected_kind": "PARTIAL_PERMUTATION_LEFT_SUBSCRIPT_RIGHT_SUBSCRIPT",
+    "expected_answer": "20"
+  },
+  {
+    "id": "complex_arith",
+    "proto": "{(1+2*\\i)+(3-\\i)}",
+    "expected_kind": "ADD"
+  },
+  {
+    "id": "complex_re_im_conj",
+    "proto": "{real({3+4*\\i})+imag({3+4*\\i})}",
+    "expected_kind": "ADD",
+    "expected_answer": "7"
+  },
+  {
+    "id": "complex_conj",
+    "proto": "{conj({2+3*\\i})}",
+    "expected_kind": "CONJUGATE"
+  }
+]

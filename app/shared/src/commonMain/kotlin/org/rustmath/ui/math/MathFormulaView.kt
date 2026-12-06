@@ -166,7 +166,7 @@ private fun MathRowView(
     modifier: Modifier = Modifier,
 ) {
     val scale = FormulaLayoutMetrics.scaleForDepth(depth)
-    val fontSize = (baseFontSize.value * scale).sp
+    val fontSize = (baseFontSize.value * scale).coerceAtLeast(12f).sp
     val isActiveSlot = editable && selection != null && selection.path == path
     val primaryColor = MaterialTheme.colorScheme.primary
     val primaryContainer = MaterialTheme.colorScheme.primaryContainer
@@ -388,7 +388,7 @@ private fun MathNodeView(
     onInspectBounds: ((String, Rect) -> Unit)?,
 ) {
     val scale = FormulaLayoutMetrics.scaleForDepth(depth)
-    val fontSize = (baseFontSize.value * scale).sp
+    val fontSize = (baseFontSize.value * scale).coerceAtLeast(12f).sp
     val nextDepth = depth + 1
     val nodeTag = "${pathTag(parentPath)}#$nodeIndex"
 
@@ -507,7 +507,7 @@ private fun MathNodeView(
                         row = node.exp,
                         path = parentPath.child(nodeIndex, 1),
                         baseFontSize = baseFontSize,
-                        depth = nextDepth + 1,
+                        depth = nextDepth,
                         textColor = textColor,
                         editable = editable,
                         selection = selection,
@@ -574,7 +574,7 @@ private fun MathNodeView(
                         row = node.degree,
                         path = parentPath.child(nodeIndex, 0),
                         baseFontSize = baseFontSize,
-                        depth = nextDepth + 1,
+                        depth = nextDepth,
                         textColor = textColor,
                         editable = editable,
                         selection = selection,
@@ -660,12 +660,13 @@ private fun MathNodeView(
                     )
                 }
                 if (node.name == "log" && node.args.size == 2) {
+                    // Slot 0 is subscript base (left), slot 1 is argument (right) matching reading order.
                     Box(modifier = Modifier.padding(top = (fontSize.value * 0.32f).dp, end = 2.dp)) {
                         MathRowView(
-                            row = node.args[1],
-                            path = parentPath.child(nodeIndex, 1),
+                            row = node.args[0],
+                            path = parentPath.child(nodeIndex, 0),
                             baseFontSize = baseFontSize,
-                            depth = nextDepth + 1,
+                            depth = nextDepth,
                             textColor = textColor,
                             editable = editable,
                             selection = selection,
@@ -678,8 +679,8 @@ private fun MathNodeView(
                     }
                     DelimitedBox(strokeColor = textColor, isAbs = false) {
                         MathRowView(
-                            row = node.args[0],
-                            path = parentPath.child(nodeIndex, 0),
+                            row = node.args[1],
+                            path = parentPath.child(nodeIndex, 1),
                             baseFontSize = baseFontSize,
                             depth = depth,
                             textColor = textColor,
@@ -773,13 +774,13 @@ private fun MathNodeView(
                     barHeightDp = 1.3.dp,
                     nodeTag = "${nodeTag}_d",
                     onInspectBounds = null,
-                    numerator = { Text("d", color = textColor, fontSize = (fontSize.value * 0.78f).sp) },
+                    numerator = { Text("d", color = textColor, fontSize = (fontSize.value * 0.78f).coerceAtLeast(12f).sp) },
                     denominator = {
                         MathAxisRowLayout {
-                            Text("d", color = textColor, fontSize = (fontSize.value * 0.78f).sp)
+                            Text("d", color = textColor, fontSize = (fontSize.value * 0.78f).coerceAtLeast(12f).sp)
                             MathRowView(
                                 row = node.variable,
-                                path = parentPath.child(nodeIndex, 1),
+                                path = parentPath.child(nodeIndex, 0),
                                 baseFontSize = baseFontSize,
                                 depth = nextDepth,
                                 textColor = textColor,
@@ -798,7 +799,7 @@ private fun MathNodeView(
                 DelimitedBox(strokeColor = textColor, isAbs = false) {
                     MathRowView(
                         row = node.body,
-                        path = parentPath.child(nodeIndex, 0),
+                        path = parentPath.child(nodeIndex, 1),
                         baseFontSize = baseFontSize,
                         depth = depth,
                         textColor = textColor,
@@ -826,7 +827,7 @@ private fun MathNodeView(
                             row = node.variable,
                             path = parentPath.child(nodeIndex, 0),
                             baseFontSize = baseFontSize,
-                            depth = nextDepth + 1,
+                            depth = nextDepth,
                             textColor = textColor,
                             editable = editable,
                             selection = selection,
@@ -836,12 +837,12 @@ private fun MathNodeView(
                             onLongPressNode = onLongPressNode,
                             onInspectBounds = onInspectBounds,
                         )
-                        Text("→", color = textColor, fontSize = (fontSize.value * 0.62f).sp)
+                        Text("→", color = textColor, fontSize = (fontSize.value * 0.62f).coerceAtLeast(12f).sp)
                         MathRowView(
                             row = node.target,
                             path = parentPath.child(nodeIndex, 1),
                             baseFontSize = baseFontSize,
-                            depth = nextDepth + 1,
+                            depth = nextDepth,
                             textColor = textColor,
                             editable = editable,
                             selection = selection,
@@ -890,7 +891,7 @@ private fun MathNodeView(
                             row = node.upper!!,
                             path = parentPath.child(nodeIndex, 1),
                             baseFontSize = baseFontSize,
-                            depth = nextDepth + 1,
+                            depth = nextDepth,
                             textColor = textColor,
                             editable = editable,
                             selection = selection,
@@ -905,7 +906,7 @@ private fun MathNodeView(
                             row = node.lower!!,
                             path = parentPath.child(nodeIndex, 0),
                             baseFontSize = baseFontSize,
-                            depth = nextDepth + 1,
+                            depth = nextDepth,
                             textColor = textColor,
                             editable = editable,
                             selection = selection,

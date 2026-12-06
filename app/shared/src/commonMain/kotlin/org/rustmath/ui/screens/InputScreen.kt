@@ -45,6 +45,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -263,17 +264,19 @@ fun InputScreen(
                 }
             }
 
-            // Live Answer Preview / NeedsAssumption / Error card
+            // Live Answer Preview / NeedsAssumption / Error card (stays softly dimmed when stale to prevent flicker)
             if (liveSolve != null) {
                 LiveResultCard(
                     response = liveSolve,
                     selectedTargetVar = controller.selectedTargetVar,
+                    isStale = controller.isLiveSolveStale,
                     strings = strings,
                     onSelectTargetVar = { controller.selectTargetVariable(it) },
+                    modifier = Modifier.alpha(if (controller.isLiveSolveStale) 0.45f else 1f),
                 )
             }
 
-            // Primary CTA Button: "Show Steps ->"
+            // Primary CTA Button stays in layout while stale to avoid vertical jump; clicking flushes pending solve.
             if (liveSolve != null && liveSolve.ok) {
                 Spacer(Modifier.height(20.dp))
                 Box(
@@ -282,6 +285,7 @@ fun InputScreen(
                 ) {
                     Button(
                         onClick = { controller.openSteps() },
+                        enabled = !controller.isLiveSolveStale || validation is InputValidation.Ready,
                         shape = RoundedCornerShape(28.dp),
                         contentPadding = PaddingValues(horizontal = 28.dp, vertical = 14.dp),
                         colors = ButtonDefaults.buttonColors(
@@ -314,8 +318,10 @@ fun InputScreen(
 private fun LiveResultCard(
     response: SolveResponse,
     selectedTargetVar: String?,
+    isStale: Boolean,
     strings: UiStrings,
     onSelectTargetVar: (String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val isOk = response.ok
     val accentColor = if (isOk) {
@@ -329,7 +335,7 @@ private fun LiveResultCard(
     Surface(
         shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
     ) {
         Row(modifier = Modifier.height(IntrinsicSize.Min)) {
             Box(
@@ -422,6 +428,7 @@ private fun LiveResultCard(
                             candidates.forEach { variable ->
                                 FilterChip(
                                     selected = selectedTargetVar == variable,
+                                    enabled = !isStale,
                                     onClick = { onSelectTargetVar(variable) },
                                     label = { Text(variable, fontWeight = FontWeight.SemiBold) },
                                 )

@@ -75,4 +75,6 @@ tasks.withType<Test>().configureEach {
     systemProperty("rustmath.native.dir", nativeDir.absolutePath)
     val corpusFile = rootProject.file("../crates/math-core/tests/fixtures/inputs_144.json")
     systemProperty("rustmath.corpus.path", corpusFile.absolutePath)
+    val contractFile = rootProject.file("../crates/math-core/tests/fixtures/protocol_contract.json")
+    systemProperty("rustmath.contract.path", contractFile.absolutePath)
 }

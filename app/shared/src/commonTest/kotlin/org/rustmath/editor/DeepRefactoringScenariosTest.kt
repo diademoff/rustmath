@@ -126,8 +126,8 @@ class DeepRefactoringScenariosTest {
         s.runScript("ln x sq + 3 x + 2 -> = 1")
         assertEquals("{ln({x^2+3x+2})=1}", s.toProtocol())
 
-        // Step inside `ln(...)`, select full argument, cut it, backspace to remove empty `ln`, insert `log`, paste arg, set base `2`
-        s.runScript("<- <- <- select_slot cut bs log paste -> 2")
+        // Step inside `ln(...)`, select full argument, cut it, backspace to remove empty `ln`, insert `log` (base first, then arg)
+        s.runScript("<- <- <- select_slot cut bs log 2 -> paste")
         assertEquals("{log({x^2+3x+2},{2})=1}", s.toProtocol())
     }
 

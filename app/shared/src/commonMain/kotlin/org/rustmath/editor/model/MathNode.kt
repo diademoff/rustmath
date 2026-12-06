@@ -196,7 +196,8 @@ sealed interface MathNode {
         val args: List<RowNode> = listOf(RowNode()),
     ) : MathNode {
         override val slotCount: Int get() = args.size
-        override val primarySlotIndex: Int get() = 0
+        // For 2-arg `log`, slot 0 is the subscript base (left) and slot 1 is the argument (right).
+        override val primarySlotIndex: Int get() = if (name == "log" && args.size == 2) 1 else 0
         override fun slotAt(index: Int): RowNode = args[index]
         override fun withSlot(index: Int, newSlot: RowNode): MathNode {
             val updated = args.toMutableList()
@@ -227,16 +228,17 @@ sealed interface MathNode {
         val variable: RowNode = RowNode(listOf(Token(TokenKind.VARIABLE, "x"))),
     ) : MathNode {
         override val slotCount: Int get() = 2
-        override val primarySlotIndex: Int get() = 0
+        // Visual left-to-right order: slot 0 = d/d[variable] (left), slot 1 = (body) (right).
+        override val primarySlotIndex: Int get() = 1
         override fun slotAt(index: Int): RowNode = when (index) {
-            0 -> body
-            1 -> variable
+            0 -> variable
+            1 -> body
             else -> error("Invalid DerivNode slot $index")
         }
 
         override fun withSlot(index: Int, newSlot: RowNode): MathNode = when (index) {
-            0 -> copy(body = newSlot)
-            1 -> copy(variable = newSlot)
+            0 -> copy(variable = newSlot)
+            1 -> copy(body = newSlot)
             else -> error("Invalid DerivNode slot $index")
         }
     }
