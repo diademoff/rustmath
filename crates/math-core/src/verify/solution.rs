@@ -1,6 +1,6 @@
 //! Whole-solution cross-step audit.
 use super::chain_equiv::chain_equiv;
-use super::obligations::{VerificationContext, target_symbol, verify_step};
+use super::obligations::{VerificationContext, target_symbol, verify_step_full};
 use super::{eval, param_verify, solution_alt, system_verify};
 use crate::ast::{
     Answer, BranchReport, Confidence, Expr, MethodId, Obligation, RelOp, Report, Root,
@@ -97,10 +97,26 @@ pub(crate) fn verify_steps(
     steps: &[Step],
 ) -> (Vec<StepReport>, Vec<VerifyFailure>) {
     let mut reports = Vec::with_capacity(steps.len());
-    for (index, step) in steps.iter().enumerate() {
-        reports.push(verify_step(ctx, step, index));
-    }
+    let mut prior_bindings = ctx.prior_bindings.clone();
     let mut failures = Vec::new();
+    for (index, step) in steps.iter().enumerate() {
+        let step_ctx = VerificationContext {
+            original_problem: ctx.original_problem,
+            target_var: ctx.target_var,
+            target_vars: ctx.target_vars,
+            active_domain: ctx.active_domain,
+            answer: ctx.answer,
+            anchor_first_step: ctx.anchor_first_step,
+            prior_bindings: prior_bindings.clone(),
+        };
+        let (report, produced) = verify_step_full(&step_ctx, step, index, 0);
+        if report.passed() {
+            for (sym, value) in produced {
+                prior_bindings.entry(sym).or_insert(value);
+            }
+        }
+        reports.push(report);
+    }
     for (index, pair) in steps.windows(2).enumerate() {
         if !chain_equiv(&pair[0].after, &pair[1].before) {
             failures.push(VerifyFailure::StepChainBroken { index: index + 1 });

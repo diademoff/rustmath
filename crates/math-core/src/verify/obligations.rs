@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 
 use crate::ast::{
-    Answer, Domain, Expr, Obligation, Step, StepDetail, StepKind, StepReport, SymbolId,
+    Answer, Confidence, Domain, Expr, Obligation, Step, StepDetail, StepKind, StepReport, SymbolId,
     VerifyFailure,
 };
 
@@ -64,6 +64,27 @@ impl<'a> VerificationContext<'a> {
 /// Verifies one step without calling `rules` or `engine`.
 #[must_use]
 pub fn verify_step(ctx: &VerificationContext<'_>, step: &Step, step_index: usize) -> StepReport {
+    verify_step_at_depth(ctx, step, step_index, 0)
+}
+
+/// Verifies one step at an explicit nesting depth.
+#[must_use]
+pub(crate) fn verify_step_at_depth(
+    ctx: &VerificationContext<'_>,
+    step: &Step,
+    step_index: usize,
+    depth: usize,
+) -> StepReport {
+    verify_step_full(ctx, step, step_index, depth).0
+}
+
+/// Verifies one step and returns the bindings established by its detail.
+pub(crate) fn verify_step_full(
+    ctx: &VerificationContext<'_>,
+    step: &Step,
+    step_index: usize,
+    depth: usize,
+) -> (StepReport, BTreeMap<SymbolId, Expr>) {
     let failure = if ctx.anchor_first_step
         && step_index == 0
         && !chain_equiv(&step.before, ctx.original_problem)
@@ -72,21 +93,93 @@ pub fn verify_step(ctx: &VerificationContext<'_>, step: &Step, step_index: usize
     } else {
         check_step(ctx, step)
     };
-    match failure {
-        None => StepReport::new(step_index, step.rule.clone(), Some(step.confidence)),
-        Some(failure) => {
-            dump_failure(ctx.original_problem, &step.rule, &step.before, &failure);
-            StepReport {
-                step_index,
-                rule: step.rule.clone(),
-                confidence: None,
-                failure: Some(failure),
-                detail_failures: Vec::new(),
-                substep_reports: Vec::new(),
-            }
+    if let Some(failure) = failure {
+        dump_failure(ctx.original_problem, &step.rule, &step.before, &failure);
+        let report = StepReport {
+            step_index,
+            rule: step.rule.clone(),
+            confidence: None,
+            failure: Some(failure),
+            detail_failures: Vec::new(),
+            substep_reports: Vec::new(),
+        };
+        return (report, BTreeMap::new());
+    }
+    let mut report = StepReport::new(step_index, step.rule.clone(), Some(step.confidence));
+    let mut confidence = Some(step.confidence);
+    let mut produced = BTreeMap::new();
+    if step.detail.is_some() {
+        let (detail_confidence, failures, bindings) =
+            super::detail::verify_detail(ctx, step, depth);
+        report.detail_failures = failures;
+        produced = bindings;
+        fold_confidence(&mut confidence, detail_confidence);
+        verify_attached_substeps(ctx, step, depth, &produced, &mut report, &mut confidence);
+    } else if !step.substeps.is_empty() {
+        let empty = BTreeMap::new();
+        verify_attached_substeps(ctx, step, depth, &empty, &mut report, &mut confidence);
+    }
+    match confidence {
+        Some(Confidence::Numeric) if step.confidence == Confidence::Proved => {
+            report.failure = Some(VerifyFailure::FalseProvedDowngrade);
+            report.confidence = None;
+        }
+        Some(value) => report.confidence = Some(value),
+        None => report.confidence = None,
+    }
+    (report, produced)
+}
+
+fn verify_attached_substeps(
+    ctx: &VerificationContext<'_>,
+    step: &Step,
+    depth: usize,
+    bindings: &BTreeMap<SymbolId, Expr>,
+    report: &mut StepReport,
+    confidence: &mut Option<Confidence>,
+) {
+    if step.substeps.is_empty() {
+        return;
+    }
+    let (sub_confidence, reports, failures) =
+        super::detail::verify_substeps(ctx, step, depth, bindings);
+    report.substep_reports = reports;
+    report.detail_failures.extend(failures);
+    fold_confidence(confidence, sub_confidence);
+}
+
+fn fold_confidence(total: &mut Option<Confidence>, value: Option<Confidence>) {
+    *total = match (*total, value) {
+        (Some(first), Some(second)) => Some(first.combine(second)),
+        _ => None,
+    };
+}
+
+/// Verifies a step list at an explicit nesting depth.
+pub(crate) fn verify_steps_at_depth(
+    ctx: &VerificationContext<'_>,
+    steps: &[Step],
+    depth: usize,
+) -> (Vec<StepReport>, Vec<VerifyFailure>) {
+    let mut reports = Vec::with_capacity(steps.len());
+    for (index, step) in steps.iter().enumerate() {
+        reports.push(verify_step_at_depth(ctx, step, index, depth));
+    }
+    let mut failures = Vec::new();
+    for (index, pair) in steps.windows(2).enumerate() {
+        if !chain_equiv(&pair[0].after, &pair[1].before) {
+            failures.push(VerifyFailure::StepChainBroken { index: index + 1 });
         }
     }
+    if ctx.anchor_first_step
+        && let Some(first) = steps.first()
+        && !chain_equiv(&first.before, ctx.original_problem)
+    {
+        failures.push(VerifyFailure::StepChainBroken { index: 0 });
+    }
+    (reports, failures)
 }
+
 fn self_guarding(obligation: &Obligation) -> bool {
     matches!(
         obligation,

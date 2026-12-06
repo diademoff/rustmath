@@ -1,8 +1,10 @@
 //! Construction fixtures for external test crates.
 
 use crate::ast::{
-    AlternativeSolution, Answer, BaseSet, Completeness, Confidence, DivergenceKind, Domain, Expr,
-    Interval, MethodId, Obligation, Root, RuleId, Solution, Step, StepKind, SymbolId, Unsupported,
+    AlternativeSolution, Answer, BaseSet, CalcKind, CalcLine, CaseItem, Completeness, Confidence,
+    Constraint, CriticalPoint, DivergenceKind, Domain, DomainGuardItem, Endpoint, Expr, Interval,
+    MethodId, Obligation, Root, RootCheckItem, RootVerdict, RuleId, SignInterval, SignValue,
+    Solution, Step, StepKind, SubProof, SubProofRole, SymbolId, Unsupported,
 };
 use crate::num::Rat;
 use crate::poly::unipoly::UniPoly;
@@ -280,4 +282,115 @@ pub fn verify_eval_real(expr: &Expr, env: &BTreeMap<SymbolId, f64>) -> Option<f6
 /// Checks the deterministic interior-discontinuity scanner.
 pub fn verify_interior_discontinuity(integrand: &Expr, var: &str, a: f64, b: f64) -> bool {
     super::numeric_interval::has_interior_discontinuity(integrand, &SymbolId::new(var), a, b)
+}
+
+/// Builds one inline calculation line with defaults for optional fields.
+#[must_use]
+pub fn calc_line(
+    kind: CalcKind,
+    lhs: Option<Expr>,
+    formula: Option<Expr>,
+    chain: Vec<Expr>,
+    confidence: Confidence,
+) -> CalcLine {
+    CalcLine {
+        kind,
+        lhs,
+        var: None,
+        formula,
+        chain,
+        confidence,
+    }
+}
+
+/// Builds one domain guard item.
+#[must_use]
+pub fn domain_guard(constraint: Constraint, simplified: Vec<Expr>) -> DomainGuardItem {
+    DomainGuardItem {
+        constraint,
+        simplified,
+    }
+}
+
+/// Builds one compact sub-proof.
+#[must_use]
+pub fn subproof(
+    role: SubProofRole,
+    problem: Expr,
+    target_vars: Vec<SymbolId>,
+    domain: Domain,
+    steps: Vec<Step>,
+    answer: Answer,
+    confidence: Confidence,
+) -> SubProof {
+    SubProof {
+        role,
+        problem,
+        method: MethodId::LinearStandard,
+        target_vars,
+        domain,
+        steps,
+        answer,
+        confidence,
+    }
+}
+
+/// Builds one case-split branch.
+#[must_use]
+pub fn case_branch(guard: Option<Expr>, subproof: Box<SubProof>) -> CaseItem {
+    CaseItem::Branch { guard, subproof }
+}
+
+/// Builds one sign-chart critical point.
+#[must_use]
+pub fn critical_point(
+    value: Expr,
+    is_pole: bool,
+    included: bool,
+    multiplicity: u8,
+) -> CriticalPoint {
+    CriticalPoint {
+        value,
+        is_pole,
+        included,
+        multiplicity,
+    }
+}
+
+/// Builds one sign-chart interval.
+#[must_use]
+pub fn sign_interval(
+    lower: Endpoint,
+    upper: Endpoint,
+    test_point: Option<Expr>,
+    test_value: Option<Expr>,
+    sign: SignValue,
+    selected: bool,
+) -> SignInterval {
+    SignInterval {
+        lower,
+        upper,
+        test_point,
+        test_value,
+        sign,
+        selected,
+    }
+}
+
+/// Builds one candidate-root check.
+#[must_use]
+pub fn root_check(
+    candidate: Expr,
+    lhs_eval: Option<Expr>,
+    rhs_eval: Option<Expr>,
+    violated_guard: Option<Constraint>,
+    verdict: RootVerdict,
+) -> RootCheckItem {
+    RootCheckItem {
+        candidate,
+        lhs_eval,
+        rhs_eval,
+        violated_guard,
+        verdict,
+    }
 }

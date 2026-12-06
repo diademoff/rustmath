@@ -11,6 +11,7 @@ mod conic_classify;
 mod conic_classify_helpers;
 mod conic_verify;
 mod conic_verify_geom;
+mod detail;
 mod diagnostics;
 mod diff;
 mod diff_outer;
