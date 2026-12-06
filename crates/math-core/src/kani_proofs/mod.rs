@@ -2,4 +2,6 @@
 //!
 //! Compiled only under `cargo kani` (`#[cfg(kani)]`); zero runtime impact.
 
+mod domain_proofs;
+mod ord_proofs;
 mod parser_proofs;

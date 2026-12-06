@@ -56,6 +56,8 @@ mod system_verify;
 mod trig_equiv;
 mod trig_equiv_angles;
 pub use diagnostics::dump_failure;
+#[cfg(kani)]
+pub(crate) use domain_check::constraint_kind_implies;
 pub use obligations::{VerificationContext, verify_step};
 pub use solution::verify;
 pub(crate) use sturm::real_root_count as sturm_real_root_count;

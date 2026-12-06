@@ -7,7 +7,7 @@ use core::cmp::Ordering;
 
 use super::Expr;
 
-fn rank(expr: &Expr) -> u8 {
+pub(crate) fn rank(expr: &Expr) -> u8 {
     match expr {
         Expr::Int(_) => 0,
         Expr::Rat(_) => 1,

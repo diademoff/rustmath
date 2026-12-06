@@ -39,6 +39,8 @@ pub use m4_types::{
     SeriesCheckKind, SeriesConvergence, SeriesTestKind,
 };
 pub use node_type::{ALL_NODE_TYPES, CoreNodeType};
+#[cfg(kani)]
+pub(crate) use ord::rank;
 pub use report::{BranchReport, Report, StepReport, VerifyFailure};
 pub use types::{
     AlternativeSolution, Answer, Completeness, Confidence, DivergenceKind, Obligation, Root,

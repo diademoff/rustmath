@@ -184,43 +184,45 @@ fn minus_one(expr: &Expr) -> Expr {
 }
 fn known_positive(expr: &Expr) -> bool {
     match expr {
-        Expr::Int(value) => value.is_positive(),
-        Expr::Rat(value) => value.is_positive(),
+        Expr::Int(v) => v.is_positive(),
+        Expr::Rat(v) => v.is_positive(),
         Expr::Const(MathConst::E | MathConst::Pi) => true,
-        _ => eval::constant_value(expr)
-            .is_some_and(|value| matches!(surd_sign(&value), Some(Ordering::Greater))),
+        _ => eval::constant_value(expr).is_some_and(|v| surd_sign(&v) == Some(Ordering::Greater)),
+    }
+}
+pub(crate) fn constraint_kind_implies(
+    present: &Constraint,
+    needed: &Constraint,
+    exprs_equal: bool,
+) -> bool {
+    use Constraint::{Negative, NonNegative, NonZero, Positive, Zero};
+    exprs_equal
+        && matches!(
+            (present, needed),
+            (NonZero(_), NonZero(_))
+                | (NonNegative(_), NonNegative(_))
+                | (Positive(_), Positive(_) | NonZero(_) | NonNegative(_))
+                | (Negative(_), Negative(_) | NonZero(_))
+                | (Zero(_), Zero(_))
+        )
+}
+fn constraint_expr(c: &Constraint) -> &Expr {
+    match c {
+        Constraint::NonZero(e)
+        | Constraint::NonNegative(e)
+        | Constraint::Positive(e)
+        | Constraint::Negative(e)
+        | Constraint::Zero(e) => e,
     }
 }
 fn covers(active: &Domain, needed: &Constraint) -> bool {
-    if active.constraints.iter().any(|present| {
-        if same_constraint(present, needed) {
-            return true;
-        }
-        match (present, needed) {
-            (
-                Constraint::Positive(expr),
-                Constraint::NonZero(target) | Constraint::NonNegative(target),
-            )
-            | (Constraint::Negative(expr), Constraint::NonZero(target)) => {
-                eval::equivalent(expr, target)
-            }
-            _ => false,
-        }
-    }) {
-        return true;
-    }
-    active.base_set == BaseSet::Real
-        && matches!(needed, Constraint::NonZero(target) if sturm::expr_has_no_real_roots(target))
-}
-fn same_constraint(left: &Constraint, right: &Constraint) -> bool {
-    match (left, right) {
-        (Constraint::NonZero(a), Constraint::NonZero(b))
-        | (Constraint::NonNegative(a), Constraint::NonNegative(b))
-        | (Constraint::Positive(a), Constraint::Positive(b))
-        | (Constraint::Negative(a), Constraint::Negative(b))
-        | (Constraint::Zero(a), Constraint::Zero(b)) => eval::equivalent(a, b),
-        _ => false,
-    }
+    let direct = active.constraints.iter().any(|present| {
+        let eq = eval::equivalent(constraint_expr(present), constraint_expr(needed));
+        constraint_kind_implies(present, needed, eq)
+    });
+    direct
+        || (active.base_set == BaseSet::Real
+            && matches!(needed, Constraint::NonZero(t) if sturm::expr_has_no_real_roots(t)))
 }
 
 /// Returns `Ok` when `expr` is a provably positive constant or guarded.

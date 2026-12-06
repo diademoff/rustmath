@@ -83,6 +83,15 @@ pub struct Interval {
 }
 
 impl Interval {
+    /// Returns true when `(lower, upper)` satisfies the structural infinity invariants.
+    #[must_use]
+    pub(crate) fn bounds_valid(lower: &Bound, upper: &Bound) -> bool {
+        !(matches!(lower.endpoint(), Endpoint::PosInf)
+            || matches!(upper.endpoint(), Endpoint::NegInf)
+            || (lower.is_inclusive() && !matches!(lower.endpoint(), Endpoint::Finite(_)))
+            || (upper.is_inclusive() && !matches!(upper.endpoint(), Endpoint::Finite(_))))
+    }
+
     /// Builds an interval, rejecting structurally invalid infinities.
     ///
     /// # Errors
@@ -90,11 +99,7 @@ impl Interval {
     /// Returns [`Unsupported::OutOfScope`] when the lower endpoint is `+inf`,
     /// the upper endpoint is `-inf`, or an infinite bound is inclusive.
     pub fn new(lower: Bound, upper: Bound) -> Result<Self, Unsupported> {
-        if matches!(lower.endpoint(), Endpoint::PosInf)
-            || matches!(upper.endpoint(), Endpoint::NegInf)
-            || (lower.is_inclusive() && !matches!(lower.endpoint(), Endpoint::Finite(_)))
-            || (upper.is_inclusive() && !matches!(upper.endpoint(), Endpoint::Finite(_)))
-        {
+        if !Self::bounds_valid(&lower, &upper) {
             return Err(Unsupported::OutOfScope("invalid_interval"));
         }
         Ok(Self { lower, upper })
