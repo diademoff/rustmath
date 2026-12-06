@@ -4,7 +4,10 @@
 //! verified under bounded model checking (Kani) as well as invoked directly on
 //! every step audited by `obligations` and `solution_sym`.
 
-use crate::ast::{BaseSet, Confidence, Step, VerifyFailure};
+use crate::ast::{
+    BaseSet, CalcLine, CaseItem, Confidence, Constraint, Endpoint, Expr, Guard, Obligation,
+    RootCheckItem, SignInterval, Step, StepDetail, SubProof, VerifyFailure,
+};
 
 /// Rejects any step when either side contains an unverifiable `Opaque` node.
 pub(crate) fn opaque_guard_verdict(
@@ -18,9 +21,198 @@ pub(crate) fn opaque_guard_verdict(
     }
 }
 
-/// Rejects any step whose `before` or `after` contains an unverifiable `Opaque` node.
+/// Rejects any step whose `before`, `after`, `args`, `detail`, or `substeps`
+/// contains an unverifiable `Opaque` node.
 pub(crate) fn check_opaque_guard(step: &Step) -> Option<VerifyFailure> {
-    opaque_guard_verdict(step.before.contains_opaque(), step.after.contains_opaque())
+    if step_contains_opaque(step, 0) {
+        Some(VerifyFailure::OpaqueNotVerifiable)
+    } else {
+        None
+    }
+}
+
+fn step_contains_opaque(step: &Step, depth: usize) -> bool {
+    if depth > 16 {
+        return true;
+    }
+    opaque_guard_verdict(step.before.contains_opaque(), step.after.contains_opaque()).is_some()
+        || step.args.iter().any(Expr::contains_opaque)
+        || step
+            .detail
+            .as_ref()
+            .is_some_and(|d| detail_contains_opaque(d, depth + 1))
+        || step
+            .substeps
+            .iter()
+            .any(|s| step_contains_opaque(s, depth + 1))
+}
+
+fn detail_contains_opaque(detail: &StepDetail, depth: usize) -> bool {
+    if depth > 16 {
+        return true;
+    }
+    match detail {
+        StepDetail::Calculations(lines) => lines.iter().any(calc_line_contains_opaque),
+        StepDetail::DomainGuards(items) => items.iter().any(|item| {
+            constraint_contains_opaque(&item.constraint)
+                || item.simplified.iter().any(Expr::contains_opaque)
+        }),
+        StepDetail::SubProof(proof) => subproof_contains_opaque(proof, depth + 1),
+        StepDetail::CaseSplit { items, .. } => items
+            .iter()
+            .any(|item| case_item_contains_opaque(item, depth + 1)),
+        StepDetail::RootChecks(items) => items.iter().any(root_check_contains_opaque),
+        StepDetail::SignChart {
+            points, intervals, ..
+        } => {
+            points.iter().any(|point| point.value.contains_opaque())
+                || intervals.iter().any(interval_contains_opaque)
+        }
+    }
+}
+
+fn calc_line_contains_opaque(line: &CalcLine) -> bool {
+    line.lhs.iter().any(Expr::contains_opaque)
+        || line.formula.iter().any(Expr::contains_opaque)
+        || line.chain.iter().any(Expr::contains_opaque)
+}
+
+fn constraint_contains_opaque(constraint: &Constraint) -> bool {
+    match constraint {
+        Constraint::NonZero(expr)
+        | Constraint::NonNegative(expr)
+        | Constraint::Positive(expr)
+        | Constraint::Negative(expr)
+        | Constraint::Zero(expr) => expr.contains_opaque(),
+    }
+}
+
+fn subproof_contains_opaque(proof: &SubProof, depth: usize) -> bool {
+    if depth > 16 {
+        return true;
+    }
+    proof.problem.contains_opaque()
+        || proof
+            .domain
+            .constraints
+            .iter()
+            .any(constraint_contains_opaque)
+        || proof
+            .steps
+            .iter()
+            .any(|s| step_contains_opaque(s, depth + 1))
+}
+
+fn case_item_contains_opaque(item: &CaseItem, depth: usize) -> bool {
+    if depth > 16 {
+        return true;
+    }
+    match item {
+        CaseItem::Branch { guard, subproof } => {
+            guard.as_ref().is_some_and(Expr::contains_opaque)
+                || subproof_contains_opaque(subproof, depth + 1)
+        }
+        CaseItem::Group { guard, children } => {
+            guard_contains_opaque(guard)
+                || children
+                    .iter()
+                    .any(|child| case_item_contains_opaque(child, depth + 1))
+        }
+        CaseItem::ConditionalLeaf { .. } => false,
+    }
+}
+
+fn guard_contains_opaque(guard: &Guard) -> bool {
+    guard.lhs().contains_opaque()
+}
+
+fn root_check_contains_opaque(item: &RootCheckItem) -> bool {
+    item.candidate.contains_opaque()
+        || item.lhs_eval.iter().any(Expr::contains_opaque)
+        || item.rhs_eval.iter().any(Expr::contains_opaque)
+        || item
+            .violated_guard
+            .as_ref()
+            .is_some_and(constraint_contains_opaque)
+}
+
+fn interval_contains_opaque(interval: &SignInterval) -> bool {
+    endpoint_contains_opaque(&interval.lower)
+        || endpoint_contains_opaque(&interval.upper)
+        || interval.test_point.iter().any(Expr::contains_opaque)
+        || interval.test_value.iter().any(Expr::contains_opaque)
+}
+
+fn endpoint_contains_opaque(endpoint: &Endpoint) -> bool {
+    match endpoint {
+        Endpoint::Finite(expr) => expr.contains_opaque(),
+        Endpoint::NegInf | Endpoint::PosInf => false,
+    }
+}
+
+/// Bounds nested detail sub-proof recursion.
+#[allow(dead_code)]
+pub(crate) fn substep_depth_allowed(depth: usize) -> bool {
+    depth <= 4
+}
+
+/// Rejects simultaneous `SubProof`/`CaseSplit` detail and non-empty `substeps`.
+pub(crate) fn detail_substeps_combo_allowed(
+    is_subproof_or_case_split: bool,
+    has_substeps: bool,
+) -> bool {
+    !(is_subproof_or_case_split && has_substeps)
+}
+
+/// Conclusion obligations that always state a final answer.
+pub(crate) fn is_conclusion_obligation(obligation: &Obligation) -> bool {
+    matches!(
+        obligation,
+        Obligation::RootIsolation { .. }
+            | Obligation::NoSolutionProof
+            | Obligation::IdentityProof
+            | Obligation::DomainFilter { .. }
+            | Obligation::IntervalSignProof
+            | Obligation::ParametricCaseSplit
+            | Obligation::SystemSubstitution
+            | Obligation::DerivativeCheck
+            | Obligation::AntiderivativeCheck
+            | Obligation::LimitCheck
+            | Obligation::DefiniteIntegralCheck
+            | Obligation::AreaCheck
+            | Obligation::ComplexIdentity { .. }
+            | Obligation::CombinatoricsCheck
+            | Obligation::MatrixCheck { .. }
+            | Obligation::SeriesCheck { .. }
+            | Obligation::ConicCheck
+            | Obligation::FunctionAnalysisCheck
+            | Obligation::OdeCheck { .. }
+    )
+}
+
+/// Scalar conclusion gate: a conclusion either belongs to the answer
+/// obligations, restates the same expression, or carries a verified detail.
+pub(crate) fn conclusion_kind_allowed(
+    is_conclusion_obligation: bool,
+    before_eq_after: bool,
+    has_detail: bool,
+) -> bool {
+    is_conclusion_obligation || before_eq_after || has_detail
+}
+
+/// Full conclusion gate for one obligation used as `StepKind::Conclusion`.
+pub(crate) fn conclusion_obligation_allowed(
+    obligation: &Obligation,
+    before_eq_after: bool,
+    has_detail: bool,
+) -> bool {
+    if is_conclusion_obligation(obligation) {
+        return true;
+    }
+    if matches!(obligation, Obligation::ExprIdentity | Obligation::EqAddSub) {
+        return conclusion_kind_allowed(false, before_eq_after, has_detail);
+    }
+    false
 }
 
 /// Prevents a step tagged `Confidence::Proved` from passing when the obligation

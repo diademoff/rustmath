@@ -1,0 +1,251 @@
+//! M1 obligation decision procedures moved out of `obligations`.
+
+use std::collections::BTreeMap;
+
+use crate::ast::{
+    Answer, BaseSet, Constraint, Expr, RelOp, Root, Step, StepKind, SymbolId, VerifyFailure,
+};
+use crate::canon::surd::QuadSurd;
+
+use super::chain_equiv::chain_equiv;
+use super::obligations::{VerificationContext, target_symbol};
+use super::solution::{coefficient, difference_expr, vieta_totals};
+use super::tcb_gates::{eq_scale_factor_allowed, root_isolation_shape_ok};
+use super::{domain_check, eval, rational_eval::univariate, root_check, sym_surd};
+
+pub(super) fn check_expr_identity(step: &Step) -> Option<VerifyFailure> {
+    let relational =
+        matches!(step.before, Expr::Rel(_, _, _)) || matches!(step.after, Expr::Rel(_, _, _));
+    if relational || !eval::eval_diff_is_zero(&step.before, &step.after) {
+        Some(VerifyFailure::NonZeroResidual)
+    } else {
+        None
+    }
+}
+
+pub(super) fn check_eq_add_sub(step: &Step) -> Option<VerifyFailure> {
+    match (&step.before, &step.after) {
+        (Expr::Rel(RelOp::Eq, l1, r1), Expr::Rel(RelOp::Eq, l2, r2)) => {
+            let left = difference_expr(l1, r1);
+            let right = difference_expr(l2, r2);
+            if eval::eval_diff_is_zero(&left, &right) {
+                None
+            } else {
+                Some(VerifyFailure::NonZeroResidual)
+            }
+        }
+        _ => Some(VerifyFailure::NonZeroResidual),
+    }
+}
+
+pub(super) fn check_eq_scale(
+    ctx: &VerificationContext<'_>,
+    step: &Step,
+    factor: &Expr,
+) -> Option<VerifyFailure> {
+    if !factor_is_nonzero(ctx, factor) {
+        return Some(VerifyFailure::FactorNotProvablyNonZero(factor.clone()));
+    }
+    match (&step.before, &step.after) {
+        (Expr::Rel(RelOp::Eq, l1, r1), Expr::Rel(RelOp::Eq, l2, r2)) => {
+            let left = difference_expr(l1, r1);
+            let right = difference_expr(l2, r2);
+            let scaled_right = Expr::mul(vec![factor.clone(), right.clone()]);
+            let scaled_left = Expr::mul(vec![factor.clone(), left.clone()]);
+            if eval::eval_diff_is_zero(&left, &scaled_right)
+                || eval::eval_diff_is_zero(&scaled_left, &right)
+            {
+                None
+            } else {
+                Some(VerifyFailure::NonZeroResidual)
+            }
+        }
+        _ => Some(VerifyFailure::NonZeroResidual),
+    }
+}
+
+fn factor_is_nonzero(ctx: &VerificationContext<'_>, factor: &Expr) -> bool {
+    let const_nonzero = eval::constant_value(factor).map(|value| !value.is_zero());
+    if const_nonzero.is_some() {
+        return eq_scale_factor_allowed(const_nonzero, false);
+    }
+    let needed = Constraint::NonZero(factor.clone());
+    let guarded = ctx.active_domain.constraints.iter().any(|c| {
+        let same_expr = match c {
+            Constraint::NonZero(e) | Constraint::Positive(e) | Constraint::Negative(e) => {
+                eval::equivalent(e, factor)
+            }
+            _ => false,
+        };
+        domain_check::constraint_kind_implies(c, &needed, same_expr)
+    });
+    eq_scale_factor_allowed(None, guarded)
+}
+
+pub(super) fn check_substitution(
+    ctx: &VerificationContext<'_>,
+    step: &Step,
+) -> Option<VerifyFailure> {
+    let Some(var) = target_symbol(ctx, ctx.original_problem) else {
+        return Some(VerifyFailure::InvalidRoot(step.after.clone()));
+    };
+    let roots = roots_for(ctx, step, &var);
+    if roots.is_empty() {
+        return Some(VerifyFailure::InvalidRoot(step.after.clone()));
+    }
+    root_check::check_roots(ctx, &var, &roots)
+}
+
+pub(super) fn check_root_isolation(
+    ctx: &VerificationContext<'_>,
+    step: &Step,
+    degree: u8,
+) -> Option<VerifyFailure> {
+    let Some(var) = target_symbol(ctx, ctx.original_problem) else {
+        return Some(VerifyFailure::VietaMismatch);
+    };
+    let Some(Answer::RootSet { roots, .. }) = ctx.answer else {
+        return Some(VerifyFailure::VietaMismatch);
+    };
+    if ctx.active_domain.base_set == BaseSet::Complex {
+        return root_check::complex_root_isolation(ctx, &var, roots, degree);
+    }
+    let coefficients = eval::equation_residual(ctx.original_problem)
+        .ok()
+        .flatten()
+        .and_then(|poly| univariate(&poly, &var));
+    let Some(coefficients) = coefficients else {
+        return symbolic_root_isolation(ctx, &var, roots, degree);
+    };
+    if let Some(failure) = root_check::check_roots(ctx, &var, roots) {
+        return Some(failure);
+    }
+    match degree {
+        1 => check_linear_isolation(step, &coefficients, &var, roots),
+        2 => check_quadratic_vieta(&coefficients, roots),
+        _ => Some(VerifyFailure::VietaMismatch),
+    }
+}
+
+fn check_linear_isolation(
+    step: &Step,
+    coefficients: &BTreeMap<u32, QuadSurd>,
+    var: &SymbolId,
+    roots: &[Root],
+) -> Option<VerifyFailure> {
+    if let Some(failure) = check_linear_vieta(coefficients, roots) {
+        return Some(failure);
+    }
+    if step.kind != StepKind::Transform {
+        return None;
+    }
+    let Some(root) = roots.first() else {
+        return Some(VerifyFailure::VietaMismatch);
+    };
+    let expected = Expr::rel(RelOp::Eq, Expr::Symbol(var.clone()), root.expr.clone());
+    if !chain_equiv(&step.after, &expected) {
+        return Some(VerifyFailure::VietaMismatch);
+    }
+    None
+}
+
+fn symbolic_root_isolation(
+    ctx: &VerificationContext<'_>,
+    var: &SymbolId,
+    roots: &[Root],
+    degree: u8,
+) -> Option<VerifyFailure> {
+    let Some(coefficients) = sym_surd::equation_coeffs(ctx.original_problem, var) else {
+        return Some(VerifyFailure::VietaMismatch);
+    };
+    let actual = *coefficients.keys().next_back().unwrap_or(&0);
+    if actual != u32::from(degree) {
+        return Some(VerifyFailure::VietaMismatch);
+    }
+    sym_surd::check_roots(ctx.original_problem, ctx.active_domain, var, roots)
+}
+
+fn check_linear_vieta(
+    coefficients: &BTreeMap<u32, QuadSurd>,
+    roots: &[Root],
+) -> Option<VerifyFailure> {
+    let max_deg = coefficients.keys().copied().max().unwrap_or(0);
+    let a = coefficient(coefficients, 1);
+    let mults: Vec<u8> = roots.iter().map(|r| r.multiplicity).collect();
+    if !root_isolation_shape_ok(1, max_deg, a.is_zero(), &mults) {
+        return Some(VerifyFailure::VietaMismatch);
+    }
+    let Some(root) = roots.first() else {
+        return Some(VerifyFailure::VietaMismatch);
+    };
+    let expected = match eval::zero_surd()
+        .checked_sub(&coefficient(coefficients, 0))
+        .and_then(|value| value.checked_div(&a))
+    {
+        Ok(value) => value,
+        Err(_) => return Some(VerifyFailure::VietaMismatch),
+    };
+    match eval::constant_value(&root.expr) {
+        Some(value) if value == expected => None,
+        _ => Some(VerifyFailure::VietaMismatch),
+    }
+}
+
+fn check_quadratic_vieta(
+    coefficients: &BTreeMap<u32, QuadSurd>,
+    roots: &[Root],
+) -> Option<VerifyFailure> {
+    let max_deg = coefficients.keys().copied().max().unwrap_or(0);
+    let a = coefficient(coefficients, 2);
+    let mults: Vec<u8> = roots.iter().map(|r| r.multiplicity).collect();
+    if !root_isolation_shape_ok(2, max_deg, a.is_zero(), &mults) {
+        return Some(VerifyFailure::VietaMismatch);
+    }
+    let b = coefficient(coefficients, 1);
+    let c = coefficient(coefficients, 0);
+    let expected_sum = match eval::zero_surd()
+        .checked_sub(&b)
+        .and_then(|value| value.checked_div(&a))
+    {
+        Ok(value) => value,
+        Err(_) => return Some(VerifyFailure::VietaMismatch),
+    };
+    let expected_product = match c.checked_div(&a) {
+        Ok(value) => value,
+        Err(_) => return Some(VerifyFailure::VietaMismatch),
+    };
+    let Some((sum, product)) = vieta_totals(roots) else {
+        return Some(VerifyFailure::VietaMismatch);
+    };
+    if sum == expected_sum && product == expected_product {
+        None
+    } else {
+        Some(VerifyFailure::VietaMismatch)
+    }
+}
+
+fn roots_for(ctx: &VerificationContext<'_>, step: &Step, var: &SymbolId) -> Vec<Root> {
+    match ctx.answer {
+        Some(Answer::RootSet { roots, .. }) => roots.clone(),
+        Some(Answer::Expr(expr)) => vec![Root {
+            expr: expr.clone(),
+            multiplicity: 1,
+        }],
+        Some(
+            Answer::NoSolution { .. }
+            | Answer::Identity(_)
+            | Answer::IntervalSet { .. }
+            | Answer::SystemSolution { .. }
+            | Answer::Conditional { .. }
+            | Answer::Antiderivative { .. }
+            | Answer::Diverges { .. }
+            | Answer::Complex(_)
+            | Answer::Series(_)
+            | Answer::Eigen(_)
+            | Answer::Conic(_)
+            | Answer::FunctionAnalysis(_)
+            | Answer::Ode(_),
+        ) => Vec::new(),
+        None => super::solution::root_from_after(step, var),
+    }
+}

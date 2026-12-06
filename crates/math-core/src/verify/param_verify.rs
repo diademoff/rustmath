@@ -8,7 +8,7 @@ use crate::ast::{
 };
 use crate::num::Rat;
 
-use super::eval;
+use super::chain_equiv::chain_equiv;
 use super::obligations::{VerificationContext, target_symbol, verify_step};
 use super::param_partition::{check_partition, constant_root, guard_constraint};
 use super::{branch_ineq, sym_surd, system_verify};
@@ -45,24 +45,29 @@ fn verify_branch(
 ) -> BranchReport {
     let domain = branch_domain(&branch.domain, &branch.condition);
     let substituted = substitute_params(problem, &branch.condition);
-    let ctx = VerificationContext {
-        original_problem: &substituted,
-        target_var: target_vars.first(),
+    let ctx = VerificationContext::new(
+        &substituted,
+        target_vars.first(),
         target_vars,
-        active_domain: &domain,
-        answer: Some(&branch.answer),
-    };
+        &domain,
+        Some(&branch.answer),
+    );
     let mut step_reports = Vec::with_capacity(branch.steps.len());
     for (step_index, step) in branch.steps.iter().enumerate() {
         step_reports.push(verify_step(&ctx, step, step_index));
     }
     let mut failures = Vec::new();
     for (position, pair) in branch.steps.windows(2).enumerate() {
-        if !eval::equivalent(&pair[0].after, &pair[1].before) {
+        if !chain_equiv(&pair[0].after, &pair[1].before) {
             failures.push(VerifyFailure::StepChainBroken {
                 index: position + 1,
             });
         }
+    }
+    if let Some(first) = branch.steps.first()
+        && !(chain_equiv(&first.before, &substituted) || chain_equiv(&first.before, problem))
+    {
+        failures.push(VerifyFailure::StepChainBroken { index: 0 });
     }
     if let Some(failure) = check_branch_answer(&ctx) {
         failures.push(failure);

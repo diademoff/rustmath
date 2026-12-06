@@ -80,13 +80,7 @@ pub(super) fn check_with_target(
     let mut s = step("m4", problem.clone(), after, obligation);
     s.confidence = confidence;
     s.args = args;
-    let ctx = VerificationContext {
-        original_problem: problem,
-        target_var: target,
-        target_vars: &[],
-        active_domain: &domain,
-        answer: Some(answer),
-    };
+    let ctx = VerificationContext::new(problem, target, &[], &domain, Some(answer));
     verify_step(&ctx, &s, 0).failure
 }
 

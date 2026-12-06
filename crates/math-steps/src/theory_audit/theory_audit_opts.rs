@@ -138,13 +138,7 @@ pub(super) fn verify_with(
         })
         .unwrap_or_default();
     let obligation = obligation_for(rule, &env)?;
-    let context = VerificationContext {
-        original_problem: before,
-        target_var: target.as_ref(),
-        target_vars: &target_vars,
-        active_domain: domain,
-        answer,
-    };
+    let context = VerificationContext::new(before, target.as_ref(), &target_vars, domain, answer);
     let mut step = fixtures::step(id, before.clone(), after.clone(), obligation.clone());
     if matches!(
         obligation,

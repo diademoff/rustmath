@@ -6,8 +6,10 @@ use crate::ast::{
     StepKind, VerifyFailure,
 };
 use crate::verify::{
-    calc_gate, eq_scale_factor_allowed, no_solution_base_set_allowed, no_solution_constant_verdict,
-    opaque_guard_verdict, quadratic_discriminant_negative_i64, root_isolation_shape_ok,
+    calc_gate, conclusion_kind_allowed, conclusion_obligation_allowed,
+    detail_substeps_combo_allowed, eq_scale_factor_allowed, no_solution_base_set_allowed,
+    no_solution_constant_verdict, opaque_guard_verdict, quadratic_discriminant_negative_i64,
+    root_isolation_shape_ok, substep_depth_allowed,
 };
 
 fn any_base_set(tag: u8) -> BaseSet {
@@ -271,4 +273,53 @@ fn tcb_opaque_guard_rejects_opaque_in_before_or_after() {
     core::mem::forget(opaque_leaf);
     core::mem::forget(clean_leaf);
     core::mem::forget(verdict);
+}
+
+#[kani::proof]
+#[kani::unwind(2)]
+fn tcb_scalar_detail_and_conclusion_gates() {
+    let depth: usize = kani::any();
+    kani::assume(depth <= 8);
+    if substep_depth_allowed(depth) {
+        assert!(depth <= 4);
+    } else {
+        assert!(depth > 4);
+    }
+
+    let is_subproof_or_case_split: bool = kani::any();
+    let has_substeps: bool = kani::any();
+    let combo_allowed = detail_substeps_combo_allowed(is_subproof_or_case_split, has_substeps);
+    assert_eq!(combo_allowed, !(is_subproof_or_case_split && has_substeps));
+
+    let conclusion: bool = kani::any();
+    let before_eq_after: bool = kani::any();
+    let has_detail: bool = kani::any();
+    let allowed = conclusion_kind_allowed(conclusion, before_eq_after, has_detail);
+    if allowed {
+        assert!(conclusion || before_eq_after || has_detail);
+    } else {
+        assert!(!conclusion && !before_eq_after && !has_detail);
+    }
+
+    // A scaling step NEVER concludes a solution; answer obligations always may;
+    // ExprIdentity concludes only when unchanged or carrying a detail witness.
+    let scaling = Obligation::EqScale {
+        factor: Expr::int(2),
+    };
+    assert!(!conclusion_obligation_allowed(
+        &scaling,
+        before_eq_after,
+        has_detail
+    ));
+    assert!(conclusion_obligation_allowed(
+        &Obligation::NoSolutionProof,
+        before_eq_after,
+        has_detail
+    ));
+    assert_eq!(
+        conclusion_obligation_allowed(&Obligation::ExprIdentity, before_eq_after, has_detail),
+        before_eq_after || has_detail
+    );
+    core::mem::forget(combo_allowed);
+    core::mem::forget(allowed);
 }

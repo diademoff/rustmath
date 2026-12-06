@@ -21,13 +21,7 @@ fn check_guard(target: &Expr, domain: &Domain) -> Option<VerifyFailure> {
         target.clone(),
         Obligation::ExprIdentity,
     );
-    let ctx = VerificationContext {
-        original_problem: target,
-        target_var: None,
-        target_vars: &[],
-        active_domain: domain,
-        answer: None,
-    };
+    let ctx = VerificationContext::new(target, None, &[], domain, None);
     verify_step(&ctx, &s, 0).failure
 }
 

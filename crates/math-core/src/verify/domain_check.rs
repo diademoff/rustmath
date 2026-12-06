@@ -90,20 +90,19 @@ pub(crate) fn collect_required(expr: &Expr, base_set: BaseSet, out: &mut BTreeSe
 }
 fn power_required(base: &Expr, exponent: &Expr, base_set: BaseSet, out: &mut BTreeSet<Constraint>) {
     let symbolic = !base.free_symbols().is_empty();
-    match exponent {
-        Expr::Int(power) if power.is_negative() && symbolic => {
+    let Some(power) = exact_eval::constant_rational(exponent) else {
+        return;
+    };
+    if power.is_negative() {
+        if symbolic {
             out.insert(Constraint::NonZero(base.clone()));
+        } else if exact_eval::constant_expr_value(base).is_some_and(|value| value.is_zero()) {
+            out.insert(Constraint::NonZero(Expr::int(0)));
         }
-        Expr::Rat(value) if matches!(base_set, BaseSet::Real | BaseSet::Integer) => {
-            let even_denominator = value.denom().to_i64().is_some_and(|denom| denom % 2 == 0);
-            if symbolic && even_denominator {
-                out.insert(Constraint::NonNegative(base.clone()));
-            }
-            if symbolic && value.is_negative() {
-                out.insert(Constraint::NonZero(base.clone()));
-            }
-        }
-        _ => {}
+    }
+    let real_like = matches!(base_set, BaseSet::Real | BaseSet::Integer);
+    if real_like && symbolic && power.denom().to_i64().is_some_and(|denom| denom % 2 == 0) {
+        out.insert(Constraint::NonNegative(base.clone()));
     }
 }
 fn function_required(
@@ -146,10 +145,9 @@ fn root_required(args: &[Expr], out: &mut BTreeSet<Constraint>) {
     let [degree, radicand] = args else {
         return;
     };
-    let even = match degree {
-        Expr::Int(value) => value.to_i64().is_none_or(|n| n < 2 || n % 2 == 0),
-        _ => true,
-    };
+    let even = exact_eval::constant_rational(degree)
+        .and_then(|value| value.is_integer().then(|| value.numer().to_i64()).flatten())
+        .is_none_or(|value| value < 2 || value % 2 == 0);
     if even && !radicand.free_symbols().is_empty() {
         out.insert(Constraint::NonNegative(radicand.clone()));
     }

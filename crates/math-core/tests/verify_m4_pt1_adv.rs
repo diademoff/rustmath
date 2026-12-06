@@ -59,13 +59,7 @@ fn check(
     let mut m4_step = step("m4", before, after, obligation);
     m4_step.confidence = Confidence::Proved;
     m4_step.args = args;
-    let ctx = VerificationContext {
-        original_problem: problem,
-        target_var: None,
-        target_vars: &[],
-        active_domain: domain,
-        answer,
-    };
+    let ctx = VerificationContext::new(problem, None, &[], domain, answer);
     verify_step(&ctx, &m4_step, 0).failure
 }
 

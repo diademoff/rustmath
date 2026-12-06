@@ -88,13 +88,7 @@ pub fn reject_after(problem: &Expr, opts: &Opts, wrong: Expr) {
 /// Asserts a textbook two-step chain verifies step by step.
 pub fn chain2(full: &Solution, mid: Expr, obligation: Obligation, args: Vec<Expr>) {
     let domain = math_core::ast::Domain::real();
-    let ctx = VerificationContext {
-        original_problem: &full.problem,
-        target_var: None,
-        target_vars: &[],
-        active_domain: &domain,
-        answer: Some(&full.answer),
-    };
+    let ctx = VerificationContext::new(&full.problem, None, &[], &domain, Some(&full.answer));
     let mut first = fixtures::step(
         "m5_textbook",
         full.problem.clone(),

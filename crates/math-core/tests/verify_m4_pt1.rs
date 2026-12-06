@@ -7,8 +7,8 @@
 )]
 
 use math_core::ast::{
-    Answer, BaseSet, Confidence, Domain, Expr, FuncKind, MathConst, MatrixCheckKind, Obligation,
-    RelOp, VerifyFailure,
+    Answer, BaseSet, Confidence, Constraint, Domain, Expr, FuncKind, MathConst, MatrixCheckKind,
+    Obligation, RelOp, VerifyFailure,
 };
 use math_core::verify::fixtures::{
     complex_form, eigen_pair, eigen_result, expression_answer, root, root_set, step,
@@ -94,13 +94,7 @@ fn check(
     let mut m4_step = step("m4", before, after, obligation);
     m4_step.confidence = Confidence::Proved;
     m4_step.args = args;
-    let ctx = VerificationContext {
-        original_problem: problem,
-        target_var: None,
-        target_vars: &[],
-        active_domain: domain,
-        answer,
-    };
+    let ctx = VerificationContext::new(problem, None, &[], domain, answer);
     verify_step(&ctx, &m4_step, 0).failure
 }
 
@@ -215,7 +209,7 @@ rejects! {
     complex_bad_sign: eq(x(), x()), answer(i(0)), Domain::real(), complex_obligation(), add(vec![complex(i(1), i(2)), complex(i(3), i(-4))]), complex(i(4), i(2)), Vec::new(), VerifyFailure::ComplexMismatch;
     complex_bad_conj: eq(x(), x()), answer(i(0)), Domain::real(), complex_obligation(), func(FuncKind::Conj, complex(i(3), i(4))), complex(i(3), i(4)), Vec::new(), VerifyFailure::ComplexMismatch;
     complex_bad_abs: eq(x(), x()), answer(i(0)), Domain::real(), complex_obligation(), func(FuncKind::Abs, complex(i(3), i(4))), i(6), Vec::new(), VerifyFailure::ComplexMismatch;
-    complex_zero_division: eq(x(), x()), answer(i(0)), Domain::real(), complex_obligation(), div(complex(i(1), i(2)), i(0)), i(0), Vec::new(), VerifyFailure::ComplexMismatch;
+    complex_zero_division: eq(x(), x()), answer(i(0)), Domain::real(), complex_obligation(), div(complex(i(1), i(2)), i(0)), i(0), Vec::new(), VerifyFailure::MissingDomainGuard(Constraint::NonZero(i(0)));
     complex_bad_root: eq(add(vec![pow(x(), i(2)), i(1)]), i(0)), root_set(vec![root(i(1), 1)]), complex_domain(), Obligation::Substitution, eq(add(vec![pow(x(), i(2)), i(1)]), i(0)), i(0), Vec::new(), VerifyFailure::InvalidRoot(i(1));
     complex_forged_root_isolation: eq(add(vec![pow(x(), i(2)), i(1)]), i(0)), root_set(vec![root(ii(), 1)]), complex_domain(), Obligation::RootIsolation { degree: 2 }, eq(add(vec![pow(x(), i(2)), i(1)]), i(0)), i(0), Vec::new(), VerifyFailure::VietaMismatch;
     polar_bad_modulus: eq(x(), x()), polar_answer(complex(i(1), i(1)), i(2), div(pi(), i(4)), complex(i(1), i(1)), complex(i(1), i(1))), Domain::real(), polar_obligation(), complex(i(1), i(1)), complex(i(1), i(1)), Vec::new(), VerifyFailure::ComplexMismatch;

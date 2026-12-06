@@ -136,13 +136,7 @@ fn check(
     let step = fixtures::step("test", before, after, obligation);
     let target = problem.free_symbols().into_iter().next();
     let target_vars = target.iter().cloned().collect::<Vec<_>>();
-    let context = VerificationContext {
-        original_problem: problem,
-        target_var: target.as_ref(),
-        target_vars: &target_vars,
-        active_domain: domain,
-        answer,
-    };
+    let context = VerificationContext::new(problem, target.as_ref(), &target_vars, domain, answer);
     verify_step(&context, &step, 0).failure
 }
 
@@ -209,7 +203,7 @@ mod cases {
     passes!(accepts_substitution_root_satisfies_domain, linear(), d_with(vec![nz(x())]), Some(&roots2()), linear(), eq(x(), i(2)), Obligation::Substitution);
     passes!(accepts_substitution_sqrt2, quad_minus2(), d0(), Some(&roots_sqrt2()), quad_minus2(), eq(x(), sqrt(2)), Obligation::Substitution);
     passes!(accepts_substitution_sqrt5_fraction, quad_fraction(), d0(), Some(&roots_frac_sqrt5()), quad_fraction(), eq(x(), surd(1, 2, 1, 2, 5)), Obligation::Substitution);
-    passes!(accepts_root_isolation_linear, linear(), d0(), Some(&roots2()), linear(), linear(), Obligation::RootIsolation { degree: 1 });
+    passes!(accepts_root_isolation_linear, linear(), d0(), Some(&roots2()), linear(), eq(x(), i(2)), Obligation::RootIsolation { degree: 1 });
     passes!(accepts_root_isolation_quadratic, quadratic(), d0(), Some(&roots23()), quadratic(), quadratic(), Obligation::RootIsolation { degree: 2 });
     passes!(accepts_root_isolation_sqrt2, quad_minus2(), d0(), Some(&roots_sqrt2()), quad_minus2(), quad_minus2(), Obligation::RootIsolation { degree: 2 });
     passes!(accepts_root_isolation_sqrt5, quad_minus5(), d0(), Some(&roots_sqrt5()), quad_minus5(), quad_minus5(), Obligation::RootIsolation { degree: 2 });

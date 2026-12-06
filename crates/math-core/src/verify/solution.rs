@@ -1,9 +1,10 @@
 //! Whole-solution cross-step audit.
+use super::chain_equiv::chain_equiv;
 use super::obligations::{VerificationContext, target_symbol, verify_step};
 use super::{eval, param_verify, solution_alt, system_verify};
 use crate::ast::{
-    Answer, BranchReport, Confidence, Expr, Obligation, RelOp, Report, Root, SeriesCheckKind,
-    Solution, Step, StepReport, SymbolId, VerifyFailure,
+    Answer, BranchReport, Confidence, Expr, MethodId, Obligation, RelOp, Report, Root,
+    SeriesCheckKind, Solution, Step, StepReport, SymbolId, VerifyFailure,
 };
 use crate::canon::surd::QuadSurd;
 use crate::num::{Int, Rat};
@@ -19,11 +20,14 @@ pub fn verify(solution: &Solution) -> Report {
         (symbols.len() == 1).then(|| symbols.pop_first()).flatten()
     });
     let context = VerificationContext {
-        original_problem: &solution.problem,
-        target_var: target.as_ref(),
-        target_vars: &solution.target_vars,
-        active_domain: &solution.domain,
-        answer: Some(&solution.answer),
+        anchor_first_step: is_anchored_method(solution.method),
+        ..VerificationContext::new(
+            &solution.problem,
+            target.as_ref(),
+            &solution.target_vars,
+            &solution.domain,
+            Some(&solution.answer),
+        )
     };
     let (step_reports, mut cross_step_failures) = verify_steps(&context, &solution.steps);
     let mut branch_reports = Vec::new();
@@ -70,11 +74,22 @@ pub fn verify(solution: &Solution) -> Report {
 fn has_numeric(step_reports: &[StepReport], branch_reports: &[BranchReport]) -> bool {
     step_reports
         .iter()
-        .any(|report| report.confidence == Some(Confidence::Numeric))
+        .any(|report| report.effective_confidence() == Some(Confidence::Numeric))
         || branch_reports
             .iter()
             .flat_map(|branch| branch.step_reports.iter())
-            .any(|report| report.confidence == Some(Confidence::Numeric))
+            .any(|report| report.effective_confidence() == Some(Confidence::Numeric))
+}
+
+/// Methods whose first step must restate the original problem.
+pub(crate) fn is_anchored_method(method: MethodId) -> bool {
+    matches!(
+        method,
+        MethodId::ArithmeticStandard
+            | MethodId::LinearStandard
+            | MethodId::QuadraticFormula
+            | MethodId::QuadraticFactoring
+    )
 }
 
 pub(crate) fn verify_steps(
@@ -87,9 +102,15 @@ pub(crate) fn verify_steps(
     }
     let mut failures = Vec::new();
     for (index, pair) in steps.windows(2).enumerate() {
-        if !eval::equivalent(&pair[0].after, &pair[1].before) {
+        if !chain_equiv(&pair[0].after, &pair[1].before) {
             failures.push(VerifyFailure::StepChainBroken { index: index + 1 });
         }
+    }
+    if ctx.anchor_first_step
+        && let Some(first) = steps.first()
+        && !chain_equiv(&first.before, ctx.original_problem)
+    {
+        failures.push(VerifyFailure::StepChainBroken { index: 0 });
     }
     (reports, failures)
 }

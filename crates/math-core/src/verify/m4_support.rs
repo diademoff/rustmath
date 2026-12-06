@@ -66,13 +66,13 @@ pub(crate) fn limit_confidence(
         Confidence::Proved,
         Vec::new(),
     );
-    let ctx = VerificationContext {
-        original_problem: problem,
-        target_var: Some(var),
-        target_vars: std::slice::from_ref(var),
-        active_domain: &domain,
-        answer: Some(&answer),
-    };
+    let ctx = VerificationContext::new(
+        problem,
+        Some(var),
+        std::slice::from_ref(var),
+        &domain,
+        Some(&answer),
+    );
     calc_verify::check_limit(&ctx, &step).ok()
 }
 

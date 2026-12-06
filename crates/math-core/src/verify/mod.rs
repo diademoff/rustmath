@@ -2,6 +2,7 @@
 mod branch_ineq;
 mod branch_ineq_helpers;
 mod calc_verify;
+mod chain_equiv;
 mod comb_verify;
 mod complex_verify;
 mod complex_verify_core;
@@ -36,6 +37,7 @@ mod numeric_eval;
 mod numeric_interval;
 mod numeric_scan;
 mod obligations;
+mod obligations_check;
 mod ode_completeness;
 mod ode_verify;
 mod param_partition;
@@ -61,12 +63,15 @@ pub use diagnostics::dump_failure;
 #[cfg(kani)]
 pub(crate) use domain_check::constraint_kind_implies;
 pub use obligations::{VerificationContext, verify_step};
+pub(crate) use solution::is_anchored_method;
 pub use solution::verify;
 pub(crate) use sturm::real_root_count as sturm_real_root_count;
 #[cfg(kani)]
 pub(crate) use tcb_gates::{
-    calc_gate, eq_scale_factor_allowed, no_solution_base_set_allowed, no_solution_constant_verdict,
-    opaque_guard_verdict, quadratic_discriminant_negative_i64, root_isolation_shape_ok,
+    calc_gate, conclusion_kind_allowed, conclusion_obligation_allowed,
+    detail_substeps_combo_allowed, eq_scale_factor_allowed, no_solution_base_set_allowed,
+    no_solution_constant_verdict, opaque_guard_verdict, quadratic_discriminant_negative_i64,
+    root_isolation_shape_ok, substep_depth_allowed,
 };
 pub mod fixtures;
 /// Small shared helpers for the independent M4 obligation checkers.
@@ -78,12 +83,10 @@ pub(crate) mod calc_support {
     use crate::ast::{Answer, DivergenceKind, Expr, LimitDir, Step, SymbolId};
     pub(crate) type Ctx<'a> = VerificationContext<'a>;
     pub(crate) fn derivative_parts(ctx: &Ctx<'_>, step: &Step) -> Option<(Expr, SymbolId, u8)> {
-        let node = if matches!(step.before, Expr::Deriv { .. })
-            || !matches!(ctx.original_problem, Expr::Deriv { .. })
-        {
-            &step.before
-        } else {
+        let node = if matches!(ctx.original_problem, Expr::Deriv { .. }) {
             ctx.original_problem
+        } else {
+            &step.before
         };
         match node {
             Expr::Deriv { body, var, order } => Some((

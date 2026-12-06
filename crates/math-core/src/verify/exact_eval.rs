@@ -53,6 +53,15 @@ pub(crate) fn constant_expr_value(expr: &Expr) -> Option<QuadSurd> {
     eval_with(expr, &Values::new())
 }
 
+/// Exact rational value of a constant expression, when it is rational.
+pub(crate) fn constant_rational(expr: &Expr) -> Option<Rat> {
+    if let Some(value) = as_rat(expr) {
+        return Some(value);
+    }
+    let value = constant_expr_value(expr)?;
+    value.b().is_zero().then(|| value.a().clone())
+}
+
 pub(crate) fn residual_at(problem: &Expr, var: &SymbolId, point: &Expr) -> Option<QuadSurd> {
     let value = QuadSurd::try_from_expr(point).ok().flatten()?;
     eval_at_point(problem, var, &value)

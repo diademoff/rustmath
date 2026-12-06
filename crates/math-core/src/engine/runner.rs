@@ -8,7 +8,7 @@ use crate::ast::{
 };
 use crate::canon::canon;
 use crate::rules::{CompiledRule, Pattern, RuleRegistry, eval_require, match_pattern};
-use crate::verify::{VerificationContext, verify_step};
+use crate::verify::{VerificationContext, is_anchored_method, verify_step};
 
 use super::classifier::Classification;
 use super::runner_helpers::{guard_constraint, kernel_rule};
@@ -294,13 +294,14 @@ impl State<'_> {
             });
         }
         let check = |step: &Step| {
-            let context = VerificationContext {
-                original_problem: &self.classification.problem,
-                target_var: self.classification.target.as_ref(),
-                target_vars: &self.classification.target_vars,
-                active_domain: &next_domain,
-                answer: answer.as_ref(),
-            };
+            let mut context = VerificationContext::new(
+                &self.classification.problem,
+                self.classification.target.as_ref(),
+                &self.classification.target_vars,
+                &next_domain,
+                answer.as_ref(),
+            );
+            context.anchor_first_step = is_anchored_method(self.method);
             verify_step(&context, step, self.steps.len())
         };
         let mut report = check(&step);
@@ -331,8 +332,7 @@ mod tests {
         let mut visited = BTreeSet::new();
         let state = (Expr::int(1), Domain::real());
         visited.insert(state.clone());
-        assert!(visited.contains(&state));
-        assert!(!visited.contains(&(Expr::int(2), Domain::real())));
+        assert!(visited.contains(&state) && !visited.contains(&(Expr::int(2), Domain::real())));
     }
     #[test]
     fn rule_obligation_tracks_quadratic_degree() {

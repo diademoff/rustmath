@@ -81,13 +81,7 @@ fn check(
     let mut calc_step = step("calc", problem.clone(), after, obligation);
     calc_step.confidence = confidence;
     calc_step.args = args;
-    let ctx = VerificationContext {
-        original_problem: problem,
-        target_var: None,
-        target_vars: &[],
-        active_domain: &domain,
-        answer: Some(answer),
-    };
+    let ctx = VerificationContext::new(problem, None, &[], &domain, Some(answer));
     verify_step(&ctx, &calc_step, 0).failure
 }
 

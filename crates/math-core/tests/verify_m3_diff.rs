@@ -247,13 +247,7 @@ fn guard_failure(expr: &Expr, domain: &Domain) -> Option<VerifyFailure> {
         expr.clone(),
         Obligation::ExprIdentity,
     );
-    let context = VerificationContext {
-        original_problem: expr,
-        target_var: None,
-        target_vars: &[],
-        active_domain: domain,
-        answer: None,
-    };
+    let context = VerificationContext::new(expr, None, &[], domain, None);
     verify_step(&context, &step, 0).failure
 }
 fn domain_with(constraint: Constraint) -> Domain {

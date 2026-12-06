@@ -25,13 +25,13 @@ fn verify_alternative(
     alternative: &AlternativeSolution,
 ) -> AlternativeReport {
     let target_var = alternative.target_vars.first().or(target);
-    let context = VerificationContext {
-        original_problem: problem,
+    let context = VerificationContext::new(
+        problem,
         target_var,
-        target_vars: &alternative.target_vars,
-        active_domain: &alternative.domain,
-        answer: Some(&alternative.answer),
-    };
+        &alternative.target_vars,
+        &alternative.domain,
+        Some(&alternative.answer),
+    );
     let (step_reports, mut cross_step_failures) = verify_steps(&context, &alternative.steps);
     let mut branch_reports = Vec::new();
     if let Some(failure) = check_answer(&alternative.steps, &alternative.answer) {
@@ -67,9 +67,9 @@ fn verify_alternative(
 fn has_numeric(step_reports: &[StepReport], branches: &[BranchReport]) -> bool {
     step_reports
         .iter()
-        .any(|report| report.confidence == Some(Confidence::Numeric))
+        .any(|report| report.effective_confidence() == Some(Confidence::Numeric))
         || branches
             .iter()
             .flat_map(|branch| branch.step_reports.iter())
-            .any(|report| report.confidence == Some(Confidence::Numeric))
+            .any(|report| report.effective_confidence() == Some(Confidence::Numeric))
 }
