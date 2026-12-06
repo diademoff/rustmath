@@ -62,6 +62,16 @@ fn solve_json_needs_assumption_and_recovery() {
     assert!(resolved.verify.passed);
 }
 
+fn resolve_why<'a>(
+    response: &'a SolveResponse,
+    step: &'a StepCardDto,
+) -> Option<&'a math_ffi::dto::TheoryCardDto> {
+    step.why_id
+        .as_deref()
+        .and_then(|id| response.theory_cards.get(id))
+        .or(step.why.as_ref())
+}
+
 #[test]
 fn solve_json_steps_carry_localized_why_cards() {
     let en_raw = solve_json(r#"{"protocol_input":"{x^2-5x+6=0}","locale":"en"}"#);
@@ -70,7 +80,7 @@ fn solve_json_steps_carry_localized_why_cards() {
     assert!(!en.steps.is_empty());
     let mut en_cards = 0;
     for step in &en.steps {
-        let Some(why) = step.why.as_ref() else {
+        let Some(why) = resolve_why(&en, step) else {
             continue;
         };
         en_cards += 1;
@@ -88,7 +98,7 @@ fn solve_json_steps_carry_localized_why_cards() {
         .steps
         .iter()
         .zip(&ru.steps)
-        .any(|(lhs, rhs)| match (&lhs.why, &rhs.why) {
+        .any(|(lhs, rhs)| match (resolve_why(&en, lhs), resolve_why(&ru, rhs)) {
             (Some(lhs), Some(rhs)) => lhs.explanation != rhs.explanation,
             _ => false,
         });
@@ -103,7 +113,7 @@ fn bridge_json_round_trips_why_cards() {
     let raw = solve_json(r#"{"protocol_input":"{2x+3=7}","locale":"ru"}"#);
     let response: SolveResponse = serde_json::from_str(&raw).unwrap();
     let encoded = serde_json::to_string(&response).unwrap();
-    assert!(encoded.contains("\"why\""));
+    assert!(encoded.contains("\"theory_cards\""));
     let decoded: SolveResponse = serde_json::from_str(&encoded).unwrap();
     assert_eq!(decoded, response);
 }

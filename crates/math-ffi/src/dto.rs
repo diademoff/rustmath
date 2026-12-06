@@ -3,7 +3,12 @@
 //! Every type here is owned (plain `String`, `Vec`, `bool`, simple enums) and
 //! carries no lifetimes, generic parameters or internal solver AST types.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
+
+use crate::dto_detail::{ActionHintDto, ConditionalBranchDto, PropertySectionDto, StepDetailDto};
+use crate::dto_display::{DisplayNode, TextSpanDto};
 
 /// Output locale requested by the caller.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -62,6 +67,9 @@ pub struct SolveRequest {
     /// Dedicated M4 analysis pipeline (`"conic"`, `"function"`, `"polar"`).
     #[serde(default)]
     pub analysis_mode: Option<String>,
+    /// Request an answer-only preview without rendered steps or alternatives.
+    #[serde(default)]
+    pub preview_only: bool,
 }
 
 /// Localized "Why?" theory card attached to one step.
@@ -77,6 +85,14 @@ pub struct TheoryCardDto {
     pub example_before: String,
     /// Human-readable expression after the rewrite.
     pub example_after: String,
+    #[serde(default)]
+    pub formula_spans: Vec<TextSpanDto>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub example_before_display: Option<DisplayNode>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub example_after_display: Option<DisplayNode>,
+    #[serde(default)]
+    pub example_after_spans: Vec<TextSpanDto>,
 }
 
 /// One rendered, verified step.
@@ -104,6 +120,24 @@ pub struct StepCardDto {
     /// Theory card behind the rule, when the embedded catalog has one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub why: Option<TheoryCardDto>,
+    #[serde(default)]
+    pub kind: String,
+    #[serde(default)]
+    pub title_spans: Vec<TextSpanDto>,
+    #[serde(default)]
+    pub summary_spans: Vec<TextSpanDto>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub before_display: Option<DisplayNode>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub after_display: Option<DisplayNode>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub editor_protocol: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub detail: Option<StepDetailDto>,
+    #[serde(default)]
+    pub substeps: Vec<StepCardDto>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub why_id: Option<String>,
 }
 
 /// One rendered alternative method.
@@ -120,6 +154,24 @@ pub struct AlternativeDto {
     /// Alternative numeric or mixed-number forms of `answer`.
     #[serde(default)]
     pub alternative_forms: Vec<String>,
+    #[serde(default)]
+    pub answer_spans: Vec<TextSpanDto>,
+    #[serde(default)]
+    pub domain: String,
+    #[serde(default)]
+    pub verified: bool,
+    #[serde(default)]
+    pub confidence: String,
+    #[serde(default)]
+    pub confidence_label: String,
+    #[serde(default)]
+    pub verified_step_count: u32,
+    #[serde(default)]
+    pub substep_count: u32,
+    #[serde(default)]
+    pub branches: Vec<ConditionalBranchDto>,
+    #[serde(default)]
+    pub structured_sections: Vec<PropertySectionDto>,
 }
 
 /// Compact result of the independent verifier.
@@ -173,6 +225,30 @@ pub struct SolveResponse {
     pub verify: VerifySummaryDto,
     /// Error payload when `ok` is false.
     pub error: Option<SolveErrorDto>,
+    #[serde(default)]
+    pub answer_spans: Vec<TextSpanDto>,
+    #[serde(default)]
+    pub verified: bool,
+    #[serde(default)]
+    pub confidence: String,
+    #[serde(default)]
+    pub confidence_label: String,
+    #[serde(default)]
+    pub verified_step_count: u32,
+    #[serde(default)]
+    pub substep_count: u32,
+    #[serde(default)]
+    pub branches: Vec<ConditionalBranchDto>,
+    #[serde(default)]
+    pub structured_sections: Vec<PropertySectionDto>,
+    #[serde(default)]
+    pub is_preview: bool,
+    #[serde(default)]
+    pub alternative_eligible_count: u32,
+    #[serde(default)]
+    pub available_actions: Vec<ActionHintDto>,
+    #[serde(default)]
+    pub theory_cards: BTreeMap<String, TheoryCardDto>,
 }
 
 /// Output of one parse call.

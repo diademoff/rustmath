@@ -5,23 +5,18 @@ use math_core::ParseError;
 use crate::dto::{
     ErrorCodeDto, LocaleDto, SolveErrorDto, SolveRequest, SolveResponse, VerifySummaryDto,
 };
+use crate::dto_detail::ActionHintDto;
 
 pub(super) fn error_response(
     request: &SolveRequest,
     code: ErrorCodeDto,
     message: String,
     detail: String,
+    available_actions: Vec<ActionHintDto>,
 ) -> SolveResponse {
     SolveResponse {
         ok: false,
         problem: request.protocol_input.clone(),
-        method_id: String::new(),
-        method_label: String::new(),
-        answer: String::new(),
-        alternative_forms: Vec::new(),
-        domain: String::new(),
-        steps: Vec::new(),
-        alternatives: Vec::new(),
         verify: VerifySummaryDto {
             passed: false,
             step_count: 0,
@@ -36,6 +31,9 @@ pub(super) fn error_response(
             message,
             detail,
         }),
+        is_preview: request.preview_only,
+        available_actions,
+        ..SolveResponse::default()
     }
 }
 
