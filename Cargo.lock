@@ -566,6 +566,7 @@ dependencies = [
 name = "math-steps"
 version = "1.2.0"
 dependencies = [
+ "insta",
  "math-core",
  "serde",
  "serde_json",

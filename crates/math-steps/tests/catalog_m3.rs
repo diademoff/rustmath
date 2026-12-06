@@ -13,7 +13,10 @@ fn render(input: &str, opts: &Opts, locale: Locale) -> DidacticSolution {
 
 fn assert_numeric_never_claims_proved(card: &DidacticSolution) {
     assert_eq!(card.confidence, Confidence::Numeric);
-    assert!(!card.verified);
+    assert!(
+        card.verified,
+        "a passing report marks numeric results verified"
+    );
     let lower = card.confidence_label.to_lowercase();
     assert!(
         !lower.contains("proved") && !lower.contains("доказано"),
@@ -22,7 +25,10 @@ fn assert_numeric_never_claims_proved(card: &DidacticSolution) {
     );
     for step in &card.steps {
         if step.confidence == Confidence::Numeric {
-            assert!(!step.verified);
+            assert!(
+                step.verified,
+                "a passing step report marks numeric steps verified"
+            );
             let s_lower = step.confidence_label.to_lowercase();
             assert!(
                 !s_lower.contains("proved") && !s_lower.contains("доказано"),

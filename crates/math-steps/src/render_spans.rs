@@ -1,0 +1,332 @@
+//! Span-level didactic rendering shared by cards and detail sections.
+
+use std::collections::BTreeMap;
+
+use math_core::display_ast::{expr_to_display, interval_set_to_display, sort_roots_for_display};
+use math_core::{
+    Answer, Condition, Confidence, DivergenceKind, Expr, RelOp, Root, Step, StepKind, SymbolId,
+};
+
+use crate::StepsError;
+use crate::card::{Locale, TextSpan};
+use crate::catalog::Catalog;
+
+/// Splits one template into prose and mathematics fragments.
+///
+/// # Errors
+///
+/// Returns [`StepsError::MissingKey`] when the key is not in the catalog.
+pub(crate) fn render_template_spans(
+    catalog: &Catalog,
+    key: &str,
+    args: &[Expr],
+    locale: Locale,
+) -> Result<Vec<TextSpan>, StepsError> {
+    let (arity, template) = catalog.template(key, locale)?;
+    let bytes = template.as_bytes();
+    let mut spans = Vec::new();
+    let mut cursor = 0;
+    let mut index = 0;
+    while index + 3 <= bytes.len() {
+        if &bytes[index..index + 3] != b"ARG" {
+            index += 1;
+            continue;
+        }
+        let start = index + 3;
+        let mut end = start;
+        while end < bytes.len() && bytes[end].is_ascii_digit() {
+            end += 1;
+        }
+        if end == start {
+            index = start;
+            continue;
+        }
+        let position = template[start..end]
+            .parse::<usize>()
+            .ok()
+            .filter(|position| *position > 0 && *position <= arity);
+        push_text(&mut spans, &template[cursor..index]);
+        if let Some(argument) = position.and_then(|position| args.get(position - 1)) {
+            spans.push(TextSpan::math(expr_to_display(argument)));
+        }
+        cursor = end;
+        index = end;
+    }
+    push_text(&mut spans, &template[cursor..]);
+    Ok(spans)
+}
+
+fn push_text(spans: &mut Vec<TextSpan>, text: &str) {
+    if !text.is_empty() {
+        spans.push(TextSpan::text(text));
+    }
+}
+
+/// Renders one branch condition as localized fragments.
+pub(crate) fn condition_spans(condition: &Condition, locale: Locale) -> Vec<TextSpan> {
+    if condition.is_empty() {
+        return vec![TextSpan::text(localized(locale, "otherwise", "иначе"))];
+    }
+    let mut spans = vec![TextSpan::text(localized(locale, "if ", "если "))];
+    for (index, guard) in condition.guards().iter().enumerate() {
+        if index > 0 {
+            spans.push(TextSpan::text(localized(locale, " and ", " и ")));
+        }
+        let rel = Expr::rel(guard.op(), guard.lhs().clone(), Expr::int(0));
+        spans.push(TextSpan::math(expr_to_display(&rel)));
+    }
+    spans
+}
+
+/// Renders every answer shape as localized fragments.
+pub(crate) fn render_answer_spans(
+    answer: &Answer,
+    catalog: &Catalog,
+    locale: Locale,
+    confidence: Confidence,
+) -> Vec<TextSpan> {
+    match answer {
+        Answer::Expr(expr) => vec![TextSpan::math(expr_to_display(expr))],
+        Answer::RootSet { roots, .. } => root_spans(roots, locale),
+        Answer::NoSolution { .. } => vec![TextSpan::text(localized(
+            locale,
+            "No real solution",
+            "Действительных корней нет",
+        ))],
+        Answer::Identity(_) => vec![TextSpan::text(localized(
+            locale,
+            "True for every value in the domain",
+            "Верно при всех значениях из области определения",
+        ))],
+        Answer::IntervalSet { var, intervals } => vec![
+            TextSpan::text(format!("{var} ∈ ")),
+            TextSpan::math(interval_set_to_display(intervals)),
+        ],
+        Answer::SystemSolution {
+            assignments,
+            free_vars,
+            ..
+        } => system_spans(assignments, free_vars, locale),
+        Answer::Conditional { branches } => vec![TextSpan::text(render_conditional(
+            branches, catalog, locale,
+        ))],
+        Answer::Antiderivative { expr, constant, .. } => vec![
+            TextSpan::math(expr_to_display(expr)),
+            TextSpan::text(format!(" + {constant}")),
+        ],
+        Answer::Diverges { kind } => vec![TextSpan::text(render_divergence(*kind, locale))],
+        other => {
+            let text = crate::render_m4::render_answer_m4(other, catalog, locale, confidence)
+                .unwrap_or_else(|| localized(locale, "Verified answer", "Проверенный ответ"));
+            vec![TextSpan::text(text)]
+        }
+    }
+}
+
+fn system_spans(
+    assignments: &BTreeMap<SymbolId, Expr>,
+    free_vars: &[SymbolId],
+    locale: Locale,
+) -> Vec<TextSpan> {
+    let mut spans = Vec::new();
+    for (index, (var, value)) in assignments.iter().enumerate() {
+        if index > 0 {
+            push_text(&mut spans, ", ");
+        }
+        let eq = Expr::rel(RelOp::Eq, Expr::Symbol(var.clone()), value.clone());
+        spans.push(TextSpan::math(expr_to_display(&eq)));
+    }
+    if !free_vars.is_empty() {
+        let label = localized(locale, "free", "свободные");
+        let list = free_vars
+            .iter()
+            .map(SymbolId::as_str)
+            .collect::<Vec<_>>()
+            .join(", ");
+        let text = if spans.is_empty() {
+            format!("{label}: {list}")
+        } else {
+            format!(" ({label}: {list})")
+        };
+        spans.push(TextSpan::text(text));
+    }
+    if spans.is_empty() {
+        spans.push(TextSpan::text(localized(
+            locale,
+            "Verified solution",
+            "Проверенное решение",
+        )));
+    }
+    spans
+}
+
+fn root_spans(roots: &[Root], locale: Locale) -> Vec<TextSpan> {
+    let mut spans = Vec::new();
+    for (index, root) in sort_roots_for_display(roots).iter().enumerate() {
+        if index > 0 {
+            push_text(&mut spans, ", ");
+        }
+        spans.push(TextSpan::math(expr_to_display(&root.expr)));
+        if root.multiplicity > 1 {
+            let suffix = match locale {
+                Locale::En => format!(" (multiplicity {})", root.multiplicity),
+                Locale::Ru => format!(" (кратность {})", root.multiplicity),
+            };
+            spans.push(TextSpan::text(suffix));
+        }
+    }
+    spans
+}
+
+/// Renders the collapsed summary of one step.
+pub(crate) fn render_step_summary_spans(
+    step: &Step,
+    final_answer: Option<&Answer>,
+    catalog: &Catalog,
+    locale: Locale,
+    confidence: Confidence,
+) -> Vec<TextSpan> {
+    match step.kind {
+        StepKind::Conclusion => {
+            let spans = final_answer.map_or_else(
+                || vec![TextSpan::math(expr_to_display(&step.after))],
+                |answer| render_answer_spans(answer, catalog, locale, confidence),
+            );
+            if spans.is_empty() {
+                vec![TextSpan::math(expr_to_display(&step.after))]
+            } else {
+                spans
+            }
+        }
+        _ => Vec::new(),
+    }
+}
+
+/// Renders the plain-text final answer.
+pub(crate) fn render_answer_text(
+    answer: &Answer,
+    catalog: &Catalog,
+    locale: Locale,
+    confidence: Confidence,
+) -> String {
+    match answer {
+        Answer::Expr(expr) => expr.to_string(),
+        Answer::RootSet { roots, .. } => sort_roots_for_display(roots)
+            .iter()
+            .map(|root| {
+                let suffix = match (root.multiplicity > 1, locale) {
+                    (false, _) => String::new(),
+                    (true, Locale::En) => format!(" (multiplicity {})", root.multiplicity),
+                    (true, Locale::Ru) => format!(" (кратность {})", root.multiplicity),
+                };
+                format!("{}{suffix}", root.expr)
+            })
+            .collect::<Vec<_>>()
+            .join(", "),
+        Answer::NoSolution { .. } => {
+            localized(locale, "No real solution", "Действительных корней нет")
+        }
+        Answer::Identity(_) => localized(
+            locale,
+            "True for every value in the domain",
+            "Верно при всех значениях из области определения",
+        ),
+        Answer::IntervalSet { var, intervals } => format!(
+            "{} ∈ {}",
+            var,
+            intervals
+                .iter()
+                .map(ToString::to_string)
+                .collect::<Vec<_>>()
+                .join(" ∪ ")
+        ),
+        Answer::SystemSolution {
+            assignments,
+            free_vars,
+            ..
+        } => render_system(assignments, free_vars, locale),
+        Answer::Conditional { branches } => render_conditional(branches, catalog, locale),
+        Answer::Antiderivative { expr, constant, .. } => format!("{expr} + {constant}"),
+        Answer::Diverges { kind } => render_divergence(*kind, locale),
+        other => crate::render_m4::render_answer_m4(other, catalog, locale, confidence)
+            .unwrap_or_else(|| "Unsupported answer".to_owned()),
+    }
+}
+
+fn render_divergence(kind: DivergenceKind, locale: Locale) -> String {
+    match kind {
+        DivergenceKind::PosInfinity => "+∞".to_owned(),
+        DivergenceKind::NegInfinity => "-∞".to_owned(),
+        DivergenceKind::DoesNotExist => localized(locale, "Does not exist", "Не существует"),
+        _ => localized(locale, "Diverges", "Расходится"),
+    }
+}
+
+fn render_conditional(
+    branches: &[math_core::ConditionalBranch],
+    catalog: &Catalog,
+    locale: Locale,
+) -> String {
+    let (when, otherwise) = match locale {
+        Locale::En => ("if", "otherwise"),
+        Locale::Ru => ("если", "иначе"),
+    };
+    branches
+        .iter()
+        .map(|branch| {
+            let answer = render_answer_text(&branch.answer, catalog, locale, branch.confidence);
+            if branch.condition.is_empty() {
+                format!("{otherwise}: {answer}")
+            } else {
+                format!("{when} {}: {answer}", branch.condition)
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("; ")
+}
+
+fn render_system(
+    assignments: &BTreeMap<SymbolId, Expr>,
+    free_vars: &[SymbolId],
+    locale: Locale,
+) -> String {
+    let assigned = assignments
+        .iter()
+        .map(|(var, value)| format!("{var} = {value}"))
+        .collect::<Vec<_>>();
+    if free_vars.is_empty() {
+        return assigned.join(", ");
+    }
+    let label = localized(locale, "free", "свободные");
+    let free = format!(
+        "{label}: {}",
+        free_vars
+            .iter()
+            .map(SymbolId::as_str)
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
+    if assigned.is_empty() {
+        free
+    } else {
+        format!("{} ({free})", assigned.join(", "))
+    }
+}
+
+/// Renders the localized verification status label.
+pub(crate) fn render_confidence(confidence: Confidence, locale: Locale) -> String {
+    match confidence {
+        Confidence::Proved => localized(locale, "Symbolically proved", "Символически доказано"),
+        // Numeric confidence must never claim symbolic proof in either locale.
+        Confidence::Numeric => localized(locale, "Numerically checked", "Проверено численно"),
+        _ => localized(locale, "Unverified", "Не проверено"),
+    }
+}
+
+/// Picks one of two localized strings.
+pub(crate) fn localized(locale: Locale, en: &str, ru: &str) -> String {
+    match locale {
+        Locale::En => en.to_owned(),
+        Locale::Ru => ru.to_owned(),
+    }
+}

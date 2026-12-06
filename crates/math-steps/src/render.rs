@@ -2,15 +2,21 @@
 
 use std::collections::BTreeMap;
 
-use math_core::rules::{CompiledRule, RuleRegistry};
+use math_core::display_ast::expr_to_display;
+use math_core::rules::RuleRegistry;
 use math_core::{
-    AlternativeSolution, Answer, BaseSet, ConditionalBranch, Confidence, Constraint,
-    DivergenceKind, Domain, Expr, Solution, Step, SymbolId, Unsupported,
+    AlternativeReport, AlternativeSolution, Answer, Confidence, Report, Solution, Step, StepReport,
 };
 
 use crate::StepsError;
+use crate::TheoryCard;
 use crate::card::{AlternativeCard, DidacticSolution, Locale, StepCard};
-use crate::catalog::Catalog;
+use crate::catalog::{Catalog, ordered_args};
+use crate::render_detail::{render_branches, render_domain, render_structured_sections};
+use crate::render_spans::{
+    render_answer_spans, render_answer_text, render_confidence, render_step_summary_spans,
+    render_template_spans,
+};
 
 /// Renders a verified solution into localized step cards.
 ///
@@ -22,285 +28,274 @@ pub fn render_solution(
     solution: &Solution,
     locale: Locale,
 ) -> Result<DidacticSolution, StepsError> {
+    render_solution_with_report(solution, &math_core::verify(solution), locale)
+}
+
+/// Renders a solution against an existing verification report.
+///
+/// # Errors
+///
+/// Returns [`StepsError`] when the embedded catalog or rule registry fails to
+/// load, or when a step has no explanation entry.
+pub fn render_solution_with_report(
+    solution: &Solution,
+    report: &Report,
+    locale: Locale,
+) -> Result<DidacticSolution, StepsError> {
     let catalog = Catalog::embedded_ref()?;
-    let registry =
-        RuleRegistry::builtin_ref().map_err(|error| StepsError::Registry(error.to_string()))?;
-    let method_label =
-        catalog.render(&format!("method_{}", solution.method.as_str()), &[], locale)?;
-    let steps = render_steps(catalog, registry, &solution.steps, locale)?;
+    let registry = registry()?;
+    let mut theory_cards = BTreeMap::new();
+    let steps = render_step_cards(
+        catalog,
+        registry,
+        locale,
+        &solution.steps,
+        &report.step_reports,
+        Some(&solution.answer),
+        &mut theory_cards,
+    )?;
     let alternatives = solution
         .alternatives
         .iter()
-        .map(|alternative| render_alternative(catalog, registry, alternative, locale))
+        .enumerate()
+        .map(|(index, alternative)| {
+            render_alternative(
+                catalog,
+                registry,
+                locale,
+                alternative,
+                report.alternative_reports.get(index),
+                &mut theory_cards,
+            )
+        })
         .collect::<Result<Vec<_>, _>>()?;
+    let branches = match &solution.answer {
+        Answer::Conditional { branches } => render_branches(
+            branches,
+            &report.branch_reports,
+            catalog,
+            registry,
+            locale,
+            &mut theory_cards,
+        )?,
+        _ => Vec::new(),
+    };
     Ok(DidacticSolution {
         problem: solution.problem.to_string(),
         method_id: solution.method,
-        method_label,
+        method_label: method_label(solution.method.as_str(), catalog, locale)?,
+        answer: render_answer_text(&solution.answer, catalog, locale, solution.confidence),
+        answer_spans: render_answer_spans(&solution.answer, catalog, locale, solution.confidence),
         steps,
-        answer: render_answer(&solution.answer, catalog, locale, solution.confidence),
         alternatives,
         domain: render_domain(&solution.domain, locale),
-        verified: solution.confidence == Confidence::Proved,
+        verified: report.passed(),
         confidence: solution.confidence,
         confidence_label: render_confidence(solution.confidence, locale),
+        alternative_eligible_count: solution.alternative_eligible_count,
+        verified_step_count: skeleton_steps(solution),
+        substep_count: 0,
+        branches,
+        structured_sections: render_structured_sections(&solution.answer, locale),
+        theory_cards,
     })
 }
 
-/// Renders a structured unsupported error as a localized sentence.
-#[must_use]
-pub fn render_unsupported(err: &Unsupported, locale: Locale) -> String {
-    let key = match err {
-        Unsupported::OutOfScope(_) => "err_out_of_scope",
-        Unsupported::NeedsAssumption { .. } => "err_needs_assumption",
-        Unsupported::StepLimitExceeded { .. } => "err_step_limit",
-        Unsupported::VerificationFailed { .. } => "err_verification_failed",
-        Unsupported::ParseFailure(_) => "err_parse_failure",
-        _ => "err_out_of_scope",
-    };
-    Catalog::embedded_ref()
-        .and_then(|catalog| catalog.render(key, &[], locale))
-        .unwrap_or_else(|_| key.to_owned())
+/// Renders the answer-only preview of a solution against a report.
+///
+/// # Errors
+///
+/// Returns [`StepsError`] when the embedded catalog fails to load.
+pub fn render_preview_with_report(
+    solution: &Solution,
+    report: &Report,
+    locale: Locale,
+) -> Result<DidacticSolution, StepsError> {
+    let catalog = Catalog::embedded_ref()?;
+    Ok(DidacticSolution {
+        problem: solution.problem.to_string(),
+        method_id: solution.method,
+        method_label: method_label(solution.method.as_str(), catalog, locale)?,
+        steps: Vec::new(),
+        answer: render_answer_text(&solution.answer, catalog, locale, solution.confidence),
+        answer_spans: render_answer_spans(&solution.answer, catalog, locale, solution.confidence),
+        alternatives: Vec::new(),
+        domain: render_domain(&solution.domain, locale),
+        verified: report.passed(),
+        confidence: solution.confidence,
+        confidence_label: render_confidence(solution.confidence, locale),
+        alternative_eligible_count: solution.alternative_eligible_count,
+        verified_step_count: skeleton_steps(solution),
+        substep_count: 0,
+        branches: Vec::new(),
+        structured_sections: Vec::new(),
+        theory_cards: BTreeMap::new(),
+    })
 }
 
-fn render_steps(
+fn registry() -> Result<&'static RuleRegistry, StepsError> {
+    RuleRegistry::builtin_ref().map_err(|error| StepsError::Registry(error.to_string()))
+}
+
+fn method_label(method: &str, catalog: &Catalog, locale: Locale) -> Result<String, StepsError> {
+    catalog.render(&format!("method_{method}"), &[], locale)
+}
+
+fn skeleton_steps(solution: &Solution) -> usize {
+    let branch_steps = match &solution.answer {
+        Answer::Conditional { branches } => branches.iter().map(|branch| branch.steps.len()).sum(),
+        _ => 0,
+    };
+    solution.steps.len() + branch_steps
+}
+
+/// Renders ordered step cards, deduplicating theory cards into the shared map.
+///
+/// # Errors
+///
+/// Propagates catalog failures from step and theory rendering.
+pub(crate) fn render_step_cards(
     catalog: &Catalog,
     registry: &RuleRegistry,
-    steps: &[Step],
     locale: Locale,
+    steps: &[Step],
+    reports: &[StepReport],
+    final_answer: Option<&Answer>,
+    theory_cards: &mut BTreeMap<String, TheoryCard>,
 ) -> Result<Vec<StepCard>, StepsError> {
+    let context = Context {
+        catalog,
+        registry,
+        locale,
+    };
     steps
         .iter()
         .enumerate()
-        .map(|(index, step)| render_step(catalog, registry, index, step, locale))
+        .map(|(index, step)| {
+            let answer = final_answer.filter(|_| index + 1 == steps.len());
+            context.step(index, step, reports, answer, theory_cards)
+        })
         .collect()
 }
 
-fn render_step(
-    catalog: &Catalog,
-    registry: &RuleRegistry,
-    index: usize,
-    step: &Step,
+struct Context<'a> {
+    catalog: &'a Catalog,
+    registry: &'a RuleRegistry,
     locale: Locale,
-) -> Result<StepCard, StepsError> {
-    let rule_id = step.rule.as_str();
-    let rule = registry.get(rule_id);
-    let explain_key = rule
-        .map(|rule| rule.spec().explain_key.clone())
-        .unwrap_or_else(|| rule_id.to_owned());
-    let args = rule.map_or_else(|| step.args.clone(), |rule| ordered_args(rule, step));
-    let text = catalog.render(&explain_key, &args, locale)?;
-    let why = catalog.theory_card(rule_id).cloned().map(|mut card| {
-        for (position, arg) in args.iter().enumerate().rev() {
-            let placeholder = format!("ARG{}", position + 1);
-            card.formula = card.formula.replace(&placeholder, &arg.to_string());
-        }
-        card
-    });
-    Ok(StepCard {
-        index,
-        rule_id: rule_id.to_owned(),
-        explain_key,
-        text,
-        before: step.before.to_string(),
-        after: step.after.to_string(),
-        verified: step.confidence == Confidence::Proved,
-        confidence: step.confidence,
-        confidence_label: render_confidence(step.confidence, locale),
-        why,
-    })
 }
 
-fn ordered_args(rule: &CompiledRule, step: &Step) -> Vec<Expr> {
-    let names = &rule.spec().explain_args;
-    if names.is_empty() {
-        return Vec::new();
-    }
-    let mut candidates = rule.match_bindings(&step.before, None);
-    for arg in &step.args {
-        if let Expr::Symbol(symbol) = arg {
-            candidates.extend(rule.match_bindings(&step.before, Some(symbol)));
+impl Context<'_> {
+    fn step(
+        &self,
+        index: usize,
+        step: &Step,
+        reports: &[StepReport],
+        final_answer: Option<&Answer>,
+        theory_cards: &mut BTreeMap<String, TheoryCard>,
+    ) -> Result<StepCard, StepsError> {
+        let rule_id = step.rule.as_str();
+        let rule = self.registry.get(rule_id);
+        let explain_key = rule.map_or_else(
+            || rule_id.to_owned(),
+            |rule| rule.spec().explain_key.clone(),
+        );
+        let args = rule.map_or_else(|| step.args.clone(), |rule| ordered_args(rule, step));
+        let text = self.catalog.render(&explain_key, &args, self.locale)?;
+        let title_spans = render_template_spans(self.catalog, &explain_key, &args, self.locale)?;
+        let why = self.catalog.theory_card(rule_id).cloned();
+        if let Some(card) = &why {
+            theory_cards
+                .entry(rule_id.to_owned())
+                .or_insert_with(|| card.clone());
         }
-    }
-    let matched = candidates
-        .into_iter()
-        .find(|bindings| bindings.values().cloned().collect::<Vec<_>>() == step.args);
-    let Some(bindings) = matched else {
-        return step.args.clone();
-    };
-    let ordered: Vec<Expr> = names
-        .iter()
-        .filter_map(|name| bindings.get(name).cloned())
-        .collect();
-    if ordered.len() == names.len() {
-        ordered
-    } else {
-        step.args.clone()
+        let report = reports.iter().find(|report| report.step_index == index);
+        Ok(StepCard {
+            index,
+            rule_id: rule_id.to_owned(),
+            explain_key,
+            text,
+            before: step.before.to_string(),
+            after: step.after.to_string(),
+            verified: report.is_some_and(|report| report.failure.is_none()),
+            confidence: step.confidence,
+            confidence_label: render_confidence(step.confidence, self.locale),
+            why_id: why.as_ref().map(|_| rule_id.to_owned()),
+            why,
+            kind: step.kind,
+            title_spans,
+            summary_spans: render_step_summary_spans(
+                step,
+                final_answer,
+                self.catalog,
+                self.locale,
+                step.confidence,
+            ),
+            before_display: Some(expr_to_display(&step.before)),
+            after_display: Some(expr_to_display(&step.after)),
+        })
     }
 }
 
 fn render_alternative(
     catalog: &Catalog,
     registry: &RuleRegistry,
-    alternative: &AlternativeSolution,
     locale: Locale,
+    alternative: &AlternativeSolution,
+    report: Option<&AlternativeReport>,
+    theory_cards: &mut BTreeMap<String, TheoryCard>,
 ) -> Result<AlternativeCard, StepsError> {
+    let reports: &[StepReport] = report.map_or(&[], |report| report.step_reports.as_slice());
+    let steps = render_step_cards(
+        catalog,
+        registry,
+        locale,
+        &alternative.steps,
+        reports,
+        Some(&alternative.answer),
+        theory_cards,
+    )?;
+    let branch_reports: &[math_core::BranchReport] =
+        report.map_or(&[], |report| report.branch_reports.as_slice());
+    let branches = match &alternative.answer {
+        Answer::Conditional { branches } => render_branches(
+            branches,
+            branch_reports,
+            catalog,
+            registry,
+            locale,
+            theory_cards,
+        )?,
+        _ => Vec::new(),
+    };
+    let verified = match report {
+        Some(report) => report.passed(),
+        None => alternative.confidence == Confidence::Proved,
+    };
+    let verified_step_count = steps.len()
+        + branches
+            .iter()
+            .map(|branch| branch.steps.len())
+            .sum::<usize>();
     Ok(AlternativeCard {
         method_id: alternative.method,
-        method_label: catalog.render(
-            &format!("method_{}", alternative.method.as_str()),
-            &[],
+        method_label: method_label(alternative.method.as_str(), catalog, locale)?,
+        answer: render_answer_text(&alternative.answer, catalog, locale, alternative.confidence),
+        answer_spans: render_answer_spans(
+            &alternative.answer,
+            catalog,
             locale,
-        )?,
-        steps: render_steps(catalog, registry, &alternative.steps, locale)?,
-        answer: render_answer(&alternative.answer, catalog, locale, alternative.confidence),
+            alternative.confidence,
+        ),
+        steps,
+        domain: render_domain(&alternative.domain, locale),
+        verified,
+        confidence: alternative.confidence,
+        confidence_label: render_confidence(alternative.confidence, locale),
+        verified_step_count,
+        substep_count: 0,
+        branches,
+        structured_sections: render_structured_sections(&alternative.answer, locale),
     })
-}
-
-fn render_answer(
-    answer: &Answer,
-    catalog: &Catalog,
-    locale: Locale,
-    confidence: Confidence,
-) -> String {
-    match answer {
-        Answer::Expr(expr) => expr.to_string(),
-        Answer::RootSet { roots, .. } => roots
-            .iter()
-            .map(|root| {
-                let suffix = match (root.multiplicity > 1, locale) {
-                    (false, _) => String::new(),
-                    (true, Locale::En) => format!(" (multiplicity {})", root.multiplicity),
-                    (true, Locale::Ru) => format!(" (кратность {})", root.multiplicity),
-                };
-                format!("{}{suffix}", root.expr)
-            })
-            .collect::<Vec<_>>()
-            .join(", "),
-        Answer::NoSolution { .. } => {
-            localized(locale, "No real solution", "Действительных корней нет")
-        }
-        Answer::Identity(_) => localized(
-            locale,
-            "True for every value in the domain",
-            "Верно при всех значениях из области определения",
-        ),
-        Answer::IntervalSet { var, intervals } => format!(
-            "{} ∈ {}",
-            var,
-            intervals
-                .iter()
-                .map(ToString::to_string)
-                .collect::<Vec<_>>()
-                .join(" ∪ ")
-        ),
-        Answer::SystemSolution {
-            assignments,
-            free_vars,
-            ..
-        } => render_system(assignments, free_vars, locale),
-        Answer::Conditional { branches } => render_conditional(branches, catalog, locale),
-        Answer::Antiderivative { expr, constant, .. } => format!("{expr} + {constant}"),
-        Answer::Diverges { kind } => render_divergence(*kind, locale),
-        other => crate::render_m4::render_answer_m4(other, catalog, locale, confidence)
-            .unwrap_or_else(|| "Unsupported answer".to_owned()),
-    }
-}
-
-fn render_divergence(kind: DivergenceKind, locale: Locale) -> String {
-    match kind {
-        DivergenceKind::PosInfinity => "+∞".to_owned(),
-        DivergenceKind::NegInfinity => "-∞".to_owned(),
-        DivergenceKind::DoesNotExist => localized(locale, "Does not exist", "Не существует"),
-        _ => localized(locale, "Diverges", "Расходится"),
-    }
-}
-
-fn localized(locale: Locale, en: &str, ru: &str) -> String {
-    match locale {
-        Locale::En => en.to_owned(),
-        Locale::Ru => ru.to_owned(),
-    }
-}
-
-fn render_confidence(confidence: Confidence, locale: Locale) -> String {
-    match confidence {
-        Confidence::Proved => localized(locale, "Symbolically proved", "Символически доказано"),
-        // Numeric confidence must never claim symbolic proof in either locale.
-        Confidence::Numeric => localized(locale, "Numerically checked", "Проверено численно"),
-        _ => localized(locale, "Unverified", "Не проверено"),
-    }
-}
-
-fn render_system(
-    assignments: &BTreeMap<SymbolId, Expr>,
-    free_vars: &[SymbolId],
-    locale: Locale,
-) -> String {
-    let assigned = assignments
-        .iter()
-        .map(|(var, value)| format!("{var} = {value}"))
-        .collect::<Vec<_>>();
-    if free_vars.is_empty() {
-        return assigned.join(", ");
-    }
-    let label = localized(locale, "free", "свободные");
-    let free = format!(
-        "{label}: {}",
-        free_vars
-            .iter()
-            .map(SymbolId::as_str)
-            .collect::<Vec<_>>()
-            .join(", ")
-    );
-    if assigned.is_empty() {
-        free
-    } else {
-        format!("{} ({free})", assigned.join(", "))
-    }
-}
-
-fn render_conditional(branches: &[ConditionalBranch], catalog: &Catalog, locale: Locale) -> String {
-    let (when, otherwise) = match locale {
-        Locale::En => ("if", "otherwise"),
-        Locale::Ru => ("если", "иначе"),
-    };
-    branches
-        .iter()
-        .map(|branch| {
-            let answer = render_answer(&branch.answer, catalog, locale, branch.confidence);
-            if branch.condition.is_empty() {
-                format!("{otherwise}: {answer}")
-            } else {
-                format!("{when} {}: {answer}", branch.condition)
-            }
-        })
-        .collect::<Vec<_>>()
-        .join("; ")
-}
-
-fn render_domain(domain: &Domain, locale: Locale) -> String {
-    let base = match domain.base_set {
-        BaseSet::Real => localized(locale, "real", "действительные числа"),
-        BaseSet::Integer => localized(locale, "integer", "целые числа"),
-        _ => localized(locale, "complex", "комплексные числа"),
-    };
-    let constraints: Vec<_> = domain.constraints.iter().map(render_constraint).collect();
-    if constraints.is_empty() {
-        return base;
-    }
-    format!("{base}; {}", constraints.join("; "))
-}
-
-fn render_constraint(constraint: &Constraint) -> String {
-    match constraint {
-        Constraint::NonZero(expr) => format!("{expr} != 0"),
-        Constraint::NonNegative(expr) => format!("{expr} >= 0"),
-        Constraint::Positive(expr) => format!("{expr} > 0"),
-        Constraint::Negative(expr) => format!("{expr} < 0"),
-        Constraint::Zero(expr) => format!("{expr} = 0"),
-        _ => "constraint".to_owned(),
-    }
 }
 
 #[cfg(test)]

@@ -9,16 +9,21 @@
 mod card;
 mod catalog;
 mod render;
+mod render_detail;
 mod render_m4;
 mod render_m4_text;
+mod render_spans;
 mod theory;
 mod theory_audit;
 
 use core::fmt;
 
-pub use card::{AlternativeCard, DidacticSolution, Locale, StepCard};
-pub use catalog::Catalog;
-pub use render::{render_solution, render_unsupported};
+pub use card::{
+    AlternativeCard, ConditionalBranchCard, DidacticSolution, Locale, PropertyRow, PropertySection,
+    StepCard, TextSpan,
+};
+pub use catalog::{Catalog, render_unsupported};
+pub use render::{render_preview_with_report, render_solution, render_solution_with_report};
 pub use theory::{TheoryCard, TheoryCardError, TheoryCatalog, TheoryExample, audit_theory_cards};
 
 /// Failure produced while loading or rendering didactic content.

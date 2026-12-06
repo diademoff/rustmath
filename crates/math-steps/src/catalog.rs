@@ -3,6 +3,8 @@
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
+use math_core::rules::CompiledRule;
+use math_core::{Expr, Step, Unsupported};
 use serde::Deserialize;
 
 use crate::{
@@ -64,6 +66,23 @@ impl Catalog {
         TheoryCatalog::builtin().get(rule_id)
     }
 
+    /// Returns the arity and raw template for one key and locale.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`StepsError::MissingKey`] when the key is not in the catalog.
+    pub(crate) fn template(&self, key: &str, locale: Locale) -> Result<(usize, &str), StepsError> {
+        let entry = self
+            .entries
+            .get(key)
+            .ok_or_else(|| StepsError::MissingKey(key.to_owned()))?;
+        let template = match locale {
+            Locale::En => &entry.templates.default,
+            Locale::Ru => &entry.templates.ru,
+        };
+        Ok((entry.arity, template.as_str()))
+    }
+
     /// Renders one template, substituting positional `ARGn` placeholders.
     ///
     /// # Errors
@@ -96,5 +115,79 @@ impl Entry {
             }
         }
         text
+    }
+}
+
+/// Orders step arguments to match the rule's declared explanation arguments.
+pub(crate) fn ordered_args(rule: &CompiledRule, step: &Step) -> Vec<Expr> {
+    let names = &rule.spec().explain_args;
+    if rule.spec().kernel.is_some() {
+        return step.args[..names.len().min(step.args.len())].to_vec();
+    }
+    if names.is_empty() {
+        return Vec::new();
+    }
+    let mut candidates = rule.match_bindings(&step.before, None);
+    for arg in &step.args {
+        if let Expr::Symbol(symbol) = arg {
+            candidates.extend(rule.match_bindings(&step.before, Some(symbol)));
+        }
+    }
+    let matched = candidates
+        .into_iter()
+        .find(|bindings| bindings.values().cloned().collect::<Vec<_>>() == step.args);
+    let Some(bindings) = matched else {
+        return step.args.clone();
+    };
+    let ordered: Vec<Expr> = names
+        .iter()
+        .filter_map(|name| bindings.get(name).cloned())
+        .collect();
+    if ordered.len() == names.len() {
+        ordered
+    } else {
+        step.args.clone()
+    }
+}
+
+/// Renders a structured unsupported error as a localized sentence.
+#[must_use]
+pub fn render_unsupported(err: &Unsupported, locale: Locale) -> String {
+    let key = match err {
+        Unsupported::OutOfScope(_) => "err_out_of_scope",
+        Unsupported::NeedsAssumption { .. } => "err_needs_assumption",
+        Unsupported::StepLimitExceeded { .. } => "err_step_limit",
+        Unsupported::VerificationFailed { .. } => "err_verification_failed",
+        Unsupported::ParseFailure(_) => "err_parse_failure",
+        _ => "err_out_of_scope",
+    };
+    Catalog::embedded_ref()
+        .and_then(|catalog| catalog.render(key, &[], locale))
+        .unwrap_or_else(|_| key.to_owned())
+}
+
+#[cfg(test)]
+mod tests {
+    use math_core::rules::RuleRegistry;
+    use math_core::{Confidence, Expr, Obligation, RuleId, Step};
+
+    #[test]
+    fn kernel_rule_arguments_are_truncated_to_explain_args() {
+        let Ok(registry) = RuleRegistry::builtin_ref() else {
+            return;
+        };
+        let Some(rule) = registry.get("quad_zero_product") else {
+            return;
+        };
+        assert!(rule.spec().kernel.is_some());
+        let step = Step::transform(
+            RuleId::new("quad_zero_product"),
+            Expr::int(1),
+            Expr::int(1),
+            Obligation::Substitution,
+            Confidence::Proved,
+            vec![Expr::int(1), Expr::int(2)],
+        );
+        assert!(super::ordered_args(rule, &step).is_empty());
     }
 }
