@@ -3,10 +3,10 @@
 //! The protocol is a brace-delimited S-expression whose groups contain infix
 //! expressions: `{=({2x+3},{7})}`, `{frac({1},{2})}`, `system({...},{...})`.
 
-mod grammar;
-mod infix;
-mod keywords;
-mod lexer;
+pub(crate) mod grammar;
+pub(crate) mod infix;
+pub(crate) mod keywords;
+pub(crate) mod lexer;
 
 use crate::ast::{CoreNode, ParseError};
 

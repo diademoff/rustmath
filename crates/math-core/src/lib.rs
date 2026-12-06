@@ -12,6 +12,9 @@ pub mod poly;
 pub mod rules;
 pub mod verify;
 
+#[cfg(kani)]
+mod kani_proofs;
+
 pub use ast::*;
 pub use canon::{canon, canon_expand};
 pub use engine::solve;

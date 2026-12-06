@@ -14,7 +14,7 @@ pub(crate) enum Item {
 }
 
 /// Maps an operator to its binding power, from weak to strong.
-fn precedence(op: &str) -> Option<u8> {
+pub(crate) fn precedence(op: &str) -> Option<u8> {
     Some(match op {
         "=" | "<" | "<=" | ">" | ">=" | "!=" => 1,
         "+" | "-" => 2,
@@ -25,7 +25,7 @@ fn precedence(op: &str) -> Option<u8> {
     })
 }
 
-fn operator_type(op: &str) -> Option<CoreNodeType> {
+pub(crate) fn operator_type(op: &str) -> Option<CoreNodeType> {
     if op == IMPLICIT_MUL {
         return Some(CoreNodeType::MultiplyImplicit);
     }
@@ -55,19 +55,15 @@ fn build_infix(items: Vec<Item>) -> Result<CoreNode, ParseError> {
         return Err(ParseError::new(
             "unparsed_expression",
             0,
-            format!("unparsed expression from item {}", parser.pos),
+            "unparsed trailing expression",
         ));
     }
     Ok(node)
 }
 
-fn check_depth(depth: usize) -> Result<(), ParseError> {
+pub(crate) fn check_depth(depth: usize) -> Result<(), ParseError> {
     if depth > MAX_PARSE_DEPTH {
-        Err(ParseError::new(
-            "max_depth",
-            0,
-            format!("parse depth exceeds {MAX_PARSE_DEPTH}"),
-        ))
+        Err(ParseError::new("max_depth", 0, "parse depth exceeds 64"))
     } else {
         Ok(())
     }
@@ -120,9 +116,8 @@ impl Infix<'_> {
             let Item::Sign(op) = &self.items[self.pos] else {
                 break;
             };
-            let prec = precedence(op).ok_or_else(|| {
-                ParseError::new("unknown_operator", 0, format!("unknown operator {op:?}"))
-            })?;
+            let prec = precedence(op)
+                .ok_or_else(|| ParseError::new("unknown_operator", 0, "unknown operator"))?;
             if prec < min_prec {
                 break;
             }
@@ -131,9 +126,8 @@ impl Infix<'_> {
             // `^` is right-associative: `2^3^2` is `2^(3^2)`.
             let next_min = if op == "^" { prec } else { prec + 1 };
             let right = self.parse(next_min, depth + 1)?;
-            let kind = operator_type(&op).ok_or_else(|| {
-                ParseError::new("unknown_operator", 0, format!("unknown operator {op:?}"))
-            })?;
+            let kind = operator_type(&op)
+                .ok_or_else(|| ParseError::new("unknown_operator", 0, "unknown operator"))?;
             left = CoreNode::branch(kind, vec![left, right]);
         }
         Ok(left)

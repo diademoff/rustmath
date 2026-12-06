@@ -23,86 +23,108 @@ pub(crate) struct Token {
     pub(crate) pos: usize,
 }
 
-const TWO_CHAR_OPERATORS: [&str; 3] = ["<=", ">=", "!="];
-const OPERATOR_CHARS: &str = "+-*/=<>!^";
+/// Byte span of one scanned protocol token (or two split tokens for `2x`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct TokenSpan {
+    pub(crate) kind: Kind,
+    pub(crate) start: usize,
+    pub(crate) end: usize,
+}
+
+fn is_two_char_op(bytes: &[u8]) -> bool {
+    matches!(bytes, b"<=" | b">=" | b"!=")
+}
+
+fn is_ws(ch: char) -> bool {
+    ch.is_ascii_whitespace() || (!ch.is_ascii() && ch.is_whitespace())
+}
+
+fn is_operator_char(ch: char) -> bool {
+    matches!(ch, '+' | '-' | '*' | '/' | '=' | '<' | '>' | '!' | '^')
+}
+
+/// Scans the next token span starting at byte offset `index` without allocating.
+///
+/// Returns `Ok(None)` when only whitespace remains; otherwise returns a strictly
+/// forward-advancing token span with valid UTF-8 boundaries.
+pub(crate) fn scan_token(source: &str, mut index: usize) -> Result<Option<TokenSpan>, ParseError> {
+    while index < source.len() {
+        let ch = next_char(source, index)?;
+        if is_ws(ch) {
+            index += ch.len_utf8();
+            continue;
+        }
+        if let Some(kind) = delimiter(ch) {
+            return Ok(Some(TokenSpan {
+                kind,
+                start: index,
+                end: index + ch.len_utf8(),
+            }));
+        }
+        if let Some(pair) = source.as_bytes().get(index..index + 2)
+            && is_two_char_op(pair)
+        {
+            return Ok(Some(TokenSpan {
+                kind: Kind::Name,
+                start: index,
+                end: index + 2,
+            }));
+        }
+        if is_operator_char(ch) {
+            return Ok(Some(TokenSpan {
+                kind: Kind::Name,
+                start: index,
+                end: index + ch.len_utf8(),
+            }));
+        }
+        let start = index;
+        while index < source.len() {
+            let Ok(next) = next_char(source, index) else {
+                break;
+            };
+            if is_ws(next) || delimiter(next).is_some() || is_operator_char(next) {
+                break;
+            }
+            index += next.len_utf8();
+        }
+        return Ok(Some(TokenSpan {
+            kind: Kind::Name,
+            start,
+            end: index,
+        }));
+    }
+    Ok(None)
+}
 
 /// Splits the protocol source into tokens.
 pub(crate) fn lex(source: &str) -> Result<Vec<Token>, ParseError> {
     let mut tokens = Vec::new();
     let mut index = 0;
-    while index < source.len() {
-        let ch = next_char(source, index)?;
-        if ch.is_whitespace() {
-            index += ch.len_utf8();
-            continue;
-        }
-        if let Some(kind) = delimiter(ch) {
-            tokens.push(Token {
-                kind,
-                value: ch.to_string(),
-                pos: index,
-            });
-            index += ch.len_utf8();
-            continue;
-        }
-        if let Some(pair) = source.get(index..index + 2)
-            && TWO_CHAR_OPERATORS.contains(&pair)
+    while let Some(span) = scan_token(source, index)? {
+        let slice = &source[span.start..span.end];
+        if span.kind == Kind::Name
+            && let Some((number, rest)) = keywords::split_number_prefix(slice)
         {
             tokens.push(Token {
                 kind: Kind::Name,
-                value: pair.to_string(),
-                pos: index,
+                value: number.to_owned(),
+                pos: span.start,
             });
-            index += 2;
-            continue;
-        }
-        if OPERATOR_CHARS.contains(ch) {
             tokens.push(Token {
                 kind: Kind::Name,
-                value: ch.to_string(),
-                pos: index,
+                value: rest.to_owned(),
+                pos: span.start + number.len(),
             });
-            index += ch.len_utf8();
-            continue;
+        } else {
+            tokens.push(Token {
+                kind: span.kind,
+                value: slice.to_owned(),
+                pos: span.start,
+            });
         }
-        index = lex_chunk(source, index, &mut tokens);
+        index = span.end;
     }
     Ok(tokens)
-}
-
-/// Consumes one non-delimiter chunk, splitting a numeric prefix when present.
-fn lex_chunk(source: &str, start: usize, tokens: &mut Vec<Token>) -> usize {
-    let mut index = start;
-    while index < source.len() {
-        let Ok(ch) = next_char(source, index) else {
-            break;
-        };
-        if ch.is_whitespace() || delimiter(ch).is_some() || OPERATOR_CHARS.contains(ch) {
-            break;
-        }
-        index += ch.len_utf8();
-    }
-    let chunk = &source[start..index];
-    match keywords::split_number_prefix(chunk) {
-        Some((number, rest)) => {
-            tokens.push(Token {
-                kind: Kind::Name,
-                value: number.to_string(),
-                pos: start,
-            });
-            tokens.push(Token {
-                kind: Kind::Name,
-                value: rest.to_string(),
-                pos: start + number.len(),
-            });
-        }
-        None => tokens.push(Token {
-            kind: Kind::Name,
-            value: chunk.to_string(),
-            pos: start,
-        }),
-    }
-    index
 }
 
 fn next_char(source: &str, index: usize) -> Result<char, ParseError> {

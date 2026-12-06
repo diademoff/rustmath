@@ -1,0 +1,5 @@
+//! Bounded model-checking proofs for the compact Trusted Computing Base (TCB).
+//!
+//! Compiled only under `cargo kani` (`#[cfg(kani)]`); zero runtime impact.
+
+mod parser_proofs;

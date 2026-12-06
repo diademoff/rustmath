@@ -215,21 +215,25 @@ pub(crate) fn constant_value(name: &str) -> Option<&'static str> {
 /// Matches the protocol number grammar, allowing a leading-dot decimal.
 #[must_use]
 pub(crate) fn is_number(text: &str) -> bool {
-    let body = text.strip_prefix('-').unwrap_or(text);
-    let mut parts = body.split('.');
-    let int_part = parts.next().unwrap_or_default();
-    let frac_part = parts.next();
-    if parts.next().is_some() {
-        return false;
+    let bytes = text.strip_prefix('-').unwrap_or(text).as_bytes();
+    let mut dot = None;
+    let mut idx = 0;
+    while idx < bytes.len() {
+        let byte = bytes[idx];
+        if byte == b'.' {
+            if dot.is_some() {
+                return false;
+            }
+            dot = Some(idx);
+        } else if !byte.is_ascii_digit() {
+            return false;
+        }
+        idx += 1;
     }
-    match frac_part {
-        None => all_digits(int_part),
-        Some(frac) => (int_part.is_empty() || all_digits(int_part)) && all_digits(frac),
+    match dot {
+        None => !bytes.is_empty(),
+        Some(pos) => pos + 1 < bytes.len(),
     }
-}
-
-fn all_digits(text: &str) -> bool {
-    !text.is_empty() && text.bytes().all(|byte| byte.is_ascii_digit())
 }
 
 /// Matches `^[A-Za-zΑ-Ωα-ω][A-Za-z0-9Α-Ωα-ω]*$`.
