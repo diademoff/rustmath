@@ -34,10 +34,12 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.isActive
+import org.rustmath.editor.engine.EditorCommand
 import org.rustmath.editor.model.Cursor
 import org.rustmath.editor.model.RowNode
 import org.rustmath.editor.model.Selection
 import org.rustmath.editor.model.SlotPath
+import org.rustmath.model.LocaleDto
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -121,7 +123,11 @@ fun FormulaViewport(
     onDoubleTapSlot: (SlotPath, Int) -> Unit,
     onLongPressNode: (SlotPath, Int) -> Unit,
     modifier: Modifier = Modifier,
+    locale: LocaleDto = LocaleDto.RU,
     editorContentDescription: String = "Math formula editor",
+    addRowLabel: String = "Add row",
+    addColumnLabel: String = "Add column",
+    onStructureAction: ((EditorCommand) -> Unit)? = null,
     scrollState: ScrollState = rememberScrollState(),
     caretMap: CaretMap = remember { CaretMap() },
 ) {
@@ -154,10 +160,14 @@ fun FormulaViewport(
             selection = selection,
             highlightEmptySlots = highlightEmptySlots,
             caretMap = caretMap,
+            locale = locale,
             editorContentDescription = editorContentDescription,
+            addRowLabel = addRowLabel,
+            addColumnLabel = addColumnLabel,
             onTapSlot = onTapSlot,
             onDoubleTapSlot = onDoubleTapSlot,
             onLongPressNode = onLongPressNode,
+            onStructureAction = onStructureAction,
             modifier = Modifier.onSizeChanged { measuredWidth = MeasuredFormulaWidth(it.width, animatedFontSp) },
         )
     }

@@ -1,5 +1,6 @@
 package org.rustmath.editor
 
+import org.rustmath.editor.analysis.RowAnalyzer
 import org.rustmath.editor.io.TextToAstParser
 import org.rustmath.editor.model.MathNode
 import org.rustmath.editor.model.TokenKind
@@ -84,18 +85,20 @@ class WhyCardAndDisplayTest {
     @Test
     fun parsesFactoredProductDisplay() {
         val root = TextToAstParser.parseForDisplay("(x - 3)(x - 2)")
-        assertEquals(2, root.children.size)
-        assertTrue(root.children.all { it is MathNode.Parens })
-        val left = root.children[0] as MathNode.Parens
-        assertEquals(3, left.inner.children.size)
+        val analysis = RowAnalyzer.analyze(root)
+        assertEquals(2, analysis.parenPairs.size)
+        assertTrue(analysis.parenPairs.all { it.isRealPair })
+        assertEquals(3, analysis.parenPairs[0].contentEnd - analysis.parenPairs[0].contentStart)
     }
 
     @Test
     fun parsesNumericTimesGroup() {
         val root = TextToAstParser.parseForDisplay("3(x + 1)")
-        assertEquals(2, root.children.size)
         assertEquals("3", (root.children[0] as MathNode.Token).text)
-        assertTrue(root.children[1] is MathNode.Parens)
+        val analysis = RowAnalyzer.analyze(root)
+        assertEquals(1, analysis.parenPairs.size)
+        assertEquals(1, analysis.parenPairs[0].openIdx)
+        assertEquals(5, analysis.parenPairs[0].closeIdx)
     }
 
     @Test
@@ -137,16 +140,15 @@ class WhyCardAndDisplayTest {
     @Test
     fun parsesPrimeDerivativeFallback() {
         val root = TextToAstParser.parseForDisplay("y'(0)")
-        assertEquals(3, root.children.size)
         val prime = root.children[1] as MathNode.Token
+        assertEquals(TokenKind.POSTFIX, prime.kind)
         assertEquals("′", prime.text)
-        assertTrue(root.children[2] is MathNode.Parens)
+        assertEquals(TokenKind.LPAREN, (root.children[2] as MathNode.Token).kind)
     }
 
     @Test
     fun parsesSecondPrimeDerivativeFallback() {
         val root = TextToAstParser.parseForDisplay("y''(0)")
-        assertEquals(4, root.children.size)
         val primes = root.children.filterIsInstance<MathNode.Token>().count { it.text == "′" }
         assertEquals(2, primes)
     }
@@ -154,6 +156,6 @@ class WhyCardAndDisplayTest {
     @Test
     fun parsesMatrixProtocolFallbackWithoutCrash() {
         val root = TextToAstParser.parseForDisplay("mat({mat_row({1},{2})},{mat_row({3},{4})})")
-        assertTrue(root.children.isNotEmpty())
+        assertTrue(root.children.single() is MathNode.MatrixNode)
     }
 }

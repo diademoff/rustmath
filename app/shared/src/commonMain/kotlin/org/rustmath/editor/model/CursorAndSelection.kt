@@ -22,6 +22,14 @@ data class SlotPath(
         if (steps.isEmpty()) null else SlotPath(steps.dropLast(1))
 
     fun lastStep(): SlotStep? = steps.lastOrNull()
+
+    fun isPrefixOf(other: SlotPath): Boolean {
+        if (other.steps.size < steps.size) return false
+        for (i in steps.indices) {
+            if (other.steps[i] != steps[i]) return false
+        }
+        return true
+    }
 }
 
 @Serializable
@@ -59,7 +67,7 @@ object TreeOps {
         var current = root
         for (step in path.steps) {
             val child = current.children.getOrNull(step.nodeIndex) ?: return null
-            if (step.slotIndex !in 0 until child.slotCount) return null
+            if (!child.hasSlot(step.slotIndex)) return null
             current = child.slotAt(step.slotIndex)
         }
         return current
@@ -94,7 +102,7 @@ object TreeOps {
         val updatedChild = child.withSlot(step.slotIndex, newSlot)
         val updatedChildren = row.children.toMutableList()
         updatedChildren[step.nodeIndex] = updatedChild
-        return RowNode(updatedChildren)
+        return RowNode(updatedChildren.toList())
     }
 
     fun clampCursor(root: RowNode, cursor: Cursor): Cursor {

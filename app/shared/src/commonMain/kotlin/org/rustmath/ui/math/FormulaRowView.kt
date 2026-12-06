@@ -16,14 +16,18 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.rustmath.editor.analysis.RowAnalyzer
+import org.rustmath.editor.engine.EditorCommand
 import org.rustmath.editor.model.NormalizedRange
 import org.rustmath.editor.model.RowNode
 import org.rustmath.editor.model.SlotPath
+import org.rustmath.model.LocaleDto
 
 /**
  * Shared render context threaded through the formula tree so layout metrics never shift
@@ -36,15 +40,22 @@ internal data class FormulaRenderContext(
     val selection: NormalizedRange?,
     val highlightEmptySlots: Boolean,
     val caretMap: CaretMap?,
+    val locale: LocaleDto,
+    val onStructureAction: ((EditorCommand) -> Unit)?,
+    val addRowLabel: String,
+    val addColumnLabel: String,
     val onInspectBounds: ((String, Rect) -> Unit)?,
 )
 
 internal fun FormulaRenderContext.fontSizeFor(depth: Int, scriptLevel: Int): TextUnit =
     (baseFontSize.value * FormulaLayoutMetrics.scaleFor(depth, scriptLevel)).coerceAtLeast(12f).sp
 
+internal fun FormulaRenderContext.isCursorInSlot(slotPath: SlotPath): Boolean =
+    editable && selection != null && slotPath.isPrefixOf(selection.path)
+
 /**
- * Renders a [RowNode] with zero-layout-shift active-slot and selection highlights,
- * and publishes unclipped canvas-local slot bounds and caret anchors when [FormulaRenderContext.caretMap] is set.
+ * Renders a [RowNode] with 3-pass layout (regular -> auto-sized fluid/ghost parens -> raised `Sup`/`Sub`),
+ * zero-layout-shift active-slot and selection highlights, and unclipped canvas-local [CaretMap] registration.
  */
 @Composable
 internal fun MathRowView(
@@ -56,6 +67,7 @@ internal fun MathRowView(
     modifier: Modifier = Modifier,
 ) {
     val fontSize = ctx.fontSizeFor(depth, scriptLevel)
+    val scale = FormulaLayoutMetrics.scaleFor(depth, scriptLevel)
     val sel = ctx.selection
     val isActiveSlot = ctx.editable && sel != null && sel.path == path
     val primaryColor = MaterialTheme.colorScheme.primary
@@ -71,17 +83,64 @@ internal fun MathRowView(
         return
     }
 
+    val analysis = remember(row) { RowAnalyzer.analyze(row) }
     val maxCaretHeightPx = with(LocalDensity.current) { (fontSize * 1.35f).toPx() }
     val geometryHolder = remember(path) { RowGeometryHolder() }
     val onGeometry = rememberRowGeometryCallback(caretMap, path, row.size, maxCaretHeightPx, geometryHolder)
     val positionMod = rowMod.registerRowPosition(caretMap, path, row.size, maxCaretHeightPx, geometryHolder)
 
-    MathAxisRowLayout(onGeometryLaidOut = onGeometry, modifier = positionMod) {
+    FormulaThreePassRowLayout(
+        row = row,
+        analysis = analysis,
+        fontSize = fontSize,
+        onGeometryLaidOut = onGeometry,
+        modifier = positionMod,
+    ) {
         row.children.forEachIndexed { idx, child ->
+            val binding = analysis.postfixBindings[idx]
+            if (binding != null && !binding.hasBase) {
+                val activeBase = isActiveSlot && sel.isEmpty && sel.start == idx
+                MissingBasePlaceholder(
+                    fontSize = fontSize,
+                    isActive = activeBase,
+                    highlightEmpty = ctx.highlightEmptySlots,
+                    modifier = Modifier
+                        .layoutId(RowLayoutTag.MissingBase(idx))
+                        .reportBounds("missing_base:${pathTag(path)}#$idx", ctx.onInspectBounds),
+                )
+            }
             val isSelected = isActiveSlot && !sel.isEmpty && idx in sel.start until sel.end
             val isEdge = isSelected && (idx == sel.start || idx == sel.end - 1)
-            AxisPreservingWrapper(modifier = Modifier.selectionHighlight(isSelected, isEdge, primaryContainer)) {
+            AxisPreservingWrapper(
+                modifier = Modifier
+                    .layoutId(RowLayoutTag.Real(idx))
+                    .selectionHighlight(isSelected, isEdge, primaryContainer),
+            ) {
                 MathNodeView(child, path, idx, depth, scriptLevel, ctx)
+            }
+        }
+        analysis.parenPairs.forEachIndexed { pairIdx, pair ->
+            if (pair.hasGhostOpen) {
+                AutoParenGlyph(
+                    isOpen = true,
+                    isGhost = true,
+                    color = ctx.textColor,
+                    scale = scale,
+                    modifier = Modifier
+                        .layoutId(RowLayoutTag.GhostOpen(pairIdx))
+                        .reportBounds("ghost_open:${pathTag(path)}#$pairIdx", ctx.onInspectBounds),
+                )
+            }
+            if (pair.hasGhostClose) {
+                AutoParenGlyph(
+                    isOpen = false,
+                    isGhost = true,
+                    color = ctx.textColor,
+                    scale = scale,
+                    modifier = Modifier
+                        .layoutId(RowLayoutTag.GhostClose(pairIdx))
+                        .reportBounds("ghost_close:${pathTag(path)}#$pairIdx", ctx.onInspectBounds),
+                )
             }
         }
     }
@@ -118,7 +177,6 @@ private fun Modifier.registerRowPosition(
     onGloballyPositioned { coords ->
         val localRect = caretMap.localRectOf(coords) ?: return@onGloballyPositioned
         val prevRect = holder.lastLocalRect
-        // Skip redundant allocations during ancestor scrolling when canvas-local rect did not move.
         if (prevRect != null && rectMatchesApprox(prevRect, localRect) && holder.publishedForSize == rowSize) {
             return@onGloballyPositioned
         }
@@ -191,7 +249,6 @@ private fun Modifier.activeSlotHighlight(
     primaryColor: Color,
     primaryContainer: Color,
 ): Modifier = if (active) {
-    // Active-slot highlight is strictly drawn behind content (zero padding/border layout shift).
     drawBehind {
         val padX = 2.5.dp.toPx()
         val padY = 1.dp.toPx()
@@ -244,7 +301,13 @@ private fun buildRowCaretAnchors(
     val axisY = oy + geom.axisY
 
     for (i in 0..count) {
+        val missingBase = geom.missingBaseRects[i]
         val (x, rawTop, rawBottom) = when {
+            missingBase != null -> {
+                val centerX = ox + (missingBase.left + missingBase.right) * 0.5f
+                Triple(centerX, oy + missingBase.top, oy + missingBase.bottom)
+            }
+
             count == 0 -> Triple(ox, rowRect.top, rowRect.bottom)
             i == 0 -> {
                 val first = localChildRects[0]
@@ -263,7 +326,6 @@ private fun buildRowCaretAnchors(
                 Triple(midX, oy + minOf(leftChild.top, rightChild.top), oy + maxOf(leftChild.bottom, rightChild.bottom))
             }
         }
-        // Clamp tall multi-story spans around the row's math axis so visual caret and Voronoi hit band match.
         val clampedH = (rawBottom - rawTop).coerceAtMost(maxCaretHeightPx)
         val centerY = if (rawBottom - rawTop > maxCaretHeightPx) axisY else (rawTop + rawBottom) * 0.5f
         anchors.add(CaretAnchor(path, i, x, centerY - clampedH * 0.5f, centerY + clampedH * 0.5f))

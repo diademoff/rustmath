@@ -1,33 +1,20 @@
 package org.rustmath.editor.io
 
-import org.rustmath.editor.model.LimitDirection
+import org.rustmath.editor.analysis.RowAnalyzer
 import org.rustmath.editor.model.MathNode
 import org.rustmath.editor.model.RowNode
 import org.rustmath.editor.model.TokenKind
+import org.rustmath.editor.model.isLParen
+import org.rustmath.editor.model.isRParen
+import org.rustmath.editor.model.lparenToken
+import org.rustmath.editor.model.postfixToken
+import org.rustmath.editor.model.rparenToken
 
 /**
  * Lightweight, panic-free parser turning plain infix math, protocol strings, or basic LaTeX
- * into a 2D [RowNode] tree.
- *
- * Powers both:
- * 1. Smart clipboard paste into the structural editor (`(a+b)/c`, `\frac{a}{b}`, `\sqrt[3]{x}`).
- * 2. Rich 2D formula rendering for `math-ffi` outputs (`problem`, `before`, `after`, `answer`).
+ * into a 2D AST v2 [RowNode] tree with fluid parens and postfix scripts.
  */
 object TextToAstParser {
-    private val KNOWN_FUNCS = setOf(
-        "sqrt", "root2", "root", "abs", "ln", "log10", "log", "exp",
-        "sin", "cos", "tan", "cot", "sec", "csc",
-        "asin", "acos", "atan", "acot", "asec", "acsc",
-        "sinh", "cosh", "tanh", "coth", "sech", "csch",
-        "asinh", "acosh", "atanh", "acoth", "asech", "acsch",
-        "frac", "system", "lim", "lim_left", "lim_right",
-        "integral", "integral_def",
-        "derivation_diff", "nderivation_diff", "derivation_prime", "derivation2_prime",
-        "sigma_def", "mat", "mat_row", "det",
-        "factorial", "choose", "permutation", "deg",
-        "real", "imag", "conj", "function", "eval_expr", "evaluate_expr",
-    )
-
     fun parse(input: String): RowNode {
         val trimmed = input.trim()
         if (trimmed.isEmpty()) return RowNode()
@@ -51,7 +38,6 @@ object TextToAstParser {
         while (i < row.children.size) {
             val cur = prettifyNode(row.children[i])
             val next = row.children.getOrNull(i + 1)
-            // Collapse `+ −` into a single subtraction operator `−`
             if (cur is MathNode.Token && cur.kind == TokenKind.OPERATOR && cur.text == "+" &&
                 next is MathNode.Token && next.kind == TokenKind.OPERATOR && next.text == "−"
             ) {
@@ -62,13 +48,14 @@ object TextToAstParser {
             cleaned.add(cur)
             i++
         }
-        return RowNode(cleaned)
+        return RowNode(cleaned.toList())
     }
 
     private fun prettifyNode(node: MathNode): MathNode {
-        if (node.slotCount == 0) return node
+        val active = node.activeSlotIndices()
+        if (active.isEmpty()) return node
         var current = node
-        for (s in 0 until node.slotCount) {
+        for (s in active) {
             current = current.withSlot(s, prettifyRow(current.slotAt(s)))
         }
         return current
@@ -109,8 +96,7 @@ object TextToAstParser {
                 if (pos >= src.length || src[pos] in stopChars) break
 
                 val ch = src[pos]
-                // Preserve numeric boundary across whitespace (`2 2^3` -> `2·2^3`, never `22^3`).
-                if (hadSpaces && ch.isDigit() && raw.lastOrNull().let { it is MathNode.Token && (it.kind == TokenKind.DIGIT || it.kind == TokenKind.DECIMAL) }) {
+                if (hadSpaces && ch.isDigit() && isNumericToken(raw.lastOrNull())) {
                     raw.add(MathNode.Token(TokenKind.OPERATOR, "·"))
                 }
                 when {
@@ -124,8 +110,16 @@ object TextToAstParser {
                     ch == '(' -> {
                         pos++
                         val inner = parseRow(setOf(')'))
-                        if (pos < src.length && src[pos] == ')') pos++
-                        raw.add(MathNode.Parens(inner))
+                        val hasClose = pos < src.length && src[pos] == ')'
+                        if (hasClose) pos++
+                        raw.add(lparenToken())
+                        raw.addAll(inner.children)
+                        if (hasClose) raw.add(rparenToken())
+                    }
+
+                    ch == ')' -> {
+                        pos++
+                        raw.add(rparenToken())
                     }
 
                     ch == '{' -> {
@@ -137,15 +131,13 @@ object TextToAstParser {
 
                     ch == '^' -> {
                         pos++
-                        val base = popPowerBase(raw)
-                        val exp = parsePrimaryAsRow()
-                        raw.add(MathNode.Power(base, exp))
+                        val exp = parseExponentRow()
+                        raw.add(MathNode.Sup(exp))
                     }
 
                     ch == '/' -> {
                         pos++
                         if (preserveInlineDivision) {
-                            // Inside wire protocol `{...}`, visual fractions use `frac(...)` while `/` is inline `÷`.
                             raw.add(MathNode.Token(TokenKind.OPERATOR, "÷"))
                         } else {
                             val num = popFractionNumerator(raw)
@@ -154,7 +146,12 @@ object TextToAstParser {
                         }
                     }
 
-                    ch == '<' || ch == '>' || ch == '!' || ch == '=' -> raw.add(parseRelation())
+                    ch == '!' && !(pos + 1 < src.length && src[pos + 1] == '=') -> {
+                        pos++
+                        raw.add(postfixToken("!"))
+                    }
+
+                    ch == '<' || ch == '>' || ch == '!' || ch == '=' -> raw.addAll(parseRelation())
                     ch == '≤' || ch == '≥' || ch == '≠' -> {
                         pos++
                         raw.add(MathNode.Token(TokenKind.RELATION, ch.toString()))
@@ -172,7 +169,18 @@ object TextToAstParser {
 
                     ch == '\'' || ch == '′' -> {
                         pos++
-                        raw.add(MathNode.Token(TokenKind.OPERATOR, "′"))
+                        raw.add(postfixToken("′"))
+                    }
+
+                    ch == '″' -> {
+                        pos++
+                        raw.add(postfixToken("′"))
+                        raw.add(postfixToken("′"))
+                    }
+
+                    ch == '°' -> {
+                        pos++
+                        raw.add(postfixToken("°"))
                     }
 
                     ch == ',' -> {
@@ -187,7 +195,7 @@ object TextToAstParser {
 
                     ch == '√' -> {
                         pos++
-                        raw.add(MathNode.Sqrt(parsePrimaryAsRow()))
+                        raw.add(MathNode.Root(degree = null, radicand = parsePrimaryAsRow()))
                     }
 
                     ch.isLetter() -> raw.addAll(parseIdentifierOrCall())
@@ -197,11 +205,11 @@ object TextToAstParser {
                     }
                 }
             }
-            return RowNode(raw)
+            return RowNode(raw.toList())
         }
 
         private fun parseBackslashCommand(): List<MathNode> {
-            pos++ // consume '\'
+            pos++
             val start = pos
             while (pos < src.length && src[pos].isLetter()) pos++
             val cmd = src.substring(start, pos)
@@ -219,9 +227,9 @@ object TextToAstParser {
                         val deg = parseRow(setOf(']'))
                         if (pos < src.length && src[pos] == ']') pos++
                         val rad = parseBracedArg()
-                        listOf(MathNode.NthRoot(deg, rad))
+                        listOf(MathNode.Root(degree = deg, radicand = rad))
                     } else {
-                        listOf(MathNode.Sqrt(parseBracedArg()))
+                        listOf(MathNode.Root(degree = null, radicand = parseBracedArg()))
                     }
                 }
 
@@ -234,8 +242,7 @@ object TextToAstParser {
                 "le", "leq" -> listOf(MathNode.Token(TokenKind.RELATION, "≤"))
                 "ge", "geq" -> listOf(MathNode.Token(TokenKind.RELATION, "≥"))
                 "ne", "neq" -> listOf(MathNode.Token(TokenKind.RELATION, "≠"))
-                "left", "right" -> emptyList()
-                "" -> emptyList()
+                "left", "right", "" -> emptyList()
                 else -> listOf(MathNode.Token(TokenKind.VARIABLE, cmd))
             }
         }
@@ -268,7 +275,7 @@ object TextToAstParser {
             return out
         }
 
-        private fun parseRelation(): MathNode {
+        private fun parseRelation(): List<MathNode> {
             val first = src[pos++]
             if (pos < src.length && src[pos] == '=') {
                 pos++
@@ -278,23 +285,25 @@ object TextToAstParser {
                     '!' -> "≠"
                     else -> "="
                 }
-                // Check for protocol prefix relation like `=({lhs},{rhs})`
                 if (first == '=' && pos < src.length && src[pos] == '(') {
-                    return MathNode.Token(TokenKind.RELATION, "=")
+                    return listOf(MathNode.Token(TokenKind.RELATION, "="))
                 }
-                return MathNode.Token(TokenKind.RELATION, sym)
+                if (pos < src.length && src[pos] == '(' && peekIsBracedCall()) {
+                    val args = parseCallArgs()
+                    if (args.size == 2) {
+                        return args[0].children + MathNode.Token(TokenKind.RELATION, sym) + args[1].children
+                    }
+                }
+                return listOf(MathNode.Token(TokenKind.RELATION, sym))
             }
-            // Handle protocol prefix `=({a},{b})`, `<({a},{b})`, etc.
             skipSpaces()
             if (pos < src.length && src[pos] == '(' && peekIsBracedCall()) {
                 val args = parseCallArgs()
                 if (args.size == 2) {
-                    val sym = first.toString()
-                    val combined = args[0].children + MathNode.Token(TokenKind.RELATION, sym) + args[1].children
-                    return MathNode.Parens(RowNode(combined))
+                    return args[0].children + MathNode.Token(TokenKind.RELATION, first.toString()) + args[1].children
                 }
             }
-            return MathNode.Token(TokenKind.RELATION, first.toString())
+            return listOf(MathNode.Token(TokenKind.RELATION, first.toString()))
         }
 
         private fun peekIsBracedCall(): Boolean {
@@ -309,9 +318,9 @@ object TextToAstParser {
             val ident = src.substring(start, pos)
 
             skipSpaces()
-            if (ident in KNOWN_FUNCS && pos < src.length && src[pos] == '(') {
+            if (ident in AstCallBuilders.KNOWN_FUNCS && pos < src.length && src[pos] == '(') {
                 val args = parseCallArgs()
-                return listOf(buildStructuredCall(ident, args))
+                return AstCallBuilders.build(ident, args)
             }
 
             return when (ident) {
@@ -322,20 +331,25 @@ object TextToAstParser {
         }
 
         private fun splitIdentifierTokens(ident: String): List<MathNode> {
-            // Keep subscripted names (`a_1`) intact; split unsubscripted letter+digit chunks (`x2` -> `x`, `2`).
-            if ('_' in ident) return listOf(MathNode.Token(TokenKind.VARIABLE, ident))
+            val underscoreIdx = ident.indexOf('_')
+            if (underscoreIdx > 0) {
+                val base = ident.substring(0, underscoreIdx)
+                val subRaw = ident.substring(underscoreIdx + 1)
+                val subRow = if (subRaw.isEmpty()) RowNode() else Parser(subRaw, preserveInlineDivision).parseRow(emptySet())
+                return listOf(MathNode.Token(TokenKind.VARIABLE, base), MathNode.Sub(subRow))
+            }
             val firstDigitIdx = ident.indexOfFirst { it.isDigit() }
             if (firstDigitIdx > 0 && ident.substring(firstDigitIdx).all { it.isDigit() }) {
                 val letters = ident.substring(0, firstDigitIdx)
                 val digits = ident.substring(firstDigitIdx).map { MathNode.Token(TokenKind.DIGIT, it.toString()) }
-                val head = if (letters.length in 2..3 && letters != "sin" && letters != "cos" && letters != "tan" && letters != "log") {
+                val head = if (letters.length in 2..3 && letters !in SHORT_FUNC_WORDS) {
                     letters.map { MathNode.Token(TokenKind.VARIABLE, it.toString()) }
                 } else {
                     listOf(MathNode.Token(TokenKind.VARIABLE, letters))
                 }
                 return head + digits
             }
-            if (ident.length in 2..3 && ident.all { it.isLetter() } && ident != "sin" && ident != "cos" && ident != "tan" && ident != "log") {
+            if (ident.length in 2..3 && ident.all { it.isLetter() } && ident !in SHORT_FUNC_WORDS) {
                 return ident.map { MathNode.Token(TokenKind.VARIABLE, it.toString()) }
             }
             return listOf(MathNode.Token(TokenKind.VARIABLE, ident))
@@ -343,7 +357,7 @@ object TextToAstParser {
 
         private fun parseCallArgs(): List<RowNode> {
             if (pos >= src.length || src[pos] != '(') return emptyList()
-            pos++ // consume '('
+            pos++
             val args = mutableListOf<RowNode>()
             while (pos < src.length) {
                 skipSpaces()
@@ -363,67 +377,15 @@ object TextToAstParser {
             return args
         }
 
-        private fun buildStructuredCall(name: String, args: List<RowNode>): MathNode = when (name) {
-            "frac" -> MathNode.Fraction(
-                num = args.getOrElse(0) { RowNode() },
-                den = args.getOrElse(1) { RowNode() },
-            )
-
-            "sqrt", "root2" -> MathNode.Sqrt(args.getOrElse(0) { RowNode() })
-            "root" -> MathNode.NthRoot(
-                degree = args.getOrElse(0) { RowNode() },
-                radicand = args.getOrElse(1) { RowNode() },
-            )
-
-            "abs" -> MathNode.Abs(args.getOrElse(0) { RowNode() })
-            "system" -> {
-                val rows = args.map { unwrapSingleParens(it) }
-                MathNode.SystemNode(if (rows.size >= 2) rows else rows + List(2 - rows.size) { RowNode() })
+        private fun parseExponentRow(): RowNode {
+            val primary = parsePrimaryAsRow()
+            skipSpaces()
+            if (pos < src.length && src[pos] == '^') {
+                pos++
+                val nested = parseExponentRow()
+                return RowNode(primary.children + MathNode.Sup(nested))
             }
-
-            "derivation_diff" -> MathNode.DerivNode(
-                variable = args.getOrElse(0) { RowNode(listOf(MathNode.Token(TokenKind.VARIABLE, "x"))) },
-                body = args.getOrElse(1) { RowNode() },
-            )
-
-            "log" -> if (args.size == 2) {
-                // Wire protocol is log({arg},{base}); editor slot 0 is base (left), slot 1 is arg (right).
-                MathNode.FuncCall("log", listOf(args[1], args[0]))
-            } else {
-                MathNode.FuncCall("log", if (args.isEmpty()) listOf(RowNode()) else args)
-            }
-
-            "lim", "lim_left", "lim_right" -> MathNode.LimitNode(
-                variable = args.getOrElse(0) { RowNode(listOf(MathNode.Token(TokenKind.VARIABLE, "x"))) },
-                target = args.getOrElse(1) { RowNode() },
-                body = args.getOrElse(2) { RowNode() },
-                direction = when (name) {
-                    "lim_left" -> LimitDirection.LEFT
-                    "lim_right" -> LimitDirection.RIGHT
-                    else -> LimitDirection.BOTH
-                },
-            )
-
-            "integral" -> MathNode.IntegralNode(
-                body = args.getOrElse(0) { RowNode() },
-                variable = args.getOrElse(1) { RowNode(listOf(MathNode.Token(TokenKind.VARIABLE, "x"))) },
-            )
-
-            "integral_def" -> MathNode.IntegralNode(
-                lower = args.getOrElse(0) { RowNode() },
-                upper = args.getOrElse(1) { RowNode() },
-                body = args.getOrElse(2) { RowNode() },
-                variable = args.getOrElse(3) { RowNode(listOf(MathNode.Token(TokenKind.VARIABLE, "x"))) },
-            )
-
-            else -> MathNode.FuncCall(name, if (args.isEmpty()) listOf(RowNode()) else args)
-        }
-
-        private fun unwrapSingleParens(row: RowNode): RowNode {
-            if (row.size == 1 && row.children[0] is MathNode.Parens) {
-                return (row.children[0] as MathNode.Parens).inner
-            }
-            return row
+            return primary
         }
 
         private fun parsePrimaryAsRow(): RowNode {
@@ -465,48 +427,46 @@ object TextToAstParser {
             skipSpaces()
             if (pos >= src.length) return RowNode()
             val primary = parsePrimaryAsRow()
-            // Handle exponent attached to denominator like `1/x^2`
             skipSpaces()
             if (pos < src.length && src[pos] == '^') {
                 pos++
-                val exp = parsePrimaryAsRow()
-                return RowNode(listOf(MathNode.Power(primary, exp)))
+                val exp = parseExponentRow()
+                return RowNode(primary.children + MathNode.Sup(exp))
             }
             return primary
         }
 
-        private fun popPowerBase(raw: MutableList<MathNode>): RowNode {
-            if (raw.isEmpty()) return RowNode()
-            val last = raw.removeAt(raw.lastIndex)
-            if (last is MathNode.Token && (last.kind == TokenKind.DIGIT || last.kind == TokenKind.DECIMAL)) {
-                val digits = mutableListOf<MathNode>(last)
-                while (raw.isNotEmpty()) {
-                    val prev = raw.last()
-                    if (prev is MathNode.Token && (prev.kind == TokenKind.DIGIT || prev.kind == TokenKind.DECIMAL)) {
-                        digits.add(0, raw.removeAt(raw.lastIndex))
-                    } else {
-                        break
-                    }
-                }
-                return RowNode(digits)
-            }
-            return RowNode(listOf(last))
-        }
-
         private fun popFractionNumerator(raw: MutableList<MathNode>): RowNode {
             if (raw.isEmpty()) return RowNode()
-            val collected = mutableListOf<MathNode>()
-            while (raw.isNotEmpty()) {
-                val prev = raw.last()
-                if (prev is MathNode.Token && (prev.kind == TokenKind.RELATION || prev.kind == TokenKind.COMMA || prev.kind == TokenKind.OPERATOR)) {
+            val row = RowNode(raw.toList())
+            val analysis = RowAnalyzer.analyze(row)
+            var idx = raw.lastIndex
+            while (idx >= 0) {
+                val cur = raw[idx]
+                if (cur.isRParen()) {
+                    val openIdx = analysis.closeToOpen[idx]
+                    if (openIdx != null) {
+                        idx = openIdx - 1
+                        continue
+                    }
                     break
                 }
-                collected.add(0, raw.removeAt(raw.lastIndex))
+                if (cur.isLParen()) break
+                if (cur is MathNode.Token && (cur.kind == TokenKind.RELATION || cur.kind == TokenKind.COMMA || cur.kind == TokenKind.OPERATOR)) {
+                    break
+                }
+                idx--
             }
-            if (collected.size == 1 && collected[0] is MathNode.Parens) {
-                return (collected[0] as MathNode.Parens).inner
+            val start = idx + 1
+            if (start >= raw.size) return RowNode()
+            val slice = raw.subList(start, raw.size).toList()
+            raw.subList(start, raw.size).clear()
+            val sliceRow = RowNode(slice)
+            return if (RowAnalyzer.analyze(sliceRow).isOuterMatchedPair(0, sliceRow.size)) {
+                RowNode(slice.subList(1, slice.size - 1))
+            } else {
+                sliceRow
             }
-            return RowNode(collected)
         }
 
         private fun skipSpaces(): Boolean {
@@ -514,5 +474,10 @@ object TextToAstParser {
             while (pos < src.length && src[pos].isWhitespace()) pos++
             return pos > start
         }
+
+        private fun isNumericToken(node: MathNode?): Boolean =
+            node is MathNode.Token && (node.kind == TokenKind.DIGIT || node.kind == TokenKind.DECIMAL)
     }
+
+    private val SHORT_FUNC_WORDS = setOf("sin", "cos", "tan", "log")
 }

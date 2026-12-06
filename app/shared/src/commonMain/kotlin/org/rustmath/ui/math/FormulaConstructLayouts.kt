@@ -42,6 +42,7 @@ val MathAxis = HorizontalAlignmentLine(::minOf)
 internal data class RowLayoutGeometry(
     val childRects: List<Rect>,
     val axisY: Float,
+    val missingBaseRects: Map<Int, Rect> = emptyMap(),
 )
 
 internal fun Placeable.mathAxisOrCenter(): Int {

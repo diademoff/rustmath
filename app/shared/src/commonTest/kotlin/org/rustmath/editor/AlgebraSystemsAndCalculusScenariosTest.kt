@@ -146,14 +146,14 @@ class AlgebraSystemsAndCalculusScenariosTest {
     }
 
     @Test
-    fun rightParenExitsParensWithoutSilentlyWrappingOutsideTerms() {
+    fun rightParenClosesOrCompletesWithGhostOpen() {
         val s1 = HeadlessEditorSession()
         s1.runScript("( x + 1 ) sq")
         assertEquals("{(x+1)^2}", s1.toProtocol())
 
         val s2 = HeadlessEditorSession()
         s2.runScript("2 + 3 )")
-        assertEquals("{2+3}", s2.toProtocol())
+        assertEquals("{(2+3)}", s2.toProtocol())
     }
 
     @Test

@@ -4,6 +4,7 @@ import org.rustmath.editor.engine.EditorCommand
 import org.rustmath.editor.engine.MathEditorEngine
 import org.rustmath.editor.engine.WrapKind
 import org.rustmath.editor.io.ProtocolSerializer
+import org.rustmath.editor.model.BinomKind
 import org.rustmath.editor.model.ContextCapabilities
 import org.rustmath.editor.model.EditorState
 import org.rustmath.editor.model.InputValidation
@@ -182,11 +183,30 @@ class HeadlessEditorSession(
     private fun renderNodeDebug(node: MathNode, parentPath: SlotPath, idx: Int, sel: NormalizedRange): String = when (node) {
         is MathNode.Token -> node.text
         is MathNode.Fraction -> "Frac(${renderRowDebug(node.num, parentPath.child(idx, 0), sel)}, ${renderRowDebug(node.den, parentPath.child(idx, 1), sel)})"
-        is MathNode.Power -> "Pow(${renderRowDebug(node.base, parentPath.child(idx, 0), sel)}, ${renderRowDebug(node.exp, parentPath.child(idx, 1), sel)})"
-        is MathNode.Sqrt -> "Sqrt(${renderRowDebug(node.radicand, parentPath.child(idx, 0), sel)})"
-        is MathNode.NthRoot -> "Root(${renderRowDebug(node.degree, parentPath.child(idx, 0), sel)}, ${renderRowDebug(node.radicand, parentPath.child(idx, 1), sel)})"
+        is MathNode.Sup -> "Sup(${renderRowDebug(node.exp, parentPath.child(idx, 0), sel)})"
+        is MathNode.Sub -> "Sub(${renderRowDebug(node.sub, parentPath.child(idx, 0), sel)})"
+        is MathNode.Root -> if (node.degree == null) {
+            "Sqrt(${renderRowDebug(node.radicand, parentPath.child(idx, 1), sel)})"
+        } else {
+            "Root(${renderRowDebug(node.degree, parentPath.child(idx, 0), sel)}, ${renderRowDebug(node.radicand, parentPath.child(idx, 1), sel)})"
+        }
+
         is MathNode.Abs -> "Abs(${renderRowDebug(node.inner, parentPath.child(idx, 0), sel)})"
-        is MathNode.Parens -> "(${renderRowDebug(node.inner, parentPath.child(idx, 0), sel)})"
+        is MathNode.Binom -> {
+            val tag = if (node.kind == BinomKind.CHOOSE) "Choose" else "Perm"
+            "$tag(${renderRowDebug(node.n, parentPath.child(idx, 0), sel)}, ${renderRowDebug(node.k, parentPath.child(idx, 1), sel)})"
+        }
+
+        is MathNode.MatrixNode -> {
+            val rows = node.rows.mapIndexed { r, rowCells ->
+                val cells = rowCells.mapIndexed { c, cell ->
+                    renderRowDebug(cell, parentPath.child(idx, node.slotIndexOf(r, c)), sel)
+                }.joinToString(", ")
+                "[$cells]"
+            }.joinToString("; ")
+            "Mat($rows)"
+        }
+
         is MathNode.FuncCall -> {
             val args = node.args.mapIndexed { s, r -> renderRowDebug(r, parentPath.child(idx, s), sel) }.joinToString(", ")
             "${node.name}($args)"
@@ -199,7 +219,11 @@ class HeadlessEditorSession(
 
         is MathNode.DerivNode -> "Deriv(${renderRowDebug(node.variable, parentPath.child(idx, 0), sel)}, ${renderRowDebug(node.body, parentPath.child(idx, 1), sel)})"
         is MathNode.LimitNode -> "Lim(${renderRowDebug(node.variable, parentPath.child(idx, 0), sel)}->${renderRowDebug(node.target, parentPath.child(idx, 1), sel)}, ${renderRowDebug(node.body, parentPath.child(idx, 2), sel)})"
-        is MathNode.IntegralNode -> "Int(${renderRowDebug(node.body, parentPath.child(idx, if (node.isDefinite) 2 else 0), sel)})"
+        is MathNode.IntegralNode -> if (node.isDefinite) {
+            "IntDef(${renderRowDebug(node.lower!!, parentPath.child(idx, 0), sel)}, ${renderRowDebug(node.upper!!, parentPath.child(idx, 1), sel)}, ${renderRowDebug(node.body, parentPath.child(idx, 2), sel)})"
+        } else {
+            "Int(${renderRowDebug(node.body, parentPath.child(idx, 2), sel)})"
+        }
     }
 
     companion object {
@@ -242,8 +266,11 @@ class HeadlessEditorSession(
             "select_slot" to EditorCommand.SelectSlot, "clear_sel" to EditorCommand.ClearSelection,
             "slurp" to EditorCommand.SlurpRight, "unwrap" to EditorCommand.UnwrapCurrent,
             "to_cbrt" to EditorCommand.ConvertSqrtToNthRoot("3"), "to_sqrt" to EditorCommand.ConvertNthRootToSqrt,
+            "toggle_root" to EditorCommand.ToggleRootDegree, "toggle_int" to EditorCommand.ToggleIntegralBounds,
             "swap_frac" to EditorCommand.SwapFraction,
-            "add_row" to EditorCommand.AddSystemRow, "rm_row" to EditorCommand.RemoveSystemRow,
+            "add_row" to EditorCommand.AddSystemRow(), "rm_row" to EditorCommand.RemoveSystemRow,
+            "add_mat_row" to EditorCommand.AddMatrixRow(), "add_mat_col" to EditorCommand.AddMatrixCol(),
+            "rm_mat_row" to EditorCommand.RemoveMatrixRow, "rm_mat_col" to EditorCommand.RemoveMatrixCol,
             "cut" to EditorCommand.Cut, "copy" to EditorCommand.Copy, "paste" to EditorCommand.Paste,
             "wrap_frac" to EditorCommand.WrapWith(WrapKind.FRACTION),
             "wrap_sqrt" to EditorCommand.WrapWith(WrapKind.SQRT),

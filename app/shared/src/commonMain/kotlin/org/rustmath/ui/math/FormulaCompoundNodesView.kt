@@ -29,60 +29,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.rustmath.editor.engine.EditorCommand
+import org.rustmath.editor.engine.NodeTarget
 import org.rustmath.editor.model.LimitDirection
 import org.rustmath.editor.model.MathNode
 import org.rustmath.editor.model.SlotPath
-import kotlin.math.roundToInt
 
 private fun TextUnit.mathLineHeight(): TextUnit = (value * 1.2f).sp
-
-private val PowerMeasurePolicy = MeasurePolicy { measurables, constraints ->
-    val cc = constraints.copy(minWidth = 0, minHeight = 0)
-    val baseP = measurables[0].measure(cc)
-    val expP = measurables[1].measure(cc)
-    val baseAxis = baseP.mathAxisOrCenter()
-    val raisePx = (expP.height * 0.55f).roundToInt()
-    val baseTop = (raisePx - (baseP.height * 0.22f).roundToInt()).coerceAtLeast(0)
-    val width = baseP.width + expP.width + 2
-    val height = maxOf(baseTop + baseP.height, expP.height)
-    layout(width, height, alignmentLines = mapOf(MathAxis to baseTop + baseAxis)) {
-        baseP.placeRelative(0, baseTop)
-        expP.placeRelative(baseP.width + 2, 0)
-    }
-}
-
-@Composable
-internal fun PowerNodeView(
-    node: MathNode.Power,
-    parentPath: SlotPath,
-    nodeIndex: Int,
-    depth: Int,
-    scriptLevel: Int,
-    nodeTag: String,
-    ctx: FormulaRenderContext,
-) {
-    val needsBaseParens = node.base.size == 1 && (
-        node.base.children[0] is MathNode.Fraction ||
-            node.base.children[0] is MathNode.Sqrt ||
-            node.base.children[0] is MathNode.NthRoot
-        )
-    Layout(
-        content = {
-            if (needsBaseParens) {
-                DelimitedBox(strokeColor = ctx.textColor, isAbs = false) {
-                    MathRowView(node.base, parentPath.child(nodeIndex, 0), depth, ctx, scriptLevel = scriptLevel)
-                }
-            } else {
-                MathRowView(node.base, parentPath.child(nodeIndex, 0), depth, ctx, scriptLevel = scriptLevel)
-            }
-            MathRowView(node.exp, parentPath.child(nodeIndex, 1), depth, ctx, scriptLevel = scriptLevel + 1)
-        },
-        modifier = Modifier
-            .padding(horizontal = 2.dp)
-            .reportBounds("pow:$nodeTag", ctx.onInspectBounds),
-        measurePolicy = PowerMeasurePolicy,
-    )
-}
 
 @Composable
 internal fun FuncCallNodeView(
@@ -146,27 +99,44 @@ internal fun SystemNodeView(
     nodeTag: String,
     ctx: FormulaRenderContext,
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
+    val showAddPill = ctx.editable && ctx.onStructureAction != null && node.rows.size < 4
+    Column(
+        horizontalAlignment = Alignment.Start,
         modifier = Modifier
             .padding(horizontal = 3.dp)
-            .reportBounds("sys:$nodeTag", ctx.onInspectBounds)
-            .drawBehind {
-                val w = 12.dp.toPx()
-                val h = size.height
-                val mid = h / 2f
-                val path = Path().apply {
-                    moveTo(w, 2f)
-                    cubicTo(w * 0.3f, 2f, w * 0.55f, mid - 6f, 2f, mid)
-                    cubicTo(w * 0.55f, mid + 6f, w * 0.3f, h - 2f, w, h - 2f)
-                }
-                drawPath(path, ctx.textColor, style = Stroke(1.8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-            }
-            .padding(start = 15.dp, top = 2.dp, bottom = 2.dp),
+            .reportBounds("sys:$nodeTag", ctx.onInspectBounds),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            node.rows.forEachIndexed { rIdx, eqRow ->
-                MathRowView(eqRow, parentPath.child(nodeIndex, rIdx), nextDepth, ctx, scriptLevel = scriptLevel)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .drawBehind {
+                    val w = 12.dp.toPx()
+                    val h = size.height
+                    val mid = h / 2f
+                    val path = Path().apply {
+                        moveTo(w, 2f)
+                        cubicTo(w * 0.3f, 2f, w * 0.55f, mid - 6f, 2f, mid)
+                        cubicTo(w * 0.55f, mid + 6f, w * 0.3f, h - 2f, w, h - 2f)
+                    }
+                    drawPath(path, ctx.textColor, style = Stroke(1.8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                }
+                .padding(start = 15.dp, top = 2.dp, bottom = 2.dp),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                node.rows.forEachIndexed { rIdx, eqRow ->
+                    MathRowView(eqRow, parentPath.child(nodeIndex, rIdx), nextDepth, ctx, scriptLevel = scriptLevel)
+                }
+            }
+        }
+        if (showAddPill) {
+            Spacer(Modifier.height(4.dp))
+            Box(modifier = Modifier.padding(start = 15.dp)) {
+                CanvasAddPill(
+                    contentDesc = ctx.addRowLabel,
+                    tag = "add_sys_row:$nodeTag",
+                    onInspectBounds = ctx.onInspectBounds,
+                    onClick = { ctx.onStructureAction?.invoke(EditorCommand.AddSystemRow(NodeTarget(parentPath, nodeIndex))) },
+                )
             }
         }
     }
@@ -254,19 +224,25 @@ internal fun IntegralNodeView(
 ) {
     val nextScript = scriptLevel + 1
     val intSize = (fontSize.value * 1.45f).sp
+    val lowerPath = parentPath.child(nodeIndex, 0)
+    val upperPath = parentPath.child(nodeIndex, 1)
+    val cursorInBounds = ctx.isCursorInSlot(lowerPath) || ctx.isCursorInSlot(upperPath)
+    // Optional bounds render only when non-empty or actively focused (never polluting CaretMap when empty & blurred).
+    val showBounds = node.isDefinite && (!node.lower!!.isEmpty || !node.upper!!.isEmpty || cursorInBounds)
+
     MathAxisRowLayout(modifier = Modifier.padding(horizontal = 2.dp)) {
         Text("∫", color = ctx.textColor, fontSize = intSize, lineHeight = intSize.mathLineHeight(), fontFamily = FontFamily.Serif)
-        if (node.isDefinite) {
+        if (showBounds) {
             Column(verticalArrangement = Arrangement.SpaceBetween, modifier = Modifier.padding(end = 3.dp)) {
-                MathRowView(node.upper!!, parentPath.child(nodeIndex, 1), depth, ctx, scriptLevel = nextScript)
+                MathRowView(node.upper!!, upperPath, depth, ctx, scriptLevel = nextScript)
                 Spacer(Modifier.height(4.dp))
-                MathRowView(node.lower!!, parentPath.child(nodeIndex, 0), depth, ctx, scriptLevel = nextScript)
+                MathRowView(node.lower!!, lowerPath, depth, ctx, scriptLevel = nextScript)
             }
         }
-        MathRowView(node.body, parentPath.child(nodeIndex, if (node.isDefinite) 2 else 0), depth, ctx, scriptLevel = scriptLevel)
+        MathRowView(node.body, parentPath.child(nodeIndex, 2), depth, ctx, scriptLevel = scriptLevel)
         Spacer(Modifier.width(3.dp))
         Text("d", color = ctx.textColor, fontSize = fontSize, lineHeight = fontSize.mathLineHeight(), fontStyle = FontStyle.Italic)
-        MathRowView(node.variable, parentPath.child(nodeIndex, if (node.isDefinite) 3 else 1), depth, ctx, scriptLevel = scriptLevel)
+        MathRowView(node.variable, parentPath.child(nodeIndex, 3), depth, ctx, scriptLevel = scriptLevel)
     }
 }
 

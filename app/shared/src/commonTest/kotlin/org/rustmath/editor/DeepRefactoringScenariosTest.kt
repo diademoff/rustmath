@@ -62,16 +62,16 @@ class DeepRefactoringScenariosTest {
     @Test
     fun changePowerBaseFromSingleVarToParenthesizedProductAndFractionalExponent() {
         val s = HeadlessEditorSession()
-        // User types `2x^3`, realizes they meant `(2x)^3`!
+        // User types `2x^3`, realizes they meant `(2x)^3`! With postfix `Sup` + fluid parens:
+        // just wrap `2x` in `(` `)` without touching the exponent!
         s.runScript("2 x ^ 3")
         assertEquals("{2x^3}", s.toProtocol())
 
-        // Cut exponent `3`, 1st backspace unwraps empty power keeping `2x|`, expand `x` -> `2x`, wrap in parens, raise to `3/2`
-        s.runScript("select_slot cut bs expand expand ( ^ paste / 2")
-        assertEquals("{(2x)^(frac({3},{2}))}", s.toProtocol())
+        s.runScript("home ( -> -> )")
+        assertEquals("{(2x)^3}", s.toProtocol())
 
-        // Now negate the exponent `3/2` -> `-3/2`
-        s.runScript("up <- -")
+        // Now step into exponent `3` and turn it into `-3/2`
+        s.runScript("-> -> / 2 up <- -")
         assertEquals("{(2x)^(frac({-3},{2}))}", s.toProtocol())
     }
 
@@ -241,8 +241,8 @@ class DeepRefactoringScenariosTest {
         s.runScript("1 + ( 2 x + 3 ) + 4")
         assertEquals("{1+(2x+3)+4}", s.toProtocol())
 
-        // Step inside parens and unwrap
-        s.runScript("<- <- <- unwrap")
+        // With fluid parens, delete `)` and `(` directly without any unwrap button.
+        s.runScript("<- <- bs <- <- <- <- bs")
         assertEquals("{1+2x+3+4}", s.toProtocol())
     }
 

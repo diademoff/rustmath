@@ -214,8 +214,8 @@ class MultiStoryFractionScenariosTest {
     @Test
     fun refactorQuadraticEquationIntoRationalEquationAndLogEquation() {
         val s = HeadlessEditorSession()
-        // User types quadratic equation, climbs from Power.base (`x`) -> `x^2` -> full LHS `x^2-5x+6`, divides by `x-2`
-        s.runScript("x sq - 5 x + 6 = 0 home -> expand expand expand / x - 2")
+        // Flat postfix `x^2-5x+6=0`: `home ->` puts cursor after `x`, 1st expand selects `x^2`, 2nd expand selects LHS `x^2-5x+6`!
+        s.runScript("x sq - 5 x + 6 = 0 home -> expand expand / x - 2")
         assertEquals("{frac({x^2-5x+6},{x-2})=0}", s.toProtocol())
 
         // Undo denominator (`2`, `-`, `x`) + fraction wrap -> back to selected LHS `x^2-5x+6`, wrap in ln(...)

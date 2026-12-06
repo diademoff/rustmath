@@ -47,11 +47,11 @@ class NavigationAndSelectionTest {
     fun upAndDownBetweenPowerBaseAndExponent() {
         val s = HeadlessEditorSession()
         s.runScript("x ^ 2 + 1")
-        assertEquals("Pow(x, 2+1|)", s.toDebugTree())
+        assertEquals("xSup(2+1|)", s.toDebugTree())
         s.runScript("down")
-        assertEquals("Pow(x|, 2+1)", s.toDebugTree())
+        assertEquals("x|Sup(2+1)", s.toDebugTree())
         s.runScript("up")
-        assertEquals("Pow(x, 2+1|)", s.toDebugTree())
+        assertEquals("xSup(2+1|)", s.toDebugTree())
     }
 
     @Test

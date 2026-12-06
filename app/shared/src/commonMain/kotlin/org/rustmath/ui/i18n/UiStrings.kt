@@ -68,6 +68,8 @@ data class UiStrings(
     val cursorTrackpadLabel: String,
     val shiftLabel: String,
     val fillSlotShortHint: String,
+    val addRowLabel: String,
+    val addColumnLabel: String,
 )
 
 fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
@@ -145,6 +147,8 @@ fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
         cursorTrackpadLabel = "Перемещение курсора",
         shiftLabel = "Регистр букв",
         fillSlotShortHint = "Заполните □",
+        addRowLabel = "Добавить строку",
+        addColumnLabel = "Добавить столбец",
     )
 
     LocaleDto.EN -> UiStrings(
@@ -221,5 +225,7 @@ fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
         cursorTrackpadLabel = "Cursor trackpad",
         shiftLabel = "Shift case",
         fillSlotShortHint = "Fill □",
+        addRowLabel = "Add row",
+        addColumnLabel = "Add column",
     )
 }

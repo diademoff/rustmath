@@ -41,6 +41,9 @@ enum class IncompleteReason {
     EMPTY_SLOT,
     TRAILING_OPERATOR,
     TRAILING_RELATION,
+    MISSING_BASE,
+    EMPTY_GROUP,
+    FUNC_NO_ARG,
 }
 
 sealed interface InputValidation {
@@ -48,6 +51,7 @@ sealed interface InputValidation {
     data class Incomplete(
         val firstEmptySlot: SlotPath? = null,
         val reason: IncompleteReason,
+        val firstEmptyIndex: Int = 0,
     ) : InputValidation
 
     data class Ready(val protocol: String) : InputValidation
@@ -61,9 +65,11 @@ data class ContextCapabilities(
     val canUnwrap: Boolean,
     val canConvertSqrtToNthRoot: Boolean,
     val canConvertNthRootToSqrt: Boolean,
+    val canToggleIntegralBounds: Boolean = false,
     val canSwapFraction: Boolean,
     val insideSystem: Boolean,
     val canRemoveSystemRow: Boolean,
+    val insideMatrix: Boolean = false,
     val canCutOrCopy: Boolean,
     val canPaste: Boolean,
     val canUndo: Boolean,

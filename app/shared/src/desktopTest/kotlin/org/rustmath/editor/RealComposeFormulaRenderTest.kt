@@ -117,8 +117,8 @@ class RealComposeFormulaRenderTest {
         val pow = HeadlessEditorSession()
         pow.runScript("2 ^ 3 ^ 2 -> -> + nroot 4 -> x")
         val powBounds = renderAndInspect(pow, editable = false, pngOutputName = "nested_power_nthroot.png")
-        val pBox = assertNotNull(powBounds["pow:root#0"])
-        assertTrue(pBox.width > 20f && pBox.height > 30f)
+        val supBox = assertNotNull(powBounds["sup:root#1"])
+        assertTrue(supBox.width > 12f && supBox.height > 16f)
     }
 
     @Test
@@ -128,15 +128,15 @@ class RealComposeFormulaRenderTest {
         val rootPath = SlotPath()
         val numPath = rootPath.child(0, 0)
         val denPath = rootPath.child(0, 1)
-        val powExpPath = numPath.child(0, 1)
-        val sqrtPath = rootPath.child(2, 0)
+        val supExpPath = numPath.child(1, 0)
+        val sqrtPath = rootPath.child(2, 1)
 
         val states = listOf(
             Selection.collapsed(rootPath, 0),
             Selection.collapsed(rootPath, s.state.root.size),
             Selection.collapsed(numPath, 0),
             Selection.collapsed(numPath, 2),
-            Selection.collapsed(powExpPath, 1),
+            Selection.collapsed(supExpPath, 1),
             Selection.collapsed(denPath, 1),
             Selection.collapsed(sqrtPath, 1),
             Selection(Cursor(numPath, 0), Cursor(numPath, 3)),

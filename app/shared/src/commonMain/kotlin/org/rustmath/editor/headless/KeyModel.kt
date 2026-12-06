@@ -1,6 +1,7 @@
 package org.rustmath.editor.headless
 
 import org.rustmath.editor.engine.EditorCommand
+import org.rustmath.editor.model.BinomKind
 import org.rustmath.editor.model.LimitDirection
 
 enum class KeyboardTab {
@@ -153,17 +154,17 @@ internal object KeyCommands {
         KeyId.SINH -> EditorCommand.InsertFunction("sinh", 1)
         KeyId.COSH -> EditorCommand.InsertFunction("cosh", 1)
         KeyId.TANH -> EditorCommand.InsertFunction("tanh", 1)
-        KeyId.FACTORIAL -> EditorCommand.InsertPostfixFunction("factorial")
-        KeyId.DEGREE -> EditorCommand.InsertPostfixFunction("deg")
-        KeyId.CHOOSE -> EditorCommand.InsertFunction("choose", 2)
-        KeyId.PERMUTATION -> EditorCommand.InsertFunction("permutation", 2)
+        KeyId.FACTORIAL -> EditorCommand.InsertPostfix("!")
+        KeyId.DEGREE -> EditorCommand.InsertPostfix("°")
+        KeyId.CHOOSE -> EditorCommand.InsertBinom(BinomKind.CHOOSE)
+        KeyId.PERMUTATION -> EditorCommand.InsertBinom(BinomKind.PERMUTATION)
         KeyId.REAL_PART -> EditorCommand.InsertFunction("real", 1)
         KeyId.IMAG_PART -> EditorCommand.InsertFunction("imag", 1)
         KeyId.CONJUGATE -> EditorCommand.InsertFunction("conj", 1)
         KeyId.DERIV -> EditorCommand.InsertDerivative
         KeyId.NTH_DERIV -> EditorCommand.InsertNthDerivative
-        KeyId.PRIME -> EditorCommand.InsertPostfixFunction("derivation_prime")
-        KeyId.DOUBLE_PRIME -> EditorCommand.InsertPostfixFunction("derivation2_prime")
+        KeyId.PRIME -> EditorCommand.InsertPostfix("′")
+        KeyId.DOUBLE_PRIME -> EditorCommand.InsertPostfix("″")
         KeyId.LIMIT -> EditorCommand.InsertLimit(LimitDirection.BOTH)
         KeyId.LIMIT_LEFT -> EditorCommand.InsertLimit(LimitDirection.LEFT)
         KeyId.LIMIT_RIGHT -> EditorCommand.InsertLimit(LimitDirection.RIGHT)

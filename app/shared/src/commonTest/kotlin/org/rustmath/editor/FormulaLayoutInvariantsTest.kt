@@ -16,7 +16,6 @@ class FormulaLayoutInvariantsTest {
         assertTrue(rootBox.width > 0f && rootBox.height > 0f)
         assertTrue(rootBox.axisY in 0f..rootBox.height)
 
-        // Inspect outer fraction rects: num, bar, den must never overlap
         val outerFrac = s.state.root.children[0] as MathNode.Fraction
         val fracBox = FormulaLayoutMetrics.measureNode(outerFrac)
         val rects = fracBox.childRects.toMap()
@@ -28,8 +27,7 @@ class FormulaLayoutInvariantsTest {
         assertFalse(num.overlaps(den), "Numerator overlaps denominator: $num vs $den")
         assertTrue(num.bottom < bar.top && bar.bottom < den.top)
 
-        // Inspect cube root enclosing inner fraction: degree, overbar, radicand never overlap
-        val cubeRoot = outerFrac.num.children[0] as MathNode.NthRoot
+        val cubeRoot = outerFrac.num.children[0] as MathNode.Root
         val rootNodeBox = FormulaLayoutMetrics.measureNode(cubeRoot)
         val rRects = rootNodeBox.childRects.toMap()
         val deg = rRects["degree"]!!
@@ -58,9 +56,26 @@ class FormulaLayoutInvariantsTest {
     fun nestedPowerBaseAndExponentNeverOverlap() {
         val s = HeadlessEditorSession()
         s.runScript("2 ^ 3 ^ 2")
-        val pow = s.state.root.children[0] as MathNode.Power
-        val box = FormulaLayoutMetrics.measureNode(pow)
+        val box = FormulaLayoutMetrics.measureRow(s.state.root)
         val map = box.childRects.toMap()
-        assertFalse(map["base"]!!.overlaps(map["exp"]!!))
+        val baseRect = map["child_0"]!!
+        val supRect = map["child_1"]!!
+        assertFalse(baseRect.overlaps(supRect), "Base overlaps Sup: $baseRect vs $supRect")
+        assertTrue(supRect.top < baseRect.top, "Sup should sit higher than base")
+    }
+
+    @Test
+    fun matrix2x2CellsAreDisjoint() {
+        val s = HeadlessEditorSession()
+        s.runScript("mat 1 next 2 next 3 next 4")
+        val mat = s.state.root.children[0] as MathNode.MatrixNode
+        val box = FormulaLayoutMetrics.measureNode(mat)
+        val rects = box.childRects.map { it.second }
+        assertTrue(rects.size == 4)
+        for (i in rects.indices) {
+            for (j in i + 1 until rects.size) {
+                assertFalse(rects[i].overlaps(rects[j]), "Matrix cells $i and $j overlap")
+            }
+        }
     }
 }

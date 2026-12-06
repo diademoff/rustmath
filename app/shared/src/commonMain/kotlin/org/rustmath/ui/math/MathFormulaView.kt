@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import org.rustmath.editor.engine.EditorCommand
 import org.rustmath.editor.model.Cursor
 import org.rustmath.editor.model.MathNode
 import org.rustmath.editor.model.RowNode
@@ -36,10 +37,11 @@ import org.rustmath.editor.model.Selection
 import org.rustmath.editor.model.SlotPath
 import org.rustmath.editor.model.TokenKind
 import org.rustmath.editor.model.TreeOps
+import org.rustmath.model.LocaleDto
 
 /**
  * Recursive 2D mathematical formula renderer with TeX-style [MathAxis] alignment,
- * zero-layout-shift overlay caret/highlights, and [CaretMap]-driven hit-testing.
+ * 3-pass row layout, zero-layout-shift overlay caret/highlights, and [CaretMap] hit-testing.
  */
 @Composable
 fun MathFormulaView(
@@ -51,10 +53,14 @@ fun MathFormulaView(
     selection: Selection = Selection(),
     highlightEmptySlots: Boolean = false,
     caretMap: CaretMap = remember { CaretMap() },
+    locale: LocaleDto = LocaleDto.RU,
     editorContentDescription: String = "Math formula editor",
+    addRowLabel: String = "Add row",
+    addColumnLabel: String = "Add column",
     onTapSlot: ((SlotPath, Int) -> Unit)? = null,
     onDoubleTapSlot: ((SlotPath, Int) -> Unit)? = null,
     onLongPressNode: ((SlotPath, Int) -> Unit)? = null,
+    onStructureAction: ((EditorCommand) -> Unit)? = null,
     onInspectBounds: ((tag: String, bounds: Rect) -> Unit)? = null,
 ) {
     val normalized = remember(root, selection, editable) {
@@ -76,6 +82,10 @@ fun MathFormulaView(
         selection = normalized,
         highlightEmptySlots = highlightEmptySlots,
         caretMap = activeMap,
+        locale = locale,
+        onStructureAction = onStructureAction,
+        addRowLabel = addRowLabel,
+        addColumnLabel = addColumnLabel,
         onInspectBounds = onInspectBounds,
     )
 
@@ -104,7 +114,6 @@ fun MathFormulaView(
 private fun PruneCaretMapOnAstChange(caretMap: CaretMap?, root: RowNode) {
     if (caretMap == null) return
     val lastPruned = remember(caretMap) { arrayOfNulls<RowNode>(1) }
-    // Prune stale slots only when the AST root changes, never on cursor/selection-only recompositions.
     SideEffect {
         if (lastPruned[0] !== root) {
             lastPruned[0] = root
@@ -114,8 +123,6 @@ private fun PruneCaretMapOnAstChange(caretMap: CaretMap?, root: RowNode) {
 }
 
 private fun Modifier.bindCanvasCoordinates(caretMap: CaretMap?): Modifier = if (caretMap != null) {
-    // Capture canvas LayoutCoordinates during both placement and global-position callbacks so
-    // child onGloballyPositioned callbacks always see a valid attached canvas reference on Frame 1.
     onPlaced { caretMap.setCanvasCoordinates(it) }
         .onGloballyPositioned { caretMap.setCanvasCoordinates(it) }
 } else {
@@ -176,41 +183,65 @@ internal fun MathNodeView(
     val nodeTag = "${pathTag(parentPath)}#$nodeIndex"
 
     when (node) {
-        is MathNode.Token -> TokenNodeView(node, fontSize, nodeTag, ctx)
+        is MathNode.Token -> TokenNodeView(node, fontSize, scale, nodeTag, ctx)
         is MathNode.Fraction -> FractionNodeView(node, parentPath, nodeIndex, nextDepth, scriptLevel, scale, nodeTag, ctx)
-        is MathNode.Power -> PowerNodeView(node, parentPath, nodeIndex, depth, scriptLevel, nodeTag, ctx)
-        is MathNode.Sqrt -> RadicalAxisLayout(
-            strokeColor = ctx.textColor,
-            scale = scale,
-            nodeTag = nodeTag,
-            onInspectBounds = ctx.onInspectBounds,
-            degree = null,
-            radicand = { MathRowView(node.radicand, parentPath.child(nodeIndex, 0), depth, ctx, scriptLevel = scriptLevel) },
-        )
+        is MathNode.Sup -> Box(
+            modifier = Modifier
+                .padding(start = 1.dp, end = 1.dp)
+                .reportBounds("sup:$nodeTag", ctx.onInspectBounds),
+        ) {
+            MathRowView(node.exp, parentPath.child(nodeIndex, 0), depth, ctx, scriptLevel = scriptLevel + 1)
+        }
 
-        is MathNode.NthRoot -> RadicalAxisLayout(
-            strokeColor = ctx.textColor,
-            scale = scale,
-            nodeTag = nodeTag,
-            onInspectBounds = ctx.onInspectBounds,
-            degree = { MathRowView(node.degree, parentPath.child(nodeIndex, 0), depth, ctx, scriptLevel = scriptLevel + 1) },
-            radicand = { MathRowView(node.radicand, parentPath.child(nodeIndex, 1), depth, ctx, scriptLevel = scriptLevel) },
-        )
+        is MathNode.Sub -> Box(
+            modifier = Modifier
+                .padding(start = 1.dp, end = 1.dp)
+                .reportBounds("sub:$nodeTag", ctx.onInspectBounds),
+        ) {
+            MathRowView(node.sub, parentPath.child(nodeIndex, 0), depth, ctx, scriptLevel = scriptLevel + 1)
+        }
 
+        is MathNode.Root -> RootNodeView(node, parentPath, nodeIndex, depth, scriptLevel, scale, nodeTag, ctx)
         is MathNode.Abs -> DelimitedBox(strokeColor = ctx.textColor, isAbs = true) {
             MathRowView(node.inner, parentPath.child(nodeIndex, 0), depth, ctx, scriptLevel = scriptLevel)
         }
 
-        is MathNode.Parens -> DelimitedBox(strokeColor = ctx.textColor, isAbs = false) {
-            MathRowView(node.inner, parentPath.child(nodeIndex, 0), depth, ctx, scriptLevel = scriptLevel)
-        }
-
         is MathNode.FuncCall -> FuncCallNodeView(node, parentPath, nodeIndex, depth, scriptLevel, fontSize, ctx)
+        is MathNode.Binom -> BinomNodeView(node, parentPath, nodeIndex, depth, scriptLevel, fontSize, nodeTag, ctx)
+        is MathNode.MatrixNode -> MatrixNodeView(node, parentPath, nodeIndex, nextDepth, scriptLevel, nodeTag, ctx)
         is MathNode.SystemNode -> SystemNodeView(node, parentPath, nodeIndex, nextDepth, scriptLevel, nodeTag, ctx)
         is MathNode.DerivNode -> DerivNodeView(node, parentPath, nodeIndex, depth, nextDepth, scriptLevel, fontSize, nodeTag, ctx)
         is MathNode.LimitNode -> LimitNodeView(node, parentPath, nodeIndex, depth, scriptLevel, fontSize, ctx)
         is MathNode.IntegralNode -> IntegralNodeView(node, parentPath, nodeIndex, depth, scriptLevel, fontSize, ctx)
     }
+}
+
+@Composable
+private fun RootNodeView(
+    node: MathNode.Root,
+    parentPath: SlotPath,
+    nodeIndex: Int,
+    depth: Int,
+    scriptLevel: Int,
+    scale: Float,
+    nodeTag: String,
+    ctx: FormulaRenderContext,
+) {
+    val degPath = parentPath.child(nodeIndex, 0)
+    val radPath = parentPath.child(nodeIndex, 1)
+    val showDegree = node.degree != null && (!node.degree.isEmpty || ctx.isCursorInSlot(degPath))
+    RadicalAxisLayout(
+        strokeColor = ctx.textColor,
+        scale = scale,
+        nodeTag = nodeTag,
+        onInspectBounds = ctx.onInspectBounds,
+        degree = if (showDegree) {
+            { MathRowView(node.degree!!, degPath, depth, ctx, scriptLevel = scriptLevel + 1) }
+        } else {
+            null
+        },
+        radicand = { MathRowView(node.radicand, radPath, depth, ctx, scriptLevel = scriptLevel) },
+    )
 }
 
 @Composable
@@ -245,15 +276,27 @@ private fun FractionNodeView(
 private fun TokenNodeView(
     node: MathNode.Token,
     fontSize: TextUnit,
+    scale: Float,
     nodeTag: String,
     ctx: FormulaRenderContext,
 ) {
+    if (node.kind == TokenKind.LPAREN || node.kind == TokenKind.RPAREN) {
+        AutoParenGlyph(
+            isOpen = node.kind == TokenKind.LPAREN,
+            isGhost = false,
+            color = ctx.textColor,
+            scale = scale,
+            modifier = Modifier.reportBounds("tok:$nodeTag:${node.text}", ctx.onInspectBounds),
+        )
+        return
+    }
     val isItalicVar = node.kind == TokenKind.VARIABLE && node.text.length <= 2
     val isOpOrRel = node.kind == TokenKind.OPERATOR || node.kind == TokenKind.RELATION
     val hPad = when (node.kind) {
         TokenKind.RELATION -> 5.dp
         TokenKind.OPERATOR -> 2.5.dp
         TokenKind.COMMA -> 2.dp
+        TokenKind.POSTFIX -> 1.dp
         else -> 0.5.dp
     }
     Text(

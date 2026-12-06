@@ -22,7 +22,7 @@ data class LayoutRect(
 data class MeasuredBox(
     val width: Float,
     val height: Float,
-    val axisY: Float, // Mathematical axis from top (fraction bar / equals center)
+    val axisY: Float,
     val childRects: List<Pair<String, LayoutRect>> = emptyList(),
 )
 
@@ -35,10 +35,6 @@ object FormulaLayoutMetrics {
     private val SCRIPT_MULTIPLIERS = floatArrayOf(1.0f, 0.70f, 0.55f, 0.48f, 0.45f)
     private const val MIN_COMBINED_SCALE = 0.42f
 
-    /**
-     * Combined font scale separating structural fraction/system nesting [depth] from
-     * superscript/subscript [scriptLevel]. The 12.sp readability floor is applied later in [fontSizeFor].
-     */
     fun scaleFor(depth: Int, scriptLevel: Int = 0): Float {
         val base = DEPTH_SCALES[depth.coerceIn(0, DEPTH_SCALES.lastIndex)]
         val script = SCRIPT_MULTIPLIERS[scriptLevel.coerceIn(0, SCRIPT_MULTIPLIERS.lastIndex)]
@@ -59,15 +55,25 @@ object FormulaLayoutMetrics {
         }
 
         val childBoxes = row.children.map { measureNode(it, baseFontPx, depth, scriptLevel) }
-        val maxAbove = childBoxes.maxOf { it.axisY }
-        val maxBelow = childBoxes.maxOf { it.height - it.axisY }
+        val topRelAxis = FloatArray(childBoxes.size) { i -> -childBoxes[i].axisY }
+        for (i in row.children.indices) {
+            val node = row.children[i]
+            val box = childBoxes[i]
+            if (node is MathNode.Sup && i > 0) {
+                topRelAxis[i] = topRelAxis[i - 1] - box.height * 0.42f
+            } else if (node is MathNode.Sub && i > 0) {
+                topRelAxis[i] = (topRelAxis[i - 1] + childBoxes[i - 1].height) - box.height * 0.55f
+            }
+        }
+        val maxAbove = childBoxes.indices.maxOf { i -> -topRelAxis[i] }
+        val maxBelow = childBoxes.indices.maxOf { i -> topRelAxis[i] + childBoxes[i].height }
         val totalHeight = maxAbove + maxBelow
         val gap = fontPx * 0.06f
 
         var x = 0f
         val rects = mutableListOf<Pair<String, LayoutRect>>()
         for ((i, box) in childBoxes.withIndex()) {
-            val y = maxAbove - box.axisY
+            val y = maxAbove + topRelAxis[i]
             rects.add("child_$i" to LayoutRect(x, y, box.width, box.height))
             x += box.width + if (i < childBoxes.lastIndex) gap else 0f
         }
@@ -92,12 +98,12 @@ object FormulaLayoutMetrics {
             }
 
             is MathNode.Fraction -> measureFraction(node, baseFontPx, fontPx, nextDepth, scriptLevel)
-            is MathNode.Power -> measurePower(node, baseFontPx, depth, scriptLevel, nextScript)
-            is MathNode.Sqrt -> measureSqrt(node, baseFontPx, fontPx, depth, scriptLevel)
-            is MathNode.NthRoot -> measureNthRoot(node, baseFontPx, fontPx, depth, scriptLevel, nextScript)
+            is MathNode.Sup -> measureRow(node.exp, baseFontPx, depth, nextScript)
+            is MathNode.Sub -> measureRow(node.sub, baseFontPx, depth, nextScript)
+            is MathNode.Root -> measureRoot(node, baseFontPx, fontPx, depth, scriptLevel, nextScript)
 
-            is MathNode.Abs, is MathNode.Parens -> {
-                val inner = measureRow(node.slotAt(0), baseFontPx, depth, scriptLevel)
+            is MathNode.Abs -> {
+                val inner = measureRow(node.inner, baseFontPx, depth, scriptLevel)
                 val delimW = (fontPx * 0.32f).coerceAtLeast(6f)
                 MeasuredBox(
                     width = inner.width + delimW * 2f,
@@ -107,6 +113,8 @@ object FormulaLayoutMetrics {
                 )
             }
 
+            is MathNode.Binom -> measureBinom(node, baseFontPx, fontPx, depth, nextScript)
+            is MathNode.MatrixNode -> measureMatrix(node, baseFontPx, fontPx, nextDepth, scriptLevel)
             is MathNode.FuncCall -> measureFuncCall(node, baseFontPx, fontPx, depth, scriptLevel, nextScript)
             is MathNode.SystemNode -> measureSystem(node, baseFontPx, fontPx, nextDepth, scriptLevel)
 
@@ -151,64 +159,32 @@ object FormulaLayoutMetrics {
         )
     }
 
-    private fun measurePower(
-        node: MathNode.Power,
-        baseFontPx: Float,
-        depth: Int,
-        scriptLevel: Int,
-        nextScript: Int,
-    ): MeasuredBox {
-        val baseBox = measureRow(node.base, baseFontPx, depth, scriptLevel)
-        val expBox = measureRow(node.exp, baseFontPx, depth, nextScript)
-        val raise = expBox.height * 0.55f
-        val totalH = maxOf(baseBox.height, raise + baseBox.height * 0.45f + expBox.height * 0.45f)
-        val baseTop = totalH - baseBox.height
-        return MeasuredBox(
-            width = baseBox.width + 2f + expBox.width,
-            height = totalH,
-            axisY = baseTop + baseBox.axisY,
-            childRects = listOf(
-                "base" to LayoutRect(0f, baseTop, baseBox.width, baseBox.height),
-                "exp" to LayoutRect(baseBox.width + 2f, 0f, expBox.width, expBox.height),
-            ),
-        )
-    }
-
-    private fun measureSqrt(
-        node: MathNode.Sqrt,
+    private fun measureRoot(
+        node: MathNode.Root,
         baseFontPx: Float,
         fontPx: Float,
         depth: Int,
         scriptLevel: Int,
+        nextScript: Int,
     ): MeasuredBox {
         val radBox = measureRow(node.radicand, baseFontPx, depth, scriptLevel)
-        val hookW = (fontPx * 0.55f).coerceAtLeast(12f)
         val barH = (fontPx * 0.06f).coerceAtLeast(1.5f)
         val topPad = (fontPx * 0.14f).coerceAtLeast(3f)
-        return MeasuredBox(
-            width = hookW + radBox.width + 4f,
-            height = barH + topPad + radBox.height,
-            axisY = barH + topPad + radBox.axisY,
-            childRects = listOf(
-                "overbar" to LayoutRect(hookW, 0f, radBox.width + 4f, barH),
-                "radicand" to LayoutRect(hookW + 2f, barH + topPad, radBox.width, radBox.height),
-            ),
-        )
-    }
-
-    private fun measureNthRoot(
-        node: MathNode.NthRoot,
-        baseFontPx: Float,
-        fontPx: Float,
-        depth: Int,
-        scriptLevel: Int,
-        nextScript: Int,
-    ): MeasuredBox {
-        val degBox = measureRow(node.degree, baseFontPx, depth, nextScript)
-        val radBox = measureRow(node.radicand, baseFontPx, depth, scriptLevel)
+        val deg = node.degree
+        if (deg == null) {
+            val hookW = (fontPx * 0.55f).coerceAtLeast(12f)
+            return MeasuredBox(
+                width = hookW + radBox.width + 4f,
+                height = barH + topPad + radBox.height,
+                axisY = barH + topPad + radBox.axisY,
+                childRects = listOf(
+                    "overbar" to LayoutRect(hookW, 0f, radBox.width + 4f, barH),
+                    "radicand" to LayoutRect(hookW + 2f, barH + topPad, radBox.width, radBox.height),
+                ),
+            )
+        }
+        val degBox = measureRow(deg, baseFontPx, depth, nextScript)
         val hookW = maxOf(fontPx * 0.55f, degBox.width * 0.85f + 6f)
-        val barH = (fontPx * 0.06f).coerceAtLeast(1.5f)
-        val topPad = (fontPx * 0.14f).coerceAtLeast(3f)
         val radTop = maxOf(barH + topPad, degBox.height * 0.35f)
         return MeasuredBox(
             width = hookW + radBox.width + 4f,
@@ -220,6 +196,49 @@ object FormulaLayoutMetrics {
                 "radicand" to LayoutRect(hookW + 2f, radTop, radBox.width, radBox.height),
             ),
         )
+    }
+
+    private fun measureBinom(
+        node: MathNode.Binom,
+        baseFontPx: Float,
+        fontPx: Float,
+        depth: Int,
+        nextScript: Int,
+    ): MeasuredBox {
+        val nBox = measureRow(node.n, baseFontPx, depth, nextScript)
+        val kBox = measureRow(node.k, baseFontPx, depth, nextScript)
+        val letterW = fontPx * 0.75f
+        val stackH = nBox.height + kBox.height + 2f
+        val totalH = maxOf(fontPx * 1.25f, stackH)
+        return MeasuredBox(width = letterW + maxOf(nBox.width, kBox.width) + 4f, height = totalH, axisY = totalH * 0.5f)
+    }
+
+    private fun measureMatrix(
+        node: MathNode.MatrixNode,
+        baseFontPx: Float,
+        fontPx: Float,
+        nextDepth: Int,
+        scriptLevel: Int,
+    ): MeasuredBox {
+        val colGap = (fontPx * 0.35f).coerceAtLeast(8f)
+        val rowGap = (fontPx * 0.22f).coerceAtLeast(4f)
+        val bracketW = (fontPx * 0.35f).coerceAtLeast(8f)
+        val boxes = node.rows.map { r -> r.map { measureRow(it, baseFontPx, nextDepth, scriptLevel) } }
+        val colW = FloatArray(node.colCount) { c -> boxes.maxOf { it[c].width } }
+        val rowH = FloatArray(node.rowCount) { r -> boxes[r].maxOf { it.height } }
+        val rects = mutableListOf<Pair<String, LayoutRect>>()
+        var y = 0f
+        for (r in 0 until node.rowCount) {
+            var x = bracketW
+            for (c in 0 until node.colCount) {
+                val b = boxes[r][c]
+                rects.add("cell_${r}_$c" to LayoutRect(x, y, b.width, b.height))
+                x += colW[c] + colGap
+            }
+            y += rowH[r] + if (r < node.rowCount - 1) rowGap else 0f
+        }
+        val totalW = bracketW * 2f + colW.sum() + (node.colCount - 1).coerceAtLeast(0) * colGap
+        return MeasuredBox(width = totalW, height = y, axisY = y * 0.5f, childRects = rects)
     }
 
     private fun measureFuncCall(

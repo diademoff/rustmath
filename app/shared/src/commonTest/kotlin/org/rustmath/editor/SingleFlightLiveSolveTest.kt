@@ -241,25 +241,36 @@ class SingleFlightLiveSolveTest {
     }
 
     @Test
-    fun v1PersistedStateMigratesTwoArgLogSlotsAndHistoryProtocols() = runTest {
+    fun v1PersistedStateMigratesTwoArgLogSlotsAndV1NodesAndHistoryProtocols() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         val storage = MemoryStorage()
-        // Legacy v1 stored FuncCall("log", [arg=x, base=2]) and reversed DerivNode protocol.
-        val v1LogRoot = RowNode(
-            listOf(
-                MathNode.FuncCall(
-                    name = "log",
-                    args = listOf(
-                        RowNode(listOf(MathNode.Token(TokenKind.VARIABLE, "x"))),
-                        RowNode(listOf(MathNode.Token(TokenKind.DIGIT, "2"))),
-                    ),
-                ),
-            ),
-        )
+        // Legacy v1 JSON containing `power`, `parens`, `sqrt`, `nth_root`, and reversed 2-arg `log` [arg, base].
         val legacyJson = """
             {
-              "snapshot": ${SolverJson.codec.encodeToString(EditorSnapshot(root = v1LogRoot))},
-              "history": [${SolverJson.codec.encodeToString(HistoryEntry(protocol = "{log({2},{x})}", answer = "3", methodLabel = "Log", root = v1LogRoot))}]
+              "schemaVersion": 1,
+              "snapshot": {
+                "root": {
+                  "children": [
+                    {
+                      "type": "func",
+                      "name": "log",
+                      "args": [
+                        {"children": [{"type": "token", "kind": "VARIABLE", "text": "x"}]},
+                        {"children": [{"type": "token", "kind": "DIGIT", "text": "2"}]}
+                      ]
+                    }
+                  ]
+                },
+                "selection": {"anchor": {"path": {"steps": []}, "index": 1}, "focus": {"path": {"steps": []}, "index": 1}}
+              },
+              "history": [
+                {
+                  "protocol": "{log({x},{2})}",
+                  "answer": "3",
+                  "methodLabel": "Log",
+                  "root": {"children": []}
+                }
+              ]
             }
         """.trimIndent()
         storage.writeText(RustMathController.STORAGE_KEY, legacyJson)
@@ -277,5 +288,56 @@ class SingleFlightLiveSolveTest {
         assertEquals("2", (migratedCall.args[0].children.single() as MathNode.Token).text)
         assertEquals("x", (migratedCall.args[1].children.single() as MathNode.Token).text)
         assertEquals("{log({x},{2})}", controller.history.single().protocol)
+    }
+
+    @Test
+    fun schemaV2PersistedStatePreservesLogOrderAndCorruptOrFutureSchemaBacksUpFailClosed() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val v2Storage = MemoryStorage()
+        // Schema v2 already stored 2-arg `log` as [base=2, arg=x] alongside legacy `power` and `sqrt`.
+        val v2Json = """
+            {
+              "schemaVersion": 2,
+              "snapshot": {
+                "root": {
+                  "children": [
+                    {
+                      "type": "func",
+                      "name": "log",
+                      "args": [
+                        {"children": [{"type": "token", "kind": "DIGIT", "text": "2"}]},
+                        {"children": [{"type": "token", "kind": "VARIABLE", "text": "x"}]}
+                      ]
+                    }
+                  ]
+                },
+                "selection": {"anchor": {"path": {"steps": []}, "index": 1}, "focus": {"path": {"steps": []}, "index": 1}}
+              }
+            }
+        """.trimIndent()
+        v2Storage.writeText(RustMathController.STORAGE_KEY, v2Json)
+        val v2Ctrl = RustMathController(scope = this, solver = DummySolver(), computeDispatcher = dispatcher, storage = v2Storage)
+        advanceUntilIdle()
+        val call = v2Ctrl.editorState.root.children.single() as MathNode.FuncCall
+        assertEquals("2", (call.args[0].children.single() as MathNode.Token).text)
+        assertEquals("x", (call.args[1].children.single() as MathNode.Token).text)
+
+        // Corrupt JSON must fail-closed by preserving the raw blob under BACKUP_STORAGE_KEY.
+        val corruptStorage = MemoryStorage()
+        val corruptRaw = "{not valid json"
+        corruptStorage.writeText(RustMathController.STORAGE_KEY, corruptRaw)
+        val corruptCtrl = RustMathController(scope = this, solver = DummySolver(), computeDispatcher = dispatcher, storage = corruptStorage)
+        advanceUntilIdle()
+        assertTrue(corruptCtrl.editorState.isEmpty)
+        assertEquals(corruptRaw, corruptStorage.readText(RustMathController.BACKUP_STORAGE_KEY))
+
+        // Future schemaVersion (99 > 3) must fail-closed and back up instead of silently downgrading.
+        val futureStorage = MemoryStorage()
+        val futureRaw = """{"schemaVersion": 99, "snapshot": {"root": {"children": []}}}"""
+        futureStorage.writeText(RustMathController.STORAGE_KEY, futureRaw)
+        val futureCtrl = RustMathController(scope = this, solver = DummySolver(), computeDispatcher = dispatcher, storage = futureStorage)
+        advanceUntilIdle()
+        assertTrue(futureCtrl.editorState.isEmpty)
+        assertEquals(futureRaw, futureStorage.readText(RustMathController.BACKUP_STORAGE_KEY))
     }
 }

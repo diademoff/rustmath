@@ -192,15 +192,16 @@ class NonDestructiveBackspaceAndEditingTest {
         assertIs<org.rustmath.editor.model.MathNode.Fraction>(fracAst.children[0])
 
         val radicalAst = TextToAstParser.parse("1 - sqrt(2), 1 + sqrt(2)")
-        assertTrue(radicalAst.children.count { it is org.rustmath.editor.model.MathNode.Sqrt } == 2)
+        assertTrue(radicalAst.children.count { it is org.rustmath.editor.model.MathNode.Root && it.degree == null } == 2)
 
         val nthAst = TextToAstParser.parse("root(3, x^2 + 1)")
-        val nth = assertIs<org.rustmath.editor.model.MathNode.NthRoot>(nthAst.children[0])
-        assertEquals("3", (nth.degree.children[0] as org.rustmath.editor.model.MathNode.Token).text)
-        assertTrue(nth.radicand.children.any { it is org.rustmath.editor.model.MathNode.Power })
+        val nth = assertIs<org.rustmath.editor.model.MathNode.Root>(nthAst.children[0])
+        assertEquals("3", (nth.degree!!.children[0] as org.rustmath.editor.model.MathNode.Token).text)
+        assertTrue(nth.radicand.children.any { it is org.rustmath.editor.model.MathNode.Sup })
 
         val intervalAst = TextToAstParser.parse("x ∈ (2, 3)")
-        assertTrue(intervalAst.children.any { it is org.rustmath.editor.model.MathNode.Parens })
+        assertTrue(intervalAst.children.any { it is org.rustmath.editor.model.MathNode.Token && it.kind == org.rustmath.editor.model.TokenKind.LPAREN })
+        assertTrue(intervalAst.children.any { it is org.rustmath.editor.model.MathNode.Token && it.kind == org.rustmath.editor.model.TokenKind.RPAREN })
 
         // Display prettifier collapses canonical `+ -` into clean subtraction `−`
         val pretty = TextToAstParser.parseForDisplay("6+x^2+-5*x = 0")

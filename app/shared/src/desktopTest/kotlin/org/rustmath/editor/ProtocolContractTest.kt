@@ -34,7 +34,7 @@ class ProtocolContractTest {
         assertTrue(file.isFile, "Missing protocol_contract.json at ${file.absolutePath}")
 
         val entries = SolverJson.codec.decodeFromString<JsonArray>(file.readText())
-        assertTrue(entries.size >= 50, "Expected >= 50 contract cases, got ${entries.size}")
+        assertTrue(entries.size >= 58, "Expected >= 58 contract cases, got ${entries.size}")
 
         val failures = mutableListOf<String>()
         for (item in entries) {

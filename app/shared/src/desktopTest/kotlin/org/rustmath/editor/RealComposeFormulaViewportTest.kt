@@ -280,7 +280,8 @@ class RealComposeFormulaViewportTest {
         val s1 = HeadlessEditorSession().apply { runScript("x ^ 2 -> + a /") }
         val s2 = HeadlessEditorSession().apply { runScript("x") }
         var currentRoot: RowNode by mutableStateOf(s1.state.root)
-        var currentSel: Selection by mutableStateOf(Selection.collapsed(SlotPath().child(2, 1), 0))
+        // Root children: [x(0), Sup(2)(1), +(2), Frac(a, □)(3)]
+        var currentSel: Selection by mutableStateOf(Selection.collapsed(SlotPath().child(3, 1), 0))
         val caretMap = CaretMap()
         val taps = mutableListOf<Cursor>()
         val doubleTaps = mutableListOf<Cursor>()
@@ -303,7 +304,7 @@ class RealComposeFormulaViewportTest {
         }
         try {
             scene.render(nanoTime = 0L)
-            val targets = listOf(Cursor(SlotPath(), 0), Cursor(SlotPath().child(0, 0), 1), Cursor(SlotPath().child(0, 1), 1))
+            val targets = listOf(Cursor(SlotPath(), 0), Cursor(SlotPath(), 1), Cursor(SlotPath().child(1, 0), 1))
             var tMs = 1_000L
             for (target in targets) {
                 val anchor = assertNotNull(caretMap.anchorFor(target))
@@ -327,7 +328,7 @@ class RealComposeFormulaViewportTest {
             currentRoot = s2.state.root
             currentSel = Selection.collapsed(SlotPath(), 1)
             scene.render(nanoTime = (tMs + 200L) * 1_000_000L)
-            assertNull(caretMap.slotBoundsFor(SlotPath().child(2, 1)))
+            assertNull(caretMap.slotBoundsFor(SlotPath().child(3, 1)))
             assertEquals(setOf(Cursor(SlotPath(), 0), Cursor(SlotPath(), 1)), caretMap.allAnchors().map { Cursor(it.path, it.index) }.toSet())
         } finally {
             scene.close()

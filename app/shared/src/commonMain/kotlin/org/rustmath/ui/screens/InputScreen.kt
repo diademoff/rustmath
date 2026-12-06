@@ -200,10 +200,14 @@ private fun InputFormulaRow(
         cursor = editorState.cursor,
         selection = editorState.selection,
         highlightEmptySlots = controller.validation is InputValidation.Incomplete,
+        locale = controller.locale,
         editorContentDescription = strings.formulaEditorLabel,
+        addRowLabel = strings.addRowLabel,
+        addColumnLabel = strings.addColumnLabel,
         onTapSlot = { path, idx -> controller.dispatch(EditorCommand.TapSlot(path, idx)) },
         onDoubleTapSlot = { _, _ -> controller.dispatch(EditorCommand.ExpandSelection) },
         onLongPressNode = { _, _ -> controller.dispatch(EditorCommand.ExpandSelection) },
+        onStructureAction = { cmd -> controller.dispatch(cmd) },
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp),
@@ -287,7 +291,11 @@ private fun IncompleteHintBanner(
     ) {
         Text(
             text = when (reason) {
-                IncompleteReason.EMPTY_SLOT -> strings.fillEmptySlotHint
+                IncompleteReason.EMPTY_SLOT,
+                IncompleteReason.MISSING_BASE,
+                IncompleteReason.EMPTY_GROUP,
+                -> strings.fillEmptySlotHint
+
                 else -> strings.finishExpressionHint
             },
             style = MaterialTheme.typography.bodyMedium,
