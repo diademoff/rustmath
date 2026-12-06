@@ -55,12 +55,19 @@ data class UiStrings(
     val dynamicColorLabel: String,
     val nodeKindLabel: (String?) -> String,
     val tabMain: String,
-    val tabAlgebra: String,
+    val tabFunctions: String,
     val tabAbc: String,
-    val tabCalculus: String,
     val formulaEditorLabel: String,
     val clearAllLabel: String,
     val toggleKeyboardLabel: String,
+    val undoLabel: String,
+    val redoLabel: String,
+    val backspaceLabel: String,
+    val solveActionLabel: String,
+    val nextEmptySlotLabel: String,
+    val cursorTrackpadLabel: String,
+    val shiftLabel: String,
+    val fillSlotShortHint: String,
 )
 
 fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
@@ -125,12 +132,19 @@ fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
             }
         },
         tabMain = "123",
-        tabAlgebra = "Σ",
-        tabAbc = "ABC",
-        tabCalculus = "f(x)",
+        tabFunctions = "ƒ",
+        tabAbc = "abc",
         formulaEditorLabel = "Редактор математической формулы",
         clearAllLabel = "Очистить формулу",
         toggleKeyboardLabel = "Показать или скрыть клавиатуру",
+        undoLabel = "Отменить",
+        redoLabel = "Повторить",
+        backspaceLabel = "Удалить",
+        solveActionLabel = "Решить",
+        nextEmptySlotLabel = "Следующее пустое поле",
+        cursorTrackpadLabel = "Перемещение курсора",
+        shiftLabel = "Регистр букв",
+        fillSlotShortHint = "Заполните □",
     )
 
     LocaleDto.EN -> UiStrings(
@@ -194,11 +208,18 @@ fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
             }
         },
         tabMain = "123",
-        tabAlgebra = "Σ",
-        tabAbc = "ABC",
-        tabCalculus = "f(x)",
+        tabFunctions = "ƒ",
+        tabAbc = "abc",
         formulaEditorLabel = "Math formula editor",
         clearAllLabel = "Clear formula",
         toggleKeyboardLabel = "Toggle keyboard",
+        undoLabel = "Undo",
+        redoLabel = "Redo",
+        backspaceLabel = "Backspace",
+        solveActionLabel = "Solve",
+        nextEmptySlotLabel = "Next empty slot",
+        cursorTrackpadLabel = "Cursor trackpad",
+        shiftLabel = "Shift case",
+        fillSlotShortHint = "Fill □",
     )
 }

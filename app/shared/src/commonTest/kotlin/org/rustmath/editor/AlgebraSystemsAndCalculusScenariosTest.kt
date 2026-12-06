@@ -91,11 +91,11 @@ class AlgebraSystemsAndCalculusScenariosTest {
         assertEquals("{root({4},{x})}", s2.toProtocol())
 
         val s3 = HeadlessEditorSession()
-        s3.runScript("x lp:sq:1")
+        s3.runScript("x flick:sq")
         assertEquals("{x^3}", s3.toProtocol())
 
         val s4 = HeadlessEditorSession()
-        s4.runScript("x lp:sq:2")
+        s4.runScript("x flick:pow")
         assertEquals("{x^(-1)}", s4.toProtocol())
 
         val s5 = HeadlessEditorSession()
@@ -103,8 +103,12 @@ class AlgebraSystemsAndCalculusScenariosTest {
         assertEquals("{y<=\\e}", s5.toProtocol())
 
         val s6 = HeadlessEditorSession()
-        s6.runScript("1 2 3 lp:bs:0")
+        s6.runScript("1 2 3 clear")
         assertTrue(s6.state.isEmpty)
+
+        val s7 = HeadlessEditorSession()
+        s7.runScript("x flick:sq + x flick:pow")
+        assertEquals("{x^3+x^(-1)}", s7.toProtocol())
     }
 
     @Test

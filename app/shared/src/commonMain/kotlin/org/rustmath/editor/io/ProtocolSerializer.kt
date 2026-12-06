@@ -169,6 +169,7 @@ object ProtocolSerializer {
         nextWire: String,
     ): String {
         if (isNonOperand(prev) || isNonOperand(next)) return ""
+        if (prevWire == "_" || nextWire == "_") return ""
         if (isNumericToken(prev) && isNumericToken(next)) return ""
         if (next is MathNode.FuncCall && next.name in EXPLICIT_MUL_BEFORE_FUNCS) return "*"
         // Any wire segment ending with an identifier token (`x`, `e^x`, `a_1`, `x^a_1`) before `(`
@@ -215,6 +216,7 @@ object ProtocolSerializer {
         if (last is MathNode.Token) {
             if (last.kind == TokenKind.OPERATOR) return IncompleteReason.TRAILING_OPERATOR
             if (last.kind == TokenKind.RELATION) return IncompleteReason.TRAILING_RELATION
+            if (last.kind == TokenKind.VARIABLE && last.text == "_") return IncompleteReason.EMPTY_SLOT
         }
         for (child in row.children) {
             for (i in 0 until child.slotCount) {

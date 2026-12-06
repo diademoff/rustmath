@@ -61,10 +61,17 @@ sealed interface EditorCommand {
     data object InsertRightParen : EditorCommand
     data object InsertAbs : EditorCommand
     data class InsertFunction(val name: String, val argCount: Int = 1) : EditorCommand
+    data class InsertPostfixFunction(val name: String) : EditorCommand
+    data object InsertExpE : EditorCommand
+    data object InsertLog2 : EditorCommand
     data class InsertSystem(val rowCount: Int = 2) : EditorCommand
     data object InsertDerivative : EditorCommand
+    data object InsertNthDerivative : EditorCommand
     data class InsertLimit(val direction: LimitDirection = LimitDirection.BOTH) : EditorCommand
     data class InsertIntegral(val definite: Boolean = false) : EditorCommand
+    data object InsertSigma : EditorCommand
+    data object InsertMatrix2x2 : EditorCommand
+    data object InsertSubscript : EditorCommand
 
     data class WrapWith(val kind: WrapKind) : EditorCommand
     data object SlurpRight : EditorCommand
@@ -131,10 +138,17 @@ object MathEditorEngine {
         is EditorCommand.InsertRightParen -> handleRightParen(state)
         is EditorCommand.InsertAbs -> insertOrWrapUnary(state, WrapKind.ABS)
         is EditorCommand.InsertFunction -> insertFunction(state, command.name, command.argCount)
+        is EditorCommand.InsertPostfixFunction -> insertPostfixFunction(state, command.name)
+        is EditorCommand.InsertExpE -> insertExpE(state)
+        is EditorCommand.InsertLog2 -> insertLog2(state)
         is EditorCommand.InsertSystem -> insertSystem(state, command.rowCount)
         is EditorCommand.InsertDerivative -> insertDerivative(state)
+        is EditorCommand.InsertNthDerivative -> insertNthDerivative(state)
         is EditorCommand.InsertLimit -> insertLimit(state, command.direction)
         is EditorCommand.InsertIntegral -> insertIntegral(state, command.definite)
+        is EditorCommand.InsertSigma -> insertSigma(state)
+        is EditorCommand.InsertMatrix2x2 -> insertMatrix2x2(state)
+        is EditorCommand.InsertSubscript -> insertSubscript(state)
 
         is EditorCommand.WrapWith -> wrapSelectionOrCurrent(state, command.kind)
         is EditorCommand.SlurpRight -> slurpRight(state)
@@ -453,6 +467,127 @@ object MathEditorEngine {
             Selection.collapsed(range.path.child(range.start, focusSlot), 0)
         }
         return mutate(state, newRoot, nextSel)
+    }
+
+    private fun insertPostfixFunction(state: EditorState, name: String): EditorState {
+        val range = TreeOps.normalizeSelection(state.root, state.selection)
+        val row = TreeOps.rowAt(state.root, range.path) ?: return state
+        if (!range.isEmpty) {
+            return insertFunction(state, name, 1)
+        }
+        val atomBounds = SelectionOps.precedingAtomBounds(row, range.start)
+        if (atomBounds != null) {
+            val (aStart, aEnd) = atomBounds
+            val arg = RowNode(row.children.subList(aStart, aEnd).toList())
+            val node = MathNode.FuncCall(name, listOf(arg))
+            val newRoot = TreeOps.replaceRow(state.root, range.path) { r ->
+                val list = r.children.toMutableList()
+                list.subList(aStart, aEnd).clear()
+                list.add(aStart, node)
+                RowNode(list)
+            }
+            return mutate(state, newRoot, Selection.collapsed(range.path, aStart + 1))
+        }
+        return insertFunction(state, name, 1)
+    }
+
+    private fun insertExpE(state: EditorState): EditorState {
+        val range = TreeOps.normalizeSelection(state.root, state.selection)
+        val row = TreeOps.rowAt(state.root, range.path) ?: return state
+        val expRow = if (!range.isEmpty) RowNode(row.children.subList(range.start, range.end).toList()) else RowNode()
+        val node = MathNode.Power(
+            base = RowNode(listOf(MathNode.Token(TokenKind.CONSTANT, "e"))),
+            exp = expRow,
+        )
+        val newRoot = TreeOps.replaceRow(state.root, range.path) { r ->
+            val list = r.children.toMutableList()
+            list.subList(range.start, range.end).clear()
+            list.add(range.start, node)
+            RowNode(list)
+        }
+        val nextSel = if (!range.isEmpty) {
+            Selection.collapsed(range.path, range.start + 1)
+        } else {
+            Selection.collapsed(range.path.child(range.start, 1), 0)
+        }
+        return mutate(state, newRoot, nextSel)
+    }
+
+    private fun insertLog2(state: EditorState): EditorState {
+        val range = TreeOps.normalizeSelection(state.root, state.selection)
+        val row = TreeOps.rowAt(state.root, range.path) ?: return state
+        val argRow = if (!range.isEmpty) RowNode(row.children.subList(range.start, range.end).toList()) else RowNode()
+        val node = MathNode.FuncCall("log", listOf(RowNode(listOf(digitToken('2'))), argRow))
+        val newRoot = TreeOps.replaceRow(state.root, range.path) { r ->
+            val list = r.children.toMutableList()
+            list.subList(range.start, range.end).clear()
+            list.add(range.start, node)
+            RowNode(list)
+        }
+        val nextSel = if (!range.isEmpty) {
+            Selection.collapsed(range.path, range.start + 1)
+        } else {
+            Selection.collapsed(range.path.child(range.start, 1), 0)
+        }
+        return mutate(state, newRoot, nextSel)
+    }
+
+    private fun insertNthDerivative(state: EditorState): EditorState {
+        val range = TreeOps.normalizeSelection(state.root, state.selection)
+        val row = TreeOps.rowAt(state.root, range.path) ?: return state
+        val body = if (!range.isEmpty) RowNode(row.children.subList(range.start, range.end).toList()) else RowNode()
+        val node = MathNode.FuncCall(
+            "nderivation_diff",
+            listOf(RowNode(listOf(varToken("x"))), RowNode(listOf(digitToken('2'))), body),
+        )
+        val newRoot = TreeOps.replaceRow(state.root, range.path) { r ->
+            val list = r.children.toMutableList()
+            list.subList(range.start, range.end).clear()
+            list.add(range.start, node)
+            RowNode(list)
+        }
+        return mutate(state, newRoot, Selection.collapsed(range.path.child(range.start, 2), body.size))
+    }
+
+    private fun insertSigma(state: EditorState): EditorState {
+        val range = TreeOps.normalizeSelection(state.root, state.selection)
+        val row = TreeOps.rowAt(state.root, range.path) ?: return state
+        val body = if (!range.isEmpty) RowNode(row.children.subList(range.start, range.end).toList()) else RowNode()
+        val node = MathNode.FuncCall(
+            "sigma_def",
+            listOf(RowNode(listOf(varToken("k"))), RowNode(listOf(digitToken('1'))), RowNode(), body),
+        )
+        val newRoot = TreeOps.replaceRow(state.root, range.path) { r ->
+            val list = r.children.toMutableList()
+            list.subList(range.start, range.end).clear()
+            list.add(range.start, node)
+            RowNode(list)
+        }
+        return mutate(state, newRoot, Selection.collapsed(range.path.child(range.start, 2), 0))
+    }
+
+    private fun insertMatrix2x2(state: EditorState): EditorState {
+        val range = TreeOps.normalizeSelection(state.root, state.selection)
+        val row0 = MathNode.FuncCall("mat_row", listOf(RowNode(), RowNode()))
+        val row1 = MathNode.FuncCall("mat_row", listOf(RowNode(), RowNode()))
+        val mat = MathNode.FuncCall("mat", listOf(RowNode(listOf(row0)), RowNode(listOf(row1))))
+        val newRoot = TreeOps.replaceRow(state.root, range.path) { r ->
+            val list = r.children.toMutableList()
+            list.subList(range.start, range.end).clear()
+            list.add(range.start, mat)
+            RowNode(list)
+        }
+        val firstCell = range.path.child(range.start, 0).child(0, 0)
+        return mutate(state, newRoot, Selection.collapsed(firstCell, 0))
+    }
+
+    private fun insertSubscript(state: EditorState): EditorState {
+        val range = TreeOps.normalizeSelection(state.root, state.selection)
+        val row = TreeOps.rowAt(state.root, range.path) ?: return state
+        val prev = if (range.start > 0) row.children[range.start - 1] as? MathNode.Token else null
+        // Subscript `_` attaches only after an identifier letter so lone `{_}` is never produced.
+        if (prev == null || prev.kind != TokenKind.VARIABLE || prev.text == "_") return state
+        return insertToken(state, MathNode.Token(TokenKind.VARIABLE, "_"))
     }
 
     private fun insertSystem(state: EditorState, rowCount: Int): EditorState {

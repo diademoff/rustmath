@@ -220,8 +220,8 @@ private fun handleHardwareKeyEvent(
             return true
         }
 
-        Key.Enter -> {
-            controller.openSteps()
+        Key.Enter, Key.NumPadEnter -> {
+            controller.onEnterPressed()
             return true
         }
 

@@ -182,6 +182,10 @@ class RustMathController(
         private set
     var isSolving by mutableStateOf(false)
         private set
+    var enterErrorStatus by mutableStateOf<String?>(null)
+        private set
+    var enterShakeTick by mutableStateOf(0)
+        private set
 
     var history by mutableStateOf<List<HistoryEntry>>(emptyList())
         private set
@@ -214,6 +218,7 @@ class RustMathController(
         editorState = MathEditorEngine.reduce(editorState, command)
         if (editorState.root != previousRoot) {
             pendingOpenSteps = false
+            enterErrorStatus = null
             selectedTargetVar = null
             selectedMethodIndex = 0
             scheduleEvaluation()
@@ -269,6 +274,24 @@ class RustMathController(
     fun clearHistory() {
         history = emptyList()
         schedulePersist()
+    }
+
+    fun onEnterPressed() {
+        if (validation is InputValidation.Incomplete && (validation as InputValidation.Incomplete).firstEmptySlot != null) {
+            jumpToFirstEmptySlot()
+            return
+        }
+        val resp = liveSolve
+        if (resp != null && !resp.ok && !isLiveSolveStale) {
+            enterErrorStatus = resp.error?.message
+            enterShakeTick++
+            return
+        }
+        if (validation is InputValidation.Ready) {
+            openSteps()
+        } else if (validation is InputValidation.Incomplete) {
+            enterShakeTick++
+        }
     }
 
     fun openSteps() {
@@ -391,11 +414,14 @@ class RustMathController(
                         isLiveSolveStale = false
                         if (pendingOpenSteps && solved != null && solved.ok) {
                             pendingOpenSteps = false
+                            enterErrorStatus = null
                             recordHistory(solved)
                             selectedMethodIndex = 0
                             activeScreen = ActiveScreen.STEPS
                         } else if (pendingOpenSteps) {
                             pendingOpenSteps = false
+                            enterErrorStatus = solved?.error?.message
+                            enterShakeTick++
                         }
                     }
                 }

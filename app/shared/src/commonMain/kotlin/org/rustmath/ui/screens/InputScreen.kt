@@ -5,7 +5,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -68,6 +66,8 @@ fun InputScreen(
             InputTopBar(
                 strings = strings,
                 keyboardVisible = controller.keyboardVisible,
+                showFallbackClear = !controller.keyboardVisible && !controller.editorState.isEmpty,
+                onClearAll = { controller.dispatch(EditorCommand.ClearAll) },
                 onToggleKeyboard = { controller.keyboardVisible = !controller.keyboardVisible },
                 onOpenExamples = onOpenExamples,
                 onOpenHistory = onOpenHistory,
@@ -82,10 +82,17 @@ fun InputScreen(
             ) {
                 MathKeyboard(
                     activeTab = controller.activeTab,
+                    locale = controller.locale,
+                    validation = controller.validation,
                     capabilities = controller.capabilities,
+                    isFormulaEmpty = controller.editorState.isEmpty,
                     strings = strings,
                     onSelectTab = { controller.activeTab = it },
                     onCommand = { controller.dispatch(it) },
+                    onJumpEmptySlot = { controller.jumpToFirstEmptySlot() },
+                    onEnterAction = { controller.onEnterPressed() },
+                    errorStatusText = controller.enterErrorStatus,
+                    enterShakeTick = controller.enterShakeTick,
                 )
             }
         },
@@ -125,7 +132,7 @@ private fun InputContentBody(
         InputFormulaRow(controller = controller, strings = strings)
         Spacer(Modifier.height(8.dp))
 
-        if (validation is InputValidation.Incomplete) {
+        if (validation is InputValidation.Incomplete && !controller.keyboardVisible) {
             IncompleteHintBanner(validation.reason, strings) { controller.jumpToFirstEmptySlot() }
         }
         if (liveSolve != null) {
@@ -187,41 +194,20 @@ private fun InputFormulaRow(
     strings: UiStrings,
 ) {
     val editorState = controller.editorState
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
+    // Clear (✕) now lives in the keyboard's fixed 40dp top strip so the formula row gets full width.
+    FormulaViewport(
+        root = editorState.root,
+        cursor = editorState.cursor,
+        selection = editorState.selection,
+        highlightEmptySlots = controller.validation is InputValidation.Incomplete,
+        editorContentDescription = strings.formulaEditorLabel,
+        onTapSlot = { path, idx -> controller.dispatch(EditorCommand.TapSlot(path, idx)) },
+        onDoubleTapSlot = { _, _ -> controller.dispatch(EditorCommand.ExpandSelection) },
+        onLongPressNode = { _, _ -> controller.dispatch(EditorCommand.ExpandSelection) },
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp),
-    ) {
-        FormulaViewport(
-            root = editorState.root,
-            cursor = editorState.cursor,
-            selection = editorState.selection,
-            highlightEmptySlots = controller.validation is InputValidation.Incomplete,
-            editorContentDescription = strings.formulaEditorLabel,
-            onTapSlot = { path, idx -> controller.dispatch(EditorCommand.TapSlot(path, idx)) },
-            onDoubleTapSlot = { _, _ -> controller.dispatch(EditorCommand.ExpandSelection) },
-            onLongPressNode = { _, _ -> controller.dispatch(EditorCommand.ExpandSelection) },
-            modifier = Modifier.weight(1f),
-        )
-        if (!editorState.isEmpty) {
-            IconButton(
-                onClick = { controller.dispatch(EditorCommand.ClearAll) },
-                modifier = Modifier
-                    .padding(start = 6.dp)
-                    .size(34.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-            ) {
-                Icon(
-                    imageVector = RustMathIcons.Close,
-                    contentDescription = strings.clearAllLabel,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(16.dp),
-                )
-            }
-        }
-    }
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -229,6 +215,8 @@ private fun InputFormulaRow(
 private fun InputTopBar(
     strings: UiStrings,
     keyboardVisible: Boolean,
+    showFallbackClear: Boolean,
+    onClearAll: () -> Unit,
     onToggleKeyboard: () -> Unit,
     onOpenExamples: () -> Unit,
     onOpenHistory: () -> Unit,
@@ -255,6 +243,11 @@ private fun InputTopBar(
             }
         },
         actions = {
+            if (showFallbackClear) {
+                IconButton(onClick = onClearAll) {
+                    Icon(RustMathIcons.Close, contentDescription = strings.clearAllLabel)
+                }
+            }
             IconButton(onClick = onOpenExamples) {
                 Icon(RustMathIcons.Examples, contentDescription = strings.examplesTitle)
             }
