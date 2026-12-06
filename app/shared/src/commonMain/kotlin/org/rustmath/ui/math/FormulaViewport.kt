@@ -7,7 +7,9 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
@@ -18,28 +20,38 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import org.rustmath.editor.engine.EditorCommand
+import org.rustmath.editor.model.ContextCapabilities
 import org.rustmath.editor.model.Cursor
+import org.rustmath.editor.model.NormalizedRange
 import org.rustmath.editor.model.RowNode
 import org.rustmath.editor.model.Selection
 import org.rustmath.editor.model.SlotPath
+import org.rustmath.editor.model.TreeOps
 import org.rustmath.model.LocaleDto
+import org.rustmath.ui.i18n.UiStrings
+import org.rustmath.ui.i18n.uiStringsFor
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -124,52 +136,113 @@ fun FormulaViewport(
     onLongPressNode: (SlotPath, Int) -> Unit,
     modifier: Modifier = Modifier,
     locale: LocaleDto = LocalFormulaLocale.current,
+    capabilities: ContextCapabilities? = null,
+    strings: UiStrings = uiStringsFor(locale),
     editorContentDescription: String = "Math formula editor",
     addRowLabel: String = "Add row",
     addColumnLabel: String = "Add column",
+    onBalancedSelect: ((Cursor, Cursor) -> Unit)? = null,
+    onMoveRange: ((NormalizedRange, Cursor) -> Unit)? = null,
     onStructureAction: ((EditorCommand) -> Unit)? = null,
+    onInspectBounds: ((String, Rect) -> Unit)? = null,
     scrollState: ScrollState = rememberScrollState(),
     caretMap: CaretMap = remember { CaretMap() },
 ) {
     val density = LocalDensity.current
     val scrollMarginPx = with(density) { CARET_SCROLL_MARGIN.toPx() }
     val hPadPx = with(density) { VIEWPORT_HORIZONTAL_PADDING.toPx() }
+    val edgeZonePx = with(density) { 40.dp.toPx() }
     val coordsHolder = remember { CoordsRef() }
+    val scope = rememberCoroutineScope()
 
     var viewportWidthPx by remember { mutableIntStateOf(0) }
+    var toolbarWidthPx by remember { mutableIntStateOf(0) }
+    var activeDragPoint by remember { mutableStateOf<Offset?>(null) }
     var measuredWidth by remember { mutableStateOf(MeasuredFormulaWidth(0, FormulaFontScaler.BASE_FONT_SP)) }
     val animatedFontSp = rememberFormulaFontScale(root.isEmpty, measuredWidth, viewportWidthPx)
 
+    val normalized = remember(root, selection) { TreeOps.normalizeSelection(root, selection) }
+    // Constant font-scale-aware overlay headroom guarantees literal 0.0px vertical shift at any accessibility scale.
+    val toolbarHeadroom = if (capabilities != null && onStructureAction != null) {
+        (22f + 20f * density.fontScale).dp
+    } else {
+        0.dp
+    }
+
     CaretAutoScrollEffect(cursor, caretMap, scrollState, viewportWidthPx, hPadPx, scrollMarginPx)
 
-    Box(
-        contentAlignment = Alignment.CenterStart,
-        modifier = modifier
-            .fillMaxWidth()
-            .onSizeChanged { viewportWidthPx = it.width }
-            .onGloballyPositioned { coordsHolder.coords = it }
-            .viewportBlankTapFallback(root, caretMap, coordsHolder, onTapSlot)
-            .horizontalScroll(scrollState)
-            .padding(vertical = VIEWPORT_VERTICAL_PADDING, horizontal = VIEWPORT_HORIZONTAL_PADDING),
-    ) {
-        MathFormulaView(
-            root = root,
-            baseFontSize = animatedFontSp.sp,
-            textColor = MaterialTheme.colorScheme.onSurface,
-            editable = true,
-            selection = selection,
-            highlightEmptySlots = highlightEmptySlots,
-            caretMap = caretMap,
-            locale = locale,
-            editorContentDescription = editorContentDescription,
-            addRowLabel = addRowLabel,
-            addColumnLabel = addColumnLabel,
-            onTapSlot = onTapSlot,
-            onDoubleTapSlot = onDoubleTapSlot,
-            onLongPressNode = onLongPressNode,
-            onStructureAction = onStructureAction,
-            modifier = Modifier.onSizeChanged { measuredWidth = MeasuredFormulaWidth(it.width, animatedFontSp) },
-        )
+    // Constant overlay headroom guarantees literal 0.0px layout shift when selection appears or clears.
+    Box(modifier = modifier.fillMaxWidth()) {
+        Box(
+            contentAlignment = Alignment.CenterStart,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = toolbarHeadroom)
+                .onSizeChanged { viewportWidthPx = it.width }
+                .onGloballyPositioned { coordsHolder.coords = it }
+                .viewportBlankTapFallback(root, caretMap, coordsHolder, onTapSlot)
+                .horizontalScroll(scrollState)
+                .padding(vertical = VIEWPORT_VERTICAL_PADDING, horizontal = VIEWPORT_HORIZONTAL_PADDING),
+        ) {
+            MathFormulaView(
+                root = root,
+                baseFontSize = animatedFontSp.sp,
+                textColor = MaterialTheme.colorScheme.onSurface,
+                editable = true,
+                selection = selection,
+                highlightEmptySlots = highlightEmptySlots,
+                caretMap = caretMap,
+                locale = locale,
+                editorContentDescription = editorContentDescription,
+                addRowLabel = addRowLabel,
+                addColumnLabel = addColumnLabel,
+                onTapSlot = onTapSlot,
+                onDoubleTapSlot = onDoubleTapSlot,
+                onLongPressNode = onLongPressNode,
+                onBalancedSelect = onBalancedSelect,
+                onMoveRange = onMoveRange,
+                onDragDropPreview = { _, canvasPt ->
+                    activeDragPoint = canvasPt
+                    if (canvasPt != null && scrollState.maxValue > 0 && viewportWidthPx > 0) {
+                        val viewX = canvasPt.x + hPadPx - scrollState.value
+                        // Fixed-step horizontal edge nudge per pointer move keeps drag-and-drop predictable.
+                        val delta = when {
+                            viewX > viewportWidthPx - edgeZonePx -> 24
+                            viewX < edgeZonePx -> -24
+                            else -> 0
+                        }
+                        if (delta != 0) {
+                            scope.launch {
+                                scrollState.scrollTo((scrollState.value + delta).coerceIn(0, scrollState.maxValue))
+                            }
+                        }
+                    }
+                },
+                onStructureAction = onStructureAction,
+                onInspectBounds = onInspectBounds,
+                modifier = Modifier.onSizeChanged { measuredWidth = MeasuredFormulaWidth(it.width, animatedFontSp) },
+            )
+        }
+        if (!normalized.isEmpty && activeDragPoint == null && capabilities != null && onStructureAction != null) {
+            val selBounds = caretMap.selectionBoundsFor(normalized)
+            val centerInViewport = if (selBounds != null) {
+                (selBounds.left + selBounds.right) * 0.5f + hPadPx - scrollState.value
+            } else {
+                viewportWidthPx * 0.5f
+            }
+            val maxOffsetX = (viewportWidthPx - toolbarWidthPx).coerceAtLeast(0)
+            val offsetX = (centerInViewport - toolbarWidthPx * 0.5f).roundToInt().coerceIn(0, maxOffsetX)
+            FloatingSelectionActionBar(
+                capabilities = capabilities,
+                strings = strings,
+                onCommand = onStructureAction,
+                onInspectBounds = onInspectBounds,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .onSizeChanged { toolbarWidthPx = it.width }
+                    .offset { IntOffset(offsetX, 0) },
+            )
+        }
     }
 }
 

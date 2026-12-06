@@ -10,7 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -33,6 +36,7 @@ import org.rustmath.editor.analysis.OdeScopeResolver
 import org.rustmath.editor.engine.EditorCommand
 import org.rustmath.editor.model.Cursor
 import org.rustmath.editor.model.MathNode
+import org.rustmath.editor.model.NormalizedRange
 import org.rustmath.editor.model.RowNode
 import org.rustmath.editor.model.Selection
 import org.rustmath.editor.model.SlotPath
@@ -61,12 +65,17 @@ fun MathFormulaView(
     onTapSlot: ((SlotPath, Int) -> Unit)? = null,
     onDoubleTapSlot: ((SlotPath, Int) -> Unit)? = null,
     onLongPressNode: ((SlotPath, Int) -> Unit)? = null,
+    onBalancedSelect: ((Cursor, Cursor) -> Unit)? = null,
+    onMoveRange: ((NormalizedRange, Cursor) -> Unit)? = null,
+    onDragDropPreview: ((Cursor?, Offset?) -> Unit)? = null,
     onStructureAction: ((EditorCommand) -> Unit)? = null,
     onInspectBounds: ((tag: String, bounds: Rect) -> Unit)? = null,
 ) {
     val normalized = remember(root, selection, editable) {
         if (editable) TreeOps.normalizeSelection(root, selection) else null
     }
+    var dragDropTarget by remember { mutableStateOf<Cursor?>(null) }
+    var isMousePointer by remember { mutableStateOf(false) }
     val activeCursor = if (editable && normalized != null && normalized.isEmpty) {
         Cursor(normalized.path, normalized.start)
     } else {
@@ -93,14 +102,30 @@ fun MathFormulaView(
     val canvasMod = modifier
         .bindCanvasCoordinates(activeMap)
         .caretOverlay(activeCursor, activeMap, MaterialTheme.colorScheme.primary, blinkAlpha)
+        .selectionHandlesAndDropOverlay(
+            selection = normalized,
+            showTouchHandles = !isMousePointer,
+            dragDropTarget = dragDropTarget,
+            caretMap = activeMap,
+            primaryColor = MaterialTheme.colorScheme.primary,
+            dropColor = MaterialTheme.colorScheme.tertiary,
+        )
         .formulaTapGestures(
             editable = editable,
             root = root,
+            selection = normalized,
             caretMap = activeMap,
             contentDesc = editorContentDescription,
             onTapSlot = onTapSlot,
             onDoubleTapSlot = onDoubleTapSlot,
             onLongPressNode = onLongPressNode,
+            onBalancedSelect = onBalancedSelect,
+            onMoveRange = onMoveRange,
+            onDragDropPreview = { target, point ->
+                dragDropTarget = target
+                onDragDropPreview?.invoke(target, point)
+            },
+            onPointerModeChanged = { isMousePointer = it },
         )
 
     // Mathematical notation is strictly LTR so layout placement and CaretMap X-coordinates always match.

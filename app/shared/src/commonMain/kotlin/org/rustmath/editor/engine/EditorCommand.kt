@@ -1,7 +1,9 @@
 package org.rustmath.editor.engine
 
 import org.rustmath.editor.model.BinomKind
+import org.rustmath.editor.model.Cursor
 import org.rustmath.editor.model.LimitDirection
+import org.rustmath.editor.model.NormalizedRange
 import org.rustmath.editor.model.RowNode
 import org.rustmath.editor.model.SlotPath
 
@@ -103,8 +105,10 @@ sealed interface EditorCommand {
     data object ShrinkSelection : EditorCommand
     data object SelectSlot : EditorCommand
     data object SelectAll : EditorCommand
+    data class SetBalancedSelection(val anchor: Cursor, val focus: Cursor) : EditorCommand
     data object ClearSelection : EditorCommand
 
+    data class MoveRange(val from: NormalizedRange, val to: Cursor) : EditorCommand
     data object Cut : EditorCommand
     data object Copy : EditorCommand
     data object Paste : EditorCommand

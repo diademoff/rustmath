@@ -2,6 +2,12 @@ package org.rustmath.editor.model
 
 import kotlinx.serialization.Serializable
 
+enum class UndoGroupKind {
+    NONE,
+    DIGIT_RUN,
+    LETTER_RUN,
+}
+
 @Serializable
 data class EditorSnapshot(
     val root: RowNode = RowNode(),
@@ -14,10 +20,13 @@ data class EditorState(
     val undoStack: List<EditorSnapshot> = emptyList(),
     val redoStack: List<EditorSnapshot> = emptyList(),
     val clipboard: List<MathNode>? = null,
-    // Ephemeral session flags (not persisted): linear-origin slots & hardware paren pairing.
+    // Ephemeral session flags (not persisted): linear-origin slots, hardware paren pairing, undo coalescing.
     val linearSlotPath: SlotPath? = null,
     val swallowNextOpenParen: Boolean = false,
     val hardwareParenExitPath: SlotPath? = null,
+    val lastUndoGroup: UndoGroupKind = UndoGroupKind.NONE,
+    val lastUndoPath: SlotPath? = null,
+    val lastUndoIndex: Int = -1,
 ) {
     val cursor: Cursor get() = TreeOps.clampCursor(root, selection.focus)
     val hasSelection: Boolean get() = !TreeOps.normalizeSelection(root, selection).isEmpty

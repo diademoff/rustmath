@@ -8,6 +8,7 @@ import org.rustmath.editor.model.RowNode
 import org.rustmath.editor.model.Selection
 import org.rustmath.editor.model.TokenKind
 import org.rustmath.editor.model.TreeOps
+import org.rustmath.editor.model.UndoGroupKind
 import org.rustmath.editor.model.constToken
 import org.rustmath.editor.model.lparenToken
 import org.rustmath.editor.model.varToken
@@ -20,7 +21,11 @@ import org.rustmath.editor.model.varToken
  */
 internal object HardwareInputOps {
     fun handleChar(state: EditorState, ch: Char): EditorState = when {
-        ch.isDigit() -> InsertOps.insertToken(state, MathNode.Token(TokenKind.DIGIT, ch.toString()))
+        ch.isDigit() -> InsertOps.insertToken(
+            state,
+            MathNode.Token(TokenKind.DIGIT, ch.toString()),
+            undoGroup = UndoGroupKind.DIGIT_RUN,
+        )
         ch == '.' -> InsertOps.insertDecimal(state)
         ch == ',' -> SmartInputOps.insertComma(state)
         ch == '+' -> SmartInputOps.insertOperator(state, "+")
@@ -135,7 +140,7 @@ internal object HardwareInputOps {
         if (ch == 'h' && !state.hasSelection) {
             tryUpgradeEmptyTrigToHyperbolic(state)?.let { return it }
         }
-        val inserted = InsertOps.insertToken(state, varToken(ch.toString()))
+        val inserted = InsertOps.insertToken(state, varToken(ch.toString()), undoGroup = UndoGroupKind.LETTER_RUN)
         if (ch !in 'a'..'z') return inserted
         // Pass original `state` so auto-name conversion stays a single atomic undo step.
         return tryAutoConvertTrailingName(originalState = state, afterCharState = inserted) ?: inserted

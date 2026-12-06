@@ -13,15 +13,25 @@ import org.rustmath.editor.model.Selection
 import org.rustmath.editor.model.SlotPath
 import org.rustmath.editor.model.TokenKind
 import org.rustmath.editor.model.TreeOps
+import org.rustmath.editor.model.UndoGroupKind
 import org.rustmath.editor.model.digitToken
 import org.rustmath.editor.model.opToken
 import org.rustmath.editor.model.rparenToken
 
 object MathEditorEngine {
     fun reduce(state: EditorState, command: EditorCommand): EditorState = when (command) {
-        is EditorCommand.InsertDigit -> InsertOps.insertToken(state, MathNode.Token(TokenKind.DIGIT, command.digit.toString()))
+        is EditorCommand.InsertDigit -> InsertOps.insertToken(
+            state,
+            MathNode.Token(TokenKind.DIGIT, command.digit.toString()),
+            undoGroup = UndoGroupKind.DIGIT_RUN,
+        )
+
         is EditorCommand.InsertDecimal -> InsertOps.insertDecimal(state)
-        is EditorCommand.InsertVariable -> InsertOps.insertToken(state, MathNode.Token(TokenKind.VARIABLE, command.name))
+        is EditorCommand.InsertVariable -> InsertOps.insertToken(
+            state,
+            MathNode.Token(TokenKind.VARIABLE, command.name),
+            undoGroup = UndoGroupKind.LETTER_RUN,
+        )
         is EditorCommand.InsertConstant -> InsertOps.insertToken(state, MathNode.Token(TokenKind.CONSTANT, command.symbol))
         is EditorCommand.InsertOperator -> SmartInputOps.insertOperator(state, normalizeOp(command.symbol))
         is EditorCommand.InsertRelation -> SmartInputOps.insertRelation(state, normalizeRel(command.symbol))
@@ -102,8 +112,14 @@ object MathEditorEngine {
         is EditorCommand.ShrinkSelection -> applySelectionWithBlurNorm(state, SelectionOps.shrinkSelection(state.root, state.selection))
         is EditorCommand.SelectSlot -> applySelectionWithBlurNorm(state, SelectionOps.selectCurrentSlot(state.root, state.selection))
         is EditorCommand.SelectAll -> applySelectionWithBlurNorm(state, Selection.range(SlotPath(), 0, state.root.size))
+        is EditorCommand.SetBalancedSelection -> applySelectionWithBlurNorm(
+            state,
+            SelectionOps.balancedSelection(state.root, command.anchor, command.focus),
+        )
+
         is EditorCommand.ClearSelection -> applySelectionWithBlurNorm(state, Selection.collapsed(state.cursor))
 
+        is EditorCommand.MoveRange -> MoveRangeOps.moveRange(state, command.from, command.to)
         is EditorCommand.Cut -> cutSelection(state)
         is EditorCommand.Copy -> copySelection(state)
         is EditorCommand.Paste -> pasteClipboard(state)
@@ -132,6 +148,7 @@ object MathEditorEngine {
         linearSlotPath: SlotPath? = state.linearSlotPath,
         swallowNextOpenParen: Boolean = false,
         hardwareParenExitPath: SlotPath? = state.hardwareParenExitPath,
+        undoGroup: UndoGroupKind = UndoGroupKind.NONE,
     ): EditorState {
         val normalizedRoot = OptionalSlotNormalizer.normalizeOnBlur(newRoot, newSelection)
         val clampedSel = clampSelection(normalizedRoot, newSelection)
@@ -143,20 +160,35 @@ object MathEditorEngine {
         ) {
             return state
         }
-        val nextUndo = if (normalizedRoot != state.root) {
-            (state.undoStack + state.snapshot()).takeLast(EditorState.MAX_UNDO_DEPTH)
-        } else {
-            state.undoStack
+        val rootChanged = normalizedRoot != state.root
+        val canCoalesce = rootChanged &&
+            undoGroup != UndoGroupKind.NONE &&
+            state.undoStack.isNotEmpty() &&
+            !state.hasSelection &&
+            clampedSel.isCollapsed &&
+            state.lastUndoGroup == undoGroup &&
+            state.lastUndoPath == clampedSel.focus.path &&
+            state.lastUndoIndex == clampedSel.focus.index - 1
+        val nextUndo = when {
+            !rootChanged -> state.undoStack
+            canCoalesce -> state.undoStack
+            else -> (state.undoStack + state.snapshot()).takeLast(EditorState.MAX_UNDO_DEPTH)
         }
+        val nextGroup = if (rootChanged && clampedSel.isCollapsed) undoGroup else UndoGroupKind.NONE
+        val nextGroupPath = if (nextGroup != UndoGroupKind.NONE) clampedSel.focus.path else null
+        val nextGroupIdx = if (nextGroup != UndoGroupKind.NONE) clampedSel.focus.index else -1
         return state.copy(
             root = normalizedRoot,
             selection = clampedSel,
             undoStack = nextUndo,
-            redoStack = if (normalizedRoot != state.root) emptyList() else state.redoStack,
+            redoStack = if (rootChanged) emptyList() else state.redoStack,
             clipboard = clipboard,
             linearSlotPath = nextLinear,
             swallowNextOpenParen = swallowNextOpenParen,
             hardwareParenExitPath = nextHwExit,
+            lastUndoGroup = nextGroup,
+            lastUndoPath = nextGroupPath,
+            lastUndoIndex = nextGroupIdx,
         )
     }
 
@@ -175,6 +207,9 @@ object MathEditorEngine {
             linearSlotPath = preserveSlotIfInside(normalizedRoot, state.linearSlotPath, clamped, isLinearSlot = true),
             swallowNextOpenParen = swallowNextOpenParen,
             hardwareParenExitPath = preserveSlotIfInside(normalizedRoot, hardwareParenExitPath, clamped, isLinearSlot = false),
+            lastUndoGroup = UndoGroupKind.NONE,
+            lastUndoPath = null,
+            lastUndoIndex = -1,
         )
     }
 
@@ -271,6 +306,9 @@ object MathEditorEngine {
             linearSlotPath = null,
             swallowNextOpenParen = false,
             hardwareParenExitPath = null,
+            lastUndoGroup = UndoGroupKind.NONE,
+            lastUndoPath = null,
+            lastUndoIndex = -1,
         )
     }
 
@@ -286,6 +324,9 @@ object MathEditorEngine {
             linearSlotPath = null,
             swallowNextOpenParen = false,
             hardwareParenExitPath = null,
+            lastUndoGroup = UndoGroupKind.NONE,
+            lastUndoPath = null,
+            lastUndoIndex = -1,
         )
     }
 

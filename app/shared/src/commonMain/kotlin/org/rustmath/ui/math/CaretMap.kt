@@ -9,6 +9,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
 import org.rustmath.editor.analysis.RowAnalyzer
 import org.rustmath.editor.model.Cursor
+import org.rustmath.editor.model.NormalizedRange
 import org.rustmath.editor.model.RowNode
 import org.rustmath.editor.model.SlotPath
 import org.rustmath.editor.model.TreeOps
@@ -108,6 +109,28 @@ class CaretMap {
     }
 
     fun caretRectFor(cursor: Cursor): Rect? = anchorFor(cursor)?.toRect()
+
+    /**
+     * Returns the canvas-local bounding rectangle spanning an active non-empty [range],
+     * used to position selection handles, hit-test drag-and-drop starts, and anchor the floating bar.
+     */
+    fun selectionBoundsFor(range: NormalizedRange): Rect? {
+        if (range.isEmpty) return null
+        @Suppress("UNUSED_EXPRESSION")
+        version
+        val list = anchorsByPath[range.path] ?: return null
+        val startA = list.firstOrNull { it.index == range.start }
+            ?: list.lastOrNull { it.index <= range.start }
+            ?: return null
+        val endA = list.firstOrNull { it.index == range.end }
+            ?: list.firstOrNull { it.index >= range.end }
+            ?: return null
+        val left = minOf(startA.x, endA.x)
+        val right = maxOf(startA.x, endA.x)
+        val top = minOf(startA.yTop, endA.yTop)
+        val bottom = maxOf(startA.yBottom, endA.yBottom)
+        return Rect(left, top, right, bottom)
+    }
 
     fun slotBoundsFor(path: SlotPath): SlotBounds? {
         @Suppress("UNUSED_EXPRESSION")

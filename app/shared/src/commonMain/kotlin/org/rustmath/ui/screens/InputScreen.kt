@@ -203,12 +203,16 @@ private fun InputFormulaRow(
         selection = editorState.selection,
         highlightEmptySlots = controller.validation is InputValidation.Incomplete,
         locale = controller.locale,
+        capabilities = controller.capabilities,
+        strings = strings,
         editorContentDescription = strings.formulaEditorLabel,
         addRowLabel = strings.addRowLabel,
         addColumnLabel = strings.addColumnLabel,
         onTapSlot = { path, idx -> controller.dispatch(EditorCommand.TapSlot(path, idx)) },
         onDoubleTapSlot = { _, _ -> controller.dispatch(EditorCommand.ExpandSelection) },
         onLongPressNode = { _, _ -> controller.dispatch(EditorCommand.ExpandSelection) },
+        onBalancedSelect = { a, f -> controller.dispatch(EditorCommand.SetBalancedSelection(a, f)) },
+        onMoveRange = { from, to -> controller.dispatch(EditorCommand.MoveRange(from, to)) },
         onStructureAction = { cmd -> controller.dispatch(cmd) },
         modifier = Modifier
             .fillMaxWidth()

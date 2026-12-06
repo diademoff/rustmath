@@ -104,6 +104,31 @@ object SelectionOps {
     }
 
     /**
+     * Resolves an arbitrary pointer/handle drag from [anchor] to [focus] into a selection
+     * snapped strictly to balanced parentheses and prefix-head group boundaries
+     * (`TreeOps.normalizeSelection` lifts cross-slot endpoints to their Lowest Common Ancestor).
+     */
+    fun balancedSelection(root: RowNode, anchor: Cursor, focus: Cursor): Selection {
+        val clampedAnchor = TreeOps.clampCursor(root, anchor)
+        val clampedFocus = TreeOps.clampCursor(root, focus)
+        if (clampedAnchor == clampedFocus) return Selection.collapsed(clampedFocus)
+        val raw = TreeOps.normalizeSelection(root, Selection(clampedAnchor, clampedFocus))
+        if (raw.isEmpty) return Selection.collapsed(clampedFocus)
+        val row = TreeOps.rowAt(root, raw.path) ?: return Selection.collapsed(clampedFocus)
+        val (balStart, balEnd) = balanceParenRange(row, raw.start, raw.end)
+        val common = raw.path.depth
+        val idxA = if (common < clampedAnchor.path.depth) clampedAnchor.path.steps[common].nodeIndex else clampedAnchor.index
+        val idxB = if (common < clampedFocus.path.depth) clampedFocus.path.steps[common].nodeIndex else clampedFocus.index
+        val reversed = idxB < idxA ||
+            (idxB == idxA && clampedFocus.path.depth == common && clampedAnchor.path.depth > common)
+        return if (reversed) {
+            Selection(anchor = Cursor(raw.path, balEnd), focus = Cursor(raw.path, balStart))
+        } else {
+            Selection.range(raw.path, balStart, balEnd)
+        }
+    }
+
+    /**
      * Computes the balanced atomic span around [index], including matched `(...)` pairs,
      * prefix head calls (`sin(x)`, `log₂(x)`), and attached postfix modifiers (`Sup`, `Sub`, `!`, `′`, `°`).
      */

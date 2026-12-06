@@ -9,6 +9,7 @@ import org.rustmath.editor.model.Selection
 import org.rustmath.editor.model.SlotPath
 import org.rustmath.editor.model.TokenKind
 import org.rustmath.editor.model.TreeOps
+import org.rustmath.editor.model.UndoGroupKind
 import org.rustmath.editor.model.digitToken
 import org.rustmath.editor.model.isRParen
 import org.rustmath.editor.model.lparenToken
@@ -21,7 +22,11 @@ import org.rustmath.editor.model.rparenToken
  * fluid parentheses (with ancestor `)` climb-up), and selection wrapping.
  */
 internal object InsertOps {
-    fun insertToken(state: EditorState, token: MathNode.Token): EditorState {
+    fun insertToken(
+        state: EditorState,
+        token: MathNode.Token,
+        undoGroup: UndoGroupKind = UndoGroupKind.NONE,
+    ): EditorState {
         val range = TreeOps.normalizeSelection(state.root, state.selection)
         val newRoot = TreeOps.replaceRow(state.root, range.path) { row ->
             val list = row.children.toMutableList()
@@ -29,7 +34,12 @@ internal object InsertOps {
             list.add(range.start, token)
             RowNode(list.toList())
         }
-        return MathEditorEngine.mutate(state, newRoot, Selection.collapsed(range.path, range.start + 1))
+        return MathEditorEngine.mutate(
+            state,
+            newRoot,
+            Selection.collapsed(range.path, range.start + 1),
+            undoGroup = if (range.isEmpty) undoGroup else UndoGroupKind.NONE,
+        )
     }
 
     fun insertDecimal(state: EditorState): EditorState {

@@ -70,6 +70,9 @@ data class UiStrings(
     val fillSlotShortHint: String,
     val addRowLabel: String,
     val addColumnLabel: String,
+    val deleteLabel: String,
+    val rootDegreeVerb: String,
+    val integralLimitsVerb: String,
 )
 
 fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
@@ -149,6 +152,9 @@ fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
         fillSlotShortHint = "Заполните □",
         addRowLabel = "Добавить строку",
         addColumnLabel = "Добавить столбец",
+        deleteLabel = "Удалить",
+        rootDegreeVerb = "Степень корня",
+        integralLimitsVerb = "Пределы",
     )
 
     LocaleDto.EN -> UiStrings(
@@ -227,5 +233,8 @@ fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
         fillSlotShortHint = "Fill □",
         addRowLabel = "Add row",
         addColumnLabel = "Add column",
+        deleteLabel = "Delete",
+        rootDegreeVerb = "Root degree",
+        integralLimitsVerb = "Limits",
     )
 }

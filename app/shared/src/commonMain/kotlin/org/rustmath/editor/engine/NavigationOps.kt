@@ -177,7 +177,7 @@ object NavigationOps {
         }
     }
 
-    private fun skipForbiddenRight(row: RowNode, path: SlotPath, startIdx: Int): Cursor {
+    internal fun skipForbiddenRight(row: RowNode, path: SlotPath, startIdx: Int): Cursor {
         val forbidden = RowAnalyzer.analyze(row).forbiddenCaretIndices
         var idx = startIdx
         while (idx in forbidden && idx < row.size) {
