@@ -45,9 +45,15 @@ data class SolveRequest(
     val method: String? = null,
     val locale: LocaleDto = LocaleDto.EN,
     @SerialName("area_mode")
-    val areaMode: Boolean? = null,
+    val areaMode: Boolean = false,
     @SerialName("deriv_order")
     val derivOrder: Int? = null,
+    @SerialName("allow_complex")
+    val allowComplex: Boolean = false,
+    @SerialName("analysis_mode")
+    val analysisMode: String? = null,
+    @SerialName("preview_only")
+    val previewOnly: Boolean = false,
 )
 
 @Serializable
@@ -60,6 +66,14 @@ data class TheoryCardDto(
     val exampleBefore: String = "",
     @SerialName("example_after")
     val exampleAfter: String = "",
+    @SerialName("formula_spans")
+    val formulaSpans: List<TextSpanDto> = emptyList(),
+    @SerialName("example_before_display")
+    val exampleBeforeDisplay: DisplayNodeDto? = null,
+    @SerialName("example_after_display")
+    val exampleAfterDisplay: DisplayNodeDto? = null,
+    @SerialName("example_after_spans")
+    val exampleAfterSpans: List<TextSpanDto> = emptyList(),
 )
 
 @Serializable
@@ -75,6 +89,23 @@ data class StepCardDto(
     val verified: Boolean = false,
     val confidence: String = "none",
     val why: TheoryCardDto? = null,
+    val kind: String = "transform",
+    @SerialName("title_spans")
+    val titleSpans: List<TextSpanDto> = emptyList(),
+    @SerialName("summary_spans")
+    val summarySpans: List<TextSpanDto> = emptyList(),
+    @SerialName("before_display")
+    val beforeDisplay: DisplayNodeDto? = null,
+    @SerialName("after_display")
+    val afterDisplay: DisplayNodeDto? = null,
+    @SerialName("editor_protocol")
+    val editorProtocol: String? = null,
+    val detail: StepDetailDto? = null,
+    val substeps: List<StepCardDto> = emptyList(),
+    @SerialName("why_id")
+    val whyId: String? = null,
+    @SerialName("confidence_label")
+    val confidenceLabel: String = "",
 )
 
 @Serializable
@@ -87,6 +118,20 @@ data class AlternativeDto(
     val answer: String = "",
     @SerialName("alternative_forms")
     val alternativeForms: List<String> = emptyList(),
+    @SerialName("answer_spans")
+    val answerSpans: List<TextSpanDto> = emptyList(),
+    val domain: String = "",
+    val verified: Boolean = false,
+    val confidence: String = "",
+    @SerialName("confidence_label")
+    val confidenceLabel: String = "",
+    @SerialName("verified_step_count")
+    val verifiedStepCount: Int = 0,
+    @SerialName("substep_count")
+    val substepCount: Int = 0,
+    val branches: List<ConditionalBranchDto> = emptyList(),
+    @SerialName("structured_sections")
+    val structuredSections: List<PropertySectionDto> = emptyList(),
 )
 
 @Serializable
@@ -96,6 +141,8 @@ data class VerifySummaryDto(
     val stepCount: Int = 0,
     @SerialName("overall_confidence")
     val overallConfidence: String = "none",
+    @SerialName("confidence_label")
+    val confidenceLabel: String = "",
 )
 
 @Serializable
@@ -121,6 +168,27 @@ data class SolveResponse(
     val alternatives: List<AlternativeDto> = emptyList(),
     val verify: VerifySummaryDto = VerifySummaryDto(),
     val error: SolveErrorDto? = null,
+    @SerialName("answer_spans")
+    val answerSpans: List<TextSpanDto> = emptyList(),
+    val verified: Boolean = false,
+    val confidence: String = "",
+    @SerialName("confidence_label")
+    val confidenceLabel: String = "",
+    @SerialName("verified_step_count")
+    val verifiedStepCount: Int = 0,
+    @SerialName("substep_count")
+    val substepCount: Int = 0,
+    val branches: List<ConditionalBranchDto> = emptyList(),
+    @SerialName("structured_sections")
+    val structuredSections: List<PropertySectionDto> = emptyList(),
+    @SerialName("is_preview")
+    val isPreview: Boolean = false,
+    @SerialName("alternative_eligible_count")
+    val alternativeEligibleCount: Int = 0,
+    @SerialName("available_actions")
+    val availableActions: List<ActionHintDto> = emptyList(),
+    @SerialName("theory_cards")
+    val theoryCards: Map<String, TheoryCardDto> = emptyMap(),
 )
 
 @Serializable

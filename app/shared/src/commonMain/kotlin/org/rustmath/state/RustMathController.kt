@@ -72,6 +72,8 @@ class RustMathController(
         private set
     var useDynamicColor by mutableStateOf(false)
         private set
+    var expandAllSubstepsByDefault by mutableStateOf(false)
+        private set
 
     var selectedTargetVar by mutableStateOf<String?>(null)
         private set
@@ -167,6 +169,11 @@ class RustMathController(
 
     fun updateUseDynamicColor(enabled: Boolean) {
         useDynamicColor = enabled
+        schedulePersist()
+    }
+
+    fun updateExpandAllSubstepsByDefault(enabled: Boolean) {
+        expandAllSubstepsByDefault = enabled
         schedulePersist()
     }
 
@@ -357,6 +364,7 @@ class RustMathController(
                 locale = locale,
                 themeMode = themeMode,
                 useDynamicColor = useDynamicColor,
+                expandAllSubstepsByDefault = expandAllSubstepsByDefault,
                 history = history,
             )
             runCatching { storage.writeText(STORAGE_KEY, AppStateCodec.encode(payload)) }
@@ -376,6 +384,7 @@ class RustMathController(
         locale = restored.locale
         themeMode = restored.themeMode
         useDynamicColor = restored.useDynamicColor
+        expandAllSubstepsByDefault = restored.expandAllSubstepsByDefault
         history = restored.history
         editorState = EditorState.fromSnapshot(restored.snapshot)
         if (!editorState.isEmpty) {

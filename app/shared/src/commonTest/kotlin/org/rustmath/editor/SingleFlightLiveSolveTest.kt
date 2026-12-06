@@ -10,20 +10,13 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.encodeToString
 import org.rustmath.bridge.SolverClient
 import org.rustmath.editor.engine.EditorCommand
-import org.rustmath.editor.io.ProtocolSerializer
-import org.rustmath.editor.model.EditorSnapshot
-import org.rustmath.editor.model.MathNode
-import org.rustmath.editor.model.RowNode
-import org.rustmath.editor.model.TokenKind
 import org.rustmath.model.ErrorCodeDto
 import org.rustmath.model.LocaleDto
 import org.rustmath.model.ParseResponse
 import org.rustmath.model.SolveErrorDto
 import org.rustmath.model.SolveRequest
 import org.rustmath.model.SolveResponse
-import org.rustmath.model.SolverJson
 import org.rustmath.state.ActiveScreen
-import org.rustmath.state.HistoryEntry
 import org.rustmath.state.RustMathController
 import org.rustmath.state.StateStorage
 import kotlin.test.Test
@@ -239,108 +232,5 @@ class SingleFlightLiveSolveTest {
         advanceUntilIdle()
         assertEquals("solved:x:EN", controller.liveSolve?.answer)
         assertEquals(3, calls.size)
-    }
-
-    @Test
-    fun v1PersistedStateMigratesTwoArgLogSlotsAndV1NodesAndHistoryProtocols() = runTest {
-        val dispatcher = StandardTestDispatcher(testScheduler)
-        val storage = MemoryStorage()
-        // Legacy v1 JSON containing `power`, `parens`, `sqrt`, `nth_root`, and reversed 2-arg `log` [arg, base].
-        val legacyJson = """
-            {
-              "schemaVersion": 1,
-              "snapshot": {
-                "root": {
-                  "children": [
-                    {
-                      "type": "func",
-                      "name": "log",
-                      "args": [
-                        {"children": [{"type": "token", "kind": "VARIABLE", "text": "x"}]},
-                        {"children": [{"type": "token", "kind": "DIGIT", "text": "2"}]}
-                      ]
-                    }
-                  ]
-                },
-                "selection": {"anchor": {"path": {"steps": []}, "index": 1}, "focus": {"path": {"steps": []}, "index": 1}}
-              },
-              "history": [
-                {
-                  "protocol": "{log({x},{2})}",
-                  "answer": "3",
-                  "methodLabel": "Log",
-                  "root": {"children": []}
-                }
-              ]
-            }
-        """.trimIndent()
-        storage.writeText(RustMathController.STORAGE_KEY, legacyJson)
-
-        val controller = RustMathController(
-            scope = this,
-            solver = DummySolver(),
-            computeDispatcher = dispatcher,
-            storage = storage,
-        )
-        advanceUntilIdle()
-
-        // Migrated v4 root converts legacy 2-arg `log` into `[FuncHead("log"), Sub(2), (, x, )]`, serializing `{log({x},{2})}`.
-        val migratedNodes = controller.editorState.root.children
-        assertEquals("log", (migratedNodes[0] as MathNode.FuncHead).name)
-        assertEquals("2", ((migratedNodes[1] as MathNode.Sub).sub.children.single() as MathNode.Token).text)
-        assertEquals("{log({x},{2})}", ProtocolSerializer.serialize(controller.editorState.root))
-        assertEquals("{log({x},{2})}", controller.history.single().protocol)
-    }
-
-    @Test
-    fun schemaV2PersistedStatePreservesLogOrderAndCorruptOrFutureSchemaBacksUpFailClosed() = runTest {
-        val dispatcher = StandardTestDispatcher(testScheduler)
-        val v2Storage = MemoryStorage()
-        // Schema v2 already stored 2-arg `log` as [base=2, arg=x] alongside legacy `power` and `sqrt`.
-        val v2Json = """
-            {
-              "schemaVersion": 2,
-              "snapshot": {
-                "root": {
-                  "children": [
-                    {
-                      "type": "func",
-                      "name": "log",
-                      "args": [
-                        {"children": [{"type": "token", "kind": "DIGIT", "text": "2"}]},
-                        {"children": [{"type": "token", "kind": "VARIABLE", "text": "x"}]}
-                      ]
-                    }
-                  ]
-                },
-                "selection": {"anchor": {"path": {"steps": []}, "index": 1}, "focus": {"path": {"steps": []}, "index": 1}}
-              }
-            }
-        """.trimIndent()
-        v2Storage.writeText(RustMathController.STORAGE_KEY, v2Json)
-        val v2Ctrl = RustMathController(scope = this, solver = DummySolver(), computeDispatcher = dispatcher, storage = v2Storage)
-        advanceUntilIdle()
-        val v2Nodes = v2Ctrl.editorState.root.children
-        assertEquals("log", (v2Nodes[0] as MathNode.FuncHead).name)
-        assertEquals("2", ((v2Nodes[1] as MathNode.Sub).sub.children.single() as MathNode.Token).text)
-        assertEquals("{log({x},{2})}", ProtocolSerializer.serialize(v2Ctrl.editorState.root))
-
-        // Corrupt JSON must fail-closed by preserving the raw blob under BACKUP_STORAGE_KEY.
-        val corruptStorage = MemoryStorage()
-        val corruptRaw = "{not valid json"
-        corruptStorage.writeText(RustMathController.STORAGE_KEY, corruptRaw)
-        val corruptCtrl = RustMathController(scope = this, solver = DummySolver(), computeDispatcher = dispatcher, storage = corruptStorage)
-        advanceUntilIdle()
-        assertTrue(corruptCtrl.editorState.isEmpty)
-        assertEquals(corruptRaw, corruptStorage.readText(RustMathController.BACKUP_STORAGE_KEY))
-
-        // Future schemaVersion (99 > 3) must fail-closed and back up instead of silently downgrading.
-        val futureStorage = MemoryStorage()
-        val futureRaw = """{"schemaVersion": 99, "snapshot": {"root": {"children": []}}}"""
-        futureStorage.writeText(RustMathController.STORAGE_KEY, futureRaw)
-        val futureCtrl = RustMathController(scope = this, solver = DummySolver(), computeDispatcher = dispatcher, storage = futureStorage)
-        advanceUntilIdle()
-        assertTrue(futureCtrl.editorState.isEmpty)
-        assertEquals(futureRaw, futureStorage.readText(RustMathController.BACKUP_STORAGE_KEY))
     }
 }

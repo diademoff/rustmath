@@ -9,6 +9,10 @@ plugins {
 }
 
 kotlin {
+    sourceSets.all {
+        languageSettings.optIn("kotlinx.serialization.ExperimentalSerializationApi")
+    }
+
     androidTarget {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
@@ -68,6 +72,38 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+}
+
+val kotlinModules = listOf("commonMain", "commonTest", "androidMain", "desktopMain", "desktopTest")
+
+tasks.register("checkKotlinModularity") {
+    group = "verification"
+    description = "Fails when a Kotlin source file exceeds the 500-line hard cap."
+    val sourceRoot = layout.projectDirectory.dir("src")
+    doLast {
+        val soft: MutableList<String> = mutableListOf()
+        val hard: MutableList<String> = mutableListOf()
+        kotlinModules.forEach { module ->
+            sourceRoot.dir("$module/kotlin").asFile.walkTopDown()
+                .filter { it.isFile && it.extension == "kt" }
+                .forEach { file ->
+                    val lines = file.readLines().size
+                    val path = file.relativeTo(sourceRoot.asFile).invariantSeparatorsPath
+                    when {
+                        lines > 500 -> hard += "$path ($lines lines)"
+                        lines > 350 -> soft += "$path ($lines lines)"
+                    }
+                }
+        }
+        soft.forEach { logger.lifecycle("checkKotlinModularity: note: $it exceeds 350 lines") }
+        if (hard.isNotEmpty()) {
+            throw GradleException("Kotlin files exceed 500 lines:\n" + hard.joinToString("\n") { " - $it" })
+        }
+    }
+}
+
+tasks.named("check") {
+    dependsOn("checkKotlinModularity")
 }
 
 tasks.withType<Test>().configureEach {

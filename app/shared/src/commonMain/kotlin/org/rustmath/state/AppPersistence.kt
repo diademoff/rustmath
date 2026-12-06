@@ -41,6 +41,7 @@ internal data class PersistedAppState(
     val locale: LocaleDto = LocaleDto.RU,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val useDynamicColor: Boolean = false,
+    val expandAllSubstepsByDefault: Boolean = false,
     val history: List<HistoryEntry> = emptyList(),
 )
 
@@ -97,7 +98,7 @@ object BuiltinExamples {
     )
 }
 
-internal const val CURRENT_SCHEMA_VERSION = 4
+internal const val CURRENT_SCHEMA_VERSION = 5
 
 internal sealed interface AppStateDecodeResult {
     data class Ok(val state: PersistedAppState) : AppStateDecodeResult
@@ -115,13 +116,13 @@ internal object AppStateCodec {
         if (schemaVersion > CURRENT_SCHEMA_VERSION) {
             return AppStateDecodeResult.NewerVersion(schemaVersion)
         }
-        if (schemaVersion == CURRENT_SCHEMA_VERSION) {
+        if (schemaVersion in 4..CURRENT_SCHEMA_VERSION) {
             val decoded = runCatching { SolverJson.codec.decodeFromString<PersistedAppState>(raw) }.getOrNull()
                 ?: return AppStateDecodeResult.Corrupt
-            return AppStateDecodeResult.Ok(decoded)
+            return AppStateDecodeResult.Ok(decoded.copy(schemaVersion = CURRENT_SCHEMA_VERSION))
         }
         val restoredLocale = json["locale"]?.jsonPrimitive?.content
-            ?.let { runCatching { LocaleDto.valueOf(it) }.getOrNull() }
+            ?.let { rawLocale -> LocaleDto.entries.firstOrNull { it.name.equals(rawLocale, ignoreCase = true) } }
             ?: LocaleDto.RU
         val restoredTheme = json["themeMode"]?.jsonPrimitive?.content
             ?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() }

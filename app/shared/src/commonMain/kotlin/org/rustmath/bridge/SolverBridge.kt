@@ -1,3 +1,5 @@
+@file:Suppress("EXPECT_ACTUAL_CLASSIFIERS_ARE_IN_BETA_WARNING")
+
 package org.rustmath.bridge
 
 import org.rustmath.model.ErrorCodeDto
@@ -5,7 +7,7 @@ import org.rustmath.model.ParseResponse
 import org.rustmath.model.SolveErrorDto
 import org.rustmath.model.SolveRequest
 import org.rustmath.model.SolveResponse
-import org.rustmath.model.SolverJson
+import org.rustmath.model.FfiJson
 
 expect object SolverBridge {
     fun solveJson(requestJson: String): String
@@ -32,7 +34,7 @@ object NativeSolverClient : SolverClient {
                     ),
                 )
             }
-        return runCatching { SolverJson.codec.decodeFromString<ParseResponse>(raw) }
+        return runCatching { FfiJson.codec.decodeFromString<ParseResponse>(raw) }
             .getOrElse { err ->
                 ParseResponse(
                     ok = false,
@@ -46,7 +48,7 @@ object NativeSolverClient : SolverClient {
     }
 
     override fun solve(request: SolveRequest): SolveResponse {
-        val encoded = SolverJson.codec.encodeToString(SolveRequest.serializer(), request)
+        val encoded = FfiJson.codec.encodeToString(SolveRequest.serializer(), request)
         val raw = runCatching { SolverBridge.solveJson(encoded) }
             .getOrElse { err ->
                 return SolveResponse(
@@ -59,7 +61,7 @@ object NativeSolverClient : SolverClient {
                     ),
                 )
             }
-        return runCatching { SolverJson.codec.decodeFromString<SolveResponse>(raw) }
+        return runCatching { FfiJson.codec.decodeFromString<SolveResponse>(raw) }
             .getOrElse { err ->
                 SolveResponse(
                     ok = false,
