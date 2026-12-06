@@ -97,7 +97,7 @@ object BuiltinExamples {
     )
 }
 
-internal const val CURRENT_SCHEMA_VERSION = 3
+internal const val CURRENT_SCHEMA_VERSION = 4
 
 internal sealed interface AppStateDecodeResult {
     data class Ok(val state: PersistedAppState) : AppStateDecodeResult

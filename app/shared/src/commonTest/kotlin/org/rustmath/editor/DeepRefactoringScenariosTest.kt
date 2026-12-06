@@ -126,8 +126,9 @@ class DeepRefactoringScenariosTest {
         s.runScript("ln x sq + 3 x + 2 -> = 1")
         assertEquals("{ln({x^2+3x+2})=1}", s.toProtocol())
 
-        // Step inside `ln(...)`, select full argument, cut it, backspace to remove empty `ln`, insert `log` (base first, then arg)
-        s.runScript("<- <- <- select_slot cut bs log 2 -> paste")
+        // Prefix head refactor in 4 actions: place caret after `(`, strip `ln`, attach `log_□` before `(`, type `2`.
+        s.dispatch(EditorCommand.TapSlot(org.rustmath.editor.model.SlotPath(), 2))
+        s.runScript("bs log 2")
         assertEquals("{log({x^2+3x+2},{2})=1}", s.toProtocol())
     }
 

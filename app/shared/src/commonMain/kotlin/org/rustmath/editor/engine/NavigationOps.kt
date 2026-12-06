@@ -21,7 +21,7 @@ object NavigationOps {
                 val lastSlot = prevNode.slotAt(lastSlotIdx)
                 return Cursor(cursor.path.child(cursor.index - 1, lastSlotIdx), lastSlot.size)
             }
-            return Cursor(cursor.path, cursor.index - 1)
+            return skipForbiddenLeft(row, cursor.path, cursor.index - 1)
         }
 
         val step = cursor.path.lastStep() ?: return cursor
@@ -36,7 +36,7 @@ object NavigationOps {
             val prevSlot = parentNode.slotAt(prevSlotIdx)
             return Cursor(parentPath.child(step.nodeIndex, prevSlotIdx), prevSlot.size)
         }
-        return Cursor(parentPath, step.nodeIndex)
+        return skipForbiddenLeft(parentRow, parentPath, step.nodeIndex)
     }
 
     fun moveRight(root: RowNode, rawCursor: Cursor): Cursor {
@@ -49,7 +49,7 @@ object NavigationOps {
             if (active.isNotEmpty()) {
                 return Cursor(cursor.path.child(cursor.index, active.first()), 0)
             }
-            return Cursor(cursor.path, cursor.index + 1)
+            return skipForbiddenRight(row, cursor.path, cursor.index + 1)
         }
 
         val step = cursor.path.lastStep() ?: return cursor
@@ -63,16 +63,26 @@ object NavigationOps {
             val nextSlotIdx = active[pos + 1]
             return Cursor(parentPath.child(step.nodeIndex, nextSlotIdx), 0)
         }
-        return Cursor(parentPath, step.nodeIndex + 1)
+        return skipForbiddenRight(parentRow, parentPath, step.nodeIndex + 1)
     }
 
     /**
-     * True 2D upward spatial navigation:
-     * - Adjacent `Sup` -> enters superscript slot directly.
-     * - Inside `Sub` -> exits upward back to base row.
-     * - Fraction denominator -> numerator (descending into bottom floor of nested fraction).
-     * - Root radicand -> active degree; Integral lower -> upper; Binom n -> k.
-     * - System row[i] -> row[i - 1]; Matrix (r, c) -> (r - 1, c).
+     * Returns true when [cursor] stands directly at the ghost `)` boundary of a non-empty
+     * unclosed `(` group, so pressing `→` should solidify the ghost `)` and exit the group.
+     */
+    fun shouldMaterializeGhostCloseOnRight(root: RowNode, rawCursor: Cursor): Boolean {
+        val cursor = TreeOps.clampCursor(root, rawCursor)
+        val row = TreeOps.rowAt(root, cursor.path) ?: return false
+        val analysis = RowAnalyzer.analyze(row)
+        val seg = analysis.segmentForCursor(cursor.index) ?: return false
+        if (cursor.index != seg.end) return false
+        val innermost = analysis.ghostClosesAt[seg.end]?.firstOrNull() ?: return false
+        return !innermost.isEmptyGroup
+    }
+
+    /**
+     * True 2D upward spatial navigation across fractions, scripts, roots, calculus heads,
+     * combinatorics, systems, and matrices.
      */
     fun moveUp(root: RowNode, rawCursor: Cursor): Cursor {
         val cursor = TreeOps.clampCursor(root, rawCursor)
@@ -89,7 +99,7 @@ object NavigationOps {
             val parentNode = parentRow.children.getOrNull(step.nodeIndex) ?: break
 
             if (parentNode is MathNode.Sub) {
-                return Cursor(parentPath, step.nodeIndex)
+                return skipForbiddenLeft(parentRow, parentPath, step.nodeIndex)
             }
             val targetSlotIdx = upwardSlot(parentNode, step.slotIndex)
             if (targetSlotIdx != null && parentNode.hasSlot(targetSlotIdx)) {
@@ -107,11 +117,8 @@ object NavigationOps {
     }
 
     /**
-     * True 2D downward spatial navigation:
-     * - Adjacent `Sub` -> enters subscript slot directly.
-     * - Inside `Sup` -> exits downward back to base row right before `Sup`.
-     * - Fraction numerator -> denominator; Root degree -> radicand; Integral upper -> lower.
-     * - Binom k -> n; System row[i] -> row[i + 1]; Matrix (r, c) -> (r + 1, c).
+     * True 2D downward spatial navigation across fractions, scripts, roots, calculus heads,
+     * combinatorics, systems, and matrices.
      */
     fun moveDown(root: RowNode, rawCursor: Cursor): Cursor {
         val cursor = TreeOps.clampCursor(root, rawCursor)
@@ -128,7 +135,7 @@ object NavigationOps {
             val parentNode = parentRow.children.getOrNull(step.nodeIndex) ?: break
 
             if (parentNode is MathNode.Sup) {
-                return Cursor(parentPath, step.nodeIndex)
+                return skipForbiddenLeft(parentRow, parentPath, step.nodeIndex)
             }
             val targetSlotIdx = downwardSlot(parentNode, step.slotIndex)
             if (targetSlotIdx != null && parentNode.hasSlot(targetSlotIdx)) {
@@ -146,8 +153,8 @@ object NavigationOps {
     }
 
     /**
-     * Jumps to the next empty placeholder or missing-base position in document order,
-     * or exits the current construct if none remain.
+     * Jumps to the next empty placeholder, missing base, empty group, or missing function argument
+     * in document order, or exits the current construct if none remain.
      */
     fun jumpNextSlot(root: RowNode, rawCursor: Cursor): Cursor {
         val cursor = TreeOps.clampCursor(root, rawCursor)
@@ -166,34 +173,55 @@ object NavigationOps {
         return if (pos >= 0 && pos + 1 < active.size) {
             Cursor(parentPath.child(step.nodeIndex, active[pos + 1]), 0)
         } else {
-            Cursor(parentPath, step.nodeIndex + 1)
+            skipForbiddenRight(parentRow, parentPath, step.nodeIndex + 1)
         }
+    }
+
+    private fun skipForbiddenRight(row: RowNode, path: SlotPath, startIdx: Int): Cursor {
+        val forbidden = RowAnalyzer.analyze(row).forbiddenCaretIndices
+        var idx = startIdx
+        while (idx in forbidden && idx < row.size) {
+            val next = row.children[idx]
+            val active = next.activeSlotIndices()
+            if (active.isNotEmpty()) {
+                return Cursor(path.child(idx, active.first()), 0)
+            }
+            idx++
+        }
+        return Cursor(path, idx)
+    }
+
+    private fun skipForbiddenLeft(row: RowNode, path: SlotPath, startIdx: Int): Cursor {
+        val forbidden = RowAnalyzer.analyze(row).forbiddenCaretIndices
+        var idx = startIdx
+        while (idx in forbidden && idx > 0) {
+            val prev = row.children[idx - 1]
+            val active = prev.activeSlotIndices()
+            if (active.isNotEmpty()) {
+                val lastSlot = active.last()
+                return Cursor(path.child(idx - 1, lastSlot), prev.slotAt(lastSlot).size)
+            }
+            idx--
+        }
+        return Cursor(path, idx)
     }
 
     private fun enterAdjacentSup(row: RowNode, cursor: Cursor): Cursor? {
         val right = row.children.getOrNull(cursor.index)
-        if (right is MathNode.Sup) {
-            return Cursor(cursor.path.child(cursor.index, 0), right.exp.size)
-        }
+        if (right is MathNode.Sup) return Cursor(cursor.path.child(cursor.index, 0), right.exp.size)
         if (cursor.index > 0) {
             val left = row.children[cursor.index - 1]
-            if (left is MathNode.Sup) {
-                return Cursor(cursor.path.child(cursor.index - 1, 0), left.exp.size)
-            }
+            if (left is MathNode.Sup) return Cursor(cursor.path.child(cursor.index - 1, 0), left.exp.size)
         }
         return null
     }
 
     private fun enterAdjacentSub(row: RowNode, cursor: Cursor): Cursor? {
         val right = row.children.getOrNull(cursor.index)
-        if (right is MathNode.Sub) {
-            return Cursor(cursor.path.child(cursor.index, 0), right.sub.size)
-        }
+        if (right is MathNode.Sub) return Cursor(cursor.path.child(cursor.index, 0), right.sub.size)
         if (cursor.index > 0) {
             val left = row.children[cursor.index - 1]
-            if (left is MathNode.Sub) {
-                return Cursor(cursor.path.child(cursor.index - 1, 0), left.sub.size)
-            }
+            if (left is MathNode.Sub) return Cursor(cursor.path.child(cursor.index - 1, 0), left.sub.size)
         }
         return null
     }
@@ -201,6 +229,8 @@ object NavigationOps {
     private fun upwardSlot(node: MathNode, slotIndex: Int): Int? = when (node) {
         is MathNode.Fraction -> if (slotIndex == 1) 0 else null
         is MathNode.Root -> if (slotIndex == 1 && node.degree != null) 0 else null
+        is MathNode.DerivHead -> if (slotIndex == 1 && node.order != null) 0 else null
+        is MathNode.SigmaHead -> if (slotIndex == 0 || slotIndex == 1) 2 else null
         is MathNode.SystemNode -> if (slotIndex > 0) slotIndex - 1 else null
         is MathNode.IntegralNode -> if (node.isDefinite && slotIndex == 0) 1 else null
         is MathNode.Binom -> if (slotIndex == 0) 1 else null
@@ -211,6 +241,8 @@ object NavigationOps {
     private fun downwardSlot(node: MathNode, slotIndex: Int): Int? = when (node) {
         is MathNode.Fraction -> if (slotIndex == 0) 1 else null
         is MathNode.Root -> if (slotIndex == 0) 1 else null
+        is MathNode.DerivHead -> if (slotIndex == 0) 1 else null
+        is MathNode.SigmaHead -> if (slotIndex == 2) 1 else null
         is MathNode.SystemNode -> if (slotIndex + 1 < node.rows.size) slotIndex + 1 else null
         is MathNode.IntegralNode -> if (node.isDefinite && slotIndex == 1) 0 else null
         is MathNode.Binom -> if (slotIndex == 1) 0 else null
@@ -226,7 +258,10 @@ object NavigationOps {
         val out = mutableListOf<Cursor>()
         val analysis = RowAnalyzer.analyze(row)
         for (diag in analysis.diagnostics) {
-            if (diag.reason == IncompleteReason.MISSING_BASE || diag.reason == IncompleteReason.EMPTY_GROUP) {
+            if (diag.reason == IncompleteReason.MISSING_BASE ||
+                diag.reason == IncompleteReason.EMPTY_GROUP ||
+                diag.reason == IncompleteReason.FUNC_NO_ARG
+            ) {
                 out.add(Cursor(path, diag.index))
             }
         }

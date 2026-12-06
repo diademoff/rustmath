@@ -31,7 +31,7 @@ import org.rustmath.model.LocaleDto
 
 /**
  * Shared render context threaded through the formula tree so layout metrics never shift
- * when the cursor moves or selection changes.
+ * when the cursor moves or selection changes, and bound-variable scope (`e`/`i`) propagates cleanly.
  */
 internal data class FormulaRenderContext(
     val baseFontSize: TextUnit,
@@ -44,6 +44,8 @@ internal data class FormulaRenderContext(
     val onStructureAction: ((EditorCommand) -> Unit)?,
     val addRowLabel: String,
     val addColumnLabel: String,
+    val boundVars: Set<String> = emptySet(),
+    val inBoundVarSlot: Boolean = false,
     val onInspectBounds: ((String, Rect) -> Unit)?,
 )
 
@@ -84,10 +86,11 @@ internal fun MathRowView(
     }
 
     val analysis = remember(row) { RowAnalyzer.analyze(row) }
+    val forbidden = analysis.forbiddenCaretIndices
     val maxCaretHeightPx = with(LocalDensity.current) { (fontSize * 1.35f).toPx() }
     val geometryHolder = remember(path) { RowGeometryHolder() }
-    val onGeometry = rememberRowGeometryCallback(caretMap, path, row.size, maxCaretHeightPx, geometryHolder)
-    val positionMod = rowMod.registerRowPosition(caretMap, path, row.size, maxCaretHeightPx, geometryHolder)
+    val onGeometry = rememberRowGeometryCallback(caretMap, path, row.size, forbidden, maxCaretHeightPx, geometryHolder)
+    val positionMod = rowMod.registerRowPosition(caretMap, path, row.size, forbidden, maxCaretHeightPx, geometryHolder)
 
     FormulaThreePassRowLayout(
         row = row,
@@ -109,6 +112,8 @@ internal fun MathRowView(
                         .reportBounds("missing_base:${pathTag(path)}#$idx", ctx.onInspectBounds),
                 )
             }
+            val extraBound = analysis.boundVarsAtChild[idx]
+            val childCtx = if (extraBound != null) ctx.copy(boundVars = ctx.boundVars + extraBound) else ctx
             val isSelected = isActiveSlot && !sel.isEmpty && idx in sel.start until sel.end
             val isEdge = isSelected && (idx == sel.start || idx == sel.end - 1)
             AxisPreservingWrapper(
@@ -116,7 +121,7 @@ internal fun MathRowView(
                     .layoutId(RowLayoutTag.Real(idx))
                     .selectionHighlight(isSelected, isEdge, primaryContainer),
             ) {
-                MathNodeView(child, path, idx, depth, scriptLevel, ctx)
+                MathNodeView(child, path, idx, depth, scriptLevel, childCtx)
             }
         }
         analysis.parenPairs.forEachIndexed { pairIdx, pair ->
@@ -151,9 +156,10 @@ private fun rememberRowGeometryCallback(
     caretMap: CaretMap?,
     path: SlotPath,
     rowSize: Int,
+    forbidden: Set<Int>,
     maxCaretHeightPx: Float,
     holder: RowGeometryHolder,
-): ((RowLayoutGeometry) -> Unit)? = remember(caretMap, path, rowSize, maxCaretHeightPx, holder) {
+): ((RowLayoutGeometry) -> Unit)? = remember(caretMap, path, rowSize, forbidden, maxCaretHeightPx, holder) {
     if (caretMap == null) {
         null
     } else {
@@ -161,7 +167,7 @@ private fun rememberRowGeometryCallback(
             holder.geometry = geom
             val lastRect = holder.lastLocalRect
             if (lastRect != null && geom.childRects.size == rowSize) {
-                caretMap.registerRowCarets(path, buildRowCaretAnchors(path, lastRect, geom, maxCaretHeightPx))
+                caretMap.registerRowCarets(path, buildRowCaretAnchors(path, lastRect, geom, forbidden, maxCaretHeightPx))
             }
         }
     }
@@ -171,13 +177,16 @@ private fun Modifier.registerRowPosition(
     caretMap: CaretMap?,
     path: SlotPath,
     rowSize: Int,
+    forbidden: Set<Int>,
     maxCaretHeightPx: Float,
     holder: RowGeometryHolder,
 ): Modifier = if (caretMap != null) {
     onGloballyPositioned { coords ->
         val localRect = caretMap.localRectOf(coords) ?: return@onGloballyPositioned
         val prevRect = holder.lastLocalRect
-        if (prevRect != null && rectMatchesApprox(prevRect, localRect) && holder.publishedForSize == rowSize) {
+        if (prevRect != null && rectMatchesApprox(prevRect, localRect) &&
+            holder.publishedForSize == rowSize && holder.publishedForbidden == forbidden
+        ) {
             return@onGloballyPositioned
         }
         holder.lastLocalRect = localRect
@@ -185,7 +194,8 @@ private fun Modifier.registerRowPosition(
         val geom = holder.geometry
         if (geom != null && geom.childRects.size == rowSize) {
             holder.publishedForSize = rowSize
-            caretMap.registerRowCarets(path, buildRowCaretAnchors(path, localRect, geom, maxCaretHeightPx))
+            holder.publishedForbidden = forbidden
+            caretMap.registerRowCarets(path, buildRowCaretAnchors(path, localRect, geom, forbidden, maxCaretHeightPx))
         }
     }
 } else {
@@ -281,6 +291,7 @@ private class RowGeometryHolder {
     var geometry: RowLayoutGeometry? = null
     var lastLocalRect: Rect? = null
     var publishedForSize: Int = -1
+    var publishedForbidden: Set<Int> = emptySet()
 }
 
 private class EmptyRectHolder {
@@ -291,6 +302,7 @@ private fun buildRowCaretAnchors(
     path: SlotPath,
     rowRect: Rect,
     geom: RowLayoutGeometry,
+    forbidden: Set<Int>,
     maxCaretHeightPx: Float,
 ): List<CaretAnchor> {
     val localChildRects = geom.childRects
@@ -301,6 +313,7 @@ private fun buildRowCaretAnchors(
     val axisY = oy + geom.axisY
 
     for (i in 0..count) {
+        if (i in forbidden) continue
         val missingBase = geom.missingBaseRects[i]
         val (x, rawTop, rawBottom) = when {
             missingBase != null -> {

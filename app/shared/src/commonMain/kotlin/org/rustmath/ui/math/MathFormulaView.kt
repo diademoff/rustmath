@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import org.rustmath.editor.analysis.OdeScopeResolver
 import org.rustmath.editor.engine.EditorCommand
 import org.rustmath.editor.model.Cursor
 import org.rustmath.editor.model.MathNode
@@ -53,7 +54,7 @@ fun MathFormulaView(
     selection: Selection = Selection(),
     highlightEmptySlots: Boolean = false,
     caretMap: CaretMap = remember { CaretMap() },
-    locale: LocaleDto = LocaleDto.RU,
+    locale: LocaleDto = LocalFormulaLocale.current,
     editorContentDescription: String = "Math formula editor",
     addRowLabel: String = "Add row",
     addColumnLabel: String = "Add column",
@@ -206,12 +207,13 @@ internal fun MathNodeView(
             MathRowView(node.inner, parentPath.child(nodeIndex, 0), depth, ctx, scriptLevel = scriptLevel)
         }
 
-        is MathNode.FuncCall -> FuncCallNodeView(node, parentPath, nodeIndex, depth, scriptLevel, fontSize, ctx)
+        is MathNode.FuncHead -> FuncHeadView(node, depth, scriptLevel, fontSize, nodeTag, ctx)
+        is MathNode.DerivHead -> DerivHeadView(node, parentPath, nodeIndex, depth, nextDepth, scriptLevel, fontSize, nodeTag, ctx)
+        is MathNode.LimitHead -> LimitHeadView(node, parentPath, nodeIndex, depth, scriptLevel, fontSize, nodeTag, ctx)
+        is MathNode.SigmaHead -> SigmaHeadView(node, parentPath, nodeIndex, depth, scriptLevel, fontSize, nodeTag, ctx)
         is MathNode.Binom -> BinomNodeView(node, parentPath, nodeIndex, depth, scriptLevel, fontSize, nodeTag, ctx)
         is MathNode.MatrixNode -> MatrixNodeView(node, parentPath, nodeIndex, nextDepth, scriptLevel, nodeTag, ctx)
         is MathNode.SystemNode -> SystemNodeView(node, parentPath, nodeIndex, nextDepth, scriptLevel, nodeTag, ctx)
-        is MathNode.DerivNode -> DerivNodeView(node, parentPath, nodeIndex, depth, nextDepth, scriptLevel, fontSize, nodeTag, ctx)
-        is MathNode.LimitNode -> LimitNodeView(node, parentPath, nodeIndex, depth, scriptLevel, fontSize, ctx)
         is MathNode.IntegralNode -> IntegralNodeView(node, parentPath, nodeIndex, depth, scriptLevel, fontSize, ctx)
     }
 }
@@ -290,7 +292,13 @@ private fun TokenNodeView(
         )
         return
     }
-    val isItalicVar = node.kind == TokenKind.VARIABLE && node.text.length <= 2
+    val displayText = if (node.kind == TokenKind.OPERATOR) {
+        MathNotation.displayOperator(node.text, ctx.locale)
+    } else {
+        node.text
+    }
+    val isItalicVar = OdeScopeResolver.isBoundOrFreeVariable(node, ctx.boundVars, ctx.inBoundVarSlot) &&
+        displayText.length <= 2
     val isOpOrRel = node.kind == TokenKind.OPERATOR || node.kind == TokenKind.RELATION
     val hPad = when (node.kind) {
         TokenKind.RELATION -> 5.dp
@@ -300,7 +308,7 @@ private fun TokenNodeView(
         else -> 0.5.dp
     }
     Text(
-        text = node.text,
+        text = displayText,
         color = ctx.textColor,
         fontSize = fontSize,
         lineHeight = (fontSize.value * 1.2f).sp,
@@ -309,6 +317,6 @@ private fun TokenNodeView(
         fontWeight = if (isOpOrRel) FontWeight.Normal else FontWeight.Medium,
         modifier = Modifier
             .padding(horizontal = hPad)
-            .reportBounds("tok:$nodeTag:${node.text}", ctx.onInspectBounds),
+            .reportBounds("tok:$nodeTag:$displayText", ctx.onInspectBounds),
     )
 }

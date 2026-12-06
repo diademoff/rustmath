@@ -6,6 +6,7 @@ import org.rustmath.editor.model.RowNode
 import org.rustmath.editor.model.TokenKind
 import org.rustmath.editor.model.isLParen
 import org.rustmath.editor.model.isPostfixModifier
+import org.rustmath.editor.model.isPrefixHead
 import org.rustmath.editor.model.isRParen
 
 data class RowSegment(
@@ -66,6 +67,12 @@ data class RowAnalysis(
     val unmatchedCloses: Set<Int>,
     val ghostOpensAt: Map<Int, List<ParenPair>>,
     val ghostClosesAt: Map<Int, List<ParenPair>>,
+    val headGroups: List<HeadGroup>,
+    val headGroupByHead: Map<Int, HeadGroup>,
+    val headGroupByOpen: Map<Int, HeadGroup>,
+    val headGroupByClose: Map<Int, HeadGroup>,
+    val forbiddenCaretIndices: Set<Int>,
+    val boundVarsAtChild: Map<Int, Set<String>>,
     val postfixBindings: Map<Int, PostfixBinding>,
     val diagnostics: List<RowDiagnostic>,
 ) {
@@ -85,6 +92,9 @@ data class RowAnalysis(
 
     fun pairForClose(closeIdx: Int): ParenPair? =
         parenPairs.firstOrNull { it.closeIdx == closeIdx }
+
+    fun validAnchorCount(rowSize: Int): Int =
+        if (rowSize == 0) 1 else (rowSize + 1 - forbiddenCaretIndices.count { it in 0..rowSize })
 }
 
 object RowAnalyzer {
@@ -110,6 +120,7 @@ object RowAnalyzer {
             idx = index,
             segStart = seg.start,
             closeToOpen = analysis.closeToOpen,
+            headGroupByClose = analysis.headGroupByClose,
             priorBindings = analysis.postfixBindings,
         ).hasBase
     }
@@ -127,27 +138,20 @@ object RowAnalyzer {
 
         for (seg in segments) {
             analyzeSegmentParens(
-                children = children,
-                seg = seg,
-                outPairs = rawPairs,
-                openToClose = openToClose,
-                closeToOpen = closeToOpen,
-                unclosedOpens = unclosedOpens,
-                unmatchedCloses = unmatchedCloses,
-                ghostOpensAt = ghostOpensAt,
-                ghostClosesAt = ghostClosesAt,
+                children, seg, rawPairs, openToClose, closeToOpen,
+                unclosedOpens, unmatchedCloses, ghostOpensAt, ghostClosesAt,
             )
         }
 
-        // Sort inside-out so layout pass 2 always measures inner parens before enclosing parens.
         val sortedPairs = rawPairs.sortedWith(
             compareBy<ParenPair> { it.contentEnd - it.contentStart }
                 .thenByDescending { it.depth }
                 .thenBy { it.contentStart },
         )
 
-        val postfixBindings = computePostfixBindings(children, closeToOpen, segments)
-        val diagnostics = collectDiagnostics(children, segments, rawPairs, postfixBindings)
+        val heads = HeadGroupAnalyzer.analyze(children, segments, openToClose)
+        val postfixBindings = computePostfixBindings(children, closeToOpen, heads.byClose, segments)
+        val diagnostics = collectDiagnostics(children, segments, rawPairs, heads.groups, postfixBindings)
 
         return RowAnalysis(
             segments = segments,
@@ -158,6 +162,12 @@ object RowAnalyzer {
             unmatchedCloses = unmatchedCloses,
             ghostOpensAt = ghostOpensAt,
             ghostClosesAt = ghostClosesAt,
+            headGroups = heads.groups,
+            headGroupByHead = heads.byHead,
+            headGroupByOpen = heads.byOpen,
+            headGroupByClose = heads.byClose,
+            forbiddenCaretIndices = heads.forbiddenCaretIndices,
+            boundVarsAtChild = heads.boundVarsAtChild,
             postfixBindings = postfixBindings,
             diagnostics = diagnostics,
         )
@@ -209,7 +219,6 @@ object RowAnalyzer {
             }
         }
         if (segGhostOpens.isNotEmpty()) {
-            // Outermost unmatched `)` needs its ghost `(` leftmost.
             ghostOpensAt[seg.start] = segGhostOpens.asReversed()
         }
         val segGhostCloses = mutableListOf<ParenPair>()
@@ -221,7 +230,6 @@ object RowAnalyzer {
             segGhostCloses.add(ghostPair)
         }
         if (segGhostCloses.isNotEmpty()) {
-            // LIFO order already places innermost ghost `)` first (leftmost) and outermost last.
             ghostClosesAt[seg.end] = segGhostCloses
         }
     }
@@ -229,14 +237,14 @@ object RowAnalyzer {
     private fun computePostfixBindings(
         children: List<MathNode>,
         closeToOpen: Map<Int, Int>,
+        headGroupByClose: Map<Int, HeadGroup>,
         segments: List<RowSegment>,
     ): Map<Int, PostfixBinding> {
         val bindings = linkedMapOf<Int, PostfixBinding>()
         for (seg in segments) {
             for (i in seg.start until seg.end) {
-                val node = children[i]
-                if (!node.isPostfixModifier()) continue
-                bindings[i] = resolveSinglePostfixBinding(children, i, seg.start, closeToOpen, bindings)
+                if (!children[i].isPostfixModifier()) continue
+                bindings[i] = resolveSinglePostfixBinding(children, i, seg.start, closeToOpen, headGroupByClose, bindings)
             }
         }
         return bindings
@@ -247,6 +255,7 @@ object RowAnalyzer {
         idx: Int,
         segStart: Int,
         closeToOpen: Map<Int, Int>,
+        headGroupByClose: Map<Int, HeadGroup>,
         priorBindings: Map<Int, PostfixBinding>,
     ): PostfixBinding {
         if (idx <= segStart) return PostfixBinding(idx, -1, -1, -1)
@@ -260,19 +269,27 @@ object RowAnalyzer {
         ) {
             return PostfixBinding(idx, -1, -1, -1)
         }
+        // `DerivHead` / `LimitHead` / `SigmaHead` cannot take bare postfix scripts; `FuncHead` can (`log_2`, `sin^2`).
+        if (prev.isPrefixHead() && prev !is MathNode.FuncHead) {
+            return PostfixBinding(idx, -1, -1, -1)
+        }
         if (prev is MathNode.Token && (prev.kind == TokenKind.DIGIT || prev.kind == TokenKind.DECIMAL)) {
             var start = idx - 1
             while (start > segStart) {
                 val c = children[start - 1]
-                if (c is MathNode.Token && (c.kind == TokenKind.DIGIT || c.kind == TokenKind.DECIMAL)) {
-                    start--
-                } else {
-                    break
-                }
+                if (c is MathNode.Token && (c.kind == TokenKind.DIGIT || c.kind == TokenKind.DECIMAL)) start-- else break
             }
             return PostfixBinding(idx, start, idx, heightRefIdx = idx - 1)
         }
         if (prev.isRParen()) {
+            val headGroup = headGroupByClose[idx - 1]
+            if (headGroup != null) {
+                return if (headGroup.hasArg) {
+                    PostfixBinding(idx, headGroup.headIdx, idx, heightRefIdx = idx - 1)
+                } else {
+                    PostfixBinding(idx, -1, -1, -1)
+                }
+            }
             val openIdx = closeToOpen[idx - 1]
             val contentStart = if (openIdx != null) openIdx + 1 else segStart
             if (contentStart >= idx - 1) return PostfixBinding(idx, -1, -1, -1)
@@ -281,7 +298,6 @@ object RowAnalyzer {
         if (prev.isPostfixModifier()) {
             val prior = priorBindings[idx - 1]
             if (prior == null || !prior.hasBase) return PostfixBinding(idx, -1, -1, -1)
-            // Keep height reference on the base atom when stacking `Sub` then `Sup` (e.g. `a_1^2`).
             val ref = if (prev is MathNode.Sub) prior.heightRefIdx else idx - 1
             return PostfixBinding(idx, prior.baseStart, idx, heightRefIdx = ref)
         }
@@ -292,12 +308,18 @@ object RowAnalyzer {
         children: List<MathNode>,
         segments: List<RowSegment>,
         pairs: List<ParenPair>,
+        headGroups: List<HeadGroup>,
         postfixBindings: Map<Int, PostfixBinding>,
     ): List<RowDiagnostic> {
         val out = mutableListOf<RowDiagnostic>()
         for (pair in pairs) {
             if (pair.isEmptyGroup) {
                 out.add(RowDiagnostic(IncompleteReason.EMPTY_GROUP, pair.contentStart))
+            }
+        }
+        for (group in headGroups) {
+            if (!group.hasExplicitParen && !group.hasArg) {
+                out.add(RowDiagnostic(IncompleteReason.FUNC_NO_ARG, group.afterHeadModsIdx))
             }
         }
         for ((idx, binding) in postfixBindings) {

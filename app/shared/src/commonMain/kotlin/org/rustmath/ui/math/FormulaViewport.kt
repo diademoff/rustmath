@@ -123,7 +123,7 @@ fun FormulaViewport(
     onDoubleTapSlot: (SlotPath, Int) -> Unit,
     onLongPressNode: (SlotPath, Int) -> Unit,
     modifier: Modifier = Modifier,
-    locale: LocaleDto = LocaleDto.RU,
+    locale: LocaleDto = LocalFormulaLocale.current,
     editorContentDescription: String = "Math formula editor",
     addRowLabel: String = "Add row",
     addColumnLabel: String = "Add column",

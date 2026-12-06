@@ -10,6 +10,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.encodeToString
 import org.rustmath.bridge.SolverClient
 import org.rustmath.editor.engine.EditorCommand
+import org.rustmath.editor.io.ProtocolSerializer
 import org.rustmath.editor.model.EditorSnapshot
 import org.rustmath.editor.model.MathNode
 import org.rustmath.editor.model.RowNode
@@ -283,10 +284,11 @@ class SingleFlightLiveSolveTest {
         )
         advanceUntilIdle()
 
-        // Migrated v2 root puts base `2` at slot 0 and arg `x` at slot 1, serializing `{log({x},{2})}`.
-        val migratedCall = controller.editorState.root.children.single() as MathNode.FuncCall
-        assertEquals("2", (migratedCall.args[0].children.single() as MathNode.Token).text)
-        assertEquals("x", (migratedCall.args[1].children.single() as MathNode.Token).text)
+        // Migrated v4 root converts legacy 2-arg `log` into `[FuncHead("log"), Sub(2), (, x, )]`, serializing `{log({x},{2})}`.
+        val migratedNodes = controller.editorState.root.children
+        assertEquals("log", (migratedNodes[0] as MathNode.FuncHead).name)
+        assertEquals("2", ((migratedNodes[1] as MathNode.Sub).sub.children.single() as MathNode.Token).text)
+        assertEquals("{log({x},{2})}", ProtocolSerializer.serialize(controller.editorState.root))
         assertEquals("{log({x},{2})}", controller.history.single().protocol)
     }
 
@@ -318,9 +320,10 @@ class SingleFlightLiveSolveTest {
         v2Storage.writeText(RustMathController.STORAGE_KEY, v2Json)
         val v2Ctrl = RustMathController(scope = this, solver = DummySolver(), computeDispatcher = dispatcher, storage = v2Storage)
         advanceUntilIdle()
-        val call = v2Ctrl.editorState.root.children.single() as MathNode.FuncCall
-        assertEquals("2", (call.args[0].children.single() as MathNode.Token).text)
-        assertEquals("x", (call.args[1].children.single() as MathNode.Token).text)
+        val v2Nodes = v2Ctrl.editorState.root.children
+        assertEquals("log", (v2Nodes[0] as MathNode.FuncHead).name)
+        assertEquals("2", ((v2Nodes[1] as MathNode.Sub).sub.children.single() as MathNode.Token).text)
+        assertEquals("{log({x},{2})}", ProtocolSerializer.serialize(v2Ctrl.editorState.root))
 
         // Corrupt JSON must fail-closed by preserving the raw blob under BACKUP_STORAGE_KEY.
         val corruptStorage = MemoryStorage()

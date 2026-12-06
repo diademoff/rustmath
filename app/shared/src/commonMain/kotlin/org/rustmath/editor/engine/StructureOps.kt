@@ -30,7 +30,10 @@ internal object StructureOps {
         val expanded = SelectionOps.expandSelection(state.root, state.selection)
 
         val canUnwrapEnclosing = when (val enc = enclosing?.first) {
-            null, is MathNode.SystemNode, is MathNode.MatrixNode, is MathNode.Binom -> false
+            null, is MathNode.SystemNode, is MathNode.MatrixNode, is MathNode.Binom,
+            is MathNode.DerivHead, is MathNode.LimitHead, is MathNode.SigmaHead,
+            -> false
+
             is MathNode.Fraction -> enc.num.isEmpty || enc.den.isEmpty
             else -> true
         }
@@ -77,7 +80,11 @@ internal object StructureOps {
         val range = TreeOps.normalizeSelection(state.root, state.selection)
         val enclosing = findEnclosingNode(state.root, range.path) ?: return state
         val (node, parentPath, nodeIndex) = enclosing
-        if (node is MathNode.SystemNode || node is MathNode.MatrixNode || node is MathNode.Binom) return state
+        if (node is MathNode.SystemNode || node is MathNode.MatrixNode || node is MathNode.Binom ||
+            node is MathNode.DerivHead || node is MathNode.LimitHead || node is MathNode.SigmaHead
+        ) {
+            return state
+        }
 
         val replacement: List<MathNode> = when (node) {
             is MathNode.Fraction -> when {
@@ -235,8 +242,7 @@ internal object StructureOps {
         if (cursor.index != currentSlot.size) return null
         val allowBinaryOp = !currentSlot.isEmpty && (
             wrapper is MathNode.Root ||
-                wrapper is MathNode.Abs ||
-                wrapper is MathNode.FuncCall
+                wrapper is MathNode.Abs
             )
         val bounds = SelectionOps.followingSlurpBounds(parentRow, step.nodeIndex + 1, allowBinaryOp) ?: return null
         return SlurpTarget(parentPath, step.nodeIndex, step.slotIndex, wrapper, currentSlot, bounds)

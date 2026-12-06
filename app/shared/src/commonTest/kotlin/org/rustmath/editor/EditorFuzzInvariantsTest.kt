@@ -11,6 +11,7 @@ import org.rustmath.editor.model.BinomKind
 import org.rustmath.editor.model.EditorSnapshot
 import org.rustmath.editor.model.EditorState
 import org.rustmath.editor.model.InputValidation
+import org.rustmath.editor.model.LimitDirection
 import org.rustmath.editor.model.TreeOps
 import org.rustmath.model.SolverJson
 import kotlin.random.Random
@@ -50,6 +51,11 @@ class EditorFuzzInvariantsTest {
         EditorCommand.InsertAbs,
         EditorCommand.InsertFunction("ln", 1),
         EditorCommand.InsertFunction("log", 2),
+        EditorCommand.InsertDerivative,
+        EditorCommand.InsertNthDerivative,
+        EditorCommand.InsertLimit(LimitDirection.BOTH),
+        EditorCommand.InsertLimit(LimitDirection.RIGHT),
+        EditorCommand.InsertSigma,
         EditorCommand.InsertBinom(BinomKind.CHOOSE),
         EditorCommand.InsertBinom(BinomKind.PERMUTATION),
         EditorCommand.InsertMatrix2x2,
@@ -92,7 +98,6 @@ class EditorFuzzInvariantsTest {
 
     private fun isNavOrSelectionOnly(cmd: EditorCommand): Boolean = when (cmd) {
         is EditorCommand.MoveLeft,
-        is EditorCommand.MoveRight,
         is EditorCommand.MoveUp,
         is EditorCommand.MoveDown,
         is EditorCommand.MoveToStart,
@@ -123,13 +128,21 @@ class EditorFuzzInvariantsTest {
                 val beforeUndoDepth = state.undoStack.size
                 val next = MathEditorEngine.reduce(state, cmd)
 
-                // Invariant 1: Cursor and selection are always valid inside `next.root`
+                // Invariant 1: Cursor and selection are always valid inside `next.root`, and collapsed
+                // caret never parks inside a prefix head's forbidden dead zone (`sin|(` / `log|_2`).
                 val focusRow = TreeOps.rowAt(next.root, next.selection.focus.path)
                 val anchorRow = TreeOps.rowAt(next.root, next.selection.anchor.path)
                 assertNotNull(focusRow, "Invalid focus path at session=$sessionIdx step=$stepIdx cmd=$cmd")
                 assertNotNull(anchorRow, "Invalid anchor path at session=$sessionIdx step=$stepIdx cmd=$cmd")
                 assertTrue(next.selection.focus.index in 0..focusRow.size)
                 assertTrue(next.selection.anchor.index in 0..anchorRow.size)
+                if (next.selection.isCollapsed) {
+                    val forbidden = RowAnalyzer.analyze(focusRow).forbiddenCaretIndices
+                    assertTrue(
+                        next.selection.focus.index !in forbidden,
+                        "Collapsed caret parked in forbidden dead zone ${next.selection.focus.index} at session=$sessionIdx step=$stepIdx cmd=$cmd",
+                    )
+                }
 
                 // Invariant 2: Normalized selection is always valid
                 val norm = TreeOps.normalizeSelection(next.root, next.selection)
@@ -148,8 +161,9 @@ class EditorFuzzInvariantsTest {
                     ProtocolSerializer.serialize(reparsed)
                 }
 
-                // Invariant 4: Content mutations undo back to `beforeRoot`; blur-normalization nav never pushes undo.
-                if (isNavOrSelectionOnly(cmd)) {
+                // Invariant 4: Content mutations undo back to `beforeRoot`; pure nav never pushes undo.
+                // `MoveRight` only pushes undo when it materializes a ghost `)` (`next.root != beforeRoot`).
+                if (isNavOrSelectionOnly(cmd) || (cmd is EditorCommand.MoveRight && next.root == beforeRoot)) {
                     assertEquals(beforeUndoDepth, next.undoStack.size, "Nav cmd=$cmd polluted undo stack")
                 } else if (cmd !is EditorCommand.Undo && cmd !is EditorCommand.Redo && next.root != beforeRoot) {
                     if (next.undoStack.size > beforeUndoDepth || beforeUndoDepth == EditorState.MAX_UNDO_DEPTH) {

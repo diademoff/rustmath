@@ -6,29 +6,50 @@ import org.rustmath.editor.model.LimitDirection
 import org.rustmath.editor.model.MathNode
 import org.rustmath.editor.model.RowNode
 import org.rustmath.editor.model.TokenKind
+import org.rustmath.editor.model.digitToken
 import org.rustmath.editor.model.lparenToken
 import org.rustmath.editor.model.postfixToken
 import org.rustmath.editor.model.rparenToken
+import org.rustmath.editor.model.varToken
 
 /**
- * Maps recognized protocol/plaintext function calls into structured AST v2 [MathNode] lists.
+ * Maps recognized protocol/plaintext function calls into structured AST v2 prefix heads & nodes.
  */
 internal object AstCallBuilders {
-    val KNOWN_FUNCS = setOf(
-        "sqrt", "root2", "root", "abs", "ln", "log10", "log", "exp",
+    val RU_FUNC_ALIASES = mapOf(
+        "tg" to "tan",
+        "ctg" to "cot",
+        "arcsin" to "asin",
+        "arccos" to "acos",
+        "arctg" to "atan",
+        "arcctg" to "acot",
+        "lg" to "log10",
+        "Re" to "real",
+        "Im" to "imag",
+    )
+
+    val PREFIX_FUNC_NAMES = setOf(
+        "ln", "log10", "log", "exp",
         "sin", "cos", "tan", "cot", "sec", "csc",
         "asin", "acos", "atan", "acot", "asec", "acsc",
         "sinh", "cosh", "tanh", "coth", "sech", "csch",
         "asinh", "acosh", "atanh", "acoth", "asech", "acsch",
+        "det", "real", "imag", "conj",
+    )
+
+    val KNOWN_FUNCS = PREFIX_FUNC_NAMES + RU_FUNC_ALIASES.keys + setOf(
+        "sqrt", "root2", "root", "abs",
         "frac", "system", "lim", "lim_left", "lim_right",
         "integral", "integral_def",
         "derivation_diff", "nderivation_diff", "derivation_prime", "derivation2_prime",
-        "sigma_def", "mat", "mat_row", "det",
+        "sigma_def", "mat", "mat_row",
         "factorial", "choose", "permutation", "deg",
-        "real", "imag", "conj", "function", "eval_expr", "evaluate_expr",
+        "function", "eval_expr", "evaluate_expr",
     )
 
-    fun build(name: String, args: List<RowNode>): List<MathNode> = when (name) {
+    fun canonicalFuncName(raw: String): String = RU_FUNC_ALIASES[raw] ?: raw
+
+    fun build(rawName: String, args: List<RowNode>): List<MathNode> = when (val name = canonicalFuncName(rawName)) {
         "frac" -> listOf(
             MathNode.Fraction(
                 num = args.getOrElse(0) { RowNode() },
@@ -62,6 +83,7 @@ internal object AstCallBuilders {
         )
 
         "mat" -> listOf(buildMatrix(args))
+        "mat_row" -> listOf(MathNode.MatrixNode(listOf(if (args.isEmpty()) listOf(RowNode()) else args)))
 
         "factorial" -> buildPostfixNodes(args.getOrElse(0) { RowNode() }, listOf(postfixToken("!")))
         "deg" -> buildPostfixNodes(args.getOrElse(0) { RowNode() }, listOf(postfixToken("°")))
@@ -77,39 +99,45 @@ internal object AstCallBuilders {
             listOf(MathNode.SystemNode(padded))
         }
 
-        "derivation_diff" -> listOf(
-            MathNode.DerivNode(
-                variable = args.getOrElse(0) { RowNode(listOf(MathNode.Token(TokenKind.VARIABLE, "x"))) },
-                body = args.getOrElse(1) { RowNode() },
-            ),
-        )
-
-        "log" -> if (args.size == 2) {
-            // Wire protocol is log({arg},{base}); editor slot 0 is base (left), slot 1 is arg (right).
-            listOf(MathNode.FuncCall("log", listOf(args[1], args[0])))
-        } else {
-            listOf(MathNode.FuncCall("log", if (args.isEmpty()) listOf(RowNode()) else args))
+        "derivation_diff" -> {
+            val variable = args.getOrElse(0) { RowNode(listOf(varToken("x"))) }
+            val body = args.getOrElse(1) { RowNode() }
+            listOf(MathNode.DerivHead(order = null, variable = variable), lparenToken()) + body.children + rparenToken()
         }
 
-        "lim", "lim_left", "lim_right" -> listOf(
-            MathNode.LimitNode(
-                variable = args.getOrElse(0) { RowNode(listOf(MathNode.Token(TokenKind.VARIABLE, "x"))) },
-                target = args.getOrElse(1) { RowNode() },
-                body = args.getOrElse(2) { RowNode() },
-                direction = when (name) {
-                    "lim_left" -> LimitDirection.LEFT
-                    "lim_right" -> LimitDirection.RIGHT
-                    else -> LimitDirection.BOTH
-                },
-            ),
-        )
+        "nderivation_diff" -> {
+            val variable = args.getOrElse(0) { RowNode(listOf(varToken("x"))) }
+            val order = args.getOrElse(1) { RowNode(listOf(digitToken('2'))) }
+            val body = args.getOrElse(2) { RowNode() }
+            listOf(MathNode.DerivHead(order = order, variable = variable), lparenToken()) + body.children + rparenToken()
+        }
+
+        "lim", "lim_left", "lim_right" -> {
+            val variable = args.getOrElse(0) { RowNode(listOf(varToken("x"))) }
+            val target = args.getOrElse(1) { RowNode() }
+            val body = args.getOrElse(2) { RowNode() }
+            val dir = when (name) {
+                "lim_left" -> LimitDirection.LEFT
+                "lim_right" -> LimitDirection.RIGHT
+                else -> LimitDirection.BOTH
+            }
+            listOf(MathNode.LimitHead(variable, target, dir), lparenToken()) + body.children + rparenToken()
+        }
+
+        "sigma_def" -> {
+            val variable = args.getOrElse(0) { RowNode(listOf(varToken("k"))) }
+            val lower = args.getOrElse(1) { RowNode(listOf(digitToken('1'))) }
+            val upper = args.getOrElse(2) { RowNode() }
+            val body = args.getOrElse(3) { RowNode() }
+            listOf(MathNode.SigmaHead(variable, lower, upper), lparenToken()) + body.children + rparenToken()
+        }
 
         "integral" -> listOf(
             MathNode.IntegralNode(
                 lower = null,
                 upper = null,
                 body = args.getOrElse(0) { RowNode() },
-                variable = args.getOrElse(1) { RowNode(listOf(MathNode.Token(TokenKind.VARIABLE, "x"))) },
+                variable = args.getOrElse(1) { RowNode(listOf(varToken("x"))) },
             ),
         )
 
@@ -118,21 +146,45 @@ internal object AstCallBuilders {
                 lower = args.getOrElse(0) { RowNode() },
                 upper = args.getOrElse(1) { RowNode() },
                 body = args.getOrElse(2) { RowNode() },
-                variable = args.getOrElse(3) { RowNode(listOf(MathNode.Token(TokenKind.VARIABLE, "x"))) },
+                variable = args.getOrElse(3) { RowNode(listOf(varToken("x"))) },
             ),
         )
 
-        else -> listOf(MathNode.FuncCall(name, if (args.isEmpty()) listOf(RowNode()) else args))
+        "log" -> if (args.size == 2) {
+            // Wire protocol is log({arg},{base}); editor representation is `log_[base](arg)`.
+            listOf(MathNode.FuncHead("log"), MathNode.Sub(args[1]), lparenToken()) + args[0].children + rparenToken()
+        } else {
+            val arg = args.getOrElse(0) { RowNode() }
+            listOf(MathNode.FuncHead("log10"), lparenToken()) + arg.children + rparenToken()
+        }
+
+        "function" -> {
+            val fn = args.getOrElse(0) { RowNode(listOf(varToken("y"))) }
+            val arg = args.getOrElse(1) { RowNode() }
+            fn.children + lparenToken() + arg.children + rparenToken()
+        }
+
+        "eval_expr", "evaluate_expr" -> {
+            val fn = args.getOrElse(0) { RowNode(listOf(varToken("y"))) }
+            val orderText = (args.getOrNull(1)?.children?.singleOrNull() as? MathNode.Token)?.text
+            val order = orderText?.toIntOrNull()?.coerceIn(1, 2) ?: 1
+            val arg = args.getOrElse(2) { RowNode() }
+            val primes = List(order) { postfixToken("′") }
+            fn.children + primes + lparenToken() + arg.children + rparenToken()
+        }
+
+        else -> {
+            val arg = args.getOrElse(0) { RowNode() }
+            listOf(MathNode.FuncHead(name), lparenToken()) + arg.children + rparenToken()
+        }
     }
 
     private fun buildMatrix(args: List<RowNode>): MathNode {
         val parsedRows = args.mapNotNull { row ->
-            val only = row.children.singleOrNull() as? MathNode.FuncCall
-            if (only != null && only.name == "mat_row" && only.args.isNotEmpty()) only.args else null
+            val only = row.children.singleOrNull() as? MathNode.MatrixNode
+            if (only != null && only.rowCount == 1) only.rows.first() else null
         }
-        if (parsedRows.isEmpty()) {
-            return MathNode.FuncCall("mat", if (args.isEmpty()) listOf(RowNode()) else args)
-        }
+        if (parsedRows.isEmpty()) return MathNode.MatrixNode()
         val maxCols = parsedRows.maxOf { it.size }.coerceAtLeast(1)
         val uniform = parsedRows.map { r ->
             if (r.size == maxCols) r else r + List(maxCols - r.size) { RowNode() }
@@ -142,8 +194,7 @@ internal object AstCallBuilders {
 
     private fun buildPostfixNodes(arg: RowNode, suffix: List<MathNode>): List<MathNode> {
         if (arg.isEmpty) return suffix
-        val needsWrap = needsParenWrap(arg)
-        return if (needsWrap) {
+        return if (needsParenWrap(arg)) {
             listOf(lparenToken()) + arg.children + rparenToken() + suffix
         } else {
             arg.children + suffix
@@ -163,7 +214,7 @@ internal object AstCallBuilders {
 
     private fun unwrapOuterParens(row: RowNode): RowNode =
         if (RowAnalyzer.analyze(row).isOuterMatchedPair(0, row.size)) {
-            RowNode(row.children.subList(1, row.size - 1))
+            RowNode(row.children.subList(1, row.size - 1).toList())
         } else {
             row
         }

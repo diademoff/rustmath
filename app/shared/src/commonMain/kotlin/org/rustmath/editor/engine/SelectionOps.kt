@@ -11,18 +11,11 @@ import org.rustmath.editor.model.TreeOps
 import org.rustmath.editor.model.isAdditiveOrRelationToken
 import org.rustmath.editor.model.isLParen
 import org.rustmath.editor.model.isPostfixModifier
+import org.rustmath.editor.model.isPrefixHead
 import org.rustmath.editor.model.isRParen
 import org.rustmath.editor.model.isRelationToken
 
 object SelectionOps {
-    /**
-     * Expands the current selection outward by one balanced semantic level:
-     * 1. Collapsed cursor -> adjacent atomic number / matched paren group / node + attached postfix scripts.
-     * 2. Atom -> enclosing matched parens or multiplicative term (e.g., `2x^2`).
-     * 3. Multiplicative term -> full additive side (e.g., `2x + 3` before `=`).
-     * 4. Side -> entire current slot (`[0, row.size)`).
-     * 5. Entire current slot -> enclosing parent structural node.
-     */
     fun expandSelection(root: RowNode, selection: Selection): Selection {
         val range = TreeOps.normalizeSelection(root, selection)
         val row = TreeOps.rowAt(root, range.path) ?: return selection
@@ -59,15 +52,16 @@ object SelectionOps {
         return liftToParentNode(root, range.path) ?: selection
     }
 
-    /**
-     * Shrinks the current selection inward by one structural level, or collapses to focus.
-     */
     fun shrinkSelection(root: RowNode, selection: Selection): Selection {
         val range = TreeOps.normalizeSelection(root, selection)
         if (range.isEmpty) return selection
         val row = TreeOps.rowAt(root, range.path) ?: return Selection.collapsed(selection.focus)
 
         val analysis = RowAnalyzer.analyze(row)
+        val headGroup = analysis.headGroupByHead[range.start]
+        if (headGroup != null && headGroup.fullEnd == range.end && headGroup.hasArg) {
+            return Selection.range(range.path, headGroup.argStart, headGroup.argEnd)
+        }
         if (analysis.isOuterMatchedPair(range.start, range.end)) {
             val innerStart = range.start + 1
             val innerEnd = range.end - 1
@@ -110,8 +104,8 @@ object SelectionOps {
     }
 
     /**
-     * Computes the balanced atomic span around [index], including matched `(...)` pairs
-     * and any attached postfix modifiers (`Sup`, `Sub`, `!`, `′`, `°`).
+     * Computes the balanced atomic span around [index], including matched `(...)` pairs,
+     * prefix head calls (`sin(x)`, `log₂(x)`), and attached postfix modifiers (`Sup`, `Sub`, `!`, `′`, `°`).
      */
     fun atomBoundsAt(row: RowNode, index: Int): Pair<Int, Int> {
         val analysis = RowAnalyzer.analyze(row)
@@ -119,6 +113,12 @@ object SelectionOps {
         var start: Int
         var end: Int
         when {
+            node.isPrefixHead() -> {
+                val g = analysis.headGroupByHead[index]
+                start = index
+                end = g?.fullEnd ?: (index + 1)
+            }
+
             node.isPostfixModifier() -> {
                 val binding = analysis.postfixBindings[index]
                 if (binding != null && binding.hasBase) {
@@ -131,12 +131,14 @@ object SelectionOps {
             }
 
             node.isLParen() && analysis.openToClose.containsKey(index) -> {
-                start = index
+                val g = analysis.headGroupByOpen[index]
+                start = g?.headIdx ?: index
                 end = analysis.openToClose.getValue(index) + 1
             }
 
             node.isRParen() && analysis.closeToOpen.containsKey(index) -> {
-                start = analysis.closeToOpen.getValue(index)
+                val g = analysis.headGroupByClose[index]
+                start = g?.headIdx ?: analysis.closeToOpen.getValue(index)
                 end = index + 1
             }
 
@@ -152,7 +154,6 @@ object SelectionOps {
                 end = index + 1
             }
         }
-        // Extend across any immediately attached postfix modifiers bound to this atom.
         while (end < row.size && row.children[end].isPostfixModifier()) {
             val b = analysis.postfixBindings[end]
             if (b != null && b.hasBase && b.baseStart >= start) {
@@ -166,7 +167,7 @@ object SelectionOps {
 
     /**
      * Finds the balanced preceding multiplicative term ending at [cursorIndex],
-     * jumping cleanly over matched `(...)` groups and never crossing an unclosed `(`.
+     * keeping prefix head groups (`sin(x)`, `log₂(x)`) and matched `(...)` intact.
      */
     fun precedingTermBounds(row: RowNode, cursorIndex: Int): Pair<Int, Int>? {
         if (cursorIndex <= 0) return null
@@ -179,12 +180,14 @@ object SelectionOps {
         while (start >= 0) {
             val candidate = row.children[start]
             if (candidate.isRParen()) {
+                val headGroup = analysis.headGroupByClose[start]
                 val openIdx = analysis.closeToOpen[start]
-                if (openIdx != null) {
-                    start = openIdx
+                val jumpTo = headGroup?.headIdx ?: openIdx
+                if (jumpTo != null) {
+                    start = jumpTo
                     if (start == 0) break
                     val before = row.children[start - 1]
-                    if (stopsTermLeft(before)) break
+                    if (stopsTermLeft(before) || before.isLParen()) break
                     start--
                     continue
                 }
@@ -217,6 +220,13 @@ object SelectionOps {
         var end = startIndex
         while (end < row.size) {
             val candidate = row.children[end]
+            if (candidate.isPrefixHead()) {
+                val g = analysis.headGroupByHead[end]
+                if (g != null && g.fullEnd > end) {
+                    end = g.fullEnd
+                    continue
+                }
+            }
             if (candidate.isLParen()) {
                 val closeIdx = analysis.openToClose[end]
                 if (closeIdx != null) {
@@ -247,21 +257,6 @@ object SelectionOps {
         return startIndex to term.second
     }
 
-    fun precedingAtomBounds(row: RowNode, cursorIndex: Int): Pair<Int, Int>? {
-        if (cursorIndex <= 0) return null
-        val prev = row.children[cursorIndex - 1]
-        if (prev is MathNode.Token && (
-                prev.kind == TokenKind.OPERATOR ||
-                    prev.kind == TokenKind.RELATION ||
-                    prev.kind == TokenKind.COMMA ||
-                    prev.kind == TokenKind.LPAREN
-                )
-        ) {
-            return null
-        }
-        return atomBoundsAt(row, cursorIndex - 1)
-    }
-
     fun balanceParenRange(row: RowNode, start: Int, end: Int): Pair<Int, Int> {
         val analysis = RowAnalyzer.analyze(row)
         var s = start
@@ -278,6 +273,16 @@ object SelectionOps {
                 val open = analysis.closeToOpen[i]
                 if (open != null && open < s) {
                     s = open
+                    changed = true
+                }
+                val headByOpen = analysis.headGroupByOpen[i]
+                if (headByOpen != null && headByOpen.headIdx < s) {
+                    s = headByOpen.headIdx
+                    changed = true
+                }
+                val headByHead = analysis.headGroupByHead[i]
+                if (headByHead != null && headByHead.fullEnd > e) {
+                    e = headByHead.fullEnd
                     changed = true
                 }
             }
@@ -307,12 +312,20 @@ object SelectionOps {
         while (s > 0) {
             val prev = row.children[s - 1]
             if (prev.isAdditiveOrRelationToken() || prev.isLParen()) break
-            s = if (prev.isRParen()) analysis.closeToOpen[s - 1] ?: break else s - 1
+            s = if (prev.isRParen()) {
+                analysis.headGroupByClose[s - 1]?.headIdx ?: analysis.closeToOpen[s - 1] ?: break
+            } else {
+                s - 1
+            }
         }
         while (e < row.size) {
             val next = row.children[e]
             if (next.isAdditiveOrRelationToken() || next.isRParen()) break
-            e = if (next.isLParen()) (analysis.openToClose[e] ?: break) + 1 else e + 1
+            e = when {
+                next.isPrefixHead() -> analysis.headGroupByHead[e]?.fullEnd ?: (e + 1)
+                next.isLParen() -> (analysis.openToClose[e] ?: break) + 1
+                else -> e + 1
+            }
         }
         return balanceParenRange(row, s, e)
     }

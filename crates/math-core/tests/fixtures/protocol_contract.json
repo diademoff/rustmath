@@ -252,28 +252,33 @@
   {
     "id": "nderiv_var_order_body",
     "proto": "{nderivation_diff({x},{2},{x^3})}",
+    "script": "nderiv x cube",
     "expected_kind": "DERIVATION_DIFF",
     "expected_answer": "6x"
   },
   {
     "id": "deriv_prime_first",
     "proto": "{derivation_prime({y})=y}",
+    "script": "y prime = y",
     "expected_kind": "EQUALS"
   },
   {
     "id": "deriv_prime_second",
     "proto": "{derivation2_prime({y})+y=0}",
+    "script": "y dprime + y = 0",
     "expected_kind": "EQUALS"
   },
   {
     "id": "ode_ivp_first_order",
     "proto": "{system({=({derivation_diff({x},{y})},{y})},{=({function({y},{0})},{2})})}",
+    "script": "deriv y -> = y sys2 y ( 0 ) = 2",
     "expected_kind": "SYSTEM",
     "expected_answer_contains": "y = 2*e^x"
   },
   {
     "id": "ode_ivp_second_order",
     "proto": "{system({=({nderivation_diff({x},{2},{y})},{x})},{=({function({y},{0})},{0})},{=({eval_expr({y},{1},{0})},{0})})}",
+    "script": "nderiv y -> = x sys2 y ( 0 ) = 0 add_row y prime ( 0 ) = 0",
     "expected_kind": "SYSTEM",
     "expected_answer_contains": "y = (1/6)*x^3"
   },
@@ -287,12 +292,14 @@
   {
     "id": "limit_left",
     "proto": "{lim_left({x},{0},{frac({1},{x})})}",
+    "script": "lim_l 0 -> 1 / x",
     "expected_kind": "LIMIT_LEFT",
     "expected_answer": "-∞"
   },
   {
     "id": "limit_right",
     "proto": "{lim_right({x},{0},{frac({1},{x})})}",
+    "script": "lim_r 0 -> 1 / x",
     "expected_kind": "LIMIT_RIGHT",
     "expected_answer": "+∞"
   },
@@ -320,6 +327,7 @@
   {
     "id": "sigma_definite_arg_order",
     "proto": "{sigma_def({k},{1},{4},{k})}",
+    "script": "sigma 4 -> k",
     "expected_kind": "SIGMA_DEFINITE",
     "expected_answer_contains": "10"
   },
@@ -373,5 +381,45 @@
     "id": "complex_conj",
     "proto": "{conj({2+3*\\i})}",
     "expected_kind": "CONJUGATE"
+  },
+  {
+    "id": "trig_sin_paren_sq",
+    "proto": "{(sin({x}))^2}",
+    "script": "sin x -> sq",
+    "expected_kind": "POWER"
+  },
+  {
+    "id": "trig_sin_deg_30",
+    "proto": "{sin({deg({30})})}",
+    "script": "sin 30 deg",
+    "expected_kind": "SIN",
+    "expected_answer": "1/2"
+  },
+  {
+    "id": "trig_asin_zero",
+    "proto": "{asin({0})}",
+    "script": "asin 0",
+    "expected_kind": "ASIN",
+    "expected_answer": "0"
+  },
+  {
+    "id": "sigma_bound_i_sum",
+    "proto": "{sigma_def({i},{1},{4},{i})}",
+    "expected_kind": "SIGMA_DEFINITE",
+    "expected_answer_contains": "10"
+  },
+  {
+    "id": "log_base2_eval",
+    "proto": "{log({8},{2})}",
+    "script": "log2 8",
+    "expected_kind": "LOG",
+    "expected_answer": "3"
+  },
+  {
+    "id": "implicit_mul_outside_ode",
+    "proto": "{x*(x-3)=0}",
+    "script": "x ( x - 3 ) = 0",
+    "expected_kind": "EQUALS",
+    "expected_answer": "0, 3"
   }
 ]

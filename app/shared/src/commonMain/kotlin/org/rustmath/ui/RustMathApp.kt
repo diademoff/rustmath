@@ -4,6 +4,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +30,7 @@ import org.rustmath.editor.engine.EditorCommand
 import org.rustmath.state.ActiveScreen
 import org.rustmath.state.RustMathController
 import org.rustmath.ui.i18n.uiStringsFor
+import org.rustmath.ui.math.LocalFormulaLocale
 import org.rustmath.ui.screens.ExamplesSheet
 import org.rustmath.ui.screens.HistorySheet
 import org.rustmath.ui.screens.InputScreen
@@ -61,76 +63,78 @@ fun RustMathApp(
         themeMode = controller.themeMode,
         useDynamicColor = controller.useDynamicColor,
     ) {
-        Box(
-            modifier = modifier
-                .fillMaxSize()
-                .focusRequester(focusRequester)
-                .focusable()
-                .onPreviewKeyEvent { event ->
-                    handleHardwareKeyEvent(
-                        event = event,
-                        controller = controller,
-                        readClipboard = { clipboard.getText()?.text },
-                    )
-                },
-        ) {
-            when (controller.activeScreen) {
-                ActiveScreen.INPUT -> {
-                    InputScreen(
-                        controller = controller,
-                        strings = strings,
-                        onOpenExamples = { showExamples = true },
-                        onOpenHistory = { showHistory = true },
-                        onOpenSettings = { showSettings = true },
-                        onPasteFromSystemClipboard = {
-                            val text = clipboard.getText()?.text
-                            if (!text.isNullOrBlank()) {
-                                controller.dispatch(EditorCommand.PasteText(text))
-                            }
-                        },
-                    )
-                }
-
-                ActiveScreen.STEPS -> {
-                    val response = controller.liveSolve
-                    if (response != null && response.ok) {
-                        StepsScreen(
-                            response = response,
-                            selectedMethodIndex = controller.selectedMethodIndex,
-                            strings = strings,
-                            onSelectMethod = { controller.selectedMethodIndex = it },
-                            onCopySolution = { text -> clipboard.setText(AnnotatedString(text)) },
-                            onBack = { controller.closeSteps() },
+        CompositionLocalProvider(LocalFormulaLocale provides controller.locale) {
+            Box(
+                modifier = modifier
+                    .fillMaxSize()
+                    .focusRequester(focusRequester)
+                    .focusable()
+                    .onPreviewKeyEvent { event ->
+                        handleHardwareKeyEvent(
+                            event = event,
+                            controller = controller,
+                            readClipboard = { clipboard.getText()?.text },
                         )
-                    } else {
-                        controller.closeSteps()
+                    },
+            ) {
+                when (controller.activeScreen) {
+                    ActiveScreen.INPUT -> {
+                        InputScreen(
+                            controller = controller,
+                            strings = strings,
+                            onOpenExamples = { showExamples = true },
+                            onOpenHistory = { showHistory = true },
+                            onOpenSettings = { showSettings = true },
+                            onPasteFromSystemClipboard = {
+                                val text = clipboard.getText()?.text
+                                if (!text.isNullOrBlank()) {
+                                    controller.dispatch(EditorCommand.PasteText(text))
+                                }
+                            },
+                        )
+                    }
+
+                    ActiveScreen.STEPS -> {
+                        val response = controller.liveSolve
+                        if (response != null && response.ok) {
+                            StepsScreen(
+                                response = response,
+                                selectedMethodIndex = controller.selectedMethodIndex,
+                                strings = strings,
+                                onSelectMethod = { controller.selectedMethodIndex = it },
+                                onCopySolution = { text -> clipboard.setText(AnnotatedString(text)) },
+                                onBack = { controller.closeSteps() },
+                            )
+                        } else {
+                            controller.closeSteps()
+                        }
                     }
                 }
-            }
 
-            if (showExamples) {
-                ExamplesSheet(
-                    locale = controller.locale,
-                    strings = strings,
-                    onSelect = { controller.loadExample(it) },
-                    onDismiss = { showExamples = false },
-                )
-            }
-            if (showHistory) {
-                HistorySheet(
-                    entries = controller.history,
-                    strings = strings,
-                    onSelect = { controller.loadHistoryEntry(it) },
-                    onClear = { controller.clearHistory() },
-                    onDismiss = { showHistory = false },
-                )
-            }
-            if (showSettings) {
-                SettingsSheet(
-                    controller = controller,
-                    strings = strings,
-                    onDismiss = { showSettings = false },
-                )
+                if (showExamples) {
+                    ExamplesSheet(
+                        locale = controller.locale,
+                        strings = strings,
+                        onSelect = { controller.loadExample(it) },
+                        onDismiss = { showExamples = false },
+                    )
+                }
+                if (showHistory) {
+                    HistorySheet(
+                        entries = controller.history,
+                        strings = strings,
+                        onSelect = { controller.loadHistoryEntry(it) },
+                        onClear = { controller.clearHistory() },
+                        onDismiss = { showHistory = false },
+                    )
+                }
+                if (showSettings) {
+                    SettingsSheet(
+                        controller = controller,
+                        strings = strings,
+                        onDismiss = { showSettings = false },
+                    )
+                }
             }
         }
     }

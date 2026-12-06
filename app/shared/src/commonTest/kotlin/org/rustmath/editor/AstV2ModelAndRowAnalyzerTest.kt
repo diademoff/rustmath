@@ -211,10 +211,11 @@ class AstV2ModelAndRowAnalyzerTest {
         // Cursor is valid and clamped inside migrated root.
         assertNotNull(TreeOps.rowAt(snap.root, snap.selection.focus.path))
 
-        // History reparsing produces native AST v2 Matrix and Binom nodes.
+        // History reparsing produces native prefix `FuncHead("det")` + fluid parens + MatrixNode.
         val histMat = AstV1Migrator.migrateHistoryRoot("{det({mat({mat_row({1},{2})},{mat_row({3},{4})})})}", null, 1)
-        val detCall = assertIs<MathNode.FuncCall>(histMat.children.single())
-        assertIs<MathNode.MatrixNode>(detCall.args.single().children.single())
+        val detHead = assertIs<MathNode.FuncHead>(histMat.children[0])
+        assertEquals("det", detHead.name)
+        assertIs<MathNode.MatrixNode>(histMat.children[2])
     }
 
     @Test

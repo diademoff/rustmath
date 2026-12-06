@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
+import org.rustmath.editor.analysis.RowAnalyzer
 import org.rustmath.editor.model.Cursor
 import org.rustmath.editor.model.RowNode
 import org.rustmath.editor.model.SlotPath
@@ -163,7 +164,7 @@ class CaretMap {
         while (anchorIter.hasNext()) {
             val entry = anchorIter.next()
             val row = TreeOps.rowAt(root, entry.key)
-            if (row == null || entry.value.size != row.size + 1) {
+            if (row == null || entry.value.size != RowAnalyzer.analyze(row).validAnchorCount(row.size)) {
                 anchorIter.remove()
                 changed = true
             }

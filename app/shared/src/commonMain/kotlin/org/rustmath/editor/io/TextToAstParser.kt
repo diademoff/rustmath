@@ -318,9 +318,22 @@ object TextToAstParser {
             val ident = src.substring(start, pos)
 
             skipSpaces()
+            if (ident == "log2" && pos < src.length && src[pos] == '(') {
+                val args = parseCallArgs()
+                val arg = args.getOrElse(0) { RowNode() }
+                return listOf(MathNode.FuncHead("log"), MathNode.Sub(RowNode(listOf(MathNode.Token(TokenKind.DIGIT, "2")))), lparenToken()) +
+                    arg.children + rparenToken()
+            }
             if (ident in AstCallBuilders.KNOWN_FUNCS && pos < src.length && src[pos] == '(') {
                 val args = parseCallArgs()
                 return AstCallBuilders.build(ident, args)
+            }
+            val canonicalFn = AstCallBuilders.canonicalFuncName(ident)
+            if (canonicalFn == "log") {
+                return listOf(MathNode.FuncHead("log10"))
+            }
+            if (canonicalFn in AstCallBuilders.PREFIX_FUNC_NAMES) {
+                return listOf(MathNode.FuncHead(canonicalFn))
             }
 
             return when (ident) {

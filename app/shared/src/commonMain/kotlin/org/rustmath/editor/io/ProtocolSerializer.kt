@@ -1,11 +1,12 @@
 package org.rustmath.editor.io
 
+import org.rustmath.editor.analysis.OdeScopeResolver
 import org.rustmath.editor.analysis.RowAnalyzer
 import org.rustmath.editor.analysis.RowSegment
+import org.rustmath.editor.io.ProtocolHeadSerializer.WireItem
 import org.rustmath.editor.model.BinomKind
 import org.rustmath.editor.model.IncompleteReason
 import org.rustmath.editor.model.InputValidation
-import org.rustmath.editor.model.LimitDirection
 import org.rustmath.editor.model.MathNode
 import org.rustmath.editor.model.RowNode
 import org.rustmath.editor.model.SlotPath
@@ -14,24 +15,10 @@ import org.rustmath.editor.model.isLParen
 import org.rustmath.editor.model.isRParen
 
 /**
- * Deterministic serializer from AST v2 to `math-core` keyboard protocol syntax,
- * powered by [RowAnalyzer] so paren matching, ghosts, and postfix bases share one truth.
+ * Deterministic serializer and validator from AST v2 + prefix heads to `math-core` protocol wire syntax,
+ * driven by [RowAnalyzer], [ProtocolHeadSerializer], and [OdeScopeResolver].
  */
 object ProtocolSerializer {
-    private data class WireItem(
-        val wire: String,
-        val isOperator: Boolean = false,
-        val isNumber: Boolean = false,
-        val isSingleLetterVar: Boolean = false,
-        val isConstant: Boolean = false,
-        val isParenGroup: Boolean = false,
-        val isPower: Boolean = false,
-        val isAtomicForPower: Boolean = true,
-        val explicitMulBefore: Boolean = false,
-        val primeBase: String? = null,
-        val primeOrder: Int = 0,
-    )
-
     fun validate(root: RowNode): InputValidation {
         if (root.isEmpty) return InputValidation.Empty
         findFirstIncomplete(root, SlotPath())?.let { return it }
@@ -43,7 +30,12 @@ object ProtocolSerializer {
         return "{${serializeRow(root)}}"
     }
 
-    fun serializeRow(row: RowNode): String {
+    fun serializeRow(
+        row: RowNode,
+        boundVars: Set<String> = emptySet(),
+        odeFuncs: Set<String> = emptySet(),
+        inBoundVarSlot: Boolean = false,
+    ): String {
         if (row.isEmpty) return ""
         val analysis = RowAnalyzer.analyze(row)
         val sb = StringBuilder()
@@ -52,17 +44,23 @@ object ProtocolSerializer {
                 val sepIdx = analysis.segments[segIdx - 1].end
                 if (sepIdx < row.size) {
                     val sepNode = row.children[sepIdx]
-                    if (sepNode is MathNode.Token) sb.append(serializeToken(sepNode))
+                    if (sepNode is MathNode.Token) sb.append(serializeToken(sepNode, boundVars, inBoundVarSlot))
                 }
             }
             if (!seg.isEmpty) {
-                sb.append(serializeSegment(row, seg))
+                sb.append(serializeSegment(row, seg, boundVars, odeFuncs, inBoundVarSlot))
             }
         }
         return sb.toString()
     }
 
-    private fun serializeSegment(row: RowNode, seg: RowSegment): String {
+    private fun serializeSegment(
+        row: RowNode,
+        seg: RowSegment,
+        boundVars: Set<String>,
+        odeFuncs: Set<String>,
+        inBoundVarSlot: Boolean,
+    ): String {
         val analysis = RowAnalyzer.analyze(row)
         val ghostOpenCount = analysis.ghostOpensAt[seg.start]?.size ?: 0
         val stack = ArrayDeque<MutableList<WireItem>>()
@@ -71,6 +69,12 @@ object ProtocolSerializer {
 
         var i = seg.start
         while (i < seg.end) {
+            val headGroup = analysis.headGroupByHead[i]
+            if (headGroup != null) {
+                stack.last().add(ProtocolHeadSerializer.serializeHeadGroup(row, headGroup, boundVars, odeFuncs))
+                i = headGroup.fullEnd
+                continue
+            }
             val node = row.children[i]
             when {
                 node.isLParen() -> {
@@ -81,13 +85,7 @@ object ProtocolSerializer {
                 node.isRParen() -> {
                     if (stack.size > 1) {
                         val inner = joinItems(stack.removeLast())
-                        stack.last().add(
-                            WireItem(
-                                wire = "($inner)",
-                                isParenGroup = true,
-                                isAtomicForPower = true,
-                            ),
-                        )
+                        ProtocolHeadSerializer.pushClosedParenGroup(stack.last(), inner, odeFuncs)
                     }
                     i++
                 }
@@ -102,213 +100,104 @@ object ProtocolSerializer {
                 }
 
                 node is MathNode.Sup -> {
-                    foldSup(stack.last(), node)
+                    ProtocolHeadSerializer.foldSup(stack.last(), node, boundVars, odeFuncs)
                     i++
                 }
 
                 node is MathNode.Sub -> {
-                    foldSub(stack.last(), node)
+                    ProtocolHeadSerializer.foldSub(stack.last(), node, boundVars, odeFuncs)
                     i++
                 }
 
                 node is MathNode.Token && node.kind == TokenKind.POSTFIX -> {
-                    foldPostfixToken(stack.last(), node.text)
+                    ProtocolHeadSerializer.foldPostfixToken(stack.last(), node.text)
                     i++
                 }
 
                 else -> {
-                    stack.last().add(nodeToWireItem(node))
+                    stack.last().add(nodeToWireItem(node, boundVars, odeFuncs, inBoundVarSlot))
                     i++
                 }
             }
         }
 
-        // Ghost closing `)` at segment end completes any unclosed `(` groups for wire protocol & live-solve.
         while (stack.size > 1) {
             val inner = joinItems(stack.removeLast())
-            stack.last().add(
-                WireItem(
-                    wire = "($inner)",
-                    isParenGroup = true,
-                    isAtomicForPower = true,
-                ),
-            )
+            ProtocolHeadSerializer.pushClosedParenGroup(stack.last(), inner, odeFuncs)
         }
         return joinItems(stack.last())
     }
 
-    private fun foldSup(items: MutableList<WireItem>, sup: MathNode.Sup) {
-        val expInner = serializeRow(sup.exp)
-        val expStr = if (needsExpParens(sup.exp)) "($expInner)" else expInner
-        val prev = items.removeLastOrNull()
-        if (prev == null || prev.isOperator) {
-            if (prev != null) items.add(prev)
-            items.add(WireItem(wire = "^$expStr", isPower = true, isAtomicForPower = false))
-            return
-        }
-        val baseStr = if (prev.isAtomicForPower) prev.wire else "(${prev.wire})"
-        items.add(
-            WireItem(
-                wire = "$baseStr^$expStr",
-                isPower = true,
-                isAtomicForPower = false,
-                explicitMulBefore = prev.explicitMulBefore,
-            ),
-        )
-    }
-
-    private fun foldSub(items: MutableList<WireItem>, sub: MathNode.Sub) {
-        val subStr = serializeRow(sub.sub)
-        val prev = items.removeLastOrNull()
-        if (prev == null || prev.isOperator) {
-            if (prev != null) items.add(prev)
-            items.add(WireItem(wire = "_$subStr", isAtomicForPower = true))
-            return
-        }
-        items.add(
-            WireItem(
-                wire = "${prev.wire}_$subStr",
-                isAtomicForPower = true,
-            ),
-        )
-    }
-
-    private fun foldPostfixToken(items: MutableList<WireItem>, symbol: String) {
-        val prev = items.removeLastOrNull()
-        if (prev == null || prev.isOperator) {
-            if (prev != null) items.add(prev)
-            items.add(WireItem(wire = symbol, isAtomicForPower = false))
-            return
-        }
-        val wrapped = when (symbol) {
-            "!" -> WireItem(
-                wire = "factorial({${prev.wire}})",
-                isAtomicForPower = false,
-                explicitMulBefore = true,
-            )
-
-            "°" -> WireItem(
-                wire = "deg({${prev.wire}})",
-                isAtomicForPower = false,
-                explicitMulBefore = true,
-            )
-
-            "′" -> if (prev.primeBase != null && prev.primeOrder == 1) {
-                WireItem(
-                    wire = "derivation2_prime({${prev.primeBase}})",
-                    isAtomicForPower = false,
-                    explicitMulBefore = true,
-                    primeBase = prev.primeBase,
-                    primeOrder = 2,
-                )
-            } else {
-                WireItem(
-                    wire = "derivation_prime({${prev.wire}})",
-                    isAtomicForPower = false,
-                    explicitMulBefore = true,
-                    primeBase = prev.wire,
-                    primeOrder = 1,
-                )
-            }
-
-            "″" -> WireItem(
-                wire = "derivation2_prime({${prev.wire}})",
-                isAtomicForPower = false,
-                explicitMulBefore = true,
-                primeBase = prev.wire,
-                primeOrder = 2,
-            )
-
-            else -> WireItem(wire = "${prev.wire}$symbol", isAtomicForPower = false)
-        }
-        items.add(wrapped)
-    }
-
-    private fun nodeToWireItem(node: MathNode): WireItem = when (node) {
+    private fun nodeToWireItem(
+        node: MathNode,
+        boundVars: Set<String>,
+        odeFuncs: Set<String>,
+        inBoundVarSlot: Boolean,
+    ): WireItem = when (node) {
         is MathNode.Token -> {
-            val w = serializeToken(node)
+            val isConst = OdeScopeResolver.isContextConstant(node, boundVars, inBoundVarSlot)
+            val w = serializeToken(node, boundVars, inBoundVarSlot)
             WireItem(
                 wire = w,
                 isOperator = node.kind == TokenKind.OPERATOR,
-                isSingleLetterVar = node.kind == TokenKind.VARIABLE && node.text.length == 1,
-                isConstant = node.kind == TokenKind.CONSTANT,
+                isSingleLetterVar = !isConst && node.kind == TokenKind.VARIABLE && node.text.length == 1,
+                isConstant = isConst,
                 isAtomicForPower = node.kind != TokenKind.OPERATOR,
             )
         }
 
         is MathNode.Fraction -> WireItem(
-            wire = "frac({${serializeRow(node.num)}},{${serializeRow(node.den)}})",
+            wire = "frac({${serializeRow(node.num, boundVars, odeFuncs)}},{${serializeRow(node.den, boundVars, odeFuncs)}})",
             isAtomicForPower = false,
         )
 
         is MathNode.Root -> {
             val w = if (node.degree == null) {
-                "root2({${serializeRow(node.radicand)}})"
+                "root2({${serializeRow(node.radicand, boundVars, odeFuncs)}})"
             } else {
-                "root({${serializeRow(node.degree)}},{${serializeRow(node.radicand)}})"
+                "root({${serializeRow(node.degree, boundVars, odeFuncs)}},{${serializeRow(node.radicand, boundVars, odeFuncs)}})"
             }
             WireItem(wire = w, isAtomicForPower = false)
         }
 
-        is MathNode.Abs -> WireItem(wire = "abs({${serializeRow(node.inner)}})", isAtomicForPower = false)
+        is MathNode.Abs -> WireItem(wire = "abs({${serializeRow(node.inner, boundVars, odeFuncs)}})", isAtomicForPower = false)
         is MathNode.Binom -> {
             val fn = if (node.kind == BinomKind.CHOOSE) "choose" else "permutation"
-            WireItem(wire = "$fn({${serializeRow(node.n)}},{${serializeRow(node.k)}})", isAtomicForPower = false)
+            WireItem(
+                wire = "$fn({${serializeRow(node.n, boundVars, odeFuncs)}},{${serializeRow(node.k, boundVars, odeFuncs)}})",
+                isAtomicForPower = false,
+            )
         }
 
         is MathNode.MatrixNode -> {
             val rowsWire = node.rows.joinToString(",") { r ->
-                "{mat_row(${r.joinToString(",") { cell -> "{${serializeRow(cell)}}" }})}"
+                "{mat_row(${r.joinToString(",") { cell -> "{${serializeRow(cell, boundVars, odeFuncs)}}" }})}"
             }
             WireItem(wire = "mat($rowsWire)", isAtomicForPower = false)
         }
 
-        is MathNode.FuncCall -> {
-            val w = if (node.name == "log" && node.args.size == 2) {
-                "log({${serializeRow(node.args[1])}},{${serializeRow(node.args[0])}})"
-            } else {
-                val renderedArgs = node.args.joinToString(",") { "{${serializeRow(it)}}" }
-                "${node.name}($renderedArgs)"
-            }
-            WireItem(
-                wire = w,
-                isAtomicForPower = false,
-                explicitMulBefore = node.name in EXPLICIT_MUL_BEFORE_FUNCS,
-            )
-        }
-
         is MathNode.SystemNode -> {
-            val eqs = node.rows.joinToString(",") { r -> "{${serializeSystemEquation(r)}}" }
+            val sysOdeFuncs = OdeScopeResolver.collectOdeDependentVars(node)
+            val eqs = node.rows.joinToString(",") { r -> "{${serializeSystemEquation(r, boundVars, sysOdeFuncs)}}" }
             WireItem(wire = "system($eqs)", isAtomicForPower = false)
         }
 
-        is MathNode.DerivNode -> WireItem(
-            wire = "derivation_diff({${serializeRow(node.variable)}},{${serializeRow(node.body)}})",
-            isAtomicForPower = false,
-        )
-
-        is MathNode.LimitNode -> {
-            val kw = when (node.direction) {
-                LimitDirection.BOTH -> "lim"
-                LimitDirection.LEFT -> "lim_left"
-                LimitDirection.RIGHT -> "lim_right"
-            }
-            WireItem(
-                wire = "$kw({${serializeRow(node.variable)}},{${serializeRow(node.target)}},{${serializeRow(node.body)}})",
-                isAtomicForPower = false,
-            )
-        }
-
         is MathNode.IntegralNode -> {
+            val varName = OdeScopeResolver.boundVarNameFor(node)
+            val bodyBound = if (varName != null) boundVars + varName else boundVars
+            val varWire = serializeRow(node.variable, boundVars, odeFuncs, inBoundVarSlot = true)
+            val bodyWire = serializeRow(node.body, bodyBound, odeFuncs)
             val w = if (node.isDefinite) {
-                "integral_def({${serializeRow(node.lower!!)}},{${serializeRow(node.upper!!)}},{${serializeRow(node.body)}},{${serializeRow(node.variable)}})"
+                val lowWire = serializeRow(node.lower!!, boundVars, odeFuncs)
+                val upWire = serializeRow(node.upper!!, boundVars, odeFuncs)
+                "integral_def({$lowWire},{$upWire},{$bodyWire},{$varWire})"
             } else {
-                "integral({${serializeRow(node.body)}},{${serializeRow(node.variable)}})"
+                "integral({$bodyWire},{$varWire})"
             }
             WireItem(wire = w, isAtomicForPower = false)
         }
 
-        is MathNode.Sup, is MathNode.Sub -> WireItem(wire = "", isAtomicForPower = false)
+        else -> WireItem(wire = "", isAtomicForPower = false)
     }
 
     private fun joinItems(items: List<WireItem>): String {
@@ -328,7 +217,6 @@ object ProtocolSerializer {
         if (prev.isOperator || next.isOperator) return ""
         if (prev.wire == "_" || next.wire == "_") return ""
         if (next.explicitMulBefore) return "*"
-        // Any identifier-ending segment before `(` would be parsed as a function call unless separated by `*`.
         if (next.wire.startsWith("(") && endsWithIdentifierToken(prev.wire)) return "*"
         if (prev.isNumber) {
             if (next.isSingleLetterVar || next.isConstant || next.isParenGroup) return ""
@@ -338,52 +226,52 @@ object ProtocolSerializer {
         return " "
     }
 
-    private fun serializeSystemEquation(row: RowNode): String {
+    private fun serializeSystemEquation(row: RowNode, boundVars: Set<String>, odeFuncs: Set<String>): String {
         val relIdx = row.children.indexOfFirst { it is MathNode.Token && it.kind == TokenKind.RELATION }
         if (relIdx in 1 until row.children.lastIndex) {
-            val op = serializeToken(row.children[relIdx] as MathNode.Token)
-            val lhs = serializeRow(RowNode(row.children.subList(0, relIdx)))
-            val rhs = serializeRow(RowNode(row.children.subList(relIdx + 1, row.children.size)))
+            val op = serializeToken(row.children[relIdx] as MathNode.Token, boundVars, inBoundVarSlot = false)
+            val lhs = serializeRow(RowNode(row.children.subList(0, relIdx).toList()), boundVars, odeFuncs)
+            val rhs = serializeRow(RowNode(row.children.subList(relIdx + 1, row.children.size).toList()), boundVars, odeFuncs)
             return "$op({$lhs},{$rhs})"
         }
-        return serializeRow(row)
+        return serializeRow(row, boundVars, odeFuncs)
     }
 
-    private fun needsExpParens(exp: RowNode): Boolean {
-        if (exp.isEmpty) return false
-        if (exp.size == 1) {
-            val only = exp.children[0]
-            return only is MathNode.Fraction || only is MathNode.Sup
+    private fun serializeToken(
+        token: MathNode.Token,
+        boundVars: Set<String>,
+        inBoundVarSlot: Boolean,
+    ): String {
+        if (token.kind == TokenKind.CONSTANT || token.kind == TokenKind.VARIABLE) {
+            val isConst = OdeScopeResolver.isContextConstant(token, boundVars, inBoundVarSlot)
+            if (isConst) {
+                return when (token.text) {
+                    "π", "pi", "\\pi" -> "\\pi"
+                    "e", "\\e" -> "\\e"
+                    "i", "\\i" -> "\\i"
+                    "∞", "inf", "infty", "\\infty" -> "\\infty"
+                    else -> token.text
+                }
+            }
+            return token.text.removePrefix("\\")
         }
-        if (exp.children.all(::isNumericToken)) return false
-        if (exp.size == 2 && exp.children[0] is MathNode.Token && exp.children[1] is MathNode.Sub) return false
-        return true
-    }
+        return when (token.kind) {
+            TokenKind.OPERATOR -> when (token.text) {
+                "×", "·" -> "*"
+                "÷", ":" -> "/"
+                "−" -> "-"
+                else -> token.text
+            }
 
-    private fun serializeToken(token: MathNode.Token): String = when (token.kind) {
-        TokenKind.CONSTANT -> when (token.text) {
-            "π", "pi", "\\pi" -> "\\pi"
-            "e", "\\e" -> "\\e"
-            "i", "\\i" -> "\\i"
-            "∞", "inf", "infty", "\\infty" -> "\\infty"
+            TokenKind.RELATION -> when (token.text) {
+                "≤" -> "<="
+                "≥" -> ">="
+                "≠" -> "!="
+                else -> token.text
+            }
+
             else -> token.text
         }
-
-        TokenKind.OPERATOR -> when (token.text) {
-            "×", "·" -> "*"
-            "÷" -> "/"
-            "−" -> "-"
-            else -> token.text
-        }
-
-        TokenKind.RELATION -> when (token.text) {
-            "≤" -> "<="
-            "≥" -> ">="
-            "≠" -> "!="
-            else -> token.text
-        }
-
-        else -> token.text
     }
 
     private fun endsWithIdentifierToken(wire: String): Boolean {
@@ -401,7 +289,6 @@ object ProtocolSerializer {
 
     private fun findFirstIncomplete(row: RowNode, path: SlotPath): InputValidation.Incomplete? {
         if (row.isEmpty) return InputValidation.Incomplete(path, IncompleteReason.EMPTY_SLOT, 0)
-        // Prioritize real empty slots in children before trailing/structural diagnostics in this row.
         for ((idx, child) in row.children.withIndex()) {
             for (slotIdx in child.activeSlotIndices()) {
                 val childPath = path.child(idx, slotIdx)
@@ -434,8 +321,4 @@ object ProtocolSerializer {
         }
         return null
     }
-
-    private val EXPLICIT_MUL_BEFORE_FUNCS = setOf(
-        "factorial", "derivation_prime", "derivation2_prime", "deg",
-    )
 }

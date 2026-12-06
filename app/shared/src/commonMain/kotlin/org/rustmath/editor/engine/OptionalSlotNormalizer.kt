@@ -6,11 +6,8 @@ import org.rustmath.editor.model.Selection
 import org.rustmath.editor.model.SlotPath
 
 /**
- * Normalizes empty optional slots (`Root.degree`, `IntegralNode.lower`/`upper` pair) back to `null`
- * once the cursor/selection leaves them, without pushing an undo history entry.
- *
- * Because `Root` (`0=degree, 1=radicand`) and `IntegralNode` (`0=lower, 1=upper, 2=body, 3=variable`)
- * use fixed slot indices, collapsing an unvisited optional slot never shifts any active [SlotPath].
+ * Normalizes empty optional slots (`Root.degree`, `DerivHead.order`, `IntegralNode.lower`/`upper` pair)
+ * back to `null` once the cursor/selection leaves them, without pushing an undo history entry.
  */
 internal object OptionalSlotNormalizer {
     fun normalizeOnBlur(root: RowNode, selection: Selection): RowNode =
@@ -48,6 +45,20 @@ internal object OptionalSlotNormalizer {
                     if (normDeg.isEmpty && !selectionTouches(selection, degPath)) null else normDeg
                 }
                 if (newDeg === curDeg && newRad === node.radicand) node else node.copy(degree = newDeg, radicand = newRad)
+            }
+
+            is MathNode.DerivHead -> {
+                val orderPath = parentPath.child(nodeIdx, 0)
+                val varPath = parentPath.child(nodeIdx, 1)
+                val newVar = normalizeRow(node.variable, varPath, selection)
+                val curOrd = node.order
+                val newOrd = if (curOrd == null) {
+                    null
+                } else {
+                    val normOrd = normalizeRow(curOrd, orderPath, selection)
+                    if (normOrd.isEmpty && !selectionTouches(selection, orderPath)) null else normOrd
+                }
+                if (newOrd === curOrd && newVar === node.variable) node else node.copy(order = newOrd, variable = newVar)
             }
 
             is MathNode.IntegralNode -> {

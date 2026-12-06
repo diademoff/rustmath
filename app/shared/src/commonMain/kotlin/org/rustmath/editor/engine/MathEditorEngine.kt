@@ -1,5 +1,6 @@
 package org.rustmath.editor.engine
 
+import org.rustmath.editor.analysis.RowAnalyzer
 import org.rustmath.editor.io.ProtocolSerializer
 import org.rustmath.editor.io.TextToAstParser
 import org.rustmath.editor.model.ContextCapabilities
@@ -14,6 +15,7 @@ import org.rustmath.editor.model.TokenKind
 import org.rustmath.editor.model.TreeOps
 import org.rustmath.editor.model.digitToken
 import org.rustmath.editor.model.opToken
+import org.rustmath.editor.model.rparenToken
 
 object MathEditorEngine {
     fun reduce(state: EditorState, command: EditorCommand): EditorState = when (command) {
@@ -72,7 +74,13 @@ object MathEditorEngine {
         is EditorCommand.RemoveMatrixCol -> StructureOps.removeMatrixCol(state)
 
         is EditorCommand.MoveLeft -> moveCollapsed(state, collapseToStart = true) { NavigationOps.moveLeft(state.root, it) }
-        is EditorCommand.MoveRight -> moveCollapsed(state, collapseToStart = false) { NavigationOps.moveRight(state.root, it) }
+        is EditorCommand.MoveRight -> {
+            if (!state.hasSelection && NavigationOps.shouldMaterializeGhostCloseOnRight(state.root, state.cursor)) {
+                InsertOps.insertToken(state, rparenToken())
+            } else {
+                moveCollapsed(state, collapseToStart = false) { NavigationOps.moveRight(state.root, it) }
+            }
+        }
         is EditorCommand.MoveUp -> moveCollapsed(state, collapseToStart = null) { NavigationOps.moveUp(state.root, it) }
         is EditorCommand.MoveDown -> moveCollapsed(state, collapseToStart = null) { NavigationOps.moveDown(state.root, it) }
         is EditorCommand.MoveToStart -> applySelectionWithBlurNorm(state, Selection.collapsed(Cursor(SlotPath(), 0)))
@@ -227,10 +235,22 @@ object MathEditorEngine {
         )
     }
 
-    private fun clampSelection(root: RowNode, selection: Selection): Selection = Selection(
-        anchor = TreeOps.clampCursor(root, selection.anchor),
-        focus = TreeOps.clampCursor(root, selection.focus),
-    )
+    private fun clampSelection(root: RowNode, selection: Selection): Selection {
+        val anchor = TreeOps.clampCursor(root, selection.anchor)
+        val focus = TreeOps.clampCursor(root, selection.focus)
+        if (anchor != focus) return Selection(anchor = anchor, focus = focus)
+        val row = TreeOps.rowAt(root, focus.path) ?: return Selection.collapsed(focus)
+        val forbidden = RowAnalyzer.analyze(row).forbiddenCaretIndices
+        if (focus.index !in forbidden) return Selection.collapsed(focus)
+        // Never allow a collapsed caret to park in the forbidden dead zone between a prefix head and `(`.
+        var snapped = focus.index
+        while (snapped in forbidden && snapped < row.size) snapped++
+        if (snapped in forbidden) {
+            snapped = focus.index
+            while (snapped in forbidden && snapped > 0) snapped--
+        }
+        return Selection.collapsed(focus.path, snapped)
+    }
 
     private fun normalizeOp(symbol: String): String = when (symbol) {
         "-" -> "−"

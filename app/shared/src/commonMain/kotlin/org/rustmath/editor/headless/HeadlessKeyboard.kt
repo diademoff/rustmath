@@ -207,18 +207,21 @@ class HeadlessEditorSession(
             "Mat($rows)"
         }
 
-        is MathNode.FuncCall -> {
-            val args = node.args.mapIndexed { s, r -> renderRowDebug(r, parentPath.child(idx, s), sel) }.joinToString(", ")
-            "${node.name}($args)"
+        is MathNode.FuncHead -> node.name
+        is MathNode.DerivHead -> if (node.order == null) {
+            "d/d${renderRowDebug(node.variable, parentPath.child(idx, 1), sel)}"
+        } else {
+            "d^${renderRowDebug(node.order, parentPath.child(idx, 0), sel)}/d${renderRowDebug(node.variable, parentPath.child(idx, 1), sel)}"
         }
+
+        is MathNode.LimitHead -> "Lim(${renderRowDebug(node.variable, parentPath.child(idx, 0), sel)}->${renderRowDebug(node.target, parentPath.child(idx, 1), sel)})"
+        is MathNode.SigmaHead -> "Sig(${renderRowDebug(node.variable, parentPath.child(idx, 0), sel)}=${renderRowDebug(node.lower, parentPath.child(idx, 1), sel)}..${renderRowDebug(node.upper, parentPath.child(idx, 2), sel)})"
 
         is MathNode.SystemNode -> {
             val rows = node.rows.mapIndexed { s, r -> renderRowDebug(r, parentPath.child(idx, s), sel) }.joinToString("; ")
             "Sys($rows)"
         }
 
-        is MathNode.DerivNode -> "Deriv(${renderRowDebug(node.variable, parentPath.child(idx, 0), sel)}, ${renderRowDebug(node.body, parentPath.child(idx, 1), sel)})"
-        is MathNode.LimitNode -> "Lim(${renderRowDebug(node.variable, parentPath.child(idx, 0), sel)}->${renderRowDebug(node.target, parentPath.child(idx, 1), sel)}, ${renderRowDebug(node.body, parentPath.child(idx, 2), sel)})"
         is MathNode.IntegralNode -> if (node.isDefinite) {
             "IntDef(${renderRowDebug(node.lower!!, parentPath.child(idx, 0), sel)}, ${renderRowDebug(node.upper!!, parentPath.child(idx, 1), sel)}, ${renderRowDebug(node.body, parentPath.child(idx, 2), sel)})"
         } else {

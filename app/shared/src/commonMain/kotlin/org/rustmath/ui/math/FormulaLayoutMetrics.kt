@@ -115,11 +115,40 @@ object FormulaLayoutMetrics {
 
             is MathNode.Binom -> measureBinom(node, baseFontPx, fontPx, depth, nextScript)
             is MathNode.MatrixNode -> measureMatrix(node, baseFontPx, fontPx, nextDepth, scriptLevel)
-            is MathNode.FuncCall -> measureFuncCall(node, baseFontPx, fontPx, depth, scriptLevel, nextScript)
+            is MathNode.FuncHead -> {
+                val w = (node.name.length * fontPx * 0.58f).coerceAtLeast(fontPx)
+                val h = fontPx * 1.25f
+                MeasuredBox(width = w, height = h, axisY = h * 0.5f)
+            }
+
+            is MathNode.DerivHead -> {
+                val varBox = measureRow(node.variable, baseFontPx, nextDepth, scriptLevel)
+                val orderW = node.order?.let { measureRow(it, baseFontPx, depth, nextScript).width } ?: 0f
+                val dW = fontPx * 0.65f
+                val w = maxOf(dW + orderW, dW + varBox.width + orderW) + fontPx * 0.45f
+                val h = fontPx * 1.8f
+                MeasuredBox(width = w, height = h, axisY = h * 0.5f)
+            }
+
+            is MathNode.LimitHead -> {
+                val targetBox = measureRow(node.target, baseFontPx, depth, nextScript)
+                val w = maxOf(fontPx * 1.8f, targetBox.width + fontPx * 1.2f)
+                val h = fontPx * 1.75f
+                MeasuredBox(width = w, height = h, axisY = fontPx * 0.65f)
+            }
+
+            is MathNode.SigmaHead -> {
+                val upperBox = measureRow(node.upper, baseFontPx, depth, nextScript)
+                val lowerBox = measureRow(node.lower, baseFontPx, depth, nextScript)
+                val w = maxOf(fontPx * 1.3f, upperBox.width, lowerBox.width + fontPx)
+                val h = fontPx * 1.4f + upperBox.height + lowerBox.height
+                MeasuredBox(width = w, height = h, axisY = upperBox.height + fontPx * 0.7f)
+            }
+
             is MathNode.SystemNode -> measureSystem(node, baseFontPx, fontPx, nextDepth, scriptLevel)
 
-            is MathNode.DerivNode, is MathNode.LimitNode, is MathNode.IntegralNode -> {
-                val primary = measureRow(node.slotAt(node.primarySlotIndex), baseFontPx, depth, scriptLevel)
+            is MathNode.IntegralNode -> {
+                val primary = measureRow(node.body, baseFontPx, depth, scriptLevel)
                 MeasuredBox(
                     width = primary.width + fontPx * 2.2f,
                     height = maxOf(primary.height, fontPx * 1.6f),
@@ -239,26 +268,6 @@ object FormulaLayoutMetrics {
         }
         val totalW = bracketW * 2f + colW.sum() + (node.colCount - 1).coerceAtLeast(0) * colGap
         return MeasuredBox(width = totalW, height = y, axisY = y * 0.5f, childRects = rects)
-    }
-
-    private fun measureFuncCall(
-        node: MathNode.FuncCall,
-        baseFontPx: Float,
-        fontPx: Float,
-        depth: Int,
-        scriptLevel: Int,
-        nextScript: Int,
-    ): MeasuredBox {
-        val nameW = node.name.length * fontPx * 0.58f
-        val argBoxes = node.args.mapIndexed { idx, arg ->
-            val isLogBase = node.name == "log" && node.args.size == 2 && idx == 0
-            measureRow(arg, baseFontPx, depth, if (isLogBase) nextScript else scriptLevel)
-        }
-        val totalArgsW = argBoxes.sumOf { it.width.toDouble() }.toFloat() +
-            (argBoxes.size - 1).coerceAtLeast(0) * fontPx * 0.35f
-        val maxH = argBoxes.maxOfOrNull { it.height } ?: (fontPx * 1.25f)
-        val maxAxis = argBoxes.maxOfOrNull { it.axisY } ?: (maxH * 0.5f)
-        return MeasuredBox(width = nameW + totalArgsW + fontPx * 0.6f, height = maxH, axisY = maxAxis)
     }
 
     private fun measureSystem(

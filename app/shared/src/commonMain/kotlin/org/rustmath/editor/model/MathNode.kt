@@ -37,6 +37,7 @@ data class RowNode(
     val children: List<MathNode> = emptyList(),
 ) {
     // Thread-safe per-row RowAnalysis cache excluded from equality, copy, and JSON serialization.
+    // Callers must pass immutable/unmutated lists so cached analysis never goes stale.
     @Transient
     @Volatile
     internal var analysisCache: Any? = null
@@ -199,20 +200,96 @@ sealed interface MathNode {
         }
     }
 
+    /**
+     * Prefix function head (e.g. `sin`, `cos`, `tan`, `ln`, `log10`, `log`, `det`, `real`, `imag`, `conj`).
+     * Followed in the same [RowNode] by optional `Sub`/`Sup` modifiers and either fluid `(...)` or an implicit argument.
+     */
     @Serializable
-    @SerialName("func")
-    data class FuncCall(
+    @SerialName("func_head")
+    data class FuncHead(
         val name: String,
-        val args: List<RowNode> = listOf(RowNode()),
+    ) : MathNode
+
+    /**
+     * Prefix Leibniz derivative operator `d^n / d[var]^n` with fixed slot indices:
+     * `0 = order` (optional, mirrored read-only in denominator), `1 = variable`.
+     */
+    @Serializable
+    @SerialName("deriv_head")
+    data class DerivHead(
+        val order: RowNode? = null,
+        val variable: RowNode = RowNode(listOf(Token(TokenKind.VARIABLE, "x"))),
     ) : MathNode {
-        override val slotCount: Int get() = args.size
-        // For 2-arg `log`, slot 0 is the subscript base (left) and slot 1 is the argument (right).
-        override val primarySlotIndex: Int get() = if (name == "log" && args.size == 2) 1 else 0
-        override fun slotAt(index: Int): RowNode = args[index]
-        override fun withSlot(index: Int, newSlot: RowNode): MathNode {
-            val updated = args.toMutableList()
-            updated[index] = newSlot
-            return copy(args = updated)
+        override val slotCount: Int get() = 2
+        override val primarySlotIndex: Int get() = 1
+        override fun hasSlot(index: Int): Boolean = when (index) {
+            0 -> order != null
+            1 -> true
+            else -> false
+        }
+
+        override fun slotAt(index: Int): RowNode = when (index) {
+            0 -> requireNotNull(order) { "DerivHead has no active order slot" }
+            1 -> variable
+            else -> error("Invalid DerivHead slot $index")
+        }
+
+        override fun withSlot(index: Int, newSlot: RowNode): MathNode = when (index) {
+            0 -> copy(order = newSlot)
+            1 -> copy(variable = newSlot)
+            else -> error("Invalid DerivHead slot $index")
+        }
+    }
+
+    /**
+     * Prefix limit operator `lim_{var -> target[±]}` with fixed slots: `0 = variable`, `1 = target`.
+     */
+    @Serializable
+    @SerialName("limit_head")
+    data class LimitHead(
+        val variable: RowNode = RowNode(listOf(Token(TokenKind.VARIABLE, "x"))),
+        val target: RowNode = RowNode(),
+        val direction: LimitDirection = LimitDirection.BOTH,
+    ) : MathNode {
+        override val slotCount: Int get() = 2
+        override val primarySlotIndex: Int get() = 1
+        override fun slotAt(index: Int): RowNode = when (index) {
+            0 -> variable
+            1 -> target
+            else -> error("Invalid LimitHead slot $index")
+        }
+
+        override fun withSlot(index: Int, newSlot: RowNode): MathNode = when (index) {
+            0 -> copy(variable = newSlot)
+            1 -> copy(target = newSlot)
+            else -> error("Invalid LimitHead slot $index")
+        }
+    }
+
+    /**
+     * Prefix finite summation operator `Σ_{var=lower}^{upper}` with fixed slots: `0 = variable`, `1 = lower`, `2 = upper`.
+     */
+    @Serializable
+    @SerialName("sigma_head")
+    data class SigmaHead(
+        val variable: RowNode = RowNode(listOf(Token(TokenKind.VARIABLE, "k"))),
+        val lower: RowNode = RowNode(listOf(Token(TokenKind.DIGIT, "1"))),
+        val upper: RowNode = RowNode(),
+    ) : MathNode {
+        override val slotCount: Int get() = 3
+        override val primarySlotIndex: Int get() = 2
+        override fun slotAt(index: Int): RowNode = when (index) {
+            0 -> variable
+            1 -> lower
+            2 -> upper
+            else -> error("Invalid SigmaHead slot $index")
+        }
+
+        override fun withSlot(index: Int, newSlot: RowNode): MathNode = when (index) {
+            0 -> copy(variable = newSlot)
+            1 -> copy(lower = newSlot)
+            2 -> copy(upper = newSlot)
+            else -> error("Invalid SigmaHead slot $index")
         }
     }
 
@@ -274,8 +351,8 @@ sealed interface MathNode {
             val r = index / colCount
             val c = index % colCount
             val updatedRow = rows[r].toMutableList().also { it[c] = newSlot }
-            val updatedRows = rows.toMutableList().also { it[r] = updatedRow }
-            return copy(rows = updatedRows)
+            val updatedRows = rows.toMutableList().also { it[r] = updatedRow.toList() }
+            return copy(rows = updatedRows.toList())
         }
 
         companion object {
@@ -296,54 +373,7 @@ sealed interface MathNode {
         override fun withSlot(index: Int, newSlot: RowNode): MathNode {
             val updated = rows.toMutableList()
             updated[index] = newSlot
-            return copy(rows = updated)
-        }
-    }
-
-    @Serializable
-    @SerialName("deriv")
-    data class DerivNode(
-        val body: RowNode = RowNode(),
-        val variable: RowNode = RowNode(listOf(Token(TokenKind.VARIABLE, "x"))),
-    ) : MathNode {
-        override val slotCount: Int get() = 2
-        // Visual left-to-right order: slot 0 = d/d[variable] (left), slot 1 = (body) (right).
-        override val primarySlotIndex: Int get() = 1
-        override fun slotAt(index: Int): RowNode = when (index) {
-            0 -> variable
-            1 -> body
-            else -> error("Invalid DerivNode slot $index")
-        }
-
-        override fun withSlot(index: Int, newSlot: RowNode): MathNode = when (index) {
-            0 -> copy(variable = newSlot)
-            1 -> copy(body = newSlot)
-            else -> error("Invalid DerivNode slot $index")
-        }
-    }
-
-    @Serializable
-    @SerialName("limit")
-    data class LimitNode(
-        val variable: RowNode = RowNode(listOf(Token(TokenKind.VARIABLE, "x"))),
-        val target: RowNode = RowNode(),
-        val body: RowNode = RowNode(),
-        val direction: LimitDirection = LimitDirection.BOTH,
-    ) : MathNode {
-        override val slotCount: Int get() = 3
-        override val primarySlotIndex: Int get() = 2
-        override fun slotAt(index: Int): RowNode = when (index) {
-            0 -> variable
-            1 -> target
-            2 -> body
-            else -> error("Invalid LimitNode slot $index")
-        }
-
-        override fun withSlot(index: Int, newSlot: RowNode): MathNode = when (index) {
-            0 -> copy(variable = newSlot)
-            1 -> copy(target = newSlot)
-            2 -> copy(body = newSlot)
-            else -> error("Invalid LimitNode slot $index")
+            return copy(rows = updated.toList())
         }
     }
 
@@ -416,6 +446,12 @@ fun MathNode.isPostfixModifier(): Boolean =
     this is MathNode.Sup ||
         this is MathNode.Sub ||
         (this is MathNode.Token && kind == TokenKind.POSTFIX)
+
+fun MathNode.isPrefixHead(): Boolean =
+    this is MathNode.FuncHead ||
+        this is MathNode.DerivHead ||
+        this is MathNode.LimitHead ||
+        this is MathNode.SigmaHead
 
 fun digitToken(ch: Char): MathNode.Token = MathNode.Token(TokenKind.DIGIT, ch.toString())
 fun varToken(name: String): MathNode.Token = MathNode.Token(TokenKind.VARIABLE, name)

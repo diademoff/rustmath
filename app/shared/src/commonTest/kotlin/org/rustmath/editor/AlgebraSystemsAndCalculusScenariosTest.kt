@@ -141,7 +141,12 @@ class AlgebraSystemsAndCalculusScenariosTest {
         for (spec in letters) {
             val one = HeadlessEditorSession()
             one.dispatch(spec.primaryCommand())
-            assertEquals("{${spec.label}}", one.toProtocol())
+            val expected = when (spec.label) {
+                "e" -> "{\\e}"
+                "i" -> "{\\i}"
+                else -> "{${spec.label}}"
+            }
+            assertEquals(expected, one.toProtocol())
         }
     }
 

@@ -1,5 +1,6 @@
 package org.rustmath.editor.engine
 
+import org.rustmath.editor.analysis.RowAnalyzer
 import org.rustmath.editor.model.EditorState
 import org.rustmath.editor.model.MathNode
 import org.rustmath.editor.model.RowNode
@@ -48,9 +49,18 @@ internal object DeleteOps {
         val row = TreeOps.rowAt(state.root, cursor.path) ?: return state
         if (cursor.index >= row.size) return state
 
+        val analysis = RowAnalyzer.analyze(row)
+        val headGroup = analysis.headGroupByHead[cursor.index]
+        if (headGroup != null && headGroup.hasExplicitParen) {
+            val pair = analysis.pairForOpen(headGroup.openParenIdx)
+            if (pair != null && pair.isEmptyGroup) {
+                val endDel = if (pair.closeIdx >= 0) pair.closeIdx + 1 else headGroup.openParenIdx + 1
+                return deleteRange(state, cursor.path, headGroup.headIdx, endDel)
+            }
+        }
+
         val next = row.children[cursor.index]
         val after = row.children.getOrNull(cursor.index + 1)
-        // Atomic deletion of empty `()` pair when deleting forward from `|()`.
         if (next.isLParen() && after != null && after.isRParen()) {
             return deleteRange(state, cursor.path, cursor.index, cursor.index + 2)
         }
@@ -70,15 +80,31 @@ internal object DeleteOps {
         row: RowNode,
         cursorIdx: Int,
     ): EditorState {
+        val analysis = RowAnalyzer.analyze(row)
         val prev = row.children[cursorIdx - 1]
         val next = row.children.getOrNull(cursorIdx)
+
+        // Strip prefix head on `⌫` immediately after its `(` (`sin(|x+1)` -> `|(x+1)`),
+        // or delete head + `(` (+ empty `)`) atomically when the argument group is empty (`sin(|` -> `|`).
+        val headAtOpen = analysis.headGroupByOpen[cursorIdx - 1]
+        if (headAtOpen != null) {
+            val pair = analysis.pairForOpen(cursorIdx - 1)
+            return if (pair != null && pair.isEmptyGroup) {
+                val endDel = if (pair.closeIdx >= 0) pair.closeIdx + 1 else cursorIdx
+                deleteRange(state, path, headAtOpen.headIdx, endDel)
+            } else {
+                deleteRange(state, path, headAtOpen.headIdx, headAtOpen.openParenIdx)
+            }
+        }
 
         // Atomic deletion of an empty `()` pair from inside `(|)` or immediately after `()|`.
         if (prev.isLParen() && next != null && next.isRParen()) {
             return deleteRange(state, path, cursorIdx - 1, cursorIdx + 1)
         }
         if (prev.isRParen() && cursorIdx >= 2 && row.children[cursorIdx - 2].isLParen()) {
-            return deleteRange(state, path, cursorIdx - 2, cursorIdx)
+            val emptyHead = analysis.headGroupByOpen[cursorIdx - 2]
+            val startDel = emptyHead?.headIdx ?: (cursorIdx - 2)
+            return deleteRange(state, path, startDel, cursorIdx)
         }
 
         val active = prev.activeSlotIndices()
@@ -102,27 +128,51 @@ internal object DeleteOps {
     ): EditorState = when (parentNode) {
         is MathNode.Sup, is MathNode.Sub -> {
             if (row.isEmpty) {
-                spliceReplacement(state, parentPath, step.nodeIndex, emptyList(), cursorOffset = 0)
+                val parentRow = TreeOps.rowAt(state.root, parentPath)
+                val parentAnalysis = parentRow?.let { RowAnalyzer.analyze(it) }
+                val logGroup = if (parentNode is MathNode.Sub && parentRow != null && parentAnalysis != null) {
+                    parentAnalysis.headGroups.firstOrNull { g ->
+                        g.subIdx == step.nodeIndex && (parentRow.children[g.headIdx] as? MathNode.FuncHead)?.name == "log"
+                    }
+                } else {
+                    null
+                }
+                if (logGroup != null && parentAnalysis != null) {
+                    val pair = if (logGroup.openParenIdx >= 0) parentAnalysis.pairForOpen(logGroup.openParenIdx) else null
+                    val endDel = if (pair != null && pair.isEmptyGroup) {
+                        if (pair.closeIdx >= 0) pair.closeIdx + 1 else logGroup.openParenIdx + 1
+                    } else if (logGroup.openParenIdx >= 0) {
+                        logGroup.openParenIdx
+                    } else {
+                        logGroup.afterHeadModsIdx
+                    }
+                    deleteRange(state, parentPath, logGroup.headIdx, endDel)
+                } else {
+                    spliceReplacement(state, parentPath, step.nodeIndex, emptyList(), cursorOffset = 0)
+                }
             } else {
-                state.copy(selection = Selection.collapsed(parentPath, step.nodeIndex))
+                val target = NavigationOps.moveLeft(state.root, state.cursor)
+                MathEditorEngine.applySelectionWithBlurNorm(state, Selection.collapsed(target))
             }
         }
 
         is MathNode.Abs -> spliceGrouped(state, parentPath, step.nodeIndex, parentNode.inner.children, cursorAtEnd = false)
-
         is MathNode.Root -> backspaceInRoot(state, parentNode, parentPath, step)
+        is MathNode.DerivHead -> backspaceInDerivHead(state, parentNode, parentPath, step)
         is MathNode.Fraction -> backspaceInFraction(state, parentNode, parentPath, step)
         is MathNode.IntegralNode -> backspaceInIntegral(state, parentNode, parentPath, step)
         is MathNode.SystemNode -> backspaceInSystem(state, parentNode, parentPath, step, row)
         is MathNode.MatrixNode -> backspaceInMatrix(state, parentNode, parentPath, step)
-        is MathNode.FuncCall -> backspaceInFuncCall(state, parentNode, parentPath, step)
         is MathNode.Binom -> {
             if (parentNode.allSlotsEmpty()) {
                 spliceReplacement(state, parentPath, step.nodeIndex, emptyList(), cursorOffset = 0)
             } else if (step.slotIndex == 1) {
-                state.copy(selection = Selection.collapsed(parentPath.child(step.nodeIndex, 0), parentNode.n.size))
+                MathEditorEngine.applySelectionWithBlurNorm(
+                    state,
+                    Selection.collapsed(parentPath.child(step.nodeIndex, 0), parentNode.n.size),
+                )
             } else {
-                state.copy(selection = Selection.collapsed(parentPath, step.nodeIndex))
+                MathEditorEngine.applySelectionWithBlurNorm(state, Selection.collapsed(parentPath, step.nodeIndex))
             }
         }
 
@@ -135,10 +185,13 @@ internal object DeleteOps {
 
                 pos > 0 -> {
                     val prevIdx = active[pos - 1]
-                    state.copy(selection = Selection.collapsed(parentPath.child(step.nodeIndex, prevIdx), parentNode.slotAt(prevIdx).size))
+                    MathEditorEngine.applySelectionWithBlurNorm(
+                        state,
+                        Selection.collapsed(parentPath.child(step.nodeIndex, prevIdx), parentNode.slotAt(prevIdx).size),
+                    )
                 }
 
-                else -> state.copy(selection = Selection.collapsed(parentPath, step.nodeIndex))
+                else -> MathEditorEngine.applySelectionWithBlurNorm(state, Selection.collapsed(parentPath, step.nodeIndex))
             }
         }
     }
@@ -152,7 +205,10 @@ internal object DeleteOps {
         1 -> {
             val deg = node.degree
             if (deg != null && !deg.isEmpty) {
-                state.copy(selection = Selection.collapsed(parentPath.child(step.nodeIndex, 0), deg.size))
+                MathEditorEngine.applySelectionWithBlurNorm(
+                    state,
+                    Selection.collapsed(parentPath.child(step.nodeIndex, 0), deg.size),
+                )
             } else {
                 spliceGrouped(state, parentPath, step.nodeIndex, node.radicand.children, cursorAtEnd = false)
             }
@@ -165,15 +221,40 @@ internal object DeleteOps {
                     spliceReplacement(state, parentPath, step.nodeIndex, emptyList(), cursorOffset = 0)
                 } else {
                     val converted = node.copy(degree = null)
-                    val newRoot = TreeOps.replaceRow(state.root, parentPath) { r ->
-                        val list = r.children.toMutableList()
-                        list[step.nodeIndex] = converted
-                        RowNode(list.toList())
-                    }
-                    MathEditorEngine.mutate(state, newRoot, Selection.collapsed(parentPath.child(step.nodeIndex, 1), 0))
+                    replaceNode(state, parentPath, step.nodeIndex, converted, Selection.collapsed(parentPath.child(step.nodeIndex, 1), 0))
                 }
             } else {
-                state.copy(selection = Selection.collapsed(parentPath, step.nodeIndex))
+                MathEditorEngine.applySelectionWithBlurNorm(state, Selection.collapsed(parentPath, step.nodeIndex))
+            }
+        }
+
+        else -> state
+    }
+
+    private fun backspaceInDerivHead(
+        state: EditorState,
+        node: MathNode.DerivHead,
+        parentPath: SlotPath,
+        step: SlotStep,
+    ): EditorState = when (step.slotIndex) {
+        0 -> {
+            val ord = node.order
+            if (ord == null || ord.isEmpty) {
+                val collapsed = node.copy(order = null)
+                replaceNode(state, parentPath, step.nodeIndex, collapsed, Selection.collapsed(parentPath.child(step.nodeIndex, 1), 0))
+            } else {
+                MathEditorEngine.applySelectionWithBlurNorm(state, Selection.collapsed(parentPath, step.nodeIndex))
+            }
+        }
+
+        1 -> {
+            val ord = node.order
+            if (ord != null && !ord.isEmpty) {
+                MathEditorEngine.applySelectionWithBlurNorm(state, Selection.collapsed(parentPath.child(step.nodeIndex, 0), ord.size))
+            } else if (node.allSlotsEmpty()) {
+                spliceReplacement(state, parentPath, step.nodeIndex, emptyList(), cursorOffset = 0)
+            } else {
+                MathEditorEngine.applySelectionWithBlurNorm(state, Selection.collapsed(parentPath, step.nodeIndex))
             }
         }
 
@@ -190,14 +271,17 @@ internal object DeleteOps {
             if (node.den.isEmpty) {
                 spliceGrouped(state, parentPath, step.nodeIndex, node.num.children, cursorAtEnd = true)
             } else {
-                state.copy(selection = Selection.collapsed(parentPath.child(step.nodeIndex, 0), node.num.size))
+                MathEditorEngine.applySelectionWithBlurNorm(
+                    state,
+                    Selection.collapsed(parentPath.child(step.nodeIndex, 0), node.num.size),
+                )
             }
         }
 
         0 -> when {
             node.den.isEmpty -> spliceGrouped(state, parentPath, step.nodeIndex, node.num.children, cursorAtEnd = false)
             node.num.isEmpty -> spliceGrouped(state, parentPath, step.nodeIndex, node.den.children, cursorAtEnd = false)
-            else -> state.copy(selection = Selection.collapsed(parentPath, step.nodeIndex))
+            else -> MathEditorEngine.applySelectionWithBlurNorm(state, Selection.collapsed(parentPath, step.nodeIndex))
         }
 
         else -> state
@@ -214,7 +298,7 @@ internal object DeleteOps {
                 val collapsed = node.copy(lower = null, upper = null)
                 replaceNode(state, parentPath, step.nodeIndex, collapsed, Selection.collapsed(parentPath.child(step.nodeIndex, 2), 0))
             } else {
-                state.copy(selection = Selection.collapsed(parentPath, step.nodeIndex))
+                MathEditorEngine.applySelectionWithBlurNorm(state, Selection.collapsed(parentPath, step.nodeIndex))
             }
         }
 
@@ -224,17 +308,21 @@ internal object DeleteOps {
                 replaceNode(state, parentPath, step.nodeIndex, collapsed, Selection.collapsed(parentPath.child(step.nodeIndex, 2), 0))
             } else {
                 val lowerSize = node.lower?.size ?: 0
-                state.copy(selection = Selection.collapsed(parentPath.child(step.nodeIndex, 0), lowerSize))
+                MathEditorEngine.applySelectionWithBlurNorm(state, Selection.collapsed(parentPath.child(step.nodeIndex, 0), lowerSize))
             }
         }
 
         2 -> when {
-            node.isDefinite -> state.copy(selection = Selection.collapsed(parentPath.child(step.nodeIndex, 1), node.upper!!.size))
+            node.isDefinite -> MathEditorEngine.applySelectionWithBlurNorm(
+                state,
+                Selection.collapsed(parentPath.child(step.nodeIndex, 1), node.upper!!.size),
+            )
+
             node.allSlotsEmpty() -> spliceReplacement(state, parentPath, step.nodeIndex, emptyList(), cursorOffset = 0)
-            else -> state.copy(selection = Selection.collapsed(parentPath, step.nodeIndex))
+            else -> MathEditorEngine.applySelectionWithBlurNorm(state, Selection.collapsed(parentPath, step.nodeIndex))
         }
 
-        3 -> state.copy(selection = Selection.collapsed(parentPath.child(step.nodeIndex, 2), node.body.size))
+        3 -> MathEditorEngine.applySelectionWithBlurNorm(state, Selection.collapsed(parentPath.child(step.nodeIndex, 2), node.body.size))
         else -> state
     }
 
@@ -253,10 +341,13 @@ internal object DeleteOps {
 
         step.slotIndex > 0 -> {
             val prevRow = node.rows[step.slotIndex - 1]
-            state.copy(selection = Selection.collapsed(parentPath.child(step.nodeIndex, step.slotIndex - 1), prevRow.size))
+            MathEditorEngine.applySelectionWithBlurNorm(
+                state,
+                Selection.collapsed(parentPath.child(step.nodeIndex, step.slotIndex - 1), prevRow.size),
+            )
         }
 
-        else -> state.copy(selection = Selection.collapsed(parentPath, step.nodeIndex))
+        else -> MathEditorEngine.applySelectionWithBlurNorm(state, Selection.collapsed(parentPath, step.nodeIndex))
     }
 
     private fun backspaceInMatrix(
@@ -278,27 +369,12 @@ internal object DeleteOps {
         }
         if (step.slotIndex > 0) {
             val prevSlot = node.slotAt(step.slotIndex - 1)
-            return state.copy(selection = Selection.collapsed(parentPath.child(step.nodeIndex, step.slotIndex - 1), prevSlot.size))
+            return MathEditorEngine.applySelectionWithBlurNorm(
+                state,
+                Selection.collapsed(parentPath.child(step.nodeIndex, step.slotIndex - 1), prevSlot.size),
+            )
         }
-        return state.copy(selection = Selection.collapsed(parentPath, step.nodeIndex))
-    }
-
-    private fun backspaceInFuncCall(
-        state: EditorState,
-        node: MathNode.FuncCall,
-        parentPath: SlotPath,
-        step: SlotStep,
-    ): EditorState {
-        if (step.slotIndex == 0) {
-            val hasOtherNonEmpty = (1 until node.args.size).any { !node.args[it].isEmpty }
-            if (node.args.size > 1 && (!node.args[0].isEmpty || hasOtherNonEmpty)) {
-                return state.copy(selection = Selection.collapsed(parentPath, step.nodeIndex))
-            }
-            val kept = node.slotAt(node.primarySlotIndex).children
-            return spliceGrouped(state, parentPath, step.nodeIndex, kept, cursorAtEnd = false)
-        }
-        val prevSlot = node.args[step.slotIndex - 1]
-        return state.copy(selection = Selection.collapsed(parentPath.child(step.nodeIndex, step.slotIndex - 1), prevSlot.size))
+        return MathEditorEngine.applySelectionWithBlurNorm(state, Selection.collapsed(parentPath, step.nodeIndex))
     }
 
     fun spliceReplacement(
