@@ -23,7 +23,8 @@ object TextToAstParser {
             trimmed.endsWith('}') &&
             matchingClose(trimmed, 0, '{', '}') == trimmed.lastIndex
         val unwrapped = stripOuterBraces(trimmed)
-        return Parser(unwrapped, preserveInlineDivision = isProtocol).parseRow(stopChars = emptySet())
+        val normalized = if (isProtocol) unwrapped else SmartPasteNormalizer.normalizePlaintext(unwrapped)
+        return Parser(normalized, preserveInlineDivision = isProtocol).parseRow(stopChars = emptySet())
     }
 
     /**
@@ -324,6 +325,19 @@ object TextToAstParser {
                 return listOf(MathNode.FuncHead("log"), MathNode.Sub(RowNode(listOf(MathNode.Token(TokenKind.DIGIT, "2")))), lparenToken()) +
                     arg.children + rparenToken()
             }
+            // Handle `log_2(x)` / `log_a(x)` pasted with explicit underscore base.
+            if (ident.startsWith("log_") && ident.length > 4) {
+                val baseRaw = ident.substring(4)
+                val baseRow = Parser(baseRaw, preserveInlineDivision).parseRow(emptySet())
+                val head = listOf(MathNode.FuncHead("log"), MathNode.Sub(baseRow))
+                return if (pos < src.length && src[pos] == '(') {
+                    val args = parseCallArgs()
+                    val arg = args.getOrElse(0) { RowNode() }
+                    head + lparenToken() + arg.children + rparenToken()
+                } else {
+                    head
+                }
+            }
             if (ident in AstCallBuilders.KNOWN_FUNCS && pos < src.length && src[pos] == '(') {
                 val args = parseCallArgs()
                 return AstCallBuilders.build(ident, args)
@@ -343,30 +357,10 @@ object TextToAstParser {
             }
         }
 
-        private fun splitIdentifierTokens(ident: String): List<MathNode> {
-            val underscoreIdx = ident.indexOf('_')
-            if (underscoreIdx > 0) {
-                val base = ident.substring(0, underscoreIdx)
-                val subRaw = ident.substring(underscoreIdx + 1)
-                val subRow = if (subRaw.isEmpty()) RowNode() else Parser(subRaw, preserveInlineDivision).parseRow(emptySet())
-                return listOf(MathNode.Token(TokenKind.VARIABLE, base), MathNode.Sub(subRow))
+        private fun splitIdentifierTokens(ident: String): List<MathNode> =
+            SmartPasteNormalizer.splitAlnumIdentifier(ident) { subRaw ->
+                Parser(subRaw, preserveInlineDivision).parseRow(emptySet())
             }
-            val firstDigitIdx = ident.indexOfFirst { it.isDigit() }
-            if (firstDigitIdx > 0 && ident.substring(firstDigitIdx).all { it.isDigit() }) {
-                val letters = ident.substring(0, firstDigitIdx)
-                val digits = ident.substring(firstDigitIdx).map { MathNode.Token(TokenKind.DIGIT, it.toString()) }
-                val head = if (letters.length in 2..3 && letters !in SHORT_FUNC_WORDS) {
-                    letters.map { MathNode.Token(TokenKind.VARIABLE, it.toString()) }
-                } else {
-                    listOf(MathNode.Token(TokenKind.VARIABLE, letters))
-                }
-                return head + digits
-            }
-            if (ident.length in 2..3 && ident.all { it.isLetter() } && ident !in SHORT_FUNC_WORDS) {
-                return ident.map { MathNode.Token(TokenKind.VARIABLE, it.toString()) }
-            }
-            return listOf(MathNode.Token(TokenKind.VARIABLE, ident))
-        }
 
         private fun parseCallArgs(): List<RowNode> {
             if (pos >= src.length || src[pos] != '(') return emptyList()
@@ -491,6 +485,4 @@ object TextToAstParser {
         private fun isNumericToken(node: MathNode?): Boolean =
             node is MathNode.Token && (node.kind == TokenKind.DIGIT || node.kind == TokenKind.DECIMAL)
     }
-
-    private val SHORT_FUNC_WORDS = setOf("sin", "cos", "tan", "log")
 }

@@ -16,15 +16,18 @@ import kotlin.test.assertTrue
 
 class NonDestructiveBackspaceAndEditingTest {
     @Test
-    fun backspaceAfterFractionEntersDenominatorInsteadOfDeletingTree() {
+    fun backspaceAfterFractionDeletesRightmostLeafKeepingEmptyDenominatorOpenOneBeat() {
         val s = HeadlessEditorSession()
         s.runScript("a + b / c ->")
         assertEquals("a+Frac(b, c)|", s.toDebugTree())
 
+        // 1st bs deletes only the single rightmost leaf `c`, keeping denominator open for 1 beat.
         s.runScript("bs")
-        // Enters denominator instead of nuking fraction!
-        assertEquals("a+Frac(b, c|)", s.toDebugTree())
-        assertEquals("{a+frac({b},{c})}", s.toProtocol())
+        assertEquals("a+Frac(b, |)", s.toDebugTree())
+        // 2nd bs unwraps the half-empty fraction preserving `b`.
+        s.runScript("bs")
+        assertEquals("a+b|", s.toDebugTree())
+        assertEquals("{a+b}", s.toProtocol())
     }
 
     @Test

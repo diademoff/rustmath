@@ -39,35 +39,49 @@ internal object InsertOps {
         return insertToken(state, MathNode.Token(TokenKind.DECIMAL, "."))
     }
 
-    fun insertFraction(state: EditorState): EditorState {
-        val range = TreeOps.normalizeSelection(state.root, state.selection)
-        val row = TreeOps.rowAt(state.root, range.path) ?: return state
+    fun insertFraction(state: EditorState, linearOrigin: Boolean = false): EditorState {
+        val exitCursor = if (linearOrigin) SmartInputOps.linearSlotExitCursor(state) else null
+        val targetRange = if (exitCursor != null) {
+            org.rustmath.editor.model.NormalizedRange(exitCursor.path, exitCursor.index, exitCursor.index)
+        } else {
+            TreeOps.normalizeSelection(state.root, state.selection)
+        }
+        val row = TreeOps.rowAt(state.root, targetRange.path) ?: return state
 
-        if (!range.isEmpty) {
-            val selected = unwrapOuterMatchedParens(row, range.start, range.end)
+        if (!targetRange.isEmpty) {
+            val selected = unwrapOuterMatchedParens(row, targetRange.start, targetRange.end)
             val frac = MathNode.Fraction(num = RowNode(selected), den = RowNode())
-            return replaceAndFocus(state, range.path, range.start, range.end, listOf(frac)) {
-                Selection.collapsed(range.path.child(range.start, 1), 0)
-            }
+            val denPath = targetRange.path.child(targetRange.start, 1)
+            return replaceAndFocus(
+                state, targetRange.path, targetRange.start, targetRange.end, listOf(frac),
+                linearSlotPath = if (linearOrigin) denPath else null,
+            ) { Selection.collapsed(denPath, 0) }
         }
 
-        val capturedBounds = SelectionOps.precedingTermBounds(row, range.start)
+        val capturedBounds = SelectionOps.precedingTermBounds(row, targetRange.start)
         if (capturedBounds != null) {
             val (cStart, cEnd) = capturedBounds
             val captured = unwrapOuterMatchedParens(row, cStart, cEnd)
             val frac = MathNode.Fraction(num = RowNode(captured), den = RowNode())
-            return replaceAndFocus(state, range.path, cStart, cEnd, listOf(frac)) {
-                Selection.collapsed(range.path.child(cStart, 1), 0)
-            }
+            val denPath = targetRange.path.child(cStart, 1)
+            return replaceAndFocus(
+                state, targetRange.path, cStart, cEnd, listOf(frac),
+                linearSlotPath = if (linearOrigin) denPath else null,
+            ) { Selection.collapsed(denPath, 0) }
         }
 
         val frac = MathNode.Fraction()
-        return replaceAndFocus(state, range.path, range.start, range.start, listOf(frac)) {
-            Selection.collapsed(range.path.child(range.start, 0), 0)
+        return replaceAndFocus(state, targetRange.path, targetRange.start, targetRange.start, listOf(frac)) {
+            Selection.collapsed(targetRange.path.child(targetRange.start, 0), 0)
         }
     }
 
-    fun insertSup(state: EditorState, presetExp: RowNode?, exitAfter: Boolean): EditorState {
+    fun insertSup(
+        state: EditorState,
+        presetExp: RowNode?,
+        exitAfter: Boolean,
+        linearOrigin: Boolean = false,
+    ): EditorState {
         val range = TreeOps.normalizeSelection(state.root, state.selection)
         val row = TreeOps.rowAt(state.root, range.path) ?: return state
         val expRow = presetExp ?: RowNode()
@@ -78,38 +92,48 @@ internal object InsertOps {
             val sup = MathNode.Sup(exp = expRow)
             val inserted = if (needsWrap) listOf(lparenToken()) + slice + rparenToken() + sup else slice + sup
             val supIdx = range.start + inserted.lastIndex
+            val expPath = range.path.child(supIdx, 0)
             val nextSel = if (exitAfter) {
                 Selection.collapsed(range.path, supIdx + 1)
             } else {
-                Selection.collapsed(range.path.child(supIdx, 0), expRow.size)
+                Selection.collapsed(expPath, expRow.size)
             }
-            return replaceAndFocus(state, range.path, range.start, range.end, inserted) { nextSel }
+            return replaceAndFocus(
+                state, range.path, range.start, range.end, inserted,
+                linearSlotPath = if (linearOrigin && !exitAfter) expPath else null,
+            ) { nextSel }
         }
 
         val prev = if (range.start > 0) row.children[range.start - 1] else null
         if (prev is MathNode.Sup) {
-            return handleSupAfterSup(state, range.path, range.start - 1, prev, presetExp, exitAfter)
+            return handleSupAfterSup(state, range.path, range.start - 1, prev, presetExp, exitAfter, linearOrigin)
         }
         if (prev is MathNode.Fraction || prev is MathNode.Root) {
             val sup = MathNode.Sup(exp = expRow)
             val inserted = listOf(lparenToken(), prev, rparenToken(), sup)
             val supIdx = range.start + 2
+            val expPath = range.path.child(supIdx, 0)
             val nextSel = if (exitAfter) {
                 Selection.collapsed(range.path, supIdx + 1)
             } else {
-                Selection.collapsed(range.path.child(supIdx, 0), expRow.size)
+                Selection.collapsed(expPath, expRow.size)
             }
-            return replaceAndFocus(state, range.path, range.start - 1, range.start, inserted) { nextSel }
+            return replaceAndFocus(
+                state, range.path, range.start - 1, range.start, inserted,
+                linearSlotPath = if (linearOrigin && !exitAfter) expPath else null,
+            ) { nextSel }
         }
 
         val sup = MathNode.Sup(exp = expRow)
         val hasBase = RowAnalyzer.hasValidBaseBefore(row, range.start)
+        val expPath = range.path.child(range.start, 0)
         val nextSel = when {
             !hasBase -> Selection.collapsed(range.path, range.start)
             exitAfter -> Selection.collapsed(range.path, range.start + 1)
-            else -> Selection.collapsed(range.path.child(range.start, 0), expRow.size)
+            else -> Selection.collapsed(expPath, expRow.size)
         }
-        return replaceAndFocus(state, range.path, range.start, range.start, listOf(sup)) { nextSel }
+        val nextLinear = if (linearOrigin && hasBase && !exitAfter) expPath else null
+        return replaceAndFocus(state, range.path, range.start, range.start, listOf(sup), linearSlotPath = nextLinear) { nextSel }
     }
 
     private fun handleSupAfterSup(
@@ -119,10 +143,13 @@ internal object InsertOps {
         prev: MathNode.Sup,
         presetExp: RowNode?,
         exitAfter: Boolean,
+        linearOrigin: Boolean,
     ): EditorState {
         if (prev.exp.isEmpty) {
             if (presetExp == null) {
-                return MathEditorEngine.applySelectionWithBlurNorm(state, Selection.collapsed(path.child(supIdx, 0), 0))
+                val expPath = path.child(supIdx, 0)
+                val targetState = if (linearOrigin) state.copy(linearSlotPath = expPath) else state
+                return MathEditorEngine.applySelectionWithBlurNorm(targetState, Selection.collapsed(expPath, 0))
             }
             val newRoot = TreeOps.replaceRow(state.root, path.child(supIdx, 0)) { presetExp }
             val nextSel = if (exitAfter) {
@@ -136,10 +163,16 @@ internal object InsertOps {
             // Right-associative `^` right after `Sup`: `2^3|` + `^` enters `3^□` -> `2^(3^□)`.
             val expPath = path.child(supIdx, 0)
             val nestedIdx = prev.exp.size
+            val nestedExpPath = expPath.child(nestedIdx, 0)
             val newRoot = TreeOps.replaceRow(state.root, expPath) { r ->
                 RowNode(r.children + MathNode.Sup())
             }
-            return MathEditorEngine.mutate(state, newRoot, Selection.collapsed(expPath.child(nestedIdx, 0), 0))
+            return MathEditorEngine.mutate(
+                state,
+                newRoot,
+                Selection.collapsed(nestedExpPath, 0),
+                linearSlotPath = if (linearOrigin) nestedExpPath else null,
+            )
         }
         val sup = MathNode.Sup(exp = presetExp)
         return replaceAndFocus(state, path, supIdx + 1, supIdx + 1, listOf(sup)) {
@@ -148,21 +181,25 @@ internal object InsertOps {
         }
     }
 
-    fun insertSubscript(state: EditorState): EditorState {
+    fun insertSubscript(state: EditorState, linearOrigin: Boolean = false): EditorState {
         val range = TreeOps.normalizeSelection(state.root, state.selection)
         val row = TreeOps.rowAt(state.root, range.path) ?: return state
         if (!range.isEmpty) return state
         val prev = if (range.start > 0) row.children[range.start - 1] else null
         if (prev is MathNode.Sub) {
+            val subPath = range.path.child(range.start - 1, 0)
+            val targetState = if (linearOrigin) state.copy(linearSlotPath = subPath) else state
             return MathEditorEngine.applySelectionWithBlurNorm(
-                state,
-                Selection.collapsed(range.path.child(range.start - 1, 0), prev.sub.size),
+                targetState,
+                Selection.collapsed(subPath, prev.sub.size),
             )
         }
         if (prev !is MathNode.Token || prev.kind != TokenKind.VARIABLE || prev.text == "_") return state
-        return replaceAndFocus(state, range.path, range.start, range.start, listOf(MathNode.Sub())) {
-            Selection.collapsed(range.path.child(range.start, 0), 0)
-        }
+        val subPath = range.path.child(range.start, 0)
+        return replaceAndFocus(
+            state, range.path, range.start, range.start, listOf(MathNode.Sub()),
+            linearSlotPath = if (linearOrigin) subPath else null,
+        ) { Selection.collapsed(subPath, 0) }
     }
 
     fun insertPostfix(state: EditorState, symbol: String): EditorState {
@@ -218,7 +255,19 @@ internal object InsertOps {
         val cursor = state.cursor
         val analysis = RowAnalyzer.analyze(row)
         if (analysis.hasUnclosedOpenBefore(cursor.index)) {
-            return insertToken(state, rparenToken())
+            val closed = insertToken(state, rparenToken())
+            if (state.linearSlotPath == cursor.path) {
+                SmartInputOps.simplifyAndExitLinearParenGroupIfApplicable(closed, cursor.path)?.let { simplified ->
+                    // Collapse the two-step close + unwrap into one clean undo step restoring `state`.
+                    return MathEditorEngine.mutate(
+                        state,
+                        simplified.root,
+                        simplified.selection,
+                        linearSlotPath = null,
+                    )
+                }
+            }
+            return closed
         }
         if (row.children.getOrNull(cursor.index)?.isRParen() == true) {
             return MathEditorEngine.applySelectionWithBlurNorm(state, Selection.collapsed(cursor.path, cursor.index + 1))
@@ -272,6 +321,7 @@ internal object InsertOps {
         start: Int,
         end: Int,
         inserted: List<MathNode>,
+        linearSlotPath: SlotPath? = state.linearSlotPath,
         selectionBuilder: () -> Selection,
     ): EditorState {
         val newRoot = TreeOps.replaceRow(state.root, path) { r ->
@@ -280,7 +330,7 @@ internal object InsertOps {
             list.addAll(start, inserted)
             RowNode(list.toList())
         }
-        return MathEditorEngine.mutate(state, newRoot, selectionBuilder())
+        return MathEditorEngine.mutate(state, newRoot, selectionBuilder(), linearSlotPath = linearSlotPath)
     }
 
     private fun wrapNegate(originalState: EditorState, targetState: EditorState): EditorState {

@@ -23,15 +23,17 @@ object MathEditorEngine {
         is EditorCommand.InsertDecimal -> InsertOps.insertDecimal(state)
         is EditorCommand.InsertVariable -> InsertOps.insertToken(state, MathNode.Token(TokenKind.VARIABLE, command.name))
         is EditorCommand.InsertConstant -> InsertOps.insertToken(state, MathNode.Token(TokenKind.CONSTANT, command.symbol))
-        is EditorCommand.InsertOperator -> InsertOps.insertToken(state, MathNode.Token(TokenKind.OPERATOR, normalizeOp(command.symbol)))
-        is EditorCommand.InsertRelation -> InsertOps.insertToken(state, MathNode.Token(TokenKind.RELATION, normalizeRel(command.symbol)))
-        is EditorCommand.InsertComma -> InsertOps.insertToken(state, MathNode.Token(TokenKind.COMMA, ","))
+        is EditorCommand.InsertOperator -> SmartInputOps.insertOperator(state, normalizeOp(command.symbol))
+        is EditorCommand.InsertRelation -> SmartInputOps.insertRelation(state, normalizeRel(command.symbol))
+        is EditorCommand.InsertComma -> SmartInputOps.insertComma(state)
 
-        is EditorCommand.InsertFraction -> InsertOps.insertFraction(state)
+        is EditorCommand.InsertFraction -> InsertOps.insertFraction(state, linearOrigin = false)
+        is EditorCommand.InsertFractionLinear -> InsertOps.insertFraction(state, linearOrigin = true)
         is EditorCommand.InsertSqrt -> TemplateInsertOps.insertRoot(state, degree = null, focusDegree = false)
         is EditorCommand.InsertCubeRoot -> TemplateInsertOps.insertRoot(state, degree = RowNode(listOf(digitToken('3'))), focusDegree = false)
         is EditorCommand.InsertNthRoot -> TemplateInsertOps.insertRoot(state, degree = RowNode(), focusDegree = true)
-        is EditorCommand.InsertPower -> InsertOps.insertSup(state, presetExp = null, exitAfter = false)
+        is EditorCommand.InsertPower -> InsertOps.insertSup(state, presetExp = null, exitAfter = false, linearOrigin = false)
+        is EditorCommand.InsertPowerLinear -> InsertOps.insertSup(state, presetExp = null, exitAfter = false, linearOrigin = true)
         is EditorCommand.InsertSquare -> InsertOps.insertSup(state, presetExp = RowNode(listOf(digitToken('2'))), exitAfter = true)
         is EditorCommand.InsertCube -> InsertOps.insertSup(state, presetExp = RowNode(listOf(digitToken('3'))), exitAfter = true)
         is EditorCommand.InsertReciprocal -> InsertOps.insertSup(
@@ -56,7 +58,10 @@ object MathEditorEngine {
         is EditorCommand.InsertIntegral -> TemplateInsertOps.insertIntegral(state, command.definite)
         is EditorCommand.InsertSigma -> TemplateInsertOps.insertSigma(state)
         is EditorCommand.InsertMatrix2x2 -> TemplateInsertOps.insertMatrix2x2(state)
-        is EditorCommand.InsertSubscript -> InsertOps.insertSubscript(state)
+        is EditorCommand.InsertSubscript -> InsertOps.insertSubscript(state, linearOrigin = false)
+        is EditorCommand.InsertSubscriptLinear -> InsertOps.insertSubscript(state, linearOrigin = true)
+        is EditorCommand.SpaceKey -> SmartInputOps.handleSpaceKey(state)
+        is EditorCommand.HardwareTypeChar -> HardwareInputOps.handleChar(state, command.ch)
 
         is EditorCommand.WrapWith -> InsertOps.wrapSelectionOrCurrent(state, command.kind)
         is EditorCommand.SlurpRight -> StructureOps.slurpRight(state)
@@ -96,6 +101,7 @@ object MathEditorEngine {
         is EditorCommand.ExpandSelection -> applySelectionWithBlurNorm(state, SelectionOps.expandSelection(state.root, state.selection))
         is EditorCommand.ShrinkSelection -> applySelectionWithBlurNorm(state, SelectionOps.shrinkSelection(state.root, state.selection))
         is EditorCommand.SelectSlot -> applySelectionWithBlurNorm(state, SelectionOps.selectCurrentSlot(state.root, state.selection))
+        is EditorCommand.SelectAll -> applySelectionWithBlurNorm(state, Selection.range(SlotPath(), 0, state.root.size))
         is EditorCommand.ClearSelection -> applySelectionWithBlurNorm(state, Selection.collapsed(state.cursor))
 
         is EditorCommand.Cut -> cutSelection(state)
@@ -123,10 +129,18 @@ object MathEditorEngine {
         newRoot: RowNode,
         newSelection: Selection,
         clipboard: List<MathNode>? = state.clipboard,
+        linearSlotPath: SlotPath? = state.linearSlotPath,
+        swallowNextOpenParen: Boolean = false,
+        hardwareParenExitPath: SlotPath? = state.hardwareParenExitPath,
     ): EditorState {
         val normalizedRoot = OptionalSlotNormalizer.normalizeOnBlur(newRoot, newSelection)
         val clampedSel = clampSelection(normalizedRoot, newSelection)
-        if (normalizedRoot == state.root && clampedSel == state.selection && clipboard == state.clipboard) {
+        val nextLinear = preserveSlotIfInside(normalizedRoot, linearSlotPath, clampedSel, isLinearSlot = true)
+        val nextHwExit = preserveSlotIfInside(normalizedRoot, hardwareParenExitPath, clampedSel, isLinearSlot = false)
+        if (normalizedRoot == state.root && clampedSel == state.selection &&
+            clipboard == state.clipboard && nextLinear == state.linearSlotPath &&
+            swallowNextOpenParen == state.swallowNextOpenParen && nextHwExit == state.hardwareParenExitPath
+        ) {
             return state
         }
         val nextUndo = if (normalizedRoot != state.root) {
@@ -140,14 +154,48 @@ object MathEditorEngine {
             undoStack = nextUndo,
             redoStack = if (normalizedRoot != state.root) emptyList() else state.redoStack,
             clipboard = clipboard,
+            linearSlotPath = nextLinear,
+            swallowNextOpenParen = swallowNextOpenParen,
+            hardwareParenExitPath = nextHwExit,
         )
     }
 
-    internal fun applySelectionWithBlurNorm(state: EditorState, nextSelection: Selection): EditorState {
+    internal fun applySelectionWithBlurNorm(
+        state: EditorState,
+        nextSelection: Selection,
+        swallowNextOpenParen: Boolean = false,
+        hardwareParenExitPath: SlotPath? = state.hardwareParenExitPath,
+    ): EditorState {
         // Optional-slot blur normalization collapses empty unvisited optional slots without recording undo.
         val normalizedRoot = OptionalSlotNormalizer.normalizeOnBlur(state.root, nextSelection)
         val clamped = clampSelection(normalizedRoot, nextSelection)
-        return state.copy(root = normalizedRoot, selection = clamped)
+        return state.copy(
+            root = normalizedRoot,
+            selection = clamped,
+            linearSlotPath = preserveSlotIfInside(normalizedRoot, state.linearSlotPath, clamped, isLinearSlot = true),
+            swallowNextOpenParen = swallowNextOpenParen,
+            hardwareParenExitPath = preserveSlotIfInside(normalizedRoot, hardwareParenExitPath, clamped, isLinearSlot = false),
+        )
+    }
+
+    private fun preserveSlotIfInside(
+        root: RowNode,
+        slotPath: SlotPath?,
+        sel: Selection,
+        isLinearSlot: Boolean,
+    ): SlotPath? {
+        if (slotPath == null || !sel.isCollapsed || !slotPath.isPrefixOf(sel.focus.path)) return null
+        val step = slotPath.lastStep() ?: return null
+        val parentPath = slotPath.parent() ?: return null
+        val container = TreeOps.rowAt(root, parentPath)?.children?.getOrNull(step.nodeIndex) ?: return null
+        val validContainer = if (isLinearSlot) {
+            (container is MathNode.Sup && step.slotIndex == 0) ||
+                (container is MathNode.Sub && step.slotIndex == 0) ||
+                (container is MathNode.Fraction && step.slotIndex == 1)
+        } else {
+            container is MathNode.Root && step.slotIndex == 1
+        }
+        return if (validContainer) slotPath else null
     }
 
     private fun moveCollapsed(
@@ -220,6 +268,9 @@ object MathEditorEngine {
             selection = clampSelection(prev.root, prev.selection),
             undoStack = remainingUndo,
             redoStack = nextRedo,
+            linearSlotPath = null,
+            swallowNextOpenParen = false,
+            hardwareParenExitPath = null,
         )
     }
 
@@ -232,6 +283,9 @@ object MathEditorEngine {
             selection = clampSelection(next.root, next.selection),
             undoStack = nextUndo,
             redoStack = remainingRedo,
+            linearSlotPath = null,
+            swallowNextOpenParen = false,
+            hardwareParenExitPath = null,
         )
     }
 

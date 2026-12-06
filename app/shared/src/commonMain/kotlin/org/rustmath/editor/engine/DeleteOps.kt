@@ -113,10 +113,55 @@ internal object DeleteOps {
         }
         val lastSlotIdx = active.last()
         val lastSlot = prev.slotAt(lastSlotIdx)
+        val lastSlotPath = path.child(cursorIdx - 1, lastSlotIdx)
+        // Phase 5 rule: after `Sup`/`Sub`/`Fraction`/`Root`/`Abs`, delete the single rightmost leaf
+        // immediately while keeping the slot open for 1 beat (`x²|` + `⌫` -> `x^□|`, 2nd `⌫` -> `x|`).
+        if (isLeafDeletableContainer(prev) && !lastSlot.isEmpty) {
+            return deleteRightmostLeafInSlot(state, lastSlotPath, lastSlot)
+        }
         return MathEditorEngine.applySelectionWithBlurNorm(
             state,
-            Selection.collapsed(path.child(cursorIdx - 1, lastSlotIdx), lastSlot.size),
+            Selection.collapsed(lastSlotPath, lastSlot.size),
         )
+    }
+
+    private fun isLeafDeletableContainer(node: MathNode): Boolean =
+        node is MathNode.Sup || node is MathNode.Sub || node is MathNode.Fraction ||
+            node is MathNode.Root || node is MathNode.Abs
+
+    private fun deleteRightmostLeafInSlot(state: EditorState, slotPath: SlotPath, slotRow: RowNode): EditorState {
+        var curPath = slotPath
+        var curRow = slotRow
+        while (!curRow.isEmpty) {
+            val lastIdx = curRow.size - 1
+            val lastNode = curRow.children[lastIdx]
+            if (isLeafDeletableContainer(lastNode)) {
+                val active = lastNode.activeSlotIndices()
+                if (active.isEmpty() || lastNode.allSlotsEmpty()) {
+                    return deleteRange(state, curPath, lastIdx, lastIdx + 1)
+                }
+                val innerSlotIdx = active.last()
+                val innerSlot = lastNode.slotAt(innerSlotIdx)
+                val innerPath = curPath.child(lastIdx, innerSlotIdx)
+                if (innerSlot.isEmpty) {
+                    return MathEditorEngine.applySelectionWithBlurNorm(state, Selection.collapsed(innerPath, 0))
+                }
+                curPath = innerPath
+                curRow = innerSlot
+                continue
+            }
+            val active = lastNode.activeSlotIndices()
+            if (active.isEmpty() || lastNode.allSlotsEmpty()) {
+                return deleteRange(state, curPath, lastIdx, lastIdx + 1)
+            }
+            val innerSlotIdx = active.last()
+            val innerSlot = lastNode.slotAt(innerSlotIdx)
+            return MathEditorEngine.applySelectionWithBlurNorm(
+                state,
+                Selection.collapsed(curPath.child(lastIdx, innerSlotIdx), innerSlot.size),
+            )
+        }
+        return MathEditorEngine.applySelectionWithBlurNorm(state, Selection.collapsed(curPath, 0))
     }
 
     private fun backspaceAtSlotStart(

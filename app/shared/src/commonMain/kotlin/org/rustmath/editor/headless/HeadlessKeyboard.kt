@@ -121,6 +121,12 @@ class HeadlessEditorSession(
             dispatch(EditorCommand.PasteText(tok.removePrefix("paste_text:")))
             return
         }
+        if (tok.startsWith("hw:")) {
+            for (ch in tok.removePrefix("hw:")) {
+                dispatch(EditorCommand.HardwareTypeChar(ch))
+            }
+            return
+        }
         val mapped = SCRIPT_KEY_MAP[tok]
         if (mapped != null) {
             tap(mapped)
@@ -266,7 +272,12 @@ class HeadlessEditorSession(
             "next" to EditorCommand.JumpNextSlot,
             "sel_left" to EditorCommand.SelectLeft, "sel_right" to EditorCommand.SelectRight,
             "expand" to EditorCommand.ExpandSelection, "shrink" to EditorCommand.ShrinkSelection,
-            "select_slot" to EditorCommand.SelectSlot, "clear_sel" to EditorCommand.ClearSelection,
+            "select_slot" to EditorCommand.SelectSlot, "select_all" to EditorCommand.SelectAll,
+            "clear_sel" to EditorCommand.ClearSelection,
+            "space" to EditorCommand.SpaceKey,
+            "lin_pow" to EditorCommand.InsertPowerLinear,
+            "lin_frac" to EditorCommand.InsertFractionLinear,
+            "lin_sub" to EditorCommand.InsertSubscriptLinear,
             "slurp" to EditorCommand.SlurpRight, "unwrap" to EditorCommand.UnwrapCurrent,
             "to_cbrt" to EditorCommand.ConvertSqrtToNthRoot("3"), "to_sqrt" to EditorCommand.ConvertNthRootToSqrt,
             "toggle_root" to EditorCommand.ToggleRootDegree, "toggle_int" to EditorCommand.ToggleIntegralBounds,

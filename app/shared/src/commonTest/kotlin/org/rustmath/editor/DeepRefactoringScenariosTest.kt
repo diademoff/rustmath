@@ -158,10 +158,11 @@ class DeepRefactoringScenariosTest {
         s.runScript("( a + b ) / c -> / d ->")
         assertEquals("Frac(Frac(a+b, c), d)|", s.toDebugTree())
 
-        // User accidentally taps backspace once at end of root -> steps into `d`, zero data deleted!
+        // Backspace at end of complex fraction deletes only single rightmost leaf `d`, preserving `Frac(a+b, c)`!
         s.runScript("bs")
+        assertEquals("Frac(Frac(a+b, c), |)", s.toDebugTree())
+        s.runScript("undo")
         assertEquals("{frac({frac({a+b},{c})},{d})}", s.toProtocol())
-        assertEquals("Frac(Frac(a+b, c), d|)", s.toDebugTree())
     }
 
     @Test

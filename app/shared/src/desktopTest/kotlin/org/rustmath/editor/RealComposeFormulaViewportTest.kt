@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -327,6 +328,7 @@ class RealComposeFormulaViewportTest {
 
             currentRoot = s2.state.root
             currentSel = Selection.collapsed(SlotPath(), 1)
+            Snapshot.sendApplyNotifications()
             scene.render(nanoTime = (tMs + 200L) * 1_000_000L)
             assertNull(caretMap.slotBoundsFor(SlotPath().child(3, 1)))
             assertEquals(setOf(Cursor(SlotPath(), 0), Cursor(SlotPath(), 1)), caretMap.allAnchors().map { Cursor(it.path, it.index) }.toSet())

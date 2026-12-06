@@ -14,6 +14,10 @@ data class EditorState(
     val undoStack: List<EditorSnapshot> = emptyList(),
     val redoStack: List<EditorSnapshot> = emptyList(),
     val clipboard: List<MathNode>? = null,
+    // Ephemeral session flags (not persisted): linear-origin slots & hardware paren pairing.
+    val linearSlotPath: SlotPath? = null,
+    val swallowNextOpenParen: Boolean = false,
+    val hardwareParenExitPath: SlotPath? = null,
 ) {
     val cursor: Cursor get() = TreeOps.clampCursor(root, selection.focus)
     val hasSelection: Boolean get() = !TreeOps.normalizeSelection(root, selection).isEmpty

@@ -37,12 +37,27 @@ class EditorFuzzInvariantsTest {
         EditorCommand.InsertRelation("="),
         EditorCommand.InsertRelation("<"),
         EditorCommand.InsertFraction,
+        EditorCommand.InsertFractionLinear,
         EditorCommand.InsertSqrt,
         EditorCommand.InsertCubeRoot,
         EditorCommand.InsertNthRoot,
         EditorCommand.InsertPower,
+        EditorCommand.InsertPowerLinear,
         EditorCommand.InsertSquare,
         EditorCommand.InsertSubscript,
+        EditorCommand.InsertSubscriptLinear,
+        EditorCommand.SpaceKey,
+        EditorCommand.HardwareTypeChar('s'),
+        EditorCommand.HardwareTypeChar('q'),
+        EditorCommand.HardwareTypeChar('r'),
+        EditorCommand.HardwareTypeChar('t'),
+        EditorCommand.HardwareTypeChar('i'),
+        EditorCommand.HardwareTypeChar('n'),
+        EditorCommand.HardwareTypeChar('('),
+        EditorCommand.HardwareTypeChar(')'),
+        EditorCommand.HardwareTypeChar('^'),
+        EditorCommand.HardwareTypeChar('/'),
+        EditorCommand.HardwareTypeChar('='),
         EditorCommand.InsertPostfix("!"),
         EditorCommand.InsertPostfix("′"),
         EditorCommand.InsertPostfix("°"),
@@ -109,6 +124,7 @@ class EditorFuzzInvariantsTest {
         is EditorCommand.ExpandSelection,
         is EditorCommand.ShrinkSelection,
         is EditorCommand.SelectSlot,
+        is EditorCommand.SelectAll,
         is EditorCommand.ClearSelection,
         is EditorCommand.Copy,
         -> true
@@ -162,8 +178,10 @@ class EditorFuzzInvariantsTest {
                 }
 
                 // Invariant 4: Content mutations undo back to `beforeRoot`; pure nav never pushes undo.
-                // `MoveRight` only pushes undo when it materializes a ghost `)` (`next.root != beforeRoot`).
-                if (isNavOrSelectionOnly(cmd) || (cmd is EditorCommand.MoveRight && next.root == beforeRoot)) {
+                // `MoveRight` and `SpaceKey` only push undo when they materialize a ghost `)` (`next.root != beforeRoot`).
+                if (isNavOrSelectionOnly(cmd) ||
+                    ((cmd is EditorCommand.MoveRight || cmd is EditorCommand.SpaceKey) && next.root == beforeRoot)
+                ) {
                     assertEquals(beforeUndoDepth, next.undoStack.size, "Nav cmd=$cmd polluted undo stack")
                 } else if (cmd !is EditorCommand.Undo && cmd !is EditorCommand.Redo && next.root != beforeRoot) {
                     if (next.undoStack.size > beforeUndoDepth || beforeUndoDepth == EditorState.MAX_UNDO_DEPTH) {

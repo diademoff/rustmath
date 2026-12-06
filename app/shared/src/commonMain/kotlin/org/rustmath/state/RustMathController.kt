@@ -63,6 +63,7 @@ class RustMathController(
 
     var activeTab by mutableStateOf(KeyboardTab.MAIN)
     var keyboardVisible by mutableStateOf(true)
+    var keyboardCollapsedByHardware by mutableStateOf(false)
     var activeScreen by mutableStateOf(ActiveScreen.INPUT)
 
     var locale by mutableStateOf(LocaleDto.RU)
@@ -116,6 +117,19 @@ class RustMathController(
 
     val bridgeVersion: String
         get() = solver.version()
+
+    fun onHardwareKeyboardUsed() {
+        keyboardCollapsedByHardware = true
+    }
+
+    fun toggleOnScreenKeyboard() {
+        if (keyboardCollapsedByHardware) {
+            keyboardCollapsedByHardware = false
+            keyboardVisible = true
+        } else {
+            keyboardVisible = !keyboardVisible
+        }
+    }
 
     fun dispatch(command: EditorCommand) {
         val previousRoot = editorState.root

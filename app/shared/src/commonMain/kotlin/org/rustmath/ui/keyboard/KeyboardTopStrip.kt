@@ -42,6 +42,8 @@ internal fun KeyboardTopStrip(
     isFormulaEmpty: Boolean,
     errorStatusText: String?,
     strings: UiStrings,
+    showExpandKeyboard: Boolean = false,
+    onExpandKeyboard: (() -> Unit)? = null,
     onJumpEmptySlot: () -> Unit,
     onCommand: (EditorCommand) -> Unit,
     modifier: Modifier = Modifier,
@@ -88,6 +90,15 @@ internal fun KeyboardTopStrip(
         }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
+            if (showExpandKeyboard && onExpandKeyboard != null) {
+                TopStripIconButton(
+                    enabled = true,
+                    contentDesc = strings.toggleKeyboardLabel,
+                    onClick = onExpandKeyboard,
+                ) {
+                    Icon(RustMathIcons.KeyboardToggle, contentDescription = null, modifier = Modifier.size(19.dp))
+                }
+            }
             TopStripIconButton(
                 enabled = capabilities.canUndo,
                 contentDesc = strings.undoLabel,

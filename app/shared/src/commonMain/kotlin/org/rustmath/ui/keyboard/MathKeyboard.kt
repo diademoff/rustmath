@@ -44,6 +44,8 @@ fun MathKeyboard(
     onJumpEmptySlot: () -> Unit,
     onEnterAction: () -> Unit,
     modifier: Modifier = Modifier,
+    gridCollapsed: Boolean = false,
+    onExpandGrid: (() -> Unit)? = null,
     errorStatusText: String? = null,
     enterShakeTick: Int = 0,
     onInspectKeyBounds: ((String, Rect) -> Unit)? = null,
@@ -89,46 +91,50 @@ fun MathKeyboard(
                 isFormulaEmpty = isFormulaEmpty,
                 errorStatusText = errorStatusText,
                 strings = strings,
+                showExpandKeyboard = gridCollapsed && onExpandGrid != null,
+                onExpandKeyboard = onExpandGrid,
                 onJumpEmptySlot = onJumpEmptySlot,
                 onCommand = onCommand,
             )
 
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 6.dp, vertical = 2.dp),
-            ) {
-                KeyboardTouchSurface(
-                    rows = rows,
-                    selectionActive = capabilities.hasSelection,
-                    shiftMode = sheetState.shiftMode,
-                    onCommitKey = { spec, variant, nowMs ->
-                        if (spec.keyId == KeyId.SHIFT && variant == null) {
-                            updateSheetState(KeyboardGeometry.onShiftTap(sheetState, nowMs))
-                        } else {
-                            val cmd = variant?.command() ?: spec.primaryCommand()
-                            onCommand(cmd)
-                            updateSheetState(KeyboardGeometry.onContentKeyCommitted(sheetState, spec.autoReturnSheet))
-                        }
-                    },
-                    onInspectKeyBounds = onInspectKeyBounds,
-                )
-                Spacer(Modifier.height(6.dp))
-                KeyboardControlRow(
-                    sheetState = sheetState,
-                    validation = validation,
-                    enterShakeTick = enterShakeTick,
-                    strings = strings,
-                    onSheetKeyTap = { owned, nowMs ->
-                        updateSheetState(KeyboardGeometry.onSheetKeyTap(sheetState, owned, nowMs))
-                    },
-                    onSheetKeyLongPress = { owned ->
-                        updateSheetState(KeyboardGeometry.onSheetKeyLongPress(sheetState, owned))
-                    },
-                    onCommand = onCommand,
-                    onEnterAction = onEnterAction,
-                    onInspectKeyBounds = onInspectKeyBounds,
-                )
+            if (!gridCollapsed) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                ) {
+                    KeyboardTouchSurface(
+                        rows = rows,
+                        selectionActive = capabilities.hasSelection,
+                        shiftMode = sheetState.shiftMode,
+                        onCommitKey = { spec, variant, nowMs ->
+                            if (spec.keyId == KeyId.SHIFT && variant == null) {
+                                updateSheetState(KeyboardGeometry.onShiftTap(sheetState, nowMs))
+                            } else {
+                                val cmd = variant?.command() ?: spec.primaryCommand()
+                                onCommand(cmd)
+                                updateSheetState(KeyboardGeometry.onContentKeyCommitted(sheetState, spec.autoReturnSheet))
+                            }
+                        },
+                        onInspectKeyBounds = onInspectKeyBounds,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    KeyboardControlRow(
+                        sheetState = sheetState,
+                        validation = validation,
+                        enterShakeTick = enterShakeTick,
+                        strings = strings,
+                        onSheetKeyTap = { owned, nowMs ->
+                            updateSheetState(KeyboardGeometry.onSheetKeyTap(sheetState, owned, nowMs))
+                        },
+                        onSheetKeyLongPress = { owned ->
+                            updateSheetState(KeyboardGeometry.onSheetKeyLongPress(sheetState, owned))
+                        },
+                        onCommand = onCommand,
+                        onEnterAction = onEnterAction,
+                        onInspectKeyBounds = onInspectKeyBounds,
+                    )
+                }
             }
         }
     }

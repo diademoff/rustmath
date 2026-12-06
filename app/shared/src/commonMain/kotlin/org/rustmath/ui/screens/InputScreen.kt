@@ -65,10 +65,10 @@ fun InputScreen(
         topBar = {
             InputTopBar(
                 strings = strings,
-                keyboardVisible = controller.keyboardVisible,
+                keyboardVisible = controller.keyboardVisible && !controller.keyboardCollapsedByHardware,
                 showFallbackClear = !controller.keyboardVisible && !controller.editorState.isEmpty,
                 onClearAll = { controller.dispatch(EditorCommand.ClearAll) },
-                onToggleKeyboard = { controller.keyboardVisible = !controller.keyboardVisible },
+                onToggleKeyboard = { controller.toggleOnScreenKeyboard() },
                 onOpenExamples = onOpenExamples,
                 onOpenHistory = onOpenHistory,
                 onOpenSettings = onOpenSettings,
@@ -91,6 +91,8 @@ fun InputScreen(
                     onCommand = { controller.dispatch(it) },
                     onJumpEmptySlot = { controller.jumpToFirstEmptySlot() },
                     onEnterAction = { controller.onEnterPressed() },
+                    gridCollapsed = controller.keyboardCollapsedByHardware,
+                    onExpandGrid = { controller.keyboardCollapsedByHardware = false },
                     errorStatusText = controller.enterErrorStatus,
                     enterShakeTick = controller.enterShakeTick,
                 )

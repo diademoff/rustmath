@@ -43,10 +43,12 @@ sealed interface EditorCommand {
     data object InsertComma : EditorCommand
 
     data object InsertFraction : EditorCommand
+    data object InsertFractionLinear : EditorCommand
     data object InsertSqrt : EditorCommand
     data object InsertCubeRoot : EditorCommand
     data object InsertNthRoot : EditorCommand
     data object InsertPower : EditorCommand
+    data object InsertPowerLinear : EditorCommand
     data object InsertSquare : EditorCommand
     data object InsertCube : EditorCommand
     data object InsertReciprocal : EditorCommand
@@ -67,6 +69,9 @@ sealed interface EditorCommand {
     data object InsertSigma : EditorCommand
     data object InsertMatrix2x2 : EditorCommand
     data object InsertSubscript : EditorCommand
+    data object InsertSubscriptLinear : EditorCommand
+    data object SpaceKey : EditorCommand
+    data class HardwareTypeChar(val ch: Char) : EditorCommand
 
     data class WrapWith(val kind: WrapKind) : EditorCommand
     data object SlurpRight : EditorCommand
@@ -97,6 +102,7 @@ sealed interface EditorCommand {
     data object ExpandSelection : EditorCommand
     data object ShrinkSelection : EditorCommand
     data object SelectSlot : EditorCommand
+    data object SelectAll : EditorCommand
     data object ClearSelection : EditorCommand
 
     data object Cut : EditorCommand
