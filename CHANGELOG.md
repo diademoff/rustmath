@@ -5,6 +5,54 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-06
+
+2D Formula Editor & Math Keyboard Redesign across the Compose Multiplatform
+Android/Desktop application, backed by a cross-language Rust↔Kotlin protocol
+contract and a 1,200-session editor fuzz suite.
+
+### Added
+- **Cross-Language Protocol Contract (`protocol_contract.json`)**: 64-case
+  shared corpus validated on both Rust (`math-core`) and Kotlin (`shared`)
+  covering fractions, radicals, trig powers/inverses, derivatives, integrals,
+  limits, summations, binomials, matrices, piecewise/systems, and ODE/IVP
+  notation.
+- **Zero-Jitter 2D Formula Canvas & Hit-Testing**: `CaretMap` Voronoi touch
+  hit-testing, hysteresis `FormulaFontScaler`, smooth caret viewport
+  auto-scroll, overlay-only selection/caret chrome with zero layout shift, and
+  redesigned `LiveResultCard`.
+- **3-Sheet Zero-Dead-Zone Math Keyboard (`123` / `ƒ` / `abc`)**: constant
+  height across sheets, flick-up shortcuts, press-slide-release popups, a 40dp
+  contextual top strip, 2D `◀ ↕ ▶` caret trackpad, accelerating Backspace, and
+  contextual `⏎`.
+- **Structured Formula AST v2 & 3-Pass Mathematical Layout**: `Sup`/`Sub`,
+  unified `Root`/`IntegralNode`, `Binom`, `MatrixNode`, cached `RowAnalyzer`,
+  fluid and ghost parentheses, inline canvas `+` pills for matrix/system
+  expansion, and fail-closed v1-to-v2 persistence migration.
+- **Prefix Heads & Scoped Notation**: `FuncHead`, `DerivHead`, `LimitHead`, and
+  `SigmaHead` with implicit argument capture, `sin²`/`sin⁻¹` head powers,
+  mirrored `dⁿ/dxⁿ` notation, ODE/IVP scope resolution, scoped `e`/`i`, and
+  localized RU/EN mathematical function notation (`tg`/`ctg`/`arctg`).
+- **Smart Input, Backspace Table, Hardware Keys & Smart Paste**: relation
+  auto-exit, ephemeral linear slots with outer-paren stripping, two-sided smart
+  operator replacement, complete structured Backspace rules, hardware auto-names
+  with AltGr guard, collapsible hardware key strip, and structured smart paste.
+- **Balanced Selection, Atomic `MoveRange`, Smart Undo & Benchmarks**: always-
+  balanced selection with teardrop touch handles and desktop mouse drag-select,
+  font-scale-aware floating action bar, atomic `MoveRange` drag-and-drop with
+  stationary long-press guard, Smart Undo coalescing, a 45-case
+  `EditCostBenchmarkTest` suite, and a 1,200-session randomized editor fuzz
+  suite (~60,000 commands) enforcing strict Undo and caret invariants.
+
+### Fixed
+- **Single-Flight Live Solve & Serialization**: eliminated stale-response races
+  during rapid editing and fixed 15 protocol serialization edge cases across
+  Rust and Kotlin.
+
+### Changed
+- Workspace and bridge crate versions bumped to `1.2.0`; Android release
+  metadata bumped to `versionCode = 4`, `versionName = "1.2.0"`.
+
 ## [1.1.0] - 2026-12-06
 
 Post-v1.0 Formal TCB Hardening: bounded model checking with Kani 0.68.0 /

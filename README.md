@@ -1,11 +1,22 @@
-# RustMath (`rustmath`) — `v1.1.0`
+# RustMath (`rustmath`) — `v1.2.0`
 
 An offline, deterministic symbolic mathematics solver written in Rust, designed
 to produce step-by-step solutions where **every step carries a machine-verified
 obligation**.
 
-## `v1.1.0` Release Overview
+## `v1.2.0` Release Overview
 
+- **Redesigned 2D Formula Editor & 3-Sheet Keyboard (Compose Multiplatform)** —
+  structured AST v2 editor (`Sup`/`Sub`, unified `Root`/`IntegralNode`, `Binom`,
+  `MatrixNode`, prefix heads `FuncHead`/`DerivHead`/`LimitHead`/`SigmaHead`)
+  with 3-pass mathematical layout, fluid and ghost parentheses, `CaretMap`
+  Voronoi hit-testing, zero-jitter canvas overlays, balanced selection handles,
+  atomic `MoveRange` drag-and-drop, smart undo coalescing, smart paste, hardware
+  keyboard support, and a constant-height 3-sheet keyboard (`123`/`ƒ`/`abc`)
+  with flicks, press-slide-release popups, and a 2D navigation trackpad.
+  Verified by 190 Kotlin unit/fuzz tests (including a 64-case cross-language
+  Rust↔Kotlin protocol contract, 45 edit-cost benchmarks, and 1,200 random
+  editing fuzz sessions).
 - **Formal TCB Hardening (Kani 0.68.0 / CBMC 6.11.0)** — **23/23 verified
   bounded model-checking proofs** scoped to the compact `math-core` Trusted
   Computing Base (`Expr::Ord` total-order axioms across all 19 variants,
