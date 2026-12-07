@@ -124,7 +124,9 @@ fun StepsScreen(
                     onModeChange = { focusMode = it; if (it) focused = 0 },
                 )
             }
-            if (method.structuredSections.isNotEmpty()) item { SectionList(method.structuredSections) }
+            if (method.structuredSections.isNotEmpty()) item {
+                StructuredSectionsView(method.structuredSections, expandAllSubstepsByDefault)
+            }
             if (method.branches.isNotEmpty()) item {
                 ConditionalBranchesView(method.branches, strings, expandAllSubstepsByDefault, onOpenWhy = { whyStep = it })
             }
@@ -264,24 +266,6 @@ private fun MethodPicker(
                 }
             }
             Spacer(Modifier.height(20.dp))
-        }
-    }
-}
-@Composable
-private fun SectionList(sections: List<PropertySectionDto>) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        sections.forEach { section ->
-            Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(14.dp)) {
-                    if (section.title.isNotBlank()) Text(section.title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                    section.rows.forEach { row ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                            Text("${row.label}:", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            TextSpansView(row.valueSpans, MaterialTheme.typography.bodyMedium, 16.sp, MaterialTheme.colorScheme.onSurface, Modifier.weight(1f))
-                        }
-                    }
-                }
-            }
         }
     }
 }

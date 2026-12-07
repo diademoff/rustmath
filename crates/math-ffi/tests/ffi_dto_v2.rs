@@ -170,12 +170,12 @@ fn conic_actions_are_offered_on_needs_assumption() {
         Some(ErrorCodeDto::NeedsAssumption)
     );
     let hint = action(&response, "conic");
-    assert_eq!(hint.label, "Conic analysis");
+    assert_eq!(hint.label, "Classify conic");
     assert_eq!(hint.patch.analysis_mode.as_deref(), Some("conic"));
     assert!(hint.patch.clear_target_var);
     assert!(!hint.active);
     let russian = solve(CONIC, LocaleDto::Ru);
-    assert_eq!(action(&russian, "conic").label, "Анализ коники");
+    assert_eq!(action(&russian, "conic").label, "Классифицировать конику");
 }
 
 #[test]

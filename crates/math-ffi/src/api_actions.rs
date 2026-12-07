@@ -4,7 +4,7 @@
 //! and the produced solution. They never solve, never allocate solver state and
 //! never panic.
 
-use math_core::{AnalysisMode, Answer, BaseSet, Expr, MathConst, Opts, RelOp, Solution};
+use math_core::{AnalysisMode, Answer, BaseSet, Expr, MathConst, MethodId, Opts, RelOp, Solution};
 
 use crate::dto::LocaleDto;
 use crate::dto_detail::{ActionHintDto, SolveModePatchDto};
@@ -26,7 +26,7 @@ pub(crate) fn available_actions(
     if is_equation(expr) && (no_real_solution(solution) || opts.allow_complex()) {
         let mut patch = empty_patch();
         patch.allow_complex = Some(!opts.allow_complex());
-        let label = localized(locale, "Complex roots", "Комплексные корни");
+        let label = localized(locale, "Solve over C", "Решить в C");
         actions.push(hint("allow_complex", label, opts.allow_complex(), patch));
     }
     if !is_relation(expr) && contains_imaginary(expr) {
@@ -43,7 +43,7 @@ pub(crate) fn available_actions(
         let mut patch = empty_patch();
         patch.analysis_mode = Some("conic".to_owned());
         patch.clear_target_var = true;
-        let label = localized(locale, "Conic analysis", "Анализ коники");
+        let label = localized(locale, "Classify conic", "Классифицировать конику");
         actions.push(hint("conic", label, active, patch));
     }
     if is_function_candidate(expr) {
@@ -51,10 +51,50 @@ pub(crate) fn available_actions(
         let mut patch = empty_patch();
         patch.analysis_mode = Some("function".to_owned());
         patch.clear_target_var = true;
-        let label = localized(locale, "Function analysis", "Исследование функции");
+        let label = localized(locale, "Analyze function", "Исследовать функцию");
         actions.push(hint("function", label, active, patch));
     }
+    if is_binomial_candidate(expr) {
+        let active = opts.method() == Some(MethodId::BinomialExpansion);
+        let mut patch = empty_patch();
+        patch.method = Some("binomial_expansion".to_owned());
+        let label = localized(locale, "Expand binomial", "Разложить бином");
+        actions.push(hint("binomial", label, active, patch));
+    }
+    if is_square_matrix(expr) {
+        push_matrix_actions(&mut actions, opts, locale);
+    }
     actions
+}
+
+fn push_matrix_actions(actions: &mut Vec<ActionHintDto>, opts: &Opts, locale: LocaleDto) {
+    let candidates = [
+        (
+            "matrix_inverse",
+            MethodId::MatrixInverse,
+            "Inverse",
+            "Обратная матрица",
+        ),
+        ("matrix_rank", MethodId::MatrixRank, "Rank", "Ранг"),
+        (
+            "matrix_eigen",
+            MethodId::MatrixEigen,
+            "Eigenvalues",
+            "Собственные значения",
+        ),
+        (
+            "matrix_det",
+            MethodId::MatrixDet,
+            "Determinant",
+            "Определитель",
+        ),
+    ];
+    for (id, method, en, ru) in candidates {
+        let mut patch = empty_patch();
+        patch.method = Some(method.as_str().to_owned());
+        let label = localized(locale, en, ru);
+        actions.push(hint(id, label, opts.method() == Some(method), patch));
+    }
 }
 
 fn empty_patch() -> SolveModePatchDto {
@@ -129,6 +169,22 @@ fn is_two(expr: &Expr) -> bool {
 
 fn is_conic_candidate(expr: &Expr) -> bool {
     is_equation(expr) && expr.free_symbols().len() == 2 && contains_square(expr)
+}
+
+fn is_binomial_candidate(expr: &Expr) -> bool {
+    matches!(
+        expr,
+        Expr::Pow(base, exponent)
+            if matches!(base.as_ref(), Expr::Add(terms) if terms.len() == 2)
+                && matches!(exponent.as_ref(), Expr::Int(value) if value.to_i64().is_some_and(|n| (2..=12).contains(&n)))
+    )
+}
+
+fn is_square_matrix(expr: &Expr) -> bool {
+    matches!(
+        expr,
+        Expr::Matrix(rows) if !rows.is_empty() && rows.iter().all(|row| row.len() == rows.len())
+    )
 }
 
 fn is_function_candidate(expr: &Expr) -> bool {
