@@ -1,72 +1,4926 @@
 {
   "cases": [
     {
-      "id": "rw_m2_xfail_higher_poly",
-      "subtopic_id": "m2.eq.higher_poly",
+      "id": "rw_m2_rational_01",
+      "subtopic_id": "m2.eq.rational",
       "target_stage": "v1.5.0",
-      "status": "xfail",
-      "input": "{x^3-6*x^2+11*x-6=0}",
-      "description": "Polynomial factoring detail witness",
-      "oracle_check": false,
+      "status": "active",
+      "input": "{frac({x^2-1},{x-1})=0}",
+      "description": "Rational equation with a removable factor",
+      "oracle_check": true,
       "rubric": {
-        "min_steps": 0,
+        "min_steps": 2,
         "max_steps": 30,
         "required_details": [
-          "calculations:factor_split"
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
         ]
       }
     },
     {
-      "id": "rw_m2_xfail_rational_simplify",
-      "subtopic_id": "m2.expr.rational_simplify",
+      "id": "rw_m2_rational_02",
+      "subtopic_id": "m2.eq.rational",
       "target_stage": "v1.5.0",
-      "status": "xfail",
-      "input": "{frac({x^2-1},{x-1})}",
-      "description": "Rational simplification obligation witness",
-      "oracle_check": false,
+      "status": "active",
+      "input": "{frac({x^2-4},{x-2})=0}",
+      "description": "Rational equation with an extraneous candidate",
+      "oracle_check": true,
       "rubric": {
-        "min_steps": 0,
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_rational_03",
+      "subtopic_id": "m2.eq.rational",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({x+1},{x-3})=2}",
+      "description": "Rational equation with a linear numerator",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_rational_04",
+      "subtopic_id": "m2.eq.rational",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({x^2-9},{x+3})=0}",
+      "description": "Rational equation with a cancelled factor",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_rational_05",
+      "subtopic_id": "m2.eq.rational",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({1},{x-1})=0}",
+      "description": "Rational equation with no solution",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards"
+        ],
+        "required_obligations": [
+          "no_solution_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_rational_06",
+      "subtopic_id": "m2.eq.rational",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({x^2-1},{x^2-4})=0}",
+      "description": "Rational equation with two simple roots",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_rational_07",
+      "subtopic_id": "m2.eq.rational",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({x},{x+1})=2}",
+      "description": "Rational equation with a linear quotient",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_rational_08",
+      "subtopic_id": "m2.eq.rational",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({2*x+1},{x-1})=3}",
+      "description": "Rational equation with a linear denominator",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_two_frac_01",
+      "subtopic_id": "m2.eq.two_frac",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({1},{x-1})+frac({1},{x-2})=0}",
+      "description": "Sum of two reciprocal terms",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_two_frac_02",
+      "subtopic_id": "m2.eq.two_frac",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({2},{x-3})+frac({3},{x+1})=0}",
+      "description": "Weighted sum of two reciprocal terms",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_two_frac_03",
+      "subtopic_id": "m2.eq.two_frac",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({1},{x-1})+frac({1},{x-2})=1}",
+      "description": "Two-fraction equation with a constant",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_two_frac_04",
+      "subtopic_id": "m2.eq.two_frac",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({1},{x+2})-frac({2},{x-1})=0}",
+      "description": "Difference of two reciprocal terms",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_two_frac_05",
+      "subtopic_id": "m2.eq.two_frac",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({1},{x+1})+frac({1},{x-1})=0}",
+      "description": "Symmetric pair of reciprocal terms",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_two_frac_06",
+      "subtopic_id": "m2.eq.two_frac",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({2},{x-2})-frac({1},{x+1})=0}",
+      "description": "Two-fraction difference with distinct poles",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_two_frac_07",
+      "subtopic_id": "m2.eq.two_frac",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({3},{x+1})+frac({1},{x-2})=0}",
+      "description": "Unequal two-fraction sum",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_two_frac_08",
+      "subtopic_id": "m2.eq.two_frac",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({1},{x-3})+frac({1},{x+4})=0}",
+      "description": "Two-fraction sum with separated poles",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_radical_01",
+      "subtopic_id": "m2.eq.radical",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{root2({x+3})=x-3}",
+      "description": "Radical equal to a linear expression",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_radical_02",
+      "subtopic_id": "m2.eq.radical",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{root2({x+3})=x+3}",
+      "description": "Radical equal to a linear expression with a shared term",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_radical_03",
+      "subtopic_id": "m2.eq.radical",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{root2({2*x-1})=3}",
+      "description": "Radical equal to a positive constant",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_radical_04",
+      "subtopic_id": "m2.eq.radical",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{root2({x+5})=-2}",
+      "description": "Radical equal to a negative constant",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards"
+        ],
+        "required_obligations": [
+          "no_solution_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_radical_05",
+      "subtopic_id": "m2.eq.radical",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{root2({x+1})=x-1}",
+      "description": "Radical with a positive linear right side",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_radical_06",
+      "subtopic_id": "m2.eq.radical",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{root2({4*x+1})=2*x-1}",
+      "description": "Radical with a scaled linear right side",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_radical_07",
+      "subtopic_id": "m2.eq.radical",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{root2({x-2})=x-4}",
+      "description": "Radical requiring an extraneous-root check",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_radical_08",
+      "subtopic_id": "m2.eq.radical",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{root2({3*x+1})=4}",
+      "description": "Radical with a rational candidate",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_log_ext_01",
+      "subtopic_id": "m2.eq.log_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{log10({x+2})=2}",
+      "description": "Common-log equation with a shift",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_log_ext_02",
+      "subtopic_id": "m2.eq.log_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{ln({x-1})=2}",
+      "description": "Natural-log equation with an irrational root",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_log_ext_03",
+      "subtopic_id": "m2.eq.log_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{log({x},{2})=3}",
+      "description": "Binary-log equation with a positive argument",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_log_ext_04",
+      "subtopic_id": "m2.eq.log_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{ln({x})=ln({x-3})}",
+      "description": "Log equation with no common domain",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards"
+        ],
+        "required_obligations": [
+          "no_solution_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_log_ext_05",
+      "subtopic_id": "m2.eq.log_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{log({x},{2})+log({x-6},{2})=4}",
+      "description": "Sum of two logarithms with the same base",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_log_ext_06",
+      "subtopic_id": "m2.eq.log_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{log10({x-1})=0}",
+      "description": "Common-log equation with a zero right side",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_log_ext_07",
+      "subtopic_id": "m2.eq.log_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{log({x+1},{3})=2}",
+      "description": "Ternary-log equation with a shift",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards",
+          "root_checks"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_log_ext_08",
+      "subtopic_id": "m2.eq.log_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{ln({2*x-1})=1}",
+      "description": "Natural-log equation with a scaled argument",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_abs_01",
+      "subtopic_id": "m2.eq.abs",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{abs({x-3})=5}",
+      "description": "Absolute value equal to a positive constant",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:abs_split",
+          "sub_proof:reduced_equation"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_abs_02",
+      "subtopic_id": "m2.eq.abs",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{abs({2*x+1})=7}",
+      "description": "Scaled absolute value equal to a constant",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:abs_split",
+          "sub_proof:reduced_equation"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_abs_03",
+      "subtopic_id": "m2.eq.abs",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{abs({3*x-6})=9}",
+      "description": "Absolute value with a rational root pair",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:abs_split",
+          "sub_proof:reduced_equation"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_abs_04",
+      "subtopic_id": "m2.eq.abs",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{abs({x+2})=2*x-1}",
+      "description": "Absolute value equal to a linear expression",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:abs_split",
+          "sub_proof:reduced_equation"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_abs_05",
+      "subtopic_id": "m2.eq.abs",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{abs({2*x-1})=5}",
+      "description": "Absolute value of a scaled linear term",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:abs_split",
+          "sub_proof:reduced_equation"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_abs_06",
+      "subtopic_id": "m2.eq.abs",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{abs({4*x-2})=6}",
+      "description": "Absolute value with fractional roots",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:abs_split",
+          "sub_proof:reduced_equation"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_abs_07",
+      "subtopic_id": "m2.eq.abs",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{abs({x+1})=-2}",
+      "description": "Absolute value equal to a negative constant",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
         "max_steps": 30,
         "required_obligations": [
-          "integral_step"
+          "no_solution_proof"
         ]
       }
     },
     {
-      "id": "rw_m2_xfail_system_details",
+      "id": "rw_m2_abs_08",
+      "subtopic_id": "m2.eq.abs",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{abs({2*x-3})=-5}",
+      "description": "Absolute value with a negative right side",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "no_solution_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_higher_poly_01",
+      "subtopic_id": "m2.eq.higher_poly",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^3-6*x^2+11*x-6=0}",
+      "description": "Cubic with three integer roots",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:zero_product",
+          "sub_proof:factor_branch"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_higher_poly_02",
+      "subtopic_id": "m2.eq.higher_poly",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^4-5*x^2+4=0}",
+      "description": "Quartic that factors as a biquadratic",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:zero_product",
+          "sub_proof:factor_branch"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_higher_poly_03",
+      "subtopic_id": "m2.eq.higher_poly",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^3-x=0}",
+      "description": "Cubic with a common factor",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:zero_product",
+          "sub_proof:factor_branch"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_higher_poly_04",
+      "subtopic_id": "m2.eq.higher_poly",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^3+2*x^2-x-2=0}",
+      "description": "Cubic with grouped integer roots",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:zero_product",
+          "sub_proof:factor_branch"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_higher_poly_05",
+      "subtopic_id": "m2.eq.higher_poly",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{2*x^3-5*x^2-4*x+3=0}",
+      "description": "Cubic with a leading coefficient",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:zero_product",
+          "sub_proof:factor_branch"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_higher_poly_06",
+      "subtopic_id": "m2.eq.higher_poly",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^4-13*x^2+36=0}",
+      "description": "Biquadratic with four integer roots",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:zero_product",
+          "sub_proof:factor_branch"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_higher_poly_07",
+      "subtopic_id": "m2.eq.higher_poly",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^3-4*x=0}",
+      "description": "Cubic with a zero root",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:zero_product",
+          "sub_proof:factor_branch"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_higher_poly_08",
+      "subtopic_id": "m2.eq.higher_poly",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^3+3*x^2+2*x=0}",
+      "description": "Cubic with a repeated factor",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:zero_product",
+          "sub_proof:factor_branch"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_exp_ext_01",
+      "subtopic_id": "m2.eq.exp_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{exp({x})=5}",
+      "description": "Exponential equal to a positive constant",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_exp_ext_02",
+      "subtopic_id": "m2.eq.exp_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{exp({2*x-1})=3}",
+      "description": "Exponential with a scaled exponent",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_exp_ext_03",
+      "subtopic_id": "m2.eq.exp_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{exp({x+1})-2=0}",
+      "description": "Shifted exponential equal to a constant",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_exp_ext_04",
+      "subtopic_id": "m2.eq.exp_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{4*exp({x})-8=0}",
+      "description": "Scaled exponential equal to a constant",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_exp_ext_05",
+      "subtopic_id": "m2.eq.exp_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{exp({3*x})=7}",
+      "description": "Exponential with a triple exponent",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_exp_ext_06",
+      "subtopic_id": "m2.eq.exp_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{exp({2*x+1})-9=0}",
+      "description": "Shifted exponential with a factor",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_exp_ext_07",
+      "subtopic_id": "m2.eq.exp_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{3*exp({x-1})=6}",
+      "description": "Scaled and shifted exponential",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_exp_ext_08",
+      "subtopic_id": "m2.eq.exp_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{exp({x})-1=0}",
+      "description": "Exponential equal to one",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_exp_log_01",
+      "subtopic_id": "m2.eq.exp_log",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{4^x-3*2^x+2=0}",
+      "description": "Quadratic in a power of two",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "calculations:sub_expr"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_exp_log_02",
+      "subtopic_id": "m2.eq.exp_log",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{9^x-4*3^x+3=0}",
+      "description": "Quadratic in a power of three",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "calculations:sub_expr"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_exp_log_03",
+      "subtopic_id": "m2.eq.exp_log",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{2^(2*x)-5*2^x+4=0}",
+      "description": "Quadratic in a doubled power",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "calculations:sub_expr"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_exp_log_04",
+      "subtopic_id": "m2.eq.exp_log",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{2^x=8}",
+      "description": "Same-base exponential equation",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_exp_log_05",
+      "subtopic_id": "m2.eq.exp_log",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{log({x},{2})+log({x-2},{2})=3}",
+      "description": "Two logarithms with the same base",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_exp_log_06",
+      "subtopic_id": "m2.eq.exp_log",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{ln({x})=ln({2*x-1})}",
+      "description": "Equality of two natural logarithms",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_exp_log_07",
+      "subtopic_id": "m2.eq.exp_log",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{log({x+1},{3})=2}",
+      "description": "Single logarithm with a shift",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_exp_log_08",
+      "subtopic_id": "m2.eq.exp_log",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{3^x=frac({1},{9})}",
+      "description": "Exponential equal to a reciprocal power",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_poly_expand_01",
+      "subtopic_id": "m2.expr.poly_expand",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{(x+3)^2}",
+      "description": "Square of a binomial",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_poly_expand_02",
+      "subtopic_id": "m2.expr.poly_expand",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{(x-2)*(x+5)}",
+      "description": "Product of two binomials",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_poly_expand_03",
+      "subtopic_id": "m2.expr.poly_expand",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{(2*x-1)^2}",
+      "description": "Square of a scaled binomial",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_poly_expand_04",
+      "subtopic_id": "m2.expr.poly_expand",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{(x+1)^3}",
+      "description": "Cube of a binomial",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_poly_expand_05",
+      "subtopic_id": "m2.expr.poly_expand",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{(x-3)*(x+3)}",
+      "description": "Difference of squares",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_poly_expand_06",
+      "subtopic_id": "m2.expr.poly_expand",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{(x+2)^2}",
+      "description": "Perfect-square binomial",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_poly_expand_07",
+      "subtopic_id": "m2.expr.poly_expand",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{(x-4)*(x+1)}",
+      "description": "Product with opposite signs",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_poly_expand_08",
+      "subtopic_id": "m2.expr.poly_expand",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{(3*x+2)^2}",
+      "description": "Square of a scaled linear term",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_poly_factor_01",
+      "subtopic_id": "m2.expr.poly_factor",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^2-9}",
+      "description": "Difference of squares",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_poly_factor_02",
+      "subtopic_id": "m2.expr.poly_factor",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^2+5*x+6}",
+      "description": "Monic quadratic with integer roots",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_poly_factor_03",
+      "subtopic_id": "m2.expr.poly_factor",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{2*x^2-8}",
+      "description": "Quadratic with a common factor",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_poly_factor_04",
+      "subtopic_id": "m2.expr.poly_factor",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^3-27}",
+      "description": "Difference of cubes",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_poly_factor_05",
+      "subtopic_id": "m2.expr.poly_factor",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^3-x}",
+      "description": "Cubic with a common factor",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_poly_factor_06",
+      "subtopic_id": "m2.expr.poly_factor",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^2-4*x+4}",
+      "description": "Perfect-square trinomial",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_poly_factor_07",
+      "subtopic_id": "m2.expr.poly_factor",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^3+8}",
+      "description": "Sum of cubes",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_poly_factor_08",
+      "subtopic_id": "m2.expr.poly_factor",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{6*x^2+5*x-6}",
+      "description": "Quadratic with a non-monic leading term",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_powers_logs_01",
+      "subtopic_id": "m2.expr.powers_logs",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{ln({exp({3})})}",
+      "description": "Natural log of an exponential",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_powers_logs_02",
+      "subtopic_id": "m2.expr.powers_logs",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{log({8},{2})}",
+      "description": "Binary logarithm of a power",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_powers_logs_03",
+      "subtopic_id": "m2.expr.powers_logs",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{exp({ln({5})})}",
+      "description": "Exponential of a natural log",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_powers_logs_04",
+      "subtopic_id": "m2.expr.powers_logs",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{2^3*2^4}",
+      "description": "Product of powers with the same base",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_powers_logs_05",
+      "subtopic_id": "m2.expr.powers_logs",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{(2^3)^2}",
+      "description": "Power of a power",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_powers_logs_06",
+      "subtopic_id": "m2.expr.powers_logs",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{ln({1})}",
+      "description": "Natural log of one",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_powers_logs_07",
+      "subtopic_id": "m2.expr.powers_logs",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{log({100},{10})}",
+      "description": "Common log of one hundred",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_powers_logs_08",
+      "subtopic_id": "m2.expr.powers_logs",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{exp({0})}",
+      "description": "Exponential at zero",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_rational_combine_01",
+      "subtopic_id": "m2.expr.rational_combine",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({1},{x})+frac({1},{x+1})}",
+      "description": "Sum of reciprocal terms",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_rational_combine_02",
+      "subtopic_id": "m2.expr.rational_combine",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({1},{x-1})-frac({1},{x+1})}",
+      "description": "Difference of reciprocal terms",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_rational_combine_03",
+      "subtopic_id": "m2.expr.rational_combine",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({2},{x+2})+frac({3},{x-2})}",
+      "description": "Weighted reciprocal sum",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_rational_combine_04",
+      "subtopic_id": "m2.expr.rational_combine",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({x},{x+1})+frac({1},{x})}",
+      "description": "Reciprocal sum with a linear numerator",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_rational_combine_05",
+      "subtopic_id": "m2.expr.rational_combine",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({1},{x-2})+frac({1},{x+2})}",
+      "description": "Symmetric reciprocal sum",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_rational_combine_06",
+      "subtopic_id": "m2.expr.rational_combine",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({3},{x-1})-frac({2},{x+3})}",
+      "description": "Weighted reciprocal difference",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_rational_combine_07",
+      "subtopic_id": "m2.expr.rational_combine",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({x},{x-1})+frac({2},{x+1})}",
+      "description": "Reciprocal sum with distinct poles",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_rational_combine_08",
+      "subtopic_id": "m2.expr.rational_combine",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({1},{x+3})+frac({1},{x-3})}",
+      "description": "Reciprocal sum with opposite poles",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_rational_simplify_01",
+      "subtopic_id": "m2.expr.rational_simplify",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({x^2-1},{x-1})}",
+      "description": "Cancel a linear factor",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_rational_simplify_02",
+      "subtopic_id": "m2.expr.rational_simplify",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({x^2-9},{x+3})}",
+      "description": "Cancel a shifted linear factor",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_rational_simplify_03",
+      "subtopic_id": "m2.expr.rational_simplify",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({2*x+4},{2})}",
+      "description": "Reduce a scaled linear quotient",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_rational_simplify_04",
+      "subtopic_id": "m2.expr.rational_simplify",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({x^2-4},{x-2})}",
+      "description": "Cancel a removable factor",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_rational_simplify_05",
+      "subtopic_id": "m2.expr.rational_simplify",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({x^2+2*x+1},{x+1})}",
+      "description": "Cancel a repeated linear factor",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_rational_simplify_06",
+      "subtopic_id": "m2.expr.rational_simplify",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({3*x^2-12},{x-2})}",
+      "description": "Cancel a factor from a scaled quadratic",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_rational_simplify_07",
+      "subtopic_id": "m2.expr.rational_simplify",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({x^2-16},{x-4})}",
+      "description": "Cancel a difference of squares",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_rational_simplify_08",
+      "subtopic_id": "m2.expr.rational_simplify",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({x^3-8},{x-2})}",
+      "description": "Cancel a cubic factor",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_linear_01",
+      "subtopic_id": "m2.ineq.linear",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{2*x+3<7}",
+      "description": "Linear inequality with subtraction",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_linear_02",
+      "subtopic_id": "m2.ineq.linear",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{-3*x>=9}",
+      "description": "Linear inequality with a negative coefficient",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_linear_03",
+      "subtopic_id": "m2.ineq.linear",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x-1>2}",
+      "description": "One-step linear inequality",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_linear_04",
+      "subtopic_id": "m2.ineq.linear",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{5*x<=15}",
+      "description": "Linear inequality with a positive coefficient",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_linear_05",
+      "subtopic_id": "m2.ineq.linear",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{4*x-2<2*x+6}",
+      "description": "Linear inequality with variables on both sides",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_linear_06",
+      "subtopic_id": "m2.ineq.linear",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x+3<=2*x}",
+      "description": "Linear inequality after collecting terms",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_linear_07",
+      "subtopic_id": "m2.ineq.linear",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{-2*x+1>5}",
+      "description": "Linear inequality with a sign flip",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_linear_08",
+      "subtopic_id": "m2.ineq.linear",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{3*x-4>=2}",
+      "description": "Linear inequality with an integer boundary",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_poly_01",
+      "subtopic_id": "m2.ineq.poly",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{(x-1)*(x-3)<0}",
+      "description": "Quadratic inequality with open boundaries",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_poly_02",
+      "subtopic_id": "m2.ineq.poly",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^2-5*x+6>=0}",
+      "description": "Quadratic inequality in expanded form",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_poly_03",
+      "subtopic_id": "m2.ineq.poly",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{(x+1)*(x-2)*(x-4)<=0}",
+      "description": "Cubic inequality with three boundaries",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_poly_04",
+      "subtopic_id": "m2.ineq.poly",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^2-4>0}",
+      "description": "Difference of squares inequality",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_poly_05",
+      "subtopic_id": "m2.ineq.poly",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{(x-2)*(x+3)>0}",
+      "description": "Factored quadratic inequality",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_poly_06",
+      "subtopic_id": "m2.ineq.poly",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^2-2*x-3<0}",
+      "description": "Quadratic inequality with two roots",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_poly_07",
+      "subtopic_id": "m2.ineq.poly",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{(x+2)*(x-1)*(x-3)<0}",
+      "description": "Cubic inequality with ordered boundaries",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_poly_08",
+      "subtopic_id": "m2.ineq.poly",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^2-9<=0}",
+      "description": "Bounded quadratic inequality",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_poly_signed_01",
+      "subtopic_id": "m2.ineq.poly_signed",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{-x^2+4*x-3>0}",
+      "description": "Quadratic inequality with a negative leading coefficient",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_poly_signed_02",
+      "subtopic_id": "m2.ineq.poly_signed",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^2-4*x+4<0}",
+      "description": "Quadratic inequality with no solution",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "no_solution_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_poly_signed_03",
+      "subtopic_id": "m2.ineq.poly_signed",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{(x-2)^2>=0}",
+      "description": "Non-negative square inequality",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_poly_signed_04",
+      "subtopic_id": "m2.ineq.poly_signed",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{(x-1)*(x-2)^2>=0}",
+      "description": "Cubic inequality with an even multiplicity",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_poly_signed_05",
+      "subtopic_id": "m2.ineq.poly_signed",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^2-4!=0}",
+      "description": "Punctured polynomial set",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_poly_signed_06",
+      "subtopic_id": "m2.ineq.poly_signed",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{(x-3)^2>0}",
+      "description": "Strict square inequality with an isolated point",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_poly_signed_07",
+      "subtopic_id": "m2.ineq.poly_signed",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{(x-1)^2<=0}",
+      "description": "Square inequality with a single solution",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_poly_signed_08",
+      "subtopic_id": "m2.ineq.poly_signed",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{-2*x^2+8*x-8<=0}",
+      "description": "Scaled square inequality",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_abs_trans_01",
+      "subtopic_id": "m2.ineq.abs_trans",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{abs({x-2})<3}",
+      "description": "Absolute-value inequality with an open interval",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_abs_trans_02",
+      "subtopic_id": "m2.ineq.abs_trans",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{abs({2*x+1})>=5}",
+      "description": "Scaled absolute-value inequality",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_abs_trans_03",
+      "subtopic_id": "m2.ineq.abs_trans",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{log({x},{2})<=3}",
+      "description": "Logarithmic inequality with a domain bound",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_abs_trans_04",
+      "subtopic_id": "m2.ineq.abs_trans",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{abs({x+4})<=0}",
+      "description": "Absolute value bounded above by zero",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_abs_trans_05",
+      "subtopic_id": "m2.ineq.abs_trans",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{abs({x-1})>2}",
+      "description": "Absolute-value inequality with two rays",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_abs_trans_06",
+      "subtopic_id": "m2.ineq.abs_trans",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{abs({2*x-3})<=5}",
+      "description": "Scaled absolute value bounded above",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_abs_trans_07",
+      "subtopic_id": "m2.ineq.abs_trans",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{abs({3*x-1})>=8}",
+      "description": "Absolute value with a scaled comparison",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_abs_trans_08",
+      "subtopic_id": "m2.ineq.abs_trans",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{log({x+2},{3})>1}",
+      "description": "Shifted logarithmic inequality",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_radical_log_01",
+      "subtopic_id": "m2.ineq.radical_log",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{root2({x-1})<3}",
+      "description": "Square-root inequality with a domain boundary",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_radical_log_02",
+      "subtopic_id": "m2.ineq.radical_log",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{root2({x+2})>1}",
+      "description": "Square-root inequality with a lower ray",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_radical_log_03",
+      "subtopic_id": "m2.ineq.radical_log",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{ln({x})>0}",
+      "description": "Natural-log inequality bounded below",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_radical_log_04",
+      "subtopic_id": "m2.ineq.radical_log",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{log10({x-1})<=1}",
+      "description": "Shifted common-log inequality",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_radical_log_05",
+      "subtopic_id": "m2.ineq.radical_log",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{ln({x+1})>=0}",
+      "description": "Shifted natural-log inequality",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_radical_log_06",
+      "subtopic_id": "m2.ineq.radical_log",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{root2({x-4})<=2}",
+      "description": "Square-root inequality with a closed boundary",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_radical_log_07",
+      "subtopic_id": "m2.ineq.radical_log",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{root2({2*x+1})<3}",
+      "description": "Scaled square-root inequality",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_radical_log_08",
+      "subtopic_id": "m2.ineq.radical_log",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{log({x},{3})<2}",
+      "description": "Ternary-log inequality",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_rational_01",
+      "subtopic_id": "m2.ineq.rational",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({x-1},{x-3})<0}",
+      "description": "Rational inequality with a pole",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart",
+          "domain_guards"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_rational_02",
+      "subtopic_id": "m2.ineq.rational",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({x+1},{x-2})>=0}",
+      "description": "Rational inequality with an inclusive zero",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart",
+          "domain_guards"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_rational_03",
+      "subtopic_id": "m2.ineq.rational",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({1},{x})>1}",
+      "description": "Reciprocal inequality against a constant",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart",
+          "domain_guards"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_rational_04",
+      "subtopic_id": "m2.ineq.rational",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({x-2},{x+1})<=0}",
+      "description": "Rational inequality with opposite signs",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart",
+          "domain_guards"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_rational_05",
+      "subtopic_id": "m2.ineq.rational",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({x},{x-3})>2}",
+      "description": "Rational inequality against a constant",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart",
+          "domain_guards"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_rational_06",
+      "subtopic_id": "m2.ineq.rational",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({x+2},{x-1})<0}",
+      "description": "Rational inequality with a shifted pole",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart",
+          "domain_guards"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_rational_07",
+      "subtopic_id": "m2.ineq.rational",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({2},{x-1})>=1}",
+      "description": "Constant-over-linear inequality",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart",
+          "domain_guards"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_rational_08",
+      "subtopic_id": "m2.ineq.rational",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({x},{x+2})<=0}",
+      "description": "Rational inequality with a zero at the origin",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sign_chart",
+          "domain_guards"
+        ],
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_linear_eq_01",
+      "subtopic_id": "m2.param.linear_eq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{a*x+3=7}",
+      "description": "Parametric linear equation with a constant offset",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_linear_eq_02",
+      "subtopic_id": "m2.param.linear_eq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{a*x-2=5}",
+      "description": "Parametric linear equation with subtraction",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_linear_eq_03",
+      "subtopic_id": "m2.param.linear_eq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{2*a*x+1=9}",
+      "description": "Parametric linear equation with a scaled parameter",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_linear_eq_04",
+      "subtopic_id": "m2.param.linear_eq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{a*x+1=2*x+3}",
+      "description": "Parametric linear equation with a variable term",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_linear_eq_05",
+      "subtopic_id": "m2.param.linear_eq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{a*x+1=5}",
+      "description": "Parametric linear equation with a unit coefficient",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_linear_eq_06",
+      "subtopic_id": "m2.param.linear_eq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{3*a*x-2=7}",
+      "description": "Parametric linear equation with a scaled term",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_linear_eq_07",
+      "subtopic_id": "m2.param.linear_eq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{a*x-1=4}",
+      "description": "Parametric linear equation with a negative offset",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_linear_eq_08",
+      "subtopic_id": "m2.param.linear_eq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{a*x+2=8}",
+      "description": "Parametric linear equation with a positive offset",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_quad_eq_01",
+      "subtopic_id": "m2.param.quad_eq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^2+a*x+4=0}",
+      "description": "Parametric quadratic with a linear parameter",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_quad_eq_02",
+      "subtopic_id": "m2.param.quad_eq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^2+a*x+1=0}",
+      "description": "Parametric quadratic with a unit constant",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_quad_eq_03",
+      "subtopic_id": "m2.param.quad_eq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^2-a*x+4=0}",
+      "description": "Parametric quadratic with a sign change",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_quad_eq_04",
+      "subtopic_id": "m2.param.quad_eq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{2*x^2+a*x+2=0}",
+      "description": "Parametric quadratic with a scaled leading term",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_quad_eq_05",
+      "subtopic_id": "m2.param.quad_eq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^2+2*a*x+3=0}",
+      "description": "Parametric quadratic with a doubled parameter",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_quad_eq_06",
+      "subtopic_id": "m2.param.quad_eq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^2-a*x+9=0}",
+      "description": "Parametric quadratic with a square constant",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_quad_eq_07",
+      "subtopic_id": "m2.param.quad_eq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{3*x^2+a*x+3=0}",
+      "description": "Parametric quadratic with equal outer coefficients",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_quad_eq_08",
+      "subtopic_id": "m2.param.quad_eq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^2+3*a*x+2=0}",
+      "description": "Parametric quadratic with a tripled parameter",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_linear_ineq_01",
+      "subtopic_id": "m2.param.linear_ineq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{a*x+1>3}",
+      "description": "Parametric linear inequality with a strict comparison",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_linear_ineq_02",
+      "subtopic_id": "m2.param.linear_ineq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{a*x-2<=5}",
+      "description": "Parametric linear inequality with an inclusive comparison",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_linear_ineq_03",
+      "subtopic_id": "m2.param.linear_ineq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{a*x+3>=7}",
+      "description": "Parametric linear inequality with an offset",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_linear_ineq_04",
+      "subtopic_id": "m2.param.linear_ineq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{a*x-1<4}",
+      "description": "Parametric linear inequality with a negative offset",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_linear_ineq_05",
+      "subtopic_id": "m2.param.linear_ineq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{a*x+2>5}",
+      "description": "Parametric linear inequality with a positive offset",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_linear_ineq_06",
+      "subtopic_id": "m2.param.linear_ineq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{a*x-3<=2}",
+      "description": "Parametric linear inequality with subtraction",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_linear_ineq_07",
+      "subtopic_id": "m2.param.linear_ineq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{2*a*x+1>=5}",
+      "description": "Parametric linear inequality with a scaled parameter",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_linear_ineq_08",
+      "subtopic_id": "m2.param.linear_ineq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{a*x+1<3}",
+      "description": "Parametric linear inequality with a unit boundary",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_quad_ineq_01",
+      "subtopic_id": "m2.param.quad_ineq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^2>a}",
+      "description": "Parametric quadratic inequality with a strict lower bound",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_quad_ineq_02",
+      "subtopic_id": "m2.param.quad_ineq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^2>=a}",
+      "description": "Parametric quadratic inequality with an inclusive lower bound",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_quad_ineq_03",
+      "subtopic_id": "m2.param.quad_ineq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^2<a}",
+      "description": "Parametric quadratic inequality with a strict upper bound",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_quad_ineq_04",
+      "subtopic_id": "m2.param.quad_ineq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^2<=a}",
+      "description": "Parametric quadratic inequality with an inclusive upper bound",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_quad_ineq_05",
+      "subtopic_id": "m2.param.quad_ineq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^2-a>0}",
+      "description": "Parametric quadratic inequality in standard form",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_quad_ineq_06",
+      "subtopic_id": "m2.param.quad_ineq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^2-a<0}",
+      "description": "Parametric quadratic inequality with a negative comparison",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_quad_ineq_07",
+      "subtopic_id": "m2.param.quad_ineq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{4*x^2>a}",
+      "description": "Parametric quadratic inequality with a scaled square",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_param_quad_ineq_08",
+      "subtopic_id": "m2.param.quad_ineq",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^2+a<0}",
+      "description": "Parametric quadratic inequality with an added parameter",
+      "oracle_check": false,
+      "target_var": "x",
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "case_split:parametric_tree"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_sys_2x2_unique_01",
       "subtopic_id": "m2.sys.2x2_unique",
       "target_stage": "v1.5.0",
-      "status": "xfail",
-      "input": "system({=({x+y},{3})},{=({x-y},{1})})",
-      "description": "Linear system coefficient witness",
+      "status": "active",
+      "input": "system({=({x+y},{5})},{=({x-y},{1})})",
+      "description": "Two-variable system with integer solution",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "primary_methods": [
+        "system_gaussian"
+      ],
+      "required_alternatives": [
+        "system_substitution",
+        "system_elimination",
+        "system_cramer",
+        "system_matrix_inverse"
+      ],
+      "method_rubrics": {
+        "system_gaussian": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_obligations": [
+            "matrix_step:augment_system",
+            "matrix_step:row_op",
+            "matrix_step:extract_system",
+            "system_substitution"
+          ]
+        },
+        "system_substitution": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_elimination": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_cramer": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:det"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_matrix_inverse": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_matrix_inv"
+          ],
+          "required_obligations": [
+            "matrix_step:augment_identity",
+            "matrix_step:row_op",
+            "system_substitution"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m2_sys_2x2_unique_02",
+      "subtopic_id": "m2.sys.2x2_unique",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({2*x+y},{7})},{=({x-y},{2})})",
+      "description": "Two-variable system with a scaled equation",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "primary_methods": [
+        "system_gaussian"
+      ],
+      "required_alternatives": [
+        "system_substitution",
+        "system_elimination",
+        "system_cramer",
+        "system_matrix_inverse"
+      ],
+      "method_rubrics": {
+        "system_gaussian": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_obligations": [
+            "matrix_step:augment_system",
+            "matrix_step:row_op",
+            "matrix_step:extract_system",
+            "system_substitution"
+          ]
+        },
+        "system_substitution": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_elimination": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_cramer": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:det"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_matrix_inverse": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_matrix_inv"
+          ],
+          "required_obligations": [
+            "matrix_step:augment_identity",
+            "matrix_step:row_op",
+            "system_substitution"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m2_sys_2x2_unique_03",
+      "subtopic_id": "m2.sys.2x2_unique",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({x+2*y},{4})},{=({3*x-y},{5})})",
+      "description": "Two-variable system with opposite signs",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "primary_methods": [
+        "system_gaussian"
+      ],
+      "required_alternatives": [
+        "system_substitution",
+        "system_elimination",
+        "system_cramer",
+        "system_matrix_inverse"
+      ],
+      "method_rubrics": {
+        "system_gaussian": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_obligations": [
+            "matrix_step:augment_system",
+            "matrix_step:row_op",
+            "matrix_step:extract_system",
+            "system_substitution"
+          ]
+        },
+        "system_substitution": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_elimination": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_cramer": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:det"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_matrix_inverse": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_matrix_inv"
+          ],
+          "required_obligations": [
+            "matrix_step:augment_identity",
+            "matrix_step:row_op",
+            "system_substitution"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m2_sys_2x2_unique_04",
+      "subtopic_id": "m2.sys.2x2_unique",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({5*x-2*y},{4})},{=({x+3*y},{10})})",
+      "description": "Two-variable system with larger coefficients",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "primary_methods": [
+        "system_gaussian"
+      ],
+      "required_alternatives": [
+        "system_substitution",
+        "system_elimination",
+        "system_cramer",
+        "system_matrix_inverse"
+      ],
+      "method_rubrics": {
+        "system_gaussian": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_obligations": [
+            "matrix_step:augment_system",
+            "matrix_step:row_op",
+            "matrix_step:extract_system",
+            "system_substitution"
+          ]
+        },
+        "system_substitution": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_elimination": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_cramer": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:det"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_matrix_inverse": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_matrix_inv"
+          ],
+          "required_obligations": [
+            "matrix_step:augment_identity",
+            "matrix_step:row_op",
+            "system_substitution"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m2_sys_2x2_unique_05",
+      "subtopic_id": "m2.sys.2x2_unique",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({3*x+2*y},{5})},{=({2*x-y},{1})})",
+      "description": "Two-variable system with a fractional solution",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "primary_methods": [
+        "system_gaussian"
+      ],
+      "required_alternatives": [
+        "system_substitution",
+        "system_elimination",
+        "system_cramer",
+        "system_matrix_inverse"
+      ],
+      "method_rubrics": {
+        "system_gaussian": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_obligations": [
+            "matrix_step:augment_system",
+            "matrix_step:row_op",
+            "matrix_step:extract_system",
+            "system_substitution"
+          ]
+        },
+        "system_substitution": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_elimination": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_cramer": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:det"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_matrix_inverse": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_matrix_inv"
+          ],
+          "required_obligations": [
+            "matrix_step:augment_identity",
+            "matrix_step:row_op",
+            "system_substitution"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m2_sys_2x2_unique_06",
+      "subtopic_id": "m2.sys.2x2_unique",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({4*x+3*y},{10})},{=({2*x+5*y},{12})})",
+      "description": "Two-variable system with a rational solution",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "primary_methods": [
+        "system_gaussian"
+      ],
+      "required_alternatives": [
+        "system_substitution",
+        "system_elimination",
+        "system_cramer",
+        "system_matrix_inverse"
+      ],
+      "method_rubrics": {
+        "system_gaussian": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_obligations": [
+            "matrix_step:augment_system",
+            "matrix_step:row_op",
+            "matrix_step:extract_system",
+            "system_substitution"
+          ]
+        },
+        "system_substitution": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_elimination": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_cramer": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:det"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_matrix_inverse": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_matrix_inv"
+          ],
+          "required_obligations": [
+            "matrix_step:augment_identity",
+            "matrix_step:row_op",
+            "system_substitution"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m2_sys_2x2_unique_07",
+      "subtopic_id": "m2.sys.2x2_unique",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({x+3*y},{7})},{=({2*x-y},{0})})",
+      "description": "Two-variable system with a zero component",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "primary_methods": [
+        "system_gaussian"
+      ],
+      "required_alternatives": [
+        "system_substitution",
+        "system_elimination",
+        "system_cramer",
+        "system_matrix_inverse"
+      ],
+      "method_rubrics": {
+        "system_gaussian": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_obligations": [
+            "matrix_step:augment_system",
+            "matrix_step:row_op",
+            "matrix_step:extract_system",
+            "system_substitution"
+          ]
+        },
+        "system_substitution": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_elimination": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_cramer": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:det"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_matrix_inverse": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_matrix_inv"
+          ],
+          "required_obligations": [
+            "matrix_step:augment_identity",
+            "matrix_step:row_op",
+            "system_substitution"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m2_sys_2x2_unique_08",
+      "subtopic_id": "m2.sys.2x2_unique",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({x+2*y},{3})},{=({3*x-y},{2})})",
+      "description": "Two-variable system with fractional components",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "primary_methods": [
+        "system_gaussian"
+      ],
+      "required_alternatives": [
+        "system_substitution",
+        "system_elimination",
+        "system_cramer",
+        "system_matrix_inverse"
+      ],
+      "method_rubrics": {
+        "system_gaussian": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_obligations": [
+            "matrix_step:augment_system",
+            "matrix_step:row_op",
+            "matrix_step:extract_system",
+            "system_substitution"
+          ]
+        },
+        "system_substitution": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_elimination": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_cramer": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:det"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_matrix_inverse": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_matrix_inv"
+          ],
+          "required_obligations": [
+            "matrix_step:augment_identity",
+            "matrix_step:row_op",
+            "system_substitution"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m2_sys_2x2_edge_01",
+      "subtopic_id": "m2.sys.2x2_edge",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({x+y},{3})},{=({x+y},{5})})",
+      "description": "Inconsistent parallel equations",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_sys_2x2_edge_02",
+      "subtopic_id": "m2.sys.2x2_edge",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({x+y},{3})},{=({2*x+2*y},{6})})",
+      "description": "Dependent equations with a free parameter",
       "oracle_check": false,
       "system_vars": [
         "x",
         "y"
       ],
       "rubric": {
-        "min_steps": 0,
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_sys_2x2_edge_03",
+      "subtopic_id": "m2.sys.2x2_edge",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({x+y},{2})},{=({2*x+2*y},{5})})",
+      "description": "Inconsistent scaled equations",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_sys_2x2_edge_04",
+      "subtopic_id": "m2.sys.2x2_edge",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({x+2*y},{4})},{=({2*x+4*y},{8})})",
+      "description": "Dependent equations with a doubled system",
+      "oracle_check": false,
+      "system_vars": [
+        "x",
+        "y"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_sys_2x2_edge_05",
+      "subtopic_id": "m2.sys.2x2_edge",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({a*x+2*y},{3})},{=({x+y},{1})})",
+      "description": "Parametric two-variable system",
+      "oracle_check": false,
+      "system_vars": [
+        "x",
+        "y"
+      ],
+      "rubric": {
+        "min_steps": 1,
         "max_steps": 30,
         "required_details": [
-          "calculations:poly_coeff"
+          "case_split:parametric_tree"
         ]
       }
     },
     {
-      "id": "rw_m2_xfail_exp_log",
-      "subtopic_id": "m2.eq.exp_log",
+      "id": "rw_m2_sys_2x2_edge_06",
+      "subtopic_id": "m2.sys.2x2_edge",
       "target_stage": "v1.5.0",
-      "status": "xfail",
-      "input": "{2^x=8}",
-      "description": "Exponential equation obligation witness",
+      "status": "active",
+      "input": "system({=({2*x+y},{4})},{=({4*x+2*y},{8})})",
+      "description": "Dependent equations with a scaled row",
       "oracle_check": false,
+      "system_vars": [
+        "x",
+        "y"
+      ],
       "rubric": {
-        "min_steps": 0,
-        "max_steps": 30,
-        "required_obligations": [
-          "limit_step:algebraic"
-        ]
+        "min_steps": 1,
+        "max_steps": 30
       }
+    },
+    {
+      "id": "rw_m2_sys_2x2_edge_07",
+      "subtopic_id": "m2.sys.2x2_edge",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({2*x-y},{1})},{=({2*x-y},{3})})",
+      "description": "Inconsistent identical left sides",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_sys_2x2_edge_08",
+      "subtopic_id": "m2.sys.2x2_edge",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({x-2*y},{3})},{=({x-2*y},{7})})",
+      "description": "Inconsistent shifted right sides",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_sys_3x3_unique_01",
+      "subtopic_id": "m2.sys.3x3_unique",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({x+y+z},{6})},{=({x-y+z},{2})},{=({x+y-z},{0})})",
+      "description": "Three-variable system with integer solution",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "primary_methods": [
+        "system_gaussian"
+      ],
+      "required_alternatives": [
+        "system_substitution",
+        "system_elimination",
+        "system_cramer",
+        "system_matrix_inverse"
+      ],
+      "method_rubrics": {
+        "system_gaussian": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_obligations": [
+            "matrix_step:augment_system",
+            "matrix_step:row_op",
+            "matrix_step:extract_system",
+            "system_substitution"
+          ]
+        },
+        "system_substitution": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_elimination": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_cramer": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:det"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_matrix_inverse": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_matrix_inv"
+          ],
+          "required_obligations": [
+            "matrix_step:augment_identity",
+            "matrix_step:row_op",
+            "system_substitution"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m2_sys_3x3_unique_02",
+      "subtopic_id": "m2.sys.3x3_unique",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({x+y+z},{2})},{=({2*x-y+z},{1})},{=({x-y-z},{0})})",
+      "description": "Three-variable system with mixed coefficients",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "primary_methods": [
+        "system_gaussian"
+      ],
+      "required_alternatives": [
+        "system_substitution",
+        "system_elimination",
+        "system_cramer",
+        "system_matrix_inverse"
+      ],
+      "method_rubrics": {
+        "system_gaussian": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_obligations": [
+            "matrix_step:augment_system",
+            "matrix_step:row_op",
+            "matrix_step:extract_system",
+            "system_substitution"
+          ]
+        },
+        "system_substitution": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_elimination": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_cramer": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:det"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_matrix_inverse": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_matrix_inv"
+          ],
+          "required_obligations": [
+            "matrix_step:augment_identity",
+            "matrix_step:row_op",
+            "system_substitution"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m2_sys_3x3_unique_03",
+      "subtopic_id": "m2.sys.3x3_unique",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({x-y+z},{2})},{=({2*x+y-z},{1})},{=({x+y+z},{6})})",
+      "description": "Three-variable system with alternating signs",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "primary_methods": [
+        "system_gaussian"
+      ],
+      "required_alternatives": [
+        "system_substitution",
+        "system_elimination",
+        "system_cramer",
+        "system_matrix_inverse"
+      ],
+      "method_rubrics": {
+        "system_gaussian": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_obligations": [
+            "matrix_step:augment_system",
+            "matrix_step:row_op",
+            "matrix_step:extract_system",
+            "system_substitution"
+          ]
+        },
+        "system_substitution": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_elimination": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_cramer": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:det"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_matrix_inverse": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_matrix_inv"
+          ],
+          "required_obligations": [
+            "matrix_step:augment_identity",
+            "matrix_step:row_op",
+            "system_substitution"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m2_sys_3x3_unique_04",
+      "subtopic_id": "m2.sys.3x3_unique",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({x+y-z},{0})},{=({x-y+z},{2})},{=({-x+y+z},{4})})",
+      "description": "Three-variable system with negated rows",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "primary_methods": [
+        "system_gaussian"
+      ],
+      "required_alternatives": [
+        "system_substitution",
+        "system_elimination",
+        "system_cramer",
+        "system_matrix_inverse"
+      ],
+      "method_rubrics": {
+        "system_gaussian": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_obligations": [
+            "matrix_step:augment_system",
+            "matrix_step:row_op",
+            "matrix_step:extract_system",
+            "system_substitution"
+          ]
+        },
+        "system_substitution": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_elimination": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_cramer": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:det"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_matrix_inverse": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_matrix_inv"
+          ],
+          "required_obligations": [
+            "matrix_step:augment_identity",
+            "matrix_step:row_op",
+            "system_substitution"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m2_sys_3x3_unique_05",
+      "subtopic_id": "m2.sys.3x3_unique",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({x+y+z},{3})},{=({2*x-y+z},{2})},{=({x+2*y-z},{3})})",
+      "description": "Three-variable system with a rational solution",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "primary_methods": [
+        "system_gaussian"
+      ],
+      "required_alternatives": [
+        "system_substitution",
+        "system_elimination",
+        "system_cramer",
+        "system_matrix_inverse"
+      ],
+      "method_rubrics": {
+        "system_gaussian": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_obligations": [
+            "matrix_step:augment_system",
+            "matrix_step:row_op",
+            "matrix_step:extract_system",
+            "system_substitution"
+          ]
+        },
+        "system_substitution": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_elimination": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_cramer": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:det"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_matrix_inverse": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_matrix_inv"
+          ],
+          "required_obligations": [
+            "matrix_step:augment_identity",
+            "matrix_step:row_op",
+            "system_substitution"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m2_sys_3x3_unique_06",
+      "subtopic_id": "m2.sys.3x3_unique",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({3*x+y-z},{4})},{=({x-2*y+z},{1})},{=({2*x+y+2*z},{9})})",
+      "description": "Three-variable system with a scaled row",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "primary_methods": [
+        "system_gaussian"
+      ],
+      "required_alternatives": [
+        "system_substitution",
+        "system_elimination",
+        "system_cramer",
+        "system_matrix_inverse"
+      ],
+      "method_rubrics": {
+        "system_gaussian": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_obligations": [
+            "matrix_step:augment_system",
+            "matrix_step:row_op",
+            "matrix_step:extract_system",
+            "system_substitution"
+          ]
+        },
+        "system_substitution": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_elimination": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_cramer": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:det"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_matrix_inverse": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_matrix_inv"
+          ],
+          "required_obligations": [
+            "matrix_step:augment_identity",
+            "matrix_step:row_op",
+            "system_substitution"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m2_sys_3x3_unique_07",
+      "subtopic_id": "m2.sys.3x3_unique",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({x+y+z},{1})},{=({2*x-y+z},{3})},{=({-x+2*y-z},{0})})",
+      "description": "Three-variable system with fractional components",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "primary_methods": [
+        "system_gaussian"
+      ],
+      "required_alternatives": [
+        "system_substitution",
+        "system_elimination",
+        "system_cramer",
+        "system_matrix_inverse"
+      ],
+      "method_rubrics": {
+        "system_gaussian": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_obligations": [
+            "matrix_step:augment_system",
+            "matrix_step:row_op",
+            "matrix_step:extract_system",
+            "system_substitution"
+          ]
+        },
+        "system_substitution": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_elimination": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_cramer": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:det"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_matrix_inverse": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_matrix_inv"
+          ],
+          "required_obligations": [
+            "matrix_step:augment_identity",
+            "matrix_step:row_op",
+            "system_substitution"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m2_sys_3x3_unique_08",
+      "subtopic_id": "m2.sys.3x3_unique",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({x+y},{3})},{=({x},{1})},{=({2*x+y+z},{7})})",
+      "description": "Three-variable system with a missing variable",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "primary_methods": [
+        "system_gaussian"
+      ],
+      "required_alternatives": [
+        "system_substitution",
+        "system_elimination",
+        "system_cramer",
+        "system_matrix_inverse"
+      ],
+      "method_rubrics": {
+        "system_gaussian": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_obligations": [
+            "matrix_step:augment_system",
+            "matrix_step:row_op",
+            "matrix_step:extract_system",
+            "system_substitution"
+          ]
+        },
+        "system_substitution": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_elimination": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_eliminated"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_cramer": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:det"
+          ],
+          "required_obligations": [
+            "system_substitution"
+          ]
+        },
+        "system_matrix_inverse": {
+          "min_steps": 1,
+          "max_steps": 30,
+          "required_details": [
+            "sub_proof:system_matrix_inv"
+          ],
+          "required_obligations": [
+            "matrix_step:augment_identity",
+            "matrix_step:row_op",
+            "system_substitution"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m2_sys_3x3_edge_01",
+      "subtopic_id": "m2.sys.3x3_edge",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({x+y+z},{1})},{=({x+y+z},{2})},{=({x-y},{0})})",
+      "description": "Inconsistent repeated sum equation",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_sys_3x3_edge_02",
+      "subtopic_id": "m2.sys.3x3_edge",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({x+y+z},{3})},{=({2*x+2*y+2*z},{6})},{=({x-y+z},{1})})",
+      "description": "Dependent equations with one free variable",
+      "oracle_check": false,
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_sys_3x3_edge_03",
+      "subtopic_id": "m2.sys.3x3_edge",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({x},{1})},{=({x},{2})},{=({y+z},{3})})",
+      "description": "Inconsistent single-variable equations",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_sys_3x3_edge_04",
+      "subtopic_id": "m2.sys.3x3_edge",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({x},{1})},{=({2*x},{2})},{=({y-z},{0})})",
+      "description": "Dependent equations with a scaled row",
+      "oracle_check": false,
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_sys_3x3_edge_05",
+      "subtopic_id": "m2.sys.3x3_edge",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({x+y},{2})},{=({x+z},{3})},{=({2*x+y+z},{4})})",
+      "description": "Inconsistent three-variable sum",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_sys_3x3_edge_06",
+      "subtopic_id": "m2.sys.3x3_edge",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({x+y+z},{3})},{=({x-y+z},{1})},{=({2*x+2*z},{5})})",
+      "description": "Inconsistent doubled equation",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_sys_3x3_edge_07",
+      "subtopic_id": "m2.sys.3x3_edge",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({x+y+z},{2})},{=({x-y+z},{0})},{=({2*x+2*z},{2})})",
+      "description": "Dependent equations with a combined row",
+      "oracle_check": false,
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_sys_3x3_edge_08",
+      "subtopic_id": "m2.sys.3x3_edge",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({x+y+z},{1})},{=({x+y+z},{2})},{=({x-y},{0})})",
+      "description": "Inconsistent repeated equation with a difference",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_sys_general_01",
+      "subtopic_id": "m2.sys.general",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({2*x+3*y},{1})},{=({4*x-y},{9})})",
+      "description": "Two-variable system with a rational solution",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "primary_methods": [
+        "system_gaussian"
+      ],
+      "required_alternatives": [
+        "system_substitution",
+        "system_elimination",
+        "system_cramer",
+        "system_matrix_inverse"
+      ]
+    },
+    {
+      "id": "rw_m2_sys_general_02",
+      "subtopic_id": "m2.sys.general",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({x},{1})},{=({y},{2})},{=({x+y+z},{6})})",
+      "description": "Three-variable system with two trivial rows",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "primary_methods": [
+        "system_gaussian"
+      ],
+      "required_alternatives": [
+        "system_substitution",
+        "system_elimination",
+        "system_cramer",
+        "system_matrix_inverse"
+      ]
+    },
+    {
+      "id": "rw_m2_sys_general_03",
+      "subtopic_id": "m2.sys.general",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({2*x+y+z},{5})},{=({x-y+2*z},{1})},{=({x+2*y-z},{4})})",
+      "description": "Three-variable system with mixed coefficients",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_sys_general_04",
+      "subtopic_id": "m2.sys.general",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({2*x-y},{5})},{=({x+2*y},{5})})",
+      "description": "Two-variable system with symmetric coefficients",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "primary_methods": [
+        "system_gaussian"
+      ],
+      "required_alternatives": [
+        "system_substitution",
+        "system_elimination",
+        "system_cramer",
+        "system_matrix_inverse"
+      ]
+    },
+    {
+      "id": "rw_m2_sys_general_05",
+      "subtopic_id": "m2.sys.general",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({x+y+z},{2})},{=({2*x-y+z},{1})},{=({x-y-z},{0})})",
+      "description": "Three-variable system with a negated row",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "primary_methods": [
+        "system_gaussian"
+      ],
+      "required_alternatives": [
+        "system_substitution",
+        "system_elimination",
+        "system_cramer",
+        "system_matrix_inverse"
+      ]
+    },
+    {
+      "id": "rw_m2_sys_general_06",
+      "subtopic_id": "m2.sys.general",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({x+2*y},{3})},{=({y+z},{2})},{=({x+y+z},{1})})",
+      "description": "Three-variable system with a fractional solution",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y",
+        "z"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "primary_methods": [
+        "system_gaussian"
+      ],
+      "required_alternatives": [
+        "system_substitution",
+        "system_elimination",
+        "system_cramer",
+        "system_matrix_inverse"
+      ]
+    },
+    {
+      "id": "rw_m2_sys_general_07",
+      "subtopic_id": "m2.sys.general",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({3*x+y},{5})},{=({x+2*y},{4})})",
+      "description": "Two-variable system with a scaled row",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "primary_methods": [
+        "system_gaussian"
+      ],
+      "required_alternatives": [
+        "system_substitution",
+        "system_elimination",
+        "system_cramer",
+        "system_matrix_inverse"
+      ]
+    },
+    {
+      "id": "rw_m2_sys_general_08",
+      "subtopic_id": "m2.sys.general",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({y},{3})},{=({2*x+y},{7})})",
+      "description": "Two-variable system with a constant first equation",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "primary_methods": [
+        "system_gaussian"
+      ],
+      "required_alternatives": [
+        "system_substitution",
+        "system_elimination",
+        "system_cramer",
+        "system_matrix_inverse"
+      ]
     },
     {
       "id": "rw_m2_oos_nonlinear_system",

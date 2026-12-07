@@ -7,6 +7,7 @@ pub mod m1_quad;
 pub mod m2_eq_alg;
 pub mod m2_eq_trans;
 pub mod m2_expr;
+pub mod m2_extra;
 pub mod m2_ineq;
 pub mod m2_param;
 pub mod m2_systems;
@@ -37,6 +38,7 @@ pub fn register_all_families() -> Vec<&'static FamilySpec> {
         m2_expr::FAMILIES,
         m2_eq_alg::FAMILIES,
         m2_eq_trans::FAMILIES,
+        m2_extra::FAMILIES,
         m2_ineq::FAMILIES,
         m2_param::FAMILIES,
         m2_systems::FAMILIES,

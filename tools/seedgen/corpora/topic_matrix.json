@@ -255,7 +255,8 @@
       "domain": "equations",
       "title": "Exponential-logarithmic equations",
       "seedgen_families": [
-        "m2_eq_exp_log"
+        "m2_eq_exp_log",
+        "m2_eq_exp_quad"
       ],
       "multi_method": false
     },
@@ -288,7 +289,8 @@
       "domain": "equations",
       "title": "Radical equations",
       "seedgen_families": [
-        "m2_eq_radical"
+        "m2_eq_radical",
+        "m2_eq_radical_two"
       ],
       "multi_method": false
     },
@@ -398,7 +400,8 @@
       "domain": "inequalities",
       "title": "Signed polynomial inequalities",
       "seedgen_families": [
-        "m2_ineq_poly_signed"
+        "m2_ineq_poly_signed",
+        "m2_ineq_even_mult"
       ],
       "multi_method": false
     },
