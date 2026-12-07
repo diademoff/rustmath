@@ -127,7 +127,12 @@ impl Step {
             | Obligation::ImplicationStep
             | Obligation::ApplyInjective { .. }
             | Obligation::SystemEquivStep
-            | Obligation::MatrixStep { .. } => StepKind::Transform,
+            | Obligation::MatrixStep { .. }
+            | Obligation::TrigIdentity
+            | Obligation::DerivStep
+            | Obligation::IntegralStep { .. }
+            | Obligation::LimitStep { .. }
+            | Obligation::FtcEvalBar => StepKind::Transform,
             _ => StepKind::Conclusion,
         }
     }

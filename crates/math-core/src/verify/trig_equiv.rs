@@ -200,26 +200,30 @@ fn convert_pow(base: &Expr, exponent: &Expr, expr: &Expr, depth: usize) -> Optio
     }
 }
 
+fn trig_frac_direct(kind: FuncKind, argument: &Expr, expr: &Expr, depth: usize) -> Option<Frac> {
+    if let Some(positive) = negated(argument) {
+        let value = trig_frac(kind, &positive, expr, depth)?;
+        if matches!(kind, FuncKind::Sin | FuncKind::Sinh) {
+            return Some((value.0.checked_neg().ok()?, value.1));
+        }
+        return Some(value);
+    }
+    if let Some(value) = trig_equiv_angles::special_value(kind, argument) {
+        return convert(&value, depth);
+    }
+    let tag = match kind {
+        FuncKind::Sin => "\u{1}sin",
+        FuncKind::Cos => "\u{1}cos",
+        FuncKind::Sinh => "\u{1}sinh",
+        _ => "\u{1}cosh",
+    };
+    Some(simple(MultiPoly::var(atom(tag, argument))))
+}
+
 fn trig_frac(kind: FuncKind, argument: &Expr, expr: &Expr, depth: usize) -> Option<Frac> {
     match kind {
         FuncKind::Sin | FuncKind::Cos | FuncKind::Sinh | FuncKind::Cosh => {
-            if let Some(positive) = negated(argument) {
-                let value = trig_frac(kind, &positive, expr, depth)?;
-                if matches!(kind, FuncKind::Sin | FuncKind::Sinh) {
-                    return Some((value.0.checked_neg().ok()?, value.1));
-                }
-                return Some(value);
-            }
-            if let Some(value) = trig_equiv_angles::special_value(kind, argument) {
-                return convert(&value, depth);
-            }
-            let tag = match kind {
-                FuncKind::Sin => "\u{1}sin",
-                FuncKind::Cos => "\u{1}cos",
-                FuncKind::Sinh => "\u{1}sinh",
-                _ => "\u{1}cosh",
-            };
-            Some(simple(MultiPoly::var(atom(tag, argument))))
+            trig_frac_direct(kind, argument, expr, depth)
         }
         FuncKind::Tan => {
             let s = trig_frac(FuncKind::Sin, argument, expr, depth)?;

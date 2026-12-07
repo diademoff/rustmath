@@ -17,7 +17,7 @@ pub(super) fn calc_answer(
 ) -> Option<VerifyFailure> {
     match (obligation, answer) {
         (
-            Obligation::AntiderivativeCheck,
+            Obligation::AntiderivativeCheck | Obligation::AntiderivativeBackSubst { .. },
             Answer::Antiderivative {
                 expr,
                 var,
@@ -29,11 +29,19 @@ pub(super) fn calc_answer(
         {
             None
         }
-        (_, Answer::Expr(value)) if trig_equiv::equivalent(value, after) => None,
+        (
+            Obligation::DerivativeCheck
+            | Obligation::LimitCheck
+            | Obligation::DefiniteIntegralCheck
+            | Obligation::AreaCheck,
+            Answer::Expr(value),
+        ) if trig_equiv::equivalent(value, after) => None,
         (Obligation::LimitCheck | Obligation::DefiniteIntegralCheck, Answer::Diverges { .. }) => {
             None
         }
-        (Obligation::AntiderivativeCheck, _) => Some(VerifyFailure::AntiderivativeMismatch),
+        (Obligation::AntiderivativeCheck | Obligation::AntiderivativeBackSubst { .. }, _) => {
+            Some(VerifyFailure::AntiderivativeMismatch)
+        }
         (Obligation::DerivativeCheck, _) => Some(VerifyFailure::DerivativeMismatch),
         (Obligation::LimitCheck, _) => Some(VerifyFailure::LimitMismatch),
         (Obligation::DefiniteIntegralCheck, _) => Some(VerifyFailure::DefiniteIntegralMismatch),

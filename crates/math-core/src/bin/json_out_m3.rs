@@ -3,7 +3,8 @@
 use std::collections::BTreeMap;
 
 use math_core::ast::{
-    Answer, ConditionalBranch, DivergenceKind, Expr, FuncKind, LimitDir, SymbolId, Unsupported,
+    Answer, ConditionalBranch, DivergenceKind, Expr, FuncKind, IntegralSubst, LimitDir,
+    LimitStepKind, Obligation, SymbolId, Unsupported,
 };
 use serde_json::{Value, json};
 
@@ -224,5 +225,64 @@ pub fn unsupported_text(error: &Unsupported) -> String {
         }
         Unsupported::ParseFailure(parse) => format!("parse error: {parse}"),
         _ => "unsupported problem".to_owned(),
+    }
+}
+
+/// Names the compositional M3 step obligations; `None` for other obligations.
+pub fn obligation_name_m3(obligation: &Obligation) -> Option<&'static str> {
+    Some(match obligation {
+        Obligation::TrigIdentity => "trig_identity",
+        Obligation::DerivStep => "deriv_step",
+        Obligation::IntegralStep { .. } => "integral_step",
+        Obligation::AntiderivativeBackSubst { .. } => "antiderivative_back_subst",
+        Obligation::LimitStep { .. } => "limit_step",
+        Obligation::FtcEvalBar => "ftc_eval_bar",
+        _ => return None,
+    })
+}
+
+/// Serializes the compositional M3 step obligation payloads.
+pub fn obligation_json_m3(obligation: &Obligation) -> Option<Value> {
+    Some(match obligation {
+        Obligation::IntegralStep { subst } => json!({
+            "kind": "integral_step",
+            "subst": subst.as_ref().map(integral_subst_json),
+        }),
+        Obligation::AntiderivativeBackSubst { var, expr } => json!({
+            "kind": "antiderivative_back_subst",
+            "var": var.as_str(),
+            "expr": expr_json(expr),
+        }),
+        Obligation::LimitStep { kind } => json!({
+            "kind": "limit_step",
+            "step": limit_step_name(kind),
+        }),
+        _ => return None,
+    })
+}
+
+fn integral_subst_json(subst: &IntegralSubst) -> Value {
+    match subst {
+        IntegralSubst::Forward { var, expr } => json!({
+            "direction": "forward",
+            "var": var.as_str(),
+            "expr": expr_json(expr),
+        }),
+        IntegralSubst::Backward { var, expr } => json!({
+            "direction": "backward",
+            "var": var.as_str(),
+            "expr": expr_json(expr),
+        }),
+        _ => json!({ "direction": "unknown" }),
+    }
+}
+
+fn limit_step_name(kind: &LimitStepKind) -> &'static str {
+    match kind {
+        LimitStepKind::Algebraic => "algebraic",
+        LimitStepKind::LHopital => "lhopital",
+        LimitStepKind::Subst { .. } => "subst",
+        LimitStepKind::ExpLogLift => "exp_log_lift",
+        _ => "unknown",
     }
 }

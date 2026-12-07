@@ -193,6 +193,12 @@ fn self_guarding(obligation: &Obligation) -> bool {
             | Obligation::LimitCheck
             | Obligation::DefiniteIntegralCheck
             | Obligation::AreaCheck
+            | Obligation::TrigIdentity
+            | Obligation::DerivStep
+            | Obligation::IntegralStep { .. }
+            | Obligation::AntiderivativeBackSubst { .. }
+            | Obligation::LimitStep { .. }
+            | Obligation::FtcEvalBar
             | Obligation::SeriesCheck { .. }
             | Obligation::ConicCheck
             | Obligation::FunctionAnalysisCheck
@@ -234,9 +240,32 @@ fn precheck_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFai
     domain_violation(ctx, step)
 }
 
+fn compositional_result(
+    ctx: &VerificationContext<'_>,
+    step: &Step,
+    obligation: &Obligation,
+) -> Option<Result<Confidence, VerifyFailure>> {
+    Some(match obligation {
+        Obligation::TrigIdentity => super::trig_equiv_identities::check_trig_identity(ctx, step),
+        Obligation::DerivStep => super::calc_step::check_deriv_step(ctx, step),
+        Obligation::IntegralStep { subst } => {
+            super::calc_step::check_integral_step(ctx, step, subst.as_ref())
+        }
+        Obligation::AntiderivativeBackSubst { var, expr } => {
+            super::calc_step::check_antiderivative_back_subst(ctx, step, var, expr)
+        }
+        Obligation::LimitStep { kind } => super::calc_step::check_limit_step(ctx, step, kind),
+        Obligation::FtcEvalBar => super::calc_step::check_ftc_eval_bar(ctx, step),
+        _ => return None,
+    })
+}
+
 fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailure> {
     if let Some(failure) = precheck_step(ctx, step) {
         return Some(failure);
+    }
+    if let Some(result) = compositional_result(ctx, step, &step.obligation) {
+        return calc_gate(step, result);
     }
     match &step.obligation {
         Obligation::ExprIdentity => check_expr_identity(step),
@@ -289,6 +318,7 @@ fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailur
             calc_gate(step, func_verify::check_func_analysis(ctx, step))
         }
         Obligation::OdeCheck { form } => calc_gate(step, ode_verify::check_ode(ctx, step, *form)),
+        _ => Some(VerifyFailure::NonZeroResidual),
     }
 }
 

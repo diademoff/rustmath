@@ -230,8 +230,7 @@ fn obligation_matches(obligation: &Obligation, selector: ObligationSelector) -> 
                 form: OdeForm::Particular
             }
         ),
-        // Remaining M2/M3/M4 obligations gain dedicated AST variants in later stages.
-        _ => false,
+        _ => crate::eval_witness_m3::obligation_match(obligation, selector).unwrap_or(false),
     }
 }
 

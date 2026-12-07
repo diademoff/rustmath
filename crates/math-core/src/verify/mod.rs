@@ -1,6 +1,9 @@
 //! Independent verification engine using only exact arithmetic.
 mod branch_ineq;
 mod branch_ineq_helpers;
+mod calc_step;
+mod calc_step_limit;
+mod calc_step_support;
 mod calc_verify;
 mod chain_equiv;
 mod comb_verify;
@@ -16,6 +19,8 @@ mod diagnostics;
 mod diff;
 mod diff_outer;
 mod domain_check;
+mod domain_check_const;
+mod domain_check_imply;
 mod domain_check_m3;
 mod domain_filter;
 mod domain_filter_log;
@@ -31,6 +36,7 @@ mod ineq_verify;
 mod interval_roots;
 mod interval_scan;
 mod limit_infinity;
+mod limit_infinity_class;
 mod matrix_step;
 mod matrix_verify;
 mod matrix_verify_core;
@@ -62,6 +68,8 @@ mod system_verify;
 mod tcb_gates;
 mod trig_equiv;
 mod trig_equiv_angles;
+mod trig_equiv_identities;
+mod trig_equiv_radicals;
 pub use diagnostics::dump_failure;
 #[cfg(kani)]
 pub(crate) use domain_check::constraint_kind_implies;
@@ -132,6 +140,21 @@ pub(crate) mod calc_support {
     }
     pub(crate) fn witness_antiderivative(step: &Step) -> Option<Expr> {
         step.args.first().cloned()
+    }
+    /// True when the integrand is singular at `point`.
+    pub(crate) fn endpoint_singular(body: &Expr, var: &crate::ast::SymbolId, point: &Expr) -> bool {
+        super::numeric_eval::numeric_value(point).is_none_or(|value| {
+            !matches!(super::numeric_eval::eval_at(body, var, value), Some(result) if result.abs() <= 1e7)
+        })
+    }
+    /// Reads the primitive out of an `EvalBar` side when no witness is given.
+    pub(crate) fn eval_bar_primitive(step: &Step) -> Option<Expr> {
+        match (&step.before, &step.after) {
+            (Expr::EvalBar { body, .. }, _) | (_, Expr::EvalBar { body, .. }) => {
+                Some(body.as_ref().clone())
+            }
+            _ => None,
+        }
     }
     pub(crate) struct LimitParts {
         pub(crate) body: Expr,

@@ -6,17 +6,15 @@
 use crate::ast::{Answer, Confidence, Expr, LimitDir, Step, SymbolId, VerifyFailure};
 
 use super::calc_support::{
-    Ctx, IntegralClaim, IntegralParts, LimitParts, derivative_parts, integral_claim,
-    integral_parts, integrand_parts, limit_parts, witness_antiderivative,
+    Ctx, IntegralClaim, IntegralParts, LimitParts, derivative_parts, endpoint_singular,
+    eval_bar_primitive, integral_claim, integral_parts, integrand_parts, limit_parts,
+    witness_antiderivative,
 };
 use super::numeric_eval::{eval_at, numeric_value};
 use super::numeric_interval::{self as numeric, combine_ftc_divergence};
 use super::{diff, domain_check, eval, rational_eval, trig_equiv};
 
 type Calc = Result<Confidence, VerifyFailure>;
-
-/// Endpoint magnitude above which a finite bound is treated as improper.
-const IMPROPER_ENDPOINT_LIMIT: f64 = 1e7;
 
 /// Symbolic derivative check; never downgrades to `Numeric`.
 pub(crate) fn check_derivative(ctx: &Ctx<'_>, step: &Step) -> Calc {
@@ -80,7 +78,19 @@ fn symbolic_limit(parts: &LimitParts, claimed: &Expr) -> bool {
     }
     if parts.point.is_pos_infinity() || parts.point.is_neg_infinity() {
         return rational_limit(&parts.body, &parts.var)
-            .is_some_and(|v| trig_equiv::equivalent(&v, claimed));
+            .is_some_and(|v| trig_equiv::equivalent(&v, claimed))
+            || super::limit_infinity::value_matches(
+                &parts.body,
+                &parts.var,
+                &parts.point,
+                claimed,
+            )
+            || super::limit_infinity::lhopital_at_infinity(
+                &parts.body,
+                &parts.var,
+                &parts.point,
+                claimed,
+            );
     }
     lhopital(&parts.body, &parts.var, &parts.point, claimed, 0)
 }
@@ -183,12 +193,6 @@ fn definite(parts: &IntegralParts, ctx: &Ctx<'_>, step: &Step) -> Option<Confide
     }
 }
 
-fn endpoint_singular(body: &Expr, var: &SymbolId, point: &Expr) -> bool {
-    numeric_value(point).is_none_or(|value| {
-        !matches!(eval_at(body, var, value), Some(result) if result.abs() <= IMPROPER_ENDPOINT_LIMIT)
-    })
-}
-
 fn is_improper(parts: &IntegralParts, a: f64, b: f64) -> bool {
     !(a.is_finite() && b.is_finite())
         || endpoint_singular(&parts.body, &parts.var, &parts.lower)
@@ -196,7 +200,7 @@ fn is_improper(parts: &IntegralParts, a: f64, b: f64) -> bool {
 }
 
 pub(crate) fn primitive(parts: &IntegralParts, step: &Step) -> Option<(Expr, Confidence)> {
-    let candidate = witness_antiderivative(step)?;
+    let candidate = witness_antiderivative(step).or_else(|| eval_bar_primitive(step))?;
     let derivative = diff::differentiate(&candidate, &parts.var).ok()?;
     if trig_equiv::equivalent(&derivative, &parts.body) {
         return Some((candidate, Confidence::Proved));

@@ -246,3 +246,16 @@ pub(super) fn mul_expr(items: Vec<Expr>) -> Expr {
 fn is_one(expr: &Expr) -> bool {
     super::exact_eval::as_rat(expr).is_some_and(|value| value.is_one())
 }
+
+/// Extracts `u` from a doubled argument `2*u` (or `u*2`).
+pub(super) fn doubled(argument: &Expr) -> Option<Expr> {
+    let Expr::Mul(items) = argument else {
+        return None;
+    };
+    let mut rest: Vec<Expr> = items
+        .iter()
+        .filter(|item| !matches!(integer(item), Some(2)))
+        .cloned()
+        .collect();
+    (rest.len() + 1 == items.len() && rest.len() == 1).then(|| rest.remove(0))
+}

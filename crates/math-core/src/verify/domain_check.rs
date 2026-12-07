@@ -208,7 +208,7 @@ fn constraint_expr(c: &Constraint) -> &Expr {
         | Constraint::Zero(e) => e,
     }
 }
-fn covers(active: &Domain, needed: &Constraint) -> bool {
+pub(crate) fn covers(active: &Domain, needed: &Constraint) -> bool {
     let direct = active.constraints.iter().any(|present| {
         let eq = eval::equivalent(constraint_expr(present), constraint_expr(needed));
         constraint_kind_implies(present, needed, eq)

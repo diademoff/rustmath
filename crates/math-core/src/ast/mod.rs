@@ -20,6 +20,7 @@ mod interval;
 mod m4_types;
 mod method_names;
 mod node_type;
+mod obligation;
 mod ord;
 mod phase;
 mod report;
@@ -54,6 +55,6 @@ pub use phase::PhaseId;
 pub use report::{AlternativeReport, BranchReport, Report, StepReport, VerifyFailure};
 pub use step::{Step, StepKind};
 pub use types::{
-    AlternativeSolution, Answer, Completeness, Confidence, DivergenceKind, MatrixStepKind,
-    Obligation, Root, Solution, Unsupported,
+    AlternativeSolution, Answer, Completeness, Confidence, DivergenceKind, IntegralSubst,
+    LimitStepKind, MatrixStepKind, Obligation, Root, Solution, Unsupported,
 };

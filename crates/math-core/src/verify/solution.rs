@@ -159,8 +159,13 @@ pub(crate) fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFail
             super::matrix_verify::check_m4_answer(&last.obligation, answer, &last.after)
         }
         Obligation::SeriesCheck { kind } => check_series_answer(kind, answer, &last.after),
-        Obligation::ExprIdentity => match answer {
-            Answer::Expr(value) if eval::equivalent(value, &last.after) => None,
+        Obligation::ExprIdentity | Obligation::TrigIdentity => match answer {
+            Answer::Expr(value)
+                if eval::equivalent(value, &last.after)
+                    || super::trig_equiv::equivalent(value, &last.after) =>
+            {
+                None
+            }
             _ => Some(VerifyFailure::NonZeroResidual),
         },
         Obligation::RootIsolation { .. } | Obligation::DomainFilter { .. } => match answer {
@@ -199,14 +204,23 @@ pub(crate) fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFail
             Answer::FunctionAnalysis(_) => None,
             _ => Some(VerifyFailure::FunctionAnalysisMismatch),
         },
-        Obligation::DerivativeCheck
-        | Obligation::AntiderivativeCheck
-        | Obligation::LimitCheck
-        | Obligation::DefiniteIntegralCheck
-        | Obligation::AreaCheck => calc_answer(&last.obligation, answer, &last.after),
+        _ if is_calc_answer(&last.obligation) => calc_answer(&last.obligation, answer, &last.after),
+
         _ => Some(VerifyFailure::NonZeroResidual),
     }
 }
+fn is_calc_answer(obligation: &Obligation) -> bool {
+    matches!(
+        obligation,
+        Obligation::DerivativeCheck
+            | Obligation::AntiderivativeCheck
+            | Obligation::AntiderivativeBackSubst { .. }
+            | Obligation::LimitCheck
+            | Obligation::DefiniteIntegralCheck
+            | Obligation::AreaCheck
+    )
+}
+
 fn check_series_answer(k: &SeriesCheckKind, ans: &Answer, after: &Expr) -> Option<VerifyFailure> {
     use SeriesCheckKind::*;
     let ok = match k {
@@ -237,6 +251,8 @@ fn is_answer_step(step: &Step) -> bool {
             | Obligation::FunctionAnalysisCheck
             | Obligation::DerivativeCheck
             | Obligation::AntiderivativeCheck
+            | Obligation::AntiderivativeBackSubst { .. }
+            | Obligation::TrigIdentity
             | Obligation::LimitCheck
             | Obligation::DefiniteIntegralCheck
             | Obligation::AreaCheck

@@ -5,8 +5,9 @@
 //! every step audited by `obligations` and `solution_sym`.
 
 use crate::ast::{
-    BaseSet, CalcLine, CaseItem, Confidence, Constraint, Endpoint, Expr, Guard, Obligation,
-    RootCheckItem, SignInterval, Step, StepDetail, SubProof, VerifyFailure,
+    BaseSet, CalcLine, CaseItem, Confidence, Constraint, Endpoint, Expr, Guard, IntegralSubst,
+    LimitStepKind, Obligation, RootCheckItem, SignInterval, Step, StepDetail, SubProof,
+    VerifyFailure,
 };
 
 /// Rejects any step when either side contains an unverifiable `Opaque` node.
@@ -36,6 +37,7 @@ fn step_contains_opaque(step: &Step, depth: usize) -> bool {
         return true;
     }
     opaque_guard_verdict(step.before.contains_opaque(), step.after.contains_opaque()).is_some()
+        || obligation_contains_opaque(&step.obligation)
         || step.args.iter().any(Expr::contains_opaque)
         || step
             .detail
@@ -45,6 +47,24 @@ fn step_contains_opaque(step: &Step, depth: usize) -> bool {
             .substeps
             .iter()
             .any(|s| step_contains_opaque(s, depth + 1))
+}
+
+fn obligation_contains_opaque(obligation: &Obligation) -> bool {
+    match obligation {
+        Obligation::EqScale { factor } => factor.contains_opaque(),
+        Obligation::InequalityPreserved { scale, .. } => {
+            scale.as_ref().is_some_and(Expr::contains_opaque)
+        }
+        Obligation::DomainFilter { discarded } => discarded.iter().any(Expr::contains_opaque),
+        Obligation::IntegralStep {
+            subst: Some(IntegralSubst::Forward { expr, .. } | IntegralSubst::Backward { expr, .. }),
+        }
+        | Obligation::AntiderivativeBackSubst { expr, .. }
+        | Obligation::LimitStep {
+            kind: LimitStepKind::Subst { expr, .. },
+        } => expr.contains_opaque(),
+        _ => false,
+    }
 }
 
 fn detail_contains_opaque(detail: &StepDetail, depth: usize) -> bool {
@@ -180,6 +200,7 @@ pub(crate) fn is_conclusion_obligation(obligation: &Obligation) -> bool {
             | Obligation::LimitCheck
             | Obligation::DefiniteIntegralCheck
             | Obligation::AreaCheck
+            | Obligation::AntiderivativeBackSubst { .. }
             | Obligation::ComplexIdentity { .. }
             | Obligation::CombinatoricsCheck
             | Obligation::MatrixCheck { .. }
@@ -210,6 +231,16 @@ pub(crate) fn conclusion_obligation_allowed(
         return true;
     }
     if matches!(obligation, Obligation::ExprIdentity | Obligation::EqAddSub) {
+        return conclusion_kind_allowed(false, before_eq_after, has_detail);
+    }
+    if matches!(
+        obligation,
+        Obligation::TrigIdentity
+            | Obligation::DerivStep
+            | Obligation::IntegralStep { .. }
+            | Obligation::LimitStep { .. }
+            | Obligation::FtcEvalBar
+    ) {
         return conclusion_kind_allowed(false, before_eq_after, has_detail);
     }
     if matches!(
