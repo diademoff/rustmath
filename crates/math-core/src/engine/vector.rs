@@ -2,10 +2,11 @@
 
 #![forbid(unsafe_code)]
 
-use crate::ast::{Answer, Expr, FuncKind, MatrixCheckKind, Obligation, Unsupported};
+use crate::ast::{Answer, Expr, FuncKind, MatrixCheckKind, Obligation, StepKind, Unsupported};
 use crate::canon::canon;
 
-use super::kernels::{KernelOutcome, outcome};
+use super::kernels::KernelOutcome;
+use super::m4_matrix_steps::{assemble, distinct, step};
 use super::matrix_ops;
 
 const DIM: &str = "matrix_dim_or_nesting";
@@ -170,19 +171,44 @@ fn args_for(kind: Kind, left: &[Expr], right: &[Expr]) -> Vec<Expr> {
     }
 }
 
+fn expand_rule(kind: Kind) -> &'static str {
+    match kind {
+        Kind::Dot => "vector_dot_expand",
+        Kind::Cross => "vector_cross_expand",
+        Kind::Norm => "vector_norm_expand",
+    }
+}
+
 /// Evaluates one vector operation selected by the classified input shape.
 pub(crate) fn kernel(problem: &Expr, current: &Expr) -> Result<Option<KernelOutcome>, Unsupported> {
     let Some((kind, left, right)) = operation(problem, current)? else {
         return Ok(None);
     };
-    let value = value_expr(kind, &left, &right)?;
-    let after = canon(&value)?;
-    Ok(Some(outcome(
+    let expanded = value_expr(kind, &left, &right)?;
+    let after = canon(&expanded)?;
+    let args = args_for(kind, &left, &right);
+    let mut steps = Vec::new();
+    if distinct(&expanded, current) && distinct(&expanded, &after) {
+        let mut first = step(
+            expanded,
+            Obligation::MatrixCheck {
+                kind: check_kind(kind),
+            },
+            StepKind::Transform,
+            expand_rule(kind),
+        );
+        first.args = args.clone();
+        steps.push(first);
+    }
+    let mut last = step(
         after.clone(),
         Obligation::MatrixCheck {
             kind: check_kind(kind),
         },
-        Some(Answer::Expr(after)),
-        args_for(kind, &left, &right),
-    )))
+        StepKind::Conclusion,
+        "vector_ops_eval",
+    );
+    last.args = args;
+    steps.push(last);
+    Ok(assemble(steps, Some(Answer::Expr(after))))
 }

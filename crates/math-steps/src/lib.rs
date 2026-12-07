@@ -10,9 +10,12 @@ mod card;
 mod card_detail;
 mod catalog;
 mod render;
+mod render_answer_text;
 mod render_detail;
 mod render_m4;
 mod render_m4_text;
+#[cfg(test)]
+mod render_matrix_tests;
 mod render_spans;
 mod render_step_detail;
 mod theory;

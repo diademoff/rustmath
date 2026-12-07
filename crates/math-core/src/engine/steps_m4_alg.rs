@@ -1,9 +1,8 @@
 //! Complex-polar and matrix intermediate shapes for M4 depth.
 //!
-//! Modulus/argument evidence, first-row cofactor expansion, adjugate
-//! determinant factor and row-reduced evidence. All derive from the exact
-//! solver operands, so the existing `MatrixCheck`/`ComplexIdentity`
-//! certificates still verify.
+//! Modulus/argument evidence, first-row cofactor expansion and adjugate
+//! determinant factor. All derive from the exact solver operands, so the
+//! existing `MatrixCheck`/`ComplexIdentity` certificates still verify.
 
 #![forbid(unsafe_code)]
 
@@ -55,14 +54,4 @@ fn minor_matrix(matrix: &Matrix, skip: usize) -> Matrix {
 /// Determinant scalar used as adjugate/inverse evidence.
 pub(crate) fn determinant_scalar(matrix: &Matrix) -> Option<Expr> {
     matrix_ops::determinant(matrix).ok()
-}
-
-/// Row-reduced evidence for rank steps.
-pub(crate) fn rref_matrix(matrix: &Matrix) -> Option<Matrix> {
-    matrix_ops::rref(matrix).ok()
-}
-
-/// Matrix expression wrapper for step `args`.
-pub(crate) fn matrix_arg(matrix: &Matrix) -> Option<Expr> {
-    crate::canon::canon(&Expr::Matrix(matrix.clone())).ok()
 }

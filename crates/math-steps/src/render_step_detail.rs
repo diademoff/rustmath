@@ -291,7 +291,7 @@ pub(crate) fn display_step(expr: &Expr, step: &Step) -> DisplayNode {
 }
 
 /// Places the divider after the coefficient block of `[A | b]` or `[A | I]`.
-fn augmented_col(expr: &Expr, step: &Step) -> Option<u8> {
+pub(crate) fn augmented_col(expr: &Expr, step: &Step) -> Option<u8> {
     let Expr::Matrix(rows) = expr else {
         return None;
     };
@@ -304,7 +304,8 @@ fn augmented_col(expr: &Expr, step: &Step) -> Option<u8> {
             MatrixStepKind::AugmentIdentity if columns == 2 * rows.len() => rows.len(),
             MatrixStepKind::RowOp if columns == rows.len() + 1 => columns - 1,
             MatrixStepKind::RowOp
-                if step.rule.as_str() == "system_row_op" && columns == 2 * rows.len() =>
+                if columns == 2 * rows.len()
+                    && matches!(step.rule.as_str(), "system_row_op" | "matrix_row_op") =>
             {
                 rows.len()
             }
@@ -325,12 +326,11 @@ mod tests {
 
     fn check(rows: usize, cols: usize, kind: MatrixStepKind, rule: &str) -> Option<u8> {
         let m = Expr::matrix(vec![vec![Expr::int(0); cols]; rows]);
-        let obl = Obligation::MatrixStep { kind };
         let step = Step::transform(
             RuleId::new(rule),
             Expr::int(0),
             m.clone(),
-            obl,
+            Obligation::MatrixStep { kind },
             Confidence::Proved,
             vec![],
         );
@@ -342,6 +342,7 @@ mod tests {
         assert_eq!(check(2, 4, MatrixStepKind::AugmentIdentity, "x"), Some(2));
         assert_eq!(check(2, 2, MatrixStepKind::AugmentIdentity, "x"), None);
         assert_eq!(check(2, 4, MatrixStepKind::RowOp, "system_row_op"), Some(2));
+        assert_eq!(check(2, 4, MatrixStepKind::RowOp, "matrix_row_op"), Some(2));
         assert_eq!(check(2, 4, MatrixStepKind::RowOp, "other"), None);
         assert_eq!(check(2, 2, MatrixStepKind::RowOp, "system_row_op"), None);
     }

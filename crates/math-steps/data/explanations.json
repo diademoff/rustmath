@@ -951,6 +951,13 @@
       "ru": "Сложим или перемножим матрицы"
     }
   },
+  "matrix_arith_expand": {
+    "arity": 0,
+    "templates": {
+      "default": "Expand the matrix operation entry by entry",
+      "ru": "Раскроем матричную операцию поэлементно"
+    }
+  },
   "matrix_det_eval": {
     "arity": 0,
     "templates": {
@@ -958,11 +965,32 @@
       "ru": "Вычислим определитель матрицы"
     }
   },
+  "matrix_det_expand": {
+    "arity": 0,
+    "templates": {
+      "default": "Expand the determinant by cofactors",
+      "ru": "Разложим определитель по алгебраическим дополнениям"
+    }
+  },
+  "matrix_eigen_charpoly": {
+    "arity": 0,
+    "templates": {
+      "default": "Form the characteristic equation det(A - lambda I) = 0",
+      "ru": "Составим характеристическое уравнение det(A - lambda I) = 0"
+    }
+  },
   "matrix_eigen_eval": {
     "arity": 0,
     "templates": {
       "default": "Find the eigenvalues and eigenvectors",
       "ru": "Найдём собственные значения и векторы"
+    }
+  },
+  "matrix_inverse_augment": {
+    "arity": 0,
+    "templates": {
+      "default": "Adjoin the identity matrix to form [A | I]",
+      "ru": "Припишем единичную матрицу, получив [A | I]"
     }
   },
   "matrix_inverse_eval": {
@@ -977,6 +1005,13 @@
     "templates": {
       "default": "Find the rank of the matrix",
       "ru": "Найдём ранг матрицы"
+    }
+  },
+  "matrix_row_op": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply an elementary row operation",
+      "ru": "Применим элементарное преобразование строк"
     }
   },
   "method_absolute_eq_split": {
@@ -1831,6 +1866,27 @@
     "templates": {
       "default": "Evaluate the vector operation",
       "ru": "Вычислим операцию над векторами"
+    }
+  },
+  "vector_cross_expand": {
+    "arity": 0,
+    "templates": {
+      "default": "Expand the cross product componentwise",
+      "ru": "Раскроем векторное произведение покомпонентно"
+    }
+  },
+  "vector_dot_expand": {
+    "arity": 0,
+    "templates": {
+      "default": "Expand the dot product into summands",
+      "ru": "Раскроем скалярное произведение на слагаемые"
+    }
+  },
+  "vector_norm_expand": {
+    "arity": 0,
+    "templates": {
+      "default": "Expand the norm as the square root of the dot product",
+      "ru": "Раскроем норму как корень из скалярного произведения"
     }
   },
   "abs_branch_root": {

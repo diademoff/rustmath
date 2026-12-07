@@ -58,9 +58,10 @@ pub(crate) fn is_textbook_method(method: MethodId) -> bool {
         || is_m4_textbook(method)
 }
 
-/// M4 ODE methods rewrite the raw problem into compositional `OdeStep` traces.
+/// M4 methods that follow textbook rewrites and must anchor on the problem.
 pub(crate) fn is_m4_textbook(method: MethodId) -> bool {
     matches!(method, MethodId::OdeFirstOrder | MethodId::OdeSecondOrder)
+        || super::classify_m4::is_matrix_method(method)
 }
 
 /// M3 calculus methods follow textbook rewrites, so they must not restate

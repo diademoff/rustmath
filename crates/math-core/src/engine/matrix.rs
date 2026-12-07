@@ -2,14 +2,11 @@
 
 #![forbid(unsafe_code)]
 
-use crate::ast::{
-    Answer, Expr, MAX_MATRIX_POWER, MatrixCheckKind, MethodId, Obligation, Opts, PhaseId,
-    Unsupported,
-};
+use crate::ast::{Answer, Expr, MAX_MATRIX_POWER, MethodId, Opts, PhaseId, Unsupported};
 use crate::canon::canon;
 
 use super::classifier::{Classification, ProblemKind};
-use super::kernels::{KernelOutcome, outcome};
+use super::kernels::KernelOutcome;
 use super::matrix_ops::{self, Matrix};
 
 fn classification(input: &Expr, method: MethodId) -> Classification {
@@ -190,14 +187,11 @@ pub(crate) fn arith_kernel(
 ) -> Result<Option<KernelOutcome>, Unsupported> {
     let matrix = operand(problem, current)?;
     let after = matrix_expr(&matrix)?;
-    Ok(Some(outcome(
-        after.clone(),
-        Obligation::MatrixCheck {
-            kind: MatrixCheckKind::Arithmetic,
-        },
+    let steps = super::m4_matrix_steps::arith_steps(current, &after)?;
+    Ok(super::m4_matrix_steps::assemble(
+        steps,
         Some(Answer::Expr(after)),
-        Vec::new(),
-    )))
+    ))
 }
 
 /// Computes an exact determinant.
@@ -207,18 +201,11 @@ pub(crate) fn det_kernel(
 ) -> Result<Option<KernelOutcome>, Unsupported> {
     let matrix = det_operand(problem, current)?;
     let after = canon(&matrix_ops::determinant(&matrix)?)?;
-    let mut args = vec![matrix_expr(&matrix)?];
-    if let Some(expansion) = super::steps_m4_alg::cofactor_expansion(&matrix) {
-        super::steps_m4::push_unique(&mut args, expansion, &after);
-    }
-    Ok(Some(outcome(
-        after.clone(),
-        Obligation::MatrixCheck {
-            kind: MatrixCheckKind::Determinant,
-        },
+    let steps = super::m4_matrix_steps::det_steps(&matrix, &after)?;
+    Ok(super::m4_matrix_steps::assemble(
+        steps,
         Some(Answer::Expr(after)),
-        args,
-    )))
+    ))
 }
 
 /// Computes an exact inverse or rejects a singular matrix.
@@ -228,20 +215,12 @@ pub(crate) fn inverse_kernel(
 ) -> Result<Option<KernelOutcome>, Unsupported> {
     let matrix = inverse_operand(problem, current)?;
     let inverse = matrix_ops::inverse(&matrix)?;
-    let before = matrix_expr(&matrix)?;
     let after = matrix_expr(&inverse)?;
-    let mut args = vec![before, after.clone()];
-    if let Some(det) = super::steps_m4_alg::determinant_scalar(&matrix) {
-        super::steps_m4::push_unique(&mut args, det, &after);
-    }
-    Ok(Some(outcome(
-        after.clone(),
-        Obligation::MatrixCheck {
-            kind: MatrixCheckKind::Inverse,
-        },
-        Some(Answer::Expr(after.clone())),
-        args,
-    )))
+    let steps = super::m4_matrix_steps::inverse_steps(&matrix, &inverse)?;
+    Ok(super::m4_matrix_steps::assemble(
+        steps,
+        Some(Answer::Expr(after)),
+    ))
 }
 
 /// Computes the exact rank by row reduction.
@@ -251,21 +230,13 @@ pub(crate) fn rank_kernel(
 ) -> Result<Option<KernelOutcome>, Unsupported> {
     let matrix = operand(problem, current)?;
     let rank = matrix_ops::rank(&matrix)?;
-    let after = Expr::int(rank as i64);
-    let mut args = vec![matrix_expr(&matrix)?];
-    if let Some(reduced) = super::steps_m4_alg::rref_matrix(&matrix)
-        && let Some(evidence) = super::steps_m4_alg::matrix_arg(&reduced)
-    {
-        super::steps_m4::push_unique(&mut args, evidence, &after);
-    }
-    Ok(Some(outcome(
-        after.clone(),
-        Obligation::MatrixCheck {
-            kind: MatrixCheckKind::Rank,
-        },
-        Some(Answer::Expr(after)),
-        args,
-    )))
+    let value =
+        i64::try_from(rank).map_err(|_| Unsupported::OutOfScope("matrix_rank_out_of_range"))?;
+    let steps = super::m4_matrix_steps::rank_steps(&matrix, rank)?;
+    Ok(super::m4_matrix_steps::assemble(
+        steps,
+        Some(Answer::Expr(Expr::int(value))),
+    ))
 }
 
 const MAX_DEPTH: usize = 64;

@@ -131,5 +131,11 @@ pub(crate) fn is_anchored_method(method: crate::ast::MethodId) -> bool {
                 | MethodId::LimitTaylor
                 | MethodId::OdeFirstOrder
                 | MethodId::OdeSecondOrder
+                | MethodId::MatrixArith
+                | MethodId::MatrixDet
+                | MethodId::MatrixInverse
+                | MethodId::MatrixRank
+                | MethodId::MatrixEigen
+                | MethodId::VectorOps
         )
 }

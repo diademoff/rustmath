@@ -10,6 +10,7 @@ use math_core::{
 use crate::StepsError;
 use crate::card::{Locale, TextSpan};
 use crate::catalog::Catalog;
+use crate::render_answer_text::answer_expr_text;
 
 /// Splits one template into prose and mathematics fragments.
 ///
@@ -210,7 +211,7 @@ pub(crate) fn render_answer_text(
     confidence: Confidence,
 ) -> String {
     match answer {
-        Answer::Expr(expr) => expr.to_string(),
+        Answer::Expr(expr) => answer_expr_text(expr),
         Answer::RootSet { roots, .. } => sort_roots_for_display(roots)
             .iter()
             .map(|root| {

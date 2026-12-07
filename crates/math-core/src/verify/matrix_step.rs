@@ -33,7 +33,16 @@ pub(super) fn check_matrix_step(
 }
 
 fn augment_identity(step: &Step) -> CheckResult<bool> {
-    let before = matrix_expr(&step.before)?;
+    let source = match &step.before {
+        Expr::Pow(base, exp)
+            if super::m4_support::rat_value(exp)
+                .is_some_and(|v| v == crate::num::Rat::from_i64(-1)) =>
+        {
+            base.as_ref()
+        }
+        other => other,
+    };
+    let before = matrix_expr(source)?;
     let size = before.len();
     if before.iter().any(|row| row.len() != size) {
         return Ok(false);

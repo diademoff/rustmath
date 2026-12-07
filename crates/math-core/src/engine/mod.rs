@@ -66,6 +66,8 @@ mod m3_limit_forms;
 mod m3_limit_steps;
 mod m3_trig;
 mod m4_dispatch_complex_comb;
+mod m4_matrix_cells;
+mod m4_matrix_steps;
 mod m4_ode_second_steps;
 mod m4_ode_steps;
 mod m4_ode_support;

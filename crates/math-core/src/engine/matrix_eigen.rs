@@ -2,14 +2,17 @@
 
 #![forbid(unsafe_code)]
 
-use crate::ast::{Answer, EigenPair, EigenResult, Expr, Obligation, SymbolId, Unsupported};
+use crate::ast::{
+    Answer, EigenPair, EigenResult, Expr, MatrixCheckKind, Obligation, Opts, RelOp, StepDetail,
+    StepKind, SubProof, SubProofRole, SymbolId, Unsupported,
+};
 use crate::canon::canon;
 use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 use crate::poly::factor::{Factor, factor_unipoly};
 use crate::poly::unipoly::UniPoly;
 
-use super::kernels::{KernelOutcome, outcome};
+use super::kernels::KernelOutcome;
 use super::matrix_ops::{self, Matrix};
 
 const UNSUPPORTED: &str = "eigen_irreducible_charpoly_deg_gt_2";
@@ -242,6 +245,25 @@ fn pairs_for(matrix: &Matrix, roots: &[(Expr, u8)]) -> Result<Vec<EigenPair>, Un
     Ok(pairs)
 }
 
+/// Solves `det(A - lambda I) = 0` as a compact verified sub-proof.
+fn char_proof(allow_complex: bool, equation: &Expr) -> Option<SubProof> {
+    let var = variable();
+    let opts = Opts::new()
+        .with_target_var(var.clone())
+        .with_allow_complex(allow_complex);
+    let solved = super::solve(equation, &opts).ok()?;
+    Some(SubProof {
+        role: SubProofRole::EigenCharPoly,
+        problem: solved.problem,
+        method: solved.method,
+        target_vars: vec![var],
+        domain: solved.domain,
+        steps: solved.steps,
+        answer: solved.answer,
+        confidence: solved.confidence,
+    })
+}
+
 /// Computes the exact eigendecomposition when the characteristic polynomial
 /// splits into linear and quadratic factors.
 pub(crate) fn kernel(
@@ -266,15 +288,38 @@ pub(crate) fn kernel(
         char_poly: char_poly.clone(),
         pairs,
     });
+    let equation = Expr::rel(RelOp::Eq, char_poly.clone(), Expr::int(0));
+    if let Some(proof) = char_proof(allow_complex, &equation) {
+        let mut first = super::m4_matrix_steps::step(
+            current.clone(),
+            Obligation::ExprIdentity,
+            StepKind::Conclusion,
+            "matrix_eigen_charpoly",
+        );
+        first.args = vec![char_poly];
+        first.detail = Some(StepDetail::SubProof(Box::new(proof)));
+        let last = super::m4_matrix_steps::step(
+            equation,
+            Obligation::MatrixCheck {
+                kind: MatrixCheckKind::Eigen,
+            },
+            StepKind::Conclusion,
+            "matrix_eigen_eval",
+        );
+        return Ok(super::m4_matrix_steps::assemble(
+            vec![first, last],
+            Some(answer),
+        ));
+    }
     let after = canon(&Expr::Matrix(matrix))?;
-    let mut args = Vec::new();
-    super::steps_m4::push_unique(&mut args, char_poly, &after);
-    Ok(Some(outcome(
+    let mut single = super::m4_matrix_steps::step(
         after,
         Obligation::MatrixCheck {
-            kind: crate::ast::MatrixCheckKind::Eigen,
+            kind: MatrixCheckKind::Eigen,
         },
-        Some(answer),
-        args,
-    )))
+        StepKind::Conclusion,
+        "matrix_eigen_eval",
+    );
+    single.args = vec![char_poly];
+    Ok(super::m4_matrix_steps::assemble(vec![single], Some(answer)))
 }
