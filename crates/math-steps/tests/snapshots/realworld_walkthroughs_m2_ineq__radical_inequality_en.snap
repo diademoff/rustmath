@@ -1,0 +1,13 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m2_ineq.rs
+expression: rendered
+---
+problem: sqrt(x + 3) < 2
+method: Solve the transcendental inequality
+answer: x ∈ [-3, 1)
+domain: real; x + 3 >= 0
+status: Symbolically proved
+step 0 [Conclusion]: Build the sign chart | sqrt(3 + x) < 2 -> sqrt(3 + x) < 2
+  text: Build the sign chart
+  summary: x ∈ (Neg(3) (in), 1 (out))
+  sign_chart(x): points=[Neg(3) (root, mult 1, included), 1 (root, mult 1, excluded)], intervals=[(-inf, Neg(3) (out)) undefined test=Neg(4), (Neg(3) (out), 1 (out)) - selected test=Neg(1), (1 (out), +inf) + test=2]

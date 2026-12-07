@@ -1,0 +1,25 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m2_eq.rs
+expression: rendered
+---
+problem: abs(2x - 4) = 10
+method: Решим уравнение с модулем разбором случаев
+answer: -3, 7
+domain: действительные числа
+status: Символически доказано
+step 0 [Transform]: Разобьём на случаи | abs(2x - 4) = 10 -> (2x - 4 - 10)(2x - 4 + 10) = 0
+  text: Разобьём на случаи
+  case split:
+    branch: Eq(2*x+Neg(4),10) | Решим уравнение с модулем разбором случаев | 7
+      step 0 [Conclusion]: Решим одну ветвь разбиения по модулю | 2x - 4 = 10 -> 2x - 4 = 10
+        text: Решим одну ветвь разбиения по модулю
+        summary: 7
+    branch: Eq(2*x+Neg(4),Neg(10)) | Решим уравнение с модулем разбором случаев | Neg(3)
+      step 0 [Conclusion]: Решим одну ветвь разбиения по модулю | 2x - 4 = -10 -> 2x - 4 = -10
+        text: Решим одну ветвь разбиения по модулю
+        summary: Neg(3)
+step 1 [Conclusion]: Разобьём уравнение с модулем на случаи | (2x - 4 - 10)(2x - 4 + 10) = 0 -> (2x - 4 - 10)(2x - 4 + 10) = 0
+  text: Разобьём уравнение с модулем на случаи
+  summary: Neg(3), 7
+  check: Neg(3) -> Valid [lhs=10 / rhs=10]
+  check: 7 -> Valid [lhs=10 / rhs=10]

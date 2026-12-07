@@ -1,0 +1,20 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m2_eq.rs
+expression: rendered
+---
+problem: sqrt(x + 1) = x - 1
+method: Решим иррациональное уравнение выделением корня и возведением в квадрат
+answer: 3
+domain: действительные числа; x + 1 >= 0
+status: Символически доказано
+step 0 [Conclusion]: Соберём ограничения области определения | sqrt(x + 1) = x - 1 -> sqrt(x + 1) = x - 1
+  text: Соберём ограничения области определения
+  summary: Eq(sqrt(x+1),x+Neg(1))
+  guard: Ge(x+1,0)
+step 1 [Transform]: Возведём обе части в степень | sqrt(x + 1) = x - 1 -> -x^2 + 3x = 0
+  text: Возведём обе части в степень
+step 2 [Conclusion]: Выделим корень и возведём обе части в квадрат | -x^2 + 3x = 0 -> -x^2 + 3x = 0
+  text: Выделим корень и возведём обе части в квадрат
+  summary: 3
+  check: 3 -> Valid [lhs=2 / rhs=2]
+  check: 0 -> ExtraneousMismatch [lhs=1 / rhs=Neg(1)]

@@ -1,0 +1,19 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m2_eq.rs
+expression: rendered
+---
+problem: ln(x) + ln(x - 1) = ln(6)
+method: Solve the logarithmic equation
+answer: 3
+domain: real; x > 0; x - 1 > 0
+status: Symbolically proved
+step 0 [Conclusion]: Collect the domain restrictions | ln(x) + ln(x - 1) = ln(6) -> ln(x) + ln(x - 1) = ln(6)
+  text: Collect the domain restrictions
+  summary: Eq(ln(x)+ln(x+Neg(1)),ln(6))
+  guard: Gt(x,0)
+  guard: Gt(x+Neg(1),0)
+step 1 [Conclusion]: Exponentiate the logarithmic equation | ln(x) + ln(x - 1) = ln(6) -> ln(x) + ln(x - 1) = ln(6)
+  text: Exponentiate the logarithmic equation
+  summary: 3
+  check: 3 -> ExtraneousMismatch
+  check: Neg(2) -> DomainViolation [violated=Gt(x,0)]

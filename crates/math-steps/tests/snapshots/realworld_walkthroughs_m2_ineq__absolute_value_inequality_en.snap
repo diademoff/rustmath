@@ -1,0 +1,13 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m2_ineq.rs
+expression: rendered
+---
+problem: abs(2x - 4) < 10
+method: Solve the absolute-value inequality by cases
+answer: x ∈ (-3, 7)
+domain: real
+status: Symbolically proved
+step 0 [Conclusion]: Solve the absolute-value inequality by cases | abs(-4 + 2x) < 10 -> abs(-4 + 2x) < 10
+  text: Solve the absolute-value inequality by cases
+  summary: x ∈ (Neg(3) (out), 7 (out))
+  sign_chart(x): points=[Neg(3) (root, mult 1, excluded), 2 (root, mult 1, included), 7 (root, mult 1, excluded)], intervals=[(-inf, Neg(3) (out)) + test=Neg(4), (Neg(3) (out), 2 (out)) - selected test=Neg(1/2), (2 (out), 7 (out)) - selected test=9/2, (7 (out), +inf) + test=8]

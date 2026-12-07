@@ -1,0 +1,49 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m2_ineq.rs
+expression: rendered
+---
+problem: a*x^2 - 2x + 1 = 0
+method: Solve the equation with a parameter
+answer: if a = 0: 1/2; if -1 + a = 0 and a != 0: 2/(2) (multiplicity 2); if a != 0 and -1 + a < 0: (2 - sqrt(4 - 4a))/(2a), (2 + sqrt(4 - 4a))/(2a); if a != 0 and -1 + a > 0: No real solution
+domain: real
+status: Symbolically proved
+step 0 [Conclusion]: Split the parametric equation into cases | a*x^2 - 2x + 1 = 0 -> a*x^2 - 2x + 1 = 0
+  text: Split the parametric equation into cases
+  summary: if a = 0: 1/2; if -1 + a = 0 and a != 0: 2/(2) (multiplicity 2); if a != 0 and -1 + a < 0: (2 - sqrt(4 - 4a))/(2a), (2 + sqrt(4 - 4a))/(2a); if a != 0 and -1 + a > 0: No real solution
+  case split:
+    group: if Eq(a,0)
+      conditional branch 0
+    group: if Eq(a+Neg(1),0)
+      group: if Neq(a,0)
+        conditional branch 1
+    group: if Neq(a,0)
+      group: if Lt(a+Neg(1),0)
+        conditional branch 2
+      group: if Gt(a+Neg(1),0)
+        conditional branch 3
+
+branch: if if Eq(a,0)
+answer: 1/2
+step 0 [Transform]: Split the parametric equation into cases | 0*x^2 - 2x + 1 = 0 -> x = 1/2
+  text: Split the parametric equation into cases
+
+branch: if if Eq(a+Neg(1),0) and Neq(a,0)
+answer: 2/2 (multiplicity 2)
+step 0 [Conclusion]: Split the parametric equation into cases | x^2 - 2x + 1 = 0 -> x^2 - 2x + 1 = 0
+  text: Split the parametric equation into cases
+  summary: 2/2 (multiplicity 2)
+  calc: Neg(4*a)+4
+
+branch: if if Neq(a,0) and Lt(a+Neg(1),0)
+answer: Neg(sqrt(Neg(4*a)+4))+2/2*a, sqrt(Neg(4*a)+4)+2/2*a
+step 0 [Conclusion]: Split the parametric equation into cases | a*x^2 - 2x + 1 = 0 -> a*x^2 - 2x + 1 = 0
+  text: Split the parametric equation into cases
+  summary: Neg(sqrt(Neg(4*a)+4))+2/2*a, sqrt(Neg(4*a)+4)+2/2*a
+  calc: Neg(4*a)+4
+
+branch: if if Neq(a,0) and Gt(a+Neg(1),0)
+answer: No real solution
+step 0 [Conclusion]: Split the parametric equation into cases | a*x^2 - 2x + 1 = 0 -> a*x^2 - 2x + 1 = 0
+  text: Split the parametric equation into cases
+  summary: No real solution
+  calc: Neg(4*a)+4

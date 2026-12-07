@@ -1,0 +1,35 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m2_ineq.rs
+expression: rendered
+---
+problem: 2a*x <= 6
+method: Решим неравенство с параметром
+answer: если a = 0: x ∈ (-inf, +inf); если a < 0: x ∈ [3/a, +inf); если a > 0: x ∈ (-inf, 3/a]
+domain: действительные числа
+status: Символически доказано
+step 0 [Conclusion]: Разобьём неравенство с параметром на случаи | 2a*x <= 6 -> 2a*x <= 6
+  text: Разобьём неравенство с параметром на случаи
+  summary: если a = 0: x ∈ (-inf, +inf); если a < 0: x ∈ [3/a, +inf); если a > 0: x ∈ (-inf, 3/a]
+  case split:
+    group: если Eq(a,0)
+      conditional branch 0
+    group: если Lt(a,0)
+      conditional branch 1
+    group: если Gt(a,0)
+      conditional branch 2
+
+branch: if если Eq(a,0)
+answer: x ∈ (-inf, +inf)
+step 0 [Conclusion]: Разобьём неравенство с параметром на случаи | 2*0*x <= 6 -> 2*0*x <= 6
+  text: Разобьём неравенство с параметром на случаи
+  summary: x ∈ (-inf, +inf)
+
+branch: if если Lt(a,0)
+answer: x ∈ (3/a (in), +inf)
+step 0 [Transform]: Разобьём неравенство с параметром на случаи | 2a*x <= 6 -> x >= 3/a
+  text: Разобьём неравенство с параметром на случаи
+
+branch: if если Gt(a,0)
+answer: x ∈ (-inf, 3/a (in))
+step 0 [Transform]: Разобьём неравенство с параметром на случаи | 2a*x <= 6 -> x <= 3/a
+  text: Разобьём неравенство с параметром на случаи

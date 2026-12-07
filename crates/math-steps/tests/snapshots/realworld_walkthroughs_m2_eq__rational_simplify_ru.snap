@@ -1,0 +1,18 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m2_eq.rs
+expression: rendered
+---
+problem: (x^2 - 1)/(x - 1)
+method: Упростим рациональное выражение
+answer: 1 + x
+domain: действительные числа; -1 + x != 0
+status: Символически доказано
+step 0 [Conclusion]: Соберём ограничения области определения | (-1 + x^2)/(-1 + x) -> (-1 + x^2)/(-1 + x)
+  text: Соберём ограничения области определения
+  summary: x^2+Neg(1)/x+Neg(1)
+  guard: Neq(x+Neg(1),0)
+step 1 [Transform]: Приведём рациональное выражение к общему знаменателю | (-1 + x^2)/(-1 + x) -> 1 + x
+  text: Приведём рациональное выражение к общему знаменателю
+step 2 [Conclusion]: Запишем окончательный канонический вид | 1 + x -> 1 + x
+  text: Запишем окончательный канонический вид
+  summary: x+1

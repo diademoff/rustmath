@@ -1,0 +1,23 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m2_eq.rs
+expression: rendered
+---
+problem: sqrt(2x - 1) - sqrt(x - 4) = 2
+method: Решим иррациональное уравнение выделением корня и возведением в квадрат
+answer: 5, 13
+domain: действительные числа; x - 4 >= 0; 2x - 1 >= 0
+status: Символически доказано
+step 0 [Conclusion]: Соберём ограничения области определения | sqrt(2x - 1) - sqrt(x - 4) = 2 -> sqrt(2x - 1) - sqrt(x - 4) = 2
+  text: Соберём ограничения области определения
+  summary: Eq(Neg(sqrt(x+Neg(4)))+sqrt(2*x+Neg(1)),2)
+  guard: Ge(2*x+Neg(1),0)
+  guard: Ge(x+Neg(4),0)
+step 1 [Transform]: Выделим корень | sqrt(2x - 1) - sqrt(x - 4) = 2 -> sqrt(-1 + 2x) = 2 + sqrt(-4 + x)
+  text: Выделим корень
+step 2 [Transform]: Возведём обе части в степень | sqrt(-1 + 2x) = 2 + sqrt(-4 + x) -> 65 + x^2 - 18x = 0
+  text: Возведём обе части в степень
+step 3 [Conclusion]: Выделим корень и возведём обе части в квадрат | 65 + x^2 - 18x = 0 -> 65 + x^2 - 18x = 0
+  text: Выделим корень и возведём обе части в квадрат
+  summary: 5, 13
+  check: 5 -> Valid [lhs=2 / rhs=2]
+  check: 13 -> Valid [lhs=2 / rhs=2]

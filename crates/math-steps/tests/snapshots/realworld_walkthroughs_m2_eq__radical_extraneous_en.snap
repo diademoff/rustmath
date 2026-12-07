@@ -1,0 +1,20 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m2_eq.rs
+expression: rendered
+---
+problem: sqrt(x + 1) = x - 1
+method: Solve the radical equation by isolating and squaring
+answer: 3
+domain: real; x + 1 >= 0
+status: Symbolically proved
+step 0 [Conclusion]: Collect the domain restrictions | sqrt(x + 1) = x - 1 -> sqrt(x + 1) = x - 1
+  text: Collect the domain restrictions
+  summary: Eq(sqrt(x+1),x+Neg(1))
+  guard: Ge(x+1,0)
+step 1 [Transform]: Raise both sides to a power | sqrt(x + 1) = x - 1 -> -x^2 + 3x = 0
+  text: Raise both sides to a power
+step 2 [Conclusion]: Isolate the radical and square both sides | -x^2 + 3x = 0 -> -x^2 + 3x = 0
+  text: Isolate the radical and square both sides
+  summary: 3
+  check: 3 -> Valid [lhs=2 / rhs=2]
+  check: 0 -> ExtraneousMismatch [lhs=1 / rhs=Neg(1)]

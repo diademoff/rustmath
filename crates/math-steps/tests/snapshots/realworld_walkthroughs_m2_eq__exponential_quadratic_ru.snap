@@ -1,0 +1,18 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m2_eq.rs
+expression: rendered
+---
+problem: 4^x - 3*2^x + 2 = 0
+method: Решим показательное уравнение
+answer: 0, 1
+domain: действительные числа
+status: Символически доказано
+step 0 [Conclusion]: Сделаем замену показательной функции | 4^x - 3*2^x + 2 = 0 -> 4^x - 3*2^x + 2 = 0
+  text: Сделаем замену показательной функции
+  summary: Eq(4^x+Neg(3*2^x)+2,0)
+  calc: t = 2
+step 1 [Conclusion]: Перепишем показательное уравнение с общим основанием | 4^x - 3*2^x + 2 = 0 -> 4^x - 3*2^x + 2 = 0
+  text: Перепишем показательное уравнение с общим основанием
+  summary: 0, 1
+  check: 0 -> Valid [lhs=0 / rhs=0]
+  check: 1 -> Valid [lhs=0 / rhs=0]

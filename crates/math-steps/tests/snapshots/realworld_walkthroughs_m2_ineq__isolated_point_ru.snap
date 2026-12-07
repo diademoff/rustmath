@@ -1,0 +1,13 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m2_ineq.rs
+expression: rendered
+---
+problem: (x - 2)^2 <= 0
+method: Решим неравенство методом интервалов
+answer: x ∈ [2, 2]
+domain: действительные числа
+status: Символически доказано
+step 0 [Conclusion]: Решим многочленное неравенство методом интервалов | (x - 2)^2 <= 0 -> (x - 2)^2 <= 0
+  text: Решим многочленное неравенство методом интервалов
+  summary: x ∈ (2 (in), 2 (in))
+  sign_chart(x): points=[2 (root, mult 2, included)], intervals=[(-inf, 2 (out)) + test=1, (2 (out), +inf) + test=3]

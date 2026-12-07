@@ -1,0 +1,49 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m2_ineq.rs
+expression: rendered
+---
+problem: a*x^2 - 2x + 1 = 0
+method: Решим уравнение с параметром
+answer: если a = 0: 1/2; если -1 + a = 0 and a != 0: 2/(2) (кратность 2); если a != 0 and -1 + a < 0: (2 - sqrt(4 - 4a))/(2a), (2 + sqrt(4 - 4a))/(2a); если a != 0 and -1 + a > 0: Действительных корней нет
+domain: действительные числа
+status: Символически доказано
+step 0 [Conclusion]: Разобьём уравнение с параметром на случаи | a*x^2 - 2x + 1 = 0 -> a*x^2 - 2x + 1 = 0
+  text: Разобьём уравнение с параметром на случаи
+  summary: если a = 0: 1/2; если -1 + a = 0 and a != 0: 2/(2) (кратность 2); если a != 0 and -1 + a < 0: (2 - sqrt(4 - 4a))/(2a), (2 + sqrt(4 - 4a))/(2a); если a != 0 and -1 + a > 0: Действительных корней нет
+  case split:
+    group: если Eq(a,0)
+      conditional branch 0
+    group: если Eq(a+Neg(1),0)
+      group: если Neq(a,0)
+        conditional branch 1
+    group: если Neq(a,0)
+      group: если Lt(a+Neg(1),0)
+        conditional branch 2
+      group: если Gt(a+Neg(1),0)
+        conditional branch 3
+
+branch: if если Eq(a,0)
+answer: 1/2
+step 0 [Transform]: Разобьём уравнение с параметром на случаи | 0*x^2 - 2x + 1 = 0 -> x = 1/2
+  text: Разобьём уравнение с параметром на случаи
+
+branch: if если Eq(a+Neg(1),0) и Neq(a,0)
+answer: 2/2 (кратность 2)
+step 0 [Conclusion]: Разобьём уравнение с параметром на случаи | x^2 - 2x + 1 = 0 -> x^2 - 2x + 1 = 0
+  text: Разобьём уравнение с параметром на случаи
+  summary: 2/2 (кратность 2)
+  calc: Neg(4*a)+4
+
+branch: if если Neq(a,0) и Lt(a+Neg(1),0)
+answer: Neg(sqrt(Neg(4*a)+4))+2/2*a, sqrt(Neg(4*a)+4)+2/2*a
+step 0 [Conclusion]: Разобьём уравнение с параметром на случаи | a*x^2 - 2x + 1 = 0 -> a*x^2 - 2x + 1 = 0
+  text: Разобьём уравнение с параметром на случаи
+  summary: Neg(sqrt(Neg(4*a)+4))+2/2*a, sqrt(Neg(4*a)+4)+2/2*a
+  calc: Neg(4*a)+4
+
+branch: if если Neq(a,0) и Gt(a+Neg(1),0)
+answer: Действительных корней нет
+step 0 [Conclusion]: Разобьём уравнение с параметром на случаи | a*x^2 - 2x + 1 = 0 -> a*x^2 - 2x + 1 = 0
+  text: Разобьём уравнение с параметром на случаи
+  summary: Действительных корней нет
+  calc: Neg(4*a)+4
