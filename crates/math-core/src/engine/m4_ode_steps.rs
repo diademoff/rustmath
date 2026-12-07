@@ -82,9 +82,18 @@ fn separable_steps(
     let Some((f, g)) = ode_first::separate(slope, &problem.independent, &problem.dependent) else {
         return Err(crate::ast::Unsupported::OutOfScope("ode_step_trace"));
     };
+    let f = canon(&f)?;
     let g = ode_ivp::flatten_negative_powers(&g);
+    let raw_inv = Expr::pow(g.clone(), Expr::int(-1));
+    let inv_g = if matches!(&g, Expr::Pow(_, _))
+        || matches!(&g, Expr::Mul(items) if items.iter().any(|i| matches!(i, Expr::Pow(_, _))))
+    {
+        canon(&ode_ivp::flatten_negative_powers(&raw_inv))?
+    } else {
+        raw_inv
+    };
     let separated = Expr::add(vec![
-        Expr::mul(vec![deriv, Expr::pow(g.clone(), Expr::int(-1))]),
+        Expr::mul(vec![deriv, inv_g.clone()]),
         Expr::mul(vec![Expr::int(-1), f.clone()]),
     ]);
     if g != Expr::int(1) {
@@ -94,11 +103,10 @@ fn separable_steps(
             Obligation::OdeStep {
                 dependent: problem.dependent.clone(),
                 independent: problem.independent.clone(),
-                kind: OdeStepKind::Separate { divisor: g.clone() },
+                kind: OdeStepKind::Separate { divisor: g },
             },
         ));
     }
-    let inv_g = Expr::pow(g, Expr::int(-1));
     let left_eval = integrate::basic(&inv_g, &problem.dependent, 0)?
         .map(|expr| log_without_abs(&expr, &problem.dependent));
     let right_eval = integrate::basic(&f, &problem.independent, 0)?

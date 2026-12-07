@@ -184,8 +184,40 @@ fn solves_constant(equation: &Expr, root: &Expr, dependent: &SymbolId) -> bool {
         .is_some_and(|value| is_zero(&value))
 }
 
-/// Rational roots of a one-variable polynomial divisor.
+/// Rational roots of a one-variable polynomial, reciprocal, or exponential divisor.
 fn constant_roots(divisor: &Expr, variable: &SymbolId) -> Option<Vec<Expr>> {
+    if let Expr::Pow(base, exp) = divisor {
+        if matches!(base.as_ref(), Expr::Const(crate::ast::MathConst::E)) {
+            return Some(Vec::new());
+        }
+        if let Some(power) = super::m4_support::rat_value(exp)
+            && power.is_negative()
+        {
+            // A reciprocal `base^(-k)` has no finite zeros, only poles where `base = 0`.
+            return Some(Vec::new());
+        }
+    }
+    if let Expr::Mul(factors) = divisor {
+        let mut out = Vec::new();
+        for factor in factors {
+            if !factor.free_symbols().contains(variable) {
+                if is_zero(factor) {
+                    return None;
+                }
+                continue;
+            }
+            for root in constant_roots(factor, variable)? {
+                if !out.contains(&root) {
+                    out.push(root);
+                }
+            }
+        }
+        return Some(out);
+    }
+    poly_constant_roots(divisor, variable)
+}
+
+fn poly_constant_roots(divisor: &Expr, variable: &SymbolId) -> Option<Vec<Expr>> {
     let poly = UniPoly::from_expr(divisor, variable).ok()??;
     let (_, integers) = poly.primitive_int_coeffs().ok()?;
     let mut coefficients: Vec<i64> = integers

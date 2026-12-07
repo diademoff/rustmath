@@ -199,6 +199,15 @@ fn matrix_product_reordering_is_not_chain_equivalent_or_noop() {
     assert!(!report2.passed());
 }
 
+#[test]
+fn separable_ode_with_reciprocal_divisor_verifies_multi_step() {
+    let parsed = math_core::parse_protocol("{derivation_diff({x},{y})=frac({-x},{y})}").unwrap();
+    let expr = math_core::to_expr_for_solve(&parsed).unwrap();
+    let (solved, report) = math_core::solve_with_report(&expr, &math_core::Opts::new()).unwrap();
+    assert!(report.passed());
+    assert!(solved.steps.len() >= 3);
+}
+
 fn fixtures_expression() -> Answer {
     math_core::verify::fixtures::expression_answer(i(1))
 }
