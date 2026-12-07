@@ -294,5 +294,5 @@ pub(crate) fn algebra_step(after: Expr, detail: StepDetail, rule: &'static str) 
 
 /// Rejects a step that would not move the trace.
 pub(crate) fn meaningful(candidate: &Expr, current: &Expr) -> bool {
-    distinct(candidate, current)
+    distinct(candidate, current) && !crate::verify::is_no_op(candidate, current)
 }

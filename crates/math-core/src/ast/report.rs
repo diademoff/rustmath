@@ -21,6 +21,8 @@ pub enum VerifyFailure {
         /// Index of the broken step.
         index: usize,
     },
+    /// A transform step leaves the expression unchanged.
+    NoOpTransform,
     /// The step touches an opaque subterm.
     OpaqueNotVerifiable,
     /// The no-solution claim was not proved.
@@ -90,7 +92,6 @@ pub enum VerifyFailure {
     /// The ODE initial value does not match.
     OdeIvpMismatch,
 }
-
 /// Verification outcome for one step.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]

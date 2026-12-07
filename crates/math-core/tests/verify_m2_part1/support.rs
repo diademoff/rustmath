@@ -152,14 +152,11 @@ pub fn fail(
 }
 
 pub fn identity_step(expr: Expr, domain: &Domain) -> Option<VerifyFailure> {
-    check(
-        &expr,
-        domain,
-        None,
-        expr.clone(),
-        expr.clone(),
-        Obligation::EqAddSub,
-    )
+    let step = fixtures::conclusion("test", expr.clone(), expr.clone(), Obligation::EqAddSub);
+    let target = expr.free_symbols().into_iter().next();
+    let target_vars = target.iter().cloned().collect::<Vec<_>>();
+    let context = VerificationContext::new(&expr, target.as_ref(), &target_vars, domain, None);
+    verify_step(&context, &step, 0).failure
 }
 
 pub fn poly(coefficients: &[i64]) -> UniPoly {

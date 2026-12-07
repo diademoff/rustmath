@@ -155,7 +155,7 @@ fn solution_chains_rational_equations_by_cleared_numerator() {
         i(0),
     );
     let cleared = eq(add(vec![x(), i(-1)]), i(0));
-    let first = fixtures::step(
+    let first = fixtures::conclusion(
         "clear",
         problem.clone(),
         problem.clone(),

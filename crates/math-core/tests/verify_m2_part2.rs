@@ -46,7 +46,7 @@ fn step(problem: &Expr) -> Step {
         Expr::System(_) => Obligation::SystemSubstitution,
         _ => Obligation::InequalityPreserved { scale: None, flipped: false },
     };
-    fixtures::step("test", problem.clone(), problem.clone(), obligation)
+    fixtures::conclusion("test", problem.clone(), problem.clone(), obligation)
 }
 fn branch(condition: Condition, domain: Domain, answer: Answer, problem: &Expr) -> ConditionalBranch {
     let before = substitute_params(problem, &condition);

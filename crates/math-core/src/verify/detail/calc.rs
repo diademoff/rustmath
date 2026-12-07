@@ -179,7 +179,6 @@ fn verify_calculus(
         target_vars: ctx.target_vars,
         active_domain: ctx.active_domain,
         answer: ctx.answer,
-        anchor_first_step: false,
         prior_bindings: BTreeMap::new(),
     };
     let result = match line.kind {

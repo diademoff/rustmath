@@ -22,6 +22,7 @@ pub(crate) fn reduction(expr: &Expr) -> Option<Expr> {
             FuncKind::Log10 => log10_reduction(args),
             FuncKind::Log => log_reduction(args),
             FuncKind::Abs => abs_reduction(args),
+            FuncKind::Root => super::exact_eval_root::root_reduction(args),
             _ => None,
         },
         _ => None,

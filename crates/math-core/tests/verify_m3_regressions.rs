@@ -2,7 +2,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use math_core::ast::{Constraint, Domain, Expr, FuncKind, MathConst, Obligation, VerifyFailure};
-use math_core::verify::fixtures::{step, verify_diff, verify_trig_equiv};
+use math_core::verify::fixtures::{conclusion, verify_diff, verify_trig_equiv};
 use math_core::verify::{VerificationContext, verify_step};
 use math_core::{canon, parse_protocol, to_expr};
 
@@ -15,7 +15,7 @@ fn f1(kind: FuncKind, arg: Expr) -> Expr {
 }
 
 fn check_guard(target: &Expr, domain: &Domain) -> Option<VerifyFailure> {
-    let s = step(
+    let s = conclusion(
         "test",
         target.clone(),
         target.clone(),

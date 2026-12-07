@@ -154,7 +154,6 @@ fn child_context<'a>(
         target_vars: ctx.target_vars,
         active_domain: ctx.active_domain,
         answer: ctx.answer,
-        anchor_first_step: false,
         prior_bindings: bindings,
     }
 }

@@ -218,6 +218,8 @@ pub fn failure_json(failure: &VerifyFailure) -> Value {
         VerifyFailure::InvalidRoot(expr) => json!({ "kind": "invalid_root", "expr": crate::json_out::expr_json(expr) }),
         VerifyFailure::VietaMismatch => json!({ "kind": "vieta_mismatch" }),
         VerifyFailure::StepChainBroken { index } => json!({ "kind": "step_chain_broken", "index": index }),
+        VerifyFailure::NoOpTransform => json!({ "kind": "no_op_transform" }),
+        VerifyFailure::InvalidConclusion => json!({ "kind": "invalid_conclusion" }),
         VerifyFailure::OpaqueNotVerifiable => json!({ "kind": "opaque_not_verifiable" }),
         VerifyFailure::NoSolutionUnproved => json!({ "kind": "no_solution_unproved" }),
         VerifyFailure::IdentityUnproved => json!({ "kind": "identity_unproved" }),

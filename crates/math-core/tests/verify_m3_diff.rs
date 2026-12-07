@@ -241,7 +241,7 @@ different_tests! {
 
 // ---- M3 domain guards --------------------------------------------------
 fn guard_failure(expr: &Expr, domain: &Domain) -> Option<VerifyFailure> {
-    let step = fixtures::step(
+    let step = fixtures::conclusion(
         "domain",
         expr.clone(),
         expr.clone(),

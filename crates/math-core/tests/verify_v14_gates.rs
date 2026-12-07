@@ -33,7 +33,7 @@ fn run(
 }
 
 fn identity_failure(problem: &Expr) -> Option<VerifyFailure> {
-    let step = fixtures::step(
+    let step = fixtures::conclusion(
         "identity",
         problem.clone(),
         problem.clone(),
@@ -155,7 +155,7 @@ fn rejects_linear_root_isolation_transform_with_non_isolated_after() {
     let mut step = fixtures::step(
         "isolate",
         problem.clone(),
-        problem.clone(),
+        eq(Expr::add(vec![Expr::mul(vec![i(2), x()]), i(4)]), i(7)),
         Obligation::RootIsolation { degree: 1 },
     );
     step.kind = StepKind::Transform;

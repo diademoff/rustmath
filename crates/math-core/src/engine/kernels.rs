@@ -220,7 +220,7 @@ pub(crate) fn expression_step(
     current: &Expr,
     after: Expr,
 ) -> Result<Option<KernelOutcome>, Unsupported> {
-    if after == *current {
+    if after == *current || crate::verify::is_no_op(current, &after) {
         return Ok(None);
     }
     let obligation = match current {

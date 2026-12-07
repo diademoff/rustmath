@@ -99,11 +99,14 @@ fn algebraic_and_ivp() {
         eq(mul(vec![i(3), dy(1)]), mul(vec![i(3), y()])),
         kind.clone(),
     ));
-    reject(g(
-        before.clone(),
-        before.clone(),
-        OdeStepKind::Algebraic { scale: Some(i(0)) },
-    ));
+    assert_eq!(
+        Some(VerifyFailure::NoOpTransform),
+        g(
+            before.clone(),
+            before.clone(),
+            OdeStepKind::Algebraic { scale: Some(i(0)) },
+        )
+    );
     let ic = eq(Expr::func_call(dep(), 0, vec![i(0)]), i(1));
     let system = Expr::system(vec![before, ic.clone()]);
     let kept = Expr::system(vec![eq(mul(vec![i(2), dy(1)]), mul(vec![i(2), y()])), ic]);
@@ -334,3 +337,6 @@ fn cross_step_singular_solution_audit() {
             .contains(&VerifyFailure::OdeMismatch)
     );
 }
+
+#[path = "verify_v17_gates/global.rs"]
+mod global;

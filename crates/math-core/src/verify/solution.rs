@@ -2,7 +2,7 @@
 use super::chain_equiv::chain_equiv;
 use super::obligations::{VerificationContext, target_symbol, verify_step_full};
 use super::solution_area::calc_answer;
-pub(crate) use super::solution_area::{exact_area, is_anchored_method};
+pub(crate) use super::solution_area::exact_area;
 use super::{eval, param_verify, solution_alt, system_verify};
 use crate::ast::{
     Answer, BranchReport, Confidence, Expr, Obligation, RelOp, Report, Root, SeriesCheckKind,
@@ -18,16 +18,13 @@ pub fn verify(solution: &Solution) -> Report {
         let mut symbols = solution.problem.free_symbols();
         (symbols.len() == 1).then(|| symbols.pop_first()).flatten()
     });
-    let context = VerificationContext {
-        anchor_first_step: is_anchored_method(solution.method),
-        ..VerificationContext::new(
-            &solution.problem,
-            target.as_ref(),
-            &solution.target_vars,
-            &solution.domain,
-            Some(&solution.answer),
-        )
-    };
+    let context = VerificationContext::new(
+        &solution.problem,
+        target.as_ref(),
+        &solution.target_vars,
+        &solution.domain,
+        Some(&solution.answer),
+    );
     let (step_reports, mut cross_step_failures) = verify_steps(&context, &solution.steps);
     let mut branch_reports = Vec::new();
     let extra = [
@@ -112,10 +109,9 @@ pub(crate) fn verify_steps_at_depth(
             failures.push(VerifyFailure::StepChainBroken { index: index + 1 });
         }
     }
-    if ctx.anchor_first_step
-        && steps
-            .first()
-            .is_some_and(|first| !chain_equiv(&first.before, ctx.original_problem))
+    if steps
+        .first()
+        .is_some_and(|first| !chain_equiv(&first.before, ctx.original_problem))
     {
         failures.push(VerifyFailure::StepChainBroken { index: 0 });
     }

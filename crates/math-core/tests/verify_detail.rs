@@ -23,7 +23,7 @@ fn run(problem: &Expr, step: &Step, answer: Option<&Answer>, domain: &Domain) ->
     verify_step(&ctx, step, 0)
 }
 fn eq_step(problem: &Expr, detail: StepDetail) -> Step {
-    fixtures::step(
+    fixtures::conclusion(
         "detail",
         problem.clone(),
         problem.clone(),
@@ -32,7 +32,7 @@ fn eq_step(problem: &Expr, detail: StepDetail) -> Step {
     .with_detail(detail)
 }
 fn plain_step(detail: StepDetail) -> Step {
-    fixtures::step("detail", i(0), i(0), Obligation::ExprIdentity).with_detail(detail)
+    fixtures::conclusion("detail", i(0), i(0), Obligation::ExprIdentity).with_detail(detail)
 }
 fn calc_line(kind: CalcKind, lhs: Option<Expr>, chain: Vec<Expr>) -> math_core::ast::CalcLine {
     fixtures::calc_line(kind, lhs, None, chain, Confidence::Proved)
@@ -176,7 +176,7 @@ fn subproof_role_and_body_are_verified() {
     assert!(!passes(StepDetail::SubProof(Box::new(bad))));
 }
 fn nested_substeps(levels: usize) -> Step {
-    let base = fixtures::step("nested", i(0), i(0), Obligation::ExprIdentity);
+    let base = fixtures::conclusion("nested", i(0), i(0), Obligation::ExprIdentity);
     if levels == 0 {
         base
     } else {

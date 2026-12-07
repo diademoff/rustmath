@@ -266,10 +266,10 @@ fn sign_chart(test_point: Expr, sign: SignValue) -> StepDetail {
 #[test]
 fn sign_chart_evaluates_the_full_residual() {
     let problem = expr("{x^2-10<3x}");
-    let valid = fixtures::step("chart", i(0), i(0), Obligation::ExprIdentity)
+    let valid = fixtures::conclusion("chart", i(0), i(0), Obligation::ExprIdentity)
         .with_detail(sign_chart(i(-3), SignValue::Pos));
     assert_eq!(run(&problem, &[], &Domain::real(), None, &valid), None);
-    let misplaced = fixtures::step("chart", i(0), i(0), Obligation::ExprIdentity)
+    let misplaced = fixtures::conclusion("chart", i(0), i(0), Obligation::ExprIdentity)
         .with_detail(sign_chart(i(0), SignValue::Pos));
     assert_eq!(
         run(&problem, &[], &Domain::real(), None, &misplaced),
@@ -289,7 +289,7 @@ fn calc_line_det_verifies_and_rejects_forgery() {
         vec![i(-2)],
         math_core::ast::Confidence::Proved,
     );
-    let ok = fixtures::step("det", i(0), i(0), Obligation::ExprIdentity)
+    let ok = fixtures::conclusion("det", i(0), i(0), Obligation::ExprIdentity)
         .with_detail(StepDetail::Calculations(vec![ok_line]));
     assert_eq!(run(&i(0), &[], &Domain::real(), None, &ok), None);
     let bad_line = fixtures::calc_line(
@@ -299,7 +299,7 @@ fn calc_line_det_verifies_and_rejects_forgery() {
         vec![i(5)],
         math_core::ast::Confidence::Proved,
     );
-    let bad = fixtures::step("det", i(0), i(0), Obligation::ExprIdentity)
+    let bad = fixtures::conclusion("det", i(0), i(0), Obligation::ExprIdentity)
         .with_detail(StepDetail::Calculations(vec![bad_line]));
     assert!(run(&i(0), &[], &Domain::real(), None, &bad).is_some());
 }

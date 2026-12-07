@@ -196,6 +196,7 @@ pub(crate) fn arithmetic_final(current: &Expr) -> Result<Option<KernelOutcome>, 
         result.step.kind = StepKind::Conclusion;
     } else if crate::display_ast::expr_to_display(&value)
         == crate::display_ast::expr_to_display(current)
+        || crate::verify::is_no_op(current, &value)
     {
         result.step.kind = StepKind::Conclusion;
         result.step.detail = Some(StepDetail::Calculations(vec![CalcLine {

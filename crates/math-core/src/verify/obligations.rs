@@ -7,7 +7,7 @@ use crate::ast::{
     VerifyFailure,
 };
 
-use super::chain_equiv::chain_equiv;
+use super::chain_equiv::is_no_op;
 use super::obligations_check::{
     check_eq_add_sub, check_eq_scale, check_expr_identity, check_root_isolation, check_substitution,
 };
@@ -33,8 +33,6 @@ pub struct VerificationContext<'a> {
     pub active_domain: &'a Domain,
     /// Final answer, when one is available.
     pub answer: Option<&'a Answer>,
-    /// Whether the first submitted step must start from `original_problem`.
-    pub anchor_first_step: bool,
     /// Facts already established before the current step.
     pub prior_bindings: BTreeMap<SymbolId, Expr>,
 }
@@ -55,7 +53,6 @@ impl<'a> VerificationContext<'a> {
             target_vars,
             active_domain,
             answer,
-            anchor_first_step: false,
             prior_bindings: BTreeMap::new(),
         }
     }
@@ -85,15 +82,7 @@ pub(crate) fn verify_step_full(
     step_index: usize,
     depth: usize,
 ) -> (StepReport, BTreeMap<SymbolId, Expr>) {
-    let failure = if ctx.anchor_first_step
-        && step_index == 0
-        && !chain_equiv(&step.before, ctx.original_problem)
-    {
-        Some(VerifyFailure::StepChainBroken { index: 0 })
-    } else {
-        check_step(ctx, step)
-    };
-    if let Some(failure) = failure {
+    if let Some(failure) = check_step(ctx, step) {
         dump_failure(ctx.original_problem, &step.rule, &step.before, &failure);
         let report = StepReport {
             step_index,
@@ -223,7 +212,13 @@ fn precheck_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFai
     if !conclusion_allowed(step) {
         return Some(VerifyFailure::InvalidConclusion);
     }
-    domain_violation(ctx, step)
+    if let Some(failure) = domain_violation(ctx, step) {
+        return Some(failure);
+    }
+    if step.kind == StepKind::Transform && is_no_op(&step.before, &step.after) {
+        return Some(VerifyFailure::NoOpTransform);
+    }
+    None
 }
 
 fn compositional_result(

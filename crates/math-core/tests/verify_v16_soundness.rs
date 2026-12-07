@@ -20,8 +20,9 @@ fn positive_implication_rejects_square_with_negative_summand() {
     // `x^2 - 100 + 1` has both `x^2` and `+1`, yet is negative at `x = 0`.
     let bad_arg = add(vec![pow(x(), i(2)), i(-100), i(1)]);
     let expr = fun(FuncKind::Ln, bad_arg);
+    let step = fixtures::conclusion("v16", expr.clone(), expr.clone(), Obligation::TrigIdentity);
     assert!(matches!(
-        single(expr.clone(), expr, Obligation::TrigIdentity),
+        run(&expr, &["x"], &Domain::real(), None, &step),
         Some(VerifyFailure::MissingDomainGuard(_))
     ));
 }

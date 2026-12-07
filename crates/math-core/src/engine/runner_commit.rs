@@ -4,7 +4,7 @@ use crate::ast::{
     Answer, BaseSet, Confidence, Constraint, Domain, Expr, MethodId, PhaseId, RuleId, Step,
     StepDetail, StepKind, VerifyFailure,
 };
-use crate::verify::{VerificationContext, is_anchored_method, verify_step};
+use crate::verify::{VerificationContext, verify_step};
 
 use super::kernels::{KernelOutcome, KernelStep};
 use super::m1_linear;
@@ -201,7 +201,6 @@ impl State<'_> {
                 &next_domain,
                 answer.as_ref(),
             );
-            context.anchor_first_step = is_anchored_method(self.method);
             context.prior_bindings = self.prior_bindings.clone();
             verify_step(&context, step, self.steps.len())
         };

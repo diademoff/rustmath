@@ -28,6 +28,7 @@ mod domain_filter_sym;
 mod eval;
 mod exact_eval;
 mod exact_eval_reduce;
+mod exact_eval_root;
 mod filter_cert;
 mod func_verify;
 mod func_verify_samples;
@@ -75,13 +76,13 @@ mod trig_equiv;
 mod trig_equiv_angles;
 mod trig_equiv_identities;
 mod trig_equiv_radicals;
+pub(crate) use chain_equiv::is_no_op;
 pub use diagnostics::dump_failure;
 #[cfg(kani)]
 pub(crate) use domain_check::constraint_kind_implies;
 pub(crate) use domain_check::violated_constraint;
 pub(crate) use exact_eval::eval_at_point;
 pub use obligations::{VerificationContext, verify_step};
-pub(crate) use solution::is_anchored_method;
 pub use solution::verify;
 pub(crate) use sturm::real_root_count as sturm_real_root_count;
 #[cfg(kani)]

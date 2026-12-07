@@ -237,7 +237,7 @@ mod cases {
     rejects!(rejects_eq_add_sub_wrong, linear(), d0(), None, linear(), eq(mul(vec![i(2), x()]), i(10)), Obligation::EqAddSub, VerifyFailure::NonZeroResidual);
     rejects!(rejects_eq_scale_wrong, eq(mul(vec![i(2), x()]), i(6)), d0(), None, eq(mul(vec![i(2), x()]), i(6)), eq(x(), i(4)), Obligation::EqScale { factor: i(2) }, VerifyFailure::NonZeroResidual);
     rejects!(rejects_substitution_wrong_root, linear(), d0(), Some(&rs(vec![r(i(3), 1)])), linear(), eq(x(), i(3)), Obligation::Substitution, VerifyFailure::InvalidRoot(i(3)));
-    rejects!(rejects_substitution_domain_violation, eq(x(), i(0)), d_with(vec![nz(x())]), Some(&rs(vec![r(i(0), 1)])), eq(x(), i(0)), eq(x(), i(0)), Obligation::Substitution, VerifyFailure::MissingDomainGuard(nz(x())));
+    rejects!(rejects_substitution_domain_violation, eq(x(), i(0)), d_with(vec![nz(x())]), Some(&rs(vec![r(i(0), 1)])), eq(add(vec![x(), i(1)]), i(1)), eq(x(), i(0)), Obligation::Substitution, VerifyFailure::MissingDomainGuard(nz(x())));
     rejects!(rejects_substitution_excluded_root, linear(), d_with(vec![nz(add(vec![x(), i(-2)]))]), Some(&roots2()), linear(), eq(x(), i(2)), Obligation::Substitution, VerifyFailure::MissingDomainGuard(nz(add(vec![x(), i(-2)]))));
     rejects!(rejects_substitution_without_roots, linear(), d0(), None, linear(), i(0), Obligation::Substitution, VerifyFailure::InvalidRoot(i(0)));
     rejects!(rejects_linear_vieta_extra_root, linear(), d0(), Some(&rs(vec![r(i(2), 1), r(i(3), 1)])), linear(), linear(), Obligation::RootIsolation { degree: 1 }, VerifyFailure::InvalidRoot(i(3)));
@@ -250,7 +250,7 @@ mod cases {
     rejects!(rejects_unsupported_degree, quadratic(), d0(), Some(&roots23()), quadratic(), quadratic(), Obligation::RootIsolation { degree: 3 }, VerifyFailure::VietaMismatch);
     rejects!(rejects_degree_mismatch, quadratic(), d0(), Some(&roots2()), quadratic(), quadratic(), Obligation::RootIsolation { degree: 1 }, VerifyFailure::VietaMismatch);
     rejects!(rejects_non_relation_eq_add_sub, linear(), d0(), None, add(vec![x(), i(1)]), add(vec![x(), i(2)]), Obligation::EqAddSub, VerifyFailure::NonZeroResidual);
-    rejects!(rejects_relation_expr_identity, linear(), d0(), None, eq(x(), i(1)), eq(x(), i(1)), Obligation::ExprIdentity, VerifyFailure::NonZeroResidual);
+    rejects!(rejects_relation_expr_identity, linear(), d0(), None, eq(x(), i(1)), eq(x(), i(2)), Obligation::ExprIdentity, VerifyFailure::NonZeroResidual);
     rejects!(rejects_root_isolation_without_root_set, quadratic(), d0(), Some(&fixtures::expression_answer(i(2))), quadratic(), quadratic(), Obligation::RootIsolation { degree: 2 }, VerifyFailure::VietaMismatch);
 
     // Whole-solution audit.

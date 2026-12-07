@@ -68,7 +68,6 @@ fn sub_context<'a>(proof: &'a SubProof) -> VerificationContext<'a> {
         target_vars: &proof.target_vars,
         active_domain: &proof.domain,
         answer: Some(&proof.answer),
-        anchor_first_step: true,
         prior_bindings: BTreeMap::new(),
     }
 }

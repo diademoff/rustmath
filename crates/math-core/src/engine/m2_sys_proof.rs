@@ -75,14 +75,27 @@ fn linear_proof(var: SymbolId, row: &[Rat], method: MethodId) -> Option<SubProof
     let root = row[1].checked_div(pivot).ok()?;
     let problem = row_equation(std::slice::from_ref(&var), row);
     let after = Expr::rel(RelOp::Eq, Expr::Symbol(var.clone()), rat_expr(&root));
-    let step = Step::transform(
-        RuleId::new("kernel_verify_answer"),
-        problem.clone(),
-        after,
-        Obligation::RootIsolation { degree: 1 },
-        Confidence::Proved,
-        Vec::new(),
-    );
+    let rule = RuleId::new("kernel_verify_answer");
+    let obligation = Obligation::RootIsolation { degree: 1 };
+    let step = if crate::verify::is_no_op(&problem, &after) {
+        Step::conclusion(
+            rule,
+            problem.clone(),
+            after,
+            obligation,
+            Confidence::Proved,
+            Vec::new(),
+        )
+    } else {
+        Step::transform(
+            rule,
+            problem.clone(),
+            after,
+            obligation,
+            Confidence::Proved,
+            Vec::new(),
+        )
+    };
     Some(SubProof {
         role: SubProofRole::SystemEliminated,
         problem,
