@@ -20,6 +20,7 @@ pub mod m3_limits;
 pub mod m3_trig;
 pub mod m4_complex_comb;
 pub mod m4_conics_funcs;
+pub mod m4_extra;
 pub mod m4_matrix;
 pub mod m4_matrix_vec;
 pub mod m4_odes;
@@ -55,6 +56,7 @@ pub fn register_all_families() -> Vec<&'static FamilySpec> {
         m4_vector::FAMILIES,
         m4_series::FAMILIES,
         m4_conics_funcs::FAMILIES,
+        m4_extra::FAMILIES,
         m4_odes::FAMILIES,
         stress::FAMILIES,
     ];

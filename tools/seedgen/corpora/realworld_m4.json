@@ -1,15 +1,533 @@
 {
   "cases": [
     {
-      "id": "rw_m4_xfail_factorial_detail",
+      "id": "rw_complex_addsub_01",
+      "subtopic_id": "m4.complex.addsub",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{(1+2*imag({}))+(3-4*imag({}))}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_addsub_02",
+      "subtopic_id": "m4.complex.addsub",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{(2-3*imag({}))+(5+imag({}))}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_addsub_03",
+      "subtopic_id": "m4.complex.addsub",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{(-4+5*imag({}))-(-2+3*imag({}))}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_addsub_04",
+      "subtopic_id": "m4.complex.addsub",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{(6+2*imag({}))-(4-7*imag({}))}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_addsub_05",
+      "subtopic_id": "m4.complex.addsub",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{(2+3*imag({}))+(-4+5*imag({}))}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_addsub_06",
+      "subtopic_id": "m4.complex.addsub",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{(5-2*imag({}))-(5+2*imag({}))}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_addsub_07",
+      "subtopic_id": "m4.complex.addsub",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{(-1-imag({}))+(1-imag({}))}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_addsub_08",
+      "subtopic_id": "m4.complex.addsub",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{(7+4*imag({}))+(2+5*imag({}))}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_addsub_09",
+      "subtopic_id": "m4.complex.addsub",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{(3-8*imag({}))-(9-2*imag({}))}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_addsub_10",
+      "subtopic_id": "m4.complex.addsub",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{(-6+2*imag({}))+(-3-5*imag({}))}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_muldiv_01",
+      "subtopic_id": "m4.complex.muldiv",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{(1+2*imag({}))*(3-imag({}))}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_muldiv_02",
+      "subtopic_id": "m4.complex.muldiv",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{(2-3*imag({}))*(4+imag({}))}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_muldiv_03",
+      "subtopic_id": "m4.complex.muldiv",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{conj({5-2*imag({})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_muldiv_04",
+      "subtopic_id": "m4.complex.muldiv",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{conj({-1+7*imag({})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_muldiv_05",
+      "subtopic_id": "m4.complex.muldiv",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{frac({1+2*imag({})},{3-imag({})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_muldiv_06",
+      "subtopic_id": "m4.complex.muldiv",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{frac({2-3*imag({})},{1+imag({})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_muldiv_07",
+      "subtopic_id": "m4.complex.muldiv",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{frac({4+imag({})},{2-3*imag({})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_muldiv_08",
+      "subtopic_id": "m4.complex.muldiv",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{(-2+3*imag({}))*(-1-2*imag({}))}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_muldiv_09",
+      "subtopic_id": "m4.complex.muldiv",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{(3+imag({}))*(2+5*imag({}))}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_polar_01",
+      "subtopic_id": "m4.complex.polar",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{3+3*imag({})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "complex_polar"
+    },
+    {
+      "id": "rw_complex_polar_02",
+      "subtopic_id": "m4.complex.polar",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{-2+2*imag({})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "complex_polar"
+    },
+    {
+      "id": "rw_complex_polar_03",
+      "subtopic_id": "m4.complex.polar",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{5*imag({})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "complex_polar"
+    },
+    {
+      "id": "rw_complex_polar_04",
+      "subtopic_id": "m4.complex.polar",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{-4*imag({})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "complex_polar"
+    },
+    {
+      "id": "rw_complex_polar_05",
+      "subtopic_id": "m4.complex.polar",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{1-imag({})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "complex_polar"
+    },
+    {
+      "id": "rw_complex_polar_06",
+      "subtopic_id": "m4.complex.polar",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{-3-3*imag({})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "complex_polar"
+    },
+    {
+      "id": "rw_complex_polar_07",
+      "subtopic_id": "m4.complex.polar",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{2*imag({})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "complex_polar"
+    },
+    {
+      "id": "rw_complex_polar_08",
+      "subtopic_id": "m4.complex.polar",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{6+6*imag({})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "complex_polar"
+    },
+    {
+      "id": "rw_complex_polar_09",
+      "subtopic_id": "m4.complex.polar",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{-1+imag({})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "complex_polar"
+    },
+    {
+      "id": "rw_complex_roots_quad_01",
+      "subtopic_id": "m4.complex.roots_quad",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{x^2+2*x+5=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_roots_quad_02",
+      "subtopic_id": "m4.complex.roots_quad",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{x^2-4*x+13=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_roots_quad_03",
+      "subtopic_id": "m4.complex.roots_quad",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{x^2+6*x+13=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_roots_quad_04",
+      "subtopic_id": "m4.complex.roots_quad",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{x^2+9=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_roots_quad_05",
+      "subtopic_id": "m4.complex.roots_quad",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{x^2+2*x+2=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_roots_quad_06",
+      "subtopic_id": "m4.complex.roots_quad",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{x^2-2*x+10=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_roots_quad_07",
+      "subtopic_id": "m4.complex.roots_quad",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{x^2+4*x+8=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_roots_quad_08",
+      "subtopic_id": "m4.complex.roots_quad",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{x^2+1=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_complex_roots_quad_09",
+      "subtopic_id": "m4.complex.roots_quad",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{x^2+8*x+20=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "allow_complex": true
+    },
+    {
+      "id": "rw_comb_factorial_01",
       "subtopic_id": "m4.comb.factorial",
       "target_stage": "v1.7.0",
       "status": "active",
-      "input": "{factorial({5})}",
-      "description": "Factorial calculation witness",
-      "oracle_check": false,
+      "input": "{factorial({3})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
       "rubric": {
-        "min_steps": 0,
+        "min_steps": 2,
         "max_steps": 30,
         "required_details": [
           "calculations"
@@ -17,15 +535,1448 @@
       }
     },
     {
-      "id": "rw_m4_xfail_choose_obligation",
+      "id": "rw_comb_factorial_02",
+      "subtopic_id": "m4.comb.factorial",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{factorial({4})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "calculations"
+        ]
+      }
+    },
+    {
+      "id": "rw_comb_factorial_03",
+      "subtopic_id": "m4.comb.factorial",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{factorial({5})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "calculations"
+        ]
+      }
+    },
+    {
+      "id": "rw_comb_factorial_04",
+      "subtopic_id": "m4.comb.factorial",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{factorial({6})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "calculations"
+        ]
+      }
+    },
+    {
+      "id": "rw_comb_factorial_05",
+      "subtopic_id": "m4.comb.factorial",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{factorial({7})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "calculations"
+        ]
+      }
+    },
+    {
+      "id": "rw_comb_factorial_06",
+      "subtopic_id": "m4.comb.factorial",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{factorial({8})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "calculations"
+        ]
+      }
+    },
+    {
+      "id": "rw_comb_factorial_07",
+      "subtopic_id": "m4.comb.factorial",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{factorial({9})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "calculations"
+        ]
+      }
+    },
+    {
+      "id": "rw_comb_factorial_08",
+      "subtopic_id": "m4.comb.factorial",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{factorial({10})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "calculations"
+        ]
+      }
+    },
+    {
+      "id": "rw_comb_factorial_09",
+      "subtopic_id": "m4.comb.factorial",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{factorial({11})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "calculations"
+        ]
+      }
+    },
+    {
+      "id": "rw_comb_choose_perm_01",
       "subtopic_id": "m4.comb.choose_perm",
       "target_stage": "v1.7.0",
-      "status": "xfail",
+      "status": "active",
       "input": "{choose({6},{2})}",
-      "description": "Binomial coefficient sum witness",
-      "oracle_check": false,
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
       "rubric": {
-        "min_steps": 0,
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_comb_choose_perm_02",
+      "subtopic_id": "m4.comb.choose_perm",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{choose({7},{3})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_comb_choose_perm_03",
+      "subtopic_id": "m4.comb.choose_perm",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{choose({10},{4})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_comb_choose_perm_04",
+      "subtopic_id": "m4.comb.choose_perm",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{choose({8},{5})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_comb_choose_perm_05",
+      "subtopic_id": "m4.comb.choose_perm",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{choose({9},{2})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_comb_choose_perm_06",
+      "subtopic_id": "m4.comb.choose_perm",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{permutation({5},{2})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_comb_choose_perm_07",
+      "subtopic_id": "m4.comb.choose_perm",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{permutation({6},{3})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_comb_choose_perm_08",
+      "subtopic_id": "m4.comb.choose_perm",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{permutation({7},{2})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_comb_choose_perm_09",
+      "subtopic_id": "m4.comb.choose_perm",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{permutation({8},{4})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_comb_binomial_01",
+      "subtopic_id": "m4.comb.binomial",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{(x+1)^3}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "binomial_expansion"
+    },
+    {
+      "id": "rw_comb_binomial_02",
+      "subtopic_id": "m4.comb.binomial",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{(x+2)^4}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "binomial_expansion"
+    },
+    {
+      "id": "rw_comb_binomial_03",
+      "subtopic_id": "m4.comb.binomial",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{(x-1)^3}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "binomial_expansion"
+    },
+    {
+      "id": "rw_comb_binomial_04",
+      "subtopic_id": "m4.comb.binomial",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{(2*x+1)^3}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "binomial_expansion"
+    },
+    {
+      "id": "rw_comb_binomial_05",
+      "subtopic_id": "m4.comb.binomial",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{(x-2)^4}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "binomial_expansion"
+    },
+    {
+      "id": "rw_comb_binomial_06",
+      "subtopic_id": "m4.comb.binomial",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{(x+3)^5}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "binomial_expansion"
+    },
+    {
+      "id": "rw_comb_binomial_07",
+      "subtopic_id": "m4.comb.binomial",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{(2*x-3)^3}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "binomial_expansion"
+    },
+    {
+      "id": "rw_comb_binomial_08",
+      "subtopic_id": "m4.comb.binomial",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{(x-3)^4}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "binomial_expansion"
+    },
+    {
+      "id": "rw_comb_binomial_09",
+      "subtopic_id": "m4.comb.binomial",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{(4*x+1)^3}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "binomial_expansion"
+    },
+    {
+      "id": "rw_matrix_addsub_01",
+      "subtopic_id": "m4.matrix.addsub",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{2})},{mat_row({3},{4})})+mat({mat_row({5},{6})},{mat_row({7},{8})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_addsub_02",
+      "subtopic_id": "m4.matrix.addsub",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({2},{-1})},{mat_row({0},{3})})-mat({mat_row({4},{5})},{mat_row({-2},{1})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_addsub_03",
+      "subtopic_id": "m4.matrix.addsub",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{2},{3})},{mat_row({4},{5},{6})},{mat_row({7},{8},{9})})+mat({mat_row({9},{8},{7})},{mat_row({6},{5},{4})},{mat_row({3},{2},{1})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_addsub_04",
+      "subtopic_id": "m4.matrix.addsub",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({5},{6})},{mat_row({7},{8})})-mat({mat_row({1},{2})},{mat_row({3},{4})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_addsub_05",
+      "subtopic_id": "m4.matrix.addsub",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({0},{1})},{mat_row({2},{3})})+mat({mat_row({4},{5})},{mat_row({6},{7})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_addsub_06",
+      "subtopic_id": "m4.matrix.addsub",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({3},{5},{7})},{mat_row({2},{4},{6})})-mat({mat_row({1},{1},{1})},{mat_row({1},{1},{1})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_addsub_07",
+      "subtopic_id": "m4.matrix.addsub",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({2},{0},{1})},{mat_row({0},{3},{1})},{mat_row({1},{0},{2})})+mat({mat_row({1},{1},{0})},{mat_row({2},{0},{1})},{mat_row({0},{1},{3})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_addsub_08",
+      "subtopic_id": "m4.matrix.addsub",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({-1},{2})},{mat_row({3},{-4})})+mat({mat_row({5},{-6})},{mat_row({-7},{8})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_addsub_09",
+      "subtopic_id": "m4.matrix.addsub",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({9},{8},{7})},{mat_row({6},{5},{4})},{mat_row({3},{2},{1})})-mat({mat_row({1},{2},{3})},{mat_row({4},{5},{6})},{mat_row({7},{8},{9})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_mul_01",
+      "subtopic_id": "m4.matrix.mul",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{2})},{mat_row({3},{4})})*mat({mat_row({5},{6})},{mat_row({7},{8})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_mul_02",
+      "subtopic_id": "m4.matrix.mul",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({2},{0})},{mat_row({1},{3})})*mat({mat_row({4},{-1})},{mat_row({2},{5})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_mul_03",
+      "subtopic_id": "m4.matrix.mul",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{0})},{mat_row({0},{1})})*mat({mat_row({5},{6})},{mat_row({7},{8})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_mul_04",
+      "subtopic_id": "m4.matrix.mul",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{2})},{mat_row({3},{4})})*mat({mat_row({0},{1})},{mat_row({1},{0})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_mul_05",
+      "subtopic_id": "m4.matrix.mul",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({2},{1})},{mat_row({0},{3})})*mat({mat_row({1},{2})},{mat_row({3},{4})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_mul_06",
+      "subtopic_id": "m4.matrix.mul",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{2*mat({mat_row({1},{2})},{mat_row({3},{4})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_mul_07",
+      "subtopic_id": "m4.matrix.mul",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{-3*mat({mat_row({0},{1})},{mat_row({2},{-1})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_mul_08",
+      "subtopic_id": "m4.matrix.mul",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{-1*mat({mat_row({4},{0})},{mat_row({1},{5})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_mul_09",
+      "subtopic_id": "m4.matrix.mul",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{2},{3})},{mat_row({4},{5},{6})})*mat({mat_row({1},{0})},{mat_row({0},{1})},{mat_row({1},{1})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_det_01",
+      "subtopic_id": "m4.matrix.det",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{det({mat({mat_row({1},{2})},{mat_row({3},{4})})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_det_02",
+      "subtopic_id": "m4.matrix.det",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{det({mat({mat_row({2},{-1})},{mat_row({5},{3})})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_det_03",
+      "subtopic_id": "m4.matrix.det",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{det({mat({mat_row({1},{2},{3})},{mat_row({4},{5},{6})},{mat_row({7},{8},{10})})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_det_04",
+      "subtopic_id": "m4.matrix.det",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{det({mat({mat_row({2},{0},{0})},{mat_row({0},{3},{0})},{mat_row({0},{0},{4})})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_det_05",
+      "subtopic_id": "m4.matrix.det",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{det({mat({mat_row({1},{2},{3})},{mat_row({0},{4},{5})},{mat_row({0},{0},{6})})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_det_06",
+      "subtopic_id": "m4.matrix.det",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{det({mat({mat_row({3},{0})},{mat_row({0},{-2})})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_det_07",
+      "subtopic_id": "m4.matrix.det",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{det({mat({mat_row({1},{2},{3})},{mat_row({2},{4},{6})},{mat_row({1},{1},{1})})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_det_08",
+      "subtopic_id": "m4.matrix.det",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{det({mat({mat_row({2},{1})},{mat_row({1},{3})})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_det_09",
+      "subtopic_id": "m4.matrix.det",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{det({mat({mat_row({0},{1},{2})},{mat_row({1},{0},{3})},{mat_row({2},{3},{0})})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_matrix_inv_01",
+      "subtopic_id": "m4.matrix.inv",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{2})},{mat_row({3},{4})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "matrix_step:augment_identity",
+          "matrix_step:row_op"
+        ]
+      },
+      "method": "matrix_inverse"
+    },
+    {
+      "id": "rw_matrix_inv_02",
+      "subtopic_id": "m4.matrix.inv",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({2},{1})},{mat_row({1},{3})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "matrix_step:augment_identity",
+          "matrix_step:row_op"
+        ]
+      },
+      "method": "matrix_inverse"
+    },
+    {
+      "id": "rw_matrix_inv_03",
+      "subtopic_id": "m4.matrix.inv",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({3},{1})},{mat_row({2},{1})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "matrix_step:augment_identity",
+          "matrix_step:row_op"
+        ]
+      },
+      "method": "matrix_inverse"
+    },
+    {
+      "id": "rw_matrix_inv_04",
+      "subtopic_id": "m4.matrix.inv",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({2},{-1})},{mat_row({-3},{2})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "matrix_step:augment_identity",
+          "matrix_step:row_op"
+        ]
+      },
+      "method": "matrix_inverse"
+    },
+    {
+      "id": "rw_matrix_inv_05",
+      "subtopic_id": "m4.matrix.inv",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({4},{1})},{mat_row({3},{1})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "matrix_step:augment_identity",
+          "matrix_step:row_op"
+        ]
+      },
+      "method": "matrix_inverse"
+    },
+    {
+      "id": "rw_matrix_inv_06",
+      "subtopic_id": "m4.matrix.inv",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{0},{1})},{mat_row({0},{1},{0})},{mat_row({0},{0},{1})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "matrix_step:augment_identity",
+          "matrix_step:row_op"
+        ]
+      },
+      "method": "matrix_inverse"
+    },
+    {
+      "id": "rw_matrix_inv_07",
+      "subtopic_id": "m4.matrix.inv",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{2},{0})},{mat_row({0},{1},{0})},{mat_row({0},{0},{1})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "matrix_step:augment_identity",
+          "matrix_step:row_op"
+        ]
+      },
+      "method": "matrix_inverse"
+    },
+    {
+      "id": "rw_matrix_inv_08",
+      "subtopic_id": "m4.matrix.inv",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({2},{0},{0})},{mat_row({0},{3},{0})},{mat_row({0},{0},{4})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "matrix_step:augment_identity",
+          "matrix_step:row_op"
+        ]
+      },
+      "method": "matrix_inverse"
+    },
+    {
+      "id": "rw_matrix_inv_09",
+      "subtopic_id": "m4.matrix.inv",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{1},{0})},{mat_row({0},{1},{1})},{mat_row({0},{0},{1})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "matrix_step:augment_identity",
+          "matrix_step:row_op"
+        ]
+      },
+      "method": "matrix_inverse"
+    },
+    {
+      "id": "rw_matrix_inv_10",
+      "subtopic_id": "m4.matrix.inv",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{2},{3})},{mat_row({0},{1},{4})},{mat_row({0},{0},{1})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "matrix_step:augment_identity",
+          "matrix_step:row_op"
+        ]
+      },
+      "method": "matrix_inverse"
+    },
+    {
+      "id": "rw_matrix_rank_01",
+      "subtopic_id": "m4.matrix.rank",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{2})},{mat_row({2},{4})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "matrix_rank"
+    },
+    {
+      "id": "rw_matrix_rank_02",
+      "subtopic_id": "m4.matrix.rank",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{2})},{mat_row({3},{4})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "matrix_rank"
+    },
+    {
+      "id": "rw_matrix_rank_03",
+      "subtopic_id": "m4.matrix.rank",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{2},{3})},{mat_row({2},{4},{6})},{mat_row({0},{0},{0})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "matrix_rank"
+    },
+    {
+      "id": "rw_matrix_rank_04",
+      "subtopic_id": "m4.matrix.rank",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{2},{0})},{mat_row({0},{1},{0})},{mat_row({0},{0},{0})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "matrix_rank"
+    },
+    {
+      "id": "rw_matrix_rank_05",
+      "subtopic_id": "m4.matrix.rank",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({2},{1})},{mat_row({1},{3})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "matrix_rank"
+    },
+    {
+      "id": "rw_matrix_rank_06",
+      "subtopic_id": "m4.matrix.rank",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({2},{4},{6})},{mat_row({1},{2},{3})},{mat_row({3},{6},{9})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "matrix_rank"
+    },
+    {
+      "id": "rw_matrix_rank_07",
+      "subtopic_id": "m4.matrix.rank",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{2},{3})},{mat_row({0},{1},{4})},{mat_row({0},{0},{5})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "matrix_rank"
+    },
+    {
+      "id": "rw_matrix_rank_08",
+      "subtopic_id": "m4.matrix.rank",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{3})},{mat_row({2},{6})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "matrix_rank"
+    },
+    {
+      "id": "rw_matrix_rank_09",
+      "subtopic_id": "m4.matrix.rank",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{2},{3})},{mat_row({4},{5},{6})},{mat_row({7},{8},{9})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "matrix_rank"
+    },
+    {
+      "id": "rw_matrix_eigen_01",
+      "subtopic_id": "m4.matrix.eigen",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({2},{0})},{mat_row({0},{3})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:eigen_char_poly"
+        ]
+      },
+      "method": "matrix_eigen"
+    },
+    {
+      "id": "rw_matrix_eigen_02",
+      "subtopic_id": "m4.matrix.eigen",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{1})},{mat_row({1},{1})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:eigen_char_poly"
+        ]
+      },
+      "method": "matrix_eigen"
+    },
+    {
+      "id": "rw_matrix_eigen_03",
+      "subtopic_id": "m4.matrix.eigen",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({2},{1})},{mat_row({0},{3})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:eigen_char_poly"
+        ]
+      },
+      "method": "matrix_eigen"
+    },
+    {
+      "id": "rw_matrix_eigen_04",
+      "subtopic_id": "m4.matrix.eigen",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({3},{-1})},{mat_row({-1},{3})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:eigen_char_poly"
+        ]
+      },
+      "method": "matrix_eigen"
+    },
+    {
+      "id": "rw_matrix_eigen_05",
+      "subtopic_id": "m4.matrix.eigen",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({4},{2})},{mat_row({1},{3})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:eigen_char_poly"
+        ]
+      },
+      "method": "matrix_eigen"
+    },
+    {
+      "id": "rw_matrix_eigen_06",
+      "subtopic_id": "m4.matrix.eigen",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({0},{1})},{mat_row({1},{0})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:eigen_char_poly"
+        ]
+      },
+      "method": "matrix_eigen"
+    },
+    {
+      "id": "rw_matrix_eigen_07",
+      "subtopic_id": "m4.matrix.eigen",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{2})},{mat_row({2},{1})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:eigen_char_poly"
+        ]
+      },
+      "method": "matrix_eigen"
+    },
+    {
+      "id": "rw_matrix_eigen_08",
+      "subtopic_id": "m4.matrix.eigen",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({2},{0})},{mat_row({1},{2})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:eigen_char_poly"
+        ]
+      },
+      "method": "matrix_eigen"
+    },
+    {
+      "id": "rw_matrix_eigen_09",
+      "subtopic_id": "m4.matrix.eigen",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({5},{0})},{mat_row({0},{5})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:eigen_char_poly"
+        ]
+      },
+      "method": "matrix_eigen"
+    },
+    {
+      "id": "rw_vector_dot_01",
+      "subtopic_id": "m4.vector.dot",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{2})})*mat({mat_row({3},{4})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "vector_ops"
+    },
+    {
+      "id": "rw_vector_dot_02",
+      "subtopic_id": "m4.vector.dot",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({2},{-1})})*mat({mat_row({4},{3})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "vector_ops"
+    },
+    {
+      "id": "rw_vector_dot_03",
+      "subtopic_id": "m4.vector.dot",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({-3},{5})})*mat({mat_row({2},{-4})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "vector_ops"
+    },
+    {
+      "id": "rw_vector_dot_04",
+      "subtopic_id": "m4.vector.dot",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{2},{3},{4})})*mat({mat_row({4},{3},{2},{1})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "vector_ops"
+    },
+    {
+      "id": "rw_vector_dot_05",
+      "subtopic_id": "m4.vector.dot",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({2},{0},{-1},{3})})*mat({mat_row({1},{4},{2},{-2})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "vector_ops"
+    },
+    {
+      "id": "rw_vector_dot_06",
+      "subtopic_id": "m4.vector.dot",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{0})})*mat({mat_row({0},{1})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "vector_ops"
+    },
+    {
+      "id": "rw_vector_dot_07",
+      "subtopic_id": "m4.vector.dot",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({-1},{2},{3},{0})})*mat({mat_row({2},{-1},{1},{5})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "vector_ops"
+    },
+    {
+      "id": "rw_vector_dot_08",
+      "subtopic_id": "m4.vector.dot",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({5},{5})})*mat({mat_row({2},{-2})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "vector_ops"
+    },
+    {
+      "id": "rw_vector_dot_09",
+      "subtopic_id": "m4.vector.dot",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({3},{-1},{2},{4})})*mat({mat_row({1},{2},{-1},{3})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "vector_ops"
+    },
+    {
+      "id": "rw_vector_cross_norm_01",
+      "subtopic_id": "m4.vector.cross_norm",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{2},{3})})*mat({mat_row({4},{5},{6})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "vector_ops"
+    },
+    {
+      "id": "rw_vector_cross_norm_02",
+      "subtopic_id": "m4.vector.cross_norm",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({2},{0},{1})})*mat({mat_row({1},{3},{-2})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "vector_ops"
+    },
+    {
+      "id": "rw_vector_cross_norm_03",
+      "subtopic_id": "m4.vector.cross_norm",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{1},{0})})*mat({mat_row({0},{1},{1})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "vector_ops"
+    },
+    {
+      "id": "rw_vector_cross_norm_04",
+      "subtopic_id": "m4.vector.cross_norm",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({-2},{3},{1})})*mat({mat_row({4},{0},{5})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "vector_ops"
+    },
+    {
+      "id": "rw_vector_cross_norm_05",
+      "subtopic_id": "m4.vector.cross_norm",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{0},{0})})*mat({mat_row({0},{1},{0})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "vector_ops"
+    },
+    {
+      "id": "rw_vector_cross_norm_06",
+      "subtopic_id": "m4.vector.cross_norm",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{abs({mat({mat_row({3})},{mat_row({4})},{mat_row({0})})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "vector_ops"
+    },
+    {
+      "id": "rw_vector_cross_norm_07",
+      "subtopic_id": "m4.vector.cross_norm",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{abs({mat({mat_row({1})},{mat_row({2})},{mat_row({2})})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "vector_ops"
+    },
+    {
+      "id": "rw_vector_cross_norm_08",
+      "subtopic_id": "m4.vector.cross_norm",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{abs({mat({mat_row({2})},{mat_row({3})},{mat_row({6})})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "vector_ops"
+    },
+    {
+      "id": "rw_vector_cross_norm_09",
+      "subtopic_id": "m4.vector.cross_norm",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{abs({mat({mat_row({0})},{mat_row({5})},{mat_row({12})})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "method": "vector_ops"
+    },
+    {
+      "id": "rw_series_finite_01",
+      "subtopic_id": "m4.series.finite",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({k},{1},{10},{k})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
         "max_steps": 30,
         "required_obligations": [
           "sum_step"
@@ -33,34 +1984,1015 @@
       }
     },
     {
-      "id": "rw_m4_xfail_permutation_detail",
-      "subtopic_id": "m4.comb.choose_perm",
+      "id": "rw_series_finite_02",
+      "subtopic_id": "m4.series.finite",
       "target_stage": "v1.7.0",
       "status": "active",
-      "input": "{permutation({5},{2})}",
-      "description": "Permutation expression-chain witness",
-      "oracle_check": false,
+      "input": "{sigma_def({k},{1},{5},{k^2})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
       "rubric": {
-        "min_steps": 0,
+        "min_steps": 2,
         "max_steps": 30,
-        "required_details": [
-          "calculations:expr_chain"
+        "required_obligations": [
+          "sum_step"
         ]
       }
     },
     {
-      "id": "rw_m4_xfail_ode_detail",
+      "id": "rw_series_finite_03",
+      "subtopic_id": "m4.series.finite",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({k},{1},{6},{k^3})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "sum_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_series_finite_04",
+      "subtopic_id": "m4.series.finite",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({k},{1},{5},{2*k+1})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "sum_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_series_finite_05",
+      "subtopic_id": "m4.series.finite",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({k},{0},{4},{2^k})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "sum_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_series_finite_06",
+      "subtopic_id": "m4.series.finite",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({k},{1},{4},{frac({1},{k*(k+1)})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "sum_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_series_finite_07",
+      "subtopic_id": "m4.series.finite",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({k},{1},{12},{k})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "sum_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_series_finite_08",
+      "subtopic_id": "m4.series.finite",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({k},{2},{7},{k^2})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "sum_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_series_finite_09",
+      "subtopic_id": "m4.series.finite",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({k},{1},{5},{3*k-2})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "sum_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_series_finite_10",
+      "subtopic_id": "m4.series.finite",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({k},{0},{3},{(frac({1},{2}))^k})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "sum_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_series_converge_01",
+      "subtopic_id": "m4.series.converge",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({n},{0},{inf},{(frac({1},{2}))^n})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:series_test_limit"
+        ]
+      }
+    },
+    {
+      "id": "rw_series_converge_02",
+      "subtopic_id": "m4.series.converge",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({n},{0},{inf},{(frac({2},{3}))^n})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:series_test_limit"
+        ]
+      }
+    },
+    {
+      "id": "rw_series_converge_03",
+      "subtopic_id": "m4.series.converge",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({n},{1},{inf},{(frac({1},{3}))^n})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:series_test_limit"
+        ]
+      }
+    },
+    {
+      "id": "rw_series_converge_04",
+      "subtopic_id": "m4.series.converge",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({n},{0},{inf},{(frac({-1},{2}))^n})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:series_test_limit"
+        ]
+      }
+    },
+    {
+      "id": "rw_series_converge_05",
+      "subtopic_id": "m4.series.converge",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({n},{1},{inf},{frac({1},{n^2})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:series_test_limit"
+        ]
+      }
+    },
+    {
+      "id": "rw_series_converge_06",
+      "subtopic_id": "m4.series.converge",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({n},{1},{inf},{frac({3},{n^3})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:series_test_limit"
+        ]
+      }
+    },
+    {
+      "id": "rw_series_converge_07",
+      "subtopic_id": "m4.series.converge",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({n},{1},{inf},{frac({1},{n})})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:series_test_limit"
+        ]
+      }
+    },
+    {
+      "id": "rw_series_converge_08",
+      "subtopic_id": "m4.series.converge",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({n},{0},{inf},{2^n})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:series_test_limit"
+        ]
+      }
+    },
+    {
+      "id": "rw_series_converge_09",
+      "subtopic_id": "m4.series.converge",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({n},{1},{inf},{n})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:series_test_limit"
+        ]
+      }
+    },
+    {
+      "id": "rw_series_radius_01",
+      "subtopic_id": "m4.series.radius",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({n},{0},{inf},{(x-2)^n})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:series_test_limit"
+        ]
+      },
+      "method": "series_radius"
+    },
+    {
+      "id": "rw_series_radius_02",
+      "subtopic_id": "m4.series.radius",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({n},{0},{inf},{(x+3)^n})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:series_test_limit"
+        ]
+      },
+      "method": "series_radius"
+    },
+    {
+      "id": "rw_series_radius_03",
+      "subtopic_id": "m4.series.radius",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({n},{0},{inf},{x^n})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:series_test_limit"
+        ]
+      },
+      "method": "series_radius"
+    },
+    {
+      "id": "rw_series_radius_04",
+      "subtopic_id": "m4.series.radius",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({n},{0},{inf},{(x-1)^n})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:series_test_limit"
+        ]
+      },
+      "method": "series_radius"
+    },
+    {
+      "id": "rw_series_radius_05",
+      "subtopic_id": "m4.series.radius",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({n},{0},{inf},{(x+2)^n})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:series_test_limit"
+        ]
+      },
+      "method": "series_radius"
+    },
+    {
+      "id": "rw_series_radius_06",
+      "subtopic_id": "m4.series.radius",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({n},{0},{inf},{(x+1)^n})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:series_test_limit"
+        ]
+      },
+      "method": "series_radius"
+    },
+    {
+      "id": "rw_series_radius_07",
+      "subtopic_id": "m4.series.radius",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({n},{1},{inf},{(x-4)^n})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:series_test_limit"
+        ]
+      },
+      "method": "series_radius"
+    },
+    {
+      "id": "rw_series_radius_08",
+      "subtopic_id": "m4.series.radius",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({n},{0},{inf},{(x+4)^n})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:series_test_limit"
+        ]
+      },
+      "method": "series_radius"
+    },
+    {
+      "id": "rw_series_radius_09",
+      "subtopic_id": "m4.series.radius",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({n},{0},{inf},{(x-5)^n})}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:series_test_limit"
+        ]
+      },
+      "method": "series_radius"
+    },
+    {
+      "id": "rw_conic_central_01",
+      "subtopic_id": "m4.conic.central",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{x^2+y^2-4=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "conic_section"
+    },
+    {
+      "id": "rw_conic_central_02",
+      "subtopic_id": "m4.conic.central",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{(x-1)^2+(y-2)^2-9=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "conic_section"
+    },
+    {
+      "id": "rw_conic_central_03",
+      "subtopic_id": "m4.conic.central",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{(x+2)^2+(y-1)^2-1=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "conic_section"
+    },
+    {
+      "id": "rw_conic_central_04",
+      "subtopic_id": "m4.conic.central",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{frac({x^2},{4})+frac({y^2},{9})-1=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "conic_section"
+    },
+    {
+      "id": "rw_conic_central_05",
+      "subtopic_id": "m4.conic.central",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{frac({(x-1)^2},{4})+frac({(y+2)^2},{9})-1=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "conic_section"
+    },
+    {
+      "id": "rw_conic_central_06",
+      "subtopic_id": "m4.conic.central",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{frac({x^2},{9})+frac({y^2},{4})-1=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "conic_section"
+    },
+    {
+      "id": "rw_conic_central_07",
+      "subtopic_id": "m4.conic.central",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{frac({x^2},{16})+frac({y^2},{25})-1=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "conic_section"
+    },
+    {
+      "id": "rw_conic_central_08",
+      "subtopic_id": "m4.conic.central",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{frac({(x-3)^2},{4})+(y-1)^2-1=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "conic_section"
+    },
+    {
+      "id": "rw_conic_central_09",
+      "subtopic_id": "m4.conic.central",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{frac({x^2},{1})+frac({y^2},{9})-1=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "conic_section"
+    },
+    {
+      "id": "rw_conic_parhyp_01",
+      "subtopic_id": "m4.conic.parhyp",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{y^2-4*x=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "conic_section"
+    },
+    {
+      "id": "rw_conic_parhyp_02",
+      "subtopic_id": "m4.conic.parhyp",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{x^2+6*y=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "conic_section"
+    },
+    {
+      "id": "rw_conic_parhyp_03",
+      "subtopic_id": "m4.conic.parhyp",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{y^2+3*x=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "conic_section"
+    },
+    {
+      "id": "rw_conic_parhyp_04",
+      "subtopic_id": "m4.conic.parhyp",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{x^2-5*y=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "conic_section"
+    },
+    {
+      "id": "rw_conic_parhyp_05",
+      "subtopic_id": "m4.conic.parhyp",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{x^2-y^2-1=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "conic_section"
+    },
+    {
+      "id": "rw_conic_parhyp_06",
+      "subtopic_id": "m4.conic.parhyp",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{frac({x^2},{4})-frac({y^2},{9})-1=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "conic_section"
+    },
+    {
+      "id": "rw_conic_parhyp_07",
+      "subtopic_id": "m4.conic.parhyp",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{frac({(x-1)^2},{4})-frac({(y+1)^2},{9})-1=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "conic_section"
+    },
+    {
+      "id": "rw_conic_parhyp_08",
+      "subtopic_id": "m4.conic.parhyp",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{x*y-2=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "conic_section"
+    },
+    {
+      "id": "rw_conic_parhyp_09",
+      "subtopic_id": "m4.conic.parhyp",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{y^2-2*x=0}",
+      "description": "Textbook M4 witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      },
+      "analysis_mode": "conic_section"
+    },
+    {
+      "id": "rw_ode_first_classes_01",
+      "subtopic_id": "m4.ode.first_classes",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{y})=x*y^2}",
+      "description": "First-order sep witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ode_step:separate",
+          "ode_step:integrate_both_sides"
+        ]
+      }
+    },
+    {
+      "id": "rw_ode_first_classes_02",
+      "subtopic_id": "m4.ode.first_classes",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{y})=2*x*y}",
+      "description": "First-order sep witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ode_step:separate",
+          "ode_step:integrate_both_sides"
+        ]
+      }
+    },
+    {
+      "id": "rw_ode_first_classes_03",
+      "subtopic_id": "m4.ode.first_classes",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{y})+y=x}",
+      "description": "First-order lin witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ode_step:integrating_factor"
+        ]
+      }
+    },
+    {
+      "id": "rw_ode_first_classes_04",
+      "subtopic_id": "m4.ode.first_classes",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{y})-2*y=1}",
+      "description": "First-order lin witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ode_step:integrating_factor"
+        ]
+      }
+    },
+    {
+      "id": "rw_ode_first_classes_05",
+      "subtopic_id": "m4.ode.first_classes",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{2*x*y+x^2*derivation_diff({x},{y})=0}",
+      "description": "First-order exact witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ode_step:integrate_both_sides"
+        ]
+      }
+    },
+    {
+      "id": "rw_ode_first_classes_06",
+      "subtopic_id": "m4.ode.first_classes",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{2*x+2*y*derivation_diff({x},{y})=0}",
+      "description": "First-order exact witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ode_step:integrate_both_sides"
+        ]
+      }
+    },
+    {
+      "id": "rw_ode_first_classes_07",
+      "subtopic_id": "m4.ode.first_classes",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{y})=y/x+x/y}",
+      "description": "First-order hom witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ode_step:integrate_both_sides"
+        ]
+      }
+    },
+    {
+      "id": "rw_ode_first_classes_08",
+      "subtopic_id": "m4.ode.first_classes",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{y})+y=x*y^2}",
+      "description": "First-order bern witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ode_step:integrate_both_sides"
+        ]
+      }
+    },
+    {
+      "id": "rw_ode_first_classes_09",
+      "subtopic_id": "m4.ode.first_classes",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{system({=({derivation_diff({x},{y})},{2*y})},{=({function({y},{0})},{1})})}",
+      "description": "First-order ivp witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:ode_ivp"
+        ],
+        "required_obligations": [
+          "ode_check:particular"
+        ]
+      }
+    },
+    {
+      "id": "rw_ode_second_homog_01",
       "subtopic_id": "m4.ode.second_homog",
       "target_stage": "v1.7.0",
-      "status": "xfail",
-      "input": "{y''+y=0}",
-      "description": "ODE characteristic-polynomial witness",
-      "oracle_check": false,
+      "status": "active",
+      "input": "{nderivation_diff({x},{2},{y})-y=0}",
+      "description": "Second-order distinct witness",
+      "oracle_check": true,
       "rubric": {
-        "min_steps": 0,
+        "min_steps": 2,
         "max_steps": 30,
         "required_details": [
           "sub_proof:ode_char_poly"
+        ],
+        "required_obligations": [
+          "ode_step:char_poly_homogeneous"
+        ]
+      }
+    },
+    {
+      "id": "rw_ode_second_homog_02",
+      "subtopic_id": "m4.ode.second_homog",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{nderivation_diff({x},{2},{y})+y=0}",
+      "description": "Second-order complex witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:ode_char_poly"
+        ],
+        "required_obligations": [
+          "ode_step:char_poly_homogeneous"
+        ]
+      }
+    },
+    {
+      "id": "rw_ode_second_homog_03",
+      "subtopic_id": "m4.ode.second_homog",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{nderivation_diff({x},{2},{y})+2*nderivation_diff({x},{1},{y})+y=0}",
+      "description": "Second-order repeated witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:ode_char_poly"
+        ],
+        "required_obligations": [
+          "ode_step:char_poly_homogeneous"
+        ]
+      }
+    },
+    {
+      "id": "rw_ode_second_homog_04",
+      "subtopic_id": "m4.ode.second_homog",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{nderivation_diff({x},{2},{y})-3*nderivation_diff({x},{1},{y})+2*y=0}",
+      "description": "Second-order distinct witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:ode_char_poly"
+        ],
+        "required_obligations": [
+          "ode_step:char_poly_homogeneous"
+        ]
+      }
+    },
+    {
+      "id": "rw_ode_second_homog_05",
+      "subtopic_id": "m4.ode.second_homog",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{nderivation_diff({x},{2},{y})+4*y=0}",
+      "description": "Second-order complex witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:ode_char_poly"
+        ],
+        "required_obligations": [
+          "ode_step:char_poly_homogeneous"
+        ]
+      }
+    },
+    {
+      "id": "rw_ode_second_homog_06",
+      "subtopic_id": "m4.ode.second_homog",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{nderivation_diff({x},{2},{y})-4*nderivation_diff({x},{1},{y})+4*y=0}",
+      "description": "Second-order repeated witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:ode_char_poly"
+        ],
+        "required_obligations": [
+          "ode_step:char_poly_homogeneous"
+        ]
+      }
+    },
+    {
+      "id": "rw_ode_second_homog_07",
+      "subtopic_id": "m4.ode.second_homog",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{system({=({nderivation_diff({x},{2},{y})+y},{0})},{=({function({y},{0})},{1})},{=({eval_expr({y},{1},{0})},{0})})}",
+      "description": "Second-order ivp witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:ode_ivp"
+        ],
+        "required_obligations": [
+          "ode_check:particular"
+        ]
+      }
+    },
+    {
+      "id": "rw_ode_second_homog_08",
+      "subtopic_id": "m4.ode.second_homog",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{system({=({nderivation_diff({x},{2},{y})-y},{0})},{=({function({y},{0})},{2})},{=({eval_expr({y},{1},{0})},{1})})}",
+      "description": "Second-order ivp witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:ode_ivp"
+        ],
+        "required_obligations": [
+          "ode_check:particular"
+        ]
+      }
+    },
+    {
+      "id": "rw_ode_second_homog_09",
+      "subtopic_id": "m4.ode.second_homog",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{nderivation_diff({x},{2},{y})+y=sin({x})}",
+      "description": "Second-order forced witness",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:ode_char_poly"
+        ],
+        "required_obligations": [
+          "ode_step:superposition"
         ]
       }
     },
@@ -91,6 +3023,15 @@
       "status": "out_of_scope",
       "input": "{frac({1},{0})}",
       "description": "Singular integrand guard",
+      "oracle_check": false
+    },
+    {
+      "id": "rw_m4_xfail_variable_coeff_ode",
+      "subtopic_id": "m4.ode.second_homog",
+      "target_stage": "v2.1+",
+      "status": "xfail",
+      "input": "{nderivation_diff({x},{2},{y})+x*y=0}",
+      "description": "Variable-coefficient second-order ODE guard",
       "oracle_check": false
     }
   ]

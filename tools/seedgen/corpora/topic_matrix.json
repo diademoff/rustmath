@@ -921,7 +921,8 @@
       "domain": "matrices",
       "title": "Matrix inverses",
       "seedgen_families": [
-        "m4_matrix_inv"
+        "m4_matrix_inv",
+        "m4_matrix_inv_3x3"
       ],
       "multi_method": false
     },
@@ -1031,7 +1032,8 @@
       "domain": "odes",
       "title": "First-order ODE classes",
       "seedgen_families": [
-        "m4_ode_first_classes"
+        "m4_ode_first_classes",
+        "m4_ode_linear_const_forcing"
       ],
       "multi_method": false
     },
