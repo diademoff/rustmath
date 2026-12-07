@@ -161,23 +161,7 @@ pub(crate) fn verify_steps_at_depth(
     steps: &[Step],
     depth: usize,
 ) -> (Vec<StepReport>, Vec<VerifyFailure>) {
-    let mut reports = Vec::with_capacity(steps.len());
-    for (index, step) in steps.iter().enumerate() {
-        reports.push(verify_step_at_depth(ctx, step, index, depth));
-    }
-    let mut failures = Vec::new();
-    for (index, pair) in steps.windows(2).enumerate() {
-        if !chain_equiv(&pair[0].after, &pair[1].before) {
-            failures.push(VerifyFailure::StepChainBroken { index: index + 1 });
-        }
-    }
-    if ctx.anchor_first_step
-        && let Some(first) = steps.first()
-        && !chain_equiv(&first.before, ctx.original_problem)
-    {
-        failures.push(VerifyFailure::StepChainBroken { index: 0 });
-    }
-    (reports, failures)
+    super::solution::verify_steps_at_depth(ctx, steps, depth)
 }
 
 fn self_guarding(obligation: &Obligation) -> bool {

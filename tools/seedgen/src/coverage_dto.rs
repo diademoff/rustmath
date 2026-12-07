@@ -19,13 +19,10 @@ pub const STAGE2_METHOD_ALLOWLIST: &[MethodId] = &[];
 /// Verified against `math-core`: `canon(&problem)` in `engine/runner.rs` folds 22 M1/M2
 /// arithmetic, polynomial, quadratic, and powers/logs rewrite patterns before `run_rule_phase`,
 /// and `rational_together` in `CombineFractions` cancels GCDs before `rational_cancel_gcd` in
-/// `ReduceFractions` (`engine/kernels.rs`). Six M4 kernel rules stay shadowed because
-/// `RuleRegistry::for_phase_method` tries higher-priority generic kernels first and the
-/// shared kernels succeed for every solvable input: `comb_factorial_eval` (priority 100)
-/// always wins `comb_evaluate` over `comb_choose_perm_eval` (90), and `ode_first_separable`
-/// (priority 100) always wins `ode_solve_general` over the linear/bernoulli/homogeneous/exact
-/// kernels while `ode_apply_ivp` never commits a second step (the general kernel already
-/// applies initial conditions). Any unlisted zero-hit or newly hit entry fails CI.
+/// `ReduceFractions` (`engine/kernels.rs`). `comb_factorial_eval` (priority 100) always wins
+/// `comb_evaluate` over `comb_choose_perm_eval` (90). The ODE rules now dispatch by exact
+/// textbook class and are reachable, so they are no longer allowlisted. Any unlisted zero-hit
+/// or newly hit entry fails CI.
 pub const RULE_ZERO_HIT_ALLOWLIST: &[&str] = &[
     "abs_nonnegative_arg",
     "add_fractions_common_denom",
@@ -39,11 +36,6 @@ pub const RULE_ZERO_HIT_ALLOWLIST: &[&str] = &[
     "log_product_to_sum",
     "mul_fractions",
     "mul_int",
-    "ode_apply_ivp",
-    "ode_first_bernoulli",
-    "ode_first_exact",
-    "ode_first_homogeneous",
-    "ode_first_linear",
     "poly_diff_squares",
     "poly_factor_common",
     "pow_int",

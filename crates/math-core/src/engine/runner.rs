@@ -55,6 +55,12 @@ pub(crate) fn is_textbook_method(method: MethodId) -> bool {
     ) || super::m1_quad::is_quadratic(method)
         || is_m2_textbook(method)
         || is_m3_textbook(method)
+        || is_m4_textbook(method)
+}
+
+/// M4 ODE methods rewrite the raw problem into compositional `OdeStep` traces.
+pub(crate) fn is_m4_textbook(method: MethodId) -> bool {
+    matches!(method, MethodId::OdeFirstOrder | MethodId::OdeSecondOrder)
 }
 
 /// M3 calculus methods follow textbook rewrites, so they must not restate
@@ -101,10 +107,10 @@ pub(crate) fn is_m2_textbook(method: MethodId) -> bool {
     )
 }
 
-/// Integral methods start from the exact classified problem so the anchored
-/// first step matches the original node without algebraic rewrites.
+/// Integral and ODE methods start from the exact classified problem so the
+/// anchored first step matches the original node without algebraic rewrites.
 fn exact_start(method: MethodId) -> bool {
-    method.is_integral()
+    method.is_integral() || is_m4_textbook(method)
 }
 
 /// M2 expressions start from the canonical form; equations keep flat sums.

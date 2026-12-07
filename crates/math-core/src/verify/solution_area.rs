@@ -95,3 +95,41 @@ fn area_piece(f: &Expr, var: &SymbolId, start: &QuadSurd, end: &QuadSurd) -> Opt
 fn primitive_at(f: &Expr, var: &SymbolId, point: &QuadSurd) -> Option<QuadSurd> {
     eval::constant_value(&domain_check::substitute_expr(f, var, &point.to_expr()))
 }
+pub(crate) fn is_anchored_method(method: crate::ast::MethodId) -> bool {
+    use crate::ast::MethodId;
+    method.is_integral()
+        || matches!(
+            method,
+            MethodId::ArithmeticStandard
+                | MethodId::LinearStandard
+                | MethodId::QuadraticFormula
+                | MethodId::QuadraticFactoring
+                | MethodId::QuadraticVieta
+                | MethodId::QuadraticCompletingSquare
+                | MethodId::HigherPolyRationalRoots
+                | MethodId::RationalEqStandard
+                | MethodId::RadicalEqIsolateSquare
+                | MethodId::ExponentialEqStandard
+                | MethodId::LogarithmicEqStandard
+                | MethodId::AbsoluteEqSplit
+                | MethodId::ParametricStandard
+                | MethodId::InequalityLinear
+                | MethodId::InequalitySignChart
+                | MethodId::InequalityParametric
+                | MethodId::SystemParametric
+                | MethodId::SystemGaussian
+                | MethodId::SystemSubstitution
+                | MethodId::SystemElimination
+                | MethodId::SystemCramer
+                | MethodId::SystemMatrixInverse
+                | MethodId::TrigStandard
+                | MethodId::DerivStandard
+                | MethodId::DerivHigherOrder
+                | MethodId::LimitDirect
+                | MethodId::LimitAlgebraic
+                | MethodId::LimitLHopital
+                | MethodId::LimitTaylor
+                | MethodId::OdeFirstOrder
+                | MethodId::OdeSecondOrder
+        )
+}

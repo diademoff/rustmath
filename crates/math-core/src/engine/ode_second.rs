@@ -95,7 +95,7 @@ fn discriminant(coeffs: &Coeffs) -> Result<Rat, Unsupported> {
     ode_ivp::sub(&b_squared, &four_ac)
 }
 
-fn homogeneous(coeffs: &Coeffs, var: &SymbolId) -> Result<Expr, Unsupported> {
+pub(super) fn homogeneous(coeffs: &Coeffs, var: &SymbolId) -> Result<Expr, Unsupported> {
     let discriminant = discriminant(coeffs)?;
     let two_a = ode_ivp::mul(&coeffs.a, &Rat::from_i64(2))?;
     let x = Expr::Symbol(var.clone());

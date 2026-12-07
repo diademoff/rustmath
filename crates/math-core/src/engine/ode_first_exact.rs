@@ -178,7 +178,11 @@ fn exact_factor(ratio: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsupporte
     ))?))
 }
 
-fn exact_potential(a: &Expr, b: &Expr, problem: &OdeProblem) -> Result<Option<Expr>, Unsupported> {
+pub(super) fn exact_potential(
+    a: &Expr,
+    b: &Expr,
+    problem: &OdeProblem,
+) -> Result<Option<Expr>, Unsupported> {
     let x = &problem.independent;
     let y = &problem.dependent;
     let (m_y, _) = deriv_rules::differentiate(b, y)?;

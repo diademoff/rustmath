@@ -9,23 +9,33 @@ use super::ode::{self, OdeProblem};
 use super::ode_first_exact::{bernoulli, exact_integrating_factor, exact_natural};
 use super::ode_ivp;
 
-/// Slope-field `dy/dx` intermediate for textbook separation depth.
-pub(super) fn slope_shape(problem: &OdeProblem) -> Option<Expr> {
-    let (first, second) = ode::derivative_form(
-        &problem.equation,
-        &problem.dependent,
-        &problem.independent,
-        1,
-    )?;
-    let slope = Expr::mul(vec![
-        Expr::int(-1),
-        second.clone(),
-        Expr::pow(first.clone(), Expr::int(-1)),
-    ]);
-    canon(&slope).ok()
+/// One first-order textbook class in YAML priority order.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum FirstClass {
+    Separable,
+    Linear,
+    Bernoulli,
+    Homogeneous,
+    Exact,
 }
 
-pub(super) fn solve(problem: &OdeProblem) -> Result<Option<OdeSolution>, Unsupported> {
+impl FirstClass {
+    pub(super) fn rule(self) -> &'static str {
+        match self {
+            Self::Separable => "ode_first_separable",
+            Self::Linear => "ode_first_linear",
+            Self::Bernoulli => "ode_first_bernoulli",
+            Self::Homogeneous => "ode_first_homogeneous",
+            Self::Exact => "ode_first_exact",
+        }
+    }
+}
+
+/// Solves a first-order ODE with only the requested textbook class.
+pub(super) fn solve_class(
+    class: FirstClass,
+    problem: &OdeProblem,
+) -> Result<Option<OdeSolution>, Unsupported> {
     let Some((a, b)) = ode::derivative_form(
         &problem.equation,
         &problem.dependent,
@@ -39,22 +49,52 @@ pub(super) fn solve(problem: &OdeProblem) -> Result<Option<OdeSolution>, Unsuppo
         b.clone(),
         Expr::pow(a.clone(), Expr::int(-1)),
     ]))?;
-    if let Some(solution) = exact_natural(&a, &b, problem)? {
-        return Ok(Some(solution));
+    match class {
+        FirstClass::Exact => {
+            if let Some(solution) = exact_natural(&a, &b, problem)? {
+                return Ok(Some(solution));
+            }
+            exact_integrating_factor(&a, &b, problem)
+        }
+        FirstClass::Linear => linear(&a, &b, problem),
+        FirstClass::Separable => {
+            if exact_natural(&a, &b, problem)?.is_some() || linear(&a, &b, problem)?.is_some() {
+                return Ok(None);
+            }
+            separable(&slope, problem)
+        }
+        FirstClass::Bernoulli => {
+            if a != Expr::int(1) || homogeneous(&slope, problem)?.is_some() {
+                return Ok(None);
+            }
+            bernoulli(&b, problem)
+        }
+        FirstClass::Homogeneous => {
+            if exact_natural(&a, &b, problem)?.is_some() {
+                return Ok(None);
+            }
+            homogeneous(&slope, problem)
+        }
     }
-    if let Some(solution) = linear(&a, &b, problem)? {
-        return Ok(Some(solution));
+}
+
+/// Solves a first-order ODE with the first matching class.
+pub(super) fn solve(
+    problem: &OdeProblem,
+) -> Result<Option<(FirstClass, OdeSolution)>, Unsupported> {
+    let classes = [
+        FirstClass::Separable,
+        FirstClass::Linear,
+        FirstClass::Bernoulli,
+        FirstClass::Homogeneous,
+        FirstClass::Exact,
+    ];
+    for class in classes {
+        if let Some(solution) = solve_class(class, problem)? {
+            return Ok(Some((class, solution)));
+        }
     }
-    if let Some(solution) = separable(&slope, problem)? {
-        return Ok(Some(solution));
-    }
-    if let Some(solution) = homogeneous(&slope, problem)? {
-        return Ok(Some(solution));
-    }
-    if let Some(solution) = bernoulli(&b, problem)? {
-        return Ok(Some(solution));
-    }
-    exact_integrating_factor(&a, &b, problem)
+    Ok(None)
 }
 
 pub(super) fn linear_rhs(p: &Expr, q: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsupported> {
@@ -115,7 +155,7 @@ fn linear(a: &Expr, b: &Expr, problem: &OdeProblem) -> Result<Option<OdeSolution
     )))
 }
 
-fn separate(expr: &Expr, x: &SymbolId, y: &SymbolId) -> Option<(Expr, Expr)> {
+pub(super) fn separate(expr: &Expr, x: &SymbolId, y: &SymbolId) -> Option<(Expr, Expr)> {
     if !ode::contains_symbol(expr, y) {
         return Some((expr.clone(), Expr::int(1)));
     }
@@ -156,7 +196,8 @@ fn separable(slope: &Expr, problem: &OdeProblem) -> Result<Option<OdeSolution>, 
         let p = Expr::mul(vec![Expr::int(-1), f.clone(), a]);
         let q = Expr::mul(vec![f, b]);
         if let Some(rhs) = linear_rhs(&p, &q, x)? {
-            let singular: Vec<Expr> = ode::solve_for_symbol(&g, y).into_iter().collect();
+            let roots = ode_ivp::flatten_negative_powers(&g);
+            let singular: Vec<Expr> = ode::solve_for_symbol(&roots, y).into_iter().collect();
             return Ok(Some(ode_ivp::separated_solution(problem, rhs, singular)));
         }
         return Ok(None);
@@ -175,7 +216,9 @@ fn separable(slope: &Expr, problem: &OdeProblem) -> Result<Option<OdeSolution>, 
         Expr::add(vec![left, Expr::mul(vec![Expr::int(-1), right])]),
         Expr::Symbol(ode_ivp::constant()),
     );
-    let singular: Vec<Expr> = ode::solve_for_symbol(&g, y).into_iter().collect();
+    let singular: Vec<Expr> = ode::solve_for_symbol(&ode_ivp::flatten_negative_powers(&g), y)
+        .into_iter()
+        .collect();
     Ok(Some(ode_ivp::make_solution(
         problem,
         OdeForm::Implicit,

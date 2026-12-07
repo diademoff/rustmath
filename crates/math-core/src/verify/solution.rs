@@ -2,11 +2,11 @@
 use super::chain_equiv::chain_equiv;
 use super::obligations::{VerificationContext, target_symbol, verify_step_full};
 use super::solution_area::calc_answer;
-pub(crate) use super::solution_area::exact_area;
+pub(crate) use super::solution_area::{exact_area, is_anchored_method};
 use super::{eval, param_verify, solution_alt, system_verify};
 use crate::ast::{
-    Answer, BranchReport, Confidence, Expr, MethodId, Obligation, RelOp, Report, Root,
-    SeriesCheckKind, Solution, Step, StepReport, SymbolId, VerifyFailure,
+    Answer, BranchReport, Confidence, Expr, Obligation, RelOp, Report, Root, SeriesCheckKind,
+    Solution, Step, StepReport, SymbolId, VerifyFailure,
 };
 use crate::canon::surd::QuadSurd;
 use crate::num::{Int, Rat};
@@ -80,59 +80,25 @@ fn has_numeric(step_reports: &[StepReport], branch_reports: &[BranchReport]) -> 
             .flat_map(|branch| branch.step_reports.iter())
             .any(|report| report.effective_confidence() == Some(Confidence::Numeric))
 }
-pub(crate) fn is_anchored_method(method: MethodId) -> bool {
-    method.is_integral()
-        || matches!(
-            method,
-            MethodId::ArithmeticStandard
-                | MethodId::LinearStandard
-                | MethodId::QuadraticFormula
-                | MethodId::QuadraticFactoring
-                | MethodId::QuadraticVieta
-                | MethodId::QuadraticCompletingSquare
-                | MethodId::HigherPolyRationalRoots
-                | MethodId::RationalEqStandard
-                | MethodId::RadicalEqIsolateSquare
-                | MethodId::ExponentialEqStandard
-                | MethodId::LogarithmicEqStandard
-                | MethodId::AbsoluteEqSplit
-                | MethodId::ParametricStandard
-                | MethodId::InequalityLinear
-                | MethodId::InequalitySignChart
-                | MethodId::InequalityParametric
-                | MethodId::SystemParametric
-                | MethodId::SystemGaussian
-                | MethodId::SystemSubstitution
-                | MethodId::SystemElimination
-                | MethodId::SystemCramer
-                | MethodId::SystemMatrixInverse
-                | MethodId::TrigStandard
-                | MethodId::DerivStandard
-                | MethodId::DerivHigherOrder
-                | MethodId::LimitDirect
-                | MethodId::LimitAlgebraic
-                | MethodId::LimitLHopital
-                | MethodId::LimitTaylor
-        )
-}
 pub(crate) fn verify_steps(
     ctx: &VerificationContext<'_>,
     steps: &[Step],
 ) -> (Vec<StepReport>, Vec<VerifyFailure>) {
+    verify_steps_at_depth(ctx, steps, 0)
+}
+pub(crate) fn verify_steps_at_depth(
+    ctx: &VerificationContext<'_>,
+    steps: &[Step],
+    depth: usize,
+) -> (Vec<StepReport>, Vec<VerifyFailure>) {
     let mut reports = Vec::with_capacity(steps.len());
     let mut prior_bindings = ctx.prior_bindings.clone();
-    let mut failures = Vec::new();
     for (index, step) in steps.iter().enumerate() {
         let step_ctx = VerificationContext {
-            original_problem: ctx.original_problem,
-            target_var: ctx.target_var,
-            target_vars: ctx.target_vars,
-            active_domain: ctx.active_domain,
-            answer: ctx.answer,
-            anchor_first_step: ctx.anchor_first_step,
             prior_bindings: prior_bindings.clone(),
+            ..*ctx
         };
-        let (report, produced) = verify_step_full(&step_ctx, step, index, 0);
+        let (report, produced) = verify_step_full(&step_ctx, step, index, depth);
         if report.passed() {
             for (sym, value) in produced {
                 prior_bindings.entry(sym).or_insert(value);
@@ -140,14 +106,16 @@ pub(crate) fn verify_steps(
         }
         reports.push(report);
     }
+    let mut failures = Vec::new();
     for (index, pair) in steps.windows(2).enumerate() {
         if !chain_equiv(&pair[0].after, &pair[1].before) {
             failures.push(VerifyFailure::StepChainBroken { index: index + 1 });
         }
     }
     if ctx.anchor_first_step
-        && let Some(first) = steps.first()
-        && !chain_equiv(&first.before, ctx.original_problem)
+        && steps
+            .first()
+            .is_some_and(|first| !chain_equiv(&first.before, ctx.original_problem))
     {
         failures.push(VerifyFailure::StepChainBroken { index: 0 });
     }

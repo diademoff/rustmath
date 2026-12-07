@@ -1,14 +1,15 @@
 //! ODE classification, dispatch, and shared exact-expression helpers.
 
 use crate::ast::{
-    Answer, Expr, MethodId, Obligation, OdeForm, Opts, PhaseId, SymbolId, Unsupported,
+    Answer, Constraint, Expr, MethodId, Obligation, OdeForm, OdeSolution, OdeStepKind, Opts,
+    PhaseId, StepDetail, SymbolId, Unsupported,
 };
 use crate::canon::eval::{as_rat, rat_to_expr};
 use crate::num::Rat;
 
 use super::classifier::{Classification, ProblemKind};
-use super::kernels::{KernelOutcome, outcome};
-use super::{ode_first, ode_ivp, ode_second};
+use super::kernels::{KernelOutcome, KernelStep, outcome};
+use super::{m4_ode_second_steps, m4_ode_steps, m4_ode_support, ode_first, ode_ivp, ode_second};
 
 pub(super) use super::ode_classify::{
     OdeProblem, analyze, derivative_form, is_zero, linear_form, split_linear,
@@ -59,65 +60,180 @@ pub(super) fn phase(
     method: MethodId,
     problem: &Expr,
 ) -> Result<Option<KernelOutcome>, Unsupported> {
+    if !is_ode_method(method) {
+        return Ok(None);
+    }
+    let Some(parsed) = analyze(problem)? else {
+        return Ok(None);
+    };
     match phase {
-        PhaseId::OdeSolveGeneral | PhaseId::OdeApplyIvp if is_ode_method(method) => {
-            solve_kernel(problem)
-        }
+        PhaseId::OdeSolveGeneral => general_auto(&parsed),
+        PhaseId::OdeApplyIvp => apply_ivp(&parsed),
         _ => Ok(None),
     }
 }
 
-/// Dispatches the ODE YAML kernels by name.
+/// Dispatches one named YAML ODE kernel to its exact textbook class.
 pub(super) fn named_kernel(
     name: &str,
     problem: &Expr,
 ) -> Result<Option<KernelOutcome>, Unsupported> {
-    if name.starts_with("ode_") {
-        solve_kernel(problem)
-    } else {
-        Ok(None)
+    if !name.starts_with("ode_") {
+        return Ok(None);
     }
-}
-
-fn solve_kernel(problem: &Expr) -> Result<Option<KernelOutcome>, Unsupported> {
     let Some(parsed) = analyze(problem)? else {
         return Ok(None);
     };
-    let general = match parsed.order {
-        1 => ode_first::solve(&parsed)?,
-        2 => ode_second::solve(&parsed)?,
-        _ => None,
-    };
-    let Some(mut solution) = general else {
+    match name {
+        "ode_apply_ivp" => apply_ivp(&parsed),
+        "ode_second_const_coeff" => second_general(&parsed),
+        "ode_first_separable" => first_named(&parsed, ode_first::FirstClass::Separable),
+        "ode_first_linear" => first_named(&parsed, ode_first::FirstClass::Linear),
+        "ode_first_bernoulli" => first_named(&parsed, ode_first::FirstClass::Bernoulli),
+        "ode_first_homogeneous" => first_named(&parsed, ode_first::FirstClass::Homogeneous),
+        "ode_first_exact" => first_named(&parsed, ode_first::FirstClass::Exact),
+        _ => Ok(None),
+    }
+}
+
+fn first_named(
+    parsed: &OdeProblem,
+    class: ode_first::FirstClass,
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    if parsed.order != 1 {
+        return Ok(None);
+    }
+    let Some(solution) = ode_first::solve_class(class, parsed)? else {
         return Ok(None);
     };
-    if !parsed.conditions.is_empty() {
-        if solution.form == OdeForm::Implicit {
-            return Err(Unsupported::OutOfScope("ode_implicit_ivp"));
+    first_outcome(parsed, class, solution)
+}
+
+fn first_outcome(
+    parsed: &OdeProblem,
+    class: ode_first::FirstClass,
+    solution: OdeSolution,
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    let steps = match m4_ode_steps::first_trace(class, parsed, &solution) {
+        Ok(Some(steps)) => steps,
+        Ok(None) | Err(Unsupported::OutOfScope("ode_step_trace")) => {
+            return Ok(single_check(parsed, solution));
         }
-        let Some(particular) = ode_ivp::apply(&solution, &parsed) else {
-            return Ok(None);
-        };
-        solution = particular;
+        Err(error) => return Err(error),
+    };
+    Ok(assemble(steps, parsed, solution))
+}
+
+/// Falls back to one verified terminal step when a trace cannot be built.
+fn single_check(parsed: &OdeProblem, solution: OdeSolution) -> Option<KernelOutcome> {
+    if !parsed.conditions.is_empty() {
+        return None;
     }
     let relation = solution.relation.clone();
-    let obligation = Obligation::OdeCheck {
-        form: solution.form,
-    };
-    let mut args = match parsed.order {
-        1 => super::steps_m4_series::ode_first_shapes(&parsed),
-        _ => super::steps_m4_series::ode_second_shapes(&parsed),
-    };
-    args.extend(super::steps_m4_series::ode_forcing_shapes(&parsed));
-    if args.contains(&relation) {
-        args.retain(|item| *item != relation);
-    }
-    Ok(Some(outcome(
+    let form = solution.form;
+    Some(outcome(
         relation,
-        obligation,
+        Obligation::OdeCheck { form },
         Some(Answer::Ode(solution)),
-        args,
-    )))
+        Vec::new(),
+    ))
+}
+
+fn second_general(parsed: &OdeProblem) -> Result<Option<KernelOutcome>, Unsupported> {
+    if parsed.order != 2 {
+        return Ok(None);
+    }
+    let Some(solution) = ode_second::solve(parsed)? else {
+        return Ok(None);
+    };
+    let steps = match m4_ode_second_steps::second_trace(parsed, &solution)? {
+        Some(steps) => steps,
+        None => return Ok(single_check(parsed, solution)),
+    };
+    Ok(assemble(steps, parsed, solution))
+}
+
+fn general_auto(parsed: &OdeProblem) -> Result<Option<KernelOutcome>, Unsupported> {
+    match parsed.order {
+        1 => {
+            let Some((class, solution)) = ode_first::solve(parsed)? else {
+                return Ok(None);
+            };
+            first_outcome(parsed, class, solution)
+        }
+        2 => second_general(parsed),
+        _ => Ok(None),
+    }
+}
+
+fn assemble(
+    steps: Vec<KernelStep>,
+    parsed: &OdeProblem,
+    solution: OdeSolution,
+) -> Option<KernelOutcome> {
+    let mut steps = steps;
+    if steps.is_empty() {
+        return None;
+    }
+    let guards = steps.iter().filter_map(separator_guard).collect::<Vec<_>>();
+    let answer = parsed
+        .conditions
+        .is_empty()
+        .then_some(Answer::Ode(solution));
+    let mut iter = steps.drain(..);
+    let step = iter.next()?;
+    let extra_steps = iter.map(|step| (step.rule, step)).collect();
+    Some(KernelOutcome {
+        step,
+        answer,
+        guards,
+        extra_steps,
+    })
+}
+
+fn separator_guard(step: &KernelStep) -> Option<Constraint> {
+    match &step.obligation {
+        Obligation::OdeStep {
+            kind: OdeStepKind::Separate { divisor },
+            ..
+        } => m4_ode_support::separator_guard(divisor),
+        _ => None,
+    }
+}
+
+fn apply_ivp(parsed: &OdeProblem) -> Result<Option<KernelOutcome>, Unsupported> {
+    if parsed.conditions.is_empty() {
+        return Ok(None);
+    }
+    let Some(solution) = general_solution(parsed)? else {
+        return Ok(None);
+    };
+    if solution.form == OdeForm::Implicit {
+        return Err(Unsupported::OutOfScope("ode_implicit_ivp"));
+    }
+    let Some(particular) = ode_ivp::apply(&solution, parsed) else {
+        return Ok(None);
+    };
+    let proof = m4_ode_support::ivp_proof(parsed, &particular);
+    let mut result = outcome(
+        particular.relation.clone(),
+        Obligation::OdeCheck {
+            form: OdeForm::Particular,
+        },
+        Some(Answer::Ode(particular)),
+        Vec::new(),
+    );
+    result.step.rule = Some("ode_apply_ivp");
+    result.step.detail = Some(StepDetail::SubProof(Box::new(proof)));
+    Ok(Some(result))
+}
+
+fn general_solution(parsed: &OdeProblem) -> Result<Option<OdeSolution>, Unsupported> {
+    match parsed.order {
+        1 => Ok(ode_first::solve(parsed)?.map(|(_, solution)| solution)),
+        2 => ode_second::solve(parsed),
+        _ => Ok(None),
+    }
 }
 
 /// Splits `expr = k * symbol^n + rest` for a rational `n`.
@@ -147,14 +263,20 @@ pub(super) fn solve_for_symbol(expr: &Expr, symbol: &SymbolId) -> Option<Expr> {
         if power.is_zero() || is_zero(&coefficient) {
             continue;
         }
-        let rest = Expr::add(
-            items
-                .iter()
-                .enumerate()
-                .filter(|(other, _)| *other != index)
-                .map(|(_, value)| value.clone())
-                .collect(),
-        );
+        let rest_terms = items
+            .iter()
+            .enumerate()
+            .filter(|(other, _)| *other != index)
+            .map(|(_, value)| value.clone())
+            .collect::<Vec<_>>();
+        let rest = if rest_terms.is_empty() {
+            Expr::int(0)
+        } else {
+            Expr::add(rest_terms)
+        };
+        if is_zero(&rest) {
+            return Some(Expr::int(0));
+        }
         let rhs = Expr::mul(vec![
             Expr::int(-1),
             Expr::pow(coefficient, Expr::int(-1)),
@@ -218,7 +340,7 @@ pub(super) fn contains_symbol(expr: &Expr, symbol: &SymbolId) -> bool {
 }
 
 pub(super) fn rat(expr: &Expr) -> Option<Rat> {
-    as_rat(expr)
+    as_rat(expr).or_else(|| crate::canon::canon(expr).ok().and_then(|c| as_rat(&c)))
 }
 
 pub(super) fn number(value: &Rat) -> Expr {
