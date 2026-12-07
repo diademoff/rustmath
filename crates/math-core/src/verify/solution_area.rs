@@ -137,5 +137,15 @@ pub(crate) fn is_anchored_method(method: crate::ast::MethodId) -> bool {
                 | MethodId::MatrixRank
                 | MethodId::MatrixEigen
                 | MethodId::VectorOps
+                | MethodId::ComplexArith
+                | MethodId::ComplexPolar
+                | MethodId::ComplexPolyRoots
+                | MethodId::CombinatoricsEval
+                | MethodId::BinomialExpansion
+                | MethodId::SumFinite
+                | MethodId::SeriesConvergence
+                | MethodId::SeriesRadius
+                | MethodId::ConicClassify
+                | MethodId::FunctionAnalyze
         )
 }

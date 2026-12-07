@@ -19,15 +19,15 @@ pub const STAGE2_METHOD_ALLOWLIST: &[MethodId] = &[];
 /// Verified against `math-core`: `canon(&problem)` in `engine/runner.rs` folds 22 M1/M2
 /// arithmetic, polynomial, quadratic, and powers/logs rewrite patterns before `run_rule_phase`,
 /// and `rational_together` in `CombineFractions` cancels GCDs before `rational_cancel_gcd` in
-/// `ReduceFractions` (`engine/kernels.rs`). `comb_factorial_eval` (priority 100) always wins
-/// `comb_evaluate` over `comb_choose_perm_eval` (90). The ODE rules now dispatch by exact
-/// textbook class and are reachable, so they are no longer allowlisted. Any unlisted zero-hit
-/// or newly hit entry fails CI.
+/// `ReduceFractions` (`engine/kernels.rs`). The two combinatorics rules split by expression
+/// shape: `comb_factorial_eval` handles bare factorials and `comb_choose_perm_eval` handles
+/// binomial coefficients and permutations, so both are reachable. The ODE rules dispatch by
+/// exact textbook class and are also reachable. Any unlisted zero-hit or newly hit entry fails
+/// CI.
 pub const RULE_ZERO_HIT_ALLOWLIST: &[&str] = &[
     "abs_nonnegative_arg",
     "add_fractions_common_denom",
     "add_int",
-    "comb_choose_perm_eval",
     "combine_linear_terms",
     "div_exact",
     "div_fractions",

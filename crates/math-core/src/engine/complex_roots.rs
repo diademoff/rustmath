@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::ast::{Answer, Completeness, Expr, Obligation, Root, SymbolId, Unsupported};
+use crate::ast::{Answer, Completeness, Expr, Obligation, RelOp, Root, SymbolId, Unsupported};
 use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 use crate::poly::factor::factor_unipoly;
@@ -123,10 +123,56 @@ pub(crate) fn poly_roots_kernel(
         roots,
         completeness: Completeness::Complete,
     };
-    Ok(Some(outcome(
+    let mut result = outcome(
         current.clone(),
         Obligation::RootIsolation { degree: degree_u8 },
         Some(answer),
         Vec::new(),
+    );
+    result.step.rule = Some("complex_poly_roots");
+    if let Some(first) = discriminant_step(&poly, &residual, current)? {
+        let settled = first.after.clone();
+        let mut last = result.step;
+        last.after = settled;
+        result.step = first;
+        result.extra_steps = vec![(None, last)];
+    }
+    Ok(Some(result))
+}
+
+/// Emits the standard form and negative discriminant of a quadratic.
+fn discriminant_step(
+    poly: &UniPoly,
+    residual: &Expr,
+    current: &Expr,
+) -> Result<Option<super::kernels::KernelStep>, Unsupported> {
+    if poly.degree() != Some(2) {
+        return Ok(None);
+    }
+    let (a, b, c) = (poly.coeff(2), poly.coeff(1), poly.coeff(0));
+    let discriminant = b
+        .checked_mul(&b)
+        .map_err(num_error)?
+        .checked_sub(
+            &crate::num::Rat::from_i64(4)
+                .checked_mul(&a.checked_mul(&c).map_err(num_error)?)
+                .map_err(num_error)?,
+        )
+        .map_err(num_error)?;
+    let standard = crate::canon::canon_expand(residual)?;
+    let standard_eq = Expr::rel(RelOp::Eq, standard, Expr::int(0));
+    let detail = super::m4_complex_steps::calculation(rat_expr(&discriminant));
+    if super::m4_complex_steps::meaningful(&standard_eq, current) {
+        return Ok(Some(super::m4_complex_steps::algebra_step(
+            standard_eq,
+            detail,
+            "complex_poly_roots",
+        )));
+    }
+    Ok(Some(super::m4_series_conic_steps::conclusion(
+        current.clone(),
+        Obligation::EqAddSub,
+        Some(detail),
+        "complex_poly_roots",
     )))
 }

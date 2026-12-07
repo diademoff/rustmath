@@ -192,6 +192,14 @@ pub(super) fn geometric_ratio(body: &Expr, var: &SymbolId) -> Option<Expr> {
                 ))
             }
         }
+        Expr::Pow(base, exponent) if !exponent.free_symbols().contains(var) => {
+            let exp_rat = super::m4_support::rat_value(exponent)?;
+            if !exp_rat.is_integer() {
+                return None;
+            }
+            let inner = geometric_ratio(base, var)?;
+            Some(Expr::pow(inner, exponent.as_ref().clone()))
+        }
         Expr::Mul(items) => {
             let mut product = Expr::int(1);
             for item in items {

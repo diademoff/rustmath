@@ -3,12 +3,14 @@
 #![forbid(unsafe_code)]
 
 use crate::ast::{
-    Answer, Expr, FuncKind, MAX_BINOMIAL_EXP, MAX_FACTORIAL_N, Obligation, Unsupported,
+    Answer, Expr, FuncKind, MAX_BINOMIAL_EXP, MAX_FACTORIAL_N, Obligation, StepDetail, StepKind,
+    Unsupported,
 };
 use crate::canon::canon;
 use crate::num::Int;
 
-use super::kernels::{KernelOutcome, outcome};
+use super::kernels::{KernelOutcome, KernelStep};
+use super::m4_complex_steps::{assemble, calculations, distinct};
 
 const BUDGET: &str = "combinatorics_budget";
 const MAX_DEPTH: usize = 64;
@@ -23,6 +25,12 @@ pub(crate) fn contains_comb(expr: &Expr) -> bool {
         expr,
         Expr::Func(FuncKind::Factorial | FuncKind::Choose | FuncKind::Perm, _)
     ) || expr.any_child(contains_comb)
+}
+
+/// Returns true when any subterm is a binomial coefficient or permutation.
+fn has_choose_perm(expr: &Expr) -> bool {
+    matches!(expr, Expr::Func(FuncKind::Choose | FuncKind::Perm, _))
+        || expr.any_child(has_choose_perm)
 }
 
 fn as_u32(expr: &Expr) -> Result<u32, Unsupported> {
@@ -100,21 +108,161 @@ fn eval_int(expr: &Expr, depth: usize) -> Result<Int, Unsupported> {
     }
 }
 
-/// Evaluates a closed factorial, choose or perm expression.
-pub(crate) fn eval_kernel(
+fn step(after: Expr, detail: Option<StepDetail>, rule: &'static str) -> KernelStep {
+    KernelStep {
+        after,
+        obligation: Obligation::CombinatoricsCheck,
+        args: Vec::new(),
+        kind: StepKind::Conclusion,
+        rule: Some(rule),
+        detail,
+        substeps: Vec::new(),
+    }
+}
+
+fn product(values: &[Int]) -> Option<Expr> {
+    let mut factors = Vec::new();
+    for value in values {
+        if value.is_one() {
+            continue;
+        }
+        factors.push(Expr::Int(value.clone()));
+    }
+    Some(match factors.len() {
+        0 => Expr::int(1),
+        1 => factors.remove(0),
+        _ => Expr::mul(factors),
+    })
+}
+
+/// Expanded product `2 * 3 * ... * n` for a bare factorial.
+fn factorial_product(problem: &Expr) -> Result<Option<Expr>, Unsupported> {
+    let Expr::Func(FuncKind::Factorial, args) = problem else {
+        return Ok(None);
+    };
+    let Some(n) = args.first().map(as_u32).transpose()? else {
+        return Ok(None);
+    };
+    if n < 2 {
+        return Ok(None);
+    }
+    let mut values = Vec::new();
+    for factor in 2..=n {
+        values.push(Int::from_u64(u64::from(factor)));
+    }
+    Ok(product(&values))
+}
+
+/// Cancels the denominator of a factorial ratio, keeping only integer factors.
+fn cancelled(mut factors: Vec<Int>, denominator: Vec<Int>) -> Option<Vec<Int>> {
+    for mut divisor in denominator {
+        for factor in &mut factors {
+            if divisor.is_one() {
+                break;
+            }
+            let shared = factor.gcd(&divisor);
+            if !shared.is_one() {
+                *factor = factor.checked_div_exact(&shared).ok()??;
+                divisor = divisor.checked_div_exact(&shared).ok()??;
+            }
+        }
+        if !divisor.is_one() {
+            return None;
+        }
+    }
+    Some(factors)
+}
+
+fn descending(n: u32, count: u32) -> Vec<Int> {
+    (0..count)
+        .map(|index| Int::from_u64(u64::from(n - index)))
+        .collect()
+}
+
+fn factorial_ratio(n: u32, denominator: &[u32]) -> Expr {
+    let mut factors = vec![Expr::func(
+        FuncKind::Factorial,
+        vec![Expr::int(i64::from(n))],
+    )];
+    for value in denominator {
+        factors.push(Expr::pow(
+            Expr::func(FuncKind::Factorial, vec![Expr::int(i64::from(*value))]),
+            Expr::int(-1),
+        ));
+    }
+    Expr::mul(factors)
+}
+
+/// Emits the expansion of a bare factorial.
+pub(crate) fn factorial_kernel(
     problem: &Expr,
     current: &Expr,
 ) -> Result<Option<KernelOutcome>, Unsupported> {
-    if !contains_comb(problem) {
+    if !contains_comb(problem) || has_choose_perm(problem) {
         return Ok(None);
     }
     let after = Expr::Int(eval_int(current, 0)?);
-    Ok(Some(outcome(
-        after.clone(),
-        Obligation::CombinatoricsCheck,
-        Some(Answer::Expr(after)),
-        Vec::new(),
-    )))
+    let mut steps = Vec::new();
+    if let Some(expanded) = factorial_product(problem)?
+        && distinct(&expanded, &after)
+    {
+        let detail = Some(calculations(vec![expanded.clone()]));
+        steps.push(step(expanded, detail, "comb_factorial_eval"));
+    }
+    steps.push(step(after.clone(), None, "comb_factorial_eval"));
+    Ok(assemble(steps, Some(Answer::Expr(after))))
+}
+
+/// Emits the factorial ratio and the integer value of choose/perm.
+pub(crate) fn choose_perm_kernel(
+    problem: &Expr,
+    current: &Expr,
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    if !has_choose_perm(problem) {
+        return Ok(None);
+    }
+    let after = Expr::Int(eval_int(current, 0)?);
+    let mut steps = Vec::new();
+    if let Some(expansion) = ratio_expansion(problem)?
+        && distinct(&expansion.0, &after)
+    {
+        let detail = Some(calculations(vec![expansion.1]));
+        steps.push(step(expansion.0, detail, "comb_choose_perm_eval"));
+    }
+    steps.push(step(after.clone(), None, "comb_choose_perm_eval"));
+    Ok(assemble(steps, Some(Answer::Expr(after))))
+}
+
+/// Returns the cancelled integer product and its factorial-ratio shape.
+fn ratio_expansion(problem: &Expr) -> Result<Option<(Expr, Expr)>, Unsupported> {
+    match problem {
+        Expr::Func(FuncKind::Choose, args) if args.len() == 2 => {
+            let (n, k) = (as_u32(&args[0])?, as_u32(&args[1])?);
+            check_bound(n)?;
+            if k == 0 || k > n {
+                return Ok(None);
+            }
+            let k = k.min(n - k);
+            let numerator = descending(n, k).into_iter().rev().collect::<Vec<_>>();
+            let denominator = (1..=k)
+                .rev()
+                .map(|value| Int::from_u64(u64::from(value)))
+                .collect::<Vec<_>>();
+            let reduced = cancelled(numerator, denominator).ok_or_else(budget)?;
+            let ratio = factorial_ratio(n, &[k, n - k]);
+            Ok(product(&reduced).map(|expr| (expr, ratio)))
+        }
+        Expr::Func(FuncKind::Perm, args) if args.len() == 2 => {
+            let (n, k) = (as_u32(&args[0])?, as_u32(&args[1])?);
+            check_bound(n)?;
+            if k == 0 || k > n {
+                return Ok(None);
+            }
+            let ratio = factorial_ratio(n, &[n - k]);
+            Ok(product(&descending(n, k)).map(|expr| (expr, ratio)))
+        }
+        _ => Ok(None),
+    }
 }
 
 /// Returns the exponent when `expr` is an exact non-negative integer.
@@ -142,7 +290,7 @@ fn power_factor(base: &Expr, exponent: u32) -> Option<Expr> {
 /// Expands `(a + b)^n` with exact binomial coefficients.
 pub(crate) fn expand_kernel(
     problem: &Expr,
-    current: &Expr,
+    _current: &Expr,
 ) -> Result<Option<KernelOutcome>, Unsupported> {
     let Expr::Pow(base, exponent) = problem else {
         return Ok(None);
@@ -171,14 +319,28 @@ pub(crate) fn expand_kernel(
         }
         parts.push(Expr::mul(factors));
     }
-    let after = canon(&Expr::add(parts))?;
-    if after == *current && eval_int(current, 0).is_err() {
-        return Ok(None);
+    let expansion = Expr::add(parts);
+    let after = canon(&expansion)?;
+    let mut steps = Vec::new();
+    if distinct(&expansion, &after) {
+        let detail = Some(calculations(vec![expansion.clone()]));
+        steps.push(step(expansion.clone(), detail, "comb_binomial_expand"));
+        steps.push(geometry_step(after.clone()));
+    } else {
+        steps.push(step(after.clone(), None, "comb_binomial_expand"));
     }
-    Ok(Some(outcome(
-        after.clone(),
-        Obligation::CombinatoricsCheck,
-        Some(Answer::Expr(after)),
-        Vec::new(),
-    )))
+    Ok(assemble(steps, Some(Answer::Expr(after))))
+}
+
+/// Simplification step from the raw binomial sum to the collected polynomial.
+fn geometry_step(after: Expr) -> KernelStep {
+    KernelStep {
+        after,
+        obligation: Obligation::ExprIdentity,
+        args: Vec::new(),
+        kind: StepKind::Transform,
+        rule: Some("comb_binomial_expand"),
+        detail: None,
+        substeps: Vec::new(),
+    }
 }

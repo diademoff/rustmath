@@ -4,12 +4,12 @@
 
 use std::cmp::Ordering;
 
-use crate::ast::{Answer, Expr, FuncKind, MathConst, Obligation, Unsupported};
+use crate::ast::{Answer, Expr, FuncKind, MathConst, Unsupported};
 use crate::canon::canon;
 use crate::canon::surd::QuadSurd;
 use crate::num::{Int, Rat};
 
-use super::kernels::{KernelOutcome, outcome};
+use super::kernels::KernelOutcome;
 
 /// Recursion cap mirroring the independent verifier.
 const MAX_DEPTH: usize = 64;
@@ -258,10 +258,9 @@ pub(crate) fn arith_kernel(
     }
     let value = eval(current, 0)?;
     let rect = rect_expr(&value)?;
-    Ok(Some(outcome(
-        rect.clone(),
-        Obligation::ComplexIdentity { check_polar: false },
+    let steps = super::m4_complex_steps::arith_steps(problem, &rect);
+    Ok(super::m4_complex_steps::assemble(
+        steps,
         Some(Answer::Expr(rect)),
-        Vec::new(),
-    )))
+    ))
 }

@@ -4,12 +4,12 @@
 
 use std::cmp::Ordering;
 
-use crate::ast::{Answer, ComplexForm, Expr, FuncKind, MathConst, Obligation, Unsupported};
+use crate::ast::{Answer, ComplexForm, Expr, FuncKind, MathConst, Unsupported};
 use crate::canon::surd::QuadSurd;
 use crate::num::{Int, Rat};
 
 use super::complex::{contains_complex, eval, norm_surd, rect_expr};
-use super::kernels::{KernelOutcome, outcome};
+use super::kernels::KernelOutcome;
 use super::poly_extract::num_error;
 
 fn one() -> QuadSurd {
@@ -149,17 +149,28 @@ pub(crate) fn polar_kernel(
         rectangular: rect.clone(),
         modulus: modulus.clone(),
         argument: argument.clone(),
-        polar,
+        polar: polar.clone(),
         exponential,
     };
+    let mut steps = Vec::new();
+    if super::m4_complex_steps::distinct(&polar, &rect) {
+        let mut step =
+            super::m4_complex_steps::complex_step(polar.clone(), false, "complex_polar_form");
+        step.detail = Some(super::m4_complex_steps::calculations(vec![
+            modulus.clone(),
+            argument.clone(),
+        ]));
+        steps.push(step);
+    }
+    let mut last = super::m4_complex_steps::complex_step(rect, true, "complex_polar_form");
     let mut args = Vec::new();
     for shape in super::steps_m4_alg::polar_shapes(&form) {
-        super::steps_m4::push_unique(&mut args, shape, &rect);
+        super::steps_m4::push_unique(&mut args, shape, &last.after);
     }
-    Ok(Some(outcome(
-        rect,
-        Obligation::ComplexIdentity { check_polar: true },
+    last.args = args;
+    steps.push(last);
+    Ok(super::m4_complex_steps::assemble(
+        steps,
         Some(Answer::Complex(form)),
-        args,
-    )))
+    ))
 }

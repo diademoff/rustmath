@@ -61,15 +61,28 @@ pub(crate) fn geometric_parts(body: &Expr, var: &SymbolId) -> Option<GeoParts> {
             let Expr::Pow(base, exponent) = factor else {
                 return None;
             };
+            let (base, exponent) = match base.as_ref() {
+                Expr::Pow(inner_base, inner_exp) if !exponent.free_symbols().contains(var) => {
+                    let outer = rat_value(exponent)?;
+                    if !outer.is_integer() {
+                        return None;
+                    }
+                    (
+                        inner_base.as_ref(),
+                        Expr::mul(vec![inner_exp.as_ref().clone(), exponent.as_ref().clone()]),
+                    )
+                }
+                _ => (base.as_ref(), exponent.as_ref().clone()),
+            };
             if base.free_symbols().contains(var) {
                 return None;
             }
-            let slope = linear_slope(exponent, var)?;
-            let shift = rat_value(&canon(&substitute(exponent, var, &Expr::int(0))).ok()?)?;
+            let slope = linear_slope(&exponent, var)?;
+            let shift = rat_value(&canon(&substitute(&exponent, var, &Expr::int(0))).ok()?)?;
             if slope.is_zero() || !slope.is_integer() || !shift.is_integer() {
                 return None;
             }
-            let base = base.as_ref().clone();
+            let base = base.clone();
             ratio = Expr::mul(vec![ratio, Expr::pow(base, rat_expr(&slope))]);
         }
     }

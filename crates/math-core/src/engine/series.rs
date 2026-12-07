@@ -10,8 +10,10 @@ use crate::num::Rat;
 use crate::poly::unipoly::UniPoly;
 
 use super::classifier::{Classification, ProblemKind};
-use super::kernels::{KernelOutcome, outcome};
+use super::kernels::KernelOutcome;
 use super::limits_helpers::{rat_expr, substitute};
+use super::m4_complex_steps::assemble;
+use super::m4_series_conic_steps::{conclusion, sum_step};
 use super::series_conv::{self, geometric_parts, int_value, rat_value};
 
 pub(crate) use super::series_geo::telescope_head;
@@ -118,13 +120,22 @@ pub(crate) fn phases(method: MethodId) -> Option<&'static [PhaseId]> {
     })
 }
 
-fn closed(after: Expr, kind: SeriesCheckKind) -> Result<Option<KernelOutcome>, Unsupported> {
-    Ok(Some(outcome(
+fn closed(
+    after: Expr,
+    kind: SeriesCheckKind,
+    formula: Option<Expr>,
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    let mut steps = Vec::new();
+    if let Some(formula) = formula {
+        steps.push(sum_step(formula, "sum_finite_eval"));
+    }
+    steps.push(conclusion(
         after.clone(),
         Obligation::SeriesCheck { kind },
-        Some(Answer::Expr(after)),
-        Vec::new(),
-    )))
+        None,
+        "sum_finite_eval",
+    ));
+    Ok(assemble(steps, Some(Answer::Expr(after))))
 }
 pub(crate) fn finite_kernel(
     problem: &Expr,
@@ -173,21 +184,22 @@ fn concrete_finite(
         .checked_sub(lower)
         .ok_or_else(|| out_of_scope("sum_direct_budget"))?;
     if span <= MAX_FINITE_SUM_DIRECT {
-        return closed(
-            direct_sum(body, var, lower, upper)?,
-            SeriesCheckKind::FiniteDirect,
-        );
+        let value = direct_sum(body, var, lower, upper)?;
+        let formula = super::m4_series_conic_steps::poly_formula(body, var, lower, upper)
+            .or_else(|| super::m4_series_conic_steps::expanded_terms(body, var, lower, upper));
+        return closed(value, SeriesCheckKind::FiniteDirect, formula);
     }
     let parts = geometric_parts(body, var).ok_or_else(|| out_of_scope("sum_direct_budget"))?;
     if matches!(rat_value(&parts.ratio), Some(one) if one.is_one()) {
         return Err(out_of_scope("sum_direct_budget"));
     }
-    let after = canon(
-        &geo_finite(&parts, body, var, lower, upper)
-            .ok_or_else(|| out_of_scope("sum_direct_budget"))?,
-    )?;
-    closed(after, SeriesCheckKind::GeometricSum)
+    let formula = geo_finite(&parts, body, var, lower, upper)
+        .ok_or_else(|| out_of_scope("sum_direct_budget"))?;
+    let after = canon(&formula)?;
+    let step = (span <= MAX_FINITE_SUM_DIRECT).then_some(formula);
+    closed(after, SeriesCheckKind::GeometricSum, step)
 }
+
 fn symbolic_finite(
     body: &Expr,
     var: &SymbolId,
@@ -195,10 +207,10 @@ fn symbolic_finite(
     upper: &SymbolId,
 ) -> Result<Option<KernelOutcome>, Unsupported> {
     if let Some(after) = poly_closed(body, var, upper, lower) {
-        return closed(after, SeriesCheckKind::Telescoping);
+        return closed(after.clone(), SeriesCheckKind::Telescoping, Some(after));
     }
     if let Some(after) = tele_closed(body, var, upper, lower) {
-        return closed(after, SeriesCheckKind::Telescoping);
+        return closed(after.clone(), SeriesCheckKind::Telescoping, Some(after));
     }
     Err(out_of_scope("sum_no_closed_form"))
 }
@@ -233,7 +245,12 @@ fn prefix_sum(power: usize, point: Expr) -> Option<Expr> {
         _ => None,
     }
 }
-fn poly_closed(body: &Expr, var: &SymbolId, upper: &SymbolId, lower: i64) -> Option<Expr> {
+pub(crate) fn poly_closed(
+    body: &Expr,
+    var: &SymbolId,
+    upper: &SymbolId,
+    lower: i64,
+) -> Option<Expr> {
     let poly = UniPoly::from_expr(body, var).ok()??;
     if poly.degree().unwrap_or(0) > 3 {
         return None;

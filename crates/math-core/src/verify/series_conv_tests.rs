@@ -49,7 +49,10 @@ pub(super) fn pseries_power(body: &Expr, var: &SymbolId) -> Option<Expr> {
 }
 
 fn is_one_power(item: &Expr) -> bool {
-    matches!(item, Expr::Pow(base, _) if matches!(base.as_ref(), Expr::Int(value) if value.is_one()))
+    matches!(
+        item,
+        Expr::Pow(base, _) if base.free_symbols().is_empty() && same(base, &Expr::int(1))
+    )
 }
 
 pub(super) fn leibniz_verdict(
@@ -182,7 +185,8 @@ fn alternating_base(body: &Expr, var: &SymbolId) -> Option<Expr> {
 fn is_alternating(item: &Expr, var: &SymbolId) -> bool {
     match item {
         Expr::Pow(base, exponent) => {
-            matches!(base.as_ref(), Expr::Int(value) if *value == crate::num::Int::from_i64(-1))
+            base.free_symbols().is_empty()
+                && same(base, &Expr::int(-1))
                 && matches!(
                     exponent.as_ref(),
                     Expr::Symbol(name) if name == var
@@ -220,15 +224,24 @@ pub(super) fn radius_and_interval(
     let series = series.ok_or(VerifyFailure::SeriesMismatch)?;
     let radius = series.radius.clone().ok_or(VerifyFailure::SeriesMismatch)?;
     let coefficient = coefficient_of(&parts.body, &parts.var);
-    let quotient = ratio(&coefficient, &parts.var);
-    let expected = match rational_limit(&quotient, &parts.var) {
-        Some(limit) if is_zero(&limit) => Expr::infinity(),
-        Some(limit) => Expr::pow(limit, Expr::int(-1)),
-        None => match degree_class(&quotient, &parts.var) {
-            Some(Ordering::Greater) => Expr::int(0),
-            Some(Ordering::Less) => Expr::infinity(),
-            _ => return Err(VerifyFailure::SeriesMismatch),
-        },
+    let expected = if let Some(r) = constant_ratio(&coefficient, &parts.var, &Expr::int(0)) {
+        match sign_of(&r) {
+            Some(Ordering::Equal) => Expr::infinity(),
+            Some(Ordering::Greater) => Expr::pow(r, Expr::int(-1)),
+            Some(Ordering::Less) => Expr::pow(Expr::mul(vec![Expr::int(-1), r]), Expr::int(-1)),
+            None => return Err(VerifyFailure::SeriesMismatch),
+        }
+    } else {
+        let quotient = ratio(&coefficient, &parts.var);
+        match rational_limit(&quotient, &parts.var) {
+            Some(limit) if is_zero(&limit) => Expr::infinity(),
+            Some(limit) => Expr::pow(limit, Expr::int(-1)),
+            None => match degree_class(&quotient, &parts.var) {
+                Some(Ordering::Greater) => Expr::int(0),
+                Some(Ordering::Less) => Expr::infinity(),
+                _ => return Err(VerifyFailure::SeriesMismatch),
+            },
+        }
     };
     if !same(&expected, &radius) {
         return Err(VerifyFailure::SeriesMismatch);

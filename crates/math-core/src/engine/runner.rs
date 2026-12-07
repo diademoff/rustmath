@@ -62,6 +62,10 @@ pub(crate) fn is_textbook_method(method: MethodId) -> bool {
 pub(crate) fn is_m4_textbook(method: MethodId) -> bool {
     matches!(method, MethodId::OdeFirstOrder | MethodId::OdeSecondOrder)
         || super::classify_m4::is_matrix_method(method)
+        || super::m4_dispatch_complex_comb::phases(method).is_some()
+        || super::series::phases(method).is_some()
+        || super::conics::phases(method).is_some()
+        || super::functions::phases(method).is_some()
 }
 
 /// M3 calculus methods follow textbook rewrites, so they must not restate

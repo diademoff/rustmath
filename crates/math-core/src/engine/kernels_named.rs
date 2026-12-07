@@ -1,6 +1,6 @@
 //! Named YAML kernel dispatch for M1-M4 methods.
 
-use super::combinatorics::{eval_kernel, expand_kernel};
+use super::combinatorics::expand_kernel;
 use super::kernels::{KernelOutcome, combine_fractions, expression_step, factor_polynomial};
 use super::{
     area, definite, deriv, eq_kernels, ineq_extra, ineq_param, ineq_trans, inequality,
@@ -101,7 +101,8 @@ fn apply_m4_named(
         "complex_arith_eval" => super::complex::arith_kernel(problem, current),
         "complex_polar_form" => super::complex_polar::polar_kernel(problem, current),
         "complex_poly_roots" => super::complex_roots::poly_roots_kernel(problem, current, target),
-        "comb_factorial_eval" | "comb_choose_perm_eval" => eval_kernel(problem, current),
+        "comb_factorial_eval" => super::combinatorics::factorial_kernel(problem, current),
+        "comb_choose_perm_eval" => super::combinatorics::choose_perm_kernel(problem, current),
         "comb_binomial_expand" => expand_kernel(problem, current),
         "sum_finite_eval" => super::series::finite_kernel(problem, current),
         "series_convergence_test" => super::series_conv::kernel(problem, current),

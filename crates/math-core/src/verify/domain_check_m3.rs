@@ -155,9 +155,18 @@ fn sinh(argument: &Expr) -> Expr {
 pub(super) fn collect_m4(expr: &Expr, base_set: BaseSet, out: &mut BTreeSet<Constraint>) {
     match expr {
         Expr::Sum {
-            body, lower, upper, ..
+            body,
+            var,
+            lower,
+            upper,
         } => {
-            super::domain_check::collect_required(body, base_set, out);
+            let mut inner = BTreeSet::new();
+            super::domain_check::collect_required(body, base_set, &mut inner);
+            for constraint in inner {
+                if !constraint_expr(&constraint).free_symbols().contains(var) {
+                    out.insert(constraint);
+                }
+            }
             super::domain_check::collect_required(lower, base_set, out);
             super::domain_check::collect_required(upper, base_set, out);
         }
@@ -176,16 +185,20 @@ pub(super) fn collect_m4(expr: &Expr, base_set: BaseSet, out: &mut BTreeSet<Cons
     }
 }
 
-/// Checks whether polynomial scaling of `active` implies `needed`.
-pub(super) fn sym_covers(active: &crate::ast::Domain, needed: &Constraint) -> bool {
-    use super::sym_surd::{Sign, sign_of};
-    let expr = match needed {
+fn constraint_expr(constraint: &Constraint) -> &Expr {
+    match constraint {
         Constraint::NonZero(e)
         | Constraint::NonNegative(e)
         | Constraint::Positive(e)
         | Constraint::Negative(e)
         | Constraint::Zero(e) => e,
-    };
+    }
+}
+
+/// Checks whether polynomial scaling of `active` implies `needed`.
+pub(super) fn sym_covers(active: &crate::ast::Domain, needed: &Constraint) -> bool {
+    use super::sym_surd::{Sign, sign_of};
+    let expr = constraint_expr(needed);
     let Some(poly) = crate::poly::multivar::MultiPoly::from_expr(expr)
         .ok()
         .flatten()

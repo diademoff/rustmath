@@ -6,16 +6,17 @@
 use core::cmp::Ordering;
 
 use crate::ast::{
-    Answer, Bound, ConvergenceVerdict, Expr, Interval, Obligation, SeriesCheckKind,
-    SeriesConvergence, SeriesTestKind, SymbolId, Unsupported,
+    Bound, ConvergenceVerdict, Expr, Interval, SeriesCheckKind, SeriesConvergence, SeriesTestKind,
+    SymbolId, Unsupported,
 };
 use crate::canon::canon;
 use crate::num::Rat;
 use crate::poly::rational::extract_rational;
 use crate::poly::unipoly::UniPoly;
 
-use super::kernels::{KernelOutcome, outcome};
+use super::kernels::KernelOutcome;
 use super::limits_helpers::{rat_expr, substitute};
+use super::m4_series_conic_steps::{radius_detail, two_step_series};
 use super::series_conv::{
     ConvResult, InfLimit, absolute, diverges, geometric_parts, int_value, limit_at_inf, npow,
     pseries_power,
@@ -67,38 +68,6 @@ pub(crate) fn telescope_parts(body: &Expr, var: &SymbolId) -> Option<TeleParts> 
 }
 
 /// Alternating factor split, mirroring the independent certificate.
-pub(crate) fn alternating_base(body: &Expr, var: &SymbolId) -> Option<Expr> {
-    let Expr::Mul(items) = body else {
-        return None;
-    };
-    let mut kept = Vec::new();
-    let mut found = false;
-    for item in items {
-        let alt = match item {
-            Expr::Pow(base, exponent) => {
-                super::series_conv::rat_value(base).is_some_and(|value| value == Rat::from_i64(-1))
-                    && matches!(exponent.as_ref(), Expr::Symbol(name) if name == var)
-            }
-            _ => false,
-        };
-        if alt {
-            found = true;
-        } else {
-            kept.push(item.clone());
-        }
-    }
-    if !found {
-        return None;
-    }
-    if kept.len() == 1 {
-        return kept.pop();
-    }
-    Some(if kept.is_empty() {
-        Expr::int(1)
-    } else {
-        Expr::mul(kept)
-    })
-}
 /// True when `base` provably decreases for `var >= start`.
 pub(crate) fn decreasing(base: &Expr, var: &SymbolId, start: i64) -> bool {
     let shifted = Expr::add(vec![Expr::Symbol(var.clone()), Expr::int(1)]);
@@ -189,7 +158,7 @@ pub(crate) fn endpoint_converges(term: &Expr, var: &SymbolId, lower: i64) -> Opt
     if let Some(power) = pseries_power(term, var) {
         return Some(power.checked_sub(&Rat::one()).ok()?.is_positive());
     }
-    if let Some(base) = alternating_base(term, var) {
+    if let Some(base) = super::m4_series_conic_steps::alternating_base(term, var) {
         match limit_at_inf(&base, var)? {
             InfLimit::Zero => return Some(decreasing(&base, var, lower)),
             _ => return Some(false),
@@ -244,14 +213,15 @@ pub(crate) fn kernel(problem: &Expr, current: &Expr) -> Result<Option<KernelOutc
         sum: None,
     };
     let args = super::steps_m4_series::series_shapes(body, var, None);
-    Ok(Some(outcome(
-        node.clone(),
-        Obligation::SeriesCheck {
-            kind: SeriesCheckKind::PowerRadiusAndInterval,
-        },
-        Some(Answer::Series(answer)),
+    let detail = radius_detail(&coeff, var);
+    Ok(two_step_series(
+        node,
+        SeriesCheckKind::PowerRadiusAndInterval,
+        detail,
         args,
-    )))
+        "series_power_radius",
+        answer,
+    ))
 }
 fn split_power(body: &Expr, var: &SymbolId, center_var: &SymbolId) -> Option<(Expr, Expr)> {
     match body {
@@ -305,6 +275,12 @@ fn radius_of(coeff: &Expr, var: &SymbolId) -> Option<Expr> {
     if !coeff.free_symbols().contains(var) {
         return Some(Expr::int(1));
     }
+    if let Some(parts) = geometric_parts(coeff, var)
+        && let Some(r) = super::series_conv::rat_value(&parts.ratio)
+        && !r.is_zero()
+    {
+        return Some(rat_expr(&r.abs().checked_recip().ok()?));
+    }
     let shifted = Expr::add(vec![Expr::Symbol(var.clone()), Expr::int(1)]);
     let quotient = canon(&Expr::mul(vec![
         substitute(coeff, var, &shifted),
@@ -333,8 +309,10 @@ fn interval_of(
     ]))
     .ok()?;
     let high = canon(&Expr::add(vec![center.clone(), radius.clone()])).ok()?;
-    let left = endpoint_converges(&substitute(body, center_var, &low), var, lower)?;
-    let right = endpoint_converges(&substitute(body, center_var, &high), var, lower)?;
+    let low_term = canon(&substitute(body, center_var, &low)).ok()?;
+    let high_term = canon(&substitute(body, center_var, &high)).ok()?;
+    let left = endpoint_converges(&low_term, var, lower)?;
+    let right = endpoint_converges(&high_term, var, lower)?;
     let lo = if left {
         Bound::closed(low)
     } else {

@@ -9,16 +9,20 @@
 use core::cmp::Ordering;
 
 use crate::ast::{
-    Answer, ConvergenceVerdict, Expr, Obligation, SeriesCheckKind, SeriesConvergence,
-    SeriesTestKind, SymbolId, Unsupported,
+    ConvergenceVerdict, Expr, SeriesCheckKind, SeriesConvergence, SeriesTestKind, SymbolId,
+    Unsupported,
 };
 use crate::canon::canon;
 use crate::num::Rat;
 use crate::poly::rational::extract_rational;
 
-use super::kernels::{KernelOutcome, outcome};
+use super::kernels::KernelOutcome;
 use super::limits_helpers::{rat_expr, substitute};
-use super::series_power::{alternating_base, comparison_term, decreasing};
+use super::m4_complex_steps::calculations;
+use super::m4_series_conic_steps::{
+    alternating_base, limit_proof, shifted_ratio, test_quotient, two_step_series,
+};
+use super::series_power::{comparison_term, decreasing};
 
 pub(crate) use super::series_geo::{GeoParts, geometric_parts};
 
@@ -302,12 +306,15 @@ pub(crate) fn kernel(problem: &Expr, current: &Expr) -> Result<Option<KernelOutc
         interval: None,
         sum: found.sum,
     };
-    Ok(Some(outcome(
-        node.clone(),
-        Obligation::SeriesCheck {
-            kind: SeriesCheckKind::ConvergenceTest,
-        },
-        Some(Answer::Series(answer)),
+    let quotient = test_quotient(body, var, &answer, found.comparison.as_ref())
+        .unwrap_or_else(|| shifted_ratio(body, var));
+    let detail = limit_proof(quotient.clone(), var).or_else(|| Some(calculations(vec![quotient])));
+    Ok(two_step_series(
+        node,
+        SeriesCheckKind::ConvergenceTest,
+        detail,
         args,
-    )))
+        "series_convergence_test",
+        answer,
+    ))
 }

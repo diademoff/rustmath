@@ -612,6 +612,14 @@ def _compare_function_analysis(case: dict[str, Any], core: Any) -> tuple[bool, s
     answer = case["answer"]
     function = core._to_sympy(case["problem"])
     var = core._symbol(answer["var"])
+    if isinstance(function, sp.Eq):
+        lhs, rhs = function.lhs, function.rhs
+        if isinstance(lhs, sp.Symbol) and lhs != var:
+            function = rhs
+        elif isinstance(rhs, sp.Symbol) and rhs != var:
+            function = lhs
+        else:
+            return False, "function relation is not y = f(x)"
     expected_domain = core._wire_domain(case["problem"], var)
     rust_domain = _domain_from_answer(core, answer, var)
     if not core._set_equal(rust_domain, expected_domain):

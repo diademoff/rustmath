@@ -8,7 +8,9 @@ use super::functions_extrema::{
 };
 use super::graph_sample;
 use super::ineq_roots::roots_of;
-use super::kernels::{KernelOutcome, outcome};
+use super::kernels::KernelOutcome;
+use super::m4_complex_steps::assemble;
+use super::m4_series_conic_steps::{conclusion, derivative_detail};
 use crate::ast::{
     AnalysisMode, Answer, Domain, Expr, FuncKind, FunctionAnalysis, MethodId, Obligation, Opts,
     Parity, PhaseId, RelOp, SymbolId, Unsupported,
@@ -70,11 +72,16 @@ fn parse_function(
         other => other.clone(),
     };
     let symbols = function.free_symbols();
-    let var = target.cloned().or_else(|| {
-        (symbols.len() == 1)
-            .then(|| symbols.into_iter().next())
-            .flatten()
-    });
+    if symbols.len() != 1 {
+        return Ok(None);
+    }
+    let unique = symbols.into_iter().next();
+    // A `y = f(x)` equation may be requested with `y` as the target, but the
+    // free variable of the stripped right-hand side is `x`.
+    let var = target
+        .cloned()
+        .filter(|name| function.free_symbols().contains(name))
+        .or(unique);
     let Some(var) = var else {
         return Ok(None);
     };
@@ -292,12 +299,14 @@ fn solve_kernel(problem: &Expr) -> Result<Option<KernelOutcome>, Unsupported> {
         return Ok(None);
     };
     let result = analysis(&function, &var)?;
-    Ok(Some(outcome(
+    let detail = derivative_detail(&function, &var);
+    let step = conclusion(
         problem.clone(),
         Obligation::FunctionAnalysisCheck,
-        Some(Answer::FunctionAnalysis(result)),
-        Vec::new(),
-    )))
+        detail,
+        "func_analyze_properties",
+    );
+    Ok(assemble(vec![step], Some(Answer::FunctionAnalysis(result))))
 }
 
 /// Ordered phases for function analysis.
