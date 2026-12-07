@@ -57,6 +57,9 @@ data class UiStrings(
     val showCalculations: String,
     val hideCalculations: String,
     val domainRestrictionsLabel: String,
+    val rootCheckValid: String,
+    val rootCheckExtraneous: String,
+    val rootCheckOutsideDomain: String,
     val nodeKindLabel: (String?) -> String,
     val tabMain: String,
     val tabFunctions: String,
@@ -135,6 +138,9 @@ fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
         showCalculations = "Показать вычисления",
         hideCalculations = "Скрыть вычисления",
         domainRestrictionsLabel = "Область определения",
+        rootCheckValid = "Подходит",
+        rootCheckExtraneous = "Посторонний корень",
+        rootCheckOutsideDomain = "Вне ОДЗ",
         nodeKindLabel = { kind ->
             when (kind) {
                 "EQUALS" -> "Уравнение"
@@ -220,6 +226,9 @@ fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
         showCalculations = "Show calculations",
         hideCalculations = "Hide calculations",
         domainRestrictionsLabel = "Domain restrictions",
+        rootCheckValid = "Valid",
+        rootCheckExtraneous = "Extraneous",
+        rootCheckOutsideDomain = "Outside domain",
         nodeKindLabel = { kind ->
             when (kind) {
                 "EQUALS" -> "Equation"

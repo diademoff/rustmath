@@ -125,7 +125,9 @@ fun StepsScreen(
                 )
             }
             if (method.structuredSections.isNotEmpty()) item { SectionList(method.structuredSections) }
-            if (method.branches.isNotEmpty()) item { BranchList(method.branches, strings) }
+            if (method.branches.isNotEmpty()) item {
+                ConditionalBranchesView(method.branches, strings, expandAllSubstepsByDefault, onOpenWhy = { whyStep = it })
+            }
 
             val visible = if (focusMode && method.steps.isNotEmpty()) {
                 listOf(method.steps[focused.coerceIn(0, method.steps.lastIndex)])
@@ -277,30 +279,6 @@ private fun SectionList(sections: List<PropertySectionDto>) {
                             Text("${row.label}:", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             TextSpansView(row.valueSpans, MaterialTheme.typography.bodyMedium, 16.sp, MaterialTheme.colorScheme.onSurface, Modifier.weight(1f))
                         }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun BranchList(branches: List<ConditionalBranchDto>, strings: UiStrings) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        branches.forEach { branch ->
-            Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(14.dp)) {
-                    if (branch.conditionSpans.isNotEmpty()) {
-                        TextSpansView(branch.conditionSpans, MaterialTheme.typography.labelLarge, 16.sp, MaterialTheme.colorScheme.primary)
-                    }
-                    if (branch.answerSpans.isNotEmpty()) {
-                        TextSpansView(branch.answerSpans, MaterialTheme.typography.bodyLarge, 18.sp, MaterialTheme.colorScheme.onSurface)
-                    }
-                    if (branch.domain.isNotBlank()) {
-                        Text("${strings.domainLabel}: ${branch.domain}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    if (branch.confidenceLabel.isNotBlank()) {
-                        Text(branch.confidenceLabel, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }

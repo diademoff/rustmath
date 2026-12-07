@@ -38,8 +38,6 @@ import org.rustmath.model.BranchConnectorDto
 import org.rustmath.model.CalcLineDto
 import org.rustmath.model.CaseItemDto
 import org.rustmath.model.DomainGuardItemDto
-import org.rustmath.model.RootCheckItemDto
-import org.rustmath.model.RootVerdictDto
 import org.rustmath.model.StepCardDto
 import org.rustmath.model.StepDetailDto
 import org.rustmath.model.SubProofDto
@@ -193,9 +191,9 @@ private fun StepDetailView(
         is StepDetailDto.Calculations -> CalculationLines(detail.lines)
         is StepDetailDto.DomainGuards -> DomainGuardLines(detail.items, strings)
         is StepDetailDto.SubProof -> SubProofBody(detail.proof, strings, expandAllByDefault, depth, onOpenWhy)
-        is StepDetailDto.CaseSplit -> CaseSplitBody(detail)
-        is StepDetailDto.RootChecks -> RootCheckLines(detail.checks)
-        is StepDetailDto.SignChart -> Text("...", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        is StepDetailDto.CaseSplit -> CaseSplitBody(detail, strings, expandAllByDefault, depth, onOpenWhy)
+        is StepDetailDto.RootChecks -> RootCheckView(detail.checks, strings)
+        is StepDetailDto.SignChart -> NumberLineSignChartView(detail.chart, strings)
     }
 }
 @Composable
@@ -266,54 +264,42 @@ private fun SubProofBody(
 }
 
 @Composable
-private fun CaseSplitBody(detail: StepDetailDto.CaseSplit) {
+private fun CaseSplitBody(
+    detail: StepDetailDto.CaseSplit,
+    strings: UiStrings,
+    expandAllByDefault: Boolean,
+    depth: Int,
+    onOpenWhy: (StepCardDto) -> Unit,
+) {
     val connector = if (detail.connector == BranchConnectorDto.OR) "∨" else "∧"
     detail.items.forEachIndexed { index, item ->
         if (index > 0) Text(connector, style = MaterialTheme.typography.bodyMedium)
-        CaseItemView(item)
+        CaseItemView(item, strings, expandAllByDefault, depth, onOpenWhy)
     }
 }
 
 @Composable
-private fun CaseItemView(item: CaseItemDto) {
+private fun CaseItemView(
+    item: CaseItemDto,
+    strings: UiStrings,
+    expandAllByDefault: Boolean,
+    depth: Int,
+    onOpenWhy: (StepCardDto) -> Unit,
+) {
     when (item) {
         is CaseItemDto.Branch -> {
             item.guard?.let { Box(Modifier.horizontalScroll(rememberScrollState())) { DisplayFormulaView(it, 15.sp, MaterialTheme.colorScheme.onSurfaceVariant) } }
-            if (item.subproof.answerSpans.isNotEmpty()) {
-                TextSpansView(item.subproof.answerSpans, MaterialTheme.typography.bodyMedium, 16.sp, MaterialTheme.colorScheme.onSurface)
-            }
+            SubProofBody(item.subproof, strings, expandAllByDefault, depth + 1, onOpenWhy)
         }
         is CaseItemDto.Group -> {
             if (item.guard.isNotEmpty()) {
                 TextSpansView(item.guard, MaterialTheme.typography.bodyMedium, 15.sp, MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            item.children.forEach { CaseItemView(it) }
+            if (depth < MAX_DETAIL_DEPTH) {
+                item.children.forEach { CaseItemView(it, strings, expandAllByDefault, depth + 1, onOpenWhy) }
+            }
         }
         is CaseItemDto.ConditionalLeaf -> Text("#${item.branchIndex + 1}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-@Composable
-private fun RootCheckLines(checks: List<RootCheckItemDto>) {
-    checks.forEach { check ->
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-        ) {
-            DisplayFormulaView(check.candidate, 16.sp, MaterialTheme.colorScheme.onSurface)
-            Text(
-                text = when (check.verdict) {
-                    RootVerdictDto.VALID -> "✓"
-                    RootVerdictDto.EXTRANEOUS_MISMATCH -> "✗"
-                    RootVerdictDto.DOMAIN_VIOLATION -> "!"
-                },
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            check.lhsEval?.let { DisplayFormulaView(it, 14.sp, MaterialTheme.colorScheme.onSurfaceVariant) }
-            check.rhsEval?.let { DisplayFormulaView(it, 14.sp, MaterialTheme.colorScheme.onSurfaceVariant) }
-        }
     }
 }
 
