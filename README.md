@@ -1,32 +1,42 @@
-# RustMath (`rustmath`) — `v1.4.0`
+# RustMath (`rustmath`) — `v1.5.0`
 
 An offline, deterministic symbolic mathematics solver written in Rust, designed
 to produce step-by-step solutions where **every step carries a machine-verified
 obligation**.
 
-## `v1.4.0` Release Overview
+## `v1.5.0` Release Overview
 
-- **Structured Verified `StepDetail` & Recursive Substeps** — normative
-  `StepDetail` (`Calculations`, `DomainGuards`, `SubProof`, `CaseSplit`,
-  `RootChecks`, `SignChart`) and `Step.substeps` wired end-to-end across
-  `math-core`, independent `verify/detail/` checkers, `math-steps`, and frozen
-  `math-ffi` DTO v2 payloads, with scalar TCB gates and Kani proofs covering
-  conclusions, opaque guards, and depth caps.
-- **Textbook-Grade M1 Algebra (Zero No-Ops & 4-Method Quadratics)** —
-  `to_expr_for_solve` preserves reducible and negative-denominator integer
-  fractions (`-6/8 → -3/4`, `6/(-8) → -3/4`, `(-6)/(-8) → 3/4`), arithmetic
-  chains compute LCMs and multi-fraction products without visual no-ops, linear
-  equations execute textbook distributive/transposition/scaling steps without
-  silent pre-canonicalization, and quadratics support **4 independently verified
-  methods** (`QuadraticFactoring` with `CaseSplit(ZeroProduct)` + `FactorBranch`
-  subproofs, `QuadraticFormula` with `a/b/c`/`D`/`x₁,x₂` calculation chains,
-  `QuadraticVieta`, and `QuadraticCompletingSquare`).
-- **M1 Steps-First Real-World QA Gate (`100%` M1 Coverage)** — **125 active
-  clean-room cases** (`0` xfails, **18/18 M1 subtopics** covered in
-  [docs/TOPIC-COVERAGE.md](docs/TOPIC-COVERAGE.md)), **153/153** multi-method
-  SymPy 1.14.0 agreement (`realworld_oracle`), **20 RU+EN `insta` golden
-  walkthroughs**, recursive AST witness/no-op/variable-leak matchers, and 5 new
-  M1 textbook `seedgen` families.
+- **Textbook M2 Equations, Expressions & Independent Verifier Hardening** —
+  `Obligation::MatrixStep` (`AugmentIdentity`, `AugmentSystem`, `RowOp`,
+  `ExtractSystem`) with fast exact `Rat` RREF and `[I | A⁻¹] → A⁻¹` inverse
+  verification, exact same-base logarithmic root checks, constructive
+  `NonZero`/`NonNegative` symbolic guards, `DomainGuards` conclusions,
+  `RootChecks` with LHS/RHS evaluations on rational/radical/log equations,
+  two-radical difference isolation and empty-set certification, higher-degree
+  polynomial factorization with `ZeroProduct` case splits, scaled/quadratic
+  exponentials, and sound `AbsSplit` branches.
+- **Parametric Case Analysis & Verified Inequalities with 1D Sign-Chart Canvas** —
+  strict `before = substituted` chaining across parametric linear/quadratic
+  equations, inequalities, and systems with `CaseSplit(ParametricTree)` and
+  parameter-assumption domain coverage (`sym_covers`); polynomial, rational,
+  absolute-value, radical, and logarithmic inequalities emit verified
+  `StepDetail::SignChart` (critical points, multiplicities, poles, strict
+  interior test points) rendered via the 1D Compose Multiplatform Canvas
+  `NumberLineSignChartView`, paired with `RootCheckView` and
+  `ConditionalBranchesView`.
+- **5-Method Textbook Linear Systems in `Ax = b` Form** — clean `Ax = b`
+  normalization with zero visual no-ops and five independently verified methods
+  (`SystemGaussian` step-by-step `MatrixStep` RREF with augmented dividers,
+  `SystemSubstitution` & `SystemElimination` with `SubProof(SystemEliminated)`,
+  `SystemCramer` with `CalcKind::Det`, and `SystemMatrixInverse` with
+  `SubProof(SystemMatrixInv)`).
+- **M1 + M2 Steps-First Real-World QA Gate (`100%` M1 & M2 Coverage)** —
+  **349 active clean-room cases** (**125 M1 + 224 M2**, **46/46 M1+M2 subtopics**
+  with `0` xfails in [docs/TOPIC-COVERAGE.md](docs/TOPIC-COVERAGE.md), including
+  16 full 5-method linear system rubrics), **430/430** multi-method SymPy 1.14.0
+  agreement (`realworld_oracle`), **3,789/3,789** stratified M5 oracle agreement
+  (`LADDER_VERSION = 6`), and **60 RU+EN `insta` golden walkthroughs** (20 M1 +
+  40 M2).
 - **Presentation-Only Display AST (`display_ast`) & Lossless 2D UI Rendering** —
   22-variant tagged `DisplayNodeKind` IR in `math-core`, paired with Compose
   Multiplatform `DisplayFormulaView`, `TextSpansView`, Progressive Disclosure

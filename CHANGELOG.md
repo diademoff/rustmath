@@ -5,6 +5,52 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-07
+
+Textbook-grade M2 algebra (equations, expressions, inequalities with verified
+`SignChart`, parametric `ParametricTree` case splits, and 5-method `Ax = b`
+linear systems), 1D Compose Multiplatform `NumberLineSignChartView` Canvas, and
+100% M2 Steps-First Real-World QA coverage.
+
+### Added
+- **Matrix Step & M2 Verifier Gates (`math-core::verify`)**:
+  `MatrixStepKind::{AugmentIdentity, AugmentSystem, RowOp, ExtractSystem}` and
+  `Obligation::MatrixStep` with `verify/matrix_step.rs` (exact `Rat` RREF fast
+  path up to width 10), `[I | A⁻¹] → A⁻¹` inverse verification in
+  `matrix_verify.rs`, exact same-base constant-log verification
+  (`domain_filter_log.rs`), constructive `NonZero`/`NonNegative` symbolic
+  guards, signed rational-exponent logarithms with bounded factorization,
+  two-radical empty-set certification (`two_sqrt_equation_empty`),
+  parameter-assumption coverage (`sym_covers` + `violated_constraint`), and
+  strict `before = substituted` parametric branch chaining.
+- **Textbook M2 Equations, Expressions, Inequalities & Parametric Solvers**:
+  `collect_domain` migrated to `Conclusion + DomainGuards` (including
+  `InequalitySignChart` and `ExponentialEqStandard`), `RootChecks` with LHS/RHS
+  evaluations, two-radical difference isolation (`m2_radical_filter.rs`),
+  multi-step higher-degree polynomial factorization with `ZeroProduct` case
+  splits (`m2_higher_poly.rs`), scaled & quadratic-in-`b^x` exponential solving,
+  sound negative-RHS `AbsSplit`, `CaseSplit(ParametricTree)` across all 3
+  parametric builders, and verified `StepDetail::SignChart` (`m2_sign_chart.rs`).
+- **5-Method Textbook Linear Systems in `Ax = b` Form**:
+  clean `Ax = b` standard-form normalization (`systems_methods.rs`,
+  `m2_sys_steps.rs`, `m2_sys_proof.rs`) with distinct verified steps for
+  `SystemGaussian` (`MatrixStep` RREF + augmented matrix dividers in
+  `math-steps`), `SystemSubstitution` & `SystemElimination`
+  (`SubProof(SystemEliminated)`), `SystemCramer` (`CalcKind::Det`), and
+  `SystemMatrixInverse` (`SubProof(SystemMatrixInv)`).
+- **1D Sign-Chart Canvas & M2 Detail UI (`app/shared`)**:
+  topologically spaced vector `NumberLineSignChartView.kt`, localized
+  `RootCheckView.kt`, `ConditionalBranchesView.kt`, recursive `CaseSplitBody`
+  depth guards in `StepCardView.kt`, RU/EN labels in `UiStrings.kt`, and 6
+  headless Skia tests (`M2StepDetailRenderTest.kt`).
+- **M2 Steps-First Real-World QA Gate (`100%` M2 Coverage)**:
+  **224 active clean-room M2 cases** across **28/28 M2 subtopics** (`0` xfails,
+  including 16 full 5-method linear system rubrics), **430/430** multi-method
+  SymPy 1.14.0 agreement (`realworld_oracle`), 3 new M2 `seedgen` families
+  (`LADDER_VERSION = 6`, **3,789/3,789** M5 SymPy agreement), **40 RU+EN `insta`
+  M2 golden walkthroughs** (`realworld_walkthroughs_m2_{eq,ineq,sys}.rs`), and
+  synced `docs/TOPIC-COVERAGE.md` (`make matrix-check` at `--stage v1.5.0`).
+
 ## [1.4.0] - 2026-12-07
 
 Structured verified `StepDetail` and recursive `substeps` end-to-end, hardened
