@@ -80,6 +80,11 @@ data class UiStrings(
     val deleteLabel: String,
     val rootDegreeVerb: String,
     val integralLimitsVerb: String,
+    val fromExpressionLabel: String,
+    val openInEditor: String,
+    val exportUnicode: String,
+    val exportMarkdown: String,
+    val exportLatex: String,
 )
 
 fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
@@ -169,6 +174,11 @@ fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
         deleteLabel = "Удалить",
         rootDegreeVerb = "Степень корня",
         integralLimitsVerb = "Пределы",
+        fromExpressionLabel = "Из:",
+        openInEditor = "В редактор",
+        exportUnicode = "Копировать текст (Unicode)",
+        exportMarkdown = "Копировать Markdown",
+        exportLatex = "Копировать LaTeX",
     )
 
     LocaleDto.EN -> UiStrings(
@@ -257,5 +267,10 @@ fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
         deleteLabel = "Delete",
         rootDegreeVerb = "Root degree",
         integralLimitsVerb = "Limits",
+        fromExpressionLabel = "From:",
+        openInEditor = "Open in editor",
+        exportUnicode = "Copy Unicode text",
+        exportMarkdown = "Copy Markdown",
+        exportLatex = "Copy LaTeX",
     )
 }

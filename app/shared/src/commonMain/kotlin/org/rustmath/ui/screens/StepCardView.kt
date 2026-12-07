@@ -33,7 +33,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.rustmath.editor.io.TextToAstParser
 import org.rustmath.model.BranchConnectorDto
 import org.rustmath.model.CalcLineDto
 import org.rustmath.model.CaseItemDto
@@ -44,7 +43,6 @@ import org.rustmath.model.SubProofDto
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
 import org.rustmath.ui.math.DisplayFormulaView
-import org.rustmath.ui.math.MathFormulaView
 import org.rustmath.ui.math.TextSpansView
 
 /** Guards nested sub-proof rendering so malformed data cannot recurse without bound. */
@@ -73,7 +71,7 @@ internal fun StepCardView(
             modifier = Modifier.padding(16.dp),
         ) {
             StepHeader(step, strings, onOpenWhy)
-            StepBody(step, showBefore)
+            StepBody(step, strings, showBefore)
             if (step.detail != null || step.substeps.isNotEmpty()) {
                 CalculationAccordion(step, strings, expandAllByDefault, depth, onOpenWhy)
             }
@@ -120,7 +118,7 @@ private fun StepHeader(step: StepCardDto, strings: UiStrings, onOpenWhy: (StepCa
     }
 }
 @Composable
-private fun StepBody(step: StepCardDto, showBefore: Boolean) {
+private fun StepBody(step: StepCardDto, strings: UiStrings, showBefore: Boolean) {
     if (step.kind == "conclusion") {
         if (step.summarySpans.isNotEmpty()) {
             TextSpansView(step.summarySpans, MaterialTheme.typography.bodyLarge, 18.sp, MaterialTheme.colorScheme.onSurface)
@@ -134,15 +132,17 @@ private fun StepBody(step: StepCardDto, showBefore: Boolean) {
         if (showBefore && step.before != step.after) {
             RewriteTransition(step.before, step.after, 18.sp, 20.sp, MaterialTheme.colorScheme.onSurface)
         } else {
-            val ast = remember(step.after) { TextToAstParser.parseForDisplay(step.after) }
-            Box(Modifier.horizontalScroll(rememberScrollState())) {
-                MathFormulaView(root = ast, baseFontSize = 20.sp, textColor = MaterialTheme.colorScheme.onSurface)
-            }
+            Text(step.after, fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurface)
         }
         return
     }
     val before = step.beforeDisplay
     if (showBefore && before != null && before != after) {
+        Text(
+            text = strings.fromExpressionLabel,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Box(Modifier.horizontalScroll(rememberScrollState())) {
             DisplayFormulaView(before, 18.sp, MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -312,19 +312,13 @@ internal fun RewriteTransition(
     afterFontSize: TextUnit,
     afterColor: Color,
 ) {
-    val beforeAst = remember(before) { TextToAstParser.parseForDisplay(before) }
-    val afterAst = remember(after) { TextToAstParser.parseForDisplay(after) }
-    Box(Modifier.horizontalScroll(rememberScrollState())) {
-        MathFormulaView(root = beforeAst, baseFontSize = beforeFontSize, textColor = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
+    Text(before, fontSize = beforeFontSize, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text("↓", fontSize = beforeFontSize, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-        Box(Modifier.horizontalScroll(rememberScrollState())) {
-            MathFormulaView(root = afterAst, baseFontSize = afterFontSize, textColor = afterColor)
-        }
+        Text(after, fontSize = afterFontSize, color = afterColor)
     }
 }

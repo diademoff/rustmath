@@ -33,6 +33,7 @@ pub(super) fn error_response(
         }),
         is_preview: request.preview_only,
         available_actions,
+        editor_protocol: request.protocol_input.clone(),
         ..SolveResponse::default()
     }
 }

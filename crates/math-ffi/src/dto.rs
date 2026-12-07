@@ -249,6 +249,9 @@ pub struct SolveResponse {
     pub available_actions: Vec<ActionHintDto>,
     #[serde(default)]
     pub theory_cards: BTreeMap<String, TheoryCardDto>,
+    /// Original keyboard-protocol input, echoed so the UI can reopen it in the editor.
+    #[serde(default)]
+    pub editor_protocol: String,
 }
 
 /// Output of one parse call.

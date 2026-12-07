@@ -62,14 +62,31 @@ fun WhySheet(
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
+                val beforeDisplay = step.beforeDisplay
+                val afterDisplay = step.afterDisplay
                 if (step.before != step.after) {
-                    RewriteTransition(
-                        before = step.before,
-                        after = step.after,
-                        beforeFontSize = 20.sp,
-                        afterFontSize = 20.sp,
-                        afterColor = MaterialTheme.colorScheme.primary,
-                    )
+                    if (beforeDisplay != null && afterDisplay != null) {
+                        Box(Modifier.horizontalScroll(rememberScrollState())) {
+                            DisplayFormulaView(beforeDisplay, 20.sp, MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Text(
+                            text = "↓",
+                            fontSize = 20.sp,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Box(Modifier.horizontalScroll(rememberScrollState())) {
+                            DisplayFormulaView(afterDisplay, 20.sp, MaterialTheme.colorScheme.primary)
+                        }
+                    } else {
+                        RewriteTransition(
+                            before = step.before,
+                            after = step.after,
+                            beforeFontSize = 20.sp,
+                            afterFontSize = 20.sp,
+                            afterColor = MaterialTheme.colorScheme.primary,
+                        )
+                    }
                 }
             }
             VerificationFooter(step = step, strings = strings)

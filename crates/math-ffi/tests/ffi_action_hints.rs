@@ -165,3 +165,12 @@ fn russian_labels_are_localized() {
     let response = ffi_solve(&request);
     assert_eq!(action(&response, "conic").label, "Классифицировать конику");
 }
+
+#[test]
+fn editor_protocol_echoes_request_input() {
+    let response = solve(BINOMIAL);
+    assert_ok(&response);
+    assert_eq!(response.editor_protocol, BINOMIAL);
+    let failed = solve("not a protocol");
+    assert_eq!(failed.editor_protocol, "not a protocol");
+}

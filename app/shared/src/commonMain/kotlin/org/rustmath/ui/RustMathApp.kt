@@ -96,6 +96,7 @@ fun RustMathApp(
                                 onCopySolution = { text -> clipboard.setText(AnnotatedString(text)) },
                                 onBack = { controller.closeSteps() },
                                 expandAllSubstepsByDefault = controller.expandAllSubstepsByDefault,
+                                onOpenInEditor = { proto -> controller.openInEditor(proto) },
                             )
                         } else {
                             controller.closeSteps()

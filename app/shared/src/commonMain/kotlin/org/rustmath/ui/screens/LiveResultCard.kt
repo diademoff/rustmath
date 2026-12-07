@@ -1,7 +1,6 @@
 package org.rustmath.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -30,14 +28,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.rustmath.editor.io.TextToAstParser
 import org.rustmath.model.ActionHintDto
 import org.rustmath.model.ErrorCodeDto
 import org.rustmath.model.SolveResponse
 import org.rustmath.model.extractCandidateVariables
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
-import org.rustmath.ui.math.MathFormulaView
 import org.rustmath.ui.math.TextSpansView
 
 @Composable
@@ -97,9 +93,6 @@ internal fun LiveResultCard(
     }
 }
 
-internal fun isNaturalProseAnswer(answer: String): Boolean =
-    answer.contains("if ") || answer.any { it in '\u0400'..'\u04FF' }
-
 @Composable
 private fun LiveAnswerBody(
     response: SolveResponse,
@@ -130,24 +123,11 @@ private fun LiveAnswerBody(
             textColor = MaterialTheme.colorScheme.onSurface,
         )
     } else {
-        val answerAst = remember(response.answer) { TextToAstParser.parseForDisplay(response.answer) }
-        val containsNaturalProse = remember(response.answer) { isNaturalProseAnswer(response.answer) }
-        Box(modifier = Modifier.horizontalScroll(rememberScrollState())) {
-            if (answerAst.size > 0 && !containsNaturalProse) {
-                MathFormulaView(
-                    root = answerAst,
-                    baseFontSize = 22.sp,
-                    textColor = MaterialTheme.colorScheme.onSurface,
-                    editable = false,
-                )
-            } else {
-                Text(
-                    text = response.answer,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-        }
+        Text(
+            text = response.answer,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
     }
     LiveAnswerMetadata(response = response, strings = strings)
     if (onApplyActionHint != null && response.availableActions.isNotEmpty()) {

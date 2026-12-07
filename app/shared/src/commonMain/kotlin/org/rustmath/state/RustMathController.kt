@@ -173,6 +173,18 @@ class RustMathController(
         schedulePersist()
     }
 
+    /** Loads a solver-originated protocol back into the editor and re-solves from scratch. */
+    fun openInEditor(protocol: String) {
+        val trimmed = protocol.trim()
+        if (trimmed.isEmpty()) return
+        val parsed = runCatching { TextToAstParser.parse(trimmed) }.getOrNull() ?: return
+        resetSolverModes()
+        editorState = MathEditorEngine.reduce(editorState, EditorCommand.LoadAst(parsed))
+        activeScreen = ActiveScreen.INPUT
+        scheduleEvaluation(debounceMs = 0L)
+        schedulePersist()
+    }
+
     fun clearHistory() { history = emptyList(); schedulePersist() }
 
     fun onEnterPressed() {

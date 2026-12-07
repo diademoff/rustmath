@@ -63,6 +63,7 @@ pub(crate) fn map_didactic(
         alternative_eligible_count: didactic.alternative_eligible_count,
         available_actions,
         theory_cards,
+        editor_protocol: request.protocol_input.clone(),
     }
 }
 

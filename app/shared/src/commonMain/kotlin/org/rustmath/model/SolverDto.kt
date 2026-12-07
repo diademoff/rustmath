@@ -189,6 +189,8 @@ data class SolveResponse(
     val availableActions: List<ActionHintDto> = emptyList(),
     @SerialName("theory_cards")
     val theoryCards: Map<String, TheoryCardDto> = emptyMap(),
+    @SerialName("editor_protocol")
+    val editorProtocol: String = "",
 )
 
 @Serializable

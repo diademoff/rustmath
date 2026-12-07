@@ -21,6 +21,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -30,6 +32,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -42,7 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.rustmath.editor.io.TextToAstParser
+import org.rustmath.export.SolutionExporter
 import org.rustmath.model.ConditionalBranchDto
 import org.rustmath.model.PropertySectionDto
 import org.rustmath.model.SolveResponse
@@ -50,7 +53,6 @@ import org.rustmath.model.StepCardDto
 import org.rustmath.model.TextSpanDto
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
-import org.rustmath.ui.math.MathFormulaView
 import org.rustmath.ui.math.TextSpansView
 
 private data class MethodOption(
@@ -70,6 +72,7 @@ fun StepsScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     expandAllSubstepsByDefault: Boolean = false,
+    onOpenInEditor: ((String) -> Unit)? = null,
 ) {
     val methods = remember(response) { buildMethods(response) }
     val safeIdx = selectedMethodIndex.coerceIn(0, methods.lastIndex.coerceAtLeast(0))
@@ -77,6 +80,7 @@ fun StepsScreen(
     var focusMode by remember { mutableStateOf(false) }
     var focused by remember(safeIdx) { mutableStateOf(0) }
     var showPicker by remember { mutableStateOf(false) }
+    var exportMenuOpen by remember { mutableStateOf(false) }
     var whyStep by remember { mutableStateOf<StepCardDto?>(null) }
 
     Scaffold(
@@ -88,8 +92,38 @@ fun StepsScreen(
                 navigationIcon = { IconButton(onClick = onBack) { Icon(RustMathIcons.ArrowBack, contentDescription = "Back") } },
                 title = { Text(strings.stepsTitle, style = MaterialTheme.typography.titleLarge) },
                 actions = {
-                    IconButton(onClick = { onCopySolution(copySummary(response, method, strings)) }) {
-                        Icon(RustMathIcons.Copy, contentDescription = strings.copy)
+                    if (onOpenInEditor != null && response.editorProtocol.isNotBlank()) {
+                        TextButton(onClick = { onOpenInEditor(response.editorProtocol) }) {
+                            Text(strings.openInEditor, style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
+                    Box {
+                        IconButton(onClick = { exportMenuOpen = true }) {
+                            Icon(RustMathIcons.Copy, contentDescription = strings.copy)
+                        }
+                        DropdownMenu(expanded = exportMenuOpen, onDismissRequest = { exportMenuOpen = false }) {
+                            DropdownMenuItem(
+                                text = { Text(strings.exportUnicode) },
+                                onClick = {
+                                    onCopySolution(SolutionExporter.exportUnicode(response, safeIdx, strings))
+                                    exportMenuOpen = false
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(strings.exportMarkdown) },
+                                onClick = {
+                                    onCopySolution(SolutionExporter.exportMarkdown(response, safeIdx, strings))
+                                    exportMenuOpen = false
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(strings.exportLatex) },
+                                onClick = {
+                                    onCopySolution(SolutionExporter.exportLatex(response, safeIdx, strings))
+                                    exportMenuOpen = false
+                                },
+                            )
+                        }
                     }
                 },
             )
@@ -153,12 +187,6 @@ private fun buildMethods(r: SolveResponse): List<MethodOption> =
             MethodOption(a.methodId, a.methodLabel.ifBlank { a.methodId }, a.answer, a.answerSpans, a.alternativeForms, a.domain, a.verified, a.confidence, a.confidenceLabel, a.branches, a.structuredSections, a.steps)
         }
 
-private fun copySummary(response: SolveResponse, method: MethodOption, strings: UiStrings): String = buildString {
-    appendLine(response.problem)
-    appendLine("${strings.answerLabel}: ${method.answer}")
-    if (method.alternativeForms.isNotEmpty()) appendLine("${strings.alternateForms}: ${method.alternativeForms.joinToString(" · ")}")
-    method.steps.forEach { appendLine("${it.index + 1}. ${it.text}: ${it.before} -> ${it.after}") }
-}.trim()
 @Composable
 private fun AnswerCard(method: MethodOption, response: SolveResponse, strings: UiStrings) {
     Surface(
@@ -190,15 +218,8 @@ private fun AnswerCard(method: MethodOption, response: SolveResponse, strings: U
 private fun AnswerBody(method: MethodOption) {
     if (method.answerSpans.isNotEmpty()) {
         TextSpansView(method.answerSpans, MaterialTheme.typography.titleMedium, 22.sp, MaterialTheme.colorScheme.onSurface)
-        return
-    }
-    val ast = remember(method.answer) { TextToAstParser.parseForDisplay(method.answer) }
-    Box(Modifier.horizontalScroll(rememberScrollState())) {
-        if (ast.size > 0 && !isNaturalProseAnswer(method.answer)) {
-            MathFormulaView(root = ast, baseFontSize = 24.sp, textColor = MaterialTheme.colorScheme.onSurface)
-        } else {
-            Text(method.answer, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-        }
+    } else {
+        Text(method.answer, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 @Composable
