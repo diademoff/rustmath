@@ -5,6 +5,56 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] - 2026-12-07
+
+Textbook-grade M3 calculus (compositional step verifiers, multi-step
+derivatives/limits/integrals/areas, multi-method limit & integral cascades, and
+symbolic trigonometric identities) with 100% M3 Steps-First Real-World QA
+coverage.
+
+### Added
+- **Compositional M3 Verifiers & TCB Hardening (`math-core::verify`)**:
+  `IntegralSubst::{Forward, Backward}`, `LimitStepKind::{Algebraic, LHopital,
+  Subst, ExpLogLift}`, and `Obligation::{TrigIdentity, DerivStep, IntegralStep,
+  AntiderivativeBackSubst, LimitStep, FtcEvalBar}` with independent verifiers
+  (`verify/calc_step*.rs`, `verify/domain_check_{imply,const}.rs`,
+  `verify/trig_equiv_{identities,radicals}.rs`, `verify/limit_infinity_class.rs`),
+  fail-closed obligation fallbacks, cross-multiplied radical equivalence
+  (`conjugate_poly_equiv`), exact asymptotic infinity dominance, recursive
+  substitution unfolding, Kani compositional proofs, and adversarial soundness
+  gates (`verify_v16_{gates,soundness}.rs`).
+- **Textbook M3 Trig Identities & Multi-Step Derivatives (`m3_trig.rs`, `m3_deriv.rs`)**:
+  atomic multi-step `commit_outcome` with full `CommitSnapshot` rollback,
+  `deriv_rules::differentiate -> Result<(Expr, Vec<Constraint>), Unsupported>`,
+  symbolic Pythagorean/parity/cofunction/double-angle identities with pole
+  guards, exact special/inverse/reciprocal trig with zero no-ops, recursive
+  linearity/product/quotient/chain differentiation, and higher-order derivatives
+  with `SubProof(HigherOrderDeriv)`.
+- **Multi-Step Limits & Multi-Method Limit Cascades (`m3_limit_{steps,forms}.rs`)**:
+  removed pre-canonicalization in `classifier_m3.rs`, anchored all 4 limit
+  methods, enabled full `Proved` multi-method cascades across `LimitAlgebraic`,
+  `LimitLHopital`, and `LimitTaylor` (`preview_only = false`), factor-cancel
+  `0/0`, conjugate radicals, highest-power `∞/∞`, multi-round L'Hôpital
+  (`e^x/x² → +∞`), `1^∞` `ExpLogLift`, and finite Taylor expansions with
+  `IndeterminateForm` lines.
+- **Multi-Step Integrals, Area Splits & Multi-Method Integral Cascades (`m3_int_steps.rs`, `m3_def_area_steps.rs`)**:
+  anchored all 7 integral/area methods, enabled full `Proved` multi-method
+  cascades across `IntegralSubstitution`, `IntegralByParts`, and
+  `IntegralPartialFractions`, forward/back `u`-substitution, strict IBP with
+  `SubProof(IntegralRemainder)` and cyclic `sin(ax)·cos(ax)` / `e^(ax)·sin(bx)`,
+  partial fractions with `SubProof(PartialFracSystem)`, definite/improper FTC
+  (`SubProof(DefinitePrimitive)` → `FtcEvalBar` with unshifted user-facing
+  primitives), iterated double integrals, and area splitting at rational,
+  trigonometric, and irrational zeros.
+- **M3 Steps-First Real-World QA Gate (`100%` M1–M3 Coverage)**:
+  **216 active clean-room M3 cases** across **24/24 M3 subtopics** (`0` xfails,
+  28 multi-method limit/integral rubrics), **680/680** multi-method SymPy 1.14.0
+  agreement (`realworld_oracle`), 3 new M3 `seedgen` families
+  (`m3_extra.rs`, `LADDER_VERSION = 7`, **3,789/3,789** M5 SymPy agreement),
+  **110 RU+EN `insta` M3 golden walkthroughs**
+  (`realworld_walkthroughs_m3_{deriv,limit,int}.rs`), and synced
+  `docs/TOPIC-COVERAGE.md` (`make matrix-check` at `--stage v1.6.0`).
+
 ## [1.5.0] - 2026-12-07
 
 Textbook-grade M2 algebra (equations, expressions, inequalities with verified

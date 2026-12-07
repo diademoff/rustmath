@@ -1,10 +1,30 @@
-# RustMath (`rustmath`) — `v1.5.0`
+# RustMath (`rustmath`) — `v1.6.0`
 
 An offline, deterministic symbolic mathematics solver written in Rust, designed
 to produce step-by-step solutions where **every step carries a machine-verified
 obligation**.
 
-## `v1.5.0` Release Overview
+## `v1.6.0` Release Overview
+
+- **Compositional M3 Calculus Verifiers & Multi-Method Cascades** — independent
+  compositional obligations (`Obligation::{TrigIdentity, DerivStep, IntegralStep,
+  AntiderivativeBackSubst, LimitStep, FtcEvalBar}`), exact cross-multiplied
+  radical equivalence, exact asymptotic infinity dominance, recursive
+  `u`-substitution unfolding, atomic multi-step rollback, symbolic
+  trigonometric identities with pole guards, multi-step derivatives
+  (`SubProof(HigherOrderDeriv)`), multi-method indeterminate limits
+  (`LimitAlgebraic` + `LimitLHopital` + `LimitTaylor`, `ExpLogLift`, multi-round
+  L'Hôpital), multi-method indefinite integrals (`IntegralSubstitution` +
+  `IntegralByParts` + `IntegralPartialFractions`, cyclic `sin(ax)·cos(ax)`),
+  definite/improper FTC (`SubProof(DefinitePrimitive)` → `FtcEvalBar`), and
+  zero-split areas.
+- **M1–M3 Steps-First Real-World QA Gate (`100%` M1, M2 & M3 Coverage)** —
+  **565 active clean-room cases** (**125 M1 + 224 M2 + 216 M3**, **70/70
+  M1–M3 subtopics** with `0` xfails in [docs/TOPIC-COVERAGE.md](docs/TOPIC-COVERAGE.md),
+  including 5-method linear system rubrics and multi-method limit/integral
+  rubrics), **680/680** multi-method SymPy 1.14.0 agreement (`realworld_oracle`),
+  **3,789/3,789** stratified M5 oracle agreement (`LADDER_VERSION = 7`), and
+  **170 RU+EN `insta` golden walkthroughs** (20 M1 + 40 M2 + 110 M3).
 
 - **Textbook M2 Equations, Expressions & Independent Verifier Hardening** —
   `Obligation::MatrixStep` (`AugmentIdentity`, `AugmentSystem`, `RowOp`,
@@ -30,13 +50,10 @@ obligation**.
   `SystemSubstitution` & `SystemElimination` with `SubProof(SystemEliminated)`,
   `SystemCramer` with `CalcKind::Det`, and `SystemMatrixInverse` with
   `SubProof(SystemMatrixInv)`).
-- **M1 + M2 Steps-First Real-World QA Gate (`100%` M1 & M2 Coverage)** —
-  **349 active clean-room cases** (**125 M1 + 224 M2**, **46/46 M1+M2 subtopics**
-  with `0` xfails in [docs/TOPIC-COVERAGE.md](docs/TOPIC-COVERAGE.md), including
-  16 full 5-method linear system rubrics), **430/430** multi-method SymPy 1.14.0
-  agreement (`realworld_oracle`), **3,789/3,789** stratified M5 oracle agreement
-  (`LADDER_VERSION = 6`), and **60 RU+EN `insta` golden walkthroughs** (20 M1 +
-  40 M2).
+- **M1 + M2 Steps-First Real-World Algebra & Systems Foundation** —
+  125 M1 + 224 M2 clean-room cases across 46/46 M1+M2 subtopics, 4-method
+  quadratics, 5-method `Ax = b` linear systems, and verified `SignChart`
+  inequalities rendered via Compose Multiplatform `NumberLineSignChartView`.
 - **Presentation-Only Display AST (`display_ast`) & Lossless 2D UI Rendering** —
   22-variant tagged `DisplayNodeKind` IR in `math-core`, paired with Compose
   Multiplatform `DisplayFormulaView`, `TextSpansView`, Progressive Disclosure
@@ -57,7 +74,7 @@ obligation**.
 - **60 solving methods** across arithmetic, algebra, calculus, and advanced
   topics (M1–M4), backed by **100 declarative rules** and **100 verified "Why?"
   theory cards** — one card per built-in rule.
-- **244 live RU/EN explanation keys** with a strict `ARGn` arity audit: both
+- **271 live RU/EN explanation keys** with a strict `ARGn` arity audit: both
   locales are non-empty, placeholder sets match exactly, and every rule's
   declared arity equals its `explain_args` length.
 - **Precedence-aware `Expr::Display`** with a **303-case golden corpus**:
