@@ -43,7 +43,7 @@ test:
 	fi
 
 matrix-check:
-	@cargo run -q -p seedgen -- --matrix --stage v1.7.0 --check-docs
+	@cargo run -q -p seedgen -- --matrix --stage v2.0.0 --check-docs
 
 oracle:
 	@if [ -d crates/math-oracle ]; then \

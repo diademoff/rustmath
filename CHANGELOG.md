@@ -5,6 +5,64 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-07
+
+Complete verified human-steps release: semantic AST diff highlighting with
+diagonal cancellation strikethrough, Tutor Focus Mode polish, "Open in Editor",
+deterministic Unicode/Markdown/LaTeX solution export, lossless 22-node display
+gate, and full M1–M5 quality verification.
+
+### Added
+- **Semantic AST Diff Highlighting (`math-core::display_ast::diff`, `math-steps`,
+  `app/shared`)**:
+  - Added `DiffRole::{Substituted, Cancelled}` and recursive `annotate_step_diff`
+    wired into `math-steps::render` for every `StepKind::Transform` (top-level
+    and nested substeps), handling multiset `Add`/`Mul` cancellation, common
+    fraction factor cancellation, non-cancellation fraction evaluation,
+    substitution-role tagging, and cell-level `Matrix` row-operation diffs.
+  - Updated `DisplayFormulaView.kt` to paint role tints behind glyphs and render
+    a crisp diagonal error-tinted strikethrough over `CANCELLED` terms via
+    `Modifier.drawWithContent`, verified with pixel-level headless Skia tests
+    (`DiffHighlightRenderTest.kt`).
+- **Tutor Focus Mode, "Open in Editor", Multi-Format Export & Lossless Display Gate
+  (`math-ffi`, `app/shared`)**:
+  - Added `SolveResponse.editor_protocol` (Rust + Kotlin DTOs) echoing
+    `request.protocol_input` on success and error responses, paired with
+    `RustMathController.openInEditor` (guarded parse + `resetSolverModes()`) and
+    a top-bar action in `StepsScreen.kt`.
+  - Added `LinearProgressIndicator` in `FocusModeView.kt` and localized
+    `"From:"` / `"Из:"` context headers above `beforeDisplay` in `StepCardView.kt`.
+  - Added deterministic `SolutionExporter` and `LatexDisplayFormatter` exporting
+    any solved method to **Unicode**, **Markdown**, and **LaTeX** across all 22
+    `DisplayNodeKindDto` variants, exposed via an Export dropdown menu in
+    `StepsScreen.kt`.
+  - Removed all `TextToAstParser.parseForDisplay` calls on solver outputs across
+    `LiveResultCard.kt`, `StepCardView.kt`, `StepsScreen.kt`, and `WhySheet.kt`,
+    and added `LosslessDisplayGateTest.kt` verifying headless Skia rendering and
+    LaTeX export of all 22 `DisplayNodeKindDto` variants in EN and RU.
+
+### Fixed
+- **Separable ODE Reciprocal & Exponential Divisors (`math-core::verify`, `engine`)**:
+  - Extended `verify/ode_step_linear.rs::constant_roots` to recognize reciprocal
+    (`base^(-k)`) and exponential (`e^(...)`) separable divisors as having zero
+    finite roots (and canonicalized `f`, `g`, `inv_g` in `m4_ode_steps.rs`),
+    fixing `dy/dx = -x/y` multi-step verification and bringing `m4_oracle` to
+    **353/353** SymPy 1.14.0 agreement.
+
+### Verified
+- `make ci` (`fmt`, `clippy -D warnings`, `check_modularity.sh` 0 warnings,
+  workspace tests, `make matrix-check --stage v2.0.0`): **PASS**.
+- `make oracle` (SymPy 1.14.0): **6,019 / 6,019 (100.0%)** agreement across
+  `m1_oracle` (101/101), `m2_oracle` (412/412), `m3_oracle` (260/260),
+  `m4_oracle` (353/353), `m5_stratified_oracle` (3,792/3,792),
+  `realworld_oracle` (881/881), and `seedgen_oracle` (220/220).
+- `make seedgen-audit`: **60/60** methods hit, **80/100** rules hit
+  (`unlisted = 0`, `stale_allow = 0`), **98.0%** mutation kill rate
+  (`2,634/2,688`), and `0` latency violations (all tiers `p99 <= 5.9 ms`).
+- Compose Multiplatform & JNI bridge: `app/rust-bridge` **8/8** contract tests +
+  release `librustmath_bridge.so`, Gradle `:shared:checkKotlinModularity` +
+  `:shared:desktopTest` **BUILD SUCCESSFUL**.
+
 ## [1.7.0] - 2026-12-07
 
 Textbook-grade M4 advanced mathematics (ODEs, matrices/vectors, complex numbers,

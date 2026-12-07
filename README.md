@@ -1,11 +1,36 @@
-# RustMath (`rustmath`) — `v1.7.0`
+# RustMath (`rustmath`) — `v2.0.0`
 
 An offline, deterministic symbolic mathematics solver written in Rust, designed
 to produce step-by-step solutions where **every step carries a machine-verified
 obligation**.
 
-## `v1.7.0` Release Overview
+## `v2.0.0` Release Overview
 
+- **Semantic AST Diff Highlighting (`display_ast::diff`, `DisplayFormulaView`)** —
+  deterministic structural diff annotator tagging `Added`, `Changed`,
+  `Substituted`, and `Cancelled` nodes (including common-factor cancellation in
+  fractions, multiset term matching, and cell-level matrix row operations),
+  rendered in Compose Multiplatform with Material 3 tints and a diagonal
+  `drawWithContent` cancellation strikethrough overlay verified at the pixel
+  level in headless Skia.
+- **Tutor Focus Mode, "Open in Editor", Multi-Format Export & Lossless Display Gate** —
+  step-by-step Focus Mode with a linear progress indicator and localized
+  `"From:"` / `"Из:"` transition headers; `"Open in Editor"` (`editor_protocol`
+  round-trip with full solver-mode reset); deterministic **Unicode**,
+  **Markdown**, and **LaTeX** solution export (`SolutionExporter` +
+  `LatexDisplayFormatter` covering all 22 `DisplayNodeKindDto` variants); zero
+  `TextToAstParser.parseForDisplay` calls on solver outputs anywhere in UI
+  screens; and headless Skia render coverage across all 22 `DisplayNodeKindDto`
+  variants in EN and RU.
+- **100% M1–M4 Steps-First Real-World QA Gate (92/92 In-Scope Subtopics)** —
+  **766 active clean-room cases** (**125 M1 + 224 M2 + 216 M3 + 201 M4**,
+  **92/92 M1–M4 subtopics** with `0` xfails `<= v2.0.0` in
+  [docs/TOPIC-COVERAGE.md](docs/TOPIC-COVERAGE.md)), **6,019/6,019** offline
+  SymPy 1.14.0 agreement (**101 M1 + 412 M2 + 260 M3 + 353 M4 + 3,792 M5 + 881
+  multi-method `realworld_oracle` + 220 `seedgen_oracle`**, `0` disagreements),
+  **60/60** methods & **80/100** rules hit (`unlisted=0`, `stale_allow=0`,
+  **98.0%** mutation kill rate, all tier `p99 <= 5.9 ms`), and **250 RU+EN
+  `insta` golden walkthroughs** (20 M1 + 40 M2 + 110 M3 + 80 M4).
 - **Compositional M4 Verifiers, Multi-Step M4 Solvers & Global TCB Invariants** —
   independent compositional obligations (`Obligation::OdeStep` across 7 kinds:
   `Algebraic`, `IntegratingFactor`, `Separate`, `IntegrateBothSides`, `ExpLift`,
@@ -113,16 +138,17 @@ obligation**.
   coefficient and discriminant identification, formula substitution,
   common-denominator fraction rewrites, inequality sign charts, system
   elimination, calculus rewrites, and M4 certificate steps.
-- **5,136-problem offline differential oracle** against SymPy 1.14.0 at **100%
-  agreement**: **3,790** stratified M5 cases plus **1,346** M1–M4 and seedgen
-  cases, with **0 unexplained disagreements**.
+- **6,019-problem offline differential oracle** against SymPy 1.14.0 at **100%
+  agreement**: **3,792** stratified M5 cases, **1,126** curated M1–M4 cases,
+  **881** multi-method real-world cases, and **220** seedgen cases, with
+  **0 unexplained disagreements**.
 - **10,000,000-execution parser and keyboard-protocol fuzzing campaign**
   (`fuzz/` plus a **545-input regression corpus**) with **0 panics**,
   **0 overflows**, and **0 resource-budget bypasses**; also **70,000** M4 fuzz
   cases, **10,000** M3 integrand checks, and **1,500+** metamorphic property
-  comparisons across all 58 methods.
-- **`make seedgen-audit`**: **60/60** methods hit, **98.2%** mutation kill rate,
-  **0 open gaps**, and an immutable `T0..T8` difficulty ladder.
+  comparisons across all 60 methods.
+- **`make seedgen-audit`**: **60/60** methods hit, **98.0%** mutation kill rate,
+  **0 open gaps**, and an immutable `T0..T8` difficulty ladder (`LADDER_VERSION = 8`).
 - **Zero Python in the runtime**, `#![forbid(unsafe_code)]`, and a **Compose
   Multiplatform Android/Desktop UI** with localized "Why?" cards, smart
   parentheses, and alternative answer forms.
