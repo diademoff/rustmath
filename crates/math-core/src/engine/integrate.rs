@@ -33,6 +33,23 @@ pub(crate) fn find_antiderivative(
     Err(Unsupported::OutOfScope("non_elementary_integral"))
 }
 
+/// Exact verified substitution trace: `u := g(x)` and the resulting primitive.
+#[derive(Clone, Debug)]
+pub(crate) struct SubstTrace {
+    /// Substitution variable `u`.
+    pub(crate) var: SymbolId,
+    /// Inner expression `g(x)`.
+    pub(crate) inner: Expr,
+    /// Differential `du = g'(x) dx` as an expression.
+    pub(crate) differential: Expr,
+    /// Reduced integrand `h(u)`.
+    pub(crate) reduced: Expr,
+    /// Primitive `F(u)` in the substitution variable.
+    pub(crate) primitive: Expr,
+    /// Final antiderivative `F(g(x))`.
+    pub(crate) result: Expr,
+}
+
 /// Runs one named method, returning `None` when it does not apply.
 pub(crate) fn solve(
     method: MethodId,
@@ -48,7 +65,7 @@ pub(crate) fn solve(
         MethodId::IntegralSubstitution => substitution(body, var, depth)?,
         MethodId::IntegralByParts => match integrate_parts::integrate(body, var, depth)? {
             Some(expr) => Some(expr),
-            None => integrate_sum(body, var, depth)?,
+            None => super::m3_int_steps::parts_sum(body, var, depth)?,
         },
         MethodId::IntegralPartialFractions => integrate_frac::integrate(body, var)?,
         _ => return Ok(None),
@@ -114,6 +131,15 @@ fn integrate_sum(expr: &Expr, var: &SymbolId, depth: usize) -> Result<Option<Exp
 }
 
 fn substitution(expr: &Expr, var: &SymbolId, depth: usize) -> Result<Option<Expr>, Unsupported> {
+    Ok(substitution_trace(expr, var, depth)?.map(|trace| trace.result))
+}
+
+/// Returns the exact `u := g(x)` trace used by the substitution engine.
+pub(crate) fn substitution_trace(
+    expr: &Expr,
+    var: &SymbolId,
+    depth: usize,
+) -> Result<Option<SubstTrace>, Unsupported> {
     if depth >= MAX_INTEGRATION_DEPTH || expr.node_count() > MAX_EXPR_NODES {
         return Ok(None);
     }
@@ -136,9 +162,15 @@ fn substitution(expr: &Expr, var: &SymbolId, depth: usize) -> Result<Option<Expr
             continue;
         };
         let back = replace(&primitive, &symbol, &candidate);
-        return Ok(Some(canon(&super::integrate_kernel::drop_positive_abs(
-            &back, var,
-        ))?));
+        let result = canon(&super::integrate_kernel::drop_positive_abs(&back, var))?;
+        return Ok(Some(SubstTrace {
+            var: u,
+            inner: candidate,
+            differential: derivative,
+            reduced,
+            primitive,
+            result,
+        }));
     }
     Ok(None)
 }

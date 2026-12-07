@@ -128,17 +128,18 @@ pub(crate) fn proper_step(
     if interior_singularity(&body, &var, &lower, &upper)? {
         return Err(Unsupported::OutOfScope("interior_singularity"));
     }
-    let (primitive, _) = integrate::find_antiderivative(&body, &var)?;
+    let (primitive, method) = integrate::find_antiderivative(&body, &var)?;
     let value = antiderivative_difference(&primitive, &var, &lower, &upper)?;
-    let mut args = vec![primitive.clone()];
-    if let Some(bar) = super::steps_m3_integral::ftc_bar(&primitive, &var, &lower, &upper) {
-        super::steps_m3::push_unique(&mut args, bar, &value);
-    }
-    Ok(Some(outcome(
-        value.clone(),
-        Obligation::DefiniteIntegralCheck,
-        Some(Answer::Expr(value)),
-        args,
+    let chain = super::m3_def_area_steps::Chain {
+        var: &var,
+        body: &body,
+        primitive: &primitive,
+        method,
+        lower: &lower,
+        upper: &upper,
+    };
+    Ok(Some(super::m3_def_area_steps::definite_outcome(
+        &chain, value,
     )))
 }
 
@@ -161,19 +162,32 @@ pub(crate) fn improper_step(
     if !infinite && !singular {
         return Ok(None);
     }
-    let (primitive, _) = integrate::find_antiderivative(&body, &var)?;
-    // A constant shift keeps the FTC difference and improves endpoint conditioning.
-    let primitive = canon(&Expr::add(vec![primitive, Expr::int(1)]))?;
-    let high = endpoint_limit(&primitive, &var, &upper, endpoint_dir(&upper, false))?;
-    let low = endpoint_limit(&primitive, &var, &lower, endpoint_dir(&lower, true))?;
+    let (primitive, method) = integrate::find_antiderivative(&body, &var)?;
+    // The constant shift only conditions endpoint limits; it never reaches steps.
+    let shifted = canon(&Expr::add(vec![primitive.clone(), Expr::int(1)]))?;
+    let high = endpoint_limit(&shifted, &var, &upper, endpoint_dir(&upper, false))?;
+    let low = endpoint_limit(&shifted, &var, &lower, endpoint_dir(&lower, true))?;
     let (Some(high), Some(low)) = (high, low) else {
         return Ok(None);
     };
-    let mut outcome = combine(current, high, low, primitive.clone())?;
-    if let Some(bar) = super::steps_m3_integral::ftc_bar(&primitive, &var, &lower, &upper) {
-        super::steps_m3::push_unique(&mut outcome.step.args, bar, &outcome.step.after);
-    }
-    Ok(Some(outcome))
+    let mut combined = combine(current, high, low, primitive.clone())?;
+    let Some(answer) = combined.answer.take() else {
+        return Ok(None);
+    };
+    let chain = super::m3_def_area_steps::Chain {
+        var: &var,
+        body: &body,
+        primitive: &primitive,
+        method,
+        lower: &lower,
+        upper: &upper,
+    };
+    Ok(Some(super::m3_def_area_steps::improper_outcome(
+        &chain,
+        &shifted,
+        combined.step,
+        answer,
+    )))
 }
 
 fn parts(node: &Expr, target: Option<&SymbolId>) -> Option<(Expr, SymbolId, Expr, Expr)> {

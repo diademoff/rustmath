@@ -172,7 +172,7 @@ fn cli_indefinite_integral_by_parts_and_partial_fractions() {
     let parts = solve_json(&["{integral({x*\\e^x})}", "--method", "integral_by_parts"]);
     assert_eq!(parts["method"], "integral_by_parts");
     assert_eq!(
-        parts["steps"][0]["obligation"]["kind"],
+        parts["steps"][1]["obligation"]["kind"],
         "antiderivative_check"
     );
     let pf = solve_json(&[
@@ -215,7 +215,7 @@ fn cli_iterated_double_integral() {
 fn cli_area_mode_polynomial_and_sine() {
     let odd = solve_json(&["{integral_def({-1},{1},{x^3})}", "--area"]);
     assert_eq!(odd["method"], "area_split_zeros");
-    assert_eq!(odd["steps"][0]["obligation"]["kind"], "area_check");
+    assert_eq!(odd["steps"][1]["obligation"]["kind"], "area_check");
     assert_eq!(odd["answer"]["expr"]["rat"]["num"], "1");
     assert_eq!(odd["answer"]["expr"]["rat"]["den"], "2");
     let sine = solve_json(&["{integral_def({0},{2*pi},{sin({x})})}", "--area"]);

@@ -162,6 +162,167 @@ fn neg(value: Expr) -> Expr {
     scaled(value, &Rat::from_i64(-1))
 }
 
+/// Integrates `e^(a x) * sin(b x)` or `e^(a x) * cos(b x)` in closed form.
+pub(crate) fn cyclic(expr: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsupported> {
+    let Expr::Mul(items) = expr else {
+        return Ok(None);
+    };
+    let Some((kind, a, b, mut constant)) = cyclic_parts(items, var) else {
+        return Ok(None);
+    };
+    constant.push(cyclic_value(kind, &a, &b, var)?);
+    Ok(Some(canon(&Expr::mul(constant))?))
+}
+
+/// Detects `sin(a*x)*cos(a*x)` and integrates it by a cyclic identity.
+pub(crate) fn self_cyclic(expr: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsupported> {
+    let Expr::Mul(items) = expr else {
+        return Ok(None);
+    };
+    let Some((slope, mut constant, argument)) = sine_cosine_pair(items, var) else {
+        return Ok(None);
+    };
+    let two_a = Rat::from_i64(2).checked_mul(&slope).map_err(num)?;
+    constant.push(rat_to_expr(&two_a.checked_recip().map_err(num)?));
+    constant.push(Expr::pow(
+        Expr::func(FuncKind::Sin, vec![argument]),
+        Expr::int(2),
+    ));
+    Ok(Some(canon(&Expr::mul(constant))?))
+}
+
+/// Pythagorean rewrite of `sin^2`, `cos^2`, `sin^3`, `cos^3`.
+pub(crate) fn trig_rewrite(expr: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsupported> {
+    let Expr::Pow(base, exponent) = expr else {
+        return Ok(None);
+    };
+    let Expr::Func(kind @ (FuncKind::Sin | FuncKind::Cos), args) = base.as_ref() else {
+        return Ok(None);
+    };
+    let [argument] = args.as_slice() else {
+        return Ok(None);
+    };
+    if linear_slope(argument, var).is_none() {
+        return Ok(None);
+    }
+    let power = match exponent.as_ref() {
+        Expr::Int(value) => value.to_i64(),
+        _ => None,
+    };
+    let sine = Expr::func(FuncKind::Sin, vec![argument.clone()]);
+    let cosine = Expr::func(FuncKind::Cos, vec![argument.clone()]);
+    let unit_minus = |square: Expr| {
+        Expr::add(vec![
+            Expr::int(1),
+            Expr::mul(vec![Expr::int(-1), Expr::pow(square, Expr::int(2))]),
+        ])
+    };
+    let value = match (kind, power) {
+        (FuncKind::Sin, Some(2)) => unit_minus(cosine),
+        (FuncKind::Cos, Some(2)) => unit_minus(sine),
+        (FuncKind::Sin, Some(3)) => Expr::mul(vec![sine, unit_minus(cosine)]),
+        (FuncKind::Cos, Some(3)) => Expr::mul(vec![cosine, unit_minus(sine)]),
+        _ => return Ok(None),
+    };
+    Ok(Some(value))
+}
+
+fn cyclic_parts(items: &[Expr], var: &SymbolId) -> Option<(FuncKind, Rat, Rat, Vec<Expr>)> {
+    let mut exponential = None;
+    let mut trigonometric = None;
+    let mut constant = Vec::new();
+    for item in items {
+        match item {
+            Expr::Pow(base, exponent)
+                if *base.as_ref() == Expr::Const(crate::ast::MathConst::E)
+                    && linear_slope(exponent, var).is_some() =>
+            {
+                if exponential.is_some() {
+                    return None;
+                }
+                exponential = Some(exponent.as_ref().clone());
+            }
+            Expr::Func(kind @ (FuncKind::Sin | FuncKind::Cos), args) if args.len() == 1 => {
+                if trigonometric.is_some() {
+                    return None;
+                }
+                trigonometric = Some((*kind, args[0].clone()));
+            }
+            other if !other.free_symbols().contains(var) => constant.push(other.clone()),
+            _ => return None,
+        }
+    }
+    let (exponential, (kind, argument)) = (exponential?, trigonometric?);
+    let (a, offset) = linear_slope(&exponential, var)?;
+    let (b, intercept) = linear_slope(&argument, var)?;
+    if b.is_zero() || !intercept.is_zero() || !offset.is_zero() {
+        return None;
+    }
+    Some((kind, a, b, constant))
+}
+
+fn cyclic_value(kind: FuncKind, a: &Rat, b: &Rat, var: &SymbolId) -> Result<Expr, Unsupported> {
+    let square = a
+        .checked_mul(a)
+        .and_then(|left| b.checked_mul(b).map(|right| (left, right)))
+        .and_then(|(left, right)| left.checked_add(&right))
+        .map_err(num)?;
+    let inverse = square.checked_recip().map_err(num)?;
+    let x = Expr::Symbol(var.clone());
+    let exp = Expr::pow(
+        Expr::Const(crate::ast::MathConst::E),
+        Expr::mul(vec![rat_to_expr(a), x.clone()]),
+    );
+    let sine = Expr::func(
+        FuncKind::Sin,
+        vec![Expr::mul(vec![rat_to_expr(b), x.clone()])],
+    );
+    let cosine = Expr::func(FuncKind::Cos, vec![Expr::mul(vec![rat_to_expr(b), x])]);
+    let numerator = match kind {
+        FuncKind::Sin => Expr::add(vec![
+            Expr::mul(vec![rat_to_expr(a), sine]),
+            Expr::mul(vec![Expr::int(-1), rat_to_expr(b), cosine]),
+        ]),
+        _ => Expr::add(vec![
+            Expr::mul(vec![rat_to_expr(a), cosine]),
+            Expr::mul(vec![rat_to_expr(b), sine]),
+        ]),
+    };
+    Ok(Expr::mul(vec![exp, rat_to_expr(&inverse), numerator]))
+}
+
+/// Returns the shared slope, remaining constants and argument of `sin(a x)cos(a x)`.
+fn sine_cosine_pair(items: &[Expr], var: &SymbolId) -> Option<(Rat, Vec<Expr>, Expr)> {
+    let mut sine = None;
+    let mut cosine = None;
+    let mut constant = Vec::new();
+    for item in items {
+        match item {
+            Expr::Func(FuncKind::Sin, args) if args.len() == 1 => {
+                if sine.is_some() {
+                    return None;
+                }
+                sine = Some(args[0].clone());
+            }
+            Expr::Func(FuncKind::Cos, args) if args.len() == 1 => {
+                if cosine.is_some() {
+                    return None;
+                }
+                cosine = Some(args[0].clone());
+            }
+            other if !other.free_symbols().contains(var) => constant.push(other.clone()),
+            _ => return None,
+        }
+    }
+    let argument = sine?;
+    let (a, a0) = linear_slope(&argument, var)?;
+    let (b, b0) = linear_slope(&cosine?, var)?;
+    if !a0.is_zero() || !b0.is_zero() || a.is_zero() || a != b {
+        return None;
+    }
+    Some((a, constant, argument))
+}
+
 fn num(error: NumError) -> Unsupported {
     crate::canon::eval::to_unsupported(error)
 }

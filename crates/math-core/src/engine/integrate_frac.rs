@@ -1,52 +1,69 @@
 //! Rational integration by polynomial division and exact partial fractions.
-
-use crate::ast::{Expr, FuncKind, SymbolId, Unsupported};
+use super::systems::{rref, system_expr};
+use crate::ast::{Answer, Completeness, Expr, FuncKind, SymbolId, Unsupported};
 use crate::canon::canon;
 use crate::canon::eval::rat_to_expr;
 use crate::num::{NumError, Rat};
 use crate::poly::factor::factor_unipoly;
 use crate::poly::rational::extract_rational;
 use crate::poly::unipoly::UniPoly;
-
-use super::systems::rref;
-
+use std::collections::BTreeMap;
+/// Verified rational decomposition trace.
+#[derive(Clone, Debug)]
+pub(crate) struct FracTrace {
+    pub(crate) integrand: Expr,
+    pub(crate) system: Option<(Expr, Answer)>,
+    pub(crate) result: Expr,
+}
 /// Integrates a rational function, or returns `None` for non-rational input.
 pub(crate) fn integrate(body: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsupported> {
+    Ok(trace(body, var)?.map(|trace| trace.result))
+}
+pub(crate) fn trace(body: &Expr, var: &SymbolId) -> Result<Option<FracTrace>, Unsupported> {
     let Some(form) = extract_rational(body, var)? else {
         return Ok(None);
     };
+    // A polynomial is a table integral, not a partial-fraction decomposition.
+    if form.denom.degree().is_none_or(|degree| degree == 0) {
+        return Ok(None);
+    }
     if form.numer.is_zero() {
-        return Ok(Some(Expr::int(0)));
+        return Ok(Some(FracTrace {
+            integrand: Expr::int(0),
+            system: None,
+            result: Expr::int(0),
+        }));
     }
     let (quotient, remainder) = form.numer.checked_div_rem(&form.denom)?;
-    let mut terms = Vec::new();
+    let mut result_terms = Vec::new();
+    let mut integrand_terms = Vec::new();
+    let mut system = None;
     if !quotient.is_zero() {
-        terms.push(integrate_poly(&quotient, var)?);
+        result_terms.push(super::steps_m3_integral::integrate_poly(&quotient, var)?);
+        integrand_terms.push(quotient.to_expr(var));
     }
     if !remainder.is_zero() {
-        terms.push(fraction_part(&remainder, &form.denom, var)?);
+        let fraction = fraction_part(&remainder, &form.denom, var)?;
+        result_terms.push(fraction.integrated);
+        integrand_terms.push(fraction.integrand);
+        system = Some(fraction.system);
     }
-    Ok(Some(canon(&Expr::add(terms))?))
+    Ok(Some(FracTrace {
+        integrand: canon(&Expr::add(integrand_terms))?,
+        system,
+        result: canon(&Expr::add(result_terms))?,
+    }))
 }
-
-fn integrate_poly(poly: &UniPoly, var: &SymbolId) -> Result<Expr, Unsupported> {
-    let mut coefficients = vec![Rat::zero(); poly.degree().unwrap_or(0).saturating_add(2)];
-    for (index, coefficient) in poly.coeffs().iter().enumerate() {
-        let divisor = Rat::from_i64(
-            i64::try_from(index)
-                .map_err(|_| Unsupported::OutOfScope("polynomial_degree_exceeded"))?
-                + 1,
-        );
-        coefficients[index + 1] = coefficient.checked_div(&divisor).map_err(num)?;
-    }
-    canon(&UniPoly::from_coeffs(coefficients)?.to_expr(var))
+struct Fraction {
+    integrated: Expr,
+    integrand: Expr,
+    system: (Expr, Answer),
 }
-
 fn fraction_part(
     remainder: &UniPoly,
     denom: &UniPoly,
     var: &SymbolId,
-) -> Result<Expr, Unsupported> {
+) -> Result<Fraction, Unsupported> {
     let Some(degree) = denom.degree() else {
         return Err(Unsupported::OutOfScope("division_by_zero"));
     };
@@ -91,9 +108,14 @@ fn fraction_part(
     }
     let columns = basis_columns(denom, &linears, &quadratics)?;
     let solution = solve_system(remainder, &columns, degree)?;
-    render_terms(&linears, &quadratics, &solution, var)
+    let (integrated, integrand) = render_decomposition(&linears, &quadratics, &solution, var)?;
+    let system = coefficient_system(&columns, &solution, remainder, degree)?;
+    Ok(Fraction {
+        integrated,
+        integrand,
+        system,
+    })
 }
-
 fn basis_columns(
     denom: &UniPoly,
     linears: &[(UniPoly, u32)],
@@ -116,7 +138,6 @@ fn basis_columns(
     }
     Ok(columns)
 }
-
 fn solve_system(
     remainder: &UniPoly,
     columns: &[UniPoly],
@@ -139,14 +160,15 @@ fn solve_system(
     }
     Ok(solution)
 }
-
-fn render_terms(
+fn render_decomposition(
     linears: &[(UniPoly, u32)],
     quadratics: &[UniPoly],
     solution: &[Rat],
     var: &SymbolId,
-) -> Result<Expr, Unsupported> {
-    let mut terms = Vec::new();
+) -> Result<(Expr, Expr), Unsupported> {
+    let x = Expr::Symbol(var.clone());
+    let mut integrated = Vec::new();
+    let mut integrand = Vec::new();
     let mut index = 0;
     for (linear, power) in linears {
         let coefficient = solution[index].clone();
@@ -156,27 +178,84 @@ fn render_terms(
         }
         let base = linear.to_expr(var);
         let term = if *power == 1 {
-            scaled(ln_abs(base), &coefficient)
+            scaled(ln_abs(base.clone()), &coefficient)
         } else {
             let exponent = i64::from(*power);
             let scale = coefficient
                 .checked_div(&Rat::from_i64(1 - exponent))
                 .map_err(num)?;
-            scaled(Expr::pow(base, Expr::int(1 - exponent)), &scale)
+            scaled(Expr::pow(base.clone(), Expr::int(1 - exponent)), &scale)
         };
-        terms.push(term);
+        integrated.push(term);
+        let denominator = Expr::pow(base, Expr::int(-i64::from(*power)));
+        integrand.push(Expr::mul(vec![rat_to_expr(&coefficient), denominator]));
     }
     for quadratic in quadratics {
         let b = solution[index].clone();
         let c = solution[index + 1].clone();
         index += 2;
         if let Some(term) = quadratic_term(&b, &c, quadratic, var)? {
-            terms.push(term);
+            integrated.push(term);
+        }
+        if !(b.is_zero() && c.is_zero()) {
+            let numerator = Expr::add(vec![
+                Expr::mul(vec![rat_to_expr(&b), x.clone()]),
+                rat_to_expr(&c),
+            ]);
+            integrand.push(Expr::mul(vec![
+                numerator,
+                Expr::pow(quadratic.to_expr(var), Expr::int(-1)),
+            ]));
         }
     }
-    canon(&Expr::add(terms))
+    Ok((
+        canon(&Expr::add(integrated))?,
+        canon(&Expr::add(integrand))?,
+    ))
 }
-
+/// Builds the exact coefficient system `Σ column_j * A_j = remainder`.
+fn coefficient_system(
+    columns: &[UniPoly],
+    solution: &[Rat],
+    remainder: &UniPoly,
+    degree: usize,
+) -> Result<(Expr, Answer), Unsupported> {
+    let vars: Vec<SymbolId> = (0..columns.len())
+        .map(|index| {
+            let name = u8::try_from(index)
+                .ok()
+                .filter(|&i| i < 26)
+                .map_or_else(|| format!("A{index}"), |i| ((b'A' + i) as char).to_string());
+            SymbolId::new(name)
+        })
+        .collect();
+    let mut rows = vec![vec![Rat::zero(); columns.len().saturating_add(1)]; degree];
+    for (row_index, row) in rows.iter_mut().enumerate() {
+        for (column_index, column) in columns.iter().enumerate() {
+            row[column_index] = column.coeff(row_index);
+        }
+        row[columns.len()] = remainder.coeff(row_index);
+    }
+    // The independent system verifier needs at least two equations.
+    if rows.len() < 2 && !rows.is_empty() {
+        let repeated = rows[0].clone();
+        rows.push(repeated);
+    }
+    let problem = system_expr(&vars, &rows);
+    let assignments: BTreeMap<SymbolId, Expr> = vars
+        .iter()
+        .zip(solution)
+        .map(|(var, value)| (var.clone(), rat_to_expr(value)))
+        .collect();
+    Ok((
+        problem,
+        Answer::SystemSolution {
+            assignments,
+            free_vars: Vec::new(),
+            completeness: Completeness::SoundOnly,
+        },
+    ))
+}
 fn quadratic_term(
     b: &Rat,
     c: &Rat,
@@ -219,7 +298,6 @@ fn quadratic_term(
     }
     Ok(Some(canon(&Expr::add(terms))?))
 }
-
 fn quadratic_residual(
     numerator: &Rat,
     p: &Rat,
@@ -254,22 +332,18 @@ fn quadratic_residual(
         diff_log,
     ]))
 }
-
 fn scaled(value: Expr, scale: &Rat) -> Expr {
     Expr::mul(vec![rat_to_expr(scale), value])
 }
-
 fn ln_abs(value: Expr) -> Expr {
     Expr::ln(Expr::func(FuncKind::Abs, vec![value]))
 }
-
 fn sqrt_expr(value: &Rat) -> Expr {
     match value.checked_exact_sqrt().ok().flatten() {
         Some(root) => rat_to_expr(&root),
         None => Expr::func(FuncKind::Sqrt, vec![rat_to_expr(value)]),
     }
 }
-
 fn num(error: NumError) -> Unsupported {
     crate::canon::eval::to_unsupported(error)
 }

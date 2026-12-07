@@ -172,9 +172,6 @@ fn is_calculus_cascade(method: MethodId) -> bool {
         method,
         MethodId::LimitDirect
             | MethodId::IntegralTable
-            | MethodId::IntegralSubstitution
-            | MethodId::IntegralByParts
-            | MethodId::IntegralPartialFractions
             | MethodId::IntegralDefinite
             | MethodId::IntegralImproper
     )

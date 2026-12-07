@@ -176,17 +176,36 @@ fn antiderivative_back_subst_is_a_terminal_answer() {
         run(&problem, &["x"], &Domain::real(), Some(&answer), &bad),
         Some(VerifyFailure::AntiderivativeMismatch)
     );
+    let u_integral = Expr::integral(sin(u()), Some(SymbolId::new("u")), None);
+    let forward = fixtures::step(
+        "subst_fwd",
+        problem.clone(),
+        u_integral.clone(),
+        Obligation::IntegralStep {
+            subst: Some(IntegralSubst::Forward {
+                var: SymbolId::new("u"),
+                expr: pow(x(), i(2)),
+            }),
+        },
+    );
+    let eval_u = fixtures::step(
+        "int_u",
+        u_integral,
+        neg(cos(u())),
+        Obligation::IntegralStep { subst: None },
+    );
     let audit_step = fixtures::step(
         "back_subst",
         neg(cos(u())),
         neg(cos(pow(x(), i(2)))),
         obligation,
     );
+    let answer = fixtures::antiderivative(neg(cos(pow(x(), i(2)))), "x", "C");
     let solution = fixtures::solution(
         problem,
         MethodId::IntegralSubstitution,
-        vec![audit_step],
-        fixtures::antiderivative(neg(cos(pow(x(), i(2)))), "x", "C"),
+        vec![forward, eval_u, audit_step],
+        answer,
         Vec::new(),
         Domain::real(),
     );

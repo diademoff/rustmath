@@ -28,6 +28,23 @@ macro_rules! define_method_names {
     };
 }
 
+impl MethodId {
+    /// True for the M3 integration and area methods.
+    #[must_use]
+    pub const fn is_integral(self) -> bool {
+        matches!(
+            self,
+            Self::IntegralTable
+                | Self::IntegralSubstitution
+                | Self::IntegralByParts
+                | Self::IntegralPartialFractions
+                | Self::IntegralDefinite
+                | Self::IntegralImproper
+                | Self::AreaSplitZeros
+        )
+    }
+}
+
 define_method_names!(
     ArithmeticStandard => "arithmetic_standard",
     LinearStandard => "linear_standard",

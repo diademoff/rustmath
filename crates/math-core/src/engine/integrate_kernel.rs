@@ -1,11 +1,11 @@
 //! Kernel bridge between the integration engines and the plan runner.
 
-use crate::ast::{Expr, FuncKind, MethodId, Obligation, SymbolId, Unsupported};
+use crate::ast::{Expr, FuncKind, MethodId, SymbolId, Unsupported};
 use crate::num::Rat;
 use crate::poly::unipoly::UniPoly;
 
 use super::integrate;
-use super::kernels::{KernelOutcome, outcome};
+use super::kernels::KernelOutcome;
 
 /// Runs one integration method on an indefinite-integral node.
 pub(crate) fn step(
@@ -25,14 +25,8 @@ pub(crate) fn step(
     match integrate::solve(method, body, &var, 0)? {
         Some((antiderivative, _)) => {
             let antiderivative = crate::canon::canon(&drop_positive_abs(&antiderivative, &var))?;
-            let answer = integrate::antiderivative_answer(antiderivative.clone(), var.clone());
-            let args = super::steps_m3_integral::method_shapes(method, body, &var);
-            Ok(Some(outcome(
-                antiderivative,
-                Obligation::AntiderivativeCheck,
-                Some(answer),
-                args,
-            )))
+            let result = super::m3_int_steps::outcome(method, body, &var, antiderivative)?;
+            Ok(Some(result))
         }
         None => Err(Unsupported::OutOfScope("non_elementary_integral")),
     }

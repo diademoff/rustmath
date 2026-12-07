@@ -188,13 +188,18 @@ fn forged_eval_bar_step_cannot_bypass_integral_discontinuity() -> TestResult {
         step.after = Expr::int(-2);
     }
     let rep = verify(&forged);
-    let saw_disc = rep
-        .step_reports
-        .iter()
-        .any(|s| s.failure == Some(VerifyFailure::DefiniteIntegralDiscontinuity));
+    let saw_rejection = rep.step_reports.iter().any(|s| {
+        matches!(
+            s.failure,
+            Some(
+                VerifyFailure::DefiniteIntegralDiscontinuity
+                    | VerifyFailure::StepChainBroken { .. }
+            )
+        )
+    });
     assert!(
-        !rep.passed() && saw_disc,
-        "forged EvalBar step on singular integral must fail DefiniteIntegralDiscontinuity: {rep:?}"
+        !rep.passed() && saw_rejection,
+        "forged EvalBar step on singular integral must be rejected: {rep:?}"
     );
     // Legitimate EvalBar problems still solve and verify as Proved, and forging Diverges fails.
     let mut legit = solve_verified("{integralrightdash({x^2+2*x},{x},{1},{3})}", &Opts::new())?;

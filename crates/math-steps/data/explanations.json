@@ -1846,5 +1846,54 @@
       "default": "Solve one linear factor branch",
       "ru": "Решим одну ветвь линейного множителя"
     }
+  },
+  "integrate_linearity": {
+    "arity": 0,
+    "templates": {
+      "default": "Split the integral by linearity",
+      "ru": "Разобьём интеграл по линейности"
+    }
+  },
+  "integrate_subst_forward": {
+    "arity": 0,
+    "templates": {
+      "default": "Substitute u = g(x) and du = g'(x) dx",
+      "ru": "Подставим u = g(x) и du = g'(x) dx"
+    }
+  },
+  "integrate_parts_apply": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply integration by parts",
+      "ru": "Применим интегрирование по частям"
+    }
+  },
+  "integrate_trig_rewrite": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply the trigonometric identity",
+      "ru": "Применим тригонометрическое тождество"
+    }
+  },
+  "integrate_partial_decomp": {
+    "arity": 0,
+    "templates": {
+      "default": "Decompose into partial fractions",
+      "ru": "Разложим на простейшие дроби"
+    }
+  },
+  "integrate_ftc_bar": {
+    "arity": 0,
+    "templates": {
+      "default": "Rewrite with the fundamental theorem",
+      "ru": "Перепишем по основной теореме"
+    }
+  },
+  "area_find_zeros": {
+    "arity": 0,
+    "templates": {
+      "default": "Find the antiderivative and interior zeros",
+      "ru": "Найдём первообразную и внутренние нули"
+    }
   }
 }

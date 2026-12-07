@@ -60,16 +60,17 @@ pub(crate) fn is_textbook_method(method: MethodId) -> bool {
 /// M3 calculus methods follow textbook rewrites, so they must not restate
 /// canonicalized inputs as no-op first steps.
 pub(crate) fn is_m3_textbook(method: MethodId) -> bool {
-    matches!(
-        method,
-        MethodId::TrigStandard
-            | MethodId::DerivStandard
-            | MethodId::DerivHigherOrder
-            | MethodId::LimitDirect
-            | MethodId::LimitAlgebraic
-            | MethodId::LimitLHopital
-            | MethodId::LimitTaylor
-    )
+    method.is_integral()
+        || matches!(
+            method,
+            MethodId::TrigStandard
+                | MethodId::DerivStandard
+                | MethodId::DerivHigherOrder
+                | MethodId::LimitDirect
+                | MethodId::LimitAlgebraic
+                | MethodId::LimitLHopital
+                | MethodId::LimitTaylor
+        )
 }
 
 /// M2 equation, expression and inequality methods follow additive textbook
@@ -100,6 +101,12 @@ pub(crate) fn is_m2_textbook(method: MethodId) -> bool {
     )
 }
 
+/// Integral methods start from the exact classified problem so the anchored
+/// first step matches the original node without algebraic rewrites.
+fn exact_start(method: MethodId) -> bool {
+    method.is_integral()
+}
+
 /// M2 expressions start from the canonical form; equations keep flat sums.
 fn flatten_start(method: MethodId) -> bool {
     is_textbook_method(method)
@@ -109,6 +116,13 @@ fn flatten_start(method: MethodId) -> bool {
                 | MethodId::PolyFactoring
                 | MethodId::RationalStandard
                 | MethodId::PowersLogsStandard
+                | MethodId::IntegralTable
+                | MethodId::IntegralSubstitution
+                | MethodId::IntegralByParts
+                | MethodId::IntegralPartialFractions
+                | MethodId::IntegralDefinite
+                | MethodId::IntegralImproper
+                | MethodId::AreaSplitZeros
         )
 }
 
@@ -126,7 +140,9 @@ pub(crate) fn run_method(
     } else {
         Vec::new()
     };
-    let current = if flatten_start(method) {
+    let current = if exact_start(method) {
+        classification.problem.clone()
+    } else if flatten_start(method) {
         flatten_assoc(&classification.problem)
     } else {
         canon(&classification.problem).map_err(RunError::Unsupported)?
@@ -275,7 +291,6 @@ impl State<'_> {
             }
         }
     }
-
     pub(crate) fn collect_bindings(step: &Step, bindings: &mut BTreeMap<SymbolId, Expr>) {
         if let Some(StepDetail::Calculations(lines)) = &step.detail {
             for line in lines {
@@ -292,12 +307,10 @@ impl State<'_> {
         }
     }
 }
-
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 mod tests {
     use super::*;
-
     #[test]
     fn visited_set_detects_cycles() {
         let mut visited = BTreeSet::new();
@@ -305,7 +318,6 @@ mod tests {
         visited.insert(state.clone());
         assert!(visited.contains(&state) && !visited.contains(&(Expr::int(2), Domain::real())));
     }
-
     #[test]
     fn flatten_assoc_keeps_parentheses() {
         let inner = Expr::add(vec![Expr::sym("x"), Expr::int(5)]);

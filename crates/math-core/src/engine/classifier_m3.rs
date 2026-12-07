@@ -1,6 +1,7 @@
 //! M3 classification precedence: limits, derivatives, and exact trigonometric evaluation.
 
 use crate::ast::{Expr, FuncKind, MAX_DERIV_ORDER, MethodId, Opts, SymbolId, Unsupported};
+use crate::canon::canon;
 
 use super::classifier::{Classification, ProblemKind};
 
@@ -130,7 +131,11 @@ fn indefinite(input: &Expr, opts: &Opts) -> Result<Option<Classification>, Unsup
         return Err(Unsupported::OutOfScope("calculus_pending_m3"));
     }
     let var = resolve_var(body, var.as_ref(), opts)?;
-    let problem = Expr::integral(body.as_ref().clone(), Some(var.clone()), None);
+    let problem = canon(&Expr::integral(
+        body.as_ref().clone(),
+        Some(var.clone()),
+        None,
+    ))?;
     Ok(Some(Classification {
         problem,
         kind: ProblemKind::IndefiniteIntegral { var: var.clone() },
@@ -164,7 +169,7 @@ fn eval_bar(input: &Expr, opts: &Opts) -> Result<Option<Classification>, Unsuppo
     }
     let var = resolve_var(body, var.as_ref(), opts)?;
     let problem = Expr::eval_bar(
-        body.as_ref().clone(),
+        canon(body)?,
         Some(var.clone()),
         lower.as_ref().clone(),
         upper.as_ref().clone(),
@@ -223,11 +228,11 @@ fn bounded_integral(
             "parameterized_integrand_pole_undecidable",
         ));
     }
-    let problem = Expr::integral(
+    let problem = canon(&Expr::integral(
         body.as_ref().clone(),
         Some(var.clone()),
         Some((lower.as_ref().clone(), upper.as_ref().clone())),
-    );
+    ))?;
     let kind = if area_mode {
         ProblemKind::AreaUnderCurve { var: var.clone() }
     } else {

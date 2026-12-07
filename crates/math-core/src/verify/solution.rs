@@ -79,38 +79,39 @@ fn has_numeric(step_reports: &[StepReport], branch_reports: &[BranchReport]) -> 
             .any(|report| report.effective_confidence() == Some(Confidence::Numeric))
 }
 pub(crate) fn is_anchored_method(method: MethodId) -> bool {
-    matches!(
-        method,
-        MethodId::ArithmeticStandard
-            | MethodId::LinearStandard
-            | MethodId::QuadraticFormula
-            | MethodId::QuadraticFactoring
-            | MethodId::QuadraticVieta
-            | MethodId::QuadraticCompletingSquare
-            | MethodId::HigherPolyRationalRoots
-            | MethodId::RationalEqStandard
-            | MethodId::RadicalEqIsolateSquare
-            | MethodId::ExponentialEqStandard
-            | MethodId::LogarithmicEqStandard
-            | MethodId::AbsoluteEqSplit
-            | MethodId::ParametricStandard
-            | MethodId::InequalityLinear
-            | MethodId::InequalitySignChart
-            | MethodId::InequalityParametric
-            | MethodId::SystemParametric
-            | MethodId::SystemGaussian
-            | MethodId::SystemSubstitution
-            | MethodId::SystemElimination
-            | MethodId::SystemCramer
-            | MethodId::SystemMatrixInverse
-            | MethodId::TrigStandard
-            | MethodId::DerivStandard
-            | MethodId::DerivHigherOrder
-            | MethodId::LimitDirect
-            | MethodId::LimitAlgebraic
-            | MethodId::LimitLHopital
-            | MethodId::LimitTaylor
-    )
+    method.is_integral()
+        || matches!(
+            method,
+            MethodId::ArithmeticStandard
+                | MethodId::LinearStandard
+                | MethodId::QuadraticFormula
+                | MethodId::QuadraticFactoring
+                | MethodId::QuadraticVieta
+                | MethodId::QuadraticCompletingSquare
+                | MethodId::HigherPolyRationalRoots
+                | MethodId::RationalEqStandard
+                | MethodId::RadicalEqIsolateSquare
+                | MethodId::ExponentialEqStandard
+                | MethodId::LogarithmicEqStandard
+                | MethodId::AbsoluteEqSplit
+                | MethodId::ParametricStandard
+                | MethodId::InequalityLinear
+                | MethodId::InequalitySignChart
+                | MethodId::InequalityParametric
+                | MethodId::SystemParametric
+                | MethodId::SystemGaussian
+                | MethodId::SystemSubstitution
+                | MethodId::SystemElimination
+                | MethodId::SystemCramer
+                | MethodId::SystemMatrixInverse
+                | MethodId::TrigStandard
+                | MethodId::DerivStandard
+                | MethodId::DerivHigherOrder
+                | MethodId::LimitDirect
+                | MethodId::LimitAlgebraic
+                | MethodId::LimitLHopital
+                | MethodId::LimitTaylor
+        )
 }
 pub(crate) fn verify_steps(
     ctx: &VerificationContext<'_>,
@@ -232,31 +233,26 @@ fn check_series_answer(k: &SeriesCheckKind, ans: &Answer, after: &Expr) -> Optio
     (!ok).then_some(VerifyFailure::SeriesMismatch)
 }
 fn is_answer_step(step: &Step) -> bool {
-    matches!(
-        step.obligation,
-        Obligation::ExprIdentity
-            | Obligation::RootIsolation { .. }
-            | Obligation::ComplexIdentity { .. }
-            | Obligation::CombinatoricsCheck
-            | Obligation::MatrixCheck { .. }
-            | Obligation::SeriesCheck { .. }
-            | Obligation::NoSolutionProof
-            | Obligation::IdentityProof
-            | Obligation::DomainFilter { .. }
-            | Obligation::IntervalSignProof
-            | Obligation::ParametricCaseSplit
-            | Obligation::SystemSubstitution
-            | Obligation::OdeCheck { .. }
-            | Obligation::ConicCheck
-            | Obligation::FunctionAnalysisCheck
-            | Obligation::DerivativeCheck
-            | Obligation::AntiderivativeCheck
-            | Obligation::AntiderivativeBackSubst { .. }
-            | Obligation::TrigIdentity
-            | Obligation::LimitCheck
-            | Obligation::DefiniteIntegralCheck
-            | Obligation::AreaCheck
-    )
+    is_calc_answer(&step.obligation)
+        || matches!(
+            step.obligation,
+            Obligation::ExprIdentity
+                | Obligation::TrigIdentity
+                | Obligation::RootIsolation { .. }
+                | Obligation::ComplexIdentity { .. }
+                | Obligation::CombinatoricsCheck
+                | Obligation::MatrixCheck { .. }
+                | Obligation::SeriesCheck { .. }
+                | Obligation::NoSolutionProof
+                | Obligation::IdentityProof
+                | Obligation::DomainFilter { .. }
+                | Obligation::IntervalSignProof
+                | Obligation::ParametricCaseSplit
+                | Obligation::SystemSubstitution
+                | Obligation::OdeCheck { .. }
+                | Obligation::ConicCheck
+                | Obligation::FunctionAnalysisCheck
+        )
 }
 pub(crate) fn validate_targets(
     target_vars: &[crate::ast::SymbolId],

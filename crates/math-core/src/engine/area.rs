@@ -1,6 +1,6 @@
 //! Geometric area under a curve: exact zero isolation and magnitude summation.
 
-use crate::ast::{Expr, FuncKind, MathConst, Obligation, SymbolId, Unsupported};
+use crate::ast::{Expr, FuncKind, MathConst, SymbolId, Unsupported};
 use crate::canon::canon;
 use crate::canon::eval::rat_to_expr;
 use crate::canon::surd::QuadSurd;
@@ -9,7 +9,7 @@ use crate::poly::factor;
 use crate::poly::unipoly::UniPoly;
 
 use super::integrate;
-use super::kernels::{KernelOutcome, outcome};
+use super::kernels::KernelOutcome;
 use super::limits_helpers;
 
 const PI: f64 = std::f64::consts::PI;
@@ -279,7 +279,7 @@ pub(crate) fn step(
     let Some(zeros) = zero_roots(body, &var, lower, upper)? else {
         return Err(Unsupported::OutOfScope("area_zeros_not_isolated"));
     };
-    let (primitive, _) = integrate::find_antiderivative(body, &var)?;
+    let (primitive, method) = integrate::find_antiderivative(body, &var)?;
     let (start, end) = ordered(lower, upper);
     let mut points = vec![start.clone()];
     points.extend(zeros.clone());
@@ -292,16 +292,8 @@ pub(crate) fn step(
         total.push(magnitude);
     }
     let value = canon(&Expr::add(total))?;
-    let mut args = vec![primitive];
-    for split in &zeros {
-        super::steps_m3::push_unique(&mut args, split.clone(), &value);
-    }
-    args.push(super::steps_m3_integral::split_marker(points.len()));
-    Ok(Some(outcome(
-        value.clone(),
-        Obligation::AreaCheck,
-        Some(crate::ast::Answer::Expr(value)),
-        args,
+    Ok(Some(super::m3_def_area_steps::area_outcome(
+        current, &var, body, &primitive, method, &zeros, value,
     )))
 }
 
