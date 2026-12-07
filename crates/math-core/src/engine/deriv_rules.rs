@@ -5,16 +5,19 @@
 
 use super::deriv_outer::{log_outer, root_outer};
 use crate::ast::{
-    Expr, FuncKind, MAX_EXPR_DEPTH, MAX_EXPR_NODES, MathConst, SymbolId, Unsupported,
+    Constraint, Expr, FuncKind, MAX_EXPR_DEPTH, MAX_EXPR_NODES, MathConst, SymbolId, Unsupported,
 };
 use crate::num::Rat;
 
 /// Live construction budget to prevent exponential allocation in `product_rule`.
 const DIFF_BUILD_BUDGET: usize = MAX_EXPR_NODES * 4;
 
-/// Differentiates `expr` once and returns the derivative plus any `u != 0`
-/// domain guards introduced by `abs(u)`.
-pub(crate) fn differentiate(expr: &Expr, var: &SymbolId) -> Result<(Expr, Vec<Expr>), Unsupported> {
+/// Differentiates `expr` once and returns the derivative plus the domain
+/// guards needed by every outer rule it applied.
+pub(crate) fn differentiate(
+    expr: &Expr,
+    var: &SymbolId,
+) -> Result<(Expr, Vec<Constraint>), Unsupported> {
     if expr.node_count() > MAX_EXPR_NODES {
         return Err(Unsupported::OutOfScope("expr_node_budget_exceeded"));
     }
@@ -36,7 +39,7 @@ fn diff(
     expr: &Expr,
     var: &SymbolId,
     depth: usize,
-    guards: &mut Vec<Expr>,
+    guards: &mut Vec<Constraint>,
     budget: &mut usize,
 ) -> Result<Expr, Unsupported> {
     if depth > MAX_EXPR_DEPTH {
@@ -78,7 +81,7 @@ fn product_rule(
     items: &[Expr],
     var: &SymbolId,
     depth: usize,
-    guards: &mut Vec<Expr>,
+    guards: &mut Vec<Constraint>,
     budget: &mut usize,
 ) -> Result<Expr, Unsupported> {
     let mut terms = Vec::with_capacity(items.len());
@@ -106,11 +109,14 @@ fn power_rule(
     exponent: &Expr,
     var: &SymbolId,
     depth: usize,
-    guards: &mut Vec<Expr>,
+    guards: &mut Vec<Constraint>,
     budget: &mut usize,
 ) -> Result<Expr, Unsupported> {
     let base_depends = base.free_symbols().contains(var);
     let exponent_depends = exponent.free_symbols().contains(var);
+    if is_negative(exponent) {
+        guards.push(Constraint::non_zero(base.clone()));
+    }
     if !exponent_depends {
         if is_zero(exponent) {
             return Ok(zero());
@@ -125,6 +131,9 @@ fn power_rule(
             pow(base.clone(), sub(exponent.clone(), one())),
             derivative,
         ]));
+    }
+    if !super::deriv::provably_positive(base) {
+        guards.push(Constraint::positive(base.clone()));
     }
     let power = Expr::pow(base.clone(), exponent.clone());
     let exponent_derivative = diff(exponent, var, depth, guards, budget)?;
@@ -153,7 +162,7 @@ fn function_rule(
     args: &[Expr],
     var: &SymbolId,
     depth: usize,
-    guards: &mut Vec<Expr>,
+    guards: &mut Vec<Constraint>,
     budget: &mut usize,
 ) -> Result<Expr, Unsupported> {
     if kind == FuncKind::Log
@@ -177,15 +186,13 @@ fn function_rule(
     .ok_or(Unsupported::OutOfScope("function_argument_missing"))?;
     let derivative = diff(argument, var, depth, guards, budget)?;
     spend(budget, 6)?;
-    let outer = outer_derivative(kind, args, guards)?;
+    super::deriv::push_function_guards(kind, args, guards);
+    let outer = outer_rule(kind, args)?;
+    super::deriv::structural_guards(&outer, guards);
     Ok(mul(vec![outer, derivative]))
 }
 
-fn outer_derivative(
-    kind: FuncKind,
-    args: &[Expr],
-    guards: &mut Vec<Expr>,
-) -> Result<Expr, Unsupported> {
+pub(crate) fn outer_rule(kind: FuncKind, args: &[Expr]) -> Result<Expr, Unsupported> {
     let u = args
         .first()
         .ok_or(Unsupported::OutOfScope("function_argument_missing"))?
@@ -193,10 +200,7 @@ fn outer_derivative(
     let value = match kind {
         FuncKind::Sqrt => div(one(), mul(vec![Expr::int(2), sqrt(u)])),
         FuncKind::Root => root_outer(args)?,
-        FuncKind::Abs => {
-            guards.push(u.clone());
-            Expr::func(FuncKind::Sign, vec![u])
-        }
+        FuncKind::Abs => Expr::func(FuncKind::Sign, vec![u]),
         FuncKind::Ln => div(one(), u),
         FuncKind::Log10 => div(one(), mul(vec![u, Expr::ln(Expr::int(10))])),
         FuncKind::Log => log_outer(args)?,
@@ -244,6 +248,11 @@ fn outer_derivative(
         }
     };
     Ok(value)
+}
+
+fn is_negative(expr: &Expr) -> bool {
+    matches!(expr, Expr::Int(v) if v.is_negative())
+        || matches!(expr, Expr::Rat(v) if v.is_negative())
 }
 
 fn zero() -> Expr {

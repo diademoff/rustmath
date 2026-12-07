@@ -1,8 +1,8 @@
 //! Step commitment, rule retries, budgets and effective confidence.
 
 use crate::ast::{
-    Answer, BaseSet, Confidence, Constraint, MethodId, PhaseId, RuleId, Step, StepDetail, StepKind,
-    VerifyFailure,
+    Answer, BaseSet, Confidence, Constraint, Domain, Expr, MethodId, PhaseId, RuleId, Step,
+    StepDetail, StepKind, VerifyFailure,
 };
 use crate::verify::{VerificationContext, is_anchored_method, verify_step};
 
@@ -28,6 +28,42 @@ impl SolveBudget {
 
     pub(crate) fn charge(&mut self, count: usize) {
         self.remaining_subproof_steps = self.remaining_subproof_steps.saturating_sub(count);
+    }
+}
+
+/// State captured before a multi-step chain so a failed step can roll back
+/// every earlier commit instead of leaving a partial solution.
+struct CommitSnapshot {
+    current: Expr,
+    domain: Domain,
+    answer: Option<Answer>,
+    steps_len: usize,
+    visited: std::collections::BTreeSet<(Expr, Domain)>,
+    prior_bindings: std::collections::BTreeMap<crate::ast::SymbolId, Expr>,
+    remaining_subproof_steps: usize,
+}
+
+impl CommitSnapshot {
+    fn capture(state: &State<'_>) -> Self {
+        Self {
+            current: state.current.clone(),
+            domain: state.domain.clone(),
+            answer: state.answer.clone(),
+            steps_len: state.steps.len(),
+            visited: state.visited.clone(),
+            prior_bindings: state.prior_bindings.clone(),
+            remaining_subproof_steps: state.budget.remaining_subproof_steps,
+        }
+    }
+
+    fn restore(self, state: &mut State<'_>) {
+        state.current = self.current;
+        state.domain = self.domain;
+        state.answer = self.answer;
+        state.steps.truncate(self.steps_len);
+        state.visited = self.visited;
+        state.prior_bindings = self.prior_bindings;
+        state.budget.remaining_subproof_steps = self.remaining_subproof_steps;
     }
 }
 
@@ -73,17 +109,28 @@ impl State<'_> {
         let answer = outcome.answer.take();
         let guards = outcome.guards;
         let terminal_main = terminal || answer.is_some();
+        if outcome.extra_steps.is_empty() {
+            let step = self.build_step(outcome.step, rule);
+            return self.try_commit(step, answer, terminal_main, &guards);
+        }
+        let snapshot = CommitSnapshot::capture(self);
         let step = self.build_step(outcome.step, rule.clone());
-        if !self.try_commit(step, answer, terminal_main, &guards)? {
+        if !self.try_commit(step, None, false, &guards)? {
+            snapshot.restore(self);
             return Ok(false);
         }
-        for (rule_name, mut extra) in outcome.extra_steps {
+        let last_index = outcome.extra_steps.len();
+        for (index, (rule_name, mut extra)) in outcome.extra_steps.into_iter().enumerate() {
+            let last = index + 1 == last_index;
             if let Some(name) = rule_name {
                 extra.rule = Some(name);
             }
             let step = self.build_step(extra, rule.clone());
-            if !self.try_commit(step, None, false, &[])? {
-                break;
+            let step_answer = if last { answer.clone() } else { None };
+            let is_terminal = last && terminal_main;
+            if !self.try_commit(step, step_answer, is_terminal, &[])? {
+                snapshot.restore(self);
+                return Ok(false);
             }
         }
         Ok(true)

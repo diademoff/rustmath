@@ -34,6 +34,9 @@ fn assoc_equiv_depth(a: &Expr, b: &Expr, depth: usize) -> bool {
         return true;
     }
     let next = depth + 1;
+    if let Some(result) = calculus_equiv(a, b, next) {
+        return result;
+    }
     match (a, b) {
         (Expr::Add(left), Expr::Add(right)) => multiset_equiv(left, right, true, next),
         (Expr::Mul(left), Expr::Mul(right)) => multiset_equiv(left, right, false, next),
@@ -52,6 +55,91 @@ fn assoc_equiv_depth(a: &Expr, b: &Expr, depth: usize) -> bool {
             lo == ro && assoc_equiv_depth(ll, rl, next) && assoc_equiv_depth(lr, rr, next)
         }
         _ => false,
+    }
+}
+
+/// Recurses through the M3 calculus wrappers.
+fn calculus_equiv(a: &Expr, b: &Expr, next: usize) -> Option<bool> {
+    match (a, b) {
+        (
+            Expr::Deriv {
+                body: lb,
+                var: lv,
+                order: lo,
+            },
+            Expr::Deriv {
+                body: rb,
+                var: rv,
+                order: ro,
+            },
+        ) => Some(lv == rv && lo == ro && assoc_equiv_depth(lb, rb, next)),
+        (
+            Expr::Limit {
+                body: lb,
+                var: lv,
+                point: lp,
+                dir: ld,
+            },
+            Expr::Limit {
+                body: rb,
+                var: rv,
+                point: rp,
+                dir: rd,
+            },
+        ) => Some(
+            lv == rv
+                && ld == rd
+                && assoc_equiv_depth(lb, rb, next)
+                && assoc_equiv_depth(lp, rp, next),
+        ),
+        _ => integral_equiv(a, b, next),
+    }
+}
+
+fn integral_equiv(a: &Expr, b: &Expr, next: usize) -> Option<bool> {
+    match (a, b) {
+        (
+            Expr::Integral {
+                body: lb,
+                var: lv,
+                bounds: lbo,
+            },
+            Expr::Integral {
+                body: rb,
+                var: rv,
+                bounds: rbo,
+            },
+        ) => Some(
+            lv == rv
+                && assoc_equiv_depth(lb, rb, next)
+                && match (lbo, rbo) {
+                    (None, None) => true,
+                    (Some((ll, lu)), Some((rl, ru))) => {
+                        assoc_equiv_depth(ll, rl, next) && assoc_equiv_depth(lu, ru, next)
+                    }
+                    _ => false,
+                },
+        ),
+        (
+            Expr::EvalBar {
+                body: lb,
+                var: lv,
+                lower: ll,
+                upper: lu,
+            },
+            Expr::EvalBar {
+                body: rb,
+                var: rv,
+                lower: rl,
+                upper: ru,
+            },
+        ) => Some(
+            lv == rv
+                && assoc_equiv_depth(lb, rb, next)
+                && assoc_equiv_depth(ll, rl, next)
+                && assoc_equiv_depth(lu, ru, next),
+        ),
+        _ => None,
     }
 }
 

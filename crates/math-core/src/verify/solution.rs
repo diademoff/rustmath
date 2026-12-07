@@ -1,6 +1,8 @@
 //! Whole-solution cross-step audit.
 use super::chain_equiv::chain_equiv;
 use super::obligations::{VerificationContext, target_symbol, verify_step_full};
+use super::solution_area::calc_answer;
+pub(crate) use super::solution_area::exact_area;
 use super::{eval, param_verify, solution_alt, system_verify};
 use crate::ast::{
     Answer, BranchReport, Confidence, Expr, MethodId, Obligation, RelOp, Report, Root,
@@ -9,9 +11,6 @@ use crate::ast::{
 use crate::canon::surd::QuadSurd;
 use crate::num::{Int, Rat};
 use std::collections::BTreeMap;
-
-use super::solution_area::calc_answer;
-pub(crate) use super::solution_area::exact_area;
 /// Independently verifies every step, chain and alternative of a solution.
 #[must_use]
 pub fn verify(solution: &Solution) -> Report {
@@ -81,7 +80,6 @@ fn has_numeric(step_reports: &[StepReport], branch_reports: &[BranchReport]) -> 
             .any(|report| report.effective_confidence() == Some(Confidence::Numeric))
 }
 
-/// Methods whose first step must restate the original problem.
 pub(crate) fn is_anchored_method(method: MethodId) -> bool {
     matches!(
         method,
@@ -107,9 +105,11 @@ pub(crate) fn is_anchored_method(method: MethodId) -> bool {
             | MethodId::SystemElimination
             | MethodId::SystemCramer
             | MethodId::SystemMatrixInverse
+            | MethodId::TrigStandard
+            | MethodId::DerivStandard
+            | MethodId::DerivHigherOrder
     )
 }
-
 pub(crate) fn verify_steps(
     ctx: &VerificationContext<'_>,
     steps: &[Step],

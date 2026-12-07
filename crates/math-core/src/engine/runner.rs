@@ -54,6 +54,16 @@ pub(crate) fn is_textbook_method(method: MethodId) -> bool {
         MethodId::ArithmeticStandard | MethodId::LinearStandard
     ) || super::m1_quad::is_quadratic(method)
         || is_m2_textbook(method)
+        || is_m3_textbook(method)
+}
+
+/// M3 calculus methods follow textbook rewrites, so they must not restate
+/// canonicalized inputs as no-op first steps.
+pub(crate) fn is_m3_textbook(method: MethodId) -> bool {
+    matches!(
+        method,
+        MethodId::TrigStandard | MethodId::DerivStandard | MethodId::DerivHigherOrder
+    )
 }
 
 /// M2 equation, expression and inequality methods follow additive textbook
@@ -206,6 +216,31 @@ pub(crate) fn flatten_assoc(expr: &Expr) -> Expr {
         Expr::Func(kind, args) => Expr::func(*kind, args.iter().map(flatten_assoc).collect()),
         Expr::Rel(op, left, right) => Expr::rel(*op, flatten_assoc(left), flatten_assoc(right)),
         Expr::System(items) => Expr::system(items.iter().map(flatten_assoc).collect::<Vec<_>>()),
+        Expr::Deriv { body, var, order } => Expr::deriv(flatten_assoc(body), var.clone(), *order),
+        Expr::Limit {
+            body,
+            var,
+            point,
+            dir,
+        } => Expr::limit(flatten_assoc(body), var.clone(), flatten_assoc(point), *dir),
+        Expr::Integral { body, var, bounds } => Expr::integral(
+            flatten_assoc(body),
+            var.clone(),
+            bounds
+                .as_ref()
+                .map(|(lower, upper)| (flatten_assoc(lower), flatten_assoc(upper))),
+        ),
+        Expr::EvalBar {
+            body,
+            var,
+            lower,
+            upper,
+        } => Expr::eval_bar(
+            flatten_assoc(body),
+            var.clone(),
+            flatten_assoc(lower),
+            flatten_assoc(upper),
+        ),
         other => other.clone(),
     }
 }
