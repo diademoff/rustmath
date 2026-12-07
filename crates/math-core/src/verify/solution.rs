@@ -102,6 +102,11 @@ pub(crate) fn is_anchored_method(method: MethodId) -> bool {
             | MethodId::InequalitySignChart
             | MethodId::InequalityParametric
             | MethodId::SystemParametric
+            | MethodId::SystemGaussian
+            | MethodId::SystemSubstitution
+            | MethodId::SystemElimination
+            | MethodId::SystemCramer
+            | MethodId::SystemMatrixInverse
     )
 }
 

@@ -164,12 +164,12 @@ fn unique_2x2_alternative_methods_are_distinct() {
 #[test]
 fn unique_2x2_emits_system_steps() {
     let solution = solve_ok(UNIQUE_2X2);
-    assert!(
-        solution
-            .steps
-            .iter()
-            .any(|step| step.obligation == Obligation::SystemEquivStep)
-    );
+    assert!(solution.steps.iter().any(|step| matches!(
+        step.obligation,
+        Obligation::SystemEquivStep
+            | Obligation::SystemSubstitution
+            | Obligation::MatrixStep { .. }
+    )));
 }
 
 #[test]

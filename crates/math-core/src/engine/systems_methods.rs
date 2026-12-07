@@ -1,17 +1,20 @@
 //! Five verified strategies for numeric 2x2 and 3x3 linear systems.
 //!
-//! Each strategy emits one row-equivalent intermediate system followed by the
-//! shared terminal answer step. The independent verifier re-runs RREF on both
-//! sides of every intermediate step.
+//! Every strategy emits verified intermediate systems, determinants, or
+//! augmented matrices; the independent verifier re-derives each one.
 
-use crate::ast::{Expr, MethodId, Obligation, RelOp, SymbolId, Unsupported};
+#![forbid(unsafe_code)]
+
+use crate::ast::{
+    CalcKind, CalcLine, Confidence, Expr, MethodId, Obligation, StepDetail, SymbolId, Unsupported,
+};
 use crate::num::Rat;
 
 use super::kernels::{KernelOutcome, outcome};
-use super::poly_extract::num_error;
+use super::m2_sys_steps;
+use super::poly_extract::{num_error, rat_expr};
 use super::systems::{
-    Dense, Rows, coefficient_matrix, det, equiv_step, extract, rref, solution_answer,
-    solved_system, system_expr,
+    Dense, Rows, Rref, coefficient_matrix, det, equiv_step, extract, solved_system, system_expr,
 };
 
 /// True for the five numeric system methods.
@@ -26,183 +29,66 @@ pub(crate) fn is_system(method: MethodId) -> bool {
     )
 }
 
-/// Brings every equation to `left - right = 0` before the row operations.
+/// Rewrites every equation into clean `Ax = b` form, skipping no-ops.
 pub(crate) fn standard_form(
     current: &Expr,
-    _vars: &[SymbolId],
-) -> Result<Option<KernelOutcome>, Unsupported> {
-    let Expr::System(equations) = current else {
-        return Ok(None);
-    };
-    let mut after = Vec::with_capacity(equations.len());
-    for equation in equations {
-        let Expr::Rel(RelOp::Eq, left, right) = equation else {
-            return Ok(None);
-        };
-        after.push(Expr::rel(
-            RelOp::Eq,
-            Expr::add(vec![
-                left.as_ref().clone(),
-                Expr::mul(vec![Expr::int(-1), right.as_ref().clone()]),
-            ]),
-            Expr::int(0),
-        ));
-    }
-    finish(current, Expr::system(after), Vec::new())
-}
-
-/// Gaussian forward phase: one row-echelon rewrite with the selected pivots.
-pub(crate) fn gaussian_eliminate(
-    current: &Expr,
-    problem: &Expr,
     vars: &[SymbolId],
 ) -> Result<Option<KernelOutcome>, Unsupported> {
-    let Some(dense) = extract(problem, vars)? else {
+    let Expr::System(_) = current else {
         return Ok(None);
     };
-    let after = forward_elimination(dense.rows.clone(), vars.len())?;
-    let pivots = pivot_columns(&dense.rows, vars.len());
-    finish(
-        current,
-        system_expr(vars, &after),
-        pivots
-            .into_iter()
-            .map(index_expr)
-            .collect::<Result<Vec<_>, _>>()?,
-    )
+    let Some(dense) = extract(current, vars)? else {
+        return Ok(None);
+    };
+    let after = system_expr(vars, &dense.rows);
+    if after == *current
+        || crate::display_ast::expr_to_display(&after)
+            == crate::display_ast::expr_to_display(current)
+    {
+        return Ok(None);
+    }
+    Ok(Some(equiv_step(after, Vec::new())))
 }
 
-/// Back-substitution phase: the exact reduced system with solved pivots.
-pub(crate) fn back_substitute(
+/// Gaussian forward phase: augmented matrix plus every row operation to RREF.
+pub(crate) fn gaussian_eliminate(
     _current: &Expr,
     problem: &Expr,
     vars: &[SymbolId],
 ) -> Result<Option<KernelOutcome>, Unsupported> {
-    let Some(dense) = extract(problem, vars)? else {
-        return Ok(None);
-    };
-    let reduced = rref(dense.rows, vars.len())?;
-    if reduced.inconsistent {
-        return Ok(None);
-    }
-    Ok(Some(outcome(
-        system_expr(vars, &reduced.matrix),
-        Obligation::SystemSubstitution,
-        Some(solution_answer(vars, &reduced)?),
-        reduced
-            .pivots
-            .iter()
-            .map(|index| index_expr(*index))
-            .collect::<Result<Vec<_>, _>>()?,
-    )))
+    m2_sys_steps::gaussian(problem, vars)
 }
 
-fn index_expr(index: usize) -> Result<Expr, Unsupported> {
-    let value = i64::try_from(index).map_err(|_| Unsupported::OutOfScope("system_too_large"))?;
-    Ok(Expr::int(value))
+/// Back-substitution phase: extract the reduced matrix or conclude.
+pub(crate) fn back_substitute(
+    current: &Expr,
+    problem: &Expr,
+    vars: &[SymbolId],
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    m2_sys_steps::back_substitute(current, problem, vars)
 }
 
-fn pivot_columns(rows: &[Vec<Rat>], columns: usize) -> Vec<usize> {
-    let mut pivots = Vec::new();
-    let mut rank = 0;
-    for column in 0..columns {
-        if (rank..rows.len()).any(|row| !rows[row][column].is_zero()) {
-            pivots.push(column);
-            rank += 1;
-        }
-    }
-    pivots
-}
-
-/// Substitution: isolates one variable and substitutes it into the others.
+/// Substitution: isolates one variable and substitutes it into the rest.
 pub(crate) fn substitution(
     current: &Expr,
     problem: &Expr,
     vars: &[SymbolId],
 ) -> Result<Option<KernelOutcome>, Unsupported> {
-    let Some(dense) = extract(problem, vars)? else {
-        return Ok(None);
-    };
-    let count = vars.len();
-    let Some(pivot_row) = dense
-        .rows
-        .iter()
-        .position(|row| row[..count].iter().any(|value| !value.is_zero()))
-    else {
-        return Ok(None);
-    };
-    let Some(column) = (0..count).find(|index| !dense.rows[pivot_row][*index].is_zero()) else {
-        return Ok(None);
-    };
-    let pivot = dense.rows[pivot_row][column].clone();
-    let mut after = Vec::with_capacity(dense.rows.len());
-    let mut isolated = Vec::with_capacity(count + 1);
-    for value in &dense.rows[pivot_row] {
-        isolated.push(value.checked_div(&pivot).map_err(num_error)?);
-    }
-    for (index, row) in dense.rows.iter().enumerate() {
-        if index == pivot_row {
-            after.push(isolated.clone());
-            continue;
-        }
-        let scale = row[column].checked_div(&pivot).map_err(num_error)?;
-        let mut reduced = Vec::with_capacity(count + 1);
-        for position in 0..=count {
-            let term = scale
-                .checked_mul(&dense.rows[pivot_row][position])
-                .map_err(num_error)?;
-            reduced.push(row[position].checked_sub(&term).map_err(num_error)?);
-        }
-        after.push(reduced);
-    }
-    finish(current, system_expr(vars, &after), Vec::new())
+    m2_sys_steps::substitution(current, problem, vars)
 }
 
-/// Elimination: forward elimination to a row-echelon system.
+/// Elimination: combines scaled equations to clear one pivot column.
 pub(crate) fn elimination(
     current: &Expr,
     problem: &Expr,
     vars: &[SymbolId],
 ) -> Result<Option<KernelOutcome>, Unsupported> {
-    let Some(dense) = extract(problem, vars)? else {
-        return Ok(None);
-    };
-    let after = forward_elimination(dense.rows.clone(), vars.len())?;
-    if after == dense.rows {
-        return Ok(None);
-    }
-    finish(current, system_expr(vars, &after), Vec::new())
-}
-
-fn forward_elimination(mut matrix: Rows, columns: usize) -> Result<Rows, Unsupported> {
-    let mut rank = 0;
-    for column in 0..columns {
-        let Some(pivot) = (rank..matrix.len()).find(|row| !matrix[*row][column].is_zero()) else {
-            continue;
-        };
-        matrix.swap(rank, pivot);
-        for row in rank + 1..matrix.len() {
-            if matrix[row][column].is_zero() {
-                continue;
-            }
-            let factor = matrix[row][column]
-                .checked_div(&matrix[rank][column])
-                .map_err(num_error)?;
-            for index in column..=columns {
-                let term = factor
-                    .checked_mul(&matrix[rank][index])
-                    .map_err(num_error)?;
-                matrix[row][index] = matrix[row][index].checked_sub(&term).map_err(num_error)?;
-            }
-        }
-        rank += 1;
-    }
-    Ok(matrix)
+    m2_sys_steps::elimination(current, problem, vars)
 }
 
 /// Cramer: exact determinants of `A` and every replaced column.
 pub(crate) fn cramer(
-    current: &Expr,
+    _current: &Expr,
     problem: &Expr,
     vars: &[SymbolId],
 ) -> Result<Option<KernelOutcome>, Unsupported> {
@@ -219,8 +105,8 @@ pub(crate) fn cramer(
     if determinant.is_zero() {
         return Ok(None);
     }
-    let mut args = Vec::with_capacity(count + 1);
-    args.push(super::poly_extract::rat_expr(&determinant));
+    let mut lines = vec![det_line("Delta", &matrix, &determinant)];
+    let mut args = vec![rat_expr(&determinant)];
     let mut values = Vec::with_capacity(count);
     for column in 0..count {
         let mut replaced = matrix.clone();
@@ -228,15 +114,39 @@ pub(crate) fn cramer(
             replaced[row][column] = rhs[row].clone();
         }
         let numerator = det(&replaced)?;
-        args.push(super::poly_extract::rat_expr(&numerator));
+        lines.push(det_line(
+            &format!("Delta_{}", column + 1),
+            &replaced,
+            &numerator,
+        ));
+        args.push(rat_expr(&numerator));
         values.push(numerator.checked_div(&determinant).map_err(num_error)?);
     }
-    finish(current, solved_system(vars, &values), args)
+    let mut result = outcome(
+        solved_system(vars, &values),
+        Obligation::SystemEquivStep,
+        None,
+        args,
+    );
+    result.step.rule = Some("system_cramer");
+    result.step.detail = Some(StepDetail::Calculations(lines));
+    Ok(Some(result))
 }
 
-/// Matrix inverse: exact cofactor/adjugate divided by `det(A)`.
+fn det_line(name: &str, matrix: &[Vec<Rat>], value: &Rat) -> CalcLine {
+    CalcLine {
+        kind: CalcKind::Det,
+        lhs: Some(Expr::sym(name)),
+        var: None,
+        formula: Some(Expr::det(super::m2_sys_proof::matrix_expr(matrix))),
+        chain: vec![rat_expr(value)],
+        confidence: Confidence::Proved,
+    }
+}
+
+/// Matrix inverse: exact adjugate divided by `det(A)`, then `A^-1 * b`.
 pub(crate) fn inverse(
-    current: &Expr,
+    _current: &Expr,
     problem: &Expr,
     vars: &[SymbolId],
 ) -> Result<Option<KernelOutcome>, Unsupported> {
@@ -258,7 +168,7 @@ pub(crate) fn inverse(
     let mut args = Vec::with_capacity(count * count);
     for row in &inverse {
         for entry in row {
-            args.push(super::poly_extract::rat_expr(entry));
+            args.push(rat_expr(entry));
         }
         let mut total = Rat::zero();
         for (entry, value) in row.iter().zip(&rhs) {
@@ -267,7 +177,12 @@ pub(crate) fn inverse(
         }
         values.push(total);
     }
-    finish(current, solved_system(vars, &values), args)
+    Ok(Some(m2_sys_steps::inverse_outcome(
+        solved_system(vars, &values),
+        args,
+        &matrix,
+        &inverse,
+    )))
 }
 
 fn inverse_matrix(matrix: &[Vec<Rat>], determinant: &Rat) -> Result<Vec<Vec<Rat>>, Unsupported> {
@@ -307,13 +222,73 @@ fn rhs_column(dense: &Dense) -> Vec<Rat> {
     dense.rows.iter().map(|row| row[width].clone()).collect()
 }
 
-fn finish(
-    current: &Expr,
-    after: Expr,
-    args: Vec<Expr>,
-) -> Result<Option<KernelOutcome>, Unsupported> {
-    if after == *current {
-        return Ok(None);
+/// First pivot with a `+-1` coefficient, falling back to the first nonzero.
+pub(crate) fn choose_pivot(rows: &[Vec<Rat>], columns: usize) -> Option<(usize, usize)> {
+    for (row_index, row) in rows.iter().enumerate() {
+        for (column, value) in row.iter().take(columns).enumerate() {
+            if value.is_one() || value.neg_val().is_one() {
+                return Some((row_index, column));
+            }
+        }
     }
-    Ok(Some(equiv_step(after, args)))
+    for (row_index, row) in rows.iter().enumerate() {
+        for (column, value) in row.iter().take(columns).enumerate() {
+            if !value.is_zero() {
+                return Some((row_index, column));
+            }
+        }
+    }
+    None
+}
+
+/// Exact Gauss-Jordan reduction that records every non-trivial row operation.
+pub(crate) fn rref_trace(
+    mut matrix: Rows,
+    columns: usize,
+) -> Result<(Rref, Vec<Rows>), Unsupported> {
+    let mut trace = Vec::new();
+    let mut pivots = Vec::new();
+    let mut rank = 0;
+    for column in 0..columns {
+        let Some(pivot) = (rank..matrix.len()).find(|row| !matrix[*row][column].is_zero()) else {
+            continue;
+        };
+        if pivot != rank {
+            matrix.swap(rank, pivot);
+            trace.push(matrix.clone());
+        }
+        let divisor = matrix[rank][column].clone();
+        if !divisor.is_one() {
+            for value in matrix[rank].iter_mut().skip(column) {
+                *value = value.checked_div(&divisor).map_err(num_error)?;
+            }
+            trace.push(matrix.clone());
+        }
+        for row in 0..matrix.len() {
+            if row == rank || matrix[row][column].is_zero() {
+                continue;
+            }
+            let factor = matrix[row][column].clone();
+            for index in column..=columns {
+                let term = factor
+                    .checked_mul(&matrix[rank][index])
+                    .map_err(num_error)?;
+                matrix[row][index] = matrix[row][index].checked_sub(&term).map_err(num_error)?;
+            }
+            trace.push(matrix.clone());
+        }
+        pivots.push(column);
+        rank += 1;
+    }
+    let inconsistent = matrix
+        .iter()
+        .any(|row| row[..columns].iter().all(Rat::is_zero) && !row[columns].is_zero());
+    Ok((
+        Rref {
+            matrix,
+            pivots,
+            inconsistent,
+        },
+        trace,
+    ))
 }

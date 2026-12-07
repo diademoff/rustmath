@@ -97,7 +97,7 @@ fn elimination_has_forward_and_back_substitution() {
 #[test]
 fn cramer_records_determinants() {
     let solution = solved_with(SYSTEM_2X2, MethodId::SystemCramer);
-    assert_depth(SYSTEM_2X2, &solution, 3);
+    assert_depth(SYSTEM_2X2, &solution, 2);
     let step = solution
         .steps
         .iter()
@@ -109,7 +109,7 @@ fn cramer_records_determinants() {
 #[test]
 fn matrix_inverse_records_adjugate_entries() {
     let solution = solved_with(SYSTEM_2X2, MethodId::SystemMatrixInverse);
-    assert_depth(SYSTEM_2X2, &solution, 3);
+    assert_depth(SYSTEM_2X2, &solution, 2);
     let step = solution
         .steps
         .iter()

@@ -2,7 +2,6 @@
 
 use std::collections::BTreeMap;
 
-use math_core::display_ast::expr_to_display;
 use math_core::rules::RuleRegistry;
 use math_core::{Answer, Expr, Report, Solution, Step, StepReport};
 
@@ -17,7 +16,7 @@ use crate::render_spans::{
     render_answer_spans, render_answer_text, render_confidence, render_step_summary_spans,
     render_template_spans,
 };
-use crate::render_step_detail::{render_detail, substep_count};
+use crate::render_step_detail::{display_step, render_detail, substep_count};
 
 /// Renders a verified solution into localized step cards.
 ///
@@ -280,8 +279,8 @@ impl Context<'_> {
                 self.locale,
                 step.confidence,
             ),
-            before_display: Some(expr_to_display(&step.before)),
-            after_display: Some(expr_to_display(&step.after)),
+            before_display: Some(display_step(&step.before, step)),
+            after_display: Some(display_step(&step.after, step)),
             detail,
             substeps,
         })

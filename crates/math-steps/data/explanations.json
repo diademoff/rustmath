@@ -1707,6 +1707,13 @@
       "ru": "Вычислим конечную сумму в замкнутом виде"
     }
   },
+  "system_augment": {
+    "arity": 0,
+    "templates": {
+      "default": "Write the system as an augmented matrix",
+      "ru": "Запишем систему расширенной матрицей"
+    }
+  },
   "system_cramer": {
     "arity": 0,
     "templates": {
@@ -1719,6 +1726,13 @@
     "templates": {
       "default": "Solve the system by elimination",
       "ru": "Решим систему методом исключения"
+    }
+  },
+  "system_extract": {
+    "arity": 0,
+    "templates": {
+      "default": "Read the solution off the reduced matrix",
+      "ru": "Прочитаем решение по приведённой матрице"
     }
   },
   "system_gaussian_rref": {
@@ -1735,11 +1749,25 @@
       "ru": "Решим систему через обратную матрицу"
     }
   },
+  "system_no_solution": {
+    "arity": 0,
+    "templates": {
+      "default": "The inconsistent row proves there is no solution",
+      "ru": "Противоречивая строка доказывает отсутствие решений"
+    }
+  },
   "system_parametric_split": {
     "arity": 0,
     "templates": {
       "default": "Split the parametric system into cases",
       "ru": "Разобьём систему с параметром на случаи"
+    }
+  },
+  "system_row_op": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply an elementary row operation",
+      "ru": "Применим элементарное преобразование строк"
     }
   },
   "system_substitution": {

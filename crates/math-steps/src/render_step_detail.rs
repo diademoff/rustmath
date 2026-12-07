@@ -2,12 +2,14 @@
 
 use std::collections::BTreeMap;
 
-use math_core::display_ast::{AtomKind, DisplayNode, EndpointDto, expr_to_display};
+use math_core::display_ast::{
+    AtomKind, DisplayNode, DisplayOpts, EndpointDto, expr_to_display, expr_to_display_with_opts,
+};
 use math_core::rules::RuleRegistry;
 use math_core::{
     CalcKind, CaseItem, Constraint, CriticalPoint, DomainGuardItem, Endpoint, Expr,
-    IndeterminateForm, RelOp, RootCheckItem, RootVerdict, SignInterval, SignValue, Step,
-    StepDetail, SubProof,
+    IndeterminateForm, MatrixCheckKind, MatrixStepKind, Obligation, RelOp, RootCheckItem,
+    RootVerdict, SignInterval, SignValue, Step, StepDetail, SubProof,
 };
 
 use crate::StepsError;
@@ -277,4 +279,70 @@ fn group_guard_spans(guard: &math_core::Guard, locale: Locale) -> Vec<crate::Tex
         crate::TextSpan::text(localized(locale, "if ", "если ")),
         crate::TextSpan::math(expr_to_display(&relation)),
     ]
+}
+
+/// Displays a step side, placing the augmented matrix divider when known.
+pub(crate) fn display_step(expr: &Expr, step: &Step) -> DisplayNode {
+    let opts = DisplayOpts {
+        augmented_col: augmented_col(expr, step),
+        ..DisplayOpts::default()
+    };
+    expr_to_display_with_opts(expr, opts)
+}
+
+/// Places the divider after the coefficient block of `[A | b]` or `[A | I]`.
+fn augmented_col(expr: &Expr, step: &Step) -> Option<u8> {
+    let Expr::Matrix(rows) = expr else {
+        return None;
+    };
+    let columns = rows.first()?.len();
+    let count = match &step.obligation {
+        Obligation::MatrixStep { kind } => match kind {
+            MatrixStepKind::AugmentSystem | MatrixStepKind::ExtractSystem => {
+                columns.checked_sub(1)?
+            }
+            MatrixStepKind::AugmentIdentity if columns == 2 * rows.len() => rows.len(),
+            MatrixStepKind::RowOp if columns == rows.len() + 1 => columns - 1,
+            MatrixStepKind::RowOp
+                if step.rule.as_str() == "system_row_op" && columns == 2 * rows.len() =>
+            {
+                rows.len()
+            }
+            _ => return None,
+        },
+        Obligation::MatrixCheck {
+            kind: MatrixCheckKind::Inverse,
+        } if columns == 2 * rows.len() => rows.len(),
+        _ => return None,
+    };
+    u8::try_from(count).ok().filter(|value| *value >= 1)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::augmented_col;
+    use math_core::{Confidence, Expr, MatrixStepKind, Obligation, RuleId, Step};
+
+    fn check(rows: usize, cols: usize, kind: MatrixStepKind, rule: &str) -> Option<u8> {
+        let m = Expr::matrix(vec![vec![Expr::int(0); cols]; rows]);
+        let obl = Obligation::MatrixStep { kind };
+        let step = Step::transform(
+            RuleId::new(rule),
+            Expr::int(0),
+            m.clone(),
+            obl,
+            Confidence::Proved,
+            vec![],
+        );
+        augmented_col(&m, &step)
+    }
+    #[test]
+    fn augmented_dividers_follow_the_matrix_shape() {
+        assert_eq!(check(2, 3, MatrixStepKind::AugmentSystem, "a"), Some(2));
+        assert_eq!(check(2, 4, MatrixStepKind::AugmentIdentity, "x"), Some(2));
+        assert_eq!(check(2, 2, MatrixStepKind::AugmentIdentity, "x"), None);
+        assert_eq!(check(2, 4, MatrixStepKind::RowOp, "system_row_op"), Some(2));
+        assert_eq!(check(2, 4, MatrixStepKind::RowOp, "other"), None);
+        assert_eq!(check(2, 2, MatrixStepKind::RowOp, "system_row_op"), None);
+    }
 }

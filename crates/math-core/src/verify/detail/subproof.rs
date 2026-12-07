@@ -105,7 +105,10 @@ fn role_shape_ok(role: SubProofRole, problem: &Expr, answer: &Answer) -> bool {
         }
         SubProofRole::PartialFracSystem => matches!(problem, Expr::System(_)),
         SubProofRole::SystemEliminated => matches!(problem, Expr::System(_) | Expr::Rel(_, _, _)),
-        SubProofRole::SystemMatrixInv | SubProofRole::OdeCharPoly | SubProofRole::OdeIvp => {
+        SubProofRole::SystemMatrixInv => {
+            equation || matches!(problem, Expr::System(_) | Expr::Matrix(_))
+        }
+        SubProofRole::OdeCharPoly | SubProofRole::OdeIvp => {
             equation || matches!(problem, Expr::System(_))
         }
         SubProofRole::EigenCharPoly => {

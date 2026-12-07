@@ -295,9 +295,17 @@ fn m2_obligations_render_named_kinds() {
         solve_json("{x^2-5x+6<0}")["steps"][0]["obligation"]["kind"],
         "interval_sign_proof"
     );
-    assert_eq!(
-        solve_json("{system({=({x+y},{3})},{=({x-y},{1})})}")["steps"][1]["obligation"]["kind"],
-        "system_substitution"
+    let system = solve_json("{system({=({x+y},{3})},{=({x-y},{1})})}");
+    let steps = system["steps"].as_array().unwrap();
+    assert!(
+        steps
+            .iter()
+            .any(|step| step["obligation"]["kind"] == "matrix_step")
+    );
+    assert!(
+        steps
+            .iter()
+            .any(|step| step["obligation"]["kind"] == "system_substitution")
     );
     assert_eq!(
         solve_json_var("{a*x^2+b*x+c=0}", "x")["steps"][0]["obligation"]["kind"],
