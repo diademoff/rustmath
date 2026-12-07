@@ -5,24 +5,24 @@ expression: stdout(&output)
 status: solved
 problem: 2/3 + 5/6
 method: arithmetic_standard
-plan: kernel_combine_fractions, kernel_eval_exact_arith, kernel_normalize_expr, kernel_final_canonical
+plan: kernel_combine_fractions, kernel_combine_fractions, kernel_eval_exact_arith, kernel_reduce_fractions
 step 1: kernel_combine_fractions
   before: 2/3 + 5/6
-  after: (2*6 + 5*3)/(3*6)
+  after: 4/6 + 5/6
   obligation: expr_identity
   confidence: proved
-step 2: kernel_eval_exact_arith
-  before: (2*6 + 5*3)/(3*6)
-  after: 27/18
+step 2: kernel_combine_fractions
+  before: 4/6 + 5/6
+  after: (4 + 5)/6
   obligation: expr_identity
   confidence: proved
-step 3: kernel_normalize_expr
-  before: 27/18
-  after: 3/2
+step 3: kernel_eval_exact_arith
+  before: (4 + 5)/6
+  after: 9/6
   obligation: expr_identity
   confidence: proved
-step 4: kernel_final_canonical
-  before: 3/2
+step 4: kernel_reduce_fractions
+  before: 9/6
   after: 3/2
   obligation: expr_identity
   confidence: proved

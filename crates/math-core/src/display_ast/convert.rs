@@ -158,6 +158,22 @@ fn power_base(base: &Expr, opts: DisplayOpts) -> DisplayNode {
 }
 
 fn mul_kind(factors: &[Expr], opts: DisplayOpts) -> DisplayNodeKind {
+    // Keep products of multiple explicit fractions visually separate (`a/b · c/d`).
+    let rat_count = factors
+        .iter()
+        .filter(|factor| matches!(factor, Expr::Rat(_)))
+        .count();
+    let has_recip = factors
+        .iter()
+        .any(|factor| matches!(factor, Expr::Pow(_, exp) if matches!(exp.as_ref(), Expr::Int(v) if v.is_negative())));
+    if rat_count >= 2 && !has_recip {
+        return DisplayNodeKind::Mul {
+            factors: factors
+                .iter()
+                .map(|factor| expr_to_display_with_opts(factor, opts))
+                .collect(),
+        };
+    }
     let (negative, mut numerator, mut denominator) = order::split_product(factors);
     order::sort_product_factors(&mut numerator);
     order::sort_product_factors(&mut denominator);

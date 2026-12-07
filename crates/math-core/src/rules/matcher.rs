@@ -15,6 +15,9 @@ use super::pattern::Pattern;
 /// Hard cap on bindings produced for one rule against one expression.
 pub const MAX_BINDINGS_PER_RULE: usize = 32;
 
+/// Hard cap on subset visits per n-ary match to prevent exponential blowup.
+const MAX_NARY_VISITS: usize = 512;
+
 /// One metavariable environment.
 pub type Bindings = BTreeMap<String, Expr>;
 
@@ -26,14 +29,21 @@ pub fn match_pattern(pat: &Pattern, expr: &Expr, target_var: Option<&SymbolId>) 
         env.insert("$target".to_string(), Expr::Symbol(var.clone()));
     }
     let mut out = Vec::new();
-    match_into(pat, expr, &env, &mut out);
+    let mut visits = MAX_NARY_VISITS;
+    match_into(pat, expr, &env, &mut visits, &mut out);
     let mut seen = BTreeSet::new();
     out.retain(|candidate| seen.insert(candidate.clone()));
     out
 }
 
-fn match_into(pat: &Pattern, expr: &Expr, env: &Bindings, out: &mut Vec<Bindings>) {
-    if out.len() >= MAX_BINDINGS_PER_RULE || matches!(expr, Expr::Opaque(_)) {
+fn match_into(
+    pat: &Pattern,
+    expr: &Expr,
+    env: &Bindings,
+    visits: &mut usize,
+    out: &mut Vec<Bindings>,
+) {
+    if out.len() >= MAX_BINDINGS_PER_RULE || *visits == 0 || matches!(expr, Expr::Opaque(_)) {
         return;
     }
     match pat {
@@ -49,20 +59,20 @@ fn match_into(pat: &Pattern, expr: &Expr, env: &Bindings, out: &mut Vec<Bindings
         Pattern::Int(_) | Pattern::Const(_) => match_literal(pat, expr, env, out),
         Pattern::Add(pats) => {
             if let Expr::Add(items) = expr {
-                match_nary(SeqKind::Add, pats, items, env, out);
+                match_nary(SeqKind::Add, pats, items, env, visits, out);
             }
         }
         Pattern::Mul(pats) => {
             if let Expr::Mul(items) = expr {
-                match_nary(SeqKind::Mul, pats, items, env, out);
+                match_nary(SeqKind::Mul, pats, items, env, visits, out);
             }
         }
         Pattern::Pow(base, exponent) => {
             if let Expr::Pow(item_base, item_exponent) = expr {
                 let mut bases = Vec::new();
-                match_into(base, item_base, env, &mut bases);
+                match_into(base, item_base, env, visits, &mut bases);
                 for bound in bases {
-                    match_into(exponent, item_exponent, &bound, out);
+                    match_into(exponent, item_exponent, &bound, visits, out);
                 }
             }
         }
@@ -71,7 +81,7 @@ fn match_into(pat: &Pattern, expr: &Expr, env: &Bindings, out: &mut Vec<Bindings
                 && kind == item_kind
                 && args.len() == items.len()
             {
-                match_sequence(args, items, env, out);
+                match_sequence(args, items, env, visits, out);
             }
         }
         Pattern::Rel(op, left, right) => {
@@ -79,9 +89,9 @@ fn match_into(pat: &Pattern, expr: &Expr, env: &Bindings, out: &mut Vec<Bindings
                 && op == item_op
             {
                 let mut lefts = Vec::new();
-                match_into(left, item_left, env, &mut lefts);
+                match_into(left, item_left, env, visits, &mut lefts);
                 for bound in lefts {
-                    match_into(right, item_right, &bound, out);
+                    match_into(right, item_right, &bound, visits, out);
                 }
             }
         }
@@ -99,7 +109,13 @@ fn match_literal(pat: &Pattern, expr: &Expr, env: &Bindings, out: &mut Vec<Bindi
     }
 }
 
-fn match_sequence(pats: &[Pattern], items: &[Expr], env: &Bindings, out: &mut Vec<Bindings>) {
+fn match_sequence(
+    pats: &[Pattern],
+    items: &[Expr],
+    env: &Bindings,
+    visits: &mut usize,
+    out: &mut Vec<Bindings>,
+) {
     if pats.is_empty() || pats.len() != items.len() {
         return;
     }
@@ -107,10 +123,10 @@ fn match_sequence(pats: &[Pattern], items: &[Expr], env: &Bindings, out: &mut Ve
     for (pattern, item) in pats.iter().zip(items) {
         let mut next = Vec::new();
         for bound in &current {
-            match_into(pattern, item, bound, &mut next);
+            match_into(pattern, item, bound, visits, &mut next);
         }
         current = next;
-        if current.is_empty() {
+        if current.is_empty() || *visits == 0 {
             return;
         }
     }
@@ -135,106 +151,95 @@ fn combine(kind: SeqKind, mut items: Vec<Expr>) -> Expr {
     }
 }
 
+struct NaryCtx<'a> {
+    kind: SeqKind,
+    items: &'a [Expr],
+    visits: &'a mut usize,
+    out: &'a mut Vec<Bindings>,
+}
+
 fn match_nary(
     kind: SeqKind,
     pats: &[Pattern],
     items: &[Expr],
     env: &Bindings,
+    visits: &mut usize,
     out: &mut Vec<Bindings>,
 ) {
     let available: Vec<usize> = (0..items.len()).collect();
-    assign(kind, pats, items, &available, env, out);
+    let mut ctx = NaryCtx {
+        kind,
+        items,
+        visits,
+        out,
+    };
+    assign(&mut ctx, pats, &available, env);
 }
 
-fn assign(
-    kind: SeqKind,
-    pats: &[Pattern],
-    items: &[Expr],
-    available: &[usize],
-    env: &Bindings,
-    out: &mut Vec<Bindings>,
-) {
-    if out.len() >= MAX_BINDINGS_PER_RULE {
+fn assign(ctx: &mut NaryCtx<'_>, pats: &[Pattern], available: &[usize], env: &Bindings) {
+    if ctx.out.len() >= MAX_BINDINGS_PER_RULE || *ctx.visits == 0 {
         return;
     }
     match pats.split_first() {
         None => {
             if available.is_empty() {
-                out.push(env.clone());
+                ctx.out.push(env.clone());
             }
         }
-        Some((last, [])) => {
-            if available.is_empty() {
-                return;
-            }
-            let subset = available
-                .iter()
-                .map(|&index| items[index].clone())
-                .collect();
-            match_into(last, &combine(kind, subset), env, out);
+        Some((last, [])) if !available.is_empty() => {
+            let subset = available.iter().map(|&i| ctx.items[i].clone()).collect();
+            match_into(last, &combine(ctx.kind, subset), env, ctx.visits, ctx.out);
         }
+        Some((_, [])) => {}
         Some((first, rest)) => {
             let mut chosen = Vec::new();
-            choose(
-                kind,
-                first,
-                rest,
-                items,
-                available,
-                0,
-                &mut chosen,
-                env,
-                out,
-            );
+            choose(ctx, first, rest, available, 0, &mut chosen, env);
         }
     }
 }
 
-#[allow(clippy::too_many_arguments)]
 fn choose(
-    kind: SeqKind,
+    ctx: &mut NaryCtx<'_>,
     pat: &Pattern,
     rest: &[Pattern],
-    items: &[Expr],
     available: &[usize],
     start: usize,
     chosen: &mut Vec<usize>,
     env: &Bindings,
-    out: &mut Vec<Bindings>,
 ) {
     for index in start..available.len() {
+        if *ctx.visits == 0 || ctx.out.len() >= MAX_BINDINGS_PER_RULE {
+            return;
+        }
+        *ctx.visits -= 1;
         chosen.push(available[index]);
         if available.len() - chosen.len() >= rest.len() {
-            let subset = chosen.iter().map(|&item| items[item].clone()).collect();
+            let subset = chosen.iter().map(|&i| ctx.items[i].clone()).collect();
             let mut candidates = Vec::new();
-            match_into(pat, &combine(kind, subset), env, &mut candidates);
+            match_into(
+                pat,
+                &combine(ctx.kind, subset),
+                env,
+                ctx.visits,
+                &mut candidates,
+            );
             let remainder: Vec<usize> = available
                 .iter()
                 .copied()
                 .filter(|item| !chosen.contains(item))
                 .collect();
             for bound in candidates {
-                assign(kind, rest, items, &remainder, &bound, out);
-                if out.len() >= MAX_BINDINGS_PER_RULE {
+                assign(ctx, rest, &remainder, &bound);
+                if ctx.out.len() >= MAX_BINDINGS_PER_RULE || *ctx.visits == 0 {
+                    chosen.pop();
                     return;
                 }
             }
         }
-        choose(
-            kind,
-            pat,
-            rest,
-            items,
-            available,
-            index + 1,
-            chosen,
-            env,
-            out,
-        );
-        chosen.pop();
-        if out.len() >= MAX_BINDINGS_PER_RULE {
-            return;
+        if available.len() - chosen.len() > rest.len() {
+            choose(ctx, pat, rest, available, index + 1, chosen, env);
         }
+        chosen.pop();
     }
 }
 

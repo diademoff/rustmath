@@ -31,9 +31,13 @@ pub(crate) fn solve(
             obligation,
             args: Vec::new(),
             kind,
+            rule: None,
+            detail: None,
+            substeps: Vec::new(),
         },
         answer: Some(answer),
         guards: Vec::new(),
+        extra_steps: Vec::new(),
     }))
 }
 

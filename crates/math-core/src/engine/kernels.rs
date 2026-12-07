@@ -6,8 +6,8 @@ use super::{
     systems_methods,
 };
 use crate::ast::{
-    Answer, BaseSet, Constraint, Expr, MethodId, Obligation, PhaseId, RelOp, Step, StepKind,
-    SymbolId, Unsupported,
+    Answer, BaseSet, Constraint, Expr, MethodId, Obligation, PhaseId, RelOp, Step, StepDetail,
+    StepKind, SymbolId, Unsupported,
 };
 use crate::canon::{canon, canon_expand};
 
@@ -19,6 +19,9 @@ pub(crate) struct KernelStep {
     pub(crate) obligation: Obligation,
     pub(crate) args: Vec<Expr>,
     pub(crate) kind: StepKind,
+    pub(crate) rule: Option<&'static str>,
+    pub(crate) detail: Option<StepDetail>,
+    pub(crate) substeps: Vec<Step>,
 }
 /// A kernel step plus the answer it establishes, when terminal.
 #[derive(Clone, Debug)]
@@ -26,6 +29,7 @@ pub(crate) struct KernelOutcome {
     pub(crate) step: KernelStep,
     pub(crate) answer: Option<Answer>,
     pub(crate) guards: Vec<Constraint>,
+    pub(crate) extra_steps: Vec<(Option<&'static str>, KernelStep)>,
 }
 /// Dispatches one plan phase to its kernel hook.
 pub(crate) fn apply(
@@ -107,12 +111,12 @@ fn equation_kernel(
             eq_kernels::filter_domain_roots(method, current, problem, target)
         }
         PhaseId::SimplifyRadicals if method == MethodId::QuadraticFormula => {
-            steps_m1_m2::simplify_radicals(problem, current, target)
+            m1_kernels::simplify_radicals(problem, current, target)
         }
         PhaseId::SimplifyRadicals | PhaseId::ApplyLogRules => {
             canon(current).and_then(|after| expression_step(current, after))
         }
-        PhaseId::FinalCanonical => arithmetic_final(current),
+        PhaseId::FinalCanonical => steps_m1_m2::arithmetic_final(current),
         PhaseId::NormalizeSides => {
             normalize_equation(current).and_then(|after| expression_step(current, after))
         }
@@ -127,9 +131,9 @@ fn equation_kernel(
         PhaseId::DivideLeadingCoeff => m1_kernels::divide_leading(current, target),
         PhaseId::NormalizeStandardForm if method == MethodId::HigherPolyRationalRoots => Ok(None),
         PhaseId::NormalizeStandardForm => standard_form(current),
-        PhaseId::IdentifyCoeffs => steps_m1_m2::identify_coeffs(current, problem, target),
-        PhaseId::ComputeDiscriminant => steps_m1_m2::discriminant_step(current, problem, target),
-        PhaseId::ApplyQuadraticFormula => steps_m1_m2::formula_step(problem, current, target),
+        PhaseId::IdentifyCoeffs => m1_kernels::identify_coeffs(current, problem, target),
+        PhaseId::ComputeDiscriminant => m1_kernels::discriminant_step(current, problem, target),
+        PhaseId::ApplyQuadraticFormula => m1_kernels::formula_step(problem, current, target),
         PhaseId::ZeroProductSplit if method == MethodId::QuadraticFactoring => {
             m1_kernels::zero_product_split(problem, current, target)
         }
@@ -175,9 +179,13 @@ pub(crate) fn outcome(
             obligation,
             args,
             kind,
+            rule: None,
+            detail: None,
+            substeps: Vec::new(),
         },
         answer,
         guards: Vec::new(),
+        extra_steps: Vec::new(),
     }
 }
 fn guarded_outcome(after: Expr, guards: Vec<Constraint>, args: Vec<Expr>) -> KernelOutcome {
@@ -187,9 +195,13 @@ fn guarded_outcome(after: Expr, guards: Vec<Constraint>, args: Vec<Expr>) -> Ker
             obligation: Obligation::ExprIdentity,
             args,
             kind: StepKind::Transform,
+            rule: None,
+            detail: None,
+            substeps: Vec::new(),
         },
         answer: None,
         guards,
+        extra_steps: Vec::new(),
     }
 }
 pub(crate) fn no_solution(current: &Expr) -> KernelOutcome {
@@ -258,9 +270,13 @@ fn collect_domain(
             obligation,
             args: Vec::new(),
             kind: StepKind::Transform,
+            rule: None,
+            detail: None,
+            substeps: Vec::new(),
         },
         answer: None,
         guards,
+        extra_steps: Vec::new(),
     }))
 }
 pub(super) fn combine_fractions(
@@ -311,16 +327,6 @@ fn standard_form(current: &Expr) -> Result<Option<KernelOutcome>, Unsupported> {
     let expanded = canon_expand(&residual)?;
     expression_step(current, Expr::rel(RelOp::Eq, expanded, Expr::int(0)))
 }
-fn arithmetic_final(current: &Expr) -> Result<Option<KernelOutcome>, Unsupported> {
-    let value = canon(current)?;
-    let answer = Answer::Expr(value.clone());
-    Ok(Some(outcome(
-        value,
-        Obligation::ExprIdentity,
-        Some(answer),
-        Vec::new(),
-    )))
-}
 pub(crate) fn terminal(
     method: MethodId,
     problem: &Expr,
@@ -328,8 +334,8 @@ pub(crate) fn terminal(
     target: Option<&SymbolId>,
 ) -> Result<Option<KernelOutcome>, Unsupported> {
     match method {
-        MethodId::ArithmeticStandard => arithmetic_final(current),
-        MethodId::LinearStandard => m1_kernels::linear_final(problem, current, target),
+        MethodId::ArithmeticStandard => steps_m1_m2::arithmetic_final(current),
+        MethodId::LinearStandard => super::m1_linear::linear_final(problem, current, target),
         MethodId::QuadraticFactoring | MethodId::QuadraticFormula => {
             m1_kernels::quadratic_final(problem, current, target)
         }

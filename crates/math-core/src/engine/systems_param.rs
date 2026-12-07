@@ -49,9 +49,13 @@ pub(crate) fn solve(
                 obligation: Obligation::SystemSubstitution,
                 args: Vec::new(),
                 kind: Step::default_kind_for(&Obligation::SystemSubstitution),
+                rule: None,
+                detail: None,
+                substeps: Vec::new(),
             },
             answer: Some(symbolic_answer(vars, &matrix, &rhs, &determinant, param)?),
             guards: Vec::new(),
+            extra_steps: Vec::new(),
         }));
     }
     let branches = build_branches(problem, vars, &matrix, &rhs, &determinant, param, &roots)?;
@@ -61,9 +65,13 @@ pub(crate) fn solve(
             obligation: Obligation::ParametricCaseSplit,
             args: Vec::new(),
             kind: Step::default_kind_for(&Obligation::ParametricCaseSplit),
+            rule: None,
+            detail: None,
+            substeps: Vec::new(),
         },
         answer: Some(Answer::Conditional { branches }),
         guards: Vec::new(),
+        extra_steps: Vec::new(),
     }))
 }
 fn build_branches(

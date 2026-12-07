@@ -116,9 +116,13 @@ pub(crate) fn differentiate(
             obligation: Obligation::DerivativeCheck,
             args: intermediates,
             kind: Step::default_kind_for(&Obligation::DerivativeCheck),
+            rule: None,
+            detail: None,
+            substeps: Vec::new(),
         },
         answer: Some(answer),
         guards: guards.into_iter().map(Constraint::non_zero).collect(),
+        extra_steps: Vec::new(),
     }))
 }
 

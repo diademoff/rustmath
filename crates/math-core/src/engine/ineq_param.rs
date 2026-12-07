@@ -202,9 +202,13 @@ fn finish(
             obligation: Obligation::ParametricCaseSplit,
             args: Vec::new(),
             kind: Step::default_kind_for(&Obligation::ParametricCaseSplit),
+            rule: None,
+            detail: None,
+            substeps: Vec::new(),
         },
         answer: Some(answer),
         guards: Vec::new(),
+        extra_steps: Vec::new(),
     }))
 }
 

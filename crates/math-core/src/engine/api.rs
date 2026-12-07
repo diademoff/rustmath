@@ -195,15 +195,9 @@ fn alternative_from_run(run: &MethodRun, target_vars: &[SymbolId]) -> Alternativ
 }
 
 fn run_confidence(run: &MethodRun) -> Confidence {
-    if run
-        .steps
-        .iter()
-        .any(|step| step.confidence == Confidence::Numeric)
-    {
-        Confidence::Numeric
-    } else {
-        Confidence::Proved
-    }
+    run.steps.iter().fold(Confidence::Proved, |total, step| {
+        total.combine(super::runner_commit::step_effective_confidence(step))
+    })
 }
 
 fn report_failure(report: &Report, run: &MethodRun) -> Option<(RuleId, VerifyFailure)> {

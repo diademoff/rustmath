@@ -75,7 +75,7 @@ fn linear_answer_is_single_verified_root() {
     assert_eq!(value["answer"]["kind"], "root_set");
     assert_eq!(value["answer"]["roots"][0]["expr"]["int"], "2");
     assert_eq!(value["answer"]["roots"][0]["multiplicity"], 1);
-    assert_eq!(value["steps"][2]["obligation"]["kind"], "root_isolation");
+    assert_eq!(value["steps"][1]["obligation"]["kind"], "root_isolation");
 }
 
 #[test]

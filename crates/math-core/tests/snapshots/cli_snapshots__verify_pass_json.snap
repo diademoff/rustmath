@@ -17,12 +17,6 @@ expression: stdout(&output)
       "failure": null,
       "rule": "divide_leading_coeff",
       "step_index": 1
-    },
-    {
-      "confidence": "proved",
-      "failure": null,
-      "rule": "kernel_verify_answer",
-      "step_index": 2
     }
   ],
   "verified": true

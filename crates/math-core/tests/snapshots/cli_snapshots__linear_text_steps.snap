@@ -5,19 +5,14 @@ expression: stdout(&output)
 status: solved
 problem: 2x + 3 = 7
 method: linear_standard
-plan: move_const_right, divide_leading_coeff, kernel_verify_answer
+plan: move_const_right, divide_leading_coeff
 step 1: move_const_right
-  before: 3 + 2x = 7
+  before: 2x + 3 = 7
   after: 2x = 4
   obligation: eq_add_sub
   confidence: proved
 step 2: divide_leading_coeff
   before: 2x = 4
-  after: x = 2
-  obligation: eq_scale
-  confidence: proved
-step 3: kernel_verify_answer
-  before: x = 2
   after: x = 2
   obligation: root_isolation
   confidence: proved

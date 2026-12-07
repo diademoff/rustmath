@@ -67,9 +67,13 @@ fn outcome(current: &Expr, name: &str, data: &LimitData, value: LimitValue) -> K
             obligation: Obligation::LimitCheck,
             args,
             kind: Step::default_kind_for(&Obligation::LimitCheck),
+            rule: None,
+            detail: None,
+            substeps: Vec::new(),
         },
         answer: Some(answer),
         guards: Vec::new(),
+        extra_steps: Vec::new(),
     }
 }
 

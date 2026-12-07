@@ -214,7 +214,7 @@ fn linear_explain_arities_are_stable() {
 fn standard_form_uses_move_const_and_divide_rules() {
     let solution = solve(&expr("{2x+3=7}"), &Opts::default()).unwrap();
     let rules: Vec<_> = solution.steps.iter().map(|step| step.rule.as_str()).collect();
-    assert_eq!(rules, ["move_const_right", "divide_leading_coeff", "kernel_verify_answer"]);
+    assert_eq!(rules, ["move_const_right", "divide_leading_coeff"]);
 }
 #[rustfmt::skip]
 #[test]
@@ -288,7 +288,7 @@ fn every_linear_example_is_proved() {
 fn zero_equals_constant_uses_the_kernel_no_solution_proof() {
     let solution = solve(&expr("{0=5}"), &Opts::default()).unwrap();
     assert_eq!(solution.steps.len(), 1);
-    assert_eq!(solution.steps[0].rule.as_str(), "kernel_verify_answer");
+    assert_eq!(solution.steps[0].rule.as_str(), "linear_no_solution");
     assert_eq!(solution.steps[0].obligation, Obligation::NoSolutionProof);
 }
 #[rustfmt::skip]

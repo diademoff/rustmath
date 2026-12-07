@@ -1,29 +1,13 @@
-//! Additive textbook rewrites for M1 arithmetic and quadratic methods.
+//! Additive textbook rewrites for M1 arithmetic.
 #![forbid(unsafe_code)]
 
-use crate::ast::{Expr, FuncKind, Obligation, RelOp, SymbolId, Unsupported};
-use crate::canon::canon;
+use crate::ast::{Answer, CalcKind, CalcLine, Confidence, Expr, StepDetail, StepKind, Unsupported};
 use crate::num::Rat;
 
-use super::kernels::{KernelOutcome, outcome};
-use super::plan;
-use super::poly_extract::{self, rat_expr};
-
-pub(crate) struct ChainStep {
-    pub(crate) rule: &'static str,
-    pub(crate) after: Expr,
-    pub(crate) obligation: Obligation,
-    pub(crate) args: Vec<Expr>,
-}
-
-fn chain(rule: &'static str, after: Expr, args: Vec<Expr>) -> ChainStep {
-    ChainStep {
-        rule,
-        after,
-        obligation: Obligation::ExprIdentity,
-        args,
-    }
-}
+use super::poly_extract::rat_expr;
+use super::runner::flatten_assoc;
+pub(crate) use super::steps_m1_arith::{ChainStep, arithmetic_final};
+use super::steps_m1_arith::{answer_last, chain, eval_chain, gcd, integer_value, lcm, numeric};
 
 struct Fraction {
     numer: Expr,
@@ -91,56 +75,156 @@ fn fraction(numer: Expr, denom: Expr) -> Expr {
     }
 }
 
-fn evaluated(expr: &Expr) -> Result<Expr, Unsupported> {
-    let Some(part) = split_fraction(expr) else {
-        return Ok(expr.clone());
+fn single_fraction(expr: &Expr) -> Option<(Rat, i64)> {
+    let Expr::Mul(factors) = expr else {
+        return None;
     };
-    let numer = canon(&part.numer)?;
-    let denom = canon(&part.denom)?;
-    Ok(fraction(numer, denom))
-}
-
-fn numerator_term(parts: &[Fraction], index: usize) -> Expr {
-    let mut factors = vec![parts[index].numer.clone()];
-    for (position, part) in parts.iter().enumerate() {
-        if position != index {
-            factors.push(part.denom.clone());
+    let mut numer = Rat::one();
+    let mut denom = None;
+    for factor in factors {
+        match factor {
+            Expr::Pow(base, exponent) if exponent.as_ref() == &Expr::int(-1) => {
+                let value = integer_value(base)?;
+                if denom.is_some() {
+                    return None;
+                }
+                denom = Some(value);
+            }
+            other => numer = numer.checked_mul(&numeric(other)?).ok()?,
         }
     }
-    product(factors)
+    let denom = denom?;
+    (denom != 0).then_some((numer, denom))
+}
+
+fn reduce_factor(numer: &Rat, denom: i64) -> Expr {
+    let numerator = numer.numer().to_i64().unwrap_or(0);
+    let value = gcd(numerator, denom);
+    if value > 1 {
+        Expr::int(value)
+    } else {
+        rat_expr(numer)
+    }
+}
+
+fn reduce_single_fraction(expr: &Expr) -> Option<ChainStep> {
+    let (numer, denom) = single_fraction(expr)?;
+    let value = numer.checked_div(&Rat::from_i64(denom)).ok()?;
+    let after = rat_expr(&value);
+    if after == *expr {
+        return None;
+    }
+    let line = CalcLine {
+        kind: CalcKind::ExprChain,
+        lhs: None,
+        var: None,
+        formula: None,
+        chain: vec![expr.clone(), after.clone()],
+        confidence: Confidence::Proved,
+    };
+    let mut step = chain("reduce_fraction", after, vec![reduce_factor(&numer, denom)]);
+    step.detail = Some(StepDetail::Calculations(vec![line]));
+    step.kind = StepKind::Conclusion;
+    step.answer = Some(Answer::Expr(step.after.clone()));
+    Some(step)
 }
 
 pub(crate) fn arithmetic_chain(problem: &Expr) -> Result<Vec<ChainStep>, Unsupported> {
     if matches!(problem, Expr::Rel(_, _, _) | Expr::System(_)) {
         return Ok(Vec::new());
     }
-    match problem {
-        Expr::Add(terms) if terms.len() >= 2 => add_chain(terms),
-        Expr::Mul(factors) if factors.len() >= 2 => mul_chain(factors),
-        _ => Ok(Vec::new()),
+    let flat = flatten_assoc(problem);
+    let steps = match &flat {
+        Expr::Add(terms) if terms.len() >= 2 => add_chain(terms)?,
+        Expr::Mul(factors) if factors.len() >= 2 => {
+            if let Some(step) = reduce_single_fraction(&flat) {
+                return Ok(vec![step]);
+            }
+            mul_chain(factors)?
+        }
+        _ => Vec::new(),
+    };
+    if steps.is_empty() && problem.free_symbols().is_empty() {
+        return eval_chain(&flat);
     }
+    Ok(steps)
 }
 
 fn add_chain(terms: &[Expr]) -> Result<Vec<ChainStep>, Unsupported> {
     let Some(parts) = terms.iter().map(split_fraction).collect::<Option<Vec<_>>>() else {
         return Ok(Vec::new());
     };
-    let common = product(parts.iter().map(|part| part.denom.clone()).collect());
-    if common == Expr::int(1) {
+    let Some(denoms) = parts
+        .iter()
+        .map(|part| integer_value(&part.denom))
+        .collect::<Option<Vec<_>>>()
+    else {
+        return Ok(Vec::new());
+    };
+    let common = denoms.iter().fold(1, |acc, value| lcm(acc, *value));
+    if common == 1 {
         return Ok(Vec::new());
     }
-    let numerators = parts
-        .iter()
-        .enumerate()
-        .map(|(index, _)| numerator_term(&parts, index))
-        .collect::<Vec<_>>();
-    let combined = fraction(Expr::add(numerators), common.clone());
-    let reduced = evaluated(&combined)?;
-    let mut steps = vec![chain("kernel_combine_fractions", combined, vec![common])];
-    if reduced != steps[0].after {
-        steps.push(chain("kernel_eval_exact_arith", reduced, Vec::new()));
+    let Some(scaled) = scaled_numerators(&parts, &denoms, common) else {
+        return Ok(Vec::new());
+    };
+    let mut steps = Vec::new();
+    if denoms.iter().any(|denom| *denom != common) {
+        let terms = scaled
+            .iter()
+            .map(|numer| fraction(rat_expr(numer), Expr::int(common)))
+            .collect::<Vec<_>>();
+        steps.push(chain(
+            "kernel_combine_fractions",
+            Expr::add(terms),
+            vec![Expr::int(common)],
+        ));
     }
+    finish_add(&mut steps, &scaled, common)?;
     Ok(steps)
+}
+
+fn scaled_numerators(parts: &[Fraction], denoms: &[i64], common: i64) -> Option<Vec<Rat>> {
+    parts
+        .iter()
+        .zip(denoms)
+        .map(|(part, denom)| {
+            let numer = numeric(&part.numer)?;
+            numer.checked_mul(&Rat::from_i64(common / denom)).ok()
+        })
+        .collect()
+}
+
+fn finish_add(steps: &mut Vec<ChainStep>, scaled: &[Rat], common: i64) -> Result<(), Unsupported> {
+    let mut sum = Rat::zero();
+    for value in scaled {
+        let Ok(next) = sum.checked_add(value) else {
+            return Ok(());
+        };
+        sum = next;
+    }
+    let combined = fraction(
+        Expr::add(scaled.iter().map(rat_expr).collect()),
+        Expr::int(common),
+    );
+    steps.push(chain("kernel_combine_fractions", combined, Vec::new()));
+    let evaluated = fraction(rat_expr(&sum), Expr::int(common));
+    if steps.last().map(|step| &step.after) != Some(&evaluated) {
+        steps.push(chain(
+            "kernel_eval_exact_arith",
+            evaluated.clone(),
+            Vec::new(),
+        ));
+    }
+    let Ok(value) = sum.checked_div(&Rat::from_i64(common)) else {
+        return Ok(());
+    };
+    let reduced = rat_expr(&value);
+    if steps.last().map(|step| &step.after) != Some(&reduced) {
+        steps.push(chain("kernel_reduce_fractions", reduced, Vec::new()));
+    }
+    answer_last(steps);
+    Ok(())
 }
 
 fn mul_chain(factors: &[Expr]) -> Result<Vec<ChainStep>, Unsupported> {
@@ -154,161 +238,92 @@ fn mul_chain(factors: &[Expr]) -> Result<Vec<ChainStep>, Unsupported> {
     if parts.iter().all(|part| part.denom == Expr::int(1)) {
         return Ok(Vec::new());
     }
-    let numer = product(parts.iter().map(|part| part.numer.clone()).collect());
-    let denom = product(parts.iter().map(|part| part.denom.clone()).collect());
-    let combined = fraction(numer, denom);
-    let reduced = evaluated(&combined)?;
-    let mut steps = vec![chain("kernel_reduce_fractions", combined, Vec::new())];
-    if reduced != steps[0].after {
-        steps.push(chain("kernel_eval_exact_arith", reduced, Vec::new()));
+    let (Some(numer), Some(denom)) = (
+        parts
+            .iter()
+            .map(|part| numeric(&part.numer))
+            .collect::<Option<Vec<_>>>()
+            .and_then(|values| {
+                values
+                    .into_iter()
+                    .try_fold(Rat::one(), |total, value| total.checked_mul(&value).ok())
+            }),
+        parts
+            .iter()
+            .map(|part| integer_value(&part.denom))
+            .collect::<Option<Vec<_>>>()
+            .and_then(|values| values.into_iter().try_fold(1i64, i64::checked_mul)),
+    ) else {
+        return Ok(Vec::new());
+    };
+    let combined = fraction(
+        product(parts.iter().map(|part| part.numer.clone()).collect()),
+        product(parts.iter().map(|part| part.denom.clone()).collect()),
+    );
+    let evaluated = fraction(rat_expr(&numer), rat_expr(&Rat::from_i64(denom)));
+    let original = Expr::mul(factors.to_vec());
+    let mut steps = Vec::new();
+    if crate::display_ast::expr_to_display(&original)
+        != crate::display_ast::expr_to_display(&combined)
+    {
+        steps.push(chain("kernel_reduce_fractions", combined, Vec::new()));
     }
+    if steps.last().map(|step| &step.after) != Some(&evaluated) && evaluated != original {
+        steps.push(chain(
+            "kernel_eval_exact_arith",
+            evaluated.clone(),
+            Vec::new(),
+        ));
+    }
+    let Ok(value) = numer.checked_div(&Rat::from_i64(denom)) else {
+        return Ok(steps);
+    };
+    let reduced = rat_expr(&value);
+    if steps.last().map(|step| &step.after) != Some(&reduced) {
+        steps.push(chain("kernel_reduce_fractions", reduced, Vec::new()));
+    }
+    answer_last(&mut steps);
     Ok(steps)
 }
 
-pub(crate) fn identify_coeffs(
-    current: &Expr,
-    problem: &Expr,
-    target: Option<&SymbolId>,
-) -> Result<Option<KernelOutcome>, Unsupported> {
-    let Some(var) = target else {
-        return Ok(None);
-    };
-    let Some((a, b, c)) = plan::quadratic_coefficients(problem, var)? else {
-        return Ok(None);
-    };
-    let after = Expr::rel(
-        RelOp::Eq,
-        standard_form_terms(var, &a, &b, &c),
-        Expr::int(0),
-    );
-    if after == *current {
-        return Ok(None);
-    }
-    Ok(Some(outcome(
-        after,
-        Obligation::EqAddSub,
-        None,
-        vec![rat_expr(&a), rat_expr(&b), rat_expr(&c)],
-    )))
-}
-
-fn standard_form_terms(var: &SymbolId, a: &Rat, b: &Rat, c: &Rat) -> Expr {
-    let square = if a.is_one() {
-        Expr::pow(Expr::Symbol(var.clone()), Expr::int(2))
-    } else {
+#[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+mod tests {
+    use super::*;
+    fn fraction_expr(numer: i64, denom: i64) -> Expr {
         Expr::mul(vec![
-            rat_expr(a),
-            Expr::pow(Expr::Symbol(var.clone()), Expr::int(2)),
+            Expr::int(numer),
+            Expr::pow(Expr::int(denom), Expr::int(-1)),
         ])
-    };
-    let linear = if b.is_one() {
-        Expr::Symbol(var.clone())
-    } else {
-        Expr::mul(vec![rat_expr(b), Expr::Symbol(var.clone())])
-    };
-    Expr::add(vec![square, linear, rat_expr(c)])
-}
-
-pub(crate) fn discriminant_step(
-    current: &Expr,
-    problem: &Expr,
-    target: Option<&SymbolId>,
-) -> Result<Option<KernelOutcome>, Unsupported> {
-    let Some(var) = target else {
-        return Ok(None);
-    };
-    let Some((a, b, c)) = plan::quadratic_coefficients(problem, var)? else {
-        return Ok(None);
-    };
-    let discriminant = plan::discriminant(&a, &b, &c)?;
-    let left = Expr::add(vec![
-        Expr::mul(vec![
-            rat_expr(&a),
-            Expr::pow(Expr::Symbol(var.clone()), Expr::int(2)),
-        ]),
-        Expr::mul(vec![rat_expr(&b), Expr::Symbol(var.clone())]),
-    ]);
-    let after = Expr::rel(RelOp::Eq, left, rat_expr(&c.neg_val()));
-    if after == *current {
-        return Ok(None);
     }
-    Ok(Some(outcome(
-        after,
-        Obligation::EqAddSub,
-        None,
-        vec![
-            rat_expr(&a),
-            rat_expr(&b),
-            rat_expr(&c),
-            rat_expr(&discriminant),
-        ],
-    )))
-}
-
-pub(crate) fn formula_step(
-    problem: &Expr,
-    current: &Expr,
-    target: Option<&SymbolId>,
-) -> Result<Option<KernelOutcome>, Unsupported> {
-    let Some(var) = target else {
-        return Ok(None);
-    };
-    let Some((a, b, c)) = plan::quadratic_coefficients(problem, var)? else {
-        return Ok(None);
-    };
-    let discriminant = plan::discriminant(&a, &b, &c)?;
-    if discriminant.is_negative() {
-        return Ok(None);
+    #[test]
+    fn single_fraction_detects_nested_mul_and_signs() {
+        let flat = Expr::mul(vec![
+            Expr::int(-1),
+            Expr::int(6),
+            Expr::pow(Expr::int(8), Expr::int(-1)),
+        ]);
+        assert_eq!(single_fraction(&flat), Some((Rat::from_i64(-6), 8)));
+        for (numer, denom, expected) in [
+            (6, 8, Expr::rat(3, 4)),
+            (-6, 8, Expr::rat(-3, 4)),
+            (6, -8, Expr::rat(-3, 4)),
+            (-6, -8, Expr::rat(3, 4)),
+        ] {
+            let step = reduce_single_fraction(&fraction_expr(numer, denom)).unwrap();
+            assert_eq!((step.rule, step.after), ("reduce_fraction", expected));
+        }
     }
-    let roots = plan::quadratic_roots(&a, &b, &discriminant)?;
-    let after = Expr::rel(RelOp::Eq, plan::surd_product(var, &a, &roots), Expr::int(0));
-    if after == *current {
-        return Ok(None);
+    #[test]
+    fn add_chain_uses_the_least_common_multiple() {
+        let steps = add_chain(&[Expr::rat(2, 3), Expr::rat(5, 6)]).unwrap();
+        assert_eq!(
+            steps.first().unwrap().after,
+            Expr::add(vec![
+                fraction(Expr::int(4), Expr::int(6)),
+                fraction(Expr::int(5), Expr::int(6)),
+            ])
+        );
+        assert_eq!(steps.last().unwrap().after, Expr::rat(3, 2));
     }
-    let mut args = vec![rat_expr(&discriminant)];
-    args.push(Expr::func(FuncKind::Sqrt, vec![rat_expr(&discriminant)]));
-    for (root, _) in &roots {
-        args.push(root.to_expr());
-    }
-    Ok(Some(outcome(after, Obligation::EqAddSub, None, args)))
-}
-
-pub(crate) fn simplify_radicals(
-    problem: &Expr,
-    current: &Expr,
-    target: Option<&SymbolId>,
-) -> Result<Option<KernelOutcome>, Unsupported> {
-    let Some(var) = target else {
-        return Ok(None);
-    };
-    let Some((a, b, c)) = plan::quadratic_coefficients(problem, var)? else {
-        return Ok(None);
-    };
-    if a.is_one() || a.is_zero() {
-        return Ok(None);
-    }
-    let discriminant = plan::discriminant(&a, &b, &c)?;
-    if discriminant.is_negative() {
-        return Ok(None);
-    }
-    let roots = plan::quadratic_roots(&a, &b, &discriminant)?;
-    let after = Expr::rel(
-        RelOp::Eq,
-        plan::surd_product(var, &Rat::one(), &roots),
-        Expr::int(0),
-    );
-    if after == *current {
-        return Ok(None);
-    }
-    let factor = Rat::one()
-        .checked_div(&a)
-        .map_err(poly_extract::num_error)?;
-    Ok(Some(outcome(
-        after,
-        Obligation::EqScale {
-            factor: rat_expr(&factor),
-        },
-        None,
-        roots.iter().map(|(root, _)| root.to_expr()).collect(),
-    )))
 }

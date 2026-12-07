@@ -10,6 +10,9 @@ use math_core::ast::{
 };
 use serde_json::{Value, json};
 
+#[path = "json_out_detail.rs"]
+mod json_out_detail;
+
 pub use crate::json_out_m2::{
     answer_json, constraint_json, failure_json, method_name, obligation_name,
 };
@@ -121,7 +124,7 @@ pub fn domain_json(domain: &Domain) -> Value {
 }
 
 pub fn step_json(index: usize, step: &Step, verify_ok: Option<bool>) -> Value {
-    json!({
+    let mut value = json!({
         "index": index,
         "rule": step.rule.as_str(),
         "before": step.before.to_string(),
@@ -130,7 +133,17 @@ pub fn step_json(index: usize, step: &Step, verify_ok: Option<bool>) -> Value {
         "confidence": confidence_name(step.confidence),
         "verify_ok": verify_ok.unwrap_or(false),
         "args": step.args.iter().map(expr_json).collect::<Vec<_>>(),
-    })
+    });
+    if step.detail.is_some() || !step.substeps.is_empty() {
+        value["kind"] = json!(json_out_detail::step_kind_name(step.kind));
+    }
+    if let Some(detail) = &step.detail {
+        value["detail"] = json_out_detail::detail_json(detail);
+    }
+    if !step.substeps.is_empty() {
+        value["substeps"] = json_out_detail::substeps_json(&step.substeps);
+    }
+    value
 }
 
 fn obligation_json(obligation: &Obligation) -> Value {

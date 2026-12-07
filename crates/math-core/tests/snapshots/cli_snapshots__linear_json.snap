@@ -24,8 +24,7 @@ expression: stdout(&output)
   "method": "linear_standard",
   "plan": [
     "move_const_right",
-    "divide_leading_coeff",
-    "kernel_verify_answer"
+    "divide_leading_coeff"
   ],
   "problem": "2x + 3 = 7",
   "status": "solved",
@@ -35,25 +34,9 @@ expression: stdout(&output)
       "args": [
         {
           "int": "3"
-        },
-        {
-          "mul": [
-            {
-              "int": "2"
-            },
-            {
-              "symbol": "x"
-            }
-          ]
-        },
-        {
-          "int": "7"
-        },
-        {
-          "symbol": "x"
         }
       ],
-      "before": "3 + 2x = 7",
+      "before": "2x + 3 = 7",
       "confidence": "proved",
       "index": 0,
       "obligation": {
@@ -67,41 +50,16 @@ expression: stdout(&output)
       "args": [
         {
           "int": "2"
-        },
-        {
-          "int": "4"
-        },
-        {
-          "symbol": "x"
         }
       ],
       "before": "2x = 4",
       "confidence": "proved",
       "index": 1,
       "obligation": {
-        "factor": {
-          "int": "2"
-        },
-        "kind": "eq_scale"
-      },
-      "rule": "divide_leading_coeff",
-      "verify_ok": true
-    },
-    {
-      "after": "x = 2",
-      "args": [
-        {
-          "int": "2"
-        }
-      ],
-      "before": "x = 2",
-      "confidence": "proved",
-      "index": 2,
-      "obligation": {
         "degree": 1,
         "kind": "root_isolation"
       },
-      "rule": "kernel_verify_answer",
+      "rule": "divide_leading_coeff",
       "verify_ok": true
     }
   ],
