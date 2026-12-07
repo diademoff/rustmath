@@ -60,6 +60,8 @@ mod m2_sign_chart;
 mod m2_sys_proof;
 mod m2_sys_steps;
 mod m3_deriv;
+mod m3_limit_forms;
+mod m3_limit_steps;
 mod m3_trig;
 mod m4_dispatch_complex_comb;
 mod matrix;

@@ -3,8 +3,7 @@
 use std::collections::BTreeSet;
 
 use crate::ast::{
-    Answer, DivergenceKind, Expr, FuncKind, MAX_EXPR_NODES, MathConst, Obligation, Step, SymbolId,
-    Unsupported,
+    Answer, DivergenceKind, Expr, FuncKind, MAX_EXPR_NODES, MathConst, SymbolId, Unsupported,
 };
 use crate::canon::canon;
 use crate::canon::eval::as_rat;
@@ -12,35 +11,18 @@ use crate::num::Rat;
 use crate::poly::rational;
 
 use super::deriv_rules;
-use super::kernels::{KernelOutcome, KernelStep};
+use super::kernels::KernelOutcome;
 use super::limits_helpers::{self, LimitData, LimitValue};
 use super::{limits_asym, taylor_series};
 
-/// Hard cap on L'Hopital derivative rounds.
-const MAX_LHOPITAL_STEPS: usize = 4;
-
-/// Dispatches one limit kernel by name.
-pub(crate) fn solve(
-    name: &str,
-    current: &Expr,
-    target: Option<&SymbolId>,
-) -> Result<Option<KernelOutcome>, Unsupported> {
-    let Some(data) = limits_helpers::extract(current, target) else {
-        return Ok(None);
-    };
-    let value = match name {
-        "limit_direct" => direct(&data)?,
-        "limit_algebraic" => algebraic(&data)?,
-        "limit_lhopital" => lhopital(&data)?,
-        "limit_taylor" => taylor_method(&data)?,
-        _ => return Ok(None),
-    };
-    Ok(value.map(|v| outcome(current, name, &data, v)))
+/// Canonicalizes a possibly unnormalized literal limit point.
+pub(super) fn point_rat(point: &Expr) -> Option<Rat> {
+    as_rat(point).or_else(|| canon(point).ok().and_then(|point| as_rat(&point)))
 }
 
-fn outcome(current: &Expr, name: &str, data: &LimitData, value: LimitValue) -> KernelOutcome {
-    let args = super::steps_m3_calc::limit_shapes(name, &data.body, &data.var, &data.point);
-    let (after, answer) = match value {
+/// Maps an exact limit value to the terminal step expression and answer.
+pub(super) fn value_parts(value: LimitValue, current: &Expr) -> (Expr, Answer) {
+    match value {
         LimitValue::Finite(value) => (value.clone(), Answer::Expr(value)),
         LimitValue::PosInfinity => (
             Expr::infinity(),
@@ -60,20 +42,33 @@ fn outcome(current: &Expr, name: &str, data: &LimitData, value: LimitValue) -> K
                 kind: DivergenceKind::DoesNotExist,
             },
         ),
+    }
+}
+
+/// Hard cap on L'Hopital derivative rounds.
+pub(super) const MAX_LHOPITAL_STEPS: usize = 4;
+
+/// Dispatches one limit kernel by name.
+pub(crate) fn solve(
+    name: &str,
+    current: &Expr,
+    target: Option<&SymbolId>,
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    let Some(data) = limits_helpers::extract(current, target) else {
+        return Ok(None);
     };
-    KernelOutcome {
-        step: KernelStep {
-            after,
-            obligation: Obligation::LimitCheck,
-            args,
-            kind: Step::default_kind_for(&Obligation::LimitCheck),
-            rule: None,
-            detail: None,
-            substeps: Vec::new(),
-        },
-        answer: Some(answer),
-        guards: Vec::new(),
-        extra_steps: Vec::new(),
+    let value = match name {
+        "limit_direct" => direct(&data)?,
+        "limit_algebraic" => algebraic(&data)?,
+        "limit_lhopital" => lhopital(&data)?,
+        "limit_taylor" => taylor_method(&data)?,
+        _ => return Ok(None),
+    };
+    match value {
+        Some(value) => Ok(Some(super::m3_limit_steps::build(
+            name, current, &data, value,
+        )?)),
+        None => Ok(None),
     }
 }
 
@@ -98,7 +93,7 @@ fn direct(data: &LimitData) -> Result<Option<LimitValue>, Unsupported> {
             return Ok(Some(LimitValue::Finite(substituted)));
         }
     }
-    let Some(x0) = as_rat(&data.point) else {
+    let Some(x0) = point_rat(&data.point) else {
         return Ok(None);
     };
     if let Some(series) = taylor_series::limit_at_finite(&data.body, &data.var, &x0, data.dir) {
@@ -165,13 +160,17 @@ fn is_defined_real_const(expr: &Expr) -> bool {
 
 fn algebraic(data: &LimitData) -> Result<Option<LimitValue>, Unsupported> {
     if data.point.is_pos_infinity() || data.point.is_neg_infinity() {
+        let rational = rational::extract_rational(&data.body, &data.var)?.is_some();
+        if !rational && !has_radical(&data.body) {
+            return Ok(None);
+        }
         return Ok(limits_asym::infinity_limit(
             &data.body,
             &data.var,
             data.point.is_pos_infinity(),
         ));
     }
-    let Some(x0) = as_rat(&data.point) else {
+    let Some(x0) = point_rat(&data.point) else {
         return Ok(None);
     };
     if let Some(form) = rational::extract_rational(&data.body, &data.var)?
@@ -210,7 +209,7 @@ fn has_radical(expr: &Expr) -> bool {
 }
 
 fn lhopital(data: &LimitData) -> Result<Option<LimitValue>, Unsupported> {
-    if let Some(x0) = as_rat(&data.point) {
+    if let Some(x0) = point_rat(&data.point) {
         return finite_lhopital(data, &x0);
     }
     if !data.point.is_pos_infinity() && !data.point.is_neg_infinity() {
@@ -270,7 +269,7 @@ fn finite_lhopital(data: &LimitData, x0: &Rat) -> Result<Option<LimitValue>, Uns
     Ok(None)
 }
 
-fn differentiate_ratio(
+pub(super) fn differentiate_ratio(
     numer: &Expr,
     denom: &Expr,
     var: &SymbolId,
@@ -291,7 +290,7 @@ fn differentiate_ratio(
     Ok(Some((top, bottom, ratio)))
 }
 
-fn diverges(value: &Option<LimitValue>) -> bool {
+pub(super) fn diverges(value: &Option<LimitValue>) -> bool {
     matches!(
         value,
         Some(LimitValue::PosInfinity | LimitValue::NegInfinity)
@@ -299,7 +298,7 @@ fn diverges(value: &Option<LimitValue>) -> bool {
 }
 
 fn taylor_method(data: &LimitData) -> Result<Option<LimitValue>, Unsupported> {
-    if let Some(x0) = as_rat(&data.point) {
+    if let Some(x0) = point_rat(&data.point) {
         return Ok(
             taylor_series::limit_at_finite(&data.body, &data.var, &x0, data.dir).map(series_value),
         );

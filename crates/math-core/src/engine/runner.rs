@@ -62,7 +62,13 @@ pub(crate) fn is_textbook_method(method: MethodId) -> bool {
 pub(crate) fn is_m3_textbook(method: MethodId) -> bool {
     matches!(
         method,
-        MethodId::TrigStandard | MethodId::DerivStandard | MethodId::DerivHigherOrder
+        MethodId::TrigStandard
+            | MethodId::DerivStandard
+            | MethodId::DerivHigherOrder
+            | MethodId::LimitDirect
+            | MethodId::LimitAlgebraic
+            | MethodId::LimitLHopital
+            | MethodId::LimitTaylor
     )
 }
 

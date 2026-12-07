@@ -846,11 +846,53 @@
       "ru": "Упростим выражение предела алгебраически"
     }
   },
+  "limit_cancel_factor": {
+    "arity": 0,
+    "templates": {
+      "default": "Cancel the common factor",
+      "ru": "Сократим общий множитель"
+    }
+  },
+  "limit_conjugate": {
+    "arity": 0,
+    "templates": {
+      "default": "Multiply by the conjugate",
+      "ru": "Умножим на сопряжённое выражение"
+    }
+  },
   "limit_direct": {
     "arity": 0,
     "templates": {
       "default": "Substitute the limit point",
       "ru": "Подставим точку предела"
+    }
+  },
+  "limit_divide_power": {
+    "arity": 0,
+    "templates": {
+      "default": "Divide numerator and denominator by the highest power",
+      "ru": "Разделим числитель и знаменатель на старшую степень"
+    }
+  },
+  "limit_exp_log_lift": {
+    "arity": 0,
+    "templates": {
+      "default": "Lift the power through exp and log",
+      "ru": "Сведём степень к экспоненте и логарифму"
+    }
+  },
+  "limit_factor": {
+    "arity": 0,
+    "templates": {
+      "default": "Factor the numerator and denominator",
+      "ru": "Разложим числитель и знаменатель на множители"
+    }
+  },
+  "limit_indeterminate": {
+    "arity": 0,
+    "templates": {
+      "default": "Identify the indeterminate form",
+      "ru": "Определим неопределённость"
     }
   },
   "limit_infinity": {

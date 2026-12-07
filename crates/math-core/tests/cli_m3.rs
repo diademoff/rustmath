@@ -129,14 +129,13 @@ fn cli_limit_lhopital_method_flag() {
 }
 
 #[test]
-fn cli_limit_numeric_confidence_is_explicit_in_json_and_text() {
+fn cli_limit_exp_log_lift_keeps_numeric_final() {
     let val = solve_json(&["{lim({inf},{(1+frac({1},{x}))^x})}"]);
     assert_eq!(val["confidence"], "numeric");
-    assert_eq!(val["steps"][0]["confidence"], "numeric");
-    assert_ne!(val["confidence"], "proved");
+    assert_eq!(val["steps"][0]["rule"], "limit_exp_log_lift");
+    assert_eq!(val["steps"][0]["confidence"], "proved");
     let text = solve_text(&["{lim({inf},{(1+frac({1},{x}))^x})}"]);
     assert!(text.contains("confidence: numeric"));
-    assert!(!text.to_lowercase().contains("proved"));
 }
 
 #[test]

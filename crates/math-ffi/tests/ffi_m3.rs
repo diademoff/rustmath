@@ -184,13 +184,11 @@ fn ffi_interior_pole_maps_to_out_of_scope_error() {
 fn ffi_step_confidence_label_and_option_bounds() {
     let num = ffi_solve(&req("{lim({inf},{(1+frac({1},{x}))^x})}", LocaleDto::Ru));
     assert_ok(&num);
-    assert_eq!(num.steps[0].confidence, "numeric");
-    assert!(
-        !num.steps[0]
-            .confidence_label
-            .to_lowercase()
-            .contains("доказано")
-    );
+    assert_eq!(num.verify.overall_confidence, "numeric");
+    assert_eq!(num.steps[0].confidence, "proved");
+    let last = num.steps.last().expect("numeric limit has final step");
+    assert_eq!(last.confidence, "numeric");
+    assert!(!last.confidence_label.to_lowercase().contains("доказано"));
     assert!(!num.steps[0].confidence_label.is_empty());
 
     let mut over = req("{x^8}", LocaleDto::En);

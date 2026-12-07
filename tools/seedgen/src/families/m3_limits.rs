@@ -45,7 +45,7 @@ pub const FAMILIES: &[FamilySpec] = &[
         tier: Tier::T5,
         topic: Topic::Limits,
         difficulty_weight: 82,
-        expected_methods: &[MethodId::LimitLHopital, MethodId::LimitAlgebraic],
+        expected_methods: &[MethodId::LimitLHopital, MethodId::LimitTaylor],
         tags: &[],
         allowed_vars: VARS_SINGLE,
         build: build_taylor_adv,

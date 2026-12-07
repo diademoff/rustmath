@@ -223,10 +223,9 @@ fn void_check(problem: &Expr) {
         let card = render_solution(&solution, locale).unwrap();
         assert!(!card.confidence_label.to_lowercase().contains("proved"));
         assert!(!card.confidence_label.to_lowercase().contains("доказано"));
-        for step in &card.steps {
-            assert!(!step.confidence_label.to_lowercase().contains("proved"));
-            assert!(!step.confidence_label.to_lowercase().contains("доказано"));
-        }
+        let last = card.steps.last().unwrap();
+        assert!(!last.confidence_label.to_lowercase().contains("proved"));
+        assert!(!last.confidence_label.to_lowercase().contains("доказано"));
     }
 }
 

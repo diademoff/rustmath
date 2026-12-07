@@ -88,11 +88,10 @@ fn limit(input: &Expr, opts: &Opts) -> Result<Option<Classification>, Unsupporte
         return Err(Unsupported::OutOfScope("calculus_pending_m3"));
     }
     let var = resolve_var(body, var.as_ref(), opts)?;
-    let flat = super::limits_helpers::flatten_powers(body);
     let problem = Expr::limit(
-        crate::canon::canon(&flat)?,
+        super::limits_helpers::flatten_powers(body),
         Some(var.clone()),
-        crate::canon::canon(point)?,
+        point.as_ref().clone(),
         *dir,
     );
     Ok(Some(Classification {

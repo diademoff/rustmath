@@ -171,9 +171,6 @@ fn is_calculus_cascade(method: MethodId) -> bool {
     matches!(
         method,
         MethodId::LimitDirect
-            | MethodId::LimitAlgebraic
-            | MethodId::LimitLHopital
-            | MethodId::LimitTaylor
             | MethodId::IntegralTable
             | MethodId::IntegralSubstitution
             | MethodId::IntegralByParts

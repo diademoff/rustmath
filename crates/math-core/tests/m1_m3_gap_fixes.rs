@@ -62,10 +62,14 @@ fn scaled_and_large_growth_euler_limits_solve_and_verify() -> TestResult {
     let mut ver_sol = solve_verified("{lim({x},{inf},{(1+frac({2},{x}))^x})}", &Opts::new())?;
     ver_sol.problem = lim_expr.clone();
     ver_sol.answer = Answer::Expr(Expr::int(1));
-    if let Some(step) = ver_sol.steps.first_mut() {
-        step.before = lim_expr;
-        step.after = Expr::int(1);
-    }
+    let mut step = math_core::verify::fixtures::step(
+        "limit_numeric",
+        lim_expr.clone(),
+        Expr::int(1),
+        Obligation::LimitCheck,
+    );
+    step.confidence = Confidence::Numeric;
+    ver_sol.steps = vec![step];
     assert!(
         verify(&ver_sol).passed(),
         "O(1/x^2) limit x^2*(e^(1/x^2)-1) -> 1 must pass numeric limit verifier"

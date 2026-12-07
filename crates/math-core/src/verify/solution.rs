@@ -69,7 +69,6 @@ pub fn verify(solution: &Solution) -> Report {
         cross_step_failures,
     )
 }
-
 fn has_numeric(step_reports: &[StepReport], branch_reports: &[BranchReport]) -> bool {
     step_reports
         .iter()
@@ -79,7 +78,6 @@ fn has_numeric(step_reports: &[StepReport], branch_reports: &[BranchReport]) -> 
             .flat_map(|branch| branch.step_reports.iter())
             .any(|report| report.effective_confidence() == Some(Confidence::Numeric))
 }
-
 pub(crate) fn is_anchored_method(method: MethodId) -> bool {
     matches!(
         method,
@@ -108,6 +106,10 @@ pub(crate) fn is_anchored_method(method: MethodId) -> bool {
             | MethodId::TrigStandard
             | MethodId::DerivStandard
             | MethodId::DerivHigherOrder
+            | MethodId::LimitDirect
+            | MethodId::LimitAlgebraic
+            | MethodId::LimitLHopital
+            | MethodId::LimitTaylor
     )
 }
 pub(crate) fn verify_steps(
@@ -205,7 +207,6 @@ pub(crate) fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFail
             _ => Some(VerifyFailure::FunctionAnalysisMismatch),
         },
         _ if is_calc_answer(&last.obligation) => calc_answer(&last.obligation, answer, &last.after),
-
         _ => Some(VerifyFailure::NonZeroResidual),
     }
 }
@@ -220,7 +221,6 @@ fn is_calc_answer(obligation: &Obligation) -> bool {
             | Obligation::AreaCheck
     )
 }
-
 fn check_series_answer(k: &SeriesCheckKind, ans: &Answer, after: &Expr) -> Option<VerifyFailure> {
     use SeriesCheckKind::*;
     let ok = match k {
