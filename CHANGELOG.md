@@ -5,6 +5,42 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-07
+
+Structured verified `StepDetail` and recursive `substeps` end-to-end, hardened
+TCB/verifier gates, textbook-grade M1 algebra (arithmetic, linear, and 4-method
+quadratics with zero visual no-ops), and 100% M1 Steps-First Real-World QA
+coverage.
+
+### Added
+- **Solve-Preserving Conversion & Structured `StepDetail` (`math-core::ast`)**:
+  `to_expr_for_solve` across all solver entry points keeping reducible and
+  negative-denominator integer fractions open for step-by-step reduction,
+  `ast/phase.rs` (`ApplyVieta`, `CompleteSquare`), normative `ast/detail.rs`
+  (`StepDetail`, `SubProof`, `CaseSplit`, `CalcLine`, `DomainGuardItem`,
+  `RootCheckItem`, `SignInterval`), `Step.{detail, substeps}`, and recursive
+  `StepReport::{passed, effective_confidence}`.
+- **Independent Detail & Hardened TCB Verifier (`math-core::verify`)**:
+  `verify/chain_equiv.rs`, `verify/detail/{mod,calc,domain,subproof,cases,roots,sign_chart}.rs`
+  with threaded `prior_bindings`, step-0 anchoring on M1 textbook methods,
+  two-tier `StepKind::Conclusion` gate, recursive `Opaque` rejection, constant-exponent
+  `domain_check` hardening, 1D `check_root_isolation`, and expanded Kani TCB gates.
+- **Textbook M1 Engine & 4-Method Quadratics (`58 → 60` methods, `96 → 100` rules)**:
+  `runner_commit.rs` with visual no-op rejection, `flatten_assoc`, `matcher.rs`
+  bounded n-ary search (`MAX_NARY_VISITS`), textbook arithmetic fraction/LCM/root
+  chains (`steps_m1_arith.rs`, `steps_m1_m2.rs`), 7-rule linear solver (`m1_linear*.rs`),
+  and 4-method quadratic engine (`m1_quad*.rs`: `QuadraticFactoring` with
+  `CaseSplit(ZeroProduct)` + `FactorBranch`, `QuadraticFormula`, `QuadraticVieta`,
+  `QuadraticCompletingSquare`), 4 new YAML rules, and 4 verified RU/EN theory cards.
+- **End-to-End Detail Rendering, FFI Wiring & M1 QA Gate**:
+  `math-steps` (`card_detail.rs`, `render_step_detail.rs`, fail-closed catalog
+  with `linear_isolate`), `math-ffi` (`api_map_detail.rs`), recursive
+  `seedgen` AST witness/no-op/variable-leak/rule-coverage walkers, **125 active
+  clean-room M1 cases** across **18/18 M1 subtopics** (`0` xfails), **153/153**
+  multi-method SymPy 1.14.0 agreement, **20 RU+EN `insta` golden walkthroughs**,
+  5 new M1 `seedgen` families (`LADDER_VERSION = 5`), and synced
+  `docs/TOPIC-COVERAGE.md`.
+
 ## [1.3.0] - 2026-12-07
 
 Frozen FFI DTO v2, Presentation-Only Display AST (`display_ast`), Lossless 2D

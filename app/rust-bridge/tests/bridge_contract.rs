@@ -14,7 +14,7 @@ fn solve_json_quadratic_en_and_ru() {
     let en: SolveResponse = serde_json::from_str(&en_raw).unwrap();
     assert!(en.ok);
     assert_eq!(en.answer, "2, 3");
-    assert_eq!(en.alternatives.len(), 1);
+    assert_eq!(en.alternatives.len(), 3);
     assert!(en.verify.passed);
 
     let ru_raw = solve_json(r#"{"protocol_input":"{x^2-5x+6=0}","locale":"ru"}"#);
