@@ -1,11 +1,40 @@
-# RustMath (`rustmath`) — `v1.6.0`
+# RustMath (`rustmath`) — `v1.7.0`
 
 An offline, deterministic symbolic mathematics solver written in Rust, designed
 to produce step-by-step solutions where **every step carries a machine-verified
 obligation**.
 
-## `v1.6.0` Release Overview
+## `v1.7.0` Release Overview
 
+- **Compositional M4 Verifiers, Multi-Step M4 Solvers & Global TCB Invariants** —
+  independent compositional obligations (`Obligation::OdeStep` across 7 kinds:
+  `Algebraic`, `IntegratingFactor`, `Separate`, `IntegrateBothSides`, `ExpLift`,
+  `CharPolyHomogeneous`, `Superposition`; `Obligation::SumStep`; hardened
+  `OdeCheck` with cross-step singular-solution completeness audit), global
+  `VerifyFailure::NoOpTransform` ban and unconditional `steps[0].before`
+  anchoring across ALL M1–M4 methods (with non-commutative matrix product order
+  in `chain_equiv`), multi-step 1st- and 2nd-order ODEs with verified
+  `SubProof(OdeCharPoly)` (via the verified quadratic solver) and
+  `SubProof(OdeIvp)`, multi-step Gauss-Jordan matrix inverses (`AugmentIdentity`
+  → `RowOp` → `[I | A⁻¹] → A⁻¹` with dividers on both sides), matrix
+  arithmetic/det/rank/eigen (`SubProof(EigenCharPoly)`), vector dot/cross/norm,
+  complex arithmetic/polar/quadratic roots, split combinatorics/binomial
+  derivations, finite sums (`SumStep`), infinite series convergence & power
+  radius (`SubProof(SeriesTestLimit)`), conic invariants & completing the
+  square, and `y = f(x)` function analysis.
+- **Server-Driven Action Picker & Collapsible `structured_sections` Accordion** —
+  server-driven `available_actions` chips across `ok = true` and
+  `NeedsAssumption` (function analysis, conic classification, polar form,
+  complex roots, matrix inverse/rank/eigen/det, binomial expansion), paired with
+  the collapsible Compose Multiplatform `StructuredSectionsView` accordion.
+- **100% M1–M4 Steps-First Real-World QA Gate (92/92 In-Scope Subtopics)** —
+  **766 active clean-room cases** (**125 M1 + 224 M2 + 216 M3 + 201 M4**,
+  **92/92 M1–M4 subtopics** with `0` xfails `<= v1.7.0` in
+  [docs/TOPIC-COVERAGE.md](docs/TOPIC-COVERAGE.md)), **881/881** multi-method
+  SymPy 1.14.0 agreement (`realworld_oracle`), **3,792/3,792** stratified M5
+  oracle agreement (`LADDER_VERSION = 8`), **60/60** methods & **80/100** rules
+  hit (`unlisted=0`, `stale_allow=0`), and **250 RU+EN `insta` golden
+  walkthroughs** (20 M1 + 40 M2 + 110 M3 + 80 M4).
 - **Compositional M3 Calculus Verifiers & Multi-Method Cascades** — independent
   compositional obligations (`Obligation::{TrigIdentity, DerivStep, IntegralStep,
   AntiderivativeBackSubst, LimitStep, FtcEvalBar}`), exact cross-multiplied
@@ -74,7 +103,7 @@ obligation**.
 - **60 solving methods** across arithmetic, algebra, calculus, and advanced
   topics (M1–M4), backed by **100 declarative rules** and **100 verified "Why?"
   theory cards** — one card per built-in rule.
-- **271 live RU/EN explanation keys** with a strict `ARGn` arity audit: both
+- **279 live RU/EN explanation keys** with a strict `ARGn` arity audit: both
   locales are non-empty, placeholder sets match exactly, and every rule's
   declared arity equals its `explain_args` length.
 - **Precedence-aware `Expr::Display`** with a **303-case golden corpus**:
@@ -92,7 +121,7 @@ obligation**.
   **0 overflows**, and **0 resource-budget bypasses**; also **70,000** M4 fuzz
   cases, **10,000** M3 integrand checks, and **1,500+** metamorphic property
   comparisons across all 58 methods.
-- **`make seedgen-audit`**: **58/58** methods hit, **98.2%** mutation kill rate,
+- **`make seedgen-audit`**: **60/60** methods hit, **98.2%** mutation kill rate,
   **0 open gaps**, and an immutable `T0..T8` difficulty ladder.
 - **Zero Python in the runtime**, `#![forbid(unsafe_code)]`, and a **Compose
   Multiplatform Android/Desktop UI** with localized "Why?" cards, smart

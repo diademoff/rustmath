@@ -5,6 +5,59 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - 2026-12-07
+
+Textbook-grade M4 advanced mathematics (ODEs, matrices/vectors, complex numbers,
+combinatorics, finite sums, infinite/power series, conics, function analysis),
+server-driven action picker & collapsible analysis accordion, global TCB
+`NoOpTransform` ban & unconditional `steps[0].before` anchoring, and 100% M1–M4
+Steps-First Real-World QA coverage (92/92 in-scope subtopics).
+
+### Added
+- **Compositional M4 Verifiers & Global TCB Hardening (`math-core::verify`)**:
+  `OdeStepKind::{Algebraic, IntegratingFactor, Separate, IntegrateBothSides,
+  ExpLift, CharPolyHomogeneous, Superposition}`, `Obligation::OdeStep`,
+  `Obligation::SumStep`, bound `OdeCheck` relation checking, cross-step
+  singular-solution completeness audit, `prior_bindings` propagation inside
+  `verify_steps_at_depth` (`SubProof`), bound-index filtering in `Sum` domain
+  checks, geometric-coefficient & shifted-endpoint power-series certificates,
+  global `VerifyFailure::NoOpTransform` ban on `StepKind::Transform`,
+  unconditional `steps[0].before` anchoring across all 60 methods, and
+  non-commutative matrix product preservation in `chain_equiv.rs`.
+- **Multi-Step ODE Solvers (`m4_ode_steps.rs`, `m4_ode_second_steps.rs`)**:
+  per-class `ode::named_kernel` dispatch draining all 5 ODE rules from
+  `RULE_ZERO_HIT_ALLOWLIST`, evaluated `IntegrateBothSides` + `ExpLift` for
+  separable ODEs, integrating-factor traces for linear ODEs, exact/homogeneous/
+  Bernoulli traces, verified quadratic-solver `SubProof(OdeCharPoly)`,
+  `Superposition` for forced 2nd-order ODEs, and `SubProof(OdeIvp)` for IVPs
+  (including uncanonicalized negative/rational initial conditions).
+- **Multi-Step Matrix, Vector & Advanced M4 Solvers (`m4_matrix_*.rs`,
+  `m4_complex_steps.rs`, `m4_series_conic_steps.rs`)**: cellwise matrix
+  arithmetic, 2x2/3x3 cofactor determinant expansion, Gauss-Jordan matrix
+  inverse (`AugmentIdentity` → `RowOp` → `[I | A⁻¹] → A⁻¹` including `A^(-1)`
+  power form) with augmented dividers on both step sides and readable `[[...]]`
+  plain-text matrix summaries, row-reduction rank, `SubProof(EigenCharPoly)`,
+  expanded vector dot/cross/norm, multi-step complex add/sub/mul/div/polar/
+  quadratic roots, split factorial vs choose/perm kernels draining
+  `comb_choose_perm_eval` from `RULE_ZERO_HIT_ALLOWLIST`, binomial expansion,
+  `SumStep` finite sums, `SubProof(SeriesTestLimit)` convergence & power-series
+  radius/interval traces, conic invariants & completing the square, and
+  `y = f(x)` dependent-target resolution in `functions.rs` + `oracle_m4.py`.
+- **Server-Driven Action Picker & Collapsible Sections (`math-ffi`, `app/shared`)**:
+  expanded `available_actions` chips (matrix inverse/rank/eigen/det, binomial
+  expansion `2..=12`, function analysis, conic classification, polar form,
+  complex roots) on both success and `NeedsAssumption` responses, plus the
+  collapsible Compose Multiplatform `StructuredSectionsView` accordion with 8
+  FFI contract tests and 4 headless Skia UI tests.
+- **M4 Real-World Corpus & Golden Walkthroughs (`seedgen`, `math-steps`)**:
+  clean-room `tools/seedgen/corpora/realworld_m4.json` (**201 active cases**
+  across all **22/22 M4 subtopics**, `0` xfail `<= v1.7.0`, 3 `v2.1+` OOS
+  guards), `families/m4_extra.rs` (`LADDER_VERSION = 8`), regenerated
+  `m5_stratified_corpus.json` (**3,792/3,792** SymPy 1.14.0), **881/881**
+  `realworld_oracle` SymPy 1.14.0 agreement, `docs/TOPIC-COVERAGE.md` synced to
+  `--stage v1.7.0`, and **80 new RU+EN M4 golden walkthrough snapshots** (250
+  total M1–M4 walkthroughs, zero churn in M1–M3).
+
 ## [1.6.0] - 2026-12-07
 
 Textbook-grade M3 calculus (compositional step verifiers, multi-step
