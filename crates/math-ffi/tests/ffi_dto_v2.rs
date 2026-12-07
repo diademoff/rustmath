@@ -14,6 +14,7 @@ use math_ffi::dto_display::{
 use math_ffi::{ErrorCodeDto, LocaleDto, SolveRequest, SolveResponse, ffi_solve};
 
 const QUADRATIC: &str = "{x^2-5x+6=0}";
+const FRACTION: &str = "{frac({-6},{8})}";
 const SYSTEM: &str = "{system({=({2x+y},{5})},{=({x-y},{1})})}";
 const DEFINITE: &str = "{integral_def({0},{2},{x^2})}";
 const CONIC: &str = "{x^2+y^2-1=0}";
@@ -50,6 +51,67 @@ fn action<'a>(response: &'a SolveResponse, id: &str) -> &'a math_ffi::ActionHint
         .iter()
         .find(|action| action.id == id)
         .expect("action hint")
+}
+
+#[test]
+fn solved_details_are_populated_with_frozen_tags() {
+    let response = solve(QUADRATIC, LocaleDto::En);
+    assert_ok(&response);
+    let mut methods = vec![("quadratic_factoring", &response.steps)];
+    for alternative in &response.alternatives {
+        methods.push((alternative.method_id.as_str(), &alternative.steps));
+    }
+    assert_eq!(
+        methods.len(),
+        4,
+        "factoring, formula, Vieta, completing square"
+    );
+    assert!(
+        response.substep_count > 0,
+        "nested branch steps are counted"
+    );
+    for (method, steps) in methods {
+        let details: Vec<_> = steps
+            .iter()
+            .filter_map(|step| step.detail.as_ref())
+            .map(|detail| serde_json::to_value(detail).expect("detail json"))
+            .collect();
+        assert!(!details.is_empty(), "{method} has no detail");
+        let tags: Vec<&str> = details
+            .iter()
+            .filter_map(|value| value["k"].as_str())
+            .collect();
+        let expected = if method == "quadratic_factoring" {
+            "case_split"
+        } else {
+            "calculations"
+        };
+        assert!(tags.contains(&expected), "{method} tags: {tags:?}");
+    }
+    let case = response
+        .steps
+        .iter()
+        .find_map(|step| match step.detail.as_ref() {
+            Some(StepDetailDto::CaseSplit { items, .. }) => Some(items),
+            _ => None,
+        })
+        .expect("factoring case split");
+    assert!(
+        case.iter()
+            .any(|item| serde_json::to_value(item).expect("item json")["k"] == "branch"),
+        "case split must carry branch sub-proofs"
+    );
+    let fraction = solve(FRACTION, LocaleDto::En);
+    assert_ok(&fraction);
+    let detail = fraction
+        .steps
+        .first()
+        .and_then(|step| step.detail.as_ref())
+        .expect("fraction detail");
+    assert_eq!(
+        serde_json::to_value(detail).expect("fraction detail json")["k"],
+        "calculations"
+    );
 }
 
 #[test]

@@ -5,17 +5,23 @@ use std::collections::BTreeMap;
 use math_core::display_ast::{expr_to_display, interval_set_to_display};
 use math_core::rules::RuleRegistry;
 use math_core::{
-    Answer, BaseSet, BranchReport, ComplexForm, ConditionalBranch, ConicProperties, Constraint,
-    Domain, EigenResult, Expr, FunctionAnalysis, SeriesConvergence, StepReport,
+    AlternativeReport, AlternativeSolution, Answer, BaseSet, BranchReport, ComplexForm,
+    ConditionalBranch, Confidence, ConicProperties, Constraint, Domain, EigenResult, Expr,
+    FunctionAnalysis, SeriesConvergence, StepReport,
 };
 
-use crate::card::{ConditionalBranchCard, Locale, PropertyRow, PropertySection, TextSpan};
+use crate::card::{
+    AlternativeCard, ConditionalBranchCard, Locale, PropertyRow, PropertySection, TextSpan,
+};
 use crate::catalog::Catalog;
 use crate::render::render_step_cards;
 use crate::render_m4_text::{
     conic_kind_text, extremum_text, parity_text, series_test_text, verdict_text,
 };
-use crate::render_spans::{condition_spans, localized, render_answer_spans, render_confidence};
+use crate::render_spans::{
+    condition_spans, localized, render_answer_spans, render_answer_text, render_confidence,
+};
+use crate::render_step_detail::substep_count;
 use crate::{StepsError, TheoryCard};
 
 /// Renders the active domain in the requested locale.
@@ -267,4 +273,78 @@ fn series_sections(value: &SeriesConvergence, locale: Locale) -> Vec<PropertySec
         rows.push(row_expr("Sum", "Сумма", sum, locale));
     }
     vec![section("series", "Series", "Ряд", locale, rows)]
+}
+
+pub(crate) fn method_label(
+    method: &str,
+    catalog: &Catalog,
+    locale: Locale,
+) -> Result<String, StepsError> {
+    catalog.render(&format!("method_{method}"), &[], locale)
+}
+/// Renders one alternative method, including its branches and substeps.
+///
+/// # Errors
+///
+/// Propagates catalog failures from step, branch and answer rendering.
+pub(crate) fn render_alternative(
+    catalog: &Catalog,
+    registry: &RuleRegistry,
+    locale: Locale,
+    alternative: &AlternativeSolution,
+    report: Option<&AlternativeReport>,
+    theory_cards: &mut BTreeMap<String, TheoryCard>,
+) -> Result<AlternativeCard, StepsError> {
+    let reports: &[StepReport] = report.map_or(&[], |report| report.step_reports.as_slice());
+    let steps = render_step_cards(
+        catalog,
+        registry,
+        locale,
+        &alternative.steps,
+        reports,
+        Some(&alternative.answer),
+        theory_cards,
+    )?;
+    let branch_reports: &[BranchReport] =
+        report.map_or(&[], |report| report.branch_reports.as_slice());
+    let branches = match &alternative.answer {
+        Answer::Conditional { branches } => render_branches(
+            branches,
+            branch_reports,
+            catalog,
+            registry,
+            locale,
+            theory_cards,
+        )?,
+        _ => Vec::new(),
+    };
+    let verified = match report {
+        Some(report) => report.passed(),
+        None => alternative.confidence == Confidence::Proved,
+    };
+    let verified_step_count = steps.len()
+        + branches
+            .iter()
+            .map(|branch| branch.steps.len())
+            .sum::<usize>();
+    Ok(AlternativeCard {
+        method_id: alternative.method,
+        method_label: method_label(alternative.method.as_str(), catalog, locale)?,
+        answer: render_answer_text(&alternative.answer, catalog, locale, alternative.confidence),
+        answer_spans: render_answer_spans(
+            &alternative.answer,
+            catalog,
+            locale,
+            alternative.confidence,
+        ),
+        steps,
+        domain: render_domain(&alternative.domain, locale),
+        verified,
+        confidence: alternative.confidence,
+        confidence_label: render_confidence(alternative.confidence, locale),
+        verified_step_count,
+        substep_count: substep_count(&alternative.steps),
+        branches,
+        structured_sections: render_structured_sections(&alternative.answer, locale),
+    })
 }

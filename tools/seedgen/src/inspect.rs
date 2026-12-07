@@ -3,12 +3,13 @@
 use std::collections::BTreeSet;
 use std::time::Instant;
 
-use math_core::ast::{Answer, Solution, Step};
+use math_core::ast::Solution;
 use math_core::{
     Confidence, MethodId, Unsupported, parse_protocol, solve, to_expr_for_solve, verify,
 };
 use math_steps::{DidacticSolution, Locale, StepCard, render_solution, render_unsupported};
 
+use crate::eval_witnesses::collect_rule_ids;
 pub use crate::inspect_dto::{AlternativeJson, AuditOutcome, InspectionReport, StepJson};
 use crate::inspect_dto::{alt_to_json, conf_slug, failed_report, locale_slug, step_to_json};
 use crate::oracle_check::{Observed, OracleMismatch, RenderedCard, RenderedView, check_case};
@@ -165,7 +166,7 @@ fn build_solved_outcome(
 ) -> AuditOutcome {
     let verify_passed = verify(solution).passed();
     let methods = collect_methods(solution);
-    let rules = collect_rules(solution);
+    let rules = collect_rule_ids(solution);
     let complexity = MeasuredComplexity {
         expr_nodes,
         step_count: solution.steps.len(),
@@ -289,31 +290,6 @@ fn collect_methods(solution: &Solution) -> Vec<MethodId> {
     out.push(solution.method);
     out.extend(solution.alternatives.iter().map(|a| a.method));
     out
-}
-
-fn collect_rules(solution: &Solution) -> BTreeSet<String> {
-    let mut rules = BTreeSet::new();
-    push_step_rules(&solution.steps, &mut rules);
-    push_answer_rules(&solution.answer, &mut rules);
-    for alt in &solution.alternatives {
-        push_step_rules(&alt.steps, &mut rules);
-        push_answer_rules(&alt.answer, &mut rules);
-    }
-    rules
-}
-
-fn push_step_rules(steps: &[Step], rules: &mut BTreeSet<String>) {
-    for step in steps {
-        rules.insert(step.rule.as_str().to_owned());
-    }
-}
-
-fn push_answer_rules(answer: &Answer, rules: &mut BTreeSet<String>) {
-    if let Answer::Conditional { branches } = answer {
-        for branch in branches {
-            push_step_rules(&branch.steps, rules);
-        }
-    }
 }
 
 fn pending_report(

@@ -57,6 +57,7 @@
       "status": "xfail",
       "input": "{x^2+1=0}",
       "description": "Complex roots need detail witnesses",
+      "allow_complex": true,
       "oracle_check": false,
       "rubric": {
         "min_steps": 0,

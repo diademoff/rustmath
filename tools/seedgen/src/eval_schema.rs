@@ -76,6 +76,13 @@ selector!(DetailSelector {
     SubProofSeriesTestLimit => "sub_proof:series_test_limit",
 });
 selector!(ObligationSelector {
+    RootIsolation => "root_isolation",
+    NoSolutionProof => "no_solution_proof",
+    IdentityProof => "identity_proof",
+    EqScale => "eq_scale",
+    DomainFilter => "domain_filter",
+    IntervalSignProof => "interval_sign_proof",
+    SystemSubstitution => "system_substitution",
     MatrixStepAugmentIdentity => "matrix_step:augment_identity",
     MatrixStepAugmentSystem => "matrix_step:augment_system",
     MatrixStepRowOp => "matrix_step:row_op",
@@ -266,5 +273,50 @@ impl<'de> Deserialize<'de> for StageVersion {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let value = String::deserialize(deserializer)?;
         Self::parse(&value).map_err(D::Error::custom)
+    }
+}
+
+#[cfg(test)]
+#[allow(clippy::expect_used)]
+mod witness_tests {
+    use super::{DetailSelector, ObligationSelector};
+    use crate::eval_witnesses::{detail_present, obligation_present};
+    use math_core::ast::{Expr, MethodId, Opts, RelOp};
+
+    fn quadratic() -> Expr {
+        let lhs = Expr::add(vec![
+            Expr::pow(Expr::sym("x"), Expr::int(2)),
+            Expr::mul(vec![Expr::int(-5), Expr::sym("x")]),
+            Expr::int(6),
+        ]);
+        Expr::rel(RelOp::Eq, lhs, Expr::int(0))
+    }
+
+    #[test]
+    fn solved_details_and_obligations_are_visible() {
+        let problem = quadratic();
+        let factoring = math_core::solve(&problem, &Opts::new()).expect("factoring solve");
+        assert!(detail_present(
+            &factoring.steps,
+            &factoring.answer,
+            DetailSelector::CaseSplitZeroProduct
+        ));
+        assert!(detail_present(
+            &factoring.steps,
+            &factoring.answer,
+            DetailSelector::SubProofFactorBranch
+        ));
+        assert!(obligation_present(
+            &factoring.steps,
+            &factoring.answer,
+            ObligationSelector::RootIsolation
+        ));
+        let formula_opts = Opts::new().with_method(MethodId::QuadraticFormula);
+        let formula = math_core::solve(&problem, &formula_opts).expect("formula solve");
+        assert!(detail_present(
+            &formula.steps,
+            &formula.answer,
+            DetailSelector::CalculationsPolyCoeff
+        ));
     }
 }

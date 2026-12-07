@@ -9,6 +9,7 @@ use math_steps::{
     AlternativeCard, ConditionalBranchCard, DidacticSolution, PropertySection, StepCard, TheoryCard,
 };
 
+use crate::api_map_detail::map_detail;
 use crate::dto::{
     AlternativeDto, LocaleDto, SolveRequest, SolveResponse, StepCardDto, TheoryCardDto,
     VerifySummaryDto,
@@ -117,7 +118,7 @@ fn render_example(raw: &str) -> String {
     to_expr(&node).map_or_else(|_| raw.to_owned(), |expr| expr.to_string())
 }
 
-fn map_steps(
+pub(crate) fn map_steps(
     cards: &[StepCard],
     locale: LocaleDto,
     theory_cards: &BTreeMap<String, TheoryCardDto>,
@@ -162,8 +163,11 @@ fn map_step(
         before_display: card.before_display.clone(),
         after_display: card.after_display.clone(),
         editor_protocol: None,
-        detail: None,
-        substeps: Vec::new(),
+        detail: card
+            .detail
+            .as_ref()
+            .map(|detail| map_detail(detail, locale, theory_cards)),
+        substeps: map_steps(&card.substeps, locale, theory_cards),
         why_id: card.why_id.clone(),
     }
 }
@@ -238,13 +242,13 @@ fn map_sections(sections: &[PropertySection]) -> Vec<PropertySectionDto> {
         .collect()
 }
 
-fn confidence_label(confidence: Option<Confidence>) -> String {
+pub(crate) fn confidence_label(confidence: Option<Confidence>) -> String {
     match confidence {
         Some(Confidence::Proved) => "proved".to_owned(),
         Some(Confidence::Numeric) => "numeric".to_owned(),
         Some(_) | None => "none".to_owned(),
     }
 }
-fn to_u32(count: usize) -> u32 {
+pub(crate) fn to_u32(count: usize) -> u32 {
     u32::try_from(count).unwrap_or(u32::MAX)
 }

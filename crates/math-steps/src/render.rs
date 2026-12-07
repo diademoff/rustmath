@@ -4,19 +4,20 @@ use std::collections::BTreeMap;
 
 use math_core::display_ast::expr_to_display;
 use math_core::rules::RuleRegistry;
-use math_core::{
-    AlternativeReport, AlternativeSolution, Answer, Confidence, Report, Solution, Step, StepReport,
-};
+use math_core::{Answer, Expr, Report, Solution, Step, StepReport};
 
 use crate::StepsError;
 use crate::TheoryCard;
-use crate::card::{AlternativeCard, DidacticSolution, Locale, StepCard};
+use crate::card::{DidacticSolution, Locale, StepCard, TextSpan};
 use crate::catalog::{Catalog, ordered_args};
-use crate::render_detail::{render_branches, render_domain, render_structured_sections};
+use crate::render_detail::{
+    method_label, render_alternative, render_branches, render_domain, render_structured_sections,
+};
 use crate::render_spans::{
     render_answer_spans, render_answer_text, render_confidence, render_step_summary_spans,
     render_template_spans,
 };
+use crate::render_step_detail::{render_detail, substep_count};
 
 /// Renders a verified solution into localized step cards.
 ///
@@ -94,13 +95,12 @@ pub fn render_solution_with_report(
         confidence_label: render_confidence(solution.confidence, locale),
         alternative_eligible_count: solution.alternative_eligible_count,
         verified_step_count: skeleton_steps(solution),
-        substep_count: 0,
+        substep_count: substep_count(&solution.steps),
         branches,
         structured_sections: render_structured_sections(&solution.answer, locale),
         theory_cards,
     })
 }
-
 /// Renders the answer-only preview of a solution against a report.
 ///
 /// # Errors
@@ -126,7 +126,7 @@ pub fn render_preview_with_report(
         confidence_label: render_confidence(solution.confidence, locale),
         alternative_eligible_count: solution.alternative_eligible_count,
         verified_step_count: skeleton_steps(solution),
-        substep_count: 0,
+        substep_count: substep_count(&solution.steps),
         branches: Vec::new(),
         structured_sections: Vec::new(),
         theory_cards: BTreeMap::new(),
@@ -136,11 +136,6 @@ pub fn render_preview_with_report(
 fn registry() -> Result<&'static RuleRegistry, StepsError> {
     RuleRegistry::builtin_ref().map_err(|error| StepsError::Registry(error.to_string()))
 }
-
-fn method_label(method: &str, catalog: &Catalog, locale: Locale) -> Result<String, StepsError> {
-    catalog.render(&format!("method_{method}"), &[], locale)
-}
-
 fn skeleton_steps(solution: &Solution) -> usize {
     let branch_steps = match &solution.answer {
         Answer::Conditional { branches } => branches.iter().map(|branch| branch.steps.len()).sum(),
@@ -163,11 +158,50 @@ pub(crate) fn render_step_cards(
     final_answer: Option<&Answer>,
     theory_cards: &mut BTreeMap<String, TheoryCard>,
 ) -> Result<Vec<StepCard>, StepsError> {
+    render_step_cards_with(
+        catalog,
+        registry,
+        locale,
+        steps,
+        reports,
+        final_answer,
+        false,
+        theory_cards,
+    )
+}
+
+/// Renders steps, treating missing reports as passed when `fallback_ok` is set.
+///
+/// # Errors
+///
+/// Propagates catalog failures from step and theory rendering.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn render_step_cards_with(
+    catalog: &Catalog,
+    registry: &RuleRegistry,
+    locale: Locale,
+    steps: &[Step],
+    reports: &[StepReport],
+    final_answer: Option<&Answer>,
+    fallback_ok: bool,
+    theory_cards: &mut BTreeMap<String, TheoryCard>,
+) -> Result<Vec<StepCard>, StepsError> {
     let context = Context {
         catalog,
         registry,
         locale,
+        fallback_ok,
     };
+    render_with_context(&context, steps, reports, final_answer, theory_cards)
+}
+
+fn render_with_context(
+    context: &Context<'_>,
+    steps: &[Step],
+    reports: &[StepReport],
+    final_answer: Option<&Answer>,
+    theory_cards: &mut BTreeMap<String, TheoryCard>,
+) -> Result<Vec<StepCard>, StepsError> {
     steps
         .iter()
         .enumerate()
@@ -178,12 +212,13 @@ pub(crate) fn render_step_cards(
         .collect()
 }
 
+#[derive(Clone, Copy)]
 struct Context<'a> {
     catalog: &'a Catalog,
     registry: &'a RuleRegistry,
     locale: Locale,
+    fallback_ok: bool,
 }
-
 impl Context<'_> {
     fn step(
         &self,
@@ -200,8 +235,7 @@ impl Context<'_> {
             |rule| rule.spec().explain_key.clone(),
         );
         let args = rule.map_or_else(|| step.args.clone(), |rule| ordered_args(rule, step));
-        let text = self.catalog.render(&explain_key, &args, self.locale)?;
-        let title_spans = render_template_spans(self.catalog, &explain_key, &args, self.locale)?;
+        let (text, title_spans) = self.text_and_title(&explain_key, &args)?;
         let why = self.catalog.theory_card(rule_id).cloned();
         if let Some(card) = &why {
             theory_cards
@@ -209,6 +243,22 @@ impl Context<'_> {
                 .or_insert_with(|| card.clone());
         }
         let report = reports.iter().find(|report| report.step_index == index);
+        let passed = report.map_or(self.fallback_ok, StepReport::passed);
+        let detail = step
+            .detail
+            .as_ref()
+            .map(|detail| {
+                render_detail(
+                    detail,
+                    self.catalog,
+                    self.registry,
+                    self.locale,
+                    passed,
+                    theory_cards,
+                )
+            })
+            .transpose()?;
+        let substeps = self.substeps(step, report, passed, theory_cards)?;
         Ok(StepCard {
             index,
             rule_id: rule_id.to_owned(),
@@ -216,7 +266,7 @@ impl Context<'_> {
             text,
             before: step.before.to_string(),
             after: step.after.to_string(),
-            verified: report.is_some_and(|report| report.failure.is_none()),
+            verified: passed,
             confidence: step.confidence,
             confidence_label: render_confidence(step.confidence, self.locale),
             why_id: why.as_ref().map(|_| rule_id.to_owned()),
@@ -232,91 +282,53 @@ impl Context<'_> {
             ),
             before_display: Some(expr_to_display(&step.before)),
             after_display: Some(expr_to_display(&step.after)),
+            detail,
+            substeps,
         })
     }
+    fn text_and_title(
+        &self,
+        explain_key: &str,
+        args: &[Expr],
+    ) -> Result<(String, Vec<TextSpan>), StepsError> {
+        let text = self.catalog.render(explain_key, args, self.locale)?;
+        let title = render_template_spans(self.catalog, explain_key, args, self.locale)?;
+        Ok((text, title))
+    }
+    fn substeps(
+        &self,
+        step: &Step,
+        report: Option<&StepReport>,
+        passed: bool,
+        theory_cards: &mut BTreeMap<String, TheoryCard>,
+    ) -> Result<Vec<StepCard>, StepsError> {
+        if step.substeps.is_empty() {
+            return Ok(Vec::new());
+        }
+        let reports = report.map_or(&[][..], |report| report.substep_reports.as_slice());
+        let context = Context {
+            fallback_ok: passed,
+            ..*self
+        };
+        render_with_context(&context, &step.substeps, reports, None, theory_cards)
+    }
 }
-
-fn render_alternative(
-    catalog: &Catalog,
-    registry: &RuleRegistry,
-    locale: Locale,
-    alternative: &AlternativeSolution,
-    report: Option<&AlternativeReport>,
-    theory_cards: &mut BTreeMap<String, TheoryCard>,
-) -> Result<AlternativeCard, StepsError> {
-    let reports: &[StepReport] = report.map_or(&[], |report| report.step_reports.as_slice());
-    let steps = render_step_cards(
-        catalog,
-        registry,
-        locale,
-        &alternative.steps,
-        reports,
-        Some(&alternative.answer),
-        theory_cards,
-    )?;
-    let branch_reports: &[math_core::BranchReport] =
-        report.map_or(&[], |report| report.branch_reports.as_slice());
-    let branches = match &alternative.answer {
-        Answer::Conditional { branches } => render_branches(
-            branches,
-            branch_reports,
-            catalog,
-            registry,
-            locale,
-            theory_cards,
-        )?,
-        _ => Vec::new(),
-    };
-    let verified = match report {
-        Some(report) => report.passed(),
-        None => alternative.confidence == Confidence::Proved,
-    };
-    let verified_step_count = steps.len()
-        + branches
-            .iter()
-            .map(|branch| branch.steps.len())
-            .sum::<usize>();
-    Ok(AlternativeCard {
-        method_id: alternative.method,
-        method_label: method_label(alternative.method.as_str(), catalog, locale)?,
-        answer: render_answer_text(&alternative.answer, catalog, locale, alternative.confidence),
-        answer_spans: render_answer_spans(
-            &alternative.answer,
-            catalog,
-            locale,
-            alternative.confidence,
-        ),
-        steps,
-        domain: render_domain(&alternative.domain, locale),
-        verified,
-        confidence: alternative.confidence,
-        confidence_label: render_confidence(alternative.confidence, locale),
-        verified_step_count,
-        substep_count: 0,
-        branches,
-        structured_sections: render_structured_sections(&alternative.answer, locale),
-    })
-}
-
 #[cfg(test)]
 mod tests {
-    use math_core::MethodId;
-
     use crate::{Locale, catalog::Catalog};
 
     #[test]
     fn every_method_id_has_en_and_ru_catalog_labels() {
         let catalog = Catalog::embedded_ref();
         assert!(catalog.is_ok(), "embedded catalog must load");
-        let Ok(catalog) = catalog else {
-            return;
-        };
-        for &method in MethodId::ALL {
-            let key = format!("method_{}", method.as_str());
+        let Ok(catalog) = catalog else { return };
+        for &method in math_core::MethodId::ALL {
             for locale in [Locale::En, Locale::Ru] {
-                let rendered = catalog.render(&key, &[], locale);
+                let key = format!("method_{}", method.as_str());
                 assert!(
-                    rendered.as_ref().is_ok_and(|text| !text.is_empty()),
+                    catalog
+                        .render(&key, &[], locale)
+                        .is_ok_and(|text| !text.is_empty()),
                     "missing or empty catalog label for {key} ({locale:?})"
                 );
             }

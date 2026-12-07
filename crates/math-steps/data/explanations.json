@@ -888,6 +888,13 @@
       "ru": "Разложим в усечённый ряд Тейлора"
     }
   },
+  "linear_isolate": {
+    "arity": 1,
+    "templates": {
+      "default": "Solve the linear factor: root is ARG1",
+      "ru": "Решим линейный множитель: корень равен ARG1"
+    }
+  },
   "log_eq_exponentiate": {
     "arity": 0,
     "templates": {

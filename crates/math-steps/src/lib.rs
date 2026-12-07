@@ -7,12 +7,14 @@
 #![forbid(unsafe_code)]
 
 mod card;
+mod card_detail;
 mod catalog;
 mod render;
 mod render_detail;
 mod render_m4;
 mod render_m4_text;
 mod render_spans;
+mod render_step_detail;
 mod theory;
 mod theory_audit;
 
@@ -21,6 +23,11 @@ use core::fmt;
 pub use card::{
     AlternativeCard, ConditionalBranchCard, DidacticSolution, Locale, PropertyRow, PropertySection,
     StepCard, TextSpan,
+};
+pub use card_detail::{
+    BranchConnectorCard, CalcLineCard, CaseItemCard, CriticalPointCard, DomainGuardItemCard,
+    RootCheckItemCard, RootVerdictCard, SignChartCard, SignIntervalCard, SignValueCard,
+    StepDetailCard, SubProofCard,
 };
 pub use catalog::{Catalog, render_unsupported};
 pub use render::{render_preview_with_report, render_solution, render_solution_with_report};

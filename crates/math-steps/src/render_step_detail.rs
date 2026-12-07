@@ -1,0 +1,280 @@
+//! Rendering of `math_core::StepDetail` and recursive substeps into cards.
+
+use std::collections::BTreeMap;
+
+use math_core::display_ast::{AtomKind, DisplayNode, EndpointDto, expr_to_display};
+use math_core::rules::RuleRegistry;
+use math_core::{
+    CalcKind, CaseItem, Constraint, CriticalPoint, DomainGuardItem, Endpoint, Expr,
+    IndeterminateForm, RelOp, RootCheckItem, RootVerdict, SignInterval, SignValue, Step,
+    StepDetail, SubProof,
+};
+
+use crate::StepsError;
+use crate::TheoryCard;
+use crate::card::Locale;
+use crate::card_detail::{
+    BranchConnectorCard, CalcLineCard, CaseItemCard, CriticalPointCard, DomainGuardItemCard,
+    RootCheckItemCard, RootVerdictCard, SignChartCard, SignIntervalCard, SignValueCard,
+    StepDetailCard, SubProofCard,
+};
+use crate::catalog::Catalog;
+use crate::render::render_step_cards_with;
+use crate::render_detail::{method_label, render_domain};
+use crate::render_spans::{localized, render_answer_spans, render_confidence};
+
+pub(crate) fn render_detail(
+    detail: &StepDetail,
+    catalog: &Catalog,
+    registry: &RuleRegistry,
+    locale: Locale,
+    parent_ok: bool,
+    theory_cards: &mut BTreeMap<String, TheoryCard>,
+) -> Result<StepDetailCard, StepsError> {
+    match detail {
+        StepDetail::Calculations(lines) => Ok(StepDetailCard::Calculations {
+            lines: lines
+                .iter()
+                .map(|line| calc_line_card(line, locale))
+                .collect(),
+        }),
+        StepDetail::DomainGuards(items) => Ok(StepDetailCard::DomainGuards {
+            items: items.iter().map(guard_item_card).collect(),
+        }),
+        StepDetail::SubProof(proof) => Ok(StepDetailCard::SubProof {
+            proof: subproof_card(proof, catalog, registry, locale, parent_ok, theory_cards)?,
+        }),
+        StepDetail::CaseSplit {
+            connector, items, ..
+        } => Ok(StepDetailCard::CaseSplit {
+            connector: connector_card(*connector),
+            items: items
+                .iter()
+                .map(|item| {
+                    case_item_card(item, catalog, registry, locale, parent_ok, theory_cards)
+                })
+                .collect::<Result<Vec<_>, _>>()?,
+        }),
+        StepDetail::RootChecks(checks) => Ok(StepDetailCard::RootChecks {
+            checks: checks.iter().map(root_check_card).collect(),
+        }),
+        StepDetail::SignChart {
+            var,
+            points,
+            intervals,
+        } => Ok(StepDetailCard::SignChart {
+            chart: SignChartCard {
+                var: var.as_str().to_owned(),
+                points: points.iter().map(critical_point_card).collect(),
+                intervals: intervals.iter().map(sign_interval_card).collect(),
+            },
+        }),
+        _ => Ok(StepDetailCard::Calculations { lines: Vec::new() }),
+    }
+}
+
+/// Counts every nested substep and sub-proof step, including case branches.
+pub(crate) fn substep_count(steps: &[Step]) -> usize {
+    steps
+        .iter()
+        .map(|step| {
+            step.substeps.len()
+                + substep_count(&step.substeps)
+                + detail_step_count(step.detail.as_ref())
+        })
+        .sum()
+}
+
+fn detail_step_count(detail: Option<&StepDetail>) -> usize {
+    match detail {
+        Some(StepDetail::SubProof(proof)) => proof.steps.len() + substep_count(&proof.steps),
+        Some(StepDetail::CaseSplit { items, .. }) => case_items_count(items),
+        _ => 0,
+    }
+}
+
+fn case_items_count(items: &[CaseItem]) -> usize {
+    items
+        .iter()
+        .map(|item| match item {
+            CaseItem::Branch { subproof, .. } => {
+                subproof.steps.len() + substep_count(&subproof.steps)
+            }
+            CaseItem::Group { children, .. } => case_items_count(children),
+            _ => 0,
+        })
+        .sum()
+}
+
+fn calc_line_card(line: &math_core::CalcLine, locale: Locale) -> CalcLineCard {
+    CalcLineCard {
+        lhs: line.lhs.as_ref().map(expr_to_display),
+        formula: line.formula.as_ref().map(expr_to_display),
+        chain: line.chain.iter().map(expr_to_display).collect(),
+        indeterminate: match line.kind {
+            CalcKind::Limit {
+                indeterminate: Some(form),
+            } => Some(indeterminate_label(form, locale)),
+            _ => None,
+        },
+        confidence: line.confidence,
+        confidence_label: render_confidence(line.confidence, locale),
+    }
+}
+
+fn indeterminate_label(form: IndeterminateForm, locale: Locale) -> String {
+    let text = match form {
+        IndeterminateForm::ZeroOverZero => "0/0",
+        IndeterminateForm::InfinityOverInfinity => "∞/∞",
+        IndeterminateForm::ZeroTimesInfinity => "0·∞",
+        IndeterminateForm::InfinityMinusInfinity => "∞-∞",
+        IndeterminateForm::OneToInfinity => "1^∞",
+        IndeterminateForm::ZeroToZero => "0^0",
+        IndeterminateForm::InfinityToZero => "∞^0",
+        _ => return localized(locale, "indeterminate", "неопределённость"),
+    };
+    text.to_owned()
+}
+fn guard_item_card(item: &DomainGuardItem) -> DomainGuardItemCard {
+    DomainGuardItemCard {
+        constraint: constraint_display(&item.constraint),
+        simplified: item.simplified.iter().map(expr_to_display).collect(),
+    }
+}
+fn root_check_card(item: &RootCheckItem) -> RootCheckItemCard {
+    RootCheckItemCard {
+        candidate: expr_to_display(&item.candidate),
+        lhs_eval: item.lhs_eval.as_ref().map(expr_to_display),
+        rhs_eval: item.rhs_eval.as_ref().map(expr_to_display),
+        violated_guard: item.violated_guard.as_ref().map(constraint_display),
+        verdict: match item.verdict {
+            RootVerdict::Valid => RootVerdictCard::Valid,
+            RootVerdict::ExtraneousMismatch => RootVerdictCard::ExtraneousMismatch,
+            RootVerdict::DomainViolation => RootVerdictCard::DomainViolation,
+            _ => RootVerdictCard::ExtraneousMismatch,
+        },
+    }
+}
+
+fn critical_point_card(point: &CriticalPoint) -> CriticalPointCard {
+    CriticalPointCard {
+        value: expr_to_display(&point.value),
+        is_pole: point.is_pole,
+        included: point.included,
+        multiplicity: point.multiplicity,
+    }
+}
+fn sign_interval_card(interval: &SignInterval) -> SignIntervalCard {
+    SignIntervalCard {
+        lower: endpoint_card(&interval.lower),
+        upper: endpoint_card(&interval.upper),
+        test_point: interval.test_point.as_ref().map(expr_to_display),
+        test_value: interval.test_value.as_ref().map(expr_to_display),
+        sign: match interval.sign {
+            SignValue::Pos => SignValueCard::Pos,
+            SignValue::Neg => SignValueCard::Neg,
+            SignValue::Undefined => SignValueCard::Undefined,
+            _ => SignValueCard::Undefined,
+        },
+        selected: interval.selected,
+    }
+}
+
+fn endpoint_card(endpoint: &Endpoint) -> EndpointDto {
+    match endpoint {
+        Endpoint::Finite(value) => EndpointDto::Finite {
+            value: expr_to_display(value),
+            // Sign-chart intervals are open between critical points; inclusion lives on CriticalPoint.
+            inclusive: false,
+        },
+        Endpoint::NegInf => EndpointDto::NegInf,
+        Endpoint::PosInf => EndpointDto::PosInf,
+        _ => EndpointDto::PosInf,
+    }
+}
+
+fn constraint_display(constraint: &Constraint) -> DisplayNode {
+    let (op, expr) = match constraint {
+        Constraint::NonZero(expr) => (RelOp::Neq, expr),
+        Constraint::NonNegative(expr) => (RelOp::Ge, expr),
+        Constraint::Positive(expr) => (RelOp::Gt, expr),
+        Constraint::Negative(expr) => (RelOp::Lt, expr),
+        Constraint::Zero(expr) => (RelOp::Eq, expr),
+        _ => return DisplayNode::atom(AtomKind::Symbol, "constraint"),
+    };
+    expr_to_display(&Expr::rel(op, expr.clone(), Expr::int(0)))
+}
+
+fn connector_card(connector: math_core::BranchConnector) -> BranchConnectorCard {
+    match connector {
+        math_core::BranchConnector::Or => BranchConnectorCard::Or,
+        math_core::BranchConnector::And => BranchConnectorCard::And,
+        _ => BranchConnectorCard::And,
+    }
+}
+
+fn subproof_card(
+    proof: &SubProof,
+    catalog: &Catalog,
+    registry: &RuleRegistry,
+    locale: Locale,
+    parent_ok: bool,
+    theory_cards: &mut BTreeMap<String, TheoryCard>,
+) -> Result<SubProofCard, StepsError> {
+    Ok(SubProofCard {
+        problem_display: expr_to_display(&proof.problem),
+        method_id: proof.method.as_str().to_owned(),
+        method_label: method_label(proof.method.as_str(), catalog, locale)?,
+        steps: render_step_cards_with(
+            catalog,
+            registry,
+            locale,
+            &proof.steps,
+            &[],
+            Some(&proof.answer),
+            parent_ok,
+            theory_cards,
+        )?,
+        answer_spans: render_answer_spans(&proof.answer, catalog, locale, proof.confidence),
+        domain: render_domain(&proof.domain, locale),
+        confidence: proof.confidence,
+        confidence_label: render_confidence(proof.confidence, locale),
+    })
+}
+
+fn case_item_card(
+    item: &CaseItem,
+    catalog: &Catalog,
+    registry: &RuleRegistry,
+    locale: Locale,
+    parent_ok: bool,
+    theory_cards: &mut BTreeMap<String, TheoryCard>,
+) -> Result<CaseItemCard, StepsError> {
+    match item {
+        CaseItem::Branch { guard, subproof } => Ok(CaseItemCard::Branch {
+            guard: guard.as_ref().map(expr_to_display),
+            subproof: subproof_card(subproof, catalog, registry, locale, parent_ok, theory_cards)?,
+        }),
+        CaseItem::Group { guard, children } => Ok(CaseItemCard::Group {
+            guard: group_guard_spans(guard, locale),
+            children: children
+                .iter()
+                .map(|child| {
+                    case_item_card(child, catalog, registry, locale, parent_ok, theory_cards)
+                })
+                .collect::<Result<Vec<_>, _>>()?,
+        }),
+        CaseItem::ConditionalLeaf { branch_index } => Ok(CaseItemCard::ConditionalLeaf {
+            branch_index: *branch_index,
+        }),
+        _ => Ok(CaseItemCard::ConditionalLeaf { branch_index: 0 }),
+    }
+}
+
+fn group_guard_spans(guard: &math_core::Guard, locale: Locale) -> Vec<crate::TextSpan> {
+    let relation = Expr::rel(guard.op(), guard.lhs().clone(), Expr::int(0));
+    vec![
+        crate::TextSpan::text(localized(locale, "if ", "если ")),
+        crate::TextSpan::math(expr_to_display(&relation)),
+    ]
+}

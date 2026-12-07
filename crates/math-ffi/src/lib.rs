@@ -11,6 +11,7 @@ pub mod api;
 mod api_actions;
 mod api_errors;
 mod api_map;
+mod api_map_detail;
 pub mod dto;
 pub mod dto_detail;
 pub mod dto_display;

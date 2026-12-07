@@ -11,6 +11,7 @@ pub mod coverage_dto;
 pub mod eval_corpus;
 pub mod eval_rubric;
 pub mod eval_schema;
+mod eval_witnesses;
 pub mod export;
 pub mod families;
 pub mod fmt_expr;

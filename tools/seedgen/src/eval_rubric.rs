@@ -1,8 +1,8 @@
 //! Five-axis step-first evaluator for one real-world case.
 use crate::eval_corpus::{build_opts, check_spans, check_text, check_theory, parse_problem};
 use crate::eval_schema::{CaseStatus, MethodStepRubric, RealWorldCase, StageVersion};
-use math_core::ast::{Confidence, Solution, Step, StepKind};
-use math_core::display_ast::expr_to_display;
+use crate::eval_witnesses::{check_noops, check_noops_answer, check_selectors, visit_cards};
+use math_core::ast::{Confidence, Solution, StepKind};
 use math_core::{Report, Unsupported, solve_with_report};
 use math_steps::{
     DidacticSolution, Locale, StepCard, render_preview_with_report, render_solution_with_report,
@@ -191,23 +191,13 @@ fn axis_steps(
         ));
     }
     check_noops("primary", &solution.steps, failures);
+    check_noops_answer("primary", &solution.answer, failures);
     for alt in &solution.alternatives {
         check_noops(alt.method.as_str(), &alt.steps, failures);
+        check_noops_answer(alt.method.as_str(), &alt.answer, failures);
     }
     check_conclusions("ru", ru, failures);
     check_conclusions("en", en, failures);
-}
-fn check_noops(label: &str, steps: &[Step], failures: &mut Vec<String>) {
-    for (index, step) in steps.iter().enumerate() {
-        if step.kind != StepKind::Transform {
-            continue;
-        }
-        if step.before == step.after {
-            failures.push(format!("axis2: {label} step {index} is a transform no-op"));
-        } else if expr_to_display(&step.before) == expr_to_display(&step.after) {
-            failures.push(format!("axis2: {label} step {index} is a visual no-op"));
-        }
-    }
 }
 fn check_conclusions(locale: &str, card: &DidacticSolution, failures: &mut Vec<String>) {
     check_cards(locale, &card.steps, failures);
@@ -216,14 +206,14 @@ fn check_conclusions(locale: &str, card: &DidacticSolution, failures: &mut Vec<S
     }
 }
 fn check_cards(locale: &str, steps: &[StepCard], failures: &mut Vec<String>) {
-    for step in steps {
+    visit_cards(steps, &mut |step| {
         if step.kind == StepKind::Conclusion && step.summary_spans.is_empty() {
             failures.push(format!(
                 "axis2: {locale} conclusion step {} has no summary spans",
                 step.index
             ));
         }
-    }
+    });
 }
 fn axis_witnesses(case: &RealWorldCase, solution: &Solution, failures: &mut Vec<String>) {
     if !case.primary_methods.is_empty()
@@ -251,12 +241,14 @@ fn axis_witnesses(case: &RealWorldCase, solution: &Solution, failures: &mut Vec<
     for (name, rubric) in &case.method_rubrics {
         check_method_rubric(name, rubric, solution, failures);
     }
-    for selector in &case.rubric.required_details {
-        failures.push(format!("axis3: detail '{}' unmet", selector.as_str()));
-    }
-    for selector in &case.rubric.required_obligations {
-        failures.push(format!("axis3: obligation '{}' unmet", selector.as_str()));
-    }
+    check_selectors(
+        "axis3",
+        &solution.steps,
+        &solution.answer,
+        &case.rubric.required_details,
+        &case.rubric.required_obligations,
+        failures,
+    );
 }
 fn check_method_rubric(
     name: &str,
@@ -265,18 +257,23 @@ fn check_method_rubric(
     failures: &mut Vec<String>,
 ) {
     let target = if solution.method.as_str() == name {
-        Some((solution.steps.len(), solution.confidence))
+        Some((
+            solution.steps.as_slice(),
+            &solution.answer,
+            solution.confidence,
+        ))
     } else {
         solution
             .alternatives
             .iter()
             .find(|alt| alt.method.as_str() == name)
-            .map(|alt| (alt.steps.len(), alt.confidence))
+            .map(|alt| (alt.steps.as_slice(), &alt.answer, alt.confidence))
     };
-    let Some((count, confidence)) = target else {
+    let Some((steps, answer, confidence)) = target else {
         failures.push(format!("axis3: method rubric target '{name}' missing"));
         return;
     };
+    let count = steps.len();
     if count < rubric.min_steps || count > rubric.max_steps {
         failures.push(format!(
             "axis3: method '{name}' step count {count} outside {}..={}",
@@ -289,18 +286,14 @@ fn check_method_rubric(
             rubric.min_confidence
         ));
     }
-    for selector in &rubric.required_details {
-        failures.push(format!(
-            "axis3: method '{name}' detail '{}' unmet",
-            selector.as_str()
-        ));
-    }
-    for selector in &rubric.required_obligations {
-        failures.push(format!(
-            "axis3: method '{name}' obligation '{}' unmet",
-            selector.as_str()
-        ));
-    }
+    check_selectors(
+        &format!("axis3: method '{name}'"),
+        steps,
+        answer,
+        &rubric.required_details,
+        &rubric.required_obligations,
+        failures,
+    );
 }
 fn confidence_rank(confidence: Confidence) -> u8 {
     match confidence {
@@ -321,7 +314,7 @@ fn axis_readability(locale: Locale, card: &DidacticSolution, failures: &mut Vec<
     }
 }
 fn check_cards_readability(label: &str, steps: &[StepCard], failures: &mut Vec<String>) {
-    for step in steps {
+    visit_cards(steps, &mut |step| {
         check_text(
             &step.text,
             &format!("{label} step {}", step.index),
@@ -340,5 +333,5 @@ fn check_cards_readability(label: &str, steps: &[StepCard], failures: &mut Vec<S
                 step.index
             ));
         }
-    }
+    });
 }

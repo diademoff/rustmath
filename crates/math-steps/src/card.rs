@@ -7,6 +7,7 @@ use math_core::{Confidence, MethodId, StepKind};
 use serde::{Deserialize, Serialize};
 
 use crate::TheoryCard;
+use crate::card_detail::StepDetailCard;
 
 /// Output locale for didactic templates.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -124,6 +125,10 @@ pub struct StepCard {
     pub after_display: Option<DisplayNode>,
     /// Rule id used to look the theory card up in the shared map.
     pub why_id: Option<String>,
+    /// Structured detail attached to the step.
+    pub detail: Option<StepDetailCard>,
+    /// Rendered nested verified sub-steps.
+    pub substeps: Vec<StepCard>,
 }
 
 /// Rendered alternative method.
