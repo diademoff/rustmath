@@ -16,8 +16,8 @@ use super::tcb_gates::{
 };
 use super::{
     calc_verify, comb_verify, complex_verify, conic_verify, diagnostics::dump_failure,
-    domain_check, domain_filter, func_verify, ineq_verify, matrix_verify, ode_verify, param_verify,
-    series_verify, system_verify,
+    domain_check, domain_filter, func_verify, ineq_verify, matrix_step, matrix_verify, ode_verify,
+    param_verify, series_verify, system_verify,
 };
 
 /// Everything an independent decision procedure may rely on.
@@ -277,6 +277,9 @@ fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailur
         }
         Obligation::MatrixCheck { kind } => {
             calc_gate(step, matrix_verify::check_matrix(ctx, step, *kind))
+        }
+        Obligation::MatrixStep { kind } => {
+            calc_gate(step, matrix_step::check_matrix_step(ctx, step, *kind))
         }
         Obligation::SeriesCheck { kind } => {
             calc_gate(step, series_verify::check_series(ctx, step, *kind))

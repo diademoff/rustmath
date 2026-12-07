@@ -3,8 +3,8 @@
 use std::collections::BTreeSet;
 
 use math_core::ast::{
-    Answer, AssignRole, CalcKind, CaseItem, CaseSplitKind, Obligation, OdeForm, Solution, Step,
-    StepDetail, StepKind, SubProofRole,
+    Answer, AssignRole, CalcKind, CaseItem, CaseSplitKind, MatrixStepKind, Obligation, OdeForm,
+    Solution, Step, StepDetail, StepKind, SubProofRole,
 };
 use math_core::display_ast::expr_to_display;
 use math_steps::{CaseItemCard, StepCard, StepDetailCard};
@@ -197,6 +197,10 @@ fn obligation_in_answer(answer: &Answer, selector: ObligationSelector) -> bool {
     }
 }
 
+fn matrix_step(obligation: &Obligation, expected: MatrixStepKind) -> bool {
+    matches!(obligation, Obligation::MatrixStep { kind } if *kind == expected)
+}
+
 fn obligation_matches(obligation: &Obligation, selector: ObligationSelector) -> bool {
     match selector {
         ObligationSelector::RootIsolation => matches!(obligation, Obligation::RootIsolation { .. }),
@@ -209,6 +213,16 @@ fn obligation_matches(obligation: &Obligation, selector: ObligationSelector) -> 
         }
         ObligationSelector::SystemSubstitution => {
             matches!(obligation, Obligation::SystemSubstitution)
+        }
+        ObligationSelector::MatrixStepAugmentIdentity => {
+            matrix_step(obligation, MatrixStepKind::AugmentIdentity)
+        }
+        ObligationSelector::MatrixStepAugmentSystem => {
+            matrix_step(obligation, MatrixStepKind::AugmentSystem)
+        }
+        ObligationSelector::MatrixStepRowOp => matrix_step(obligation, MatrixStepKind::RowOp),
+        ObligationSelector::MatrixStepExtractSystem => {
+            matrix_step(obligation, MatrixStepKind::ExtractSystem)
         }
         ObligationSelector::OdeCheckParticular => matches!(
             obligation,

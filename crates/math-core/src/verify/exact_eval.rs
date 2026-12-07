@@ -27,7 +27,8 @@ pub(crate) fn as_rat(expr: &Expr) -> Option<Rat> {
 }
 
 pub(crate) use super::exact_eval_reduce::{
-    is_provably_positive_const, minus_one, power_reduction, reduction,
+    is_provably_non_negative_const, is_provably_positive_const, minus_one, power_reduction,
+    reduction,
 };
 
 pub(crate) fn eval_with(expr: &Expr, values: &Values) -> Option<QuadSurd> {

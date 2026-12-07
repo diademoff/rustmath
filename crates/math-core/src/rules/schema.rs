@@ -7,7 +7,9 @@ use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
-use crate::ast::{Domain, Expr, InjectiveKind, MethodId, PhaseId, SymbolId, TopicId};
+use crate::ast::{
+    Domain, Expr, InjectiveKind, MatrixStepKind, MethodId, PhaseId, SymbolId, TopicId,
+};
 
 use super::RuleError;
 use super::matcher;
@@ -76,6 +78,8 @@ pub enum ObligationKind {
     CombinatoricsCheck,
     /// Matrix or vector exact recomputation.
     MatrixCheck,
+    /// Exact matrix row transformation.
+    MatrixStep,
     /// Series closed-form or convergence certificate.
     SeriesCheck,
     /// Conic invariant and extraction certificate.
@@ -113,6 +117,9 @@ pub struct ObligationSpec {
     /// Certificate flavor for [`ObligationKind::MatrixCheck`].
     #[serde(default)]
     pub matrix_kind: Option<String>,
+    /// Matrix step flavor for [`ObligationKind::MatrixStep`].
+    #[serde(default, deserialize_with = "super::de_matrix_step")]
+    pub matrix_step: Option<MatrixStepKind>,
     /// Certificate flavor for [`ObligationKind::SeriesCheck`].
     #[serde(default)]
     pub series_kind: Option<String>,

@@ -185,6 +185,12 @@ fn is_positive_arg(argument: &Expr) -> bool {
         || constant_expr_value(argument).and_then(|value| value.sign_real().ok())
             == Some(core::cmp::Ordering::Greater)
 }
+/// True when the constant expression is provably `>= 0`.
+pub(crate) fn is_provably_non_negative_const(expr: &Expr) -> bool {
+    is_provably_positive_const(expr)
+        || constant_expr_value(expr).is_some_and(|value| value.is_zero())
+}
+
 pub(crate) fn is_provably_positive_const(expr: &Expr) -> bool {
     if is_positive_atom(expr) {
         return true;

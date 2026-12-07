@@ -4,7 +4,22 @@ use serde::Deserialize;
 use serde::Deserializer;
 use serde::de;
 
-use crate::ast::{MethodId, PhaseId, TopicId};
+use crate::ast::{MatrixStepKind, MethodId, PhaseId, TopicId};
+
+/// Parses one matrix step flavor used by `ObligationKind::MatrixStep`.
+pub(crate) fn de_matrix_step<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<MatrixStepKind>, D::Error> {
+    let text = String::deserialize(deserializer)?;
+    let kind = match text.as_str() {
+        "augment_identity" => MatrixStepKind::AugmentIdentity,
+        "augment_system" => MatrixStepKind::AugmentSystem,
+        "row_op" => MatrixStepKind::RowOp,
+        "extract_system" => MatrixStepKind::ExtractSystem,
+        other => return Err(de::Error::custom(format!("unknown matrix step {other:?}"))),
+    };
+    Ok(Some(kind))
+}
 
 pub(crate) fn de_topic<'de, D: Deserializer<'de>>(deserializer: D) -> Result<TopicId, D::Error> {
     let text = String::deserialize(deserializer)?;

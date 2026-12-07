@@ -115,7 +115,7 @@ pub(super) fn check_root_isolation(
         .flatten()
         .and_then(|poly| univariate(&poly, &var));
     let Some(coefficients) = coefficients else {
-        return symbolic_root_isolation(ctx, &var, roots, degree);
+        return symbolic_root_isolation(ctx, step, &var, roots, degree);
     };
     if let Some(failure) = root_check::check_roots(ctx, &var, roots) {
         return Some(failure);
@@ -151,6 +151,7 @@ fn check_linear_isolation(
 
 fn symbolic_root_isolation(
     ctx: &VerificationContext<'_>,
+    step: &Step,
     var: &SymbolId,
     roots: &[Root],
     degree: u8,
@@ -162,7 +163,37 @@ fn symbolic_root_isolation(
     if actual != u32::from(degree) {
         return Some(VerifyFailure::VietaMismatch);
     }
-    sym_surd::check_roots(ctx.original_problem, ctx.active_domain, var, roots)
+    if let Some(failure) =
+        sym_surd::check_roots(ctx.original_problem, ctx.active_domain, var, roots)
+    {
+        return Some(failure);
+    }
+    if step.kind != StepKind::Transform {
+        return None;
+    }
+    let [root] = roots else {
+        return Some(VerifyFailure::VietaMismatch);
+    };
+    (!symbolic_after_root(step, var, &root.expr)).then_some(VerifyFailure::VietaMismatch)
+}
+
+/// True when `after` isolates `var` on the parametrically equivalent root.
+fn symbolic_after_root(step: &Step, var: &SymbolId, root: &Expr) -> bool {
+    let Expr::Rel(RelOp::Eq, left, right) = &step.after else {
+        return false;
+    };
+    if !eval::equivalent(left, &Expr::Symbol(var.clone())) {
+        return false;
+    }
+    if eval::equivalent(right, root) {
+        return true;
+    }
+    match (sym_surd::sym_expr(right), sym_surd::sym_expr(root)) {
+        (Some(actual), Some(expected)) => actual
+            .checked_sub(&expected)
+            .is_ok_and(|difference| difference.is_zero()),
+        _ => false,
+    }
 }
 
 fn check_linear_vieta(

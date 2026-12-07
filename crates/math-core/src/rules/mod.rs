@@ -26,7 +26,7 @@ pub use schema::{
     CompiledRule, ObligationKind, ObligationSpec, PredicateCall, RuleBoundaryCase, RuleNegCase,
     RuleSpec, RuleTestCase, RuleTestMatrix,
 };
-pub(crate) use serde_ids::{de_methods, de_phase, de_topic};
+pub(crate) use serde_ids::{de_matrix_step, de_methods, de_phase, de_topic};
 
 /// Errors produced while parsing or validating rules.
 #[derive(Clone, Debug, PartialEq, Eq)]

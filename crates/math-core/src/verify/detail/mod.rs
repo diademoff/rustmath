@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::ast::{Confidence, Expr, RelOp, Step, StepDetail, StepReport, SymbolId, VerifyFailure};
+use crate::ast::{Confidence, Expr, Step, StepDetail, StepReport, SymbolId, VerifyFailure};
 
 use super::chain_equiv::chain_equiv;
 use super::eval;
@@ -185,10 +185,10 @@ pub(super) fn validate_binding(
     Ok(())
 }
 
-/// Structural equation residual `left - right`, or the expression itself.
+/// Structural relation residual `left - right`, or the expression itself.
 pub(super) fn residual_expr(expr: &Expr) -> Expr {
     match expr {
-        Expr::Rel(RelOp::Eq, left, right) => Expr::add(vec![
+        Expr::Rel(_, left, right) => Expr::add(vec![
             left.as_ref().clone(),
             Expr::mul(vec![Expr::int(-1), right.as_ref().clone()]),
         ]),

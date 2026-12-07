@@ -109,6 +109,16 @@ fn factor_sign(ctx: &VerificationContext<'_>, factor: &Expr) -> Result<Ordering,
             _ => {}
         }
     }
+    if let Some(poly) = super::sym_surd::poly_of(factor)
+        && let Some(sign) = super::sym_surd::sign_of(ctx.active_domain, &poly)
+    {
+        return match sign {
+            super::sym_surd::Sign::Positive => Ok(Ordering::Greater),
+            super::sym_surd::Sign::Negative => Ok(Ordering::Less),
+            super::sym_surd::Sign::Zero => Ok(Ordering::Equal),
+            _ => Err(Unsupported::OutOfScope("factor_sign_unknown")),
+        };
+    }
     Err(Unsupported::OutOfScope("factor_sign_unknown"))
 }
 
@@ -120,7 +130,7 @@ pub(crate) fn check_interval_sign_proof(
     let Some(Answer::IntervalSet { var, intervals }) = ctx.answer else {
         return Some(VerifyFailure::IntervalSignMismatch);
     };
-    if intervals.is_empty() || validate_intervals(intervals).is_none() {
+    if intervals.is_empty() {
         return Some(VerifyFailure::IntervalSignMismatch);
     }
     let Some(expected_var) = super::obligations::target_symbol(ctx, ctx.original_problem) else {
@@ -133,6 +143,17 @@ pub(crate) fn check_interval_sign_proof(
         return Some(VerifyFailure::IntervalSignMismatch);
     };
     if op == RelOp::Eq {
+        return Some(VerifyFailure::IntervalSignMismatch);
+    }
+    if has_parameter_endpoints(intervals, &expected_var) {
+        return super::branch_ineq::check(
+            ctx.original_problem,
+            ctx.active_domain,
+            &expected_var,
+            intervals,
+        );
+    }
+    if validate_intervals(intervals).is_none() {
         return Some(VerifyFailure::IntervalSignMismatch);
     }
     let mut critical = endpoints(intervals);
@@ -149,6 +170,18 @@ pub(crate) fn check_interval_sign_proof(
         return Some(VerifyFailure::IntervalSignMismatch);
     }
     samples_match(ctx, var, op, intervals, &critical)
+}
+
+/// True when an endpoint carries a parameter other than the target variable.
+fn has_parameter_endpoints(intervals: &[Interval], var: &SymbolId) -> bool {
+    intervals.iter().any(|interval| {
+        [interval.lower().endpoint(), interval.upper().endpoint()]
+            .into_iter()
+            .any(|endpoint| match endpoint {
+                Endpoint::Finite(expr) => expr.free_symbols().iter().any(|symbol| symbol != var),
+                Endpoint::NegInf | Endpoint::PosInf => false,
+            })
+    })
 }
 
 fn validate_intervals(intervals: &[Interval]) -> Option<()> {

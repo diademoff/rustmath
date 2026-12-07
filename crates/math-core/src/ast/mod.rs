@@ -54,6 +54,6 @@ pub use phase::PhaseId;
 pub use report::{AlternativeReport, BranchReport, Report, StepReport, VerifyFailure};
 pub use step::{Step, StepKind};
 pub use types::{
-    AlternativeSolution, Answer, Completeness, Confidence, DivergenceKind, Obligation, Root,
-    Solution, Unsupported,
+    AlternativeSolution, Answer, Completeness, Confidence, DivergenceKind, MatrixStepKind,
+    Obligation, Root, Solution, Unsupported,
 };

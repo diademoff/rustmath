@@ -10,12 +10,15 @@ pub(super) type Matrix = Vec<Vec<Expr>>;
 
 pub(super) type CheckResult<T> = Result<T, VerifyFailure>;
 
+/// Widest accepted matrix, enough for `[A | I]` and `[A | b]` at 5x5.
+pub(super) const MAX_AUGMENTED_WIDTH: usize = 10;
+
 pub(super) fn validate(rows: &[Vec<Expr>]) -> CheckResult<Matrix> {
     if rows.is_empty() || rows.len() > MAX_MATRIX_DIM {
         return Err(VerifyFailure::BudgetExceeded("MAX_MATRIX_DIM"));
     }
     let width = rows[0].len();
-    if width == 0 || width > MAX_MATRIX_DIM {
+    if width == 0 || width > MAX_AUGMENTED_WIDTH {
         return Err(VerifyFailure::BudgetExceeded("MAX_MATRIX_DIM"));
     }
     if rows.iter().any(|row| row.len() != width) {

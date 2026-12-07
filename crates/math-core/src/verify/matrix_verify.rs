@@ -56,7 +56,7 @@ pub(super) fn check_matrix(
     let ok = match kind {
         MatrixCheckKind::Arithmetic => check_arithmetic(ctx, step)?,
         MatrixCheckKind::Determinant => check_determinant(ctx, step)?,
-        MatrixCheckKind::Inverse => check_inverse(step)?,
+        MatrixCheckKind::Inverse => check_inverse(ctx, step)?,
         MatrixCheckKind::Rank => check_rank(ctx, step)?,
         MatrixCheckKind::Eigen => return matrix_verify_eigen::check_eigen(ctx, step),
         MatrixCheckKind::VectorDot => matrix_verify_vector::check_dot(step)?,
@@ -157,15 +157,59 @@ fn minor_matrix(matrix: &Matrix, skip_column: usize) -> Matrix {
         .collect()
 }
 
-fn check_inverse(step: &Step) -> CheckResult<bool> {
+fn check_inverse(ctx: &VerificationContext<'_>, step: &Step) -> CheckResult<bool> {
+    if let Some(result) = extraction_inverse(ctx, step)? {
+        return Ok(result);
+    }
     let (left, right) = inverse_operands(step)?;
-    if left.len() != left[0].len() || right.len() != left.len() {
+    is_inverse_pair(&left, &right)
+}
+
+/// Verifies the final Gauss-Jordan extraction `[I | A^-1] -> A^-1`.
+fn extraction_inverse(ctx: &VerificationContext<'_>, step: &Step) -> CheckResult<Option<bool>> {
+    let Ok(before) = matrix_expr(&step.before) else {
+        return Ok(None);
+    };
+    let size = before.len();
+    if before.iter().any(|row| row.len() != 2 * size) {
+        return Ok(None);
+    }
+    let left: Matrix = before.iter().map(|row| row[..size].to_vec()).collect();
+    let right: Matrix = before.iter().map(|row| row[size..].to_vec()).collect();
+    let identity = identity(size);
+    if !matrix_equal(&left, &identity) {
+        return Ok(None);
+    }
+    let Ok(after) = matrix_expr(&step.after) else {
+        return Ok(Some(false));
+    };
+    if !matrix_equal(&right, &after) {
+        return Ok(Some(false));
+    }
+    let Some(original) = original_inverse_matrix(ctx, step) else {
+        return Ok(Some(false));
+    };
+    is_inverse_pair(&original, &right).map(Some)
+}
+
+fn original_inverse_matrix(ctx: &VerificationContext<'_>, step: &Step) -> Option<Matrix> {
+    if let Expr::Matrix(rows) = ctx.original_problem
+        && let Ok(matrix) = validate(rows)
+    {
+        return Some(matrix);
+    }
+    arg_matrix(step)
+}
+
+fn is_inverse_pair(left: &Matrix, right: &Matrix) -> CheckResult<bool> {
+    if left.is_empty()
+        || right.is_empty()
+        || left.len() != left[0].len()
+        || right.len() != left.len()
+    {
         return Ok(false);
     }
-    let Some(forward) = multiply(&left, &right) else {
-        return Ok(false);
-    };
-    let Some(backward) = multiply(&right, &left) else {
+    let (Some(forward), Some(backward)) = (multiply(left, right), multiply(right, left)) else {
         return Ok(false);
     };
     let identity = identity(left.len());

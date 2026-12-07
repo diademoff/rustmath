@@ -84,8 +84,13 @@ fn check_interval(
     interval: &SignInterval,
 ) -> Option<VerifyFailure> {
     let test_point = interval.test_point.as_ref()?;
-    let body = sign_body(ctx.original_problem);
-    let substituted = domain_check::substitute_expr(body, var, test_point);
+    if !test_point_inside(interval, test_point) {
+        return Some(VerifyFailure::InvalidStepDetail(
+            "sign_chart_test_point_outside",
+        ));
+    }
+    let body = super::residual_expr(ctx.original_problem);
+    let substituted = domain_check::substitute_expr(&body, var, test_point);
     let value = eval::constant_value(&substituted);
     let violated = eval::constant_value(test_point).and_then(|point| {
         domain_check::violated_constraint(ctx.active_domain, ctx.original_problem, var, &point)
@@ -104,11 +109,26 @@ fn check_interval(
     None
 }
 
-fn sign_body(problem: &Expr) -> &Expr {
-    match problem {
-        Expr::Rel(_, left, _) => left,
-        other => other,
-    }
+/// True when the sample lies strictly inside the open interval.
+fn test_point_inside(interval: &SignInterval, test_point: &Expr) -> bool {
+    let Some(point) = eval::constant_value(test_point) else {
+        return false;
+    };
+    let above_lower = match &interval.lower {
+        Endpoint::NegInf => true,
+        Endpoint::PosInf => false,
+        Endpoint::Finite(expr) => cmp_point(expr, &point) == Some(Ordering::Less),
+    };
+    let below_upper = match &interval.upper {
+        Endpoint::NegInf => false,
+        Endpoint::PosInf => true,
+        Endpoint::Finite(expr) => cmp_point(expr, &point) == Some(Ordering::Greater),
+    };
+    above_lower && below_upper
+}
+
+fn cmp_point(endpoint: &Expr, point: &crate::canon::surd::QuadSurd) -> Option<Ordering> {
+    eval::constant_value(endpoint)?.cmp_real(point).ok()
 }
 
 fn computed_sign(

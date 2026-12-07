@@ -36,6 +36,12 @@ pub(crate) fn check_no_solution(ctx: &VerificationContext<'_>) -> Option<VerifyF
     if inequality_empty(ctx) {
         return None;
     }
+    if let Some(var) = target_symbol(ctx, ctx.original_problem)
+        && super::branch_ineq::proves_empty(ctx.original_problem, ctx.active_domain, &var)
+            == Some(true)
+    {
+        return None;
+    }
     if empty_numerator(ctx) {
         return None;
     }

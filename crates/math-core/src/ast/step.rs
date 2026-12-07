@@ -126,7 +126,8 @@ impl Step {
             | Obligation::InequalityPreserved { .. }
             | Obligation::ImplicationStep
             | Obligation::ApplyInjective { .. }
-            | Obligation::SystemEquivStep => StepKind::Transform,
+            | Obligation::SystemEquivStep
+            | Obligation::MatrixStep { .. } => StepKind::Transform,
             _ => StepKind::Conclusion,
         }
     }

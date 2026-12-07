@@ -5,7 +5,7 @@
 //! here so [`schema`](super::schema) and [`registry`](super::registry) stay
 //! within the file-size caps.
 
-use crate::ast::{MatrixCheckKind, Obligation, OdeForm, SeriesCheckKind};
+use crate::ast::{MatrixCheckKind, MatrixStepKind, Obligation, OdeForm, SeriesCheckKind};
 
 use super::RuleError;
 use super::schema::{CompiledRule, ObligationKind, ObligationSpec, RuleSpec};
@@ -61,6 +61,9 @@ pub(crate) fn m4_rule_obligation(rule: &CompiledRule) -> Option<Obligation> {
         ObligationKind::MatrixCheck => Obligation::MatrixCheck {
             kind: matrix_check_kind(obligation).unwrap_or(MatrixCheckKind::Arithmetic),
         },
+        ObligationKind::MatrixStep => Obligation::MatrixStep {
+            kind: obligation.matrix_step.unwrap_or(MatrixStepKind::RowOp),
+        },
         ObligationKind::SeriesCheck => Obligation::SeriesCheck {
             kind: series_check_kind(obligation).unwrap_or(SeriesCheckKind::FiniteDirect),
         },
@@ -91,6 +94,10 @@ pub(crate) fn check_typed_obligation(spec: &RuleSpec) -> Result<(), RuleError> {
         ObligationKind::MatrixCheck => {
             return Err(err("matrix_check requires a known matrix_kind"));
         }
+        ObligationKind::MatrixStep if obligation.matrix_step.is_some() => {}
+        ObligationKind::MatrixStep => {
+            return Err(err("matrix_step requires a known matrix_step"));
+        }
         ObligationKind::SeriesCheck if series_check_kind(obligation).is_some() => {}
         ObligationKind::SeriesCheck => {
             return Err(err("series_check requires a known series_kind"));
@@ -99,6 +106,7 @@ pub(crate) fn check_typed_obligation(spec: &RuleSpec) -> Result<(), RuleError> {
         ObligationKind::OdeCheck => return Err(err("ode_check requires a known ode_form")),
         _ if obligation.check_polar.is_some()
             || obligation.matrix_kind.is_some()
+            || obligation.matrix_step.is_some()
             || obligation.series_kind.is_some()
             || obligation.ode_form.is_some() =>
         {

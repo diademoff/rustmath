@@ -146,6 +146,20 @@ pub enum Answer {
     Ode(OdeSolution),
 }
 
+/// Exact matrix transformation certified by an `Obligation::MatrixStep`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[non_exhaustive]
+pub enum MatrixStepKind {
+    /// `A` becomes the augmented matrix `[A | I]`.
+    AugmentIdentity,
+    /// A linear system becomes its augmented matrix `[A | b]`.
+    AugmentSystem,
+    /// Two matrices are row-equivalent.
+    RowOp,
+    /// An augmented matrix `[A | b]` becomes the equivalent system.
+    ExtractSystem,
+}
+
 /// What `verify` must prove for a step.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
@@ -222,6 +236,11 @@ pub enum Obligation {
     MatrixCheck {
         /// Kind of matrix/vector check.
         kind: MatrixCheckKind,
+    },
+    /// Exact matrix row-transformation certificate.
+    MatrixStep {
+        /// Kind of matrix step.
+        kind: MatrixStepKind,
     },
     /// Series certificate.
     SeriesCheck {

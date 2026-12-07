@@ -1,5 +1,6 @@
 //! Domain filtering and implication certificates for M2 verification.
 
+use super::domain_filter_log::substituted_log_residual_is_zero;
 use super::filter_cert::{
     abs_reduction, completeness_failure, matches_expected, provably_non_negative,
 };
@@ -142,6 +143,9 @@ fn root_zero(ctx: &VerificationContext<'_>, var: &SymbolId, root: &Expr) -> bool
     if domain_check::substituted_residual_is_zero(ctx.original_problem, var, root) {
         return true;
     }
+    if substituted_log_residual_is_zero(ctx, var, root) {
+        return true;
+    }
     exact_eval::constant_expr_value(root).is_some_and(|value| {
         exact_eval::eval_at_point(ctx.original_problem, var, &value) == Some(eval::zero_surd())
     })
@@ -172,6 +176,36 @@ fn symbolic_domain_holds(ctx: &VerificationContext<'_>, var: &SymbolId, root: &E
             crate::ast::Constraint::Positive(arg) => {
                 let substituted = domain_check::substitute_expr(arg, var, root);
                 exact_eval::is_provably_positive_const(&substituted)
+            }
+            crate::ast::Constraint::NonZero(arg) => {
+                let substituted = domain_check::substitute_expr(arg, var, root);
+                if eval::eval_diff_is_zero(&substituted, &Expr::int(0)) {
+                    return false;
+                }
+                exact_eval::is_provably_positive_const(&substituted)
+                    || exact_eval::is_provably_positive_const(&Expr::mul(vec![
+                        Expr::int(-1),
+                        substituted.clone(),
+                    ]))
+                    || exact_eval::constant_expr_value(&substituted)
+                        .is_some_and(|value| !value.is_zero())
+                    || ctx
+                        .active_domain
+                        .constraints
+                        .iter()
+                        .any(|guard| match guard {
+                            crate::ast::Constraint::NonZero(expr)
+                            | crate::ast::Constraint::Positive(expr)
+                            | crate::ast::Constraint::Negative(expr) => {
+                                eval::equivalent(expr, &substituted)
+                            }
+                            _ => false,
+                        })
+            }
+            crate::ast::Constraint::NonNegative(arg) => {
+                let substituted = domain_check::substitute_expr(arg, var, root);
+                exact_eval::is_provably_non_negative_const(&substituted)
+                    || eval::eval_diff_is_zero(&substituted, &Expr::int(0))
             }
             _ => false,
         })

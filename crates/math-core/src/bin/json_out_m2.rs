@@ -4,7 +4,8 @@ use std::collections::BTreeMap;
 
 use math_core::ast::{
     AlternativeReport, Answer, Bound, ConditionalBranch, Confidence, Constraint, Endpoint, Expr,
-    InjectiveKind, Interval, MethodId, Obligation, Report, StepReport, SymbolId, VerifyFailure,
+    InjectiveKind, Interval, MatrixStepKind, MethodId, Obligation, Report, StepReport, SymbolId,
+    VerifyFailure,
 };
 use serde_json::{Value, json};
 
@@ -34,6 +35,7 @@ pub fn obligation_name(obligation: &Obligation) -> &'static str {
         Obligation::ParametricCaseSplit => "parametric_case_split",
         Obligation::SystemEquivStep => "system_equiv_step",
         Obligation::SystemSubstitution => "system_substitution",
+        Obligation::MatrixStep { .. } => "matrix_step",
         Obligation::DerivativeCheck => "derivative_check",
         Obligation::AntiderivativeCheck => "antiderivative_check",
         Obligation::LimitCheck => "limit_check",
@@ -57,6 +59,10 @@ pub fn obligation_json(obligation: &Obligation) -> Value {
         Obligation::DomainFilter { discarded } => json!({
             "kind": "domain_filter",
             "discarded": discarded.iter().map(crate::json_out::expr_json).collect::<Vec<_>>(),
+        }),
+        Obligation::MatrixStep { kind } => json!({
+            "kind": "matrix_step",
+            "step": matrix_step_name(*kind),
         }),
         other => crate::json_out_m4::obligation_json_m4(other)
             .unwrap_or(json!({ "kind": obligation_name(obligation) })),
@@ -240,6 +246,16 @@ fn divergence_name(kind: math_core::ast::DivergenceKind) -> &'static str {
         math_core::ast::DivergenceKind::PosInfinity => "pos_infinity",
         math_core::ast::DivergenceKind::NegInfinity => "neg_infinity",
         math_core::ast::DivergenceKind::DoesNotExist => "does_not_exist",
+        _ => "unknown",
+    }
+}
+
+fn matrix_step_name(kind: MatrixStepKind) -> &'static str {
+    match kind {
+        MatrixStepKind::AugmentIdentity => "augment_identity",
+        MatrixStepKind::AugmentSystem => "augment_system",
+        MatrixStepKind::RowOp => "row_op",
+        MatrixStepKind::ExtractSystem => "extract_system",
         _ => "unknown",
     }
 }
