@@ -1607,6 +1607,107 @@
       "ru": "Умножение степеней с одинаковым основанием объединяет повторные множители, то есть складывает показатели. Закон требует одного и того же основания у обоих множителей."
     }
   },
+  "quad_complete_square_no_real": {
+    "example": {
+      "after": "{(x+1)^2=-4}",
+      "before": "{x^2+2x+5=0}"
+    },
+    "formula": "(x + p)^2 = q with q < 0 has no real solution",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{(x+p)^2=q}"
+      },
+      {
+        "k": "text",
+        "text": " with "
+      },
+      {
+        "k": "math",
+        "proto": "{q<0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{(x+p)^2=q}"
+      },
+      {
+        "k": "text",
+        "text": " при "
+      },
+      {
+        "k": "math",
+        "proto": "{q<0}"
+      }
+    ],
+    "text": {
+      "en": "After completing the square the left side is a real square and therefore nonnegative. A negative right side proves that no real number satisfies the equation.",
+      "ru": "После выделения полного квадрата левая часть является квадратом и потому неотрицательна. Отрицательная правая часть доказывает, что уравнение не имеет действительных решений."
+    }
+  },
+  "quad_complete_square_solve": {
+    "example": {
+      "after": "{x=-5}",
+      "before": "{x^2+6x+5=0}"
+    },
+    "formula": "(x + p)^2 = q with q >= 0 gives x = -p +/- sqrt(q)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{(x+p)^2=q}"
+      },
+      {
+        "k": "text",
+        "text": " so "
+      },
+      {
+        "k": "math",
+        "proto": "{x=-p+root2({q})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{(x+p)^2=q}"
+      },
+      {
+        "k": "text",
+        "text": " поэтому "
+      },
+      {
+        "k": "math",
+        "proto": "{x=-p+root2({q})}"
+      }
+    ],
+    "text": {
+      "en": "A completed square with a nonnegative right side is solved by taking the square root of both sides and keeping both signs, which yields two real roots or a double root.",
+      "ru": "Полный квадрат с неотрицательной правой частью решают извлечением корня из обеих частей с сохранением обоих знаков, что даёт два действительных корня или кратный корень."
+    }
+  },
+  "quad_complete_square_step": {
+    "example": {
+      "after": "{(x+3)^2=4}",
+      "before": "{x^2+6x+5=0}"
+    },
+    "formula": "x^2 + 2*p*x + p^2 = (x + p)^2",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{(x+p)^2=x^2+2*p*x+p^2}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{(x+p)^2=x^2+2*p*x+p^2}"
+      }
+    ],
+    "text": {
+      "en": "Completing the square adds and subtracts the square of half the linear coefficient so the variable part becomes one perfect square. The constant moves to the right side unchanged in value.",
+      "ru": "Выделение полного квадрата добавляет и вычитает квадрат половины линейного коэффициента, превращая часть с переменной в один полный квадрат. Постоянная переносится вправо без изменения значения."
+    }
+  },
   "quad_degenerate_linear": {
     "example": {
       "after": "{2x-4=0}",
@@ -1766,6 +1867,45 @@
     "text": {
       "en": "The formula and the discriminant are stated for the zero right-hand side, so all terms must be collected on the left first. Moving terms across the equality with balanced operations keeps the roots unchanged.",
       "ru": "Формула и дискриминант записаны для нулевой правой части, поэтому все члены сначала собирают слева. Перенос членов через равенство уравновешенными операциями не меняет корней."
+    }
+  },
+  "quad_vieta_monic": {
+    "example": {
+      "after": "{x_1+x_2=5}",
+      "before": "{x^2-5x+6=0}"
+    },
+    "formula": "x_1 + x_2 = -b/a and x_1*x_2 = c/a",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{x_1+x_2=frac({-b},{a})}"
+      },
+      {
+        "k": "text",
+        "text": " and "
+      },
+      {
+        "k": "math",
+        "proto": "{x_1*x_2=frac({c},{a})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{x_1+x_2=frac({-b},{a})}"
+      },
+      {
+        "k": "text",
+        "text": " и "
+      },
+      {
+        "k": "math",
+        "proto": "{x_1*x_2=frac({c},{a})}"
+      }
+    ],
+    "text": {
+      "en": "Vieta's formulas express the sum and product of the roots directly through the coefficients, which identifies the pair of roots without expanding the quadratic.",
+      "ru": "Формулы Виета выражают сумму и произведение корней прямо через коэффициенты, что определяет пару корней без раскрытия квадратного трёхчлена."
     }
   },
   "quad_zero_product": {

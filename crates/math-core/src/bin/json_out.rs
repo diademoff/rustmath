@@ -123,7 +123,13 @@ pub fn domain_json(domain: &Domain) -> Value {
     json!({ "base_set": base_set_name(domain.base_set), "constraints": constraints })
 }
 
-pub fn step_json(index: usize, step: &Step, verify_ok: Option<bool>) -> Value {
+pub fn step_json_with_report(
+    index: usize,
+    step: &Step,
+    report: Option<&StepReport>,
+    fallback_ok: bool,
+) -> Value {
+    let ok = report.map_or(fallback_ok, StepReport::passed);
     let mut value = json!({
         "index": index,
         "rule": step.rule.as_str(),
@@ -131,17 +137,18 @@ pub fn step_json(index: usize, step: &Step, verify_ok: Option<bool>) -> Value {
         "after": step.after.to_string(),
         "obligation": obligation_json(&step.obligation),
         "confidence": confidence_name(step.confidence),
-        "verify_ok": verify_ok.unwrap_or(false),
+        "verify_ok": ok,
         "args": step.args.iter().map(expr_json).collect::<Vec<_>>(),
     });
     if step.detail.is_some() || !step.substeps.is_empty() {
         value["kind"] = json!(json_out_detail::step_kind_name(step.kind));
     }
     if let Some(detail) = &step.detail {
-        value["detail"] = json_out_detail::detail_json(detail);
+        value["detail"] = json_out_detail::detail_json(detail, ok);
     }
     if !step.substeps.is_empty() {
-        value["substeps"] = json_out_detail::substeps_json(&step.substeps);
+        let sub_reports = report.map(|entry| entry.substep_reports.as_slice());
+        value["substeps"] = json_out_detail::substeps_json(&step.substeps, sub_reports, ok);
     }
     value
 }
@@ -159,10 +166,10 @@ fn obligation_json(obligation: &Obligation) -> Value {
 }
 
 fn steps_json(steps: &[Step], step_reports: &[StepReport]) -> Value {
-    let rendered = steps.iter().enumerate().map(|(index, step)| {
-        let ok = step_reports.get(index).map(|entry| entry.failure.is_none());
-        step_json(index, step, ok)
-    });
+    let rendered = steps
+        .iter()
+        .enumerate()
+        .map(|(index, step)| step_json_with_report(index, step, step_reports.get(index), false));
     Value::Array(rendered.collect())
 }
 

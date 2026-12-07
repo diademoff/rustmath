@@ -89,7 +89,7 @@ seedgen-audit:
 	@cargo run --release -p seedgen -- --coverage --samples 20 --diversity 50
 	@cargo run --release -p seedgen -- --sweep 5000 --summary --only-interesting
 	@cargo test --release -p seedgen --test seedgen_mutation_gate -- --nocapture
-	@cargo test --release -p seedgen --test seedgen_smoke t7_m4_ladder_version_3_topic_and_digest_invariants -- --nocapture
+	@cargo test --release -p seedgen --test seedgen_smoke t7_m4_ladder_topic_and_digest_invariants -- --nocapture
 
 clean:
 	@if [ -f Cargo.toml ]; then cargo clean; fi

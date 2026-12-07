@@ -1,6 +1,6 @@
 //! M5-03 depth regressions: textbook intermediate steps for M1 and M2.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
-use math_core::ast::{Answer, BaseSet, Confidence, Expr, FuncKind, MethodId, Opts, Solution};
+use math_core::ast::*;
 use math_core::verify::fixtures;
 use math_core::{parse_protocol, solve, to_expr, verify};
 fn expression(input: &str) -> Expr {
@@ -109,13 +109,13 @@ depth_roots!(
 depth_roots!(
     quadratic_formula_has_full_depth,
     IRRATIONAL,
-    4,
+    3,
     [surd(1, -1, 1, 2), surd(1, 1, 1, 2)]
 );
 depth_roots!(
     quadratic_formula_scaled_removes_leading_coefficient,
     "{2x^2-4x-1=0}",
-    4,
+    3,
     [surd(1, -1, 2, 6), surd(1, 1, 2, 6)]
 );
 depth_roots!(
@@ -285,7 +285,7 @@ fn quadratic_formula_shows_sqrt_and_roots() {
         .iter()
         .find(|step| step.rule.as_str() == "quad_formula_two_real")
         .expect("formula step");
-    assert_eq!(step.args[1], Expr::func(FuncKind::Sqrt, vec![Expr::int(8)]));
+    assert_eq!(step.args, vec![surd(1, 1, 1, 2), surd(1, -1, 1, 2)]);
     assert_eq!(
         solution.answer,
         root_set(&[surd(1, -1, 1, 2), surd(1, 1, 1, 2)])
@@ -293,14 +293,16 @@ fn quadratic_formula_shows_sqrt_and_roots() {
 }
 #[test]
 fn quadratic_factoring_zero_product_step_names_factors() {
-    let solution = solved("{x^2-5x+6=0}");
-    let step = solution
-        .steps
-        .iter()
-        .find(|step| step.rule.as_str() == "kernel_zero_product_split")
-        .expect("zero product step");
-    assert!(matches!(step.after, Expr::System(_)));
-    assert!(step.args.contains(&Expr::int(2)));
+    let solution = solved_with("{x^2-5x+6=0}", MethodId::QuadraticFactoring);
+    let step = solution.steps.last().expect("zero-product step");
+    assert_eq!(step.rule.as_str(), "quad_zero_product");
+    assert!(matches!(
+        step.detail.as_ref(),
+        Some(StepDetail::CaseSplit {
+            kind: CaseSplitKind::ZeroProduct { multiplicities },
+            ..
+        }) if multiplicities == &[1, 1]
+    ));
 }
 #[test]
 fn absolute_two_sided_split_is_unchanged() {

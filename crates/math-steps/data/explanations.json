@@ -1238,6 +1238,20 @@
       "ru": "Формула корней квадратного уравнения"
     }
   },
+  "method_quadratic_completing_square": {
+    "arity": 0,
+    "templates": {
+      "default": "Completing the square",
+      "ru": "Выделение полного квадрата"
+    }
+  },
+  "method_quadratic_vieta": {
+    "arity": 0,
+    "templates": {
+      "default": "Vieta's formulas",
+      "ru": "Формулы Виета"
+    }
+  },
   "method_radical_eq_isolate_square": {
     "arity": 0,
     "templates": {
@@ -1483,6 +1497,27 @@
       "ru": "Упростим степени, корни и логарифмы"
     }
   },
+  "quad_complete_square_no_real": {
+    "arity": 0,
+    "templates": {
+      "default": "The completed square is negative, so there are no real roots",
+      "ru": "Полный квадрат отрицателен, поэтому действительных корней нет"
+    }
+  },
+  "quad_complete_square_solve": {
+    "arity": 0,
+    "templates": {
+      "default": "Take the square root of both sides and isolate the roots",
+      "ru": "Извлечём квадратный корень из обеих частей и найдём корни"
+    }
+  },
+  "quad_complete_square_step": {
+    "arity": 0,
+    "templates": {
+      "default": "Complete the square in the monic quadratic",
+      "ru": "Выделим полный квадрат в приведённом квадратном уравнении"
+    }
+  },
   "quad_degenerate_linear": {
     "arity": 0,
     "templates": {
@@ -1495,6 +1530,13 @@
     "templates": {
       "default": "Compute the discriminant",
       "ru": "Вычислим дискриминант"
+    }
+  },
+  "quad_identify_coeffs": {
+    "arity": 0,
+    "templates": {
+      "default": "Identify the coefficients a, b and c",
+      "ru": "Определим коэффициенты a, b и c"
     }
   },
   "quad_factor_rational": {
@@ -1530,6 +1572,13 @@
     "templates": {
       "default": "The discriminant is negative, so there are no real roots",
       "ru": "Дискриминант отрицателен, поэтому действительных корней нет"
+    }
+  },
+  "quad_vieta_monic": {
+    "arity": 0,
+    "templates": {
+      "default": "Use Vieta's formulas to relate the root sum and product",
+      "ru": "Применим формулы Виета для суммы и произведения корней"
     }
   },
   "quad_zero_product": {

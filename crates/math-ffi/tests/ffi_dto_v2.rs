@@ -65,7 +65,7 @@ fn preview_mode_is_answer_only_with_eligible_methods() {
     assert!(!response.answer_spans.is_empty());
     assert!(response.verified);
     assert_eq!(response.confidence, "proved");
-    assert_eq!(response.alternative_eligible_count, 2);
+    assert_eq!(response.alternative_eligible_count, 4);
     let system = preview(SYSTEM);
     assert_ok(&system);
     assert!(system.steps.is_empty());

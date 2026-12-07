@@ -1,0 +1,38 @@
+id: quad_complete_square_no_real
+version: 1
+topic: quadratic_equations
+phase: verify_answer
+methods: [quadratic_completing_square]
+priority: 100
+# A completed square with a negative right side proves there is no real root.
+kernel: complete_square_no_real
+require: []
+domain_add: []
+obligation:
+  kind: no_solution_proof
+explain_key: quad_complete_square_no_real
+explain_args: []
+tests:
+  positive:
+    - input: "{x^2+2x+5=0}"
+      target: "x"
+      expected_after: "{x^2+2x+5=0}"
+    - input: "{x^2+1=0}"
+      target: "x"
+      expected_after: "{x^2+1=0}"
+  negative:
+    - input: "{x^2+6x+5=0}"
+      target: "x"
+      reason: "the completed square has a non-negative right side"
+    - input: "{x^2-2x+1=0}"
+      target: "x"
+      reason: "a zero right side gives a real double root"
+  domain_boundary:
+    - input: "{x^2+4=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "a zero linear coefficient still yields a negative right side"
+    - input: "{2x+3=7}"
+      target: "x"
+      expected_applicable: false
+      reason: "a linear equation is not a quadratic with no real root"

@@ -1,0 +1,38 @@
+id: quad_complete_square_step
+version: 1
+topic: quadratic_equations
+phase: complete_square
+methods: [quadratic_completing_square]
+priority: 100
+# Rewrites the monic standard form into a completed square.
+kernel: complete_square_step
+require: []
+domain_add: []
+obligation:
+  kind: eq_add_sub
+explain_key: quad_complete_square_step
+explain_args: []
+tests:
+  positive:
+    - input: "{x^2+6x+5=0}"
+      target: "x"
+      expected_after: "{(x+3)^2=4}"
+    - input: "{x^2-4x+1=0}"
+      target: "x"
+      expected_after: "{(x-2)^2=3}"
+  negative:
+    - input: "{2x^2+6x+4=0}"
+      target: "x"
+      reason: "the leading coefficient is not one before normalization"
+    - input: "{2x+3=7}"
+      target: "x"
+      reason: "a linear equation has no square to complete"
+  domain_boundary:
+    - input: "{x^2+4=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "a zero linear coefficient still completes to a square"
+    - input: "{x^2=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "the trivial square already has a completed form"

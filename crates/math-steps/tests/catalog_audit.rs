@@ -144,7 +144,7 @@ fn every_catalog_template_respects_arity() {
 }
 #[test]
 fn registry_has_all_builtin_rules() {
-    assert_eq!(registry().rules().len(), 96);
+    assert_eq!(registry().rules().len(), 100);
 }
 #[test]
 fn kernel_keys_are_present() {
@@ -203,11 +203,18 @@ fn quadratic_ru() {
     assert_eq!(card.method_label, "Разложение на множители");
 }
 #[test]
-fn quadratic_has_two_methods() {
+fn quadratic_has_four_methods() {
     let card = rendered("{x^2-5x+6=0}", Locale::En);
-    assert_eq!(card.alternatives.len(), 1);
+    assert_eq!(card.alternatives.len(), 3);
     assert_eq!(card.alternatives[0].method_id, MethodId::QuadraticFormula);
     assert_eq!(card.alternatives[0].method_label, "Quadratic formula");
+    assert_eq!(card.alternatives[1].method_id, MethodId::QuadraticVieta);
+    assert_eq!(card.alternatives[1].method_label, "Vieta's formulas");
+    assert_eq!(
+        card.alternatives[2].method_id,
+        MethodId::QuadraticCompletingSquare
+    );
+    assert_eq!(card.alternatives[2].method_label, "Completing the square");
 }
 #[test]
 fn no_solution_en() {

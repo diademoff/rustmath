@@ -306,8 +306,12 @@ fn gaussian_has_forward_and_back_substitution() {
 }
 #[test]
 fn quadratic_formula_identifies_coefficients() {
-    let step = &solved(IRRATIONAL).steps[0];
-    assert_eq!(step.rule.as_str(), "kernel_identify_coeffs");
+    let solution = solved(IRRATIONAL);
+    let step = solution
+        .steps
+        .iter()
+        .find(|step| step.rule.as_str() == "quad_identify_coeffs")
+        .expect("identify step");
     assert_eq!(step.args, vec![Expr::int(1), Expr::int(-2), Expr::int(-1)]);
 }
 #[test]
@@ -316,9 +320,9 @@ fn quadratic_formula_computes_discriminant() {
     let step = solution
         .steps
         .iter()
-        .find(|step| step.rule.as_str() == "kernel_compute_discriminant")
+        .find(|step| step.rule.as_str() == "quad_discriminant")
         .expect("discriminant step");
-    assert_eq!(step.args[3], Expr::int(8));
+    assert_eq!(step.args, vec![Expr::int(8)]);
 }
 #[test]
 fn fraction_addition_answer_is_unchanged() {

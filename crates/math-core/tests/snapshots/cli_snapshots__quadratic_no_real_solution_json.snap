@@ -3,7 +3,78 @@ source: crates/math-core/tests/cli_snapshots.rs
 expression: stdout(&output)
 ---
 {
-  "alternatives": [],
+  "alternatives": [
+    {
+      "answer": {
+        "base_set": "real",
+        "kind": "no_solution"
+      },
+      "confidence": "proved",
+      "domain": {
+        "base_set": "real",
+        "constraints": []
+      },
+      "method": "quadratic_completing_square",
+      "steps": [
+        {
+          "after": "x^2 = -1",
+          "args": [
+            {
+              "int": "-1"
+            }
+          ],
+          "before": "x^2 + 1 = 0",
+          "confidence": "proved",
+          "detail": {
+            "kind": "calculations",
+            "lines": [
+              {
+                "chain": [
+                  {
+                    "pow": {
+                      "base": {
+                        "int": "0"
+                      },
+                      "exp": {
+                        "int": "2"
+                      }
+                    }
+                  },
+                  {
+                    "int": "0"
+                  }
+                ],
+                "confidence": "proved",
+                "formula": null,
+                "kind": "ExprChain",
+                "lhs": null,
+                "var": null
+              }
+            ]
+          },
+          "index": 0,
+          "kind": "transform",
+          "obligation": {
+            "kind": "eq_add_sub"
+          },
+          "rule": "quad_complete_square_step",
+          "verify_ok": true
+        },
+        {
+          "after": "x^2 = -1",
+          "args": [],
+          "before": "x^2 = -1",
+          "confidence": "proved",
+          "index": 1,
+          "obligation": {
+            "kind": "no_solution_proof"
+          },
+          "rule": "quad_complete_square_no_real",
+          "verify_ok": true
+        }
+      ]
+    }
+  ],
   "answer": {
     "base_set": "real",
     "kind": "no_solution"
@@ -15,15 +86,15 @@ expression: stdout(&output)
   "input": "{x^2+1=0}",
   "method": "quadratic_formula",
   "plan": [
-    "kernel_identify_coeffs",
-    "kernel_compute_discriminant",
+    "quad_identify_coeffs",
+    "quad_discriminant",
     "quad_no_real_roots"
   ],
   "problem": "x^2 + 1 = 0",
   "status": "solved",
   "steps": [
     {
-      "after": "x^2 + 0*x + 1 = 0",
+      "after": "x^2 + 1 = 0",
       "args": [
         {
           "int": "1"
@@ -35,44 +106,130 @@ expression: stdout(&output)
           "int": "1"
         }
       ],
-      "before": "1 + x^2 = 0",
+      "before": "x^2 + 1 = 0",
       "confidence": "proved",
+      "detail": {
+        "kind": "calculations",
+        "lines": [
+          {
+            "chain": [
+              {
+                "int": "1"
+              }
+            ],
+            "confidence": "proved",
+            "formula": null,
+            "kind": "Assign { role: PolyCoeff { degree: 2 } }",
+            "lhs": {
+              "symbol": "a"
+            },
+            "var": null
+          },
+          {
+            "chain": [
+              {
+                "int": "0"
+              }
+            ],
+            "confidence": "proved",
+            "formula": null,
+            "kind": "Assign { role: PolyCoeff { degree: 1 } }",
+            "lhs": {
+              "symbol": "b"
+            },
+            "var": null
+          },
+          {
+            "chain": [
+              {
+                "int": "1"
+              }
+            ],
+            "confidence": "proved",
+            "formula": null,
+            "kind": "Assign { role: PolyCoeff { degree: 0 } }",
+            "lhs": {
+              "symbol": "c"
+            },
+            "var": null
+          }
+        ]
+      },
       "index": 0,
+      "kind": "conclusion",
       "obligation": {
         "kind": "eq_add_sub"
       },
-      "rule": "kernel_identify_coeffs",
+      "rule": "quad_identify_coeffs",
       "verify_ok": true
     },
     {
-      "after": "x^2 + 0*x = -1",
+      "after": "x^2 + 1 = 0",
       "args": [
-        {
-          "int": "1"
-        },
-        {
-          "int": "0"
-        },
-        {
-          "int": "1"
-        },
         {
           "int": "-4"
         }
       ],
-      "before": "x^2 + 0*x + 1 = 0",
+      "before": "x^2 + 1 = 0",
       "confidence": "proved",
+      "detail": {
+        "kind": "calculations",
+        "lines": [
+          {
+            "chain": [
+              {
+                "add": [
+                  {
+                    "pow": {
+                      "base": {
+                        "symbol": "b"
+                      },
+                      "exp": {
+                        "int": "2"
+                      }
+                    }
+                  },
+                  {
+                    "mul": [
+                      {
+                        "int": "-4"
+                      },
+                      {
+                        "symbol": "a"
+                      },
+                      {
+                        "symbol": "c"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "int": "-4"
+              }
+            ],
+            "confidence": "proved",
+            "formula": null,
+            "kind": "ExprChain",
+            "lhs": {
+              "symbol": "D"
+            },
+            "var": null
+          }
+        ]
+      },
       "index": 1,
+      "kind": "conclusion",
       "obligation": {
         "kind": "eq_add_sub"
       },
-      "rule": "kernel_compute_discriminant",
+      "rule": "quad_discriminant",
       "verify_ok": true
     },
     {
-      "after": "x^2 + 0*x = -1",
+      "after": "x^2 + 1 = 0",
       "args": [],
-      "before": "x^2 + 0*x = -1",
+      "before": "x^2 + 1 = 0",
       "confidence": "proved",
       "index": 2,
       "obligation": {

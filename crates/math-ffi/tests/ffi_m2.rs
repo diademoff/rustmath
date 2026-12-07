@@ -146,7 +146,7 @@ fn ffi_solve_json_keeps_m1_requests_backward_compatible() {
         serde_json::from_str(&ffi_solve_json(&payload.to_string())).unwrap();
     assert_ok(&response);
     assert_eq!(response.answer, "2, 3");
-    assert_eq!(response.alternatives.len(), 1);
+    assert_eq!(response.alternatives.len(), 3);
 }
 
 #[test]

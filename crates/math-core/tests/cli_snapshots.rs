@@ -86,11 +86,16 @@ fn quadratic_factorable_json() {
 }
 
 #[test]
-fn quadratic_factorable_has_two_methods() {
+fn quadratic_factorable_has_four_methods() {
     let value = payload(&run(&["solve", "{x^2-5x+6=0}", "--json"]));
     assert_eq!(value["method"], "quadratic_factoring");
-    assert_eq!(value["alternatives"].as_array().map(Vec::len), Some(1));
+    assert_eq!(value["alternatives"].as_array().map(Vec::len), Some(3));
     assert_eq!(value["alternatives"][0]["method"], "quadratic_formula");
+    assert_eq!(value["alternatives"][1]["method"], "quadratic_vieta");
+    assert_eq!(
+        value["alternatives"][2]["method"],
+        "quadratic_completing_square"
+    );
     assert_eq!(value["answer"]["roots"][0]["expr"]["int"], "2");
     assert_eq!(value["answer"]["roots"][1]["expr"]["int"], "3");
     assert_eq!(value["verified"], true);

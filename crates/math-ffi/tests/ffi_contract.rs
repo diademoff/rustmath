@@ -74,19 +74,19 @@ fn linear_ru_solves_to_single_root() {
 }
 
 #[test]
-fn factorable_quadratic_en_has_one_alternative() {
+fn factorable_quadratic_en_has_three_alternatives() {
     let response = solve(QUADRATIC_FACTORABLE, LocaleDto::En);
     let response = assert_ok(&response);
-    assert_eq!(response.alternatives.len(), 1);
+    assert_eq!(response.alternatives.len(), 3);
     assert!(response.verify.passed);
     assert_eq!(response.method_id, "quadratic_factoring");
 }
 
 #[test]
-fn factorable_quadratic_ru_has_one_alternative() {
+fn factorable_quadratic_ru_has_three_alternatives() {
     let response = solve(QUADRATIC_FACTORABLE, LocaleDto::Ru);
     let response = assert_ok(&response);
-    assert_eq!(response.alternatives.len(), 1);
+    assert_eq!(response.alternatives.len(), 3);
     assert!(response.verify.passed);
     assert_eq!(response.method_id, "quadratic_factoring");
 }

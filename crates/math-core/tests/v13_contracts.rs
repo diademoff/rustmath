@@ -25,7 +25,7 @@ fn solve_with_report_matches_solution_confidence() {
 #[test]
 fn preview_matches_full_solve_and_reports_eligibility() {
     let cases = [
-        ("{x^2-5x+6=0}", false, 2),
+        ("{x^2-5x+6=0}", false, 4),
         ("{system({=({x+y},{5})},{=({x-y},{1})})}", false, 5),
         ("{x^2-1}", false, 2),
         ("{2x+3=7}", false, 1),

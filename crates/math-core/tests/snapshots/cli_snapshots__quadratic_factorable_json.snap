@@ -43,17 +43,314 @@ expression: stdout(&output)
               "int": "6"
             }
           ],
-          "before": "6 + x^2 - 5x = 0",
+          "before": "x^2 - 5x + 6 = 0",
           "confidence": "proved",
+          "detail": {
+            "kind": "calculations",
+            "lines": [
+              {
+                "chain": [
+                  {
+                    "int": "1"
+                  }
+                ],
+                "confidence": "proved",
+                "formula": null,
+                "kind": "Assign { role: PolyCoeff { degree: 2 } }",
+                "lhs": {
+                  "symbol": "a"
+                },
+                "var": null
+              },
+              {
+                "chain": [
+                  {
+                    "int": "-5"
+                  }
+                ],
+                "confidence": "proved",
+                "formula": null,
+                "kind": "Assign { role: PolyCoeff { degree: 1 } }",
+                "lhs": {
+                  "symbol": "b"
+                },
+                "var": null
+              },
+              {
+                "chain": [
+                  {
+                    "int": "6"
+                  }
+                ],
+                "confidence": "proved",
+                "formula": null,
+                "kind": "Assign { role: PolyCoeff { degree: 0 } }",
+                "lhs": {
+                  "symbol": "c"
+                },
+                "var": null
+              }
+            ]
+          },
           "index": 0,
+          "kind": "conclusion",
           "obligation": {
             "kind": "eq_add_sub"
           },
-          "rule": "kernel_identify_coeffs",
+          "rule": "quad_identify_coeffs",
           "verify_ok": true
         },
         {
-          "after": "x^2 - 5x = -6",
+          "after": "x^2 - 5x + 6 = 0",
+          "args": [
+            {
+              "int": "1"
+            }
+          ],
+          "before": "x^2 - 5x + 6 = 0",
+          "confidence": "proved",
+          "detail": {
+            "kind": "calculations",
+            "lines": [
+              {
+                "chain": [
+                  {
+                    "add": [
+                      {
+                        "pow": {
+                          "base": {
+                            "symbol": "b"
+                          },
+                          "exp": {
+                            "int": "2"
+                          }
+                        }
+                      },
+                      {
+                        "mul": [
+                          {
+                            "int": "-4"
+                          },
+                          {
+                            "symbol": "a"
+                          },
+                          {
+                            "symbol": "c"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "int": "1"
+                  }
+                ],
+                "confidence": "proved",
+                "formula": null,
+                "kind": "ExprChain",
+                "lhs": {
+                  "symbol": "D"
+                },
+                "var": null
+              }
+            ]
+          },
+          "index": 1,
+          "kind": "conclusion",
+          "obligation": {
+            "kind": "eq_add_sub"
+          },
+          "rule": "quad_discriminant",
+          "verify_ok": true
+        },
+        {
+          "after": "x^2 - 5x + 6 = 0",
+          "args": [
+            {
+              "int": "3"
+            },
+            {
+              "int": "2"
+            }
+          ],
+          "before": "x^2 - 5x + 6 = 0",
+          "confidence": "proved",
+          "detail": {
+            "kind": "calculations",
+            "lines": [
+              {
+                "chain": [
+                  {
+                    "mul": [
+                      {
+                        "add": [
+                          {
+                            "mul": [
+                              {
+                                "int": "-1"
+                              },
+                              {
+                                "symbol": "b"
+                              }
+                            ]
+                          },
+                          {
+                            "mul": [
+                              {
+                                "int": "1"
+                              },
+                              {
+                                "func": {
+                                  "args": [
+                                    {
+                                      "symbol": "D"
+                                    }
+                                  ],
+                                  "kind": "sqrt"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pow": {
+                          "base": {
+                            "mul": [
+                              {
+                                "int": "2"
+                              },
+                              {
+                                "symbol": "a"
+                              }
+                            ]
+                          },
+                          "exp": {
+                            "int": "-1"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "int": "3"
+                  }
+                ],
+                "confidence": "proved",
+                "formula": null,
+                "kind": "ExprChain",
+                "lhs": {
+                  "symbol": "x_1"
+                },
+                "var": null
+              },
+              {
+                "chain": [
+                  {
+                    "mul": [
+                      {
+                        "add": [
+                          {
+                            "mul": [
+                              {
+                                "int": "-1"
+                              },
+                              {
+                                "symbol": "b"
+                              }
+                            ]
+                          },
+                          {
+                            "mul": [
+                              {
+                                "int": "-1"
+                              },
+                              {
+                                "func": {
+                                  "args": [
+                                    {
+                                      "symbol": "D"
+                                    }
+                                  ],
+                                  "kind": "sqrt"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pow": {
+                          "base": {
+                            "mul": [
+                              {
+                                "int": "2"
+                              },
+                              {
+                                "symbol": "a"
+                              }
+                            ]
+                          },
+                          "exp": {
+                            "int": "-1"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "int": "2"
+                  }
+                ],
+                "confidence": "proved",
+                "formula": null,
+                "kind": "ExprChain",
+                "lhs": {
+                  "symbol": "x_2"
+                },
+                "var": null
+              }
+            ]
+          },
+          "index": 2,
+          "kind": "conclusion",
+          "obligation": {
+            "degree": 2,
+            "kind": "root_isolation"
+          },
+          "rule": "quad_formula_two_real",
+          "verify_ok": true
+        }
+      ]
+    },
+    {
+      "answer": {
+        "completeness": "complete",
+        "kind": "root_set",
+        "roots": [
+          {
+            "expr": {
+              "int": "2"
+            },
+            "multiplicity": 1
+          },
+          {
+            "expr": {
+              "int": "3"
+            },
+            "multiplicity": 1
+          }
+        ]
+      },
+      "confidence": "proved",
+      "domain": {
+        "base_set": "real",
+        "constraints": []
+      },
+      "method": "quadratic_vieta",
+      "steps": [
+        {
+          "after": "x^2 - 5x + 6 = 0",
           "args": [
             {
               "int": "1"
@@ -63,70 +360,356 @@ expression: stdout(&output)
             },
             {
               "int": "6"
-            },
-            {
-              "int": "1"
             }
           ],
           "before": "x^2 - 5x + 6 = 0",
           "confidence": "proved",
-          "index": 1,
-          "obligation": {
-            "kind": "eq_add_sub"
-          },
-          "rule": "kernel_compute_discriminant",
-          "verify_ok": true
-        },
-        {
-          "after": "(x - 3)(x - 2) = 0",
-          "args": [
-            {
-              "int": "1"
-            },
-            {
-              "func": {
-                "args": [
+          "detail": {
+            "kind": "calculations",
+            "lines": [
+              {
+                "chain": [
                   {
                     "int": "1"
                   }
                 ],
-                "kind": "sqrt"
+                "confidence": "proved",
+                "formula": null,
+                "kind": "Assign { role: PolyCoeff { degree: 2 } }",
+                "lhs": {
+                  "symbol": "a"
+                },
+                "var": null
+              },
+              {
+                "chain": [
+                  {
+                    "int": "-5"
+                  }
+                ],
+                "confidence": "proved",
+                "formula": null,
+                "kind": "Assign { role: PolyCoeff { degree: 1 } }",
+                "lhs": {
+                  "symbol": "b"
+                },
+                "var": null
+              },
+              {
+                "chain": [
+                  {
+                    "int": "6"
+                  }
+                ],
+                "confidence": "proved",
+                "formula": null,
+                "kind": "Assign { role: PolyCoeff { degree: 0 } }",
+                "lhs": {
+                  "symbol": "c"
+                },
+                "var": null
               }
-            },
-            {
-              "int": "3"
-            },
-            {
-              "int": "2"
-            }
-          ],
-          "before": "x^2 - 5x = -6",
-          "confidence": "proved",
-          "index": 2,
+            ]
+          },
+          "index": 0,
+          "kind": "conclusion",
           "obligation": {
             "kind": "eq_add_sub"
           },
-          "rule": "quad_formula_two_real",
+          "rule": "quad_identify_coeffs",
           "verify_ok": true
         },
         {
-          "after": "(x - 3)(x - 2) = 0",
-          "args": [
-            {
-              "int": "2"
-            },
-            {
-              "int": "3"
-            }
-          ],
-          "before": "(x - 3)(x - 2) = 0",
+          "after": "x^2 - 5x + 6 = 0",
+          "args": [],
+          "before": "x^2 - 5x + 6 = 0",
           "confidence": "proved",
-          "index": 3,
+          "detail": {
+            "kind": "calculations",
+            "lines": [
+              {
+                "chain": [
+                  {
+                    "mul": [
+                      {
+                        "int": "-1"
+                      },
+                      {
+                        "symbol": "b"
+                      },
+                      {
+                        "pow": {
+                          "base": {
+                            "symbol": "a"
+                          },
+                          "exp": {
+                            "int": "-1"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "int": "5"
+                  }
+                ],
+                "confidence": "proved",
+                "formula": null,
+                "kind": "Assign { role: VietaSum }",
+                "lhs": {
+                  "add": [
+                    {
+                      "symbol": "x_1"
+                    },
+                    {
+                      "symbol": "x_2"
+                    }
+                  ]
+                },
+                "var": null
+              },
+              {
+                "chain": [
+                  {
+                    "mul": [
+                      {
+                        "symbol": "c"
+                      },
+                      {
+                        "pow": {
+                          "base": {
+                            "symbol": "a"
+                          },
+                          "exp": {
+                            "int": "-1"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "int": "6"
+                  }
+                ],
+                "confidence": "proved",
+                "formula": null,
+                "kind": "Assign { role: VietaProduct }",
+                "lhs": {
+                  "mul": [
+                    {
+                      "symbol": "x_1"
+                    },
+                    {
+                      "symbol": "x_2"
+                    }
+                  ]
+                },
+                "var": null
+              }
+            ]
+          },
+          "index": 1,
+          "kind": "conclusion",
           "obligation": {
             "degree": 2,
             "kind": "root_isolation"
           },
-          "rule": "kernel_verify_answer",
+          "rule": "quad_vieta_monic",
+          "verify_ok": true
+        }
+      ]
+    },
+    {
+      "answer": {
+        "completeness": "complete",
+        "kind": "root_set",
+        "roots": [
+          {
+            "expr": {
+              "int": "2"
+            },
+            "multiplicity": 1
+          },
+          {
+            "expr": {
+              "int": "3"
+            },
+            "multiplicity": 1
+          }
+        ]
+      },
+      "confidence": "proved",
+      "domain": {
+        "base_set": "real",
+        "constraints": []
+      },
+      "method": "quadratic_completing_square",
+      "steps": [
+        {
+          "after": "(x - 5/2)^2 = 1/4",
+          "args": [
+            {
+              "rat": {
+                "den": "4",
+                "num": "1"
+              }
+            }
+          ],
+          "before": "x^2 - 5x + 6 = 0",
+          "confidence": "proved",
+          "detail": {
+            "kind": "calculations",
+            "lines": [
+              {
+                "chain": [
+                  {
+                    "pow": {
+                      "base": {
+                        "rat": {
+                          "den": "2",
+                          "num": "-5"
+                        }
+                      },
+                      "exp": {
+                        "int": "2"
+                      }
+                    }
+                  },
+                  {
+                    "rat": {
+                      "den": "4",
+                      "num": "25"
+                    }
+                  }
+                ],
+                "confidence": "proved",
+                "formula": null,
+                "kind": "ExprChain",
+                "lhs": null,
+                "var": null
+              }
+            ]
+          },
+          "index": 0,
+          "kind": "transform",
+          "obligation": {
+            "kind": "eq_add_sub"
+          },
+          "rule": "quad_complete_square_step",
+          "verify_ok": true
+        },
+        {
+          "after": "(x - 5/2)^2 = 1/4",
+          "args": [
+            {
+              "int": "3"
+            },
+            {
+              "int": "2"
+            }
+          ],
+          "before": "(x - 5/2)^2 = 1/4",
+          "confidence": "proved",
+          "detail": {
+            "kind": "calculations",
+            "lines": [
+              {
+                "chain": [
+                  {
+                    "add": [
+                      {
+                        "rat": {
+                          "den": "2",
+                          "num": "5"
+                        }
+                      },
+                      {
+                        "mul": [
+                          {
+                            "int": "1"
+                          },
+                          {
+                            "func": {
+                              "args": [
+                                {
+                                  "rat": {
+                                    "den": "4",
+                                    "num": "1"
+                                  }
+                                }
+                              ],
+                              "kind": "sqrt"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "int": "3"
+                  }
+                ],
+                "confidence": "proved",
+                "formula": null,
+                "kind": "ExprChain",
+                "lhs": {
+                  "symbol": "x_1"
+                },
+                "var": null
+              },
+              {
+                "chain": [
+                  {
+                    "add": [
+                      {
+                        "rat": {
+                          "den": "2",
+                          "num": "5"
+                        }
+                      },
+                      {
+                        "mul": [
+                          {
+                            "int": "-1"
+                          },
+                          {
+                            "func": {
+                              "args": [
+                                {
+                                  "rat": {
+                                    "den": "4",
+                                    "num": "1"
+                                  }
+                                }
+                              ],
+                              "kind": "sqrt"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "int": "2"
+                  }
+                ],
+                "confidence": "proved",
+                "formula": null,
+                "kind": "ExprChain",
+                "lhs": {
+                  "symbol": "x_2"
+                },
+                "var": null
+              }
+            ]
+          },
+          "index": 1,
+          "kind": "conclusion",
+          "obligation": {
+            "degree": 2,
+            "kind": "root_isolation"
+          },
+          "rule": "quad_complete_square_solve",
           "verify_ok": true
         }
       ]
@@ -158,15 +741,22 @@ expression: stdout(&output)
   "method": "quadratic_factoring",
   "plan": [
     "quad_factor_rational",
-    "kernel_zero_product_split"
+    "quad_zero_product"
   ],
   "problem": "x^2 - 5x + 6 = 0",
   "status": "solved",
   "steps": [
     {
       "after": "(x - 3)(x - 2) = 0",
-      "args": [],
-      "before": "6 + x^2 - 5x = 0",
+      "args": [
+        {
+          "int": "3"
+        },
+        {
+          "int": "2"
+        }
+      ],
+      "before": "x^2 - 5x + 6 = 0",
       "confidence": "proved",
       "index": 0,
       "obligation": {
@@ -176,23 +766,122 @@ expression: stdout(&output)
       "verify_ok": true
     },
     {
-      "after": "system(x - 3 = 0, x - 2 = 0)",
-      "args": [
-        {
-          "int": "3"
-        },
-        {
-          "int": "2"
-        }
-      ],
+      "after": "(x - 3)(x - 2) = 0",
+      "args": [],
       "before": "(x - 3)(x - 2) = 0",
       "confidence": "proved",
+      "detail": {
+        "connector": "Or",
+        "items": [
+          {
+            "guard": null,
+            "kind": "branch",
+            "subproof": {
+              "answer": {
+                "completeness": "complete",
+                "kind": "root_set",
+                "roots": [
+                  {
+                    "expr": {
+                      "int": "3"
+                    },
+                    "multiplicity": 1
+                  }
+                ]
+              },
+              "confidence": "proved",
+              "domain": {
+                "base_set": "real",
+                "constraints": []
+              },
+              "kind": "subproof",
+              "method": "linear_standard",
+              "problem": "x - 3 = 0",
+              "role": "FactorBranch",
+              "steps": [
+                {
+                  "after": "x = 3",
+                  "args": [
+                    {
+                      "int": "3"
+                    }
+                  ],
+                  "before": "x - 3 = 0",
+                  "confidence": "proved",
+                  "index": 0,
+                  "obligation": {
+                    "degree": 1,
+                    "kind": "root_isolation"
+                  },
+                  "rule": "linear_isolate",
+                  "verify_ok": true
+                }
+              ],
+              "target_vars": [
+                "x"
+              ]
+            }
+          },
+          {
+            "guard": null,
+            "kind": "branch",
+            "subproof": {
+              "answer": {
+                "completeness": "complete",
+                "kind": "root_set",
+                "roots": [
+                  {
+                    "expr": {
+                      "int": "2"
+                    },
+                    "multiplicity": 1
+                  }
+                ]
+              },
+              "confidence": "proved",
+              "domain": {
+                "base_set": "real",
+                "constraints": []
+              },
+              "kind": "subproof",
+              "method": "linear_standard",
+              "problem": "x - 2 = 0",
+              "role": "FactorBranch",
+              "steps": [
+                {
+                  "after": "x = 2",
+                  "args": [
+                    {
+                      "int": "2"
+                    }
+                  ],
+                  "before": "x - 2 = 0",
+                  "confidence": "proved",
+                  "index": 0,
+                  "obligation": {
+                    "degree": 1,
+                    "kind": "root_isolation"
+                  },
+                  "rule": "linear_isolate",
+                  "verify_ok": true
+                }
+              ],
+              "target_vars": [
+                "x"
+              ]
+            }
+          }
+        ],
+        "kind": "case_split",
+        "split_kind": "ZeroProduct { multiplicities: [1, 1] }"
+      },
       "index": 1,
+      "kind": "conclusion",
       "obligation": {
         "degree": 2,
         "kind": "root_isolation"
       },
-      "rule": "kernel_zero_product_split",
+      "rule": "quad_zero_product",
       "verify_ok": true
     }
   ],

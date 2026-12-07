@@ -1,6 +1,6 @@
 //! Deterministic JSON rendering for `StepDetail` and nested substeps.
 
-use math_core::ast::{CaseItem, Endpoint, Step, StepDetail};
+use math_core::ast::{CaseItem, Endpoint, Step, StepDetail, StepReport};
 use serde_json::{Value, json};
 
 use crate::json_out::{
@@ -15,7 +15,7 @@ pub fn step_kind_name(kind: math_core::ast::StepKind) -> &'static str {
     }
 }
 
-pub fn detail_json(detail: &StepDetail) -> Value {
+pub fn detail_json(detail: &StepDetail, parent_ok: bool) -> Value {
     match detail {
         StepDetail::Calculations(lines) => json!({
             "kind": "calculations",
@@ -28,7 +28,7 @@ pub fn detail_json(detail: &StepDetail) -> Value {
                 "simplified": item.simplified.iter().map(expr_json).collect::<Vec<_>>(),
             })).collect::<Vec<_>>(),
         }),
-        StepDetail::SubProof(proof) => subproof_json(proof),
+        StepDetail::SubProof(proof) => subproof_json(proof, parent_ok),
         StepDetail::CaseSplit {
             kind,
             connector,
@@ -37,7 +37,7 @@ pub fn detail_json(detail: &StepDetail) -> Value {
             "kind": "case_split",
             "split_kind": format!("{kind:?}"),
             "connector": format!("{connector:?}"),
-            "items": items.iter().map(case_item_json).collect::<Vec<_>>(),
+            "items": items.iter().map(|item| case_item_json(item, parent_ok)).collect::<Vec<_>>(),
         }),
         StepDetail::RootChecks(items) => json!({
             "kind": "root_checks",
@@ -86,7 +86,7 @@ fn calc_line_json(line: &math_core::ast::CalcLine) -> Value {
     })
 }
 
-fn subproof_json(proof: &math_core::ast::SubProof) -> Value {
+fn subproof_json(proof: &math_core::ast::SubProof, parent_ok: bool) -> Value {
     json!({
         "kind": "subproof",
         "role": format!("{:?}", proof.role),
@@ -94,23 +94,23 @@ fn subproof_json(proof: &math_core::ast::SubProof) -> Value {
         "method": method_name(proof.method),
         "target_vars": proof.target_vars.iter().map(|var| var.as_str()).collect::<Vec<_>>(),
         "domain": domain_json(&proof.domain),
-        "steps": substeps_json(&proof.steps),
+        "steps": substeps_json(&proof.steps, None, parent_ok),
         "answer": answer_json(&proof.answer),
         "confidence": confidence_name(proof.confidence),
     })
 }
 
-fn case_item_json(item: &CaseItem) -> Value {
+fn case_item_json(item: &CaseItem, parent_ok: bool) -> Value {
     match item {
         CaseItem::Branch { guard, subproof } => json!({
             "kind": "branch",
             "guard": guard.as_ref().map(expr_json),
-            "subproof": subproof_json(subproof),
+            "subproof": subproof_json(subproof, parent_ok),
         }),
         CaseItem::Group { guard, children } => json!({
             "kind": "group",
             "guard": { "op": guard.op().as_str(), "lhs": expr_json(guard.lhs()) },
-            "children": children.iter().map(case_item_json).collect::<Vec<_>>(),
+            "children": children.iter().map(|child| case_item_json(child, parent_ok)).collect::<Vec<_>>(),
         }),
         CaseItem::ConditionalLeaf { branch_index } => json!({
             "kind": "conditional_leaf",
@@ -120,12 +120,19 @@ fn case_item_json(item: &CaseItem) -> Value {
     }
 }
 
-pub fn substeps_json(steps: &[Step]) -> Value {
+pub fn substeps_json(
+    steps: &[Step],
+    sub_reports: Option<&[StepReport]>,
+    fallback_ok: bool,
+) -> Value {
     Value::Array(
         steps
             .iter()
             .enumerate()
-            .map(|(index, step)| crate::json_out::step_json(index, step, None))
+            .map(|(index, step)| {
+                let report = sub_reports.and_then(|list| list.get(index));
+                crate::json_out::step_json_with_report(index, step, report, fallback_ok)
+            })
             .collect(),
     )
 }

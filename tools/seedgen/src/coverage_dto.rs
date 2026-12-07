@@ -49,8 +49,6 @@ pub const RULE_ZERO_HIT_ALLOWLIST: &[&str] = &[
     "pow_int",
     "pow_same_base_mul",
     "quad_degenerate_linear",
-    "quad_discriminant",
-    "quad_zero_product",
     "rational_cancel_gcd",
     "root_nth_exact",
     "sqrt_perfect_square",

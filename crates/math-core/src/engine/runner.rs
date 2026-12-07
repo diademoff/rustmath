@@ -52,7 +52,7 @@ pub(crate) fn is_textbook_method(method: MethodId) -> bool {
     matches!(
         method,
         MethodId::ArithmeticStandard | MethodId::LinearStandard
-    )
+    ) || super::m1_quad::is_quadratic(method)
 }
 
 /// Runs one method against the classified problem.
@@ -69,10 +69,7 @@ pub(crate) fn run_method(
     } else {
         Vec::new()
     };
-    let current = if matches!(
-        method,
-        MethodId::ArithmeticStandard | MethodId::LinearStandard
-    ) {
+    let current = if is_textbook_method(method) {
         flatten_assoc(&classification.problem)
     } else {
         canon(&classification.problem).map_err(RunError::Unsupported)?
@@ -145,6 +142,8 @@ fn run_phases(
         let terminal = *phase == crate::ast::PhaseId::VerifyAnswer || index + 1 == phases.len();
         let committed = if method == MethodId::LinearStandard {
             state.run_linear_phase(*phase, terminal)?
+        } else if super::m1_quad::is_quadratic(method) {
+            state.run_quad_phase(*phase, terminal)?
         } else {
             state.run_rule_phase(registry, *phase, terminal)?
                 || state.run_kernel_phase(*phase, terminal)?

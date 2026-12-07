@@ -8,6 +8,7 @@ use crate::verify::{VerificationContext, is_anchored_method, verify_step};
 
 use super::kernels::{KernelOutcome, KernelStep};
 use super::m1_linear;
+use super::m1_quad;
 use super::runner::{RunError, State, is_textbook_method};
 use super::runner_helpers::kernel_rule;
 
@@ -38,6 +39,25 @@ impl State<'_> {
     ) -> Result<bool, RunError> {
         let outcome = m1_linear::phase(phase, &self.current, self.classification.target.as_ref())
             .map_err(RunError::Unsupported)?;
+        let Some(outcome) = outcome else {
+            return Ok(false);
+        };
+        self.commit_outcome(RuleId::new(kernel_rule(phase)), outcome, terminal)
+    }
+
+    pub(crate) fn run_quad_phase(
+        &mut self,
+        phase: PhaseId,
+        terminal: bool,
+    ) -> Result<bool, RunError> {
+        let outcome = m1_quad::phase(
+            phase,
+            self.method,
+            &self.current,
+            &self.classification.problem,
+            self.classification.target.as_ref(),
+        )
+        .map_err(RunError::Unsupported)?;
         let Some(outcome) = outcome else {
             return Ok(false);
         };

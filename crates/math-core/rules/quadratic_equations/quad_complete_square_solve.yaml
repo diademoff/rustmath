@@ -1,0 +1,39 @@
+id: quad_complete_square_solve
+version: 1
+topic: quadratic_equations
+phase: solve_linear_factors
+methods: [quadratic_completing_square]
+priority: 100
+# Extracts the two real roots from a completed square with a non-negative right side.
+kernel: complete_square_solve
+require: []
+domain_add: []
+obligation:
+  kind: root_isolation
+  degree: "2"
+explain_key: quad_complete_square_solve
+explain_args: []
+tests:
+  positive:
+    - input: "{x^2+6x+5=0}"
+      target: "x"
+      expected_after: "{x^2+6x+5=0}"
+    - input: "{x^2-2x-1=0}"
+      target: "x"
+      expected_after: "{x^2-2x-1=0}"
+  negative:
+    - input: "{x^2+2x+5=0}"
+      target: "x"
+      reason: "the completed square has a negative right side"
+    - input: "{2x+3=7}"
+      target: "x"
+      reason: "a linear equation has no completed square to solve"
+  domain_boundary:
+    - input: "{x^2-2x+1=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "a zero right side collapses to a double root"
+    - input: "{x^2+1=0}"
+      target: "x"
+      expected_applicable: false
+      reason: "there is no real square root of a negative right side"

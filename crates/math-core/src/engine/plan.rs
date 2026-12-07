@@ -57,9 +57,9 @@ pub(crate) fn alternative_eligible_count(
     match &classification.kind {
         ProblemKind::QuadraticEq { var } => {
             Ok(if has_rational_roots(&classification.problem, var)? {
-                2
+                4
             } else {
-                1
+                2
             })
         }
         ProblemKind::LinearSystem { vars } => {
@@ -101,11 +101,7 @@ fn m1_candidate_methods(
         ProblemKind::Arithmetic => vec![MethodId::ArithmeticStandard],
         ProblemKind::LinearEq { .. } => vec![MethodId::LinearStandard],
         ProblemKind::QuadraticEq { var } => {
-            if has_rational_roots(&classification.problem, var)? {
-                vec![MethodId::QuadraticFactoring, MethodId::QuadraticFormula]
-            } else {
-                vec![MethodId::QuadraticFormula]
-            }
+            super::m1_quad::candidates(has_rational_roots(&classification.problem, var)?)
         }
         ProblemKind::HigherPolyEq { .. } => vec![MethodId::HigherPolyRationalRoots],
         ProblemKind::LinearSystem { vars } => {
@@ -187,6 +183,18 @@ fn m1_phases(method: MethodId) -> Option<&'static [PhaseId]> {
             PhaseId::ComputeDiscriminant,
             PhaseId::ApplyQuadraticFormula,
             PhaseId::SimplifyRadicals,
+            PhaseId::VerifyAnswer,
+        ],
+        MethodId::QuadraticVieta => &[
+            PhaseId::NormalizeStandardForm,
+            PhaseId::IdentifyCoeffs,
+            PhaseId::ApplyVieta,
+            PhaseId::VerifyAnswer,
+        ],
+        MethodId::QuadraticCompletingSquare => &[
+            PhaseId::NormalizeStandardForm,
+            PhaseId::CompleteSquare,
+            PhaseId::SolveLinearFactors,
             PhaseId::VerifyAnswer,
         ],
         _ => return None,
@@ -273,23 +281,22 @@ pub(crate) fn rational_roots(a: &Rat, b: &Rat, root: &Rat) -> Result<Vec<(Rat, u
 
 /// Builds `a * (x - r1) * (x - r2)` with multiplicities.
 pub(crate) fn factored_product(var: &SymbolId, a: &Rat, roots: &[(Rat, u8)]) -> Expr {
-    let mut factors = Vec::new();
-    if !a.is_one() {
-        factors.push(rat_expr(a));
-    }
+    let mut factors = if a.is_one() {
+        Vec::new()
+    } else {
+        vec![rat_expr(a)]
+    };
     for (root, multiplicity) in roots {
+        let factor = if root.is_zero() {
+            Expr::Symbol(var.clone())
+        } else {
+            Expr::add(vec![Expr::Symbol(var.clone()), rat_expr(&root.neg_val())])
+        };
         for _ in 0..*multiplicity {
-            factors.push(Expr::add(vec![
-                Expr::Symbol(var.clone()),
-                rat_expr(&root.neg_val()),
-            ]));
+            factors.push(factor.clone());
         }
     }
-    if factors.len() == 1 {
-        factors.remove(0)
-    } else {
-        Expr::mul(factors)
-    }
+    product(factors)
 }
 
 /// Computes exact surd roots from a non-negative discriminant.

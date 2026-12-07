@@ -89,6 +89,8 @@ pub(crate) fn is_anchored_method(method: MethodId) -> bool {
             | MethodId::LinearStandard
             | MethodId::QuadraticFormula
             | MethodId::QuadraticFactoring
+            | MethodId::QuadraticVieta
+            | MethodId::QuadraticCompletingSquare
     )
 }
 

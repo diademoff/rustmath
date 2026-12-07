@@ -52,7 +52,12 @@ pub(crate) fn apply_named(
         | "system_cramer"
         | "system_matrix_inverse" => systems::named(name, current, problem, vars),
         "system_parametric_solve" => systems_param::solve(current, problem, vars),
-        "compute_discriminant" | "zero_product_split" => Ok(None),
+        "compute_discriminant"
+        | "zero_product_split"
+        | "apply_vieta"
+        | "complete_square_step"
+        | "complete_square_solve"
+        | "complete_square_no_real" => Ok(None),
         "trig_evaluate" => deriv::trig_evaluate(current, problem),
         "deriv_solve" | "deriv_higher_order" => deriv::differentiate(rule_id, current),
         "limit_direct" | "limit_algebraic" | "limit_lhopital" | "limit_taylor" => {

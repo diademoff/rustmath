@@ -110,11 +110,16 @@ fn quadratic_factorable_roots() {
 }
 
 #[test]
-fn quadratic_factorable_has_two_methods() {
+fn quadratic_factorable_has_four_methods() {
     let solution = run("{x^2-5x+6=0}").unwrap();
     assert_eq!(solution.method, MethodId::QuadraticFactoring);
-    assert_eq!(solution.alternatives.len(), 1);
+    assert_eq!(solution.alternatives.len(), 3);
     assert_eq!(solution.alternatives[0].method, MethodId::QuadraticFormula);
+    assert_eq!(solution.alternatives[1].method, MethodId::QuadraticVieta);
+    assert_eq!(
+        solution.alternatives[2].method,
+        MethodId::QuadraticCompletingSquare
+    );
 }
 
 #[test]
@@ -156,7 +161,11 @@ fn quadratic_irrational_verifies() {
     let solution = run("{x^2-2x-1=0}").unwrap();
     assert!(passes(&solution));
     assert_eq!(solution.method, MethodId::QuadraticFormula);
-    assert!(solution.alternatives.is_empty());
+    assert_eq!(solution.alternatives.len(), 1);
+    assert_eq!(
+        solution.alternatives[0].method,
+        MethodId::QuadraticCompletingSquare
+    );
 }
 
 #[test]

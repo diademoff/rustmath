@@ -118,6 +118,10 @@ pub enum MethodId {
     QuadraticFormula,
     /// Quadratic factoring plan.
     QuadraticFactoring,
+    /// Vieta's-formulas plan for quadratics.
+    QuadraticVieta,
+    /// Completing-the-square plan for quadratics.
+    QuadraticCompletingSquare,
     // M2
     /// Standard polynomial simplification.
     PolyStandard,

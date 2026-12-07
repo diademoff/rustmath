@@ -8,8 +8,16 @@ use crate::registry::{FamilySpec, GenCtx, Tag};
 use crate::truth::{AnswerKind, BuiltCase, ExpectedOutcome, PlantedTruth};
 use crate::types::{Tier, Topic};
 
-const M_QUAD_BOTH: &[MethodId] = &[MethodId::QuadraticFactoring, MethodId::QuadraticFormula];
-const M_QUAD_FORMULA: &[MethodId] = &[MethodId::QuadraticFormula];
+const M_QUAD_BOTH: &[MethodId] = &[
+    MethodId::QuadraticFactoring,
+    MethodId::QuadraticFormula,
+    MethodId::QuadraticVieta,
+    MethodId::QuadraticCompletingSquare,
+];
+const M_QUAD_FORMULA: &[MethodId] = &[
+    MethodId::QuadraticFormula,
+    MethodId::QuadraticCompletingSquare,
+];
 
 /// All `T2` M1 quadratic-equation families.
 pub const FAMILIES: &[FamilySpec] = &[

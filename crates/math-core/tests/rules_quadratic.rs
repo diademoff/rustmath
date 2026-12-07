@@ -56,22 +56,33 @@ mod helpers {
         let solution = solve_ok(input);
         assert_eq!(solution.method, MethodId::QuadraticFactoring, "{input}");
         assert_eq!(solution.confidence, Confidence::Proved, "{input}");
-        assert_eq!(solution.alternatives.len(), 1, "{input}");
+        assert_eq!(solution.alternatives.len(), 3, "{input}");
         assert_eq!(solution.alternatives[0].method, MethodId::QuadraticFormula, "{input}");
-        assert_eq!(solution.alternatives[0].answer, solution.answer, "{input}");
+        assert_eq!(solution.alternatives[1].method, MethodId::QuadraticVieta, "{input}");
+        assert_eq!(
+            solution.alternatives[2].method,
+            MethodId::QuadraticCompletingSquare,
+            "{input}"
+        );
+        assert!(solution.alternatives.iter().all(|alt| alt.answer == solution.answer), "{input}");
     }
     pub fn assert_formula(input: &str, expected: &[(Expr, u8)]) {
         let solution = solve_ok(input);
         assert_eq!(solution.method, MethodId::QuadraticFormula, "{input}");
         assert_eq!(solution.confidence, Confidence::Proved, "{input}");
-        assert!(solution.alternatives.is_empty(), "{input}");
+        assert_eq!(solution.alternatives.len(), 1, "{input}");
+        assert_eq!(
+            solution.alternatives[0].method,
+            MethodId::QuadraticCompletingSquare,
+            "{input}"
+        );
         assert_eq!(roots(&solution), expected.to_vec(), "{input}");
     }
     pub fn assert_double_root(input: &str, root: Expr) {
         let solution = solve_ok(input);
         assert_eq!(roots(&solution), vec![(root.clone(), 2)], "{input}");
         assert_eq!(solution.confidence, Confidence::Proved, "{input}");
-        assert_eq!(solution.alternatives.len(), 1, "{input}");
+        assert_eq!(solution.alternatives.len(), 3, "{input}");
         assert_eq!(roots_of(&solution.alternatives[0].answer), vec![(root, 2)], "{input}");
     }
     pub fn assert_no_solution(input: &str) {
@@ -113,7 +124,6 @@ mod helpers {
     }
 }
 use helpers::*;
-
 #[rustfmt::skip]
 macro_rules! contract_suite {
     ($(($name:ident, $id:literal)),+ $(,)?) => { $(#[test] fn $name() { assert_rule_contract($id); })+ };
@@ -146,7 +156,6 @@ macro_rules! no_solution_suite {
 macro_rules! phase_suite {
     ($(($name:ident, $id:literal, $phase:expr)),+ $(,)?) => { $(#[test] fn $name() { assert_phase($id, $phase); })+ };
 }
-
 #[rustfmt::skip]
 mod cases {
     use super::*;
@@ -155,6 +164,8 @@ mod cases {
         (quad_discriminant_contract, "quad_discriminant"), (quad_formula_two_real_contract, "quad_formula_two_real"),
         (quad_formula_double_root_contract, "quad_formula_double_root"), (quad_no_real_roots_contract, "quad_no_real_roots"),
         (quad_factor_rational_contract, "quad_factor_rational"), (quad_zero_product_contract, "quad_zero_product"),
+        (quad_vieta_monic_contract, "quad_vieta_monic"), (quad_complete_square_step_contract, "quad_complete_square_step"),
+        (quad_complete_square_solve_contract, "quad_complete_square_solve"), (quad_complete_square_no_real_contract, "quad_complete_square_no_real"),
     );
     #[test] fn quad_standard_form_matrix() { check_matrix(&registry(), "quad_standard_form"); }
     #[test] fn quad_degenerate_linear_matrix() { check_matrix(&registry(), "quad_degenerate_linear"); }
@@ -217,21 +228,21 @@ mod cases {
         (zero_product_phase_is_zero_product_split, "quad_zero_product", PhaseId::ZeroProductSplit),
     );
 }
-
 #[rustfmt::skip]
-#[test] fn quadratic_registry_has_exactly_eight_rules() { assert_eq!(registry().rules().iter().filter(|r| r.spec().topic == TopicId::QuadraticEquations).count(), 8); }
+#[test] fn quadratic_registry_has_exactly_twelve_rules() { assert_eq!(registry().rules().iter().filter(|r| r.spec().topic == TopicId::QuadraticEquations).count(), 12); }
 #[rustfmt::skip]
 #[test] fn quadratic_rule_ids_match_the_manifest() {
     let registry = registry();
     let ids: Vec<_> = registry.rules().iter().filter(|r| r.spec().topic == TopicId::QuadraticEquations).map(|r| r.id()).collect();
-    assert_eq!(ids, ["quad_degenerate_linear", "quad_standard_form", "quad_discriminant", "quad_formula_two_real", "quad_formula_double_root", "quad_no_real_roots", "quad_factor_rational", "quad_zero_product"]);
+    assert_eq!(ids, ["quad_degenerate_linear", "quad_standard_form", "quad_discriminant", "quad_formula_two_real", "quad_formula_double_root", "quad_no_real_roots", "quad_factor_rational", "quad_zero_product", "quad_complete_square_solve", "quad_complete_square_no_real", "quad_vieta_monic", "quad_complete_square_step"]);
 }
 #[rustfmt::skip]
-#[test] fn quadratic_rules_cover_both_methods() {
+#[test] fn quadratic_rules_cover_all_methods() {
     let registry = registry();
     let rules: Vec<_> = registry.rules().iter().filter(|r| r.spec().topic == TopicId::QuadraticEquations).collect();
-    assert!(rules.iter().any(|r| r.spec().methods.contains(&MethodId::QuadraticFormula)));
-    assert!(rules.iter().any(|r| r.spec().methods.contains(&MethodId::QuadraticFactoring)));
+    for method in [MethodId::QuadraticFormula, MethodId::QuadraticFactoring, MethodId::QuadraticVieta, MethodId::QuadraticCompletingSquare] {
+        assert!(rules.iter().any(|r| r.spec().methods.contains(&method)), "{method:?}");
+    }
 }
 #[rustfmt::skip]
 #[test] fn standard_form_rule_serves_both_methods() { assert_eq!(rule(&registry(), "quad_standard_form").spec().methods.clone(), vec![MethodId::QuadraticFormula, MethodId::QuadraticFactoring]); }
@@ -239,23 +250,23 @@ mod cases {
 #[test] fn degenerate_linear_rule_is_declarative() { assert_declarative_contract("quad_degenerate_linear"); assert_phase("quad_degenerate_linear", PhaseId::NormalizeStandardForm); }
 #[rustfmt::skip]
 #[test] fn algorithmic_quadratic_rules_delegate_to_kernels() {
-    for id in ["quad_discriminant", "quad_formula_two_real", "quad_formula_double_root", "quad_no_real_roots", "quad_factor_rational", "quad_zero_product"] { assert_kernel_contract(id); }
+    for id in ["quad_discriminant", "quad_formula_two_real", "quad_formula_double_root", "quad_no_real_roots", "quad_factor_rational", "quad_zero_product", "quad_vieta_monic", "quad_complete_square_step", "quad_complete_square_solve", "quad_complete_square_no_real"] { assert_kernel_contract(id); }
 }
 #[rustfmt::skip]
 #[test] fn kernel_rule_positive_examples_solve_and_verify() {
-    for id in ["quad_discriminant", "quad_formula_two_real", "quad_formula_double_root", "quad_no_real_roots", "quad_factor_rational", "quad_zero_product"] { check_kernel_positives(&registry(), id); }
+    for id in ["quad_discriminant", "quad_formula_two_real", "quad_formula_double_root", "quad_no_real_roots", "quad_factor_rational", "quad_zero_product", "quad_vieta_monic", "quad_complete_square_step", "quad_complete_square_solve", "quad_complete_square_no_real"] { check_kernel_positives(&registry(), id); }
 }
 #[rustfmt::skip]
 #[test] fn quadratic_explain_keys_are_unique() {
     let registry = registry();
     let mut keys: Vec<_> = registry.rules().iter().filter(|r| r.spec().topic == TopicId::QuadraticEquations).map(|r| r.spec().explain_key.clone()).collect();
     keys.sort(); keys.dedup();
-    assert_eq!(keys.len(), 8);
+    assert_eq!(keys.len(), 12);
 }
 #[rustfmt::skip]
 #[test] fn quadratic_explain_arities_are_stable() {
     let registry = registry();
-    for id in ["quad_standard_form", "quad_degenerate_linear", "quad_discriminant", "quad_formula_two_real", "quad_formula_double_root", "quad_no_real_roots", "quad_factor_rational", "quad_zero_product"] {
+    for id in ["quad_standard_form", "quad_degenerate_linear", "quad_discriminant", "quad_formula_two_real", "quad_formula_double_root", "quad_no_real_roots", "quad_factor_rational", "quad_zero_product", "quad_vieta_monic", "quad_complete_square_step", "quad_complete_square_solve", "quad_complete_square_no_real"] {
         assert!(rule(&registry, id).spec().explain_args.is_empty(), "{id}");
     }
 }
@@ -264,7 +275,7 @@ mod cases {
     let registry = registry();
     let mut phases: Vec<_> = registry.rules().iter().filter(|r| r.spec().topic == TopicId::QuadraticEquations).map(|r| r.spec().phase).collect();
     phases.sort(); phases.dedup();
-    assert_eq!(phases, vec![PhaseId::NormalizeStandardForm, PhaseId::ComputeDiscriminant, PhaseId::ApplyQuadraticFormula, PhaseId::FactorQuadratic, PhaseId::ZeroProductSplit]);
+    assert_eq!(phases, vec![PhaseId::NormalizeStandardForm, PhaseId::ComputeDiscriminant, PhaseId::ApplyQuadraticFormula, PhaseId::FactorQuadratic, PhaseId::ZeroProductSplit, PhaseId::SolveLinearFactors, PhaseId::VerifyAnswer, PhaseId::ApplyVieta, PhaseId::CompleteSquare]);
 }
 #[rustfmt::skip]
 #[test] fn quadratic_final_obligations_are_proofs() {
@@ -273,23 +284,26 @@ mod cases {
     }
 }
 #[rustfmt::skip]
-#[test] fn factorable_examples_have_exactly_two_verified_methods() {
+#[test] fn factorable_examples_have_exactly_four_verified_methods() {
     for input in ["{x^2-5x+6=0}", "{2x^2+3x-2=0}", "{x^2-4=0}", "{x^2-2x+1=0}", "{6x^2-x-2=0}"] { assert_factorable(input); }
 }
 #[rustfmt::skip]
-#[test] fn double_root_examples_have_two_verified_methods() {
+#[test] fn double_root_examples_have_four_verified_methods() {
     for input in ["{x^2-6x+9=0}", "{4x^2+4x+1=0}"] {
         let solution = solve_ok(input);
-        assert_eq!(solution.alternatives.len(), 1, "{input}");
+        assert_eq!(solution.alternatives.len(), 3, "{input}");
         assert_eq!(solution.alternatives[0].method, MethodId::QuadraticFormula, "{input}");
+        assert_eq!(solution.alternatives[1].method, MethodId::QuadraticVieta, "{input}");
+        assert_eq!(solution.alternatives[2].method, MethodId::QuadraticCompletingSquare, "{input}");
     }
 }
 #[rustfmt::skip]
-#[test] fn irrational_examples_use_only_the_formula() {
+#[test] fn irrational_examples_use_formula_and_completing_square() {
     for input in ["{x^2-2x-1=0}", "{x^2-x-1=0}", "{2x^2-4x-1=0}"] {
         let solution = solve_ok(input);
         assert_eq!(solution.method, MethodId::QuadraticFormula, "{input}");
-        assert!(solution.alternatives.is_empty(), "{input}");
+        assert_eq!(solution.alternatives.len(), 1, "{input}");
+        assert_eq!(solution.alternatives[0].method, MethodId::QuadraticCompletingSquare, "{input}");
     }
 }
 #[rustfmt::skip]
@@ -318,8 +332,8 @@ mod cases {
 #[test] fn quadratic_alternatives_are_independently_verified() {
     for input in ["{x^2-5x+6=0}", "{2x^2+3x-2=0}", "{x^2-6x+9=0}"] {
         let solution = solve_ok(input);
-        assert_eq!(solution.alternatives.len(), 1, "{input}");
-        assert_eq!(solution.alternatives[0].answer, solution.answer, "{input}");
+        assert_eq!(solution.alternatives.len(), 3, "{input}");
+        assert!(solution.alternatives.iter().all(|alt| alt.answer == solution.answer), "{input}");
     }
 }
 #[rustfmt::skip]

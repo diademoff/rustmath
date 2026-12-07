@@ -33,6 +33,8 @@ define_method_names!(
     LinearStandard => "linear_standard",
     QuadraticFormula => "quadratic_formula",
     QuadraticFactoring => "quadratic_factoring",
+    QuadraticVieta => "quadratic_vieta",
+    QuadraticCompletingSquare => "quadratic_completing_square",
     PolyStandard => "poly_standard",
     PolyFactoring => "poly_factoring",
     RationalStandard => "rational_standard",
@@ -97,7 +99,7 @@ mod tests {
 
     #[test]
     fn method_names_round_trip_and_are_unique() {
-        assert_eq!(MethodId::ALL.len(), 58);
+        assert_eq!(MethodId::ALL.len(), 60);
         let mut seen_ids = BTreeSet::new();
         let mut seen_names = BTreeSet::new();
         for &method in MethodId::ALL {
