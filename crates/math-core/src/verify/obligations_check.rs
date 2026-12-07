@@ -13,6 +13,11 @@ use super::solution::{coefficient, difference_expr, vieta_totals};
 use super::tcb_gates::{eq_scale_factor_allowed, root_isolation_shape_ok};
 use super::{domain_check, eval, rational_eval::univariate, root_check, sym_surd};
 
+/// Exact algebraic identity of two residuals after canonical reduction.
+fn identity_holds(left: &Expr, right: &Expr) -> bool {
+    chain_equiv(left, right)
+}
+
 pub(super) fn check_expr_identity(step: &Step) -> Option<VerifyFailure> {
     let relational =
         matches!(step.before, Expr::Rel(_, _, _)) || matches!(step.after, Expr::Rel(_, _, _));
@@ -28,7 +33,7 @@ pub(super) fn check_eq_add_sub(step: &Step) -> Option<VerifyFailure> {
         (Expr::Rel(RelOp::Eq, l1, r1), Expr::Rel(RelOp::Eq, l2, r2)) => {
             let left = difference_expr(l1, r1);
             let right = difference_expr(l2, r2);
-            if eval::eval_diff_is_zero(&left, &right) {
+            if identity_holds(&left, &right) {
                 None
             } else {
                 Some(VerifyFailure::NonZeroResidual)

@@ -1,7 +1,8 @@
 //! Transcendental, logarithmic and absolute kernel adapters for equation solving.
 
 use crate::ast::{
-    Answer, BaseSet, Completeness, Expr, InjectiveKind, Obligation, Root, SymbolId, Unsupported,
+    Answer, BaseSet, Completeness, Constraint, Expr, InjectiveKind, Obligation, RelOp, Root,
+    SymbolId, Unsupported,
 };
 use crate::canon::canon;
 use crate::canon::canon_expand;
@@ -10,7 +11,7 @@ use crate::poly::unipoly::UniPoly;
 
 use super::kernels::{KernelOutcome, no_solution, outcome};
 use super::log_eq::{self, LogStep};
-use super::poly_extract::{self, num_error};
+use super::poly_extract::{self, num_error, rat_expr};
 use super::transcendental_eq::{
     self, ExpStep, TransSolution, const_rational, is_valid_base, log_target,
 };
@@ -20,14 +21,45 @@ pub(super) fn exp_injective(
     problem: &Expr,
     var: &SymbolId,
 ) -> Result<Option<KernelOutcome>, Unsupported> {
-    Ok(match transcendental_eq::exp_apply(problem, var)? {
-        None => None,
-        Some(ExpStep::NoSolution) => Some(no_solution(current)),
-        Some(ExpStep::SameBase(after)) => {
-            Some(injective_outcome(after, InjectiveKind::ExpSameBase))
-        }
-        Some(ExpStep::TakeLog(after)) => Some(injective_outcome(after, InjectiveKind::ExpTakeLog)),
-    })
+    let step = match transcendental_eq::exp_apply(current, var)? {
+        None => transcendental_eq::exp_apply(problem, var)?,
+        found => found,
+    };
+    if step.is_some() {
+        return Ok(step.and_then(|step| injective_step(current, step)));
+    }
+    match scaled_injective(current, var)? {
+        Some(outcome) => Ok(Some(outcome)),
+        None => Ok(None),
+    }
+}
+
+fn injective_step(current: &Expr, step: ExpStep) -> Option<KernelOutcome> {
+    match step {
+        ExpStep::NoSolution => Some(no_solution(current)),
+        ExpStep::SameBase(after) => Some(injective_outcome(after, InjectiveKind::ExpSameBase)),
+        ExpStep::TakeLog(after) => Some(injective_outcome(after, InjectiveKind::ExpTakeLog)),
+    }
+}
+
+fn scaled_injective(current: &Expr, var: &SymbolId) -> Result<Option<KernelOutcome>, Unsupported> {
+    let Some((coefficient, base, exponent, value)) = transcendental_eq::scaled_isolated(current)
+    else {
+        return Ok(None);
+    };
+    let target = if coefficient.is_one() {
+        value
+    } else {
+        canon(&Expr::mul(vec![
+            value,
+            Expr::pow(rat_expr(&coefficient), Expr::int(-1)),
+        ]))?
+    };
+    let normalized = Expr::rel(RelOp::Eq, Expr::pow(base, exponent), target);
+    let Some(step) = transcendental_eq::exp_apply(&normalized, var)? else {
+        return Ok(None);
+    };
+    Ok(injective_step(current, step))
 }
 
 pub(super) fn log_injective(
@@ -47,25 +79,40 @@ fn injective_outcome(after: Expr, kind: InjectiveKind) -> KernelOutcome {
 pub(super) fn final_from(
     current: &Expr,
     problem: &Expr,
-    target: Option<&SymbolId>,
+    var: &SymbolId,
+    guards: &[Constraint],
     solver: fn(&Expr, &SymbolId) -> Result<TransSolution, Unsupported>,
 ) -> Result<Option<KernelOutcome>, Unsupported> {
-    let Some(var) = target else {
-        return Ok(None);
-    };
-    Ok(Some(match solver(problem, var)? {
+    let solution = solver(problem, var)?;
+    Ok(Some(match solution {
         TransSolution::NoSolution => trans_no_solution(current),
-        TransSolution::Roots { kept, .. } if kept.is_empty() => trans_no_solution(current),
-        TransSolution::Roots { kept, discarded } => outcome(
-            current.clone(),
-            Obligation::DomainFilter {
-                discarded: discarded.clone(),
-            },
-            Some(Answer::RootSet {
-                roots: kept,
-                completeness: Completeness::Complete,
-            }),
-            discarded,
+        TransSolution::Roots { kept, discarded } if kept.is_empty() => {
+            super::eq_kernels::with_root_checks(
+                trans_no_solution(current),
+                problem,
+                var,
+                guards,
+                &[],
+                &discarded,
+            )
+        }
+        TransSolution::Roots { kept, discarded } => super::eq_kernels::with_root_checks(
+            outcome(
+                current.clone(),
+                Obligation::DomainFilter {
+                    discarded: discarded.clone(),
+                },
+                Some(Answer::RootSet {
+                    roots: kept.clone(),
+                    completeness: Completeness::Complete,
+                }),
+                discarded.clone(),
+            ),
+            problem,
+            var,
+            guards,
+            &kept,
+            &discarded,
         ),
     }))
 }
@@ -243,4 +290,34 @@ fn collect_quad_bases(expr: &Expr, out: &mut Vec<Expr>) {
         }
         _ => {}
     }
+}
+
+pub(super) fn flatten_terms(expr: &Expr) -> Vec<Expr> {
+    match expr {
+        Expr::Add(items) => items.iter().flat_map(flatten_terms).collect(),
+        other => vec![other.clone()],
+    }
+}
+
+pub(super) fn has_var_power(expr: &Expr, var: &SymbolId) -> bool {
+    match expr {
+        Expr::Pow(_, exponent) => {
+            exponent.free_symbols().contains(var)
+                || exponent.any_child(|child| has_var_power(child, var))
+        }
+        other => other.any_child(|child| has_var_power(child, var)),
+    }
+}
+
+pub(super) fn isolate_scaled(
+    current: &Expr,
+    problem: &Expr,
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    let Some((_coefficient, after)) = transcendental_eq::isolate_scaled(problem) else {
+        return Ok(None);
+    };
+    if after == *current {
+        return Ok(None);
+    }
+    Ok(Some(outcome(after, Obligation::EqAddSub, None, Vec::new())))
 }

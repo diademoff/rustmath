@@ -65,6 +65,8 @@ mod trig_equiv_angles;
 pub use diagnostics::dump_failure;
 #[cfg(kani)]
 pub(crate) use domain_check::constraint_kind_implies;
+pub(crate) use domain_check::violated_constraint;
+pub(crate) use exact_eval::eval_at_point;
 pub use obligations::{VerificationContext, verify_step};
 pub(crate) use solution::is_anchored_method;
 pub use solution::verify;

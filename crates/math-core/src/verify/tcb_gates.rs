@@ -212,6 +212,15 @@ pub(crate) fn conclusion_obligation_allowed(
     if matches!(obligation, Obligation::ExprIdentity | Obligation::EqAddSub) {
         return conclusion_kind_allowed(false, before_eq_after, has_detail);
     }
+    if matches!(
+        obligation,
+        Obligation::InequalityPreserved {
+            scale: None,
+            flipped: false
+        }
+    ) {
+        return conclusion_kind_allowed(false, before_eq_after, has_detail);
+    }
     false
 }
 

@@ -53,6 +53,37 @@ pub(crate) fn is_textbook_method(method: MethodId) -> bool {
         method,
         MethodId::ArithmeticStandard | MethodId::LinearStandard
     ) || super::m1_quad::is_quadratic(method)
+        || is_m2_textbook(method)
+}
+
+/// M2 equation, expression and inequality methods follow additive textbook
+/// rewrites and must not contain visual no-ops or teleports.
+pub(crate) fn is_m2_textbook(method: MethodId) -> bool {
+    matches!(
+        method,
+        MethodId::PolyStandard
+            | MethodId::PolyFactoring
+            | MethodId::RationalStandard
+            | MethodId::PowersLogsStandard
+            | MethodId::HigherPolyRationalRoots
+            | MethodId::RationalEqStandard
+            | MethodId::RadicalEqIsolateSquare
+            | MethodId::ExponentialEqStandard
+            | MethodId::LogarithmicEqStandard
+            | MethodId::AbsoluteEqSplit
+    )
+}
+
+/// M2 expressions start from the canonical form; equations keep flat sums.
+fn flatten_start(method: MethodId) -> bool {
+    is_textbook_method(method)
+        && !matches!(
+            method,
+            MethodId::PolyStandard
+                | MethodId::PolyFactoring
+                | MethodId::RationalStandard
+                | MethodId::PowersLogsStandard
+        )
 }
 
 /// Runs one method against the classified problem.
@@ -69,7 +100,7 @@ pub(crate) fn run_method(
     } else {
         Vec::new()
     };
-    let current = if is_textbook_method(method) {
+    let current = if flatten_start(method) {
         flatten_assoc(&classification.problem)
     } else {
         canon(&classification.problem).map_err(RunError::Unsupported)?

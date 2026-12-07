@@ -196,21 +196,95 @@ fn exact_log(argument: &QuadSurd, base: &QuadSurd) -> Option<QuadSurd> {
     if !base.is_positive() || base.is_one() || !argument.is_positive() {
         return None;
     }
+    if let Some(power) = integer_log(&argument, &base) {
+        return Some(QuadSurd::from_rat(&Rat::from_i64(power)));
+    }
+    rational_log(&argument, &base).map(|power| QuadSurd::from_rat(&power))
+}
+
+fn integer_log(argument: &Rat, base: &Rat) -> Option<i64> {
     let mut power = Rat::one();
     for exponent in 0..=64i64 {
-        if power == argument {
-            return Some(QuadSurd::from_rat(&Rat::from_i64(exponent)));
+        if &power == argument {
+            return Some(exponent);
         }
-        power = power.checked_mul(&base).ok()?;
+        power = power.checked_mul(base).ok()?;
     }
     let mut power = Rat::one();
     for exponent in 1..=64i64 {
-        power = power.checked_div(&base).ok()?;
-        if power == argument {
-            return Some(QuadSurd::from_rat(&Rat::from_i64(-exponent)));
+        power = power.checked_div(base).ok()?;
+        if &power == argument {
+            return Some(-exponent);
         }
     }
     None
+}
+
+/// Exact rational logarithm from prime exponents of `argument` and `base`.
+fn rational_log(argument: &Rat, base: &Rat) -> Option<Rat> {
+    let argument = prime_exponents(argument)?;
+    let base = prime_exponents(base)?;
+    if base.is_empty() {
+        return None;
+    }
+    let mut primes: Vec<i64> = argument.keys().chain(base.keys()).copied().collect();
+    primes.sort_unstable();
+    primes.dedup();
+    let mut exponent: Option<Rat> = None;
+    for prime in primes {
+        let top = *argument.get(&prime).unwrap_or(&0);
+        let bottom = *base.get(&prime).unwrap_or(&0);
+        if bottom == 0 {
+            if top != 0 {
+                return None;
+            }
+            continue;
+        }
+        let value = Rat::from_i64(top)
+            .checked_div(&Rat::from_i64(bottom))
+            .ok()?;
+        match &exponent {
+            None => exponent = Some(value),
+            Some(found) if *found == value => {}
+            Some(_) => return None,
+        }
+    }
+    exponent
+}
+
+fn prime_exponents(value: &Rat) -> Option<BTreeMap<i64, i64>> {
+    let mut exponents: BTreeMap<i64, i64> = factor_integer(value.numer().to_i64()?)?
+        .into_iter()
+        .map(|(prime, power)| (prime, i64::from(power)))
+        .collect();
+    for (prime, power) in factor_integer(value.denom().to_i64()?)? {
+        let entry = exponents.entry(prime).or_insert(0);
+        *entry = entry.checked_sub(i64::from(power))?;
+    }
+    exponents.retain(|_, power| *power != 0);
+    Some(exponents)
+}
+
+const MAX_FACTOR_VALUE: i64 = 1_000_000_000;
+
+fn factor_integer(value: i64) -> Option<BTreeMap<i64, u32>> {
+    if value <= 0 || value > MAX_FACTOR_VALUE {
+        return None;
+    }
+    let mut remaining = value;
+    let mut factors = BTreeMap::new();
+    let mut prime = 2i64;
+    while prime.saturating_mul(prime) <= remaining {
+        while remaining % prime == 0 {
+            *factors.entry(prime).or_insert(0) += 1;
+            remaining /= prime;
+        }
+        prime = if prime == 2 { 3 } else { prime + 2 };
+    }
+    if remaining > 1 {
+        *factors.entry(remaining).or_insert(0) += 1;
+    }
+    Some(factors)
 }
 fn rational_value(value: &QuadSurd) -> Option<Rat> {
     value.b().is_zero().then(|| value.a().clone())

@@ -1,9 +1,11 @@
 //! Terminal equation kernels that build root-set, identity and no-solution steps.
 
 use crate::ast::{
-    Answer, BaseSet, Completeness, Expr, InjectiveKind, MethodId, Obligation, Root, SymbolId,
-    Unsupported,
+    Answer, BaseSet, Completeness, Constraint, Domain, Expr, InjectiveKind, MethodId, Obligation,
+    Root, RootCheckItem, RootVerdict, StepDetail, SymbolId, Unsupported,
 };
+use crate::canon::canon;
+use crate::canon::surd::QuadSurd;
 
 use super::abs_eq;
 use super::alg_eq;
@@ -86,17 +88,35 @@ pub(crate) fn filter_domain_roots(
     problem: &Expr,
     target: Option<&SymbolId>,
 ) -> Result<Option<KernelOutcome>, Unsupported> {
+    let Some(var) = target else {
+        return Ok(None);
+    };
+    let guards = final_guards(method, problem, var);
     match method {
-        MethodId::RationalEqStandard => rational_final(current, problem, target),
-        MethodId::RadicalEqIsolateSquare => radical_final(current, problem, target),
-        MethodId::ExponentialEqStandard => {
-            final_from(current, problem, target, transcendental_eq::exp_solution)
-        }
+        MethodId::RationalEqStandard => rational_final(current, problem, var),
+        MethodId::RadicalEqIsolateSquare => radical_final(current, problem, var),
+        MethodId::ExponentialEqStandard => final_from(
+            current,
+            problem,
+            var,
+            &guards,
+            transcendental_eq::exp_solution,
+        ),
         MethodId::LogarithmicEqStandard => {
-            final_from(current, problem, target, log_eq::log_solution)
+            final_from(current, problem, var, &guards, log_eq::log_solution)
         }
-        MethodId::AbsoluteEqSplit => final_from(current, problem, target, abs_eq::abs_solution),
+        MethodId::AbsoluteEqSplit => {
+            final_from(current, problem, var, &guards, abs_eq::abs_solution)
+        }
         _ => Ok(None),
+    }
+}
+
+fn final_guards(method: MethodId, problem: &Expr, var: &SymbolId) -> Vec<Constraint> {
+    match method {
+        MethodId::RadicalEqIsolateSquare => radical_eq::radical_guards(problem, var),
+        MethodId::LogarithmicEqStandard => log_eq::log_guards(problem, var),
+        _ => Vec::new(),
     }
 }
 
@@ -124,13 +144,19 @@ pub(crate) fn equation_solve_named(
     problem: &Expr,
     target: Option<&SymbolId>,
 ) -> Result<Option<KernelOutcome>, Unsupported> {
+    let Some(var) = target else {
+        return Ok(None);
+    };
     match name {
         "higher_poly_solve" => higher_poly_final(problem, current, target),
-        "rational_eq_solve" => rational_final(current, problem, target),
-        "radical_eq_solve" => radical_final(current, problem, target),
-        "exp_eq_solve" => final_from(current, problem, target, transcendental_eq::exp_solution),
-        "log_eq_solve" => final_from(current, problem, target, log_eq::log_solution),
-        "abs_eq_solve" => final_from(current, problem, target, abs_eq::abs_solution),
+        "rational_eq_solve" => rational_final(current, problem, var),
+        "radical_eq_solve" => radical_final(current, problem, var),
+        "exp_eq_solve" => final_from(current, problem, var, &[], transcendental_eq::exp_solution),
+        "log_eq_solve" => {
+            let guards = log_eq::log_guards(problem, var);
+            final_from(current, problem, var, &guards, log_eq::log_solution)
+        }
+        "abs_eq_solve" => final_from(current, problem, var, &[], abs_eq::abs_solution),
         _ => Ok(None),
     }
 }
@@ -150,6 +176,80 @@ fn root_set_outcome(current: &Expr, roots: Vec<Root>, discarded: Vec<Expr>) -> K
     )
 }
 
+/// Builds independently verified root checks against the original equation.
+fn root_checks(
+    problem: &Expr,
+    var: &SymbolId,
+    guards: &[Constraint],
+    roots: &[Root],
+    discarded: &[Expr],
+) -> Vec<RootCheckItem> {
+    let mut domain = Domain::real();
+    for guard in guards {
+        domain.insert(guard.clone());
+    }
+    roots
+        .iter()
+        .map(|root| &root.expr)
+        .chain(discarded)
+        .filter_map(|candidate| root_check(problem, var, &domain, candidate))
+        .collect()
+}
+
+fn root_check(
+    problem: &Expr,
+    var: &SymbolId,
+    domain: &Domain,
+    candidate: &Expr,
+) -> Option<RootCheckItem> {
+    let point = QuadSurd::try_from_expr(&canon(candidate).ok()?)
+        .ok()
+        .flatten()?;
+    if !point.b().is_zero() {
+        return None;
+    }
+    let violated = crate::verify::violated_constraint(domain, problem, var, &point);
+    let zero = alg_eq::residual_is_zero(problem, var, candidate)
+        .ok()
+        .unwrap_or(false);
+    let verdict = match (&violated, zero) {
+        (Some(_), _) => RootVerdict::DomainViolation,
+        (None, true) => RootVerdict::Valid,
+        (None, false) => RootVerdict::ExtraneousMismatch,
+    };
+    let (lhs, rhs) = alg_eq::equation_parts(problem)?;
+    let (lhs_eval, rhs_eval) = if verdict == RootVerdict::DomainViolation {
+        (None, None)
+    } else {
+        (
+            crate::verify::eval_at_point(lhs, var, &point).map(|value| value.to_expr()),
+            crate::verify::eval_at_point(rhs, var, &point).map(|value| value.to_expr()),
+        )
+    };
+    Some(RootCheckItem {
+        candidate: candidate.clone(),
+        lhs_eval,
+        rhs_eval,
+        violated_guard: violated,
+        verdict,
+    })
+}
+
+pub(super) fn with_root_checks(
+    mut result: KernelOutcome,
+    problem: &Expr,
+    var: &SymbolId,
+    guards: &[Constraint],
+    roots: &[Root],
+    discarded: &[Expr],
+) -> KernelOutcome {
+    let checks = root_checks(problem, var, guards, roots, discarded);
+    if !checks.is_empty() {
+        result.step.detail = Some(StepDetail::RootChecks(checks));
+    }
+    result
+}
+
 pub(crate) fn higher_poly_final(
     problem: &Expr,
     current: &Expr,
@@ -167,11 +267,12 @@ pub(crate) fn higher_poly_final(
 fn rational_final(
     current: &Expr,
     problem: &Expr,
-    target: Option<&SymbolId>,
+    var: &SymbolId,
 ) -> Result<Option<KernelOutcome>, Unsupported> {
-    let Some(var) = target else {
-        return Ok(None);
-    };
+    let guards: Vec<Constraint> = rational_eq::rational_guards(problem, var)?
+        .into_iter()
+        .map(Constraint::non_zero)
+        .collect();
     Ok(Some(match rational_eq::rational_solution(problem, var)? {
         rational_eq::RationalSolution::Identity(domain) => outcome(
             current.clone(),
@@ -179,39 +280,53 @@ fn rational_final(
             Some(Answer::Identity(domain)),
             Vec::new(),
         ),
-        rational_eq::RationalSolution::Filtered { kept, discarded } if kept.is_empty() => outcome(
-            current.clone(),
-            Obligation::NoSolutionProof,
-            Some(Answer::NoSolution {
-                base_set: BaseSet::Real,
-            }),
-            discarded,
-        ),
-        rational_eq::RationalSolution::Filtered { kept, discarded } => {
-            root_set_outcome(current, kept, discarded)
+        rational_eq::RationalSolution::Filtered { kept, discarded } if kept.is_empty() => {
+            let result = outcome(
+                current.clone(),
+                Obligation::NoSolutionProof,
+                Some(Answer::NoSolution {
+                    base_set: BaseSet::Real,
+                }),
+                discarded.clone(),
+            );
+            with_root_checks(result, problem, var, &guards, &[], &discarded)
         }
+        rational_eq::RationalSolution::Filtered { kept, discarded } => with_root_checks(
+            root_set_outcome(current, kept.clone(), discarded.clone()),
+            problem,
+            var,
+            &guards,
+            &kept,
+            &discarded,
+        ),
     }))
 }
 
 fn radical_final(
     current: &Expr,
     problem: &Expr,
-    target: Option<&SymbolId>,
+    var: &SymbolId,
 ) -> Result<Option<KernelOutcome>, Unsupported> {
-    let Some(var) = target else {
-        return Ok(None);
-    };
+    let guards = radical_eq::radical_guards(problem, var);
     let solution = radical_eq::radical_solution(problem, var)?;
     Ok(Some(if solution.kept.is_empty() {
-        outcome(
+        let result = outcome(
             current.clone(),
             Obligation::NoSolutionProof,
             Some(Answer::NoSolution {
                 base_set: BaseSet::Real,
             }),
-            solution.discarded,
-        )
+            solution.discarded.clone(),
+        );
+        with_root_checks(result, problem, var, &guards, &[], &solution.discarded)
     } else {
-        root_set_outcome(current, solution.kept, solution.discarded)
+        with_root_checks(
+            root_set_outcome(current, solution.kept.clone(), solution.discarded.clone()),
+            problem,
+            var,
+            &guards,
+            &solution.kept,
+            &solution.discarded,
+        )
     }))
 }

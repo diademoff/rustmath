@@ -1762,5 +1762,19 @@
       "default": "Evaluate the vector operation",
       "ru": "Вычислим операцию над векторами"
     }
+  },
+  "abs_branch_root": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve one branch of the absolute-value split",
+      "ru": "Решим одну ветвь разбиения по модулю"
+    }
+  },
+  "factor_branch_root": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve one linear factor branch",
+      "ru": "Решим одну ветвь линейного множителя"
+    }
   }
 }

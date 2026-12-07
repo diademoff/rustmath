@@ -59,6 +59,16 @@ fn implication_equation(l1: &Expr, r1: &Expr, l2: &Expr, r2: &Expr) -> bool {
     if let Some((first, second)) = interval_scan::sqrt_sum(l1) {
         return matches_expected(&target, &interval_scan::sqrt_sum_square(first, second, r1));
     }
+    if let Some(expected) = isolated_sqrt_sum(l1, r1)
+        && matches_expected(&target, &expected)
+    {
+        return true;
+    }
+    if let Some(expected) = isolated_sqrt_sum(r1, l1)
+        && matches_expected(&target, &expected)
+    {
+        return true;
+    }
     if abs_reduction(l1, r1, &target) {
         return true;
     }
@@ -97,6 +107,23 @@ fn sqrt_reduction(sqrt_side: &Expr, other: &Expr, target: &Expr) -> bool {
     };
     let expected = difference_expr(argument, &Expr::pow(other.clone(), Expr::int(2)));
     matches_expected(target, &expected)
+}
+
+/// Squared target for an isolated form `sqrt(A) = C + sqrt(B)`.
+fn isolated_sqrt_sum(sqrt_side: &Expr, other: &Expr) -> Option<Expr> {
+    let argument = sqrt_argument(sqrt_side)?;
+    let Expr::Add(items) = other else {
+        return None;
+    };
+    let [first, second] = items.as_slice() else {
+        return None;
+    };
+    let (radicand, constant) = match (sqrt_argument(first), sqrt_argument(second)) {
+        (Some(radicand), None) if second.free_symbols().is_empty() => (radicand, second),
+        (None, Some(radicand)) if first.free_symbols().is_empty() => (radicand, first),
+        _ => return None,
+    };
+    Some(interval_scan::sqrt_sum_square(argument, radicand, constant))
 }
 
 pub(super) fn require(condition: bool) -> Option<VerifyFailure> {

@@ -76,6 +76,87 @@ fn both_exp(problem: &Expr) -> Option<(Expr, Expr, Expr, Expr)> {
         )
     })
 }
+fn split_scaled(term: &Expr) -> Option<(Rat, Expr, Expr)> {
+    match term {
+        Expr::Pow(base, exponent) if is_valid_base(base) => {
+            Some((Rat::one(), base.as_ref().clone(), exponent.as_ref().clone()))
+        }
+        Expr::Mul(items) => {
+            let mut coefficient = Rat::one();
+            let mut power = None;
+            for item in items {
+                match item {
+                    Expr::Int(value) => {
+                        coefficient = coefficient
+                            .checked_mul(&Rat::from_int(value.clone()))
+                            .ok()?;
+                    }
+                    Expr::Rat(value) => {
+                        coefficient = coefficient.checked_mul(value).ok()?;
+                    }
+                    Expr::Pow(base, exponent) if is_valid_base(base) && power.is_none() => {
+                        power = Some((base.as_ref().clone(), exponent.as_ref().clone()));
+                    }
+                    _ => return None,
+                }
+            }
+            let (base, exponent) = power?;
+            Some((coefficient, base, exponent))
+        }
+        _ => None,
+    }
+}
+
+/// Parses `c * b^(exponent) + d = 0` into `(c, b, exponent, -d/c)`.
+pub(crate) fn scaled_single_exp(problem: &Expr) -> Option<(Rat, Expr, Expr, Expr)> {
+    let residual = poly_extract::equation_residual(problem)?;
+    let items = flatten_add(&residual);
+    let mut power = None;
+    let mut constant = Rat::zero();
+    for item in &items {
+        if let Some((coefficient, base, exponent)) = split_scaled(item) {
+            if power.is_some() || exponent.free_symbols().is_empty() {
+                return None;
+            }
+            power = Some((coefficient, base, exponent));
+        } else {
+            let value = const_surd(item).filter(|value| value.b().is_zero())?;
+            constant = constant.checked_add(value.a()).ok()?;
+        }
+    }
+    let (coefficient, base, exponent) = power?;
+    let value = constant.neg_val().checked_div(&coefficient).ok()?;
+    Some((coefficient, base, exponent, rat_expr(&value)))
+}
+
+fn flatten_add(expr: &Expr) -> Vec<Expr> {
+    match expr {
+        Expr::Add(items) => items.iter().flat_map(flatten_add).collect(),
+        other => vec![other.clone()],
+    }
+}
+
+/// Returns `(coefficient, c * b^e = -d)` for an isolated scaled exponential.
+pub(crate) fn isolate_scaled(problem: &Expr) -> Option<(Expr, Expr)> {
+    let (coefficient, base, exponent, value) = scaled_single_exp(problem)?;
+    let coefficient_expr = rat_expr(&coefficient);
+    let scaled = const_rational(&value)?.checked_mul(&coefficient).ok()?;
+    let left = if coefficient.is_one() {
+        Expr::pow(base, exponent)
+    } else {
+        Expr::mul(vec![coefficient_expr.clone(), Expr::pow(base, exponent)])
+    };
+    let after = Expr::rel(RelOp::Eq, left, rat_expr(&scaled));
+    Some((coefficient_expr, after))
+}
+
+/// Returns `(coefficient, base, exponent, right)` for a scaled equation.
+pub(crate) fn scaled_isolated(problem: &Expr) -> Option<(Rat, Expr, Expr, Expr)> {
+    let (left, right) = equation_parts(problem)?;
+    let (coefficient, base, exponent) = split_scaled(left)?;
+    Some((coefficient, base, exponent, right.clone()))
+}
+
 fn roots_or_none(residual: &Expr, var: &SymbolId) -> Result<TransSolution, Unsupported> {
     match roots_of_expression(residual, var)? {
         PolyRoots::Roots(roots) if roots.is_empty() => Ok(TransSolution::NoSolution),
@@ -89,6 +170,11 @@ fn roots_or_none(residual: &Expr, var: &SymbolId) -> Result<TransSolution, Unsup
 }
 fn const_sign(expr: &Expr) -> Option<core::cmp::Ordering> {
     if matches!(expr, Expr::Const(MathConst::E)) {
+        return Some(core::cmp::Ordering::Greater);
+    }
+    if let Expr::Pow(base, _) = expr
+        && matches!(base.as_ref(), Expr::Const(MathConst::E))
+    {
         return Some(core::cmp::Ordering::Greater);
     }
     const_surd(expr)?.sign_real().ok()
@@ -172,6 +258,9 @@ pub(crate) fn exp_solution(problem: &Expr, var: &SymbolId) -> Result<TransSoluti
     if let Some((base, exponent, constant)) = single_exp(problem) {
         return form_solution(&base, &exponent, &constant, var);
     }
+    if let Some((_coefficient, base, exponent, value)) = scaled_single_exp(problem) {
+        return form_solution(&base, &exponent, &value, var);
+    }
     if let Some((b1, e1, b2, e2)) = both_exp(problem) {
         return aligned_solution((&b1, &e1), (&b2, &e2), var);
     }
@@ -225,4 +314,37 @@ pub(crate) fn linear_target_root(
         numerator,
         Expr::pow(rat_expr(&a), Expr::int(-1)),
     ]))?))
+}
+
+pub(crate) fn substitution_base(problem: &Expr, var: &SymbolId) -> Option<Expr> {
+    let mut bases = Vec::new();
+    collect_bases(problem, var, &mut bases);
+    bases.sort();
+    bases.into_iter().next()
+}
+
+fn collect_bases(expr: &Expr, var: &SymbolId, bases: &mut Vec<Expr>) {
+    match expr {
+        Expr::Pow(base, exponent)
+            if base.free_symbols().is_empty()
+                && exponent.free_symbols().contains(var)
+                && !bases.contains(base) =>
+        {
+            bases.push(base.as_ref().clone());
+        }
+        Expr::Pow(base, exponent) => {
+            collect_bases(base, var, bases);
+            collect_bases(exponent, var, bases);
+        }
+        Expr::Add(items) | Expr::Mul(items) => {
+            for item in items {
+                collect_bases(item, var, bases);
+            }
+        }
+        Expr::Rel(_, left, right) => {
+            collect_bases(left, var, bases);
+            collect_bases(right, var, bases);
+        }
+        _ => {}
+    }
 }

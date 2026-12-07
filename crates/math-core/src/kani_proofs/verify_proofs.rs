@@ -320,6 +320,17 @@ fn tcb_scalar_detail_and_conclusion_gates() {
         conclusion_obligation_allowed(&Obligation::ExprIdentity, before_eq_after, has_detail),
         before_eq_after || has_detail
     );
+    assert_eq!(
+        conclusion_obligation_allowed(
+            &Obligation::InequalityPreserved {
+                scale: None,
+                flipped: false
+            },
+            before_eq_after,
+            has_detail
+        ),
+        before_eq_after || has_detail
+    );
     core::mem::forget(combo_allowed);
     core::mem::forget(allowed);
 }

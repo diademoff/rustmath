@@ -2,7 +2,7 @@
 use super::poly_extract;
 use super::{
     area, definite, eq_kernels, ineq_extra, ineq_param, ineq_trans, inequality, integrate_kernel,
-    m1_kernels, matrix, parametric, radical_eq, rational_eq, steps_m1_m2, steps_m2_sys, systems,
+    m1_kernels, m2_higher_poly, matrix, parametric, steps_m1_m2, steps_m2_sys, systems,
     systems_methods,
 };
 use crate::ast::{
@@ -98,13 +98,21 @@ fn equation_kernel(
     target: Option<&SymbolId>,
 ) -> Option<Result<Option<KernelOutcome>, Unsupported>> {
     let result = match phase {
-        PhaseId::CollectDomain => collect_domain(current, problem, method, target),
+        PhaseId::CollectDomain => {
+            super::m2_domain::collect_domain(current, problem, method, target)
+        }
         PhaseId::CombineFractions => combine_fractions(current, target),
         PhaseId::FactorPolynomial if method == MethodId::InequalitySignChart => Ok(None),
+        PhaseId::FactorPolynomial if method == MethodId::HigherPolyRationalRoots => {
+            m2_higher_poly::factor_step(current, target)
+        }
         PhaseId::FactorPolynomial => factor_polynomial(current, target),
         PhaseId::BuildSignChart => build_sign_chart(method, current, problem, target),
         PhaseId::ClearDenominators => eq_kernels::clear_denominators(problem, target),
         PhaseId::IsolateRadical => steps_m2_sys::isolate_radical(current, problem, target),
+        PhaseId::SubstituteExponential => {
+            steps_m2_sys::substitute_exponential(current, problem, target)
+        }
         PhaseId::RaiseBothSides => eq_kernels::raise_both_sides(problem, target),
         PhaseId::ApplyInjective => eq_kernels::apply_injective(method, current, problem, target),
         PhaseId::FilterDomainRoots => {
@@ -137,21 +145,31 @@ fn equation_kernel(
         PhaseId::ZeroProductSplit if method == MethodId::QuadraticFactoring => {
             m1_kernels::zero_product_split(problem, current, target)
         }
+        PhaseId::ZeroProductSplit if method == MethodId::HigherPolyRationalRoots => {
+            m2_higher_poly::zero_product_step(current, problem, target)
+        }
         PhaseId::ZeroProductSplit => Ok(None),
         PhaseId::AlignExpBase => steps_m2_sys::align_exp_base(current, problem, target),
         PhaseId::SplitCases => steps_m2_sys::abs_split(current, problem, target),
-        PhaseId::AnalyzeParameters => {
-            if method == MethodId::InequalityParametric {
-                ineq_param::solve(current, problem, target)
-            } else {
-                parametric::solve(current, problem, target)
-            }
-        }
+        PhaseId::AnalyzeParameters => parametric_kernel(method, current, problem, target),
         PhaseId::FactorQuadratic => m1_kernels::factor_quadratic(problem, current, target),
         _ => return None,
     };
     Some(result)
 }
+fn parametric_kernel(
+    method: MethodId,
+    current: &Expr,
+    problem: &Expr,
+    target: Option<&SymbolId>,
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    if method == MethodId::InequalityParametric {
+        ineq_param::solve(current, problem, target)
+    } else {
+        parametric::solve(current, problem, target)
+    }
+}
+
 fn build_sign_chart(
     method: MethodId,
     current: &Expr,
@@ -188,22 +206,6 @@ pub(crate) fn outcome(
         extra_steps: Vec::new(),
     }
 }
-fn guarded_outcome(after: Expr, guards: Vec<Constraint>, args: Vec<Expr>) -> KernelOutcome {
-    KernelOutcome {
-        step: KernelStep {
-            after,
-            obligation: Obligation::ExprIdentity,
-            args,
-            kind: StepKind::Transform,
-            rule: None,
-            detail: None,
-            substeps: Vec::new(),
-        },
-        answer: None,
-        guards,
-        extra_steps: Vec::new(),
-    }
-}
 pub(crate) fn no_solution(current: &Expr) -> KernelOutcome {
     outcome(
         current.clone(),
@@ -231,54 +233,6 @@ pub(crate) fn expression_step(
     };
     Ok(Some(outcome(after, obligation, None, Vec::new())))
 }
-fn collect_domain(
-    current: &Expr,
-    problem: &Expr,
-    method: MethodId,
-    target: Option<&SymbolId>,
-) -> Result<Option<KernelOutcome>, Unsupported> {
-    let Some(var) = target else {
-        return Ok(None);
-    };
-    let guards = match method {
-        MethodId::RationalStandard => {
-            let Some(rewrite) = poly_extract::rational_rewrite(current, var)? else {
-                return Ok(None);
-            };
-            rewrite.guards
-        }
-        MethodId::RationalEqStandard => rational_eq::rational_guards(problem, var)?
-            .into_iter()
-            .map(Constraint::non_zero)
-            .collect(),
-        MethodId::RadicalEqIsolateSquare => radical_eq::radical_guards(problem, var),
-        MethodId::LogarithmicEqStandard => super::log_eq::log_guards(problem, var),
-        MethodId::PowersLogsStandard => super::log_eq::powers_logs_guards(problem, current, var),
-        _ => return Ok(None),
-    };
-    if guards.is_empty() {
-        return Ok(None);
-    }
-    let obligation = if matches!(current, Expr::Rel(_, _, _)) {
-        Obligation::EqAddSub
-    } else {
-        Obligation::ExprIdentity
-    };
-    Ok(Some(KernelOutcome {
-        step: KernelStep {
-            after: current.clone(),
-            obligation,
-            args: Vec::new(),
-            kind: StepKind::Transform,
-            rule: None,
-            detail: None,
-            substeps: Vec::new(),
-        },
-        answer: None,
-        guards,
-        extra_steps: Vec::new(),
-    }))
-}
 pub(super) fn combine_fractions(
     current: &Expr,
     target: Option<&SymbolId>,
@@ -289,14 +243,17 @@ pub(super) fn combine_fractions(
     let Some(rewrite) = poly_extract::rational_rewrite(current, var)? else {
         return Ok(None);
     };
-    if rewrite.after == *current && rewrite.guards.is_empty() {
+    if rewrite.after == *current {
         return Ok(None);
     }
-    Ok(Some(guarded_outcome(
+    let mut result = outcome(
         rewrite.after,
-        rewrite.guards,
+        super::m2_domain::relation_obligation(current),
+        None,
         Vec::new(),
-    )))
+    );
+    result.guards = rewrite.guards;
+    Ok(Some(result))
 }
 pub(super) fn factor_polynomial(
     current: &Expr,

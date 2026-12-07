@@ -1,6 +1,10 @@
 //! Absolute-value equation case splitting for the M2 engine.
 
-use crate::ast::{Expr, FuncKind, Root, SymbolId, Unsupported};
+use crate::ast::{
+    Answer, BranchConnector, CaseItem, CaseSplitKind, Completeness, Confidence, Domain, Expr,
+    FuncKind, MethodId, Obligation, RelOp, Root, RuleId, Step, StepDetail, SubProof, SubProofRole,
+    SymbolId, Unsupported,
+};
 use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 
@@ -240,6 +244,94 @@ fn solve_single(problem: &Expr, var: &SymbolId) -> Result<Option<TransSolution>,
         return Ok(Some(TransSolution::NoSolution));
     }
     Ok(Some(solve_pair(problem, argument, other, var)?))
+}
+
+/// Builds verified `|A| = B` split branches `A = B` and `A = -B`.
+pub(crate) fn split_items(problem: &Expr, var: &SymbolId) -> Option<Vec<CaseItem>> {
+    let (left, right) = equation_parts(problem)?;
+    let (inner, other) = if let Some(inner) = abs_arg(left) {
+        (inner, right)
+    } else {
+        let inner = abs_arg(right)?;
+        (inner, left)
+    };
+    if abs_arg(inner).is_some() || abs_arg(other).is_some() {
+        return None;
+    }
+    let pos = crate::canon::canon(other).ok()?;
+    if QuadSurd::try_from_expr(&pos)
+        .ok()
+        .flatten()
+        .is_some_and(|value| value.sign_real().ok() == Some(core::cmp::Ordering::Less))
+    {
+        return None;
+    }
+    let neg = crate::canon::canon(&Expr::mul(vec![Expr::int(-1), pos.clone()])).ok()?;
+    Some(vec![
+        split_branch(inner, &pos, var)?,
+        split_branch(inner, &neg, var)?,
+    ])
+}
+
+fn split_branch(inner: &Expr, target: &Expr, var: &SymbolId) -> Option<CaseItem> {
+    let residual = difference(inner, target);
+    let poly = alg_eq::expression_unipoly(&residual, var).ok()??;
+    if poly.is_zero() {
+        return None;
+    }
+    let degree = poly.degree()?;
+    if !(1..=2).contains(&degree) {
+        return None;
+    }
+    let extraction = alg_eq::real_roots(&poly).ok()?;
+    if extraction.unresolved_real {
+        return None;
+    }
+    let roots: Vec<Root> = extraction
+        .roots
+        .into_iter()
+        .map(|(expr, multiplicity)| Root { expr, multiplicity })
+        .collect();
+    if roots.is_empty() {
+        return None;
+    }
+    let problem = Expr::rel(RelOp::Eq, inner.clone(), target.clone());
+    let answer = Answer::RootSet {
+        roots,
+        completeness: Completeness::Complete,
+    };
+    let step = Step::conclusion(
+        RuleId::new("abs_branch_root"),
+        problem.clone(),
+        problem.clone(),
+        Obligation::RootIsolation {
+            degree: u8::try_from(degree).ok()?,
+        },
+        Confidence::Proved,
+        Vec::new(),
+    );
+    Some(CaseItem::Branch {
+        guard: None,
+        subproof: Box::new(SubProof {
+            role: SubProofRole::ReducedEquation,
+            problem,
+            method: MethodId::AbsoluteEqSplit,
+            target_vars: vec![var.clone()],
+            domain: Domain::real(),
+            steps: vec![step],
+            answer,
+            confidence: Confidence::Proved,
+        }),
+    })
+}
+
+/// Wraps split items into the `AbsSplit` case-split payload.
+pub(crate) fn split_detail(items: Vec<CaseItem>) -> StepDetail {
+    StepDetail::CaseSplit {
+        kind: CaseSplitKind::AbsSplit,
+        connector: BranchConnector::Or,
+        items,
+    }
 }
 
 /// Solves an absolute-value equation over the reals.

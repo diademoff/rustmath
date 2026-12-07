@@ -153,8 +153,72 @@ fn sqrt_equation_empty(ctx: &VerificationContext<'_>, left: &Expr, right: &Expr)
     })
 }
 
+fn two_sqrt_equation_empty(ctx: &VerificationContext<'_>, left: &Expr, right: &Expr) -> bool {
+    let ((first, second), other) = match (sqrt_pair(left), sqrt_pair(right)) {
+        (Some(pair), None) => (pair, right),
+        (None, Some(pair)) => (pair, left),
+        _ => return false,
+    };
+    let Some(var) = super::obligations::target_symbol(ctx, ctx.original_problem) else {
+        return false;
+    };
+    let squared = sqrt_sum_square(first, second, other);
+    let Some((numer, _)) = rational_eval::univariate_fraction(&squared, &Expr::int(0), &var) else {
+        return false;
+    };
+    if numer.is_zero() {
+        return false;
+    }
+    if sturm::real_root_count(&numer) == Ok(0) {
+        return true;
+    }
+    let Some(roots) = roots_of(&numer) else {
+        return false;
+    };
+    if sturm::real_root_count(&numer) != Ok(roots.len()) {
+        return false;
+    }
+    roots.iter().all(|root| {
+        !in_intrinsic_domain(ctx, &var, root)
+            || super::exact_eval::eval_at_point(ctx.original_problem, &var, root)
+                .is_some_and(|value| !value.is_zero())
+    })
+}
+
+fn sqrt_pair(expr: &Expr) -> Option<(&Expr, &Expr)> {
+    let Expr::Add(items) = expr else {
+        return None;
+    };
+    let [first, second] = items.as_slice() else {
+        return None;
+    };
+    Some((signed_sqrt_arg(first)?, signed_sqrt_arg(second)?))
+}
+
+fn signed_sqrt_arg(expr: &Expr) -> Option<&Expr> {
+    if let Some(arg) = sqrt_argument(expr) {
+        return Some(arg);
+    }
+    let Expr::Mul(items) = expr else {
+        return None;
+    };
+    let [first, second] = items.as_slice() else {
+        return None;
+    };
+    if matches!(first, Expr::Int(v) if *v == Int::from_i64(-1)) {
+        return sqrt_argument(second);
+    }
+    if matches!(second, Expr::Int(v) if *v == Int::from_i64(-1)) {
+        return sqrt_argument(first);
+    }
+    None
+}
+
 fn empty_equation(ctx: &VerificationContext<'_>, left: &Expr, right: &Expr) -> bool {
-    if same_base_log_empty(ctx, left, right) || sqrt_equation_empty(ctx, left, right) {
+    if same_base_log_empty(ctx, left, right)
+        || sqrt_equation_empty(ctx, left, right)
+        || two_sqrt_equation_empty(ctx, left, right)
+    {
         return true;
     }
     let Some(value) = super::exact_eval::constant_expr_value(right) else {

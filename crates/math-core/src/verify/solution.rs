@@ -91,6 +91,12 @@ pub(crate) fn is_anchored_method(method: MethodId) -> bool {
             | MethodId::QuadraticFactoring
             | MethodId::QuadraticVieta
             | MethodId::QuadraticCompletingSquare
+            | MethodId::HigherPolyRationalRoots
+            | MethodId::RationalEqStandard
+            | MethodId::RadicalEqIsolateSquare
+            | MethodId::ExponentialEqStandard
+            | MethodId::LogarithmicEqStandard
+            | MethodId::AbsoluteEqSplit
     )
 }
 

@@ -78,15 +78,21 @@ fn exp_take_log(ctx: &VerificationContext<'_>, step: &crate::ast::Step) -> Optio
     let (RelOp::Eq, left, right) = rel_parts(&step.before)? else {
         return Some(VerifyFailure::NonZeroResidual);
     };
-    let Expr::Pow(base, exponent) = left else {
+    let Some((coefficient, base, exponent)) = scaled_power(left) else {
         return Some(VerifyFailure::NonZeroResidual);
     };
     if !exact_eval::valid_exp_base(base) {
-        return Some(VerifyFailure::FactorNotProvablyNonZero(
-            base.as_ref().clone(),
-        ));
+        return Some(VerifyFailure::FactorNotProvablyNonZero(base.clone()));
     }
-    if let Err(failure) = domain_check::require_positive(ctx.active_domain, right) {
+    let argument = if coefficient == eval::one_surd() {
+        right.clone()
+    } else {
+        Expr::mul(vec![
+            right.clone(),
+            Expr::pow(coefficient.to_expr(), Expr::int(-1)),
+        ])
+    };
+    if let Err(failure) = domain_check::require_positive(ctx.active_domain, &argument) {
         return Some(failure);
     }
     let Some((RelOp::Eq, after_left, after_right)) = rel_parts(&step.after) else {
@@ -95,18 +101,18 @@ fn exp_take_log(ctx: &VerificationContext<'_>, step: &crate::ast::Step) -> Optio
     if !eval::equivalent(after_left, exponent) {
         return Some(VerifyFailure::NonZeroResidual);
     }
-    let candidates: Vec<Expr> = if matches!(base.as_ref(), Expr::Const(crate::ast::MathConst::E)) {
+    let candidates: Vec<Expr> = if matches!(base, Expr::Const(crate::ast::MathConst::E)) {
         vec![
-            Expr::ln(right.clone()),
-            Expr::log(right.clone(), base.as_ref().clone()),
+            Expr::ln(argument.clone()),
+            Expr::log(argument.clone(), base.clone()),
         ]
-    } else if matches!(base.as_ref(), Expr::Int(value) if *value == Int::from_u64(10)) {
+    } else if matches!(base, Expr::Int(value) if *value == Int::from_u64(10)) {
         vec![
-            Expr::log10(right.clone()),
-            Expr::log(right.clone(), base.as_ref().clone()),
+            Expr::log10(argument.clone()),
+            Expr::log(argument.clone(), base.clone()),
         ]
     } else {
-        vec![Expr::log(right.clone(), base.as_ref().clone())]
+        vec![Expr::log(argument.clone(), base.clone())]
     };
     if candidates
         .iter()
@@ -114,13 +120,49 @@ fn exp_take_log(ctx: &VerificationContext<'_>, step: &crate::ast::Step) -> Optio
     {
         return None;
     }
-    let exact = exact_eval::constant_expr_value(right)
+    let exact = exact_eval::constant_expr_value(&argument)
         .zip(exact_eval::constant_expr_value(base))
         .zip(exact_eval::constant_expr_value(after_right))
         .and_then(|((argument, base), found)| {
             (exact_eval::log_value(&argument, &base)? == found).then_some(())
         });
     require(exact.is_some())
+}
+
+/// Splits `c * b^e` into its non-zero coefficient, base and exponent.
+fn scaled_power(expr: &Expr) -> Option<(crate::canon::surd::QuadSurd, &Expr, &Expr)> {
+    match expr {
+        Expr::Pow(base, exponent) => Some((eval::one_surd(), base.as_ref(), exponent.as_ref())),
+        Expr::Mul(items) => {
+            let mut coefficient = eval::one_surd();
+            let mut power = None;
+            for item in items {
+                match item {
+                    Expr::Int(value) => {
+                        let value = crate::canon::surd::QuadSurd::from_rat(
+                            &crate::num::Rat::from_int(value.clone()),
+                        );
+                        coefficient = coefficient.checked_mul(&value).ok()?;
+                    }
+                    Expr::Rat(value) => {
+                        coefficient = coefficient
+                            .checked_mul(&crate::canon::surd::QuadSurd::from_rat(value))
+                            .ok()?;
+                    }
+                    Expr::Pow(base, exponent) if power.is_none() => {
+                        power = Some((base.as_ref(), exponent.as_ref()));
+                    }
+                    _ => return None,
+                }
+            }
+            let (base, exponent) = power?;
+            if coefficient.is_zero() {
+                return None;
+            }
+            Some((coefficient, base, exponent))
+        }
+        _ => None,
+    }
 }
 fn log_operands(expr: &Expr) -> Option<(&Expr, Expr)> {
     match expr {

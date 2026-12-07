@@ -28,7 +28,7 @@ pub(crate) enum Raise {
     Injective(Expr),
 }
 
-enum Form {
+pub(super) enum Form {
     SingleSqrt {
         radicand: Expr,
         other: Expr,
@@ -37,6 +37,7 @@ enum Form {
         first: Expr,
         second: Expr,
         other: Expr,
+        minus: bool,
     },
     Root {
         degree: i64,
@@ -47,11 +48,13 @@ enum Form {
 
 /// Collects every required radicand guard of the equation.
 pub(crate) fn radical_guards(problem: &Expr, var: &SymbolId) -> Vec<Constraint> {
+    expression_guards(problem, var)
+}
+
+/// Collects every required radicand guard of an arbitrary relation or expression.
+pub(crate) fn expression_guards(expr: &Expr, var: &SymbolId) -> Vec<Constraint> {
     let mut guards = Vec::new();
-    if let Some((left, right)) = equation_parts(problem) {
-        collect_guards(left, var, &mut guards);
-        collect_guards(right, var, &mut guards);
-    }
+    collect_guards(expr, var, &mut guards);
     guards
 }
 
@@ -83,6 +86,10 @@ fn collect_guards(expr: &Expr, var: &SymbolId, guards: &mut Vec<Constraint>) {
                 collect_guards(item, var, guards);
             }
         }
+        Expr::Rel(_, left, right) => {
+            collect_guards(left, var, guards);
+            collect_guards(right, var, guards);
+        }
         Expr::Pow(base, _) => collect_guards(base, var, guards),
         _ => {}
     }
@@ -111,11 +118,58 @@ fn parse_side(left: &Expr, right: &Expr) -> Option<Form> {
             radicand: args[1].clone(),
             other: right.clone(),
         }),
-        Expr::Add(items) if items.len() == 2 => Some(Form::TwoSqrt {
-            first: sqrt_argument(&items[0])?.clone(),
-            second: sqrt_argument(&items[1])?.clone(),
-            other: right.clone(),
+        Expr::Add(items) => isolate_terms(items, right),
+        _ => None,
+    }
+}
+
+fn negate(expr: &Expr) -> Expr {
+    Expr::mul(vec![Expr::int(-1), expr.clone()])
+}
+
+/// Splits an additive side into signed square roots and remaining terms.
+fn isolate_terms(items: &[Expr], right: &Expr) -> Option<Form> {
+    let mut radicals: Vec<(bool, Expr)> = Vec::new();
+    let mut rest = Vec::new();
+    for item in items {
+        match signed_sqrt(item) {
+            Some((positive, radicand)) => radicals.push((positive, radicand.clone())),
+            None => rest.push(item.clone()),
+        }
+    }
+    let mut terms = vec![right.clone()];
+    terms.extend(rest.iter().map(negate));
+    let other = Expr::add(terms);
+    match radicals.as_slice() {
+        [(true, radicand)] => Some(Form::SingleSqrt {
+            radicand: radicand.clone(),
+            other,
         }),
+        [(true, first), (positive, second)] => Some(Form::TwoSqrt {
+            first: first.clone(),
+            second: second.clone(),
+            other,
+            minus: !positive,
+        }),
+        _ => None,
+    }
+}
+
+fn signed_sqrt(expr: &Expr) -> Option<(bool, &Expr)> {
+    match expr {
+        Expr::Func(FuncKind::Sqrt, args) if args.len() == 1 => Some((true, &args[0])),
+        Expr::Mul(items) if items.len() == 2 => {
+            let negative = items
+                .iter()
+                .any(|item| matches!(item, Expr::Int(value) if value.to_i64() == Some(-1)));
+            if !negative {
+                return None;
+            }
+            items.iter().find_map(|item| match item {
+                Expr::Func(FuncKind::Sqrt, args) if args.len() == 1 => Some((false, &args[0])),
+                _ => None,
+            })
+        }
         _ => None,
     }
 }
@@ -123,13 +177,6 @@ fn parse_side(left: &Expr, right: &Expr) -> Option<Form> {
 fn int_of(expr: &Expr) -> Option<i64> {
     match expr {
         Expr::Int(value) => value.to_i64(),
-        _ => None,
-    }
-}
-
-fn sqrt_argument(expr: &Expr) -> Option<&Expr> {
-    match expr {
-        Expr::Func(FuncKind::Sqrt, args) if args.len() == 1 => args.first(),
         _ => None,
     }
 }
@@ -145,6 +192,7 @@ fn target_polynomial(form: &Form) -> Result<Option<Expr>, Unsupported> {
             first,
             second,
             other,
+            minus: _,
         } => {
             let square = Expr::pow(other.clone(), Expr::int(2));
             let inner = Expr::add(vec![
@@ -211,7 +259,12 @@ pub(crate) fn raise_both_sides(problem: &Expr, _var: &SymbolId) -> Result<Raise,
 fn refuted_without_raising(form: &Form) -> Result<bool, Unsupported> {
     let other = match form {
         Form::SingleSqrt { other, .. } => other,
-        Form::TwoSqrt { other, .. } => other,
+        Form::TwoSqrt {
+            minus: false,
+            other,
+            ..
+        } => other,
+        Form::TwoSqrt { minus: true, .. } => return Ok(false),
         Form::Root { degree, other, .. } => {
             if *degree % 2 != 0 {
                 return Ok(false);
@@ -257,7 +310,7 @@ pub(crate) fn radical_solution(
     let mut kept = Vec::new();
     let mut discarded = Vec::new();
     for (expr, multiplicity) in extraction.roots {
-        if satisfies_form(&form, problem, var, &expr)? {
+        if super::m2_radical_filter::satisfies_form(&form, problem, var, &expr)? {
             kept.push(Root { expr, multiplicity });
         } else {
             discarded.push(expr);
@@ -266,84 +319,4 @@ pub(crate) fn radical_solution(
     discarded.sort();
     discarded.dedup();
     Ok(RadicalSolution { kept, discarded })
-}
-
-fn satisfies_form(
-    form: &Form,
-    problem: &Expr,
-    var: &SymbolId,
-    root: &Expr,
-) -> Result<bool, Unsupported> {
-    if let Some(point) = QuadSurd::try_from_expr(root)? {
-        return satisfies_surd(form, var, &point);
-    }
-    let Some((left, right)) = equation_parts(problem) else {
-        return Err(Unsupported::OutOfScope("nested_radicals"));
-    };
-    let Some(val) = alg_eq::value_at(&difference(left, right), var, root)? else {
-        return Err(Unsupported::OutOfScope("nested_radicals"));
-    };
-    if alg_eq::is_zero_value(&val) {
-        return Ok(true);
-    }
-    if matches!(val, Expr::Int(_) | Expr::Rat(_)) {
-        return Ok(false);
-    }
-    Err(Unsupported::OutOfScope("nested_radicals"))
-}
-
-fn eval_poly_surd(expr: &Expr, var: &SymbolId, point: &QuadSurd) -> Result<QuadSurd, Unsupported> {
-    let Some(poly) = alg_eq::expression_unipoly(expr, var)? else {
-        return Err(Unsupported::OutOfScope("nested_radicals"));
-    };
-    poly.eval_surd(point)
-}
-
-fn is_non_negative(value: &QuadSurd) -> Result<bool, Unsupported> {
-    Ok(value.sign_real()? != Ordering::Less)
-}
-
-fn satisfies_surd(form: &Form, var: &SymbolId, point: &QuadSurd) -> Result<bool, Unsupported> {
-    match form {
-        Form::SingleSqrt { radicand, other } => {
-            let rad = eval_poly_surd(radicand, var, point)?;
-            let rhs = eval_poly_surd(other, var, point)?;
-            if !is_non_negative(&rad)? || !is_non_negative(&rhs)? {
-                return Ok(false);
-            }
-            Ok(rad == rhs.checked_pow(2)?)
-        }
-        Form::TwoSqrt {
-            first,
-            second,
-            other,
-        } => {
-            let a = eval_poly_surd(first, var, point)?;
-            let b = eval_poly_surd(second, var, point)?;
-            let c = eval_poly_surd(other, var, point)?;
-            if !is_non_negative(&a)? || !is_non_negative(&b)? || !is_non_negative(&c)? {
-                return Ok(false);
-            }
-            let rem = c.checked_pow(2)?.checked_sub(&a)?.checked_sub(&b)?;
-            if !is_non_negative(&rem)? {
-                return Ok(false);
-            }
-            let four = QuadSurd::from_rat(&crate::num::Rat::from_i64(4));
-            Ok(rem.checked_pow(2)? == four.checked_mul(&a)?.checked_mul(&b)?)
-        }
-        Form::Root {
-            degree,
-            radicand,
-            other,
-        } => {
-            let deg =
-                u32::try_from(*degree).map_err(|_| Unsupported::OutOfScope("nested_radicals"))?;
-            let rad = eval_poly_surd(radicand, var, point)?;
-            let rhs = eval_poly_surd(other, var, point)?;
-            if deg.is_multiple_of(2) && (!is_non_negative(&rad)? || !is_non_negative(&rhs)?) {
-                return Ok(false);
-            }
-            Ok(rad == rhs.checked_pow(deg)?)
-        }
-    }
 }
