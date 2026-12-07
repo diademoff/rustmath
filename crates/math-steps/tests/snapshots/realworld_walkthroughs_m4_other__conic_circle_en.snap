@@ -1,0 +1,17 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m4_other.rs
+expression: rendered
+---
+problem: x^2 + y^2 - 1 = 0
+method: Classify the conic section
+answer: Conic section: circle; x^2 + y^2 - 1 = 0; center (0, 0); foci (0, 0); vertices (-1, 0), (0, -1), (0, 1), (1, 0); eccentricity 0
+domain: real
+status: Symbolically proved
+step 0 [Conclusion]: Classify the conic and complete the square | x^2 + y^2 - 1 = 0 -> x^2 + y^2 - 1 = 0
+  text: Classify the conic and complete the square
+  summary: Eq(x^2+y^2+Neg(1),0)
+  calc: 1
+  calc: Neg(1)
+step 1 [Conclusion]: Classify the conic and complete the square | x^2 + y^2 - 1 = 0 -> x^2 + y^2 - 1 = 0
+  text: Classify the conic and complete the square
+  summary: Conic section: circle; x^2 + y^2 - 1 = 0; center (0, 0); foci (0, 0); vertices (-1, 0), (0, -1), (0, 1), (1, 0); eccentricity 0

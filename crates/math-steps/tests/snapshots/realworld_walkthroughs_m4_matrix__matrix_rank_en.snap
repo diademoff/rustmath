@@ -1,0 +1,16 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m4_matrix.rs
+expression: rendered
+---
+problem: mat({mat_row({1},{2},{3})},{mat_row({2},{4},{6})},{mat_row({0},{1},{1})})
+method: Matrix rank
+answer: 2
+domain: real
+status: Symbolically proved
+step 0 [Transform]: Apply an elementary row operation | [1 2 3; 2 4 6; 0 1 1] -> [1 2 3; 0 0 0; 0 1 1]
+  text: Apply an elementary row operation
+step 1 [Transform]: Apply an elementary row operation | [1 2 3; 0 0 0; 0 1 1] -> [1 0 1; 0 1 1; 0 0 0]
+  text: Apply an elementary row operation
+step 2 [Conclusion]: Find the rank of the matrix | [1 0 1; 0 1 1; 0 0 0] -> 2
+  text: Find the rank of the matrix
+  summary: 2

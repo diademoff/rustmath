@@ -1,0 +1,16 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m4_other.rs
+expression: rendered
+---
+problem: perm(5,2)
+method: Вычислим комбинаторное выражение
+answer: 20
+domain: действительные числа
+status: Символически доказано
+step 0 [Conclusion]: Вычислим число сочетаний или размещений | perm(5,2) -> 5*4
+  text: Вычислим число сочетаний или размещений
+  summary: 4*5
+  calc: Factorial(5)/Factorial(3)
+step 1 [Conclusion]: Вычислим число сочетаний или размещений | 5*4 -> 20
+  text: Вычислим число сочетаний или размещений
+  summary: 20

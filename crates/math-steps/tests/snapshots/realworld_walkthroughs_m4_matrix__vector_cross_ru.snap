@@ -1,0 +1,14 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m4_matrix.rs
+expression: rendered
+---
+problem: mat({mat_row({1},{2},{3})})*mat({mat_row({4},{5},{6})})
+method: Операции над векторами
+answer: [[-3], [6], [-3]]
+domain: действительные числа
+status: Символически доказано
+step 0 [Transform]: Раскроем векторное произведение покомпонентно | [1 2 3]*[4 5 6] -> [Neg(3*5)+2*6; Neg(6)+3*4; Neg(2*4)+5]
+  text: Раскроем векторное произведение покомпонентно
+step 1 [Conclusion]: Вычислим операцию над векторами | [Neg(3*5)+2*6; Neg(6)+3*4; Neg(2*4)+5] -> [Neg(3); 6; Neg(3)]
+  text: Вычислим операцию над векторами
+  summary: [Neg(3); 6; Neg(3)]

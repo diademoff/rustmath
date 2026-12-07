@@ -1,0 +1,30 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m4_ode.rs
+expression: rendered
+---
+problem: d^2/dx^2(y) - y = x^2
+method: Solve the second-order ODE
+answer: Differential equation solution: explicit solution; y = -2 - x^2 + C1*e^x + C2*e^(-x); complete; constants C1, C2
+domain: real
+status: Symbolically proved
+step 0 [Transform]: Solve the constant-coefficient equation | d^2/dx^2(y) - y = x^2 -> y = -2 - x^2 + C1*e^x + C2*e^(-x)
+  text: Solve the constant-coefficient equation
+  subproof: Eq(r^2+Neg(1),0) | Quadratic formula | Neg(1), 1
+    step 0 [Conclusion]: Identify the coefficients a, b and c | -1 + r^2 = 0 -> -1 + r^2 = 0
+      text: Identify the coefficients a, b and c
+      summary: Eq(r^2+Neg(1),0)
+  calc: a = 1
+  calc: b = 0
+  calc: c = Neg(1)
+    step 1 [Conclusion]: Compute the discriminant | -1 + r^2 = 0 -> -1 + r^2 = 0
+      text: Compute the discriminant
+      summary: Eq(r^2+Neg(1),0)
+  calc: D = Neg(4*a*c)+b^2 = 4
+    step 2 [Conclusion]: Apply the quadratic formula for two real roots | -1 + r^2 = 0 -> -1 + r^2 = 0
+      text: Apply the quadratic formula for two real roots
+      summary: Neg(1), 1
+  calc: r_1 = Neg(b)+sqrt(D)/2*a = 1
+  calc: r_2 = Neg(b)+Neg(sqrt(D))/2*a = Neg(1)
+step 1 [Conclusion]: Solve the constant-coefficient equation | y = -2 - x^2 + C1*e^x + C2*e^(-x) -> y = -2 - x^2 + C1*e^x + C2*e^(-x)
+  text: Solve the constant-coefficient equation
+  summary: Differential equation solution: explicit solution; y = -2 - x^2 + C1*e^x + C2*e^(-x); complete; constants C1, C2

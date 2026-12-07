@@ -1,18 +1,17 @@
 //! Shared golden-walkthrough formatter for RU/EN snapshot suites.
 #![allow(dead_code, clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#![allow(clippy::too_many_lines)]
 
 mod detail;
 
-use math_core::display_ast::{DelimKind, DisplayNode, DisplayNodeKind, LimitDirDto};
+use math_core::display_ast::{BinomKindDto, DelimKind, DisplayNode, DisplayNodeKind, LimitDirDto};
 use math_core::{Opts, parse_protocol, solve_with_report, to_expr_for_solve};
 use math_steps::{DidacticSolution, Locale, StepCard, TextSpan, render_solution_with_report};
 
-/// Renders one protocol body with the default solver options.
 pub fn render(body: &str, locale: Locale) -> DidacticSolution {
     render_with(body, &Opts::new(), locale)
 }
 
-/// Renders one protocol body with explicit solver options.
 pub fn render_with(body: &str, opts: &Opts, locale: Locale) -> DidacticSolution {
     let node = parse_protocol(body).expect("protocol");
     let problem = to_expr_for_solve(&node).expect("convert");
@@ -76,9 +75,27 @@ fn math_text(node: &DisplayNode) -> String {
             lower,
             upper,
         } => eval_bar_text(body, var.as_deref(), lower, upper),
+        K::Sigma {
+            var,
+            lower,
+            upper,
+            body,
+        } => format!(
+            "sum_{{{var}={}}}^{{{}}}({})",
+            math_text(lower),
+            math_text(upper),
+            math_text(body)
+        ),
+        K::Binom { kind, n, r } => {
+            let name = if *kind == BinomKindDto::Choose {
+                "choose"
+            } else {
+                "perm"
+            };
+            format!("{name}({},{})", math_text(n), math_text(r))
+        }
         K::IntervalSet { items } => detail::interval_set(items),
         K::Stack { rows, .. } => detail::stack(rows),
-        _ => serde_json::to_string(node).expect("display node"),
     }
 }
 
@@ -90,12 +107,8 @@ fn func_text(
     args: &[DisplayNode],
 ) -> String {
     let primes = "'".repeat(usize::from(order));
-    let sub = base
-        .map(|b| format!("_{}", math_text(b)))
-        .unwrap_or_default();
-    let sup = exp
-        .map(|e| format!("^{}", math_text(e)))
-        .unwrap_or_default();
+    let sub = base.map_or_else(String::new, |b| format!("_{}", math_text(b)));
+    let sup = exp.map_or_else(String::new, |e| format!("^{}", math_text(e)));
     format!("{name}{primes}{sub}{sup}({})", join(args, ","))
 }
 
@@ -135,17 +148,11 @@ fn integral_text(
 ) -> String {
     let var = var.unwrap_or("x");
     match (lower, upper) {
-        (Some(lower), Some(upper)) => format!(
-            "integral[{}, {}]({}) d{var}",
-            math_text(lower),
-            math_text(upper),
-            math_text(body)
-        ),
         (None, None) => format!("integral({}) d{var}", math_text(body)),
         (lower, upper) => format!(
             "integral[{}, {}]({}) d{var}",
-            lower.map(math_text).unwrap_or_else(|| "?".to_owned()),
-            upper.map(math_text).unwrap_or_else(|| "?".to_owned()),
+            lower.map_or_else(|| "?".to_owned(), math_text),
+            upper.map_or_else(|| "?".to_owned(), math_text),
             math_text(body)
         ),
     }
@@ -185,16 +192,53 @@ fn spans(spans: &[TextSpan]) -> String {
         .join("")
 }
 
+fn math_text_matrix(node: &DisplayNode) -> String {
+    let DisplayNodeKind::Matrix {
+        rows,
+        augmented_col: Some(col),
+        ..
+    } = &node.node
+    else {
+        return math_text(node);
+    };
+    let col = usize::from(*col);
+    let rows = rows
+        .iter()
+        .map(|row| {
+            row.iter()
+                .enumerate()
+                .map(|(index, cell)| {
+                    let divider = if index == col { "| " } else { "" };
+                    format!("{divider}{}", math_text(cell))
+                })
+                .collect::<Vec<_>>()
+                .join(" ")
+        })
+        .collect::<Vec<_>>()
+        .join("; ");
+    format!("[{rows}]")
+}
+
 fn step_card(out: &mut String, step: &StepCard, indent: &str) {
+    step_card_with(out, step, indent, false);
+}
+
+fn step_card_with(out: &mut String, step: &StepCard, indent: &str, use_display: bool) {
     assert!(!step.text.is_empty(), "empty step text");
     assert!(!step.title_spans.is_empty(), "empty step title");
+    let side = |display: Option<&DisplayNode>, fallback: &str| match display {
+        Some(node) if use_display => math_text_matrix(node),
+        _ => fallback.to_owned(),
+    };
+    let before = side(step.before_display.as_ref(), &step.before);
+    let after = side(step.after_display.as_ref(), &step.after);
     out.push_str(&format!(
         "{indent}step {} [{:?}]: {} | {} -> {}\n",
         step.index,
         step.kind,
         spans(&step.title_spans),
-        step.before,
-        step.after
+        before,
+        after
     ));
     out.push_str(&format!("{indent}  text: {}\n", step.text));
     if !step.summary_spans.is_empty() {
@@ -207,12 +251,19 @@ fn step_card(out: &mut String, step: &StepCard, indent: &str) {
         detail::card(out, detail_card);
     }
     for substep in &step.substeps {
-        step_card(out, substep, &format!("{indent}  "));
+        step_card_with(out, substep, &format!("{indent}  "), use_display);
     }
 }
 
-/// Renders one didactic solution into the stable golden text format.
 pub fn walkthrough(card: &DidacticSolution) -> String {
+    walkthrough_inner(card, false)
+}
+
+pub fn walkthrough_with_display(card: &DidacticSolution) -> String {
+    walkthrough_inner(card, true)
+}
+
+fn walkthrough_inner(card: &DidacticSolution, use_display: bool) -> String {
     assert!(!card.method_label.is_empty(), "empty method label");
     assert!(!card.answer.is_empty(), "empty answer");
     let mut out = format!(
@@ -220,7 +271,7 @@ pub fn walkthrough(card: &DidacticSolution) -> String {
         card.problem, card.method_label, card.answer, card.domain, card.confidence_label
     );
     for step in &card.steps {
-        step_card(&mut out, step, "");
+        step_card_with(&mut out, step, "", use_display);
     }
     for branch in &card.branches {
         detail::conditional(&mut out, branch);
@@ -236,7 +287,7 @@ pub fn walkthrough(card: &DidacticSolution) -> String {
             alternative.method_label, alternative.answer
         ));
         for step in &alternative.steps {
-            step_card(&mut out, step, "");
+            step_card_with(&mut out, step, "", use_display);
         }
         for branch in &alternative.branches {
             detail::conditional(&mut out, branch);
@@ -245,25 +296,16 @@ pub fn walkthrough(card: &DidacticSolution) -> String {
     out
 }
 
-/// Rejects placeholder leaks and empty fields in a rendered snapshot.
 pub fn assert_clean(text: &str) {
-    assert!(!text.contains("rule_id"), "snapshot leaks rule ids");
-    assert!(!text.contains("TODO"), "snapshot leaks a TODO");
-    assert!(
-        !text.contains("placeholder"),
-        "snapshot leaks a placeholder"
-    );
-    assert!(!text.contains("ARG"), "snapshot leaks a placeholder");
+    for leak in ["rule_id", "TODO", "placeholder", "ARG", "\"node\""] {
+        assert!(!text.contains(leak), "snapshot leaks {leak}");
+    }
+    assert!(!text.contains("{}\n"), "snapshot leaks an empty fragment");
     assert!(
         !text
             .lines()
             .any(|line| line.contains("{0}") && !line.contains("mat(")),
         "snapshot leaks a template slot"
-    );
-    assert!(!text.contains("{}\n"), "snapshot leaks an empty fragment");
-    assert!(
-        !text.contains("\"node\""),
-        "snapshot leaks raw display json"
     );
     assert!(
         !text.lines().any(|line| line.ends_with(": ")),
@@ -273,7 +315,6 @@ pub fn assert_clean(text: &str) {
     reject_noop_transforms(text);
 }
 
-/// Rejects a `Conclusion` step that carries no summary spans.
 fn reject_empty_conclusions(text: &str) {
     let lines: Vec<&str> = text.lines().collect();
     for (index, line) in lines.iter().enumerate() {
@@ -292,7 +333,6 @@ fn reject_empty_conclusions(text: &str) {
     }
 }
 
-/// Rejects a `Transform` step whose before and after displays are identical.
 fn reject_noop_transforms(text: &str) {
     for line in text.lines() {
         let Some(rest) = line.split("[Transform]:").nth(1) else {

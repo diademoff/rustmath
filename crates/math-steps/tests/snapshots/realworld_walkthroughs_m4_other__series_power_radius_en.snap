@@ -1,0 +1,20 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m4_other.rs
+expression: rendered
+---
+problem: sum(x^n, n, 0, inf)
+method: Find the radius of convergence
+answer: Series result: converges absolutely; ratio test; radius 1; (-1, 1)
+domain: real
+status: Symbolically proved
+step 0 [Conclusion]: Find the radius and interval of convergence | sum(x^n, n, 0, inf) -> sum(x^n, n, 0, inf)
+  text: Find the radius and interval of convergence
+  summary: sum_{n=0}^{inf}(x^n)
+  subproof: lim_{n->inf}(1) | Evaluate the limit directly | 1
+    step 0 [Conclusion]: Substitute the limit point | lim(1, n->inf) -> 1
+      text: Substitute the limit point
+      summary: 1
+  calc: lim_{n->inf}(1) = 1
+step 1 [Conclusion]: Find the radius and interval of convergence | sum(x^n, n, 0, inf) -> sum(x^n, n, 0, inf)
+  text: Find the radius and interval of convergence
+  summary: Series result: converges absolutely; ratio test; radius 1; (-1, 1)

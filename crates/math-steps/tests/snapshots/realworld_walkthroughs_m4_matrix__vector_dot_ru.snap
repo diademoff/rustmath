@@ -1,0 +1,14 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m4_matrix.rs
+expression: rendered
+---
+problem: mat({mat_row({1},{2},{3})},{mat_row({4},{5},{6})})
+method: Операции над векторами
+answer: 32
+domain: действительные числа
+status: Символически доказано
+step 0 [Transform]: Раскроем скалярное произведение на слагаемые | [1 2 3; 4 5 6] -> 4+2*5+3*6
+  text: Раскроем скалярное произведение на слагаемые
+step 1 [Conclusion]: Вычислим операцию над векторами | 4+2*5+3*6 -> 32
+  text: Вычислим операцию над векторами
+  summary: 32

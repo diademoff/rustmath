@@ -1,0 +1,14 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m4_other.rs
+expression: rendered
+---
+problem: sum(i, i, 1, 5)
+method: Evaluate the finite sum
+answer: 15
+domain: real
+status: Symbolically proved
+step 0 [Transform]: Evaluate the finite sum in closed form | sum(i, i, 1, 5) -> (1/2)*5(1 + 5)
+  text: Evaluate the finite sum in closed form
+step 1 [Conclusion]: Evaluate the finite sum in closed form | (1/2)*5(1 + 5) -> 15
+  text: Evaluate the finite sum in closed form
+  summary: 15

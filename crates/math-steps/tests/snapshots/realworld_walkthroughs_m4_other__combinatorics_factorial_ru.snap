@@ -1,0 +1,16 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m4_other.rs
+expression: rendered
+---
+problem: factorial(5)
+method: Вычислим комбинаторное выражение
+answer: 120
+domain: действительные числа
+status: Символически доказано
+step 0 [Conclusion]: Вычислим факториал | factorial(5) -> 2*3*4*5
+  text: Вычислим факториал
+  summary: 2*3*4*5
+  calc: 2*3*4*5
+step 1 [Conclusion]: Вычислим факториал | 2*3*4*5 -> 120
+  text: Вычислим факториал
+  summary: 120

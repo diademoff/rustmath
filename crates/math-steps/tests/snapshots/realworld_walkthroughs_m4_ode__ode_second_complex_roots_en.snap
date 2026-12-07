@@ -1,0 +1,22 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m4_ode.rs
+expression: rendered
+---
+problem: d^2/dx^2(y) + y = 0
+method: Solve the second-order ODE
+answer: Differential equation solution: explicit solution; y = C1*cos(x) + C2*sin(x); complete; constants C1, C2
+domain: real
+status: Symbolically proved
+step 0 [Transform]: Solve the constant-coefficient equation | d^2/dx^2(y) + y = 0 -> y = C1*cos(x) + C2*sin(x)
+  text: Solve the constant-coefficient equation
+  subproof: Eq(r^2+1,0) | Complex polynomial roots | i, Neg(i)
+    step 0 [Conclusion]: Find the complex roots of the polynomial | 1 + r^2 = 0 -> 1 + r^2 = 0
+      text: Find the complex roots of the polynomial
+      summary: Eq(r^2+1,0)
+  calc: Neg(4)
+    step 1 [Conclusion]: Find the complex roots of the polynomial | 1 + r^2 = 0 -> 1 + r^2 = 0
+      text: Find the complex roots of the polynomial
+      summary: i, Neg(i)
+step 1 [Conclusion]: Solve the constant-coefficient equation | y = C1*cos(x) + C2*sin(x) -> y = C1*cos(x) + C2*sin(x)
+  text: Solve the constant-coefficient equation
+  summary: Differential equation solution: explicit solution; y = C1*cos(x) + C2*sin(x); complete; constants C1, C2

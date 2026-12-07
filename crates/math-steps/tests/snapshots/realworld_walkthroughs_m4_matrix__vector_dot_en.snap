@@ -1,0 +1,14 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m4_matrix.rs
+expression: rendered
+---
+problem: mat({mat_row({1},{2},{3})},{mat_row({4},{5},{6})})
+method: Vector operations
+answer: 32
+domain: real
+status: Symbolically proved
+step 0 [Transform]: Expand the dot product into summands | [1 2 3; 4 5 6] -> 4+2*5+3*6
+  text: Expand the dot product into summands
+step 1 [Conclusion]: Evaluate the vector operation | 4+2*5+3*6 -> 32
+  text: Evaluate the vector operation
+  summary: 32

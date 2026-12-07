@@ -1,0 +1,16 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m4_ode.rs
+expression: rendered
+---
+problem: d/dx(y) + 2y = 6
+method: Solve the first-order ODE
+answer: Differential equation solution: explicit solution; y = 3 + C1*e^(-2x); complete; constants C1
+domain: real
+status: Symbolically proved
+step 0 [Transform]: Apply the integrating factor | d/dx(y) + 2y = 6 -> e^(2x)*(d/dx(y) + -6 + 2y) = 0
+  text: Apply the integrating factor
+step 1 [Transform]: Apply the integrating factor | e^(2x)*(d/dx(y) + -6 + 2y) = 0 -> e^(2x)*y - (3*e^(2x) + C1) = 0
+  text: Apply the integrating factor
+step 2 [Conclusion]: Apply the integrating factor | e^(2x)*y - (3*e^(2x) + C1) = 0 -> y = 3 + C1*e^(-2x)
+  text: Apply the integrating factor
+  summary: Differential equation solution: explicit solution; y = 3 + C1*e^(-2x); complete; constants C1

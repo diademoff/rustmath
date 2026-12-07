@@ -1,0 +1,15 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m4_other.rs
+expression: rendered
+---
+problem: (1 + 2*i)(3 + 4*i)
+method: Complex arithmetic
+answer: -5 + 10*i
+domain: real
+status: Symbolically proved
+step 0 [Conclusion]: Evaluate the complex expression in rectangular form | (1 + 2*i)(3 + 4*i) -> 3 - 2*4 + (4 + 2*3)*i
+  text: Evaluate the complex expression in rectangular form
+  summary: 3+Neg(2*4)+i*(4+2*3)
+step 1 [Conclusion]: Evaluate the complex expression in rectangular form | 3 - 2*4 + (4 + 2*3)*i -> -5 + 10*i
+  text: Evaluate the complex expression in rectangular form
+  summary: Neg(5)+10*i

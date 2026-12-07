@@ -1,0 +1,14 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m4_matrix.rs
+expression: rendered
+---
+problem: mat({mat_row({1},{2},{3})})*mat({mat_row({4},{5},{6})})
+method: Vector operations
+answer: [[-3], [6], [-3]]
+domain: real
+status: Symbolically proved
+step 0 [Transform]: Expand the cross product componentwise | [1 2 3]*[4 5 6] -> [Neg(3*5)+2*6; Neg(6)+3*4; Neg(2*4)+5]
+  text: Expand the cross product componentwise
+step 1 [Conclusion]: Evaluate the vector operation | [Neg(3*5)+2*6; Neg(6)+3*4; Neg(2*4)+5] -> [Neg(3); 6; Neg(3)]
+  text: Evaluate the vector operation
+  summary: [Neg(3); 6; Neg(3)]

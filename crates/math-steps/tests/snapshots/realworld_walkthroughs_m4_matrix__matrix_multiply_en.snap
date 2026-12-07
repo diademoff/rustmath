@@ -1,0 +1,14 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m4_matrix.rs
+expression: rendered
+---
+problem: mat({mat_row({1},{2})},{mat_row({3},{4})})*mat({mat_row({5},{6})},{mat_row({7},{8})})
+method: Matrix arithmetic
+answer: [[19, 22], [43, 50]]
+domain: real
+status: Symbolically proved
+step 0 [Transform]: Expand the matrix operation entry by entry | [1 2; 3 4]*[5 6; 7 8] -> [5*1+7*2 6*1+8*2; 5*3+7*4 6*3+8*4]
+  text: Expand the matrix operation entry by entry
+step 1 [Conclusion]: Add or multiply the matrices | [5*1+7*2 6*1+8*2; 5*3+7*4 6*3+8*4] -> [19 22; 43 50]
+  text: Add or multiply the matrices
+  summary: [19 22; 43 50]

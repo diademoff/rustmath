@@ -1,0 +1,16 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m4_other.rs
+expression: rendered
+---
+problem: choose(5,2)
+method: Evaluate the combinatorial expression
+answer: 10
+domain: real
+status: Symbolically proved
+step 0 [Conclusion]: Evaluate the binomial coefficient or permutation | choose(5,2) -> 2*5
+  text: Evaluate the binomial coefficient or permutation
+  summary: 2*5
+  calc: Factorial(5)/Factorial(2)*Factorial(3)
+step 1 [Conclusion]: Evaluate the binomial coefficient or permutation | 2*5 -> 10
+  text: Evaluate the binomial coefficient or permutation
+  summary: 10

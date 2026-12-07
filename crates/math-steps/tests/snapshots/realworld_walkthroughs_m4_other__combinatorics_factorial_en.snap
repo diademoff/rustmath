@@ -1,0 +1,16 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m4_other.rs
+expression: rendered
+---
+problem: factorial(5)
+method: Evaluate the combinatorial expression
+answer: 120
+domain: real
+status: Symbolically proved
+step 0 [Conclusion]: Evaluate the factorial | factorial(5) -> 2*3*4*5
+  text: Evaluate the factorial
+  summary: 2*3*4*5
+  calc: 2*3*4*5
+step 1 [Conclusion]: Evaluate the factorial | 2*3*4*5 -> 120
+  text: Evaluate the factorial
+  summary: 120

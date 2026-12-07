@@ -1,0 +1,14 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m4_matrix.rs
+expression: rendered
+---
+problem: abs(mat({mat_row({3},{4})}))
+method: Vector operations
+answer: 5
+domain: real
+status: Symbolically proved
+step 0 [Transform]: Expand the norm as the square root of the dot product | |[3 4]| -> sqrt(3*3+4*4)
+  text: Expand the norm as the square root of the dot product
+step 1 [Conclusion]: Evaluate the vector operation | sqrt(3*3+4*4) -> 5
+  text: Evaluate the vector operation
+  summary: 5

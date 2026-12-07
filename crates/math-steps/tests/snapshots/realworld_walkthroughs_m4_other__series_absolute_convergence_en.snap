@@ -1,0 +1,22 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m4_other.rs
+expression: rendered
+---
+problem: sum(1/n^2, n, 1, inf)
+method: Test series convergence
+answer: Series result: converges absolutely; limit comparison
+domain: real
+status: Symbolically proved
+step 0 [Conclusion]: Test the series for convergence | sum(1/n^2, n, 1, inf) -> sum(1/n^2, n, 1, inf)
+  text: Test the series for convergence
+  summary: sum_{n=1}^{inf}(1/n^2)
+  subproof: lim_{n->inf}(n^2/n^2) | Evaluate the limit by algebraic simplification | 1
+    step 0 [Transform]: Divide numerator and denominator by the highest power | lim(n^2/n^2, n->inf) -> lim(1, n->inf)
+      text: Divide numerator and denominator by the highest power
+  calc: lim_{n->inf}(n^2/n^2)
+    step 1 [Conclusion]: Simplify the limit expression algebraically | lim(1, n->inf) -> 1
+      text: Simplify the limit expression algebraically
+      summary: 1
+step 1 [Conclusion]: Test the series for convergence | sum(1/n^2, n, 1, inf) -> sum(1/n^2, n, 1, inf)
+  text: Test the series for convergence
+  summary: Series result: converges absolutely; limit comparison
