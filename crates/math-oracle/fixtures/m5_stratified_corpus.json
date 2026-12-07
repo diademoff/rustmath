@@ -6,49 +6,39 @@
       "input": "{2+3}"
     },
     {
-      "id": "seedgen_m1_arith_basic_1_1111",
+      "id": "seedgen_m1_arith_basic_1_1428",
       "topic": "arithmetic",
       "input": "{8+6}"
     },
     {
-      "id": "seedgen_m1_arith_basic_2_2222",
+      "id": "seedgen_m1_arith_basic_2_2857",
       "topic": "arithmetic",
-      "input": "{17-12}"
+      "input": "{11-10}"
     },
     {
-      "id": "seedgen_m1_arith_basic_3_3333",
+      "id": "seedgen_m1_arith_basic_3_4285",
       "topic": "arithmetic",
-      "input": "{19+11}"
+      "input": "{3+15}"
     },
     {
-      "id": "seedgen_m1_arith_basic_4_4444",
+      "id": "seedgen_m1_arith_basic_4_5714",
       "topic": "arithmetic",
-      "input": "{22+6}"
+      "input": "{12+3}"
     },
     {
-      "id": "seedgen_m1_arith_basic_5_5555",
+      "id": "seedgen_m1_arith_basic_5_7142",
       "topic": "arithmetic",
-      "input": "{14-19}"
+      "input": "{17-16}"
     },
     {
-      "id": "seedgen_m1_arith_basic_6_6666",
+      "id": "seedgen_m1_arith_basic_6_8571",
       "topic": "arithmetic",
-      "input": "{6*27}"
+      "input": "{25*24}"
     },
     {
-      "id": "seedgen_m1_arith_basic_7_7777",
+      "id": "seedgen_m1_arith_basic_7_10000",
       "topic": "arithmetic",
-      "input": "{30-24}"
-    },
-    {
-      "id": "seedgen_m1_arith_basic_8_8888",
-      "topic": "arithmetic",
-      "input": "{29-21}"
-    },
-    {
-      "id": "seedgen_m1_arith_basic_9_10000",
-      "topic": "arithmetic",
-      "input": "{24-26}"
+      "input": "{20-29}"
     },
     {
       "id": "seedgen_m1_arith_multi_term_0_0",
@@ -56,49 +46,39 @@
       "input": "{(4+4)*3-4}"
     },
     {
-      "id": "seedgen_m1_arith_multi_term_1_1111",
+      "id": "seedgen_m1_arith_multi_term_1_1428",
       "topic": "arithmetic",
       "input": "{(5+9)*3-9}"
     },
     {
-      "id": "seedgen_m1_arith_multi_term_2_2222",
+      "id": "seedgen_m1_arith_multi_term_2_2857",
       "topic": "arithmetic",
-      "input": "{-7*4+2-10}"
+      "input": "{12*4+8-4}"
     },
     {
-      "id": "seedgen_m1_arith_multi_term_3_3333",
+      "id": "seedgen_m1_arith_multi_term_3_4285",
       "topic": "arithmetic",
-      "input": "{(1+2)*7-2}"
+      "input": "{(5+1)*7-11}"
     },
     {
-      "id": "seedgen_m1_arith_multi_term_4_4444",
+      "id": "seedgen_m1_arith_multi_term_4_5714",
       "topic": "arithmetic",
-      "input": "{6*5+8-2}"
+      "input": "{18*4+16-2}"
     },
     {
-      "id": "seedgen_m1_arith_multi_term_5_5555",
+      "id": "seedgen_m1_arith_multi_term_5_7142",
       "topic": "arithmetic",
-      "input": "{(5+2)*6-2}"
+      "input": "{(7+12)*6-5}"
     },
     {
-      "id": "seedgen_m1_arith_multi_term_6_6666",
+      "id": "seedgen_m1_arith_multi_term_6_8571",
       "topic": "arithmetic",
-      "input": "{2*9+13-15}"
+      "input": "{15*7+21-16}"
     },
     {
-      "id": "seedgen_m1_arith_multi_term_7_7777",
+      "id": "seedgen_m1_arith_multi_term_7_10000",
       "topic": "arithmetic",
-      "input": "{12*7+1-4}"
-    },
-    {
-      "id": "seedgen_m1_arith_multi_term_8_8888",
-      "topic": "arithmetic",
-      "input": "{-18*9+12-7}"
-    },
-    {
-      "id": "seedgen_m1_arith_multi_term_9_10000",
-      "topic": "arithmetic",
-      "input": "{-6*10+19-14}"
+      "input": "{-6*6+4-5}"
     },
     {
       "id": "seedgen_m1_arith_frac_0_0",
@@ -106,49 +86,39 @@
       "input": "{frac({-5},{4})-frac({2},{6})}"
     },
     {
-      "id": "seedgen_m1_arith_frac_1_1111",
+      "id": "seedgen_m1_arith_frac_1_1428",
       "topic": "arithmetic",
       "input": "{frac({7},{3})-frac({3},{6})}"
     },
     {
-      "id": "seedgen_m1_arith_frac_2_2222",
+      "id": "seedgen_m1_arith_frac_2_2857",
       "topic": "arithmetic",
-      "input": "{frac({-8},{5})-frac({7},{3})}"
+      "input": "{frac({-7},{2})-frac({5},{5})}"
     },
     {
-      "id": "seedgen_m1_arith_frac_3_3333",
+      "id": "seedgen_m1_arith_frac_3_4285",
       "topic": "arithmetic",
-      "input": "{frac({8},{8})*frac({7},{8})}"
+      "input": "{frac({-1},{5})*frac({3},{7})}"
     },
     {
-      "id": "seedgen_m1_arith_frac_4_4444",
+      "id": "seedgen_m1_arith_frac_4_5714",
       "topic": "arithmetic",
-      "input": "{frac({-8},{10})*frac({6},{9})}"
+      "input": "{frac({-6},{10})*frac({3},{3})}"
     },
     {
-      "id": "seedgen_m1_arith_frac_5_5555",
+      "id": "seedgen_m1_arith_frac_5_7142",
       "topic": "arithmetic",
-      "input": "{frac({10},{8})+frac({9},{10})}"
+      "input": "{frac({-3},{6})+frac({6},{11})}"
     },
     {
-      "id": "seedgen_m1_arith_frac_6_6666",
+      "id": "seedgen_m1_arith_frac_6_8571",
       "topic": "arithmetic",
-      "input": "{frac({-12},{2})-frac({4},{12})}"
+      "input": "{frac({-3},{14})-frac({2},{5})}"
     },
     {
-      "id": "seedgen_m1_arith_frac_7_7777",
+      "id": "seedgen_m1_arith_frac_7_10000",
       "topic": "arithmetic",
-      "input": "{frac({2},{13})-frac({3},{4})}"
-    },
-    {
-      "id": "seedgen_m1_arith_frac_8_8888",
-      "topic": "arithmetic",
-      "input": "{frac({6},{9})-frac({9},{7})}"
-    },
-    {
-      "id": "seedgen_m1_arith_frac_9_10000",
-      "topic": "arithmetic",
-      "input": "{frac({-12},{12})-frac({4},{2})}"
+      "input": "{frac({-10},{9})-frac({5},{2})}"
     },
     {
       "id": "seedgen_m1_arith_mixed_div_0_0",
@@ -156,49 +126,39 @@
       "input": "{frac({2},{6})/frac({6},{5})}"
     },
     {
-      "id": "seedgen_m1_arith_mixed_div_1_1111",
+      "id": "seedgen_m1_arith_mixed_div_1_1428",
       "topic": "arithmetic",
       "input": "{frac({-5},{5})/frac({7},{7})}"
     },
     {
-      "id": "seedgen_m1_arith_mixed_div_2_2222",
+      "id": "seedgen_m1_arith_mixed_div_2_2857",
       "topic": "arithmetic",
       "input": "{frac({7},{8})/frac({4},{7})}"
     },
     {
-      "id": "seedgen_m1_arith_mixed_div_3_3333",
+      "id": "seedgen_m1_arith_mixed_div_3_4285",
       "topic": "arithmetic",
       "input": "{frac({6},{2})/frac({4},{2})}"
     },
     {
-      "id": "seedgen_m1_arith_mixed_div_4_4444",
+      "id": "seedgen_m1_arith_mixed_div_4_5714",
       "topic": "arithmetic",
-      "input": "{frac({5},{7})/frac({3},{3})}"
+      "input": "{frac({-10},{7})/frac({9},{3})}"
     },
     {
-      "id": "seedgen_m1_arith_mixed_div_5_5555",
+      "id": "seedgen_m1_arith_mixed_div_5_7142",
       "topic": "arithmetic",
-      "input": "{frac({-6},{4})/frac({2},{7})}"
+      "input": "{frac({-10},{4})/frac({12},{7})}"
     },
     {
-      "id": "seedgen_m1_arith_mixed_div_6_6666",
+      "id": "seedgen_m1_arith_mixed_div_6_8571",
       "topic": "arithmetic",
-      "input": "{mfrac({6},{5},{9})+frac({4},{9})}"
+      "input": "{mfrac({2},{5},{9})+frac({9},{9})}"
     },
     {
-      "id": "seedgen_m1_arith_mixed_div_7_7777",
+      "id": "seedgen_m1_arith_mixed_div_7_10000",
       "topic": "arithmetic",
-      "input": "{mfrac({11},{1},{4})+frac({12},{3})}"
-    },
-    {
-      "id": "seedgen_m1_arith_mixed_div_8_8888",
-      "topic": "arithmetic",
-      "input": "{frac({-10},{4})/frac({12},{8})}"
-    },
-    {
-      "id": "seedgen_m1_arith_mixed_div_9_10000",
-      "topic": "arithmetic",
-      "input": "{frac({12},{5})/frac({9},{5})}"
+      "input": "{mfrac({7},{1},{4})+frac({8},{3})}"
     },
     {
       "id": "seedgen_m1_arith_decimal_0_0",
@@ -206,49 +166,39 @@
       "input": "{5.31*2.75}"
     },
     {
-      "id": "seedgen_m1_arith_decimal_1_1111",
+      "id": "seedgen_m1_arith_decimal_1_1428",
       "topic": "arithmetic",
-      "input": "{1.17+3.14}"
+      "input": "{5.17+8.14}"
     },
     {
-      "id": "seedgen_m1_arith_decimal_2_2222",
+      "id": "seedgen_m1_arith_decimal_2_2857",
       "topic": "arithmetic",
       "input": "{3.49-2.79}"
     },
     {
-      "id": "seedgen_m1_arith_decimal_3_3333",
+      "id": "seedgen_m1_arith_decimal_3_4285",
       "topic": "arithmetic",
-      "input": "{7.86+0.93}"
+      "input": "{5.86+8.93}"
     },
     {
-      "id": "seedgen_m1_arith_decimal_4_4444",
+      "id": "seedgen_m1_arith_decimal_4_5714",
       "topic": "arithmetic",
       "input": "{7.33-3.41}"
     },
     {
-      "id": "seedgen_m1_arith_decimal_5_5555",
+      "id": "seedgen_m1_arith_decimal_5_7142",
       "topic": "arithmetic",
-      "input": "{11.87*5.67}"
+      "input": "{7.87*5.67}"
     },
     {
-      "id": "seedgen_m1_arith_decimal_6_6666",
+      "id": "seedgen_m1_arith_decimal_6_8571",
       "topic": "arithmetic",
-      "input": "{13.78+4.48}"
+      "input": "{5.78+12.48}"
     },
     {
-      "id": "seedgen_m1_arith_decimal_7_7777",
+      "id": "seedgen_m1_arith_decimal_7_10000",
       "topic": "arithmetic",
-      "input": "{4.34-11.38}"
-    },
-    {
-      "id": "seedgen_m1_arith_decimal_8_8888",
-      "topic": "arithmetic",
-      "input": "{9.71+4.65}"
-    },
-    {
-      "id": "seedgen_m1_arith_decimal_9_10000",
-      "topic": "arithmetic",
-      "input": "{15.73-2.53}"
+      "input": "{14.34-7.38}"
     },
     {
       "id": "seedgen_m1_arith_power_root_0_0",
@@ -256,49 +206,79 @@
       "input": "{3*((3+1)^3-5)+frac({1},{4})}"
     },
     {
-      "id": "seedgen_m1_arith_power_root_1_1111",
+      "id": "seedgen_m1_arith_power_root_1_1428",
       "topic": "arithmetic",
       "input": "{2*((1+1)^2-2)+frac({2},{6})}"
     },
     {
-      "id": "seedgen_m1_arith_power_root_2_2222",
+      "id": "seedgen_m1_arith_power_root_2_2857",
       "topic": "arithmetic",
       "input": "{7*((2+1)^3-9)+frac({1},{3})}"
     },
     {
-      "id": "seedgen_m1_arith_power_root_3_3333",
+      "id": "seedgen_m1_arith_power_root_3_4285",
       "topic": "arithmetic",
-      "input": "{(5+3)^2-root2({64})+frac({6},{6})}"
+      "input": "{(5+4)^2-root2({64})+frac({1},{5})}"
     },
     {
-      "id": "seedgen_m1_arith_power_root_4_4444",
+      "id": "seedgen_m1_arith_power_root_4_5714",
       "topic": "arithmetic",
-      "input": "{1*((3+1)^2-6)+frac({6},{2})}"
+      "input": "{5*((3+1)^2-6)+frac({8},{6})}"
     },
     {
-      "id": "seedgen_m1_arith_power_root_5_5555",
+      "id": "seedgen_m1_arith_power_root_5_7142",
       "topic": "arithmetic",
-      "input": "{(8+2)^2-root2({49})+frac({3},{5})}"
+      "input": "{(2+2)^2-root2({49})+frac({7},{4})}"
     },
     {
-      "id": "seedgen_m1_arith_power_root_6_6666",
+      "id": "seedgen_m1_arith_power_root_6_8571",
       "topic": "arithmetic",
-      "input": "{2*((1+1)^2-4)+frac({3},{4})}"
+      "input": "{11*((1+1)^2-4)+frac({5},{11})}"
     },
     {
-      "id": "seedgen_m1_arith_power_root_7_7777",
+      "id": "seedgen_m1_arith_power_root_7_10000",
       "topic": "arithmetic",
-      "input": "{4*((4+1)^3-8)+frac({4},{7})}"
+      "input": "{2*((6+1)^3-8)+frac({8},{11})}"
     },
     {
-      "id": "seedgen_m1_arith_power_root_8_8888",
+      "id": "seedgen_m1_arith_signed_frac_0_0",
       "topic": "arithmetic",
-      "input": "{1*((5+1)^2-5)+frac({7},{11})}"
+      "input": "{frac({-45},{-72})}"
     },
     {
-      "id": "seedgen_m1_arith_power_root_9_10000",
+      "id": "seedgen_m1_arith_signed_frac_1_1428",
       "topic": "arithmetic",
-      "input": "{4*((6+1)^3-5)+frac({2},{10})}"
+      "input": "{frac({21},{-6})}"
+    },
+    {
+      "id": "seedgen_m1_arith_signed_frac_2_2857",
+      "topic": "arithmetic",
+      "input": "{frac({40},{-50})}"
+    },
+    {
+      "id": "seedgen_m1_arith_signed_frac_3_4285",
+      "topic": "arithmetic",
+      "input": "{frac({-117},{-36})}"
+    },
+    {
+      "id": "seedgen_m1_arith_signed_frac_4_5714",
+      "topic": "arithmetic",
+      "input": "{frac({-20},{-6})}"
+    },
+    {
+      "id": "seedgen_m1_arith_signed_frac_5_7142",
+      "topic": "arithmetic",
+      "input": "{frac({40},{-55})}"
+    },
+    {
+      "id": "seedgen_m1_arith_signed_frac_6_8571",
+      "topic": "arithmetic",
+      "input": "{frac({24},{48})}"
+    },
+    {
+      "id": "seedgen_m1_arith_signed_frac_7_10000",
+      "topic": "arithmetic",
+      "input": "{frac({-126},{-180})}"
     },
     {
       "id": "seedgen_m1_linear_one_step_0_0",
@@ -306,49 +286,39 @@
       "input": "{x-12=9}"
     },
     {
-      "id": "seedgen_m1_linear_one_step_1_1111",
+      "id": "seedgen_m1_linear_one_step_1_1428",
       "topic": "linear",
-      "input": "{x+4=-7}"
+      "input": "{x+6=-7}"
     },
     {
-      "id": "seedgen_m1_linear_one_step_2_2222",
+      "id": "seedgen_m1_linear_one_step_2_2857",
       "topic": "linear",
       "input": "{x+8=7}"
     },
     {
-      "id": "seedgen_m1_linear_one_step_3_3333",
+      "id": "seedgen_m1_linear_one_step_3_4285",
       "topic": "linear",
-      "input": "{x-6=-16}"
+      "input": "{x-4=7}"
     },
     {
-      "id": "seedgen_m1_linear_one_step_4_4444",
+      "id": "seedgen_m1_linear_one_step_4_5714",
       "topic": "linear",
-      "input": "{x-4=14}"
+      "input": "{x-5=-15}"
     },
     {
-      "id": "seedgen_m1_linear_one_step_5_5555",
+      "id": "seedgen_m1_linear_one_step_5_7142",
       "topic": "linear",
-      "input": "{x+13=19}"
+      "input": "{x+12=-19}"
     },
     {
-      "id": "seedgen_m1_linear_one_step_6_6666",
+      "id": "seedgen_m1_linear_one_step_6_8571",
       "topic": "linear",
-      "input": "{x+10=-13}"
+      "input": "{x+15=-13}"
     },
     {
-      "id": "seedgen_m1_linear_one_step_7_7777",
+      "id": "seedgen_m1_linear_one_step_7_10000",
       "topic": "linear",
-      "input": "{x+7=18}"
-    },
-    {
-      "id": "seedgen_m1_linear_one_step_8_8888",
-      "topic": "linear",
-      "input": "{x-7=-14}"
-    },
-    {
-      "id": "seedgen_m1_linear_one_step_9_10000",
-      "topic": "linear",
-      "input": "{x+19=12}"
+      "input": "{x+4=-21}"
     },
     {
       "id": "seedgen_m1_linear_two_step_0_0",
@@ -356,49 +326,39 @@
       "input": "{4*x+9=0}"
     },
     {
-      "id": "seedgen_m1_linear_two_step_1_1111",
+      "id": "seedgen_m1_linear_two_step_1_1428",
       "topic": "linear",
       "input": "{3*x+10=-2}"
     },
     {
-      "id": "seedgen_m1_linear_two_step_2_2222",
+      "id": "seedgen_m1_linear_two_step_2_2857",
       "topic": "linear",
-      "input": "{2*x+7=11}"
+      "input": "{2*x+1=12}"
     },
     {
-      "id": "seedgen_m1_linear_two_step_3_3333",
+      "id": "seedgen_m1_linear_two_step_3_4285",
       "topic": "linear",
-      "input": "{2*x+9=6}"
+      "input": "{5*x-6=-7}"
     },
     {
-      "id": "seedgen_m1_linear_two_step_4_4444",
+      "id": "seedgen_m1_linear_two_step_4_5714",
       "topic": "linear",
-      "input": "{6*x+1=0}"
+      "input": "{4*x-9=0}"
     },
     {
-      "id": "seedgen_m1_linear_two_step_5_5555",
+      "id": "seedgen_m1_linear_two_step_5_7142",
       "topic": "linear",
-      "input": "{3*x-6=6}"
+      "input": "{3*x-2=-5}"
     },
     {
-      "id": "seedgen_m1_linear_two_step_6_6666",
+      "id": "seedgen_m1_linear_two_step_6_8571",
       "topic": "linear",
-      "input": "{5*x+9=0}"
+      "input": "{3*x+18=16}"
     },
     {
-      "id": "seedgen_m1_linear_two_step_7_7777",
+      "id": "seedgen_m1_linear_two_step_7_10000",
       "topic": "linear",
-      "input": "{2*x+15=-2}"
-    },
-    {
-      "id": "seedgen_m1_linear_two_step_8_8888",
-      "topic": "linear",
-      "input": "{3*x+2=0}"
-    },
-    {
-      "id": "seedgen_m1_linear_two_step_9_10000",
-      "topic": "linear",
-      "input": "{10*x+5=13}"
+      "input": "{7*x+13=-13}"
     },
     {
       "id": "seedgen_m1_linear_both_sides_0_0",
@@ -406,49 +366,39 @@
       "input": "{x+2=2*x+8}"
     },
     {
-      "id": "seedgen_m1_linear_both_sides_1_1111",
+      "id": "seedgen_m1_linear_both_sides_1_1428",
       "topic": "linear",
       "input": "{7*x+8=-7*x+9}"
     },
     {
-      "id": "seedgen_m1_linear_both_sides_2_2222",
+      "id": "seedgen_m1_linear_both_sides_2_2857",
       "topic": "linear",
-      "input": "{-x-6=2*x}"
+      "input": "{-11*x+1=-x}"
     },
     {
-      "id": "seedgen_m1_linear_both_sides_3_3333",
+      "id": "seedgen_m1_linear_both_sides_3_4285",
       "topic": "linear",
-      "input": "{-10*x-7=-3*x-6}"
+      "input": "{-9*x+10=7*x+3}"
     },
     {
-      "id": "seedgen_m1_linear_both_sides_4_4444",
+      "id": "seedgen_m1_linear_both_sides_4_5714",
       "topic": "linear",
-      "input": "{3*x+7=-x+6}"
+      "input": "{-5*x-11=-11*x+11}"
     },
     {
-      "id": "seedgen_m1_linear_both_sides_5_5555",
+      "id": "seedgen_m1_linear_both_sides_5_7142",
       "topic": "linear",
-      "input": "{-5*x-12=-x-8}"
+      "input": "{-15*x-4=9*x-12}"
     },
     {
-      "id": "seedgen_m1_linear_both_sides_6_6666",
+      "id": "seedgen_m1_linear_both_sides_6_8571",
       "topic": "linear",
-      "input": "{-13*x-1=7*x+1}"
+      "input": "{-15*x+6=-x-3}"
     },
     {
-      "id": "seedgen_m1_linear_both_sides_7_7777",
+      "id": "seedgen_m1_linear_both_sides_7_10000",
       "topic": "linear",
-      "input": "{-15*x+9=-8*x-11}"
-    },
-    {
-      "id": "seedgen_m1_linear_both_sides_8_8888",
-      "topic": "linear",
-      "input": "{-6*x+1=4*x+2}"
-    },
-    {
-      "id": "seedgen_m1_linear_both_sides_9_10000",
-      "topic": "linear",
-      "input": "{16*x-17=-18*x-14}"
+      "input": "{-17*x-1=8*x-5}"
     },
     {
       "id": "seedgen_m1_linear_distributive_0_0",
@@ -456,49 +406,79 @@
       "input": "{3*(2*x+5)=2*(-3*x-3)}"
     },
     {
-      "id": "seedgen_m1_linear_distributive_1_1111",
+      "id": "seedgen_m1_linear_distributive_1_1428",
       "topic": "linear",
       "input": "{4*(2*x+3)=6*(3*x-1)}"
     },
     {
-      "id": "seedgen_m1_linear_distributive_2_2222",
+      "id": "seedgen_m1_linear_distributive_2_2857",
       "topic": "linear",
-      "input": "{6*(-4*x+6)=5*(-4*x-3)}"
+      "input": "{2*(-4*x+1)=7*(-4*x+5)}"
     },
     {
-      "id": "seedgen_m1_linear_distributive_3_3333",
+      "id": "seedgen_m1_linear_distributive_3_4285",
       "topic": "linear",
-      "input": "{4*(-2*x-6)=2*(3*x-1)}"
+      "input": "{8*(-2*x+6)=8*(3*x-3)}"
     },
     {
-      "id": "seedgen_m1_linear_distributive_4_4444",
+      "id": "seedgen_m1_linear_distributive_4_5714",
       "topic": "linear",
       "input": "{8*(2*x-2)=3*(4*x-8)}"
     },
     {
-      "id": "seedgen_m1_linear_distributive_5_5555",
+      "id": "seedgen_m1_linear_distributive_5_7142",
       "topic": "linear",
-      "input": "{8*(5*x+3)=2*(2*x-4)}"
+      "input": "{2*(5*x+4)=4*(2*x-7)}"
     },
     {
-      "id": "seedgen_m1_linear_distributive_6_6666",
+      "id": "seedgen_m1_linear_distributive_6_8571",
       "topic": "linear",
-      "input": "{9*(4*x-3)=8*(-4*x+4)}"
+      "input": "{2*(4*x-10)=8*(-4*x-1)}"
     },
     {
-      "id": "seedgen_m1_linear_distributive_7_7777",
+      "id": "seedgen_m1_linear_distributive_7_10000",
       "topic": "linear",
-      "input": "{8*(5*x+2)=4*(-x-2)}"
+      "input": "{11*(5*x-2)=5*(-x+3)}"
     },
     {
-      "id": "seedgen_m1_linear_distributive_8_8888",
+      "id": "seedgen_m1_linear_nested_parens_0_0",
       "topic": "linear",
-      "input": "{8*(-4*x-4)=8*(2*x+10)}"
+      "input": "{2*((2*x-4) - 3)=9*x-4}"
     },
     {
-      "id": "seedgen_m1_linear_distributive_9_10000",
+      "id": "seedgen_m1_linear_nested_parens_1_1428",
       "topic": "linear",
-      "input": "{10*(4*x+10)=2*(5*x-1)}"
+      "input": "{3*((2*x+2) - 1)=7*x}"
+    },
+    {
+      "id": "seedgen_m1_linear_nested_parens_2_2857",
+      "topic": "linear",
+      "input": "{-4*((5*x+1) - 2)=-19*x}"
+    },
+    {
+      "id": "seedgen_m1_linear_nested_parens_3_4285",
+      "topic": "linear",
+      "input": "{4*((5*x+2) - 1)=25*x-26}"
+    },
+    {
+      "id": "seedgen_m1_linear_nested_parens_4_5714",
+      "topic": "linear",
+      "input": "{3*((6*x+7) - 7)=22*x-28}"
+    },
+    {
+      "id": "seedgen_m1_linear_nested_parens_5_7142",
+      "topic": "linear",
+      "input": "{5*((8*x+4) - 1)=41*x+13}"
+    },
+    {
+      "id": "seedgen_m1_linear_nested_parens_6_8571",
+      "topic": "linear",
+      "input": "{-4*((7*x+2) - 5)=-24*x+40}"
+    },
+    {
+      "id": "seedgen_m1_linear_nested_parens_7_10000",
+      "topic": "linear",
+      "input": "{4*((9*x-9) - 1)=37*x-43}"
     },
     {
       "id": "seedgen_m1_linear_frac_edge_0_0",
@@ -506,49 +486,39 @@
       "input": "{2*x-2=2*x-2}"
     },
     {
-      "id": "seedgen_m1_linear_frac_edge_1_1111",
+      "id": "seedgen_m1_linear_frac_edge_1_1428",
       "topic": "linear",
       "input": "{frac({4*x-5},{6})=7}"
     },
     {
-      "id": "seedgen_m1_linear_frac_edge_2_2222",
+      "id": "seedgen_m1_linear_frac_edge_2_2857",
       "topic": "linear",
       "input": "{frac({3*x+7},{3})=-5}"
     },
     {
-      "id": "seedgen_m1_linear_frac_edge_3_3333",
+      "id": "seedgen_m1_linear_frac_edge_3_4285",
       "topic": "linear",
       "input": "{frac({2*x+7},{6})=9}"
     },
     {
-      "id": "seedgen_m1_linear_frac_edge_4_4444",
+      "id": "seedgen_m1_linear_frac_edge_4_5714",
       "topic": "linear",
-      "input": "{frac({5*x+9},{7})=-5}"
+      "input": "{frac({10*x-6},{7})=4}"
     },
     {
-      "id": "seedgen_m1_linear_frac_edge_5_5555",
+      "id": "seedgen_m1_linear_frac_edge_5_7142",
       "topic": "linear",
-      "input": "{frac({9*x-5},{2})=8}"
+      "input": "{frac({3*x+9},{2})=11}"
     },
     {
-      "id": "seedgen_m1_linear_frac_edge_6_6666",
+      "id": "seedgen_m1_linear_frac_edge_6_8571",
       "topic": "linear",
-      "input": "{frac({10*x-11},{7})=2}"
+      "input": "{frac({12*x+9},{7})=-8}"
     },
     {
-      "id": "seedgen_m1_linear_frac_edge_7_7777",
+      "id": "seedgen_m1_linear_frac_edge_7_10000",
       "topic": "linear",
-      "input": "{frac({2*x-8},{2})=4}"
-    },
-    {
-      "id": "seedgen_m1_linear_frac_edge_8_8888",
-      "topic": "linear",
-      "input": "{frac({5*x-5},{4})=13}"
-    },
-    {
-      "id": "seedgen_m1_linear_frac_edge_9_10000",
-      "topic": "linear",
-      "input": "{frac({12*x-4},{5})=10}"
+      "input": "{frac({12*x+2},{2})=9}"
     },
     {
       "id": "seedgen_m1_quad_monic_0_0",
@@ -556,49 +526,29 @@
       "input": "{x^2+5*x+6=0}"
     },
     {
-      "id": "seedgen_m1_quad_monic_1_1111",
+      "id": "seedgen_m1_quad_monic_1_2000",
       "topic": "quadratic",
-      "input": "{x^2+2*x-143=0}"
+      "input": "{x^2+x-12=0}"
     },
     {
-      "id": "seedgen_m1_quad_monic_2_2222",
+      "id": "seedgen_m1_quad_monic_2_4000",
       "topic": "quadratic",
-      "input": "{x^2-4*x-45=0}"
+      "input": "{x^2+6*x-7=0}"
     },
     {
-      "id": "seedgen_m1_quad_monic_3_3333",
+      "id": "seedgen_m1_quad_monic_3_6000",
       "topic": "quadratic",
-      "input": "{x^2-8*x+7=0}"
+      "input": "{x^2+18*x+17=0}"
     },
     {
-      "id": "seedgen_m1_quad_monic_4_4444",
+      "id": "seedgen_m1_quad_monic_4_8000",
       "topic": "quadratic",
-      "input": "{x^2+14*x+33=0}"
+      "input": "{x^2-29*x+210=0}"
     },
     {
-      "id": "seedgen_m1_quad_monic_5_5555",
+      "id": "seedgen_m1_quad_monic_5_10000",
       "topic": "quadratic",
-      "input": "{x^2-17*x+16=0}"
-    },
-    {
-      "id": "seedgen_m1_quad_monic_6_6666",
-      "topic": "quadratic",
-      "input": "{x^2+9*x-90=0}"
-    },
-    {
-      "id": "seedgen_m1_quad_monic_7_7777",
-      "topic": "quadratic",
-      "input": "{x^2+9*x+14=0}"
-    },
-    {
-      "id": "seedgen_m1_quad_monic_8_8888",
-      "topic": "quadratic",
-      "input": "{x^2+x-2=0}"
-    },
-    {
-      "id": "seedgen_m1_quad_monic_9_10000",
-      "topic": "quadratic",
-      "input": "{x^2+34*x+280=0}"
+      "input": "{x^2+16*x+39=0}"
     },
     {
       "id": "seedgen_m1_quad_double_root_0_0",
@@ -606,49 +556,29 @@
       "input": "{8*x^2+8*x+2=0}"
     },
     {
-      "id": "seedgen_m1_quad_double_root_1_1111",
+      "id": "seedgen_m1_quad_double_root_1_2000",
       "topic": "quadratic",
       "input": "{12*x^2+84*x+147=0}"
     },
     {
-      "id": "seedgen_m1_quad_double_root_2_2222",
+      "id": "seedgen_m1_quad_double_root_2_4000",
       "topic": "quadratic",
-      "input": "{x^2-12*x+36=0}"
+      "input": "{x^2-10*x+25=0}"
     },
     {
-      "id": "seedgen_m1_quad_double_root_3_3333",
+      "id": "seedgen_m1_quad_double_root_3_6000",
       "topic": "quadratic",
       "input": "{-3*x^2+24*x-48=0}"
     },
     {
-      "id": "seedgen_m1_quad_double_root_4_4444",
+      "id": "seedgen_m1_quad_double_root_4_8000",
       "topic": "quadratic",
-      "input": "{-8*x^2+40*x-50=0}"
+      "input": "{-8*x^2-40*x-50=0}"
     },
     {
-      "id": "seedgen_m1_quad_double_root_5_5555",
+      "id": "seedgen_m1_quad_double_root_5_10000",
       "topic": "quadratic",
-      "input": "{12*x^2+96*x+192=0}"
-    },
-    {
-      "id": "seedgen_m1_quad_double_root_6_6666",
-      "topic": "quadratic",
-      "input": "{12*x^2-72*x+108=0}"
-    },
-    {
-      "id": "seedgen_m1_quad_double_root_7_7777",
-      "topic": "quadratic",
-      "input": "{9*x^2+54*x+81=0}"
-    },
-    {
-      "id": "seedgen_m1_quad_double_root_8_8888",
-      "topic": "quadratic",
-      "input": "{9*x^2-66*x+121=0}"
-    },
-    {
-      "id": "seedgen_m1_quad_double_root_9_10000",
-      "topic": "quadratic",
-      "input": "{27*x^2+54*x+27=0}"
+      "input": "{12*x^2-24*x+12=0}"
     },
     {
       "id": "seedgen_m1_quad_rational_0_0",
@@ -656,49 +586,89 @@
       "input": "{10*x^2+25*x+15=0}"
     },
     {
-      "id": "seedgen_m1_quad_rational_1_1111",
+      "id": "seedgen_m1_quad_rational_1_2000",
       "topic": "quadratic",
-      "input": "{3*x^2+7*x-20=0}"
+      "input": "{3*x^2-22*x+24=0}"
     },
     {
-      "id": "seedgen_m1_quad_rational_2_2222",
+      "id": "seedgen_m1_quad_rational_2_4000",
       "topic": "quadratic",
-      "input": "{6*x^2-6=0}"
+      "input": "{6*x^2-20*x+6=0}"
     },
     {
-      "id": "seedgen_m1_quad_rational_3_3333",
+      "id": "seedgen_m1_quad_rational_3_6000",
       "topic": "quadratic",
-      "input": "{6*x^2-6*x-12=0}"
+      "input": "{6*x^2-4*x-16=0}"
     },
     {
-      "id": "seedgen_m1_quad_rational_4_4444",
+      "id": "seedgen_m1_quad_rational_4_8000",
       "topic": "quadratic",
-      "input": "{15*x^2+7*x-30=0}"
+      "input": "{15*x^2+16*x-64=0}"
     },
     {
-      "id": "seedgen_m1_quad_rational_5_5555",
+      "id": "seedgen_m1_quad_rational_5_10000",
       "topic": "quadratic",
-      "input": "{8*x^2+12*x+4=0}"
+      "input": "{8*x^2+20*x+12=0}"
     },
     {
-      "id": "seedgen_m1_quad_rational_6_6666",
+      "id": "seedgen_m1_quad_vieta_monic_0_0",
       "topic": "quadratic",
-      "input": "{5*x^2+18*x+16=0}"
+      "input": "{x^2-5*x-36=0}"
     },
     {
-      "id": "seedgen_m1_quad_rational_7_7777",
+      "id": "seedgen_m1_quad_vieta_monic_1_2000",
       "topic": "quadratic",
-      "input": "{5*x^2-47*x+56=0}"
+      "input": "{x^2-10*x-11=0}"
     },
     {
-      "id": "seedgen_m1_quad_rational_8_8888",
+      "id": "seedgen_m1_quad_vieta_monic_2_4000",
       "topic": "quadratic",
-      "input": "{16*x^2+44*x+24=0}"
+      "input": "{x^2-6*x-40=0}"
     },
     {
-      "id": "seedgen_m1_quad_rational_9_10000",
+      "id": "seedgen_m1_quad_vieta_monic_3_6000",
       "topic": "quadratic",
-      "input": "{8*x^2-28*x+24=0}"
+      "input": "{x^2-10*x-119=0}"
+    },
+    {
+      "id": "seedgen_m1_quad_vieta_monic_4_8000",
+      "topic": "quadratic",
+      "input": "{x^2-29*x+198=0}"
+    },
+    {
+      "id": "seedgen_m1_quad_vieta_monic_5_10000",
+      "topic": "quadratic",
+      "input": "{x^2-12*x-448=0}"
+    },
+    {
+      "id": "seedgen_m1_quad_frac_coeff_0_0",
+      "topic": "quadratic",
+      "input": "{frac({4},{3})*x^2-frac({12},{3})*x-frac({16},{3})=0}"
+    },
+    {
+      "id": "seedgen_m1_quad_frac_coeff_1_2000",
+      "topic": "quadratic",
+      "input": "{frac({3},{4})*x^2-frac({12},{4})*x+frac({12},{4})=0}"
+    },
+    {
+      "id": "seedgen_m1_quad_frac_coeff_2_4000",
+      "topic": "quadratic",
+      "input": "{frac({1},{2})*x^2-frac({7},{2})*x+frac({12},{2})=0}"
+    },
+    {
+      "id": "seedgen_m1_quad_frac_coeff_3_6000",
+      "topic": "quadratic",
+      "input": "{frac({5},{4})*x^2-frac({40},{4})*x+frac({60},{4})=0}"
+    },
+    {
+      "id": "seedgen_m1_quad_frac_coeff_4_8000",
+      "topic": "quadratic",
+      "input": "{frac({3},{4})*x^2-frac({27},{4})*x+frac({60},{4})=0}"
+    },
+    {
+      "id": "seedgen_m1_quad_frac_coeff_5_10000",
+      "topic": "quadratic",
+      "input": "{frac({5},{2})*x^2+frac({5},{2})*x-frac({30},{2})=0}"
     },
     {
       "id": "seedgen_m1_quad_irrational_0_0",
@@ -706,49 +676,59 @@
       "input": "{3*x^2+6*x-7=0}"
     },
     {
-      "id": "seedgen_m1_quad_irrational_1_1111",
+      "id": "seedgen_m1_quad_irrational_1_2000",
       "topic": "quadratic",
       "input": "{3*x^2-2*x-6=0}"
     },
     {
-      "id": "seedgen_m1_quad_irrational_2_2222",
+      "id": "seedgen_m1_quad_irrational_2_4000",
       "topic": "quadratic",
-      "input": "{x^2+8*x-7=0}"
+      "input": "{x^2+7*x-4=0}"
     },
     {
-      "id": "seedgen_m1_quad_irrational_3_3333",
+      "id": "seedgen_m1_quad_irrational_3_6000",
       "topic": "quadratic",
-      "input": "{2*x^2+3*x-4=0}"
+      "input": "{2*x^2+4*x-3=0}"
     },
     {
-      "id": "seedgen_m1_quad_irrational_4_4444",
+      "id": "seedgen_m1_quad_irrational_4_8000",
       "topic": "quadratic",
-      "input": "{3*x^2-3*x-11=0}"
+      "input": "{3*x^2+2*x-2=0}"
     },
     {
-      "id": "seedgen_m1_quad_irrational_5_5555",
+      "id": "seedgen_m1_quad_irrational_5_10000",
       "topic": "quadratic",
-      "input": "{2*x^2-x-8=0}"
+      "input": "{2*x^2-10*x-2=0}"
     },
     {
-      "id": "seedgen_m1_quad_irrational_6_6666",
+      "id": "seedgen_m1_quad_complete_square_0_0",
       "topic": "quadratic",
-      "input": "{3*x^2+3*x-4=0}"
+      "input": "{x^2-6*x-38=0}"
     },
     {
-      "id": "seedgen_m1_quad_irrational_7_7777",
+      "id": "seedgen_m1_quad_complete_square_1_2000",
       "topic": "quadratic",
-      "input": "{3*x^2+9*x-6=0}"
+      "input": "{x^2-8*x-8=0}"
     },
     {
-      "id": "seedgen_m1_quad_irrational_8_8888",
+      "id": "seedgen_m1_quad_complete_square_2_4000",
       "topic": "quadratic",
-      "input": "{3*x^2+10*x-9=0}"
+      "input": "{x^2+8*x+13=0}"
     },
     {
-      "id": "seedgen_m1_quad_irrational_9_10000",
+      "id": "seedgen_m1_quad_complete_square_3_6000",
       "topic": "quadratic",
-      "input": "{x^2+12*x-14=0}"
+      "input": "{x^2+6*x-50=0}"
+    },
+    {
+      "id": "seedgen_m1_quad_complete_square_4_8000",
+      "topic": "quadratic",
+      "input": "{x^2+18*x+54=0}"
+    },
+    {
+      "id": "seedgen_m1_quad_complete_square_5_10000",
+      "topic": "quadratic",
+      "input": "{x^2+14*x+41=0}"
     },
     {
       "id": "seedgen_m1_quad_no_real_0_0",
@@ -756,49 +736,29 @@
       "input": "{3*x^2+4*x+3=0}"
     },
     {
-      "id": "seedgen_m1_quad_no_real_1_1111",
+      "id": "seedgen_m1_quad_no_real_1_2000",
       "topic": "quadratic",
-      "input": "{4*x^2-3*x+2=0}"
+      "input": "{4*x^2-2*x+2=0}"
     },
     {
-      "id": "seedgen_m1_quad_no_real_2_2222",
+      "id": "seedgen_m1_quad_no_real_2_4000",
       "topic": "quadratic",
-      "input": "{3*x^2-2*x+2=0}"
+      "input": "{3*x^2-5*x+4=0}"
     },
     {
-      "id": "seedgen_m1_quad_no_real_3_3333",
+      "id": "seedgen_m1_quad_no_real_3_6000",
       "topic": "quadratic",
-      "input": "{2*x^2+x+4=0}"
+      "input": "{2*x^2-6*x+8=0}"
     },
     {
-      "id": "seedgen_m1_quad_no_real_4_4444",
+      "id": "seedgen_m1_quad_no_real_4_8000",
       "topic": "quadratic",
-      "input": "{2*x^2-4*x+6=0}"
+      "input": "{2*x^2-5*x+7=0}"
     },
     {
-      "id": "seedgen_m1_quad_no_real_5_5555",
+      "id": "seedgen_m1_quad_no_real_5_10000",
       "topic": "quadratic",
-      "input": "{2*x^2+6*x+7=0}"
-    },
-    {
-      "id": "seedgen_m1_quad_no_real_6_6666",
-      "topic": "quadratic",
-      "input": "{2*x^2+6*x+5=0}"
-    },
-    {
-      "id": "seedgen_m1_quad_no_real_7_7777",
-      "topic": "quadratic",
-      "input": "{4*x^2-6*x+5=0}"
-    },
-    {
-      "id": "seedgen_m1_quad_no_real_8_8888",
-      "topic": "quadratic",
-      "input": "{4*x^2-5*x+5=0}"
-    },
-    {
-      "id": "seedgen_m1_quad_no_real_9_10000",
-      "topic": "quadratic",
-      "input": "{3*x^2-x+2=0}"
+      "input": "{2*x^2+8*x+11=0}"
     },
     {
       "id": "seedgen_m1_quad_unnormalized_0_0",
@@ -806,49 +766,29 @@
       "input": "{3*x^2-6*x-11=3*x+1}"
     },
     {
-      "id": "seedgen_m1_quad_unnormalized_1_1111",
+      "id": "seedgen_m1_quad_unnormalized_1_2000",
       "topic": "quadratic",
-      "input": "{4*x^2+12*x-21=-4*x-1}"
+      "input": "{4*x^2-x-7=3*x+1}"
     },
     {
-      "id": "seedgen_m1_quad_unnormalized_2_2222",
+      "id": "seedgen_m1_quad_unnormalized_2_4000",
       "topic": "quadratic",
-      "input": "{2*x^2-21*x+35=-3*x-5}"
+      "input": "{2*x^2-23*x+54=-x-2}"
     },
     {
-      "id": "seedgen_m1_quad_unnormalized_3_3333",
+      "id": "seedgen_m1_quad_unnormalized_3_6000",
       "topic": "quadratic",
-      "input": "{3*x^2-19*x+22=-4*x+4}"
+      "input": "{3*x^2+39*x+114=3*x+6}"
     },
     {
-      "id": "seedgen_m1_quad_unnormalized_4_4444",
+      "id": "seedgen_m1_quad_unnormalized_4_8000",
       "topic": "quadratic",
-      "input": "{4*x^2-51*x+116=-7*x-4}"
+      "input": "{4*x^2-20*x+19=4*x-1}"
     },
     {
-      "id": "seedgen_m1_quad_unnormalized_5_5555",
+      "id": "seedgen_m1_quad_unnormalized_5_10000",
       "topic": "quadratic",
-      "input": "{4*x^2+17*x+7=5*x-1}"
-    },
-    {
-      "id": "seedgen_m1_quad_unnormalized_6_6666",
-      "topic": "quadratic",
-      "input": "{3*x^2-19*x+22=-4*x+4}"
-    },
-    {
-      "id": "seedgen_m1_quad_unnormalized_7_7777",
-      "topic": "quadratic",
-      "input": "{3*x^2+29*x+13=5*x-8}"
-    },
-    {
-      "id": "seedgen_m1_quad_unnormalized_8_8888",
-      "topic": "quadratic",
-      "input": "{4*x^2+24*x+37=-4*x-3}"
-    },
-    {
-      "id": "seedgen_m1_quad_unnormalized_9_10000",
-      "topic": "quadratic",
-      "input": "{4*x^2-33*x-114=-9*x-6}"
+      "input": "{4*x^2-13*x-116=-9*x+4}"
     },
     {
       "id": "seedgen_m2_poly_expand_0_0",

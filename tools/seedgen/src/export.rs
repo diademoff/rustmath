@@ -84,7 +84,7 @@ pub const fn tier_quota_cap(tier: Tier) -> usize {
 
 fn tier_sample_count(tier: Tier, requested: usize) -> usize {
     let families = all_families().iter().filter(|f| f.tier == tier).count();
-    requested.min(tier_quota_cap(tier).div_ceil(families.max(1)))
+    requested.min((tier_quota_cap(tier) / families.max(1)).max(1))
 }
 
 /// Exports a stratified solvable corpus across matching active families.

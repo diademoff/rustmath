@@ -81,6 +81,36 @@ pub const FAMILIES: &[FamilySpec] = &[
         allowed_vars: VARS_SINGLE,
         build: build_unnormalized,
     },
+    FamilySpec {
+        id: "m1_quad_frac_coeff",
+        tier: Tier::T2,
+        topic: Topic::Quadratic,
+        difficulty_weight: 25,
+        expected_methods: M_QUAD_BOTH,
+        tags: &[],
+        allowed_vars: VARS_SINGLE,
+        build: build_frac_coeff,
+    },
+    FamilySpec {
+        id: "m1_quad_vieta_monic",
+        tier: Tier::T2,
+        topic: Topic::Quadratic,
+        difficulty_weight: 22,
+        expected_methods: M_QUAD_BOTH,
+        tags: &[],
+        allowed_vars: VARS_SINGLE,
+        build: build_vieta_monic,
+    },
+    FamilySpec {
+        id: "m1_quad_complete_square",
+        tier: Tier::T2,
+        topic: Topic::Quadratic,
+        difficulty_weight: 35,
+        expected_methods: M_QUAD_FORMULA,
+        tags: &[],
+        allowed_vars: VARS_SINGLE,
+        build: build_complete_square,
+    },
 ];
 
 fn quad_roots_case(body: &str, var: &'static str, truth: PlantedTruth) -> BuiltCase {
@@ -190,4 +220,85 @@ fn build_unnormalized(ctx: &mut GenCtx) -> BuiltCase {
         roots_sorted(vec![r1 as f64, r2 as f64])
     };
     quad_roots_case(&body, ctx.var, truth)
+}
+
+fn push_rat_term(out: &mut String, numerator: i64, denominator: i64, var: &str, power: u32) {
+    if numerator == 0 {
+        return;
+    }
+    if out.is_empty() {
+        if numerator < 0 {
+            out.push('-');
+        }
+    } else if numerator < 0 {
+        out.push('-');
+    } else {
+        out.push('+');
+    }
+    let magnitude = numerator.unsigned_abs();
+    let coefficient = if denominator == 1 {
+        magnitude.to_string()
+    } else {
+        format!("frac({{{magnitude}}},{{{denominator}}})")
+    };
+    match power {
+        0 => out.push_str(&coefficient),
+        1 if coefficient == "1" => out.push_str(var),
+        1 => out.push_str(&format!("{coefficient}*{var}")),
+        _ if coefficient == "1" => out.push_str(&format!("{var}^{power}")),
+        _ => out.push_str(&format!("{coefficient}*{var}^{power}")),
+    }
+}
+
+fn build_frac_coeff(ctx: &mut GenCtx) -> BuiltCase {
+    let max_c = ctx.scaled(4, 8);
+    let r1 = ctx.rng.nonzero_i64(-max_c, max_c);
+    let r2 = ctx.rng.nonzero_i64(-max_c, max_c);
+    let denominator = ctx.rng.range_i64(2, 4);
+    let mut numerator = ctx.rng.range_i64(1, 4);
+    if numerator % denominator == 0 {
+        numerator += 1;
+    }
+    let mut body = String::new();
+    push_rat_term(&mut body, numerator, denominator, ctx.var, 2);
+    push_rat_term(&mut body, -numerator * (r1 + r2), denominator, ctx.var, 1);
+    push_rat_term(&mut body, numerator * r1 * r2, denominator, ctx.var, 0);
+    if body.is_empty() {
+        body.push('0');
+    }
+    let truth = if r1 == r2 {
+        double_root(r1 as f64)
+    } else {
+        roots_sorted(vec![r1 as f64, r2 as f64])
+    };
+    quad_roots_case(&format!("{body}=0"), ctx.var, truth)
+}
+
+fn build_vieta_monic(ctx: &mut GenCtx) -> BuiltCase {
+    let max_c = ctx.scaled(10, 30);
+    let r1 = ctx.rng.nonzero_i64(-max_c, max_c);
+    let mut r2 = ctx.rng.nonzero_i64(-max_c, max_c);
+    if r2 == r1 {
+        r2 = if r1 > 0 { r1 - 1 } else { r1 + 1 };
+    }
+    let body = format!("{}=0", quadratic(1, -(r1 + r2), r1 * r2, ctx.var));
+    quad_roots_case(&body, ctx.var, roots_sorted(vec![r1 as f64, r2 as f64]))
+}
+
+fn build_complete_square(ctx: &mut GenCtx) -> BuiltCase {
+    let max_h = ctx.scaled(3, 10);
+    let half = ctx.rng.nonzero_i64(-max_h, max_h);
+    let mut offset = ctx.rng.range_i64(2, 60);
+    while (offset as u64).isqrt().pow(2) == offset as u64 {
+        offset += 1;
+    }
+    let b = 2 * half;
+    let c = half * half - offset;
+    let body = format!("{}=0", quadratic(1, b, c, ctx.var));
+    let root = (offset as f64).sqrt();
+    quad_roots_case(
+        &body,
+        ctx.var,
+        roots_sorted(vec![-(half as f64) - root, -(half as f64) + root]),
+    )
 }

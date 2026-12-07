@@ -1,0 +1,35 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m1.rs
+expression: rendered
+---
+problem: x^2 - 6x + 1 = 0
+method: Формула корней квадратного уравнения
+answer: 3 - 2*sqrt(2), 3 + 2*sqrt(2)
+domain: действительные числа
+status: Символически доказано
+step 0 [Conclusion]: Определим коэффициенты a, b и c | x^2 - 6x + 1 = 0 -> x^2 - 6x + 1 = 0
+  text: Определим коэффициенты a, b и c
+  summary: Eq(x^2+Neg(6*x)+1,0)
+  calc: a = 1
+  calc: b = Neg(6)
+  calc: c = 1
+step 1 [Conclusion]: Вычислим дискриминант | x^2 - 6x + 1 = 0 -> x^2 - 6x + 1 = 0
+  text: Вычислим дискриминант
+  summary: Eq(x^2+Neg(6*x)+1,0)
+  calc: D = Neg(4*a*c)+b^2 = 32
+step 2 [Conclusion]: Применим формулу корней для двух действительных корней | x^2 - 6x + 1 = 0 -> x^2 - 6x + 1 = 0
+  text: Применим формулу корней для двух действительных корней
+  summary: 3+Neg(2*sqrt(2)), 3+2*sqrt(2)
+  calc: x_1 = Neg(b)+sqrt(D)/2*a = 3+2*sqrt(2)
+  calc: x_2 = Neg(b)+Neg(sqrt(D))/2*a = 3+Neg(2*sqrt(2))
+
+alternative: Выделение полного квадрата
+answer: 3 - 2*sqrt(2), 3 + 2*sqrt(2)
+step 0 [Transform]: Выделим полный квадрат в приведённом квадратном уравнении | x^2 - 6x + 1 = 0 -> (x - 3)^2 = 8
+  text: Выделим полный квадрат в приведённом квадратном уравнении
+  calc: (Neg(3))^2 = 9
+step 1 [Conclusion]: Извлечём квадратный корень из обеих частей и найдём корни | (x - 3)^2 = 8 -> (x - 3)^2 = 8
+  text: Извлечём квадратный корень из обеих частей и найдём корни
+  summary: 3+Neg(2*sqrt(2)), 3+2*sqrt(2)
+  calc: x_1 = 3+sqrt(8) = 3+2*sqrt(2)
+  calc: x_2 = 3+Neg(sqrt(8)) = 3+Neg(2*sqrt(2))

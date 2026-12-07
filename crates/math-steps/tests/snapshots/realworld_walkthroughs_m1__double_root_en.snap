@@ -1,0 +1,64 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m1.rs
+expression: rendered
+---
+problem: 9*x^2 - 24x + 16 = 0
+method: Factoring
+answer: 4/3 (multiplicity 2)
+domain: real
+status: Symbolically proved
+step 0 [Transform]: Factor the quadratic into linear factors | 9*x^2 - 24x + 16 = 0 -> 9*(x - 4/3)^2 = 0
+  text: Factor the quadratic into linear factors
+step 1 [Conclusion]: Set each factor equal to zero | 9*(x - 4/3)^2 = 0 -> 9*(x - 4/3)^2 = 0
+  text: Set each factor equal to zero
+  summary: 4/3 (multiplicity 2)
+  case split:
+    branch: Eq(x+Neg(4/3),0) | Standard linear method | 4/3
+      step 0 [Conclusion]: Solve the linear factor: root is 4/3 | x - 4/3 = 0 -> x = 4/3
+        text: Solve the linear factor: root is 4/3
+        summary: 4/3
+
+alternative: Quadratic formula
+answer: 4/3 (multiplicity 2)
+step 0 [Conclusion]: Identify the coefficients a, b and c | 9*x^2 - 24x + 16 = 0 -> 9*x^2 - 24x + 16 = 0
+  text: Identify the coefficients a, b and c
+  summary: Eq(9*x^2+Neg(24*x)+16,0)
+  calc: a = 9
+  calc: b = Neg(24)
+  calc: c = 16
+step 1 [Conclusion]: Compute the discriminant | 9*x^2 - 24x + 16 = 0 -> 9*x^2 - 24x + 16 = 0
+  text: Compute the discriminant
+  summary: Eq(9*x^2+Neg(24*x)+16,0)
+  calc: D = Neg(4*a*c)+b^2 = 0
+step 2 [Conclusion]: Apply the quadratic formula for the double root | 9*x^2 - 24x + 16 = 0 -> 9*x^2 - 24x + 16 = 0
+  text: Apply the quadratic formula for the double root
+  summary: 4/3 (multiplicity 2)
+  calc: x_1 = Neg(b)+sqrt(D)/2*a = 4/3
+
+alternative: Vieta's formulas
+answer: 4/3 (multiplicity 2)
+step 0 [Transform]: Move all terms to the left side | 9*x^2 - 24x + 16 = 0 -> x^2 - (8/3)*x + 16/9 = 0
+  text: Move all terms to the left side
+step 1 [Conclusion]: Identify the coefficients a, b and c | x^2 - (8/3)*x + 16/9 = 0 -> x^2 - (8/3)*x + 16/9 = 0
+  text: Identify the coefficients a, b and c
+  summary: Eq(x^2+Neg(8*x/3)+16/9,0)
+  calc: a = 1
+  calc: b = Neg(8/3)
+  calc: c = 16/9
+step 2 [Conclusion]: Use Vieta's formulas to relate the root sum and product | x^2 - (8/3)*x + 16/9 = 0 -> x^2 - (8/3)*x + 16/9 = 0
+  text: Use Vieta's formulas to relate the root sum and product
+  summary: 4/3 (multiplicity 2)
+  calc: x_1+x_2 = Neg(b/a) = 8/3
+  calc: x_1*x_2 = c/a = 16/9
+
+alternative: Completing the square
+answer: 4/3 (multiplicity 2)
+step 0 [Transform]: Move all terms to the left side | 9*x^2 - 24x + 16 = 0 -> x^2 - (8/3)*x + 16/9 = 0
+  text: Move all terms to the left side
+step 1 [Transform]: Complete the square in the monic quadratic | x^2 - (8/3)*x + 16/9 = 0 -> (x - 4/3)^2 = 0
+  text: Complete the square in the monic quadratic
+  calc: (Neg(4/3))^2 = 16/9
+step 2 [Conclusion]: Take the square root of both sides and isolate the roots | (x - 4/3)^2 = 0 -> (x - 4/3)^2 = 0
+  text: Take the square root of both sides and isolate the roots
+  summary: 4/3 (multiplicity 2)
+  calc: x_1 = 4/3+sqrt(0) = 4/3

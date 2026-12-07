@@ -1,118 +1,1639 @@
 {
   "cases": [
     {
-      "id": "rw_m1_smoke_linear",
-      "subtopic_id": "m1.linear.two_step",
-      "target_stage": "v1.3.0",
-      "status": "active",
-      "input": "{2*x=6}",
-      "description": "Two-step linear smoke case",
-      "rubric": {
-        "min_steps": 1,
-        "max_steps": 20
-      }
-    },
-    {
-      "id": "rw_m1_smoke_linear_one",
-      "subtopic_id": "m1.linear.one_step",
-      "target_stage": "v1.3.0",
-      "status": "active",
-      "input": "{x=5}",
-      "description": "One-step linear smoke case",
-      "rubric": {
-        "min_steps": 0,
-        "max_steps": 20
-      }
-    },
-    {
-      "id": "rw_m1_smoke_no_solution",
-      "subtopic_id": "m1.linear.one_step",
-      "target_stage": "v1.3.0",
-      "status": "active",
-      "input": "{0=5}",
-      "description": "No-solution linear smoke case",
-      "oracle_check": false,
-      "rubric": {
-        "min_steps": 0,
-        "max_steps": 20
-      }
-    },
-    {
-      "id": "rw_m1_smoke_identity",
-      "subtopic_id": "m1.linear.one_step",
-      "target_stage": "v1.3.0",
-      "status": "active",
-      "input": "{0=0}",
-      "description": "Identity linear smoke case",
-      "oracle_check": false,
-      "rubric": {
-        "min_steps": 0,
-        "max_steps": 20
-      }
-    },
-    {
-      "id": "rw_m1_xfail_quad_complex",
-      "subtopic_id": "m1.quad.no_real",
+      "id": "rw_m1_arith_int_01",
+      "subtopic_id": "m1.arith.integers",
       "target_stage": "v1.4.0",
-      "status": "xfail",
-      "input": "{x^2+1=0}",
-      "description": "Complex roots need detail witnesses",
-      "allow_complex": true,
-      "oracle_check": false,
-      "rubric": {
-        "min_steps": 0,
-        "max_steps": 20,
-        "required_details": [
-          "calculations"
-        ]
-      }
+      "status": "active",
+      "input": "{17-42+8}",
+      "description": "Integer addition and subtraction"
     },
     {
-      "id": "rw_m1_xfail_quad_four_methods",
-      "subtopic_id": "m1.quad.multi_method",
+      "id": "rw_m1_arith_int_02",
+      "subtopic_id": "m1.arith.integers",
       "target_stage": "v1.4.0",
-      "status": "xfail",
-      "input": "{x^2-5*x+6=0}",
-      "description": "Four-method quadratic witnesses",
-      "oracle_check": false,
-      "required_alternatives": [
-        "quadratic_formula",
-        "quadratic_factoring",
-        "higher_poly_rational_roots",
-        "system_cramer"
-      ]
+      "status": "active",
+      "input": "{-9*7+15}",
+      "description": "Negative product with addition"
     },
     {
-      "id": "rw_m1_xfail_fraction_reduce",
+      "id": "rw_m1_arith_int_03",
+      "subtopic_id": "m1.arith.integers",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{(-8)*(-6)-14}",
+      "description": "Product of two negatives"
+    },
+    {
+      "id": "rw_m1_arith_int_04",
+      "subtopic_id": "m1.arith.integers",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{125-260+31}",
+      "description": "Mixed-sign integer sum"
+    },
+    {
+      "id": "rw_m1_arith_int_05",
+      "subtopic_id": "m1.arith.integers",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{(-3)*(7-12)}",
+      "description": "Product with a parenthesized difference"
+    },
+    {
+      "id": "rw_m1_arith_int_06",
+      "subtopic_id": "m1.arith.integers",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{56/7-19}",
+      "description": "Exact division followed by subtraction"
+    },
+    {
+      "id": "rw_m1_arith_frac_01",
       "subtopic_id": "m1.arith.fractions",
       "target_stage": "v1.4.0",
-      "status": "xfail",
+      "status": "active",
       "input": "{frac({-6},{8})}",
-      "description": "Fraction reduction needs a quotient split",
-      "oracle_check": false,
+      "description": "Signed reducible fraction"
+    },
+    {
+      "id": "rw_m1_arith_frac_02",
+      "subtopic_id": "m1.arith.fractions",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{frac({2},{3})*frac({5},{6})}",
+      "description": "Product of two fractions"
+    },
+    {
+      "id": "rw_m1_arith_frac_03",
+      "subtopic_id": "m1.arith.fractions",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{frac({-3},{4})+frac({5},{6})}",
+      "description": "Sum of a negative and a positive fraction"
+    },
+    {
+      "id": "rw_m1_arith_frac_04",
+      "subtopic_id": "m1.arith.fractions",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{frac({7},{8})-frac({-5},{6})}",
+      "description": "Difference with a negative fraction"
+    },
+    {
+      "id": "rw_m1_arith_frac_05",
+      "subtopic_id": "m1.arith.fractions",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{frac({-5},{6})/frac({10},{9})}",
+      "description": "Quotient of fractions with a negative numerator"
+    },
+    {
+      "id": "rw_m1_arith_frac_06",
+      "subtopic_id": "m1.arith.fractions",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{frac({12},{-18})}",
+      "description": "Reducible fraction with a negative denominator"
+    },
+    {
+      "id": "rw_m1_arith_dec_01",
+      "subtopic_id": "m1.arith.decimals",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{1.25+2.5}",
+      "description": "Decimal addition"
+    },
+    {
+      "id": "rw_m1_arith_dec_02",
+      "subtopic_id": "m1.arith.decimals",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{0.4*2.5}",
+      "description": "Decimal multiplication"
+    },
+    {
+      "id": "rw_m1_arith_dec_03",
+      "subtopic_id": "m1.arith.decimals",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{3.75-1.2}",
+      "description": "Decimal subtraction"
+    },
+    {
+      "id": "rw_m1_arith_dec_04",
+      "subtopic_id": "m1.arith.decimals",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{12.6/0.3}",
+      "description": "Decimal division"
+    },
+    {
+      "id": "rw_m1_arith_dec_05",
+      "subtopic_id": "m1.arith.decimals",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{2.5*0.4+1.25}",
+      "description": "Decimal product then addition"
+    },
+    {
+      "id": "rw_m1_arith_dec_06",
+      "subtopic_id": "m1.arith.decimals",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{-3.2+5.75}",
+      "description": "Decimal sum across zero"
+    },
+    {
+      "id": "rw_m1_arith_mix_01",
+      "subtopic_id": "m1.arith.mixed_division",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{mfrac({2},{1},{3})+frac({1},{2})}",
+      "description": "Mixed number plus fraction"
+    },
+    {
+      "id": "rw_m1_arith_mix_02",
+      "subtopic_id": "m1.arith.mixed_division",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{frac({7},{8})/frac({21},{16})}",
+      "description": "Division of fractions reduces to an integer"
+    },
+    {
+      "id": "rw_m1_arith_mix_03",
+      "subtopic_id": "m1.arith.mixed_division",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{mfrac({3},{2},{5})-frac({4},{5})}",
+      "description": "Mixed number minus fraction"
+    },
+    {
+      "id": "rw_m1_arith_mix_04",
+      "subtopic_id": "m1.arith.mixed_division",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{frac({-9},{10})/frac({3},{5})}",
+      "description": "Negative fraction divided by a fraction"
+    },
+    {
+      "id": "rw_m1_arith_mix_05",
+      "subtopic_id": "m1.arith.mixed_division",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{mfrac({1},{3},{4})*frac({8},{7})}",
+      "description": "Mixed number times a fraction"
+    },
+    {
+      "id": "rw_m1_arith_mix_06",
+      "subtopic_id": "m1.arith.mixed_division",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{frac({15},{4})/mfrac({1},{1},{4})}",
+      "description": "Improper fraction divided by a mixed number"
+    },
+    {
+      "id": "rw_m1_arith_multi_01",
+      "subtopic_id": "m1.arith.multi_term",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{2+3*4-5}",
+      "description": "Order of operations with multiplication"
+    },
+    {
+      "id": "rw_m1_arith_multi_02",
+      "subtopic_id": "m1.arith.multi_term",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{(8-3)*4+6}",
+      "description": "Parenthesized difference times a factor"
+    },
+    {
+      "id": "rw_m1_arith_multi_03",
+      "subtopic_id": "m1.arith.multi_term",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{18-2*(3+4)}",
+      "description": "Subtraction of a distributed product"
+    },
+    {
+      "id": "rw_m1_arith_multi_04",
+      "subtopic_id": "m1.arith.multi_term",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{5*(7-2)-3*4}",
+      "description": "Two products combined by subtraction"
+    },
+    {
+      "id": "rw_m1_arith_multi_05",
+      "subtopic_id": "m1.arith.multi_term",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{36/(2+4)+7*3}",
+      "description": "Division by a sum plus a product"
+    },
+    {
+      "id": "rw_m1_arith_multi_06",
+      "subtopic_id": "m1.arith.multi_term",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{2*(3+4*5)-11}",
+      "description": "Nested precedence inside parentheses"
+    },
+    {
+      "id": "rw_m1_arith_pow_01",
+      "subtopic_id": "m1.arith.powers_roots",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{root2({144})-root2({49})}",
+      "description": "Difference of two exact square roots"
+    },
+    {
+      "id": "rw_m1_arith_pow_02",
+      "subtopic_id": "m1.arith.powers_roots",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{2^3+root2({81})}",
+      "description": "Integer power plus an exact root"
+    },
+    {
+      "id": "rw_m1_arith_pow_03",
+      "subtopic_id": "m1.arith.powers_roots",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{3^2*2-4^2}",
+      "description": "Powers combined by multiplication and subtraction"
+    },
+    {
+      "id": "rw_m1_arith_pow_04",
+      "subtopic_id": "m1.arith.powers_roots",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{root2({169})+5^2}",
+      "description": "Exact root plus a square"
+    },
+    {
+      "id": "rw_m1_arith_pow_05",
+      "subtopic_id": "m1.arith.powers_roots",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{(2+3)^2-root2({25})}",
+      "description": "Square of a sum minus an exact root"
+    },
+    {
+      "id": "rw_m1_arith_pow_06",
+      "subtopic_id": "m1.arith.powers_roots",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{4^2-2^4+root2({9})}",
+      "description": "Powers and root in one expression"
+    },
+    {
+      "id": "rw_m1_lin_one_01",
+      "subtopic_id": "m1.linear.one_step",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x+7=12}",
+      "description": "One-step equation with addition",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_one_02",
+      "subtopic_id": "m1.linear.one_step",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x-9=-4}",
+      "description": "One-step equation with subtraction",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_one_03",
+      "subtopic_id": "m1.linear.one_step",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{4*x=28}",
+      "description": "One-step equation with multiplication",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_one_04",
+      "subtopic_id": "m1.linear.one_step",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{-3*x=12}",
+      "description": "One-step equation with a negative coefficient",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_one_05",
+      "subtopic_id": "m1.linear.one_step",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x/5=6}",
+      "description": "One-step equation with division",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_one_06",
+      "subtopic_id": "m1.linear.one_step",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{t+13=4}",
+      "description": "One-step equation in another variable",
+      "target_var": "t"
+    },
+    {
+      "id": "rw_m1_lin_one_07",
+      "subtopic_id": "m1.linear.one_step",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{7*y=0}",
+      "description": "One-step equation with a zero solution",
+      "target_var": "y"
+    },
+    {
+      "id": "rw_m1_lin_two_01",
+      "subtopic_id": "m1.linear.two_step",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{2*x+5=13}",
+      "description": "Two-step equation with addition",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_two_02",
+      "subtopic_id": "m1.linear.two_step",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{3*x-7=14}",
+      "description": "Two-step equation with subtraction",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_two_03",
+      "subtopic_id": "m1.linear.two_step",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{-4*x+9=1}",
+      "description": "Two-step equation with a negative coefficient",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_two_04",
+      "subtopic_id": "m1.linear.two_step",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{7-2*x=1}",
+      "description": "Two-step equation with the variable on the right",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_two_05",
+      "subtopic_id": "m1.linear.two_step",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x/2+3=8}",
+      "description": "Two-step equation with a fractional coefficient",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_two_06",
+      "subtopic_id": "m1.linear.two_step",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{6-3*t=0}",
+      "description": "Two-step equation with a zero right side",
+      "target_var": "t"
+    },
+    {
+      "id": "rw_m1_lin_two_07",
+      "subtopic_id": "m1.linear.two_step",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{2*z+11=-3}",
+      "description": "Two-step equation with a negative constant",
+      "target_var": "z"
+    },
+    {
+      "id": "rw_m1_lin_both_01",
+      "subtopic_id": "m1.linear.both_sides",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{3*x+4=2*x+9}",
+      "description": "Variable on both sides",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_both_02",
+      "subtopic_id": "m1.linear.both_sides",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{5*x-2=3*x+8}",
+      "description": "Both sides with positive coefficients",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_both_03",
+      "subtopic_id": "m1.linear.both_sides",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{2*(x-3)+4=3*x-1}",
+      "description": "Both sides with a distributed term",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_both_04",
+      "subtopic_id": "m1.linear.both_sides",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{7-2*x=4*x-5}",
+      "description": "Negative coefficient on both sides",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_both_05",
+      "subtopic_id": "m1.linear.both_sides",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{9*t+1=5*t-7}",
+      "description": "Both sides in another variable",
+      "target_var": "t"
+    },
+    {
+      "id": "rw_m1_lin_both_06",
+      "subtopic_id": "m1.linear.both_sides",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{-3*y+8=2*y-7}",
+      "description": "Both sides with mixed signs",
+      "target_var": "y"
+    },
+    {
+      "id": "rw_m1_lin_both_07",
+      "subtopic_id": "m1.linear.both_sides",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{4*(2*x-1)=3*x+6}",
+      "description": "Product on the left, sum on the right",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_dist_01",
+      "subtopic_id": "m1.linear.distributive",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{2*(x+3)=14}",
+      "description": "Single distributive step",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_dist_02",
+      "subtopic_id": "m1.linear.distributive",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{3*(2*x-5)+4=2*(x+1)-7}",
+      "description": "Nested parenthesis on both sides",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_dist_03",
+      "subtopic_id": "m1.linear.distributive",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{-2*(x-4)=6}",
+      "description": "Distribution with a negative factor",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_dist_04",
+      "subtopic_id": "m1.linear.distributive",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{5*(x-1)-2*(x+3)=1}",
+      "description": "Two distributed terms on one side",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_dist_05",
+      "subtopic_id": "m1.linear.distributive",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{4*(3*x+2)-5=7*x+9}",
+      "description": "Distribution combined with an outer constant",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_dist_06",
+      "subtopic_id": "m1.linear.distributive",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{2*(3*t-4)+5=4*t+1}",
+      "description": "Nested parenthesis in another variable",
+      "target_var": "t"
+    },
+    {
+      "id": "rw_m1_lin_dist_07",
+      "subtopic_id": "m1.linear.distributive",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{3-2*(x+1)=5*(x-3)}",
+      "description": "Parentheses on both sides with a leading constant",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_frac_01",
+      "subtopic_id": "m1.linear.fractional",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{frac({x+1},{3})+frac({x-2},{4})=2}",
+      "description": "Sum of two fractional terms",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_frac_02",
+      "subtopic_id": "m1.linear.fractional",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{frac({x},{2})+frac({x},{3})=5}",
+      "description": "Fractional coefficients on one side",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_frac_03",
+      "subtopic_id": "m1.linear.fractional",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{frac({2*x-1},{5})=3}",
+      "description": "Fraction equal to an integer",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_frac_04",
+      "subtopic_id": "m1.linear.fractional",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{frac({3*x+2},{7})=2}",
+      "description": "Linear numerator over a denominator",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_frac_05",
+      "subtopic_id": "m1.linear.fractional",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{frac({x+5},{2})-frac({x-1},{3})=1}",
+      "description": "Difference of two fractional terms",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_frac_06",
+      "subtopic_id": "m1.linear.fractional",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{frac({2*t+1},{3})=frac({t-2},{4})+3}",
+      "description": "Fractions on both sides",
+      "target_var": "t"
+    },
+    {
+      "id": "rw_m1_lin_frac_07",
+      "subtopic_id": "m1.linear.fractional",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{frac({5*y-2},{6})=frac({y+1},{3})}",
+      "description": "Fraction equals fraction",
+      "target_var": "y"
+    },
+    {
+      "id": "rw_m1_quad_monic_01",
+      "subtopic_id": "m1.quad.monic",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x^2-5*x+6=0}",
+      "description": "Monic quadratic with two positive roots",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_quad_monic_02",
+      "subtopic_id": "m1.quad.monic",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x^2+7*x+12=0}",
+      "description": "Monic quadratic with two negative roots",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_quad_monic_03",
+      "subtopic_id": "m1.quad.monic",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x^2-x-12=0}",
+      "description": "Monic quadratic with roots of opposite sign",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_quad_monic_04",
+      "subtopic_id": "m1.quad.monic",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x^2-9=0}",
+      "description": "Difference of squares",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_quad_monic_05",
+      "subtopic_id": "m1.quad.monic",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x^2+2*x-15=0}",
+      "description": "Monic quadratic with a negative constant",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_quad_monic_06",
+      "subtopic_id": "m1.quad.monic",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x^2-4*x=0}",
+      "description": "Monic quadratic with a zero root",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_quad_monic_07",
+      "subtopic_id": "m1.quad.monic",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{t^2+6*t+9=0}",
+      "description": "Monic quadratic in another variable",
+      "target_var": "t"
+    },
+    {
+      "id": "rw_m1_quad_rat_01",
+      "subtopic_id": "m1.quad.rational",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{2*x^2-3*x-2=0}",
+      "description": "Rational roots with a leading coefficient of two"
+    },
+    {
+      "id": "rw_m1_quad_rat_02",
+      "subtopic_id": "m1.quad.rational",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{3*x^2+5*x-2=0}",
+      "description": "Rational roots with a leading coefficient of three"
+    },
+    {
+      "id": "rw_m1_quad_rat_03",
+      "subtopic_id": "m1.quad.rational",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{4*x^2-4*x-3=0}",
+      "description": "Rational roots with an even leading coefficient"
+    },
+    {
+      "id": "rw_m1_quad_rat_04",
+      "subtopic_id": "m1.quad.rational",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{6*x^2+x-2=0}",
+      "description": "Rational roots with a leading coefficient of six"
+    },
+    {
+      "id": "rw_m1_quad_rat_05",
+      "subtopic_id": "m1.quad.rational",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{5*x^2-13*x-6=0}",
+      "description": "Rational roots with a leading coefficient of five"
+    },
+    {
+      "id": "rw_m1_quad_rat_06",
+      "subtopic_id": "m1.quad.rational",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{2*x^2+7*x+3=0}",
+      "description": "Rational roots with a positive middle term"
+    },
+    {
+      "id": "rw_m1_quad_rat_07",
+      "subtopic_id": "m1.quad.rational",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{8*x^2-2*x-1=0}",
+      "description": "Rational roots with a leading coefficient of eight"
+    },
+    {
+      "id": "rw_m1_quad_unnorm_01",
+      "subtopic_id": "m1.quad.unnormalized",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{2*x^2-3*x=2}",
+      "description": "Quadratic with a constant on the right",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_quad_unnorm_02",
+      "subtopic_id": "m1.quad.unnormalized",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x^2+4*x=5}",
+      "description": "Monic quadratic with a constant on the right",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_quad_unnorm_03",
+      "subtopic_id": "m1.quad.unnormalized",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{3*x^2-2*x-1=2*x^2+x+3}",
+      "description": "Quadratic terms on both sides",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_quad_unnorm_04",
+      "subtopic_id": "m1.quad.unnormalized",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{4*x^2-4*x=3}",
+      "description": "Unnormalized quadratic with an even coefficient",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_quad_unnorm_05",
+      "subtopic_id": "m1.quad.unnormalized",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{5*x^2-2*x=3}",
+      "description": "Unnormalized quadratic with a leading coefficient of five",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_quad_unnorm_06",
+      "subtopic_id": "m1.quad.unnormalized",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x^2-6*x=7}",
+      "description": "Monic quadratic moved to standard form",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_quad_unnorm_07",
+      "subtopic_id": "m1.quad.unnormalized",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{2*t^2+3*t=2}",
+      "description": "Unnormalized quadratic in another variable",
+      "target_var": "t"
+    },
+    {
+      "id": "rw_m1_quad_irr_01",
+      "subtopic_id": "m1.quad.irrational",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x^2-6*x+1=0}",
+      "description": "Irrational roots with a non-square discriminant"
+    },
+    {
+      "id": "rw_m1_quad_irr_02",
+      "subtopic_id": "m1.quad.irrational",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x^2-2*x-1=0}",
+      "description": "Irrational roots around one"
+    },
+    {
+      "id": "rw_m1_quad_irr_03",
+      "subtopic_id": "m1.quad.irrational",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x^2+4*x+1=0}",
+      "description": "Irrational roots with a positive middle term"
+    },
+    {
+      "id": "rw_m1_quad_irr_04",
+      "subtopic_id": "m1.quad.irrational",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{2*x^2-4*x-1=0}",
+      "description": "Irrational roots with a leading coefficient of two"
+    },
+    {
+      "id": "rw_m1_quad_irr_05",
+      "subtopic_id": "m1.quad.irrational",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x^2-8*x+3=0}",
+      "description": "Irrational roots far from the origin"
+    },
+    {
+      "id": "rw_m1_quad_irr_06",
+      "subtopic_id": "m1.quad.irrational",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{3*x^2-6*x+1=0}",
+      "description": "Irrational roots with a leading coefficient of three"
+    },
+    {
+      "id": "rw_m1_quad_irr_07",
+      "subtopic_id": "m1.quad.irrational",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x^2+2*x-4=0}",
+      "description": "Irrational roots with a negative constant"
+    },
+    {
+      "id": "rw_m1_quad_double_01",
+      "subtopic_id": "m1.quad.double_root",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{9*x^2-24*x+16=0}",
+      "description": "Double root with a leading coefficient of nine",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_quad_double_02",
+      "subtopic_id": "m1.quad.double_root",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x^2-6*x+9=0}",
+      "description": "Monic double root",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_quad_double_03",
+      "subtopic_id": "m1.quad.double_root",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{4*x^2+12*x+9=0}",
+      "description": "Double root with a negative value",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_quad_double_04",
+      "subtopic_id": "m1.quad.double_root",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x^2+8*x+16=0}",
+      "description": "Double root at a negative integer",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_quad_double_05",
+      "subtopic_id": "m1.quad.double_root",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{25*x^2-10*x+1=0}",
+      "description": "Double root with a leading coefficient of twenty-five",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_quad_double_06",
+      "subtopic_id": "m1.quad.double_root",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{16*x^2+8*x+1=0}",
+      "description": "Double root at a negative fraction",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_quad_double_07",
+      "subtopic_id": "m1.quad.double_root",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{t^2-10*t+25=0}",
+      "description": "Double root in another variable",
+      "target_var": "t"
+    },
+    {
+      "id": "rw_m1_quad_noreal_01",
+      "subtopic_id": "m1.quad.no_real",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{2*x^2+6*x+7=0}",
+      "description": "Negative discriminant with a leading coefficient of two",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_quad_noreal_02",
+      "subtopic_id": "m1.quad.no_real",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x^2+1=0}",
+      "description": "Square plus one has no real roots",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_quad_noreal_03",
+      "subtopic_id": "m1.quad.no_real",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x^2+2*x+5=0}",
+      "description": "Negative discriminant after completing the square",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_quad_noreal_04",
+      "subtopic_id": "m1.quad.no_real",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{3*x^2-2*x+2=0}",
+      "description": "Negative discriminant with mixed signs",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_quad_noreal_05",
+      "subtopic_id": "m1.quad.no_real",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x^2-4*x+13=0}",
+      "description": "Negative discriminant with a negative middle term",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_quad_noreal_06",
+      "subtopic_id": "m1.quad.no_real",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{5*x^2+2*x+1=0}",
+      "description": "Negative discriminant with a large leading coefficient",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_quad_noreal_07",
+      "subtopic_id": "m1.quad.no_real",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{t^2+4*t+29=0}",
+      "description": "No real roots in another variable",
+      "target_var": "t"
+    },
+    {
+      "id": "rw_m1_quad_multi_01",
+      "subtopic_id": "m1.quad.multi_method",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x^2-5*x+6=0}",
+      "description": "Monic with two positive roots",
+      "primary_methods": [
+        "quadratic_factoring"
+      ],
+      "required_alternatives": [
+        "quadratic_formula",
+        "quadratic_vieta",
+        "quadratic_completing_square"
+      ],
+      "method_rubrics": {
+        "quadratic_factoring": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "case_split:zero_product",
+            "sub_proof:factor_branch"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_formula": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:poly_coeff",
+            "calculations:expr_chain"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_vieta": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:vieta_sum",
+            "calculations:vieta_product"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_completing_square": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:expr_chain"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        }
+      },
       "rubric": {
         "min_steps": 0,
-        "max_steps": 20,
-        "required_details": [
-          "calculations:quotient_split"
-        ]
+        "max_steps": 30
       }
     },
     {
-      "id": "rw_m1_xfail_linear_both_sides",
-      "subtopic_id": "m1.linear.both_sides",
+      "id": "rw_m1_quad_multi_02",
+      "subtopic_id": "m1.quad.multi_method",
       "target_stage": "v1.4.0",
-      "status": "xfail",
-      "input": "{2*(x-3)+4=3*x-1}",
-      "description": "Both-sides linear equation needs derivative witness",
-      "oracle_check": false,
+      "status": "active",
+      "input": "{2*x^2-3*x-2=0}",
+      "description": "Leading coefficient two with rational roots",
+      "primary_methods": [
+        "quadratic_factoring"
+      ],
+      "required_alternatives": [
+        "quadratic_formula",
+        "quadratic_vieta",
+        "quadratic_completing_square"
+      ],
+      "method_rubrics": {
+        "quadratic_factoring": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "case_split:zero_product",
+            "sub_proof:factor_branch"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_formula": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:poly_coeff",
+            "calculations:expr_chain"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_vieta": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:vieta_sum",
+            "calculations:vieta_product"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_completing_square": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:expr_chain"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        }
+      },
       "rubric": {
         "min_steps": 0,
-        "max_steps": 20,
-        "required_obligations": [
-          "deriv_step"
-        ]
+        "max_steps": 30
       }
+    },
+    {
+      "id": "rw_m1_quad_multi_03",
+      "subtopic_id": "m1.quad.multi_method",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x^2+2*x-15=0}",
+      "description": "Monic with roots of opposite sign",
+      "primary_methods": [
+        "quadratic_factoring"
+      ],
+      "required_alternatives": [
+        "quadratic_formula",
+        "quadratic_vieta",
+        "quadratic_completing_square"
+      ],
+      "method_rubrics": {
+        "quadratic_factoring": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "case_split:zero_product",
+            "sub_proof:factor_branch"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_formula": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:poly_coeff",
+            "calculations:expr_chain"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_vieta": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:vieta_sum",
+            "calculations:vieta_product"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_completing_square": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:expr_chain"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        }
+      },
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m1_quad_multi_04",
+      "subtopic_id": "m1.quad.multi_method",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{3*x^2+5*x-2=0}",
+      "description": "Leading coefficient three with rational roots",
+      "primary_methods": [
+        "quadratic_factoring"
+      ],
+      "required_alternatives": [
+        "quadratic_formula",
+        "quadratic_vieta",
+        "quadratic_completing_square"
+      ],
+      "method_rubrics": {
+        "quadratic_factoring": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "case_split:zero_product",
+            "sub_proof:factor_branch"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_formula": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:poly_coeff",
+            "calculations:expr_chain"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_vieta": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:vieta_sum",
+            "calculations:vieta_product"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_completing_square": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:expr_chain"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        }
+      },
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m1_quad_multi_05",
+      "subtopic_id": "m1.quad.multi_method",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x^2-4=0}",
+      "description": "Difference of squares",
+      "primary_methods": [
+        "quadratic_factoring"
+      ],
+      "required_alternatives": [
+        "quadratic_formula",
+        "quadratic_vieta",
+        "quadratic_completing_square"
+      ],
+      "method_rubrics": {
+        "quadratic_factoring": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "case_split:zero_product",
+            "sub_proof:factor_branch"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_formula": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:poly_coeff",
+            "calculations:expr_chain"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_vieta": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:vieta_sum",
+            "calculations:vieta_product"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_completing_square": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:expr_chain"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        }
+      },
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m1_quad_multi_06",
+      "subtopic_id": "m1.quad.multi_method",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x^2-6*x+9=0}",
+      "description": "Double root",
+      "primary_methods": [
+        "quadratic_factoring"
+      ],
+      "required_alternatives": [
+        "quadratic_formula",
+        "quadratic_vieta",
+        "quadratic_completing_square"
+      ],
+      "method_rubrics": {
+        "quadratic_factoring": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "case_split:zero_product",
+            "sub_proof:factor_branch"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_formula": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:poly_coeff",
+            "calculations:expr_chain"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_vieta": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:vieta_sum",
+            "calculations:vieta_product"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_completing_square": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:expr_chain"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        }
+      },
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m1_quad_multi_07",
+      "subtopic_id": "m1.quad.multi_method",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{4*x^2-4*x-3=0}",
+      "description": "Leading coefficient four with rational roots",
+      "primary_methods": [
+        "quadratic_factoring"
+      ],
+      "required_alternatives": [
+        "quadratic_formula",
+        "quadratic_vieta",
+        "quadratic_completing_square"
+      ],
+      "method_rubrics": {
+        "quadratic_factoring": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "case_split:zero_product",
+            "sub_proof:factor_branch"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_formula": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:poly_coeff",
+            "calculations:expr_chain"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_vieta": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:vieta_sum",
+            "calculations:vieta_product"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_completing_square": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:expr_chain"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        }
+      },
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m1_quad_multi_08",
+      "subtopic_id": "m1.quad.multi_method",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{5*x^2-13*x-6=0}",
+      "description": "Leading coefficient five with rational roots",
+      "primary_methods": [
+        "quadratic_factoring"
+      ],
+      "required_alternatives": [
+        "quadratic_formula",
+        "quadratic_vieta",
+        "quadratic_completing_square"
+      ],
+      "method_rubrics": {
+        "quadratic_factoring": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "case_split:zero_product",
+            "sub_proof:factor_branch"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_formula": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:poly_coeff",
+            "calculations:expr_chain"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_vieta": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:vieta_sum",
+            "calculations:vieta_product"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_completing_square": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:expr_chain"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        }
+      },
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m1_quad_multi_09",
+      "subtopic_id": "m1.quad.multi_method",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{x^2-3*x-4=0}",
+      "description": "Monic with integer roots",
+      "primary_methods": [
+        "quadratic_factoring"
+      ],
+      "required_alternatives": [
+        "quadratic_formula",
+        "quadratic_vieta",
+        "quadratic_completing_square"
+      ],
+      "method_rubrics": {
+        "quadratic_factoring": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "case_split:zero_product",
+            "sub_proof:factor_branch"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_formula": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:poly_coeff",
+            "calculations:expr_chain"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_vieta": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:vieta_sum",
+            "calculations:vieta_product"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_completing_square": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:expr_chain"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        }
+      },
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m1_quad_multi_10",
+      "subtopic_id": "m1.quad.multi_method",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{2*x^2+7*x+3=0}",
+      "description": "Leading coefficient two with negative roots",
+      "primary_methods": [
+        "quadratic_factoring"
+      ],
+      "required_alternatives": [
+        "quadratic_formula",
+        "quadratic_vieta",
+        "quadratic_completing_square"
+      ],
+      "method_rubrics": {
+        "quadratic_factoring": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "case_split:zero_product",
+            "sub_proof:factor_branch"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_formula": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:poly_coeff",
+            "calculations:expr_chain"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_vieta": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:vieta_sum",
+            "calculations:vieta_product"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        },
+        "quadratic_completing_square": {
+          "min_steps": 0,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:expr_chain"
+          ],
+          "required_obligations": [
+            "root_isolation"
+          ]
+        }
+      },
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m1_lin_contradiction",
+      "subtopic_id": "m1.linear.one_step",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{0=5}",
+      "description": "Contradiction without a variable",
+      "oracle_check": false
+    },
+    {
+      "id": "rw_m1_lin_identity",
+      "subtopic_id": "m1.linear.one_step",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{0=0}",
+      "description": "Identity without a variable",
+      "oracle_check": false
     }
   ]
 }

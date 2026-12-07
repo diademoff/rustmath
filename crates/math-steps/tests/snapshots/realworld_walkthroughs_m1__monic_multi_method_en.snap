@@ -1,0 +1,66 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m1.rs
+expression: rendered
+---
+problem: x^2 - 5x + 6 = 0
+method: Factoring
+answer: 2, 3
+domain: real
+status: Symbolically proved
+step 0 [Transform]: Factor the quadratic into linear factors | x^2 - 5x + 6 = 0 -> (x - 3)(x - 2) = 0
+  text: Factor the quadratic into linear factors
+step 1 [Conclusion]: Set each factor equal to zero | (x - 3)(x - 2) = 0 -> (x - 3)(x - 2) = 0
+  text: Set each factor equal to zero
+  summary: 2, 3
+  case split:
+    branch: Eq(x+Neg(3),0) | Standard linear method | 3
+      step 0 [Conclusion]: Solve the linear factor: root is 3 | x - 3 = 0 -> x = 3
+        text: Solve the linear factor: root is 3
+        summary: 3
+    branch: Eq(x+Neg(2),0) | Standard linear method | 2
+      step 0 [Conclusion]: Solve the linear factor: root is 2 | x - 2 = 0 -> x = 2
+        text: Solve the linear factor: root is 2
+        summary: 2
+
+alternative: Quadratic formula
+answer: 2, 3
+step 0 [Conclusion]: Identify the coefficients a, b and c | x^2 - 5x + 6 = 0 -> x^2 - 5x + 6 = 0
+  text: Identify the coefficients a, b and c
+  summary: Eq(x^2+Neg(5*x)+6,0)
+  calc: a = 1
+  calc: b = Neg(5)
+  calc: c = 6
+step 1 [Conclusion]: Compute the discriminant | x^2 - 5x + 6 = 0 -> x^2 - 5x + 6 = 0
+  text: Compute the discriminant
+  summary: Eq(x^2+Neg(5*x)+6,0)
+  calc: D = Neg(4*a*c)+b^2 = 1
+step 2 [Conclusion]: Apply the quadratic formula for two real roots | x^2 - 5x + 6 = 0 -> x^2 - 5x + 6 = 0
+  text: Apply the quadratic formula for two real roots
+  summary: 2, 3
+  calc: x_1 = Neg(b)+sqrt(D)/2*a = 3
+  calc: x_2 = Neg(b)+Neg(sqrt(D))/2*a = 2
+
+alternative: Vieta's formulas
+answer: 2, 3
+step 0 [Conclusion]: Identify the coefficients a, b and c | x^2 - 5x + 6 = 0 -> x^2 - 5x + 6 = 0
+  text: Identify the coefficients a, b and c
+  summary: Eq(x^2+Neg(5*x)+6,0)
+  calc: a = 1
+  calc: b = Neg(5)
+  calc: c = 6
+step 1 [Conclusion]: Use Vieta's formulas to relate the root sum and product | x^2 - 5x + 6 = 0 -> x^2 - 5x + 6 = 0
+  text: Use Vieta's formulas to relate the root sum and product
+  summary: 2, 3
+  calc: x_1+x_2 = Neg(b/a) = 5
+  calc: x_1*x_2 = c/a = 6
+
+alternative: Completing the square
+answer: 2, 3
+step 0 [Transform]: Complete the square in the monic quadratic | x^2 - 5x + 6 = 0 -> (x - 5/2)^2 = 1/4
+  text: Complete the square in the monic quadratic
+  calc: (Neg(5/2))^2 = 25/4
+step 1 [Conclusion]: Take the square root of both sides and isolate the roots | (x - 5/2)^2 = 1/4 -> (x - 5/2)^2 = 1/4
+  text: Take the square root of both sides and isolate the roots
+  summary: 2, 3
+  calc: x_1 = 5/2+sqrt(1/4) = 3
+  calc: x_2 = 5/2+Neg(sqrt(1/4)) = 2

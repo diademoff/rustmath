@@ -1,0 +1,13 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m1.rs
+expression: rendered
+---
+problem: 2 + 3*4 - 5
+method: Standard arithmetic
+answer: 9
+domain: real
+status: Symbolically proved
+step 0 [Transform]: Evaluate the exact arithmetic | 2 + 3*4 - 5 -> 2 + 12 - 5
+  text: Evaluate the exact arithmetic
+step 1 [Transform]: Evaluate the exact arithmetic | 2 + 12 - 5 -> 9
+  text: Evaluate the exact arithmetic

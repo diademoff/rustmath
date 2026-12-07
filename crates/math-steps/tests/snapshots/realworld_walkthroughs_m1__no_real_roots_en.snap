@@ -1,0 +1,33 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m1.rs
+expression: rendered
+---
+problem: 2*x^2 + 6x + 7 = 0
+method: Quadratic formula
+answer: No real solution
+domain: real
+status: Symbolically proved
+step 0 [Conclusion]: Identify the coefficients a, b and c | 2*x^2 + 6x + 7 = 0 -> 2*x^2 + 6x + 7 = 0
+  text: Identify the coefficients a, b and c
+  summary: Eq(2*x^2+6*x+7,0)
+  calc: a = 2
+  calc: b = 6
+  calc: c = 7
+step 1 [Conclusion]: Compute the discriminant | 2*x^2 + 6x + 7 = 0 -> 2*x^2 + 6x + 7 = 0
+  text: Compute the discriminant
+  summary: Eq(2*x^2+6*x+7,0)
+  calc: D = Neg(4*a*c)+b^2 = Neg(20)
+step 2 [Conclusion]: The discriminant is negative, so there are no real roots | 2*x^2 + 6x + 7 = 0 -> 2*x^2 + 6x + 7 = 0
+  text: The discriminant is negative, so there are no real roots
+  summary: No real solution
+
+alternative: Completing the square
+answer: No real solution
+step 0 [Transform]: Move all terms to the left side | 2*x^2 + 6x + 7 = 0 -> x^2 + 3x + 7/2 = 0
+  text: Move all terms to the left side
+step 1 [Transform]: Complete the square in the monic quadratic | x^2 + 3x + 7/2 = 0 -> (x + 3/2)^2 = -5/4
+  text: Complete the square in the monic quadratic
+  calc: (3/2)^2 = 9/4
+step 2 [Conclusion]: The completed square is negative, so there are no real roots | (x + 3/2)^2 = -5/4 -> (x + 3/2)^2 = -5/4
+  text: The completed square is negative, so there are no real roots
+  summary: No real solution

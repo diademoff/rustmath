@@ -1,0 +1,20 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m1.rs
+expression: rendered
+---
+problem: 3(2x - 5) + 4 = 2(x + 1) - 7
+method: Standard linear method
+answer: 3/2
+domain: real
+status: Symbolically proved
+step 0 [Transform]: Expand the parentheses with factor 3 | 3(2x - 5) + 4 = 2(x + 1) - 7 -> -15 + 6x + 4 = 2(x + 1) - 7
+  text: Expand the parentheses with factor 3
+step 1 [Transform]: Expand the parentheses with factor 2 | -15 + 6x + 4 = 2(x + 1) - 7 -> -15 + 6x + 4 = 2 + 2x - 7
+  text: Expand the parentheses with factor 2
+step 2 [Transform]: Move the variable term 2*x to the left side | -15 + 6x + 4 = 2 + 2x - 7 -> -11 + 4x = -5
+  text: Move the variable term 2x to the left side
+step 3 [Transform]: Move Neg(11) to the right side, changing its sign | -11 + 4x = -5 -> 4x = 6
+  text: Move -11 to the right side, changing its sign
+step 4 [Conclusion]: Divide both sides by the leading coefficient 4 | 4x = 6 -> x = 3/2
+  text: Divide both sides by the leading coefficient 4
+  summary: 3/2

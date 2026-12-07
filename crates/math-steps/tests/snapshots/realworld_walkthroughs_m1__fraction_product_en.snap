@@ -1,0 +1,15 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m1.rs
+expression: rendered
+---
+problem: (2/3)*(5/6)
+method: Standard arithmetic
+answer: 5/9
+domain: real
+status: Symbolically proved
+step 0 [Transform]: Reduce the fractions | (2/3)*(5/6) -> 2*5/(3*6)
+  text: Reduce the fractions
+step 1 [Transform]: Evaluate the exact arithmetic | 2*5/(3*6) -> 10/18
+  text: Evaluate the exact arithmetic
+step 2 [Transform]: Reduce the fractions | 10/18 -> 5/9
+  text: Reduce the fractions

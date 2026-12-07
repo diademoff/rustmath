@@ -72,6 +72,16 @@ pub const FAMILIES: &[FamilySpec] = &[
         allowed_vars: VARS_NONE,
         build: build_power_root,
     },
+    FamilySpec {
+        id: "m1_arith_signed_frac",
+        tier: Tier::T0,
+        topic: Topic::Arithmetic,
+        difficulty_weight: 41,
+        expected_methods: M_ARITH,
+        tags: &[],
+        allowed_vars: VARS_NONE,
+        build: build_signed_frac,
+    },
 ];
 
 fn arith_case(body: &str, expected_val: f64) -> BuiltCase {
@@ -178,6 +188,20 @@ fn build_decimal(ctx: &mut GenCtx) -> BuiltCase {
         _ => (format!("{s1}*{s2}"), v1 * v2),
     };
     arith_case(&body, val)
+}
+
+fn build_signed_frac(ctx: &mut GenCtx) -> BuiltCase {
+    let max_n = ctx.scaled(8, 20);
+    let factor = ctx.rng.range_i64(2, 9);
+    let numerator = ctx.rng.nonzero_i64(-max_n, max_n) * factor;
+    let denominator = ctx.rng.range_i64(2, max_n.max(3)) * factor;
+    let (numerator, denominator) = if ctx.rng.chance(50) {
+        (numerator, denominator)
+    } else {
+        (numerator, -denominator)
+    };
+    let body = frac(&numerator.to_string(), &denominator.to_string());
+    arith_case(&body, numerator as f64 / denominator as f64)
 }
 
 fn build_power_root(ctx: &mut GenCtx) -> BuiltCase {

@@ -1,0 +1,13 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m1.rs
+expression: rendered
+---
+problem: -6/8
+method: Standard arithmetic
+answer: -3/4
+domain: real
+status: Symbolically proved
+step 0 [Conclusion]: Reduce the fraction by 2 | -6/8 -> -3/4
+  text: Reduce the fraction by 2
+  summary: Neg(3/4)
+  calc: Neg(6/8) = Neg(3/4)

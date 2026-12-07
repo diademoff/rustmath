@@ -1,0 +1,35 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m1.rs
+expression: rendered
+---
+problem: x^2 - 6x + 1 = 0
+method: Quadratic formula
+answer: 3 - 2*sqrt(2), 3 + 2*sqrt(2)
+domain: real
+status: Symbolically proved
+step 0 [Conclusion]: Identify the coefficients a, b and c | x^2 - 6x + 1 = 0 -> x^2 - 6x + 1 = 0
+  text: Identify the coefficients a, b and c
+  summary: Eq(x^2+Neg(6*x)+1,0)
+  calc: a = 1
+  calc: b = Neg(6)
+  calc: c = 1
+step 1 [Conclusion]: Compute the discriminant | x^2 - 6x + 1 = 0 -> x^2 - 6x + 1 = 0
+  text: Compute the discriminant
+  summary: Eq(x^2+Neg(6*x)+1,0)
+  calc: D = Neg(4*a*c)+b^2 = 32
+step 2 [Conclusion]: Apply the quadratic formula for two real roots | x^2 - 6x + 1 = 0 -> x^2 - 6x + 1 = 0
+  text: Apply the quadratic formula for two real roots
+  summary: 3+Neg(2*sqrt(2)), 3+2*sqrt(2)
+  calc: x_1 = Neg(b)+sqrt(D)/2*a = 3+2*sqrt(2)
+  calc: x_2 = Neg(b)+Neg(sqrt(D))/2*a = 3+Neg(2*sqrt(2))
+
+alternative: Completing the square
+answer: 3 - 2*sqrt(2), 3 + 2*sqrt(2)
+step 0 [Transform]: Complete the square in the monic quadratic | x^2 - 6x + 1 = 0 -> (x - 3)^2 = 8
+  text: Complete the square in the monic quadratic
+  calc: (Neg(3))^2 = 9
+step 1 [Conclusion]: Take the square root of both sides and isolate the roots | (x - 3)^2 = 8 -> (x - 3)^2 = 8
+  text: Take the square root of both sides and isolate the roots
+  summary: 3+Neg(2*sqrt(2)), 3+2*sqrt(2)
+  calc: x_1 = 3+sqrt(8) = 3+2*sqrt(2)
+  calc: x_2 = 3+Neg(sqrt(8)) = 3+Neg(2*sqrt(2))

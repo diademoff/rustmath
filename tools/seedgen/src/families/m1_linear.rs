@@ -62,6 +62,16 @@ pub const FAMILIES: &[FamilySpec] = &[
         allowed_vars: VARS_SINGLE,
         build: build_frac_edge,
     },
+    FamilySpec {
+        id: "m1_linear_nested_parens",
+        tier: Tier::T1,
+        topic: Topic::Linear,
+        difficulty_weight: 45,
+        expected_methods: M_LINEAR,
+        tags: &[],
+        allowed_vars: VARS_SINGLE,
+        build: build_nested_parens,
+    },
 ];
 
 fn root_case(body: &str, var: &'static str, root: f64) -> BuiltCase {
@@ -163,4 +173,19 @@ fn build_frac_edge(ctx: &mut GenCtx) -> BuiltCase {
     let lhs = frac(&linear(a, b, ctx.var), &d.to_string());
     let root = (rhs * d - b) as f64 / a as f64;
     root_case(&format!("{lhs}={rhs}"), ctx.var, root)
+}
+
+fn build_nested_parens(ctx: &mut GenCtx) -> BuiltCase {
+    let max_n = ctx.scaled(4, 9);
+    let root = ctx.rng.nonzero_i64(-max_n, max_n);
+    let outer = ctx.rng.nonzero_i64(-5, 5);
+    let inner = ctx.rng.range_i64(2, max_n.max(3));
+    let shift = ctx.rng.nonzero_i64(-max_n, max_n);
+    let cut = ctx.rng.range_i64(1, max_n.max(2));
+    let slope = outer * inner + ctx.rng.range_i64(1, 5);
+    let inner_value = inner * root + shift - cut;
+    let offset = outer * inner_value - slope * root;
+    let lhs = format!("{outer}*(({}) - {cut})", linear(inner, shift, ctx.var));
+    let rhs = linear(slope, offset, ctx.var);
+    root_case(&format!("{lhs}={rhs}"), ctx.var, root as f64)
 }

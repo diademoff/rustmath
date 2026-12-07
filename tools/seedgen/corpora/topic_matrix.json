@@ -62,7 +62,8 @@
       "domain": "arithmetic",
       "title": "Fraction reduction",
       "seedgen_families": [
-        "m1_arith_frac"
+        "m1_arith_frac",
+        "m1_arith_signed_frac"
       ],
       "multi_method": false
     },
@@ -128,7 +129,8 @@
       "domain": "linear",
       "title": "Distributive linear equations",
       "seedgen_families": [
-        "m1_linear_distributive"
+        "m1_linear_distributive",
+        "m1_linear_nested_parens"
       ],
       "multi_method": false
     },
@@ -150,7 +152,8 @@
       "domain": "quadratic",
       "title": "Monic quadratic equations",
       "seedgen_families": [
-        "m1_quad_monic"
+        "m1_quad_monic",
+        "m1_quad_vieta_monic"
       ],
       "multi_method": false
     },
@@ -161,7 +164,8 @@
       "domain": "quadratic",
       "title": "Unnormalized quadratic equations",
       "seedgen_families": [
-        "m1_quad_unnormalized"
+        "m1_quad_unnormalized",
+        "m1_quad_complete_square"
       ],
       "multi_method": false
     },
@@ -172,7 +176,8 @@
       "domain": "quadratic",
       "title": "Rational quadratic roots",
       "seedgen_families": [
-        "m1_quad_rational"
+        "m1_quad_rational",
+        "m1_quad_frac_coeff"
       ],
       "multi_method": false
     },
