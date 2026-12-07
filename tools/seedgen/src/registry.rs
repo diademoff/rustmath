@@ -12,7 +12,7 @@ use crate::truth::BuiltCase;
 use crate::types::{GeneratedProblem, Tier, Topic};
 
 /// Explicit ladder routing version. Bump whenever any tier's family set or ordering changes.
-pub const LADDER_VERSION: u32 = 6;
+pub const LADDER_VERSION: u32 = 7;
 
 const ROUTE_SALT: u64 = 0x7007_5eed_4041_a11c;
 

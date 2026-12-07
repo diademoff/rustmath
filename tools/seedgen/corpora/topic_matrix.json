@@ -566,7 +566,8 @@
       "domain": "trigonometry",
       "title": "Hyperbolic and sum identities",
       "seedgen_families": [
-        "m3_trig_hyp_sum"
+        "m3_trig_hyp_sum",
+        "m3_trig_symbolic_id"
       ],
       "multi_method": false
     },
@@ -656,7 +657,7 @@
       "seedgen_families": [
         "m3_limit_zero_over_zero"
       ],
-      "multi_method": false
+      "multi_method": true
     },
     {
       "id": "m3.limit.lhopital_taylor",
@@ -667,7 +668,7 @@
       "seedgen_families": [
         "m3_limit_lhopital_taylor"
       ],
-      "multi_method": false
+      "multi_method": true
     },
     {
       "id": "m3.limit.taylor_adv",
@@ -678,7 +679,7 @@
       "seedgen_families": [
         "m3_limit_taylor_adv"
       ],
-      "multi_method": false
+      "multi_method": true
     },
     {
       "id": "m3.limit.inf_pole",
@@ -687,7 +688,8 @@
       "domain": "limits",
       "title": "Infinite and pole limits",
       "seedgen_families": [
-        "m3_limit_inf_pole"
+        "m3_limit_inf_pole",
+        "m3_limit_exp_inf"
       ],
       "multi_method": false
     },
@@ -709,9 +711,10 @@
       "domain": "integrals",
       "title": "Substitution integrals",
       "seedgen_families": [
-        "m3_int_usub"
+        "m3_int_usub",
+        "m3_int_cyclic_trig"
       ],
-      "multi_method": false
+      "multi_method": true
     },
     {
       "id": "m3.int.parts",

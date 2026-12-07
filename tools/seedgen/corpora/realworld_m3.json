@@ -1,47 +1,1356 @@
 {
   "cases": [
     {
-      "id": "rw_m3_xfail_deriv_detail",
-      "subtopic_id": "m3.deriv.poly",
+      "id": "rw_m3_trig_exact_01",
+      "subtopic_id": "m3.trig.exact",
       "target_stage": "v1.6.0",
-      "status": "xfail",
-      "input": "{derivation_diff({x},{x^3+2*x})}",
-      "description": "Derivative detail witness",
-      "oracle_check": false,
+      "status": "active",
+      "input": "{sin({pi/6})}",
+      "description": "Exact sine of one sixth of pi",
+      "oracle_check": true,
       "rubric": {
-        "min_steps": 0,
-        "max_steps": 30,
-        "required_details": [
-          "calculations:deriv"
-        ]
-      }
-    },
-    {
-      "id": "rw_m3_xfail_integral_obligation",
-      "subtopic_id": "m3.int.poly",
-      "target_stage": "v1.6.0",
-      "status": "xfail",
-      "input": "{integral({x^2},{x})}",
-      "description": "Integral forward obligation witness",
-      "oracle_check": false,
-      "rubric": {
-        "min_steps": 0,
+        "min_steps": 1,
         "max_steps": 30,
         "required_obligations": [
-          "integral_step:forward"
+          "trig_identity"
         ]
       }
     },
     {
-      "id": "rw_m3_xfail_limit_detail",
+      "id": "rw_m3_trig_exact_02",
+      "subtopic_id": "m3.trig.exact",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{cos({pi/3})}",
+      "description": "Exact cosine of one third of pi",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_exact_03",
+      "subtopic_id": "m3.trig.exact",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{tan({pi/4})}",
+      "description": "Exact tangent of one quarter of pi",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_exact_04",
+      "subtopic_id": "m3.trig.exact",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{sin({pi/3})}",
+      "description": "Exact sine of one third of pi",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_exact_05",
+      "subtopic_id": "m3.trig.exact",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{cos({pi/4})}",
+      "description": "Exact cosine of one quarter of pi",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_exact_06",
+      "subtopic_id": "m3.trig.exact",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{tan({pi/3})}",
+      "description": "Exact tangent of one third of pi",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_exact_07",
+      "subtopic_id": "m3.trig.exact",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{cos({2*pi/3})}",
+      "description": "Exact cosine of two thirds of pi",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_exact_08",
+      "subtopic_id": "m3.trig.exact",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{sin({5*pi/6})}",
+      "description": "Exact sine of five sixths of pi",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_exact_09",
+      "subtopic_id": "m3.trig.exact",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{tan({pi/6})}",
+      "description": "Exact tangent of one sixth of pi",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_inverse_01",
+      "subtopic_id": "m3.trig.inverse",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{asin({1/2})}",
+      "description": "Arcsine of one half",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_inverse_02",
+      "subtopic_id": "m3.trig.inverse",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{acos({1/2})}",
+      "description": "Arccosine of one half",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_inverse_03",
+      "subtopic_id": "m3.trig.inverse",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{atan({1})}",
+      "description": "Arctangent of one",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_inverse_04",
+      "subtopic_id": "m3.trig.inverse",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{asin({frac({root2({2})},{2})})}",
+      "description": "Arcsine of half the square root of two",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_inverse_05",
+      "subtopic_id": "m3.trig.inverse",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{acos({frac({root2({2})},{2})})}",
+      "description": "Arccosine of half the square root of two",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_inverse_06",
+      "subtopic_id": "m3.trig.inverse",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{atan({root2({3})})}",
+      "description": "Arctangent of the square root of three",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_inverse_07",
+      "subtopic_id": "m3.trig.inverse",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{asin({-1/2})}",
+      "description": "Arcsine of negative one half",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_inverse_08",
+      "subtopic_id": "m3.trig.inverse",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{acos({-1/2})}",
+      "description": "Arccosine of negative one half",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_inverse_09",
+      "subtopic_id": "m3.trig.inverse",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{atan({-1})}",
+      "description": "Arctangent of negative one",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_hyp_sum_01",
+      "subtopic_id": "m3.trig.hyp_sum",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{sinh({0})}",
+      "description": "Hyperbolic sine at zero",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_hyp_sum_02",
+      "subtopic_id": "m3.trig.hyp_sum",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{cosh({0})+sinh({0})}",
+      "description": "Sum of hyperbolic cosine and sine at zero",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_hyp_sum_03",
+      "subtopic_id": "m3.trig.hyp_sum",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{tanh({0})}",
+      "description": "Hyperbolic tangent at zero",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_hyp_sum_04",
+      "subtopic_id": "m3.trig.hyp_sum",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{asinh({0})}",
+      "description": "Inverse hyperbolic sine at zero",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_hyp_sum_05",
+      "subtopic_id": "m3.trig.hyp_sum",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{atanh({0})}",
+      "description": "Inverse hyperbolic tangent at zero",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_hyp_sum_06",
+      "subtopic_id": "m3.trig.hyp_sum",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{sin({x})^2+cos({x})^2}",
+      "description": "Pythagorean identity in one variable",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_hyp_sum_07",
+      "subtopic_id": "m3.trig.hyp_sum",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{1+tan({x})^2}",
+      "description": "Tangent-secant identity in one variable",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_hyp_sum_08",
+      "subtopic_id": "m3.trig.hyp_sum",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{2*sin({x})*cos({x})}",
+      "description": "Double-angle identity for sine",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_hyp_sum_09",
+      "subtopic_id": "m3.trig.hyp_sum",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{cos({x})^2-sin({x})^2}",
+      "description": "Double-angle identity for cosine",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_deg_recip_01",
+      "subtopic_id": "m3.trig.deg_recip",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{sin({deg({30})})}",
+      "description": "Sine of thirty degrees",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_deg_recip_02",
+      "subtopic_id": "m3.trig.deg_recip",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{cos({deg({60})})}",
+      "description": "Cosine of sixty degrees",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_deg_recip_03",
+      "subtopic_id": "m3.trig.deg_recip",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{tan({deg({45})})}",
+      "description": "Tangent of forty five degrees",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_deg_recip_04",
+      "subtopic_id": "m3.trig.deg_recip",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{sin({deg({150})})}",
+      "description": "Sine of one hundred fifty degrees",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_deg_recip_05",
+      "subtopic_id": "m3.trig.deg_recip",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{cos({deg({120})})}",
+      "description": "Cosine of one hundred twenty degrees",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_deg_recip_06",
+      "subtopic_id": "m3.trig.deg_recip",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{sec({frac({pi},{3})})}",
+      "description": "Secant of one third of pi",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_deg_recip_07",
+      "subtopic_id": "m3.trig.deg_recip",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{csc({frac({pi},{6})})}",
+      "description": "Cosecant of one sixth of pi",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_deg_recip_08",
+      "subtopic_id": "m3.trig.deg_recip",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{cot({frac({pi},{4})})}",
+      "description": "Cotangent of one quarter of pi",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_trig_deg_recip_09",
+      "subtopic_id": "m3.trig.deg_recip",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{sec({frac({pi},{4})})}",
+      "description": "Secant of one quarter of pi",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "trig_identity"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_poly_01",
+      "subtopic_id": "m3.deriv.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^3+2*x})}",
+      "description": "Derivative of a cubic plus linear term",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_poly_02",
+      "subtopic_id": "m3.deriv.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{3*x^4-x^2+5})}",
+      "description": "Derivative of a quartic with a constant term",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_poly_03",
+      "subtopic_id": "m3.deriv.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{2*x^5+4*x^3-7*x})}",
+      "description": "Derivative of a quintic with cubic and linear terms",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_poly_04",
+      "subtopic_id": "m3.deriv.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^2-9*x+4})}",
+      "description": "Derivative of a quadratic with integer coefficients",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_poly_05",
+      "subtopic_id": "m3.deriv.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{5*x^3+2*x^2+x})}",
+      "description": "Derivative of a cubic with positive coefficients",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_poly_06",
+      "subtopic_id": "m3.deriv.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{4*x^4-3*x^2+2})}",
+      "description": "Derivative of a even quartic polynomial",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_poly_07",
+      "subtopic_id": "m3.deriv.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^6+3*x^2-1})}",
+      "description": "Derivative of a sextic with a quadratic term",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_poly_08",
+      "subtopic_id": "m3.deriv.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{7*x^2+6*x+5})}",
+      "description": "Derivative of a quadratic with unit step coefficients",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_poly_09",
+      "subtopic_id": "m3.deriv.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{2*x^3-8*x+11})}",
+      "description": "Derivative of a cubic with a large constant offset",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_chain_01",
       "subtopic_id": "m3.deriv.chain",
       "target_stage": "v1.6.0",
-      "status": "xfail",
-      "input": "{derivation_diff({x},{sin({x})})}",
-      "description": "Limit detail witness",
-      "oracle_check": false,
+      "status": "active",
+      "input": "{derivation_diff({x},{sin({2*x})})}",
+      "description": "Derivative of a composite sine with doubled argument",
+      "oracle_check": true,
       "rubric": {
-        "min_steps": 0,
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_chain_02",
+      "subtopic_id": "m3.deriv.chain",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{sin({3*x+1})})}",
+      "description": "Derivative of a composite sine with shifted argument",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_chain_03",
+      "subtopic_id": "m3.deriv.chain",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{cos({4*x})})}",
+      "description": "Derivative of a composite cosine with quadrupled argument",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_chain_04",
+      "subtopic_id": "m3.deriv.chain",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{\\e^(2*x)+x})}",
+      "description": "Derivative of a composite exponential with doubled argument",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_chain_05",
+      "subtopic_id": "m3.deriv.chain",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{\\e^(3*x+2)+1})}",
+      "description": "Derivative of a composite exponential with shifted argument",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_chain_06",
+      "subtopic_id": "m3.deriv.chain",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{ln({x^2+3})})}",
+      "description": "Derivative of a composite logarithm of a quadratic",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_chain_07",
+      "subtopic_id": "m3.deriv.chain",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{ln({2*x+5})})}",
+      "description": "Derivative of a composite logarithm of a linear expression",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_chain_08",
+      "subtopic_id": "m3.deriv.chain",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{sin({x^2})})}",
+      "description": "Derivative of a composite sine of a square",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_chain_09",
+      "subtopic_id": "m3.deriv.chain",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{cos({x^2+1})})}",
+      "description": "Derivative of a composite cosine of a shifted square",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_prod_quot_01",
+      "subtopic_id": "m3.deriv.prod_quot",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^2*\\e^(x)})}",
+      "description": "Derivative of a product of a square and an exponential",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_prod_quot_02",
+      "subtopic_id": "m3.deriv.prod_quot",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^3*cos({2*x})})}",
+      "description": "Derivative of a product of a cube and a cosine",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_prod_quot_03",
+      "subtopic_id": "m3.deriv.prod_quot",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x*sin({3*x})})}",
+      "description": "Derivative of a product of a linear factor and a sine",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_prod_quot_04",
+      "subtopic_id": "m3.deriv.prod_quot",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{frac({x+1},{x^2+3})})}",
+      "description": "Derivative of a rational function with a linear numerator",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_prod_quot_05",
+      "subtopic_id": "m3.deriv.prod_quot",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{frac({2*x-1},{x^2+4})})}",
+      "description": "Derivative of a rational function with a shifted numerator",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_prod_quot_06",
+      "subtopic_id": "m3.deriv.prod_quot",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^2*ln({x})})}",
+      "description": "Derivative of a product of a square and a logarithm",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_prod_quot_07",
+      "subtopic_id": "m3.deriv.prod_quot",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{frac({sin({x})},{x})})}",
+      "description": "Derivative of a quotient of a sine by a linear factor",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_prod_quot_08",
+      "subtopic_id": "m3.deriv.prod_quot",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x*\\e^(2*x)})}",
+      "description": "Derivative of a product of a linear factor and an exponential",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_prod_quot_09",
+      "subtopic_id": "m3.deriv.prod_quot",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{frac({3*x+2},{x^2-x+1})})}",
+      "description": "Derivative of a rational function with a quadratic denominator",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_inv_hyp_01",
+      "subtopic_id": "m3.deriv.inv_hyp",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{atan({3*x})})}",
+      "description": "Derivative of a arctangent of a scaled argument",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_inv_hyp_02",
+      "subtopic_id": "m3.deriv.inv_hyp",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{2*atan({x})})}",
+      "description": "Derivative of a doubled arctangent of a linear argument",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_inv_hyp_03",
+      "subtopic_id": "m3.deriv.inv_hyp",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{sinh({2*x})})}",
+      "description": "Derivative of a hyperbolic sine of a doubled argument",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_inv_hyp_04",
+      "subtopic_id": "m3.deriv.inv_hyp",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{cosh({3*x})})}",
+      "description": "Derivative of a hyperbolic cosine of a tripled argument",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_inv_hyp_05",
+      "subtopic_id": "m3.deriv.inv_hyp",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{2^x+x})}",
+      "description": "Derivative of a exponential with an integer base plus a linear term",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_inv_hyp_06",
+      "subtopic_id": "m3.deriv.inv_hyp",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{3^(2*x)+x})}",
+      "description": "Derivative of a exponential with a scaled exponent plus a linear term",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_inv_hyp_07",
+      "subtopic_id": "m3.deriv.inv_hyp",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{atan({x^2})})}",
+      "description": "Derivative of a arctangent of a square",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_inv_hyp_08",
+      "subtopic_id": "m3.deriv.inv_hyp",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{sinh({x^2})})}",
+      "description": "Derivative of a hyperbolic sine of a square",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_inv_hyp_09",
+      "subtopic_id": "m3.deriv.inv_hyp",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{cosh({x+1})})}",
+      "description": "Derivative of a hyperbolic cosine of a shifted argument",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "deriv_step"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_deriv_higher_01",
+      "subtopic_id": "m3.deriv.higher",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{sin({2*x})+3}",
+      "description": "Second derivative of a shifted sine",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:higher_order_deriv"
+        ],
+        "required_obligations": [
+          "deriv_step"
+        ]
+      },
+      "target_var": "x",
+      "deriv_order": 2
+    },
+    {
+      "id": "rw_m3_deriv_higher_02",
+      "subtopic_id": "m3.deriv.higher",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{x^5+2*x^2}",
+      "description": "Third derivative of a quintic",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:higher_order_deriv"
+        ],
+        "required_obligations": [
+          "deriv_step"
+        ]
+      },
+      "target_var": "x",
+      "deriv_order": 3
+    },
+    {
+      "id": "rw_m3_deriv_higher_03",
+      "subtopic_id": "m3.deriv.higher",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{\\e^(3*x)+x^2}",
+      "description": "Second derivative of an exponential sum",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:higher_order_deriv"
+        ],
+        "required_obligations": [
+          "deriv_step"
+        ]
+      },
+      "target_var": "x",
+      "deriv_order": 2
+    },
+    {
+      "id": "rw_m3_deriv_higher_04",
+      "subtopic_id": "m3.deriv.higher",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{x^4+2*x}",
+      "description": "Second derivative of a quartic",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:higher_order_deriv"
+        ],
+        "required_obligations": [
+          "deriv_step"
+        ]
+      },
+      "target_var": "x",
+      "deriv_order": 2
+    },
+    {
+      "id": "rw_m3_deriv_higher_05",
+      "subtopic_id": "m3.deriv.higher",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{cos({3*x})}",
+      "description": "Third derivative of a scaled cosine",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:higher_order_deriv"
+        ],
+        "required_obligations": [
+          "deriv_step"
+        ]
+      },
+      "target_var": "x",
+      "deriv_order": 3
+    },
+    {
+      "id": "rw_m3_deriv_higher_06",
+      "subtopic_id": "m3.deriv.higher",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{x^6+3*x^3}",
+      "description": "Second derivative of a sextic",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:higher_order_deriv"
+        ],
+        "required_obligations": [
+          "deriv_step"
+        ]
+      },
+      "target_var": "x",
+      "deriv_order": 2
+    },
+    {
+      "id": "rw_m3_deriv_higher_07",
+      "subtopic_id": "m3.deriv.higher",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{sin({x})+x^3}",
+      "description": "Second derivative of a mixed sum",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:higher_order_deriv"
+        ],
+        "required_obligations": [
+          "deriv_step"
+        ]
+      },
+      "target_var": "x",
+      "deriv_order": 2
+    },
+    {
+      "id": "rw_m3_deriv_higher_08",
+      "subtopic_id": "m3.deriv.higher",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{\\e^(2*x)}",
+      "description": "Third derivative of a scaled exponential",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:higher_order_deriv"
+        ],
+        "required_obligations": [
+          "deriv_step"
+        ]
+      },
+      "target_var": "x",
+      "deriv_order": 3
+    },
+    {
+      "id": "rw_m3_deriv_higher_09",
+      "subtopic_id": "m3.deriv.higher",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{x^5+x^3+x}",
+      "description": "Second derivative of an odd polynomial",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:higher_order_deriv"
+        ],
+        "required_obligations": [
+          "deriv_step"
+        ]
+      },
+      "target_var": "x",
+      "deriv_order": 2
+    },
+    {
+      "id": "rw_m3_limit_direct_01",
+      "subtopic_id": "m3.limit.direct",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{2},{x^2+1})}",
+      "description": "Direct limit of a quadratic at two",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
         "max_steps": 30,
         "required_details": [
           "calculations:limit"
@@ -49,20 +1358,3251 @@
       }
     },
     {
-      "id": "rw_m3_xfail_area_detail",
-      "subtopic_id": "m3.area.poly",
+      "id": "rw_m3_limit_direct_02",
+      "subtopic_id": "m3.limit.direct",
       "target_stage": "v1.6.0",
-      "status": "xfail",
-      "input": "{integral_def({0},{2},{x},{x})}",
-      "description": "Definite integral split witness",
-      "oracle_check": false,
+      "status": "active",
+      "input": "{lim_right({x},{2},{x^2+1})}",
+      "description": "Right limit of a quadratic at two",
+      "oracle_check": true,
       "rubric": {
-        "min_steps": 0,
+        "min_steps": 1,
         "max_steps": 30,
         "required_details": [
-          "calculations:integral_split"
+          "calculations:limit"
         ]
       }
+    },
+    {
+      "id": "rw_m3_limit_direct_03",
+      "subtopic_id": "m3.limit.direct",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim_left({x},{2},{x^2+1})}",
+      "description": "Left limit of a quadratic at two",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "calculations:limit"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_limit_direct_04",
+      "subtopic_id": "m3.limit.direct",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{-1},{3*x^3-x+2})}",
+      "description": "Direct limit of a cubic at negative one",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "calculations:limit"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_limit_direct_05",
+      "subtopic_id": "m3.limit.direct",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{0},{\\e^(x)+2})}",
+      "description": "Direct limit of an exponential sum at zero",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "calculations:limit"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_limit_direct_06",
+      "subtopic_id": "m3.limit.direct",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{1},{\\e^(2*x)})}",
+      "description": "Direct limit of an exponential at one",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "calculations:limit"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_limit_direct_07",
+      "subtopic_id": "m3.limit.direct",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim_right({x},{0},{sin({x})+x^2})}",
+      "description": "Right limit of a sine sum at zero",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "calculations:limit"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_limit_direct_08",
+      "subtopic_id": "m3.limit.direct",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim_left({x},{0},{cos({x})})}",
+      "description": "Left limit of a cosine at zero",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "calculations:limit"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_limit_direct_09",
+      "subtopic_id": "m3.limit.direct",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{3},{x^3-2*x+1})}",
+      "description": "Direct limit of a cubic at three",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "calculations:limit"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_limit_zero_over_zero_01",
+      "subtopic_id": "m3.limit.zero_over_zero",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{2},{frac({x^2-4},{x-2})})}",
+      "description": "Removable factor with a difference of squares",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:algebraic"
+        ],
+        "required_details": [
+          "calculations:indeterminate"
+        ]
+      },
+      "primary_methods": [
+        "limit_algebraic"
+      ],
+      "required_alternatives": [
+        "limit_lhopital",
+        "limit_taylor"
+      ],
+      "method_rubrics": {
+        "limit_algebraic": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:algebraic"
+          ]
+        },
+        "limit_taylor": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:limit"
+          ]
+        },
+        "limit_lhopital": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:lhopital"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m3_limit_zero_over_zero_02",
+      "subtopic_id": "m3.limit.zero_over_zero",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{3},{frac({x^2-9},{x-3})})}",
+      "description": "Removable factor at a larger root",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:algebraic"
+        ],
+        "required_details": [
+          "calculations:indeterminate"
+        ]
+      },
+      "primary_methods": [
+        "limit_algebraic"
+      ],
+      "required_alternatives": [
+        "limit_lhopital",
+        "limit_taylor"
+      ],
+      "method_rubrics": {
+        "limit_algebraic": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:algebraic"
+          ]
+        },
+        "limit_taylor": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:limit"
+          ]
+        },
+        "limit_lhopital": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:lhopital"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m3_limit_zero_over_zero_03",
+      "subtopic_id": "m3.limit.zero_over_zero",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{1},{frac({x^2-1},{x-1})})}",
+      "description": "Removable factor at one",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:algebraic"
+        ],
+        "required_details": [
+          "calculations:indeterminate"
+        ]
+      },
+      "primary_methods": [
+        "limit_algebraic"
+      ],
+      "required_alternatives": [
+        "limit_lhopital",
+        "limit_taylor"
+      ],
+      "method_rubrics": {
+        "limit_algebraic": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:algebraic"
+          ]
+        },
+        "limit_taylor": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:limit"
+          ]
+        },
+        "limit_lhopital": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:lhopital"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m3_limit_zero_over_zero_04",
+      "subtopic_id": "m3.limit.zero_over_zero",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{2},{frac({x^2-5*x+6},{x-2})})}",
+      "description": "Factorable quadratic numerator",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:algebraic"
+        ],
+        "required_details": [
+          "calculations:indeterminate"
+        ]
+      },
+      "primary_methods": [
+        "limit_algebraic"
+      ],
+      "required_alternatives": [
+        "limit_lhopital",
+        "limit_taylor"
+      ],
+      "method_rubrics": {
+        "limit_algebraic": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:algebraic"
+          ]
+        },
+        "limit_taylor": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:limit"
+          ]
+        },
+        "limit_lhopital": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:lhopital"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m3_limit_zero_over_zero_05",
+      "subtopic_id": "m3.limit.zero_over_zero",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{3},{frac({x^2-7*x+12},{x-3})})}",
+      "description": "Factorable quadratic with integer roots",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:algebraic"
+        ],
+        "required_details": [
+          "calculations:indeterminate"
+        ]
+      },
+      "primary_methods": [
+        "limit_algebraic"
+      ],
+      "required_alternatives": [
+        "limit_lhopital",
+        "limit_taylor"
+      ],
+      "method_rubrics": {
+        "limit_algebraic": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:algebraic"
+          ]
+        },
+        "limit_taylor": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:limit"
+          ]
+        },
+        "limit_lhopital": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:lhopital"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m3_limit_zero_over_zero_06",
+      "subtopic_id": "m3.limit.zero_over_zero",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{4},{frac({x^2-2*x-8},{x-4})})}",
+      "description": "Factorable quadratic with a negative root",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:algebraic"
+        ],
+        "required_details": [
+          "calculations:indeterminate"
+        ]
+      },
+      "primary_methods": [
+        "limit_algebraic"
+      ],
+      "required_alternatives": [
+        "limit_lhopital",
+        "limit_taylor"
+      ],
+      "method_rubrics": {
+        "limit_algebraic": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:algebraic"
+          ]
+        },
+        "limit_taylor": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:limit"
+          ]
+        },
+        "limit_lhopital": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:lhopital"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m3_limit_zero_over_zero_07",
+      "subtopic_id": "m3.limit.zero_over_zero",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{0},{frac({root2({9+x})-3},{x})})}",
+      "description": "Radical conjugate at nine",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:algebraic"
+        ],
+        "required_details": [
+          "calculations:indeterminate"
+        ]
+      },
+      "primary_methods": [
+        "limit_algebraic"
+      ],
+      "required_alternatives": [
+        "limit_taylor"
+      ],
+      "method_rubrics": {}
+    },
+    {
+      "id": "rw_m3_limit_zero_over_zero_08",
+      "subtopic_id": "m3.limit.zero_over_zero",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{0},{frac({root2({16+x})-4},{x})})}",
+      "description": "Radical conjugate at sixteen",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:algebraic"
+        ],
+        "required_details": [
+          "calculations:indeterminate"
+        ]
+      },
+      "primary_methods": [
+        "limit_algebraic"
+      ],
+      "required_alternatives": [
+        "limit_taylor"
+      ],
+      "method_rubrics": {}
+    },
+    {
+      "id": "rw_m3_limit_zero_over_zero_09",
+      "subtopic_id": "m3.limit.zero_over_zero",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{0},{frac({root2({25+x})-5},{x})})}",
+      "description": "Radical conjugate at twenty five",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:algebraic"
+        ],
+        "required_details": [
+          "calculations:indeterminate"
+        ]
+      },
+      "primary_methods": [
+        "limit_algebraic"
+      ],
+      "required_alternatives": [
+        "limit_taylor"
+      ],
+      "method_rubrics": {}
+    },
+    {
+      "id": "rw_m3_limit_lhopital_taylor_01",
+      "subtopic_id": "m3.limit.lhopital_taylor",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{0},{sin({3*x})/x})}",
+      "description": "Sine over a linear factor",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:lhopital"
+        ]
+      },
+      "primary_methods": [
+        "limit_lhopital"
+      ],
+      "required_alternatives": [
+        "limit_taylor"
+      ],
+      "method_rubrics": {
+        "limit_lhopital": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:lhopital"
+          ]
+        },
+        "limit_taylor": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:limit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m3_limit_lhopital_taylor_02",
+      "subtopic_id": "m3.limit.lhopital_taylor",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{0},{sin({5*x})/x})}",
+      "description": "Scaled sine over a linear factor",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:lhopital"
+        ]
+      },
+      "primary_methods": [
+        "limit_lhopital"
+      ],
+      "required_alternatives": [
+        "limit_taylor"
+      ],
+      "method_rubrics": {
+        "limit_lhopital": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:lhopital"
+          ]
+        },
+        "limit_taylor": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:limit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m3_limit_lhopital_taylor_03",
+      "subtopic_id": "m3.limit.lhopital_taylor",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{0},{sin({7*x})/x})}",
+      "description": "Larger scaled sine over a linear factor",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:lhopital"
+        ]
+      },
+      "primary_methods": [
+        "limit_lhopital"
+      ],
+      "required_alternatives": [
+        "limit_taylor"
+      ],
+      "method_rubrics": {
+        "limit_lhopital": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:lhopital"
+          ]
+        },
+        "limit_taylor": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:limit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m3_limit_lhopital_taylor_04",
+      "subtopic_id": "m3.limit.lhopital_taylor",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{0},{(\\e^(2*x)-1)/x})}",
+      "description": "Exponential difference over a linear factor",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:lhopital"
+        ]
+      },
+      "primary_methods": [
+        "limit_lhopital"
+      ],
+      "required_alternatives": [
+        "limit_taylor"
+      ],
+      "method_rubrics": {
+        "limit_lhopital": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:lhopital"
+          ]
+        },
+        "limit_taylor": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:limit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m3_limit_lhopital_taylor_05",
+      "subtopic_id": "m3.limit.lhopital_taylor",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{0},{(\\e^(4*x)-1)/x})}",
+      "description": "Scaled exponential difference over a linear factor",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:lhopital"
+        ]
+      },
+      "primary_methods": [
+        "limit_lhopital"
+      ],
+      "required_alternatives": [
+        "limit_taylor"
+      ],
+      "method_rubrics": {
+        "limit_lhopital": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:lhopital"
+          ]
+        },
+        "limit_taylor": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:limit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m3_limit_lhopital_taylor_06",
+      "subtopic_id": "m3.limit.lhopital_taylor",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{0},{frac({sin({5*x})},{sin({2*x})})})}",
+      "description": "Ratio of two scaled sines",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:lhopital"
+        ]
+      },
+      "primary_methods": [
+        "limit_lhopital"
+      ],
+      "required_alternatives": [
+        "limit_taylor"
+      ],
+      "method_rubrics": {
+        "limit_lhopital": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:lhopital"
+          ]
+        },
+        "limit_taylor": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:limit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m3_limit_lhopital_taylor_07",
+      "subtopic_id": "m3.limit.lhopital_taylor",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{0},{frac({sin({3*x})},{sin({4*x})})})}",
+      "description": "Ratio of sines with distinct scales",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:lhopital"
+        ]
+      },
+      "primary_methods": [
+        "limit_lhopital"
+      ],
+      "required_alternatives": [
+        "limit_taylor"
+      ],
+      "method_rubrics": {
+        "limit_lhopital": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:lhopital"
+          ]
+        },
+        "limit_taylor": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:limit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m3_limit_lhopital_taylor_08",
+      "subtopic_id": "m3.limit.lhopital_taylor",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{inf},{\\e^(2*x)/x^2})}",
+      "description": "Multi-round infinity over infinity limit",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:lhopital"
+        ]
+      },
+      "primary_methods": [
+        "limit_lhopital"
+      ],
+      "required_alternatives": [],
+      "method_rubrics": {}
+    },
+    {
+      "id": "rw_m3_limit_lhopital_taylor_09",
+      "subtopic_id": "m3.limit.lhopital_taylor",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{inf},{\\e^(3*x)/x^2})}",
+      "description": "Multi-round limit with a larger exponential rate",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:lhopital"
+        ]
+      },
+      "primary_methods": [
+        "limit_lhopital"
+      ],
+      "required_alternatives": [],
+      "method_rubrics": {}
+    },
+    {
+      "id": "rw_m3_limit_taylor_adv_01",
+      "subtopic_id": "m3.limit.taylor_adv",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{0},{(1-cos({2*x}))/x^2})}",
+      "description": "Second-order cosine deficit",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:lhopital"
+        ],
+        "required_details": [
+          "calculations:indeterminate"
+        ]
+      },
+      "primary_methods": [
+        "limit_lhopital"
+      ],
+      "required_alternatives": [
+        "limit_taylor"
+      ],
+      "method_rubrics": {
+        "limit_lhopital": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:lhopital"
+          ]
+        },
+        "limit_taylor": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:limit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m3_limit_taylor_adv_02",
+      "subtopic_id": "m3.limit.taylor_adv",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{0},{(1-cos({3*x}))/x^2})}",
+      "description": "Second-order cosine deficit with a larger scale",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:lhopital"
+        ],
+        "required_details": [
+          "calculations:indeterminate"
+        ]
+      },
+      "primary_methods": [
+        "limit_lhopital"
+      ],
+      "required_alternatives": [
+        "limit_taylor"
+      ],
+      "method_rubrics": {
+        "limit_lhopital": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:lhopital"
+          ]
+        },
+        "limit_taylor": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:limit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m3_limit_taylor_adv_03",
+      "subtopic_id": "m3.limit.taylor_adv",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{0},{(1-cos({5*x}))/x^2})}",
+      "description": "Second-order cosine deficit with the largest scale",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:lhopital"
+        ],
+        "required_details": [
+          "calculations:indeterminate"
+        ]
+      },
+      "primary_methods": [
+        "limit_lhopital"
+      ],
+      "required_alternatives": [
+        "limit_taylor"
+      ],
+      "method_rubrics": {
+        "limit_lhopital": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:lhopital"
+          ]
+        },
+        "limit_taylor": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:limit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m3_limit_taylor_adv_04",
+      "subtopic_id": "m3.limit.taylor_adv",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{0},{(\\e^(3*x)-1-3*x)/x^2})}",
+      "description": "Second-order exponential remainder",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:lhopital"
+        ],
+        "required_details": [
+          "calculations:indeterminate"
+        ]
+      },
+      "primary_methods": [
+        "limit_lhopital"
+      ],
+      "required_alternatives": [
+        "limit_taylor"
+      ],
+      "method_rubrics": {
+        "limit_lhopital": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:lhopital"
+          ]
+        },
+        "limit_taylor": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:limit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m3_limit_taylor_adv_05",
+      "subtopic_id": "m3.limit.taylor_adv",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{0},{(\\e^(4*x)-1-4*x)/x^2})}",
+      "description": "Second-order exponential remainder with a larger scale",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:lhopital"
+        ],
+        "required_details": [
+          "calculations:indeterminate"
+        ]
+      },
+      "primary_methods": [
+        "limit_lhopital"
+      ],
+      "required_alternatives": [
+        "limit_taylor"
+      ],
+      "method_rubrics": {
+        "limit_lhopital": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:lhopital"
+          ]
+        },
+        "limit_taylor": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:limit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m3_limit_taylor_adv_06",
+      "subtopic_id": "m3.limit.taylor_adv",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{0},{(\\e^(2*x)-1-2*x)/x^2})}",
+      "description": "Second-order exponential remainder with a smaller scale",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:lhopital"
+        ],
+        "required_details": [
+          "calculations:indeterminate"
+        ]
+      },
+      "primary_methods": [
+        "limit_lhopital"
+      ],
+      "required_alternatives": [
+        "limit_taylor"
+      ],
+      "method_rubrics": {
+        "limit_lhopital": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:lhopital"
+          ]
+        },
+        "limit_taylor": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:limit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m3_limit_taylor_adv_07",
+      "subtopic_id": "m3.limit.taylor_adv",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{0},{ln({1+2*x})/(3*x)})}",
+      "description": "Logarithmic ratio with a scale factor",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:lhopital"
+        ],
+        "required_details": [
+          "calculations:indeterminate"
+        ]
+      },
+      "primary_methods": [
+        "limit_lhopital"
+      ],
+      "required_alternatives": [
+        "limit_taylor"
+      ],
+      "method_rubrics": {
+        "limit_lhopital": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:lhopital"
+          ]
+        },
+        "limit_taylor": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:limit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m3_limit_taylor_adv_08",
+      "subtopic_id": "m3.limit.taylor_adv",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{0},{ln({1+5*x})/(2*x)})}",
+      "description": "Logarithmic ratio with distinct scales",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:lhopital"
+        ],
+        "required_details": [
+          "calculations:indeterminate"
+        ]
+      },
+      "primary_methods": [
+        "limit_lhopital"
+      ],
+      "required_alternatives": [
+        "limit_taylor"
+      ],
+      "method_rubrics": {
+        "limit_lhopital": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:lhopital"
+          ]
+        },
+        "limit_taylor": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:limit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m3_limit_taylor_adv_09",
+      "subtopic_id": "m3.limit.taylor_adv",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{0},{ln({1+4*x})/(3*x)})}",
+      "description": "Logarithmic ratio with mixed scales",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:lhopital"
+        ],
+        "required_details": [
+          "calculations:indeterminate"
+        ]
+      },
+      "primary_methods": [
+        "limit_lhopital"
+      ],
+      "required_alternatives": [
+        "limit_taylor"
+      ],
+      "method_rubrics": {
+        "limit_lhopital": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "limit_step:lhopital"
+          ]
+        },
+        "limit_taylor": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_details": [
+            "calculations:limit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m3_limit_inf_pole_01",
+      "subtopic_id": "m3.limit.inf_pole",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{inf},{frac({2*x^2+1},{x^2+3})})}",
+      "description": "Rational infinity over infinity",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:algebraic"
+        ],
+        "required_details": [
+          "calculations:indeterminate"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_limit_inf_pole_02",
+      "subtopic_id": "m3.limit.inf_pole",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{inf},{frac({3*x^3+x},{x^3-2})})}",
+      "description": "Cubic rational infinity over infinity",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:algebraic"
+        ],
+        "required_details": [
+          "calculations:indeterminate"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_limit_inf_pole_03",
+      "subtopic_id": "m3.limit.inf_pole",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{inf},{frac({5*x^2+1},{2*x^2+x})})}",
+      "description": "Scaled rational infinity over infinity",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:algebraic"
+        ],
+        "required_details": [
+          "calculations:indeterminate"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_limit_inf_pole_04",
+      "subtopic_id": "m3.limit.inf_pole",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{inf},{frac({4*x^4-1},{2*x^4+3})})}",
+      "description": "Quartic rational infinity over infinity",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:algebraic"
+        ],
+        "required_details": [
+          "calculations:indeterminate"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_limit_inf_pole_05",
+      "subtopic_id": "m3.limit.inf_pole",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{inf},{(1+2/x)^(3*x)})}",
+      "description": "One to infinity with integer scales",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:exp_log_lift"
+        ],
+        "required_details": [
+          "calculations:indeterminate"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_limit_inf_pole_06",
+      "subtopic_id": "m3.limit.inf_pole",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{inf},{(1+3/x)^(2*x)})}",
+      "description": "One to infinity with swapped scales",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "limit_step:exp_log_lift"
+        ],
+        "required_details": [
+          "calculations:indeterminate"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_limit_inf_pole_07",
+      "subtopic_id": "m3.limit.inf_pole",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim_right({x},{3},{frac({2},{x-3})})}",
+      "description": "Right pole with a positive numerator",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m3_limit_inf_pole_08",
+      "subtopic_id": "m3.limit.inf_pole",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim_left({x},{3},{frac({2},{x-3})})}",
+      "description": "Left pole with a positive numerator",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m3_limit_inf_pole_09",
+      "subtopic_id": "m3.limit.inf_pole",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{4},{frac({1},{x-4})})}",
+      "description": "Two-sided pole with a simple factor",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m3_int_poly_01",
+      "subtopic_id": "m3.int.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({x^2+3*x},{x})}",
+      "description": "Indefinite integral of a quadratic plus linear term",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_table"
+      ]
+    },
+    {
+      "id": "rw_m3_int_poly_02",
+      "subtopic_id": "m3.int.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({3*x^2+2*x+1},{x})}",
+      "description": "Indefinite integral of a full quadratic polynomial",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_table"
+      ]
+    },
+    {
+      "id": "rw_m3_int_poly_03",
+      "subtopic_id": "m3.int.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({x^3-2*x+5},{x})}",
+      "description": "Indefinite integral of a cubic with a constant term",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_table"
+      ]
+    },
+    {
+      "id": "rw_m3_int_poly_04",
+      "subtopic_id": "m3.int.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({4*x^4+x^2},{x})}",
+      "description": "Indefinite integral of a even quartic polynomial",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_table"
+      ]
+    },
+    {
+      "id": "rw_m3_int_poly_05",
+      "subtopic_id": "m3.int.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({2*x^5-x^3+3*x},{x})}",
+      "description": "Indefinite integral of a quintic with odd terms",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_table"
+      ]
+    },
+    {
+      "id": "rw_m3_int_poly_06",
+      "subtopic_id": "m3.int.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({x^2-7*x+2},{x})}",
+      "description": "Indefinite integral of a quadratic with a negative linear term",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_table"
+      ]
+    },
+    {
+      "id": "rw_m3_int_poly_07",
+      "subtopic_id": "m3.int.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({6*x^3+4*x^2+x},{x})}",
+      "description": "Indefinite integral of a cubic with positive coefficients",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_table"
+      ]
+    },
+    {
+      "id": "rw_m3_int_poly_08",
+      "subtopic_id": "m3.int.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({x^4-3*x^2+8},{x})}",
+      "description": "Indefinite integral of a even quartic with a constant",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_table"
+      ]
+    },
+    {
+      "id": "rw_m3_int_poly_09",
+      "subtopic_id": "m3.int.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({5*x^2+2*x-9},{x})}",
+      "description": "Indefinite integral of a quadratic with a negative constant",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_table"
+      ]
+    },
+    {
+      "id": "rw_m3_int_usub_01",
+      "subtopic_id": "m3.int.usub",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({2*x*cos({x^2+1})},{x})}",
+      "description": "Substitution integral with a algebraic substitution into a cosine",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step:forward",
+          "antiderivative_back_subst"
+        ]
+      },
+      "primary_methods": [
+        "integral_substitution"
+      ]
+    },
+    {
+      "id": "rw_m3_int_usub_02",
+      "subtopic_id": "m3.int.usub",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({2*x*sin({x^2})},{x})}",
+      "description": "Substitution integral with a algebraic substitution into a sine",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step:forward",
+          "antiderivative_back_subst"
+        ]
+      },
+      "primary_methods": [
+        "integral_substitution"
+      ]
+    },
+    {
+      "id": "rw_m3_int_usub_03",
+      "subtopic_id": "m3.int.usub",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({2*x*\\e^(x^2+1)},{x})}",
+      "description": "Substitution integral with a algebraic substitution into an exponential",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step:forward",
+          "antiderivative_back_subst"
+        ]
+      },
+      "primary_methods": [
+        "integral_substitution"
+      ]
+    },
+    {
+      "id": "rw_m3_int_usub_04",
+      "subtopic_id": "m3.int.usub",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({2*x*\\e^(x^2)},{x})}",
+      "description": "Substitution integral with a algebraic substitution into a plain exponential",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step:forward",
+          "antiderivative_back_subst"
+        ]
+      },
+      "primary_methods": [
+        "integral_substitution"
+      ]
+    },
+    {
+      "id": "rw_m3_int_usub_05",
+      "subtopic_id": "m3.int.usub",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({3*x^2*(x^3+1)^4},{x})}",
+      "description": "Substitution integral with a power substitution with a polynomial base",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step:forward",
+          "antiderivative_back_subst"
+        ]
+      },
+      "primary_methods": [
+        "integral_substitution"
+      ]
+    },
+    {
+      "id": "rw_m3_int_usub_06",
+      "subtopic_id": "m3.int.usub",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({3*x^2/(x^3+2)},{x})}",
+      "description": "Substitution integral with a logarithmic substitution with a cubic base",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step:forward",
+          "antiderivative_back_subst"
+        ]
+      },
+      "primary_methods": [
+        "integral_substitution"
+      ]
+    },
+    {
+      "id": "rw_m3_int_usub_07",
+      "subtopic_id": "m3.int.usub",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({sin({2*x})*cos({2*x})},{x})}",
+      "description": "Substitution integral of a doubled sine-cosine product",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step:forward",
+          "antiderivative_back_subst"
+        ]
+      },
+      "primary_methods": [
+        "integral_substitution"
+      ],
+      "required_alternatives": [
+        "integral_by_parts"
+      ],
+      "method_rubrics": {
+        "integral_substitution": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "integral_step:forward",
+            "antiderivative_back_subst"
+          ]
+        },
+        "integral_by_parts": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "integral_step"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m3_int_usub_08",
+      "subtopic_id": "m3.int.usub",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({sin({3*x})*cos({3*x})},{x})}",
+      "description": "Substitution integral of a tripled sine-cosine product",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step:forward",
+          "antiderivative_back_subst"
+        ]
+      },
+      "primary_methods": [
+        "integral_substitution"
+      ],
+      "required_alternatives": [
+        "integral_by_parts"
+      ],
+      "method_rubrics": {
+        "integral_substitution": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "integral_step:forward",
+            "antiderivative_back_subst"
+          ]
+        },
+        "integral_by_parts": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "integral_step"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m3_int_usub_09",
+      "subtopic_id": "m3.int.usub",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({frac({2*x},{x^2-9})},{x})}",
+      "description": "Substitution integral of a rational difference of squares",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step:forward",
+          "antiderivative_back_subst"
+        ]
+      },
+      "primary_methods": [
+        "integral_substitution"
+      ],
+      "required_alternatives": [
+        "integral_partial_fractions"
+      ],
+      "method_rubrics": {
+        "integral_substitution": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "integral_step:forward",
+            "antiderivative_back_subst"
+          ]
+        },
+        "integral_partial_fractions": {
+          "min_steps": 2,
+          "max_steps": 30,
+          "required_obligations": [
+            "integral_step"
+          ],
+          "required_details": [
+            "sub_proof:partial_frac_system"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rw_m3_int_parts_01",
+      "subtopic_id": "m3.int.parts",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({x*\\e^(x)},{x})}",
+      "description": "Integration by parts of a linear factor times an exponential",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_by_parts"
+      ]
+    },
+    {
+      "id": "rw_m3_int_parts_02",
+      "subtopic_id": "m3.int.parts",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({x*\\e^(2*x)},{x})}",
+      "description": "Integration by parts of a linear factor times a scaled exponential",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_by_parts"
+      ]
+    },
+    {
+      "id": "rw_m3_int_parts_03",
+      "subtopic_id": "m3.int.parts",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({x*sin({2*x})},{x})}",
+      "description": "Integration by parts of a linear factor times a scaled sine",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_by_parts"
+      ]
+    },
+    {
+      "id": "rw_m3_int_parts_04",
+      "subtopic_id": "m3.int.parts",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({x*sin({3*x})},{x})}",
+      "description": "Integration by parts of a linear factor times a faster sine",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_by_parts"
+      ]
+    },
+    {
+      "id": "rw_m3_int_parts_05",
+      "subtopic_id": "m3.int.parts",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({ln({3*x})},{x})}",
+      "description": "Integration by parts of a logarithm with a scale factor",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_by_parts"
+      ]
+    },
+    {
+      "id": "rw_m3_int_parts_06",
+      "subtopic_id": "m3.int.parts",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({ln({5*x})},{x})}",
+      "description": "Integration by parts of a logarithm with a larger scale factor",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_by_parts"
+      ]
+    },
+    {
+      "id": "rw_m3_int_parts_07",
+      "subtopic_id": "m3.int.parts",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({x*ln({2*x})},{x})}",
+      "description": "Integration by parts of a linear factor times a scaled logarithm",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_by_parts"
+      ]
+    },
+    {
+      "id": "rw_m3_int_parts_08",
+      "subtopic_id": "m3.int.parts",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({x*ln({x})},{x})}",
+      "description": "Integration by parts of a linear factor times a plain logarithm",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_by_parts"
+      ]
+    },
+    {
+      "id": "rw_m3_int_parts_09",
+      "subtopic_id": "m3.int.parts",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({\\e^(x)*sin({2*x})},{x})}",
+      "description": "Integration by parts of a cyclic exponential-sine product",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_by_parts"
+      ]
+    },
+    {
+      "id": "rw_m3_int_partial_frac_01",
+      "subtopic_id": "m3.int.partial_frac",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({frac({3},{x^2-9})},{x})}",
+      "description": "Partial-fraction integral with distinct linear factors at three",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:partial_frac_system"
+        ],
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_partial_fractions"
+      ]
+    },
+    {
+      "id": "rw_m3_int_partial_frac_02",
+      "subtopic_id": "m3.int.partial_frac",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({frac({1},{x^2-1})},{x})}",
+      "description": "Partial-fraction integral with distinct linear factors at one",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:partial_frac_system"
+        ],
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_partial_fractions"
+      ]
+    },
+    {
+      "id": "rw_m3_int_partial_frac_03",
+      "subtopic_id": "m3.int.partial_frac",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({frac({5},{x^2-4})},{x})}",
+      "description": "Partial-fraction integral with distinct linear factors at two",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:partial_frac_system"
+        ],
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_partial_fractions"
+      ]
+    },
+    {
+      "id": "rw_m3_int_partial_frac_04",
+      "subtopic_id": "m3.int.partial_frac",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({frac({2},{x*(x+2)^2})},{x})}",
+      "description": "Partial-fraction integral with repeated linear factor at two",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:partial_frac_system"
+        ],
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_partial_fractions"
+      ]
+    },
+    {
+      "id": "rw_m3_int_partial_frac_05",
+      "subtopic_id": "m3.int.partial_frac",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({frac({1},{x*(x+3)^2})},{x})}",
+      "description": "Partial-fraction integral with repeated linear factor at three",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:partial_frac_system"
+        ],
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_partial_fractions"
+      ]
+    },
+    {
+      "id": "rw_m3_int_partial_frac_06",
+      "subtopic_id": "m3.int.partial_frac",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({frac({4},{x*(x+1)^2})},{x})}",
+      "description": "Partial-fraction integral with repeated linear factor at one",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:partial_frac_system"
+        ],
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_partial_fractions"
+      ]
+    },
+    {
+      "id": "rw_m3_int_partial_frac_07",
+      "subtopic_id": "m3.int.partial_frac",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({frac({3},{x*(x^2+4)})},{x})}",
+      "description": "Partial-fraction integral with irreducible quadratic factor at four",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:partial_frac_system"
+        ],
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_partial_fractions"
+      ]
+    },
+    {
+      "id": "rw_m3_int_partial_frac_08",
+      "subtopic_id": "m3.int.partial_frac",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({frac({2},{x*(x^2+1)})},{x})}",
+      "description": "Partial-fraction integral with irreducible quadratic factor at one",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:partial_frac_system"
+        ],
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_partial_fractions"
+      ]
+    },
+    {
+      "id": "rw_m3_int_partial_frac_09",
+      "subtopic_id": "m3.int.partial_frac",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({frac({1},{x*(x^2+9)})},{x})}",
+      "description": "Partial-fraction integral with irreducible quadratic factor at nine",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:partial_frac_system"
+        ],
+        "required_obligations": [
+          "integral_step"
+        ]
+      },
+      "primary_methods": [
+        "integral_partial_fractions"
+      ]
+    },
+    {
+      "id": "rw_m3_int_definite_01",
+      "subtopic_id": "m3.int.definite",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({0},{2},{x^2},{x})}",
+      "description": "Definite integral of a power function over a positive interval",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_definite"
+      ]
+    },
+    {
+      "id": "rw_m3_int_definite_02",
+      "subtopic_id": "m3.int.definite",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({0},{pi/2},{3*sin({x})},{x})}",
+      "description": "Definite integral of a scaled sine over a quarter period",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_definite"
+      ]
+    },
+    {
+      "id": "rw_m3_int_definite_03",
+      "subtopic_id": "m3.int.definite",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{2*\\e^(x)},{x})}",
+      "description": "Definite integral of a scaled exponential over a unit interval",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_definite"
+      ]
+    },
+    {
+      "id": "rw_m3_int_definite_04",
+      "subtopic_id": "m3.int.definite",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({-1},{2},{x^3+x},{x})}",
+      "description": "Definite integral of a cubic over a spanning interval",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_definite"
+      ]
+    },
+    {
+      "id": "rw_m3_int_definite_05",
+      "subtopic_id": "m3.int.definite",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({0},{3},{2*x^2+x},{x})}",
+      "description": "Definite integral of a quadratic over a positive interval",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_definite"
+      ]
+    },
+    {
+      "id": "rw_m3_int_definite_06",
+      "subtopic_id": "m3.int.definite",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({1},{4},{frac({2},{x})},{x})}",
+      "description": "Definite integral of a reciprocal over a positive interval",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_definite"
+      ]
+    },
+    {
+      "id": "rw_m3_int_definite_07",
+      "subtopic_id": "m3.int.definite",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{x^3+2*x^2},{x})}",
+      "description": "Definite integral of a cubic sum over a unit interval",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_definite"
+      ]
+    },
+    {
+      "id": "rw_m3_int_definite_08",
+      "subtopic_id": "m3.int.definite",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({-2},{1},{3*x^2},{x})}",
+      "description": "Definite integral of a scaled square over a negative interval",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_definite"
+      ]
+    },
+    {
+      "id": "rw_m3_int_definite_09",
+      "subtopic_id": "m3.int.definite",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({0},{pi},{2*cos({x})},{x})}",
+      "description": "Definite integral of a scaled cosine over a half period",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_definite"
+      ]
+    },
+    {
+      "id": "rw_m3_int_improper_01",
+      "subtopic_id": "m3.int.improper",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({1},{inf},{frac({1},{x^2})},{x})}",
+      "description": "Improper integral with a convergent tail of a reciprocal square",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_improper"
+      ]
+    },
+    {
+      "id": "rw_m3_int_improper_02",
+      "subtopic_id": "m3.int.improper",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({2},{inf},{frac({5},{x^2})},{x})}",
+      "description": "Improper integral with a scaled convergent tail of a reciprocal square",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_improper"
+      ]
+    },
+    {
+      "id": "rw_m3_int_improper_03",
+      "subtopic_id": "m3.int.improper",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({0},{inf},{4*\\e^(-2*x)},{x})}",
+      "description": "Improper integral with a convergent gaussian-scale exponential tail",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_improper"
+      ]
+    },
+    {
+      "id": "rw_m3_int_improper_04",
+      "subtopic_id": "m3.int.improper",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({0},{inf},{frac({3},{x^2+9})},{x})}",
+      "description": "Improper integral with a convergent arctangent tail",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_improper"
+      ]
+    },
+    {
+      "id": "rw_m3_int_improper_05",
+      "subtopic_id": "m3.int.improper",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{frac({1},{root2({x})})},{x})}",
+      "description": "Improper integral with a convergent endpoint singularity",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_improper"
+      ]
+    },
+    {
+      "id": "rw_m3_int_improper_06",
+      "subtopic_id": "m3.int.improper",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({0},{4},{frac({2},{root2({x})})},{x})}",
+      "description": "Improper integral with a scaled convergent endpoint singularity",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_improper"
+      ]
+    },
+    {
+      "id": "rw_m3_int_improper_07",
+      "subtopic_id": "m3.int.improper",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({1},{inf},{frac({1},{x})},{x})}",
+      "description": "Improper integral with a divergent harmonic tail",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_improper"
+      ]
+    },
+    {
+      "id": "rw_m3_int_improper_08",
+      "subtopic_id": "m3.int.improper",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({2},{inf},{frac({4},{x})},{x})}",
+      "description": "Improper integral with a scaled divergent harmonic tail",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_improper"
+      ]
+    },
+    {
+      "id": "rw_m3_int_improper_09",
+      "subtopic_id": "m3.int.improper",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{frac({1},{x})},{x})}",
+      "description": "Improper integral with a divergent endpoint singularity",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_improper"
+      ]
+    },
+    {
+      "id": "rw_m3_int_double_01",
+      "subtopic_id": "m3.int.double",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{integral_def({0},{2},{x+y},{y})},{x})}",
+      "description": "Iterated double integral of a linear sum over a unit square",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_definite"
+      ]
+    },
+    {
+      "id": "rw_m3_int_double_02",
+      "subtopic_id": "m3.int.double",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({0},{2},{integral_def({0},{3},{x+2*y},{y})},{x})}",
+      "description": "Iterated double integral of a linear sum over a wider rectangle",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_definite"
+      ]
+    },
+    {
+      "id": "rw_m3_int_double_03",
+      "subtopic_id": "m3.int.double",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{integral_def({0},{1},{2*x+3*y},{y})},{x})}",
+      "description": "Iterated double integral of a scaled linear sum over a unit square",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_definite"
+      ]
+    },
+    {
+      "id": "rw_m3_int_double_04",
+      "subtopic_id": "m3.int.double",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({0},{2},{integral_def({0},{2},{x*y},{y})},{x})}",
+      "description": "Iterated double integral of a product integrand over a square",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_definite"
+      ]
+    },
+    {
+      "id": "rw_m3_int_double_05",
+      "subtopic_id": "m3.int.double",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({1},{3},{integral_def({0},{2},{x+1},{y})},{x})}",
+      "description": "Iterated double integral of a shifted linear integrand",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_definite"
+      ]
+    },
+    {
+      "id": "rw_m3_int_double_06",
+      "subtopic_id": "m3.int.double",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{integral_def({0},{3},{x^2+y},{y})},{x})}",
+      "description": "Iterated double integral of a quadratic inner term",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_definite"
+      ]
+    },
+    {
+      "id": "rw_m3_int_double_07",
+      "subtopic_id": "m3.int.double",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({0},{2},{integral_def({1},{3},{4*y},{y})},{x})}",
+      "description": "Iterated double integral of a linear integrand with shifted bounds",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_definite"
+      ]
+    },
+    {
+      "id": "rw_m3_int_double_08",
+      "subtopic_id": "m3.int.double",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({-1},{1},{integral_def({0},{2},{x+3*y},{y})},{x})}",
+      "description": "Iterated double integral of a signed linear sum",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_definite"
+      ]
+    },
+    {
+      "id": "rw_m3_int_double_09",
+      "subtopic_id": "m3.int.double",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({0},{3},{integral_def({0},{1},{2*x+y},{y})},{x})}",
+      "description": "Iterated double integral of a linear integrand over a tall rectangle",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "ftc_eval_bar"
+        ],
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "primary_methods": [
+        "integral_definite"
+      ]
+    },
+    {
+      "id": "rw_m3_area_poly_01",
+      "subtopic_id": "m3.area.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({-2},{2},{x^2-1},{x})}",
+      "description": "Area under a symmetric square with two rational zeros",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
+    },
+    {
+      "id": "rw_m3_area_poly_02",
+      "subtopic_id": "m3.area.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({-3},{3},{x^2-4},{x})}",
+      "description": "Area under a symmetric square with wider rational zeros",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
+    },
+    {
+      "id": "rw_m3_area_poly_03",
+      "subtopic_id": "m3.area.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({-1},{3},{x^2-1},{x})}",
+      "description": "Area under a asymmetric square with rational zeros",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
+    },
+    {
+      "id": "rw_m3_area_poly_04",
+      "subtopic_id": "m3.area.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({-2},{3},{x^2-4},{x})}",
+      "description": "Area under a asymmetric square with wider rational zeros",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
+    },
+    {
+      "id": "rw_m3_area_poly_05",
+      "subtopic_id": "m3.area.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({-2},{2},{x^3-x},{x})}",
+      "description": "Area under a cubic with three rational zeros",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
+    },
+    {
+      "id": "rw_m3_area_poly_06",
+      "subtopic_id": "m3.area.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({-1},{2},{2*x^2-2},{x})}",
+      "description": "Area under a scaled square with rational zeros",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
+    },
+    {
+      "id": "rw_m3_area_poly_07",
+      "subtopic_id": "m3.area.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({-3},{1},{x^2-1},{x})}",
+      "description": "Area under a reverse asymmetric square",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
+    },
+    {
+      "id": "rw_m3_area_poly_08",
+      "subtopic_id": "m3.area.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({-2},{2},{3*x^2-3},{x})}",
+      "description": "Area under a scaled square with unit zeros",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
+    },
+    {
+      "id": "rw_m3_area_poly_09",
+      "subtopic_id": "m3.area.poly",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({-1},{1},{x^2-frac({1},{4})},{x})}",
+      "description": "Area under a square with fractional zeros",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
+    },
+    {
+      "id": "rw_m3_area_trig_01",
+      "subtopic_id": "m3.area.trig",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({0},{pi},{sin({x})},{x})}",
+      "description": "Area under a sine over one half period",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
+    },
+    {
+      "id": "rw_m3_area_trig_02",
+      "subtopic_id": "m3.area.trig",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({0},{pi},{cos({x})},{x})}",
+      "description": "Area under a cosine over one half period",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
+    },
+    {
+      "id": "rw_m3_area_trig_03",
+      "subtopic_id": "m3.area.trig",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({0},{2*pi},{sin({x})},{x})}",
+      "description": "Area under a sine over a full period",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
+    },
+    {
+      "id": "rw_m3_area_trig_04",
+      "subtopic_id": "m3.area.trig",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({0},{2*pi},{cos({x})},{x})}",
+      "description": "Area under a cosine over a full period",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
+    },
+    {
+      "id": "rw_m3_area_trig_05",
+      "subtopic_id": "m3.area.trig",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({0},{pi/2},{sin({2*x})},{x})}",
+      "description": "Area under a faster sine over a quarter period",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
+    },
+    {
+      "id": "rw_m3_area_trig_06",
+      "subtopic_id": "m3.area.trig",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({0},{pi},{2*sin({x})},{x})}",
+      "description": "Area under a scaled sine over a half period",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
+    },
+    {
+      "id": "rw_m3_area_trig_07",
+      "subtopic_id": "m3.area.trig",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({-pi},{pi},{sin({x})},{x})}",
+      "description": "Area under a sine over a symmetric full period",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
+    },
+    {
+      "id": "rw_m3_area_trig_08",
+      "subtopic_id": "m3.area.trig",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({0},{pi},{sin({2*x})},{x})}",
+      "description": "Area under a faster sine over a half period",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
+    },
+    {
+      "id": "rw_m3_area_trig_09",
+      "subtopic_id": "m3.area.trig",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({0},{2*pi},{2*cos({x})},{x})}",
+      "description": "Area under a scaled cosine over a full period",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
+    },
+    {
+      "id": "rw_m3_area_signed_irrational_01",
+      "subtopic_id": "m3.area.signed_irrational",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({-3},{3},{2-x^2},{x})}",
+      "description": "Signed area for a downward parabola with irrational zeros",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
+    },
+    {
+      "id": "rw_m3_area_signed_irrational_02",
+      "subtopic_id": "m3.area.signed_irrational",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({-2},{2},{3-x^2},{x})}",
+      "description": "Signed area for a downward parabola with smaller irrational zeros",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
+    },
+    {
+      "id": "rw_m3_area_signed_irrational_03",
+      "subtopic_id": "m3.area.signed_irrational",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({-3},{3},{5-x^2},{x})}",
+      "description": "Signed area for a downward parabola with wider irrational zeros",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
+    },
+    {
+      "id": "rw_m3_area_signed_irrational_04",
+      "subtopic_id": "m3.area.signed_irrational",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({-3},{2},{x^2-2},{x})}",
+      "description": "Signed area for a upward parabola with asymmetric irrational zeros",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
+    },
+    {
+      "id": "rw_m3_area_signed_irrational_05",
+      "subtopic_id": "m3.area.signed_irrational",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({-2},{3},{x^2-3},{x})}",
+      "description": "Signed area for a upward parabola with asymmetric irrational zeros",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
+    },
+    {
+      "id": "rw_m3_area_signed_irrational_06",
+      "subtopic_id": "m3.area.signed_irrational",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({-3},{3},{x^2-5},{x})}",
+      "description": "Signed area for a upward parabola with wide irrational zeros",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
+    },
+    {
+      "id": "rw_m3_area_signed_irrational_07",
+      "subtopic_id": "m3.area.signed_irrational",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({-4},{4},{6-x^2},{x})}",
+      "description": "Signed area for a downward parabola with large irrational zeros",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
+    },
+    {
+      "id": "rw_m3_area_signed_irrational_08",
+      "subtopic_id": "m3.area.signed_irrational",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({-2},{2},{2*x^2-6},{x})}",
+      "description": "Signed area for a scaled upward parabola with irrational zeros",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
+    },
+    {
+      "id": "rw_m3_area_signed_irrational_09",
+      "subtopic_id": "m3.area.signed_irrational",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral_def({-3},{3},{x^2-7},{x})}",
+      "description": "Signed area for a upward parabola with the widest irrational zeros",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:definite_primitive"
+        ]
+      },
+      "area_mode": true,
+      "primary_methods": [
+        "area_split_zeros"
+      ]
     },
     {
       "id": "rw_m3_oos_pde",
@@ -72,6 +4612,10 @@
       "input": "{diff(u(x,t),x)+diff(u(x,t),t)=0}",
       "description": "PDE guard",
       "oracle_check": false,
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 30
+      },
       "expected_reject": "parse_error"
     },
     {
@@ -82,6 +4626,10 @@
       "input": "{int(int(int(1,x,0,1),y,0,1),z,0,1)}",
       "description": "Triple integral guard",
       "oracle_check": false,
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 30
+      },
       "expected_reject": "parse_error"
     },
     {
@@ -92,6 +4640,10 @@
       "input": "{laplace(y,t,s)}",
       "description": "Laplace transform guard",
       "oracle_check": false,
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 30
+      },
       "expected_reject": "parse_error"
     },
     {
@@ -101,7 +4653,11 @@
       "status": "out_of_scope",
       "input": "{0^0}",
       "description": "Indeterminate power guard",
-      "oracle_check": false
+      "oracle_check": false,
+      "rubric": {
+        "min_steps": 0,
+        "max_steps": 30
+      }
     }
   ]
 }

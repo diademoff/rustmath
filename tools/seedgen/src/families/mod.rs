@@ -13,6 +13,7 @@ pub mod m2_param;
 pub mod m2_systems;
 pub mod m3_area;
 pub mod m3_deriv;
+pub mod m3_extra;
 pub mod m3_int_def;
 pub mod m3_int_indef;
 pub mod m3_limits;
@@ -48,6 +49,7 @@ pub fn register_all_families() -> Vec<&'static FamilySpec> {
         m3_int_indef::FAMILIES,
         m3_int_def::FAMILIES,
         m3_area::FAMILIES,
+        m3_extra::FAMILIES,
         m4_complex_comb::FAMILIES,
         m4_matrix::FAMILIES,
         m4_vector::FAMILIES,
