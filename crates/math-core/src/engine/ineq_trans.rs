@@ -18,7 +18,6 @@ fn sqrt_argument(expr: &Expr) -> Option<&Expr> {
         _ => None,
     }
 }
-
 fn log_parts(expr: &Expr) -> Option<(&Expr, Expr)> {
     match expr {
         Expr::Func(FuncKind::Ln, args) => {
@@ -29,11 +28,9 @@ fn log_parts(expr: &Expr) -> Option<(&Expr, Expr)> {
         _ => None,
     }
 }
-
 fn const_surd(expr: &Expr) -> Option<QuadSurd> {
     QuadSurd::try_from_expr(&canon(expr).ok()?).ok().flatten()
 }
-
 fn base_order(base: &Expr) -> Result<Option<Ordering>, Unsupported> {
     if matches!(base, Expr::Const(MathConst::E)) {
         return Ok(Some(Ordering::Greater));
@@ -64,7 +61,6 @@ enum Form {
         constant: Expr,
     },
 }
-
 fn parse_form(problem: &Expr, var: &SymbolId) -> Option<(RelOp, Form)> {
     let (op, left, right) = relation(problem)?;
     if let Some(form) = left_form(left, right, var) {
@@ -72,7 +68,6 @@ fn parse_form(problem: &Expr, var: &SymbolId) -> Option<(RelOp, Form)> {
     }
     left_form(right, left, var).map(|form| (super::ineq_extra::flip_op(op), form))
 }
-
 fn left_form(left: &Expr, right: &Expr, var: &SymbolId) -> Option<Form> {
     if let Some(radicand) = sqrt_argument(left) {
         return Some(Form::Radical {
@@ -97,7 +92,6 @@ fn left_form(left: &Expr, right: &Expr, var: &SymbolId) -> Option<Form> {
         constant: right.clone(),
     })
 }
-
 fn exact_log(argument: &QuadSurd, base: &QuadSurd) -> Option<QuadSurd> {
     if !argument.b().is_zero() || !base.b().is_zero() {
         return None;
@@ -123,7 +117,6 @@ fn exact_log(argument: &QuadSurd, base: &QuadSurd) -> Option<QuadSurd> {
     }
     None
 }
-
 fn radical_holds(
     op: RelOp,
     radicand: &UniPoly,
@@ -143,10 +136,11 @@ fn radical_holds(
         value.checked_sub(&rhs.checked_pow(2)?)?.sign_real()?,
     ))
 }
-
 fn radical(
     current: &Expr,
+    problem: &Expr,
     op: RelOp,
+    original_op: RelOp,
     radicand: &Expr,
     other: &Expr,
     var: &SymbolId,
@@ -173,14 +167,18 @@ fn radical(
         |point| radical_holds(op, &inner, &rhs, point),
         |point| radical_holds(op, &inner, &rhs, point),
     )?;
-    finish(
-        current,
+    let chart_points = super::m2_sign_chart::points_of(critical.iter().cloned());
+    let chart_guards = vec![Constraint::non_negative(radicand.clone())];
+    let result = finish(current, var, intervals, chart_guards.clone())?;
+    super::m2_sign_chart::attach(
+        result,
+        problem,
         var,
-        intervals,
-        vec![Constraint::non_negative(radicand.clone())],
+        original_op,
+        chart_points,
+        &chart_guards,
     )
 }
-
 fn exponential(
     current: &Expr,
     op: RelOp,
@@ -241,15 +239,18 @@ fn exponential(
     let intervals = intervals_from_checks(&critical, check, check)?;
     finish(current, var, intervals, Vec::new())
 }
-
 fn logarithmic(
     current: &Expr,
+    problem: &Expr,
     op: RelOp,
     argument: &Expr,
     base: &Expr,
     constant: &Expr,
     var: &SymbolId,
 ) -> Result<Option<KernelOutcome>, Unsupported> {
+    let Some((original_op, _, _)) = relation(problem) else {
+        return Ok(None);
+    };
     if !is_valid_base(base) {
         return Ok(None);
     }
@@ -288,11 +289,16 @@ fn logarithmic(
         Ok(holds(effective, value.checked_sub(&bound)?.sign_real()?))
     };
     let intervals = intervals_from_checks(&critical, check, check)?;
-    finish(
-        current,
+    let chart_points = super::m2_sign_chart::points_of(critical.iter().cloned());
+    let chart_guards = vec![Constraint::positive(argument.clone())];
+    let result = finish(current, var, intervals, chart_guards.clone())?;
+    super::m2_sign_chart::attach(
+        result,
+        problem,
         var,
-        intervals,
-        vec![Constraint::positive(argument.clone())],
+        original_op,
+        chart_points,
+        &chart_guards,
     )
 }
 
@@ -308,8 +314,13 @@ pub(crate) fn transcendental_solve(
     let Some((op, form)) = parse_form(problem, var) else {
         return Ok(None);
     };
+    let Some((original_op, _, _)) = relation(problem) else {
+        return Ok(None);
+    };
     match form {
-        Form::Radical { radicand, other } => radical(current, op, &radicand, &other, var),
+        Form::Radical { radicand, other } => {
+            radical(current, problem, op, original_op, &radicand, &other, var)
+        }
         Form::Exponential {
             base,
             exponent,
@@ -319,6 +330,6 @@ pub(crate) fn transcendental_solve(
             argument,
             base,
             constant,
-        } => logarithmic(current, op, &argument, &base, &constant, var),
+        } => logarithmic(current, problem, op, &argument, &base, &constant, var),
     }
 }

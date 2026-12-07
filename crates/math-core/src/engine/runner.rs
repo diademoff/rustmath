@@ -71,6 +71,11 @@ pub(crate) fn is_m2_textbook(method: MethodId) -> bool {
             | MethodId::ExponentialEqStandard
             | MethodId::LogarithmicEqStandard
             | MethodId::AbsoluteEqSplit
+            | MethodId::ParametricStandard
+            | MethodId::InequalityLinear
+            | MethodId::InequalitySignChart
+            | MethodId::InequalityParametric
+            | MethodId::SystemParametric
     )
 }
 
@@ -195,6 +200,7 @@ pub(crate) fn flatten_assoc(expr: &Expr) -> Expr {
         Expr::Pow(base, exponent) => Expr::pow(flatten_assoc(base), flatten_assoc(exponent)),
         Expr::Func(kind, args) => Expr::func(*kind, args.iter().map(flatten_assoc).collect()),
         Expr::Rel(op, left, right) => Expr::rel(*op, flatten_assoc(left), flatten_assoc(right)),
+        Expr::System(items) => Expr::system(items.iter().map(flatten_assoc).collect::<Vec<_>>()),
         other => other.clone(),
     }
 }

@@ -1,9 +1,10 @@
 //! Root extraction, interval bisection and sign-chart finishing helpers.
 
 use core::cmp::Ordering;
+use std::collections::BTreeMap;
 
 use crate::ast::{
-    Answer, BaseSet, Bound, Condition, Constraint, Expr, Interval, Obligation, SymbolId,
+    Answer, BaseSet, Bound, Condition, Constraint, Expr, FuncKind, Interval, Obligation, SymbolId,
     Unsupported,
 };
 use crate::canon::interval::coalesce_intervals;
@@ -177,4 +178,169 @@ pub(super) fn finish(
     );
     result.guards = guards;
     Ok(Some(result))
+}
+
+/// Structural residual `left - right` or the expression itself.
+pub(super) fn residual_expr(expr: &Expr) -> Expr {
+    match expr {
+        Expr::Rel(_, left, right) => Expr::add(vec![
+            left.as_ref().clone(),
+            Expr::mul(vec![Expr::int(-1), right.as_ref().clone()]),
+        ]),
+        _ => expr.clone(),
+    }
+}
+
+/// One as an exact surd.
+pub(super) fn one() -> QuadSurd {
+    QuadSurd::from_rat(&Rat::one())
+}
+
+/// True when `point` lies in one of the answer intervals.
+pub(super) fn point_in_intervals(
+    point: &QuadSurd,
+    intervals: &[Interval],
+    inclusive: bool,
+) -> bool {
+    intervals.iter().any(|interval| {
+        bound_ok(interval.lower(), point, inclusive, true)
+            && bound_ok(interval.upper(), point, inclusive, false)
+    })
+}
+
+fn bound_ok(bound: &Bound, point: &QuadSurd, inclusive: bool, lower: bool) -> bool {
+    match bound.endpoint() {
+        crate::ast::Endpoint::NegInf => lower,
+        crate::ast::Endpoint::PosInf => !lower,
+        crate::ast::Endpoint::Finite(expr) => {
+            let Some(ordering) = QuadSurd::try_from_expr(expr)
+                .ok()
+                .flatten()
+                .and_then(|value| value.cmp_real(point).ok())
+            else {
+                return false;
+            };
+            let interior = if lower {
+                ordering == Ordering::Less
+            } else {
+                ordering == Ordering::Greater
+            };
+            interior || (inclusive && bound.is_inclusive() && ordering == Ordering::Equal)
+        }
+    }
+}
+
+/// True when `point` violates one of the chart's domain guards.
+pub(super) fn guard_violated(guards: &[Constraint], var: &SymbolId, point: &QuadSurd) -> bool {
+    guards.iter().any(|constraint| {
+        let expr = match constraint {
+            Constraint::NonZero(expr)
+            | Constraint::NonNegative(expr)
+            | Constraint::Positive(expr)
+            | Constraint::Negative(expr)
+            | Constraint::Zero(expr) => expr,
+        };
+        let mut bindings = BTreeMap::new();
+        bindings.insert(var.clone(), point.to_expr());
+        let substituted = super::parametric_helpers::substitute_into(expr, &bindings);
+        let Some(sign) = exact_value(&substituted).and_then(|value| value.sign_real().ok()) else {
+            return true;
+        };
+        match constraint {
+            Constraint::NonZero(_) => sign == Ordering::Equal,
+            Constraint::NonNegative(_) => sign == Ordering::Less,
+            Constraint::Positive(_) => sign != Ordering::Greater,
+            Constraint::Negative(_) => sign != Ordering::Less,
+            Constraint::Zero(_) => sign != Ordering::Equal,
+        }
+    })
+}
+
+/// Exact value of a variable-free expression in `Q(sqrt(d))`.
+pub(super) fn exact_value(expr: &Expr) -> Option<QuadSurd> {
+    match expr {
+        Expr::Int(value) => Some(QuadSurd::from_rat(&Rat::from_int(value.clone()))),
+        Expr::Rat(value) => Some(QuadSurd::from_rat(value)),
+        Expr::Add(items) => fold(
+            items,
+            QuadSurd::from_rat(&Rat::zero()),
+            QuadSurd::checked_add,
+        ),
+        Expr::Mul(items) => fold(
+            items,
+            QuadSurd::from_rat(&Rat::one()),
+            QuadSurd::checked_mul,
+        ),
+        Expr::Pow(base, exponent) => {
+            let power = exponent_i64(exponent)?;
+            let magnitude = u32::try_from(power.unsigned_abs()).ok()?;
+            let value = exact_value(base)?.checked_pow(magnitude).ok()?;
+            if power < 0 {
+                QuadSurd::from_rat(&Rat::one()).checked_div(&value).ok()
+            } else {
+                Some(value)
+            }
+        }
+        Expr::Func(FuncKind::Sqrt, args) => {
+            let [argument] = args.as_slice() else {
+                return None;
+            };
+            let value = exact_value(argument)?;
+            if !value.b().is_zero() || value.a().is_negative() {
+                return None;
+            }
+            QuadSurd::from_sqrt_rat(value.a()).ok()
+        }
+        Expr::Func(FuncKind::Abs, args) => {
+            let [argument] = args.as_slice() else {
+                return None;
+            };
+            let value = exact_value(argument)?;
+            if value.sign_real().ok()? == Ordering::Less {
+                value
+                    .checked_mul(&QuadSurd::from_rat(&Rat::from_i64(-1)))
+                    .ok()
+            } else {
+                Some(value)
+            }
+        }
+        _ => None,
+    }
+}
+
+fn fold(
+    items: &[Expr],
+    mut total: QuadSurd,
+    combine: fn(&QuadSurd, &QuadSurd) -> Result<QuadSurd, Unsupported>,
+) -> Option<QuadSurd> {
+    for item in items {
+        total = combine(&total, &exact_value(item)?).ok()?;
+    }
+    Some(total)
+}
+
+fn exponent_i64(expr: &Expr) -> Option<i64> {
+    match expr {
+        Expr::Int(value) => value.to_i64(),
+        Expr::Rat(value) if value.is_integer() => value.numer().to_i64(),
+        _ => None,
+    }
+}
+
+/// True when the verifier can evaluate an exact test value for `expr`.
+pub(super) fn test_value_supported(expr: &Expr) -> bool {
+    match expr {
+        Expr::Func(FuncKind::Abs, args) => args.iter().all(test_value_supported),
+        Expr::Func(_, _) => false,
+        Expr::Pow(base, exponent) => {
+            exponent_i64(exponent).is_some()
+                && test_value_supported(base)
+                && test_value_supported(exponent)
+        }
+        Expr::Add(items) | Expr::Mul(items) | Expr::System(items) => {
+            items.iter().all(test_value_supported)
+        }
+        Expr::Rel(_, left, right) => test_value_supported(left) && test_value_supported(right),
+        _ => true,
+    }
 }

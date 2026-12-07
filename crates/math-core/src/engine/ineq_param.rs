@@ -4,7 +4,7 @@ use core::cmp::Ordering;
 
 use crate::ast::{
     Answer, Condition, Confidence, Constraint, Domain, Expr, Guard, MAX_CONDITIONAL_BRANCHES,
-    Obligation, RelOp, RuleId, Step, SymbolId, Unsupported,
+    Obligation, RelOp, RuleId, Step, StepKind, SymbolId, Unsupported,
 };
 use crate::canon::canon;
 use crate::canon::interval::canonical_guard;
@@ -12,11 +12,14 @@ use crate::poly::multivar::MultiPoly;
 
 use super::ineq_param_quad::{all_reals, no_solution, quadratic_branches, ray};
 use super::kernels::{KernelOutcome, KernelStep};
+use super::parametric_helpers::{case_split_detail, substitute_parameters};
 
 pub(super) struct Branch {
     condition: Condition,
     answer: Answer,
     domain: Domain,
+    obligation: Obligation,
+    after: Option<Expr>,
 }
 
 fn relation(expr: &Expr) -> Option<(RelOp, &Expr, &Expr)> {
@@ -73,18 +76,43 @@ fn domain_of(condition: &Condition) -> Domain {
     domain
 }
 
-pub(super) fn branch(condition: Condition, answer: Answer) -> Branch {
+pub(super) fn branch(condition: Condition, answer: Answer, obligation: Obligation) -> Branch {
     let domain = domain_of(&condition);
     Branch {
         condition,
         answer,
         domain,
+        obligation,
+        after: None,
+    }
+}
+
+pub(super) fn obligation_for(answer: &Answer) -> Obligation {
+    if matches!(answer, Answer::NoSolution { .. }) {
+        Obligation::NoSolutionProof
+    } else {
+        Obligation::IntervalSignProof
     }
 }
 
 fn ratio(numerator: &MultiPoly, denominator: &MultiPoly) -> Result<Expr, Unsupported> {
-    let inverse = Expr::pow(denominator.to_expr(), Expr::int(-1));
-    canon(&Expr::mul(vec![numerator.to_expr(), inverse]))
+    if let Some(quotient) = numerator.exact_div_by(denominator)? {
+        return Ok(quotient.to_expr());
+    }
+    let (num, den) = match denominator.terms().values().next() {
+        Some(lead) if !lead.is_zero() && !lead.is_one() => {
+            let inv = crate::num::Rat::one()
+                .checked_div(lead)
+                .map_err(super::poly_extract::num_error)?;
+            (
+                numerator.checked_scale(&inv)?,
+                denominator.checked_scale(&inv)?,
+            )
+        }
+        _ => (numerator.clone(), denominator.clone()),
+    };
+    let inverse = Expr::pow(den.to_expr(), Expr::int(-1));
+    canon(&Expr::mul(vec![num.to_expr(), inverse]))
 }
 
 fn constant_answer(op: RelOp, constant: &MultiPoly, var: &SymbolId) -> Answer {
@@ -112,10 +140,9 @@ fn zero_branches(
     var: &SymbolId,
 ) -> Result<Vec<Branch>, Unsupported> {
     if constant.as_constant().is_some() {
-        return Ok(vec![branch(
-            condition(vec![zero]),
-            constant_answer(op, constant, var),
-        )]);
+        let answer = constant_answer(op, constant, var);
+        let obligation = obligation_for(&answer);
+        return Ok(vec![branch(condition(vec![zero]), answer, obligation)]);
     }
     let (hold_op, fail_op) = match op {
         RelOp::Gt => (RelOp::Gt, RelOp::Le),
@@ -128,8 +155,16 @@ fn zero_branches(
     let satisfies = guard(hold_op, constant)?;
     let violates = guard(fail_op, constant)?;
     Ok(vec![
-        branch(condition(vec![zero.clone(), satisfies]), all_reals(var)),
-        branch(condition(vec![zero, violates]), no_solution()),
+        branch(
+            condition(vec![zero.clone(), satisfies]),
+            all_reals(var),
+            Obligation::IntervalSignProof,
+        ),
+        branch(
+            condition(vec![zero, violates]),
+            no_solution(),
+            Obligation::NoSolutionProof,
+        ),
     ])
 }
 
@@ -146,10 +181,26 @@ fn linear_branches(
     let positive = guard(RelOp::Gt, coefficient)?;
     let negative = guard(RelOp::Lt, coefficient)?;
     let zero = guard(RelOp::Eq, coefficient)?;
-    let mut branches = vec![
-        branch(condition(vec![positive]), ray(var, op, root.clone())?),
-        branch(condition(vec![negative]), ray(var, flip(op), root)?),
-    ];
+    let scale = Some(coefficient.to_expr());
+    let mut upper = branch(
+        condition(vec![positive]),
+        ray(var, op, root.clone())?,
+        Obligation::InequalityPreserved {
+            scale: scale.clone(),
+            flipped: false,
+        },
+    );
+    upper.after = Some(Expr::rel(op, Expr::Symbol(var.clone()), root.clone()));
+    let mut lower = branch(
+        condition(vec![negative]),
+        ray(var, flip(op), root.clone())?,
+        Obligation::InequalityPreserved {
+            scale,
+            flipped: true,
+        },
+    );
+    lower.after = Some(Expr::rel(flip(op), Expr::Symbol(var.clone()), root));
+    let mut branches = vec![upper, lower];
     branches.extend(zero_branches(op, constant, zero, var)?);
     Ok(branches)
 }
@@ -166,20 +217,25 @@ fn finish(
         return Err(Unsupported::OutOfScope("conditional_branch_budget"));
     }
     branches.sort_by(|left, right| left.condition.cmp(&right.condition));
+    let entries = branches
+        .iter()
+        .enumerate()
+        .map(|(index, branch)| (branch.condition.clone(), index))
+        .collect();
     let answer = Answer::Conditional {
         branches: branches
             .into_iter()
             .map(|branch| {
-                let obligation = Obligation::InequalityPreserved {
-                    scale: None,
-                    flipped: false,
+                let substituted = substitute_parameters(problem, &branch.condition);
+                let (after, kind) = match branch.after {
+                    Some(after) => (after, StepKind::Transform),
+                    None => (substituted.clone(), StepKind::Conclusion),
                 };
-                let kind = Step::default_kind_for(&obligation);
                 let step = Step {
                     rule: RuleId::new("ineq_param_case_split"),
-                    before: problem.clone(),
-                    after: problem.clone(),
-                    obligation,
+                    before: substituted,
+                    after,
+                    obligation: branch.obligation,
                     confidence: Confidence::Proved,
                     args: Vec::new(),
                     kind,
@@ -203,7 +259,7 @@ fn finish(
             args: Vec::new(),
             kind: Step::default_kind_for(&Obligation::ParametricCaseSplit),
             rule: None,
-            detail: None,
+            detail: Some(case_split_detail(entries)),
             substeps: Vec::new(),
         },
         answer: Some(answer),

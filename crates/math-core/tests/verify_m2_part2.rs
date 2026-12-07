@@ -49,7 +49,29 @@ fn step(problem: &Expr) -> Step {
     fixtures::step("test", problem.clone(), problem.clone(), obligation)
 }
 fn branch(condition: Condition, domain: Domain, answer: Answer, problem: &Expr) -> ConditionalBranch {
-    ConditionalBranch::new(condition, vec![step(problem)], answer, domain, math_core::ast::Confidence::Proved)
+    let before = substitute_params(problem, &condition);
+    ConditionalBranch::new(condition, vec![step(&before)], answer, domain, math_core::ast::Confidence::Proved)
+}
+fn substitute_params(problem: &Expr, condition: &Condition) -> Expr {
+    let mut result = problem.clone();
+    for guard in condition.guards() {
+        if guard.op() == RelOp::Eq && let Expr::Symbol(symbol) = guard.lhs() {
+            result = replace_symbol(&result, symbol, &i(0));
+        }
+    }
+    result
+}
+fn replace_symbol(expr: &Expr, symbol: &SymbolId, value: &Expr) -> Expr {
+    match expr {
+        Expr::Symbol(name) if name == symbol => value.clone(),
+        Expr::Add(items) => add(items.iter().map(|item| replace_symbol(item, symbol, value)).collect()),
+        Expr::Mul(items) => mul(items.iter().map(|item| replace_symbol(item, symbol, value)).collect()),
+        Expr::Pow(base, exponent) => pow(replace_symbol(base, symbol, value), replace_symbol(exponent, symbol, value)),
+        Expr::Func(kind, args) => Expr::func(*kind, args.iter().map(|item| replace_symbol(item, symbol, value)).collect()),
+        Expr::Rel(op, left, right) => Expr::rel(*op, replace_symbol(left, symbol, value), replace_symbol(right, symbol, value)),
+        Expr::System(items) => equations(items.iter().map(|item| replace_symbol(item, symbol, value)).collect()),
+        _ => expr.clone(),
+    }
 }
 fn solution(problem: Expr, target: Vec<&str>, answer: Answer, domain: Domain) -> Solution {
     let vars = target.into_iter().map(SymbolId::new).collect::<Vec<_>>();

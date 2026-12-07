@@ -65,7 +65,6 @@ pub(crate) fn check_inequality_preserved(
         Some(factor) => scaled_step(ctx, (op1, l1, r1), (op2, l2, r2), factor, flipped),
     }
 }
-
 fn scaled_step(
     ctx: &VerificationContext<'_>,
     before: (RelOp, &Expr, &Expr),
@@ -93,7 +92,6 @@ fn scaled_step(
         .then_some(())
         .map_or(Some(VerifyFailure::NonZeroResidual), |()| None)
 }
-
 fn factor_sign(ctx: &VerificationContext<'_>, factor: &Expr) -> Result<Ordering, Unsupported> {
     if let Some(value) = exact_eval::constant_expr_value(factor) {
         return value.sign_real();
@@ -145,7 +143,9 @@ pub(crate) fn check_interval_sign_proof(
     if op == RelOp::Eq {
         return Some(VerifyFailure::IntervalSignMismatch);
     }
-    if has_parameter_endpoints(intervals, &expected_var) {
+    if has_parameter_endpoints(intervals, &expected_var)
+        || has_parameter_domain(ctx.active_domain, &expected_var)
+    {
         return super::branch_ineq::check(
             ctx.original_problem,
             ctx.active_domain,
@@ -184,6 +184,20 @@ fn has_parameter_endpoints(intervals: &[Interval], var: &SymbolId) -> bool {
     })
 }
 
+/// True when the active domain constrains a parameter rather than the variable.
+fn has_parameter_domain(domain: &crate::ast::Domain, var: &SymbolId) -> bool {
+    domain.constraints.iter().any(|constraint| {
+        let expr = match constraint {
+            Constraint::NonZero(expr)
+            | Constraint::NonNegative(expr)
+            | Constraint::Positive(expr)
+            | Constraint::Negative(expr)
+            | Constraint::Zero(expr) => expr,
+        };
+        let symbols = expr.free_symbols();
+        !symbols.is_empty() && !symbols.contains(var)
+    })
+}
 fn validate_intervals(intervals: &[Interval]) -> Option<()> {
     let condition = Condition::empty();
     for interval in intervals {
@@ -216,7 +230,6 @@ fn validate_intervals(intervals: &[Interval]) -> Option<()> {
     }
     Some(())
 }
-
 fn endpoints(intervals: &[Interval]) -> Vec<QuadSurd> {
     let mut values = Vec::new();
     for interval in intervals {
@@ -230,7 +243,6 @@ fn endpoints(intervals: &[Interval]) -> Vec<QuadSurd> {
     }
     values
 }
-
 fn derived_boundaries(expr: &Expr, var: &SymbolId, out: &mut Vec<QuadSurd>) {
     match expr {
         Expr::Rel(_, left, right) => {
@@ -258,7 +270,6 @@ fn derived_boundaries(expr: &Expr, var: &SymbolId, out: &mut Vec<QuadSurd>) {
         _ => {}
     }
 }
-
 fn rational_fraction_roots(expr: &Expr, var: &SymbolId, out: &mut Vec<QuadSurd>) {
     let Some((_, left, right)) = rel_parts(expr) else {
         return;
@@ -273,7 +284,6 @@ fn rational_fraction_roots(expr: &Expr, var: &SymbolId, out: &mut Vec<QuadSurd>)
         out.extend(roots);
     }
 }
-
 fn boundary_function(kind: &FuncKind, args: &[Expr], var: &SymbolId, out: &mut Vec<QuadSurd>) {
     match kind {
         FuncKind::Sqrt | FuncKind::Ln | FuncKind::Log10 | FuncKind::Abs => {
@@ -302,7 +312,6 @@ fn boundary_function(kind: &FuncKind, args: &[Expr], var: &SymbolId, out: &mut V
         _ => {}
     }
 }
-
 fn critical_points_match(
     ctx: &VerificationContext<'_>,
     var: &SymbolId,
@@ -319,7 +328,6 @@ fn critical_points_match(
     }
     true
 }
-
 fn samples_match(
     ctx: &VerificationContext<'_>,
     var: &SymbolId,

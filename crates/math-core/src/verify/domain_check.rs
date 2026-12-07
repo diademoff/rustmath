@@ -1,8 +1,5 @@
 //! Independent derivation of domain guards from `before` and `after`.
-//!
-//! The checker never trusts a rule's `domain_add` metadata: it walks both
-//! sides of a step, derives every needed nonzero/non-negative condition and
-//! rejects the step when the active domain does not cover it.
+//! The checker never trusts a rule's `domain_add`: it derives and checks guards.
 
 use std::cmp::Ordering;
 use std::collections::BTreeSet;
@@ -38,7 +35,6 @@ pub(crate) fn surd_sign(value: &QuadSurd) -> Option<Ordering> {
         b_squared_d.cmp(&a_squared)
     })
 }
-
 /// Verifies that `active` covers every guard required by the two expressions.
 pub(crate) fn check_domain(
     active: &Domain,
@@ -55,7 +51,6 @@ pub(crate) fn check_domain(
     }
     Ok(())
 }
-
 /// Collects every domain guard required by `expr`.
 pub(crate) fn collect_required(expr: &Expr, base_set: BaseSet, out: &mut BTreeSet<Constraint>) {
     match expr {
@@ -219,10 +214,10 @@ fn covers(active: &Domain, needed: &Constraint) -> bool {
         constraint_kind_implies(present, needed, eq)
     });
     direct
+        || super::domain_check_m3::sym_covers(active, needed)
         || (active.base_set == BaseSet::Real
             && matches!(needed, Constraint::NonZero(t) if sturm::expr_has_no_real_roots(t)))
 }
-
 /// Returns `Ok` when `expr` is a provably positive constant or guarded.
 pub(crate) fn require_positive(active: &Domain, expr: &Expr) -> Result<(), VerifyFailure> {
     if let Some(value) = exact_eval::constant_expr_value(expr)
@@ -241,7 +236,6 @@ pub(crate) fn require_positive(active: &Domain, expr: &Expr) -> Result<(), Verif
         )))
     }
 }
-
 /// Returns true when both the scope and the problem themselves impose no guards.
 pub(crate) fn has_no_domain_guards(domain: &Domain, problem: &Expr) -> bool {
     if !domain.constraints.is_empty() {
@@ -251,7 +245,6 @@ pub(crate) fn has_no_domain_guards(domain: &Domain, problem: &Expr) -> bool {
     collect_required(problem, domain.base_set, &mut required);
     required.is_empty()
 }
-
 /// Returns true when substituting `root` into the equation clears it.
 pub(crate) fn substituted_residual_is_zero(
     problem: &Expr,
@@ -265,7 +258,6 @@ pub(crate) fn substituted_residual_is_zero(
     let right = substitute(right, var, root, 0);
     eval::eval_diff_is_zero(&left, &right)
 }
-
 /// Substitutes `root` for `var` throughout `expr`.
 pub(crate) fn substitute_expr(expr: &Expr, var: &crate::ast::SymbolId, root: &Expr) -> Expr {
     substitute(expr, var, root, 0)
@@ -306,7 +298,6 @@ fn substitute(expr: &Expr, var: &crate::ast::SymbolId, root: &Expr, depth: usize
         _ => expr.clone(),
     }
 }
-
 /// Returns the first scope or derived guard violated at `point`.
 pub(crate) fn violated_constraint(
     domain: &Domain,
@@ -317,6 +308,13 @@ pub(crate) fn violated_constraint(
     let mut required = BTreeSet::new();
     collect_required(problem, domain.base_set, &mut required);
     for constraint in domain.constraints.iter().chain(required.iter()) {
+        let symbols = constraint_expr(constraint).free_symbols();
+        if !symbols.is_empty() && !symbols.contains(var) {
+            if required.contains(constraint) && !covers(domain, constraint) {
+                return Some(constraint.clone());
+            }
+            continue;
+        }
         if !constraint_holds(constraint, var, point) {
             return Some(constraint.clone());
         }

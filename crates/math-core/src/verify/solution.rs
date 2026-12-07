@@ -97,6 +97,11 @@ pub(crate) fn is_anchored_method(method: MethodId) -> bool {
             | MethodId::ExponentialEqStandard
             | MethodId::LogarithmicEqStandard
             | MethodId::AbsoluteEqSplit
+            | MethodId::ParametricStandard
+            | MethodId::InequalityLinear
+            | MethodId::InequalitySignChart
+            | MethodId::InequalityParametric
+            | MethodId::SystemParametric
     )
 }
 

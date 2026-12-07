@@ -1,5 +1,6 @@
 //! Single-parameter 2x2/3x3 systems: rational det roots split into exact RREF branches; generic Cramer otherwise.
 use super::kernels::{KernelOutcome, KernelStep};
+use super::parametric_helpers::{case_split_detail, substitute_parameters};
 use super::systems::{Rref, rref, solution_answer};
 use super::systems_param_helpers::{det_matrix, ratio, replaced, root_guard, split_rational_roots};
 use crate::ast::{
@@ -43,22 +44,21 @@ pub(crate) fn solve(
         split_rational_roots(&determinant)?
     };
     if roots.is_empty() {
-        return Ok(Some(KernelOutcome {
-            step: KernelStep {
-                after: current.clone(),
-                obligation: Obligation::SystemSubstitution,
-                args: Vec::new(),
-                kind: Step::default_kind_for(&Obligation::SystemSubstitution),
-                rule: None,
-                detail: None,
-                substeps: Vec::new(),
-            },
-            answer: Some(symbolic_answer(vars, &matrix, &rhs, &determinant, param)?),
-            guards: Vec::new(),
-            extra_steps: Vec::new(),
-        }));
+        return Ok(Some(symbolic_outcome(
+            current,
+            vars,
+            &matrix,
+            &rhs,
+            &determinant,
+            param,
+        )?));
     }
     let branches = build_branches(problem, vars, &matrix, &rhs, &determinant, param, &roots)?;
+    let entries = branches
+        .iter()
+        .enumerate()
+        .map(|(index, branch)| (branch.condition.clone(), index))
+        .collect();
     Ok(Some(KernelOutcome {
         step: KernelStep {
             after: current.clone(),
@@ -66,13 +66,49 @@ pub(crate) fn solve(
             args: Vec::new(),
             kind: Step::default_kind_for(&Obligation::ParametricCaseSplit),
             rule: None,
-            detail: None,
+            detail: Some(case_split_detail(entries)),
             substeps: Vec::new(),
         },
         answer: Some(Answer::Conditional { branches }),
         guards: Vec::new(),
         extra_steps: Vec::new(),
     }))
+}
+fn symbolic_outcome(
+    current: &Expr,
+    vars: &[SymbolId],
+    matrix: &Matrix,
+    rhs: &[UniPoly],
+    determinant: &UniPoly,
+    param: &SymbolId,
+) -> Result<KernelOutcome, Unsupported> {
+    let answer = symbolic_answer(vars, matrix, rhs, determinant, param)?;
+    let after = answer_system(&answer).unwrap_or_else(|| current.clone());
+    Ok(KernelOutcome {
+        step: KernelStep {
+            after,
+            obligation: Obligation::SystemSubstitution,
+            args: Vec::new(),
+            kind: Step::default_kind_for(&Obligation::SystemSubstitution),
+            rule: None,
+            detail: None,
+            substeps: Vec::new(),
+        },
+        answer: Some(answer),
+        guards: Vec::new(),
+        extra_steps: Vec::new(),
+    })
+}
+fn answer_system(answer: &Answer) -> Option<Expr> {
+    let Answer::SystemSolution { assignments, .. } = answer else {
+        return None;
+    };
+    Some(Expr::system(
+        assignments
+            .iter()
+            .map(|(var, value)| Expr::rel(RelOp::Eq, Expr::Symbol(var.clone()), value.clone()))
+            .collect(),
+    ))
 }
 fn build_branches(
     problem: &Expr,
@@ -256,10 +292,16 @@ fn branch(
     domain: Domain,
 ) -> crate::ast::ConditionalBranch {
     let kind = Step::default_kind_for(&obligation);
+    let substituted = substitute_parameters(problem, &condition);
+    let after = if matches!(obligation, Obligation::NoSolutionProof) {
+        substituted.clone()
+    } else {
+        answer_system(&answer).unwrap_or_else(|| substituted.clone())
+    };
     let step = Step {
         rule: RuleId::new("system_parametric_split"),
-        before: problem.clone(),
-        after: problem.clone(),
+        before: substituted,
+        after,
         obligation,
         confidence: Confidence::Proved,
         args: Vec::new(),

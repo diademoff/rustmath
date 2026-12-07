@@ -93,7 +93,7 @@ pub(crate) fn sorted_roots(mut roots: Vec<QuadSurd>) -> Result<Vec<QuadSurd>, Un
     Ok(roots)
 }
 
-fn sample_between(low: &QuadSurd, high: &QuadSurd) -> Result<QuadSurd, Unsupported> {
+pub(super) fn sample_between(low: &QuadSurd, high: &QuadSurd) -> Result<QuadSurd, Unsupported> {
     let two = QuadSurd::from_rat(&Rat::from_i64(2));
     if let Ok(sum) = low.checked_add(high) {
         return sum.checked_div(&two);
@@ -225,13 +225,13 @@ pub(crate) fn abs_solve(
     target: Option<&SymbolId>,
 ) -> Result<Option<KernelOutcome>, Unsupported> {
     let Some(var) = target else { return Ok(None) };
-    let Some((op, left, right)) = relation(problem) else {
+    let Some((original_op, left, right)) = relation(problem) else {
         return Ok(None);
     };
     let (op, argument, other) = if let Some(argument) = abs_argument(left) {
-        (op, argument, right)
+        (original_op, argument, right)
     } else if let Some(argument) = abs_argument(right) {
-        (flip_op(op), argument, left)
+        (flip_op(original_op), argument, left)
     } else {
         return Ok(None);
     };
@@ -263,5 +263,7 @@ pub(crate) fn abs_solve(
         |point| abs_holds(op, &first, &second, second_is_abs, point),
         |point| abs_holds(op, &first, &second, second_is_abs, point),
     )?;
-    finish(current, var, intervals, Vec::new())
+    let chart_points = super::m2_sign_chart::points_of(critical.iter().cloned());
+    let result = finish(current, var, intervals, Vec::new())?;
+    super::m2_sign_chart::attach(result, problem, var, original_op, chart_points, &[])
 }

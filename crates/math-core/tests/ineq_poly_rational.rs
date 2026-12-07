@@ -2,7 +2,8 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use math_core::ast::{
-    Answer, Confidence, Expr, Interval, MethodId, Obligation, Opts, Solution, Unsupported,
+    Answer, Confidence, Expr, Interval, MethodId, Obligation, Opts, Solution, StepDetail,
+    Unsupported,
 };
 use math_core::{parse_protocol, solve, to_expr, verify};
 
@@ -245,5 +246,49 @@ mod cases {
     fn constant_symbol_free_inequality_is_rejected_cleanly() {
         let err = solve(&expression("{2<3}"), &Opts::default()).unwrap_err();
         assert_eq!(err, Unsupported::OutOfScope("constant_inequality"));
+    }
+
+    #[test]
+    fn terminal_inequalities_carry_verified_sign_charts() {
+        for input in [
+            "{(x+1)*(x-3)^2>0}",
+            "{(x-2)^2<=0}",
+            "{1/(x-1)<2}",
+            "{abs({x-1})<2}",
+            "{abs({x-1})<=2}",
+            "{abs({x})>2}",
+            "{root2({x+3})<2}",
+            "{ln({x-1})>0}",
+        ] {
+            let expr = expression(input);
+            let (solution, report) =
+                math_core::solve_with_report(&expr, &Opts::default()).expect("solve");
+            assert!(report.passed(), "{input} failed verification");
+            for step in &solution.steps {
+                if step.kind == math_core::ast::StepKind::Transform {
+                    assert_ne!(step.before, step.after, "{input} transform no-op");
+                    assert_ne!(
+                        math_core::display_ast::expr_to_display(&step.before),
+                        math_core::display_ast::expr_to_display(&step.after),
+                        "{input} visual no-op"
+                    );
+                }
+            }
+            let detail = &solution.steps.last().and_then(|step| step.detail.as_ref());
+            let Some(StepDetail::SignChart {
+                points, intervals, ..
+            }) = detail
+            else {
+                panic!("{input} must carry a sign chart");
+            };
+            assert_eq!(intervals.len(), points.len() + 1, "{input}");
+            assert!(intervals.iter().all(|interval| interval.test_point.is_some()));
+        }
+        // Scaled parametric linear inequality must simplify and verify cleanly.
+        let scaled = expression("{2*a*x<=6}");
+        let opts = Opts::default().with_target_var(math_core::ast::SymbolId::new("x"));
+        let (sol, rep) = math_core::solve_with_report(&scaled, &opts).expect("scaled param ineq");
+        assert!(rep.passed(), "scaled parametric inequality failed verify");
+        assert!(matches!(sol.answer, math_core::ast::Answer::Conditional { .. }));
     }
 }

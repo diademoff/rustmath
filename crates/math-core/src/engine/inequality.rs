@@ -10,6 +10,7 @@ use crate::poly::unipoly::UniPoly;
 
 use super::ineq_roots::{finish, intervals_from_checks, roots_of, sorted_roots};
 use super::kernels::{KernelOutcome, outcome};
+use super::m2_sign_chart;
 use super::poly_extract::{self, coefficient, num_error, rat_expr};
 
 fn relation(expr: &Expr) -> Option<(RelOp, &Expr, &Expr)> {
@@ -178,13 +179,16 @@ fn polynomial_outcome(
     let Some((op, _, _)) = relation(problem) else {
         return Ok(None);
     };
-    let critical = sorted_roots(roots_of(poly)?)?;
+    let chart_points = m2_sign_chart::poly_points(poly, false)?;
+    let critical = m2_sign_chart::sorted_values(&chart_points)?;
     let intervals = intervals_from_checks(
         &critical,
         |sample| Ok(holds(op, poly.eval_surd(sample)?.sign_real()?)),
         |root| Ok(holds(op, poly.eval_surd(root)?.sign_real()?)),
     )?;
-    with_critical_points(finish(current, var, intervals, guards)?, &critical)
+    let chart_guards = guards.clone();
+    let result = with_critical_points(finish(current, var, intervals, guards)?, &critical)?;
+    m2_sign_chart::attach(result, problem, var, op, chart_points, &chart_guards)
 }
 
 fn rational_outcome(
@@ -201,6 +205,8 @@ fn rational_outcome(
     let mut poles = denom_roots.clone();
     critical.extend(denom_roots);
     let mut guards = Vec::new();
+    let mut chart_points = m2_sign_chart::poly_points(&form.numer, false)?;
+    chart_points.extend(m2_sign_chart::poly_points(&form.denom, true)?);
     for guard in &form.guards {
         let Some(poly) = UniPoly::from_expr(guard, var)? else {
             return Err(Unsupported::OutOfScope("irreducible_high_degree_poly"));
@@ -209,6 +215,7 @@ fn rational_outcome(
         poles.extend(roots.iter().cloned());
         critical.extend(roots);
         guards.push(Constraint::non_zero(guard.clone()));
+        chart_points.extend(m2_sign_chart::poly_points(&poly, true)?);
     }
     if form.denom.degree().is_some_and(|degree| degree >= 1) {
         guards.push(Constraint::non_zero(form.denom.to_expr(var)));
@@ -225,7 +232,9 @@ fn rational_outcome(
             Ok(holds(op, ratio_sign(form, root)?))
         },
     )?;
-    with_critical_points(finish(current, var, intervals, guards)?, &critical)
+    let chart_guards = guards.clone();
+    let result = with_critical_points(finish(current, var, intervals, guards)?, &critical)?;
+    m2_sign_chart::attach(result, problem, var, op, chart_points, &chart_guards)
 }
 
 fn with_critical_points(

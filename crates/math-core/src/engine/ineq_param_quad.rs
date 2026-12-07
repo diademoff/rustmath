@@ -6,7 +6,7 @@ use crate::ast::{Answer, Bound, Expr, FuncKind, Interval, RelOp, SymbolId, Unsup
 use crate::num::Rat;
 use crate::poly::multivar::MultiPoly;
 
-use super::ineq_param::{Branch, branch, condition, flip, guard};
+use super::ineq_param::{Branch, branch, condition, flip, guard, obligation_for};
 use super::poly_extract::num_error;
 
 pub(super) fn no_solution() -> Answer {
@@ -158,17 +158,20 @@ pub(super) fn quadratic_branches(
     let zero = guard(RelOp::Eq, &shift)?;
     let positive = guard(RelOp::Gt, &shift)?;
     Ok(vec![
-        branch(
-            condition(vec![negative]),
-            quadratic_answer(op, Ordering::Less, &shift, var)?,
-        ),
-        branch(
-            condition(vec![zero]),
-            quadratic_answer(op, Ordering::Equal, &shift, var)?,
-        ),
-        branch(
-            condition(vec![positive]),
-            quadratic_answer(op, Ordering::Greater, &shift, var)?,
-        ),
+        quadratic_branch(vec![negative], op, Ordering::Less, &shift, var)?,
+        quadratic_branch(vec![zero], op, Ordering::Equal, &shift, var)?,
+        quadratic_branch(vec![positive], op, Ordering::Greater, &shift, var)?,
     ])
+}
+
+fn quadratic_branch(
+    guards: Vec<crate::ast::Guard>,
+    op: RelOp,
+    region: Ordering,
+    shift: &MultiPoly,
+    var: &SymbolId,
+) -> Result<Branch, Unsupported> {
+    let answer = quadratic_answer(op, region, shift, var)?;
+    let obligation = obligation_for(&answer);
+    Ok(branch(condition(guards), answer, obligation))
 }

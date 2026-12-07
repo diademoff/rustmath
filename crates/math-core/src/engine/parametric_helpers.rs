@@ -1,283 +1,313 @@
 //! Branch construction helpers for parametric equation case analysis.
 
+use std::collections::BTreeMap;
+
 use crate::ast::{
-    Answer, Completeness, Condition, Confidence, Constraint, Domain, Expr, FuncKind, Guard,
-    MAX_CONDITIONAL_BRANCHES, RelOp, Root, RuleId, Step, SymbolId, Unsupported,
+    Answer, BranchConnector, CalcKind, CalcLine, CaseItem, CaseSplitKind, Condition, Confidence,
+    Constraint, Domain, Expr, Guard, MAX_CONDITIONAL_BRANCHES, Obligation, RelOp, Root, RuleId,
+    Step, StepDetail, StepKind, SymbolId, Unsupported,
 };
-use crate::canon::canon;
-use crate::canon::interval::canonical_guard;
 use crate::num::Rat;
 use crate::poly::multivar::MultiPoly;
 
-use super::poly_extract::num_error;
+use super::poly_extract::rat_expr;
 
 pub(super) struct Branch {
-    condition: Condition,
-    answer: Answer,
-    obligation: crate::ast::Obligation,
+    pub(super) condition: Condition,
+    pub(super) answer: Answer,
+    pub(super) obligation: Obligation,
+}
+
+/// Terminal step data produced for one parametric branch.
+pub(super) struct Finished {
+    pub(super) answer: Answer,
+    pub(super) obligation: Obligation,
+    pub(super) after: Expr,
+    pub(super) kind: StepKind,
+    pub(super) detail: Option<StepDetail>,
 }
 
 pub(super) fn finish(
+    var: &SymbolId,
     mut branches: Vec<Branch>,
     problem: &Expr,
-) -> Result<(Answer, crate::ast::Obligation), Unsupported> {
+) -> Result<Finished, Unsupported> {
     if branches.len() > MAX_CONDITIONAL_BRANCHES {
         return Err(Unsupported::OutOfScope("conditional_branch_budget"));
     }
     branches.sort_by(|left, right| left.condition.cmp(&right.condition));
     if branches.len() == 1 && branches[0].condition.is_empty() {
         let branch = branches.remove(0);
-        return Ok((branch.answer, branch.obligation));
+        let bindings = parameter_bindings(&branch.condition);
+        let substituted = substitute_into(problem, &bindings);
+        let answer = substitute_answer(&branch.answer, &bindings);
+        let (after, kind) = step_shape(var, &answer, &branch.obligation, &substituted);
+        let detail = calculations_for(problem, var, &branch.obligation);
+        return Ok(Finished {
+            answer,
+            obligation: branch.obligation,
+            after,
+            kind,
+            detail,
+        });
     }
+    let entries = branches
+        .iter()
+        .enumerate()
+        .map(|(index, branch)| (branch.condition.clone(), index))
+        .collect();
     let leaves = branches
         .into_iter()
         .map(|branch| {
-            let kind = Step::default_kind_for(&branch.obligation);
+            let bindings = parameter_bindings(&branch.condition);
+            let substituted = substitute_into(problem, &bindings);
+            let answer = substitute_answer(&branch.answer, &bindings);
+            let (after, kind) = step_shape(var, &answer, &branch.obligation, &substituted);
+            let detail = calculations_for(problem, var, &branch.obligation);
             let reader = Step {
                 rule: RuleId::new("param_eq_case_split"),
-                before: problem.clone(),
-                after: problem.clone(),
+                before: substituted,
+                after,
                 obligation: branch.obligation,
                 confidence: Confidence::Proved,
                 args: Vec::new(),
                 kind,
-                detail: None,
+                detail,
                 substeps: Vec::new(),
             };
             crate::ast::ConditionalBranch::new(
                 branch.condition.clone(),
                 vec![reader],
-                branch.answer,
+                answer,
                 domain_of(&branch.condition),
                 Confidence::Proved,
             )
         })
         .collect();
-    Ok((
-        Answer::Conditional { branches: leaves },
-        crate::ast::Obligation::ParametricCaseSplit,
-    ))
+    Ok(Finished {
+        answer: Answer::Conditional { branches: leaves },
+        obligation: Obligation::ParametricCaseSplit,
+        after: problem.clone(),
+        kind: StepKind::Conclusion,
+        detail: Some(case_split_detail(entries)),
+    })
 }
 
-pub(super) fn linear_branches(
-    a: &MultiPoly,
-    b: &MultiPoly,
-    base: &[Guard],
-) -> Result<Vec<Branch>, Unsupported> {
-    if a.is_zero() {
-        return zero_leading(b, base);
-    }
-    let root = poly_ratio(&b.checked_neg()?, a)?;
-    if a.as_constant().is_some() {
-        return Ok(vec![Branch {
-            condition: condition(base, None),
-            answer: root_set(vec![(root, 1)]),
-            obligation: crate::ast::Obligation::RootIsolation { degree: 1 },
-        }]);
-    }
-    let non_zero = guard(RelOp::Neq, a)?;
-    let mut branches = vec![Branch {
-        condition: condition(base, Some(non_zero.clone())),
-        answer: root_set(vec![(root, 1)]),
-        obligation: crate::ast::Obligation::RootIsolation { degree: 1 },
-    }];
-    let zero = guard(RelOp::Eq, a)?;
-    let reduced = reduce_under_zero(b, a)?;
-    let mut base_with_zero = base.to_vec();
-    base_with_zero.push(zero);
-    branches.extend(zero_leading(&reduced, &base_with_zero)?);
-    Ok(branches)
-}
-
-fn zero_leading(b: &MultiPoly, base: &[Guard]) -> Result<Vec<Branch>, Unsupported> {
-    if b.is_zero() {
-        return Ok(vec![Branch {
-            condition: condition(base, None),
-            answer: Answer::Identity(Domain::real()),
-            obligation: crate::ast::Obligation::IdentityProof,
-        }]);
-    }
-    if b.as_constant().is_some() {
-        return Ok(vec![Branch {
-            condition: condition(base, None),
-            answer: Answer::NoSolution {
-                base_set: crate::ast::BaseSet::Real,
-            },
-            obligation: crate::ast::Obligation::NoSolutionProof,
-        }]);
-    }
-    let zero = guard(RelOp::Eq, b)?;
-    let non_zero = guard(RelOp::Neq, b)?;
-    Ok(vec![
-        Branch {
-            condition: condition(base, Some(zero)),
-            answer: Answer::Identity(Domain::real()),
-            obligation: crate::ast::Obligation::IdentityProof,
-        },
-        Branch {
-            condition: condition(base, Some(non_zero)),
-            answer: Answer::NoSolution {
-                base_set: crate::ast::BaseSet::Real,
-            },
-            obligation: crate::ast::Obligation::NoSolutionProof,
-        },
-    ])
-}
-
-pub(super) fn quadratic_branches(
-    a: &MultiPoly,
-    b: &MultiPoly,
-    c: &MultiPoly,
-    base: &[Guard],
-) -> Result<Vec<Branch>, Unsupported> {
-    if a.is_zero() {
-        return linear_branches(b, c, base);
-    }
-    if a.as_constant().is_some() {
-        return nonzero_quadratic(a, b, c, base);
-    }
-    let zero = guard(RelOp::Eq, a)?;
-    let non_zero = guard(RelOp::Neq, a)?;
-    let reduced_b = reduce_under_zero(b, a)?;
-    let reduced_c = reduce_under_zero(c, a)?;
-    let mut linear_base = base.to_vec();
-    linear_base.push(zero);
-    let mut quadratic_base = base.to_vec();
-    quadratic_base.push(non_zero);
-    let mut branches = linear_branches(&reduced_b, &reduced_c, &linear_base)?;
-    branches.extend(nonzero_quadratic(a, b, c, &quadratic_base)?);
-    Ok(branches)
-}
-
-fn nonzero_quadratic(
-    a: &MultiPoly,
-    b: &MultiPoly,
-    c: &MultiPoly,
-    base: &[Guard],
-) -> Result<Vec<Branch>, Unsupported> {
-    let discriminant = discriminant(a, b, c)?;
-    if discriminant.is_zero() {
-        return Ok(vec![Branch {
-            condition: condition(base, None),
-            answer: double_root(a, b)?,
-            obligation: crate::ast::Obligation::RootIsolation { degree: 2 },
-        }]);
-    }
-    if let Some(value) = discriminant.as_constant() {
-        let (answer, obligation) = if value.is_negative() {
-            (
-                Answer::NoSolution {
-                    base_set: crate::ast::BaseSet::Real,
-                },
-                crate::ast::Obligation::NoSolutionProof,
-            )
-        } else if value.is_zero() {
-            (
-                double_root(a, b)?,
-                crate::ast::Obligation::RootIsolation { degree: 2 },
-            )
+/// Per-branch `before`/`after` shape of a parametric terminal step.
+fn step_shape(
+    var: &SymbolId,
+    answer: &Answer,
+    obligation: &Obligation,
+    substituted: &Expr,
+) -> (Expr, StepKind) {
+    if let (Obligation::RootIsolation { degree: 1 }, Answer::RootSet { roots, .. }) =
+        (obligation, answer)
+        && let [root] = roots.as_slice()
+    {
+        let isolated = Expr::rel(RelOp::Eq, Expr::Symbol(var.clone()), root.expr.clone());
+        let kind = if isolated == *substituted {
+            StepKind::Conclusion
         } else {
-            (
-                two_roots(a, b, &discriminant)?,
-                crate::ast::Obligation::RootIsolation { degree: 2 },
-            )
+            StepKind::Transform
         };
-        return Ok(vec![Branch {
-            condition: condition(base, None),
-            answer,
-            obligation,
-        }]);
+        return (isolated, kind);
     }
-    let negative = guard(RelOp::Lt, &discriminant)?;
-    let zero = guard(RelOp::Eq, &discriminant)?;
-    let positive = guard(RelOp::Gt, &discriminant)?;
-    Ok(vec![
-        Branch {
-            condition: condition(base, Some(negative)),
-            answer: Answer::NoSolution {
-                base_set: crate::ast::BaseSet::Real,
-            },
-            obligation: crate::ast::Obligation::NoSolutionProof,
-        },
-        Branch {
-            condition: condition(base, Some(zero)),
-            answer: double_root(a, b)?,
-            obligation: crate::ast::Obligation::RootIsolation { degree: 2 },
-        },
-        Branch {
-            condition: condition(base, Some(positive)),
-            answer: two_roots(a, b, &discriminant)?,
-            obligation: crate::ast::Obligation::RootIsolation { degree: 2 },
-        },
-    ])
+    (substituted.clone(), StepKind::Conclusion)
 }
 
-fn discriminant(a: &MultiPoly, b: &MultiPoly, c: &MultiPoly) -> Result<MultiPoly, Unsupported> {
-    let square = b.checked_mul(b)?;
-    let product = a.checked_mul(c)?;
+fn calculations_for(problem: &Expr, var: &SymbolId, obligation: &Obligation) -> Option<StepDetail> {
+    if !matches!(
+        obligation,
+        Obligation::RootIsolation { degree: 2 } | Obligation::NoSolutionProof
+    ) {
+        return None;
+    }
+    let discriminant = discriminant_expr(problem, var)?;
+    Some(StepDetail::Calculations(vec![CalcLine {
+        kind: CalcKind::ExprChain,
+        lhs: None,
+        var: Some(var.clone()),
+        formula: None,
+        chain: vec![discriminant],
+        confidence: Confidence::Proved,
+    }]))
+}
+
+fn discriminant_expr(problem: &Expr, var: &SymbolId) -> Option<Expr> {
+    let residual = super::poly_extract::equation_residual(problem)?;
+    let poly = MultiPoly::from_expr(&residual).ok().flatten()?;
+    let coefficients = poly.coeffs_in(var);
+    if coefficients.keys().next_back().copied() != Some(2) {
+        return None;
+    }
+    let coefficient = |degree: u32| {
+        coefficients
+            .get(&degree)
+            .cloned()
+            .unwrap_or_else(MultiPoly::zero)
+    };
+    let a = coefficient(2);
+    let b = coefficient(1);
+    let c = coefficient(0);
+    let square = b.checked_mul(&b).ok()?;
     let four = MultiPoly::constant(Rat::from_i64(4));
-    square.checked_sub(&four.checked_mul(&product)?)
+    square
+        .checked_sub(&four.checked_mul(&a.checked_mul(&c).ok()?).ok()?)
+        .ok()
+        .map(|value| value.to_expr())
 }
 
-fn double_root(a: &MultiPoly, b: &MultiPoly) -> Result<Answer, Unsupported> {
-    let denominator = a.checked_scale(&Rat::from_i64(2))?;
-    let root = poly_ratio(&b.checked_neg()?, &denominator)?;
-    Ok(root_set(vec![(root, 2)]))
-}
-
-fn two_roots(
-    a: &MultiPoly,
-    b: &MultiPoly,
-    discriminant: &MultiPoly,
-) -> Result<Answer, Unsupported> {
-    let denominator = a.checked_scale(&Rat::from_i64(2))?;
-    let minus_b = b.checked_neg()?.to_expr();
-    let root = Expr::func(FuncKind::Sqrt, vec![discriminant.to_expr()]);
-    let plus = ratio_expr(
-        &Expr::add(vec![minus_b.clone(), root.clone()]),
-        &denominator,
-    )?;
-    let minus = ratio_expr(
-        &Expr::add(vec![minus_b, Expr::mul(vec![Expr::int(-1), root])]),
-        &denominator,
-    )?;
-    let mut roots = vec![(plus, 1), (minus, 1)];
-    roots.sort_by(|left, right| left.0.cmp(&right.0));
-    Ok(root_set(roots))
-}
-
-fn root_set(roots: Vec<(Expr, u8)>) -> Answer {
-    Answer::RootSet {
-        roots: roots
-            .into_iter()
-            .map(|(expr, multiplicity)| Root { expr, multiplicity })
-            .collect(),
-        completeness: Completeness::Complete,
+/// Groups sorted branches by their shared guard prefixes into a decision tree.
+pub(super) fn case_split_detail(entries: Vec<(Condition, usize)>) -> StepDetail {
+    let mut sorted = entries
+        .into_iter()
+        .map(|(condition, index)| {
+            (
+                condition.guards().iter().cloned().collect::<Vec<_>>(),
+                index,
+            )
+        })
+        .collect::<Vec<_>>();
+    sorted.sort();
+    StepDetail::CaseSplit {
+        kind: CaseSplitKind::ParametricTree,
+        connector: BranchConnector::Or,
+        items: build_level(&sorted),
     }
 }
 
-fn poly_ratio(numerator: &MultiPoly, denominator: &MultiPoly) -> Result<Expr, Unsupported> {
-    if let Some(quotient) = numerator.exact_div_by(denominator)? {
-        return Ok(quotient.to_expr());
+fn build_level(entries: &[(Vec<Guard>, usize)]) -> Vec<CaseItem> {
+    let mut items = Vec::new();
+    let mut start = 0;
+    while let Some((guards, index)) = entries.get(start) {
+        if guards.is_empty() {
+            items.push(CaseItem::ConditionalLeaf {
+                branch_index: *index,
+            });
+            start += 1;
+            continue;
+        }
+        let guard = guards[0].clone();
+        let mut end = start + 1;
+        while entries
+            .get(end)
+            .is_some_and(|(candidate, _)| candidate.first() == Some(&guard))
+        {
+            end += 1;
+        }
+        let children = entries[start..end]
+            .iter()
+            .map(|(guards, index)| (guards[1..].to_vec(), *index))
+            .collect::<Vec<_>>();
+        items.push(CaseItem::Group {
+            guard,
+            children: build_level(&children),
+        });
+        start = end;
     }
-    if let Some(value) = denominator.as_constant() {
-        let inverse = Rat::one().checked_div(value).map_err(num_error)?;
-        return Ok(numerator.checked_scale(&inverse)?.to_expr());
+    items
+}
+
+/// Substitutes constant parameter equalities into `problem` for one branch.
+pub(super) fn substitute_parameters(problem: &Expr, condition: &Condition) -> Expr {
+    substitute_into(problem, &parameter_bindings(condition))
+}
+
+/// Collects `symbol = rational` bindings from constant-root equality guards.
+pub(super) fn parameter_bindings(condition: &Condition) -> BTreeMap<SymbolId, Expr> {
+    let mut bindings = BTreeMap::new();
+    for guard in condition.guards() {
+        if guard.op() == RelOp::Eq
+            && let Some((symbol, value)) = constant_root(guard.lhs())
+        {
+            bindings.insert(symbol, rat_expr(&value));
+        }
     }
-    ratio_expr(&numerator.to_expr(), denominator)
+    bindings
 }
 
-fn ratio_expr(numerator: &Expr, denominator: &MultiPoly) -> Result<Expr, Unsupported> {
-    let inverse = Expr::pow(denominator.to_expr(), Expr::int(-1));
-    canon(&Expr::mul(vec![numerator.clone(), inverse]))
+fn substitute_answer(answer: &Answer, bindings: &BTreeMap<SymbolId, Expr>) -> Answer {
+    if bindings.is_empty() {
+        return answer.clone();
+    }
+    match answer {
+        Answer::RootSet {
+            roots,
+            completeness,
+        } => Answer::RootSet {
+            roots: roots
+                .iter()
+                .map(|root| Root {
+                    expr: substitute_into(&root.expr, bindings),
+                    multiplicity: root.multiplicity,
+                })
+                .collect(),
+            completeness: *completeness,
+        },
+        other => other.clone(),
+    }
 }
 
-fn guard(op: RelOp, poly: &MultiPoly) -> Result<Guard, Unsupported> {
-    canonical_guard(op, poly.to_expr(), Expr::int(0))
+fn constant_root(lhs: &Expr) -> Option<(SymbolId, Rat)> {
+    match lhs {
+        Expr::Symbol(symbol) => Some((symbol.clone(), Rat::zero())),
+        Expr::Add(items) if items.len() == 2 => {
+            let mut symbol = None;
+            let mut constant = None;
+            for item in items {
+                match item {
+                    Expr::Symbol(name) if symbol.is_none() => symbol = Some(name.clone()),
+                    Expr::Int(value) if constant.is_none() => {
+                        constant = Some(Rat::from_int(value.clone()))
+                    }
+                    Expr::Rat(value) if constant.is_none() => constant = Some(value.clone()),
+                    _ => return None,
+                }
+            }
+            Some((symbol?, Rat::zero().checked_sub(&constant?).ok()?))
+        }
+        _ => None,
+    }
 }
 
-fn condition(base: &[Guard], extra: Option<Guard>) -> Condition {
-    Condition::from_guards(base.iter().cloned().chain(extra))
+/// Recursively replaces every bound symbol, leaving unbound symbols intact.
+pub(super) fn substitute_into(expr: &Expr, bindings: &BTreeMap<SymbolId, Expr>) -> Expr {
+    substitute_expr(expr, bindings, 0)
+}
+
+fn substitute_expr(expr: &Expr, bindings: &BTreeMap<SymbolId, Expr>, depth: usize) -> Expr {
+    if depth > 128 {
+        return expr.clone();
+    }
+    let next = depth + 1;
+    match expr {
+        Expr::Symbol(name) => bindings.get(name).cloned().unwrap_or_else(|| expr.clone()),
+        Expr::Pow(base, exponent) => Expr::pow(
+            substitute_expr(base, bindings, next),
+            substitute_expr(exponent, bindings, next),
+        ),
+        Expr::Mul(items) => Expr::mul(substitute_items(items, bindings, next)),
+        Expr::Add(items) => Expr::add(substitute_items(items, bindings, next)),
+        Expr::Func(kind, args) => Expr::func(*kind, substitute_items(args, bindings, next)),
+        Expr::Rel(op, left, right) => Expr::rel(
+            *op,
+            substitute_expr(left, bindings, next),
+            substitute_expr(right, bindings, next),
+        ),
+        Expr::System(items) => Expr::system(substitute_items(items, bindings, next)),
+        _ => expr.clone(),
+    }
+}
+
+fn substitute_items(
+    items: &[Expr],
+    bindings: &BTreeMap<SymbolId, Expr>,
+    depth: usize,
+) -> Vec<Expr> {
+    items
+        .iter()
+        .map(|item| substitute_expr(item, bindings, depth))
+        .collect()
 }
 
 fn domain_of(condition: &Condition) -> Domain {
@@ -296,44 +326,4 @@ fn domain_of(condition: &Condition) -> Domain {
         domain.insert(constraint);
     }
     domain
-}
-
-fn affine_single_parameter(poly: &MultiPoly) -> Result<Option<(SymbolId, Rat)>, Unsupported> {
-    let mut symbol: Option<SymbolId> = None;
-    let mut linear = Rat::zero();
-    let mut constant = Rat::zero();
-    for (monomial, coefficient) in poly.terms() {
-        match monomial.len() {
-            0 => constant = coefficient.clone(),
-            1 => {
-                let Some((name, exponent)) = monomial.iter().next() else {
-                    return Ok(None);
-                };
-                if *exponent != 1 || symbol.as_ref().is_some_and(|prev| prev != name) {
-                    return Ok(None);
-                }
-                symbol = Some(name.clone());
-                linear = coefficient.clone();
-            }
-            _ => return Ok(None),
-        }
-    }
-    let Some(name) = symbol else {
-        return Ok(None);
-    };
-    if linear.is_zero() {
-        return Ok(None);
-    }
-    let root = constant.neg_val().checked_div(&linear).map_err(num_error)?;
-    Ok(Some((name, root)))
-}
-
-fn reduce_under_zero(poly: &MultiPoly, parameter: &MultiPoly) -> Result<MultiPoly, Unsupported> {
-    if poly.exact_div_by(parameter)?.is_some() {
-        return Ok(MultiPoly::zero());
-    }
-    match affine_single_parameter(parameter)? {
-        Some((symbol, root)) => poly.substitute_var(&symbol, &MultiPoly::constant(root)),
-        None => Ok(poly.clone()),
-    }
 }

@@ -175,3 +175,33 @@ pub(super) fn collect_m4(expr: &Expr, base_set: BaseSet, out: &mut BTreeSet<Cons
         _ => {}
     }
 }
+
+/// Checks whether polynomial scaling of `active` implies `needed`.
+pub(super) fn sym_covers(active: &crate::ast::Domain, needed: &Constraint) -> bool {
+    use super::sym_surd::{Sign, sign_of};
+    let expr = match needed {
+        Constraint::NonZero(e)
+        | Constraint::NonNegative(e)
+        | Constraint::Positive(e)
+        | Constraint::Negative(e)
+        | Constraint::Zero(e) => e,
+    };
+    let Some(poly) = crate::poly::multivar::MultiPoly::from_expr(expr)
+        .ok()
+        .flatten()
+    else {
+        return false;
+    };
+    let Some(sign) = sign_of(active, &poly) else {
+        return false;
+    };
+    match needed {
+        Constraint::NonZero(_) => matches!(sign, Sign::Positive | Sign::Negative | Sign::NonZero),
+        Constraint::NonNegative(_) => {
+            matches!(sign, Sign::Positive | Sign::NonNegative | Sign::Zero)
+        }
+        Constraint::Positive(_) => sign == Sign::Positive,
+        Constraint::Negative(_) => sign == Sign::Negative,
+        Constraint::Zero(_) => sign == Sign::Zero,
+    }
+}

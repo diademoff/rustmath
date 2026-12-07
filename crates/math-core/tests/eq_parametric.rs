@@ -329,4 +329,12 @@ fn contains_sqrt(expr: &Expr) -> bool {
         assert_eq!(roots[0].expr, Expr::int(-1));
     }
 }
+#[test] fn parameter_guarded_quadratics_verify() {
+    for input in ["{x^2+2*x+a=0}", "{a*x^2-2*x+1=0}"] {
+        let solution = solve_for(input, "x");
+        let report = verify(&solution);
+        assert!(report.passed(), "{input}");
+        assert!(report.branch_reports.iter().all(math_core::ast::BranchReport::passed), "{input}");
+    }
+}
 }

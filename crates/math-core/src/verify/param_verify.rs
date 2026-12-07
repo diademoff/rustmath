@@ -65,7 +65,7 @@ fn verify_branch(
         }
     }
     if let Some(first) = branch.steps.first()
-        && !(chain_equiv(&first.before, &substituted) || chain_equiv(&first.before, problem))
+        && !chain_equiv(&first.before, &substituted)
     {
         failures.push(VerifyFailure::StepChainBroken { index: 0 });
     }
