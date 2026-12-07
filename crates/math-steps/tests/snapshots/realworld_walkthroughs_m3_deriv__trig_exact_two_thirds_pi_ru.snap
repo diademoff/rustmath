@@ -1,0 +1,11 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m3_deriv.rs
+expression: rendered
+---
+problem: cos(2*pi/3)
+method: Точное вычисление тригонометрии
+answer: -1/2
+domain: действительные числа
+status: Символически доказано
+step 0 [Transform]: Вычислим тригонометрическое выражение | cos(2*pi/3) -> -1/2
+  text: Вычислим тригонометрическое выражение

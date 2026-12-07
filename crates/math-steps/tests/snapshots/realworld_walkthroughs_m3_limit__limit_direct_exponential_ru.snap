@@ -1,0 +1,13 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m3_limit.rs
+expression: rendered
+---
+problem: lim(e^x + 2, x->0)
+method: Вычислим предел напрямую
+answer: 3
+domain: действительные числа
+status: Символически доказано
+step 0 [Conclusion]: Подставим точку предела | lim(e^x + 2, x->0) -> 3
+  text: Подставим точку предела
+  summary: 3
+  calc: lim_{x->0}(e^x+2) = 3

@@ -1,0 +1,16 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m3_int.rs
+expression: rendered
+---
+problem: integral(2x*cos(1 + x^2), x)
+method: Integrate by substitution
+answer: sin(1 + x^2) + C
+domain: real
+status: Symbolically proved
+step 0 [Transform]: Substitute u = g(x) and du = g'(x) dx | integral(2x*cos(1 + x^2), x) -> integral(cos(u), u)
+  text: Substitute u = g(x) and du = g'(x) dx
+step 1 [Transform]: Use a table integral | integral(cos(u), u) -> sin(u)
+  text: Use a table integral
+step 2 [Conclusion]: Apply the substitution rule | sin(u) -> sin(1 + x^2)
+  text: Apply the substitution rule
+  summary: sin(x^2+1) + C

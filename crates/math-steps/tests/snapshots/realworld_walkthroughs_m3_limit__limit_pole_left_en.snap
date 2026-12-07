@@ -1,0 +1,18 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m3_limit.rs
+expression: rendered
+---
+problem: lim(2/(x - 3), x->-3)
+method: Evaluate the limit directly
+answer: -∞
+domain: real
+status: Numerically checked
+step 0 [Conclusion]: Substitute the limit point | lim(2/(x - 3), x->-3) -> -inf
+  text: Substitute the limit point
+  summary: -∞
+
+alternative: Evaluate the limit with a Taylor series
+answer: -∞
+step 0 [Conclusion]: Expand the truncated Taylor series | lim(2/(x - 3), x->-3) -> -inf
+  text: Expand the truncated Taylor series
+  summary: -∞

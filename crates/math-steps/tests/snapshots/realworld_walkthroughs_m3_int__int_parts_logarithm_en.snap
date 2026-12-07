@@ -1,0 +1,18 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m3_int.rs
+expression: rendered
+---
+problem: integral(ln(3x), x)
+method: Integrate by parts
+answer: -x + x*ln(3x) + C
+domain: real; 3x != 0; 3x > 0
+status: Symbolically proved
+step 0 [Transform]: Apply integration by parts | integral(ln(3x), x) -> ln(3x)*x - integral(1, x)
+  text: Apply integration by parts
+  subproof: integral(1) dx | Integrate by parts | x + C
+    step 0 [Conclusion]: Apply integration by parts | integral(1, x) -> x
+      text: Apply integration by parts
+      summary: x + C
+step 1 [Conclusion]: Apply integration by parts | ln(3x)*x - integral(1, x) -> -x + x*ln(3x)
+  text: Apply integration by parts
+  summary: Neg(x)+x*ln(3*x) + C

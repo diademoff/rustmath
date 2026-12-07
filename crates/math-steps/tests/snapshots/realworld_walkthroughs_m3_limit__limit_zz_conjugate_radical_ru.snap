@@ -1,0 +1,25 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m3_limit.rs
+expression: rendered
+---
+problem: lim((sqrt(9 + x) - 3)/x, x->0)
+method: Вычислим предел алгебраическим упрощением
+answer: 1/6
+domain: действительные числа
+status: Проверено численно
+step 0 [Transform]: Умножим на сопряжённое выражение | lim((sqrt(9 + x) - 3)/x, x->0) -> lim(1/(3 + sqrt(9 + x)), x->0)
+  text: Умножим на сопряжённое выражение
+  calc: lim_{x->0}(sqrt(x+9)+Neg(3)/x)
+step 1 [Conclusion]: Упростим выражение предела алгебраически | lim(1/(3 + sqrt(9 + x)), x->0) -> 1/6
+  text: Упростим выражение предела алгебраически
+  summary: 1/6
+
+alternative: Вычислим предел с помощью ряда Тейлора
+answer: 1/6
+step 0 [Conclusion]: Определим неопределённость | lim((sqrt(9 + x) - 3)/x, x->0) -> lim((sqrt(9 + x) - 3)/x, x->0)
+  text: Определим неопределённость
+  summary: lim_{x->0}(sqrt(x+9)+Neg(3)/x)
+  calc: lim_{x->0}(sqrt(x+9)+Neg(3)/x)
+step 1 [Conclusion]: Разложим в усечённый ряд Тейлора | lim((sqrt(9 + x) - 3)/x, x->0) -> 1/6
+  text: Разложим в усечённый ряд Тейлора
+  summary: 1/6

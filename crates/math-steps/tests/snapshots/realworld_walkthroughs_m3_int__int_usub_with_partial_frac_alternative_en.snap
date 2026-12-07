@@ -1,0 +1,28 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m3_int.rs
+expression: rendered
+---
+problem: integral(2x/(-9 + x^2), x)
+method: Integrate by substitution
+answer: ln(abs(-9 + x^2)) + C
+domain: real; -9 + x^2 != 0; abs(-9 + x^2) != 0; abs(-9 + x^2) > 0
+status: Symbolically proved
+step 0 [Transform]: Substitute u = g(x) and du = g'(x) dx | integral(2x/(-9 + x^2), x) -> integral(1/u, u)
+  text: Substitute u = g(x) and du = g'(x) dx
+step 1 [Transform]: Use a table integral | integral(1/u, u) -> ln(abs(u))
+  text: Use a table integral
+step 2 [Conclusion]: Apply the substitution rule | ln(abs(u)) -> ln(abs(-9 + x^2))
+  text: Apply the substitution rule
+  summary: ln(|x^2+Neg(9)|) + C
+
+alternative: Integrate by partial fractions
+answer: ln(abs(-3 + x)) + ln(abs(3 + x)) + C
+step 0 [Transform]: Decompose into partial fractions | integral(2x/(-9 + x^2), x) -> integral(1/(-3 + x) + 1/(3 + x), x)
+  text: Decompose into partial fractions
+  subproof: {Eq(3*A+Neg(3*B),0); Eq(A+B,2)} | Integrate by partial fractions | Eq(A,1), Eq(B,1)
+    step 0 [Conclusion]: Decompose into partial fractions | system(3A - 3B = 0, A + B = 2) -> system(3A - 3B = 0, A + B = 2)
+      text: Decompose into partial fractions
+      summary: Eq(A,1), Eq(B,1)
+step 1 [Conclusion]: Decompose into partial fractions | integral(1/(-3 + x) + 1/(3 + x), x) -> ln(abs(-3 + x)) + ln(abs(3 + x))
+  text: Decompose into partial fractions
+  summary: ln(|x+Neg(3)|)+ln(|x+3|) + C

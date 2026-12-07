@@ -3,7 +3,7 @@
 
 mod detail;
 
-use math_core::display_ast::{DelimKind, DisplayNode, DisplayNodeKind};
+use math_core::display_ast::{DelimKind, DisplayNode, DisplayNodeKind, LimitDirDto};
 use math_core::{Opts, parse_protocol, solve_with_report, to_expr_for_solve};
 use math_steps::{DidacticSolution, Locale, StepCard, TextSpan, render_solution_with_report};
 
@@ -40,7 +40,13 @@ fn math_text(node: &DisplayNode) -> String {
             DelimKind::Abs => format!("|{}|", math_text(inner)),
         },
         K::Rel { op, left, right } => format!("{op:?}({},{})", math_text(left), math_text(right)),
-        K::Func { name, args, .. } => format!("{name}({})", join(args, ",")),
+        K::Func {
+            name,
+            order,
+            base,
+            exp,
+            args,
+        } => func_text(name, *order, base.as_deref(), exp.as_deref(), args),
         K::Matrix { rows, .. } => format!(
             "[{}]",
             rows.iter()
@@ -48,10 +54,116 @@ fn math_text(node: &DisplayNode) -> String {
                 .collect::<Vec<_>>()
                 .join("; ")
         ),
+        K::Deriv { order, var, body } => deriv_text(*order, var.as_deref(), body),
+        K::Prime { order, base } => {
+            format!("{}{}", math_text(base), "'".repeat(usize::from(*order)))
+        }
+        K::Limit {
+            var,
+            point,
+            dir,
+            body,
+        } => limit_text(var.as_deref(), point, *dir, body),
+        K::Integral {
+            lower,
+            upper,
+            body,
+            var,
+        } => integral_text(lower.as_deref(), upper.as_deref(), body, var.as_deref()),
+        K::EvalBar {
+            body,
+            var,
+            lower,
+            upper,
+        } => eval_bar_text(body, var.as_deref(), lower, upper),
         K::IntervalSet { items } => detail::interval_set(items),
         K::Stack { rows, .. } => detail::stack(rows),
         _ => serde_json::to_string(node).expect("display node"),
     }
+}
+
+fn func_text(
+    name: &str,
+    order: u8,
+    base: Option<&DisplayNode>,
+    exp: Option<&DisplayNode>,
+    args: &[DisplayNode],
+) -> String {
+    let primes = "'".repeat(usize::from(order));
+    let sub = base
+        .map(|b| format!("_{}", math_text(b)))
+        .unwrap_or_default();
+    let sup = exp
+        .map(|e| format!("^{}", math_text(e)))
+        .unwrap_or_default();
+    format!("{name}{primes}{sub}{sup}({})", join(args, ","))
+}
+
+fn deriv_text(order: u8, var: Option<&str>, body: &DisplayNode) -> String {
+    let var = var.unwrap_or("x");
+    if order == 1 {
+        format!("d/d{var}({})", math_text(body))
+    } else {
+        format!("d^{order}/d{var}^{order}({})", math_text(body))
+    }
+}
+
+fn limit_text(
+    var: Option<&str>,
+    point: &DisplayNode,
+    dir: LimitDirDto,
+    body: &DisplayNode,
+) -> String {
+    let var = var.unwrap_or("x");
+    let arrow = match dir {
+        LimitDirDto::Both => "",
+        LimitDirDto::Left => "-",
+        LimitDirDto::Right => "+",
+    };
+    format!(
+        "lim_{{{var}->{}{arrow}}}({})",
+        math_text(point),
+        math_text(body)
+    )
+}
+
+fn integral_text(
+    lower: Option<&DisplayNode>,
+    upper: Option<&DisplayNode>,
+    body: &DisplayNode,
+    var: Option<&str>,
+) -> String {
+    let var = var.unwrap_or("x");
+    match (lower, upper) {
+        (Some(lower), Some(upper)) => format!(
+            "integral[{}, {}]({}) d{var}",
+            math_text(lower),
+            math_text(upper),
+            math_text(body)
+        ),
+        (None, None) => format!("integral({}) d{var}", math_text(body)),
+        (lower, upper) => format!(
+            "integral[{}, {}]({}) d{var}",
+            lower.map(math_text).unwrap_or_else(|| "?".to_owned()),
+            upper.map(math_text).unwrap_or_else(|| "?".to_owned()),
+            math_text(body)
+        ),
+    }
+}
+
+fn eval_bar_text(
+    body: &DisplayNode,
+    var: Option<&str>,
+    lower: &DisplayNode,
+    upper: &DisplayNode,
+) -> String {
+    let var = var.unwrap_or("x");
+    format!(
+        "[{}][{var}={}..{}]",
+        math_text(body),
+        math_text(lower),
+        math_text(upper)
+    )
 }
 
 fn join(nodes: &[DisplayNode], separator: &str) -> String {
@@ -157,4 +269,41 @@ pub fn assert_clean(text: &str) {
         !text.lines().any(|line| line.ends_with(": ")),
         "snapshot contains an empty field"
     );
+    reject_empty_conclusions(text);
+    reject_noop_transforms(text);
+}
+
+/// Rejects a `Conclusion` step that carries no summary spans.
+fn reject_empty_conclusions(text: &str) {
+    let lines: Vec<&str> = text.lines().collect();
+    for (index, line) in lines.iter().enumerate() {
+        if !line.trim_start().starts_with("step ") || !line.contains("[Conclusion]") {
+            continue;
+        }
+        let indent = line.len() - line.trim_start().len();
+        let has_summary = lines[index + 1..]
+            .iter()
+            .take_while(|next| {
+                let next_indent = next.len() - next.trim_start().len();
+                !next.trim_start().starts_with("step ") || next_indent > indent
+            })
+            .any(|next| next.trim_start().starts_with("summary:"));
+        assert!(has_summary, "conclusion step without a summary: {line}");
+    }
+}
+
+/// Rejects a `Transform` step whose before and after displays are identical.
+fn reject_noop_transforms(text: &str) {
+    for line in text.lines() {
+        let Some(rest) = line.split("[Transform]:").nth(1) else {
+            continue;
+        };
+        let (_, change) = rest
+            .split_once(" | ")
+            .unwrap_or_else(|| panic!("malformed transform line missing separator: {line}"));
+        let (before, after) = change
+            .rsplit_once(" -> ")
+            .unwrap_or_else(|| panic!("malformed transform line missing arrow: {line}"));
+        assert!(before != after, "transform step is a no-op: {line}");
+    }
 }

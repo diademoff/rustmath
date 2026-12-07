@@ -1,0 +1,18 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m3_int.rs
+expression: rendered
+---
+problem: integral(2/x, x, 1, 4)
+method: Вычислим определённый интеграл
+answer: 2*ln(4)
+domain: действительные числа
+status: Проверено численно
+step 0 [Transform]: Перепишем по основной теореме | integral(2/x, x, 1, 4) -> evalbar(2*ln(abs(x)), x, 1, 4)
+  text: Перепишем по основной теореме
+  subproof: integral(2/x) dx | Проинтегрируем по таблице | 2*ln(|x|) + C
+    step 0 [Conclusion]: Используем табличный интеграл | integral(2/x, x) -> 2*ln(abs(x))
+      text: Используем табличный интеграл
+      summary: 2*ln(|x|) + C
+step 1 [Conclusion]: Применим основную теорему анализа | evalbar(2*ln(abs(x)), x, 1, 4) -> 2*ln(4)
+  text: Применим основную теорему анализа
+  summary: 2*ln(4)

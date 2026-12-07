@@ -1,0 +1,14 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m3_deriv.rs
+expression: rendered
+---
+problem: d/dx(sinh(2x))
+method: Продифференцируем выражение
+answer: 2*cosh(2x)
+domain: действительные числа
+status: Символически доказано
+step 0 [Transform]: Применим цепное правило | d/dx(sinh(2x)) -> cosh(2x)*d/dx(2x)
+  text: Применим цепное правило
+step 1 [Conclusion]: Применим цепное правило | cosh(2x)*d/dx(2x) -> 2*cosh(2x)
+  text: Применим цепное правило
+  summary: 2*cosh(2*x)

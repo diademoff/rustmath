@@ -1,0 +1,19 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m3_int.rs
+expression: rendered
+---
+problem: integral(-1 + x^2, x, -2, 2)
+method: Найдём площадь с разбиением в действительных нулях
+answer: 4
+domain: действительные числа
+status: Символически доказано
+step 0 [Conclusion]: Найдём первообразную и внутренние нули | integral(-1 + x^2, x, -2, 2) -> integral(-1 + x^2, x, -2, 2)
+  text: Найдём первообразную и внутренние нули
+  summary: integral[Neg(2), 2](x^2+Neg(1)) dx
+  subproof: integral(x^2+Neg(1)) dx | Проинтегрируем по таблице | x^3/3+Neg(x) + C
+    step 0 [Conclusion]: Используем табличный интеграл | integral(-1 + x^2, x) -> -x + (1/3)*x^3
+      text: Используем табличный интеграл
+      summary: x^3/3+Neg(x) + C
+step 1 [Conclusion]: Разобьём интеграл площади в действительных нулях | integral(-1 + x^2, x, -2, 2) -> 4
+  text: Разобьём интеграл площади в действительных нулях
+  summary: 4

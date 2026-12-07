@@ -1,0 +1,24 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m3_int.rs
+expression: rendered
+---
+problem: integral(sin(2x)*cos(2x), x)
+method: Проинтегрируем подстановкой
+answer: (1/4)*sin(2x)^2 + C
+domain: действительные числа
+status: Символически доказано
+step 0 [Transform]: Подставим u = g(x) и du = g'(x) dx | integral(sin(2x)*cos(2x), x) -> integral((1/2)*u, u)
+  text: Подставим u = g(x) и du = g'(x) dx
+step 1 [Transform]: Используем табличный интеграл | integral((1/2)*u, u) -> (1/4)*u^2
+  text: Используем табличный интеграл
+step 2 [Conclusion]: Применим правило подстановки | (1/4)*u^2 -> (1/4)*sin(2x)^2
+  text: Применим правило подстановки
+  summary: sin^2(2*x)/4 + C
+
+alternative: Проинтегрируем по частям
+answer: (1/4)*sin(2x)^2 + C
+step 0 [Transform]: Применим интегрирование по частям | integral(sin(2x)*cos(2x), x) -> sin(2x)*(1/2)*sin(2x) - integral(sin(2x)*cos(2x), x)
+  text: Применим интегрирование по частям
+step 1 [Conclusion]: Применим интегрирование по частям | sin(2x)*(1/2)*sin(2x) - integral(sin(2x)*cos(2x), x) -> (1/4)*sin(2x)^2
+  text: Применим интегрирование по частям
+  summary: sin^2(2*x)/4 + C

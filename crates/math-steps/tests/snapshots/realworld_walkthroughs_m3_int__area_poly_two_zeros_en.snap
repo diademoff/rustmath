@@ -1,0 +1,19 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m3_int.rs
+expression: rendered
+---
+problem: integral(-1 + x^2, x, -2, 2)
+method: Find the area with splits at real zeros
+answer: 4
+domain: real
+status: Symbolically proved
+step 0 [Conclusion]: Find the antiderivative and interior zeros | integral(-1 + x^2, x, -2, 2) -> integral(-1 + x^2, x, -2, 2)
+  text: Find the antiderivative and interior zeros
+  summary: integral[Neg(2), 2](x^2+Neg(1)) dx
+  subproof: integral(x^2+Neg(1)) dx | Integrate using the table | x^3/3+Neg(x) + C
+    step 0 [Conclusion]: Use a table integral | integral(-1 + x^2, x) -> -x + (1/3)*x^3
+      text: Use a table integral
+      summary: x^3/3+Neg(x) + C
+step 1 [Conclusion]: Split the area integral at real zeros | integral(-1 + x^2, x, -2, 2) -> 4
+  text: Split the area integral at real zeros
+  summary: 4

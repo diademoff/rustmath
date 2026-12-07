@@ -1,0 +1,13 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m3_limit.rs
+expression: rendered
+---
+problem: lim(x^2 + 1, x->2)
+method: Вычислим предел напрямую
+answer: 5
+domain: действительные числа
+status: Символически доказано
+step 0 [Conclusion]: Подставим точку предела | lim(x^2 + 1, x->2) -> 5
+  text: Подставим точку предела
+  summary: 5
+  calc: lim_{x->2}(x^2+1) = 5

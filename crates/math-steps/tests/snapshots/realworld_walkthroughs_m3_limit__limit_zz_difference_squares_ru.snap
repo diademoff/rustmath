@@ -1,0 +1,36 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m3_limit.rs
+expression: rendered
+---
+problem: lim((x^2 - 4)/(x - 2), x->2)
+method: Вычислим предел алгебраическим упрощением
+answer: 4
+domain: действительные числа
+status: Символически доказано
+step 0 [Transform]: Разложим числитель и знаменатель на множители | lim((x^2 - 4)/(x - 2), x->2) -> lim((-2 + x)(2 + x)/(-2 + x), x->2)
+  text: Разложим числитель и знаменатель на множители
+  calc: lim_{x->2}(x^2+Neg(4)/x+Neg(2))
+step 1 [Transform]: Сократим общий множитель | lim((-2 + x)(2 + x)/(-2 + x), x->2) -> lim(2 + x, x->2)
+  text: Сократим общий множитель
+step 2 [Conclusion]: Упростим выражение предела алгебраически | lim(2 + x, x->2) -> 4
+  text: Упростим выражение предела алгебраически
+  summary: 4
+
+alternative: Вычислим предел по правилу Лопиталя
+answer: 4
+step 0 [Transform]: Применим правило Лопиталя | lim((x^2 - 4)/(x - 2), x->2) -> lim(2x, x->2)
+  text: Применим правило Лопиталя
+  calc: lim_{x->2}(x^2+Neg(4)/x+Neg(2))
+step 1 [Conclusion]: Применим правило Лопиталя | lim(2x, x->2) -> 4
+  text: Применим правило Лопиталя
+  summary: 4
+
+alternative: Вычислим предел с помощью ряда Тейлора
+answer: 4
+step 0 [Conclusion]: Определим неопределённость | lim((x^2 - 4)/(x - 2), x->2) -> lim((x^2 - 4)/(x - 2), x->2)
+  text: Определим неопределённость
+  summary: lim_{x->2}(x^2+Neg(4)/x+Neg(2))
+  calc: lim_{x->2}(x^2+Neg(4)/x+Neg(2))
+step 1 [Conclusion]: Разложим в усечённый ряд Тейлора | lim((x^2 - 4)/(x - 2), x->2) -> 4
+  text: Разложим в усечённый ряд Тейлора
+  summary: 4

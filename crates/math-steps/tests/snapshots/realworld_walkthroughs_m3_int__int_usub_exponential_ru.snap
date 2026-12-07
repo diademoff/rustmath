@@ -1,0 +1,16 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m3_int.rs
+expression: rendered
+---
+problem: integral(2x*e^(x^2), x)
+method: Проинтегрируем подстановкой
+answer: e^(x^2) + C
+domain: действительные числа
+status: Символически доказано
+step 0 [Transform]: Подставим u = g(x) и du = g'(x) dx | integral(2x*e^(x^2), x) -> integral(e^u, u)
+  text: Подставим u = g(x) и du = g'(x) dx
+step 1 [Transform]: Используем табличный интеграл | integral(e^u, u) -> e^u
+  text: Используем табличный интеграл
+step 2 [Conclusion]: Применим правило подстановки | e^u -> e^(x^2)
+  text: Применим правило подстановки
+  summary: e^x^2 + C

@@ -1,0 +1,14 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m3_deriv.rs
+expression: rendered
+---
+problem: d/dx(atan(3x))
+method: Differentiate the expression
+answer: 3/(1 + (3x)^2)
+domain: real; 1 + (3x)^2 != 0
+status: Symbolically proved
+step 0 [Transform]: Apply the chain rule | d/dx(atan(3x)) -> d/dx(3x)/(1 + (3x)^2)
+  text: Apply the chain rule
+step 1 [Conclusion]: Apply the chain rule | d/dx(3x)/(1 + (3x)^2) -> 3/(1 + (3x)^2)
+  text: Apply the chain rule
+  summary: 3/(3*x)^2+1

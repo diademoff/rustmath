@@ -1,0 +1,14 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m3_deriv.rs
+expression: rendered
+---
+problem: d/dx(ln(x^2 + 3))
+method: Differentiate the expression
+answer: 2x/(3 + x^2)
+domain: real; 3 + x^2 != 0; x^2 + 3 != 0; x^2 + 3 > 0
+status: Symbolically proved
+step 0 [Transform]: Apply the chain rule | d/dx(ln(x^2 + 3)) -> d/dx(x^2 + 3)/(x^2 + 3)
+  text: Apply the chain rule
+step 1 [Conclusion]: Apply the chain rule | d/dx(x^2 + 3)/(x^2 + 3) -> 2x/(3 + x^2)
+  text: Apply the chain rule
+  summary: 2*x/x^2+3

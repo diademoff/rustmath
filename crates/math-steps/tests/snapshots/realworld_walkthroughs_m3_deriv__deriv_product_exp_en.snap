@@ -1,0 +1,14 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m3_deriv.rs
+expression: rendered
+---
+problem: d/dx(x^2*e^x)
+method: Differentiate the expression
+answer: 2x*e^x + e^x*x^2
+domain: real
+status: Symbolically proved
+step 0 [Transform]: Apply the chain rule | d/dx(x^2*e^x) -> d/dx(x^2)*e^x + d/dx(e^x)*x^2
+  text: Apply the chain rule
+step 1 [Conclusion]: Apply the chain rule | d/dx(x^2)*e^x + d/dx(e^x)*x^2 -> 2x*e^x + e^x*x^2
+  text: Apply the chain rule
+  summary: x^2*e^x+2*x*e^x

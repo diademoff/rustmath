@@ -1,0 +1,25 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m3_limit.rs
+expression: rendered
+---
+problem: lim((e^(2x) - 1)/x, x->0)
+method: Вычислим предел по правилу Лопиталя
+answer: 2
+domain: действительные числа
+status: Символически доказано
+step 0 [Transform]: Применим правило Лопиталя | lim((e^(2x) - 1)/x, x->0) -> lim(2*e^(2x), x->0)
+  text: Применим правило Лопиталя
+  calc: lim_{x->0}(e^2*x+Neg(1)/x)
+step 1 [Conclusion]: Применим правило Лопиталя | lim(2*e^(2x), x->0) -> 2
+  text: Применим правило Лопиталя
+  summary: 2
+
+alternative: Вычислим предел с помощью ряда Тейлора
+answer: 2
+step 0 [Conclusion]: Определим неопределённость | lim((e^(2x) - 1)/x, x->0) -> lim((e^(2x) - 1)/x, x->0)
+  text: Определим неопределённость
+  summary: lim_{x->0}(e^2*x+Neg(1)/x)
+  calc: lim_{x->0}(e^2*x+Neg(1)/x)
+step 1 [Conclusion]: Разложим в усечённый ряд Тейлора | lim((e^(2x) - 1)/x, x->0) -> 2
+  text: Разложим в усечённый ряд Тейлора
+  summary: 2

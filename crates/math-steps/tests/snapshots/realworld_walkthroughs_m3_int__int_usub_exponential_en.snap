@@ -1,0 +1,16 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m3_int.rs
+expression: rendered
+---
+problem: integral(2x*e^(x^2), x)
+method: Integrate by substitution
+answer: e^(x^2) + C
+domain: real
+status: Symbolically proved
+step 0 [Transform]: Substitute u = g(x) and du = g'(x) dx | integral(2x*e^(x^2), x) -> integral(e^u, u)
+  text: Substitute u = g(x) and du = g'(x) dx
+step 1 [Transform]: Use a table integral | integral(e^u, u) -> e^u
+  text: Use a table integral
+step 2 [Conclusion]: Apply the substitution rule | e^u -> e^(x^2)
+  text: Apply the substitution rule
+  summary: e^x^2 + C

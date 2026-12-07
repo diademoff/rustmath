@@ -1,0 +1,11 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m3_deriv.rs
+expression: rendered
+---
+problem: cos(x)^2 - sin(x)^2
+method: Exact trigonometric evaluation
+answer: cos(2x)
+domain: real
+status: Symbolically proved
+step 0 [Transform]: Evaluate the trigonometric expression | cos(x)^2 - sin(x)^2 -> cos(2x)
+  text: Evaluate the trigonometric expression

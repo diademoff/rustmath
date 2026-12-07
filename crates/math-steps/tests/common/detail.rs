@@ -45,7 +45,15 @@ pub(super) fn card(out: &mut String, detail: &StepDetailCard) {
 fn calc(line: &CalcLineCard) -> String {
     let lhs = line.lhs.as_ref().map(math_text).unwrap_or_default();
     let chain = join(&line.chain, " = ");
-    match line.formula.as_ref().map(math_text) {
+    let formula = line.formula.as_ref().map(math_text);
+    if chain.is_empty() {
+        return match formula {
+            Some(formula) if lhs.is_empty() => formula,
+            Some(formula) => format!("{lhs} = {formula}"),
+            None => lhs,
+        };
+    }
+    match formula {
         Some(formula) if lhs.is_empty() => format!("{formula} = {chain}"),
         Some(formula) => format!("{lhs} = {formula} = {chain}"),
         None if lhs.is_empty() => chain,

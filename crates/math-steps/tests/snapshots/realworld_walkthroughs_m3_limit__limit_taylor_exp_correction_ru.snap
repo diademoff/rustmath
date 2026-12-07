@@ -1,0 +1,27 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m3_limit.rs
+expression: rendered
+---
+problem: lim((e^(3x) - 1 - 3x)/x^2, x->0)
+method: Вычислим предел по правилу Лопиталя
+answer: 9/2
+domain: действительные числа
+status: Символически доказано
+step 0 [Transform]: Применим правило Лопиталя | lim((e^(3x) - 1 - 3x)/x^2, x->0) -> lim((-3 + 3*e^(3x))/(2x), x->0)
+  text: Применим правило Лопиталя
+  calc: lim_{x->0}(Neg(3*x)+e^3*x+Neg(1)/x^2)
+step 1 [Transform]: Применим правило Лопиталя | lim((-3 + 3*e^(3x))/(2x), x->0) -> lim((9/2)*e^(3x), x->0)
+  text: Применим правило Лопиталя
+step 2 [Conclusion]: Применим правило Лопиталя | lim((9/2)*e^(3x), x->0) -> 9/2
+  text: Применим правило Лопиталя
+  summary: 9/2
+
+alternative: Вычислим предел с помощью ряда Тейлора
+answer: 9/2
+step 0 [Conclusion]: Определим неопределённость | lim((e^(3x) - 1 - 3x)/x^2, x->0) -> lim((e^(3x) - 1 - 3x)/x^2, x->0)
+  text: Определим неопределённость
+  summary: lim_{x->0}(Neg(3*x)+e^3*x+Neg(1)/x^2)
+  calc: lim_{x->0}(Neg(3*x)+e^3*x+Neg(1)/x^2)
+step 1 [Conclusion]: Разложим в усечённый ряд Тейлора | lim((e^(3x) - 1 - 3x)/x^2, x->0) -> 9/2
+  text: Разложим в усечённый ряд Тейлора
+  summary: 9/2

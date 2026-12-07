@@ -1,0 +1,26 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m3_limit.rs
+expression: rendered
+---
+problem: lim((2*x^2 + 1)/(x^2 + 3), x->inf)
+method: Вычислим предел алгебраическим упрощением
+answer: 2
+domain: действительные числа
+status: Символически доказано
+step 0 [Transform]: Разделим числитель и знаменатель на старшую степень | lim((2*x^2 + 1)/(x^2 + 3), x->inf) -> lim((1/x^2 + 2)/(3/x^2 + 1), x->inf)
+  text: Разделим числитель и знаменатель на старшую степень
+  calc: lim_{x->inf}(2*x^2+1/x^2+3)
+step 1 [Conclusion]: Упростим выражение предела алгебраически | lim((1/x^2 + 2)/(3/x^2 + 1), x->inf) -> 2
+  text: Упростим выражение предела алгебраически
+  summary: 2
+
+alternative: Вычислим предел по правилу Лопиталя
+answer: 2
+step 0 [Transform]: Применим правило Лопиталя | lim((2*x^2 + 1)/(x^2 + 3), x->inf) -> lim(4x/(2x), x->inf)
+  text: Применим правило Лопиталя
+  calc: lim_{x->inf}(2*x^2+1/x^2+3)
+step 1 [Transform]: Применим правило Лопиталя | lim(4x/(2x), x->inf) -> lim(2, x->inf)
+  text: Применим правило Лопиталя
+step 2 [Conclusion]: Применим правило Лопиталя | lim(2, x->inf) -> 2
+  text: Применим правило Лопиталя
+  summary: 2

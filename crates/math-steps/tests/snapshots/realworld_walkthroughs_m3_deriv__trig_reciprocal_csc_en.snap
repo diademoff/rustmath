@@ -1,0 +1,11 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m3_deriv.rs
+expression: rendered
+---
+problem: csc(pi/6)
+method: Exact trigonometric evaluation
+answer: 2
+domain: real
+status: Symbolically proved
+step 0 [Transform]: Evaluate the trigonometric expression | csc(pi/6) -> 2
+  text: Evaluate the trigonometric expression
