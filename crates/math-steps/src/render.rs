@@ -2,8 +2,9 @@
 
 use std::collections::BTreeMap;
 
+use math_core::display_ast::{DisplayNode, annotate_step_diff};
 use math_core::rules::RuleRegistry;
-use math_core::{Answer, Expr, Report, Solution, Step, StepReport};
+use math_core::{Answer, Expr, Report, Solution, Step, StepKind, StepReport};
 
 use crate::StepsError;
 use crate::TheoryCard;
@@ -135,6 +136,16 @@ pub fn render_preview_with_report(
 fn registry() -> Result<&'static RuleRegistry, StepsError> {
     RuleRegistry::builtin_ref().map_err(|error| StepsError::Registry(error.to_string()))
 }
+
+fn display_sides(step: &Step) -> (DisplayNode, DisplayNode) {
+    let mut before = display_step(&step.before, step);
+    let mut after = display_step(&step.after, step);
+    if step.kind == StepKind::Transform {
+        annotate_step_diff(&mut before, &mut after, &step.obligation);
+    }
+    (before, after)
+}
+
 fn skeleton_steps(solution: &Solution) -> usize {
     let branch_steps = match &solution.answer {
         Answer::Conditional { branches } => branches.iter().map(|branch| branch.steps.len()).sum(),
@@ -258,6 +269,7 @@ impl Context<'_> {
             })
             .transpose()?;
         let substeps = self.substeps(step, report, passed, theory_cards)?;
+        let (before_display, after_display) = display_sides(step);
         Ok(StepCard {
             index,
             rule_id: rule_id.to_owned(),
@@ -279,8 +291,8 @@ impl Context<'_> {
                 self.locale,
                 step.confidence,
             ),
-            before_display: Some(display_step(&step.before, step)),
-            after_display: Some(display_step(&step.after, step)),
+            before_display: Some(before_display),
+            after_display: Some(after_display),
             detail,
             substeps,
         })

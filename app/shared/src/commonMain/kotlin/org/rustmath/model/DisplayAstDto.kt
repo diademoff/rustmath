@@ -11,6 +11,8 @@ enum class DiffRoleDto {
     @SerialName("removed") REMOVED,
     @SerialName("changed") CHANGED,
     @SerialName("context") CONTEXT,
+    @SerialName("substituted") SUBSTITUTED,
+    @SerialName("cancelled") CANCELLED,
 }
 
 @Serializable

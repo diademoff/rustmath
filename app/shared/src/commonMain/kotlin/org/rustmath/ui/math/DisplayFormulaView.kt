@@ -7,6 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -90,14 +91,25 @@ internal fun DisplayNodeView(node: DisplayNodeDto, style: DisplayStyle) {
         DisplayNodeKindView(node.node, style)
         return
     }
+    val cancelled = node.diff == DiffRoleDto.CANCELLED
+    val strikeColor = if (cancelled) MaterialTheme.colorScheme.error else Color.Unspecified
     Box(
-        modifier = Modifier.drawBehind {
+        modifier = Modifier.drawWithContent {
             drawRoundRect(
                 color = tint.copy(alpha = 0.45f),
                 topLeft = Offset(-2.dp.toPx(), 0f),
                 size = Size(size.width + 4.dp.toPx(), size.height),
                 cornerRadius = CornerRadius(4.dp.toPx()),
             )
+            drawContent()
+            if (cancelled) {
+                drawLine(
+                    color = strikeColor,
+                    start = Offset(0f, size.height),
+                    end = Offset(size.width, 0f),
+                    strokeWidth = 1.6.dp.toPx(),
+                )
+            }
         },
     ) {
         DisplayNodeKindView(node.node, style)
@@ -263,5 +275,7 @@ private fun DiffRoleDto?.tintColor(): Color? = when (this) {
     DiffRoleDto.ADDED -> MaterialTheme.colorScheme.primaryContainer
     DiffRoleDto.REMOVED -> MaterialTheme.colorScheme.errorContainer
     DiffRoleDto.CHANGED -> MaterialTheme.colorScheme.secondaryContainer
+    DiffRoleDto.SUBSTITUTED -> MaterialTheme.colorScheme.tertiaryContainer
+    DiffRoleDto.CANCELLED -> MaterialTheme.colorScheme.errorContainer
     DiffRoleDto.CONTEXT, null -> null
 }

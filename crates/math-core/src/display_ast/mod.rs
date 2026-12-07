@@ -7,12 +7,14 @@
 mod answer;
 mod convert;
 mod convert_ext;
+mod diff;
 mod order;
 
 use serde::{Deserialize, Serialize};
 
 pub use answer::{bound_to_endpoint_dto, interval_set_to_display, interval_to_dto};
 pub use convert::{expr_to_display, expr_to_display_with_opts};
+pub use diff::annotate_step_diff;
 pub use order::sort_roots_for_display;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -37,6 +39,8 @@ pub enum DiffRole {
     Removed,
     Changed,
     Context,
+    Substituted,
+    Cancelled,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
