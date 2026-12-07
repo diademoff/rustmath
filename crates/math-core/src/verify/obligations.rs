@@ -203,6 +203,8 @@ fn self_guarding(obligation: &Obligation) -> bool {
             | Obligation::ConicCheck
             | Obligation::FunctionAnalysisCheck
             | Obligation::OdeCheck { .. }
+            | Obligation::OdeStep { .. }
+            | Obligation::SumStep
     )
 }
 fn conclusion_allowed(step: &Step) -> bool {
@@ -256,6 +258,12 @@ fn compositional_result(
         }
         Obligation::LimitStep { kind } => super::calc_step::check_limit_step(ctx, step, kind),
         Obligation::FtcEvalBar => super::calc_step::check_ftc_eval_bar(ctx, step),
+        Obligation::OdeStep {
+            dependent,
+            independent,
+            kind,
+        } => super::ode_step::check_ode_step(ctx, step, dependent, independent, kind),
+        Obligation::SumStep => super::sum_step::check_sum_step(ctx, step),
         _ => return None,
     })
 }

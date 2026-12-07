@@ -6,8 +6,8 @@
 
 use crate::ast::{
     BaseSet, CalcLine, CaseItem, Confidence, Constraint, Endpoint, Expr, Guard, IntegralSubst,
-    LimitStepKind, Obligation, RootCheckItem, SignInterval, Step, StepDetail, SubProof,
-    VerifyFailure,
+    LimitStepKind, Obligation, OdeStepKind, RootCheckItem, SignInterval, Step, StepDetail,
+    SubProof, VerifyFailure,
 };
 
 /// Rejects any step when either side contains an unverifiable `Opaque` node.
@@ -63,6 +63,16 @@ fn obligation_contains_opaque(obligation: &Obligation) -> bool {
         | Obligation::LimitStep {
             kind: LimitStepKind::Subst { expr, .. },
         } => expr.contains_opaque(),
+        Obligation::OdeStep { kind, .. } => match kind {
+            OdeStepKind::Algebraic { scale } => scale.as_ref().is_some_and(Expr::contains_opaque),
+            OdeStepKind::IntegratingFactor { mu } => mu.contains_opaque(),
+            OdeStepKind::Separate { divisor } => divisor.contains_opaque(),
+            OdeStepKind::CharPolyHomogeneous { y_h } => y_h.contains_opaque(),
+            OdeStepKind::Superposition { y_h, y_p } => {
+                y_h.contains_opaque() || y_p.contains_opaque()
+            }
+            OdeStepKind::IntegrateBothSides | OdeStepKind::ExpLift => false,
+        },
         _ => false,
     }
 }

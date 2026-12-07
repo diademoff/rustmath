@@ -30,9 +30,11 @@ pub fn verify(solution: &Solution) -> Report {
     };
     let (step_reports, mut cross_step_failures) = verify_steps(&context, &solution.steps);
     let mut branch_reports = Vec::new();
-    if let Some(failure) = check_answer(&solution.steps, &solution.answer) {
-        cross_step_failures.push(failure);
-    }
+    let extra = [
+        check_answer(&solution.steps, &solution.answer),
+        super::ode_step_linear::missing_singular_failure(solution),
+    ];
+    cross_step_failures.extend(extra.into_iter().flatten());
     if let Answer::Conditional { branches } = &solution.answer {
         let (reports, failures) = param_verify::verify_conditional(
             &solution.problem,

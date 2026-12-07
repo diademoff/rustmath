@@ -21,7 +21,7 @@ fn ode_implicit_valid() {
             Obligation::OdeCheck {
                 form: OdeForm::Implicit
             },
-            i(0),
+            ode_relation(&answer),
             vec![],
             Confidence::Proved
         )
@@ -49,7 +49,7 @@ fn ode_implicit_wrong_relation_rejected() {
             Obligation::OdeCheck {
                 form: OdeForm::Implicit
             },
-            i(0),
+            ode_relation(&answer),
             vec![],
             Confidence::Proved
         )
@@ -77,7 +77,7 @@ fn ode_implicit_zero_dfdy_rejected() {
             Obligation::OdeCheck {
                 form: OdeForm::Implicit
             },
-            i(0),
+            ode_relation(&answer),
             vec![],
             Confidence::Proved
         )
@@ -106,7 +106,7 @@ fn ode_singular_solution_valid() {
             Obligation::OdeCheck {
                 form: OdeForm::Explicit
             },
-            i(0),
+            ode_relation(&answer),
             vec![],
             Confidence::Proved
         )
@@ -135,7 +135,7 @@ fn ode_singular_solution_forged_rejected() {
             Obligation::OdeCheck {
                 form: OdeForm::Explicit
             },
-            i(0),
+            ode_relation(&answer),
             vec![],
             Confidence::Proved
         )
@@ -164,7 +164,7 @@ fn ode_nonlinear_complete_rejected() {
             Obligation::OdeCheck {
                 form: OdeForm::Explicit
             },
-            i(0),
+            ode_relation(&answer),
             vec![],
             Confidence::Proved
         )
@@ -184,7 +184,7 @@ fn ode_second_order_nonlinear_complete_rejected() {
             Obligation::OdeCheck {
                 form: OdeForm::Explicit
             },
-            i(0),
+            ode_relation(&answer),
             vec![],
             Confidence::Proved
         )
@@ -204,7 +204,7 @@ fn ode_second_order_variable_coefficient_complete_rejected() {
             Obligation::OdeCheck {
                 form: OdeForm::Explicit
             },
-            i(0),
+            ode_relation(&answer),
             vec![],
             Confidence::Proved
         )
@@ -223,7 +223,7 @@ fn ode_form_mismatch_rejected() {
             Obligation::OdeCheck {
                 form: OdeForm::Explicit
             },
-            i(0),
+            ode_relation(&answer),
             vec![],
             Confidence::Proved
         )

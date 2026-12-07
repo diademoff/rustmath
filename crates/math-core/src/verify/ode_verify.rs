@@ -44,7 +44,9 @@ fn ode(ctx: &VerificationContext<'_>, step: &Step, form: OdeForm) -> Check {
     }
     check_singular(&equation, solution, &dependent, &independent)?;
     check_completeness(&equation, solution, &dependent, &independent)?;
-    let _ = step;
+    if !super::chain_equiv::chain_equiv(&step.after, &solution.relation) {
+        return Err(VerifyFailure::OdeMismatch);
+    }
     Ok(Confidence::Proved)
 }
 

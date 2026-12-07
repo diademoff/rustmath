@@ -234,6 +234,8 @@ pub fn obligation_name_m4(obligation: &Obligation) -> &'static str {
         Obligation::ConicCheck => "conic_check",
         Obligation::FunctionAnalysisCheck => "function_analysis_check",
         Obligation::OdeCheck { .. } => "ode_check",
+        Obligation::OdeStep { .. } => "ode_step",
+        Obligation::SumStep => "sum_step",
         _ => "unknown",
     }
 }
@@ -256,6 +258,16 @@ pub fn obligation_json_m4(obligation: &Obligation) -> Option<Value> {
         Obligation::OdeCheck { form } => {
             Some(json!({ "kind": "ode_check", "form": ode_form_name(*form) }))
         }
+        Obligation::OdeStep {
+            dependent,
+            independent,
+            kind,
+        } => Some(crate::json_out_m3::ode_step_json(
+            dependent,
+            independent,
+            kind,
+        )),
+        Obligation::SumStep => Some(json!({ "kind": "sum_step" })),
         _ => None,
     }
 }

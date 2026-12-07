@@ -132,7 +132,9 @@ impl Step {
             | Obligation::DerivStep
             | Obligation::IntegralStep { .. }
             | Obligation::LimitStep { .. }
-            | Obligation::FtcEvalBar => StepKind::Transform,
+            | Obligation::FtcEvalBar
+            | Obligation::OdeStep { .. }
+            | Obligation::SumStep => StepKind::Transform,
             _ => StepKind::Conclusion,
         }
     }

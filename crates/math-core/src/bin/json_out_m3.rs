@@ -286,3 +286,37 @@ fn limit_step_name(kind: &LimitStepKind) -> &'static str {
         _ => "unknown",
     }
 }
+
+/// Serializes an M4 `OdeStep` obligation with full expression payloads.
+pub fn ode_step_json(
+    dependent: &SymbolId,
+    independent: &SymbolId,
+    kind: &math_core::ast::OdeStepKind,
+) -> Value {
+    use math_core::ast::OdeStepKind as K;
+    let mut map = serde_json::Map::new();
+    map.insert("kind".to_owned(), json!("ode_step"));
+    map.insert("dependent".to_owned(), json!(dependent.as_str()));
+    map.insert("independent".to_owned(), json!(independent.as_str()));
+    map.insert("step".to_owned(), json!(kind.as_str()));
+    match kind {
+        K::Algebraic { scale } => {
+            map.insert("scale".to_owned(), json!(scale.as_ref().map(expr_json)));
+        }
+        K::IntegratingFactor { mu } => {
+            map.insert("mu".to_owned(), expr_json(mu));
+        }
+        K::Separate { divisor } => {
+            map.insert("divisor".to_owned(), expr_json(divisor));
+        }
+        K::CharPolyHomogeneous { y_h } => {
+            map.insert("y_h".to_owned(), expr_json(y_h));
+        }
+        K::Superposition { y_h, y_p } => {
+            map.insert("y_h".to_owned(), expr_json(y_h));
+            map.insert("y_p".to_owned(), expr_json(y_p));
+        }
+        K::IntegrateBothSides | K::ExpLift | _ => {}
+    }
+    Value::Object(map)
+}

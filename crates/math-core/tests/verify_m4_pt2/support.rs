@@ -212,6 +212,13 @@ pub(super) fn particular_answer(relation: Expr) -> Answer {
     )
 }
 
+pub(super) fn ode_relation(answer: &Answer) -> Expr {
+    match answer {
+        Answer::Ode(solution) => solution.relation.clone(),
+        _ => Expr::int(0),
+    }
+}
+
 // ---- Trig-equivalence prerequisite ------------------------------------
 
 #[test]

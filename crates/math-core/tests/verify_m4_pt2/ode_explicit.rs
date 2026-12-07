@@ -12,7 +12,7 @@ fn ode_explicit_first_order_valid() {
             Obligation::OdeCheck {
                 form: OdeForm::Explicit
             },
-            i(0),
+            ode_relation(&answer),
             vec![],
             Confidence::Proved
         )
@@ -34,7 +34,7 @@ fn ode_explicit_first_order_wrong_rejected() {
             Obligation::OdeCheck {
                 form: OdeForm::Explicit
             },
-            i(0),
+            ode_relation(&answer),
             vec![],
             Confidence::Proved
         )
@@ -60,7 +60,7 @@ fn ode_second_order_trig_valid() {
             Obligation::OdeCheck {
                 form: OdeForm::Explicit
             },
-            i(0),
+            ode_relation(&answer),
             vec![],
             Confidence::Proved
         )
@@ -98,7 +98,7 @@ fn ode_second_order_exponential_valid() {
             Obligation::OdeCheck {
                 form: OdeForm::Explicit
             },
-            i(0),
+            ode_relation(&answer),
             vec![],
             Confidence::Proved
         )
@@ -124,7 +124,7 @@ fn ode_second_order_wrong_rejected() {
             Obligation::OdeCheck {
                 form: OdeForm::Explicit
             },
-            i(0),
+            ode_relation(&answer),
             vec![],
             Confidence::Proved
         )
@@ -144,7 +144,7 @@ fn ode_particular_ivp_valid() {
             Obligation::OdeCheck {
                 form: OdeForm::Particular
             },
-            i(0),
+            ode_relation(&answer),
             vec![],
             Confidence::Proved
         )
@@ -164,7 +164,7 @@ fn ode_particular_ivp_violated_rejected() {
             Obligation::OdeCheck {
                 form: OdeForm::Particular
             },
-            i(0),
+            ode_relation(&answer),
             vec![],
             Confidence::Proved
         )
@@ -184,7 +184,7 @@ fn ode_particular_wrong_constant_rejected() {
             Obligation::OdeCheck {
                 form: OdeForm::Particular
             },
-            i(0),
+            ode_relation(&answer),
             vec![],
             Confidence::Proved
         )
@@ -204,7 +204,7 @@ fn ode_particular_wrong_derivative_ic_rejected() {
             Obligation::OdeCheck {
                 form: OdeForm::Particular
             },
-            i(0),
+            ode_relation(&answer),
             vec![],
             Confidence::Proved
         )

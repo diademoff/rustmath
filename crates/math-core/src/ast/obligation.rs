@@ -43,6 +43,59 @@ pub enum LimitStepKind {
     ExpLogLift,
 }
 
+/// One compositional step in an M4 multi-step ODE solution.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum OdeStepKind {
+    /// Scale both sides by an optional nonzero factor.
+    Algebraic {
+        /// Scaling factor, `None` for an unscaled rewrite.
+        scale: Option<Expr>,
+    },
+    /// Multiply both sides by an integrating factor.
+    IntegratingFactor {
+        /// Integrating factor `mu`.
+        mu: Expr,
+    },
+    /// Separate variables by dividing by `divisor`.
+    Separate {
+        /// Divisor that must be nonzero.
+        divisor: Expr,
+    },
+    /// Integrate both sides of a separated equation.
+    IntegrateBothSides,
+    /// Lift both sides through the exponential after logarithmic integration.
+    ExpLift,
+    /// Characteristic-polynomial homogeneous solution `y_h`.
+    CharPolyHomogeneous {
+        /// Homogeneous solution.
+        y_h: Expr,
+    },
+    /// Superposition of a homogeneous and a particular solution.
+    Superposition {
+        /// Homogeneous solution.
+        y_h: Expr,
+        /// Particular solution.
+        y_p: Expr,
+    },
+}
+
+impl OdeStepKind {
+    /// Stable protocol name of the step kind.
+    #[must_use]
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Algebraic { .. } => "algebraic",
+            Self::IntegratingFactor { .. } => "integrating_factor",
+            Self::Separate { .. } => "separate",
+            Self::IntegrateBothSides => "integrate_both_sides",
+            Self::ExpLift => "exp_lift",
+            Self::CharPolyHomogeneous { .. } => "char_poly_homogeneous",
+            Self::Superposition { .. } => "superposition",
+        }
+    }
+}
+
 /// What `verify` must prove for a step.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
@@ -162,4 +215,15 @@ pub enum Obligation {
         /// Solution form to verify.
         form: OdeForm,
     },
+    /// One compositional ODE solution step.
+    OdeStep {
+        /// Dependent variable.
+        dependent: SymbolId,
+        /// Independent variable.
+        independent: SymbolId,
+        /// Step kind.
+        kind: OdeStepKind,
+    },
+    /// Finite-sum rewrite certificate.
+    SumStep,
 }

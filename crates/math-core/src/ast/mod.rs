@@ -49,6 +49,7 @@ pub use m4_types::{
     SeriesCheckKind, SeriesConvergence, SeriesTestKind,
 };
 pub use node_type::{ALL_NODE_TYPES, CoreNodeType};
+pub use obligation::OdeStepKind;
 #[cfg(kani)]
 pub(crate) use ord::rank;
 pub use phase::PhaseId;
