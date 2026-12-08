@@ -156,7 +156,10 @@ pub(crate) fn wire_answer(answer: &Answer) -> Result<Value, OracleError> {
                 .map(constraint_json)
                 .collect::<Result<Vec<Value>, OracleError>>()?,
         }),
-        Answer::Antiderivative { .. } | Answer::Diverges { .. } => wire_m3_answer(answer)?,
+        Answer::Antiderivative { .. }
+        | Answer::Diverges { .. }
+        | Answer::PeriodicSet { .. }
+        | Answer::PeriodicIntervalSet { .. } => wire_m3_answer(answer)?,
         Answer::Complex(_)
         | Answer::Series(_)
         | Answer::Eigen(_)
@@ -182,6 +185,37 @@ fn wire_m3_answer(answer: &Answer) -> Result<Value, OracleError> {
         Answer::Diverges { kind } => json!({
             "kind": "diverges",
             "divergence": divergence_name(*kind),
+        }),
+        Answer::PeriodicSet { var, families, .. } => json!({
+            "kind": "periodic",
+            "var": var.as_str(),
+            "families": families
+                .iter()
+                .map(|family| {
+                    Ok(json!({
+                        "base": wire(&family.base)?,
+                        "period": wire(&family.period)?,
+                        "param": family.param.as_str(),
+                    }))
+                })
+                .collect::<Result<Vec<Value>, OracleError>>()?,
+        }),
+        Answer::PeriodicIntervalSet { var, intervals } => json!({
+            "kind": "periodic_intervals",
+            "var": var.as_str(),
+            "intervals": intervals
+                .iter()
+                .map(|item| {
+                    Ok(json!({
+                        "lower": wire(&item.lower)?,
+                        "upper": wire(&item.upper)?,
+                        "lower_closed": item.lower_closed,
+                        "upper_closed": item.upper_closed,
+                        "period": wire(&item.period)?,
+                        "param": item.param.as_str(),
+                    }))
+                })
+                .collect::<Result<Vec<Value>, OracleError>>()?,
         }),
         _ => return Err(OracleError::Encode("unknown answer variant".to_owned())),
     })
@@ -293,6 +327,7 @@ fn func_name(kind: FuncKind) -> &'static str {
         FuncKind::Lcm => "lcm",
         FuncKind::Mod => "mod",
         FuncKind::PrimeFactor => "prime_factor",
+        FuncKind::PolyDiv => "polydiv",
         _ => "unknown",
     }
 }

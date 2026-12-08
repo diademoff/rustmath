@@ -272,6 +272,11 @@ private fun DisplayUnaryView(kind: DisplayNodeKindDto.Unary, style: DisplayStyle
         ) {
             DisplayNodeView(kind.arg, style)
         }
+
+        UnaryOpDto.PERCENT -> MathAxisRowLayout {
+            DisplayNodeView(kind.arg, style)
+            DisplayText("%", style)
+        }
     }
 }
 

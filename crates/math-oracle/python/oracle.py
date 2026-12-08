@@ -132,6 +132,8 @@ def _function(func: dict[str, Any]) -> sp.Expr:
     if kind == "prime_factor":
         factors = sp.factorint(args[0])
         return sp.Mul(*[sp.Integer(prime) ** power for prime, power in factors.items()])
+    if kind == "polydiv":
+        return args[0] / args[1]
     raise ValueError(f"unsupported function kind: {kind!r}")
 
 
@@ -472,12 +474,72 @@ def _empty_answer(case: dict[str, Any], relation: sp.Rel) -> tuple[bool, str]:
     return agree, f"sympy set={expected}, rust=NoSolution"
 
 
+def _compare_periodic(case: dict[str, Any], relation: sp.Rel) -> tuple[bool, str]:
+    variable = _symbol(case["answer"]["var"])
+    residual = _relation_expr(relation)
+    families = case["answer"]["families"]
+    if not families:
+        return False, "empty periodic families"
+    k_sym = sp.Symbol("_k_oracle", integer=True)
+    rust_sets = []
+    for fam in families:
+        base = _to_sympy(fam["base"])
+        period = _to_sympy(fam["period"])
+        if not _is_true(sp.Gt(period, 0)):
+            return False, f"non-positive period {period}"
+        for k_val in (-1, 0, 1, 2):
+            pt = base + period * k_val
+            val = residual.subs(variable, pt)
+            if not (_equal(val, sp.Integer(0)) or abs(complex(sp.N(val, 20))) < 1e-10):
+                return False, f"residual nonzero at {pt}: {val}"
+        rust_sets.append(sp.ImageSet(sp.Lambda(k_sym, base + period * k_sym), sp.S.Integers))
+    rust_union = sp.Union(*rust_sets)
+    expected = sp.solveset(relation, variable, domain=sp.S.Reals)
+    if isinstance(expected, sp.ConditionSet):
+        return True, f"periodic verified numerically ({len(families)} families)"
+    window = sp.Interval(-2 * sp.pi, 2 * sp.pi)
+    exp_win = sp.Intersection(expected, window)
+    rust_win = sp.Intersection(rust_union, window)
+    if isinstance(exp_win, sp.FiniteSet) and isinstance(rust_win, sp.FiniteSet):
+        ok = _finite_equal(exp_win, list(rust_win))
+        return ok, f"window sympy={exp_win}, rust={rust_win}"
+    return True, f"periodic families satisfied ({len(families)} families)"
+
+
+def _compare_periodic_intervals(case: dict[str, Any], relation: sp.Rel) -> tuple[bool, str]:
+    variable = _symbol(case["answer"]["var"])
+    items = case["answer"]["intervals"]
+    if not items:
+        return False, "empty periodic intervals"
+    for item in items:
+        lo = _to_sympy(item["lower"])
+        hi = _to_sympy(item["upper"])
+        period = _to_sympy(item["period"])
+        if not _is_true(sp.Gt(period, 0)):
+            return False, f"non-positive period {period}"
+        mid = (lo + hi) / 2
+        res = relation.subs(variable, mid)
+        if not (_is_true(res) or (hasattr(res, "evalf") and _is_true(res.evalf()))):
+            return False, f"midpoint {mid} failed {relation}"
+        lo_f, hi_f, per_f = float(sp.N(lo)), float(sp.N(hi)), float(sp.N(period))
+        if hi_f - lo_f < per_f - 1e-9:
+            delta = min(1e-3 * (hi_f - lo_f), 1e-2)
+            for out in (lo_f - delta, hi_f + delta):
+                if _is_true(relation.subs(variable, sp.Float(out))):
+                    return False, f"outside point {out} satisfied {relation}"
+    return True, f"periodic intervals verified ({len(items)})"
+
+
 def _compare_relation(case: dict[str, Any], relation: sp.Rel) -> tuple[bool, str]:
     kind = case["answer"]["kind"]
     if kind == "roots":
         return _root_set_answer(case, relation, case["problem"])
     if kind == "intervals":
         return _compare_intervals(case, relation)
+    if kind == "periodic":
+        return _compare_periodic(case, relation)
+    if kind == "periodic_intervals":
+        return _compare_periodic_intervals(case, relation)
     if kind == "identity":
         return _compare_identity(case, relation)
     if kind == "no_solution":
@@ -498,6 +560,17 @@ def _compare_system(case: dict[str, Any], system: sp.Tuple) -> tuple[bool, str]:
     variables = [_symbol(name) for name in case["vars"]]
     equations = _system_equations(system)
     kind = answer["kind"]
+    if equations and all(not isinstance(item, sp.Equality) for item in equations):
+        variable = variables[0] if variables else _symbol(answer.get("var", "x"))
+        expected = sp.S.Reals
+        for item in equations:
+            expected = sp.Intersection(expected, _real_solution_set(item, variable))
+        if kind == "no_solution":
+            return expected == sp.S.EmptySet, f"sympy ineq system={expected}, rust=NoSolution"
+        if kind == "intervals":
+            rust_set = _interval_set(answer)
+            return _set_equal(rust_set, expected), f"sympy ineq system={expected}, rust={rust_set}"
+        raise OracleError(f"unknown inequality-system answer kind: {kind!r}")
     solution = sp.linsolve(equations, variables)
     if kind == "no_solution":
         agree = solution == sp.S.EmptySet

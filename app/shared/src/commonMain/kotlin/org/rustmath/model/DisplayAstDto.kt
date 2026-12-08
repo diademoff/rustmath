@@ -28,6 +28,7 @@ enum class UnaryOpDto {
     @SerialName("plus_minus") PLUS_MINUS,
     @SerialName("factorial") FACTORIAL,
     @SerialName("overline") OVERLINE,
+    @SerialName("percent") PERCENT,
 }
 
 @Serializable

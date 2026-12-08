@@ -71,6 +71,7 @@ internal object LatexDisplayFormatter {
         UnaryOpDto.PLUS_MINUS -> "\\pm ${node(kind.arg)}"
         UnaryOpDto.FACTORIAL -> "${node(kind.arg)}!"
         UnaryOpDto.OVERLINE -> "\\overline{${node(kind.arg)}}"
+        UnaryOpDto.PERCENT -> "${node(kind.arg)}\\%"
     }
 
     private fun addTerm(index: Int, term: DisplayNodeDto): String {
