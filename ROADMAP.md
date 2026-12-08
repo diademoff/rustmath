@@ -151,7 +151,7 @@ Audit of `v2.0.0` outputs, real-world usage, and editor ergonomics identified fo
   - Step-by-step LU decomposition (with pivoting), Gram-Schmidt orthogonalization & QR decomposition, nullspace (kernel) and column-space bases via RREF, linear independence tests, and change-of-basis / projection steps — all backed by independent matrix verification (`P*A = L*U`, `Q^T*Q = I`, `Q*R = A`, `A*v = 0`).
 - **QA Gate**: add >= 450 clean-room cases, new compositional `verify` obligations, SymPy oracle checks, and RU+EN golden walkthroughs.
 
-### `v2.7.0` — Interactive 2D Graphing & Visual Geometry
+### `v2.7.0` — Interactive 2D Graphing & Visual Geometry (Completed)
 - **Interactive 2D Function Plotter (Compose Canvas)**:
   - Smooth pan & pinch/wheel zoom over verified Rust sampling (`FunctionAnalysis.graph_samples` with adaptive viewport resampling), exact discontinuity gaps at poles/holes, vertical/horizontal/oblique asymptotes, and interactive labeled markers for intercepts, local extrema, and inflection points.
 - **Domain-Specific 2D Visualizations**:

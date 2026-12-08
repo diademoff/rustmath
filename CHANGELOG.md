@@ -5,6 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.0] - 2026-12-08
+
+Interactive 2D Graphing & Visual Geometry: deterministic fixed-point micro-unit
+`PlotDataDto` payloads in `math-ffi` and hand-crafted Compose Multiplatform 2D
+Canvas visualization in `app/shared` across Function Analysis, Conic Sections,
+Definite Integrals / Area, and the Complex Argand Plane.
+
+### Added
+- **Deterministic 2D Plot Layer (`math-ffi`)**:
+  - Added `dto_plot.rs`, `plot_builder.rs`, `plot_conic.rs`, and `plot_argand.rs`
+    generating integer micro-unit (`1e-6`, `NaN`-free, `Eq`-comparable) `PlotDataDto`
+    payloads attached optionally to `SolveResponse::plot` (`skip_serializing_if = "Option::is_none"`
+    and omitted on `preview_only` requests).
+  - Supports pole-split function curves with vertical/horizontal/oblique asymptotes
+    and labeled extrema/intercepts/inflections; equal-aspect conics (circle, ellipse,
+    parabola, hyperbola) with foci/vertices/asymptotes/directrix; signed definite-area
+    shaded polygons with exact zero-crossing splits; and equal-aspect Argand vectors
+    with modulus circles, argument arcs, and complex roots.
+  - Added 6 end-to-end FFI contract tests in `crates/math-ffi/tests/plot_contract.rs`.
+- **Hand-Crafted Interactive 2D Compose Canvas Plotter (`app/shared`)**:
+  - Added `PlotDto.kt`, `PlotViewport.kt` (bounded zoom/pan, `1:1` equal-aspect lock,
+    1-2-5 scientific grid steps), `PlotCanvasPrimitives.kt` (grid, axes + arrowheads,
+    shaded polygons, exact circles, dashed asymptotes/directrices, discontinuity-safe
+    curves, Argand vectors + argument arcs, clamped pill markers), and
+    `InteractivePlotView.kt` (Material 3 card with pinch-zoom, drag-pan, double-tap
+    reset, and `-` / `+` / `Reset` controls), integrated directly into `StepsScreen.kt`.
+  - Added `InteractivePlotGalleryTest.kt` covering viewport geometry invariants,
+    backward-compatible JSON serialization, headless Skia visual gallery renders
+    across all 4 plot types in Light/Dark + EN/RU, and live end-to-end native
+    `librustmath_bridge.so` solve-to-Canvas rendering.
+
 ## [2.6.0] - 2026-12-08
 
 Higher Mathematics Pack: Cauchy-Euler ODEs, 3rd/4th-order constant-coefficient

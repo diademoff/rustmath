@@ -1,8 +1,30 @@
-# RustMath (`rustmath`) — `v2.6.0`
+# RustMath (`rustmath`) — `v2.7.0`
 
 An offline, deterministic symbolic mathematics solver written in Rust, designed
 to produce step-by-step solutions where **every step carries a machine-verified
 obligation**.
+
+## `v2.7.0` Release Highlights
+
+- **Interactive 2D Graphing & Visual Geometry (`math-ffi`, `app/shared`)** —
+  deterministic fixed-point micro-unit `PlotDataDto` (`dto_plot.rs`, `plot_builder.rs`,
+  `plot_conic.rs`, `plot_argand.rs`) seamlessly attached to `SolveResponse` (omitted
+  when `preview_only` or non-visual for 100% backward compatibility) and rendered
+  by a hand-crafted Compose Multiplatform 2D Canvas (`PlotViewport.kt`,
+  `PlotCanvasPrimitives.kt`, `InteractivePlotView.kt`) inside `StepsScreen`:
+  - **Function Analysis**: pole-split continuous branches, dashed vertical/horizontal/oblique
+    asymptotes, and labeled intercept, local extremum, and inflection markers.
+  - **Conic Sections**: equal-aspect (`1:1`) circle, ellipse, parabola, and hyperbola
+    curves with center, vertices, foci, directrix, and asymptotes.
+  - **Definite Integrals & Geometric Area**: signed positive/negative shaded polygons
+    with exact zero-crossing region splits (`AreaSplitZeros`) and split-zero markers.
+  - **Complex Argand Plane**: equal-aspect origin vectors with arrowheads, modulus ring,
+    principal argument arc, and complex-root markers.
+  - **Interactive Gestures & Skia Gallery**: pinch-to-zoom, drag-to-pan, double-tap and
+    button reset, clean 1-2-5 scientific grid ticks, plus deterministic headless Skia
+    gallery and live native-bridge end-to-end tests across all 4 plot types in Light/Dark
+    and EN/RU (`118/118` `math-ffi` tests, `8/8` `rust-bridge` tests, `:shared:desktopTest`
+    passing).
 
 ## `v2.6.0` Release Highlights
 
