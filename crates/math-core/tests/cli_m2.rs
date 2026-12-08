@@ -259,8 +259,8 @@ fn parametric_system_text_lists_branch_conditions() {
         "--vars",
         "x,y",
     ]));
-    assert!(text.contains("-1 + a = 0"), "{text}");
-    assert!(text.contains("1 + a = 0"), "{text}");
+    assert!(text.contains("a - 1 = 0"), "{text}");
+    assert!(text.contains("a + 1 = 0"), "{text}");
     assert!(text.contains("free: y"), "{text}");
 }
 

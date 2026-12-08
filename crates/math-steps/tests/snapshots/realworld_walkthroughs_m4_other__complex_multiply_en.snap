@@ -4,12 +4,12 @@ expression: rendered
 ---
 problem: (1 + 2*i)(3 + 4*i)
 method: Complex arithmetic
-answer: -5 + 10*i
+answer: 10*i - 5
 domain: real
 status: Symbolically proved
-step 0 [Conclusion]: Evaluate the complex expression in rectangular form | (1 + 2*i)(3 + 4*i) -> 3 - 2*4 + (4 + 2*3)*i
+step 0 [Conclusion]: Evaluate the complex expression in rectangular form | (1 + 2*i)(3 + 4*i) -> 3 + (4 + 2*3)*i - 2*4
   text: Evaluate the complex expression in rectangular form
   summary: 3+Neg(2*4)+i*(4+2*3)
-step 1 [Conclusion]: Evaluate the complex expression in rectangular form | 3 - 2*4 + (4 + 2*3)*i -> -5 + 10*i
+step 1 [Conclusion]: Evaluate the complex expression in rectangular form | 3 + (4 + 2*3)*i - 2*4 -> 10*i - 5
   text: Evaluate the complex expression in rectangular form
   summary: Neg(5)+10*i

@@ -7,12 +7,12 @@ method: Evaluate the limit by algebraic simplification
 answer: 4
 domain: real
 status: Symbolically proved
-step 0 [Transform]: Factor the numerator and denominator | lim((x^2 - 4)/(x - 2), x->2) -> lim((-2 + x)(2 + x)/(-2 + x), x->2)
+step 0 [Transform]: Factor the numerator and denominator | lim((x^2 - 4)/(x - 2), x->2) -> lim((x - 2)(x + 2)/(x - 2), x->2)
   text: Factor the numerator and denominator
   calc: lim_{x->2}(x^2+Neg(4)/x+Neg(2))
-step 1 [Transform]: Cancel the common factor | lim((-2 + x)(2 + x)/(-2 + x), x->2) -> lim(2 + x, x->2)
+step 1 [Transform]: Cancel the common factor | lim((x - 2)(x + 2)/(x - 2), x->2) -> lim(x + 2, x->2)
   text: Cancel the common factor
-step 2 [Conclusion]: Simplify the limit expression algebraically | lim(2 + x, x->2) -> 4
+step 2 [Conclusion]: Simplify the limit expression algebraically | lim(x + 2, x->2) -> 4
   text: Simplify the limit expression algebraically
   summary: 4
 

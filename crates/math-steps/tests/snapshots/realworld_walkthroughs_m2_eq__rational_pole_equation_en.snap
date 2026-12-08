@@ -5,15 +5,15 @@ expression: rendered
 problem: (x^2 - 1)/(x - 1) = 0
 method: Solve the rational equation by clearing denominators
 answer: -1
-domain: real; -1 + x != 0
+domain: real; x - 1 != 0
 status: Symbolically proved
 step 0 [Conclusion]: Collect the domain restrictions | (x^2 - 1)/(x - 1) = 0 -> (x^2 - 1)/(x - 1) = 0
   text: Collect the domain restrictions
-  summary: Eq(x^2+Neg(1)/x+Neg(1),0)
+  summary: Neq(x+Neg(1),0)
   guard: Neq(x+Neg(1),0)
-step 1 [Transform]: Write the equation in standard form | (x^2 - 1)/(x - 1) = 0 -> -1/(-1 + x) + x^2/(-1 + x) = 0
+step 1 [Transform]: Write the equation in standard form | (x^2 - 1)/(x - 1) = 0 -> x^2/(x - 1) - 1/(x - 1) = 0
   text: Write the equation in standard form
-step 2 [Conclusion]: Clear the denominators of the rational equation | -1/(-1 + x) + x^2/(-1 + x) = 0 -> -1/(-1 + x) + x^2/(-1 + x) = 0
+step 2 [Conclusion]: Clear the denominators of the rational equation | x^2/(x - 1) - 1/(x - 1) = 0 -> x^2/(x - 1) - 1/(x - 1) = 0
   text: Clear the denominators of the rational equation
   summary: Neg(1)
   check: Neg(1) -> Valid [lhs=0 / rhs=0]

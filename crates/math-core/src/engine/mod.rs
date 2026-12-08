@@ -23,6 +23,7 @@ mod deriv_outer;
 mod deriv_rules;
 mod eq_kernels;
 mod eq_kernels_trans;
+mod eval_chain;
 mod functions;
 mod functions_asym;
 mod functions_domain;

@@ -9,6 +9,8 @@ struct TermKey {
     bucket: u8,
     derivative: u8,
     degree: u32,
+    negative: bool,
+    const_class: u8,
     name: Option<String>,
 }
 
@@ -17,7 +19,13 @@ pub(crate) fn ordered_add_terms(terms: &[Expr]) -> Vec<&Expr> {
     let mut keyed: Vec<(TermKey, &Expr)> =
         terms.iter().map(|term| (term_key(term), term)).collect();
     keyed.sort_by(|(left_key, left), (right_key, right)| {
-        key_cmp(left_key, right_key).then_with(|| left.cmp(right))
+        key_cmp(left_key, right_key).then_with(|| {
+            if left_key.bucket == 1 && right_key.bucket == 1 {
+                Ordering::Equal
+            } else {
+                left.cmp(right)
+            }
+        })
     });
     keyed.into_iter().map(|(_, term)| term).collect()
 }
@@ -32,10 +40,13 @@ pub(crate) fn sort_product_factors(factors: &mut [Expr]) {
 }
 
 fn term_key(term: &Expr) -> TermKey {
+    let b = bucket(term);
     TermKey {
-        bucket: bucket(term),
+        bucket: b,
         derivative: derivative_order(term),
         degree: degree(term),
+        negative: term_is_negative(term),
+        const_class: if b == 1 { const_class(term) } else { 0 },
         name: first_symbol(term),
     }
 }
@@ -45,7 +56,50 @@ fn key_cmp(left: &TermKey, right: &TermKey) -> Ordering {
         .cmp(&right.bucket)
         .then_with(|| right.derivative.cmp(&left.derivative))
         .then_with(|| right.degree.cmp(&left.degree))
+        .then_with(|| left.negative.cmp(&right.negative))
+        .then_with(|| left.const_class.cmp(&right.const_class))
         .then_with(|| left.name.cmp(&right.name))
+}
+
+fn const_class(term: &Expr) -> u8 {
+    match term {
+        Expr::Int(_) | Expr::Rat(_) => 0,
+        Expr::Mul(items)
+            if items
+                .iter()
+                .all(|item| matches!(item, Expr::Int(_) | Expr::Rat(_))) =>
+        {
+            let non_unit = items.iter().filter(|item| !is_signed_unit(item)).count();
+            if non_unit <= 1 { 0 } else { 1 }
+        }
+        _ => 2,
+    }
+}
+
+fn is_signed_unit(expr: &Expr) -> bool {
+    match expr {
+        Expr::Int(value) => value.abs().is_one(),
+        Expr::Rat(value) => value.abs().is_one(),
+        _ => false,
+    }
+}
+
+/// True when a summand carries a leading minus sign.
+fn term_is_negative(term: &Expr) -> bool {
+    match term {
+        Expr::Int(value) => value.is_negative(),
+        Expr::Rat(value) => value.is_negative(),
+        Expr::Mul(items) => items.iter().filter(|item| leading_negative(item)).count() % 2 == 1,
+        _ => false,
+    }
+}
+
+fn leading_negative(expr: &Expr) -> bool {
+    match expr {
+        Expr::Int(value) => value.is_negative(),
+        Expr::Rat(value) => value.is_negative(),
+        _ => false,
+    }
 }
 
 fn bucket(term: &Expr) -> u8 {

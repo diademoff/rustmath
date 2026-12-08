@@ -2,27 +2,27 @@
 source: crates/math-steps/tests/realworld_walkthroughs_m3_int.rs
 expression: rendered
 ---
-problem: integral(2x/(-9 + x^2), x)
+problem: integral(2x/(x^2 - 9), x)
 method: Проинтегрируем подстановкой
-answer: ln(abs(-9 + x^2)) + C
-domain: действительные числа; -9 + x^2 != 0; abs(-9 + x^2) != 0; abs(-9 + x^2) > 0
+answer: ln(abs(x^2 - 9)) + C
+domain: действительные числа; x^2 - 9 != 0; abs(x^2 - 9) != 0; abs(x^2 - 9) > 0
 status: Символически доказано
-step 0 [Transform]: Подставим u = g(x) и du = g'(x) dx | integral(2x/(-9 + x^2), x) -> integral(1/u, u)
+step 0 [Transform]: Подставим u = g(x) и du = g'(x) dx | integral(2x/(x^2 - 9), x) -> integral(1/u, u)
   text: Подставим u = g(x) и du = g'(x) dx
 step 1 [Transform]: Используем табличный интеграл | integral(1/u, u) -> ln(abs(u))
   text: Используем табличный интеграл
-step 2 [Conclusion]: Применим правило подстановки | ln(abs(u)) -> ln(abs(-9 + x^2))
+step 2 [Conclusion]: Применим правило подстановки | ln(abs(u)) -> ln(abs(x^2 - 9))
   text: Применим правило подстановки
   summary: ln(|x^2+Neg(9)|) + C
 
 alternative: Проинтегрируем разложением на простейшие дроби
-answer: ln(abs(-3 + x)) + ln(abs(3 + x)) + C
-step 0 [Transform]: Разложим на простейшие дроби | integral(2x/(-9 + x^2), x) -> integral(1/(-3 + x) + 1/(3 + x), x)
+answer: ln(abs(x - 3)) + ln(abs(x + 3)) + C
+step 0 [Transform]: Разложим на простейшие дроби | integral(2x/(x^2 - 9), x) -> integral(1/(x - 3) + 1/(x + 3), x)
   text: Разложим на простейшие дроби
   subproof: {Eq(3*A+Neg(3*B),0); Eq(A+B,2)} | Проинтегрируем разложением на простейшие дроби | Eq(A,1), Eq(B,1)
     step 0 [Conclusion]: Разложим на простейшие дроби | system(3A - 3B = 0, A + B = 2) -> system(3A - 3B = 0, A + B = 2)
       text: Разложим на простейшие дроби
       summary: Eq(A,1), Eq(B,1)
-step 1 [Conclusion]: Разложим на простейшие дроби | integral(1/(-3 + x) + 1/(3 + x), x) -> ln(abs(-3 + x)) + ln(abs(3 + x))
+step 1 [Conclusion]: Разложим на простейшие дроби | integral(1/(x - 3) + 1/(x + 3), x) -> ln(abs(x - 3)) + ln(abs(x + 3))
   text: Разложим на простейшие дроби
   summary: ln(|x+Neg(3)|)+ln(|x+3|) + C

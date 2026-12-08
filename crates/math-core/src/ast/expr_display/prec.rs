@@ -11,7 +11,7 @@ use super::factors::{
 use crate::num::Int;
 
 pub(super) fn write_add(f: &mut fmt::Formatter<'_>, items: &[Expr]) -> fmt::Result {
-    for (index, item) in items.iter().enumerate() {
+    for (index, item) in super::ordered_terms(items).iter().enumerate() {
         let (negative, magnitude) = resolve_sign(item, false);
         if negative {
             f.write_str(if index == 0 { "-" } else { " - " })?;

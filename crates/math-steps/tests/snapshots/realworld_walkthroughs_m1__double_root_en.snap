@@ -7,14 +7,16 @@ method: Factoring
 answer: 4/3 (multiplicity 2)
 domain: real
 status: Symbolically proved
-step 0 [Transform]: Factor the quadratic into linear factors | 9*x^2 - 24x + 16 = 0 -> 9*(x - 4/3)^2 = 0
+step 0 [Transform]: Factor the quadratic into linear factors | 9*x^2 - 24x + 16 = 0 -> (3x - 4)^2 = 0
   text: Factor the quadratic into linear factors
-step 1 [Conclusion]: Set each factor equal to zero | 9*(x - 4/3)^2 = 0 -> 9*(x - 4/3)^2 = 0
+step 1 [Conclusion]: Set each factor equal to zero | (3x - 4)^2 = 0 -> (3x - 4)^2 = 0
   text: Set each factor equal to zero
   summary: 4/3 (multiplicity 2)
   case split:
-    branch: Eq(x+Neg(4/3),0) | Standard linear method | 4/3
-      step 0 [Conclusion]: Solve the linear factor: root is 4/3 | x - 4/3 = 0 -> x = 4/3
+    branch: Eq(3*x+Neg(4),0) | Standard linear method | 4/3
+      step 0 [Transform]: Move Neg(4) to the right side, changing its sign | 3x - 4 = 0 -> 3x = 4
+        text: Move -4 to the right side, changing its sign
+      step 1 [Conclusion]: Solve the linear factor: root is 4/3 | 3x = 4 -> x = 4/3
         text: Solve the linear factor: root is 4/3
         summary: 4/3
 
@@ -22,26 +24,27 @@ alternative: Quadratic formula
 answer: 4/3 (multiplicity 2)
 step 0 [Conclusion]: Identify the coefficients a, b and c | 9*x^2 - 24x + 16 = 0 -> 9*x^2 - 24x + 16 = 0
   text: Identify the coefficients a, b and c
-  summary: Eq(9*x^2+Neg(24*x)+16,0)
+  summary: a = 9, b = Neg(24), c = 16
   calc: a = 9
   calc: b = Neg(24)
   calc: c = 16
 step 1 [Conclusion]: Compute the discriminant | 9*x^2 - 24x + 16 = 0 -> 9*x^2 - 24x + 16 = 0
   text: Compute the discriminant
-  summary: Eq(9*x^2+Neg(24*x)+16,0)
-  calc: D = Neg(4*a*c)+b^2 = 0
+  summary: D = 0 (1 repeated root)
+  calc: D = b^2+Neg(4*a*c) = (Neg(24))^2+Neg(4*9*16) = 576+Neg(4*9*16) = 576+Neg(576) = 0
 step 2 [Conclusion]: Apply the quadratic formula for the double root | 9*x^2 - 24x + 16 = 0 -> 9*x^2 - 24x + 16 = 0
   text: Apply the quadratic formula for the double root
   summary: 4/3 (multiplicity 2)
-  calc: x_1 = Neg(b)+sqrt(D)/2*a = 4/3
+  calc: D = 0
+  calc: x_1 = Neg(b)/2*a = 24/2*9 = 24/18 = 4/3
 
 alternative: Vieta's formulas
 answer: 4/3 (multiplicity 2)
-step 0 [Transform]: Move all terms to the left side | 9*x^2 - 24x + 16 = 0 -> x^2 - (8/3)*x + 16/9 = 0
-  text: Move all terms to the left side
+step 0 [Transform]: Divide both sides by the leading coefficient 9 | 9*x^2 - 24x + 16 = 0 -> x^2 - (8/3)*x + 16/9 = 0
+  text: Divide both sides by the leading coefficient 9
 step 1 [Conclusion]: Identify the coefficients a, b and c | x^2 - (8/3)*x + 16/9 = 0 -> x^2 - (8/3)*x + 16/9 = 0
   text: Identify the coefficients a, b and c
-  summary: Eq(x^2+Neg(8*x/3)+16/9,0)
+  summary: a = 1, b = Neg(8/3), c = 16/9
   calc: a = 1
   calc: b = Neg(8/3)
   calc: c = 16/9
@@ -53,12 +56,19 @@ step 2 [Conclusion]: Use Vieta's formulas to relate the root sum and product | x
 
 alternative: Completing the square
 answer: 4/3 (multiplicity 2)
-step 0 [Transform]: Move all terms to the left side | 9*x^2 - 24x + 16 = 0 -> x^2 - (8/3)*x + 16/9 = 0
-  text: Move all terms to the left side
+step 0 [Transform]: Divide both sides by the leading coefficient 9 | 9*x^2 - 24x + 16 = 0 -> x^2 - (8/3)*x + 16/9 = 0
+  text: Divide both sides by the leading coefficient 9
 step 1 [Transform]: Complete the square in the monic quadratic | x^2 - (8/3)*x + 16/9 = 0 -> (x - 4/3)^2 = 0
   text: Complete the square in the monic quadratic
   calc: (Neg(4/3))^2 = 16/9
+  step 0 [Transform]: Move 16/9 to the right side, changing its sign | x^2 - (8/3)*x + 16/9 = 0 -> x^2 - (8/3)*x = -16/9
+    text: Move 16/9 to the right side, changing its sign
+  step 1 [Transform]: Complete the square in the monic quadratic | x^2 - (8/3)*x = -16/9 -> x^2 - (8/3)*x + 16/9 = 16/9 - 16/9
+    text: Complete the square in the monic quadratic
+  calc: (Neg(4/3))^2 = 16/9
+  step 2 [Transform]: Complete the square in the monic quadratic | x^2 - (8/3)*x + 16/9 = 16/9 - 16/9 -> (x - 4/3)^2 = 0
+    text: Complete the square in the monic quadratic
 step 2 [Conclusion]: Take the square root of both sides and isolate the roots | (x - 4/3)^2 = 0 -> (x - 4/3)^2 = 0
   text: Take the square root of both sides and isolate the roots
   summary: 4/3 (multiplicity 2)
-  calc: x_1 = 4/3+sqrt(0) = 4/3
+  calc: x_1 = 4/3+sqrt(0) = 4/3+0 = 4/3

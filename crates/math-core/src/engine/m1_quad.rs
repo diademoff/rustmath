@@ -1,7 +1,8 @@
 //! Textbook M1 quadratic phase dispatch, normalization and rational factoring.
 
 use crate::ast::{
-    Answer, Expr, MethodId, Obligation, PhaseId, RelOp, StepKind, SymbolId, Unsupported,
+    Answer, Confidence, Expr, MethodId, Obligation, PhaseId, RelOp, RuleId, Step, StepDetail,
+    StepKind, SymbolId, Unsupported,
 };
 use crate::num::Rat;
 
@@ -193,7 +194,7 @@ fn normalize(
         );
         if display(&after) != display(&standard) {
             steps.push(step(
-                "quad_standard_form",
+                "divide_leading_coeff",
                 after,
                 StepKind::Transform,
                 Obligation::EqScale {
@@ -221,17 +222,177 @@ fn factor(
     if crate::display_ast::expr_to_display(&after) == crate::display_ast::expr_to_display(current) {
         return Ok(None);
     }
-    Ok(Some(one(
-        step(
-            "quad_factor_rational",
-            after,
-            StepKind::Transform,
-            Obligation::EqAddSub,
-            roots.iter().map(|(root, _)| rat_expr(root)).collect(),
-            None,
-        ),
+    let mut kernel = step(
+        "quad_factor_rational",
+        after.clone(),
+        StepKind::Transform,
+        Obligation::EqAddSub,
+        roots.iter().map(|(root, _)| rat_expr(root)).collect(),
         None,
-    )))
+    );
+    kernel.substeps = factor_substeps(current, var, a, b, c, &roots, &after).unwrap_or_default();
+    Ok(Some(one(kernel, None)))
+}
+
+/// Builds split/group/factor substeps for a trinomial with integer factors.
+fn factor_substeps(
+    current: &Expr,
+    var: &SymbolId,
+    a: &Rat,
+    b: &Rat,
+    c: &Rat,
+    roots: &[(Rat, u8)],
+    after: &Expr,
+) -> Option<Vec<Step>> {
+    if b.is_zero() || c.is_zero() || roots.len() != 2 {
+        return None;
+    }
+    if !a.is_integer() || !b.is_integer() || !c.is_integer() {
+        return None;
+    }
+    let (scale, p, q) = factor_split_plan(a, roots)?;
+    let split = Expr::rel(
+        RelOp::Eq,
+        Expr::add(vec![
+            term(var, 2, a),
+            term(var, 1, &p),
+            term(var, 1, &q),
+            rat_expr(c),
+        ]),
+        Expr::int(0),
+    );
+    if same_display(current, &split) {
+        return None;
+    }
+    let ac = a.checked_mul(c).ok()?;
+    let ac_expr = rat_expr(&ac);
+    let pq_expr = Expr::mul(vec![rat_expr(&p), rat_expr(&q)]);
+    let mut split_lines = vec![m1_quad_steps::calc_line(
+        None,
+        vec![Expr::add(vec![rat_expr(&p), rat_expr(&q)]), rat_expr(b)],
+    )];
+    if !same_display(&pq_expr, &ac_expr) {
+        split_lines.push(m1_quad_steps::calc_line(None, vec![pq_expr, ac_expr]));
+    } else {
+        let a_times_c = Expr::mul(vec![rat_expr(a), rat_expr(c)]);
+        if !same_display(&a_times_c, &ac_expr) {
+            split_lines.push(m1_quad_steps::calc_line(None, vec![a_times_c, ac_expr]));
+        }
+    }
+    let split_detail = StepDetail::Calculations(split_lines);
+    let (first, second) = factor_grouping(var, roots, &scale)?;
+    let grouped = Expr::rel(RelOp::Eq, Expr::add(vec![first, second]), Expr::int(0));
+    if same_display(&split, &grouped) || same_display(&grouped, after) {
+        return None;
+    }
+    Some(vec![
+        transform_step(
+            "quad_factor_rational",
+            current.clone(),
+            split.clone(),
+            Some(split_detail),
+        ),
+        transform_step("quad_factor_rational", split, grouped.clone(), None),
+        transform_step("quad_factor_rational", grouped, after.clone(), None),
+    ])
+}
+
+fn factor_split_plan(a: &Rat, roots: &[(Rat, u8)]) -> Option<(Rat, Rat, Rat)> {
+    let (root1, _) = roots.first()?;
+    let (root2, _) = roots.get(1)?;
+    let denominator = Rat::from_int(root1.denom())
+        .checked_mul(&Rat::from_int(root2.denom()))
+        .ok()?;
+    let scale = a.checked_div(&denominator).ok()?;
+    if !scale.is_integer() {
+        return None;
+    }
+    let p = scale
+        .checked_mul(&Rat::from_int(root2.denom()))
+        .ok()?
+        .checked_mul(&Rat::from_int(root1.numer()))
+        .ok()?
+        .neg_val();
+    let q = scale
+        .checked_mul(&Rat::from_int(root2.numer()))
+        .ok()?
+        .checked_mul(&Rat::from_int(root1.denom()))
+        .ok()?
+        .neg_val();
+    Some((scale, p, q))
+}
+
+fn factor_grouping(var: &SymbolId, roots: &[(Rat, u8)], scale: &Rat) -> Option<(Expr, Expr)> {
+    let (root1, _) = roots.first()?;
+    let (root2, _) = roots.get(1)?;
+    let factor = integer_linear(var, root1);
+    let first_coefficient = scale.checked_mul(&Rat::from_int(root2.denom())).ok()?;
+    let first = Expr::mul(vec![
+        rat_expr(&first_coefficient),
+        Expr::Symbol(var.clone()),
+        factor.clone(),
+    ]);
+    let second_coefficient = scale
+        .checked_mul(&Rat::from_int(root2.numer()))
+        .ok()?
+        .neg_val();
+    let second = Expr::mul(vec![rat_expr(&second_coefficient), factor]);
+    Some((first, second))
+}
+
+fn product_expr(mut factors: Vec<Expr>) -> Expr {
+    factors.retain(|factor| !is_one_factor(factor));
+    match factors.len() {
+        0 => Expr::int(1),
+        1 => factors.remove(0),
+        _ => Expr::mul(factors),
+    }
+}
+
+fn is_one_factor(expr: &Expr) -> bool {
+    match expr {
+        Expr::Int(value) => value.is_one(),
+        Expr::Rat(value) => value.is_one(),
+        _ => false,
+    }
+}
+
+fn transform_step(
+    rule: &'static str,
+    before: Expr,
+    after: Expr,
+    detail: Option<StepDetail>,
+) -> Step {
+    let step = Step::transform(
+        RuleId::new(rule),
+        before,
+        after,
+        Obligation::EqAddSub,
+        Confidence::Proved,
+        Vec::new(),
+    );
+    match detail {
+        Some(detail) => step.with_detail(detail),
+        None => step,
+    }
+}
+
+fn same_display(left: &Expr, right: &Expr) -> bool {
+    crate::display_ast::expr_to_display(left) == crate::display_ast::expr_to_display(right)
+}
+
+pub(super) fn integer_linear(var: &SymbolId, root: &Rat) -> Expr {
+    let lead = if root.denom().is_one() {
+        Expr::Symbol(var.clone())
+    } else {
+        Expr::mul(vec![Expr::Int(root.denom()), Expr::Symbol(var.clone())])
+    };
+    let constant = root.numer().neg_val();
+    if constant.is_zero() {
+        lead
+    } else {
+        Expr::add(vec![lead, Expr::Int(constant)])
+    }
 }
 
 pub(super) fn rational_roots(
@@ -253,27 +414,52 @@ pub(super) fn rational_roots(
 }
 
 fn factored(var: &SymbolId, a: &Rat, roots: &[(Rat, u8)]) -> Expr {
-    if roots.len() != 1 {
+    let Some((scalar, factors)) = integer_factors(var, a, roots) else {
         return plan::factored_product(var, a, roots);
-    }
-    let (root, multiplicity) = &roots[0];
-    let linear = linear_factor(var, root);
-    let factor = if *multiplicity == 2 {
-        Expr::pow(linear, Expr::int(2))
-    } else {
-        linear
     };
-    if a.is_one() {
-        factor
-    } else {
-        Expr::mul(vec![rat_expr(a), factor])
-    }
+    product_with_scalar(scalar, factors)
 }
 
-pub(super) fn linear_factor(var: &SymbolId, root: &Rat) -> Expr {
-    if root.is_zero() {
-        Expr::Symbol(var.clone())
-    } else {
-        Expr::add(vec![Expr::Symbol(var.clone()), rat_expr(&root.neg_val())])
+/// Absorbs each rational root denominator into an integer linear factor.
+fn integer_factors(
+    var: &SymbolId,
+    a: &Rat,
+    roots: &[(Rat, u8)],
+) -> Option<(Option<Rat>, Vec<Expr>)> {
+    let mut denominator = Rat::one();
+    let mut factors = Vec::new();
+    for (root, multiplicity) in roots {
+        let root_denom = root.denom();
+        let denom = Rat::from_int(root_denom.clone());
+        for _ in 0..*multiplicity {
+            denominator = denominator.checked_mul(&denom).ok()?;
+        }
+        let factor = integer_linear(var, root);
+        match *multiplicity {
+            1 => factors.push((root_denom, factor)),
+            2 => factors.push((root_denom, Expr::pow(factor, Expr::int(2)))),
+            _ => {
+                for _ in 0..*multiplicity {
+                    factors.push((root_denom.clone(), factor.clone()));
+                }
+            }
+        }
     }
+    // Higher-denominator factors lead, so integer coefficients read first.
+    factors.sort_by(|(left, _), (right, _)| right.cmp(left));
+    let factors = factors.into_iter().map(|(_, factor)| factor).collect();
+    let scale = a.checked_div(&denominator).ok()?;
+    if !scale.is_integer() {
+        return None;
+    }
+    let scalar = (!scale.is_one()).then_some(scale);
+    Some((scalar, factors))
+}
+
+fn product_with_scalar(scalar: Option<Rat>, factors: Vec<Expr>) -> Expr {
+    let mut items = factors;
+    if let Some(scalar) = scalar {
+        items.insert(0, rat_expr(&scalar));
+    }
+    product_expr(items)
 }

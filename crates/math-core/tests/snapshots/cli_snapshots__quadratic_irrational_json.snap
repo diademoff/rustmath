@@ -107,6 +107,76 @@ expression: stdout(&output)
             "kind": "eq_add_sub"
           },
           "rule": "quad_complete_square_step",
+          "substeps": [
+            {
+              "after": "x^2 - 2x = 1",
+              "args": [
+                {
+                  "int": "-1"
+                }
+              ],
+              "before": "x^2 - 2x - 1 = 0",
+              "confidence": "proved",
+              "index": 0,
+              "obligation": {
+                "kind": "eq_add_sub"
+              },
+              "rule": "move_const_right",
+              "verify_ok": true
+            },
+            {
+              "after": "x^2 - 2x + 1 = 1 + 1",
+              "args": [],
+              "before": "x^2 - 2x = 1",
+              "confidence": "proved",
+              "detail": {
+                "kind": "calculations",
+                "lines": [
+                  {
+                    "chain": [
+                      {
+                        "pow": {
+                          "base": {
+                            "int": "-1"
+                          },
+                          "exp": {
+                            "int": "2"
+                          }
+                        }
+                      },
+                      {
+                        "int": "1"
+                      }
+                    ],
+                    "confidence": "proved",
+                    "formula": null,
+                    "kind": "ExprChain",
+                    "lhs": null,
+                    "var": null
+                  }
+                ]
+              },
+              "index": 1,
+              "kind": "transform",
+              "obligation": {
+                "kind": "eq_add_sub"
+              },
+              "rule": "quad_complete_square_step",
+              "verify_ok": true
+            },
+            {
+              "after": "(x - 1)^2 = 2",
+              "args": [],
+              "before": "x^2 - 2x + 1 = 1 + 1",
+              "confidence": "proved",
+              "index": 2,
+              "obligation": {
+                "kind": "eq_add_sub"
+              },
+              "rule": "quad_complete_square_step",
+              "verify_ok": true
+            }
+          ],
           "verify_ok": true
         },
         {
@@ -167,30 +237,6 @@ expression: stdout(&output)
                         "int": "1"
                       },
                       {
-                        "mul": [
-                          {
-                            "int": "1"
-                          },
-                          {
-                            "func": {
-                              "args": [
-                                {
-                                  "int": "2"
-                                }
-                              ],
-                              "kind": "sqrt"
-                            }
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  {
-                    "add": [
-                      {
-                        "int": "1"
-                      },
-                      {
                         "func": {
                           "args": [
                             {
@@ -213,30 +259,6 @@ expression: stdout(&output)
               },
               {
                 "chain": [
-                  {
-                    "add": [
-                      {
-                        "int": "1"
-                      },
-                      {
-                        "mul": [
-                          {
-                            "int": "-1"
-                          },
-                          {
-                            "func": {
-                              "args": [
-                                {
-                                  "int": "2"
-                                }
-                              ],
-                              "kind": "sqrt"
-                            }
-                          }
-                        ]
-                      }
-                    ]
-                  },
                   {
                     "add": [
                       {
@@ -463,6 +485,43 @@ expression: stdout(&output)
                 ]
               },
               {
+                "add": [
+                  {
+                    "pow": {
+                      "base": {
+                        "int": "-2"
+                      },
+                      "exp": {
+                        "int": "2"
+                      }
+                    }
+                  },
+                  {
+                    "mul": [
+                      {
+                        "int": "-4"
+                      },
+                      {
+                        "int": "1"
+                      },
+                      {
+                        "int": "-1"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "add": [
+                  {
+                    "int": "4"
+                  },
+                  {
+                    "int": "4"
+                  }
+                ]
+              },
+              {
                 "int": "8"
               }
             ],
@@ -537,6 +596,20 @@ expression: stdout(&output)
           {
             "chain": [
               {
+                "int": "8"
+              }
+            ],
+            "confidence": "proved",
+            "formula": null,
+            "kind": "ExprChain",
+            "lhs": {
+              "symbol": "D"
+            },
+            "var": null
+          },
+          {
+            "chain": [
+              {
                 "mul": [
                   {
                     "add": [
@@ -551,21 +624,14 @@ expression: stdout(&output)
                         ]
                       },
                       {
-                        "mul": [
-                          {
-                            "int": "1"
-                          },
-                          {
-                            "func": {
-                              "args": [
-                                {
-                                  "symbol": "D"
-                                }
-                              ],
-                              "kind": "sqrt"
+                        "func": {
+                          "args": [
+                            {
+                              "symbol": "D"
                             }
-                          }
-                        ]
+                          ],
+                          "kind": "sqrt"
+                        }
                       }
                     ]
                   },
@@ -580,6 +646,37 @@ expression: stdout(&output)
                             "symbol": "a"
                           }
                         ]
+                      },
+                      "exp": {
+                        "int": "-1"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "mul": [
+                  {
+                    "add": [
+                      {
+                        "int": "2"
+                      },
+                      {
+                        "func": {
+                          "args": [
+                            {
+                              "int": "8"
+                            }
+                          ],
+                          "kind": "sqrt"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "pow": {
+                      "base": {
+                        "int": "2"
                       },
                       "exp": {
                         "int": "-1"
@@ -660,6 +757,44 @@ expression: stdout(&output)
                             "symbol": "a"
                           }
                         ]
+                      },
+                      "exp": {
+                        "int": "-1"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "mul": [
+                  {
+                    "add": [
+                      {
+                        "int": "2"
+                      },
+                      {
+                        "mul": [
+                          {
+                            "int": "-1"
+                          },
+                          {
+                            "func": {
+                              "args": [
+                                {
+                                  "int": "8"
+                                }
+                              ],
+                              "kind": "sqrt"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "pow": {
+                      "base": {
+                        "int": "2"
                       },
                       "exp": {
                         "int": "-1"

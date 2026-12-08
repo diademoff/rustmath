@@ -4,13 +4,13 @@ expression: rendered
 ---
 problem: d/dx(y) + y = x*y^2
 method: Solve the first-order ODE
-answer: Differential equation solution: explicit solution; y = 1/(1 + x + C1*e^x); sound only; constants C1; singular solutions 0
+answer: Differential equation solution: explicit solution; y = 1/(C1*e^x + x + 1); sound only; constants C1; singular solutions 0
 domain: real
 status: Symbolically proved
-step 0 [Transform]: Linearize the Bernoulli equation | d/dx(y) + y = x*y^2 -> e^(-x)*(-1)*(d/dx(y) + y - x*y^2)/y^2 = 0
+step 0 [Transform]: Linearize the Bernoulli equation | d/dx(y) + y = x*y^2 -> e^(-x)*(-1)*(d/dx(y) - x*y^2 + y)/y^2 = 0
   text: Linearize the Bernoulli equation
-step 1 [Transform]: Linearize the Bernoulli equation | e^(-x)*(-1)*(d/dx(y) + y - x*y^2)/y^2 = 0 -> e^(-x)/y - (integral(-e^(-x)*(-1)*(-1)*x, x) + C1) = 0
+step 1 [Transform]: Linearize the Bernoulli equation | e^(-x)*(-1)*(d/dx(y) - x*y^2 + y)/y^2 = 0 -> e^(-x)/y - (C1 + integral(-e^(-x)*(-1)*(-1)*x, x)) = 0
   text: Linearize the Bernoulli equation
-step 2 [Conclusion]: Linearize the Bernoulli equation | e^(-x)/y - (integral(-e^(-x)*(-1)*(-1)*x, x) + C1) = 0 -> y = 1/(1 + x + C1*e^x)
+step 2 [Conclusion]: Linearize the Bernoulli equation | e^(-x)/y - (C1 + integral(-e^(-x)*(-1)*(-1)*x, x)) = 0 -> y = 1/(C1*e^x + x + 1)
   text: Linearize the Bernoulli equation
-  summary: Differential equation solution: explicit solution; y = 1/(1 + x + C1*e^x); sound only; constants C1; singular solutions 0
+  summary: Differential equation solution: explicit solution; y = 1/(C1*e^x + x + 1); sound only; constants C1; singular solutions 0

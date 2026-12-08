@@ -138,8 +138,8 @@ fn negative_terms_render_as_subtraction() {
 #[test]
 fn leading_negative_terms_keep_one_minus() {
     pin!("negative_03", "-x + 3");
-    pin!("negative_27", "-1 - x");
-    pin!("arithmetic_23", "-3/4 + 1/2");
+    pin!("negative_27", "-x - 1");
+    pin!("arithmetic_23", "1/2 - 3/4");
 }
 #[test]
 fn double_negatives_collapse_to_addition() {
@@ -213,7 +213,7 @@ fn powers_parenthesize_compound_exponents() {
 fn negative_exponents_render_as_fractions() {
     pin!("powers_03", "1/x");
     pin!("powers_19", "1/x^2");
-    pin!("powers_18", "1/(1 + x)^2");
+    pin!("powers_18", "1/(x + 1)^2");
 }
 #[test]
 fn radicals_wrap_sum_radicands() {

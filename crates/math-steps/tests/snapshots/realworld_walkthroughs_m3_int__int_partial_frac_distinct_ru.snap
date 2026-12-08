@@ -2,17 +2,17 @@
 source: crates/math-steps/tests/realworld_walkthroughs_m3_int.rs
 expression: rendered
 ---
-problem: integral(1/(-1 + x^2), x)
+problem: integral(1/(x^2 - 1), x)
 method: Проинтегрируем разложением на простейшие дроби
-answer: -(1/2)*ln(abs(1 + x)) + (1/2)*ln(abs(-1 + x)) + C
-domain: действительные числа; -1 + x != 0; 1 + x != 0; abs(-1 + x) != 0; abs(1 + x) != 0; abs(-1 + x) > 0; abs(1 + x) > 0
+answer: (1/2)*ln(abs(x - 1)) - (1/2)*ln(abs(x + 1)) + C
+domain: действительные числа; x - 1 != 0; x + 1 != 0; abs(x - 1) != 0; abs(x + 1) != 0; abs(x - 1) > 0; abs(x + 1) > 0
 status: Символически доказано
-step 0 [Transform]: Разложим на простейшие дроби | integral(1/(-1 + x^2), x) -> integral(-(1/2)/(1 + x) + (1/2)/(-1 + x), x)
+step 0 [Transform]: Разложим на простейшие дроби | integral(1/(x^2 - 1), x) -> integral((1/2)/(x - 1) - (1/2)/(x + 1), x)
   text: Разложим на простейшие дроби
   subproof: {Eq(A+Neg(B),1); Eq(A+B,0)} | Проинтегрируем разложением на простейшие дроби | Eq(A,1/2), Eq(B,Neg(1/2))
     step 0 [Conclusion]: Разложим на простейшие дроби | system(A - B = 1, A + B = 0) -> system(A - B = 1, A + B = 0)
       text: Разложим на простейшие дроби
       summary: Eq(A,1/2), Eq(B,Neg(1/2))
-step 1 [Conclusion]: Разложим на простейшие дроби | integral(-(1/2)/(1 + x) + (1/2)/(-1 + x), x) -> -(1/2)*ln(abs(1 + x)) + (1/2)*ln(abs(-1 + x))
+step 1 [Conclusion]: Разложим на простейшие дроби | integral((1/2)/(x - 1) - (1/2)/(x + 1), x) -> (1/2)*ln(abs(x - 1)) - (1/2)*ln(abs(x + 1))
   text: Разложим на простейшие дроби
-  summary: Neg(ln(|x+1|)/2)+ln(|x+Neg(1)|)/2 + C
+  summary: ln(|x+Neg(1)|)/2+Neg(ln(|x+1|)/2) + C

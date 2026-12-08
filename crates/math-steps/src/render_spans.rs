@@ -1,5 +1,6 @@
 //! Span-level didactic rendering shared by cards and detail sections.
 
+use std::cmp::Ordering;
 use std::collections::BTreeMap;
 
 use math_core::display_ast::{
@@ -7,7 +8,8 @@ use math_core::display_ast::{
     sort_roots_for_display,
 };
 use math_core::{
-    Answer, Condition, Confidence, DivergenceKind, Expr, RelOp, Root, Step, StepKind, SymbolId,
+    Answer, Condition, Confidence, Constraint, DivergenceKind, Expr, RelOp, Root, RootCheckItem,
+    RootVerdict, Step, StepDetail, StepKind, SymbolId,
 };
 
 use crate::StepsError;
@@ -191,20 +193,150 @@ pub(crate) fn render_step_summary_spans(
     locale: Locale,
     confidence: Confidence,
 ) -> Vec<TextSpan> {
-    match step.kind {
-        StepKind::Conclusion => {
-            let spans = final_answer.map_or_else(
-                || vec![TextSpan::math(expr_to_display(&step.after))],
-                |answer| render_answer_spans(answer, catalog, locale, confidence, false),
-            );
-            if spans.is_empty() {
-                vec![TextSpan::math(expr_to_display(&step.after))]
-            } else {
-                spans
-            }
-        }
-        _ => Vec::new(),
+    if step.kind != StepKind::Conclusion {
+        return Vec::new();
     }
+    if let Some(answer) = final_answer {
+        let spans = render_answer_spans(answer, catalog, locale, confidence, false);
+        if !spans.is_empty() {
+            return spans;
+        }
+    } else if let Some(spans) = derived_summary(step, locale)
+        && !spans.is_empty()
+    {
+        return spans;
+    }
+    vec![TextSpan::math(expr_to_display(&step.after))]
+}
+
+fn derived_summary(step: &Step, locale: Locale) -> Option<Vec<TextSpan>> {
+    match step.detail.as_ref()? {
+        StepDetail::Calculations(lines) => Some(calculation_summary(step, lines, locale)),
+        StepDetail::DomainGuards(items) => Some(domain_guard_summary(items)),
+        StepDetail::RootChecks(checks) => Some(root_check_summary(checks, locale)),
+        _ => None,
+    }
+}
+
+fn calculation_summary(
+    step: &Step,
+    lines: &[math_core::CalcLine],
+    locale: Locale,
+) -> Vec<TextSpan> {
+    if step.rule.as_str() == "quad_discriminant"
+        && let Some(line) = lines.first()
+        && line.lhs.is_some()
+        && let Some(value) = line.chain.last()
+        && let Some(spans) = discriminant_summary(value, locale)
+    {
+        return spans;
+    }
+    let mut spans = Vec::new();
+    for line in lines {
+        let (Some(lhs), Some(last)) = (line.lhs.as_ref(), line.chain.last()) else {
+            continue;
+        };
+        if !spans.is_empty() {
+            spans.push(TextSpan::text(", "));
+        }
+        spans.push(TextSpan::math(expr_to_display(lhs)));
+        spans.push(TextSpan::text(" = "));
+        spans.push(TextSpan::math(expr_to_display(last)));
+    }
+    spans
+}
+
+fn discriminant_summary(value: &Expr, locale: Locale) -> Option<Vec<TextSpan>> {
+    let sign = constant_sign(value)?;
+    let suffix = match sign {
+        Ordering::Greater => localized(
+            locale,
+            " > 0 (2 real roots)",
+            " > 0 (2 действительных корня)",
+        ),
+        Ordering::Equal => localized(locale, " (1 repeated root)", " (1 кратный корень)"),
+        Ordering::Less => localized(
+            locale,
+            " < 0 (no real roots)",
+            " < 0 (нет действительных корней)",
+        ),
+    };
+    Some(vec![
+        TextSpan::text("D = "),
+        TextSpan::math(expr_to_display(value)),
+        TextSpan::text(suffix),
+    ])
+}
+
+fn constant_sign(expr: &Expr) -> Option<Ordering> {
+    match expr {
+        Expr::Int(value) => Some(sign(value.is_negative(), value.is_positive())),
+        Expr::Rat(value) => Some(sign(value.is_negative(), value.is_positive())),
+        _ => None,
+    }
+}
+
+fn sign(negative: bool, positive: bool) -> Ordering {
+    match (negative, positive) {
+        (true, _) => Ordering::Less,
+        (_, true) => Ordering::Greater,
+        _ => Ordering::Equal,
+    }
+}
+
+fn domain_guard_summary(items: &[math_core::DomainGuardItem]) -> Vec<TextSpan> {
+    let mut spans = Vec::new();
+    for item in items {
+        let conditions: Vec<Expr> = if item.simplified.is_empty() {
+            constraint_rel(&item.constraint).into_iter().collect()
+        } else {
+            item.simplified.clone()
+        };
+        for condition in conditions {
+            append_condition(&mut spans, &condition);
+        }
+    }
+    spans
+}
+
+fn constraint_rel(constraint: &Constraint) -> Option<Expr> {
+    let (op, expr) = match constraint {
+        Constraint::NonZero(expr) => (RelOp::Neq, expr),
+        Constraint::NonNegative(expr) => (RelOp::Ge, expr),
+        Constraint::Positive(expr) => (RelOp::Gt, expr),
+        Constraint::Negative(expr) => (RelOp::Lt, expr),
+        Constraint::Zero(expr) => (RelOp::Eq, expr),
+        _ => return None,
+    };
+    Some(Expr::rel(op, expr.clone(), Expr::int(0)))
+}
+
+fn append_condition(spans: &mut Vec<TextSpan>, condition: &Expr) {
+    if !spans.is_empty() {
+        spans.push(TextSpan::text(", "));
+    }
+    spans.push(TextSpan::math(expr_to_display(condition)));
+}
+
+fn root_check_summary(checks: &[RootCheckItem], locale: Locale) -> Vec<TextSpan> {
+    let mut spans = Vec::new();
+    for check in checks {
+        if check.verdict != RootVerdict::Valid {
+            continue;
+        }
+        if !spans.is_empty() {
+            spans.push(TextSpan::text(", "));
+        }
+        spans.push(TextSpan::math(expr_to_display(&check.candidate)));
+    }
+    if spans.is_empty() {
+        spans.push(TextSpan::text(localized(
+            locale,
+            "no valid roots",
+            "подходящих корней нет",
+        )));
+    }
+    spans
 }
 
 /// Renders the plain-text final answer.

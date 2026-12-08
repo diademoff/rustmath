@@ -7,8 +7,8 @@ method: Vector operations
 answer: [[-3], [6], [-3]]
 domain: real
 status: Symbolically proved
-step 0 [Transform]: Expand the cross product componentwise | [1 2 3]*[4 5 6] -> [Neg(3*5)+2*6; Neg(6)+3*4; Neg(2*4)+5]
+step 0 [Transform]: Expand the cross product componentwise | [1 2 3]*[4 5 6] -> [2*6+Neg(3*5); 3*4+Neg(6); 5+Neg(2*4)]
   text: Expand the cross product componentwise
-step 1 [Conclusion]: Evaluate the vector operation | [Neg(3*5)+2*6; Neg(6)+3*4; Neg(2*4)+5] -> [Neg(3); 6; Neg(3)]
+step 1 [Conclusion]: Evaluate the vector operation | [2*6+Neg(3*5); 3*4+Neg(6); 5+Neg(2*4)] -> [Neg(3); 6; Neg(3)]
   text: Evaluate the vector operation
   summary: [Neg(3); 6; Neg(3)]

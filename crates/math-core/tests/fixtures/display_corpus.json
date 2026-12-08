@@ -18,7 +18,7 @@
       "id": "arithmetic_03",
       "category": "arithmetic",
       "input": "{-2+3}",
-      "display": "-2 + 3",
+      "display": "3 - 2",
       "roundtrip": true
     },
     {
@@ -46,7 +46,7 @@
       "id": "arithmetic_07",
       "category": "arithmetic",
       "input": "{-100+200}",
-      "display": "-100 + 200",
+      "display": "200 - 100",
       "roundtrip": true
     },
     {
@@ -60,7 +60,7 @@
       "id": "arithmetic_09",
       "category": "arithmetic",
       "input": "{2-3+4}",
-      "display": "2 - 3 + 4",
+      "display": "2 + 4 - 3",
       "roundtrip": true
     },
     {
@@ -74,7 +74,7 @@
       "id": "arithmetic_11",
       "category": "arithmetic",
       "input": "{-2+3+4}",
-      "display": "-2 + 3 + 4",
+      "display": "3 + 4 - 2",
       "roundtrip": true
     },
     {
@@ -95,7 +95,7 @@
       "id": "arithmetic_14",
       "category": "arithmetic",
       "input": "{2*3+4}",
-      "display": "2*3 + 4",
+      "display": "4 + 2*3",
       "roundtrip": true
     },
     {
@@ -158,7 +158,7 @@
       "id": "arithmetic_23",
       "category": "arithmetic",
       "input": "{frac({-3},{4})+frac({1},{2})}",
-      "display": "-3/4 + 1/2",
+      "display": "1/2 - 3/4",
       "roundtrip": true
     },
     {
@@ -256,7 +256,7 @@
       "id": "arithmetic_37",
       "category": "arithmetic",
       "input": "{-0+5}",
-      "display": "-0 + 5",
+      "display": "5 - 0",
       "roundtrip": true
     },
     {
@@ -291,7 +291,7 @@
       "id": "negative_02",
       "category": "negative",
       "input": "{3-x}",
-      "display": "3 - x",
+      "display": "-x + 3",
       "roundtrip": true
     },
     {
@@ -368,7 +368,7 @@
       "id": "negative_13",
       "category": "negative",
       "input": "{1-x^2}",
-      "display": "1 - x^2",
+      "display": "-x^2 + 1",
       "roundtrip": true
     },
     {
@@ -410,14 +410,14 @@
       "id": "negative_19",
       "category": "negative",
       "input": "{frac({1},{2})-x}",
-      "display": "1/2 - x",
+      "display": "-x + 1/2",
       "roundtrip": true
     },
     {
       "id": "negative_20",
       "category": "negative",
       "input": "{-frac({1},{2})+x}",
-      "display": "-1/2 + x",
+      "display": "x - 1/2",
       "roundtrip": true
     },
     {
@@ -431,7 +431,7 @@
       "id": "negative_22",
       "category": "negative",
       "input": "{1-y}",
-      "display": "1 - y",
+      "display": "-y + 1",
       "roundtrip": true
     },
     {
@@ -452,7 +452,7 @@
       "id": "negative_25",
       "category": "negative",
       "input": "{-1+x}",
-      "display": "-1 + x",
+      "display": "x - 1",
       "roundtrip": true
     },
     {
@@ -466,7 +466,7 @@
       "id": "negative_27",
       "category": "negative",
       "input": "{-1-x}",
-      "display": "-1 - x",
+      "display": "-x - 1",
       "roundtrip": true
     },
     {
@@ -480,7 +480,7 @@
       "id": "negative_29",
       "category": "negative",
       "input": "{0-x}",
-      "display": "0 - x",
+      "display": "-x + 0",
       "roundtrip": true
     },
     {
@@ -879,7 +879,7 @@
       "id": "fractions_21",
       "category": "fractions",
       "input": "{frac({1},{2})+x}",
-      "display": "1/2 + x",
+      "display": "x + 1/2",
       "roundtrip": true
     },
     {
@@ -893,7 +893,7 @@
       "id": "fractions_23",
       "category": "fractions",
       "input": "{frac({1},{x})+frac({1},{x^2})}",
-      "display": "1/x + 1/x^2",
+      "display": "1/x^2 + 1/x",
       "roundtrip": true
     },
     {
@@ -1096,7 +1096,7 @@
       "id": "powers_18",
       "category": "powers",
       "input": "{(1+x)^-2}",
-      "display": "1/(1 + x)^2",
+      "display": "1/(x + 1)^2",
       "roundtrip": false
     },
     {
@@ -1201,7 +1201,7 @@
       "id": "powers_33",
       "category": "powers",
       "input": "{(1+i)^2}",
-      "display": "(1 + i)^2",
+      "display": "(i + 1)^2",
       "roundtrip": true
     },
     {
@@ -1474,7 +1474,7 @@
       "id": "complex_03",
       "category": "complex",
       "input": "{-2+3*imag({})}",
-      "display": "-2 + 3*i",
+      "display": "3*i - 2",
       "roundtrip": false
     },
     {
@@ -1516,7 +1516,7 @@
       "id": "complex_09",
       "category": "complex",
       "input": "{(1+imag({}))+(2+3*imag({}))}",
-      "display": "1 + i + 2 + 3*i",
+      "display": "1 + 2 + i + 3*i",
       "roundtrip": false
     },
     {
@@ -1621,7 +1621,7 @@
       "id": "systems_04",
       "category": "systems",
       "input": "{system({=({a*x+y},{1})},{=({x+a*y},{1})})}",
-      "display": "system(a*x + y = 1, x + a*y = 1)",
+      "display": "system(a*x + y = 1, a*y + x = 1)",
       "roundtrip": false
     },
     {
@@ -2055,7 +2055,7 @@
       "id": "ode_11",
       "category": "ode",
       "input": "{evaluate_expr({y},{1},{0})+evaluate_expr({y},{2},{0})}",
-      "display": "y'(0) + y''(0)",
+      "display": "y''(0) + y'(0)",
       "roundtrip": false
     },
     {

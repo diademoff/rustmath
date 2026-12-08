@@ -10,9 +10,9 @@ status: Symbolically proved
 step 0 [Transform]: Differentiate to the requested order | d^3/dx^3(sin(2x) + 3) -> d^2/dx^2(cos(2x)*2)
   text: Differentiate to the requested order
   subproof: d/dx(sin(2*x)+3) | Differentiate the expression | 2*cos(2*x)
-    step 0 [Transform]: Apply the chain rule | d/dx(sin(2x) + 3) -> d/dx(sin(2x)) + d/dx(3)
+    step 0 [Transform]: Apply the chain rule | d/dx(sin(2x) + 3) -> d/dx(3) + d/dx(sin(2x))
       text: Apply the chain rule
-    step 1 [Conclusion]: Apply the chain rule | d/dx(sin(2x)) + d/dx(3) -> cos(2x)*2
+    step 1 [Conclusion]: Apply the chain rule | d/dx(3) + d/dx(sin(2x)) -> cos(2x)*2
       text: Apply the chain rule
       summary: 2*cos(2*x)
 step 1 [Transform]: Differentiate to the requested order | d^2/dx^2(cos(2x)*2) -> d/dx(-sin(2x)*2*2)

@@ -7,7 +7,7 @@ method: Решим трансцендентное неравенство
 answer: x ∈ [-3, 1)
 domain: действительные числа; x + 3 >= 0
 status: Символически доказано
-step 0 [Conclusion]: Построим знаковую диаграмму | sqrt(3 + x) < 2 -> sqrt(3 + x) < 2
+step 0 [Conclusion]: Построим знаковую диаграмму | sqrt(x + 3) < 2 -> sqrt(x + 3) < 2
   text: Построим знаковую диаграмму
   summary: x ∈ (Neg(3) (in), 1 (out))
   sign_chart(x): points=[Neg(3) (root, mult 1, included), 1 (root, mult 1, excluded)], intervals=[(-inf, Neg(3) (out)) undefined test=Neg(4), (Neg(3) (out), 1 (out)) - selected test=Neg(1), (1 (out), +inf) + test=2]

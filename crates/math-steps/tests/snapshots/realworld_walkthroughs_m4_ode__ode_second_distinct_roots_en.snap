@@ -10,21 +10,22 @@ status: Symbolically proved
 step 0 [Transform]: Solve the constant-coefficient equation | d^2/dx^2(y) - y = 0 -> y = C1*e^x + C2*e^(-x)
   text: Solve the constant-coefficient equation
   subproof: Eq(r^2+Neg(1),0) | Quadratic formula | Neg(1), 1
-    step 0 [Conclusion]: Identify the coefficients a, b and c | -1 + r^2 = 0 -> -1 + r^2 = 0
+    step 0 [Conclusion]: Identify the coefficients a, b and c | r^2 - 1 = 0 -> r^2 - 1 = 0
       text: Identify the coefficients a, b and c
-      summary: Eq(r^2+Neg(1),0)
+      summary: a = 1, b = 0, c = Neg(1)
   calc: a = 1
   calc: b = 0
   calc: c = Neg(1)
-    step 1 [Conclusion]: Compute the discriminant | -1 + r^2 = 0 -> -1 + r^2 = 0
+    step 1 [Conclusion]: Compute the discriminant | r^2 - 1 = 0 -> r^2 - 1 = 0
       text: Compute the discriminant
-      summary: Eq(r^2+Neg(1),0)
-  calc: D = Neg(4*a*c)+b^2 = 4
-    step 2 [Conclusion]: Apply the quadratic formula for two real roots | -1 + r^2 = 0 -> -1 + r^2 = 0
+      summary: D = 4 > 0 (2 real roots)
+  calc: D = b^2+Neg(4*a*c) = 4+0^2 = 0+4 = 4
+    step 2 [Conclusion]: Apply the quadratic formula for two real roots | r^2 - 1 = 0 -> r^2 - 1 = 0
       text: Apply the quadratic formula for two real roots
       summary: Neg(1), 1
-  calc: r_1 = Neg(b)+sqrt(D)/2*a = 1
-  calc: r_2 = Neg(b)+Neg(sqrt(D))/2*a = Neg(1)
+  calc: D = 4
+  calc: r_1 = Neg(b)+sqrt(D)/2*a = sqrt(4)+Neg(0)/2 = 2+Neg(0)/2 = 0+2/2 = 2/2 = 1
+  calc: r_2 = Neg(b)+Neg(sqrt(D))/2*a = Neg(0)+Neg(sqrt(4))/2 = Neg(0)+Neg(2)/2 = 0+Neg(2)/2 = Neg(2/2) = Neg(1)
 step 1 [Conclusion]: Solve the constant-coefficient equation | y = C1*e^x + C2*e^(-x) -> y = C1*e^x + C2*e^(-x)
   text: Solve the constant-coefficient equation
   summary: Differential equation solution: explicit solution; y = C1*e^x + C2*e^(-x); complete; constants C1, C2

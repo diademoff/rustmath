@@ -4,26 +4,27 @@ expression: rendered
 ---
 problem: d^2/dx^2(y) + 2*d/dx(y) + y = 0
 method: Solve the second-order ODE
-answer: Differential equation solution: explicit solution; y = e^(-x)*(C1 + C2*x); complete; constants C1, C2
+answer: Differential equation solution: explicit solution; y = e^(-x)*(C2*x + C1); complete; constants C1, C2
 domain: real
 status: Symbolically proved
-step 0 [Transform]: Solve the constant-coefficient equation | d^2/dx^2(y) + 2*d/dx(y) + y = 0 -> y = e^(-x)*(C1 + C2*x)
+step 0 [Transform]: Solve the constant-coefficient equation | d^2/dx^2(y) + 2*d/dx(y) + y = 0 -> y = e^(-x)*(C2*x + C1)
   text: Solve the constant-coefficient equation
   subproof: Eq(r^2+2*r+1,0) | Quadratic formula | Neg(1) (multiplicity 2)
-    step 0 [Conclusion]: Identify the coefficients a, b and c | 1 + r^2 + 2r = 0 -> 1 + r^2 + 2r = 0
+    step 0 [Conclusion]: Identify the coefficients a, b and c | r^2 + 2r + 1 = 0 -> r^2 + 2r + 1 = 0
       text: Identify the coefficients a, b and c
-      summary: Eq(r^2+2*r+1,0)
+      summary: a = 1, b = 2, c = 1
   calc: a = 1
   calc: b = 2
   calc: c = 1
-    step 1 [Conclusion]: Compute the discriminant | 1 + r^2 + 2r = 0 -> 1 + r^2 + 2r = 0
+    step 1 [Conclusion]: Compute the discriminant | r^2 + 2r + 1 = 0 -> r^2 + 2r + 1 = 0
       text: Compute the discriminant
-      summary: Eq(r^2+2*r+1,0)
-  calc: D = Neg(4*a*c)+b^2 = 0
-    step 2 [Conclusion]: Apply the quadratic formula for the double root | 1 + r^2 + 2r = 0 -> 1 + r^2 + 2r = 0
+      summary: D = 0 (1 repeated root)
+  calc: D = b^2+Neg(4*a*c) = 2^2+Neg(4) = 4+Neg(4) = 0
+    step 2 [Conclusion]: Apply the quadratic formula for the double root | r^2 + 2r + 1 = 0 -> r^2 + 2r + 1 = 0
       text: Apply the quadratic formula for the double root
       summary: Neg(1) (multiplicity 2)
-  calc: r_1 = Neg(b)+sqrt(D)/2*a = Neg(1)
-step 1 [Conclusion]: Solve the constant-coefficient equation | y = e^(-x)*(C1 + C2*x) -> y = e^(-x)*(C1 + C2*x)
+  calc: D = 0
+  calc: r_1 = Neg(b)/2*a = Neg(2)/2 = Neg(2/2) = Neg(1)
+step 1 [Conclusion]: Solve the constant-coefficient equation | y = e^(-x)*(C2*x + C1) -> y = e^(-x)*(C2*x + C1)
   text: Solve the constant-coefficient equation
-  summary: Differential equation solution: explicit solution; y = e^(-x)*(C1 + C2*x); complete; constants C1, C2
+  summary: Differential equation solution: explicit solution; y = e^(-x)*(C2*x + C1); complete; constants C1, C2

@@ -9,14 +9,14 @@ domain: real; x - 4 >= 0; 2x - 1 >= 0
 status: Symbolically proved
 step 0 [Conclusion]: Collect the domain restrictions | sqrt(2x - 1) - sqrt(x - 4) = 2 -> sqrt(2x - 1) - sqrt(x - 4) = 2
   text: Collect the domain restrictions
-  summary: Eq(Neg(sqrt(x+Neg(4)))+sqrt(2*x+Neg(1)),2)
+  summary: Ge(2*x+Neg(1),0), Ge(x+Neg(4),0)
   guard: Ge(2*x+Neg(1),0)
   guard: Ge(x+Neg(4),0)
-step 1 [Transform]: Isolate the radical | sqrt(2x - 1) - sqrt(x - 4) = 2 -> sqrt(-1 + 2x) = 2 + sqrt(-4 + x)
+step 1 [Transform]: Isolate the radical | sqrt(2x - 1) - sqrt(x - 4) = 2 -> sqrt(2x - 1) = sqrt(x - 4) + 2
   text: Isolate the radical
-step 2 [Transform]: Raise both sides to a power | sqrt(-1 + 2x) = 2 + sqrt(-4 + x) -> 65 + x^2 - 18x = 0
+step 2 [Transform]: Raise both sides to a power | sqrt(2x - 1) = sqrt(x - 4) + 2 -> x^2 - 18x + 65 = 0
   text: Raise both sides to a power
-step 3 [Conclusion]: Isolate the radical and square both sides | 65 + x^2 - 18x = 0 -> 65 + x^2 - 18x = 0
+step 3 [Conclusion]: Isolate the radical and square both sides | x^2 - 18x + 65 = 0 -> x^2 - 18x + 65 = 0
   text: Isolate the radical and square both sides
   summary: 5, 13
   check: 5 -> Valid [lhs=2 / rhs=2]

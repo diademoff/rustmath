@@ -4,7 +4,7 @@ expression: rendered
 ---
 problem: integral(x*e^x, x)
 method: Проинтегрируем по частям
-answer: -e^x + x*e^x + C
+answer: x*e^x - e^x + C
 domain: действительные числа
 status: Символически доказано
 step 0 [Transform]: Применим интегрирование по частям | integral(x*e^x, x) -> x*e^x - integral(e^x, x)
@@ -13,6 +13,6 @@ step 0 [Transform]: Применим интегрирование по част�
     step 0 [Conclusion]: Применим интегрирование по частям | integral(e^x, x) -> e^x
       text: Применим интегрирование по частям
       summary: e^x + C
-step 1 [Conclusion]: Применим интегрирование по частям | x*e^x - integral(e^x, x) -> -e^x + x*e^x
+step 1 [Conclusion]: Применим интегрирование по частям | x*e^x - integral(e^x, x) -> x*e^x - e^x
   text: Применим интегрирование по частям
   summary: x*e^x+Neg(e^x) + C

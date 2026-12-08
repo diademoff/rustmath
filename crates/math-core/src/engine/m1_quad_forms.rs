@@ -2,11 +2,12 @@
 
 use crate::ast::{
     Answer, AssignRole, CalcKind, CalcLine, Confidence, Expr, FuncKind, Obligation, RelOp, Root,
-    StepDetail, StepKind, SymbolId, Unsupported,
+    RuleId, Step, StepDetail, StepKind, SymbolId, Unsupported,
 };
 use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 
+use super::eval_chain;
 use super::kernels::KernelOutcome;
 use super::m1_quad::{self, div, monic, one, step};
 use super::m1_quad_steps::{calc_line, meta_symbols, root_meta_symbols, root_set};
@@ -34,22 +35,28 @@ pub(super) fn vieta(
     let (Some(x1), Some(x2)) = (x_syms.first(), x_syms.get(1)) else {
         return Ok(None);
     };
+    let bindings = std::collections::BTreeMap::from([
+        (a_sym.clone(), Expr::int(1)),
+        (b_sym.clone(), rat_expr(&nb)),
+        (c_sym.clone(), rat_expr(&nc)),
+    ]);
+    let sum_formula = neg_over(a_sym, b_sym);
+    let sum_value = rat_expr(&nb.neg_val());
+    let product_formula = Expr::mul(vec![
+        Expr::Symbol(c_sym.clone()),
+        Expr::pow(Expr::Symbol(a_sym.clone()), Expr::int(-1)),
+    ]);
+    let product_value = rat_expr(&nc);
     let detail = StepDetail::Calculations(vec![
         assign(
             AssignRole::VietaSum,
             Expr::add(vec![Expr::Symbol(x1.clone()), Expr::Symbol(x2.clone())]),
-            vec![neg_over(a_sym, b_sym), rat_expr(&nb.neg_val())],
+            eval_chain::subst_eval_chain(&sum_formula, &bindings, &sum_value),
         ),
         assign(
             AssignRole::VietaProduct,
             Expr::mul(vec![Expr::Symbol(x1.clone()), Expr::Symbol(x2.clone())]),
-            vec![
-                Expr::mul(vec![
-                    Expr::Symbol(c_sym.clone()),
-                    Expr::pow(Expr::Symbol(a_sym.clone()), Expr::int(-1)),
-                ]),
-                rat_expr(&nc),
-            ],
+            eval_chain::subst_eval_chain(&product_formula, &bindings, &product_value),
         ),
     ]);
     let roots = quad_surd_roots(a, b, c)?;
@@ -111,6 +118,7 @@ pub(super) fn complete(
     if !a_curr.is_one() {
         return Ok(None);
     }
+    let (_, nb, nc) = monic(a, b, c)?;
     let (half, half_sq, rhs) = half_and_rhs(a, b, c)?;
     let base = if half.is_zero() {
         Expr::Symbol(var.clone())
@@ -123,19 +131,104 @@ pub(super) fn complete(
     }
     let line = calc_line(
         None,
-        vec![Expr::pow(rat_expr(&half), Expr::int(2)), rat_expr(&half_sq)],
-    );
-    Ok(Some(one(
-        step(
-            "quad_complete_square_step",
-            after,
-            StepKind::Transform,
-            Obligation::EqAddSub,
-            vec![rat_expr(&rhs)],
-            Some(StepDetail::Calculations(vec![line])),
+        eval_chain::arith_eval_chain(
+            &Expr::pow(rat_expr(&half), Expr::int(2)),
+            &rat_expr(&half_sq),
         ),
+    );
+    let mut kernel = step(
+        "quad_complete_square_step",
+        after.clone(),
+        StepKind::Transform,
+        Obligation::EqAddSub,
+        vec![rat_expr(&rhs)],
+        Some(StepDetail::Calculations(vec![line])),
+    );
+    kernel.substeps =
+        complete_substeps(current, var, &half, &half_sq, &nb, &nc, &after).unwrap_or_default();
+    Ok(Some(one(kernel, None)))
+}
+
+fn complete_substeps(
+    current: &Expr,
+    var: &SymbolId,
+    half: &Rat,
+    half_sq: &Rat,
+    nb: &Rat,
+    nc: &Rat,
+    after: &Expr,
+) -> Option<Vec<Step>> {
+    if half.is_zero() || nc.is_zero() {
+        return None;
+    }
+    let square = Expr::pow(Expr::Symbol(var.clone()), Expr::int(2));
+    let linear = Expr::mul(vec![rat_expr(nb), Expr::Symbol(var.clone())]);
+    let moved = Expr::rel(
+        RelOp::Eq,
+        Expr::add(vec![square.clone(), linear.clone()]),
+        rat_expr(&nc.neg_val()),
+    );
+    let added = Expr::rel(
+        RelOp::Eq,
+        Expr::add(vec![square, linear, rat_expr(half_sq)]),
+        Expr::add(vec![rat_expr(&nc.neg_val()), rat_expr(half_sq)]),
+    );
+    if same_display(current, &moved) || same_display(&moved, &added) || same_display(&added, after)
+    {
+        return None;
+    }
+    let detail = StepDetail::Calculations(vec![calc_line(
         None,
-    )))
+        eval_chain::arith_eval_chain(&Expr::pow(rat_expr(half), Expr::int(2)), &rat_expr(half_sq)),
+    )]);
+    Some(vec![
+        complete_step(
+            "move_const_right",
+            current.clone(),
+            moved.clone(),
+            vec![rat_expr(nc)],
+            None,
+        ),
+        complete_step(
+            "quad_complete_square_step",
+            moved,
+            added.clone(),
+            Vec::new(),
+            Some(detail),
+        ),
+        complete_step(
+            "quad_complete_square_step",
+            added,
+            after.clone(),
+            Vec::new(),
+            None,
+        ),
+    ])
+}
+
+fn complete_step(
+    rule: &'static str,
+    before: Expr,
+    after: Expr,
+    args: Vec<Expr>,
+    detail: Option<StepDetail>,
+) -> Step {
+    let step = Step::transform(
+        RuleId::new(rule),
+        before,
+        after,
+        Obligation::EqAddSub,
+        Confidence::Proved,
+        args,
+    );
+    match detail {
+        Some(detail) => step.with_detail(detail),
+        None => step,
+    }
+}
+
+fn same_display(left: &Expr, right: &Expr) -> bool {
+    crate::display_ast::expr_to_display(left) == crate::display_ast::expr_to_display(right)
 }
 
 pub(super) fn complete_solve(
@@ -191,14 +284,15 @@ fn complete_lines(
     let mut lines = Vec::new();
     let mut answer_roots = Vec::new();
     for (index, (root, multiplicity)) in roots.iter().enumerate() {
-        let sign = if index == 0 { 1 } else { -1 };
-        let formula = Expr::add(vec![
-            rat_expr(&half.neg_val()),
-            Expr::mul(vec![Expr::int(sign), sqrt.clone()]),
-        ]);
+        let radical = if index == 0 {
+            sqrt.clone()
+        } else {
+            Expr::mul(vec![Expr::int(-1), sqrt.clone()])
+        };
+        let formula = Expr::add(vec![rat_expr(&half.neg_val()), radical]);
         lines.push(calc_line(
             x_syms.get(index).cloned().map(Expr::Symbol),
-            vec![formula, root.to_expr()],
+            eval_chain::arith_eval_chain(&formula, &root.to_expr()),
         ));
         answer_roots.push(Root {
             expr: root.to_expr(),

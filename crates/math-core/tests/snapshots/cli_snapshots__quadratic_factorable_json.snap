@@ -142,6 +142,63 @@ expression: stdout(&output)
                     ]
                   },
                   {
+                    "add": [
+                      {
+                        "pow": {
+                          "base": {
+                            "int": "-5"
+                          },
+                          "exp": {
+                            "int": "2"
+                          }
+                        }
+                      },
+                      {
+                        "mul": [
+                          {
+                            "int": "-4"
+                          },
+                          {
+                            "int": "1"
+                          },
+                          {
+                            "int": "6"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "add": [
+                      {
+                        "int": "25"
+                      },
+                      {
+                        "mul": [
+                          {
+                            "int": "-4"
+                          },
+                          {
+                            "int": "1"
+                          },
+                          {
+                            "int": "6"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "add": [
+                      {
+                        "int": "25"
+                      },
+                      {
+                        "int": "-24"
+                      }
+                    ]
+                  },
+                  {
                     "int": "1"
                   }
                 ],
@@ -181,6 +238,20 @@ expression: stdout(&output)
               {
                 "chain": [
                   {
+                    "int": "1"
+                  }
+                ],
+                "confidence": "proved",
+                "formula": null,
+                "kind": "ExprChain",
+                "lhs": {
+                  "symbol": "D"
+                },
+                "var": null
+              },
+              {
+                "chain": [
+                  {
                     "mul": [
                       {
                         "add": [
@@ -195,21 +266,14 @@ expression: stdout(&output)
                             ]
                           },
                           {
-                            "mul": [
-                              {
-                                "int": "1"
-                              },
-                              {
-                                "func": {
-                                  "args": [
-                                    {
-                                      "symbol": "D"
-                                    }
-                                  ],
-                                  "kind": "sqrt"
+                            "func": {
+                              "args": [
+                                {
+                                  "symbol": "D"
                                 }
-                              }
-                            ]
+                              ],
+                              "kind": "sqrt"
+                            }
                           }
                         ]
                       },
@@ -224,6 +288,92 @@ expression: stdout(&output)
                                 "symbol": "a"
                               }
                             ]
+                          },
+                          "exp": {
+                            "int": "-1"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "mul": [
+                      {
+                        "add": [
+                          {
+                            "mul": [
+                              {
+                                "int": "-1"
+                              },
+                              {
+                                "int": "-5"
+                              }
+                            ]
+                          },
+                          {
+                            "func": {
+                              "args": [
+                                {
+                                  "int": "1"
+                                }
+                              ],
+                              "kind": "sqrt"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "pow": {
+                          "base": {
+                            "mul": [
+                              {
+                                "int": "2"
+                              },
+                              {
+                                "int": "1"
+                              }
+                            ]
+                          },
+                          "exp": {
+                            "int": "-1"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "mul": [
+                      {
+                        "add": [
+                          {
+                            "int": "5"
+                          },
+                          {
+                            "int": "1"
+                          }
+                        ]
+                      },
+                      {
+                        "pow": {
+                          "base": {
+                            "int": "2"
+                          },
+                          "exp": {
+                            "int": "-1"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "mul": [
+                      {
+                        "int": "6"
+                      },
+                      {
+                        "pow": {
+                          "base": {
+                            "int": "2"
                           },
                           "exp": {
                             "int": "-1"
@@ -290,6 +440,99 @@ expression: stdout(&output)
                                 "symbol": "a"
                               }
                             ]
+                          },
+                          "exp": {
+                            "int": "-1"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "mul": [
+                      {
+                        "add": [
+                          {
+                            "mul": [
+                              {
+                                "int": "-1"
+                              },
+                              {
+                                "int": "-5"
+                              }
+                            ]
+                          },
+                          {
+                            "mul": [
+                              {
+                                "int": "-1"
+                              },
+                              {
+                                "func": {
+                                  "args": [
+                                    {
+                                      "int": "1"
+                                    }
+                                  ],
+                                  "kind": "sqrt"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pow": {
+                          "base": {
+                            "mul": [
+                              {
+                                "int": "2"
+                              },
+                              {
+                                "int": "1"
+                              }
+                            ]
+                          },
+                          "exp": {
+                            "int": "-1"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "mul": [
+                      {
+                        "add": [
+                          {
+                            "int": "5"
+                          },
+                          {
+                            "int": "-1"
+                          }
+                        ]
+                      },
+                      {
+                        "pow": {
+                          "base": {
+                            "int": "2"
+                          },
+                          "exp": {
+                            "int": "-1"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "mul": [
+                      {
+                        "int": "4"
+                      },
+                      {
+                        "pow": {
+                          "base": {
+                            "int": "2"
                           },
                           "exp": {
                             "int": "-1"
@@ -596,6 +839,82 @@ expression: stdout(&output)
             "kind": "eq_add_sub"
           },
           "rule": "quad_complete_square_step",
+          "substeps": [
+            {
+              "after": "x^2 - 5x = -6",
+              "args": [
+                {
+                  "int": "6"
+                }
+              ],
+              "before": "x^2 - 5x + 6 = 0",
+              "confidence": "proved",
+              "index": 0,
+              "obligation": {
+                "kind": "eq_add_sub"
+              },
+              "rule": "move_const_right",
+              "verify_ok": true
+            },
+            {
+              "after": "x^2 - 5x + 25/4 = 25/4 - 6",
+              "args": [],
+              "before": "x^2 - 5x = -6",
+              "confidence": "proved",
+              "detail": {
+                "kind": "calculations",
+                "lines": [
+                  {
+                    "chain": [
+                      {
+                        "pow": {
+                          "base": {
+                            "rat": {
+                              "den": "2",
+                              "num": "-5"
+                            }
+                          },
+                          "exp": {
+                            "int": "2"
+                          }
+                        }
+                      },
+                      {
+                        "rat": {
+                          "den": "4",
+                          "num": "25"
+                        }
+                      }
+                    ],
+                    "confidence": "proved",
+                    "formula": null,
+                    "kind": "ExprChain",
+                    "lhs": null,
+                    "var": null
+                  }
+                ]
+              },
+              "index": 1,
+              "kind": "transform",
+              "obligation": {
+                "kind": "eq_add_sub"
+              },
+              "rule": "quad_complete_square_step",
+              "verify_ok": true
+            },
+            {
+              "after": "(x - 5/2)^2 = 1/4",
+              "args": [],
+              "before": "x^2 - 5x + 25/4 = 25/4 - 6",
+              "confidence": "proved",
+              "index": 2,
+              "obligation": {
+                "kind": "eq_add_sub"
+              },
+              "rule": "quad_complete_square_step",
+              "verify_ok": true
+            }
+          ],
           "verify_ok": true
         },
         {
@@ -624,24 +943,50 @@ expression: stdout(&output)
                         }
                       },
                       {
-                        "mul": [
-                          {
-                            "int": "1"
-                          },
-                          {
-                            "func": {
-                              "args": [
-                                {
-                                  "rat": {
-                                    "den": "4",
-                                    "num": "1"
-                                  }
-                                }
-                              ],
-                              "kind": "sqrt"
+                        "func": {
+                          "args": [
+                            {
+                              "rat": {
+                                "den": "4",
+                                "num": "1"
+                              }
                             }
+                          ],
+                          "kind": "sqrt"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "add": [
+                      {
+                        "rat": {
+                          "den": "2",
+                          "num": "5"
+                        }
+                      },
+                      {
+                        "rat": {
+                          "den": "2",
+                          "num": "1"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "mul": [
+                      {
+                        "int": "6"
+                      },
+                      {
+                        "pow": {
+                          "base": {
+                            "int": "2"
+                          },
+                          "exp": {
+                            "int": "-1"
                           }
-                        ]
+                        }
                       }
                     ]
                   },
@@ -686,6 +1031,39 @@ expression: stdout(&output)
                             }
                           }
                         ]
+                      }
+                    ]
+                  },
+                  {
+                    "add": [
+                      {
+                        "rat": {
+                          "den": "2",
+                          "num": "5"
+                        }
+                      },
+                      {
+                        "rat": {
+                          "den": "2",
+                          "num": "-1"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "mul": [
+                      {
+                        "int": "4"
+                      },
+                      {
+                        "pow": {
+                          "base": {
+                            "int": "2"
+                          },
+                          "exp": {
+                            "int": "-1"
+                          }
+                        }
                       }
                     ]
                   },
@@ -759,10 +1137,99 @@ expression: stdout(&output)
       "before": "x^2 - 5x + 6 = 0",
       "confidence": "proved",
       "index": 0,
+      "kind": "transform",
       "obligation": {
         "kind": "eq_add_sub"
       },
       "rule": "quad_factor_rational",
+      "substeps": [
+        {
+          "after": "x^2 - 3x - 2x + 6 = 0",
+          "args": [],
+          "before": "x^2 - 5x + 6 = 0",
+          "confidence": "proved",
+          "detail": {
+            "kind": "calculations",
+            "lines": [
+              {
+                "chain": [
+                  {
+                    "add": [
+                      {
+                        "int": "-3"
+                      },
+                      {
+                        "int": "-2"
+                      }
+                    ]
+                  },
+                  {
+                    "int": "-5"
+                  }
+                ],
+                "confidence": "proved",
+                "formula": null,
+                "kind": "ExprChain",
+                "lhs": null,
+                "var": null
+              },
+              {
+                "chain": [
+                  {
+                    "mul": [
+                      {
+                        "int": "-3"
+                      },
+                      {
+                        "int": "-2"
+                      }
+                    ]
+                  },
+                  {
+                    "int": "6"
+                  }
+                ],
+                "confidence": "proved",
+                "formula": null,
+                "kind": "ExprChain",
+                "lhs": null,
+                "var": null
+              }
+            ]
+          },
+          "index": 0,
+          "kind": "transform",
+          "obligation": {
+            "kind": "eq_add_sub"
+          },
+          "rule": "quad_factor_rational",
+          "verify_ok": true
+        },
+        {
+          "after": "x*(x - 3) - 2(x - 3) = 0",
+          "args": [],
+          "before": "x^2 - 3x - 2x + 6 = 0",
+          "confidence": "proved",
+          "index": 1,
+          "obligation": {
+            "kind": "eq_add_sub"
+          },
+          "rule": "quad_factor_rational",
+          "verify_ok": true
+        },
+        {
+          "after": "(x - 3)(x - 2) = 0",
+          "args": [],
+          "before": "x*(x - 3) - 2(x - 3) = 0",
+          "confidence": "proved",
+          "index": 2,
+          "obligation": {
+            "kind": "eq_add_sub"
+          },
+          "rule": "quad_factor_rational",
+          "verify_ok": true
+        }
+      ],
       "verify_ok": true
     },
     {

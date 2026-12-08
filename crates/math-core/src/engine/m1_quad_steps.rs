@@ -1,5 +1,7 @@
 //! Quadratic formula, coefficient and zero-product step details.
 
+use std::collections::BTreeMap;
+
 use crate::ast::{
     Answer, AssignRole, BranchConnector, CalcKind, CalcLine, CaseItem, CaseSplitKind, Completeness,
     Confidence, Domain, Expr, FuncKind, MethodId, Obligation, RelOp, Root, RuleId, Step,
@@ -8,6 +10,7 @@ use crate::ast::{
 use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 
+use super::eval_chain;
 use super::kernels::KernelOutcome;
 use super::m1_quad::{self, monic, one, step};
 use super::plan;
@@ -63,7 +66,8 @@ pub(super) fn zero_product(
 }
 
 fn branch(var: &SymbolId, root: &Rat) -> CaseItem {
-    let factor = Expr::rel(RelOp::Eq, m1_quad::linear_factor(var, root), Expr::int(0));
+    let linear = m1_quad::integer_linear(var, root);
+    let factor = Expr::rel(RelOp::Eq, linear.clone(), Expr::int(0));
     let value = Expr::rel(RelOp::Eq, Expr::Symbol(var.clone()), rat_expr(root));
     let answer = Answer::RootSet {
         roots: vec![Root {
@@ -72,14 +76,7 @@ fn branch(var: &SymbolId, root: &Rat) -> CaseItem {
         }],
         completeness: Completeness::Complete,
     };
-    let solve = Step::conclusion(
-        RuleId::new("linear_isolate"),
-        factor.clone(),
-        value,
-        Obligation::RootIsolation { degree: 1 },
-        Confidence::Proved,
-        vec![rat_expr(root)],
-    );
+    let steps = branch_steps(var, root, factor.clone(), value);
     CaseItem::Branch {
         guard: None,
         subproof: Box::new(SubProof {
@@ -88,11 +85,48 @@ fn branch(var: &SymbolId, root: &Rat) -> CaseItem {
             method: MethodId::LinearStandard,
             target_vars: vec![var.clone()],
             domain: Domain::real(),
-            steps: vec![solve],
+            steps,
             answer,
             confidence: Confidence::Proved,
         }),
     }
+}
+
+fn branch_steps(var: &SymbolId, root: &Rat, factor: Expr, value: Expr) -> Vec<Step> {
+    if root.denom().is_one() {
+        return vec![Step::conclusion(
+            RuleId::new("linear_isolate"),
+            factor,
+            value,
+            Obligation::RootIsolation { degree: 1 },
+            Confidence::Proved,
+            vec![rat_expr(root)],
+        )];
+    }
+    let moved = Expr::rel(
+        RelOp::Eq,
+        Expr::mul(vec![Expr::Int(root.denom()), Expr::Symbol(var.clone())]),
+        Expr::Int(root.numer()),
+    );
+    let moved_term = Expr::Int(root.numer().neg_val());
+    vec![
+        Step::transform(
+            RuleId::new("move_const_right"),
+            factor,
+            moved.clone(),
+            Obligation::EqAddSub,
+            Confidence::Proved,
+            vec![moved_term],
+        ),
+        Step::conclusion(
+            RuleId::new("linear_isolate"),
+            moved,
+            value,
+            Obligation::RootIsolation { degree: 1 },
+            Confidence::Proved,
+            vec![rat_expr(root)],
+        ),
+    ]
 }
 
 fn coefficient_line(role: AssignRole, sym: &SymbolId, value: &Rat) -> CalcLine {
@@ -219,14 +253,21 @@ pub(super) fn discriminant(
             Expr::Symbol(c_sym.clone()),
         ]),
     ]);
-    let line = calc_line(Some(Expr::Symbol(d_sym)), vec![formula, rat_expr(&value)]);
+    let bindings = BTreeMap::from([
+        (a_sym.clone(), rat_expr(&a)),
+        (b_sym.clone(), rat_expr(&b)),
+        (c_sym.clone(), rat_expr(&c)),
+    ]);
+    let value_expr = rat_expr(&value);
+    let chain = eval_chain::subst_eval_chain(&formula, &bindings, &value_expr);
+    let line = calc_line(Some(Expr::Symbol(d_sym)), chain);
     Ok(Some(one(
         step(
             "quad_discriminant",
             current.clone(),
             StepKind::Conclusion,
             Obligation::EqAddSub,
-            vec![rat_expr(&value)],
+            vec![value_expr],
             Some(StepDetail::Calculations(vec![line])),
         ),
         None,
@@ -258,7 +299,8 @@ pub(super) fn formula(
         )));
     }
     let roots = plan::quadratic_roots(&a, &b, &discriminant)?;
-    let Some((answer, lines)) = root_answer(current, problem, var, &roots) else {
+    let coefficients = (&a, &b, &c, &discriminant);
+    let Some((answer, lines)) = root_answer(current, problem, var, coefficients, &roots) else {
         return Ok(None);
     };
     let rule = if roots.len() == 1 {
@@ -283,19 +325,35 @@ fn root_answer(
     current: &Expr,
     problem: &Expr,
     var: &SymbolId,
+    coefficients: (&Rat, &Rat, &Rat, &Rat),
     roots: &[(QuadSurd, u8)],
 ) -> Option<(Answer, Vec<CalcLine>)> {
-    let syms = meta_fixed(current, problem, a_symbols(), 2)?;
-    let (a_sym, b_sym) = (&syms[0], &syms[1]);
+    let (a, b, c, discriminant) = coefficients;
+    let syms = meta_fixed(current, problem, a_symbols(), 3)?;
+    let (a_sym, b_sym, c_sym) = (&syms[0], &syms[1], &syms[2]);
     let d_sym = meta_symbols(current, problem, &["D", "Delta", "disc"], 1).pop()?;
+    let bindings = BTreeMap::from([
+        (a_sym.clone(), rat_expr(a)),
+        (b_sym.clone(), rat_expr(b)),
+        (c_sym.clone(), rat_expr(c)),
+        (d_sym.clone(), rat_expr(discriminant)),
+    ]);
     let x_syms = root_meta_symbols(current, problem, var);
-    let mut lines = Vec::new();
+    let mut lines = vec![calc_line(
+        Some(Expr::Symbol(d_sym.clone())),
+        vec![rat_expr(discriminant)],
+    )];
     let mut answer_roots = Vec::new();
     for (index, (root, multiplicity)) in roots.iter().enumerate() {
-        let sign = if index == 0 { 1 } else { -1 };
+        let formula = if roots.len() == 1 {
+            double_root_formula(a_sym, b_sym)
+        } else {
+            radical_formula(a_sym, b_sym, &d_sym, if index == 0 { 1 } else { -1 })
+        };
+        let final_value = root.to_expr();
         lines.push(calc_line(
             x_syms.get(index).cloned().map(Expr::Symbol),
-            vec![radical_formula(a_sym, b_sym, &d_sym, sign), root.to_expr()],
+            eval_chain::subst_eval_chain(&formula, &bindings, &final_value),
         ));
         answer_roots.push(Root {
             expr: root.to_expr(),
@@ -305,11 +363,22 @@ fn root_answer(
     Some((root_set(answer_roots), lines))
 }
 
+fn double_root_formula(a_sym: &SymbolId, b_sym: &SymbolId) -> Expr {
+    let numerator = Expr::mul(vec![Expr::int(-1), Expr::Symbol(b_sym.clone())]);
+    let denominator = Expr::mul(vec![Expr::int(2), Expr::Symbol(a_sym.clone())]);
+    Expr::mul(vec![numerator, Expr::pow(denominator, Expr::int(-1))])
+}
+
 fn radical_formula(a_sym: &SymbolId, b_sym: &SymbolId, d_sym: &SymbolId, sign: i64) -> Expr {
     let sqrt = Expr::func(FuncKind::Sqrt, vec![Expr::Symbol(d_sym.clone())]);
+    let signed_sqrt = if sign == 1 {
+        sqrt
+    } else {
+        Expr::mul(vec![Expr::int(sign), sqrt])
+    };
     let numerator = Expr::add(vec![
         Expr::mul(vec![Expr::int(-1), Expr::Symbol(b_sym.clone())]),
-        Expr::mul(vec![Expr::int(sign), sqrt]),
+        signed_sqrt,
     ]);
     Expr::mul(vec![
         numerator,

@@ -2,12 +2,12 @@
 source: crates/math-steps/tests/realworld_walkthroughs_m3_limit.rs
 expression: rendered
 ---
-problem: lim((1 - cos(2x))/x^2, x->0)
+problem: lim((-cos(2x) + 1)/x^2, x->0)
 method: Evaluate the limit with L'Hopital's rule
 answer: 2
 domain: real
 status: Symbolically proved
-step 0 [Transform]: Apply L'Hopital's rule | lim((1 - cos(2x))/x^2, x->0) -> lim(2*sin(2x)/(2x), x->0)
+step 0 [Transform]: Apply L'Hopital's rule | lim((-cos(2x) + 1)/x^2, x->0) -> lim(2*sin(2x)/(2x), x->0)
   text: Apply L'Hopital's rule
   calc: lim_{x->0}(Neg(cos(2*x))+1/x^2)
 step 1 [Transform]: Apply L'Hopital's rule | lim(2*sin(2x)/(2x), x->0) -> lim(2*cos(2x), x->0)
@@ -18,10 +18,10 @@ step 2 [Conclusion]: Apply L'Hopital's rule | lim(2*cos(2x), x->0) -> 2
 
 alternative: Evaluate the limit with a Taylor series
 answer: 2
-step 0 [Conclusion]: Identify the indeterminate form | lim((1 - cos(2x))/x^2, x->0) -> lim((1 - cos(2x))/x^2, x->0)
+step 0 [Conclusion]: Identify the indeterminate form | lim((-cos(2x) + 1)/x^2, x->0) -> lim((-cos(2x) + 1)/x^2, x->0)
   text: Identify the indeterminate form
   summary: lim_{x->0}(Neg(cos(2*x))+1/x^2)
   calc: lim_{x->0}(Neg(cos(2*x))+1/x^2)
-step 1 [Conclusion]: Expand the truncated Taylor series | lim((1 - cos(2x))/x^2, x->0) -> 2
+step 1 [Conclusion]: Expand the truncated Taylor series | lim((-cos(2x) + 1)/x^2, x->0) -> 2
   text: Expand the truncated Taylor series
   summary: 2

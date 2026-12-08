@@ -4,7 +4,7 @@
 use math_core::ast::AnalysisMode;
 use math_core::display_ast::expr_to_display;
 use math_core::{
-    Answer, Confidence, Expr, Opts, Report, Solution, StepKind, SymbolId, parse_protocol,
+    Answer, Confidence, Expr, MethodId, Opts, Report, Solution, StepKind, SymbolId, parse_protocol,
     solve_with_report, to_expr,
 };
 use math_steps::{
@@ -97,6 +97,41 @@ fn conclusion_summaries_are_never_empty_and_leak_no_placeholders() {
             }
         }
         assert!(conclusions > 0, "expected a conclusion step");
+    }
+}
+
+fn summary_skeleton(spans: &[TextSpan]) -> String {
+    spans
+        .iter()
+        .map(|span| match span {
+            TextSpan::Text { text } => text.clone(),
+            TextSpan::Math { .. } => "#".to_owned(),
+        })
+        .collect()
+}
+
+#[test]
+fn quadratic_conclusion_summaries_derive_from_details() {
+    let opts = Opts::new().with_method(MethodId::QuadraticFormula);
+    for locale in [Locale::En, Locale::Ru] {
+        let card = render(QUADRATIC, &opts, locale);
+        let identify = card
+            .steps
+            .iter()
+            .find(|step| step.rule_id == "quad_identify_coeffs")
+            .expect("identify step");
+        assert_eq!(
+            summary_skeleton(&identify.summary_spans),
+            "# = #, # = #, # = #"
+        );
+        let discriminant = card
+            .steps
+            .iter()
+            .find(|step| step.rule_id == "quad_discriminant")
+            .expect("discriminant step");
+        let summary = summary_skeleton(&discriminant.summary_spans);
+        assert!(summary.starts_with("D = #"), "{summary}");
+        assert!(summary.contains("> 0"), "{summary}");
     }
 }
 

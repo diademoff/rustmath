@@ -4,7 +4,7 @@ expression: rendered
 ---
 problem: y^2 - 2x = 0
 method: Classify the conic section
-answer: Conic section: parabola; (y - 0)^2 - 2x = 0; foci (1/2, 0); vertices (0, 0); eccentricity 1; directrices x + 1/2 = 0
+answer: Conic section: parabola; -2x + (y - 0)^2 = 0; foci (1/2, 0); vertices (0, 0); eccentricity 1; directrices x + 1/2 = 0
 domain: real
 status: Symbolically proved
 step 0 [Conclusion]: Classify the conic and complete the square | y^2 - 2x = 0 -> y^2 - 2x = 0
@@ -12,9 +12,9 @@ step 0 [Conclusion]: Classify the conic and complete the square | y^2 - 2x = 0 -
   summary: Eq(y^2+Neg(2*x),0)
   calc: 0
   calc: Neg(1)
-step 1 [Transform]: Classify the conic and complete the square | y^2 - 2x = 0 -> (y - 0)^2 - 2x = 0
+step 1 [Transform]: Classify the conic and complete the square | y^2 - 2x = 0 -> -2x + (y - 0)^2 = 0
   text: Classify the conic and complete the square
   calc: Eq(Neg(2*x)+(y+Neg(0))^2,0)
-step 2 [Conclusion]: Classify the conic and complete the square | (y - 0)^2 - 2x = 0 -> (y - 0)^2 - 2x = 0
+step 2 [Conclusion]: Classify the conic and complete the square | -2x + (y - 0)^2 = 0 -> -2x + (y - 0)^2 = 0
   text: Classify the conic and complete the square
-  summary: Conic section: parabola; (y - 0)^2 - 2x = 0; foci (1/2, 0); vertices (0, 0); eccentricity 1; directrices x + 1/2 = 0
+  summary: Conic section: parabola; -2x + (y - 0)^2 = 0; foci (1/2, 0); vertices (0, 0); eccentricity 1; directrices x + 1/2 = 0

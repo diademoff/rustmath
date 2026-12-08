@@ -4,17 +4,17 @@ expression: rendered
 ---
 problem: system(d/dx(y) + 2y = 6, y(0) = 1)
 method: Solve the first-order ODE
-answer: Differential equation solution: particular solution; y = 3 - 2*e^(-2x); complete
+answer: Differential equation solution: particular solution; y = -2*e^(-2x) + 3; complete
 domain: real
 status: Symbolically proved
-step 0 [Transform]: Apply the integrating factor | system(d/dx(y) + 2y = 6, y(0) = 1) -> system(e^(2x)*(d/dx(y) + -6 + 2y) = 0, y(0) = 1)
+step 0 [Transform]: Apply the integrating factor | system(d/dx(y) + 2y = 6, y(0) = 1) -> system(e^(2x)*(d/dx(y) + 2y - 6) = 0, y(0) = 1)
   text: Apply the integrating factor
-step 1 [Transform]: Apply the integrating factor | system(e^(2x)*(d/dx(y) + -6 + 2y) = 0, y(0) = 1) -> system(e^(2x)*y - (3*e^(2x) + C1) = 0, y(0) = 1)
+step 1 [Transform]: Apply the integrating factor | system(e^(2x)*(d/dx(y) + 2y - 6) = 0, y(0) = 1) -> system(e^(2x)*y - (C1 + 3*e^(2x)) = 0, y(0) = 1)
   text: Apply the integrating factor
-step 2 [Conclusion]: Apply the initial values to fix the constants | system(e^(2x)*y - (3*e^(2x) + C1) = 0, y(0) = 1) -> y = 3 - 2*e^(-2x)
+step 2 [Conclusion]: Apply the initial values to fix the constants | system(e^(2x)*y - (C1 + 3*e^(2x)) = 0, y(0) = 1) -> y = -2*e^(-2x) + 3
   text: Apply the initial values to fix the constants
-  summary: Differential equation solution: particular solution; y = 3 - 2*e^(-2x); complete
-  subproof: {Eq(d/dx(y)+2*y,6); Eq(y(0),1)} | Solve the first-order ODE | Differential equation solution: particular solution; y = 3 - 2*e^(-2x); complete
-    step 0 [Conclusion]: Apply the initial values to fix the constants | system(d/dx(y) + 2y = 6, y(0) = 1) -> y = 3 - 2*e^(-2x)
+  summary: Differential equation solution: particular solution; y = -2*e^(-2x) + 3; complete
+  subproof: {Eq(d/dx(y)+2*y,6); Eq(y(0),1)} | Solve the first-order ODE | Differential equation solution: particular solution; y = -2*e^(-2x) + 3; complete
+    step 0 [Conclusion]: Apply the initial values to fix the constants | system(d/dx(y) + 2y = 6, y(0) = 1) -> y = -2*e^(-2x) + 3
       text: Apply the initial values to fix the constants
-      summary: Differential equation solution: particular solution; y = 3 - 2*e^(-2x); complete
+      summary: Differential equation solution: particular solution; y = -2*e^(-2x) + 3; complete

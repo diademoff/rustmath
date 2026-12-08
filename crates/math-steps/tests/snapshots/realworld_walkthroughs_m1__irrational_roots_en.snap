@@ -9,25 +9,33 @@ domain: real
 status: Symbolically proved
 step 0 [Conclusion]: Identify the coefficients a, b and c | x^2 - 6x + 1 = 0 -> x^2 - 6x + 1 = 0
   text: Identify the coefficients a, b and c
-  summary: Eq(x^2+Neg(6*x)+1,0)
+  summary: a = 1, b = Neg(6), c = 1
   calc: a = 1
   calc: b = Neg(6)
   calc: c = 1
 step 1 [Conclusion]: Compute the discriminant | x^2 - 6x + 1 = 0 -> x^2 - 6x + 1 = 0
   text: Compute the discriminant
-  summary: Eq(x^2+Neg(6*x)+1,0)
-  calc: D = Neg(4*a*c)+b^2 = 32
+  summary: D = 32 > 0 (2 real roots)
+  calc: D = b^2+Neg(4*a*c) = (Neg(6))^2+Neg(4) = 36+Neg(4) = 32
 step 2 [Conclusion]: Apply the quadratic formula for two real roots | x^2 - 6x + 1 = 0 -> x^2 - 6x + 1 = 0
   text: Apply the quadratic formula for two real roots
   summary: 3+Neg(2*sqrt(2)), 3+2*sqrt(2)
-  calc: x_1 = Neg(b)+sqrt(D)/2*a = 3+2*sqrt(2)
-  calc: x_2 = Neg(b)+Neg(sqrt(D))/2*a = 3+Neg(2*sqrt(2))
+  calc: D = 32
+  calc: x_1 = Neg(b)+sqrt(D)/2*a = 6+sqrt(32)/2 = 3+2*sqrt(2)
+  calc: x_2 = Neg(b)+Neg(sqrt(D))/2*a = 6+Neg(sqrt(32))/2 = 3+Neg(2*sqrt(2))
 
 alternative: Completing the square
 answer: 3 - 2*sqrt(2), 3 + 2*sqrt(2)
 step 0 [Transform]: Complete the square in the monic quadratic | x^2 - 6x + 1 = 0 -> (x - 3)^2 = 8
   text: Complete the square in the monic quadratic
   calc: (Neg(3))^2 = 9
+  step 0 [Transform]: Move 1 to the right side, changing its sign | x^2 - 6x + 1 = 0 -> x^2 - 6x = -1
+    text: Move 1 to the right side, changing its sign
+  step 1 [Transform]: Complete the square in the monic quadratic | x^2 - 6x = -1 -> x^2 - 6x + 9 = 9 - 1
+    text: Complete the square in the monic quadratic
+  calc: (Neg(3))^2 = 9
+  step 2 [Transform]: Complete the square in the monic quadratic | x^2 - 6x + 9 = 9 - 1 -> (x - 3)^2 = 8
+    text: Complete the square in the monic quadratic
 step 1 [Conclusion]: Take the square root of both sides and isolate the roots | (x - 3)^2 = 8 -> (x - 3)^2 = 8
   text: Take the square root of both sides and isolate the roots
   summary: 3+Neg(2*sqrt(2)), 3+2*sqrt(2)

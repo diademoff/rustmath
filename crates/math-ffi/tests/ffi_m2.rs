@@ -128,11 +128,7 @@ fn ffi_solve_json_forwards_system_vars() {
         serde_json::from_str(&ffi_solve_json(&payload.to_string())).unwrap();
     assert_ok(&response);
     assert_eq!(response.method_id, "system_parametric");
-    assert!(
-        response.answer.contains("-1 + a = 0"),
-        "{}",
-        response.answer
-    );
+    assert!(response.answer.contains("a - 1 = 0"), "{}", response.answer);
     assert!(response.answer.contains("(free: y)"), "{}", response.answer);
 }
 

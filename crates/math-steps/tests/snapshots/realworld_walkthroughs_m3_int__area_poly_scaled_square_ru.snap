@@ -2,18 +2,18 @@
 source: crates/math-steps/tests/realworld_walkthroughs_m3_int.rs
 expression: rendered
 ---
-problem: integral(-3 + 3*x^2, x, -2, 2)
+problem: integral(3*x^2 - 3, x, -2, 2)
 method: Найдём площадь с разбиением в действительных нулях
 answer: 12
 domain: действительные числа
 status: Символически доказано
-step 0 [Conclusion]: Найдём первообразную и внутренние нули | integral(-3 + 3*x^2, x, -2, 2) -> integral(-3 + 3*x^2, x, -2, 2)
+step 0 [Conclusion]: Найдём первообразную и внутренние нули | integral(3*x^2 - 3, x, -2, 2) -> integral(3*x^2 - 3, x, -2, 2)
   text: Найдём первообразную и внутренние нули
   summary: integral[Neg(2), 2](3*x^2+Neg(3)) dx
   subproof: integral(3*x^2+Neg(3)) dx | Проинтегрируем по таблице | x^3+Neg(3*x) + C
-    step 0 [Conclusion]: Используем табличный интеграл | integral(-3 + 3*x^2, x) -> x^3 - 3x
+    step 0 [Conclusion]: Используем табличный интеграл | integral(3*x^2 - 3, x) -> x^3 - 3x
       text: Используем табличный интеграл
       summary: x^3+Neg(3*x) + C
-step 1 [Conclusion]: Разобьём интеграл площади в действительных нулях | integral(-3 + 3*x^2, x, -2, 2) -> 12
+step 1 [Conclusion]: Разобьём интеграл площади в действительных нулях | integral(3*x^2 - 3, x, -2, 2) -> 12
   text: Разобьём интеграл площади в действительных нулях
   summary: 12

@@ -4,7 +4,7 @@ expression: rendered
 ---
 problem: integral(x*e^x, x)
 method: Integrate by parts
-answer: -e^x + x*e^x + C
+answer: x*e^x - e^x + C
 domain: real
 status: Symbolically proved
 step 0 [Transform]: Apply integration by parts | integral(x*e^x, x) -> x*e^x - integral(e^x, x)
@@ -13,6 +13,6 @@ step 0 [Transform]: Apply integration by parts | integral(x*e^x, x) -> x*e^x - i
     step 0 [Conclusion]: Apply integration by parts | integral(e^x, x) -> e^x
       text: Apply integration by parts
       summary: e^x + C
-step 1 [Conclusion]: Apply integration by parts | x*e^x - integral(e^x, x) -> -e^x + x*e^x
+step 1 [Conclusion]: Apply integration by parts | x*e^x - integral(e^x, x) -> x*e^x - e^x
   text: Apply integration by parts
   summary: x*e^x+Neg(e^x) + C

@@ -7,21 +7,21 @@ method: Find rational roots of the polynomial
 answer: 1, 2, 3
 domain: real
 status: Symbolically proved
-step 0 [Transform]: Find the roots of the higher-degree polynomial | x^3 - 6*x^2 + 11x - 6 = 0 -> (-3 + x)(-2 + x)(-1 + x) = 0
+step 0 [Transform]: Find the roots of the higher-degree polynomial | x^3 - 6*x^2 + 11x - 6 = 0 -> (x - 3)(x - 2)(x - 1) = 0
   text: Find the roots of the higher-degree polynomial
-step 1 [Conclusion]: Split the zero product | (-3 + x)(-2 + x)(-1 + x) = 0 -> (-3 + x)(-2 + x)(-1 + x) = 0
+step 1 [Conclusion]: Split the zero product | (x - 3)(x - 2)(x - 1) = 0 -> (x - 3)(x - 2)(x - 1) = 0
   text: Split the zero product
   summary: 1, 2, 3
   case split:
     branch: Eq(x+Neg(3),0) | Find rational roots of the polynomial | 3
-      step 0 [Conclusion]: Solve one linear factor branch | -3 + x = 0 -> -3 + x = 0
+      step 0 [Conclusion]: Solve one linear factor branch | x - 3 = 0 -> x - 3 = 0
         text: Solve one linear factor branch
         summary: 3
     branch: Eq(x+Neg(2),0) | Find rational roots of the polynomial | 2
-      step 0 [Conclusion]: Solve one linear factor branch | -2 + x = 0 -> -2 + x = 0
+      step 0 [Conclusion]: Solve one linear factor branch | x - 2 = 0 -> x - 2 = 0
         text: Solve one linear factor branch
         summary: 2
     branch: Eq(x+Neg(1),0) | Find rational roots of the polynomial | 1
-      step 0 [Conclusion]: Solve one linear factor branch | -1 + x = 0 -> -1 + x = 0
+      step 0 [Conclusion]: Solve one linear factor branch | x - 1 = 0 -> x - 1 = 0
         text: Solve one linear factor branch
         summary: 1

@@ -7,7 +7,7 @@ method: Solve the absolute-value equation by cases
 answer: -3, 7
 domain: real
 status: Symbolically proved
-step 0 [Transform]: Split into cases | abs(2x - 4) = 10 -> (2x - 4 - 10)(2x - 4 + 10) = 0
+step 0 [Transform]: Split into cases | abs(2x - 4) = 10 -> (2x - 4 - 10)(2x + 10 - 4) = 0
   text: Split into cases
   case split:
     branch: Eq(2*x+Neg(4),10) | Solve the absolute-value equation by cases | 7
@@ -18,7 +18,7 @@ step 0 [Transform]: Split into cases | abs(2x - 4) = 10 -> (2x - 4 - 10)(2x - 4 
       step 0 [Conclusion]: Solve one branch of the absolute-value split | 2x - 4 = -10 -> 2x - 4 = -10
         text: Solve one branch of the absolute-value split
         summary: Neg(3)
-step 1 [Conclusion]: Split the absolute-value equation into cases | (2x - 4 - 10)(2x - 4 + 10) = 0 -> (2x - 4 - 10)(2x - 4 + 10) = 0
+step 1 [Conclusion]: Split the absolute-value equation into cases | (2x - 4 - 10)(2x + 10 - 4) = 0 -> (2x - 4 - 10)(2x + 10 - 4) = 0
   text: Split the absolute-value equation into cases
   summary: Neg(3), 7
   check: Neg(3) -> Valid [lhs=10 / rhs=10]

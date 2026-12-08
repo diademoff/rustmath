@@ -9,7 +9,7 @@ domain: действительные числа; x > 0; x - 1 > 0
 status: Символически доказано
 step 0 [Conclusion]: Соберём ограничения области определения | ln(x) + ln(x - 1) = ln(6) -> ln(x) + ln(x - 1) = ln(6)
   text: Соберём ограничения области определения
-  summary: Eq(ln(x)+ln(x+Neg(1)),ln(6))
+  summary: Gt(x,0), Gt(x+Neg(1),0)
   guard: Gt(x,0)
   guard: Gt(x+Neg(1),0)
 step 1 [Conclusion]: Потенцируем логарифмическое уравнение | ln(x) + ln(x - 1) = ln(6) -> ln(x) + ln(x - 1) = ln(6)

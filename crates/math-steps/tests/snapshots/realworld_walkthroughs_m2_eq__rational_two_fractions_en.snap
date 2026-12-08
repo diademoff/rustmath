@@ -2,20 +2,20 @@
 source: crates/math-steps/tests/realworld_walkthroughs_m2_eq.rs
 expression: rendered
 ---
-problem: 1/(x - 1) + 1/(x + 1) = 4/(x^2 - 1)
+problem: 1/(x + 1) + 1/(x - 1) = 4/(x^2 - 1)
 method: Solve the rational equation by clearing denominators
 answer: 2
-domain: real; -1 + x != 0; -1 + x^2 != 0; 1 + x != 0
+domain: real; x - 1 != 0; x^2 - 1 != 0; x + 1 != 0
 status: Symbolically proved
-step 0 [Conclusion]: Collect the domain restrictions | 1/(x - 1) + 1/(x + 1) = 4/(x^2 - 1) -> 1/(x - 1) + 1/(x + 1) = 4/(x^2 - 1)
+step 0 [Conclusion]: Collect the domain restrictions | 1/(x + 1) + 1/(x - 1) = 4/(x^2 - 1) -> 1/(x + 1) + 1/(x - 1) = 4/(x^2 - 1)
   text: Collect the domain restrictions
-  summary: Eq(1/x+1+1/x+Neg(1),4/x^2+Neg(1))
+  summary: Neq(x+Neg(1),0), Neq(x+1,0), Neq(x^2+Neg(1),0)
   guard: Neq(x+Neg(1),0)
   guard: Neq(x+1,0)
   guard: Neq(x^2+Neg(1),0)
-step 1 [Transform]: Write the equation in standard form | 1/(x - 1) + 1/(x + 1) = 4/(x^2 - 1) -> 1/(-1 + x) + 1/(1 + x) - 4/(-1 + x^2) = 0
+step 1 [Transform]: Write the equation in standard form | 1/(x + 1) + 1/(x - 1) = 4/(x^2 - 1) -> 1/(x - 1) + 1/(x + 1) - 4/(x^2 - 1) = 0
   text: Write the equation in standard form
-step 2 [Conclusion]: Clear the denominators of the rational equation | 1/(-1 + x) + 1/(1 + x) - 4/(-1 + x^2) = 0 -> 1/(-1 + x) + 1/(1 + x) - 4/(-1 + x^2) = 0
+step 2 [Conclusion]: Clear the denominators of the rational equation | 1/(x - 1) + 1/(x + 1) - 4/(x^2 - 1) = 0 -> 1/(x - 1) + 1/(x + 1) - 4/(x^2 - 1) = 0
   text: Clear the denominators of the rational equation
   summary: 2
   check: 2 -> Valid [lhs=4/3 / rhs=4/3]
