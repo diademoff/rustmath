@@ -54,6 +54,7 @@ internal fun StepCardView(
     step: StepCardDto,
     strings: UiStrings,
     expandAllByDefault: Boolean = false,
+    showDetails: Boolean = true,
     depth: Int = 0,
     showBefore: Boolean = false,
     onOpenWhy: (StepCardDto) -> Unit,
@@ -72,7 +73,7 @@ internal fun StepCardView(
         ) {
             StepHeader(step, strings, onOpenWhy)
             StepBody(step, strings, showBefore)
-            if (step.detail != null || step.substeps.isNotEmpty()) {
+            if (showDetails && (step.detail != null || step.substeps.isNotEmpty())) {
                 CalculationAccordion(step, strings, expandAllByDefault, depth, onOpenWhy)
             }
         }
@@ -175,7 +176,7 @@ private fun CalculationAccordion(
     step.detail?.let { StepDetailView(it, strings, expandAllByDefault, depth, onOpenWhy) }
     if (depth < MAX_DETAIL_DEPTH) {
         step.substeps.forEach {
-            StepCardView(it, strings, expandAllByDefault, depth + 1, onOpenWhy = onOpenWhy)
+            StepCardView(it, strings, expandAllByDefault, depth = depth + 1, onOpenWhy = onOpenWhy)
         }
     }
 }
@@ -250,7 +251,7 @@ private fun SubProofBody(
         Text(proof.methodLabel, style = MaterialTheme.typography.labelMedium)
     }
     if (depth < MAX_DETAIL_DEPTH) {
-        proof.steps.forEach { StepCardView(it, strings, expandAllByDefault, depth + 1, onOpenWhy = onOpenWhy) }
+        proof.steps.forEach { StepCardView(it, strings, expandAllByDefault, depth = depth + 1, onOpenWhy = onOpenWhy) }
     }
     if (proof.answerSpans.isNotEmpty()) {
         TextSpansView(proof.answerSpans, MaterialTheme.typography.bodyLarge, 18.sp, MaterialTheme.colorScheme.primary)

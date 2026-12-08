@@ -64,8 +64,10 @@ class RustMathController(
         private set
     var useDynamicColor by mutableStateOf(false)
         private set
-    var expandAllSubstepsByDefault by mutableStateOf(false)
+    var stepDetailLevel by mutableStateOf(StepDetailLevel.STANDARD)
         private set
+    val expandAllSubstepsByDefault: Boolean
+        get() = stepDetailLevel == StepDetailLevel.DETAILED
     var mixedFractionsInAnswers by mutableStateOf(false)
         private set
     var validation by mutableStateOf<InputValidation>(InputValidation.Empty)
@@ -156,7 +158,14 @@ class RustMathController(
 
     fun updateThemeMode(mode: ThemeMode) { themeMode = mode; schedulePersist() }
     fun updateUseDynamicColor(enabled: Boolean) { useDynamicColor = enabled; schedulePersist() }
-    fun updateExpandAllSubstepsByDefault(enabled: Boolean) { expandAllSubstepsByDefault = enabled; schedulePersist() }
+    fun updateExpandAllSubstepsByDefault(enabled: Boolean) {
+        updateStepDetailLevel(if (enabled) StepDetailLevel.DETAILED else StepDetailLevel.STANDARD)
+    }
+    fun updateStepDetailLevel(level: StepDetailLevel) {
+        if (stepDetailLevel == level) return
+        stepDetailLevel = level
+        schedulePersist()
+    }
     fun updateMixedFractionsInAnswers(enabled: Boolean) {
         if (mixedFractionsInAnswers == enabled) return
         mixedFractionsInAnswers = enabled
@@ -321,6 +330,7 @@ class RustMathController(
                 snapshot = editorState.snapshot(), locale = locale, themeMode = themeMode,
                 useDynamicColor = useDynamicColor, history = history,
                 expandAllSubstepsByDefault = expandAllSubstepsByDefault,
+                stepDetailLevel = stepDetailLevel,
                 mixedFractionsInAnswers = mixedFractionsInAnswers,
             )
             runCatching { storage.writeText(STORAGE_KEY, AppStateCodec.encode(payload)) }
@@ -340,7 +350,7 @@ class RustMathController(
         locale = restored.locale
         themeMode = restored.themeMode
         useDynamicColor = restored.useDynamicColor
-        expandAllSubstepsByDefault = restored.expandAllSubstepsByDefault
+        stepDetailLevel = restored.effectiveDetailLevel()
         mixedFractionsInAnswers = restored.mixedFractionsInAnswers
         history = restored.history
         editorState = EditorState.fromSnapshot(restored.snapshot)

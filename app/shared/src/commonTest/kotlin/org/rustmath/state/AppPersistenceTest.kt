@@ -143,18 +143,24 @@ class AppPersistenceTest {
         val current = AppStateCodec.decode(v5) as AppStateDecodeResult.Ok
         assertEquals(CURRENT_SCHEMA_VERSION, current.state.schemaVersion)
         assertTrue(current.state.expandAllSubstepsByDefault)
+        assertEquals(StepDetailLevel.DETAILED, current.state.effectiveDetailLevel())
         assertFalse(current.state.mixedFractionsInAnswers)
 
         val v6 = """{"schemaVersion":6,"mixedFractionsInAnswers":true}"""
         val v6State = AppStateCodec.decode(v6) as AppStateDecodeResult.Ok
         assertTrue(v6State.state.mixedFractionsInAnswers)
+        assertEquals(StepDetailLevel.STANDARD, v6State.state.effectiveDetailLevel())
+
+        val v7 = """{"schemaVersion":7,"stepDetailLevel":"BRIEF"}"""
+        val v7State = AppStateCodec.decode(v7) as AppStateDecodeResult.Ok
+        assertEquals(StepDetailLevel.BRIEF, v7State.state.effectiveDetailLevel())
     }
 
     @Test
-    fun schemaV7FailsClosedWithBackup() = runTest {
+    fun schemaV8FailsClosedWithBackup() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         val storage = MemoryStorage()
-        val futureRaw = """{"schemaVersion": 7, "snapshot": {"root": {"children": []}}}"""
+        val futureRaw = """{"schemaVersion": 8, "snapshot": {"root": {"children": []}}}"""
         storage.writeText(RustMathController.STORAGE_KEY, futureRaw)
         val controller = RustMathController(scope = this, solver = DummySolver(), computeDispatcher = dispatcher, storage = storage)
         advanceUntilIdle()

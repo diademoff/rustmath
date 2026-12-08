@@ -51,6 +51,7 @@ import org.rustmath.model.PropertySectionDto
 import org.rustmath.model.SolveResponse
 import org.rustmath.model.StepCardDto
 import org.rustmath.model.TextSpanDto
+import org.rustmath.state.StepDetailLevel
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
 import org.rustmath.ui.math.TextSpansView
@@ -72,6 +73,8 @@ fun StepsScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     expandAllSubstepsByDefault: Boolean = false,
+    stepDetailLevel: StepDetailLevel = if (expandAllSubstepsByDefault) StepDetailLevel.DETAILED else StepDetailLevel.STANDARD,
+    onStepDetailLevelChange: ((StepDetailLevel) -> Unit)? = null,
     onOpenInEditor: ((String) -> Unit)? = null,
 ) {
     val methods = remember(response) { buildMethods(response) }
@@ -79,6 +82,10 @@ fun StepsScreen(
     val method = methods[safeIdx]
     var focusMode by remember { mutableStateOf(false) }
     var focused by remember(safeIdx) { mutableStateOf(0) }
+    var localDetailLevel by remember(stepDetailLevel) { mutableStateOf(stepDetailLevel) }
+    val effectiveDetail = if (onStepDetailLevelChange != null) stepDetailLevel else localDetailLevel
+    val expandSubsteps = effectiveDetail == StepDetailLevel.DETAILED
+    val showAccordions = effectiveDetail != StepDetailLevel.BRIEF
     var showPicker by remember { mutableStateOf(false) }
     var exportMenuOpen by remember { mutableStateOf(false) }
     var whyStep by remember { mutableStateOf<StepCardDto?>(null) }
@@ -152,17 +159,22 @@ fun StepsScreen(
                     method = method,
                     safeIdx = safeIdx,
                     focusMode = focusMode,
+                    detailLevel = effectiveDetail,
                     strings = strings,
                     onSelectMethod = onSelectMethod,
                     onOpenPicker = { showPicker = true },
                     onModeChange = { focusMode = it; if (it) focused = 0 },
+                    onDetailChange = { level ->
+                        localDetailLevel = level
+                        onStepDetailLevelChange?.invoke(level)
+                    },
                 )
             }
             if (method.structuredSections.isNotEmpty()) item {
-                StructuredSectionsView(method.structuredSections, expandAllSubstepsByDefault)
+                StructuredSectionsView(method.structuredSections, expandSubsteps)
             }
             if (method.branches.isNotEmpty()) item {
-                ConditionalBranchesView(method.branches, strings, expandAllSubstepsByDefault, onOpenWhy = { whyStep = it })
+                ConditionalBranchesView(method.branches, strings, expandSubsteps, onOpenWhy = { whyStep = it })
             }
 
             val visible = if (focusMode && method.steps.isNotEmpty()) {
@@ -170,8 +182,15 @@ fun StepsScreen(
             } else {
                 method.steps
             }
-            items(visible, key = { "${method.methodId}_${it.index}" }) { step ->
-                StepCardView(step, strings, expandAllSubstepsByDefault, showBefore = focusMode, onOpenWhy = { whyStep = it })
+            items(visible, key = { "${method.methodId}_${it.index}_${effectiveDetail.name}" }) { step ->
+                StepCardView(
+                    step = step,
+                    strings = strings,
+                    expandAllByDefault = expandSubsteps,
+                    showDetails = showAccordions,
+                    showBefore = focusMode,
+                    onOpenWhy = { whyStep = it },
+                )
             }
             item { Spacer(Modifier.height(16.dp)) }
         }
@@ -228,10 +247,12 @@ private fun MethodHeader(
     method: MethodOption,
     safeIdx: Int,
     focusMode: Boolean,
+    detailLevel: StepDetailLevel,
     strings: UiStrings,
     onSelectMethod: (Int) -> Unit,
     onOpenPicker: () -> Unit,
     onModeChange: (Boolean) -> Unit,
+    onDetailChange: (StepDetailLevel) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -255,9 +276,12 @@ private fun MethodHeader(
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
             FilterChip(selected = !focusMode, onClick = { onModeChange(false) }, label = { Text(strings.allStepsMode) })
             FilterChip(selected = focusMode, onClick = { onModeChange(true) }, label = { Text(strings.stepByStepMode) })
+            FilterChip(selected = detailLevel == StepDetailLevel.BRIEF, onClick = { onDetailChange(StepDetailLevel.BRIEF) }, label = { Text(strings.detailBriefLabel) })
+            FilterChip(selected = detailLevel == StepDetailLevel.STANDARD, onClick = { onDetailChange(StepDetailLevel.STANDARD) }, label = { Text(strings.detailStandardLabel) })
+            FilterChip(selected = detailLevel == StepDetailLevel.DETAILED, onClick = { onDetailChange(StepDetailLevel.DETAILED) }, label = { Text(strings.detailDetailedLabel) })
         }
     }
 }

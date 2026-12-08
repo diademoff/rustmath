@@ -35,6 +35,13 @@ data class HistoryEntry(
 )
 
 @Serializable
+enum class StepDetailLevel {
+    BRIEF,
+    STANDARD,
+    DETAILED,
+}
+
+@Serializable
 internal data class PersistedAppState(
     val schemaVersion: Int = CURRENT_SCHEMA_VERSION,
     val snapshot: EditorSnapshot = EditorSnapshot(),
@@ -42,9 +49,13 @@ internal data class PersistedAppState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val useDynamicColor: Boolean = false,
     val expandAllSubstepsByDefault: Boolean = false,
+    val stepDetailLevel: StepDetailLevel? = null,
     val mixedFractionsInAnswers: Boolean = false,
     val history: List<HistoryEntry> = emptyList(),
-)
+) {
+    fun effectiveDetailLevel(): StepDetailLevel =
+        stepDetailLevel ?: if (expandAllSubstepsByDefault) StepDetailLevel.DETAILED else StepDetailLevel.STANDARD
+}
 
 data class ExampleItem(
     val titleRu: String,
@@ -104,7 +115,7 @@ object BuiltinExamples {
     )
 }
 
-internal const val CURRENT_SCHEMA_VERSION = 6
+internal const val CURRENT_SCHEMA_VERSION = 7
 
 internal sealed interface AppStateDecodeResult {
     data class Ok(val state: PersistedAppState) : AppStateDecodeResult

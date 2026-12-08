@@ -227,16 +227,25 @@ fun SettingsSheet(
                 )
             }
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(text = strings.expandAllSubstepsLabel, style = MaterialTheme.typography.bodyLarge)
-                Switch(
-                    checked = controller.expandAllSubstepsByDefault,
-                    onCheckedChange = { controller.updateExpandAllSubstepsByDefault(it) },
-                )
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(text = strings.stepDetailLevelLabel, style = MaterialTheme.typography.labelLarge)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = controller.stepDetailLevel == org.rustmath.state.StepDetailLevel.BRIEF,
+                        onClick = { controller.updateStepDetailLevel(org.rustmath.state.StepDetailLevel.BRIEF) },
+                        label = { Text(strings.detailBriefLabel) },
+                    )
+                    FilterChip(
+                        selected = controller.stepDetailLevel == org.rustmath.state.StepDetailLevel.STANDARD,
+                        onClick = { controller.updateStepDetailLevel(org.rustmath.state.StepDetailLevel.STANDARD) },
+                        label = { Text(strings.detailStandardLabel) },
+                    )
+                    FilterChip(
+                        selected = controller.stepDetailLevel == org.rustmath.state.StepDetailLevel.DETAILED,
+                        onClick = { controller.updateStepDetailLevel(org.rustmath.state.StepDetailLevel.DETAILED) },
+                        label = { Text(strings.detailDetailedLabel) },
+                    )
+                }
             }
 
             Row(
