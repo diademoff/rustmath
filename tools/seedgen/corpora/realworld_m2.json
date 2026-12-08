@@ -4923,26 +4923,6 @@
       ]
     },
     {
-      "id": "rw_m2_oos_nonlinear_system",
-      "subtopic_id": "oos.systems.nonlinear",
-      "target_stage": "v2.1+",
-      "status": "active",
-      "input": "system({=({x^2+y^2},{1})},{=({x*y},{0})})",
-      "description": "Nonlinear system guard",
-      "oracle_check": true,
-      "system_vars": [
-        "x",
-        "y"
-      ],
-      "rubric": {
-        "min_steps": 1,
-        "max_steps": 30
-      },
-      "primary_methods": [
-        "system_nonlinear"
-      ]
-    },
-    {
       "id": "rw_m2_oos_multivar_relation",
       "subtopic_id": "oos.algebra.multivar",
       "target_stage": "v2.1+",
@@ -6892,6 +6872,3366 @@
       "description": "Radical literal formula solved for b",
       "oracle_check": false,
       "target_var": "b"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_circle_line_01",
+      "subtopic_id": "m2.sys.nonlinear_circle_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{25})},{=({x+y},{7})})",
+      "description": "Circle and diagonal line intersecting in two points"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_circle_line_02",
+      "subtopic_id": "m2.sys.nonlinear_circle_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{25})},{=({2*x+y},{7})})",
+      "description": "Circle and slanted line with rational coefficients"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_circle_line_03",
+      "subtopic_id": "m2.sys.nonlinear_circle_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{13})},{=({x+y},{7})})",
+      "description": "Circle and line system with a scaled first coordinate"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_circle_line_04",
+      "subtopic_id": "m2.sys.nonlinear_circle_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{13})},{=({x-y},{-2})})",
+      "description": "Circle and line system with a negative intercept"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_circle_line_05",
+      "subtopic_id": "m2.sys.nonlinear_circle_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{13})},{=({x+3*y},{9})})",
+      "description": "Circle and diagonal line intersecting in two points"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_circle_line_06",
+      "subtopic_id": "m2.sys.nonlinear_circle_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{10})},{=({x-y},{-2})})",
+      "description": "Circle and slanted line with rational coefficients"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_circle_line_07",
+      "subtopic_id": "m2.sys.nonlinear_circle_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{10})},{=({2*x-y},{1})})",
+      "description": "Circle and line system with a scaled first coordinate"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_circle_line_08",
+      "subtopic_id": "m2.sys.nonlinear_circle_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{5})},{=({x-y},{3})})",
+      "description": "Circle and line system with a negative intercept"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_circle_line_09",
+      "subtopic_id": "m2.sys.nonlinear_circle_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{5})},{=({2*x-y},{1})})",
+      "description": "Circle and diagonal line intersecting in two points"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_circle_line_10",
+      "subtopic_id": "m2.sys.nonlinear_circle_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{17})},{=({x-y},{3})})",
+      "description": "Circle and slanted line with rational coefficients"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_circle_line_11",
+      "subtopic_id": "m2.sys.nonlinear_circle_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{17})},{=({2*x-y},{1})})",
+      "description": "Circle and line system with a scaled first coordinate"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_circle_line_12",
+      "subtopic_id": "m2.sys.nonlinear_circle_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{26})},{=({x+y},{-1})})",
+      "description": "Circle and line system with a negative intercept"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_circle_line_13",
+      "subtopic_id": "m2.sys.nonlinear_circle_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{26})},{=({3*x-y},{5})})",
+      "description": "Circle and diagonal line intersecting in two points"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_circle_line_14",
+      "subtopic_id": "m2.sys.nonlinear_circle_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{50})},{=({x+y},{-1})})",
+      "description": "Circle and slanted line with rational coefficients"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_circle_line_15",
+      "subtopic_id": "m2.sys.nonlinear_circle_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{50})},{=({x+2*y},{8})})",
+      "description": "Circle and line system with a scaled first coordinate"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_circle_line_16",
+      "subtopic_id": "m2.sys.nonlinear_circle_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{29})},{=({x+y},{1})})",
+      "description": "Circle and line system with a negative intercept"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_circle_line_17",
+      "subtopic_id": "m2.sys.nonlinear_circle_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{29})},{=({x+2*y},{8})})",
+      "description": "Circle and diagonal line intersecting in two points"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_circle_line_18",
+      "subtopic_id": "m2.sys.nonlinear_circle_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{34})},{=({x+y},{1})})",
+      "description": "Circle and slanted line with rational coefficients"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_circle_line_19",
+      "subtopic_id": "m2.sys.nonlinear_circle_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{34})},{=({x+2*y},{8})})",
+      "description": "Circle and line system with a scaled first coordinate"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_circle_line_20",
+      "subtopic_id": "m2.sys.nonlinear_circle_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{25})},{=({y},{x+1})})",
+      "description": "Circle and line system with a negative intercept"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_circle_line_21",
+      "subtopic_id": "m2.sys.nonlinear_circle_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{16})},{=({y},{x+2})})",
+      "description": "Circle and diagonal line intersecting in two points"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_parabola_line_01",
+      "subtopic_id": "m2.sys.nonlinear_parabola_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({y},{x^2})},{=({y},{x+2})})",
+      "description": "Parabola and line intersecting in two points"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_parabola_line_02",
+      "subtopic_id": "m2.sys.nonlinear_parabola_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({y},{x^2})},{=({y},{x-2})})",
+      "description": "Parabola and line with a scaled slope"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_parabola_line_03",
+      "subtopic_id": "m2.sys.nonlinear_parabola_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({y},{x^2})},{=({y},{2*x+3})})",
+      "description": "Parabola and horizontal line system"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_parabola_line_04",
+      "subtopic_id": "m2.sys.nonlinear_parabola_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({y},{x^2})},{=({y},{-x+6})})",
+      "description": "Parabola and line with a negative intercept"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_parabola_line_05",
+      "subtopic_id": "m2.sys.nonlinear_parabola_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({y},{x^2})},{=({x+y},{6})})",
+      "description": "Parabola and line intersecting in two points"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_parabola_line_06",
+      "subtopic_id": "m2.sys.nonlinear_parabola_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({y},{x^2-2*x+1})},{=({y},{x})})",
+      "description": "Shifted parabola and line system"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_parabola_line_07",
+      "subtopic_id": "m2.sys.nonlinear_parabola_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({y},{x^2-4*x+3})},{=({y},{0})})",
+      "description": "Shifted parabola and line system"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_parabola_line_08",
+      "subtopic_id": "m2.sys.nonlinear_parabola_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({y},{x^2+1})},{=({y},{2*x+2})})",
+      "description": "Shifted parabola and line system"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_parabola_line_09",
+      "subtopic_id": "m2.sys.nonlinear_parabola_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({y},{x^2-1})},{=({x-y},{1})})",
+      "description": "Shifted parabola and line system"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_parabola_line_10",
+      "subtopic_id": "m2.sys.nonlinear_parabola_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({y},{x^2})},{=({x-y},{-2})})",
+      "description": "Parabola and line with a scaled slope"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_parabola_line_11",
+      "subtopic_id": "m2.sys.nonlinear_parabola_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({y},{x^2})},{=({2*x-y},{1})})",
+      "description": "Parabola and horizontal line system"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_parabola_line_12",
+      "subtopic_id": "m2.sys.nonlinear_parabola_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({y},{x^2})},{=({3*x-y},{4})})",
+      "description": "Parabola and line with a negative intercept"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_parabola_line_13",
+      "subtopic_id": "m2.sys.nonlinear_parabola_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({y},{x^2})},{=({y},{x})})",
+      "description": "Parabola and line intersecting in two points"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_parabola_line_14",
+      "subtopic_id": "m2.sys.nonlinear_parabola_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({y},{x^2})},{=({y},{5})})",
+      "description": "Parabola and line with a scaled slope"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_parabola_line_15",
+      "subtopic_id": "m2.sys.nonlinear_parabola_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({y},{x^2+2*x})},{=({y},{x+4})})",
+      "description": "Shifted parabola and line system"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_parabola_line_16",
+      "subtopic_id": "m2.sys.nonlinear_parabola_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({y},{x^2-3*x})},{=({y},{2*x-4})})",
+      "description": "Shifted parabola and line system"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_parabola_line_17",
+      "subtopic_id": "m2.sys.nonlinear_parabola_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({y},{2*x^2})},{=({y},{8})})",
+      "description": "Parabola and line intersecting in two points"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_parabola_line_18",
+      "subtopic_id": "m2.sys.nonlinear_parabola_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({y},{x^2})},{=({y},{x-1})})",
+      "description": "Parabola and line with a scaled slope"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_parabola_line_19",
+      "subtopic_id": "m2.sys.nonlinear_parabola_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2},{y})},{=({y},{4*x-3})})",
+      "description": "Parabola and horizontal line system"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_parabola_line_20",
+      "subtopic_id": "m2.sys.nonlinear_parabola_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({y},{x^2-6*x+5})},{=({y},{0})})",
+      "description": "Shifted parabola and line system"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_parabola_line_21",
+      "subtopic_id": "m2.sys.nonlinear_parabola_line",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({y},{x^2})},{=({4*x-y},{3})})",
+      "description": "Parabola and line intersecting in two points"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_sum_prod_01",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_sum_prod",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{5})},{=({x*y},{6})})",
+      "description": "Symmetric system with a sum and a product"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_sum_prod_02",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_sum_prod",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{7})},{=({x*y},{12})})",
+      "description": "Symmetric system with a negative sum"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_sum_prod_03",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_sum_prod",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{8})},{=({x*y},{15})})",
+      "description": "Symmetric system with a negative product"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_sum_prod_04",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_sum_prod",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{10})},{=({x*y},{21})})",
+      "description": "Symmetric system with mixed signs"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_sum_prod_05",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_sum_prod",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{-5})},{=({x*y},{6})})",
+      "description": "Symmetric system with a sum and a product"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_sum_prod_06",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_sum_prod",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{5})},{=({x*y},{-6})})",
+      "description": "Symmetric system with a negative sum"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_sum_prod_07",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_sum_prod",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{-5})},{=({x*y},{-6})})",
+      "description": "Symmetric system with a negative product"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_sum_prod_08",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_sum_prod",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{1})},{=({x*y},{-6})})",
+      "description": "Symmetric system with mixed signs"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_sum_prod_09",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_sum_prod",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{6})},{=({x*y},{8})})",
+      "description": "Symmetric system with a sum and a product"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_sum_prod_10",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_sum_prod",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{6})},{=({x*y},{9})})",
+      "description": "Symmetric system with a negative sum"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_sum_prod_11",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_sum_prod",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{7})},{=({x*y},{10})})",
+      "description": "Symmetric system with a negative product"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_sum_prod_12",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_sum_prod",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{8})},{=({x*y},{12})})",
+      "description": "Symmetric system with mixed signs"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_sum_prod_13",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_sum_prod",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{9})},{=({x*y},{18})})",
+      "description": "Symmetric system with a sum and a product"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_sum_prod_14",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_sum_prod",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{11})},{=({x*y},{30})})",
+      "description": "Symmetric system with a negative sum"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_sum_prod_15",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_sum_prod",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{12})},{=({x*y},{35})})",
+      "description": "Symmetric system with a negative product"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_sum_prod_16",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_sum_prod",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{13})},{=({x*y},{40})})",
+      "description": "Symmetric system with mixed signs"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_sum_prod_17",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_sum_prod",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{14})},{=({x*y},{45})})",
+      "description": "Symmetric system with a sum and a product"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_sum_prod_18",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_sum_prod",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{-3})},{=({x*y},{-4})})",
+      "description": "Symmetric system with a negative sum"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_sum_prod_19",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_sum_prod",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{2})},{=({x*y},{-8})})",
+      "description": "Symmetric system with a negative product"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_sum_prod_20",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_sum_prod",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{11})},{=({x*y},{28})})",
+      "description": "Symmetric system with mixed signs"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_sum_prod_21",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_sum_prod",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{-1})},{=({x*y},{-12})})",
+      "description": "Symmetric system with a sum and a product"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_squares_01",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{13})},{=({x*y},{6})})",
+      "description": "Symmetric system of squares and product"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_squares_02",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{34})},{=({x*y},{15})})",
+      "description": "Symmetric squares system with integer tuples"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_squares_03",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{80})},{=({x*y},{32})})",
+      "description": "Symmetric squares system with surd tuples"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_squares_04",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{14})},{=({x*y},{1})})",
+      "description": "Symmetric squares system with a scaled circle"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_squares_05",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{23})},{=({x*y},{1})})",
+      "description": "Symmetric system of squares and product"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_squares_06",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{32})},{=({x*y},{16})})",
+      "description": "Symmetric squares system with integer tuples"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_squares_07",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{41})},{=({x*y},{4})})",
+      "description": "Symmetric squares system with surd tuples"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_squares_08",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{47})},{=({x*y},{1})})",
+      "description": "Symmetric squares system with a scaled circle"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_squares_09",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{52})},{=({x*y},{6})})",
+      "description": "Symmetric system of squares and product"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_squares_10",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{58})},{=({x*y},{3})})",
+      "description": "Symmetric squares system with integer tuples"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_squares_11",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{63})},{=({x*y},{9})})",
+      "description": "Symmetric squares system with surd tuples"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_squares_12",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{67})},{=({x*y},{27})})",
+      "description": "Symmetric squares system with a scaled circle"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_squares_13",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{72})},{=({x*y},{36})})",
+      "description": "Symmetric system of squares and product"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_squares_14",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{77})},{=({x*y},{2})})",
+      "description": "Symmetric squares system with integer tuples"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_squares_15",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{81})},{=({x*y},{20})})",
+      "description": "Symmetric squares system with surd tuples"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_squares_16",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{86})},{=({x*y},{29})})",
+      "description": "Symmetric squares system with a scaled circle"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_squares_17",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{92})},{=({x*y},{4})})",
+      "description": "Symmetric system of squares and product"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_squares_18",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{97})},{=({x*y},{12})})",
+      "description": "Symmetric squares system with integer tuples"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_squares_19",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{103})},{=({x*y},{9})})",
+      "description": "Symmetric squares system with surd tuples"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_squares_20",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{111})},{=({x*y},{5})})",
+      "description": "Symmetric squares system with a scaled circle"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_symmetric_squares_21",
+      "subtopic_id": "m2.sys.nonlinear_symmetric_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{1})},{=({x*y},{0})})",
+      "description": "Symmetric system of squares and product"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_diff_squares_01",
+      "subtopic_id": "m2.sys.nonlinear_diff_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2-y^2},{16})},{=({x+y},{8})})",
+      "description": "Difference-of-squares system with a linear condition"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_diff_squares_02",
+      "subtopic_id": "m2.sys.nonlinear_diff_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2-y^2},{9})},{=({x+y},{3})})",
+      "description": "Difference-of-squares system with a linear condition"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_diff_squares_03",
+      "subtopic_id": "m2.sys.nonlinear_diff_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2-y^2},{25})},{=({x+y},{5})})",
+      "description": "Difference-of-squares system with a linear condition"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_diff_squares_04",
+      "subtopic_id": "m2.sys.nonlinear_diff_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2-y^2},{1})},{=({x+y},{1})})",
+      "description": "Difference-of-squares system with a linear condition"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_diff_squares_05",
+      "subtopic_id": "m2.sys.nonlinear_diff_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2-y^2},{36})},{=({x+y},{9})})",
+      "description": "Difference-of-squares system with a linear condition"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_diff_squares_06",
+      "subtopic_id": "m2.sys.nonlinear_diff_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2-y^2},{49})},{=({x+y},{7})})",
+      "description": "Difference-of-squares system with a linear condition"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_diff_squares_07",
+      "subtopic_id": "m2.sys.nonlinear_diff_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2-y^2},{64})},{=({x+y},{8})})",
+      "description": "Difference-of-squares system with a linear condition"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_diff_squares_08",
+      "subtopic_id": "m2.sys.nonlinear_diff_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2-y^2},{0})},{=({x+y},{4})})",
+      "description": "Difference-of-squares system with a zero difference"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_diff_squares_09",
+      "subtopic_id": "m2.sys.nonlinear_diff_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2-y^2},{15})},{=({x+y},{5})})",
+      "description": "Difference-of-squares system with a linear condition"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_diff_squares_10",
+      "subtopic_id": "m2.sys.nonlinear_diff_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2-y^2},{21})},{=({x+y},{7})})",
+      "description": "Difference-of-squares system with a linear condition"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_diff_squares_11",
+      "subtopic_id": "m2.sys.nonlinear_diff_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2-y^2},{24})},{=({x+y},{6})})",
+      "description": "Difference-of-squares system with a linear condition"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_diff_squares_12",
+      "subtopic_id": "m2.sys.nonlinear_diff_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2-y^2},{35})},{=({x+y},{7})})",
+      "description": "Difference-of-squares system with a linear condition"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_diff_squares_13",
+      "subtopic_id": "m2.sys.nonlinear_diff_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2-y^2},{48})},{=({x+y},{8})})",
+      "description": "Difference-of-squares system with a linear condition"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_diff_squares_14",
+      "subtopic_id": "m2.sys.nonlinear_diff_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2-y^2},{27})},{=({x+y},{9})})",
+      "description": "Difference-of-squares system with a linear condition"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_diff_squares_15",
+      "subtopic_id": "m2.sys.nonlinear_diff_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2-y^2},{45})},{=({x+y},{5})})",
+      "description": "Difference-of-squares system with a linear condition"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_diff_squares_16",
+      "subtopic_id": "m2.sys.nonlinear_diff_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2-y^2},{63})},{=({x+y},{9})})",
+      "description": "Difference-of-squares system with a linear condition"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_diff_squares_17",
+      "subtopic_id": "m2.sys.nonlinear_diff_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2-y^2},{80})},{=({x+y},{10})})",
+      "description": "Difference-of-squares system with a linear condition"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_diff_squares_18",
+      "subtopic_id": "m2.sys.nonlinear_diff_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2-y^2},{8})},{=({x+y},{4})})",
+      "description": "Difference-of-squares system with a linear condition"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_diff_squares_19",
+      "subtopic_id": "m2.sys.nonlinear_diff_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2-y^2},{32})},{=({x+y},{8})})",
+      "description": "Difference-of-squares system with a linear condition"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_diff_squares_20",
+      "subtopic_id": "m2.sys.nonlinear_diff_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2-y^2},{72})},{=({x+y},{9})})",
+      "description": "Difference-of-squares system with a linear condition"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_diff_squares_21",
+      "subtopic_id": "m2.sys.nonlinear_diff_squares",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2-y^2},{50})},{=({x+y},{10})})",
+      "description": "Difference-of-squares system with a linear condition"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_fractional_01",
+      "subtopic_id": "m2.sys.nonlinear_fractional",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{4})},{=({frac({1},{x})+frac({1},{y})},{1})})",
+      "description": "Fractional nonlinear system with reciprocal terms"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_fractional_02",
+      "subtopic_id": "m2.sys.nonlinear_fractional",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{10})},{=({frac({1},{x})+frac({1},{y})},{1})})",
+      "description": "Fractional nonlinear system with weighted numerators"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_fractional_03",
+      "subtopic_id": "m2.sys.nonlinear_fractional",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{3})},{=({frac({2},{x})+frac({2},{y})},{3})})",
+      "description": "Fractional nonlinear system with a scaled right-hand side"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_fractional_04",
+      "subtopic_id": "m2.sys.nonlinear_fractional",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{4})},{=({frac({3},{x})+frac({2},{y})},{3})})",
+      "description": "Fractional nonlinear system with reciprocal terms"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_fractional_05",
+      "subtopic_id": "m2.sys.nonlinear_fractional",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{5})},{=({frac({3},{x})+frac({1},{y})},{2})})",
+      "description": "Fractional nonlinear system with weighted numerators"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_fractional_06",
+      "subtopic_id": "m2.sys.nonlinear_fractional",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{6})},{=({frac({2},{x})+frac({1},{y})},{3})})",
+      "description": "Fractional nonlinear system with a scaled right-hand side"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_fractional_07",
+      "subtopic_id": "m2.sys.nonlinear_fractional",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{6})},{=({frac({4},{x})+frac({4},{y})},{3})})",
+      "description": "Fractional nonlinear system with reciprocal terms"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_fractional_08",
+      "subtopic_id": "m2.sys.nonlinear_fractional",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{7})},{=({frac({3},{x})+frac({1},{y})},{3})})",
+      "description": "Fractional nonlinear system with weighted numerators"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_fractional_09",
+      "subtopic_id": "m2.sys.nonlinear_fractional",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{8})},{=({frac({1},{x})+frac({2},{y})},{3})})",
+      "description": "Fractional nonlinear system with a scaled right-hand side"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_fractional_10",
+      "subtopic_id": "m2.sys.nonlinear_fractional",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{8})},{=({frac({3},{x})+frac({3},{y})},{2})})",
+      "description": "Fractional nonlinear system with reciprocal terms"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_fractional_11",
+      "subtopic_id": "m2.sys.nonlinear_fractional",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{9})},{=({frac({1},{x})+frac({3},{y})},{3})})",
+      "description": "Fractional nonlinear system with weighted numerators"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_fractional_12",
+      "subtopic_id": "m2.sys.nonlinear_fractional",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{9})},{=({frac({3},{x})+frac({4},{y})},{2})})",
+      "description": "Fractional nonlinear system with a scaled right-hand side"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_fractional_13",
+      "subtopic_id": "m2.sys.nonlinear_fractional",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{10})},{=({frac({1},{x})+frac({4},{y})},{2})})",
+      "description": "Fractional nonlinear system with reciprocal terms"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_fractional_14",
+      "subtopic_id": "m2.sys.nonlinear_fractional",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{10})},{=({frac({3},{x})+frac({4},{y})},{2})})",
+      "description": "Fractional nonlinear system with weighted numerators"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_fractional_15",
+      "subtopic_id": "m2.sys.nonlinear_fractional",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{11})},{=({frac({1},{x})+frac({3},{y})},{3})})",
+      "description": "Fractional nonlinear system with a scaled right-hand side"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_fractional_16",
+      "subtopic_id": "m2.sys.nonlinear_fractional",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{11})},{=({frac({3},{x})+frac({2},{y})},{3})})",
+      "description": "Fractional nonlinear system with reciprocal terms"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_fractional_17",
+      "subtopic_id": "m2.sys.nonlinear_fractional",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{12})},{=({frac({1},{x})+frac({2},{y})},{3})})",
+      "description": "Fractional nonlinear system with weighted numerators"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_fractional_18",
+      "subtopic_id": "m2.sys.nonlinear_fractional",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{12})},{=({frac({3},{x})+frac({1},{y})},{1})})",
+      "description": "Fractional nonlinear system with a scaled right-hand side"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_fractional_19",
+      "subtopic_id": "m2.sys.nonlinear_fractional",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{12})},{=({frac({4},{x})+frac({3},{y})},{3})})",
+      "description": "Fractional nonlinear system with reciprocal terms"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_fractional_20",
+      "subtopic_id": "m2.sys.nonlinear_fractional",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x-y},{9})},{=({frac({1},{x})-frac({3},{y})},{1})})",
+      "description": "Fractional system with a difference condition"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_fractional_21",
+      "subtopic_id": "m2.sys.nonlinear_fractional",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x-y},{11})},{=({frac({3},{x})-frac({2},{y})},{1})})",
+      "description": "Fractional system with a difference condition"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_3x3_and_nosol_01",
+      "subtopic_id": "m2.sys.nonlinear_3x3_and_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y+z},{6})},{=({x-y},{0})},{=({x^2+y^2+z^2},{14})})",
+      "description": "Triangular 3x3 system with one quadratic equation"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_3x3_and_nosol_02",
+      "subtopic_id": "m2.sys.nonlinear_3x3_and_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y+z},{3})},{=({x-y},{1})},{=({x^2+y^2+z^2},{5})})",
+      "description": "Triangular 3x3 system with one quadratic equation"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_3x3_and_nosol_03",
+      "subtopic_id": "m2.sys.nonlinear_3x3_and_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y+z},{2})},{=({x-y},{2})},{=({x^2+y^2+z^2},{6})})",
+      "description": "Triangular 3x3 system with one quadratic equation"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_3x3_and_nosol_04",
+      "subtopic_id": "m2.sys.nonlinear_3x3_and_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y+z},{4})},{=({x-y},{1})},{=({x^2+y^2+z^2},{10})})",
+      "description": "Triangular 3x3 system with one quadratic equation"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_3x3_and_nosol_05",
+      "subtopic_id": "m2.sys.nonlinear_3x3_and_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y+z},{6})},{=({x-y},{-2})},{=({x^2+y^2+z^2},{20})})",
+      "description": "Triangular 3x3 system with one quadratic equation"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_3x3_and_nosol_06",
+      "subtopic_id": "m2.sys.nonlinear_3x3_and_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y+z},{3})},{=({x-y},{1})},{=({2*x^2+y^2+z^2},{7})})",
+      "description": "Triangular 3x3 system with one quadratic equation"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_3x3_and_nosol_07",
+      "subtopic_id": "m2.sys.nonlinear_3x3_and_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y+z},{4})},{=({x-y},{2})},{=({x^2+y^2+2*z^2},{12})})",
+      "description": "Triangular 3x3 system with one quadratic equation"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_3x3_and_nosol_08",
+      "subtopic_id": "m2.sys.nonlinear_3x3_and_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y+z},{3})},{=({x-y},{3})},{=({x^2+y^2+z^2},{11})})",
+      "description": "Triangular 3x3 system with one quadratic equation"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_3x3_and_nosol_09",
+      "subtopic_id": "m2.sys.nonlinear_3x3_and_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y+z},{7})},{=({x-y},{1})},{=({x^2+y^2+z^2},{21})})",
+      "description": "Triangular 3x3 system with one quadratic equation"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_3x3_and_nosol_10",
+      "subtopic_id": "m2.sys.nonlinear_3x3_and_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y+z},{2})},{=({x-y},{1})},{=({x^2+y^2+z^2},{3})})",
+      "description": "Triangular 3x3 system with one quadratic equation"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_3x3_and_nosol_11",
+      "subtopic_id": "m2.sys.nonlinear_3x3_and_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y+z},{5})},{=({x-y},{1})},{=({x^2+y^2+z^2},{9})})",
+      "description": "Triangular 3x3 system with one quadratic equation"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_3x3_and_nosol_12",
+      "subtopic_id": "m2.sys.nonlinear_3x3_and_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y+z},{6})},{=({x-y},{0})},{=({x^2+y^2+z^2},{12})})",
+      "description": "Triangular 3x3 system with one quadratic equation"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_3x3_and_nosol_13",
+      "subtopic_id": "m2.sys.nonlinear_3x3_and_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{1})},{=({x+y},{3})})",
+      "description": "Nonlinear system with no real solution"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_3x3_and_nosol_14",
+      "subtopic_id": "m2.sys.nonlinear_3x3_and_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{4})},{=({x+y},{5})})",
+      "description": "Nonlinear system with no real solution"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_3x3_and_nosol_15",
+      "subtopic_id": "m2.sys.nonlinear_3x3_and_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{9})},{=({x-y},{7})})",
+      "description": "Nonlinear system with no real solution"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_3x3_and_nosol_16",
+      "subtopic_id": "m2.sys.nonlinear_3x3_and_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{2})},{=({x+y},{3})})",
+      "description": "Nonlinear system with no real solution"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_3x3_and_nosol_17",
+      "subtopic_id": "m2.sys.nonlinear_3x3_and_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x^2+y^2},{5})},{=({x-y},{5})})",
+      "description": "Nonlinear system with no real solution"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_3x3_and_nosol_18",
+      "subtopic_id": "m2.sys.nonlinear_3x3_and_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{2})},{=({x*y},{2})})",
+      "description": "Nonlinear system with no real solution"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_3x3_and_nosol_19",
+      "subtopic_id": "m2.sys.nonlinear_3x3_and_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{1})},{=({x*y},{1})})",
+      "description": "Nonlinear system with no real solution"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_3x3_and_nosol_20",
+      "subtopic_id": "m2.sys.nonlinear_3x3_and_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{3})},{=({x*y},{3})})",
+      "description": "Nonlinear system with no real solution"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_3x3_and_nosol_21",
+      "subtopic_id": "m2.sys.nonlinear_3x3_and_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({x+y},{-2})},{=({x*y},{2})})",
+      "description": "Nonlinear system with no real solution"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_rational_01",
+      "subtopic_id": "m2.eq.biquadratic_rational",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4-5*x^2+4=0}",
+      "description": "Biquadratic equation with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_rational_02",
+      "subtopic_id": "m2.eq.biquadratic_rational",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4-13*x^2+36=0}",
+      "description": "Biquadratic equation with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_rational_03",
+      "subtopic_id": "m2.eq.biquadratic_rational",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4-10*x^2+9=0}",
+      "description": "Biquadratic equation with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_rational_04",
+      "subtopic_id": "m2.eq.biquadratic_rational",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4-4*x^2+3=0}",
+      "description": "Biquadratic equation with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_rational_05",
+      "subtopic_id": "m2.eq.biquadratic_rational",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4-3*x^2-4=0}",
+      "description": "Biquadratic equation with two real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_rational_06",
+      "subtopic_id": "m2.eq.biquadratic_rational",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4-6*x^2+8=0}",
+      "description": "Biquadratic equation with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_rational_07",
+      "subtopic_id": "m2.eq.biquadratic_rational",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4-2*x^2-3=0}",
+      "description": "Biquadratic equation with two real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_rational_08",
+      "subtopic_id": "m2.eq.biquadratic_rational",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4-7*x^2+10=0}",
+      "description": "Biquadratic equation with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_rational_09",
+      "subtopic_id": "m2.eq.biquadratic_rational",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4-10*x^2+24=0}",
+      "description": "Biquadratic equation with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_rational_10",
+      "subtopic_id": "m2.eq.biquadratic_rational",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4-12*x^2+35=0}",
+      "description": "Biquadratic equation with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_rational_11",
+      "subtopic_id": "m2.eq.biquadratic_rational",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4-4*x^2=0}",
+      "description": "Biquadratic equation with a zero root"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_rational_12",
+      "subtopic_id": "m2.eq.biquadratic_rational",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4-26*x^2+25=0}",
+      "description": "Biquadratic equation with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_rational_13",
+      "subtopic_id": "m2.eq.biquadratic_rational",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4-50*x^2+49=0}",
+      "description": "Biquadratic equation with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_rational_14",
+      "subtopic_id": "m2.eq.biquadratic_rational",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4-15*x^2+54=0}",
+      "description": "Biquadratic equation with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_rational_15",
+      "subtopic_id": "m2.eq.biquadratic_rational",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4-9*x^2+20=0}",
+      "description": "Biquadratic equation with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_rational_16",
+      "subtopic_id": "m2.eq.biquadratic_rational",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4-8*x^2+12=0}",
+      "description": "Biquadratic equation with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_rational_17",
+      "subtopic_id": "m2.eq.biquadratic_rational",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{4*x^4-5*x^2+1=0}",
+      "description": "Biquadratic equation with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_rational_18",
+      "subtopic_id": "m2.eq.biquadratic_rational",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{9*x^4-10*x^2+1=0}",
+      "description": "Biquadratic equation with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_rational_19",
+      "subtopic_id": "m2.eq.biquadratic_rational",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{3*x^4-4*x^2+1=0}",
+      "description": "Biquadratic equation with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_rational_20",
+      "subtopic_id": "m2.eq.biquadratic_rational",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{4*x^4-17*x^2+4=0}",
+      "description": "Biquadratic equation with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_rational_21",
+      "subtopic_id": "m2.eq.biquadratic_rational",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{2*x^4-9*x^2+4=0}",
+      "description": "Biquadratic equation with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_nosol_01",
+      "subtopic_id": "m2.eq.biquadratic_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+x^2+1=0}",
+      "description": "Biquadratic equation with no real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_nosol_02",
+      "subtopic_id": "m2.eq.biquadratic_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+4*x^2+3=0}",
+      "description": "Biquadratic equation with no real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_nosol_03",
+      "subtopic_id": "m2.eq.biquadratic_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+2*x^2+1=0}",
+      "description": "Biquadratic equation with no real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_nosol_04",
+      "subtopic_id": "m2.eq.biquadratic_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+5*x^2+4=0}",
+      "description": "Biquadratic equation with no real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_nosol_05",
+      "subtopic_id": "m2.eq.biquadratic_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+3*x^2+2=0}",
+      "description": "Biquadratic equation with no real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_nosol_06",
+      "subtopic_id": "m2.eq.biquadratic_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+9*x^2+8=0}",
+      "description": "Biquadratic equation with no real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_nosol_07",
+      "subtopic_id": "m2.eq.biquadratic_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+7*x^2+6=0}",
+      "description": "Biquadratic equation with no real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_nosol_08",
+      "subtopic_id": "m2.eq.biquadratic_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+6*x^2+5=0}",
+      "description": "Biquadratic equation with no real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_nosol_09",
+      "subtopic_id": "m2.eq.biquadratic_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+10*x^2+9=0}",
+      "description": "Biquadratic equation with no real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_nosol_10",
+      "subtopic_id": "m2.eq.biquadratic_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+12*x^2+11=0}",
+      "description": "Biquadratic equation with no real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_nosol_11",
+      "subtopic_id": "m2.eq.biquadratic_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+3*x^2+3=0}",
+      "description": "Biquadratic equation with no real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_nosol_12",
+      "subtopic_id": "m2.eq.biquadratic_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+4*x^2+4=0}",
+      "description": "Biquadratic equation with no real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_nosol_13",
+      "subtopic_id": "m2.eq.biquadratic_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+6*x^2+9=0}",
+      "description": "Biquadratic equation with no real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_nosol_14",
+      "subtopic_id": "m2.eq.biquadratic_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+8*x^2+16=0}",
+      "description": "Biquadratic equation with no real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_nosol_15",
+      "subtopic_id": "m2.eq.biquadratic_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+5*x^2+6=0}",
+      "description": "Biquadratic equation with no real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_nosol_16",
+      "subtopic_id": "m2.eq.biquadratic_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+x^2+2=0}",
+      "description": "Biquadratic equation with no real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_nosol_17",
+      "subtopic_id": "m2.eq.biquadratic_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+2*x^2+2=0}",
+      "description": "Biquadratic equation with no real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_nosol_18",
+      "subtopic_id": "m2.eq.biquadratic_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+3*x^2+4=0}",
+      "description": "Biquadratic equation with no real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_nosol_19",
+      "subtopic_id": "m2.eq.biquadratic_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+4*x^2+5=0}",
+      "description": "Biquadratic equation with no real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_nosol_20",
+      "subtopic_id": "m2.eq.biquadratic_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+5*x^2+9=0}",
+      "description": "Biquadratic equation with no real roots"
+    },
+    {
+      "id": "rw24_m2_eq_biquadratic_nosol_21",
+      "subtopic_id": "m2.eq.biquadratic_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+6*x^2+4=0}",
+      "description": "Biquadratic equation with no real roots"
+    },
+    {
+      "id": "rw24_m2_eq_reciprocal_palindromic_01",
+      "subtopic_id": "m2.eq.reciprocal_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+5*x^3+8*x^2+5*x+1=0}",
+      "description": "Palindromic quartic with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_reciprocal_palindromic_02",
+      "subtopic_id": "m2.eq.reciprocal_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+6*x^3+10*x^2+6*x+1=0}",
+      "description": "Palindromic quartic with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_reciprocal_palindromic_03",
+      "subtopic_id": "m2.eq.reciprocal_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+7*x^3+12*x^2+7*x+1=0}",
+      "description": "Palindromic quartic with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_reciprocal_palindromic_04",
+      "subtopic_id": "m2.eq.reciprocal_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+7*x^3+14*x^2+7*x+1=0}",
+      "description": "Palindromic quartic with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_reciprocal_palindromic_05",
+      "subtopic_id": "m2.eq.reciprocal_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4-2*x^2+1=0}",
+      "description": "Reciprocal quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_reciprocal_palindromic_06",
+      "subtopic_id": "m2.eq.reciprocal_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4-x^3-4*x^2-x+1=0}",
+      "description": "Reciprocal quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_reciprocal_palindromic_07",
+      "subtopic_id": "m2.eq.reciprocal_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+x^3-4*x^2+x+1=0}",
+      "description": "Reciprocal quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_reciprocal_palindromic_08",
+      "subtopic_id": "m2.eq.reciprocal_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+2*x^3-6*x^2+2*x+1=0}",
+      "description": "Palindromic quartic with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_reciprocal_palindromic_09",
+      "subtopic_id": "m2.eq.reciprocal_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+8*x^3+17*x^2+8*x+1=0}",
+      "description": "Palindromic quartic with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_reciprocal_palindromic_10",
+      "subtopic_id": "m2.eq.reciprocal_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+9*x^3+22*x^2+9*x+1=0}",
+      "description": "Palindromic quartic with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_reciprocal_palindromic_11",
+      "subtopic_id": "m2.eq.reciprocal_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+8*x^3+14*x^2+8*x+1=0}",
+      "description": "Palindromic quartic with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_reciprocal_palindromic_12",
+      "subtopic_id": "m2.eq.reciprocal_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+9*x^3+16*x^2+9*x+1=0}",
+      "description": "Palindromic quartic with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_reciprocal_palindromic_13",
+      "subtopic_id": "m2.eq.reciprocal_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+3*x^3-8*x^2+3*x+1=0}",
+      "description": "Palindromic quartic with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_reciprocal_palindromic_14",
+      "subtopic_id": "m2.eq.reciprocal_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+x^3-10*x^2+x+1=0}",
+      "description": "Reciprocal quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_reciprocal_palindromic_15",
+      "subtopic_id": "m2.eq.reciprocal_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+10*x^3+18*x^2+10*x+1=0}",
+      "description": "Palindromic quartic with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_reciprocal_palindromic_16",
+      "subtopic_id": "m2.eq.reciprocal_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4-7*x^2+1=0}",
+      "description": "Reciprocal quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_reciprocal_palindromic_17",
+      "subtopic_id": "m2.eq.reciprocal_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+4*x^3-10*x^2+4*x+1=0}",
+      "description": "Palindromic quartic with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_reciprocal_palindromic_18",
+      "subtopic_id": "m2.eq.reciprocal_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+10*x^3+26*x^2+10*x+1=0}",
+      "description": "Palindromic quartic with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_reciprocal_palindromic_19",
+      "subtopic_id": "m2.eq.reciprocal_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4-2*x^3-6*x^2-2*x+1=0}",
+      "description": "Palindromic quartic with two real roots"
+    },
+    {
+      "id": "rw24_m2_eq_reciprocal_palindromic_20",
+      "subtopic_id": "m2.eq.reciprocal_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+1x^3+32*x^2+1x+1=0}",
+      "description": "Reciprocal quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_reciprocal_palindromic_21",
+      "subtopic_id": "m2.eq.reciprocal_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+10*x^3+23*x^2+10*x+1=0}",
+      "description": "Palindromic quartic with four real roots"
+    },
+    {
+      "id": "rw24_m2_eq_skew_palindromic_01",
+      "subtopic_id": "m2.eq.skew_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+3*x^3-3*x+1=0}",
+      "description": "Skew-palindromic quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_skew_palindromic_02",
+      "subtopic_id": "m2.eq.skew_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+4*x^3+x^2-4*x+1=0}",
+      "description": "Skew-palindromic quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_skew_palindromic_03",
+      "subtopic_id": "m2.eq.skew_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+5*x^3+4*x^2-5*x+1=0}",
+      "description": "Skew-palindromic quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_skew_palindromic_04",
+      "subtopic_id": "m2.eq.skew_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+5*x^3+2*x^2-5*x+1=0}",
+      "description": "Skew-palindromic quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_skew_palindromic_05",
+      "subtopic_id": "m2.eq.skew_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+6*x^3+6*x^2-6*x+1=0}",
+      "description": "Skew-palindromic quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_skew_palindromic_06",
+      "subtopic_id": "m2.eq.skew_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+x^3-4*x^2-x+1=0}",
+      "description": "Skew-palindromic quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_skew_palindromic_07",
+      "subtopic_id": "m2.eq.skew_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+x^3-8*x^2-x+1=0}",
+      "description": "Skew-palindromic quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_skew_palindromic_08",
+      "subtopic_id": "m2.eq.skew_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+6*x^3+3*x^2-6*x+1=0}",
+      "description": "Skew-palindromic quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_skew_palindromic_09",
+      "subtopic_id": "m2.eq.skew_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+7*x^3+8*x^2-7*x+1=0}",
+      "description": "Skew-palindromic quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_skew_palindromic_10",
+      "subtopic_id": "m2.eq.skew_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+7*x^3+10*x^2-7*x+1=0}",
+      "description": "Skew-palindromic quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_skew_palindromic_11",
+      "subtopic_id": "m2.eq.skew_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4-x^3-4*x^2+x+1=0}",
+      "description": "Skew-palindromic quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_skew_palindromic_12",
+      "subtopic_id": "m2.eq.skew_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+3*x^3-6*x^2-3*x+1=0}",
+      "description": "Skew-palindromic quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_skew_palindromic_13",
+      "subtopic_id": "m2.eq.skew_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4-x^3-8*x^2+x+1=0}",
+      "description": "Skew-palindromic quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_skew_palindromic_14",
+      "subtopic_id": "m2.eq.skew_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+7*x^3+4*x^2-7*x+1=0}",
+      "description": "Skew-palindromic quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_skew_palindromic_15",
+      "subtopic_id": "m2.eq.skew_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+8*x^3+13*x^2-8*x+1=0}",
+      "description": "Skew-palindromic quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_skew_palindromic_16",
+      "subtopic_id": "m2.eq.skew_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+x^3-2*x^2-x+1=0}",
+      "description": "Skew-palindromic quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_skew_palindromic_17",
+      "subtopic_id": "m2.eq.skew_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+2*x^3-2*x^2-2*x+1=0}",
+      "description": "Skew-palindromic quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_skew_palindromic_18",
+      "subtopic_id": "m2.eq.skew_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+3*x^3-2*x^2-3*x+1=0}",
+      "description": "Skew-palindromic quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_skew_palindromic_19",
+      "subtopic_id": "m2.eq.skew_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+9*x^3+18*x^2-9*x+1=0}",
+      "description": "Skew-palindromic quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_skew_palindromic_20",
+      "subtopic_id": "m2.eq.skew_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+8*x^3+10*x^2-8*x+1=0}",
+      "description": "Skew-palindromic quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_skew_palindromic_21",
+      "subtopic_id": "m2.eq.skew_palindromic",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{x^4+2*x^3-5*x^2-2*x+1=0}",
+      "description": "Skew-palindromic quartic with exact roots"
+    },
+    {
+      "id": "rw24_m2_eq_exp_cubic_subst_01",
+      "subtopic_id": "m2.eq.exp_cubic_subst",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{8^x-6*4^x+11*2^x-6=0}",
+      "description": "Cubic exponential substitution in 2^x"
+    },
+    {
+      "id": "rw24_m2_eq_exp_cubic_subst_02",
+      "subtopic_id": "m2.eq.exp_cubic_subst",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{8^x-7*4^x+14*2^x-8=0}",
+      "description": "Cubic exponential substitution in 2^x"
+    },
+    {
+      "id": "rw24_m2_eq_exp_cubic_subst_03",
+      "subtopic_id": "m2.eq.exp_cubic_subst",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{8^x-5*4^x+8*2^x-4=0}",
+      "description": "Cubic exponential substitution in 2^x"
+    },
+    {
+      "id": "rw24_m2_eq_exp_cubic_subst_04",
+      "subtopic_id": "m2.eq.exp_cubic_subst",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{27^x-9*9^x+23*3^x-15=0}",
+      "description": "Cubic exponential substitution in 3^x"
+    },
+    {
+      "id": "rw24_m2_eq_exp_cubic_subst_05",
+      "subtopic_id": "m2.eq.exp_cubic_subst",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{27^x-10*9^x+27*3^x-18=0}",
+      "description": "Cubic exponential substitution in 3^x"
+    },
+    {
+      "id": "rw24_m2_eq_exp_cubic_subst_06",
+      "subtopic_id": "m2.eq.exp_cubic_subst",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{8^x-4*4^x+5*2^x-2=0}",
+      "description": "Cubic exponential substitution in 2^x"
+    },
+    {
+      "id": "rw24_m2_eq_exp_cubic_subst_07",
+      "subtopic_id": "m2.eq.exp_cubic_subst",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{8^x+4^x-8*2^x-12=0}",
+      "description": "Cubic exponential substitution in 2^x"
+    },
+    {
+      "id": "rw24_m2_eq_exp_cubic_subst_08",
+      "subtopic_id": "m2.eq.exp_cubic_subst",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{8^x-3*4^x-4*2^x+12=0}",
+      "description": "Cubic exponential substitution in 2^x"
+    },
+    {
+      "id": "rw24_m2_eq_exp_cubic_subst_09",
+      "subtopic_id": "m2.eq.exp_cubic_subst",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{27^x-6*9^x+11*3^x-6=0}",
+      "description": "Cubic exponential substitution in 3^x"
+    },
+    {
+      "id": "rw24_m2_eq_exp_cubic_subst_10",
+      "subtopic_id": "m2.eq.exp_cubic_subst",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{8^x-9*4^x+26*2^x-24=0}",
+      "description": "Cubic exponential substitution in 2^x"
+    },
+    {
+      "id": "rw24_m2_eq_exp_cubic_subst_11",
+      "subtopic_id": "m2.eq.exp_cubic_subst",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{16^x-5*8^x+8*4^x-4*2^x=0}",
+      "description": "Cubic exponential substitution in 2^x"
+    },
+    {
+      "id": "rw24_m2_eq_exp_cubic_subst_12",
+      "subtopic_id": "m2.eq.exp_cubic_subst",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{8^x+2*4^x-8*2^x=0}",
+      "description": "Cubic exponential substitution in 2^x"
+    },
+    {
+      "id": "rw24_m2_eq_exp_cubic_subst_13",
+      "subtopic_id": "m2.eq.exp_cubic_subst",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{27^x-4*9^x-3*3^x+18=0}",
+      "description": "Cubic exponential substitution in 3^x"
+    },
+    {
+      "id": "rw24_m2_eq_exp_cubic_subst_14",
+      "subtopic_id": "m2.eq.exp_cubic_subst",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{8^x-6*4^x+8*2^x=0}",
+      "description": "Cubic exponential substitution in 2^x"
+    },
+    {
+      "id": "rw24_m2_eq_exp_cubic_subst_15",
+      "subtopic_id": "m2.eq.exp_cubic_subst",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{8^x-2*4^x-4*2^x+8=0}",
+      "description": "Cubic exponential substitution in 2^x"
+    },
+    {
+      "id": "rw24_m2_eq_exp_cubic_subst_16",
+      "subtopic_id": "m2.eq.exp_cubic_subst",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{27^x-13*9^x+54*3^x-72=0}",
+      "description": "Cubic exponential substitution in 3^x"
+    },
+    {
+      "id": "rw24_m2_eq_exp_cubic_subst_17",
+      "subtopic_id": "m2.eq.exp_cubic_subst",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{125^x-6*25^x+11*5^x-6=0}",
+      "description": "Cubic exponential substitution in 5^x"
+    },
+    {
+      "id": "rw24_m2_eq_exp_cubic_subst_18",
+      "subtopic_id": "m2.eq.exp_cubic_subst",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{8^x-12*4^x+44*2^x-48=0}",
+      "description": "Cubic exponential substitution in 2^x"
+    },
+    {
+      "id": "rw24_m2_eq_exp_cubic_subst_19",
+      "subtopic_id": "m2.eq.exp_cubic_subst",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{8^x-3*4^x-6*2^x+8=0}",
+      "description": "Cubic exponential substitution in 2^x"
+    },
+    {
+      "id": "rw24_m2_eq_exp_cubic_subst_20",
+      "subtopic_id": "m2.eq.exp_cubic_subst",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{16^x-4*8^x+4*4^x=0}",
+      "description": "Cubic exponential substitution in 2^x"
+    },
+    {
+      "id": "rw24_m2_eq_exp_cubic_subst_21",
+      "subtopic_id": "m2.eq.exp_cubic_subst",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{27^x-3*9^x-4*3^x+12=0}",
+      "description": "Cubic exponential substitution in 3^x"
+    },
+    {
+      "id": "rw24_m2_eq_exp_degenerate_diff_01",
+      "subtopic_id": "m2.eq.exp_degenerate_diff",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{4^x-2^x=0}",
+      "description": "Degenerate exponential difference with a single root"
+    },
+    {
+      "id": "rw24_m2_eq_exp_degenerate_diff_02",
+      "subtopic_id": "m2.eq.exp_degenerate_diff",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{9^x-3^x=0}",
+      "description": "Factorable exponential difference with cancellation"
+    },
+    {
+      "id": "rw24_m2_eq_exp_degenerate_diff_03",
+      "subtopic_id": "m2.eq.exp_degenerate_diff",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{16^x-4^x=0}",
+      "description": "Exponential difference reducible to a common power"
+    },
+    {
+      "id": "rw24_m2_eq_exp_degenerate_diff_04",
+      "subtopic_id": "m2.eq.exp_degenerate_diff",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{25^x-5^x=0}",
+      "description": "Degenerate exponential difference with a single root"
+    },
+    {
+      "id": "rw24_m2_eq_exp_degenerate_diff_05",
+      "subtopic_id": "m2.eq.exp_degenerate_diff",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{36^x-6^x=0}",
+      "description": "Factorable exponential difference with cancellation"
+    },
+    {
+      "id": "rw24_m2_eq_exp_degenerate_diff_06",
+      "subtopic_id": "m2.eq.exp_degenerate_diff",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{100^x-10^x=0}",
+      "description": "Exponential difference reducible to a common power"
+    },
+    {
+      "id": "rw24_m2_eq_exp_degenerate_diff_07",
+      "subtopic_id": "m2.eq.exp_degenerate_diff",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{3^(2*x)-3^x=0}",
+      "description": "Degenerate exponential difference with a single root"
+    },
+    {
+      "id": "rw24_m2_eq_exp_degenerate_diff_08",
+      "subtopic_id": "m2.eq.exp_degenerate_diff",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{5^(2*x)-5^x=0}",
+      "description": "Factorable exponential difference with cancellation"
+    },
+    {
+      "id": "rw24_m2_eq_exp_degenerate_diff_09",
+      "subtopic_id": "m2.eq.exp_degenerate_diff",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{3^(3*x)-3^x=0}",
+      "description": "Exponential difference reducible to a common power"
+    },
+    {
+      "id": "rw24_m2_eq_exp_degenerate_diff_10",
+      "subtopic_id": "m2.eq.exp_degenerate_diff",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{5^(3*x)-5^x=0}",
+      "description": "Degenerate exponential difference with a single root"
+    },
+    {
+      "id": "rw24_m2_eq_exp_degenerate_diff_11",
+      "subtopic_id": "m2.eq.exp_degenerate_diff",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{2^(4*x)-2^x=0}",
+      "description": "Factorable exponential difference with cancellation"
+    },
+    {
+      "id": "rw24_m2_eq_exp_degenerate_diff_12",
+      "subtopic_id": "m2.eq.exp_degenerate_diff",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{3*9^x-3*3^x=0}",
+      "description": "Exponential difference reducible to a common power"
+    },
+    {
+      "id": "rw24_m2_eq_exp_degenerate_diff_13",
+      "subtopic_id": "m2.eq.exp_degenerate_diff",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{5*25^x-5*5^x=0}",
+      "description": "Degenerate exponential difference with a single root"
+    },
+    {
+      "id": "rw24_m2_eq_exp_degenerate_diff_14",
+      "subtopic_id": "m2.eq.exp_degenerate_diff",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{16^x-2^x=0}",
+      "description": "Factorable exponential difference with cancellation"
+    },
+    {
+      "id": "rw24_m2_eq_exp_degenerate_diff_15",
+      "subtopic_id": "m2.eq.exp_degenerate_diff",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{81^x-9^x=0}",
+      "description": "Exponential difference reducible to a common power"
+    },
+    {
+      "id": "rw24_m2_eq_exp_degenerate_diff_16",
+      "subtopic_id": "m2.eq.exp_degenerate_diff",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{49^x-7^x=0}",
+      "description": "Degenerate exponential difference with a single root"
+    },
+    {
+      "id": "rw24_m2_eq_exp_degenerate_diff_17",
+      "subtopic_id": "m2.eq.exp_degenerate_diff",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{64^x-8^x=0}",
+      "description": "Factorable exponential difference with cancellation"
+    },
+    {
+      "id": "rw24_m2_eq_exp_degenerate_diff_18",
+      "subtopic_id": "m2.eq.exp_degenerate_diff",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{4*16^x-4*4^x=0}",
+      "description": "Exponential difference reducible to a common power"
+    },
+    {
+      "id": "rw24_m2_eq_exp_degenerate_diff_19",
+      "subtopic_id": "m2.eq.exp_degenerate_diff",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{7*49^x-7*7^x=0}",
+      "description": "Degenerate exponential difference with a single root"
+    },
+    {
+      "id": "rw24_m2_eq_exp_degenerate_diff_20",
+      "subtopic_id": "m2.eq.exp_degenerate_diff",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{6^(2*x)-6^x=0}",
+      "description": "Factorable exponential difference with cancellation"
+    },
+    {
+      "id": "rw24_m2_eq_exp_degenerate_diff_21",
+      "subtopic_id": "m2.eq.exp_degenerate_diff",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{3^(4*x)-3^x=0}",
+      "description": "Exponential difference reducible to a common power"
+    },
+    {
+      "id": "rw24_m2_eq_exp_multi_base_01",
+      "subtopic_id": "m2.eq.exp_multi_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{2^x=3^x}",
+      "description": "Exponential equation with different bases"
+    },
+    {
+      "id": "rw24_m2_eq_exp_multi_base_02",
+      "subtopic_id": "m2.eq.exp_multi_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{2^x=4^x}",
+      "description": "Exponential equation with different bases"
+    },
+    {
+      "id": "rw24_m2_eq_exp_multi_base_03",
+      "subtopic_id": "m2.eq.exp_multi_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{3^x=9^x}",
+      "description": "Exponential equation with different bases"
+    },
+    {
+      "id": "rw24_m2_eq_exp_multi_base_04",
+      "subtopic_id": "m2.eq.exp_multi_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{5^x=25^x}",
+      "description": "Exponential equation with different bases"
+    },
+    {
+      "id": "rw24_m2_eq_exp_multi_base_05",
+      "subtopic_id": "m2.eq.exp_multi_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{2^x=8^x}",
+      "description": "Exponential equation with different bases"
+    },
+    {
+      "id": "rw24_m2_eq_exp_multi_base_06",
+      "subtopic_id": "m2.eq.exp_multi_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{4^x=8^(x-1)}",
+      "description": "Exponential equation with different bases"
+    },
+    {
+      "id": "rw24_m2_eq_exp_multi_base_07",
+      "subtopic_id": "m2.eq.exp_multi_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{9^x=3^(x+2)}",
+      "description": "Exponential equation with different bases"
+    },
+    {
+      "id": "rw24_m2_eq_exp_multi_base_08",
+      "subtopic_id": "m2.eq.exp_multi_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{8^x=4^(x+1)}",
+      "description": "Exponential equation with different bases"
+    },
+    {
+      "id": "rw24_m2_eq_exp_multi_base_09",
+      "subtopic_id": "m2.eq.exp_multi_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{25^x=5^(x+3)}",
+      "description": "Exponential equation with different bases"
+    },
+    {
+      "id": "rw24_m2_eq_exp_multi_base_10",
+      "subtopic_id": "m2.eq.exp_multi_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{2^(x+1)=3^x}",
+      "description": "Exponential equation with different bases"
+    },
+    {
+      "id": "rw24_m2_eq_exp_multi_base_11",
+      "subtopic_id": "m2.eq.exp_multi_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{3^x=5^(x-1)}",
+      "description": "Exponential equation with different bases"
+    },
+    {
+      "id": "rw24_m2_eq_exp_multi_base_12",
+      "subtopic_id": "m2.eq.exp_multi_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{2^x=3^(2*x)}",
+      "description": "Exponential equation with different bases"
+    },
+    {
+      "id": "rw24_m2_eq_exp_multi_base_13",
+      "subtopic_id": "m2.eq.exp_multi_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{3^x=9^(x-1)}",
+      "description": "Exponential equation with different bases"
+    },
+    {
+      "id": "rw24_m2_eq_exp_multi_base_14",
+      "subtopic_id": "m2.eq.exp_multi_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{5^(x+1)=25^x}",
+      "description": "Exponential equation with different bases"
+    },
+    {
+      "id": "rw24_m2_eq_exp_multi_base_15",
+      "subtopic_id": "m2.eq.exp_multi_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{2^(x-1)=4^(x+1)}",
+      "description": "Exponential equation with different bases"
+    },
+    {
+      "id": "rw24_m2_eq_exp_multi_base_16",
+      "subtopic_id": "m2.eq.exp_multi_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{7^x=49^(x-1)}",
+      "description": "Exponential equation with different bases"
+    },
+    {
+      "id": "rw24_m2_eq_exp_multi_base_17",
+      "subtopic_id": "m2.eq.exp_multi_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{2^(2*x)=8^(x-1)}",
+      "description": "Exponential equation with different bases"
+    },
+    {
+      "id": "rw24_m2_eq_exp_multi_base_18",
+      "subtopic_id": "m2.eq.exp_multi_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{3^(2*x)=27^(x-1)}",
+      "description": "Exponential equation with different bases"
+    },
+    {
+      "id": "rw24_m2_eq_exp_multi_base_19",
+      "subtopic_id": "m2.eq.exp_multi_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{2^(x+2)=4^(x-1)}",
+      "description": "Exponential equation with different bases"
+    },
+    {
+      "id": "rw24_m2_eq_exp_multi_base_20",
+      "subtopic_id": "m2.eq.exp_multi_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{3^(x+1)=9^(x-1)}",
+      "description": "Exponential equation with different bases"
+    },
+    {
+      "id": "rw24_m2_eq_exp_multi_base_21",
+      "subtopic_id": "m2.eq.exp_multi_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{2^(3*x)=4^(x+1)}",
+      "description": "Exponential equation with different bases"
+    },
+    {
+      "id": "rw24_m2_eq_log_irrational_roots_01",
+      "subtopic_id": "m2.eq.log_irrational_roots",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{ln({x})=2}",
+      "description": "Logarithmic equation with an exact exponential root"
+    },
+    {
+      "id": "rw24_m2_eq_log_irrational_roots_02",
+      "subtopic_id": "m2.eq.log_irrational_roots",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{ln({x})=1}",
+      "description": "Logarithmic equation with an exact exponential root"
+    },
+    {
+      "id": "rw24_m2_eq_log_irrational_roots_03",
+      "subtopic_id": "m2.eq.log_irrational_roots",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{ln({x})=frac({1},{2})}",
+      "description": "Logarithmic equation with a surd root"
+    },
+    {
+      "id": "rw24_m2_eq_log_irrational_roots_04",
+      "subtopic_id": "m2.eq.log_irrational_roots",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{2})=3}",
+      "description": "Logarithmic equation with an exact exponential root"
+    },
+    {
+      "id": "rw24_m2_eq_log_irrational_roots_05",
+      "subtopic_id": "m2.eq.log_irrational_roots",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{3})=2}",
+      "description": "Logarithmic equation with an exact exponential root"
+    },
+    {
+      "id": "rw24_m2_eq_log_irrational_roots_06",
+      "subtopic_id": "m2.eq.log_irrational_roots",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log10({x})=2}",
+      "description": "Logarithmic equation with an exact exponential root"
+    },
+    {
+      "id": "rw24_m2_eq_log_irrational_roots_07",
+      "subtopic_id": "m2.eq.log_irrational_roots",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{5})=2}",
+      "description": "Logarithmic equation with an exact exponential root"
+    },
+    {
+      "id": "rw24_m2_eq_log_irrational_roots_08",
+      "subtopic_id": "m2.eq.log_irrational_roots",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{ln({x+1})=2}",
+      "description": "Logarithmic equation with an exact exponential root"
+    },
+    {
+      "id": "rw24_m2_eq_log_irrational_roots_09",
+      "subtopic_id": "m2.eq.log_irrational_roots",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x-1},{2})=3}",
+      "description": "Logarithmic equation with an exact exponential root"
+    },
+    {
+      "id": "rw24_m2_eq_log_irrational_roots_10",
+      "subtopic_id": "m2.eq.log_irrational_roots",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({2*x+1},{3})=2}",
+      "description": "Logarithmic equation with an exact exponential root"
+    },
+    {
+      "id": "rw24_m2_eq_log_irrational_roots_11",
+      "subtopic_id": "m2.eq.log_irrational_roots",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{ln({x-1})=frac({5},{2})}",
+      "description": "Logarithmic equation with a surd root"
+    },
+    {
+      "id": "rw24_m2_eq_log_irrational_roots_12",
+      "subtopic_id": "m2.eq.log_irrational_roots",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{ln({x})=frac({1},{3})}",
+      "description": "Logarithmic equation with a surd root"
+    },
+    {
+      "id": "rw24_m2_eq_log_irrational_roots_13",
+      "subtopic_id": "m2.eq.log_irrational_roots",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{ln({x})=frac({5},{2})}",
+      "description": "Logarithmic equation with a surd root"
+    },
+    {
+      "id": "rw24_m2_eq_log_irrational_roots_14",
+      "subtopic_id": "m2.eq.log_irrational_roots",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{2})=6}",
+      "description": "Logarithmic equation with an exact exponential root"
+    },
+    {
+      "id": "rw24_m2_eq_log_irrational_roots_15",
+      "subtopic_id": "m2.eq.log_irrational_roots",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{4})=2}",
+      "description": "Logarithmic equation with an exact exponential root"
+    },
+    {
+      "id": "rw24_m2_eq_log_irrational_roots_16",
+      "subtopic_id": "m2.eq.log_irrational_roots",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{5})=3}",
+      "description": "Logarithmic equation with an exact exponential root"
+    },
+    {
+      "id": "rw24_m2_eq_log_irrational_roots_17",
+      "subtopic_id": "m2.eq.log_irrational_roots",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log10({x})=4}",
+      "description": "Logarithmic equation with an exact exponential root"
+    },
+    {
+      "id": "rw24_m2_eq_log_irrational_roots_18",
+      "subtopic_id": "m2.eq.log_irrational_roots",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{ln({3*x})=2}",
+      "description": "Logarithmic equation with an exact exponential root"
+    },
+    {
+      "id": "rw24_m2_eq_log_irrational_roots_19",
+      "subtopic_id": "m2.eq.log_irrational_roots",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x-2},{3})=2}",
+      "description": "Logarithmic equation with an exact exponential root"
+    },
+    {
+      "id": "rw24_m2_eq_log_irrational_roots_20",
+      "subtopic_id": "m2.eq.log_irrational_roots",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({2*x-1},{5})=2}",
+      "description": "Logarithmic equation with an exact exponential root"
+    },
+    {
+      "id": "rw24_m2_eq_log_irrational_roots_21",
+      "subtopic_id": "m2.eq.log_irrational_roots",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{ln({x-2})=frac({1},{2})}",
+      "description": "Logarithmic equation with a surd root"
+    },
+    {
+      "id": "rw24_m2_eq_log_base_change_01",
+      "subtopic_id": "m2.eq.log_base_change",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{2})+log({x},{4})=3}",
+      "description": "Logarithmic equation solved by base change"
+    },
+    {
+      "id": "rw24_m2_eq_log_base_change_02",
+      "subtopic_id": "m2.eq.log_base_change",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{3})+log({x},{9})=3}",
+      "description": "Logarithmic equation solved by base change"
+    },
+    {
+      "id": "rw24_m2_eq_log_base_change_03",
+      "subtopic_id": "m2.eq.log_base_change",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{2})-log({x},{4})=1}",
+      "description": "Logarithmic equation solved by base change"
+    },
+    {
+      "id": "rw24_m2_eq_log_base_change_04",
+      "subtopic_id": "m2.eq.log_base_change",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{3})-log({x},{9})=1}",
+      "description": "Logarithmic equation solved by base change"
+    },
+    {
+      "id": "rw24_m2_eq_log_base_change_05",
+      "subtopic_id": "m2.eq.log_base_change",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{2})+log({x},{8})=4}",
+      "description": "Logarithmic equation solved by base change"
+    },
+    {
+      "id": "rw24_m2_eq_log_base_change_06",
+      "subtopic_id": "m2.eq.log_base_change",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{5})+log({x},{25})=3}",
+      "description": "Logarithmic equation solved by base change"
+    },
+    {
+      "id": "rw24_m2_eq_log_base_change_07",
+      "subtopic_id": "m2.eq.log_base_change",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{9})-log({x},{3})=1}",
+      "description": "Logarithmic equation solved by base change"
+    },
+    {
+      "id": "rw24_m2_eq_log_base_change_08",
+      "subtopic_id": "m2.eq.log_base_change",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{16})-log({x},{4})=1}",
+      "description": "Logarithmic equation solved by base change"
+    },
+    {
+      "id": "rw24_m2_eq_log_base_change_09",
+      "subtopic_id": "m2.eq.log_base_change",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{2})+log({x},{16})=5}",
+      "description": "Logarithmic equation solved by base change"
+    },
+    {
+      "id": "rw24_m2_eq_log_base_change_10",
+      "subtopic_id": "m2.eq.log_base_change",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{4})-log({x},{8})=1}",
+      "description": "Logarithmic equation solved by base change"
+    },
+    {
+      "id": "rw24_m2_eq_log_base_change_11",
+      "subtopic_id": "m2.eq.log_base_change",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{3})+log({x},{27})=4}",
+      "description": "Logarithmic equation solved by base change"
+    },
+    {
+      "id": "rw24_m2_eq_log_base_change_12",
+      "subtopic_id": "m2.eq.log_base_change",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{4})+log({x},{2})=6}",
+      "description": "Logarithmic equation solved by base change"
+    },
+    {
+      "id": "rw24_m2_eq_log_base_change_13",
+      "subtopic_id": "m2.eq.log_base_change",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{4})-log({x},{2})=1}",
+      "description": "Logarithmic equation solved by base change"
+    },
+    {
+      "id": "rw24_m2_eq_log_base_change_14",
+      "subtopic_id": "m2.eq.log_base_change",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{9})-log({x},{3})=2}",
+      "description": "Logarithmic equation solved by base change"
+    },
+    {
+      "id": "rw24_m2_eq_log_base_change_15",
+      "subtopic_id": "m2.eq.log_base_change",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{25})-log({x},{5})=1}",
+      "description": "Logarithmic equation solved by base change"
+    },
+    {
+      "id": "rw24_m2_eq_log_base_change_16",
+      "subtopic_id": "m2.eq.log_base_change",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{8})-log({x},{4})=1}",
+      "description": "Logarithmic equation solved by base change"
+    },
+    {
+      "id": "rw24_m2_eq_log_base_change_17",
+      "subtopic_id": "m2.eq.log_base_change",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{5})+log({x},{125})=4}",
+      "description": "Logarithmic equation solved by base change"
+    },
+    {
+      "id": "rw24_m2_eq_log_base_change_18",
+      "subtopic_id": "m2.eq.log_base_change",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{4})-log({x},{16})=1}",
+      "description": "Logarithmic equation solved by base change"
+    },
+    {
+      "id": "rw24_m2_eq_log_base_change_19",
+      "subtopic_id": "m2.eq.log_base_change",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{6})+log({x},{36})=3}",
+      "description": "Logarithmic equation solved by base change"
+    },
+    {
+      "id": "rw24_m2_eq_log_base_change_20",
+      "subtopic_id": "m2.eq.log_base_change",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{7})-log({x},{49})=1}",
+      "description": "Logarithmic equation solved by base change"
+    },
+    {
+      "id": "rw24_m2_eq_log_base_change_21",
+      "subtopic_id": "m2.eq.log_base_change",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{10})+log({x},{100})=3}",
+      "description": "Logarithmic equation solved by base change"
+    },
+    {
+      "id": "rw24_m2_eq_abs_interval_solution_01",
+      "subtopic_id": "m2.eq.abs_interval_solution",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({x})+abs({x-1})=1}",
+      "description": "Absolute-value equation with an interval solution"
+    },
+    {
+      "id": "rw24_m2_eq_abs_interval_solution_02",
+      "subtopic_id": "m2.eq.abs_interval_solution",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({x})+abs({x-2})=2}",
+      "description": "Absolute-value equation with an interval solution"
+    },
+    {
+      "id": "rw24_m2_eq_abs_interval_solution_03",
+      "subtopic_id": "m2.eq.abs_interval_solution",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({x+1})+abs({x-2})=3}",
+      "description": "Absolute-value equation with an interval solution"
+    },
+    {
+      "id": "rw24_m2_eq_abs_interval_solution_04",
+      "subtopic_id": "m2.eq.abs_interval_solution",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({x-2})+abs({x-5})=3}",
+      "description": "Absolute-value equation with an interval solution"
+    },
+    {
+      "id": "rw24_m2_eq_abs_interval_solution_05",
+      "subtopic_id": "m2.eq.abs_interval_solution",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({x+3})+abs({x})=3}",
+      "description": "Absolute-value equation with an interval solution"
+    },
+    {
+      "id": "rw24_m2_eq_abs_interval_solution_06",
+      "subtopic_id": "m2.eq.abs_interval_solution",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({x-4})+abs({x+2})=6}",
+      "description": "Absolute-value equation with an interval solution"
+    },
+    {
+      "id": "rw24_m2_eq_abs_interval_solution_07",
+      "subtopic_id": "m2.eq.abs_interval_solution",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({x-1})+abs({x+4})=5}",
+      "description": "Absolute-value equation with an interval solution"
+    },
+    {
+      "id": "rw24_m2_eq_abs_interval_solution_08",
+      "subtopic_id": "m2.eq.abs_interval_solution",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({x+2})+abs({x-3})=5}",
+      "description": "Absolute-value equation with an interval solution"
+    },
+    {
+      "id": "rw24_m2_eq_abs_interval_solution_09",
+      "subtopic_id": "m2.eq.abs_interval_solution",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({x-5})+abs({x-1})=4}",
+      "description": "Absolute-value equation with an interval solution"
+    },
+    {
+      "id": "rw24_m2_eq_abs_interval_solution_10",
+      "subtopic_id": "m2.eq.abs_interval_solution",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({x+1})+abs({x-1})=2}",
+      "description": "Absolute-value equation with an interval solution"
+    },
+    {
+      "id": "rw24_m2_eq_abs_interval_solution_11",
+      "subtopic_id": "m2.eq.abs_interval_solution",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({x})+abs({x-3})=3}",
+      "description": "Absolute-value equation with an interval solution"
+    },
+    {
+      "id": "rw24_m2_eq_abs_interval_solution_12",
+      "subtopic_id": "m2.eq.abs_interval_solution",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({x-2})+abs({x+2})=4}",
+      "description": "Absolute-value equation with an interval solution"
+    },
+    {
+      "id": "rw24_m2_eq_abs_interval_solution_13",
+      "subtopic_id": "m2.eq.abs_interval_solution",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({x+5})+abs({x-1})=6}",
+      "description": "Absolute-value equation with an interval solution"
+    },
+    {
+      "id": "rw24_m2_eq_abs_interval_solution_14",
+      "subtopic_id": "m2.eq.abs_interval_solution",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({x-6})+abs({x+1})=7}",
+      "description": "Absolute-value equation with an interval solution"
+    },
+    {
+      "id": "rw24_m2_eq_abs_interval_solution_15",
+      "subtopic_id": "m2.eq.abs_interval_solution",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({x-3})+abs({x-1})=2}",
+      "description": "Absolute-value equation with an interval solution"
+    },
+    {
+      "id": "rw24_m2_eq_abs_interval_solution_16",
+      "subtopic_id": "m2.eq.abs_interval_solution",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({x+4})+abs({x-2})=6}",
+      "description": "Absolute-value equation with an interval solution"
+    },
+    {
+      "id": "rw24_m2_eq_abs_interval_solution_17",
+      "subtopic_id": "m2.eq.abs_interval_solution",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({x})+abs({x-4})=4}",
+      "description": "Absolute-value equation with an interval solution"
+    },
+    {
+      "id": "rw24_m2_eq_abs_interval_solution_18",
+      "subtopic_id": "m2.eq.abs_interval_solution",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({x-1})+abs({x-5})=4}",
+      "description": "Absolute-value equation with an interval solution"
+    },
+    {
+      "id": "rw24_m2_eq_abs_interval_solution_19",
+      "subtopic_id": "m2.eq.abs_interval_solution",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({x+2})+abs({x+5})=3}",
+      "description": "Absolute-value equation with an interval solution"
+    },
+    {
+      "id": "rw24_m2_eq_abs_interval_solution_20",
+      "subtopic_id": "m2.eq.abs_interval_solution",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({x-3})+abs({x+3})=6}",
+      "description": "Absolute-value equation with an interval solution"
+    },
+    {
+      "id": "rw24_m2_eq_abs_interval_solution_21",
+      "subtopic_id": "m2.eq.abs_interval_solution",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({2*x})+abs({2*x-2})=2}",
+      "description": "Absolute-value equation with an interval solution"
+    },
+    {
+      "id": "rw24_m2_ineq_nested_abs_01",
+      "subtopic_id": "m2.ineq.nested_abs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({abs({x})-2})<1}",
+      "description": "Nested absolute-value inequality"
+    },
+    {
+      "id": "rw24_m2_ineq_nested_abs_02",
+      "subtopic_id": "m2.ineq.nested_abs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({abs({x})-3})<2}",
+      "description": "Nested absolute-value inequality"
+    },
+    {
+      "id": "rw24_m2_ineq_nested_abs_03",
+      "subtopic_id": "m2.ineq.nested_abs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({abs({x})-1})>1}",
+      "description": "Nested absolute-value inequality"
+    },
+    {
+      "id": "rw24_m2_ineq_nested_abs_04",
+      "subtopic_id": "m2.ineq.nested_abs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({abs({x-1})-2})<=1}",
+      "description": "Nested absolute-value inequality"
+    },
+    {
+      "id": "rw24_m2_ineq_nested_abs_05",
+      "subtopic_id": "m2.ineq.nested_abs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({abs({x+2})-3})<1}",
+      "description": "Nested absolute-value inequality"
+    },
+    {
+      "id": "rw24_m2_ineq_nested_abs_06",
+      "subtopic_id": "m2.ineq.nested_abs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({abs({x})-4})>2}",
+      "description": "Nested absolute-value inequality"
+    },
+    {
+      "id": "rw24_m2_ineq_nested_abs_07",
+      "subtopic_id": "m2.ineq.nested_abs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({abs({2*x})-3})<1}",
+      "description": "Nested absolute-value inequality"
+    },
+    {
+      "id": "rw24_m2_ineq_nested_abs_08",
+      "subtopic_id": "m2.ineq.nested_abs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({abs({x})-2})>=1}",
+      "description": "Nested absolute-value inequality"
+    },
+    {
+      "id": "rw24_m2_ineq_nested_abs_09",
+      "subtopic_id": "m2.ineq.nested_abs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({abs({x-2})-1})<1}",
+      "description": "Nested absolute-value inequality"
+    },
+    {
+      "id": "rw24_m2_ineq_nested_abs_10",
+      "subtopic_id": "m2.ineq.nested_abs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({abs({x+1})-2})<=2}",
+      "description": "Nested absolute-value inequality"
+    },
+    {
+      "id": "rw24_m2_ineq_nested_abs_11",
+      "subtopic_id": "m2.ineq.nested_abs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({abs({x})-5})<2}",
+      "description": "Nested absolute-value inequality"
+    },
+    {
+      "id": "rw24_m2_ineq_nested_abs_12",
+      "subtopic_id": "m2.ineq.nested_abs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({abs({x-3})-2})>1}",
+      "description": "Nested absolute-value inequality"
+    },
+    {
+      "id": "rw24_m2_ineq_nested_abs_13",
+      "subtopic_id": "m2.ineq.nested_abs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({abs({2*x+1})-4})<2}",
+      "description": "Nested absolute-value inequality"
+    },
+    {
+      "id": "rw24_m2_ineq_nested_abs_14",
+      "subtopic_id": "m2.ineq.nested_abs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({abs({x})-3})<=1}",
+      "description": "Nested absolute-value inequality"
+    },
+    {
+      "id": "rw24_m2_ineq_nested_abs_15",
+      "subtopic_id": "m2.ineq.nested_abs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({abs({x+3})-1})<1}",
+      "description": "Nested absolute-value inequality"
+    },
+    {
+      "id": "rw24_m2_ineq_nested_abs_16",
+      "subtopic_id": "m2.ineq.nested_abs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({abs({x})-2})>2}",
+      "description": "Nested absolute-value inequality"
+    },
+    {
+      "id": "rw24_m2_ineq_nested_abs_17",
+      "subtopic_id": "m2.ineq.nested_abs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({abs({3*x})-5})<1}",
+      "description": "Nested absolute-value inequality"
+    },
+    {
+      "id": "rw24_m2_ineq_nested_abs_18",
+      "subtopic_id": "m2.ineq.nested_abs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({abs({x-1})-3})>=2}",
+      "description": "Nested absolute-value inequality"
+    },
+    {
+      "id": "rw24_m2_ineq_nested_abs_19",
+      "subtopic_id": "m2.ineq.nested_abs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({abs({x})-6})<3}",
+      "description": "Nested absolute-value inequality"
+    },
+    {
+      "id": "rw24_m2_ineq_nested_abs_20",
+      "subtopic_id": "m2.ineq.nested_abs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({abs({x+2})-2})>1}",
+      "description": "Nested absolute-value inequality"
+    },
+    {
+      "id": "rw24_m2_ineq_nested_abs_21",
+      "subtopic_id": "m2.ineq.nested_abs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({abs({2*x-1})-2})<=1}",
+      "description": "Nested absolute-value inequality"
+    },
+    {
+      "id": "rw24_m2_ineq_radical_linear_rhs_01",
+      "subtopic_id": "m2.ineq.radical_linear_rhs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{root2({x+1})<x-1}",
+      "description": "Radical inequality with a linear right-hand side"
+    },
+    {
+      "id": "rw24_m2_ineq_radical_linear_rhs_02",
+      "subtopic_id": "m2.ineq.radical_linear_rhs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{root2({x+3})<x+1}",
+      "description": "Radical inequality with a linear right-hand side"
+    },
+    {
+      "id": "rw24_m2_ineq_radical_linear_rhs_03",
+      "subtopic_id": "m2.ineq.radical_linear_rhs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{root2({x+2})<x}",
+      "description": "Radical inequality with a linear right-hand side"
+    },
+    {
+      "id": "rw24_m2_ineq_radical_linear_rhs_04",
+      "subtopic_id": "m2.ineq.radical_linear_rhs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{root2({x})<x+1}",
+      "description": "Radical inequality with a linear right-hand side"
+    },
+    {
+      "id": "rw24_m2_ineq_radical_linear_rhs_05",
+      "subtopic_id": "m2.ineq.radical_linear_rhs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{root2({2*x+1})<x+1}",
+      "description": "Radical inequality with a linear right-hand side"
+    },
+    {
+      "id": "rw24_m2_ineq_radical_linear_rhs_06",
+      "subtopic_id": "m2.ineq.radical_linear_rhs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{root2({x+5})>x-1}",
+      "description": "Radical inequality with a linear right-hand side"
+    },
+    {
+      "id": "rw24_m2_ineq_radical_linear_rhs_07",
+      "subtopic_id": "m2.ineq.radical_linear_rhs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{root2({x})<=x}",
+      "description": "Radical inequality with a linear right-hand side"
+    },
+    {
+      "id": "rw24_m2_ineq_radical_linear_rhs_08",
+      "subtopic_id": "m2.ineq.radical_linear_rhs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{root2({2*x+3})<x+2}",
+      "description": "Radical inequality with a linear right-hand side"
+    },
+    {
+      "id": "rw24_m2_ineq_radical_linear_rhs_09",
+      "subtopic_id": "m2.ineq.radical_linear_rhs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{root2({x-2})<x-1}",
+      "description": "Radical inequality with a linear right-hand side"
+    },
+    {
+      "id": "rw24_m2_ineq_radical_linear_rhs_10",
+      "subtopic_id": "m2.ineq.radical_linear_rhs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{root2({x+6})<x+2}",
+      "description": "Radical inequality with a linear right-hand side"
+    },
+    {
+      "id": "rw24_m2_ineq_radical_linear_rhs_11",
+      "subtopic_id": "m2.ineq.radical_linear_rhs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{root2({2*x-1})<x}",
+      "description": "Radical inequality with a linear right-hand side"
+    },
+    {
+      "id": "rw24_m2_ineq_radical_linear_rhs_12",
+      "subtopic_id": "m2.ineq.radical_linear_rhs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{root2({x+2})<=x+1}",
+      "description": "Radical inequality with a linear right-hand side"
+    },
+    {
+      "id": "rw24_m2_ineq_radical_linear_rhs_13",
+      "subtopic_id": "m2.ineq.radical_linear_rhs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{root2({x-3})<x-2}",
+      "description": "Radical inequality with a linear right-hand side"
+    },
+    {
+      "id": "rw24_m2_ineq_radical_linear_rhs_14",
+      "subtopic_id": "m2.ineq.radical_linear_rhs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{root2({x})<x+2}",
+      "description": "Radical inequality with a linear right-hand side"
+    },
+    {
+      "id": "rw24_m2_ineq_radical_linear_rhs_15",
+      "subtopic_id": "m2.ineq.radical_linear_rhs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{root2({x})<2*x+1}",
+      "description": "Radical inequality with a linear right-hand side"
+    },
+    {
+      "id": "rw24_m2_ineq_radical_linear_rhs_16",
+      "subtopic_id": "m2.ineq.radical_linear_rhs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{root2({x+2})>=x}",
+      "description": "Radical inequality with a linear right-hand side"
+    },
+    {
+      "id": "rw24_m2_ineq_radical_linear_rhs_17",
+      "subtopic_id": "m2.ineq.radical_linear_rhs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{root2({2*x})<x+1}",
+      "description": "Radical inequality with a linear right-hand side"
+    },
+    {
+      "id": "rw24_m2_ineq_radical_linear_rhs_18",
+      "subtopic_id": "m2.ineq.radical_linear_rhs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{root2({3*x+1})>x-1}",
+      "description": "Radical inequality with a linear right-hand side"
+    },
+    {
+      "id": "rw24_m2_ineq_radical_linear_rhs_19",
+      "subtopic_id": "m2.ineq.radical_linear_rhs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{root2({x})<=2*x}",
+      "description": "Radical inequality with a linear right-hand side"
+    },
+    {
+      "id": "rw24_m2_ineq_radical_linear_rhs_20",
+      "subtopic_id": "m2.ineq.radical_linear_rhs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{root2({4*x})<x+2}",
+      "description": "Radical inequality with a linear right-hand side"
+    },
+    {
+      "id": "rw24_m2_ineq_radical_linear_rhs_21",
+      "subtopic_id": "m2.ineq.radical_linear_rhs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{root2({x})<x+4}",
+      "description": "Radical inequality with a linear right-hand side"
+    },
+    {
+      "id": "rw24_m2_ineq_log_exp_fractional_base_01",
+      "subtopic_id": "m2.ineq.log_exp_fractional_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{frac({1},{2})})>1}",
+      "description": "Logarithmic inequality with a base in (0, 1)"
+    },
+    {
+      "id": "rw24_m2_ineq_log_exp_fractional_base_02",
+      "subtopic_id": "m2.ineq.log_exp_fractional_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{frac({1},{2})})<1}",
+      "description": "Logarithmic inequality with a base in (0, 1)"
+    },
+    {
+      "id": "rw24_m2_ineq_log_exp_fractional_base_03",
+      "subtopic_id": "m2.ineq.log_exp_fractional_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{frac({1},{3})})>2}",
+      "description": "Logarithmic inequality with a base in (0, 1)"
+    },
+    {
+      "id": "rw24_m2_ineq_log_exp_fractional_base_04",
+      "subtopic_id": "m2.ineq.log_exp_fractional_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{frac({1},{2})})>=2}",
+      "description": "Logarithmic inequality with a base in (0, 1)"
+    },
+    {
+      "id": "rw24_m2_ineq_log_exp_fractional_base_05",
+      "subtopic_id": "m2.ineq.log_exp_fractional_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{frac({1},{4})})<1}",
+      "description": "Logarithmic inequality with a base in (0, 1)"
+    },
+    {
+      "id": "rw24_m2_ineq_log_exp_fractional_base_06",
+      "subtopic_id": "m2.ineq.log_exp_fractional_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{frac({1},{3})})<=1}",
+      "description": "Logarithmic inequality with a base in (0, 1)"
+    },
+    {
+      "id": "rw24_m2_ineq_log_exp_fractional_base_07",
+      "subtopic_id": "m2.ineq.log_exp_fractional_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{frac({1},{2})^x<4}",
+      "description": "Exponential inequality with a base in (0, 1)"
+    },
+    {
+      "id": "rw24_m2_ineq_log_exp_fractional_base_08",
+      "subtopic_id": "m2.ineq.log_exp_fractional_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{frac({1},{2})^x>4}",
+      "description": "Exponential inequality with a base in (0, 1)"
+    },
+    {
+      "id": "rw24_m2_ineq_log_exp_fractional_base_09",
+      "subtopic_id": "m2.ineq.log_exp_fractional_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{frac({1},{3})^x>9}",
+      "description": "Exponential inequality with a base in (0, 1)"
+    },
+    {
+      "id": "rw24_m2_ineq_log_exp_fractional_base_10",
+      "subtopic_id": "m2.ineq.log_exp_fractional_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{frac({1},{3})^x<9}",
+      "description": "Exponential inequality with a base in (0, 1)"
+    },
+    {
+      "id": "rw24_m2_ineq_log_exp_fractional_base_11",
+      "subtopic_id": "m2.ineq.log_exp_fractional_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{frac({1},{2})^x<=8}",
+      "description": "Exponential inequality with a base in (0, 1)"
+    },
+    {
+      "id": "rw24_m2_ineq_log_exp_fractional_base_12",
+      "subtopic_id": "m2.ineq.log_exp_fractional_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{frac({1},{4})^x<16}",
+      "description": "Exponential inequality with a base in (0, 1)"
+    },
+    {
+      "id": "rw24_m2_ineq_log_exp_fractional_base_13",
+      "subtopic_id": "m2.ineq.log_exp_fractional_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{frac({1},{2})^x>=frac({1},{8})}",
+      "description": "Exponential inequality with a base in (0, 1)"
+    },
+    {
+      "id": "rw24_m2_ineq_log_exp_fractional_base_14",
+      "subtopic_id": "m2.ineq.log_exp_fractional_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{frac({1},{3})^x<=frac({1},{27})}",
+      "description": "Exponential inequality with a base in (0, 1)"
+    },
+    {
+      "id": "rw24_m2_ineq_log_exp_fractional_base_15",
+      "subtopic_id": "m2.ineq.log_exp_fractional_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{2^x<frac({1},{4})}",
+      "description": "Exponential inequality with a base in (0, 1)"
+    },
+    {
+      "id": "rw24_m2_ineq_log_exp_fractional_base_16",
+      "subtopic_id": "m2.ineq.log_exp_fractional_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{3^x>frac({1},{9})}",
+      "description": "Exponential inequality with a base in (0, 1)"
+    },
+    {
+      "id": "rw24_m2_ineq_log_exp_fractional_base_17",
+      "subtopic_id": "m2.ineq.log_exp_fractional_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{frac({1},{2})^x<frac({1},{16})}",
+      "description": "Exponential inequality with a base in (0, 1)"
+    },
+    {
+      "id": "rw24_m2_ineq_log_exp_fractional_base_18",
+      "subtopic_id": "m2.ineq.log_exp_fractional_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{frac({1},{5})})>0}",
+      "description": "Logarithmic inequality with a base in (0, 1)"
+    },
+    {
+      "id": "rw24_m2_ineq_log_exp_fractional_base_19",
+      "subtopic_id": "m2.ineq.log_exp_fractional_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log({x},{frac({1},{3})})>=-2}",
+      "description": "Logarithmic inequality with a base in (0, 1)"
+    },
+    {
+      "id": "rw24_m2_ineq_log_exp_fractional_base_20",
+      "subtopic_id": "m2.ineq.log_exp_fractional_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{frac({1},{10})^x>0}",
+      "description": "Exponential inequality with a base in (0, 1)"
+    },
+    {
+      "id": "rw24_m2_ineq_log_exp_fractional_base_21",
+      "subtopic_id": "m2.ineq.log_exp_fractional_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{frac({1},{2})^(x+1)<8}",
+      "description": "Exponential inequality with a base in (0, 1)"
     }
   ]
 }

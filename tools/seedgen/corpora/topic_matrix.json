@@ -21,6 +21,10 @@
       "milestone": "V23"
     },
     {
+      "stage": "v2.4.0",
+      "milestone": "V24"
+    },
+    {
       "stage": "v2.1+",
       "milestone": "OOS"
     }
@@ -1071,15 +1075,6 @@
       "multi_method": false
     },
     {
-      "id": "oos.systems.nonlinear",
-      "stage": "v2.1+",
-      "milestone": "OOS",
-      "domain": "systems",
-      "title": "Nonlinear systems are out of scope",
-      "seedgen_families": [],
-      "multi_method": false
-    },
-    {
       "id": "oos.pde.first_order",
       "stage": "v2.1+",
       "milestone": "OOS",
@@ -1319,6 +1314,186 @@
       "milestone": "V23",
       "domain": "trigonometry",
       "title": "Basic trigonometric inequalities",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.sys.nonlinear_circle_line",
+      "stage": "v2.4.0",
+      "milestone": "V24",
+      "domain": "systems",
+      "title": "Nonlinear systems: circle and line",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.sys.nonlinear_parabola_line",
+      "stage": "v2.4.0",
+      "milestone": "V24",
+      "domain": "systems",
+      "title": "Nonlinear systems: parabola and line",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.sys.nonlinear_symmetric_sum_prod",
+      "stage": "v2.4.0",
+      "milestone": "V24",
+      "domain": "systems",
+      "title": "Symmetric nonlinear systems (sum and product)",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.sys.nonlinear_symmetric_squares",
+      "stage": "v2.4.0",
+      "milestone": "V24",
+      "domain": "systems",
+      "title": "Symmetric nonlinear systems (squares and product)",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.sys.nonlinear_diff_squares",
+      "stage": "v2.4.0",
+      "milestone": "V24",
+      "domain": "systems",
+      "title": "Difference-of-squares nonlinear systems",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.sys.nonlinear_fractional",
+      "stage": "v2.4.0",
+      "milestone": "V24",
+      "domain": "systems",
+      "title": "Fractional nonlinear systems",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.sys.nonlinear_3x3_and_nosol",
+      "stage": "v2.4.0",
+      "milestone": "V24",
+      "domain": "systems",
+      "title": "3x3 triangular and no-solution nonlinear systems",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.eq.biquadratic_rational",
+      "stage": "v2.4.0",
+      "milestone": "V24",
+      "domain": "equations",
+      "title": "Biquadratic equations with rational/surd roots",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.eq.biquadratic_nosol",
+      "stage": "v2.4.0",
+      "milestone": "V24",
+      "domain": "equations",
+      "title": "Biquadratic equations with restricted/no real roots",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.eq.reciprocal_palindromic",
+      "stage": "v2.4.0",
+      "milestone": "V24",
+      "domain": "equations",
+      "title": "Reciprocal and palindromic degree-4 equations",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.eq.skew_palindromic",
+      "stage": "v2.4.0",
+      "milestone": "V24",
+      "domain": "equations",
+      "title": "Skew-palindromic degree-4 equations",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.eq.exp_cubic_subst",
+      "stage": "v2.4.0",
+      "milestone": "V24",
+      "domain": "equations",
+      "title": "Cubic exponential substitution equations",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.eq.exp_degenerate_diff",
+      "stage": "v2.4.0",
+      "milestone": "V24",
+      "domain": "equations",
+      "title": "Factorable exponential difference equations",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.eq.exp_multi_base",
+      "stage": "v2.4.0",
+      "milestone": "V24",
+      "domain": "equations",
+      "title": "Multi-base exponential equations",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.eq.log_irrational_roots",
+      "stage": "v2.4.0",
+      "milestone": "V24",
+      "domain": "equations",
+      "title": "Logarithmic equations with irrational roots",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.eq.log_base_change",
+      "stage": "v2.4.0",
+      "milestone": "V24",
+      "domain": "equations",
+      "title": "Logarithmic equations with base change",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.eq.abs_interval_solution",
+      "stage": "v2.4.0",
+      "milestone": "V24",
+      "domain": "equations",
+      "title": "Absolute-value equations with interval solutions",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.ineq.nested_abs",
+      "stage": "v2.4.0",
+      "milestone": "V24",
+      "domain": "inequalities",
+      "title": "Nested absolute-value inequalities",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.ineq.radical_linear_rhs",
+      "stage": "v2.4.0",
+      "milestone": "V24",
+      "domain": "inequalities",
+      "title": "Radical inequalities with linear right-hand side",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.ineq.log_exp_fractional_base",
+      "stage": "v2.4.0",
+      "milestone": "V24",
+      "domain": "inequalities",
+      "title": "Logarithmic and exponential inequalities with base in (0, 1)",
       "seedgen_families": [],
       "multi_method": false
     }

@@ -1,0 +1,18 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v24.rs
+expression: rendered
+---
+problem: 8^x + 11*2^x - 6*4^x - 6 = 0
+method: Решим показательное уравнение
+answer: 0, 1, log(3,2)
+domain: действительные числа
+status: Символически доказано
+step 0 [Conclusion]: Сделаем замену показательной функции | 8^x + 11*2^x - 6*4^x - 6 = 0 -> 8^x + 11*2^x - 6*4^x - 6 = 0
+  text: Сделаем замену показательной функции
+  summary: t = 2
+  calc: t = 2
+step 1 [Conclusion]: Перепишем показательное уравнение с общим основанием | 8^x + 11*2^x - 6*4^x - 6 = 0 -> 8^x + 11*2^x - 6*4^x - 6 = 0
+  text: Перепишем показательное уравнение с общим основанием
+  summary: 0, 1, log_2(3)
+  check: 0 -> Valid [lhs=0 / rhs=0]
+  check: 1 -> Valid [lhs=0 / rhs=0]

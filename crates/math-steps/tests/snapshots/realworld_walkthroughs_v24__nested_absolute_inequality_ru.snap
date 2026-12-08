@@ -1,0 +1,12 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v24.rs
+expression: rendered
+---
+problem: abs(abs(x) - 2) < 1
+method: Решим неравенство с модулем разбором случаев
+answer: x ∈ (-3, -1) ∪ (1, 3)
+domain: действительные числа
+status: Символически доказано
+step 0 [Conclusion]: Решим неравенство с модулем разбором случаев | abs(abs(x) - 2) < 1 -> abs(abs(x) - 2) < 1
+  text: Решим неравенство с модулем разбором случаев
+  summary: x ∈ (Neg(3) (out), Neg(1) (out)) U (1 (out), 3 (out))

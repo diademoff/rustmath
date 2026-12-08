@@ -1,0 +1,12 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v24.rs
+expression: rendered
+---
+problem: abs(x) + abs(x - 1) = 1
+method: Solve the absolute-value equation by cases
+answer: x ∈ [0, 1]
+domain: real
+status: Symbolically proved
+step 0 [Conclusion]: Split the absolute-value equation into cases | abs(x) + abs(x - 1) = 1 -> abs(x) + abs(x - 1) = 1
+  text: Split the absolute-value equation into cases
+  summary: x ∈ (0 (in), 1 (in))

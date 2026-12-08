@@ -1,0 +1,17 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v24.rs
+expression: rendered
+---
+problem: log(x,2) + log(x,4) = 3
+method: Решим логарифмическое уравнение
+answer: 4
+domain: действительные числа; x > 0
+status: Символически доказано
+step 0 [Conclusion]: Соберём ограничения области определения | log(x,2) + log(x,4) = 3 -> log(x,2) + log(x,4) = 3
+  text: Соберём ограничения области определения
+  summary: Gt(x,0)
+  guard: Gt(x,0)
+step 1 [Conclusion]: Потенцируем логарифмическое уравнение | log(x,2) + log(x,4) = 3 -> log(x,2) + log(x,4) = 3
+  text: Потенцируем логарифмическое уравнение
+  summary: 4
+  check: 4 -> Valid [lhs=3 / rhs=3]

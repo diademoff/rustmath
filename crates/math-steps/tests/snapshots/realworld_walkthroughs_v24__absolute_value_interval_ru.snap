@@ -1,0 +1,12 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v24.rs
+expression: rendered
+---
+problem: abs(x) + abs(x - 1) = 1
+method: Решим уравнение с модулем разбором случаев
+answer: x ∈ [0, 1]
+domain: действительные числа
+status: Символически доказано
+step 0 [Conclusion]: Разобьём уравнение с модулем на случаи | abs(x) + abs(x - 1) = 1 -> abs(x) + abs(x - 1) = 1
+  text: Разобьём уравнение с модулем на случаи
+  summary: x ∈ (0 (in), 1 (in))

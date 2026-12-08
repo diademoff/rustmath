@@ -1,0 +1,18 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v24.rs
+expression: rendered
+---
+problem: system(x^2 + y^2 = 13, x*y = 6)
+method: Nonlinear system by substitution and elimination
+answer: (x = -3, y = -2), (x = -2, y = -3), (x = 2, y = 3), (x = 3, y = 2)
+domain: real
+status: Symbolically proved
+step 0 [Transform]: Reduce the symmetric system to a quadratic through Vieta's formulas | system(x^2 + y^2 = 13, x*y = 6) -> x^2 - 5x + 6 = 0
+  text: Reduce the symmetric system to a quadratic through Vieta's formulas
+step 1 [Conclusion]: Reduce the symmetric system to a quadratic through Vieta's formulas | x^2 - 5x + 6 = 0 -> x^2 - 5x + 6 = 0
+  text: Reduce the symmetric system to a quadratic through Vieta's formulas
+  summary: (Eq(x,Neg(3)), Eq(y,Neg(2))), (Eq(x,Neg(2)), Eq(y,Neg(3))), (Eq(x,2), Eq(y,3)), (Eq(x,3), Eq(y,2))
+  subproof: Eq(x^2+Neg(5*x)+6,0) | Nonlinear system by substitution and elimination | 2, 3
+    step 0 [Conclusion]: Verify the answer | x^2 - 5x + 6 = 0 -> x^2 - 5x + 6 = 0
+      text: Verify the answer
+      summary: 2, 3

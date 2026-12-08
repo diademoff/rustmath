@@ -1,0 +1,18 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v24.rs
+expression: rendered
+---
+problem: system(y = x^2, y = x + 2)
+method: Nonlinear system by substitution and elimination
+answer: (x = -1, y = 1), (x = 2, y = 4)
+domain: real
+status: Symbolically proved
+step 0 [Transform]: Isolate one unknown from a linear equation and substitute it into the other equation | system(y = x^2, y = x + 2) -> x^2 - x - 2 = 0
+  text: Isolate one unknown from a linear equation and substitute it into the other equation
+step 1 [Conclusion]: Isolate one unknown from a linear equation and substitute it into the other equation | x^2 - x - 2 = 0 -> x^2 - x - 2 = 0
+  text: Isolate one unknown from a linear equation and substitute it into the other equation
+  summary: (Eq(x,Neg(1)), Eq(y,1)), (Eq(x,2), Eq(y,4))
+  subproof: Eq(x^2+Neg(x)+Neg(2),0) | Nonlinear system by substitution and elimination | Neg(1), 2
+    step 0 [Conclusion]: Verify the answer | x^2 - x - 2 = 0 -> x^2 - x - 2 = 0
+      text: Verify the answer
+      summary: Neg(1), 2

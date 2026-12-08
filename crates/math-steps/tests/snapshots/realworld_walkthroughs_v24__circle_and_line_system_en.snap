@@ -1,0 +1,18 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v24.rs
+expression: rendered
+---
+problem: system(x^2 + y^2 = 25, x + y = 7)
+method: Nonlinear system by substitution and elimination
+answer: (x = 3, y = 4), (x = 4, y = 3)
+domain: real
+status: Symbolically proved
+step 0 [Transform]: Isolate one unknown from a linear equation and substitute it into the other equation | system(x^2 + y^2 = 25, x + y = 7) -> 2*y^2 - 14y + 24 = 0
+  text: Isolate one unknown from a linear equation and substitute it into the other equation
+step 1 [Conclusion]: Isolate one unknown from a linear equation and substitute it into the other equation | 2*y^2 - 14y + 24 = 0 -> 2*y^2 - 14y + 24 = 0
+  text: Isolate one unknown from a linear equation and substitute it into the other equation
+  summary: (Eq(x,3), Eq(y,4)), (Eq(x,4), Eq(y,3))
+  subproof: Eq(2*y^2+Neg(14*y)+24,0) | Nonlinear system by substitution and elimination | 3, 4
+    step 0 [Conclusion]: Verify the answer | 2*y^2 - 14y + 24 = 0 -> 2*y^2 - 14y + 24 = 0
+      text: Verify the answer
+      summary: 3, 4

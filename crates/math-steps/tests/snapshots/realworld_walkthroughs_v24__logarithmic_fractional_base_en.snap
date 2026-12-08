@@ -1,0 +1,13 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v24.rs
+expression: rendered
+---
+problem: log(x,1/2) > 1
+method: Solve the transcendental inequality
+answer: x ∈ (0, 1/2)
+domain: real; x > 0
+status: Symbolically proved
+step 0 [Conclusion]: Build the sign chart | log(x,1/2) > 1 -> log(x,1/2) > 1
+  text: Build the sign chart
+  summary: x ∈ (0 (out), 1/2 (out))
+  sign_chart(x): points=[0 (root, mult 1, excluded), 1/2 (root, mult 1, excluded)], intervals=[(-inf, 0 (out)) undefined test=Neg(1), (0 (out), 1/2 (out)) + selected test=1/4, (1/2 (out), +inf) - test=3/2]
