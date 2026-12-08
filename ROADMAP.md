@@ -141,7 +141,7 @@ Audit of `v2.0.0` outputs, real-world usage, and editor ergonomics identified fo
 - **Integration Extensions**: trigonometric substitutions (`sqrt(a^2 - x^2)`, `sqrt(a^2 + x^2)`, `sqrt(x^2 - a^2)`), universal tangent-half-angle (Weierstrass) substitution, rationalizing root substitutions, expanded improper integrals (interior discontinuities and mixed bounds), and iterated double/triple integrals with inner-to-outer `SubProof` traces.
 - **QA Gate**: add >= 450 clean-room cases, compositional verifier obligations + adversarial mutation tests, SymPy oracle checks, and RU+EN golden walkthroughs.
 
-### `v2.6.0` — Higher Mathematics Pack (ODEs, Laplace & Linear Algebra)
+### `v2.6.0` — Higher Mathematics Pack (ODEs, Laplace & Linear Algebra, Completed)
 - **Expanded ODEs & Systems of ODEs**:
   - Cauchy-Euler (equidimensional) equations, variation of parameters, reduction of order, and higher-order (3rd/4th-order) constant-coefficient linear ODEs.
   - `2x2` first-order linear constant-coefficient ODE systems (eigenvalue/eigenvector method and elimination method, real/repeated/complex eigenvalues, plus IVPs), verified by symbolic vector substitution.

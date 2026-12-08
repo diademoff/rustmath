@@ -1,8 +1,25 @@
-# RustMath (`rustmath`) — `v2.5.0`
+# RustMath (`rustmath`) — `v2.6.0`
 
 An offline, deterministic symbolic mathematics solver written in Rust, designed
 to produce step-by-step solutions where **every step carries a machine-verified
 obligation**.
+
+## `v2.6.0` Release Highlights
+
+- **Higher Mathematics Pack: ODEs, Laplace & Linear Algebra (`math-core`, `math-steps`, `math-oracle`)** —
+  Cauchy-Euler equidimensional ODEs, 3rd/4th-order constant-coefficient linear
+  ODEs, variation of parameters, 2×2 linear ODE systems (real/repeated/defective/
+  complex eigenvalues + IVPs, verified by `verify::ode_system_verify`), direct
+  and inverse Laplace transforms (`laplace`/`ilaplace`, verified by
+  `verify::laplace_verify`), `M^-1` matrix-inverse exponent fix, and LU with
+  pivoting, Gram-Schmidt/QR, nullspace, and column-space decompositions
+  (verified directly against `step.after` by `verify::decomp_verify`).
+- **Expanded Real-World QA & SymPy Differential Oracle (`seedgen`, `math-oracle`)** —
+  **2,636 active verified clean-room cases** across **189 subtopics** (+480
+  cases / +24 subtopics, `0` active failures, `0` overdue xfails, `0`
+  granularity violations), **7,855/7,855** offline SymPy 1.14.0 oracle
+  agreement (**2,684/2,684** real-world multi-method checks), **72/72** methods
+  covered, and **346 RU+EN `insta` golden walkthroughs**.
 
 ## `v2.5.0` Release Highlights
 

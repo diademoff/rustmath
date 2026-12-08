@@ -5,6 +5,53 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.0] - 2026-12-08
+
+Higher Mathematics Pack: Cauchy-Euler ODEs, 3rd/4th-order constant-coefficient
+linear ODEs, variation of parameters, 2×2 linear ODE systems, direct & inverse
+Laplace transforms, `M^-1` matrix-inverse exponent fix, LU/QR/Gram-Schmidt/
+nullspace/column-space decompositions, and +480 verified clean-room real-world
+corpus cases (surpassing 2,500 active cases and 180 subtopics).
+
+### Added
+- **Extended ODEs, 2×2 ODE Systems & Laplace Transforms (`math-core`, `math-steps`, `math-oracle`, `seedgen`)**:
+  - Raised `MAX_ODE_ORDER` to 4 and added step-by-step solvers for Cauchy-Euler
+    equidimensional equations (`ode_cauchy_euler`, distinct/repeated/complex
+    roots + IVPs), 3rd/4th-order constant-coefficient linear ODEs (`ode_higher`),
+    variation of parameters (`ode_variation`), and 2×2 linear ODE systems
+    (`ode_system`, `ode_system_eigen`, `ode_system_ivp` — real, repeated,
+    defective, scalar, and complex eigenvalues + IVPs).
+  - Added direct & inverse Laplace transforms (`FuncKind::{Laplace, InvLaplace}`,
+    `MethodId::{LaplaceTransform, InverseLaplace}`, `m4_laplace`, `m4_laplace_inv`)
+    supporting linearity, frequency shift `e^{at} f(t)`, `t^n` differentiation
+    shift, partial fractions, and completing the square.
+  - Added independent TCB verifiers `verify::ode_system_verify` (checking
+    symbolic derivatives, IVPs, unknown-variable rejection, and mandatory
+    integration constants on homogeneous systems) and `verify::laplace_verify` +
+    `verify::laplace_table` (closed exact transform table verified forward and
+    reverse, rejecting unsupported functions and accumulating multi-factor
+    exponentials/powers safely), plus 5 verified YAML rules, RU+EN templates &
+    theory cards, and `seedgen` families.
+- **Matrix Inverse Exponent Fix & Linear Algebra Decompositions (`math-core`, `math-steps`, `math-oracle`, `seedgen`)**:
+  - Fixed `matrix.rs` negative-integer folding so `{mat(...)^-1}` routes cleanly
+    through `MethodId::MatrixInverse`.
+  - Added `FuncKind::{Lu, Qr, Nullspace, Colspace}`, `DecompKind`,
+    `MethodId::{MatrixLu, MatrixQr, MatrixSubspace}`, `m4_matrix_decomp` (LU
+    with partial pivoting, exact Gram-Schmidt/QR, nullspace and column-space
+    bases via RREF), and clean matrix/system text rendering in
+    `math-steps::render_answer_text`.
+  - Added independent TCB verifier `verify::decomp_verify` checking `step.after`
+    directly (`P*A == L*U`, `Q^T*Q == I`, `Q*R == A`, `A*v == 0` with column
+    dimension `width`, linear independence, and `step.args` consistency), 4
+    verified YAML rules, RU+EN templates & theory cards, and `seedgen` families.
+- **Real-World Coverage & Differential Oracle Expansion (`seedgen`, `math-steps`, `math-oracle`)**:
+  - Added stage `v2.6.0 / V26` with **+480 active verified cases** across **24
+    new subtopics** (**2,636 active cases / 189 subtopics**, `0` active
+    failures, `0` overdue xfails, `0` granularity violations), regenerated
+    `docs/TOPIC-COVERAGE.md`, added 24 RU+EN golden walkthrough snapshots
+    (`realworld_walkthroughs_v26`), and verified **7,855/7,855** offline SymPy
+    1.14.0 differential oracle agreement (**2,684/2,684** real-world cases).
+
 ## [2.5.0] - 2026-12-08
 
 Calculus & Multivariable Analysis Pack: implicit and logarithmic
