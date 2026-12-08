@@ -68,7 +68,7 @@ RustMath is delivered in strictly gated milestones and minor releases. Every rel
 
 ---
 
-## Roadmap `v2.1.0` → `v3.0.0` (Draft): Zero-Gap Tutor Steps, Broad Coverage & TeX-Grade Editor
+## Roadmap `v2.1.0` → `v3.0.0` (Completed): Zero-Gap Tutor Steps, Broad Coverage & TeX-Grade Editor
 
 ### Motivation & Four Core Pillars
 
@@ -160,7 +160,7 @@ Audit of `v2.0.0` outputs, real-world usage, and editor ergonomics identified fo
   - **Complex Numbers**: interactive Argand plane plotting operands, result vector, modulus `r`, argument `phi`, and `n`-th roots of complex numbers on the circle `|z| = r^(1/n)`.
 - **QA Gate**: deterministic headless Skia render tests across all 4 plot types, viewport/pole clipping invariants, and UI frame-budget checks.
 
-### `v3.0.0` — Consolidation, Verification Hardening & Release Gates
+### `v3.0.0` — Consolidation, Verification Hardening & Release Gates (Completed)
 - **Zero-Gap Step Quality Gate**:
   - `0` no-op `Transform` steps, `0` visual no-ops, `0` collapsed calculation chains, `0` unexpanded algebraic teleports, `0` canonical-order display leaks across all methods and alternatives.
 - **Real-World Coverage & Wild Benchmark Gate**:

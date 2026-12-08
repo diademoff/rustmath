@@ -1,8 +1,36 @@
-# RustMath (`rustmath`) — `v2.7.0`
+# RustMath (`rustmath`) — `v3.0.0`
 
 An offline, deterministic symbolic mathematics solver written in Rust, designed
 to produce step-by-step solutions where **every step carries a machine-verified
 obligation**.
+
+## `v3.0.0` Release Highlights
+
+- **Consolidation & Verification Hardening (`math-core`, `math-oracle`, `seedgen`)**:
+  - **12,768 / 12,768 (100.0%)** offline SymPy 1.14.0 differential oracle
+    agreement (`0` disagreements across `m1`, `m2`, `m3`, `m4`, `seedgen`,
+    `m5_stratified`, `realworld`, and `v3_scale` stratified corpora), catching
+    and fixing an ODE IVP equilibrium exclusion contradiction (`y' = -k*y, y(0) = 0`).
+  - **32 / 32** Kani 0.68.0 / CBMC 6.11.0 bounded model-checking TCB proof
+    harnesses passing (`0` failures), extended with production-wired gates in
+    `verify::tcb_gates_v3` covering mixed fractions, Euclidean number theory,
+    periodic trig solutions, nonlinear tuple completeness, Taylor excess-degree
+    bounds, implicit `H_y != 0`, closed Laplace table whitelist, and matrix
+    decomposition factor/label invariants (`docs/VERIFICATION-KANI.md`).
+  - **Real-World Coverage & Step Quality**: **2,636 active verified clean-room
+    cases** across **189 subtopics** (`0` failures, `0` overdue xfails, `0`
+    step-teleport / canonical-order violations), **72 / 72 (100%)** solver
+    methods covered, **98.5%** (`3,091 / 3,139`) adversarial mutation kill rate,
+    **346 RU+EN `insta` golden walkthroughs**, **1,049 / 1,050 (99.9%, 0.0%
+    teleports)** on the unfiltered real-problem benchmark, and zero `.py` files
+    outside the dev-only `math-oracle` harness.
+  - **Full `v2.1.0` → `v3.0.0` Capabilities**: TeX-grade 2D editor with bundled
+    KaTeX fonts, `MathAxis` caret geometry, and native mixed fractions (`v2.1.0`);
+    universal verified `eval_chain` step granularity and 3-level detail switcher
+    (`v2.2.0`); School & Exam Pack (`v2.3.0`); Advanced Algebra & Nonlinear Systems
+    (`v2.4.0`); Calculus & Multivariable Analysis (`v2.5.0`); Higher Mathematics
+    ODEs, Laplace & Linear Algebra (`v2.6.0`); and Interactive 2D Compose Canvas
+    graphing across Functions, Conics, Definite Areas, and the Argand Plane (`v2.7.0`).
 
 ## `v2.7.0` Release Highlights
 

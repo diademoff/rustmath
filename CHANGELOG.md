@@ -5,6 +5,49 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0] - 2026-12-08
+
+Major release consolidating the `v2.1.0` → `v2.7.0` Zero-Gap Tutor Steps, Broad
+Math Coverage, TeX-Grade 2D Editor, and Interactive 2D Graphing milestones with
+hardened formal TCB proofs and 12,768-case SymPy 1.14.0 differential verification.
+
+### Added
+- **12,768-Case Offline SymPy 1.14.0 Differential Gate (`math-oracle`, `seedgen`)**:
+  - Added `--seed` offset support on `seedgen --export-corpus` (`export_stratified_corpus_offset`)
+    and deterministic `v3_scale_corpus.json` (`4,913` disjoint cases at offsets
+    `10_000` and `20_000`) plus `crates/math-oracle/tests/v3_scale_oracle.rs`.
+  - Achieved **12,768 / 12,768 (100.0%)** exact symbolic agreement with SymPy
+    1.14.0 (`0` disagreements across all 8 oracle suites).
+- **Expanded Kani Bounded Model Checking (`math-core`, `docs/VERIFICATION-KANI.md`)**:
+  - Extracted pure TCB decision gates in `verify/tcb_gates_v3.rs` wired directly
+    into production verifiers (`trig_eq_verify`, `nonlinear_sys_verify`,
+    `calc_verify_ext`, `laplace_table`, `decomp_verify`).
+  - Added 7 new Kani harnesses in `kani_proofs/v3_tcb_proofs.rs`, fixed the loop
+    unwind bound in `compositional_m3_proofs.rs`, and verified **32 / 32** Kani
+    0.68.0 / CBMC 6.11.0 harnesses with `0` failures.
+
+### Fixed
+- **ODE IVP Equilibrium Exclusion (`math-core`, `seedgen`)**:
+  - Cleared stale `excluded_values` in `engine/ode_ivp_solve.rs` when a first-order
+    Cauchy IVP selects a valid singular equilibrium solution (such as `y = 0` for
+    `y' = -k*y, y(0) = 0`), backed by regression test `ivp_first_singular_equilibrium_clears_excluded_value`
+    and updated `m4_ode_first_ivp` planted truth.
+
+### Verified Release Gates
+- `make ci` (fmt, clippy `-D warnings`, modularity `<= 500 LOC`, full workspace
+  tests, `matrix-check`): **PASS**.
+- `make seedgen-audit`: **72/72 (100%)** methods hit, **145** active families,
+  **0** hard/oracle/diversity/latency violations, 5,000-seed sweep **PASS**,
+  **98.5%** (`3,091/3,139`) adversarial mutation kill rate.
+- Real-world coverage: **2,636 active clean-room cases** across **189 subtopics**
+  (`0` active failures, `0` overdue xfails, `0` granularity/teleport violations),
+  **346 RU+EN `insta` golden walkthroughs**, **1,049/1,050 (99.9%, 0.0% teleports)**
+  on the unfiltered real-problem benchmark.
+- Fuzzing & UI: parser/protocol/M3/M4 fuzz & metamorphic suites **PASS**,
+  `app/rust-bridge` **8/8 PASS**, Gradle `:shared:checkKotlinModularity` and
+  `:shared:desktopTest` (including TeX typography/caret & 4-type 2D plot Skia
+  galleries and live native-bridge rendering) **PASS**.
+
 ## [2.7.0] - 2026-12-08
 
 Interactive 2D Graphing & Visual Geometry: deterministic fixed-point micro-unit
