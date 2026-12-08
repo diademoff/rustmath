@@ -5,6 +5,52 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] - 2026-12-08
+
+School & Exam Mathematics Coverage Pack: percentages, number theory (`gcd`,
+`lcm`, `mod`, prime factorization), radical rationalization & nested denesting,
+trigonometric equations & inequalities with verified periodic solutions,
+1-variable inequality systems, extended literal formulas, standalone polynomial
+long division, and +490 verified clean-room real-world corpus cases.
+
+### Added
+- **Arithmetic, Number Theory & Radical Simplification (`math-core`, `math-steps`, `app/shared`)**:
+  - Added `FuncKind::{Percent, Gcd, Lcm, Mod, PrimeFactor}`, `UnaryOp::Percent`
+    (synced across Rust & Kotlin display/LaTeX DTOs), Euclidean `gcd`/`lcm`,
+    Euclidean `mod`, bounded prime factorization (`<= 10^12`), nested radical
+    denesting, and binomial conjugate rationalization.
+  - Added independent exact-integer verifier `verify::number_theory`
+    (`Obligation::NumberTheoryCheck`) and 6 verified YAML rules with RU+EN
+    templates and "Why?" theory cards.
+- **Trigonometric Equations & Inequalities (`math-core`, `math-steps`, `math-oracle`, `seedgen`)**:
+  - Added `Answer::PeriodicSet`, `Answer::PeriodicIntervalSet`, `PeriodicFamily`,
+    `PeriodicInterval`, `MethodId::{TrigEquation, TrigInequality}`, and
+    `Obligation::{TrigEquationProof, TrigInequalityProof}`.
+  - Added step-by-step solvers for basic `sin`/`cos`/`tan`/`cot(kx + b) = a`,
+    quadratic-in-trig (with Pythagorean normalization), homogeneous
+    `a*sin + b*cos = 0`, auxiliary-angle `a*sin + b*cos = c`, `NoSolution`, and
+    basic trigonometric inequalities, backed by independent TCB verification in
+    `verify::trig_eq_verify`, 6 verified YAML rules, periodic span rendering,
+    and a `seedgen` family (`LADDER_VERSION = 9`).
+- **Systems of Inequalities, Literal Formulas & Polynomial Long Division (`math-core`, `math-steps`)**:
+  - Added 1-variable inequality systems (`MethodId::InequalitySystem`,
+    `Obligation::InequalitySystemProof`, independent TCB verifier
+    `verify::ineq_sys_verify`) with intersected sign-chart domains.
+  - Extended literal "solve for variable" formulas to handle `pi`/`e` positive
+    constants, rational denominator clearing with non-zero guards, and
+    single-radical squaring with non-negative guards.
+  - Added standalone polynomial long division (`FuncKind::PolyDiv`, `polydiv`)
+    producing quotient and remainder steps, plus 4 verified YAML rules with
+    RU+EN templates and theory cards.
+- **Real-World Coverage & Differential Oracle Expansion (`seedgen`, `math-steps`, `math-oracle`)**:
+  - Expanded clean-room real-world corpora by **+490 active verified cases**
+    across **22 new subtopics** (**1,256 active cases / 122 subtopics**, `0`
+    active failures, `0` overdue xfails, `0` step-granularity violations),
+    regenerated `docs/TOPIC-COVERAGE.md`, added 24 RU+EN golden walkthrough
+    snapshots (`realworld_walkthroughs_v23`), and verified **6,429/6,429**
+    SymPy 1.14.0 differential oracle agreement (`1,304/1,304` real-world
+    multi-method checks).
+
 ## [2.2.0] - 2026-12-08
 
 Universal verified step-expansion engine (`eval_chain`), textbook presentation

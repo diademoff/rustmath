@@ -1,8 +1,26 @@
-# RustMath (`rustmath`) — `v2.2.0`
+# RustMath (`rustmath`) — `v2.3.0`
 
 An offline, deterministic symbolic mathematics solver written in Rust, designed
 to produce step-by-step solutions where **every step carries a machine-verified
 obligation**.
+
+## `v2.3.0` Release Highlights
+
+- **School & Exam Coverage Pack (`math-core`, `math-steps`, `math-oracle`, `app/shared`)** —
+  percentages (`p%`, `UnaryOp::Percent`), Euclidean `gcd`/`lcm`/`mod` & prime
+  factorization (`Obligation::NumberTheoryCheck`), nested radical denesting &
+  binomial conjugate rationalization, trigonometric equations & inequalities
+  with verified periodic solution families (`Answer::PeriodicSet`,
+  `Answer::PeriodicIntervalSet`, `verify::trig_eq_verify`), 1-variable
+  inequality systems (`MethodId::InequalitySystem`, `verify::ineq_sys_verify`),
+  extended literal formulas (rational/radical/`pi` guards), and standalone
+  polynomial long division (`polydiv`).
+- **Expanded Real-World QA & SymPy Differential Oracle (`seedgen`, `math-oracle`)** —
+  **1,256 active verified clean-room cases** across **122 subtopics** (+490
+  cases / +22 subtopics, `0` active failures, `0` overdue xfails, `0`
+  granularity violations), **6,429/6,429** offline SymPy 1.14.0 oracle
+  agreement (**1,304/1,304** real-world multi-method checks), **63/63** methods
+  covered, and **274 RU+EN `insta` golden walkthroughs**.
 
 ## `v2.2.0` Release Highlights
 

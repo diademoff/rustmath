@@ -119,7 +119,7 @@ Audit of `v2.0.0` outputs, real-world usage, and editor ergonomics identified fo
   - Add **Brief / Standard / Detailed** step-verbosity control in `StepsScreen` and `Settings` (with schema-safe persistence migration).
   - Add automated CI **Step-Granularity / Zero-Teleport Gate** in `tools/seedgen` rejecting collapsed 2-element `[formula, result]` calculation chains, unexpanded multi-op jumps, and canonical-order display leaks across all 60 existing methods; regenerate all RU+EN M1–M4 golden walkthrough snapshots.
 
-### `v2.3.0` — School & Exam Mathematics Coverage Pack
+### `v2.3.0` — School & Exam Mathematics Coverage Pack (Completed)
 - **Arithmetic & Number Theory**: percentages (`p% of x`, percentage increase/decrease, reverse percentage), ratios & proportions (`a/b = c/x`), prime factorization (factor tree / division steps), GCD & LCM (prime-factor and Euclidean algorithm methods), modular arithmetic & divisibility.
 - **Trigonometric Equations & Inequalities**: basic equations (`sin(x) = a`, `cos(x) = a`, `tan(x) = a`, `cot(x) = a`) with verified periodic general solutions (`+ 2*pi*k`, `+ pi*k`) and bounded interval filtering (`x in [0, 2*pi]`), quadratic-in-trig (`2*cos^2(x) - cos(x) - 1 = 0`), homogeneous (`a*sin(x) + b*cos(x) = 0`), auxiliary-angle (`a*sin(x) + b*cos(x) = c`), and basic trigonometric inequalities.
 - **Algebraic Tools & Systems of Inequalities**:
