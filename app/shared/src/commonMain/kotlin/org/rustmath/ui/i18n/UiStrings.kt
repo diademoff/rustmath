@@ -54,6 +54,7 @@ data class UiStrings(
     val themeDark: String,
     val dynamicColorLabel: String,
     val expandAllSubstepsLabel: String,
+    val mixedFractionsInAnswersLabel: String,
     val showCalculations: String,
     val hideCalculations: String,
     val domainRestrictionsLabel: String,
@@ -179,6 +180,7 @@ fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
         exportUnicode = "Копировать текст (Unicode)",
         exportMarkdown = "Копировать Markdown",
         exportLatex = "Копировать LaTeX",
+        mixedFractionsInAnswersLabel = "Смешанные дроби в ответах",
     )
 
     LocaleDto.EN -> UiStrings(
@@ -233,6 +235,7 @@ fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
         themeDark = "Dark",
         dynamicColorLabel = "Android Dynamic Color",
         expandAllSubstepsLabel = "Expand all substeps by default",
+        mixedFractionsInAnswersLabel = "Mixed fractions in answers",
         showCalculations = "Show calculations",
         hideCalculations = "Hide calculations",
         domainRestrictionsLabel = "Domain restrictions",

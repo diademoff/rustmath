@@ -239,6 +239,18 @@ fun SettingsSheet(
                 )
             }
 
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(text = strings.mixedFractionsInAnswersLabel, style = MaterialTheme.typography.bodyLarge)
+                Switch(
+                    checked = controller.mixedFractionsInAnswers,
+                    onCheckedChange = { controller.updateMixedFractionsInAnswers(it) },
+                )
+            }
+
             Text(
                 text = "RustMath native engine v${controller.bridgeVersion}",
                 style = MaterialTheme.typography.labelMedium,

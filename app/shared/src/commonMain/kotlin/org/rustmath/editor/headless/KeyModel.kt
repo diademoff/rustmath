@@ -28,7 +28,7 @@ enum class KeyId {
     ADD, SUB, MUL, DIV_OP,
     EQ, NEQ, LT, LE, GT, GE,
 
-    LPAREN, RPAREN, FRACTION, SQRT, CUBE_ROOT, NTH_ROOT,
+    LPAREN, RPAREN, FRACTION, MIXED_FRACTION, SQRT, CUBE_ROOT, NTH_ROOT,
     SQUARE, POWER, CUBE, RECIPROCAL, ABS,
     LN, EXP_E, LOG10, LOG2, LOG_BASE,
     SYSTEM_2, SYSTEM_3,
@@ -126,6 +126,7 @@ internal object KeyCommands {
         KeyId.LPAREN -> EditorCommand.InsertParens
         KeyId.RPAREN -> EditorCommand.InsertRightParen
         KeyId.FRACTION -> EditorCommand.InsertFraction
+        KeyId.MIXED_FRACTION -> EditorCommand.InsertMixedFraction
         KeyId.SQRT -> EditorCommand.InsertSqrt
         KeyId.CUBE_ROOT -> EditorCommand.InsertCubeRoot
         KeyId.NTH_ROOT -> EditorCommand.InsertNthRoot

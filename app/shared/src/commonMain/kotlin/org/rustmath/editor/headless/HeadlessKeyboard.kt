@@ -157,6 +157,7 @@ class HeadlessEditorSession(
         "sqrt" -> KeyId.SQRT
         "sq" -> KeyId.SQUARE
         "frac", "/" -> KeyId.FRACTION
+        "mfrac" -> KeyId.MIXED_FRACTION
         "x" -> KeyId.VAR_X
         "pi" -> KeyId.CONST_PI
         "pow", "^" -> KeyId.POWER
@@ -189,6 +190,7 @@ class HeadlessEditorSession(
     private fun renderNodeDebug(node: MathNode, parentPath: SlotPath, idx: Int, sel: NormalizedRange): String = when (node) {
         is MathNode.Token -> node.text
         is MathNode.Fraction -> "Frac(${renderRowDebug(node.num, parentPath.child(idx, 0), sel)}, ${renderRowDebug(node.den, parentPath.child(idx, 1), sel)})"
+        is MathNode.MixedFraction -> "MFrac(${renderRowDebug(node.whole, parentPath.child(idx, 0), sel)}, ${renderRowDebug(node.num, parentPath.child(idx, 1), sel)}, ${renderRowDebug(node.den, parentPath.child(idx, 2), sel)})"
         is MathNode.Sup -> "Sup(${renderRowDebug(node.exp, parentPath.child(idx, 0), sel)})"
         is MathNode.Sub -> "Sub(${renderRowDebug(node.sub, parentPath.child(idx, 0), sel)})"
         is MathNode.Root -> if (node.degree == null) {
@@ -240,7 +242,7 @@ class HeadlessEditorSession(
             "+" to KeyId.ADD, "-" to KeyId.SUB, "−" to KeyId.SUB,
             "*" to KeyId.MUL, "×" to KeyId.MUL, "·" to KeyId.MUL,
             "div" to KeyId.DIV_OP, "÷" to KeyId.DIV_OP,
-            "/" to KeyId.FRACTION, "frac" to KeyId.FRACTION,
+            "/" to KeyId.FRACTION, "frac" to KeyId.FRACTION, "mfrac" to KeyId.MIXED_FRACTION,
             "=" to KeyId.EQ, "<" to KeyId.LT, "<=" to KeyId.LE, "≤" to KeyId.LE,
             ">" to KeyId.GT, ">=" to KeyId.GE, "≥" to KeyId.GE, "!=" to KeyId.NEQ, "≠" to KeyId.NEQ,
             "," to KeyId.COMMA, "." to KeyId.DECIMAL, "(" to KeyId.LPAREN, ")" to KeyId.RPAREN,

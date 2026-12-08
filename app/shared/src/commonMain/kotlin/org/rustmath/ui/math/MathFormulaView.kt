@@ -128,8 +128,12 @@ fun MathFormulaView(
             onPointerModeChanged = { isMousePointer = it },
         )
 
+    val mathFonts = rememberMathFontSet()
     // Mathematical notation is strictly LTR so layout placement and CaretMap X-coordinates always match.
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+    CompositionLocalProvider(
+        LocalLayoutDirection provides LayoutDirection.Ltr,
+        LocalMathFonts provides mathFonts,
+    ) {
         Box(modifier = canvasMod) {
             MathRowView(row = root, path = SlotPath(), depth = 0, ctx = ctx)
         }
@@ -183,8 +187,8 @@ private fun Modifier.caretOverlay(
     return drawWithContent {
         drawContent()
         val anchor = caretMap.anchorFor(activeCursor) ?: return@drawWithContent
-        val caretWidth = 2.2.dp.toPx()
-        val rawH = (anchor.yBottom - anchor.yTop).coerceIn(16.dp.toPx(), 40.dp.toPx())
+        val caretWidth = 2.dp.toPx()
+        val rawH = (anchor.yBottom - anchor.yTop).coerceIn(11.dp.toPx(), 42.dp.toPx())
         drawRoundRect(
             color = primaryColor.copy(alpha = alphaProvider()),
             topLeft = Offset(anchor.x - caretWidth * 0.5f, anchor.midY - rawH * 0.5f),
@@ -202,6 +206,7 @@ internal fun MathNodeView(
     depth: Int,
     scriptLevel: Int,
     ctx: FormulaRenderContext,
+    prevNode: MathNode? = null,
 ) {
     val scale = FormulaLayoutMetrics.scaleFor(depth, scriptLevel)
     val fontSize = ctx.fontSizeFor(depth, scriptLevel)
@@ -209,8 +214,9 @@ internal fun MathNodeView(
     val nodeTag = "${pathTag(parentPath)}#$nodeIndex"
 
     when (node) {
-        is MathNode.Token -> TokenNodeView(node, fontSize, scale, nodeTag, ctx)
+        is MathNode.Token -> TokenNodeView(node, prevNode, fontSize, scale, nodeTag, ctx)
         is MathNode.Fraction -> FractionNodeView(node, parentPath, nodeIndex, nextDepth, scriptLevel, scale, nodeTag, ctx)
+        is MathNode.MixedFraction -> MixedFractionNodeView(node, parentPath, nodeIndex, depth, nextDepth, scriptLevel, scale, nodeTag, ctx)
         is MathNode.Sup -> Box(
             modifier = Modifier
                 .padding(start = 1.dp, end = 1.dp)
@@ -286,9 +292,9 @@ private fun FractionNodeView(
     val denPath = parentPath.child(nodeIndex, 1)
     FractionAxisLayout(
         barColor = ctx.textColor,
-        vGapDp = (3.5f * scale).coerceAtLeast(2f).dp,
-        hPadDp = (6f * scale).coerceAtLeast(4f).dp,
-        barHeightDp = (1.6f * scale).coerceAtLeast(1.2f).dp,
+        vGapDp = (2.6f * scale).coerceAtLeast(1.8f).dp,
+        hPadDp = (5f * scale).coerceAtLeast(3.5f).dp,
+        barHeightDp = (1.3f * scale).coerceAtLeast(1.05f).dp,
         nodeTag = nodeTag,
         numPath = numPath,
         denPath = denPath,
@@ -300,8 +306,46 @@ private fun FractionNodeView(
 }
 
 @Composable
+private fun MixedFractionNodeView(
+    node: MathNode.MixedFraction,
+    parentPath: SlotPath,
+    nodeIndex: Int,
+    depth: Int,
+    nextDepth: Int,
+    scriptLevel: Int,
+    scale: Float,
+    nodeTag: String,
+    ctx: FormulaRenderContext,
+) {
+    val wholePath = parentPath.child(nodeIndex, 0)
+    val numPath = parentPath.child(nodeIndex, 1)
+    val denPath = parentPath.child(nodeIndex, 2)
+    MathAxisRowLayout(
+        modifier = Modifier
+            .padding(horizontal = 2.dp)
+            .reportBounds("mfrac:$nodeTag", ctx.onInspectBounds),
+    ) {
+        MathRowView(node.whole, wholePath, depth, ctx, scriptLevel = scriptLevel)
+        FractionAxisLayout(
+            barColor = ctx.textColor,
+            vGapDp = (2.4f * scale).coerceAtLeast(1.6f).dp,
+            hPadDp = (4.5f * scale).coerceAtLeast(3f).dp,
+            barHeightDp = (1.25f * scale).coerceAtLeast(1.05f).dp,
+            nodeTag = "${nodeTag}_f",
+            numPath = numPath,
+            denPath = denPath,
+            caretMap = ctx.caretMap,
+            onInspectBounds = ctx.onInspectBounds,
+            numerator = { MathRowView(node.num, numPath, nextDepth, ctx, scriptLevel = scriptLevel) },
+            denominator = { MathRowView(node.den, denPath, nextDepth, ctx, scriptLevel = scriptLevel) },
+        )
+    }
+}
+
+@Composable
 private fun TokenNodeView(
     node: MathNode.Token,
+    prevNode: MathNode?,
     fontSize: TextUnit,
     scale: Float,
     nodeTag: String,
@@ -317,31 +361,35 @@ private fun TokenNodeView(
         )
         return
     }
-    val displayText = if (node.kind == TokenKind.OPERATOR) {
+    val rawDisplay = if (node.kind == TokenKind.OPERATOR) {
         MathNotation.displayOperator(node.text, ctx.locale)
     } else {
-        node.text
+        MathTypography.displayConstantGlyph(node.text)
     }
-    val isItalicVar = OdeScopeResolver.isBoundOrFreeVariable(node, ctx.boundVars, ctx.inBoundVarSlot) &&
-        displayText.length <= 2
-    val isOpOrRel = node.kind == TokenKind.OPERATOR || node.kind == TokenKind.RELATION
-    val hPad = when (node.kind) {
-        TokenKind.RELATION -> 5.dp
-        TokenKind.OPERATOR -> 2.5.dp
-        TokenKind.COMMA -> 2.dp
-        TokenKind.POSTFIX -> 1.dp
-        else -> 0.5.dp
+    val displayText = MathTypography.normalizeOperatorGlyph(rawDisplay)
+    val isItalicVar = (OdeScopeResolver.isBoundOrFreeVariable(node, ctx.boundVars, ctx.inBoundVarSlot) &&
+        displayText.length <= 2) ||
+        (node.kind == TokenKind.CONSTANT && MathTypography.isItalicConst(displayText))
+    val isUnarySign = node.kind == TokenKind.OPERATOR &&
+        (displayText == "−" || displayText == "+" || displayText == "±") &&
+        MathTypography.isUnaryPrefixContext(prevNode)
+    val fonts = LocalMathFonts.current
+    val padMod = when {
+        node.kind == TokenKind.RELATION -> Modifier.padding(horizontal = (5.5f * scale).coerceAtLeast(3f).dp)
+        isUnarySign -> Modifier.padding(start = 1.dp, end = 0.5.dp)
+        node.kind == TokenKind.OPERATOR -> Modifier.padding(horizontal = (3.2f * scale).coerceAtLeast(1.8f).dp)
+        node.kind == TokenKind.COMMA -> Modifier.padding(start = 0.5.dp, end = (3.5f * scale).coerceAtLeast(2f).dp)
+        node.kind == TokenKind.POSTFIX -> Modifier.padding(start = 0.5.dp, end = 1.dp)
+        else -> Modifier.padding(horizontal = 0.5.dp)
     }
     Text(
         text = displayText,
         color = ctx.textColor,
         fontSize = fontSize,
-        lineHeight = (fontSize.value * 1.2f).sp,
-        fontFamily = if (isItalicVar) FontFamily.Serif else FontFamily.SansSerif,
+        lineHeight = (fontSize.value * 1.18f).sp,
+        fontFamily = if (isItalicVar) fonts.mathItalic else fonts.roman,
         fontStyle = if (isItalicVar) FontStyle.Italic else FontStyle.Normal,
-        fontWeight = if (isOpOrRel) FontWeight.Normal else FontWeight.Medium,
-        modifier = Modifier
-            .padding(horizontal = hPad)
-            .reportBounds("tok:$nodeTag:$displayText", ctx.onInspectBounds),
+        fontWeight = FontWeight.Normal,
+        modifier = padMod.reportBounds("tok:$nodeTag:$displayText", ctx.onInspectBounds),
     )
 }

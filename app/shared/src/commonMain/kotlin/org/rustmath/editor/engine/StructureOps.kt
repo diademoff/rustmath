@@ -6,6 +6,7 @@ import org.rustmath.editor.model.MathNode
 import org.rustmath.editor.model.RowNode
 import org.rustmath.editor.model.Selection
 import org.rustmath.editor.model.SlotPath
+import org.rustmath.editor.model.SlotStep
 import org.rustmath.editor.model.TreeOps
 import org.rustmath.editor.model.digitToken
 
@@ -35,6 +36,7 @@ internal object StructureOps {
             -> false
 
             is MathNode.Fraction -> enc.num.isEmpty || enc.den.isEmpty
+            is MathNode.MixedFraction -> enc.whole.isEmpty || (enc.num.isEmpty && enc.den.isEmpty)
             else -> true
         }
 
@@ -90,6 +92,12 @@ internal object StructureOps {
             is MathNode.Fraction -> when {
                 node.den.isEmpty -> node.num.children
                 node.num.isEmpty -> node.den.children
+                else -> return state
+            }
+
+            is MathNode.MixedFraction -> when {
+                node.num.isEmpty && node.den.isEmpty -> node.whole.children
+                node.whole.isEmpty -> listOf(MathNode.Fraction(node.num, node.den))
                 else -> return state
             }
 
@@ -307,5 +315,49 @@ internal object StructureOps {
             path = parentPath
         }
         return null
+    }
+
+    internal fun backspaceInMixedFraction(
+        state: EditorState,
+        node: MathNode.MixedFraction,
+        parentPath: SlotPath,
+        step: SlotStep,
+    ): EditorState = when (step.slotIndex) {
+        2 -> when {
+            node.den.isEmpty && node.num.isEmpty ->
+                DeleteOps.spliceGrouped(state, parentPath, step.nodeIndex, node.whole.children, cursorAtEnd = true)
+
+            else -> MathEditorEngine.applySelectionWithBlurNorm(
+                state,
+                Selection.collapsed(parentPath.child(step.nodeIndex, 1), node.num.size),
+            )
+        }
+
+        1 -> when {
+            node.num.isEmpty && node.den.isEmpty ->
+                DeleteOps.spliceGrouped(state, parentPath, step.nodeIndex, node.whole.children, cursorAtEnd = true)
+
+            else -> MathEditorEngine.applySelectionWithBlurNorm(
+                state,
+                Selection.collapsed(parentPath.child(step.nodeIndex, 0), node.whole.size),
+            )
+        }
+
+        0 -> when {
+            node.whole.isEmpty && node.num.isEmpty && node.den.isEmpty ->
+                DeleteOps.spliceGrouped(state, parentPath, step.nodeIndex, emptyList(), cursorAtEnd = false)
+
+            node.whole.isEmpty -> replaceNode(
+                state,
+                parentPath,
+                step.nodeIndex,
+                MathNode.Fraction(node.num, node.den),
+                Selection.collapsed(parentPath.child(step.nodeIndex, 0), 0),
+            )
+
+            else -> MathEditorEngine.applySelectionWithBlurNorm(state, Selection.collapsed(parentPath, step.nodeIndex))
+        }
+
+        else -> state
     }
 }

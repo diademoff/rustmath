@@ -74,6 +74,7 @@ class LosslessDisplayGateTest {
         "add" to DisplayNodeDto(DisplayNodeKindDto.Add(listOf(atom("x"), num("1")))),
         "mul" to DisplayNodeDto(DisplayNodeKindDto.Mul(listOf(num("2"), atom("x")))),
         "frac" to DisplayNodeDto(DisplayNodeKindDto.Frac(num("1"), atom("x"))),
+        "mixed" to DisplayNodeDto(DisplayNodeKindDto.Mixed(num("2"), num("1"), num("3"))),
         "pow" to DisplayNodeDto(DisplayNodeKindDto.Pow(atom("x"), num("2"))),
         "root" to DisplayNodeDto(DisplayNodeKindDto.Root(degree = num("3"), radicand = atom("x"))),
         "delimited" to DisplayNodeDto(DisplayNodeKindDto.Delimited(DelimKindDto.PAREN, atom("x"))),
@@ -128,7 +129,7 @@ class LosslessDisplayGateTest {
     @Test
     fun everyDisplayNodeKindRendersHeadless() {
         val nodes = fixtureNodes()
-        assertEquals(22, nodes.size)
+        assertEquals(23, nodes.size)
         for ((_, node) in nodes) {
             for (locale in listOf(LocaleDto.EN, LocaleDto.RU)) {
                 renderAndMeasure(locale) { DisplayFormulaView(node, 24.sp, Color.Black) }

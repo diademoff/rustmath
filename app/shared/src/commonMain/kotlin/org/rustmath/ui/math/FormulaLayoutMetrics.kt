@@ -98,6 +98,18 @@ object FormulaLayoutMetrics {
             }
 
             is MathNode.Fraction -> measureFraction(node, baseFontPx, fontPx, nextDepth, scriptLevel)
+            is MathNode.MixedFraction -> {
+                val wholeBox = measureRow(node.whole, baseFontPx, depth, scriptLevel)
+                val fracBox = measureFraction(MathNode.Fraction(node.num, node.den), baseFontPx, fontPx, nextDepth, scriptLevel)
+                val gap = fontPx * 0.10f
+                val maxAbove = maxOf(wholeBox.axisY, fracBox.axisY)
+                val maxBelow = maxOf(wholeBox.height - wholeBox.axisY, fracBox.height - fracBox.axisY)
+                MeasuredBox(
+                    width = wholeBox.width + gap + fracBox.width,
+                    height = maxAbove + maxBelow,
+                    axisY = maxAbove,
+                )
+            }
             is MathNode.Sup -> measureRow(node.exp, baseFontPx, depth, nextScript)
             is MathNode.Sub -> measureRow(node.sub, baseFontPx, depth, nextScript)
             is MathNode.Root -> measureRoot(node, baseFontPx, fontPx, depth, scriptLevel, nextScript)

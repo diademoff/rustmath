@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
@@ -16,6 +17,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.rustmath.model.AtomKindDto
 import org.rustmath.model.DelimKindDto
 import org.rustmath.model.DiffRoleDto
 import org.rustmath.model.DisplayNodeDto
@@ -24,21 +26,29 @@ import org.rustmath.model.LocaleDto
 import org.rustmath.model.RelOpDto
 import org.rustmath.model.UnaryOpDto
 
-internal fun TextUnit.displayLineHeight(): TextUnit = (value * 1.25f).sp
+internal fun TextUnit.displayLineHeight(): TextUnit = (value * 1.18f).sp
 
-internal fun TextUnit.displayScriptSize(): TextUnit = (value * 0.7f).coerceAtLeast(9f).sp
+internal fun TextUnit.displayScriptSize(): TextUnit = (value * 0.70f).coerceAtLeast(9f).sp
 
-/** Font, color, and locale threaded through the read-only renderer. */
+/** Font, color, depth, and locale threaded through the read-only renderer. */
 internal data class DisplayStyle(
     val fontSize: TextUnit,
     val textColor: Color,
     val locale: LocaleDto,
+    val depth: Int = 0,
 ) {
     /** Script-sized style for sub/superscripts and limits. */
-    val script: DisplayStyle get() = copy(fontSize = fontSize.displayScriptSize())
+    val script: DisplayStyle get() = copy(fontSize = fontSize.displayScriptSize(), depth = depth + 1)
+
+    /** Fraction-scaled style shrinking nested numerators/denominators cleanly like TeX. */
+    val nestedFraction: DisplayStyle
+        get() {
+            val scale = if (depth == 0) 0.88f else 0.84f
+            return copy(fontSize = (fontSize.value * scale).coerceAtLeast(10f).sp, depth = depth + 1)
+        }
 }
 
-/** Single-line math text with the shared line height used by every read-only construct. */
+/** Single-line math text rendered with the bundled TeX font set. */
 @Composable
 internal fun DisplayText(
     text: String,
@@ -47,12 +57,15 @@ internal fun DisplayText(
     modifier: Modifier = Modifier,
     italic: Boolean = false,
 ) {
+    val fonts = LocalMathFonts.current
+    val normalized = MathTypography.normalizeOperatorGlyph(text)
     Text(
-        text = text,
+        text = normalized,
         color = color,
         fontSize = fontSize,
         lineHeight = fontSize.displayLineHeight(),
         modifier = modifier,
+        fontFamily = if (italic) fonts.mathItalic else fonts.roman,
         fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
     )
 }
@@ -79,8 +92,11 @@ fun DisplayFormulaView(
     modifier: Modifier = Modifier,
     locale: LocaleDto = LocalFormulaLocale.current,
 ) {
-    Box(modifier = modifier) {
-        DisplayNodeView(node, DisplayStyle(fontSize, textColor, locale))
+    val mathFonts = rememberMathFontSet()
+    CompositionLocalProvider(LocalMathFonts provides mathFonts) {
+        Box(modifier = modifier) {
+            DisplayNodeView(node, DisplayStyle(fontSize, textColor, locale))
+        }
     }
 }
 
@@ -119,13 +135,23 @@ internal fun DisplayNodeView(node: DisplayNodeDto, style: DisplayStyle) {
 @Composable
 private fun DisplayNodeKindView(kind: DisplayNodeKindDto, style: DisplayStyle) {
     when (kind) {
-        is DisplayNodeKindDto.Atom -> DisplayText(kind.text, style)
-
-        is DisplayNodeKindDto.Sub -> MathAxisRowLayout {
-            DisplayNodeView(kind.base, style)
-            Box(modifier = Modifier.padding(top = (style.fontSize.value * 0.30f).dp)) {
-                DisplayNodeView(kind.index, style.script)
+        is DisplayNodeKindDto.Atom -> {
+            val glyph = when (kind.kind) {
+                AtomKindDto.CONST -> MathTypography.displayConstantGlyph(kind.text)
+                else -> kind.text
             }
+            val italic = when (kind.kind) {
+                AtomKindDto.SYMBOL -> MathTypography.isItalicSymbol(glyph)
+                AtomKindDto.CONST -> MathTypography.isItalicConst(glyph)
+                AtomKindDto.NUMBER -> false
+            }
+            DisplayText(glyph, style, italic = italic)
+        }
+
+        is DisplayNodeKindDto.Sub -> ScriptAttachLayout(
+            subscript = { DisplayNodeView(kind.index, style.script) },
+        ) {
+            DisplayNodeView(kind.base, style)
         }
 
         is DisplayNodeKindDto.Unary -> DisplayUnaryView(kind, style)
@@ -141,27 +167,45 @@ private fun DisplayNodeKindView(kind: DisplayNodeKindDto, style: DisplayStyle) {
         is DisplayNodeKindDto.Mul -> MathAxisRowLayout {
             kind.factors.forEachIndexed { index, factor ->
                 if (index > 0 && needsMulDot(kind.factors[index - 1].node, factor.node)) {
-                    DisplayText(" · ", style)
+                    DisplayText(" ⋅ ", style)
                 }
                 DisplayNodeView(factor, style)
             }
         }
 
-        is DisplayNodeKindDto.Frac -> FractionAxisLayout(
-            barColor = style.textColor,
-            vGapDp = 2.dp,
-            hPadDp = 3.dp,
-            barHeightDp = 1.3.dp,
-            nodeTag = "display_frac",
-            numerator = { DisplayNodeView(kind.num, style) },
-            denominator = { DisplayNodeView(kind.den, style) },
-        )
+        is DisplayNodeKindDto.Frac -> {
+            val childStyle = style.nestedFraction
+            FractionAxisLayout(
+                barColor = style.textColor,
+                vGapDp = 1.8.dp,
+                hPadDp = 3.dp,
+                barHeightDp = 1.15.dp,
+                nodeTag = "display_frac",
+                numerator = { DisplayNodeView(kind.num, childStyle) },
+                denominator = { DisplayNodeView(kind.den, childStyle) },
+            )
+        }
 
-        is DisplayNodeKindDto.Pow -> MathAxisRowLayout {
-            DisplayNodeView(kind.base, style)
-            Box(modifier = Modifier.padding(bottom = (style.fontSize.value * 0.3f).dp)) {
-                DisplayNodeView(kind.exp, style.script)
+        is DisplayNodeKindDto.Mixed -> {
+            val childStyle = style.nestedFraction
+            MathAxisRowLayout {
+                DisplayNodeView(kind.whole, style)
+                FractionAxisLayout(
+                    barColor = style.textColor,
+                    vGapDp = 1.6.dp,
+                    hPadDp = 2.5.dp,
+                    barHeightDp = 1.1.dp,
+                    nodeTag = "display_mixed",
+                    numerator = { DisplayNodeView(kind.num, childStyle) },
+                    denominator = { DisplayNodeView(kind.den, childStyle) },
+                )
             }
+        }
+
+        is DisplayNodeKindDto.Pow -> ScriptAttachLayout(
+            superscript = { DisplayNodeView(kind.exp, style.script) },
+        ) {
+            DisplayNodeView(kind.base, style)
         }
 
         is DisplayNodeKindDto.Root -> RadicalAxisLayout(
@@ -254,11 +298,11 @@ private fun needsMulDot(prev: DisplayNodeKindDto, next: DisplayNodeKindDto): Boo
     val nextIsNum = when (next) {
         is DisplayNodeKindDto.Atom -> next.kind == org.rustmath.model.AtomKindDto.NUMBER
         is DisplayNodeKindDto.Pow -> (next.base.node as? DisplayNodeKindDto.Atom)?.kind == org.rustmath.model.AtomKindDto.NUMBER
-        is DisplayNodeKindDto.Frac, is DisplayNodeKindDto.Unary,
+        is DisplayNodeKindDto.Frac, is DisplayNodeKindDto.Mixed, is DisplayNodeKindDto.Unary,
         is DisplayNodeKindDto.Binom, is DisplayNodeKindDto.Matrix -> true
         else -> false
     }
-    return nextIsNum || prev is DisplayNodeKindDto.Frac || prev is DisplayNodeKindDto.Matrix
+    return nextIsNum || prev is DisplayNodeKindDto.Frac || prev is DisplayNodeKindDto.Mixed || prev is DisplayNodeKindDto.Matrix
 }
 
 private fun RelOpDto.symbol(): String = when (this) {

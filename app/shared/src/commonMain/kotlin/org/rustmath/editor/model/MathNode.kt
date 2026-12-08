@@ -117,6 +117,30 @@ sealed interface MathNode {
     }
 
     @Serializable
+    @SerialName("mixed_fraction")
+    data class MixedFraction(
+        val whole: RowNode = RowNode(),
+        val num: RowNode = RowNode(),
+        val den: RowNode = RowNode(),
+    ) : MathNode {
+        override val slotCount: Int get() = 3
+        override val primarySlotIndex: Int get() = 0
+        override fun slotAt(index: Int): RowNode = when (index) {
+            0 -> whole
+            1 -> num
+            2 -> den
+            else -> error("Invalid MixedFraction slot $index")
+        }
+
+        override fun withSlot(index: Int, newSlot: RowNode): MathNode = when (index) {
+            0 -> copy(whole = newSlot)
+            1 -> copy(num = newSlot)
+            2 -> copy(den = newSlot)
+            else -> error("Invalid MixedFraction slot $index")
+        }
+    }
+
+    @Serializable
     @SerialName("sup")
     data class Sup(
         val exp: RowNode = RowNode(),

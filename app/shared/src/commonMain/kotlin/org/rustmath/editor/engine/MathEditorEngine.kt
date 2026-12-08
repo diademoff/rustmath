@@ -39,6 +39,7 @@ object MathEditorEngine {
 
         is EditorCommand.InsertFraction -> InsertOps.insertFraction(state, linearOrigin = false)
         is EditorCommand.InsertFractionLinear -> InsertOps.insertFraction(state, linearOrigin = true)
+        is EditorCommand.InsertMixedFraction -> InsertOps.insertMixedFraction(state)
         is EditorCommand.InsertSqrt -> TemplateInsertOps.insertRoot(state, degree = null, focusDegree = false)
         is EditorCommand.InsertCubeRoot -> TemplateInsertOps.insertRoot(state, degree = RowNode(listOf(digitToken('3'))), focusDegree = false)
         is EditorCommand.InsertNthRoot -> TemplateInsertOps.insertRoot(state, degree = RowNode(), focusDegree = true)
@@ -226,7 +227,8 @@ object MathEditorEngine {
         val validContainer = if (isLinearSlot) {
             (container is MathNode.Sup && step.slotIndex == 0) ||
                 (container is MathNode.Sub && step.slotIndex == 0) ||
-                (container is MathNode.Fraction && step.slotIndex == 1)
+                (container is MathNode.Fraction && step.slotIndex == 1) ||
+                (container is MathNode.MixedFraction && step.slotIndex == 2)
         } else {
             container is MathNode.Root && step.slotIndex == 1
         }

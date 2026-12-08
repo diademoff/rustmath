@@ -118,6 +118,13 @@ sealed interface DisplayNodeKindDto {
     @Serializable @SerialName("frac")
     data class Frac(val num: DisplayNodeDto, val den: DisplayNodeDto) : DisplayNodeKindDto
 
+    @Serializable @SerialName("mixed")
+    data class Mixed(
+        val whole: DisplayNodeDto,
+        val num: DisplayNodeDto,
+        val den: DisplayNodeDto,
+    ) : DisplayNodeKindDto
+
     @Serializable @SerialName("pow")
     data class Pow(val base: DisplayNodeDto, val exp: DisplayNodeDto) : DisplayNodeKindDto
 

@@ -40,6 +40,7 @@ class FfiDtoV2RoundTripTest {
             DisplayNodeKindDto.Add(listOf(x, two)),
             DisplayNodeKindDto.Mul(listOf(x, two)),
             DisplayNodeKindDto.Frac(x, two),
+            DisplayNodeKindDto.Mixed(two, x, two),
             DisplayNodeKindDto.Pow(x, two),
             DisplayNodeKindDto.Root(two, x),
             DisplayNodeKindDto.Delimited(DelimKindDto.PAREN, x),
@@ -56,7 +57,7 @@ class FfiDtoV2RoundTripTest {
             DisplayNodeKindDto.Binom(BinomKindDto.CHOOSE, two, x),
             DisplayNodeKindDto.Rel(RelOpDto.EQ, x, two),
         )
-        assertEquals(22, kinds.size)
+        assertEquals(23, kinds.size)
         kinds.forEach { kind ->
             val json = roundTripNode(kind)
             assertTrue(json.contains("\"k\":"), "Missing discriminant for $json")

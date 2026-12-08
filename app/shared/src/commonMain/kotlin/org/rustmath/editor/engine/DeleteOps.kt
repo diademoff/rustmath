@@ -126,7 +126,7 @@ internal object DeleteOps {
     }
 
     private fun isLeafDeletableContainer(node: MathNode): Boolean =
-        node is MathNode.Sup || node is MathNode.Sub || node is MathNode.Fraction ||
+        node is MathNode.Sup || node is MathNode.Sub || node is MathNode.Fraction || node is MathNode.MixedFraction ||
             node is MathNode.Root || node is MathNode.Abs
 
     private fun deleteRightmostLeafInSlot(state: EditorState, slotPath: SlotPath, slotRow: RowNode): EditorState {
@@ -205,6 +205,7 @@ internal object DeleteOps {
         is MathNode.Root -> backspaceInRoot(state, parentNode, parentPath, step)
         is MathNode.DerivHead -> backspaceInDerivHead(state, parentNode, parentPath, step)
         is MathNode.Fraction -> backspaceInFraction(state, parentNode, parentPath, step)
+        is MathNode.MixedFraction -> StructureOps.backspaceInMixedFraction(state, parentNode, parentPath, step)
         is MathNode.IntegralNode -> backspaceInIntegral(state, parentNode, parentPath, step)
         is MathNode.SystemNode -> backspaceInSystem(state, parentNode, parentPath, step, row)
         is MathNode.MatrixNode -> backspaceInMatrix(state, parentNode, parentPath, step)

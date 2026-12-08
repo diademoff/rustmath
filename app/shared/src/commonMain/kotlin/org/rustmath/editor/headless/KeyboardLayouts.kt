@@ -52,7 +52,17 @@ object MathKeyboardLayouts {
                 KeySpec(KeyId.DIGIT_7, "7", style = KeyStyle.DIGIT),
                 KeySpec(KeyId.DIGIT_8, "8", style = KeyStyle.DIGIT),
                 KeySpec(KeyId.DIGIT_9, "9", style = KeyStyle.DIGIT),
-                KeySpec(KeyId.FRACTION, "▭/▭", flickUp = divVariant(locale), style = KeyStyle.OPERATOR, contentDescription = "Fraction"),
+                KeySpec(
+                    keyId = KeyId.FRACTION,
+                    label = "▭/▭",
+                    flickUp = divVariant(locale),
+                    variants = listOf(
+                        KeyVariant("□▭/▭", KeyId.MIXED_FRACTION, contentDescription = "Mixed fraction"),
+                        divVariant(locale),
+                    ),
+                    style = KeyStyle.OPERATOR,
+                    contentDescription = "Fraction",
+                ),
             ),
         ),
         KeyRowSpec(
@@ -127,7 +137,17 @@ object MathKeyboardLayouts {
                         listOf(KeyVariant(acotLbl, KeyId.ACOT), KeyVariant("sec", KeyId.SEC), KeyVariant("csc", KeyId.CSC)),
                     ),
                     KeySpec(KeyId.LN, "ln", KeyVariant("eˣ", KeyId.EXP_E)),
-                    KeySpec(KeyId.FRACTION, "▭/▭", divVariant(locale), style = KeyStyle.OPERATOR, contentDescription = "Fraction"),
+                    KeySpec(
+                        keyId = KeyId.MIXED_FRACTION,
+                        label = "□▭/▭",
+                        flickUp = KeyVariant("▭/▭", KeyId.FRACTION, contentDescription = "Fraction"),
+                        variants = listOf(
+                            KeyVariant("▭/▭", KeyId.FRACTION, contentDescription = "Fraction"),
+                            divVariant(locale),
+                        ),
+                        style = KeyStyle.OPERATOR,
+                        contentDescription = "Mixed fraction",
+                    ),
                 ),
             ),
             KeyRowSpec(

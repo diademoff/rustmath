@@ -160,7 +160,8 @@ internal object SmartInputOps {
         val parentRow = TreeOps.rowAt(state.root, parentPath) ?: return null
         val container = parentRow.children.getOrNull(step.nodeIndex) ?: return null
         val isLinearGroupedSlot = (container is MathNode.Sup && step.slotIndex == 0) ||
-            (container is MathNode.Fraction && step.slotIndex == 1)
+            (container is MathNode.Fraction && step.slotIndex == 1) ||
+            (container is MathNode.MixedFraction && step.slotIndex == 2)
         if (!isLinearGroupedSlot) return null
 
         val slotRow = TreeOps.rowAt(state.root, slotPath) ?: return null

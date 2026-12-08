@@ -46,6 +46,7 @@ sealed interface EditorCommand {
 
     data object InsertFraction : EditorCommand
     data object InsertFractionLinear : EditorCommand
+    data object InsertMixedFraction : EditorCommand
     data object InsertSqrt : EditorCommand
     data object InsertCubeRoot : EditorCommand
     data object InsertNthRoot : EditorCommand

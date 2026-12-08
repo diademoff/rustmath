@@ -255,7 +255,7 @@ internal object ProtocolHeadSerializer {
         if (exp.isEmpty) return false
         if (exp.size == 1) {
             val only = exp.children[0]
-            return only is MathNode.Fraction || only is MathNode.Sup
+            return only is MathNode.Fraction || only is MathNode.MixedFraction || only is MathNode.Sup
         }
         if (exp.children.all(::isNumericToken)) return false
         if (exp.size == 2 && exp.children[0] is MathNode.Token && exp.children[1] is MathNode.Sub) return false

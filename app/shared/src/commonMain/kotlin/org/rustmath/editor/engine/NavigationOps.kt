@@ -228,6 +228,7 @@ object NavigationOps {
 
     private fun upwardSlot(node: MathNode, slotIndex: Int): Int? = when (node) {
         is MathNode.Fraction -> if (slotIndex == 1) 0 else null
+        is MathNode.MixedFraction -> if (slotIndex == 2) 1 else null
         is MathNode.Root -> if (slotIndex == 1 && node.degree != null) 0 else null
         is MathNode.DerivHead -> if (slotIndex == 1 && node.order != null) 0 else null
         is MathNode.SigmaHead -> if (slotIndex == 0 || slotIndex == 1) 2 else null
@@ -240,6 +241,7 @@ object NavigationOps {
 
     private fun downwardSlot(node: MathNode, slotIndex: Int): Int? = when (node) {
         is MathNode.Fraction -> if (slotIndex == 0) 1 else null
+        is MathNode.MixedFraction -> if (slotIndex == 1) 2 else null
         is MathNode.Root -> if (slotIndex == 0) 1 else null
         is MathNode.DerivHead -> if (slotIndex == 0) 1 else null
         is MathNode.SigmaHead -> if (slotIndex == 2) 1 else null

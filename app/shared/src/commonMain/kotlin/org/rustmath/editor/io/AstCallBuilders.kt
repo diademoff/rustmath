@@ -39,7 +39,7 @@ internal object AstCallBuilders {
 
     val KNOWN_FUNCS = PREFIX_FUNC_NAMES + RU_FUNC_ALIASES.keys + setOf(
         "sqrt", "root2", "root", "abs",
-        "frac", "system", "lim", "lim_left", "lim_right",
+        "frac", "mfrac", "system", "lim", "lim_left", "lim_right",
         "integral", "integral_def",
         "derivation_diff", "nderivation_diff", "derivation_prime", "derivation2_prime",
         "sigma_def", "mat", "mat_row",
@@ -56,6 +56,12 @@ internal object AstCallBuilders {
                 den = args.getOrElse(1) { RowNode() },
             ),
         )
+
+        "mfrac" -> if (args.size >= 3) {
+            listOf(MathNode.MixedFraction(whole = args[0], num = args[1], den = args[2]))
+        } else {
+            listOf(MathNode.Fraction(num = args.getOrElse(0) { RowNode() }, den = args.getOrElse(1) { RowNode() }))
+        }
 
         "sqrt", "root2" -> listOf(MathNode.Root(degree = null, radicand = args.getOrElse(0) { RowNode() }))
         "root" -> listOf(
@@ -204,7 +210,7 @@ internal object AstCallBuilders {
     private fun needsParenWrap(row: RowNode): Boolean {
         if (row.size == 1) {
             val only = row.children[0]
-            return only is MathNode.Fraction || only is MathNode.Root
+            return only is MathNode.Fraction || only is MathNode.MixedFraction || only is MathNode.Root
         }
         if (row.children.all { it is MathNode.Token && (it.kind == TokenKind.DIGIT || it.kind == TokenKind.DECIMAL) }) {
             return false

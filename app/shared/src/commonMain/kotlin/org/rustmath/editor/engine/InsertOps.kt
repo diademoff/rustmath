@@ -86,6 +86,33 @@ internal object InsertOps {
         }
     }
 
+    fun insertMixedFraction(state: EditorState): EditorState {
+        val range = TreeOps.normalizeSelection(state.root, state.selection)
+        val row = TreeOps.rowAt(state.root, range.path) ?: return state
+        if (!range.isEmpty) {
+            val selected = unwrapOuterMatchedParens(row, range.start, range.end)
+            val mixed = MathNode.MixedFraction(whole = RowNode(selected))
+            return replaceAndFocus(state, range.path, range.start, range.end, listOf(mixed)) {
+                Selection.collapsed(range.path.child(range.start, 1), 0)
+            }
+        }
+        val capturedBounds = SelectionOps.precedingTermBounds(row, range.start)
+        if (capturedBounds != null) {
+            val (cStart, cEnd) = capturedBounds
+            val captured = row.children.subList(cStart, cEnd).toList()
+            if (captured.all { it is MathNode.Token && it.kind == TokenKind.DIGIT }) {
+                val mixed = MathNode.MixedFraction(whole = RowNode(captured))
+                return replaceAndFocus(state, range.path, cStart, cEnd, listOf(mixed)) {
+                    Selection.collapsed(range.path.child(cStart, 1), 0)
+                }
+            }
+        }
+        val mixed = MathNode.MixedFraction()
+        return replaceAndFocus(state, range.path, range.start, range.start, listOf(mixed)) {
+            Selection.collapsed(range.path.child(range.start, 0), 0)
+        }
+    }
+
     fun insertSup(
         state: EditorState,
         presetExp: RowNode?,
@@ -118,7 +145,7 @@ internal object InsertOps {
         if (prev is MathNode.Sup) {
             return handleSupAfterSup(state, range.path, range.start - 1, prev, presetExp, exitAfter, linearOrigin)
         }
-        if (prev is MathNode.Fraction || prev is MathNode.Root) {
+        if (prev is MathNode.Fraction || prev is MathNode.MixedFraction || prev is MathNode.Root) {
             val sup = MathNode.Sup(exp = expRow)
             val inserted = listOf(lparenToken(), prev, rparenToken(), sup)
             val supIdx = range.start + 2
@@ -381,7 +408,7 @@ internal object InsertOps {
     private fun needsParenWrapForPostfix(row: RowNode, start: Int, end: Int): Boolean {
         if (end - start == 1) {
             val only = row.children[start]
-            return only is MathNode.Fraction || only is MathNode.Root
+            return only is MathNode.Fraction || only is MathNode.MixedFraction || only is MathNode.Root
         }
         val slice = row.children.subList(start, end)
         if (slice.all { it is MathNode.Token && (it.kind == TokenKind.DIGIT || it.kind == TokenKind.DECIMAL) }) {

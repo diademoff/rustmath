@@ -17,6 +17,7 @@ internal data class SolveRequestKey(
     val analysisMode: String?,
     val areaMode: Boolean,
     val derivOrder: Int?,
+    val mixedAnswers: Boolean,
 )
 
 internal fun SolveRequest.toKey(): SolveRequestKey = SolveRequestKey(
@@ -28,6 +29,7 @@ internal fun SolveRequest.toKey(): SolveRequestKey = SolveRequestKey(
     analysisMode = analysisMode,
     areaMode = areaMode,
     derivOrder = derivOrder,
+    mixedAnswers = mixedAnswers,
 )
 
 /** Compose-backed solver mode fields shared by the live preview and step requests. */
@@ -71,7 +73,7 @@ internal class SolverModeController {
         selectedMethodIndex = 0
     }
 
-    fun buildRequest(proto: String, locale: LocaleDto, previewOnly: Boolean): SolveRequest =
+    fun buildRequest(proto: String, locale: LocaleDto, previewOnly: Boolean, mixedAnswers: Boolean = false): SolveRequest =
         SolveRequest(
             protocolInput = proto,
             targetVar = selectedTargetVar,
@@ -82,9 +84,10 @@ internal class SolverModeController {
             allowComplex = allowComplex,
             analysisMode = analysisMode,
             previewOnly = previewOnly,
+            mixedAnswers = mixedAnswers,
         )
 
-    fun buildKey(proto: String, locale: LocaleDto): SolveRequestKey = SolveRequestKey(
+    fun buildKey(proto: String, locale: LocaleDto, mixedAnswers: Boolean = false): SolveRequestKey = SolveRequestKey(
         proto = proto,
         targetVar = selectedTargetVar,
         locale = locale,
@@ -93,5 +96,6 @@ internal class SolverModeController {
         analysisMode = analysisMode,
         areaMode = areaMode,
         derivOrder = derivOrder,
+        mixedAnswers = mixedAnswers,
     )
 }

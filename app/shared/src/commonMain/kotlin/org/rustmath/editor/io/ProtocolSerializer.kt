@@ -151,6 +151,11 @@ object ProtocolSerializer {
             isAtomicForPower = false,
         )
 
+        is MathNode.MixedFraction -> WireItem(
+            wire = "mfrac({${serializeRow(node.whole, boundVars, odeFuncs)}},{${serializeRow(node.num, boundVars, odeFuncs)}},{${serializeRow(node.den, boundVars, odeFuncs)}})",
+            isAtomicForPower = false,
+        )
+
         is MathNode.Root -> {
             val w = if (node.degree == null) {
                 "root2({${serializeRow(node.radicand, boundVars, odeFuncs)}})"

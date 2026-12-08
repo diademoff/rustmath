@@ -54,6 +54,8 @@ data class SolveRequest(
     val analysisMode: String? = null,
     @SerialName("preview_only")
     val previewOnly: Boolean = false,
+    @SerialName("mixed_answers")
+    val mixedAnswers: Boolean = false,
 )
 
 @Serializable

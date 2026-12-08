@@ -42,6 +42,7 @@ internal data class PersistedAppState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val useDynamicColor: Boolean = false,
     val expandAllSubstepsByDefault: Boolean = false,
+    val mixedFractionsInAnswers: Boolean = false,
     val history: List<HistoryEntry> = emptyList(),
 )
 
@@ -95,10 +96,15 @@ object BuiltinExamples {
             titleEn = "Fraction addition",
             protocol = "{frac({2},{3})+frac({5},{6})}",
         ),
+        ExampleItem(
+            titleRu = "Смешанные дроби",
+            titleEn = "Mixed fractions",
+            protocol = "{mfrac({2},{1},{3})+frac({1},{6})}",
+        ),
     )
 }
 
-internal const val CURRENT_SCHEMA_VERSION = 5
+internal const val CURRENT_SCHEMA_VERSION = 6
 
 internal sealed interface AppStateDecodeResult {
     data class Ok(val state: PersistedAppState) : AppStateDecodeResult

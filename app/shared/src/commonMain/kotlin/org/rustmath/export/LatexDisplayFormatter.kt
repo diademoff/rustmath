@@ -24,6 +24,7 @@ internal object LatexDisplayFormatter {
         is DisplayNodeKindDto.Add -> kind.terms.mapIndexed { index, term -> addTerm(index, term) }.joinToString("")
         is DisplayNodeKindDto.Mul -> kind.factors.joinToString(" \\cdot ") { node(it) }
         is DisplayNodeKindDto.Frac -> "\\frac{${node(kind.num)}}{${node(kind.den)}}"
+        is DisplayNodeKindDto.Mixed -> "${node(kind.whole)}\\frac{${node(kind.num)}}{${node(kind.den)}}"
         is DisplayNodeKindDto.Pow -> "{${node(kind.base)}}^{${node(kind.exp)}}"
         is DisplayNodeKindDto.Root -> root(kind)
         is DisplayNodeKindDto.Delimited -> delimited(kind)

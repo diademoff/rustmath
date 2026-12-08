@@ -141,14 +141,20 @@ class AppPersistenceTest {
 
         val v5 = """{"schemaVersion":5,"expandAllSubstepsByDefault":true}"""
         val current = AppStateCodec.decode(v5) as AppStateDecodeResult.Ok
+        assertEquals(CURRENT_SCHEMA_VERSION, current.state.schemaVersion)
         assertTrue(current.state.expandAllSubstepsByDefault)
+        assertFalse(current.state.mixedFractionsInAnswers)
+
+        val v6 = """{"schemaVersion":6,"mixedFractionsInAnswers":true}"""
+        val v6State = AppStateCodec.decode(v6) as AppStateDecodeResult.Ok
+        assertTrue(v6State.state.mixedFractionsInAnswers)
     }
 
     @Test
-    fun schemaV6FailsClosedWithBackup() = runTest {
+    fun schemaV7FailsClosedWithBackup() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         val storage = MemoryStorage()
-        val futureRaw = """{"schemaVersion": 6, "snapshot": {"root": {"children": []}}}"""
+        val futureRaw = """{"schemaVersion": 7, "snapshot": {"root": {"children": []}}}"""
         storage.writeText(RustMathController.STORAGE_KEY, futureRaw)
         val controller = RustMathController(scope = this, solver = DummySolver(), computeDispatcher = dispatcher, storage = storage)
         advanceUntilIdle()

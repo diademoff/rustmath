@@ -66,6 +66,8 @@ class RustMathController(
         private set
     var expandAllSubstepsByDefault by mutableStateOf(false)
         private set
+    var mixedFractionsInAnswers by mutableStateOf(false)
+        private set
     var validation by mutableStateOf<InputValidation>(InputValidation.Empty)
         private set
     var liveParse by mutableStateOf<ParseResponse?>(null)
@@ -155,6 +157,12 @@ class RustMathController(
     fun updateThemeMode(mode: ThemeMode) { themeMode = mode; schedulePersist() }
     fun updateUseDynamicColor(enabled: Boolean) { useDynamicColor = enabled; schedulePersist() }
     fun updateExpandAllSubstepsByDefault(enabled: Boolean) { expandAllSubstepsByDefault = enabled; schedulePersist() }
+    fun updateMixedFractionsInAnswers(enabled: Boolean) {
+        if (mixedFractionsInAnswers == enabled) return
+        mixedFractionsInAnswers = enabled
+        scheduleEvaluation(debounceMs = 0L, previewOnly = activeScreen != ActiveScreen.STEPS)
+        schedulePersist()
+    }
 
     fun loadExample(example: ExampleItem) {
         val parsed = TextToAstParser.parse(example.protocol)
@@ -212,7 +220,7 @@ class RustMathController(
             enterSteps(resp)
             return
         }
-        val key = modes.buildKey(current.protocol, locale)
+        val key = modes.buildKey(current.protocol, locale, mixedFractionsInAnswers)
         val cached = coordinator.lookupFullCache(key)
         if (cached != null) {
             liveSolve = cached
@@ -223,7 +231,7 @@ class RustMathController(
         }
         isOpeningSteps = true
         coordinator.cancelDebounce()
-        coordinator.enqueue(modes.buildRequest(current.protocol, locale, previewOnly = false))
+        coordinator.enqueue(modes.buildRequest(current.protocol, locale, previewOnly = false, mixedAnswers = mixedFractionsInAnswers))
     }
 
     fun closeSteps() { isOpeningSteps = false; activeScreen = ActiveScreen.INPUT }
@@ -268,7 +276,7 @@ class RustMathController(
                 isLiveSolveStale = false; isSolving = false
             }
             is InputValidation.Ready -> coordinator.schedule(
-                modes.buildRequest(current.protocol, locale, previewOnly),
+                modes.buildRequest(current.protocol, locale, previewOnly, mixedAnswers = mixedFractionsInAnswers),
                 debounceMs,
             )
             else -> isSolving = false
@@ -278,7 +286,7 @@ class RustMathController(
     private fun isRequestCurrent(request: SolveRequest): Boolean {
         val latest = ProtocolSerializer.validate(editorState.root)
         return latest is InputValidation.Ready &&
-            request.toKey() == modes.buildKey(latest.protocol, locale)
+            request.toKey() == modes.buildKey(latest.protocol, locale, mixedFractionsInAnswers)
     }
 
     private fun applyEvalResult(request: SolveRequest, parsed: ParseResponse, solved: SolveResponse?) {
@@ -313,6 +321,7 @@ class RustMathController(
                 snapshot = editorState.snapshot(), locale = locale, themeMode = themeMode,
                 useDynamicColor = useDynamicColor, history = history,
                 expandAllSubstepsByDefault = expandAllSubstepsByDefault,
+                mixedFractionsInAnswers = mixedFractionsInAnswers,
             )
             runCatching { storage.writeText(STORAGE_KEY, AppStateCodec.encode(payload)) }
         }
@@ -332,6 +341,7 @@ class RustMathController(
         themeMode = restored.themeMode
         useDynamicColor = restored.useDynamicColor
         expandAllSubstepsByDefault = restored.expandAllSubstepsByDefault
+        mixedFractionsInAnswers = restored.mixedFractionsInAnswers
         history = restored.history
         editorState = EditorState.fromSnapshot(restored.snapshot)
         if (!editorState.isEmpty) {
