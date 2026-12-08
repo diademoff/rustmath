@@ -222,9 +222,9 @@ fn build_first_ivp(ctx: &mut GenCtx) -> BuiltCase {
                 let point = Box::new(move |x: f64| {
                     k as f64 / p as f64 + (c as f64 - k as f64 / p as f64) * (-p as f64 * x).exp()
                 });
-                // A zero constant term degenerates to separable form with a singular root.
                 let zero = if k == 0 { vec![0.0] } else { Vec::new() };
-                (sub(k, &coeff_y(-p)), point, c, zero.clone(), zero)
+                let excl = if k == 0 && c != 0 { vec![0.0] } else { vec![] };
+                (sub(k, &coeff_y(-p)), point, c, zero, excl)
             }
         };
     let protocol = ivp_system(&deriv1(), &rhs, &[ic_row(init.to_string())]);
