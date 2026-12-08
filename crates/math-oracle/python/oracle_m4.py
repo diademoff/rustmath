@@ -76,13 +76,13 @@ def _vector_expected(node: dict[str, Any], core: Any) -> sp.Expr:
 def _compare_expr(case: dict[str, Any], core: Any) -> tuple[bool, str]:
     method = case.get("method", "")
     problem_node = case["problem"]
+    if method in ("matrix_lu", "matrix_qr", "matrix_subspace"):
+        return _compare_matrix_decomp(method, problem_node, case["answer"]["expr"], core)
     rust = core._to_sympy(case["answer"]["expr"])
     if method == "laplace_transform":
         return _compare_laplace(problem_node, rust, core, direct=True)
     if method == "inverse_laplace":
         return _compare_laplace(problem_node, rust, core, direct=False)
-    if method in ("matrix_lu", "matrix_qr", "matrix_subspace"):
-        return _compare_matrix_decomp(method, problem_node, rust, core)
     if method == "vector_ops":
         expected = _vector_expected(problem_node, core)
     elif method == "matrix_arith" and "mul" in problem_node:
@@ -936,14 +936,23 @@ def _compare_laplace(
 
 
 def _compare_matrix_decomp(
-    method: str, problem_node: dict[str, Any], rust: sp.Expr, core: Any
+    method: str, problem_node: dict[str, Any], answer_node: dict[str, Any], core: Any
 ) -> tuple[bool, str]:
     fn = problem_node["func"]
     kind = fn["kind"]
     matrix = core._to_sympy(fn["args"][0])
-    if not isinstance(rust, sp.Tuple):
-        return False, f"expected labelled system, got {rust}"
-    labelled = {eq.lhs.name: eq.rhs for eq in rust.args if isinstance(eq, sp.Equality)}
+    items = answer_node.get("system")
+    if not isinstance(items, list):
+        return False, f"expected labelled system, got {answer_node!r}"
+    labelled: dict[str, sp.MatrixBase] = {}
+    vecs: list[sp.MatrixBase] = []
+    for item in items:
+        rel = item.get("rel") or {}
+        name = (rel.get("left") or {}).get("symbol")
+        mat = core._to_sympy(rel["right"])
+        if name:
+            labelled[name] = mat
+        vecs.append(mat)
     if method == "matrix_lu":
         l_mat, u_mat, p_mat = labelled["L"], labelled["U"], labelled["P"]
         n = matrix.rows
@@ -968,7 +977,6 @@ def _compare_matrix_decomp(
             return False, "Q not orthonormal"
         ok = core._equal(q_mat * r_mat, matrix)
         return ok, f"QR check Q*R == A: {ok}"
-    vecs = [eq.rhs for eq in rust.args if isinstance(eq, sp.Equality)]
     rank = matrix.rank()
     if kind == "nullspace":
         expected_dim = matrix.cols - rank
