@@ -316,7 +316,8 @@ def _valid_roots(
     for root in candidates:
         if not _is_true(root.is_real):
             continue
-        if sp.simplify(expr.subs(variable, root)) != 0:
+        substituted = expr.subs(variable, root)
+        if not (_equal(substituted, sp.Integer(0)) or _equal_numeric(substituted, sp.Integer(0))):
             continue
         if _is_true(domain.contains(root)):
             valid.append(root)
