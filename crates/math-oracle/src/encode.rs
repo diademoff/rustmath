@@ -353,6 +353,8 @@ fn func_name(kind: FuncKind) -> &'static str {
         FuncKind::Mod => "mod",
         FuncKind::PrimeFactor => "prime_factor",
         FuncKind::PolyDiv => "polydiv",
+        FuncKind::Grad => "grad",
+        FuncKind::Taylor => "taylor",
         _ => "unknown",
     }
 }

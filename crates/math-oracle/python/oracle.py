@@ -134,6 +134,10 @@ def _function(func: dict[str, Any]) -> sp.Expr:
         return sp.Mul(*[sp.Integer(prime) ** power for prime, power in factors.items()])
     if kind == "polydiv":
         return args[0] / args[1]
+    if kind == "grad":
+        return sp.Matrix([[sp.diff(args[0], v)] for v in args[1:]])
+    if kind == "taylor":
+        return sp.series(args[0], args[1], args[2], int(args[3]) + 1).removeO()
     raise ValueError(f"unsupported function kind: {kind!r}")
 
 
@@ -736,8 +740,17 @@ def _compare_deriv(case: dict[str, Any], node: dict[str, Any]) -> tuple[bool, st
     body = _to_sympy(node["body"])
     var = _symbol(node["var"] or "x")
     order = int(node["order"])
-    expected = sp.diff(body, var, order)
     rust = _to_sympy(answer["expr"])
+    if isinstance(body, sp.Equality) and order == 1:
+        residual = body.lhs - body.rhs
+        others = sorted(residual.free_symbols - {var}, key=lambda s: s.name)
+        if len(others) != 1:
+            return False, f"expected 1 dependent variable in {body}"
+        dep = others[0]
+        expected = sp.simplify(-sp.diff(residual, var) / sp.diff(residual, dep))
+        agree = _equal(rust, expected)
+        return agree, f"sympy implicit={expected}, rust={rust}"
+    expected = sp.diff(body, var, order)
     agree = _equal(rust, expected) or _equal_numeric(rust, expected, var)
     return agree, f"sympy={expected}, rust={rust}"
 
