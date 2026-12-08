@@ -5,6 +5,54 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.0] - 2026-12-08
+
+Advanced Algebra & Nonlinear Systems Pack: multi-solution 2×2 and 3×3 nonlinear
+systems with independent tuple verification, biquadratic & reciprocal/palindromic
+degree-4 polynomials, cubic/multi-base exponentials, irrational logarithmic
+verification, interval-solution absolute-value equations, extended inequalities,
+and +420 verified clean-room real-world corpus cases.
+
+### Added
+- **Multi-Solution Nonlinear Systems (`math-core`, `math-steps`, `math-oracle`, `seedgen`)**:
+  - Added `Answer::SolutionTuples`, `MethodId::SystemNonlinear`,
+    `Obligation::NonlinearSystemProof`, and `VerifyFailure::NonlinearTupleMismatch`.
+  - Added step-by-step nonlinear system solvers (`m2_sys_nonlinear`,
+    `m2_sys_nonlinear_forms`) covering circle+line, parabola+line, symmetric
+    (`x + y = s, x*y = p` and `x^2 + y^2 = a, x*y = b`), difference-of-squares,
+    identical-quadratic elimination, fractional systems with non-zero guards,
+    3×3 linear+quadratic systems, irrational `QuadSurd` tuples, tangent
+    double-root systems, and no-real-solution proofs.
+  - Added independent TCB verifier `verify::nonlinear_sys_verify` substituting
+    every constant tuple simultaneously into every original equation (rejecting
+    corrupted, symbolic, or duplicate tuples and proving no-solution claims
+    strictly without rubber-stamping), 4 verified YAML rules, RU+EN templates &
+    theory cards, `render_tuples` rendering, and a `seedgen` family
+    (`LADDER_VERSION = 12`).
+- **Special Quartics, Extended Exponentials/Logarithms & Inequalities (`math-core`)**:
+  - Added `m2_poly_special` solving biquadratic and reciprocal/palindromic &
+    skew-palindromic degree-4 equations with exact `QuadSurd` roots.
+  - Extended exponential equations (`transcendental_eq`) to cubic/degree-4
+    substitutions (`8^x - k*2^x + ...`), degenerate common-factor forms
+    (`4^x - 2^x = 0`), and different-base `a^(px+q) = b^(rx+s)`, backed by
+    exact `b^(k*log_b(u)) = u^k` and affine-log normal-form verification in
+    `verify::exact_eval_power`.
+  - Extended logarithmic equations (`log_eq`) with base-change normalization
+    (`log_4(x) + log_2(x) = 3`) and exact positive-`QuadSurd` log-sum
+    verification (`log_b(u) + log_b(v) = log_b(u*v)`).
+  - Added interval-solution absolute-value equations (`|x - 1| + |x + 2| = 3 -> [-2, 1]`)
+    and empty-sum no-solution certification in `verify::ineq_verify` / `solution_sym`.
+  - Extended inequalities to nested absolute values (`||x - 1| - 2| <= 3`),
+    radical linear-RHS forms (`sqrt(x + 2) > x`), and fractional-base logs
+    (`0 < b < 1`).
+- **Real-World Coverage & Differential Oracle Expansion (`seedgen`, `math-steps`, `math-oracle`)**:
+  - Added stage `v2.4.0 / V24` with **+420 active verified cases** across **20
+    new subtopics** (**1,676 active cases / 141 subtopics**, `0` active
+    failures, `0` overdue xfails, `0` granularity violations), regenerated
+    `docs/TOPIC-COVERAGE.md`, added 24 RU+EN golden walkthrough snapshots
+    (`realworld_walkthroughs_v24`), and verified **6,888/6,888** offline SymPy
+    1.14.0 differential oracle agreement (**1,724/1,724** real-world cases).
+
 ## [2.3.0] - 2026-12-08
 
 School & Exam Mathematics Coverage Pack: percentages, number theory (`gcd`,

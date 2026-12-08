@@ -129,7 +129,7 @@ Audit of `v2.0.0` outputs, real-world usage, and editor ergonomics identified fo
   - Rationalizing denominators (monomial and binomial conjugate) and radical simplification / nested radical denesting.
 - **QA Gate**: add >= 450 clean-room cases, RU+EN golden walkthroughs, SymPy oracle coverage, and publish updated wild-benchmark `Unsupported %` drop.
 
-### `v2.4.0` — Advanced Algebra & Nonlinear Systems Pack
+### `v2.4.0` — Advanced Algebra & Nonlinear Systems Pack (Completed)
 - **Nonlinear Systems (`2x2` and `3x3`)**: linear + quadratic (circle/parabola + line), quadratic + quadratic, symmetric systems (`x + y = s, x*y = p`), homogeneous systems, and radical/fractional systems — with multi-method substitution/elimination steps and independent symbolic verification of every solution tuple.
 - **Extended Single-Variable Equations**: biquadratic (`ax^4 + bx^2 + c = 0`), reciprocal/palindromic polynomials, substitution-reducible equations (`f(g(x)) = 0`), multi-radical equations, nested absolute-value equations, and broader exponential/logarithmic forms (different bases, quadratic-in-`a^x`, log base changes).
 - **Extended Inequalities & Parametric Analysis**: richer radical, logarithmic, exponential, and nested absolute-value inequalities with full domain guards and sign charts; expanded parametric equation/inequality case trees.

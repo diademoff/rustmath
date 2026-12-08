@@ -392,7 +392,7 @@ pub(crate) fn render_answer_text(
             assignments,
             free_vars,
             ..
-        } => render_system(assignments, free_vars, locale),
+        } => crate::render_tuples::render_system_text(assignments, free_vars, locale),
         Answer::SolutionTuples { vars, tuples, .. } => {
             crate::render_tuples::tuple_text(vars, tuples, mixed)
         }
@@ -450,34 +450,6 @@ fn answer_expr_display(expr: &Expr, mixed: bool) -> math_core::display_ast::Disp
         )
     } else {
         expr_to_display(expr)
-    }
-}
-
-fn render_system(
-    assignments: &BTreeMap<SymbolId, Expr>,
-    free_vars: &[SymbolId],
-    locale: Locale,
-) -> String {
-    let assigned = assignments
-        .iter()
-        .map(|(var, value)| format!("{var} = {value}"))
-        .collect::<Vec<_>>();
-    if free_vars.is_empty() {
-        return assigned.join(", ");
-    }
-    let label = localized(locale, "free", "свободные");
-    let free = format!(
-        "{label}: {}",
-        free_vars
-            .iter()
-            .map(SymbolId::as_str)
-            .collect::<Vec<_>>()
-            .join(", ")
-    );
-    if assigned.is_empty() {
-        free
-    } else {
-        format!("{} ({free})", assigned.join(", "))
     }
 }
 
