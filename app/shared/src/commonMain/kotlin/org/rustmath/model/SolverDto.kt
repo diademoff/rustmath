@@ -193,6 +193,7 @@ data class SolveResponse(
     val theoryCards: Map<String, TheoryCardDto> = emptyMap(),
     @SerialName("editor_protocol")
     val editorProtocol: String = "",
+    val plot: PlotDataDto? = null,
 )
 
 @Serializable

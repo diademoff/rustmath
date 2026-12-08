@@ -55,6 +55,7 @@ import org.rustmath.state.StepDetailLevel
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
 import org.rustmath.ui.math.TextSpansView
+import org.rustmath.ui.plot.InteractivePlotCard
 
 private data class MethodOption(
     val methodId: String, val label: String, val answer: String, val answerSpans: List<TextSpanDto>,
@@ -153,6 +154,11 @@ fun StepsScreen(
             modifier = Modifier.fillMaxSize().padding(padding),
         ) {
             item { AnswerCard(method, response, strings) }
+            response.plot?.let { plot ->
+                item(key = "interactive_plot_${plot.kind.name}_${plot.title}") {
+                    InteractivePlotCard(plot = plot, strings = strings)
+                }
+            }
             item {
                 MethodHeader(
                     methods = methods,

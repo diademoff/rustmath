@@ -90,6 +90,9 @@ data class UiStrings(
     val exportUnicode: String,
     val exportMarkdown: String,
     val exportLatex: String,
+    val plotZoomIn: String,
+    val plotZoomOut: String,
+    val plotReset: String,
 )
 
 fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
@@ -189,6 +192,9 @@ fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
         detailStandardLabel = "Стандарт",
         detailDetailedLabel = "Подробно",
         mixedFractionsInAnswersLabel = "Смешанные дроби в ответах",
+        plotZoomIn = "Приблизить",
+        plotZoomOut = "Отдалить",
+        plotReset = "Сброс",
     )
 
     LocaleDto.EN -> UiStrings(
@@ -287,5 +293,8 @@ fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
         exportUnicode = "Copy Unicode text",
         exportMarkdown = "Copy Markdown",
         exportLatex = "Copy LaTeX",
+        plotZoomIn = "Zoom in",
+        plotZoomOut = "Zoom out",
+        plotReset = "Reset",
     )
 }
