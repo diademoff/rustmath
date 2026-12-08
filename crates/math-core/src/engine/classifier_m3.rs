@@ -19,6 +19,12 @@ pub(super) fn classify(input: &Expr, opts: &Opts) -> Result<Option<Classificatio
     if matches!(input, Expr::Limit { .. }) {
         return limit(input, opts);
     }
+    if let Expr::Func(FuncKind::Grad, args) = input {
+        return gradient(input, args, opts);
+    }
+    if let Expr::Func(FuncKind::Taylor, args) = input {
+        return taylor(input, args, opts);
+    }
     if let Expr::Deriv { body, var, order } = input {
         if opts.deriv_order().is_some() {
             return Err(Unsupported::OutOfScope("conflicting_deriv_order"));
@@ -28,6 +34,9 @@ pub(super) fn classify(input: &Expr, opts: &Opts) -> Result<Option<Classificatio
         }
         let var = resolve_var(body, var.as_ref(), opts)?;
         check_order(*order)?;
+        if *order == 1 && matches!(body.as_ref(), Expr::Rel(crate::ast::RelOp::Eq, _, _)) {
+            return implicit_derivative(input, body, &var);
+        }
         let problem = Expr::deriv(body.as_ref().clone(), Some(var.clone()), *order);
         return Ok(Some(derivative(problem, var, *order)));
     }
@@ -117,6 +126,82 @@ fn derivative(problem: Expr, var: SymbolId, order: u8) -> Classification {
         target: Some(var.clone()),
         target_vars: vec![var],
     }
+}
+
+fn implicit_derivative(
+    input: &Expr,
+    body: &Expr,
+    var: &SymbolId,
+) -> Result<Option<Classification>, Unsupported> {
+    let mut others: Vec<SymbolId> = body
+        .free_symbols()
+        .into_iter()
+        .filter(|symbol| symbol != var)
+        .collect();
+    if others.len() != 1 {
+        return Err(Unsupported::OutOfScope(
+            "implicit_single_dependent_variable",
+        ));
+    }
+    let _dependent = others.remove(0);
+    Ok(Some(Classification {
+        problem: input.clone(),
+        kind: ProblemKind::ImplicitDerivative { var: var.clone() },
+        target: Some(var.clone()),
+        target_vars: vec![var.clone()],
+    }))
+}
+
+fn gradient(
+    input: &Expr,
+    args: &[Expr],
+    _opts: &Opts,
+) -> Result<Option<Classification>, Unsupported> {
+    let Some(function) = args.first() else {
+        return Err(Unsupported::OutOfScope("gradient_arity"));
+    };
+    let mut vars = Vec::new();
+    for arg in &args[1..] {
+        let Expr::Symbol(name) = arg else {
+            return Err(Unsupported::OutOfScope("gradient_requires_variables"));
+        };
+        vars.push(name.clone());
+    }
+    if vars.is_empty() || function.free_symbols().is_empty() {
+        return Err(Unsupported::OutOfScope("gradient_arity"));
+    }
+    Ok(Some(Classification {
+        problem: input.clone(),
+        kind: ProblemKind::Gradient { vars: vars.clone() },
+        target: vars.first().cloned(),
+        target_vars: vars,
+    }))
+}
+
+fn taylor(
+    input: &Expr,
+    args: &[Expr],
+    _opts: &Opts,
+) -> Result<Option<Classification>, Unsupported> {
+    let [_function, Expr::Symbol(var), _point, Expr::Int(order)] = args else {
+        return Err(Unsupported::OutOfScope(
+            "taylor_requires_function_variable_order",
+        ));
+    };
+    let Some(degree) = order.to_i64() else {
+        return Err(Unsupported::OutOfScope("taylor_order_budget"));
+    };
+    if degree < 0
+        || usize::try_from(degree).map_or(true, |value| value > super::taylor::MAX_TAYLOR_ORDER)
+    {
+        return Err(Unsupported::OutOfScope("taylor_order_budget"));
+    }
+    Ok(Some(Classification {
+        problem: input.clone(),
+        kind: ProblemKind::TaylorExpansion { var: var.clone() },
+        target: Some(var.clone()),
+        target_vars: vec![var.clone()],
+    }))
 }
 
 fn indefinite(input: &Expr, opts: &Opts) -> Result<Option<Classification>, Unsupported> {

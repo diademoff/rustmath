@@ -167,11 +167,25 @@
       "ru": "Продифференцируем константу"
     }
   },
+  "deriv_grad": {
+    "arity": 0,
+    "templates": {
+      "default": "Differentiate the expression in every listed variable to form the gradient",
+      "ru": "Продифференцируем выражение по каждой указанной переменной и составим градиент"
+    }
+  },
   "deriv_higher": {
     "arity": 0,
     "templates": {
       "default": "Differentiate to the requested order",
       "ru": "Продифференцируем до нужного порядка"
+    }
+  },
+  "deriv_implicit": {
+    "arity": 0,
+    "templates": {
+      "default": "Differentiate both sides implicitly and solve for the slope",
+      "ru": "Продифференцируем обе части неявно и выразим наклон"
     }
   },
   "deriv_power": {
@@ -214,6 +228,13 @@
     "templates": {
       "default": "Divide the numbers",
       "ru": "Разделим числа"
+    }
+  },
+  "taylor_expand": {
+    "arity": 0,
+    "templates": {
+      "default": "Expand the function into its Taylor polynomial at the center",
+      "ru": "Разложим функцию в многочлен Тейлора в окрестности центра"
     }
   },
   "err_area_requires_definite_integral": {
@@ -1154,11 +1175,25 @@
       "ru": "Вычислим производную высшего порядка"
     }
   },
+  "method_deriv_implicit": {
+    "arity": 0,
+    "templates": {
+      "default": "Differentiate the relation implicitly",
+      "ru": "Продифференцируем соотношение неявно"
+    }
+  },
   "method_deriv_standard": {
     "arity": 0,
     "templates": {
       "default": "Differentiate the expression",
       "ru": "Продифференцируем выражение"
+    }
+  },
+  "method_taylor_expand": {
+    "arity": 0,
+    "templates": {
+      "default": "Expand the function into a Taylor polynomial",
+      "ru": "Разложим функцию в многочлен Тейлора"
     }
   },
   "method_exponential_eq_standard": {

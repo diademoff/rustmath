@@ -1,6 +1,9 @@
 //! Textbook multi-step differentiation for `DerivStandard` and `DerivHigherOrder`.
 
-use crate::ast::{Answer, Constraint, Expr, Obligation, Step, StepDetail, SymbolId, Unsupported};
+use crate::ast::{
+    Answer, Confidence, Constraint, Domain, Expr, MethodId, Obligation, RuleId, Step, StepDetail,
+    SubProof, SubProofRole, SymbolId, Unsupported,
+};
 use crate::canon::canon;
 
 use super::deriv_rules;
@@ -48,7 +51,7 @@ fn first_order(body: &Expr, var: &SymbolId, canonical: bool) -> Result<FirstOrde
         final_after.clone(),
         Obligation::DerivativeCheck,
         vec![shape],
-        None,
+        log_differentiation_detail(body, var),
     );
     let expanded = expansion(body, var);
     if let Some(value) = &expanded {
@@ -142,6 +145,44 @@ fn kernel_step(
         detail,
         substeps: Vec::new(),
     }
+}
+
+/// Shows the logarithmic-differentiation route for `f(x)^g(x)`.
+fn log_differentiation_detail(body: &Expr, var: &SymbolId) -> Option<StepDetail> {
+    let Expr::Pow(base, exponent) = body else {
+        return None;
+    };
+    if !exponent.free_symbols().contains(var) || !base.free_symbols().contains(var) {
+        return None;
+    }
+    let logarithmic = Expr::mul(vec![
+        exponent.as_ref().clone(),
+        Expr::ln(base.as_ref().clone()),
+    ]);
+    let problem = deriv_of(&logarithmic, var);
+    let (raw, _) = deriv_rules::differentiate(&logarithmic, var).ok()?;
+    let expanded = canon(&raw).ok()?;
+    let step = Step {
+        rule: RuleId::new("deriv_product_quotient_chain"),
+        before: problem.clone(),
+        after: expanded.clone(),
+        obligation: Obligation::DerivativeCheck,
+        confidence: Confidence::Proved,
+        args: Vec::new(),
+        kind: Step::default_kind_for(&Obligation::DerivativeCheck),
+        detail: None,
+        substeps: Vec::new(),
+    };
+    Some(StepDetail::SubProof(Box::new(SubProof {
+        role: SubProofRole::HigherOrderDeriv,
+        problem,
+        method: MethodId::DerivStandard,
+        target_vars: vec![var.clone()],
+        domain: Domain::real(),
+        steps: vec![step],
+        answer: Answer::Expr(expanded),
+        confidence: Confidence::Proved,
+    })))
 }
 
 fn expansion(expr: &Expr, var: &SymbolId) -> Option<Expr> {

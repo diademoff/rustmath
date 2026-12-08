@@ -119,7 +119,7 @@ pub const KNOWN_KERNELS: &[&str] = &[
     "system_nonlinear_solve",
     // M3
     "trig_evaluate", "trig_eq_solve", "trig_ineq_solve",
-    "deriv_solve", "deriv_higher_order",
+    "deriv_solve", "deriv_higher_order", "deriv_implicit", "deriv_grad", "taylor_expand",
     "limit_direct", "limit_algebraic", "limit_lhopital", "limit_taylor",
     "integrate_table", "integrate_substitution", "integrate_by_parts", "integrate_partial_fractions",
     "integrate_definite", "integrate_improper", "eval_bar_solve", "area_split_zeros",

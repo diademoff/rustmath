@@ -207,6 +207,9 @@ pub(crate) fn is_conclusion_obligation(obligation: &Obligation) -> bool {
             | Obligation::SystemSubstitution
             | Obligation::NonlinearSystemProof
             | Obligation::DerivativeCheck
+            | Obligation::ImplicitDerivCheck
+            | Obligation::GradientCheck
+            | Obligation::TaylorCheck
             | Obligation::AntiderivativeCheck
             | Obligation::LimitCheck
             | Obligation::DefiniteIntegralCheck

@@ -308,7 +308,7 @@ fn t7_m4_ladder_topic_and_digest_invariants() -> TestResult {
     let digest = routing_digest(&sweep10k);
     assert_eq!(
         (LADDER_VERSION, digest),
-        (12, 0xbf84_5f33_b306_8f0b),
+        (13, 0xf9c2_081b_8625_f809),
         "10k digest mismatch (got 0x{digest:016x}); bump LADDER_VERSION when family set changes"
     );
     for (seed, scale) in [(116, 5_829), (192, 9_648)] {

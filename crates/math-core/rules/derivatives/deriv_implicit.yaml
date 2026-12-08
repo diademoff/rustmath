@@ -1,0 +1,27 @@
+id: deriv_implicit
+version: 1
+topic: derivatives
+phase: differentiate_step
+methods: [deriv_implicit]
+priority: 100
+kernel: deriv_implicit
+require: []
+domain_add: []
+obligation:
+  kind: implicit_deriv_check
+explain_key: deriv_implicit
+explain_args: []
+tests:
+  positive:
+    - input: "{derivation_diff({x},{x^2+y^2=25})}"
+      expected_after: "{frac({-2*x},{2*y})}"
+    - input: "{derivation_diff({x},{x^3+y^3=6*x*y})}"
+      expected_after: "{frac({-(3*x^2-6*y)},{3*y^2-6*x})}"
+  negative:
+    - input: "{derivation_diff({x},{x^2})}"
+      target: "x"
+      reason: "an expression is not an implicit relation"
+  domain_boundary:
+    - input: "{derivation_diff({x},{x^2=4})}"
+      expected_applicable: false
+      reason: "a one-variable relation has no dependent variable"

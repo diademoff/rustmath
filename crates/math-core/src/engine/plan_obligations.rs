@@ -7,6 +7,7 @@ use crate::rules::{CompiledRule, ObligationKind, Pattern, m4_rule_obligation};
 
 use super::classifier::ProblemKind;
 
+#[allow(clippy::too_many_lines)]
 pub(crate) fn rule_obligation(
     rule: &CompiledRule,
     kind: &ProblemKind,
@@ -56,6 +57,9 @@ pub(crate) fn rule_obligation(
         ObligationKind::SystemSubstitution => Obligation::SystemSubstitution,
         ObligationKind::NonlinearSystemProof => Obligation::NonlinearSystemProof,
         ObligationKind::DerivativeCheck => Obligation::DerivativeCheck,
+        ObligationKind::ImplicitDerivCheck => Obligation::ImplicitDerivCheck,
+        ObligationKind::GradientCheck => Obligation::GradientCheck,
+        ObligationKind::TaylorCheck => Obligation::TaylorCheck,
         ObligationKind::AntiderivativeCheck => Obligation::AntiderivativeCheck,
         ObligationKind::LimitCheck => Obligation::LimitCheck,
         ObligationKind::DefiniteIntegralCheck => Obligation::DefiniteIntegralCheck,

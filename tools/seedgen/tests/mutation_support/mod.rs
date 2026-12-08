@@ -116,6 +116,7 @@ pub fn apply_solved_mutation(
 
 fn shift_exact(answer: &mut Answer) -> bool {
     match answer {
+        Answer::Expr(Expr::Matrix(rows)) => shift_first_cell(rows, 1),
         Answer::Expr(e) => {
             *e = plus_int(e, 1);
             true
@@ -125,8 +126,24 @@ fn shift_exact(answer: &mut Answer) -> bool {
     }
 }
 
+fn shift_first_cell(rows: &mut [Vec<Expr>], delta: i64) -> bool {
+    let Some(cell) = rows.first_mut().and_then(|row| row.first_mut()) else {
+        return false;
+    };
+    *cell = plus_int(cell, delta);
+    true
+}
+
 fn negate_answer(answer: &mut Answer, var: Option<&str>) -> bool {
     match answer {
+        Answer::Expr(Expr::Matrix(rows)) => {
+            for row in rows {
+                for cell in row {
+                    *cell = negate_expr(cell);
+                }
+            }
+            true
+        }
         Answer::Expr(e) if !is_identically_zero(e, var) => {
             *e = negate_expr(e);
             true

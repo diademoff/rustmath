@@ -93,6 +93,8 @@ pub enum PhaseId {
     LimitApplyLHopital,
     /// Expand a truncated series.
     LimitExpandSeries,
+    /// Expand a standalone Taylor/Maclaurin polynomial.
+    TaylorExpand,
     /// Integrate one step.
     IntegrateStep,
     /// Back-substitute an integration variable.

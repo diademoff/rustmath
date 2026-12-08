@@ -265,6 +265,8 @@ pub fn failure_json(failure: &VerifyFailure) -> Value {
         VerifyFailure::NonlinearTupleMismatch => json!({ "kind": "nonlinear_tuple_mismatch" }),
         VerifyFailure::BudgetExceeded(code) => json!({ "kind": "budget_exceeded", "code": code }),
         VerifyFailure::DerivativeMismatch => json!({ "kind": "derivative_mismatch" }),
+        VerifyFailure::ImplicitDerivMismatch => json!({ "kind": "implicit_deriv_mismatch" }),
+        VerifyFailure::TaylorMismatch => json!({ "kind": "taylor_mismatch" }),
         VerifyFailure::AntiderivativeMismatch => json!({ "kind": "antiderivative_mismatch" }),
         VerifyFailure::LimitMismatch => json!({ "kind": "limit_mismatch" }),
         VerifyFailure::DefiniteIntegralDiscontinuity => json!({ "kind": "definite_integral_discontinuity" }),

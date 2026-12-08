@@ -144,6 +144,7 @@ fn power(base: f64, exponent: f64) -> Option<f64> {
     Some(base.powf(exponent))
 }
 
+#[allow(clippy::too_many_lines)]
 fn apply(kind: FuncKind, values: &[f64]) -> Option<f64> {
     let u = *values.first()?;
     match kind {
@@ -203,7 +204,9 @@ fn apply(kind: FuncKind, values: &[f64]) -> Option<f64> {
         | FuncKind::Lcm
         | FuncKind::Mod
         | FuncKind::PrimeFactor
-        | FuncKind::PolyDiv => None,
+        | FuncKind::PolyDiv
+        | FuncKind::Grad
+        | FuncKind::Taylor => None,
     }
 }
 

@@ -66,6 +66,12 @@ pub enum ObligationKind {
     NonlinearSystemProof,
     /// Independent differentiation proves `d/dx(before) == after`.
     DerivativeCheck,
+    /// Independent implicit-differentiation residual check.
+    ImplicitDerivCheck,
+    /// Componentwise gradient certificate.
+    GradientCheck,
+    /// Independent Taylor/Maclaurin coefficient check.
+    TaylorCheck,
     /// Independent differentiation proves `F'(x) == f(x)`.
     AntiderivativeCheck,
     /// Symbolic or directional-sequence limit check.

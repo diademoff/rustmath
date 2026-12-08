@@ -275,7 +275,10 @@ impl Parser {
         // `gcd`, `lcm` and `mod` all map to `SEQUENCE`; keep the call name.
         if (kind == CoreNodeType::Sequence && matches!(token.value.as_str(), "gcd" | "lcm" | "mod"))
             || (kind == CoreNodeType::Function
-                && matches!(token.value.as_str(), "prime_factor" | "factor" | "polydiv"))
+                && matches!(
+                    token.value.as_str(),
+                    "prime_factor" | "factor" | "polydiv" | "grad" | "taylor" | "maclaurin"
+                ))
         {
             let mut node = CoreNode::branch(kind, args);
             node.value = Some(token.value.clone());

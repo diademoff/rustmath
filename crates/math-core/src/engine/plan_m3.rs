@@ -9,6 +9,9 @@ pub(super) fn candidate_methods(kind: &ProblemKind) -> Option<Vec<MethodId>> {
     Some(match kind {
         ProblemKind::Derivative { order, .. } if *order <= 1 => vec![MethodId::DerivStandard],
         ProblemKind::Derivative { .. } => vec![MethodId::DerivHigherOrder],
+        ProblemKind::ImplicitDerivative { .. } => vec![MethodId::DerivImplicit],
+        ProblemKind::Gradient { .. } => vec![MethodId::DerivStandard],
+        ProblemKind::TaylorExpansion { .. } => vec![MethodId::TaylorExpand],
         ProblemKind::Limit { .. } => vec![
             MethodId::LimitDirect,
             MethodId::LimitAlgebraic,
@@ -37,7 +40,10 @@ pub(super) fn m3_phases(method: MethodId) -> Option<&'static [PhaseId]> {
     Some(match method {
         MethodId::TrigStandard => &[PhaseId::TrigEvaluate],
         MethodId::TrigEquation | MethodId::TrigInequality => &[PhaseId::BuildSignChart],
-        MethodId::DerivStandard | MethodId::DerivHigherOrder => &[PhaseId::DifferentiateStep],
+        MethodId::DerivStandard | MethodId::DerivImplicit | MethodId::DerivHigherOrder => {
+            &[PhaseId::DifferentiateStep]
+        }
+        MethodId::TaylorExpand => &[PhaseId::TaylorExpand],
         MethodId::LimitDirect => &[PhaseId::LimitSubstitute],
         MethodId::LimitAlgebraic => &[PhaseId::LimitSimplify],
         MethodId::LimitLHopital => &[PhaseId::LimitApplyLHopital],

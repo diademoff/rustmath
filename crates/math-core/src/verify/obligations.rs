@@ -163,6 +163,9 @@ fn self_guarding(obligation: &Obligation) -> bool {
             | Obligation::NoSolutionProof
             | Obligation::NonlinearSystemProof
             | Obligation::DerivativeCheck
+            | Obligation::ImplicitDerivCheck
+            | Obligation::GradientCheck
+            | Obligation::TaylorCheck
             | Obligation::AntiderivativeCheck
             | Obligation::LimitCheck
             | Obligation::DefiniteIntegralCheck
@@ -300,6 +303,11 @@ fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailur
         Obligation::SystemEquivStep => system_verify::check_system_equiv_step(ctx, step),
         Obligation::SystemSubstitution => system_verify::check_system_substitution(ctx, step),
         Obligation::DerivativeCheck => calc_gate(step, calc_verify::check_derivative(ctx, step)),
+        Obligation::ImplicitDerivCheck => {
+            calc_gate(step, calc_verify::check_implicit_derivative(ctx, step))
+        }
+        Obligation::GradientCheck => calc_gate(step, calc_verify::check_gradient(ctx, step)),
+        Obligation::TaylorCheck => calc_gate(step, calc_verify::check_taylor(ctx, step)),
         Obligation::AntiderivativeCheck => {
             calc_gate(step, calc_verify::check_antiderivative(ctx, step))
         }

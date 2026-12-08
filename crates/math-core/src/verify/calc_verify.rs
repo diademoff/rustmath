@@ -5,6 +5,8 @@
 
 use crate::ast::{Answer, Confidence, Expr, LimitDir, Step, SymbolId, VerifyFailure};
 
+pub(crate) use super::calc_verify_ext::{check_gradient, check_implicit_derivative, check_taylor};
+
 use super::calc_support::{
     Ctx, IntegralClaim, IntegralParts, LimitParts, derivative_parts, endpoint_singular,
     eval_bar_primitive, integral_claim, integral_parts, integrand_parts, limit_parts,

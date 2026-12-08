@@ -93,6 +93,10 @@ pub enum FuncKind {
     PrimeFactor,
     /// Explicit polynomial long division of two univariate polynomials.
     PolyDiv,
+    /// Gradient of a multivariable expression.
+    Grad,
+    /// Standalone Taylor/Maclaurin expansion request.
+    Taylor,
 }
 
 /// Direction of a limit.

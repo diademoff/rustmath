@@ -31,6 +31,12 @@ pub(crate) fn differentiate(
     let Some(var) = var else {
         return Ok(None);
     };
+    if matches!(
+        body.as_ref(),
+        Expr::Rel(_, _, _) | Expr::Func(FuncKind::Grad | FuncKind::Taylor, _)
+    ) {
+        return Ok(None);
+    }
     if rule_id == "deriv_higher_order" && *order <= 1 {
         return Ok(None);
     }

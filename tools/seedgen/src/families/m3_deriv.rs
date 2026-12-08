@@ -68,6 +68,36 @@ pub const FAMILIES: &[FamilySpec] = &[
         allowed_vars: VARS_SINGLE,
         build: build_higher,
     },
+    FamilySpec {
+        id: "m3_deriv_implicit",
+        tier: Tier::T5,
+        topic: Topic::Derivatives,
+        difficulty_weight: 65,
+        expected_methods: &[MethodId::DerivImplicit],
+        tags: &[],
+        allowed_vars: &[],
+        build: build_implicit,
+    },
+    FamilySpec {
+        id: "m3_deriv_grad",
+        tier: Tier::T5,
+        topic: Topic::Derivatives,
+        difficulty_weight: 70,
+        expected_methods: &[MethodId::DerivStandard],
+        tags: &[],
+        allowed_vars: &[],
+        build: build_grad,
+    },
+    FamilySpec {
+        id: "m3_taylor_expand",
+        tier: Tier::T5,
+        topic: Topic::Derivatives,
+        difficulty_weight: 75,
+        expected_methods: &[MethodId::TaylorExpand],
+        tags: &[],
+        allowed_vars: VARS_SINGLE,
+        build: build_taylor,
+    },
 ];
 
 fn deriv1_case(expr_str: &str, body: Expr, points: Vec<f64>, var: &'static str) -> BuiltCase {
@@ -265,4 +295,102 @@ fn build_higher(ctx: &mut GenCtx) -> BuiltCase {
         var: Some(v),
         notes: None,
     }
+}
+
+const IMPLICIT_PROBES: &[f64] = &[0.31, -0.47, 0.83];
+const TAYLOR_PROBES: &[f64] = &[0.23, -0.41, 0.67];
+
+fn build_implicit(ctx: &mut GenCtx) -> BuiltCase {
+    let a = ctx.rng.range_i64(2, 12);
+    let n = ctx.rng.range_i64(2, 4);
+    let b = ctx.rng.range_i64(1, ctx.scaled(20, 60));
+    let protocol = format!("{{derivation_diff({{x}},{{y={a}*x^{n}+{b}}})}}");
+    let derivative = |x: f64| a as f64 * n as f64 * x.powi((n - 1) as i32);
+    BuiltCase {
+        protocol,
+        opts: ProblemOpts::default(),
+        expected: ExpectedOutcome::Solved(AnswerKind::Expr),
+        truth: PlantedTruth::ExprEquivProbes(
+            IMPLICIT_PROBES
+                .iter()
+                .map(|&x| (x, derivative(x)))
+                .collect(),
+        ),
+        var: Some("x"),
+        notes: None,
+    }
+}
+
+fn build_grad(ctx: &mut GenCtx) -> BuiltCase {
+    let a = ctx.rng.range_i64(2, ctx.scaled(90, 200));
+    let b = ctx.rng.range_i64(2, ctx.scaled(90, 200));
+    let protocol = format!("{{grad({{{a}*x+{b}*y}},{{x}},{{y}})}}");
+    BuiltCase {
+        protocol,
+        opts: ProblemOpts::default(),
+        expected: ExpectedOutcome::Solved(AnswerKind::Expr),
+        truth: PlantedTruth::MatrixValues(vec![vec![a as f64], vec![b as f64]]),
+        var: Some("x"),
+        notes: None,
+    }
+}
+
+fn build_taylor(ctx: &mut GenCtx) -> BuiltCase {
+    let v = ctx.var;
+    let order = ctx.rng.range_i64(0, 8);
+    let k = ctx.rng.range_i64(1, 6);
+    let center = ctx.rng.range_i64(-1, 1);
+    let sine = ctx.rng.chance(50);
+    let protocol = if sine {
+        format!("{{taylor({{sin({{{k}*{v}}})}},{{{v}}},{{{center}}},{{{order}}})}}")
+    } else {
+        format!("{{taylor({{\\e^({k}*{v})}},{{{v}}},{{{center}}},{{{order}}})}}")
+    };
+    let expected = TAYLOR_PROBES
+        .iter()
+        .map(|&x| {
+            (
+                x,
+                if sine {
+                    sin_taylor(k, center, order, x)
+                } else {
+                    exp_taylor(k, center, order, x)
+                },
+            )
+        })
+        .collect();
+    BuiltCase {
+        protocol,
+        opts: ProblemOpts::default(),
+        expected: ExpectedOutcome::Solved(AnswerKind::Expr),
+        truth: PlantedTruth::ExprEquivProbes(expected),
+        var: Some(v),
+        notes: None,
+    }
+}
+
+fn sin_taylor(k: i64, center: i64, order: i64, x: f64) -> f64 {
+    let c = center as f64;
+    (0..=order)
+        .map(|j| {
+            let coefficient = (k as f64).powi(j as i32)
+                * (k as f64 * c + j as f64 * std::f64::consts::FRAC_PI_2).sin()
+                / factorial(j);
+            coefficient * (x - c).powi(j as i32)
+        })
+        .sum()
+}
+
+fn exp_taylor(k: i64, center: i64, order: i64, x: f64) -> f64 {
+    let c = center as f64;
+    (0..=order)
+        .map(|j| {
+            let coefficient = (k as f64).powi(j as i32) * (k as f64 * c).exp() / factorial(j);
+            coefficient * (x - c).powi(j as i32)
+        })
+        .sum()
+}
+
+fn factorial(n: i64) -> f64 {
+    (1..=n).map(|value| value as f64).product::<f64>()
 }

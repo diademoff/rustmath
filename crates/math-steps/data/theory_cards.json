@@ -468,6 +468,29 @@
       "ru": "Правило степени уменьшает показатель на единицу и умножает на прежний показатель, поскольку разностное отношение степени упрощается точно. К многочлену его применяют почленно."
     }
   },
+  "deriv_grad": {
+    "example": {
+      "after": "{mat({mat_row({2x})},{mat_row({2y})})}",
+      "before": "{grad({x^2+y^2},{x},{y})}"
+    },
+    "formula": "grad(f, x, y) = (df/dx, df/dy)",
+    "formula_spans_en": [
+      {
+        "k": "text",
+        "text": "the gradient stacks every first partial derivative into one vector"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "text",
+        "text": "градиент собирает все первые частные производные в один вектор"
+      }
+    ],
+    "text": {
+      "en": "The gradient of a multivariable function collects the first partial derivative in each listed variable. Differentiate the expression once per variable while holding the others constant, then stack the results as a column vector.",
+      "ru": "Градиент функции многих переменных собирает первые частные производные по каждой указанной переменной. Дифференцируем выражение по одной переменной, считая остальные постоянными, и складываем результаты в столбец."
+    }
+  },
   "deriv_higher_order": {
     "example": {
       "after": "{6x}",
@@ -491,6 +514,29 @@
       "ru": "Старшие производные получают повторным дифференцированием, увеличивая порядок на единицу. Первообразная уменьшает порядок, поэтому постоянные интегрирования накапливаются."
     }
   },
+  "deriv_implicit": {
+    "example": {
+      "after": "{-x/y}",
+      "before": "{derivation_diff({x},{x^2+y^2=25})}"
+    },
+    "formula": "For F(x, y) = G(x, y), set H = F - G and solve H_x + H_y*y' = 0",
+    "formula_spans_en": [
+      {
+        "k": "text",
+        "text": "differentiate the residual H with respect to x, treating y as a function of x"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "text",
+        "text": "дифференцируем невязку H по x, считая y функцией от x"
+      }
+    ],
+    "text": {
+      "en": "Implicit differentiation moves every term to one side of the relation and differentiates the residual. The chain rule contributes H_y times the unknown slope, so the slope is minus the x partial divided by the y partial whenever that partial is nonzero.",
+      "ru": "Неявное дифференцирование переносит все члены в одну сторону соотношения и дифференцирует невязку. Цепное правило даёт H_y, умноженное на неизвестный наклон, поэтому наклон равен минус частной производной по x, делённой на частную производную по y, если она отлична от нуля."
+    }
+  },
   "deriv_product_quotient_chain": {
     "example": {
       "after": "{sin({x})+x*cos({x})}",
@@ -512,6 +558,29 @@
     "text": {
       "en": "The product rule splits the derivative of a product into two terms, and the quotient rule corrects it for division through the denominator squared. The chain rule multiplies by the inner derivative whenever functions are composed.",
       "ru": "Правило произведения разбивает производную произведения на два слагаемых, а правило частного учитывает деление через квадрат знаменателя. Правило цепочки домножает на производную внутренней функции при композиции."
+    }
+  },
+  "taylor_expand": {
+    "example": {
+      "after": "{1+x+frac({x^2},{2})+frac({x^3},{6})}",
+      "before": "{taylor({\\e^x},{x},{0},{3})}"
+    },
+    "formula": "P(x) = sum over k = 0..n of f^(k)(x0)/k! * (x - x0)^k",
+    "formula_spans_en": [
+      {
+        "k": "text",
+        "text": "each coefficient is the matching derivative at the center divided by its factorial"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "text",
+        "text": "каждый коэффициент равен соответствующей производной в центре, делённой на факториал"
+      }
+    ],
+    "text": {
+      "en": "The Taylor polynomial matches the value and the first n derivatives of the function at the chosen center. Evaluate every derivative at the center, divide by the factorial of its order, and multiply by the matching power of the shift.",
+      "ru": "Многочлен Тейлора совпадает со значением функции и её первыми n производными в выбранном центре. Вычисляем каждую производную в центре, делим на факториал её порядка и умножаем на соответствующую степень смещения."
     }
   },
   "div_exact": {

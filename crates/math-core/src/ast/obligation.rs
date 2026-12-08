@@ -170,6 +170,12 @@ pub enum Obligation {
     TrigInequalityProof,
     /// A single symbolic differentiation transformation.
     DerivStep,
+    /// Independent implicit-differentiation residual check.
+    ImplicitDerivCheck,
+    /// Componentwise gradient certificate.
+    GradientCheck,
+    /// Independent Taylor/Maclaurin coefficient check.
+    TaylorCheck,
     /// A single symbolic integration step.
     IntegralStep {
         /// Substitution direction, `None` for linearity/IBP/partial fractions.

@@ -7488,139 +7488,124 @@
       "input": "{cos({frac({5*pi},{3})})}"
     },
     {
-      "id": "seedgen_m3_trig_exact_1_370",
+      "id": "seedgen_m3_trig_exact_1_416",
       "topic": "trigonometry",
       "input": "{cos({frac({4*pi},{3})})}"
     },
     {
-      "id": "seedgen_m3_trig_exact_2_740",
+      "id": "seedgen_m3_trig_exact_2_833",
       "topic": "trigonometry",
       "input": "{cos({pi})}"
     },
     {
-      "id": "seedgen_m3_trig_exact_3_1111",
+      "id": "seedgen_m3_trig_exact_3_1250",
       "topic": "trigonometry",
       "input": "{tan({pi})}"
     },
     {
-      "id": "seedgen_m3_trig_exact_4_1481",
+      "id": "seedgen_m3_trig_exact_4_1666",
       "topic": "trigonometry",
       "input": "{tan({0})}"
     },
     {
-      "id": "seedgen_m3_trig_exact_5_1851",
+      "id": "seedgen_m3_trig_exact_5_2083",
       "topic": "trigonometry",
       "input": "{sin({frac({3*pi},{4})})}"
     },
     {
-      "id": "seedgen_m3_trig_exact_6_2222",
+      "id": "seedgen_m3_trig_exact_6_2500",
       "topic": "trigonometry",
       "input": "{sin({frac({2*pi},{3})})}"
     },
     {
-      "id": "seedgen_m3_trig_exact_7_2592",
+      "id": "seedgen_m3_trig_exact_7_2916",
       "topic": "trigonometry",
       "input": "{tan({frac({pi},{6})})}"
     },
     {
-      "id": "seedgen_m3_trig_exact_8_2962",
+      "id": "seedgen_m3_trig_exact_8_3333",
       "topic": "trigonometry",
       "input": "{sin({frac({pi},{4})})}"
     },
     {
-      "id": "seedgen_m3_trig_exact_9_3333",
+      "id": "seedgen_m3_trig_exact_9_3750",
       "topic": "trigonometry",
       "input": "{tan({frac({2*pi},{3})})}"
     },
     {
-      "id": "seedgen_m3_trig_exact_10_3703",
+      "id": "seedgen_m3_trig_exact_10_4166",
       "topic": "trigonometry",
       "input": "{sin({frac({5*pi},{3})})}"
     },
     {
-      "id": "seedgen_m3_trig_exact_11_4074",
+      "id": "seedgen_m3_trig_exact_11_4583",
       "topic": "trigonometry",
       "input": "{tan({frac({5*pi},{6})})}"
     },
     {
-      "id": "seedgen_m3_trig_exact_12_4444",
+      "id": "seedgen_m3_trig_exact_12_5000",
       "topic": "trigonometry",
       "input": "{tan({frac({pi},{3})})}"
     },
     {
-      "id": "seedgen_m3_trig_exact_13_4814",
+      "id": "seedgen_m3_trig_exact_13_5416",
       "topic": "trigonometry",
       "input": "{cos({frac({2*pi},{3})})}"
     },
     {
-      "id": "seedgen_m3_trig_exact_14_5185",
+      "id": "seedgen_m3_trig_exact_14_5833",
       "topic": "trigonometry",
       "input": "{sin({frac({5*pi},{4})})}"
     },
     {
-      "id": "seedgen_m3_trig_exact_15_5555",
+      "id": "seedgen_m3_trig_exact_15_6250",
       "topic": "trigonometry",
       "input": "{sin({pi})}"
     },
     {
-      "id": "seedgen_m3_trig_exact_16_5925",
+      "id": "seedgen_m3_trig_exact_16_6666",
       "topic": "trigonometry",
       "input": "{cos({frac({3*pi},{4})})}"
     },
     {
-      "id": "seedgen_m3_trig_exact_17_6296",
+      "id": "seedgen_m3_trig_exact_17_7083",
       "topic": "trigonometry",
       "input": "{sin({frac({5*pi},{3})})}"
     },
     {
-      "id": "seedgen_m3_trig_exact_18_6666",
+      "id": "seedgen_m3_trig_exact_18_7500",
       "topic": "trigonometry",
       "input": "{tan({0})}"
     },
     {
-      "id": "seedgen_m3_trig_exact_19_7037",
+      "id": "seedgen_m3_trig_exact_19_7916",
       "topic": "trigonometry",
       "input": "{sin({frac({7*pi},{4})})}"
     },
     {
-      "id": "seedgen_m3_trig_exact_20_7407",
+      "id": "seedgen_m3_trig_exact_20_8333",
       "topic": "trigonometry",
       "input": "{tan({0})}"
     },
     {
-      "id": "seedgen_m3_trig_exact_21_7777",
+      "id": "seedgen_m3_trig_exact_21_8750",
       "topic": "trigonometry",
       "input": "{tan({frac({3*pi},{4})})}"
     },
     {
-      "id": "seedgen_m3_trig_exact_22_8148",
+      "id": "seedgen_m3_trig_exact_22_9166",
       "topic": "trigonometry",
       "input": "{cos({frac({3*pi},{2})})}"
     },
     {
-      "id": "seedgen_m3_trig_exact_23_8518",
+      "id": "seedgen_m3_trig_exact_23_9583",
       "topic": "trigonometry",
       "input": "{sin({frac({pi},{2})})}"
     },
     {
-      "id": "seedgen_m3_trig_exact_24_8888",
+      "id": "seedgen_m3_trig_exact_24_10000",
       "topic": "trigonometry",
       "input": "{sin({frac({5*pi},{3})})}"
-    },
-    {
-      "id": "seedgen_m3_trig_exact_25_9259",
-      "topic": "trigonometry",
-      "input": "{sin({frac({3*pi},{4})})}"
-    },
-    {
-      "id": "seedgen_m3_trig_exact_26_9629",
-      "topic": "trigonometry",
-      "input": "{sin({frac({5*pi},{3})})}"
-    },
-    {
-      "id": "seedgen_m3_trig_exact_27_10000",
-      "topic": "trigonometry",
-      "input": "{tan({frac({pi},{4})})}"
     },
     {
       "id": "seedgen_m3_trig_inverse_0_0",
@@ -7628,139 +7613,124 @@
       "input": "{acos({frac({1},{2})})}"
     },
     {
-      "id": "seedgen_m3_trig_inverse_1_370",
+      "id": "seedgen_m3_trig_inverse_1_416",
       "topic": "trigonometry",
       "input": "{atan({1})}"
     },
     {
-      "id": "seedgen_m3_trig_inverse_2_740",
+      "id": "seedgen_m3_trig_inverse_2_833",
       "topic": "trigonometry",
       "input": "{asin({frac({1},{2})})}"
     },
     {
-      "id": "seedgen_m3_trig_inverse_3_1111",
+      "id": "seedgen_m3_trig_inverse_3_1250",
       "topic": "trigonometry",
       "input": "{asin({0})}"
     },
     {
-      "id": "seedgen_m3_trig_inverse_4_1481",
+      "id": "seedgen_m3_trig_inverse_4_1666",
       "topic": "trigonometry",
       "input": "{acos({frac({1},{2})})}"
     },
     {
-      "id": "seedgen_m3_trig_inverse_5_1851",
+      "id": "seedgen_m3_trig_inverse_5_2083",
       "topic": "trigonometry",
       "input": "{acos({-1})}"
     },
     {
-      "id": "seedgen_m3_trig_inverse_6_2222",
+      "id": "seedgen_m3_trig_inverse_6_2500",
       "topic": "trigonometry",
       "input": "{asin({0})}"
     },
     {
-      "id": "seedgen_m3_trig_inverse_7_2592",
+      "id": "seedgen_m3_trig_inverse_7_2916",
       "topic": "trigonometry",
       "input": "{asin({-1})}"
     },
     {
-      "id": "seedgen_m3_trig_inverse_8_2962",
+      "id": "seedgen_m3_trig_inverse_8_3333",
       "topic": "trigonometry",
       "input": "{atan({0})}"
     },
     {
-      "id": "seedgen_m3_trig_inverse_9_3333",
+      "id": "seedgen_m3_trig_inverse_9_3750",
       "topic": "trigonometry",
       "input": "{atan({root2({3})})}"
     },
     {
-      "id": "seedgen_m3_trig_inverse_10_3703",
+      "id": "seedgen_m3_trig_inverse_10_4166",
       "topic": "trigonometry",
       "input": "{atan({1})}"
     },
     {
-      "id": "seedgen_m3_trig_inverse_11_4074",
+      "id": "seedgen_m3_trig_inverse_11_4583",
       "topic": "trigonometry",
       "input": "{asin({frac({-1},{2})})}"
     },
     {
-      "id": "seedgen_m3_trig_inverse_12_4444",
+      "id": "seedgen_m3_trig_inverse_12_5000",
       "topic": "trigonometry",
       "input": "{atan({-1})}"
     },
     {
-      "id": "seedgen_m3_trig_inverse_13_4814",
+      "id": "seedgen_m3_trig_inverse_13_5416",
       "topic": "trigonometry",
       "input": "{atan({-1})}"
     },
     {
-      "id": "seedgen_m3_trig_inverse_14_5185",
+      "id": "seedgen_m3_trig_inverse_14_5833",
       "topic": "trigonometry",
       "input": "{asin({1})}"
     },
     {
-      "id": "seedgen_m3_trig_inverse_15_5555",
+      "id": "seedgen_m3_trig_inverse_15_6250",
       "topic": "trigonometry",
       "input": "{asin({0})}"
     },
     {
-      "id": "seedgen_m3_trig_inverse_16_5925",
+      "id": "seedgen_m3_trig_inverse_16_6666",
       "topic": "trigonometry",
       "input": "{asin({1})}"
     },
     {
-      "id": "seedgen_m3_trig_inverse_17_6296",
+      "id": "seedgen_m3_trig_inverse_17_7083",
       "topic": "trigonometry",
       "input": "{asin({0})}"
     },
     {
-      "id": "seedgen_m3_trig_inverse_18_6666",
+      "id": "seedgen_m3_trig_inverse_18_7500",
       "topic": "trigonometry",
       "input": "{acos({frac({-1},{2})})}"
     },
     {
-      "id": "seedgen_m3_trig_inverse_19_7037",
+      "id": "seedgen_m3_trig_inverse_19_7916",
       "topic": "trigonometry",
       "input": "{asin({0})}"
     },
     {
-      "id": "seedgen_m3_trig_inverse_20_7407",
+      "id": "seedgen_m3_trig_inverse_20_8333",
       "topic": "trigonometry",
       "input": "{acos({-1})}"
     },
     {
-      "id": "seedgen_m3_trig_inverse_21_7777",
+      "id": "seedgen_m3_trig_inverse_21_8750",
       "topic": "trigonometry",
       "input": "{atan({-root2({3})})}"
     },
     {
-      "id": "seedgen_m3_trig_inverse_22_8148",
+      "id": "seedgen_m3_trig_inverse_22_9166",
       "topic": "trigonometry",
       "input": "{atan({1})}"
     },
     {
-      "id": "seedgen_m3_trig_inverse_23_8518",
+      "id": "seedgen_m3_trig_inverse_23_9583",
       "topic": "trigonometry",
       "input": "{asin({frac({-1},{2})})}"
     },
     {
-      "id": "seedgen_m3_trig_inverse_24_8888",
+      "id": "seedgen_m3_trig_inverse_24_10000",
       "topic": "trigonometry",
       "input": "{acos({1})}"
-    },
-    {
-      "id": "seedgen_m3_trig_inverse_25_9259",
-      "topic": "trigonometry",
-      "input": "{acos({frac({-1},{2})})}"
-    },
-    {
-      "id": "seedgen_m3_trig_inverse_26_9629",
-      "topic": "trigonometry",
-      "input": "{acos({frac({1},{2})})}"
-    },
-    {
-      "id": "seedgen_m3_trig_inverse_27_10000",
-      "topic": "trigonometry",
-      "input": "{acos({frac({-1},{2})})}"
     },
     {
       "id": "seedgen_m3_trig_hyp_sum_0_0",
@@ -7768,139 +7738,124 @@
       "input": "{3*sin({0})+cos({frac({pi},{3})})}"
     },
     {
-      "id": "seedgen_m3_trig_hyp_sum_1_370",
+      "id": "seedgen_m3_trig_hyp_sum_1_416",
       "topic": "trigonometry",
       "input": "{3*sin({frac({pi},{2})})+asinh({0})}"
     },
     {
-      "id": "seedgen_m3_trig_hyp_sum_2_740",
+      "id": "seedgen_m3_trig_hyp_sum_2_833",
       "topic": "trigonometry",
       "input": "{sin({frac({7*pi},{6})})+cos({frac({5*pi},{4})})}"
     },
     {
-      "id": "seedgen_m3_trig_hyp_sum_3_1111",
+      "id": "seedgen_m3_trig_hyp_sum_3_1250",
       "topic": "trigonometry",
       "input": "{sin({frac({pi},{2})})+cos({pi})}"
     },
     {
-      "id": "seedgen_m3_trig_hyp_sum_4_1481",
+      "id": "seedgen_m3_trig_hyp_sum_4_1666",
       "topic": "trigonometry",
       "input": "{2*sin({frac({2*pi},{3})})+cos({frac({pi},{6})})}"
     },
     {
-      "id": "seedgen_m3_trig_hyp_sum_5_1851",
+      "id": "seedgen_m3_trig_hyp_sum_5_2083",
       "topic": "trigonometry",
       "input": "{sin({frac({7*pi},{4})})+cos({frac({3*pi},{4})})}"
     },
     {
-      "id": "seedgen_m3_trig_hyp_sum_6_2222",
+      "id": "seedgen_m3_trig_hyp_sum_6_2500",
       "topic": "trigonometry",
       "input": "{sin({frac({7*pi},{6})})+cos({frac({5*pi},{6})})}"
     },
     {
-      "id": "seedgen_m3_trig_hyp_sum_7_2592",
+      "id": "seedgen_m3_trig_hyp_sum_7_2916",
       "topic": "trigonometry",
       "input": "{sin({frac({2*pi},{3})})+cos({frac({pi},{3})})}"
     },
     {
-      "id": "seedgen_m3_trig_hyp_sum_8_2962",
+      "id": "seedgen_m3_trig_hyp_sum_8_3333",
       "topic": "trigonometry",
       "input": "{3*sin({frac({7*pi},{6})})+cos({frac({3*pi},{2})})}"
     },
     {
-      "id": "seedgen_m3_trig_hyp_sum_9_3333",
+      "id": "seedgen_m3_trig_hyp_sum_9_3750",
       "topic": "trigonometry",
       "input": "{sin({frac({3*pi},{2})})+cos({frac({4*pi},{3})})}"
     },
     {
-      "id": "seedgen_m3_trig_hyp_sum_10_3703",
+      "id": "seedgen_m3_trig_hyp_sum_10_4166",
       "topic": "trigonometry",
       "input": "{sin({frac({5*pi},{6})})+cos({frac({4*pi},{3})})}"
     },
     {
-      "id": "seedgen_m3_trig_hyp_sum_11_4074",
+      "id": "seedgen_m3_trig_hyp_sum_11_4583",
       "topic": "trigonometry",
       "input": "{sin({0})+cos({frac({3*pi},{4})})}"
     },
     {
-      "id": "seedgen_m3_trig_hyp_sum_12_4444",
+      "id": "seedgen_m3_trig_hyp_sum_12_5000",
       "topic": "trigonometry",
-      "input": "{2*sin({pi})+cos({frac({2*pi},{3})})}"
+      "input": "{4*sin({pi})+cos({frac({2*pi},{3})})}"
     },
     {
-      "id": "seedgen_m3_trig_hyp_sum_13_4814",
+      "id": "seedgen_m3_trig_hyp_sum_13_5416",
       "topic": "trigonometry",
       "input": "{4*sin({frac({5*pi},{4})})+cos({pi})}"
     },
     {
-      "id": "seedgen_m3_trig_hyp_sum_14_5185",
+      "id": "seedgen_m3_trig_hyp_sum_14_5833",
       "topic": "trigonometry",
       "input": "{2*sin({0})+cos({frac({5*pi},{6})})}"
     },
     {
-      "id": "seedgen_m3_trig_hyp_sum_15_5555",
+      "id": "seedgen_m3_trig_hyp_sum_15_6250",
       "topic": "trigonometry",
       "input": "{4*sin({frac({5*pi},{6})})+cos({frac({3*pi},{2})})}"
     },
     {
-      "id": "seedgen_m3_trig_hyp_sum_16_5925",
+      "id": "seedgen_m3_trig_hyp_sum_16_6666",
       "topic": "trigonometry",
       "input": "{3*sin({frac({11*pi},{6})})+atanh({0})}"
     },
     {
-      "id": "seedgen_m3_trig_hyp_sum_17_6296",
+      "id": "seedgen_m3_trig_hyp_sum_17_7083",
       "topic": "trigonometry",
       "input": "{sin({frac({pi},{4})})+cos({frac({5*pi},{6})})}"
     },
     {
-      "id": "seedgen_m3_trig_hyp_sum_18_6666",
+      "id": "seedgen_m3_trig_hyp_sum_18_7500",
       "topic": "trigonometry",
       "input": "{5*sin({frac({4*pi},{3})})+cos({pi})}"
     },
     {
-      "id": "seedgen_m3_trig_hyp_sum_19_7037",
+      "id": "seedgen_m3_trig_hyp_sum_19_7916",
       "topic": "trigonometry",
       "input": "{4*sin({frac({pi},{2})})+cos({frac({7*pi},{6})})}"
     },
     {
-      "id": "seedgen_m3_trig_hyp_sum_20_7407",
+      "id": "seedgen_m3_trig_hyp_sum_20_8333",
       "topic": "trigonometry",
       "input": "{5*sin({frac({5*pi},{6})})+cos({frac({5*pi},{3})})}"
     },
     {
-      "id": "seedgen_m3_trig_hyp_sum_21_7777",
+      "id": "seedgen_m3_trig_hyp_sum_21_8750",
       "topic": "trigonometry",
-      "input": "{4*sin({frac({5*pi},{6})})+cos({frac({4*pi},{3})})}"
+      "input": "{2*sin({frac({5*pi},{6})})+cos({frac({4*pi},{3})})}"
     },
     {
-      "id": "seedgen_m3_trig_hyp_sum_22_8148",
+      "id": "seedgen_m3_trig_hyp_sum_22_9166",
       "topic": "trigonometry",
-      "input": "{3*sin({pi})+cos({frac({3*pi},{4})})}"
+      "input": "{5*sin({pi})+cos({frac({3*pi},{4})})}"
     },
     {
-      "id": "seedgen_m3_trig_hyp_sum_23_8518",
+      "id": "seedgen_m3_trig_hyp_sum_23_9583",
       "topic": "trigonometry",
       "input": "{4*sin({frac({pi},{3})})+cos({frac({pi},{4})})}"
     },
     {
-      "id": "seedgen_m3_trig_hyp_sum_24_8888",
+      "id": "seedgen_m3_trig_hyp_sum_24_10000",
       "topic": "trigonometry",
       "input": "{6*sin({frac({5*pi},{3})})+cos({frac({5*pi},{6})})}"
-    },
-    {
-      "id": "seedgen_m3_trig_hyp_sum_25_9259",
-      "topic": "trigonometry",
-      "input": "{sin({frac({3*pi},{2})})+cosh({0})+sinh({0})}"
-    },
-    {
-      "id": "seedgen_m3_trig_hyp_sum_26_9629",
-      "topic": "trigonometry",
-      "input": "{2*sin({frac({3*pi},{2})})+cos({frac({11*pi},{6})})}"
-    },
-    {
-      "id": "seedgen_m3_trig_hyp_sum_27_10000",
-      "topic": "trigonometry",
-      "input": "{3*sin({frac({11*pi},{6})})+cos({frac({5*pi},{6})})}"
     },
     {
       "id": "seedgen_m3_trig_symbolic_id_0_0",
@@ -7908,139 +7863,124 @@
       "input": "{sin({32*x-37})^2+cos({32*x-37})^2}"
     },
     {
-      "id": "seedgen_m3_trig_symbolic_id_1_370",
+      "id": "seedgen_m3_trig_symbolic_id_1_416",
       "topic": "trigonometry",
       "input": "{2*sin({x-8})*cos({x-8})}"
     },
     {
-      "id": "seedgen_m3_trig_symbolic_id_2_740",
+      "id": "seedgen_m3_trig_symbolic_id_2_833",
       "topic": "trigonometry",
-      "input": "{sin({27*x+5})^2+cos({27*x+5})^2}"
+      "input": "{sin({41*x+31})^2+cos({41*x+31})^2}"
     },
     {
-      "id": "seedgen_m3_trig_symbolic_id_3_1111",
+      "id": "seedgen_m3_trig_symbolic_id_3_1250",
       "topic": "trigonometry",
-      "input": "{sin({5*x+25})^2+cos({5*x+25})^2}"
+      "input": "{sin({8*x-40})^2+cos({8*x-40})^2}"
     },
     {
-      "id": "seedgen_m3_trig_symbolic_id_4_1481",
+      "id": "seedgen_m3_trig_symbolic_id_4_1666",
+      "topic": "trigonometry",
+      "input": "{2*sin({x+4})*cos({x+4})}"
+    },
+    {
+      "id": "seedgen_m3_trig_symbolic_id_5_2083",
+      "topic": "trigonometry",
+      "input": "{sin({39*x+45})^2+cos({39*x+45})^2}"
+    },
+    {
+      "id": "seedgen_m3_trig_symbolic_id_6_2500",
+      "topic": "trigonometry",
+      "input": "{sin({8*x-37})^2+cos({8*x-37})^2}"
+    },
+    {
+      "id": "seedgen_m3_trig_symbolic_id_7_2916",
+      "topic": "trigonometry",
+      "input": "{sin({37*x+60})^2+cos({37*x+60})^2}"
+    },
+    {
+      "id": "seedgen_m3_trig_symbolic_id_8_3333",
+      "topic": "trigonometry",
+      "input": "{sin({30*x+7})^2+cos({30*x+7})^2}"
+    },
+    {
+      "id": "seedgen_m3_trig_symbolic_id_9_3750",
+      "topic": "trigonometry",
+      "input": "{sin({37*x-36})^2+cos({37*x-36})^2}"
+    },
+    {
+      "id": "seedgen_m3_trig_symbolic_id_10_4166",
+      "topic": "trigonometry",
+      "input": "{sin({5*x+17})^2+cos({5*x+17})^2}"
+    },
+    {
+      "id": "seedgen_m3_trig_symbolic_id_11_4583",
       "topic": "trigonometry",
       "input": "{2*sin({x-21})*cos({x-21})}"
     },
     {
-      "id": "seedgen_m3_trig_symbolic_id_5_1851",
+      "id": "seedgen_m3_trig_symbolic_id_12_5000",
       "topic": "trigonometry",
-      "input": "{sin({38*x+19})^2+cos({38*x+19})^2}"
+      "input": "{sin({27*x+28})^2+cos({27*x+28})^2}"
     },
     {
-      "id": "seedgen_m3_trig_symbolic_id_6_2222",
+      "id": "seedgen_m3_trig_symbolic_id_13_5416",
       "topic": "trigonometry",
-      "input": "{sin({10*x-28})^2+cos({10*x-28})^2}"
+      "input": "{sin({10*x-3})^2+cos({10*x-3})^2}"
     },
     {
-      "id": "seedgen_m3_trig_symbolic_id_7_2592",
+      "id": "seedgen_m3_trig_symbolic_id_14_5833",
       "topic": "trigonometry",
-      "input": "{sin({53*x+31})^2+cos({53*x+31})^2}"
+      "input": "{1+tan({12*x})^2}"
     },
     {
-      "id": "seedgen_m3_trig_symbolic_id_8_2962",
+      "id": "seedgen_m3_trig_symbolic_id_15_6250",
       "topic": "trigonometry",
-      "input": "{sin({12*x+10})^2+cos({12*x+10})^2}"
+      "input": "{sin({52*x-90})^2+cos({52*x-90})^2}"
     },
     {
-      "id": "seedgen_m3_trig_symbolic_id_9_3333",
+      "id": "seedgen_m3_trig_symbolic_id_16_6666",
       "topic": "trigonometry",
-      "input": "{sin({27*x+27})^2+cos({27*x+27})^2}"
+      "input": "{sin({22*x})^2+cos({22*x})^2}"
     },
     {
-      "id": "seedgen_m3_trig_symbolic_id_10_3703",
+      "id": "seedgen_m3_trig_symbolic_id_17_7083",
       "topic": "trigonometry",
-      "input": "{sin({50*x+8})^2+cos({50*x+8})^2}"
+      "input": "{sin({47*x+34})^2+cos({47*x+34})^2}"
     },
     {
-      "id": "seedgen_m3_trig_symbolic_id_11_4074",
+      "id": "seedgen_m3_trig_symbolic_id_18_7500",
       "topic": "trigonometry",
-      "input": "{2*sin({x-1})*cos({x-1})}"
+      "input": "{sin({95*x-15})^2+cos({95*x-15})^2}"
     },
     {
-      "id": "seedgen_m3_trig_symbolic_id_12_4444",
+      "id": "seedgen_m3_trig_symbolic_id_19_7916",
       "topic": "trigonometry",
-      "input": "{sin({27*x-49})^2+cos({27*x-49})^2}"
+      "input": "{sin({68*x+73})^2+cos({68*x+73})^2}"
     },
     {
-      "id": "seedgen_m3_trig_symbolic_id_13_4814",
+      "id": "seedgen_m3_trig_symbolic_id_20_8333",
       "topic": "trigonometry",
-      "input": "{sin({34*x-55})^2+cos({34*x-55})^2}"
+      "input": "{sin({74*x+53})^2+cos({74*x+53})^2}"
     },
     {
-      "id": "seedgen_m3_trig_symbolic_id_14_5185",
+      "id": "seedgen_m3_trig_symbolic_id_21_8750",
       "topic": "trigonometry",
-      "input": "{1+tan({8*x})^2}"
+      "input": "{sin({103*x-94})^2+cos({103*x-94})^2}"
     },
     {
-      "id": "seedgen_m3_trig_symbolic_id_15_5555",
+      "id": "seedgen_m3_trig_symbolic_id_22_9166",
       "topic": "trigonometry",
-      "input": "{sin({4*x-82})^2+cos({4*x-82})^2}"
+      "input": "{sin({87*x-16})^2+cos({87*x-16})^2}"
     },
     {
-      "id": "seedgen_m3_trig_symbolic_id_16_5925",
+      "id": "seedgen_m3_trig_symbolic_id_23_9583",
       "topic": "trigonometry",
-      "input": "{sin({37*x+74})^2+cos({37*x+74})^2}"
+      "input": "{sin({105*x-36})^2+cos({105*x-36})^2}"
     },
     {
-      "id": "seedgen_m3_trig_symbolic_id_17_6296",
+      "id": "seedgen_m3_trig_symbolic_id_24_10000",
       "topic": "trigonometry",
-      "input": "{sin({68*x-21})^2+cos({68*x-21})^2}"
-    },
-    {
-      "id": "seedgen_m3_trig_symbolic_id_18_6666",
-      "topic": "trigonometry",
-      "input": "{sin({30*x+82})^2+cos({30*x+82})^2}"
-    },
-    {
-      "id": "seedgen_m3_trig_symbolic_id_19_7037",
-      "topic": "trigonometry",
-      "input": "{sin({5*x+12})^2+cos({5*x+12})^2}"
-    },
-    {
-      "id": "seedgen_m3_trig_symbolic_id_20_7407",
-      "topic": "trigonometry",
-      "input": "{sin({73*x-40})^2+cos({73*x-40})^2}"
-    },
-    {
-      "id": "seedgen_m3_trig_symbolic_id_21_7777",
-      "topic": "trigonometry",
-      "input": "{sin({67*x-99})^2+cos({67*x-99})^2}"
-    },
-    {
-      "id": "seedgen_m3_trig_symbolic_id_22_8148",
-      "topic": "trigonometry",
-      "input": "{sin({4*x+16})^2+cos({4*x+16})^2}"
-    },
-    {
-      "id": "seedgen_m3_trig_symbolic_id_23_8518",
-      "topic": "trigonometry",
-      "input": "{sin({15*x+55})^2+cos({15*x+55})^2}"
-    },
-    {
-      "id": "seedgen_m3_trig_symbolic_id_24_8888",
-      "topic": "trigonometry",
-      "input": "{sin({27*x+10})^2+cos({27*x+10})^2}"
-    },
-    {
-      "id": "seedgen_m3_trig_symbolic_id_25_9259",
-      "topic": "trigonometry",
-      "input": "{sin({100*x+103})^2+cos({100*x+103})^2}"
-    },
-    {
-      "id": "seedgen_m3_trig_symbolic_id_26_9629",
-      "topic": "trigonometry",
-      "input": "{1+tan({6*x})^2}"
-    },
-    {
-      "id": "seedgen_m3_trig_symbolic_id_27_10000",
-      "topic": "trigonometry",
-      "input": "{sin({25*x-96})^2+cos({25*x-96})^2}"
+      "input": "{sin({27*x+82})^2+cos({27*x+82})^2}"
     },
     {
       "id": "seedgen_m3_trig_deg_recip_0_0",
@@ -8048,139 +7988,124 @@
       "input": "{3*tan({deg({60})})+5}"
     },
     {
-      "id": "seedgen_m3_trig_deg_recip_1_370",
+      "id": "seedgen_m3_trig_deg_recip_1_416",
       "topic": "trigonometry",
       "input": "{cot({frac({2*pi},{3})})}"
     },
     {
-      "id": "seedgen_m3_trig_deg_recip_2_740",
+      "id": "seedgen_m3_trig_deg_recip_2_833",
       "topic": "trigonometry",
       "input": "{3*cos({deg({120})})-4}"
     },
     {
-      "id": "seedgen_m3_trig_deg_recip_3_1111",
+      "id": "seedgen_m3_trig_deg_recip_3_1250",
       "topic": "trigonometry",
       "input": "{4*sin({deg({-45})})+sec({frac({pi},{3})})}"
     },
     {
-      "id": "seedgen_m3_trig_deg_recip_4_1481",
+      "id": "seedgen_m3_trig_deg_recip_4_1666",
       "topic": "trigonometry",
       "input": "{6*sin({deg({30})})+sec({frac({3*pi},{4})})}"
     },
     {
-      "id": "seedgen_m3_trig_deg_recip_5_1851",
+      "id": "seedgen_m3_trig_deg_recip_5_2083",
       "topic": "trigonometry",
       "input": "{6*cos({deg({60})})-2}"
     },
     {
-      "id": "seedgen_m3_trig_deg_recip_6_2222",
+      "id": "seedgen_m3_trig_deg_recip_6_2500",
       "topic": "trigonometry",
       "input": "{3*sin({deg({-60})})+sec({frac({pi},{3})})}"
     },
     {
-      "id": "seedgen_m3_trig_deg_recip_7_2592",
+      "id": "seedgen_m3_trig_deg_recip_7_2916",
       "topic": "trigonometry",
       "input": "{cos({deg({0})})-6}"
     },
     {
-      "id": "seedgen_m3_trig_deg_recip_8_2962",
+      "id": "seedgen_m3_trig_deg_recip_8_3333",
       "topic": "trigonometry",
-      "input": "{6*sec({frac({pi},{4})})+3}"
+      "input": "{sec({frac({pi},{4})})-2}"
     },
     {
-      "id": "seedgen_m3_trig_deg_recip_9_3333",
+      "id": "seedgen_m3_trig_deg_recip_9_3750",
       "topic": "trigonometry",
       "input": "{2*sin({deg({-60})})+sec({frac({pi},{4})})}"
     },
     {
-      "id": "seedgen_m3_trig_deg_recip_10_3703",
+      "id": "seedgen_m3_trig_deg_recip_10_4166",
       "topic": "trigonometry",
       "input": "{7*sec({frac({pi},{6})})-7}"
     },
     {
-      "id": "seedgen_m3_trig_deg_recip_11_4074",
+      "id": "seedgen_m3_trig_deg_recip_11_4583",
       "topic": "trigonometry",
       "input": "{7*sin({deg({45})})+sec({frac({5*pi},{6})})}"
     },
     {
-      "id": "seedgen_m3_trig_deg_recip_12_4444",
+      "id": "seedgen_m3_trig_deg_recip_12_5000",
       "topic": "trigonometry",
-      "input": "{6*sin({deg({45})})+sec({frac({3*pi},{4})})}"
+      "input": "{3*sin({deg({45})})+sec({frac({3*pi},{4})})}"
     },
     {
-      "id": "seedgen_m3_trig_deg_recip_13_4814",
+      "id": "seedgen_m3_trig_deg_recip_13_5416",
       "topic": "trigonometry",
-      "input": "{2*tan({deg({30})})}"
+      "input": "{6*tan({deg({30})})-4}"
     },
     {
-      "id": "seedgen_m3_trig_deg_recip_14_5185",
+      "id": "seedgen_m3_trig_deg_recip_14_5833",
       "topic": "trigonometry",
       "input": "{5*csc({frac({5*pi},{6})})+3}"
     },
     {
-      "id": "seedgen_m3_trig_deg_recip_15_5555",
+      "id": "seedgen_m3_trig_deg_recip_15_6250",
       "topic": "trigonometry",
       "input": "{7*cot({frac({pi},{3})})-1}"
     },
     {
-      "id": "seedgen_m3_trig_deg_recip_16_5925",
+      "id": "seedgen_m3_trig_deg_recip_16_6666",
       "topic": "trigonometry",
       "input": "{3*csc({frac({pi},{4})})}"
     },
     {
-      "id": "seedgen_m3_trig_deg_recip_17_6296",
+      "id": "seedgen_m3_trig_deg_recip_17_7083",
       "topic": "trigonometry",
-      "input": "{5*sec({frac({2*pi},{3})})+5}"
+      "input": "{3*sec({frac({2*pi},{3})})+3}"
     },
     {
-      "id": "seedgen_m3_trig_deg_recip_18_6666",
+      "id": "seedgen_m3_trig_deg_recip_18_7500",
       "topic": "trigonometry",
-      "input": "{2*sin({deg({60})})+sec({frac({pi},{6})})}"
+      "input": "{5*sin({deg({60})})+sec({frac({pi},{6})})}"
     },
     {
-      "id": "seedgen_m3_trig_deg_recip_19_7037",
+      "id": "seedgen_m3_trig_deg_recip_19_7916",
       "topic": "trigonometry",
       "input": "{8*tan({deg({-45})})+8}"
     },
     {
-      "id": "seedgen_m3_trig_deg_recip_20_7407",
+      "id": "seedgen_m3_trig_deg_recip_20_8333",
       "topic": "trigonometry",
       "input": "{9*csc({frac({pi},{4})})}"
     },
     {
-      "id": "seedgen_m3_trig_deg_recip_21_7777",
+      "id": "seedgen_m3_trig_deg_recip_21_8750",
       "topic": "trigonometry",
       "input": "{4*sin({deg({135})})-5}"
     },
     {
-      "id": "seedgen_m3_trig_deg_recip_22_8148",
+      "id": "seedgen_m3_trig_deg_recip_22_9166",
       "topic": "trigonometry",
-      "input": "{2*tan({deg({180})})-9}"
+      "input": "{5*tan({deg({180})})-9}"
     },
     {
-      "id": "seedgen_m3_trig_deg_recip_23_8518",
+      "id": "seedgen_m3_trig_deg_recip_23_9583",
       "topic": "trigonometry",
-      "input": "{7*sec({frac({2*pi},{3})})-5}"
+      "input": "{7*sec({frac({2*pi},{3})})-2}"
     },
     {
-      "id": "seedgen_m3_trig_deg_recip_24_8888",
+      "id": "seedgen_m3_trig_deg_recip_24_10000",
       "topic": "trigonometry",
-      "input": "{2*sin({deg({60})})+sec({frac({pi},{3})})}"
-    },
-    {
-      "id": "seedgen_m3_trig_deg_recip_25_9259",
-      "topic": "trigonometry",
-      "input": "{4*cot({frac({pi},{3})})+6}"
-    },
-    {
-      "id": "seedgen_m3_trig_deg_recip_26_9629",
-      "topic": "trigonometry",
-      "input": "{9*csc({frac({2*pi},{3})})-6}"
-    },
-    {
-      "id": "seedgen_m3_trig_deg_recip_27_10000",
-      "topic": "trigonometry",
-      "input": "{8*sin({deg({-60})})+sec({frac({3*pi},{4})})}"
+      "input": "{3*sin({deg({60})})+sec({frac({pi},{3})})}"
     },
     {
       "id": "seedgen_m3_deriv_poly_0_0",
@@ -8188,139 +8113,124 @@
       "input": "{derivation_diff({x},{3*x^3+2*x^2-2*x+1})}"
     },
     {
-      "id": "seedgen_m3_deriv_poly_1_370",
+      "id": "seedgen_m3_deriv_poly_1_416",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{3*x^3-3*x^2-4*x+1})}"
     },
     {
-      "id": "seedgen_m3_deriv_poly_2_740",
+      "id": "seedgen_m3_deriv_poly_2_833",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{2*x^3+2*x^2-x+1})}"
     },
     {
-      "id": "seedgen_m3_deriv_poly_3_1111",
+      "id": "seedgen_m3_deriv_poly_3_1250",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{2*x^3-3*x^2-x-5})}"
+      "input": "{derivation_diff({x},{5*x^3+5*x^2-3*x+4})}"
     },
     {
-      "id": "seedgen_m3_deriv_poly_4_1481",
+      "id": "seedgen_m3_deriv_poly_4_1666",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{5*x^3-3*x^2-3*x+3})}"
     },
     {
-      "id": "seedgen_m3_deriv_poly_5_1851",
+      "id": "seedgen_m3_deriv_poly_5_2083",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{3*x^3-5*x^2-x-5})}"
     },
     {
-      "id": "seedgen_m3_deriv_poly_6_2222",
+      "id": "seedgen_m3_deriv_poly_6_2500",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{3*x^3+4*x^2-5*x+2})}"
     },
     {
-      "id": "seedgen_m3_deriv_poly_7_2592",
+      "id": "seedgen_m3_deriv_poly_7_2916",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{5*x^3-5*x^2-x-2})}"
     },
     {
-      "id": "seedgen_m3_deriv_poly_8_2962",
+      "id": "seedgen_m3_deriv_poly_8_3333",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{2*x^3+3*x^2-x-2})}"
     },
     {
-      "id": "seedgen_m3_deriv_poly_9_3333",
+      "id": "seedgen_m3_deriv_poly_9_3750",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{3*x^3-5*x^2-4*x+1})}"
+      "input": "{derivation_diff({x},{6*x^3+2*x^2-5*x+3})}"
     },
     {
-      "id": "seedgen_m3_deriv_poly_10_3703",
+      "id": "seedgen_m3_deriv_poly_10_4166",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{2*x^3-3*x^2-3*x+1})}"
+      "input": "{derivation_diff({x},{4*x^3+4*x^2-4*x+1})}"
     },
     {
-      "id": "seedgen_m3_deriv_poly_11_4074",
+      "id": "seedgen_m3_deriv_poly_11_4583",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{6*x^3-x^2-x-3})}"
     },
     {
-      "id": "seedgen_m3_deriv_poly_12_4444",
+      "id": "seedgen_m3_deriv_poly_12_5000",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{4*x^3-3*x^2-4*x+2})}"
     },
     {
-      "id": "seedgen_m3_deriv_poly_13_4814",
+      "id": "seedgen_m3_deriv_poly_13_5416",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{2*x^3+5*x^2-5*x+3})}"
     },
     {
-      "id": "seedgen_m3_deriv_poly_14_5185",
+      "id": "seedgen_m3_deriv_poly_14_5833",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{4*x^3-4*x^2-6*x+5})}"
     },
     {
-      "id": "seedgen_m3_deriv_poly_15_5555",
+      "id": "seedgen_m3_deriv_poly_15_6250",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{6*x^3-2*x^2-4*x+2})}"
+      "input": "{derivation_diff({x},{6*x^3-5*x^2-2*x+2})}"
     },
     {
-      "id": "seedgen_m3_deriv_poly_16_5925",
+      "id": "seedgen_m3_deriv_poly_16_6666",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{2*x^3+5*x^2-5*x+1})}"
+      "input": "{derivation_diff({x},{4*x^3+6*x^2-4*x+1})}"
     },
     {
-      "id": "seedgen_m3_deriv_poly_17_6296",
+      "id": "seedgen_m3_deriv_poly_17_7083",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{7*x^3-4*x^2-x+3})}"
     },
     {
-      "id": "seedgen_m3_deriv_poly_18_6666",
+      "id": "seedgen_m3_deriv_poly_18_7500",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{2*x^3-2*x^2-x-3})}"
     },
     {
-      "id": "seedgen_m3_deriv_poly_19_7037",
+      "id": "seedgen_m3_deriv_poly_19_7916",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{4*x^3+5*x^2-2*x-1})}"
     },
     {
-      "id": "seedgen_m3_deriv_poly_20_7407",
+      "id": "seedgen_m3_deriv_poly_20_8333",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{6*x^3-6*x^2-x-2})}"
     },
     {
-      "id": "seedgen_m3_deriv_poly_21_7777",
+      "id": "seedgen_m3_deriv_poly_21_8750",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{2*x^3-4*x^2-7*x-5})}"
+      "input": "{derivation_diff({x},{3*x^3-x^2-6*x-5})}"
     },
     {
-      "id": "seedgen_m3_deriv_poly_22_8148",
+      "id": "seedgen_m3_deriv_poly_22_9166",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{3*x^3+6*x^2-x})}"
+      "input": "{derivation_diff({x},{2*x^3-2*x^2-8*x})}"
     },
     {
-      "id": "seedgen_m3_deriv_poly_23_8518",
+      "id": "seedgen_m3_deriv_poly_23_9583",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{6*x^3+6*x^2-4*x-3})}"
+      "input": "{derivation_diff({x},{2*x^3+4*x^2-5*x-3})}"
     },
     {
-      "id": "seedgen_m3_deriv_poly_24_8888",
+      "id": "seedgen_m3_deriv_poly_24_10000",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{3*x^3+8*x^2-7*x+3})}"
-    },
-    {
-      "id": "seedgen_m3_deriv_poly_25_9259",
-      "topic": "derivatives",
-      "input": "{derivation_diff({x},{6*x^3+6*x^2-5*x-4})}"
-    },
-    {
-      "id": "seedgen_m3_deriv_poly_26_9629",
-      "topic": "derivatives",
-      "input": "{derivation_diff({x},{8*x^3-8*x^2-4*x})}"
-    },
-    {
-      "id": "seedgen_m3_deriv_poly_27_10000",
-      "topic": "derivatives",
-      "input": "{derivation_diff({x},{8*x^3-5*x^2-5*x+5})}"
     },
     {
       "id": "seedgen_m3_trig_eq_basic_0_0",
@@ -8328,137 +8238,122 @@
       "input": "{sin({x})=frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_eq_basic_1_370",
+      "id": "seedgen_m3_trig_eq_basic_1_416",
       "topic": "trigonometry",
       "input": "{sin({x})=frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_eq_basic_2_740",
+      "id": "seedgen_m3_trig_eq_basic_2_833",
       "topic": "trigonometry",
       "input": "{sin({x})=frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_eq_basic_3_1111",
+      "id": "seedgen_m3_trig_eq_basic_3_1250",
       "topic": "trigonometry",
       "input": "{sin({x})=frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_eq_basic_4_1481",
+      "id": "seedgen_m3_trig_eq_basic_4_1666",
       "topic": "trigonometry",
       "input": "{sin({x})=frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_eq_basic_5_1851",
+      "id": "seedgen_m3_trig_eq_basic_5_2083",
       "topic": "trigonometry",
       "input": "{sin({x})=frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_eq_basic_6_2222",
+      "id": "seedgen_m3_trig_eq_basic_6_2500",
       "topic": "trigonometry",
       "input": "{sin({x})=frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_eq_basic_7_2592",
+      "id": "seedgen_m3_trig_eq_basic_7_2916",
       "topic": "trigonometry",
       "input": "{sin({x})=frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_eq_basic_8_2962",
+      "id": "seedgen_m3_trig_eq_basic_8_3333",
       "topic": "trigonometry",
       "input": "{sin({x})=frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_eq_basic_9_3333",
+      "id": "seedgen_m3_trig_eq_basic_9_3750",
       "topic": "trigonometry",
       "input": "{sin({x})=frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_eq_basic_10_3703",
+      "id": "seedgen_m3_trig_eq_basic_10_4166",
       "topic": "trigonometry",
       "input": "{sin({x})=frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_eq_basic_11_4074",
+      "id": "seedgen_m3_trig_eq_basic_11_4583",
       "topic": "trigonometry",
       "input": "{sin({x})=frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_eq_basic_12_4444",
+      "id": "seedgen_m3_trig_eq_basic_12_5000",
       "topic": "trigonometry",
       "input": "{sin({x})=frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_eq_basic_13_4814",
+      "id": "seedgen_m3_trig_eq_basic_13_5416",
       "topic": "trigonometry",
       "input": "{sin({x})=frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_eq_basic_14_5185",
+      "id": "seedgen_m3_trig_eq_basic_14_5833",
       "topic": "trigonometry",
       "input": "{sin({x})=frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_eq_basic_15_5555",
+      "id": "seedgen_m3_trig_eq_basic_15_6250",
       "topic": "trigonometry",
       "input": "{sin({x})=frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_eq_basic_16_5925",
+      "id": "seedgen_m3_trig_eq_basic_16_6666",
       "topic": "trigonometry",
       "input": "{sin({x})=frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_eq_basic_17_6296",
+      "id": "seedgen_m3_trig_eq_basic_17_7083",
       "topic": "trigonometry",
       "input": "{sin({x})=frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_eq_basic_18_6666",
+      "id": "seedgen_m3_trig_eq_basic_18_7500",
       "topic": "trigonometry",
       "input": "{sin({x})=frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_eq_basic_19_7037",
+      "id": "seedgen_m3_trig_eq_basic_19_7916",
       "topic": "trigonometry",
       "input": "{sin({x})=frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_eq_basic_20_7407",
+      "id": "seedgen_m3_trig_eq_basic_20_8333",
       "topic": "trigonometry",
       "input": "{sin({x})=frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_eq_basic_21_7777",
+      "id": "seedgen_m3_trig_eq_basic_21_8750",
       "topic": "trigonometry",
       "input": "{sin({x})=frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_eq_basic_22_8148",
+      "id": "seedgen_m3_trig_eq_basic_22_9166",
       "topic": "trigonometry",
       "input": "{sin({x})=frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_eq_basic_23_8518",
+      "id": "seedgen_m3_trig_eq_basic_23_9583",
       "topic": "trigonometry",
       "input": "{sin({x})=frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_eq_basic_24_8888",
-      "topic": "trigonometry",
-      "input": "{sin({x})=frac({1},{2})}"
-    },
-    {
-      "id": "seedgen_m3_trig_eq_basic_25_9259",
-      "topic": "trigonometry",
-      "input": "{sin({x})=frac({1},{2})}"
-    },
-    {
-      "id": "seedgen_m3_trig_eq_basic_26_9629",
-      "topic": "trigonometry",
-      "input": "{sin({x})=frac({1},{2})}"
-    },
-    {
-      "id": "seedgen_m3_trig_eq_basic_27_10000",
+      "id": "seedgen_m3_trig_eq_basic_24_10000",
       "topic": "trigonometry",
       "input": "{sin({x})=frac({1},{2})}"
     },
@@ -8468,137 +8363,122 @@
       "input": "{sin({x})=2}"
     },
     {
-      "id": "seedgen_m3_trig_eq_no_solution_1_370",
+      "id": "seedgen_m3_trig_eq_no_solution_1_416",
       "topic": "trigonometry",
       "input": "{sin({x})=2}"
     },
     {
-      "id": "seedgen_m3_trig_eq_no_solution_2_740",
+      "id": "seedgen_m3_trig_eq_no_solution_2_833",
       "topic": "trigonometry",
       "input": "{sin({x})=2}"
     },
     {
-      "id": "seedgen_m3_trig_eq_no_solution_3_1111",
+      "id": "seedgen_m3_trig_eq_no_solution_3_1250",
       "topic": "trigonometry",
       "input": "{sin({x})=2}"
     },
     {
-      "id": "seedgen_m3_trig_eq_no_solution_4_1481",
+      "id": "seedgen_m3_trig_eq_no_solution_4_1666",
       "topic": "trigonometry",
       "input": "{sin({x})=2}"
     },
     {
-      "id": "seedgen_m3_trig_eq_no_solution_5_1851",
+      "id": "seedgen_m3_trig_eq_no_solution_5_2083",
       "topic": "trigonometry",
       "input": "{sin({x})=2}"
     },
     {
-      "id": "seedgen_m3_trig_eq_no_solution_6_2222",
+      "id": "seedgen_m3_trig_eq_no_solution_6_2500",
       "topic": "trigonometry",
       "input": "{sin({x})=2}"
     },
     {
-      "id": "seedgen_m3_trig_eq_no_solution_7_2592",
+      "id": "seedgen_m3_trig_eq_no_solution_7_2916",
       "topic": "trigonometry",
       "input": "{sin({x})=2}"
     },
     {
-      "id": "seedgen_m3_trig_eq_no_solution_8_2962",
+      "id": "seedgen_m3_trig_eq_no_solution_8_3333",
       "topic": "trigonometry",
       "input": "{sin({x})=2}"
     },
     {
-      "id": "seedgen_m3_trig_eq_no_solution_9_3333",
+      "id": "seedgen_m3_trig_eq_no_solution_9_3750",
       "topic": "trigonometry",
       "input": "{sin({x})=2}"
     },
     {
-      "id": "seedgen_m3_trig_eq_no_solution_10_3703",
+      "id": "seedgen_m3_trig_eq_no_solution_10_4166",
       "topic": "trigonometry",
       "input": "{sin({x})=2}"
     },
     {
-      "id": "seedgen_m3_trig_eq_no_solution_11_4074",
+      "id": "seedgen_m3_trig_eq_no_solution_11_4583",
       "topic": "trigonometry",
       "input": "{sin({x})=2}"
     },
     {
-      "id": "seedgen_m3_trig_eq_no_solution_12_4444",
+      "id": "seedgen_m3_trig_eq_no_solution_12_5000",
       "topic": "trigonometry",
       "input": "{sin({x})=2}"
     },
     {
-      "id": "seedgen_m3_trig_eq_no_solution_13_4814",
+      "id": "seedgen_m3_trig_eq_no_solution_13_5416",
       "topic": "trigonometry",
       "input": "{sin({x})=2}"
     },
     {
-      "id": "seedgen_m3_trig_eq_no_solution_14_5185",
+      "id": "seedgen_m3_trig_eq_no_solution_14_5833",
       "topic": "trigonometry",
       "input": "{sin({x})=2}"
     },
     {
-      "id": "seedgen_m3_trig_eq_no_solution_15_5555",
+      "id": "seedgen_m3_trig_eq_no_solution_15_6250",
       "topic": "trigonometry",
       "input": "{sin({x})=2}"
     },
     {
-      "id": "seedgen_m3_trig_eq_no_solution_16_5925",
+      "id": "seedgen_m3_trig_eq_no_solution_16_6666",
       "topic": "trigonometry",
       "input": "{sin({x})=2}"
     },
     {
-      "id": "seedgen_m3_trig_eq_no_solution_17_6296",
+      "id": "seedgen_m3_trig_eq_no_solution_17_7083",
       "topic": "trigonometry",
       "input": "{sin({x})=2}"
     },
     {
-      "id": "seedgen_m3_trig_eq_no_solution_18_6666",
+      "id": "seedgen_m3_trig_eq_no_solution_18_7500",
       "topic": "trigonometry",
       "input": "{sin({x})=2}"
     },
     {
-      "id": "seedgen_m3_trig_eq_no_solution_19_7037",
+      "id": "seedgen_m3_trig_eq_no_solution_19_7916",
       "topic": "trigonometry",
       "input": "{sin({x})=2}"
     },
     {
-      "id": "seedgen_m3_trig_eq_no_solution_20_7407",
+      "id": "seedgen_m3_trig_eq_no_solution_20_8333",
       "topic": "trigonometry",
       "input": "{sin({x})=2}"
     },
     {
-      "id": "seedgen_m3_trig_eq_no_solution_21_7777",
+      "id": "seedgen_m3_trig_eq_no_solution_21_8750",
       "topic": "trigonometry",
       "input": "{sin({x})=2}"
     },
     {
-      "id": "seedgen_m3_trig_eq_no_solution_22_8148",
+      "id": "seedgen_m3_trig_eq_no_solution_22_9166",
       "topic": "trigonometry",
       "input": "{sin({x})=2}"
     },
     {
-      "id": "seedgen_m3_trig_eq_no_solution_23_8518",
+      "id": "seedgen_m3_trig_eq_no_solution_23_9583",
       "topic": "trigonometry",
       "input": "{sin({x})=2}"
     },
     {
-      "id": "seedgen_m3_trig_eq_no_solution_24_8888",
-      "topic": "trigonometry",
-      "input": "{sin({x})=2}"
-    },
-    {
-      "id": "seedgen_m3_trig_eq_no_solution_25_9259",
-      "topic": "trigonometry",
-      "input": "{sin({x})=2}"
-    },
-    {
-      "id": "seedgen_m3_trig_eq_no_solution_26_9629",
-      "topic": "trigonometry",
-      "input": "{sin({x})=2}"
-    },
-    {
-      "id": "seedgen_m3_trig_eq_no_solution_27_10000",
+      "id": "seedgen_m3_trig_eq_no_solution_24_10000",
       "topic": "trigonometry",
       "input": "{sin({x})=2}"
     },
@@ -8608,139 +8488,124 @@
       "input": "{derivation_diff({x},{sin({6*x-9})})}"
     },
     {
-      "id": "seedgen_m3_deriv_chain_1_370",
+      "id": "seedgen_m3_deriv_chain_1_416",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{ln({5*x^2+6})})}"
     },
     {
-      "id": "seedgen_m3_deriv_chain_2_740",
+      "id": "seedgen_m3_deriv_chain_2_833",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{sin({2*x+9})})}"
     },
     {
-      "id": "seedgen_m3_deriv_chain_3_1111",
+      "id": "seedgen_m3_deriv_chain_3_1250",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{sin({8*x-6})})}"
     },
     {
-      "id": "seedgen_m3_deriv_chain_4_1481",
+      "id": "seedgen_m3_deriv_chain_4_1666",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{7*\\e^(4*x-2)})}"
     },
     {
-      "id": "seedgen_m3_deriv_chain_5_1851",
+      "id": "seedgen_m3_deriv_chain_5_2083",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{10*\\e^(4*x-3)})}"
     },
     {
-      "id": "seedgen_m3_deriv_chain_6_2222",
+      "id": "seedgen_m3_deriv_chain_6_2500",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{2*\\e^(4*x+3)})}"
     },
     {
-      "id": "seedgen_m3_deriv_chain_7_2592",
+      "id": "seedgen_m3_deriv_chain_7_2916",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{11*\\e^(2*x-1)})}"
     },
     {
-      "id": "seedgen_m3_deriv_chain_8_2962",
+      "id": "seedgen_m3_deriv_chain_8_3333",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{11*\\e^(3*x-1)})}"
     },
     {
-      "id": "seedgen_m3_deriv_chain_9_3333",
+      "id": "seedgen_m3_deriv_chain_9_3750",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{6*\\e^(3*x-3)})}"
     },
     {
-      "id": "seedgen_m3_deriv_chain_10_3703",
+      "id": "seedgen_m3_deriv_chain_10_4166",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{8*\\e^(4*x+3)})}"
     },
     {
-      "id": "seedgen_m3_deriv_chain_11_4074",
+      "id": "seedgen_m3_deriv_chain_11_4583",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{sin({10*x-3})})}"
+      "input": "{derivation_diff({x},{sin({12*x-13})})}"
     },
     {
-      "id": "seedgen_m3_deriv_chain_12_4444",
+      "id": "seedgen_m3_deriv_chain_12_5000",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{6*\\e^(2*x+3)})}"
     },
     {
-      "id": "seedgen_m3_deriv_chain_13_4814",
+      "id": "seedgen_m3_deriv_chain_13_5416",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{2*\\e^(2*x+1)})}"
     },
     {
-      "id": "seedgen_m3_deriv_chain_14_5185",
+      "id": "seedgen_m3_deriv_chain_14_5833",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{ln({5*x^2+2})})}"
     },
     {
-      "id": "seedgen_m3_deriv_chain_15_5555",
+      "id": "seedgen_m3_deriv_chain_15_6250",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{5*\\e^(3*x-1)})}"
     },
     {
-      "id": "seedgen_m3_deriv_chain_16_5925",
+      "id": "seedgen_m3_deriv_chain_16_6666",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{ln({6*x^2+10})})}"
     },
     {
-      "id": "seedgen_m3_deriv_chain_17_6296",
+      "id": "seedgen_m3_deriv_chain_17_7083",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{sin({7*x+10})})}"
     },
     {
-      "id": "seedgen_m3_deriv_chain_18_6666",
+      "id": "seedgen_m3_deriv_chain_18_7500",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{ln({11*x^2+3})})}"
+      "input": "{derivation_diff({x},{ln({11*x^2+2})})}"
     },
     {
-      "id": "seedgen_m3_deriv_chain_19_7037",
+      "id": "seedgen_m3_deriv_chain_19_7916",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{6*\\e^(2*x-2)})}"
     },
     {
-      "id": "seedgen_m3_deriv_chain_20_7407",
+      "id": "seedgen_m3_deriv_chain_20_8333",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{8*\\e^(3*x-1)})}"
     },
     {
-      "id": "seedgen_m3_deriv_chain_21_7777",
+      "id": "seedgen_m3_deriv_chain_21_8750",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{ln({3*x^2+9})})}"
     },
     {
-      "id": "seedgen_m3_deriv_chain_22_8148",
+      "id": "seedgen_m3_deriv_chain_22_9166",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{sin({15*x-7})})}"
     },
     {
-      "id": "seedgen_m3_deriv_chain_23_8518",
+      "id": "seedgen_m3_deriv_chain_23_9583",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{7*\\e^(3*x-2)})}"
     },
     {
-      "id": "seedgen_m3_deriv_chain_24_8888",
+      "id": "seedgen_m3_deriv_chain_24_10000",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{sin({12*x-15})})}"
-    },
-    {
-      "id": "seedgen_m3_deriv_chain_25_9259",
-      "topic": "derivatives",
-      "input": "{derivation_diff({x},{\\e^(3*x+2)})}"
-    },
-    {
-      "id": "seedgen_m3_deriv_chain_26_9629",
-      "topic": "derivatives",
-      "input": "{derivation_diff({x},{sin({13*x-8})})}"
-    },
-    {
-      "id": "seedgen_m3_deriv_chain_27_10000",
-      "topic": "derivatives",
-      "input": "{derivation_diff({x},{sin({7*x+1})})}"
+      "input": "{derivation_diff({x},{sin({16*x+6})})}"
     },
     {
       "id": "seedgen_m3_trig_eq_homogeneous_0_0",
@@ -8748,137 +8613,122 @@
       "input": "{sin({x})+cos({x})=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_homogeneous_1_370",
+      "id": "seedgen_m3_trig_eq_homogeneous_1_416",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_homogeneous_2_740",
+      "id": "seedgen_m3_trig_eq_homogeneous_2_833",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_homogeneous_3_1111",
+      "id": "seedgen_m3_trig_eq_homogeneous_3_1250",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_homogeneous_4_1481",
+      "id": "seedgen_m3_trig_eq_homogeneous_4_1666",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_homogeneous_5_1851",
+      "id": "seedgen_m3_trig_eq_homogeneous_5_2083",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_homogeneous_6_2222",
+      "id": "seedgen_m3_trig_eq_homogeneous_6_2500",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_homogeneous_7_2592",
+      "id": "seedgen_m3_trig_eq_homogeneous_7_2916",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_homogeneous_8_2962",
+      "id": "seedgen_m3_trig_eq_homogeneous_8_3333",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_homogeneous_9_3333",
+      "id": "seedgen_m3_trig_eq_homogeneous_9_3750",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_homogeneous_10_3703",
+      "id": "seedgen_m3_trig_eq_homogeneous_10_4166",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_homogeneous_11_4074",
+      "id": "seedgen_m3_trig_eq_homogeneous_11_4583",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_homogeneous_12_4444",
+      "id": "seedgen_m3_trig_eq_homogeneous_12_5000",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_homogeneous_13_4814",
+      "id": "seedgen_m3_trig_eq_homogeneous_13_5416",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_homogeneous_14_5185",
+      "id": "seedgen_m3_trig_eq_homogeneous_14_5833",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_homogeneous_15_5555",
+      "id": "seedgen_m3_trig_eq_homogeneous_15_6250",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_homogeneous_16_5925",
+      "id": "seedgen_m3_trig_eq_homogeneous_16_6666",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_homogeneous_17_6296",
+      "id": "seedgen_m3_trig_eq_homogeneous_17_7083",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_homogeneous_18_6666",
+      "id": "seedgen_m3_trig_eq_homogeneous_18_7500",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_homogeneous_19_7037",
+      "id": "seedgen_m3_trig_eq_homogeneous_19_7916",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_homogeneous_20_7407",
+      "id": "seedgen_m3_trig_eq_homogeneous_20_8333",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_homogeneous_21_7777",
+      "id": "seedgen_m3_trig_eq_homogeneous_21_8750",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_homogeneous_22_8148",
+      "id": "seedgen_m3_trig_eq_homogeneous_22_9166",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_homogeneous_23_8518",
+      "id": "seedgen_m3_trig_eq_homogeneous_23_9583",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_homogeneous_24_8888",
-      "topic": "trigonometry",
-      "input": "{sin({x})+cos({x})=0}"
-    },
-    {
-      "id": "seedgen_m3_trig_eq_homogeneous_25_9259",
-      "topic": "trigonometry",
-      "input": "{sin({x})+cos({x})=0}"
-    },
-    {
-      "id": "seedgen_m3_trig_eq_homogeneous_26_9629",
-      "topic": "trigonometry",
-      "input": "{sin({x})+cos({x})=0}"
-    },
-    {
-      "id": "seedgen_m3_trig_eq_homogeneous_27_10000",
+      "id": "seedgen_m3_trig_eq_homogeneous_24_10000",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=0}"
     },
@@ -8888,137 +8738,122 @@
       "input": "{sin({x})>frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_ineq_basic_1_370",
+      "id": "seedgen_m3_trig_ineq_basic_1_416",
       "topic": "trigonometry",
       "input": "{sin({x})>frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_ineq_basic_2_740",
+      "id": "seedgen_m3_trig_ineq_basic_2_833",
       "topic": "trigonometry",
       "input": "{sin({x})>frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_ineq_basic_3_1111",
+      "id": "seedgen_m3_trig_ineq_basic_3_1250",
       "topic": "trigonometry",
       "input": "{sin({x})>frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_ineq_basic_4_1481",
+      "id": "seedgen_m3_trig_ineq_basic_4_1666",
       "topic": "trigonometry",
       "input": "{sin({x})>frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_ineq_basic_5_1851",
+      "id": "seedgen_m3_trig_ineq_basic_5_2083",
       "topic": "trigonometry",
       "input": "{sin({x})>frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_ineq_basic_6_2222",
+      "id": "seedgen_m3_trig_ineq_basic_6_2500",
       "topic": "trigonometry",
       "input": "{sin({x})>frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_ineq_basic_7_2592",
+      "id": "seedgen_m3_trig_ineq_basic_7_2916",
       "topic": "trigonometry",
       "input": "{sin({x})>frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_ineq_basic_8_2962",
+      "id": "seedgen_m3_trig_ineq_basic_8_3333",
       "topic": "trigonometry",
       "input": "{sin({x})>frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_ineq_basic_9_3333",
+      "id": "seedgen_m3_trig_ineq_basic_9_3750",
       "topic": "trigonometry",
       "input": "{sin({x})>frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_ineq_basic_10_3703",
+      "id": "seedgen_m3_trig_ineq_basic_10_4166",
       "topic": "trigonometry",
       "input": "{sin({x})>frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_ineq_basic_11_4074",
+      "id": "seedgen_m3_trig_ineq_basic_11_4583",
       "topic": "trigonometry",
       "input": "{sin({x})>frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_ineq_basic_12_4444",
+      "id": "seedgen_m3_trig_ineq_basic_12_5000",
       "topic": "trigonometry",
       "input": "{sin({x})>frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_ineq_basic_13_4814",
+      "id": "seedgen_m3_trig_ineq_basic_13_5416",
       "topic": "trigonometry",
       "input": "{sin({x})>frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_ineq_basic_14_5185",
+      "id": "seedgen_m3_trig_ineq_basic_14_5833",
       "topic": "trigonometry",
       "input": "{sin({x})>frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_ineq_basic_15_5555",
+      "id": "seedgen_m3_trig_ineq_basic_15_6250",
       "topic": "trigonometry",
       "input": "{sin({x})>frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_ineq_basic_16_5925",
+      "id": "seedgen_m3_trig_ineq_basic_16_6666",
       "topic": "trigonometry",
       "input": "{sin({x})>frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_ineq_basic_17_6296",
+      "id": "seedgen_m3_trig_ineq_basic_17_7083",
       "topic": "trigonometry",
       "input": "{sin({x})>frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_ineq_basic_18_6666",
+      "id": "seedgen_m3_trig_ineq_basic_18_7500",
       "topic": "trigonometry",
       "input": "{sin({x})>frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_ineq_basic_19_7037",
+      "id": "seedgen_m3_trig_ineq_basic_19_7916",
       "topic": "trigonometry",
       "input": "{sin({x})>frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_ineq_basic_20_7407",
+      "id": "seedgen_m3_trig_ineq_basic_20_8333",
       "topic": "trigonometry",
       "input": "{sin({x})>frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_ineq_basic_21_7777",
+      "id": "seedgen_m3_trig_ineq_basic_21_8750",
       "topic": "trigonometry",
       "input": "{sin({x})>frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_ineq_basic_22_8148",
+      "id": "seedgen_m3_trig_ineq_basic_22_9166",
       "topic": "trigonometry",
       "input": "{sin({x})>frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_ineq_basic_23_8518",
+      "id": "seedgen_m3_trig_ineq_basic_23_9583",
       "topic": "trigonometry",
       "input": "{sin({x})>frac({1},{2})}"
     },
     {
-      "id": "seedgen_m3_trig_ineq_basic_24_8888",
-      "topic": "trigonometry",
-      "input": "{sin({x})>frac({1},{2})}"
-    },
-    {
-      "id": "seedgen_m3_trig_ineq_basic_25_9259",
-      "topic": "trigonometry",
-      "input": "{sin({x})>frac({1},{2})}"
-    },
-    {
-      "id": "seedgen_m3_trig_ineq_basic_26_9629",
-      "topic": "trigonometry",
-      "input": "{sin({x})>frac({1},{2})}"
-    },
-    {
-      "id": "seedgen_m3_trig_ineq_basic_27_10000",
+      "id": "seedgen_m3_trig_ineq_basic_24_10000",
       "topic": "trigonometry",
       "input": "{sin({x})>frac({1},{2})}"
     },
@@ -9028,137 +8863,122 @@
       "input": "{sin({x})^2+sin({x})-2=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_quadratic_1_370",
+      "id": "seedgen_m3_trig_eq_quadratic_1_416",
       "topic": "trigonometry",
       "input": "{sin({x})^2+sin({x})-2=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_quadratic_2_740",
+      "id": "seedgen_m3_trig_eq_quadratic_2_833",
       "topic": "trigonometry",
       "input": "{sin({x})^2+sin({x})-2=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_quadratic_3_1111",
+      "id": "seedgen_m3_trig_eq_quadratic_3_1250",
       "topic": "trigonometry",
       "input": "{sin({x})^2+sin({x})-2=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_quadratic_4_1481",
+      "id": "seedgen_m3_trig_eq_quadratic_4_1666",
       "topic": "trigonometry",
       "input": "{sin({x})^2+sin({x})-2=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_quadratic_5_1851",
+      "id": "seedgen_m3_trig_eq_quadratic_5_2083",
       "topic": "trigonometry",
       "input": "{sin({x})^2+sin({x})-2=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_quadratic_6_2222",
+      "id": "seedgen_m3_trig_eq_quadratic_6_2500",
       "topic": "trigonometry",
       "input": "{sin({x})^2+sin({x})-2=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_quadratic_7_2592",
+      "id": "seedgen_m3_trig_eq_quadratic_7_2916",
       "topic": "trigonometry",
       "input": "{sin({x})^2+sin({x})-2=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_quadratic_8_2962",
+      "id": "seedgen_m3_trig_eq_quadratic_8_3333",
       "topic": "trigonometry",
       "input": "{sin({x})^2+sin({x})-2=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_quadratic_9_3333",
+      "id": "seedgen_m3_trig_eq_quadratic_9_3750",
       "topic": "trigonometry",
       "input": "{sin({x})^2+sin({x})-2=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_quadratic_10_3703",
+      "id": "seedgen_m3_trig_eq_quadratic_10_4166",
       "topic": "trigonometry",
       "input": "{sin({x})^2+sin({x})-2=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_quadratic_11_4074",
+      "id": "seedgen_m3_trig_eq_quadratic_11_4583",
       "topic": "trigonometry",
       "input": "{sin({x})^2+sin({x})-2=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_quadratic_12_4444",
+      "id": "seedgen_m3_trig_eq_quadratic_12_5000",
       "topic": "trigonometry",
       "input": "{sin({x})^2+sin({x})-2=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_quadratic_13_4814",
+      "id": "seedgen_m3_trig_eq_quadratic_13_5416",
       "topic": "trigonometry",
       "input": "{sin({x})^2+sin({x})-2=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_quadratic_14_5185",
+      "id": "seedgen_m3_trig_eq_quadratic_14_5833",
       "topic": "trigonometry",
       "input": "{sin({x})^2+sin({x})-2=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_quadratic_15_5555",
+      "id": "seedgen_m3_trig_eq_quadratic_15_6250",
       "topic": "trigonometry",
       "input": "{sin({x})^2+sin({x})-2=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_quadratic_16_5925",
+      "id": "seedgen_m3_trig_eq_quadratic_16_6666",
       "topic": "trigonometry",
       "input": "{sin({x})^2+sin({x})-2=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_quadratic_17_6296",
+      "id": "seedgen_m3_trig_eq_quadratic_17_7083",
       "topic": "trigonometry",
       "input": "{sin({x})^2+sin({x})-2=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_quadratic_18_6666",
+      "id": "seedgen_m3_trig_eq_quadratic_18_7500",
       "topic": "trigonometry",
       "input": "{sin({x})^2+sin({x})-2=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_quadratic_19_7037",
+      "id": "seedgen_m3_trig_eq_quadratic_19_7916",
       "topic": "trigonometry",
       "input": "{sin({x})^2+sin({x})-2=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_quadratic_20_7407",
+      "id": "seedgen_m3_trig_eq_quadratic_20_8333",
       "topic": "trigonometry",
       "input": "{sin({x})^2+sin({x})-2=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_quadratic_21_7777",
+      "id": "seedgen_m3_trig_eq_quadratic_21_8750",
       "topic": "trigonometry",
       "input": "{sin({x})^2+sin({x})-2=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_quadratic_22_8148",
+      "id": "seedgen_m3_trig_eq_quadratic_22_9166",
       "topic": "trigonometry",
       "input": "{sin({x})^2+sin({x})-2=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_quadratic_23_8518",
+      "id": "seedgen_m3_trig_eq_quadratic_23_9583",
       "topic": "trigonometry",
       "input": "{sin({x})^2+sin({x})-2=0}"
     },
     {
-      "id": "seedgen_m3_trig_eq_quadratic_24_8888",
-      "topic": "trigonometry",
-      "input": "{sin({x})^2+sin({x})-2=0}"
-    },
-    {
-      "id": "seedgen_m3_trig_eq_quadratic_25_9259",
-      "topic": "trigonometry",
-      "input": "{sin({x})^2+sin({x})-2=0}"
-    },
-    {
-      "id": "seedgen_m3_trig_eq_quadratic_26_9629",
-      "topic": "trigonometry",
-      "input": "{sin({x})^2+sin({x})-2=0}"
-    },
-    {
-      "id": "seedgen_m3_trig_eq_quadratic_27_10000",
+      "id": "seedgen_m3_trig_eq_quadratic_24_10000",
       "topic": "trigonometry",
       "input": "{sin({x})^2+sin({x})-2=0}"
     },
@@ -9168,139 +8988,124 @@
       "input": "{derivation_diff({x},{5*x^4*cos({6*x})})}"
     },
     {
-      "id": "seedgen_m3_deriv_prod_quot_1_370",
+      "id": "seedgen_m3_deriv_prod_quot_1_416",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{frac({8*x+4},{x^2+5})})}"
     },
     {
-      "id": "seedgen_m3_deriv_prod_quot_2_740",
+      "id": "seedgen_m3_deriv_prod_quot_2_833",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{6*x^3*cos({7*x})})}"
     },
     {
-      "id": "seedgen_m3_deriv_prod_quot_3_1111",
+      "id": "seedgen_m3_deriv_prod_quot_3_1250",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{9*x^3*cos({6*x})})}"
     },
     {
-      "id": "seedgen_m3_deriv_prod_quot_4_1481",
+      "id": "seedgen_m3_deriv_prod_quot_4_1666",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{(4*x+2)*\\e^(x)})}"
     },
     {
-      "id": "seedgen_m3_deriv_prod_quot_5_1851",
+      "id": "seedgen_m3_deriv_prod_quot_5_2083",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{9*x^3*cos({3*x})})}"
     },
     {
-      "id": "seedgen_m3_deriv_prod_quot_6_2222",
+      "id": "seedgen_m3_deriv_prod_quot_6_2500",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{frac({10*x-6},{x^2+5})})}"
+      "input": "{derivation_diff({x},{frac({5*x-5},{x^2+2})})}"
     },
     {
-      "id": "seedgen_m3_deriv_prod_quot_7_2592",
+      "id": "seedgen_m3_deriv_prod_quot_7_2916",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{10*x^2*cos({3*x})})}"
     },
     {
-      "id": "seedgen_m3_deriv_prod_quot_8_2962",
+      "id": "seedgen_m3_deriv_prod_quot_8_3333",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{x^2*cos({6*x})})}"
     },
     {
-      "id": "seedgen_m3_deriv_prod_quot_9_3333",
+      "id": "seedgen_m3_deriv_prod_quot_9_3750",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{(10*x-10)*\\e^(x)})}"
     },
     {
-      "id": "seedgen_m3_deriv_prod_quot_10_3703",
+      "id": "seedgen_m3_deriv_prod_quot_10_4166",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{(6*x+11)*\\e^(2*x)})}"
     },
     {
-      "id": "seedgen_m3_deriv_prod_quot_11_4074",
+      "id": "seedgen_m3_deriv_prod_quot_11_4583",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{(7*x+1)*\\e^(x)})}"
+      "input": "{derivation_diff({x},{(5*x-6)*\\e^(x)})}"
     },
     {
-      "id": "seedgen_m3_deriv_prod_quot_12_4444",
+      "id": "seedgen_m3_deriv_prod_quot_12_5000",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{(10*x+3)*\\e^(3*x)})}"
     },
     {
-      "id": "seedgen_m3_deriv_prod_quot_13_4814",
+      "id": "seedgen_m3_deriv_prod_quot_13_5416",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{3*x^2*cos({12*x})})}"
     },
     {
-      "id": "seedgen_m3_deriv_prod_quot_14_5185",
+      "id": "seedgen_m3_deriv_prod_quot_14_5833",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{4*x^3*cos({10*x})})}"
     },
     {
-      "id": "seedgen_m3_deriv_prod_quot_15_5555",
+      "id": "seedgen_m3_deriv_prod_quot_15_6250",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{(2*x-4)*\\e^(x)})}"
+      "input": "{derivation_diff({x},{(3*x+6)*\\e^(x)})}"
     },
     {
-      "id": "seedgen_m3_deriv_prod_quot_16_5925",
+      "id": "seedgen_m3_deriv_prod_quot_16_6666",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{13*x^2*cos({5*x})})}"
     },
     {
-      "id": "seedgen_m3_deriv_prod_quot_17_6296",
+      "id": "seedgen_m3_deriv_prod_quot_17_7083",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{(6*x+8)*\\e^(x)})}"
     },
     {
-      "id": "seedgen_m3_deriv_prod_quot_18_6666",
+      "id": "seedgen_m3_deriv_prod_quot_18_7500",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{9*x^2*cos({13*x})})}"
+      "input": "{derivation_diff({x},{4*x^2*cos({10*x})})}"
     },
     {
-      "id": "seedgen_m3_deriv_prod_quot_19_7037",
+      "id": "seedgen_m3_deriv_prod_quot_19_7916",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{(3*x+10)*\\e^(3*x)})}"
+      "input": "{derivation_diff({x},{(9*x-13)*\\e^(3*x)})}"
     },
     {
-      "id": "seedgen_m3_deriv_prod_quot_20_7407",
+      "id": "seedgen_m3_deriv_prod_quot_20_8333",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{11*x^2*cos({8*x})})}"
+      "input": "{derivation_diff({x},{2*x^2*cos({4*x})})}"
     },
     {
-      "id": "seedgen_m3_deriv_prod_quot_21_7777",
+      "id": "seedgen_m3_deriv_prod_quot_21_8750",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{(3*x-11)*\\e^(2*x)})}"
     },
     {
-      "id": "seedgen_m3_deriv_prod_quot_22_8148",
+      "id": "seedgen_m3_deriv_prod_quot_22_9166",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{frac({4*x+3},{x^2+13})})}"
     },
     {
-      "id": "seedgen_m3_deriv_prod_quot_23_8518",
+      "id": "seedgen_m3_deriv_prod_quot_23_9583",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{frac({12*x-12},{x^2+6})})}"
+      "input": "{derivation_diff({x},{frac({8*x+10},{x^2+3})})}"
     },
     {
-      "id": "seedgen_m3_deriv_prod_quot_24_8888",
+      "id": "seedgen_m3_deriv_prod_quot_24_10000",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{frac({9*x-14},{x^2+1})})}"
-    },
-    {
-      "id": "seedgen_m3_deriv_prod_quot_25_9259",
-      "topic": "derivatives",
-      "input": "{derivation_diff({x},{frac({5*x-9},{x^2+15})})}"
-    },
-    {
-      "id": "seedgen_m3_deriv_prod_quot_26_9629",
-      "topic": "derivatives",
-      "input": "{derivation_diff({x},{frac({5*x+7},{x^2+9})})}"
-    },
-    {
-      "id": "seedgen_m3_deriv_prod_quot_27_10000",
-      "topic": "derivatives",
-      "input": "{derivation_diff({x},{(7*x-14)*\\e^(3*x)})}"
+      "input": "{derivation_diff({x},{frac({10*x+7},{x^2+6})})}"
     },
     {
       "id": "seedgen_m3_trig_eq_auxiliary_0_0",
@@ -9308,137 +9113,122 @@
       "input": "{sin({x})+cos({x})=1}"
     },
     {
-      "id": "seedgen_m3_trig_eq_auxiliary_1_370",
+      "id": "seedgen_m3_trig_eq_auxiliary_1_416",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=1}"
     },
     {
-      "id": "seedgen_m3_trig_eq_auxiliary_2_740",
+      "id": "seedgen_m3_trig_eq_auxiliary_2_833",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=1}"
     },
     {
-      "id": "seedgen_m3_trig_eq_auxiliary_3_1111",
+      "id": "seedgen_m3_trig_eq_auxiliary_3_1250",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=1}"
     },
     {
-      "id": "seedgen_m3_trig_eq_auxiliary_4_1481",
+      "id": "seedgen_m3_trig_eq_auxiliary_4_1666",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=1}"
     },
     {
-      "id": "seedgen_m3_trig_eq_auxiliary_5_1851",
+      "id": "seedgen_m3_trig_eq_auxiliary_5_2083",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=1}"
     },
     {
-      "id": "seedgen_m3_trig_eq_auxiliary_6_2222",
+      "id": "seedgen_m3_trig_eq_auxiliary_6_2500",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=1}"
     },
     {
-      "id": "seedgen_m3_trig_eq_auxiliary_7_2592",
+      "id": "seedgen_m3_trig_eq_auxiliary_7_2916",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=1}"
     },
     {
-      "id": "seedgen_m3_trig_eq_auxiliary_8_2962",
+      "id": "seedgen_m3_trig_eq_auxiliary_8_3333",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=1}"
     },
     {
-      "id": "seedgen_m3_trig_eq_auxiliary_9_3333",
+      "id": "seedgen_m3_trig_eq_auxiliary_9_3750",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=1}"
     },
     {
-      "id": "seedgen_m3_trig_eq_auxiliary_10_3703",
+      "id": "seedgen_m3_trig_eq_auxiliary_10_4166",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=1}"
     },
     {
-      "id": "seedgen_m3_trig_eq_auxiliary_11_4074",
+      "id": "seedgen_m3_trig_eq_auxiliary_11_4583",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=1}"
     },
     {
-      "id": "seedgen_m3_trig_eq_auxiliary_12_4444",
+      "id": "seedgen_m3_trig_eq_auxiliary_12_5000",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=1}"
     },
     {
-      "id": "seedgen_m3_trig_eq_auxiliary_13_4814",
+      "id": "seedgen_m3_trig_eq_auxiliary_13_5416",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=1}"
     },
     {
-      "id": "seedgen_m3_trig_eq_auxiliary_14_5185",
+      "id": "seedgen_m3_trig_eq_auxiliary_14_5833",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=1}"
     },
     {
-      "id": "seedgen_m3_trig_eq_auxiliary_15_5555",
+      "id": "seedgen_m3_trig_eq_auxiliary_15_6250",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=1}"
     },
     {
-      "id": "seedgen_m3_trig_eq_auxiliary_16_5925",
+      "id": "seedgen_m3_trig_eq_auxiliary_16_6666",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=1}"
     },
     {
-      "id": "seedgen_m3_trig_eq_auxiliary_17_6296",
+      "id": "seedgen_m3_trig_eq_auxiliary_17_7083",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=1}"
     },
     {
-      "id": "seedgen_m3_trig_eq_auxiliary_18_6666",
+      "id": "seedgen_m3_trig_eq_auxiliary_18_7500",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=1}"
     },
     {
-      "id": "seedgen_m3_trig_eq_auxiliary_19_7037",
+      "id": "seedgen_m3_trig_eq_auxiliary_19_7916",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=1}"
     },
     {
-      "id": "seedgen_m3_trig_eq_auxiliary_20_7407",
+      "id": "seedgen_m3_trig_eq_auxiliary_20_8333",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=1}"
     },
     {
-      "id": "seedgen_m3_trig_eq_auxiliary_21_7777",
+      "id": "seedgen_m3_trig_eq_auxiliary_21_8750",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=1}"
     },
     {
-      "id": "seedgen_m3_trig_eq_auxiliary_22_8148",
+      "id": "seedgen_m3_trig_eq_auxiliary_22_9166",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=1}"
     },
     {
-      "id": "seedgen_m3_trig_eq_auxiliary_23_8518",
+      "id": "seedgen_m3_trig_eq_auxiliary_23_9583",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=1}"
     },
     {
-      "id": "seedgen_m3_trig_eq_auxiliary_24_8888",
-      "topic": "trigonometry",
-      "input": "{sin({x})+cos({x})=1}"
-    },
-    {
-      "id": "seedgen_m3_trig_eq_auxiliary_25_9259",
-      "topic": "trigonometry",
-      "input": "{sin({x})+cos({x})=1}"
-    },
-    {
-      "id": "seedgen_m3_trig_eq_auxiliary_26_9629",
-      "topic": "trigonometry",
-      "input": "{sin({x})+cos({x})=1}"
-    },
-    {
-      "id": "seedgen_m3_trig_eq_auxiliary_27_10000",
+      "id": "seedgen_m3_trig_eq_auxiliary_24_10000",
       "topic": "trigonometry",
       "input": "{sin({x})+cos({x})=1}"
     },
@@ -9448,139 +9238,124 @@
       "input": "{derivation_diff({x},{11*atan({x+2})})}"
     },
     {
-      "id": "seedgen_m3_deriv_inv_hyp_1_370",
+      "id": "seedgen_m3_deriv_inv_hyp_1_416",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{7*5^(x-3)})}"
     },
     {
-      "id": "seedgen_m3_deriv_inv_hyp_2_740",
+      "id": "seedgen_m3_deriv_inv_hyp_2_833",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{7*atan({5*x-10})})}"
     },
     {
-      "id": "seedgen_m3_deriv_inv_hyp_3_1111",
+      "id": "seedgen_m3_deriv_inv_hyp_3_1250",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{2*cosh({x-1})})}"
     },
     {
-      "id": "seedgen_m3_deriv_inv_hyp_4_1481",
+      "id": "seedgen_m3_deriv_inv_hyp_4_1666",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{10*cosh({2*x+2})})}"
+      "input": "{derivation_diff({x},{13*cosh({2*x+2})})}"
     },
     {
-      "id": "seedgen_m3_deriv_inv_hyp_5_1851",
+      "id": "seedgen_m3_deriv_inv_hyp_5_2083",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{9*atan({3*x+10})})}"
     },
     {
-      "id": "seedgen_m3_deriv_inv_hyp_6_2222",
+      "id": "seedgen_m3_deriv_inv_hyp_6_2500",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{2*sinh({x+1})})}"
+      "input": "{derivation_diff({x},{9*sinh({x+1})})}"
     },
     {
-      "id": "seedgen_m3_deriv_inv_hyp_7_2592",
+      "id": "seedgen_m3_deriv_inv_hyp_7_2916",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{10*atan({5*x-4})})}"
     },
     {
-      "id": "seedgen_m3_deriv_inv_hyp_8_2962",
+      "id": "seedgen_m3_deriv_inv_hyp_8_3333",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{11*cosh({x})})}"
     },
     {
-      "id": "seedgen_m3_deriv_inv_hyp_9_3333",
+      "id": "seedgen_m3_deriv_inv_hyp_9_3750",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{14*5^(x+2)})}"
     },
     {
-      "id": "seedgen_m3_deriv_inv_hyp_10_3703",
+      "id": "seedgen_m3_deriv_inv_hyp_10_4166",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{11*atan({x+10})})}"
     },
     {
-      "id": "seedgen_m3_deriv_inv_hyp_11_4074",
+      "id": "seedgen_m3_deriv_inv_hyp_11_4583",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{9*2^(x+2)})}"
+      "input": "{derivation_diff({x},{2*2^(x+2)})}"
     },
     {
-      "id": "seedgen_m3_deriv_inv_hyp_12_4444",
+      "id": "seedgen_m3_deriv_inv_hyp_12_5000",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{4*3^(2*x-3)})}"
+      "input": "{derivation_diff({x},{8*3^(2*x-3)})}"
     },
     {
-      "id": "seedgen_m3_deriv_inv_hyp_13_4814",
+      "id": "seedgen_m3_deriv_inv_hyp_13_5416",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{9*cosh({x-1})})}"
     },
     {
-      "id": "seedgen_m3_deriv_inv_hyp_14_5185",
+      "id": "seedgen_m3_deriv_inv_hyp_14_5833",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{4*5^(x)})}"
+      "input": "{derivation_diff({x},{16*5^(x)})}"
     },
     {
-      "id": "seedgen_m3_deriv_inv_hyp_15_5555",
+      "id": "seedgen_m3_deriv_inv_hyp_15_6250",
       "topic": "derivatives",
       "input": "{derivation_diff({x},{cosh({x+2})})}"
     },
     {
-      "id": "seedgen_m3_deriv_inv_hyp_16_5925",
+      "id": "seedgen_m3_deriv_inv_hyp_16_6666",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{12*3^(2*x+2)})}"
+      "input": "{derivation_diff({x},{3^(2*x+2)})}"
     },
     {
-      "id": "seedgen_m3_deriv_inv_hyp_17_6296",
+      "id": "seedgen_m3_deriv_inv_hyp_17_7083",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{18*sinh({2*x+1})})}"
+      "input": "{derivation_diff({x},{4*sinh({2*x+1})})}"
     },
     {
-      "id": "seedgen_m3_deriv_inv_hyp_18_6666",
+      "id": "seedgen_m3_deriv_inv_hyp_18_7500",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{13*cosh({x-3})})}"
+      "input": "{derivation_diff({x},{18*cosh({x-3})})}"
     },
     {
-      "id": "seedgen_m3_deriv_inv_hyp_19_7037",
+      "id": "seedgen_m3_deriv_inv_hyp_19_7916",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{sinh({x+2})})}"
+      "input": "{derivation_diff({x},{4*sinh({x+2})})}"
     },
     {
-      "id": "seedgen_m3_deriv_inv_hyp_20_7407",
+      "id": "seedgen_m3_deriv_inv_hyp_20_8333",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{17*cosh({2*x-1})})}"
+      "input": "{derivation_diff({x},{18*cosh({2*x-1})})}"
     },
     {
-      "id": "seedgen_m3_deriv_inv_hyp_21_7777",
+      "id": "seedgen_m3_deriv_inv_hyp_21_8750",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{11*atan({5*x-8})})}"
+      "input": "{derivation_diff({x},{14*atan({5*x+21})})}"
     },
     {
-      "id": "seedgen_m3_deriv_inv_hyp_22_8148",
+      "id": "seedgen_m3_deriv_inv_hyp_22_9166",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{5*atan({3*x-12})})}"
+      "input": "{derivation_diff({x},{21*atan({3*x+10})})}"
     },
     {
-      "id": "seedgen_m3_deriv_inv_hyp_23_8518",
+      "id": "seedgen_m3_deriv_inv_hyp_23_9583",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{4*2^(x-2)})}"
+      "input": "{derivation_diff({x},{8*2^(x-2)})}"
     },
     {
-      "id": "seedgen_m3_deriv_inv_hyp_24_8888",
+      "id": "seedgen_m3_deriv_inv_hyp_24_10000",
       "topic": "derivatives",
-      "input": "{derivation_diff({x},{18*atan({2*x+7})})}"
-    },
-    {
-      "id": "seedgen_m3_deriv_inv_hyp_25_9259",
-      "topic": "derivatives",
-      "input": "{derivation_diff({x},{10*sinh({2*x+2})})}"
-    },
-    {
-      "id": "seedgen_m3_deriv_inv_hyp_26_9629",
-      "topic": "derivatives",
-      "input": "{derivation_diff({x},{9*sinh({2*x-2})})}"
-    },
-    {
-      "id": "seedgen_m3_deriv_inv_hyp_27_10000",
-      "topic": "derivatives",
-      "input": "{derivation_diff({x},{20*3^(x+1)})}"
+      "input": "{derivation_diff({x},{10*atan({2*x+8})})}"
     },
     {
       "id": "seedgen_m3_deriv_higher_0_0",
@@ -9590,193 +9365,422 @@
       "deriv_order": 2
     },
     {
-      "id": "seedgen_m3_deriv_higher_1_370",
+      "id": "seedgen_m3_deriv_higher_1_416",
       "topic": "derivatives",
       "input": "{5*x^5-6*x^4+6*x^3-8*x^2+3*x+1}",
       "target_var": "x",
       "deriv_order": 3
     },
     {
-      "id": "seedgen_m3_deriv_higher_2_740",
+      "id": "seedgen_m3_deriv_higher_2_833",
       "topic": "derivatives",
       "input": "{4*x^5-8*x^4+10*x^3-x^2+3*x+1}",
       "target_var": "x",
       "deriv_order": 5
     },
     {
-      "id": "seedgen_m3_deriv_higher_3_1111",
+      "id": "seedgen_m3_deriv_higher_3_1250",
       "topic": "derivatives",
       "input": "{4*x^5-5*x^4+9*x^3-9*x^2+3*x+1}",
       "target_var": "x",
       "deriv_order": 4
     },
     {
-      "id": "seedgen_m3_deriv_higher_4_1481",
+      "id": "seedgen_m3_deriv_higher_4_1666",
       "topic": "derivatives",
       "input": "{5*x^5-5*x^4+2*x^3-4*x^2+3*x+1}",
       "target_var": "x",
       "deriv_order": 5
     },
     {
-      "id": "seedgen_m3_deriv_higher_5_1851",
+      "id": "seedgen_m3_deriv_higher_5_2083",
       "topic": "derivatives",
       "input": "{9*cos({5*x})+4*ln({x})}",
       "target_var": "x",
       "deriv_order": 5
     },
     {
-      "id": "seedgen_m3_deriv_higher_6_2222",
+      "id": "seedgen_m3_deriv_higher_6_2500",
       "topic": "derivatives",
       "input": "{sin({3*x})+3}",
       "target_var": "x",
       "deriv_order": 2
     },
     {
-      "id": "seedgen_m3_deriv_higher_7_2592",
+      "id": "seedgen_m3_deriv_higher_7_2916",
       "topic": "derivatives",
       "input": "{3*sin({5*x})+7}",
       "target_var": "x",
       "deriv_order": 6
     },
     {
-      "id": "seedgen_m3_deriv_higher_8_2962",
+      "id": "seedgen_m3_deriv_higher_8_3333",
       "topic": "derivatives",
       "input": "{3*cos({4*x})+2*ln({x})}",
       "target_var": "x",
       "deriv_order": 6
     },
     {
-      "id": "seedgen_m3_deriv_higher_9_3333",
+      "id": "seedgen_m3_deriv_higher_9_3750",
       "topic": "derivatives",
       "input": "{7*cos({6*x})+4*ln({x})}",
       "target_var": "x",
       "deriv_order": 5
     },
     {
-      "id": "seedgen_m3_deriv_higher_10_3703",
+      "id": "seedgen_m3_deriv_higher_10_4166",
       "topic": "derivatives",
       "input": "{10*cos({6*x})+ln({x})}",
       "target_var": "x",
       "deriv_order": 2
     },
     {
-      "id": "seedgen_m3_deriv_higher_11_4074",
+      "id": "seedgen_m3_deriv_higher_11_4583",
       "topic": "derivatives",
       "input": "{8*cos({4*x})+ln({x})}",
       "target_var": "x",
       "deriv_order": 4
     },
     {
-      "id": "seedgen_m3_deriv_higher_12_4444",
+      "id": "seedgen_m3_deriv_higher_12_5000",
       "topic": "derivatives",
-      "input": "{6*cos({4*x})+3*ln({x})}",
+      "input": "{6*cos({5*x})+3*ln({x})}",
       "target_var": "x",
       "deriv_order": 4
     },
     {
-      "id": "seedgen_m3_deriv_higher_13_4814",
+      "id": "seedgen_m3_deriv_higher_13_5416",
       "topic": "derivatives",
-      "input": "{11*sin({6*x})+2}",
+      "input": "{11*sin({5*x})+2}",
       "target_var": "x",
       "deriv_order": 2
     },
     {
-      "id": "seedgen_m3_deriv_higher_14_5185",
+      "id": "seedgen_m3_deriv_higher_14_5833",
       "topic": "derivatives",
       "input": "{7*cos({6*x})+9*ln({x})}",
       "target_var": "x",
       "deriv_order": 4
     },
     {
-      "id": "seedgen_m3_deriv_higher_15_5555",
+      "id": "seedgen_m3_deriv_higher_15_6250",
       "topic": "derivatives",
       "input": "{6*x^5-6*x^4+2*x^3-8*x^2+3*x+1}",
       "target_var": "x",
       "deriv_order": 2
     },
     {
-      "id": "seedgen_m3_deriv_higher_16_5925",
+      "id": "seedgen_m3_deriv_higher_16_6666",
       "topic": "derivatives",
       "input": "{2*x^5-2*x^4+8*x^3-7*x^2+3*x+1}",
       "target_var": "x",
       "deriv_order": 4
     },
     {
-      "id": "seedgen_m3_deriv_higher_17_6296",
+      "id": "seedgen_m3_deriv_higher_17_7083",
       "topic": "derivatives",
       "input": "{2*cos({3*x})+5*ln({x})}",
       "target_var": "x",
       "deriv_order": 2
     },
     {
-      "id": "seedgen_m3_deriv_higher_18_6666",
+      "id": "seedgen_m3_deriv_higher_18_7500",
       "topic": "derivatives",
       "input": "{3*\\e^(7*x)+4}",
       "target_var": "x",
       "deriv_order": 3
     },
     {
-      "id": "seedgen_m3_deriv_higher_19_7037",
+      "id": "seedgen_m3_deriv_higher_19_7916",
       "topic": "derivatives",
       "input": "{7*x^5+4*x^4+2*x^3-4*x^2+3*x+1}",
       "target_var": "x",
       "deriv_order": 2
     },
     {
-      "id": "seedgen_m3_deriv_higher_20_7407",
+      "id": "seedgen_m3_deriv_higher_20_8333",
       "topic": "derivatives",
       "input": "{4*sin({7*x})+9}",
       "target_var": "x",
       "deriv_order": 6
     },
     {
-      "id": "seedgen_m3_deriv_higher_21_7777",
+      "id": "seedgen_m3_deriv_higher_21_8750",
       "topic": "derivatives",
-      "input": "{8*cos({2*x})+8*ln({x})}",
+      "input": "{8*cos({6*x})+8*ln({x})}",
       "target_var": "x",
       "deriv_order": 5
     },
     {
-      "id": "seedgen_m3_deriv_higher_22_8148",
+      "id": "seedgen_m3_deriv_higher_22_9166",
       "topic": "derivatives",
-      "input": "{6*x^5-2*x^4+2*x^3-9*x^2+3*x+1}",
+      "input": "{7*x^5-2*x^4+2*x^3-9*x^2+3*x+1}",
       "target_var": "x",
       "deriv_order": 5
     },
     {
-      "id": "seedgen_m3_deriv_higher_23_8518",
+      "id": "seedgen_m3_deriv_higher_23_9583",
       "topic": "derivatives",
       "input": "{7*cos({2*x})+5*ln({x})}",
       "target_var": "x",
       "deriv_order": 4
     },
     {
-      "id": "seedgen_m3_deriv_higher_24_8888",
+      "id": "seedgen_m3_deriv_higher_24_10000",
       "topic": "derivatives",
       "input": "{\\e^(4*x)+5}",
       "target_var": "x",
       "deriv_order": 5
     },
     {
-      "id": "seedgen_m3_deriv_higher_25_9259",
+      "id": "seedgen_m3_deriv_implicit_0_0",
       "topic": "derivatives",
-      "input": "{9*\\e^(6*x)+5}",
-      "target_var": "x",
-      "deriv_order": 3
+      "input": "{derivation_diff({x},{y=12*x^2+7})}"
     },
     {
-      "id": "seedgen_m3_deriv_higher_26_9629",
+      "id": "seedgen_m3_deriv_implicit_1_416",
       "topic": "derivatives",
-      "input": "{11*sin({2*x})+8}",
-      "target_var": "x",
-      "deriv_order": 2
+      "input": "{derivation_diff({x},{y=6*x^2+11})}"
     },
     {
-      "id": "seedgen_m3_deriv_higher_27_10000",
+      "id": "seedgen_m3_deriv_implicit_2_833",
       "topic": "derivatives",
-      "input": "{2*cos({7*x})+ln({x})}",
-      "target_var": "x",
-      "deriv_order": 5
+      "input": "{derivation_diff({x},{y=10*x^4+12})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_implicit_3_1250",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{y=7*x^2+7})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_implicit_4_1666",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{y=5*x^3+12})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_implicit_5_2083",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{y=9*x^4+26})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_implicit_6_2500",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{y=6*x^3+3})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_implicit_7_2916",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{y=8*x^4+20})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_implicit_8_3333",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{y=6*x^3+27})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_implicit_9_3750",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{y=9*x^4+34})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_implicit_10_4166",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{y=7*x^4+37})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_implicit_11_4583",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{y=2*x^3+8})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_implicit_12_5000",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{y=11*x^2+1})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_implicit_13_5416",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{y=2*x^3+14})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_implicit_14_5833",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{y=11*x^2+33})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_implicit_15_6250",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{y=7*x^2+33})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_implicit_16_6666",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{y=11*x^4+43})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_implicit_17_7083",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{y=6*x^3+9})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_implicit_18_7500",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{y=12*x^3+48})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_implicit_19_7916",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{y=5*x^4+43})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_implicit_20_8333",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{y=4*x^3+44})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_implicit_21_8750",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{y=10*x^2+45})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_implicit_22_9166",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{y=4*x^2+30})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_implicit_23_9583",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{y=12*x^2+17})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_implicit_24_10000",
+      "topic": "derivatives",
+      "input": "{derivation_diff({x},{y=10*x^3+49})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_grad_0_0",
+      "topic": "derivatives",
+      "input": "{grad({30*x+89*y},{x},{y})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_grad_1_416",
+      "topic": "derivatives",
+      "input": "{grad({39*x+72*y},{x},{y})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_grad_2_833",
+      "topic": "derivatives",
+      "input": "{grad({71*x+22*y},{x},{y})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_grad_3_1250",
+      "topic": "derivatives",
+      "input": "{grad({40*x+21*y},{x},{y})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_grad_4_1666",
+      "topic": "derivatives",
+      "input": "{grad({44*x+34*y},{x},{y})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_grad_5_2083",
+      "topic": "derivatives",
+      "input": "{grad({82*x+33*y},{x},{y})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_grad_6_2500",
+      "topic": "derivatives",
+      "input": "{grad({93*x+59*y},{x},{y})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_grad_7_2916",
+      "topic": "derivatives",
+      "input": "{grad({110*x+55*y},{x},{y})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_grad_8_3333",
+      "topic": "derivatives",
+      "input": "{grad({98*x+94*y},{x},{y})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_grad_9_3750",
+      "topic": "derivatives",
+      "input": "{grad({109*x+49*y},{x},{y})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_grad_10_4166",
+      "topic": "derivatives",
+      "input": "{grad({25*x+6*y},{x},{y})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_grad_11_4583",
+      "topic": "derivatives",
+      "input": "{grad({24*x+19*y},{x},{y})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_grad_12_5000",
+      "topic": "derivatives",
+      "input": "{grad({85*x+120*y},{x},{y})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_grad_13_5416",
+      "topic": "derivatives",
+      "input": "{grad({12*x+60*y},{x},{y})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_grad_14_5833",
+      "topic": "derivatives",
+      "input": "{grad({50*x+34*y},{x},{y})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_grad_15_6250",
+      "topic": "derivatives",
+      "input": "{grad({113*x+128*y},{x},{y})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_grad_16_6666",
+      "topic": "derivatives",
+      "input": "{grad({22*x+106*y},{x},{y})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_grad_17_7083",
+      "topic": "derivatives",
+      "input": "{grad({139*x+135*y},{x},{y})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_grad_18_7500",
+      "topic": "derivatives",
+      "input": "{grad({57*x+116*y},{x},{y})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_grad_19_7916",
+      "topic": "derivatives",
+      "input": "{grad({34*x+128*y},{x},{y})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_grad_20_8333",
+      "topic": "derivatives",
+      "input": "{grad({38*x+171*y},{x},{y})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_grad_21_8750",
+      "topic": "derivatives",
+      "input": "{grad({83*x+52*y},{x},{y})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_grad_22_9166",
+      "topic": "derivatives",
+      "input": "{grad({97*x+101*y},{x},{y})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_grad_23_9583",
+      "topic": "derivatives",
+      "input": "{grad({43*x+22*y},{x},{y})}"
+    },
+    {
+      "id": "seedgen_m3_deriv_grad_24_10000",
+      "topic": "derivatives",
+      "input": "{grad({185*x+98*y},{x},{y})}"
     },
     {
       "id": "seedgen_m3_limit_direct_0_0",
@@ -9784,139 +9788,124 @@
       "input": "{lim({x},{3},{3*x^2-2*x+4})}"
     },
     {
-      "id": "seedgen_m3_limit_direct_1_370",
+      "id": "seedgen_m3_limit_direct_1_416",
       "topic": "limits",
       "input": "{lim({x},{-3},{2*x^2+x+3})}"
     },
     {
-      "id": "seedgen_m3_limit_direct_2_740",
+      "id": "seedgen_m3_limit_direct_2_833",
       "topic": "limits",
       "input": "{lim({x},{4},{2*x^2+3*x+3})}"
     },
     {
-      "id": "seedgen_m3_limit_direct_3_1111",
+      "id": "seedgen_m3_limit_direct_3_1250",
       "topic": "limits",
-      "input": "{lim({x},{2},{x^2+2*x+4})}"
+      "input": "{lim({x},{2},{4*x^2+5*x-1})}"
     },
     {
-      "id": "seedgen_m3_limit_direct_4_1481",
+      "id": "seedgen_m3_limit_direct_4_1666",
       "topic": "limits",
       "input": "{lim({x},{-2},{3*x^2+3*x-4})}"
     },
     {
-      "id": "seedgen_m3_limit_direct_5_1851",
+      "id": "seedgen_m3_limit_direct_5_2083",
       "topic": "limits",
       "input": "{lim({x},{-3},{3*x^2+4*x})}"
     },
     {
-      "id": "seedgen_m3_limit_direct_6_2222",
+      "id": "seedgen_m3_limit_direct_6_2500",
       "topic": "limits",
       "input": "{lim({x},{2},{3*x^2+x+1})}"
     },
     {
-      "id": "seedgen_m3_limit_direct_7_2592",
+      "id": "seedgen_m3_limit_direct_7_2916",
       "topic": "limits",
       "input": "{lim({x},{0},{4*x^2+3*x-1})}"
     },
     {
-      "id": "seedgen_m3_limit_direct_8_2962",
+      "id": "seedgen_m3_limit_direct_8_3333",
       "topic": "limits",
       "input": "{lim({x},{0},{3*x^2-x-3})}"
     },
     {
-      "id": "seedgen_m3_limit_direct_9_3333",
+      "id": "seedgen_m3_limit_direct_9_3750",
       "topic": "limits",
-      "input": "{lim({x},{1},{4*x^2+5*x})}"
+      "input": "{lim({x},{1},{x^2-3*x+1})}"
     },
     {
-      "id": "seedgen_m3_limit_direct_10_3703",
+      "id": "seedgen_m3_limit_direct_10_4166",
       "topic": "limits",
-      "input": "{lim({x},{2},{5*x^2-2*x+3})}"
+      "input": "{lim({x},{2},{2*x^2+5*x+5})}"
     },
     {
-      "id": "seedgen_m3_limit_direct_11_4074",
+      "id": "seedgen_m3_limit_direct_11_4583",
       "topic": "limits",
       "input": "{lim({x},{-2},{x^2+3*x-1})}"
     },
     {
-      "id": "seedgen_m3_limit_direct_12_4444",
+      "id": "seedgen_m3_limit_direct_12_5000",
       "topic": "limits",
       "input": "{lim({x},{1},{3*x^2+3*x+2})}"
     },
     {
-      "id": "seedgen_m3_limit_direct_13_4814",
+      "id": "seedgen_m3_limit_direct_13_5416",
       "topic": "limits",
       "input": "{lim({x},{-2},{6*x^2+x+3})}"
     },
     {
-      "id": "seedgen_m3_limit_direct_14_5185",
+      "id": "seedgen_m3_limit_direct_14_5833",
       "topic": "limits",
       "input": "{lim({x},{1},{6*x^2-x+6})}"
     },
     {
-      "id": "seedgen_m3_limit_direct_15_5555",
+      "id": "seedgen_m3_limit_direct_15_6250",
       "topic": "limits",
-      "input": "{lim({x},{-2},{3*x^2-5*x+2})}"
+      "input": "{lim({x},{-2},{2*x^2+5*x+5})}"
     },
     {
-      "id": "seedgen_m3_limit_direct_16_5925",
+      "id": "seedgen_m3_limit_direct_16_6666",
       "topic": "limits",
-      "input": "{lim({x},{0},{3*x^2+6*x-3})}"
+      "input": "{lim({x},{0},{x^2-6*x+2})}"
     },
     {
-      "id": "seedgen_m3_limit_direct_17_6296",
+      "id": "seedgen_m3_limit_direct_17_7083",
       "topic": "limits",
       "input": "{lim({x},{3},{x^2-7*x+1})}"
     },
     {
-      "id": "seedgen_m3_limit_direct_18_6666",
+      "id": "seedgen_m3_limit_direct_18_7500",
       "topic": "limits",
       "input": "{lim({x},{4},{x^2-5*x-4})}"
     },
     {
-      "id": "seedgen_m3_limit_direct_19_7037",
+      "id": "seedgen_m3_limit_direct_19_7916",
       "topic": "limits",
       "input": "{lim({x},{-3},{x^2-6*x-6})}"
     },
     {
-      "id": "seedgen_m3_limit_direct_20_7407",
+      "id": "seedgen_m3_limit_direct_20_8333",
       "topic": "limits",
       "input": "{lim({x},{4},{6*x^2+2*x-2})}"
     },
     {
-      "id": "seedgen_m3_limit_direct_21_7777",
+      "id": "seedgen_m3_limit_direct_21_8750",
       "topic": "limits",
-      "input": "{lim({x},{3},{x^2-7*x+5})}"
+      "input": "{lim({x},{3},{3*x^2+5*x+2})}"
     },
     {
-      "id": "seedgen_m3_limit_direct_22_8148",
+      "id": "seedgen_m3_limit_direct_22_9166",
       "topic": "limits",
-      "input": "{lim({x},{2},{7*x^2-4*x-2})}"
+      "input": "{lim({x},{2},{3*x^2-5*x-3})}"
     },
     {
-      "id": "seedgen_m3_limit_direct_23_8518",
+      "id": "seedgen_m3_limit_direct_23_9583",
       "topic": "limits",
-      "input": "{lim({x},{1},{2*x^2-6*x+3})}"
+      "input": "{lim({x},{1},{3*x^2+5*x+1})}"
     },
     {
-      "id": "seedgen_m3_limit_direct_24_8888",
+      "id": "seedgen_m3_limit_direct_24_10000",
       "topic": "limits",
       "input": "{lim({x},{-3},{x^2+4*x+7})}"
-    },
-    {
-      "id": "seedgen_m3_limit_direct_25_9259",
-      "topic": "limits",
-      "input": "{lim({x},{-1},{7*x^2-7*x-5})}"
-    },
-    {
-      "id": "seedgen_m3_limit_direct_26_9629",
-      "topic": "limits",
-      "input": "{lim({x},{4},{x^2+8*x+4})}"
-    },
-    {
-      "id": "seedgen_m3_limit_direct_27_10000",
-      "topic": "limits",
-      "input": "{lim({x},{3},{8*x^2-6*x+2})}"
     },
     {
       "id": "seedgen_m3_limit_zero_over_zero_0_0",
@@ -9924,139 +9913,249 @@
       "input": "{lim({x},{12},{frac({x^2-19*x+84},{x-12})})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_1_370",
+      "id": "seedgen_m3_limit_zero_over_zero_1_416",
       "topic": "limits",
       "input": "{lim({x},{7},{frac({x^2-20*x+91},{x-7})})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_2_740",
+      "id": "seedgen_m3_limit_zero_over_zero_2_833",
       "topic": "limits",
       "input": "{lim({x},{1},{frac({x^2+2*x-3},{x-1})})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_3_1111",
+      "id": "seedgen_m3_limit_zero_over_zero_3_1250",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({root2({225+x})-15},{x})})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_4_1481",
+      "id": "seedgen_m3_limit_zero_over_zero_4_1666",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({7*(root2({196+x})-14)},{x})})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_5_1851",
+      "id": "seedgen_m3_limit_zero_over_zero_5_2083",
       "topic": "limits",
-      "input": "{lim({x},{0},{frac({6*(root2({64+x})-8)},{x})})}"
+      "input": "{lim({x},{0},{frac({6*(root2({4+x})-2)},{x})})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_6_2222",
+      "id": "seedgen_m3_limit_zero_over_zero_6_2500",
       "topic": "limits",
       "input": "{lim({x},{12},{frac({x^2-8*x-48},{x-12})})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_7_2592",
+      "id": "seedgen_m3_limit_zero_over_zero_7_2916",
       "topic": "limits",
       "input": "{lim({x},{9},{frac({x^2-13*x+36},{x-9})})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_8_2962",
+      "id": "seedgen_m3_limit_zero_over_zero_8_3333",
       "topic": "limits",
-      "input": "{lim({x},{11},{frac({x^2-121},{x-11})})}"
+      "input": "{lim({x},{3},{frac({x^2-7*x+12},{x-3})})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_9_3333",
+      "id": "seedgen_m3_limit_zero_over_zero_9_3750",
       "topic": "limits",
       "input": "{lim({x},{3},{frac({x^2-9},{x-3})})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_10_3703",
+      "id": "seedgen_m3_limit_zero_over_zero_10_4166",
       "topic": "limits",
       "input": "{lim({x},{12},{frac({x^2+5*x-204},{x-12})})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_11_4074",
+      "id": "seedgen_m3_limit_zero_over_zero_11_4583",
       "topic": "limits",
-      "input": "{lim({x},{6},{frac({x^2+6*x-72},{x-6})})}"
+      "input": "{lim({x},{12},{frac({x^2-23*x+132},{x-12})})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_12_4444",
+      "id": "seedgen_m3_limit_zero_over_zero_12_5000",
       "topic": "limits",
       "input": "{lim({x},{4},{frac({x^2-x-12},{x-4})})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_13_4814",
+      "id": "seedgen_m3_limit_zero_over_zero_13_5416",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({3*(root2({144+x})-12)},{x})})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_14_5185",
+      "id": "seedgen_m3_limit_zero_over_zero_14_5833",
       "topic": "limits",
-      "input": "{lim({x},{17},{frac({x^2-22*x+85},{x-17})})}"
+      "input": "{lim({x},{16},{frac({x^2-6*x-160},{x-16})})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_15_5555",
+      "id": "seedgen_m3_limit_zero_over_zero_15_6250",
       "topic": "limits",
-      "input": "{lim({x},{0},{frac({9*(root2({121+x})-11)},{x})})}"
+      "input": "{lim({x},{0},{frac({9*(root2({196+x})-14)},{x})})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_16_5925",
+      "id": "seedgen_m3_limit_zero_over_zero_16_6666",
       "topic": "limits",
       "input": "{lim({x},{2},{frac({x^2+6*x-16},{x-2})})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_17_6296",
+      "id": "seedgen_m3_limit_zero_over_zero_17_7083",
       "topic": "limits",
-      "input": "{lim({x},{0},{frac({root2({81+x})-9},{x})})}"
+      "input": "{lim({x},{0},{frac({root2({100+x})-10},{x})})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_18_6666",
+      "id": "seedgen_m3_limit_zero_over_zero_18_7500",
       "topic": "limits",
-      "input": "{lim({x},{0},{frac({10*(root2({100+x})-10)},{x})})}"
+      "input": "{lim({x},{0},{frac({10*(root2({324+x})-18)},{x})})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_19_7037",
+      "id": "seedgen_m3_limit_zero_over_zero_19_7916",
       "topic": "limits",
       "input": "{lim({x},{9},{frac({x^2-20*x+99},{x-9})})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_20_7407",
+      "id": "seedgen_m3_limit_zero_over_zero_20_8333",
       "topic": "limits",
-      "input": "{lim({x},{4},{frac({x^2+4*x-32},{x-4})})}"
+      "input": "{lim({x},{15},{frac({x^2-17*x+30},{x-15})})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_21_7777",
+      "id": "seedgen_m3_limit_zero_over_zero_21_8750",
       "topic": "limits",
-      "input": "{lim({x},{4},{frac({x^2-2*x-8},{x-4})})}"
+      "input": "{lim({x},{1},{frac({x^2+9*x-10},{x-1})})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_22_8148",
+      "id": "seedgen_m3_limit_zero_over_zero_22_9166",
       "topic": "limits",
       "input": "{lim({x},{2},{frac({x^2-13*x+22},{x-2})})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_23_8518",
+      "id": "seedgen_m3_limit_zero_over_zero_23_9583",
       "topic": "limits",
-      "input": "{lim({x},{0},{frac({root2({324+x})-18},{x})})}"
+      "input": "{lim({x},{0},{frac({root2({100+x})-10},{x})})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_24_8888",
+      "id": "seedgen_m3_limit_zero_over_zero_24_10000",
       "topic": "limits",
-      "input": "{lim({x},{9},{frac({x^2-2*x-63},{x-9})})}"
+      "input": "{lim({x},{2},{frac({x^2+19*x-42},{x-2})})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_25_9259",
-      "topic": "limits",
-      "input": "{lim({x},{21},{frac({x^2-36*x+315},{x-21})})}"
+      "id": "seedgen_m3_taylor_expand_0_0",
+      "topic": "derivatives",
+      "input": "{taylor({\\e^(6*x)},{x},{-1},{8})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_26_9629",
-      "topic": "limits",
-      "input": "{lim({x},{17},{frac({x^2-29*x+204},{x-17})})}"
+      "id": "seedgen_m3_taylor_expand_1_416",
+      "topic": "derivatives",
+      "input": "{taylor({\\e^(3*x)},{x},{0},{4})}"
     },
     {
-      "id": "seedgen_m3_limit_zero_over_zero_27_10000",
-      "topic": "limits",
-      "input": "{lim({x},{0},{frac({5*(root2({144+x})-12)},{x})})}"
+      "id": "seedgen_m3_taylor_expand_2_833",
+      "topic": "derivatives",
+      "input": "{taylor({sin({1*x})},{x},{1},{4})}"
+    },
+    {
+      "id": "seedgen_m3_taylor_expand_3_1250",
+      "topic": "derivatives",
+      "input": "{taylor({\\e^(1*x)},{x},{0},{0})}"
+    },
+    {
+      "id": "seedgen_m3_taylor_expand_4_1666",
+      "topic": "derivatives",
+      "input": "{taylor({sin({3*x})},{x},{1},{0})}"
+    },
+    {
+      "id": "seedgen_m3_taylor_expand_5_2083",
+      "topic": "derivatives",
+      "input": "{taylor({sin({3*x})},{x},{0},{3})}"
+    },
+    {
+      "id": "seedgen_m3_taylor_expand_6_2500",
+      "topic": "derivatives",
+      "input": "{taylor({sin({1*x})},{x},{1},{1})}"
+    },
+    {
+      "id": "seedgen_m3_taylor_expand_7_2916",
+      "topic": "derivatives",
+      "input": "{taylor({sin({5*x})},{x},{1},{4})}"
+    },
+    {
+      "id": "seedgen_m3_taylor_expand_8_3333",
+      "topic": "derivatives",
+      "input": "{taylor({sin({1*x})},{x},{1},{2})}"
+    },
+    {
+      "id": "seedgen_m3_taylor_expand_9_3750",
+      "topic": "derivatives",
+      "input": "{taylor({sin({3*x})},{x},{-1},{1})}"
+    },
+    {
+      "id": "seedgen_m3_taylor_expand_10_4166",
+      "topic": "derivatives",
+      "input": "{taylor({sin({5*x})},{x},{0},{5})}"
+    },
+    {
+      "id": "seedgen_m3_taylor_expand_11_4583",
+      "topic": "derivatives",
+      "input": "{taylor({\\e^(4*x)},{x},{1},{6})}"
+    },
+    {
+      "id": "seedgen_m3_taylor_expand_12_5000",
+      "topic": "derivatives",
+      "input": "{taylor({\\e^(1*x)},{x},{-1},{7})}"
+    },
+    {
+      "id": "seedgen_m3_taylor_expand_13_5416",
+      "topic": "derivatives",
+      "input": "{taylor({\\e^(5*x)},{x},{0},{4})}"
+    },
+    {
+      "id": "seedgen_m3_taylor_expand_14_5833",
+      "topic": "derivatives",
+      "input": "{taylor({sin({2*x})},{x},{1},{8})}"
+    },
+    {
+      "id": "seedgen_m3_taylor_expand_15_6250",
+      "topic": "derivatives",
+      "input": "{taylor({sin({6*x})},{x},{-1},{8})}"
+    },
+    {
+      "id": "seedgen_m3_taylor_expand_16_6666",
+      "topic": "derivatives",
+      "input": "{taylor({\\e^(1*x)},{x},{0},{7})}"
+    },
+    {
+      "id": "seedgen_m3_taylor_expand_17_7083",
+      "topic": "derivatives",
+      "input": "{taylor({sin({2*x})},{x},{0},{1})}"
+    },
+    {
+      "id": "seedgen_m3_taylor_expand_18_7500",
+      "topic": "derivatives",
+      "input": "{taylor({\\e^(6*x)},{x},{1},{3})}"
+    },
+    {
+      "id": "seedgen_m3_taylor_expand_19_7916",
+      "topic": "derivatives",
+      "input": "{taylor({\\e^(6*x)},{x},{0},{0})}"
+    },
+    {
+      "id": "seedgen_m3_taylor_expand_20_8333",
+      "topic": "derivatives",
+      "input": "{taylor({sin({6*x})},{x},{-1},{0})}"
+    },
+    {
+      "id": "seedgen_m3_taylor_expand_21_8750",
+      "topic": "derivatives",
+      "input": "{taylor({sin({4*x})},{x},{1},{5})}"
+    },
+    {
+      "id": "seedgen_m3_taylor_expand_22_9166",
+      "topic": "derivatives",
+      "input": "{taylor({sin({5*x})},{x},{1},{5})}"
+    },
+    {
+      "id": "seedgen_m3_taylor_expand_23_9583",
+      "topic": "derivatives",
+      "input": "{taylor({\\e^(6*x)},{x},{0},{3})}"
+    },
+    {
+      "id": "seedgen_m3_taylor_expand_24_10000",
+      "topic": "derivatives",
+      "input": "{taylor({\\e^(4*x)},{x},{-1},{8})}"
     },
     {
       "id": "seedgen_m3_limit_lhopital_taylor_0_0",
@@ -10064,139 +10163,124 @@
       "input": "{lim({x},{0},{frac({sin({3*x})},{8*x})})}"
     },
     {
-      "id": "seedgen_m3_limit_lhopital_taylor_1_370",
+      "id": "seedgen_m3_limit_lhopital_taylor_1_416",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({sin({6*x})},{5*x})})}"
     },
     {
-      "id": "seedgen_m3_limit_lhopital_taylor_2_740",
+      "id": "seedgen_m3_limit_lhopital_taylor_2_833",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({sin({10*x})},{x})})}"
     },
     {
-      "id": "seedgen_m3_limit_lhopital_taylor_3_1111",
+      "id": "seedgen_m3_limit_lhopital_taylor_3_1250",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({sin({6*x})},{6*x})})}"
     },
     {
-      "id": "seedgen_m3_limit_lhopital_taylor_4_1481",
+      "id": "seedgen_m3_limit_lhopital_taylor_4_1666",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({2*sin({5*x})-10*x},{2*x^3})})}"
     },
     {
-      "id": "seedgen_m3_limit_lhopital_taylor_5_1851",
+      "id": "seedgen_m3_limit_lhopital_taylor_5_2083",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({1-cos({2*x})},{9*x^2})})}"
     },
     {
-      "id": "seedgen_m3_limit_lhopital_taylor_6_2222",
+      "id": "seedgen_m3_limit_lhopital_taylor_6_2500",
       "topic": "limits",
-      "input": "{lim({x},{0},{frac({3*sin({x})-3*x},{x^3})})}"
+      "input": "{lim({x},{0},{frac({3*sin({x})-3*x},{9*x^3})})}"
     },
     {
-      "id": "seedgen_m3_limit_lhopital_taylor_7_2592",
+      "id": "seedgen_m3_limit_lhopital_taylor_7_2916",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({\\e^(8*x)-1},{9*x})})}"
     },
     {
-      "id": "seedgen_m3_limit_lhopital_taylor_8_2962",
+      "id": "seedgen_m3_limit_lhopital_taylor_8_3333",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({1-cos({8*x})},{4*x^2})})}"
     },
     {
-      "id": "seedgen_m3_limit_lhopital_taylor_9_3333",
+      "id": "seedgen_m3_limit_lhopital_taylor_9_3750",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({sin({5*x})},{2*x})})}"
     },
     {
-      "id": "seedgen_m3_limit_lhopital_taylor_10_3703",
+      "id": "seedgen_m3_limit_lhopital_taylor_10_4166",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({sin({x})},{5*x})})}"
     },
     {
-      "id": "seedgen_m3_limit_lhopital_taylor_11_4074",
+      "id": "seedgen_m3_limit_lhopital_taylor_11_4583",
       "topic": "limits",
-      "input": "{lim({x},{0},{frac({1-cos({3*x})},{9*x^2})})}"
+      "input": "{lim({x},{0},{frac({1-cos({8*x})},{11*x^2})})}"
     },
     {
-      "id": "seedgen_m3_limit_lhopital_taylor_12_4444",
+      "id": "seedgen_m3_limit_lhopital_taylor_12_5000",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({1-cos({11*x})},{7*x^2})})}"
     },
     {
-      "id": "seedgen_m3_limit_lhopital_taylor_13_4814",
+      "id": "seedgen_m3_limit_lhopital_taylor_13_5416",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({sin({x})},{2*x})})}"
     },
     {
-      "id": "seedgen_m3_limit_lhopital_taylor_14_5185",
+      "id": "seedgen_m3_limit_lhopital_taylor_14_5833",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({sin({6*x})},{9*x})})}"
     },
     {
-      "id": "seedgen_m3_limit_lhopital_taylor_15_5555",
+      "id": "seedgen_m3_limit_lhopital_taylor_15_6250",
       "topic": "limits",
-      "input": "{lim({x},{0},{frac({sin({7*x})},{3*x})})}"
+      "input": "{lim({x},{0},{frac({sin({6*x})},{6*x})})}"
     },
     {
-      "id": "seedgen_m3_limit_lhopital_taylor_16_5925",
+      "id": "seedgen_m3_limit_lhopital_taylor_16_6666",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({sin({13*x})},{3*x})})}"
     },
     {
-      "id": "seedgen_m3_limit_lhopital_taylor_17_6296",
+      "id": "seedgen_m3_limit_lhopital_taylor_17_7083",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({1-cos({7*x})},{12*x^2})})}"
     },
     {
-      "id": "seedgen_m3_limit_lhopital_taylor_18_6666",
+      "id": "seedgen_m3_limit_lhopital_taylor_18_7500",
       "topic": "limits",
-      "input": "{lim({x},{0},{frac({1-cos({8*x})},{2*x^2})})}"
+      "input": "{lim({x},{0},{frac({1-cos({9*x})},{11*x^2})})}"
     },
     {
-      "id": "seedgen_m3_limit_lhopital_taylor_19_7037",
+      "id": "seedgen_m3_limit_lhopital_taylor_19_7916",
       "topic": "limits",
-      "input": "{lim({x},{0},{frac({6*sin({6*x})-36*x},{11*x^3})})}"
+      "input": "{lim({x},{0},{frac({6*sin({6*x})-36*x},{4*x^3})})}"
     },
     {
-      "id": "seedgen_m3_limit_lhopital_taylor_20_7407",
+      "id": "seedgen_m3_limit_lhopital_taylor_20_8333",
       "topic": "limits",
-      "input": "{lim({x},{0},{frac({1-cos({7*x})},{12*x^2})})}"
+      "input": "{lim({x},{0},{frac({1-cos({14*x})},{x^2})})}"
     },
     {
-      "id": "seedgen_m3_limit_lhopital_taylor_21_7777",
+      "id": "seedgen_m3_limit_lhopital_taylor_21_8750",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({\\e^(7*x)-1},{9*x})})}"
     },
     {
-      "id": "seedgen_m3_limit_lhopital_taylor_22_8148",
+      "id": "seedgen_m3_limit_lhopital_taylor_22_9166",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({1-cos({10*x})},{6*x^2})})}"
     },
     {
-      "id": "seedgen_m3_limit_lhopital_taylor_23_8518",
+      "id": "seedgen_m3_limit_lhopital_taylor_23_9583",
       "topic": "limits",
-      "input": "{lim({x},{0},{frac({1-cos({3*x})},{11*x^2})})}"
+      "input": "{lim({x},{0},{frac({1-cos({5*x})},{3*x^2})})}"
     },
     {
-      "id": "seedgen_m3_limit_lhopital_taylor_24_8888",
+      "id": "seedgen_m3_limit_lhopital_taylor_24_10000",
       "topic": "limits",
-      "input": "{lim({x},{0},{frac({\\e^(2*x)-1},{12*x})})}"
-    },
-    {
-      "id": "seedgen_m3_limit_lhopital_taylor_25_9259",
-      "topic": "limits",
-      "input": "{lim({x},{0},{frac({1-cos({7*x})},{12*x^2})})}"
-    },
-    {
-      "id": "seedgen_m3_limit_lhopital_taylor_26_9629",
-      "topic": "limits",
-      "input": "{lim({x},{0},{frac({4*sin({x})-4*x},{13*x^3})})}"
-    },
-    {
-      "id": "seedgen_m3_limit_lhopital_taylor_27_10000",
-      "topic": "limits",
-      "input": "{lim({x},{0},{frac({3*sin({6*x})-18*x},{x^3})})}"
+      "input": "{lim({x},{0},{frac({\\e^(12*x)-1},{14*x})})}"
     },
     {
       "id": "seedgen_m3_limit_taylor_adv_0_0",
@@ -10204,139 +10288,124 @@
       "input": "{lim({x},{inf},{5*\\e^(-2*x)-5})}"
     },
     {
-      "id": "seedgen_m3_limit_taylor_adv_1_370",
+      "id": "seedgen_m3_limit_taylor_adv_1_416",
       "topic": "limits",
       "input": "{lim({x},{inf},{6*\\e^(-6*x)-6})}"
     },
     {
-      "id": "seedgen_m3_limit_taylor_adv_2_740",
+      "id": "seedgen_m3_limit_taylor_adv_2_833",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({tan({5*x})-sin({5*x})},{2*x^3})})}"
     },
     {
-      "id": "seedgen_m3_limit_taylor_adv_3_1111",
+      "id": "seedgen_m3_limit_taylor_adv_3_1250",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({ln({1+4*x})},{2*x})})}"
     },
     {
-      "id": "seedgen_m3_limit_taylor_adv_4_1481",
+      "id": "seedgen_m3_limit_taylor_adv_4_1666",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({ln({1+6*x})},{x})})}"
     },
     {
-      "id": "seedgen_m3_limit_taylor_adv_5_1851",
+      "id": "seedgen_m3_limit_taylor_adv_5_2083",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({\\e^(5*x)-1-5*x},{5*x^2})})}"
     },
     {
-      "id": "seedgen_m3_limit_taylor_adv_6_2222",
+      "id": "seedgen_m3_limit_taylor_adv_6_2500",
       "topic": "limits",
-      "input": "{lim({x},{0},{frac({tan({5*x})-sin({5*x})},{5*x^3})})}"
+      "input": "{lim({x},{0},{frac({tan({5*x})-sin({5*x})},{7*x^3})})}"
     },
     {
-      "id": "seedgen_m3_limit_taylor_adv_7_2592",
+      "id": "seedgen_m3_limit_taylor_adv_7_2916",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({ln({1+x})},{10*x})})}"
     },
     {
-      "id": "seedgen_m3_limit_taylor_adv_8_2962",
+      "id": "seedgen_m3_limit_taylor_adv_8_3333",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({tan({3*x})-sin({3*x})},{6*x^3})})}"
     },
     {
-      "id": "seedgen_m3_limit_taylor_adv_9_3333",
+      "id": "seedgen_m3_limit_taylor_adv_9_3750",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({tan({5*x})-sin({5*x})},{6*x^3})})}"
     },
     {
-      "id": "seedgen_m3_limit_taylor_adv_10_3703",
+      "id": "seedgen_m3_limit_taylor_adv_10_4166",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({ln({1+3*x})},{10*x})})}"
     },
     {
-      "id": "seedgen_m3_limit_taylor_adv_11_4074",
+      "id": "seedgen_m3_limit_taylor_adv_11_4583",
       "topic": "limits",
-      "input": "{lim({x},{0},{frac({\\e^(2*x)-1-2*x},{x^2})})}"
+      "input": "{lim({x},{0},{frac({\\e^(2*x)-1-2*x},{7*x^2})})}"
     },
     {
-      "id": "seedgen_m3_limit_taylor_adv_12_4444",
+      "id": "seedgen_m3_limit_taylor_adv_12_5000",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({\\e^(x)-1-x},{x^2})})}"
     },
     {
-      "id": "seedgen_m3_limit_taylor_adv_13_4814",
+      "id": "seedgen_m3_limit_taylor_adv_13_5416",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({ln({1+10*x})},{8*x})})}"
     },
     {
-      "id": "seedgen_m3_limit_taylor_adv_14_5185",
+      "id": "seedgen_m3_limit_taylor_adv_14_5833",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({ln({1+7*x})},{9*x})})}"
     },
     {
-      "id": "seedgen_m3_limit_taylor_adv_15_5555",
+      "id": "seedgen_m3_limit_taylor_adv_15_6250",
       "topic": "limits",
-      "input": "{lim({x},{0},{frac({ln({1+5*x})},{2*x})})}"
+      "input": "{lim({x},{0},{frac({ln({1+4*x})},{x})})}"
     },
     {
-      "id": "seedgen_m3_limit_taylor_adv_16_5925",
+      "id": "seedgen_m3_limit_taylor_adv_16_6666",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({tan({4*x})-sin({4*x})},{10*x^3})})}"
     },
     {
-      "id": "seedgen_m3_limit_taylor_adv_17_6296",
+      "id": "seedgen_m3_limit_taylor_adv_17_7083",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({ln({1+6*x})},{3*x})})}"
     },
     {
-      "id": "seedgen_m3_limit_taylor_adv_18_6666",
+      "id": "seedgen_m3_limit_taylor_adv_18_7500",
       "topic": "limits",
-      "input": "{lim({x},{0},{frac({tan({4*x})-sin({4*x})},{6*x^3})})}"
+      "input": "{lim({x},{0},{frac({tan({4*x})-sin({4*x})},{3*x^3})})}"
     },
     {
-      "id": "seedgen_m3_limit_taylor_adv_19_7037",
+      "id": "seedgen_m3_limit_taylor_adv_19_7916",
       "topic": "limits",
-      "input": "{lim({x},{0},{frac({\\e^(4*x)-1-4*x},{10*x^2})})}"
+      "input": "{lim({x},{0},{frac({\\e^(4*x)-1-4*x},{7*x^2})})}"
     },
     {
-      "id": "seedgen_m3_limit_taylor_adv_20_7407",
+      "id": "seedgen_m3_limit_taylor_adv_20_8333",
       "topic": "limits",
-      "input": "{lim({x},{0},{frac({\\e^(4*x)-1-4*x},{10*x^2})})}"
+      "input": "{lim({x},{0},{frac({\\e^(4*x)-1-4*x},{x^2})})}"
     },
     {
-      "id": "seedgen_m3_limit_taylor_adv_21_7777",
+      "id": "seedgen_m3_limit_taylor_adv_21_8750",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({ln({1+x})},{x})})}"
     },
     {
-      "id": "seedgen_m3_limit_taylor_adv_22_8148",
+      "id": "seedgen_m3_limit_taylor_adv_22_9166",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({\\e^(6*x)-1-6*x},{11*x^2})})}"
     },
     {
-      "id": "seedgen_m3_limit_taylor_adv_23_8518",
+      "id": "seedgen_m3_limit_taylor_adv_23_9583",
       "topic": "limits",
-      "input": "{lim({x},{inf},{13*\\e^(-5*x)-11})}"
+      "input": "{lim({x},{inf},{14*\\e^(-5*x)-3})}"
     },
     {
-      "id": "seedgen_m3_limit_taylor_adv_24_8888",
+      "id": "seedgen_m3_limit_taylor_adv_24_10000",
       "topic": "limits",
-      "input": "{lim({x},{inf},{3*\\e^(-5*x)+1})}"
-    },
-    {
-      "id": "seedgen_m3_limit_taylor_adv_25_9259",
-      "topic": "limits",
-      "input": "{lim({x},{0},{frac({ln({1+4*x})},{3*x})})}"
-    },
-    {
-      "id": "seedgen_m3_limit_taylor_adv_26_9629",
-      "topic": "limits",
-      "input": "{lim({x},{0},{frac({tan({4*x})-sin({4*x})},{11*x^3})})}"
-    },
-    {
-      "id": "seedgen_m3_limit_taylor_adv_27_10000",
-      "topic": "limits",
-      "input": "{lim({x},{0},{frac({ln({1+9*x})},{x})})}"
+      "input": "{lim({x},{inf},{14*\\e^(-5*x)+3})}"
     },
     {
       "id": "seedgen_m3_limit_exp_inf_0_0",
@@ -10344,139 +10413,124 @@
       "input": "{lim({x},{inf},{(1+frac({1},{x}))^(1*x)})}"
     },
     {
-      "id": "seedgen_m3_limit_exp_inf_1_370",
+      "id": "seedgen_m3_limit_exp_inf_1_416",
       "topic": "limits",
       "input": "{lim({x},{inf},{frac({3*\\e^(2*x)},{x^2})})}"
     },
     {
-      "id": "seedgen_m3_limit_exp_inf_2_740",
+      "id": "seedgen_m3_limit_exp_inf_2_833",
       "topic": "limits",
-      "input": "{lim({x},{inf},{frac({11*\\e^(2*x)},{x^2})})}"
+      "input": "{lim({x},{inf},{frac({8*\\e^(2*x)},{x^2})})}"
     },
     {
-      "id": "seedgen_m3_limit_exp_inf_3_1111",
+      "id": "seedgen_m3_limit_exp_inf_3_1250",
       "topic": "limits",
-      "input": "{lim({x},{inf},{frac({12*\\e^(12*x)},{x^2})})}"
+      "input": "{lim({x},{inf},{frac({7*\\e^(20*x)},{x^2})})}"
     },
     {
-      "id": "seedgen_m3_limit_exp_inf_4_1481",
+      "id": "seedgen_m3_limit_exp_inf_4_1666",
       "topic": "limits",
-      "input": "{lim({x},{inf},{frac({8*\\e^(7*x)},{x^2})})}"
+      "input": "{lim({x},{inf},{frac({8*\\e^(15*x)},{x^2})})}"
     },
     {
-      "id": "seedgen_m3_limit_exp_inf_5_1851",
+      "id": "seedgen_m3_limit_exp_inf_5_2083",
       "topic": "limits",
       "input": "{lim({x},{inf},{frac({5*\\e^(9*x)},{x^2})})}"
     },
     {
-      "id": "seedgen_m3_limit_exp_inf_6_2222",
+      "id": "seedgen_m3_limit_exp_inf_6_2500",
       "topic": "limits",
       "input": "{lim({x},{inf},{(1+frac({6},{x}))^(1*x)})}"
     },
     {
-      "id": "seedgen_m3_limit_exp_inf_7_2592",
+      "id": "seedgen_m3_limit_exp_inf_7_2916",
       "topic": "limits",
-      "input": "{lim({x},{inf},{frac({11*\\e^(6*x)},{x^2})})}"
+      "input": "{lim({x},{inf},{frac({3*\\e^(29*x)},{x^2})})}"
     },
     {
-      "id": "seedgen_m3_limit_exp_inf_8_2962",
+      "id": "seedgen_m3_limit_exp_inf_8_3333",
       "topic": "limits",
-      "input": "{lim({x},{inf},{frac({13*\\e^(19*x)},{x^2})})}"
+      "input": "{lim({x},{inf},{frac({14*\\e^(17*x)},{x^2})})}"
     },
     {
-      "id": "seedgen_m3_limit_exp_inf_9_3333",
+      "id": "seedgen_m3_limit_exp_inf_9_3750",
       "topic": "limits",
       "input": "{lim({x},{inf},{(1+frac({9},{x}))^(1*x)})}"
     },
     {
-      "id": "seedgen_m3_limit_exp_inf_10_3703",
+      "id": "seedgen_m3_limit_exp_inf_10_4166",
       "topic": "limits",
       "input": "{lim({x},{inf},{(1+frac({4},{x}))^(4*x)})}"
     },
     {
-      "id": "seedgen_m3_limit_exp_inf_11_4074",
+      "id": "seedgen_m3_limit_exp_inf_11_4583",
       "topic": "limits",
-      "input": "{lim({x},{inf},{frac({1*\\e^(14*x)},{x^2})})}"
+      "input": "{lim({x},{inf},{frac({1*\\e^(19*x)},{x^2})})}"
     },
     {
-      "id": "seedgen_m3_limit_exp_inf_12_4444",
+      "id": "seedgen_m3_limit_exp_inf_12_5000",
       "topic": "limits",
-      "input": "{lim({x},{inf},{frac({8*\\e^(14*x)},{x^2})})}"
+      "input": "{lim({x},{inf},{frac({19*\\e^(32*x)},{x^2})})}"
     },
     {
-      "id": "seedgen_m3_limit_exp_inf_13_4814",
+      "id": "seedgen_m3_limit_exp_inf_13_5416",
       "topic": "limits",
-      "input": "{lim({x},{inf},{frac({11*\\e^(26*x)},{x^2})})}"
+      "input": "{lim({x},{inf},{frac({10*\\e^(18*x)},{x^3})})}"
     },
     {
-      "id": "seedgen_m3_limit_exp_inf_14_5185",
+      "id": "seedgen_m3_limit_exp_inf_14_5833",
       "topic": "limits",
-      "input": "{lim({x},{inf},{frac({15*\\e^(21*x)},{x^3})})}"
+      "input": "{lim({x},{inf},{frac({11*\\e^(25*x)},{x^3})})}"
     },
     {
-      "id": "seedgen_m3_limit_exp_inf_15_5555",
+      "id": "seedgen_m3_limit_exp_inf_15_6250",
       "topic": "limits",
-      "input": "{lim({x},{inf},{frac({13*\\e^(20*x)},{x^3})})}"
+      "input": "{lim({x},{inf},{frac({3*\\e^(10*x)},{x^3})})}"
     },
     {
-      "id": "seedgen_m3_limit_exp_inf_16_5925",
+      "id": "seedgen_m3_limit_exp_inf_16_6666",
       "topic": "limits",
       "input": "{lim({x},{inf},{(1+frac({3},{x}))^(4*x)})}"
     },
     {
-      "id": "seedgen_m3_limit_exp_inf_17_6296",
+      "id": "seedgen_m3_limit_exp_inf_17_7083",
       "topic": "limits",
-      "input": "{lim({x},{inf},{frac({15*\\e^(17*x)},{x^3})})}"
+      "input": "{lim({x},{inf},{frac({21*\\e^(23*x)},{x^3})})}"
     },
     {
-      "id": "seedgen_m3_limit_exp_inf_18_6666",
+      "id": "seedgen_m3_limit_exp_inf_18_7500",
       "topic": "limits",
-      "input": "{lim({x},{inf},{frac({4*\\e^(4*x)},{x^3})})}"
+      "input": "{lim({x},{inf},{frac({3*\\e^(13*x)},{x^3})})}"
     },
     {
-      "id": "seedgen_m3_limit_exp_inf_19_7037",
+      "id": "seedgen_m3_limit_exp_inf_19_7916",
       "topic": "limits",
       "input": "{lim({x},{inf},{(1+frac({8},{x}))^(3*x)})}"
     },
     {
-      "id": "seedgen_m3_limit_exp_inf_20_7407",
+      "id": "seedgen_m3_limit_exp_inf_20_8333",
       "topic": "limits",
       "input": "{lim({x},{inf},{(1+frac({3},{x}))^(2*x)})}"
     },
     {
-      "id": "seedgen_m3_limit_exp_inf_21_7777",
+      "id": "seedgen_m3_limit_exp_inf_21_8750",
       "topic": "limits",
       "input": "{lim({x},{inf},{(1+frac({5},{x}))^(1*x)})}"
     },
     {
-      "id": "seedgen_m3_limit_exp_inf_22_8148",
+      "id": "seedgen_m3_limit_exp_inf_22_9166",
       "topic": "limits",
-      "input": "{lim({x},{inf},{frac({15*\\e^(6*x)},{x^2})})}"
+      "input": "{lim({x},{inf},{frac({27*\\e^(43*x)},{x^2})})}"
     },
     {
-      "id": "seedgen_m3_limit_exp_inf_23_8518",
+      "id": "seedgen_m3_limit_exp_inf_23_9583",
       "topic": "limits",
-      "input": "{lim({x},{inf},{frac({14*\\e^(29*x)},{x^2})})}"
+      "input": "{lim({x},{inf},{frac({12*\\e^(44*x)},{x^2})})}"
     },
     {
-      "id": "seedgen_m3_limit_exp_inf_24_8888",
+      "id": "seedgen_m3_limit_exp_inf_24_10000",
       "topic": "limits",
-      "input": "{lim({x},{inf},{frac({5*\\e^(24*x)},{x^3})})}"
-    },
-    {
-      "id": "seedgen_m3_limit_exp_inf_25_9259",
-      "topic": "limits",
-      "input": "{lim({x},{inf},{(1+frac({4},{x}))^(4*x)})}"
-    },
-    {
-      "id": "seedgen_m3_limit_exp_inf_26_9629",
-      "topic": "limits",
-      "input": "{lim({x},{inf},{(1+frac({5},{x}))^(5*x)})}"
-    },
-    {
-      "id": "seedgen_m3_limit_exp_inf_27_10000",
-      "topic": "limits",
-      "input": "{lim({x},{inf},{frac({11*\\e^(2*x)},{x^3})})}"
+      "input": "{lim({x},{inf},{frac({21*\\e^(15*x)},{x^3})})}"
     },
     {
       "id": "seedgen_m3_limit_inf_pole_0_0",
@@ -10484,139 +10538,124 @@
       "input": "{lim({x},{4},{frac({9},{x-4})})}"
     },
     {
-      "id": "seedgen_m3_limit_inf_pole_1_370",
+      "id": "seedgen_m3_limit_inf_pole_1_416",
       "topic": "limits",
       "input": "{lim({x},{inf},{frac({3*x^2+11*x+1},{8*x^2-11*x+2})})}"
     },
     {
-      "id": "seedgen_m3_limit_inf_pole_2_740",
+      "id": "seedgen_m3_limit_inf_pole_2_833",
       "topic": "limits",
       "input": "{lim_left({x},{4},{frac({13},{x-4})})}"
     },
     {
-      "id": "seedgen_m3_limit_inf_pole_3_1111",
+      "id": "seedgen_m3_limit_inf_pole_3_1250",
       "topic": "limits",
       "input": "{lim_left({x},{-3},{frac({2},{x+3})})}"
     },
     {
-      "id": "seedgen_m3_limit_inf_pole_4_1481",
+      "id": "seedgen_m3_limit_inf_pole_4_1666",
       "topic": "limits",
       "input": "{lim_left({x},{-8},{frac({8},{x+8})})}"
     },
     {
-      "id": "seedgen_m3_limit_inf_pole_5_1851",
+      "id": "seedgen_m3_limit_inf_pole_5_2083",
       "topic": "limits",
-      "input": "{lim_right({x},{-8},{frac({13},{x+8})})}"
+      "input": "{lim_right({x},{-8},{frac({6},{x+8})})}"
     },
     {
-      "id": "seedgen_m3_limit_inf_pole_6_2222",
+      "id": "seedgen_m3_limit_inf_pole_6_2500",
       "topic": "limits",
       "input": "{lim({x},{inf},{(1+frac({8},{x}))^x})}"
     },
     {
-      "id": "seedgen_m3_limit_inf_pole_7_2592",
+      "id": "seedgen_m3_limit_inf_pole_7_2916",
       "topic": "limits",
       "input": "{lim_left({x},{-5},{frac({7},{x+5})})}"
     },
     {
-      "id": "seedgen_m3_limit_inf_pole_8_2962",
+      "id": "seedgen_m3_limit_inf_pole_8_3333",
       "topic": "limits",
-      "input": "{lim_right({x},{7},{frac({7},{x-7})})}"
+      "input": "{lim_right({x},{7},{frac({11},{x-7})})}"
     },
     {
-      "id": "seedgen_m3_limit_inf_pole_9_3333",
+      "id": "seedgen_m3_limit_inf_pole_9_3750",
       "topic": "limits",
       "input": "{lim_right({x},{-2},{frac({10},{x+2})})}"
     },
     {
-      "id": "seedgen_m3_limit_inf_pole_10_3703",
+      "id": "seedgen_m3_limit_inf_pole_10_4166",
       "topic": "limits",
       "input": "{lim_right({x},{-2},{frac({13},{x+2})})}"
     },
     {
-      "id": "seedgen_m3_limit_inf_pole_11_4074",
+      "id": "seedgen_m3_limit_inf_pole_11_4583",
       "topic": "limits",
-      "input": "{lim({x},{inf},{frac({5*x^2+3*x+1},{7*x^2-3*x+2})})}"
+      "input": "{lim({x},{inf},{frac({12*x^2-2*x+1},{x^2+2*x+2})})}"
     },
     {
-      "id": "seedgen_m3_limit_inf_pole_12_4444",
+      "id": "seedgen_m3_limit_inf_pole_12_5000",
       "topic": "limits",
       "input": "{lim({x},{0},{frac({15},{x})})}"
     },
     {
-      "id": "seedgen_m3_limit_inf_pole_13_4814",
+      "id": "seedgen_m3_limit_inf_pole_13_5416",
       "topic": "limits",
       "input": "{lim({x},{inf},{6*(1+frac({2},{x}))^x})}"
     },
     {
-      "id": "seedgen_m3_limit_inf_pole_14_5185",
+      "id": "seedgen_m3_limit_inf_pole_14_5833",
       "topic": "limits",
-      "input": "{lim_right({x},{2},{frac({11},{x-2})})}"
+      "input": "{lim_right({x},{2},{frac({10},{x-2})})}"
     },
     {
-      "id": "seedgen_m3_limit_inf_pole_15_5555",
+      "id": "seedgen_m3_limit_inf_pole_15_6250",
       "topic": "limits",
-      "input": "{lim({x},{1},{frac({13},{x-1})})}"
+      "input": "{lim({x},{1},{frac({17},{x-1})})}"
     },
     {
-      "id": "seedgen_m3_limit_inf_pole_16_5925",
+      "id": "seedgen_m3_limit_inf_pole_16_6666",
       "topic": "limits",
       "input": "{lim_left({x},{8},{frac({5},{x-8})})}"
     },
     {
-      "id": "seedgen_m3_limit_inf_pole_17_6296",
+      "id": "seedgen_m3_limit_inf_pole_17_7083",
       "topic": "limits",
       "input": "{lim({x},{inf},{3*(1+frac({8},{x}))^x})}"
     },
     {
-      "id": "seedgen_m3_limit_inf_pole_18_6666",
+      "id": "seedgen_m3_limit_inf_pole_18_7500",
       "topic": "limits",
-      "input": "{lim({x},{inf},{frac({5*x^2-15*x+1},{6*x^2+15*x+2})})}"
+      "input": "{lim({x},{inf},{frac({15*x^2-13*x+1},{3*x^2+13*x+2})})}"
     },
     {
-      "id": "seedgen_m3_limit_inf_pole_19_7037",
+      "id": "seedgen_m3_limit_inf_pole_19_7916",
       "topic": "limits",
       "input": "{lim({x},{inf},{frac({10*x^2-9*x+1},{10*x^2+9*x+2})})}"
     },
     {
-      "id": "seedgen_m3_limit_inf_pole_20_7407",
+      "id": "seedgen_m3_limit_inf_pole_20_8333",
       "topic": "limits",
-      "input": "{lim({x},{inf},{6*(1+frac({5},{x}))^x})}"
+      "input": "{lim({x},{inf},{6*(1+frac({8},{x}))^x})}"
     },
     {
-      "id": "seedgen_m3_limit_inf_pole_21_7777",
+      "id": "seedgen_m3_limit_inf_pole_21_8750",
       "topic": "limits",
-      "input": "{lim_left({x},{-3},{frac({3},{x+3})})}"
+      "input": "{lim_left({x},{-3},{frac({10},{x+3})})}"
     },
     {
-      "id": "seedgen_m3_limit_inf_pole_22_8148",
+      "id": "seedgen_m3_limit_inf_pole_22_9166",
       "topic": "limits",
       "input": "{lim({x},{inf},{frac({7*x^2+14*x+1},{7*x^2-14*x+2})})}"
     },
     {
-      "id": "seedgen_m3_limit_inf_pole_23_8518",
+      "id": "seedgen_m3_limit_inf_pole_23_9583",
       "topic": "limits",
-      "input": "{lim({x},{inf},{frac({14*x^2+15*x+1},{5*x^2-15*x+2})})}"
+      "input": "{lim_right({x},{2},{frac({19},{x-2})})}"
     },
     {
-      "id": "seedgen_m3_limit_inf_pole_24_8888",
+      "id": "seedgen_m3_limit_inf_pole_24_10000",
       "topic": "limits",
       "input": "{lim({x},{inf},{4*(1+frac({8},{x}))^x})}"
-    },
-    {
-      "id": "seedgen_m3_limit_inf_pole_25_9259",
-      "topic": "limits",
-      "input": "{lim_left({x},{6},{frac({4},{x-6})})}"
-    },
-    {
-      "id": "seedgen_m3_limit_inf_pole_26_9629",
-      "topic": "limits",
-      "input": "{lim({x},{4},{frac({6},{x-4})})}"
-    },
-    {
-      "id": "seedgen_m3_limit_inf_pole_27_10000",
-      "topic": "limits",
-      "input": "{lim({x},{inf},{5*(1+frac({1},{x}))^x})}"
     },
     {
       "id": "seedgen_m3_int_poly_0_0",

@@ -80,6 +80,7 @@ define_method_names!(
     TrigEquation => "trig_equation",
     TrigInequality => "trig_inequality",
     DerivStandard => "deriv_standard",
+    DerivImplicit => "deriv_implicit",
     DerivHigherOrder => "deriv_higher_order",
     LimitDirect => "limit_direct",
     LimitAlgebraic => "limit_algebraic",
@@ -92,6 +93,7 @@ define_method_names!(
     IntegralDefinite => "integral_definite",
     IntegralImproper => "integral_improper",
     AreaSplitZeros => "area_split_zeros",
+    TaylorExpand => "taylor_expand",
     ComplexArith => "complex_arith",
     ComplexPolar => "complex_polar",
     ComplexPolyRoots => "complex_poly_roots",
@@ -120,7 +122,7 @@ mod tests {
 
     #[test]
     fn method_names_round_trip_and_are_unique() {
-        assert_eq!(MethodId::ALL.len(), 64);
+        assert_eq!(MethodId::ALL.len(), 66);
         let mut seen_ids = BTreeSet::new();
         let mut seen_names = BTreeSet::new();
         for &method in MethodId::ALL {

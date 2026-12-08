@@ -58,6 +58,12 @@ pub(crate) enum ProblemKind {
     NonlinearSystem { vars: Vec<SymbolId> },
     /// Differentiate an expression to the given order.
     Derivative { var: SymbolId, order: u8 },
+    /// Implicit differentiation of one relation.
+    ImplicitDerivative { var: SymbolId },
+    /// Gradient of a multivariable expression.
+    Gradient { vars: Vec<SymbolId> },
+    /// Standalone Taylor/Maclaurin expansion.
+    TaylorExpansion { var: SymbolId },
     /// Evaluate a single-variable limit.
     Limit { var: SymbolId },
     /// Evaluate an exact trigonometric or hyperbolic expression.

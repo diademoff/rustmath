@@ -1,0 +1,27 @@
+id: taylor_expand
+version: 1
+topic: derivatives
+phase: taylor_expand
+methods: [taylor_expand]
+priority: 100
+kernel: taylor_expand
+require: []
+domain_add: []
+obligation:
+  kind: taylor_check
+explain_key: taylor_expand
+explain_args: []
+tests:
+  positive:
+    - input: "{taylor({\\e^x},{x},{0},{3})}"
+      expected_after: "{1+x+frac({x^2},{2})+frac({x^3},{6})}"
+    - input: "{maclaurin({sin({x})},{x},{3})}"
+      expected_after: "{x-frac({x^3},{6})}"
+  negative:
+    - input: "{derivation_diff({x},{x^2})}"
+      target: "x"
+      reason: "a derivative is not an expansion request"
+  domain_boundary:
+    - input: "{taylor({sin({x})},{x},{0},{8})}"
+      expected_applicable: true
+      reason: "the maximum supported order is inclusive"

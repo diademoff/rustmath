@@ -212,6 +212,9 @@ simple_obligation!(
         | SystemEquivStep
         | SystemSubstitution
         | DerivativeCheck
+        | ImplicitDerivCheck
+        | GradientCheck
+        | TaylorCheck
         | AntiderivativeCheck
         | LimitCheck
         | DefiniteIntegralCheck

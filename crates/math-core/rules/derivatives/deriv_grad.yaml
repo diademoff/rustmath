@@ -1,0 +1,27 @@
+id: deriv_grad
+version: 1
+topic: derivatives
+phase: differentiate_step
+methods: [deriv_standard]
+priority: 95
+kernel: deriv_grad
+require: []
+domain_add: []
+obligation:
+  kind: gradient_check
+explain_key: deriv_grad
+explain_args: []
+tests:
+  positive:
+    - input: "{grad({x^2+y^2},{x},{y})}"
+      expected_after: "{mat({mat_row({2x})},{mat_row({2y})})}"
+    - input: "{grad({x^2*y},{x},{y})}"
+      expected_after: "{mat({mat_row({2*x*y})},{mat_row({x^2})})}"
+  negative:
+    - input: "{derivation_diff({x},{x^2})}"
+      target: "x"
+      reason: "a plain derivative is not a gradient request"
+  domain_boundary:
+    - input: "{grad({x^2},{x})}"
+      expected_applicable: true
+      reason: "a one-variable gradient is a single component"

@@ -196,6 +196,9 @@ fn is_calc_answer(obligation: &Obligation) -> bool {
     matches!(
         obligation,
         Obligation::DerivativeCheck
+            | Obligation::ImplicitDerivCheck
+            | Obligation::GradientCheck
+            | Obligation::TaylorCheck
             | Obligation::AntiderivativeCheck
             | Obligation::AntiderivativeBackSubst { .. }
             | Obligation::LimitCheck

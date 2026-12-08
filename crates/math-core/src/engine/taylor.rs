@@ -1,6 +1,7 @@
 //! Truncated formal Taylor series around a finite point.
 
 use crate::ast::{Expr, FuncKind, MathConst, SymbolId};
+use crate::canon::canon;
 use crate::canon::eval::as_rat;
 use crate::num::Rat;
 
@@ -255,6 +256,32 @@ fn zero_constant(inner: &Series) -> Option<Series> {
         return None;
     }
     Some(inner.clone())
+}
+
+/// Returns the symbolic Taylor coefficients `c_k = f^(k)(x0) / k!` for `k <= order`.
+pub(crate) fn series_at(expr: &Expr, var: &SymbolId, x0: &Rat, order: usize) -> Option<Vec<Expr>> {
+    let x0_expr = rat_expr(x0);
+    let mut current = expr.clone();
+    let mut factorial = Rat::one();
+    let mut coefficients = Vec::with_capacity(order + 1);
+    for k in 0..=order {
+        let value = canon(&super::limits_helpers::substitute(&current, var, &x0_expr)).ok()?;
+        let reciprocal = factorial.checked_recip().ok()?;
+        let coefficient = if reciprocal.is_one() {
+            value
+        } else {
+            canon(&Expr::mul(vec![value, rat_expr(&reciprocal)])).ok()?
+        };
+        coefficients.push(coefficient);
+        if k == order {
+            break;
+        }
+        current = canon(&super::deriv_rules::differentiate(&current, var).ok()?.0).ok()?;
+        factorial = factorial
+            .checked_mul(&Rat::from_i64(i64::try_from(k + 1).ok()?))
+            .ok()?;
+    }
+    Some(coefficients)
 }
 
 /// Returns the exact constant value of a variable-free expression.

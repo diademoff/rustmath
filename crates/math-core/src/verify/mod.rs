@@ -5,6 +5,7 @@ mod calc_step;
 mod calc_step_limit;
 mod calc_step_support;
 mod calc_verify;
+mod calc_verify_ext;
 mod chain_equiv;
 mod comb_verify;
 mod complex_verify;

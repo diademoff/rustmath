@@ -31,7 +31,7 @@ fn is_passive_kernel(name: &str) -> bool {
 }
 
 /// Dispatches one named YAML kernel.
-#[allow(clippy::too_many_arguments)]
+#[allow(clippy::too_many_arguments, clippy::too_many_lines)]
 pub(crate) fn apply_named(
     name: &str,
     rule_id: &str,
@@ -84,6 +84,9 @@ pub(crate) fn apply_named(
         "trig_eq_solve" => super::m3_trig_eq::solve_equation(rule_id, current, problem, target),
         "trig_ineq_solve" => super::m3_trig_eq::solve_inequality(rule_id, current, problem, target),
         "deriv_solve" | "deriv_higher_order" => deriv::differentiate(rule_id, current),
+        "deriv_implicit" => super::m3_deriv_implicit::build(current).map(Some),
+        "deriv_grad" => super::m3_deriv_ext::build(current),
+        "taylor_expand" => super::m3_taylor_cmd::build(current).map(Some),
         "limit_direct" | "limit_algebraic" | "limit_lhopital" | "limit_taylor" => {
             limits::solve(name, current, target)
         }

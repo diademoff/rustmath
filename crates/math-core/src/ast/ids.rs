@@ -180,6 +180,8 @@ pub enum MethodId {
     TrigInequality,
     /// First-order differentiation.
     DerivStandard,
+    /// Implicit differentiation of a relation.
+    DerivImplicit,
     /// Higher-order differentiation.
     DerivHigherOrder,
     /// Direct limit evaluation.
@@ -204,6 +206,8 @@ pub enum MethodId {
     IntegralImproper,
     /// Area split at real zeros.
     AreaSplitZeros,
+    /// Standalone Taylor/Maclaurin polynomial expansion.
+    TaylorExpand,
     // M4
     ComplexArith,
     ComplexPolar,

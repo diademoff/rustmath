@@ -31,6 +31,7 @@ pub fn to_expr_for_solve(node: &CoreNode) -> Result<Expr, ParseError> {
     super::convert_solve::to_expr_for_solve(node)
 }
 
+#[allow(clippy::too_many_lines)]
 pub(super) fn convert(node: &CoreNode, depth: usize) -> Result<Expr, ParseError> {
     if depth > MAX_EXPR_DEPTH {
         return Err(ParseError::new(
@@ -64,6 +65,10 @@ pub(super) fn convert(node: &CoreNode, depth: usize) -> Result<Expr, ParseError>
         CoreNodeType::Function if is_poly_div_name(node) => {
             Ok(Expr::func(FuncKind::PolyDiv, convert_children(node, next)?))
         }
+        CoreNodeType::Function if is_grad_name(node) => {
+            Ok(Expr::func(FuncKind::Grad, convert_children(node, next)?))
+        }
+        CoreNodeType::Function if is_taylor_name(node) => convert_taylor(node, next),
         CoreNodeType::Positive | CoreNodeType::Bracket => child(node, 0, next),
         CoreNodeType::Negative => Ok(negate(child(node, 0, next)?)),
         CoreNodeType::Power => Ok(Expr::pow(child(node, 0, next)?, child(node, 1, next)?)),
@@ -200,6 +205,31 @@ fn is_poly_div_name(node: &CoreNode) -> bool {
     node.value.as_deref() == Some("polydiv")
 }
 
+fn is_grad_name(node: &CoreNode) -> bool {
+    node.value.as_deref() == Some("grad")
+}
+
+fn is_taylor_name(node: &CoreNode) -> bool {
+    matches!(node.value.as_deref(), Some("taylor" | "maclaurin"))
+}
+
+/// Normalizes `maclaurin(f, x, n)` to `taylor(f, x, 0, n)`.
+fn convert_taylor(node: &CoreNode, depth: usize) -> Result<Expr, ParseError> {
+    let mut args = convert_children(node, depth)?;
+    match args.len() {
+        3 => args.insert(2, Expr::int(0)),
+        4 => {}
+        _ => {
+            return Err(ParseError::new(
+                "taylor_arity",
+                0,
+                format!("taylor expects 4 children, got {}", node.children.len()),
+            ));
+        }
+    }
+    Ok(Expr::func(FuncKind::Taylor, args))
+}
+
 fn convert_children(node: &CoreNode, depth: usize) -> Result<Vec<Expr>, ParseError> {
     node.children
         .iter()
@@ -285,6 +315,8 @@ pub fn to_core_node(expr: &Expr) -> CoreNode {
             FuncKind::Mod => named_branch(CoreNodeType::Sequence, "mod", args),
             FuncKind::PrimeFactor => named_branch(CoreNodeType::Function, "prime_factor", args),
             FuncKind::PolyDiv => named_branch(CoreNodeType::Function, "polydiv", args),
+            FuncKind::Grad => named_branch(CoreNodeType::Function, "grad", args),
+            FuncKind::Taylor => named_branch(CoreNodeType::Function, "taylor", args),
             _ => map_node(func_node_type(*kind), args),
         },
         Expr::Rel(op, left, right) => CoreNode::branch(

@@ -31,11 +31,14 @@ pub(super) fn calc_answer(
         }
         (
             Obligation::DerivativeCheck
+            | Obligation::ImplicitDerivCheck
+            | Obligation::GradientCheck
+            | Obligation::TaylorCheck
             | Obligation::LimitCheck
             | Obligation::DefiniteIntegralCheck
             | Obligation::AreaCheck,
             Answer::Expr(value),
-        ) if trig_equiv::equivalent(value, after) => None,
+        ) if value == after || trig_equiv::equivalent(value, after) => None,
         (Obligation::LimitCheck | Obligation::DefiniteIntegralCheck, Answer::Diverges { .. }) => {
             None
         }

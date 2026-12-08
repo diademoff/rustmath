@@ -63,6 +63,10 @@ pub enum VerifyFailure {
     BudgetExceeded(&'static str),
     /// The derivative does not match the expected result.
     DerivativeMismatch,
+    /// The implicit derivative does not satisfy the residual identity.
+    ImplicitDerivMismatch,
+    /// The Taylor polynomial does not match the derivatives at the center.
+    TaylorMismatch,
     /// The antiderivative does not differentiate back to the integrand.
     AntiderivativeMismatch,
     /// The claimed limit does not match the true limit.

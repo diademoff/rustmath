@@ -101,6 +101,7 @@ pub(crate) fn de_phase<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Pha
         "limit_simplify" => PhaseId::LimitSimplify,
         "limit_apply_lhopital" => PhaseId::LimitApplyLHopital,
         "limit_expand_series" => PhaseId::LimitExpandSeries,
+        "taylor_expand" => PhaseId::TaylorExpand,
         "integrate_step" => PhaseId::IntegrateStep,
         "integrate_back_sub" => PhaseId::IntegrateBackSub,
         "integrate_eval_bounds" => PhaseId::IntegrateEvalBounds,

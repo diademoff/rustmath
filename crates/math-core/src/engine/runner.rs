@@ -78,7 +78,9 @@ pub(crate) fn is_m3_textbook(method: MethodId) -> bool {
                 | MethodId::TrigEquation
                 | MethodId::TrigInequality
                 | MethodId::DerivStandard
+                | MethodId::DerivImplicit
                 | MethodId::DerivHigherOrder
+                | MethodId::TaylorExpand
                 | MethodId::LimitDirect
                 | MethodId::LimitAlgebraic
                 | MethodId::LimitLHopital
