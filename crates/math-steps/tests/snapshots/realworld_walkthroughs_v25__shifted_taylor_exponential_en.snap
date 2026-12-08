@@ -1,0 +1,16 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v25.rs
+expression: rendered
+---
+problem: taylor(e^(2x),x,1,3)
+method: Expand the function into a Taylor polynomial
+answer: 2*e^2*(x - 1)^2 + 2*e^2*(x - 1) + (4/3)*e^2*(x - 1)^3 + e^2
+domain: real
+status: Symbolically proved
+step 0 [Conclusion]: Expand the function into its Taylor polynomial at the center | taylor(e^(2x),x,1,3) -> 2*e^2*(x - 1)^2 + 2*e^2*(x - 1) + (4/3)*e^2*(x - 1)^3 + e^2
+  text: Expand the function into its Taylor polynomial at the center
+  summary: 2*e^2*(x+Neg(1))^2+2*e^2*(x+Neg(1))+4*e^2*(x+Neg(1))^3/3+e^2
+  calc: e^2*x = e^2
+  calc: d/dx(e^2*x) = 2*e^2
+  calc: d^2/dx^2(e^2*x) = 2*e^2
+  calc: d^3/dx^3(e^2*x) = 4*e^2/3

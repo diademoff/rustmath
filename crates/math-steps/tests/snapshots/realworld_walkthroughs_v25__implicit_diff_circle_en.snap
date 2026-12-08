@@ -1,0 +1,14 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v25.rs
+expression: rendered
+---
+problem: d/dx(x^2 + y^2 = 25)
+method: Differentiate the relation implicitly
+answer: -2x/(2y)
+domain: real; 2y != 0
+status: Symbolically proved
+step 0 [Conclusion]: Differentiate both sides implicitly and solve for the slope | d/dx(x^2 + y^2 = 25) -> -2x/(2y)
+  text: Differentiate both sides implicitly and solve for the slope
+  summary: Neg(2*x/2*y)
+  calc: d/dx(x^2+y^2+Neg(25)) = 2*x
+  calc: d/dy(x^2+y^2+Neg(25)) = 2*y

@@ -1,0 +1,14 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v25.rs
+expression: rendered
+---
+problem: grad(x^2 + y^2,x,y)
+method: Продифференцируем выражение
+answer: [[2x], [2y]]
+domain: действительные числа
+status: Символически доказано
+step 0 [Conclusion]: Продифференцируем выражение по каждой указанной переменной и составим градиент | grad(x^2 + y^2,x,y) -> mat({mat_row({2x})},{mat_row({2y})})
+  text: Продифференцируем выражение по каждой указанной переменной и составим градиент
+  summary: [2*x; 2*y]
+  calc: d/dx(x^2+y^2) = 2*x
+  calc: d/dy(x^2+y^2) = 2*y

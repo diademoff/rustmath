@@ -1,0 +1,12 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v25.rs
+expression: rendered
+---
+problem: integral(1/sqrt(x^2 - 9), x)
+method: Проинтегрируем подстановкой
+answer: ln(abs(x + sqrt(x^2 - 9))) + C
+domain: действительные числа; 2*sqrt(x^2 - 9) != 0; x + sqrt(x^2 - 9) != 0; sqrt(x^2 - 9) != 0; abs(x + sqrt(x^2 - 9)) != 0; x^2 - 9 >= 0; x^2 - 9 > 0; abs(x + sqrt(x^2 - 9)) > 0
+status: Символически доказано
+step 0 [Conclusion]: Применим правило подстановки | integral(1/sqrt(x^2 - 9), x) -> ln(abs(x + sqrt(x^2 - 9)))
+  text: Применим правило подстановки
+  summary: ln(|x+sqrt(x^2+Neg(9))|) + C

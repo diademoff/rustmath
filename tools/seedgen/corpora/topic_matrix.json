@@ -25,6 +25,10 @@
       "milestone": "V24"
     },
     {
+      "stage": "v2.5.0",
+      "milestone": "V25"
+    },
+    {
       "stage": "v2.1+",
       "milestone": "OOS"
     }
@@ -1494,6 +1498,222 @@
       "milestone": "V24",
       "domain": "inequalities",
       "title": "Logarithmic and exponential inequalities with base in (0, 1)",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.deriv.implicit_conic",
+      "stage": "v2.5.0",
+      "milestone": "V25",
+      "domain": "derivatives",
+      "title": "Implicit differentiation of conics and quadratics",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.deriv.implicit_cubic_mixed",
+      "stage": "v2.5.0",
+      "milestone": "V25",
+      "domain": "derivatives",
+      "title": "Implicit differentiation of mixed polynomial curves",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.deriv.implicit_transcendental",
+      "stage": "v2.5.0",
+      "milestone": "V25",
+      "domain": "derivatives",
+      "title": "Implicit differentiation with transcendental terms",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.deriv.logarithmic_power",
+      "stage": "v2.5.0",
+      "milestone": "V25",
+      "domain": "derivatives",
+      "title": "Logarithmic differentiation of variable powers",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.deriv.logarithmic_product",
+      "stage": "v2.5.0",
+      "milestone": "V25",
+      "domain": "derivatives",
+      "title": "Logarithmic differentiation of compound products",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.deriv.partial_first_order",
+      "stage": "v2.5.0",
+      "milestone": "V25",
+      "domain": "derivatives",
+      "title": "First-order multivariable partial derivatives",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.deriv.gradient_2d",
+      "stage": "v2.5.0",
+      "milestone": "V25",
+      "domain": "derivatives",
+      "title": "2D multivariable gradient vectors",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.deriv.gradient_3d",
+      "stage": "v2.5.0",
+      "milestone": "V25",
+      "domain": "derivatives",
+      "title": "3D multivariable gradient vectors",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.taylor.maclaurin_exp_trig",
+      "stage": "v2.5.0",
+      "milestone": "V25",
+      "domain": "series",
+      "title": "Maclaurin expansions of exponential and trigonometric functions",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.taylor.maclaurin_hyperbolic",
+      "stage": "v2.5.0",
+      "milestone": "V25",
+      "domain": "series",
+      "title": "Maclaurin expansions of hyperbolic functions",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.taylor.maclaurin_log_invtrig",
+      "stage": "v2.5.0",
+      "milestone": "V25",
+      "domain": "series",
+      "title": "Maclaurin expansions of logarithmic and inverse-trig functions",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.taylor.maclaurin_binomial_rational",
+      "stage": "v2.5.0",
+      "milestone": "V25",
+      "domain": "series",
+      "title": "Maclaurin expansions of binomial and rational functions",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.taylor.shifted_finite_point",
+      "stage": "v2.5.0",
+      "milestone": "V25",
+      "domain": "series",
+      "title": "Taylor expansions around non-zero centers",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.taylor.compositions_and_products",
+      "stage": "v2.5.0",
+      "milestone": "V25",
+      "domain": "series",
+      "title": "Taylor expansions of products and compositions",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.int.trig_sub_sin",
+      "stage": "v2.5.0",
+      "milestone": "V25",
+      "domain": "integrals",
+      "title": "Trigonometric substitution for sqrt(a^2 - u^2)",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.int.trig_sub_tan",
+      "stage": "v2.5.0",
+      "milestone": "V25",
+      "domain": "integrals",
+      "title": "Trigonometric substitution for sqrt(u^2 + a^2) and (u^2 + a^2)^2",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.int.trig_sub_sec",
+      "stage": "v2.5.0",
+      "milestone": "V25",
+      "domain": "integrals",
+      "title": "Trigonometric substitution for sqrt(u^2 - a^2)",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.int.trig_sub_shifted",
+      "stage": "v2.5.0",
+      "milestone": "V25",
+      "domain": "integrals",
+      "title": "Linear-shifted trigonometric substitutions",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.int.trig_sub_three_halves",
+      "stage": "v2.5.0",
+      "milestone": "V25",
+      "domain": "integrals",
+      "title": "Trigonometric substitution for (a^2 +- u^2)^(3/2)",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.int.weierstrass_half_angle",
+      "stage": "v2.5.0",
+      "milestone": "V25",
+      "domain": "integrals",
+      "title": "Weierstrass tangent half-angle substitutions",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.int.rationalizing_root_sub",
+      "stage": "v2.5.0",
+      "milestone": "V25",
+      "domain": "integrals",
+      "title": "Rationalizing algebraic root substitutions",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.int.improper_half_line",
+      "stage": "v2.5.0",
+      "milestone": "V25",
+      "domain": "integrals",
+      "title": "Improper integrals over half-infinite rays",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.int.improper_bilateral",
+      "stage": "v2.5.0",
+      "milestone": "V25",
+      "domain": "integrals",
+      "title": "Improper integrals over (-infinity, +infinity)",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.int.iterated_triple",
+      "stage": "v2.5.0",
+      "milestone": "V25",
+      "domain": "integrals",
+      "title": "Iterated triple definite integrals",
       "seedgen_families": [],
       "multi_method": false
     }

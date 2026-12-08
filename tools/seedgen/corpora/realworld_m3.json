@@ -5538,6 +5538,6246 @@
       "status": "active",
       "input": "{tan({x})>=root2({3})}",
       "description": "Basic trigonometric inequality on a principal period"
+    },
+    {
+      "id": "rw25_implicit_conic_01",
+      "subtopic_id": "m3.deriv.implicit_conic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^2+y^2=25})}",
+      "description": "implicit conic case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_conic_02",
+      "subtopic_id": "m3.deriv.implicit_conic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^2+y^2=16})}",
+      "description": "implicit conic case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_conic_03",
+      "subtopic_id": "m3.deriv.implicit_conic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{frac({x^2},{4})+frac({y^2},{9})=1})}",
+      "description": "implicit conic case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_conic_04",
+      "subtopic_id": "m3.deriv.implicit_conic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{frac({x^2},{9})+frac({y^2},{4})=1})}",
+      "description": "implicit conic case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_conic_05",
+      "subtopic_id": "m3.deriv.implicit_conic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^2-y^2=1})}",
+      "description": "implicit conic case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_conic_06",
+      "subtopic_id": "m3.deriv.implicit_conic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{y^2-x^2=4})}",
+      "description": "implicit conic case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_conic_07",
+      "subtopic_id": "m3.deriv.implicit_conic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{y^2=8*x})}",
+      "description": "implicit conic case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_conic_08",
+      "subtopic_id": "m3.deriv.implicit_conic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^2=6*y})}",
+      "description": "implicit conic case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_conic_09",
+      "subtopic_id": "m3.deriv.implicit_conic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^2+4*y^2=16})}",
+      "description": "implicit conic case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_conic_10",
+      "subtopic_id": "m3.deriv.implicit_conic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{4*x^2+y^2=36})}",
+      "description": "implicit conic case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_conic_11",
+      "subtopic_id": "m3.deriv.implicit_conic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^2+2*y^2=10})}",
+      "description": "implicit conic case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_conic_12",
+      "subtopic_id": "m3.deriv.implicit_conic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{2*x^2+3*y^2=6})}",
+      "description": "implicit conic case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_conic_13",
+      "subtopic_id": "m3.deriv.implicit_conic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x*y=12})}",
+      "description": "implicit conic case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_conic_14",
+      "subtopic_id": "m3.deriv.implicit_conic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^2+x*y+y^2=7})}",
+      "description": "implicit conic case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_conic_15",
+      "subtopic_id": "m3.deriv.implicit_conic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^2-2*x*y+y^2=4})}",
+      "description": "implicit conic case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_conic_16",
+      "subtopic_id": "m3.deriv.implicit_conic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^2+3*x*y=5})}",
+      "description": "implicit conic case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_conic_17",
+      "subtopic_id": "m3.deriv.implicit_conic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{(x-1)^2+(y+2)^2=9})}",
+      "description": "implicit conic case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_conic_18",
+      "subtopic_id": "m3.deriv.implicit_conic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^2+y^2-4*x=0})}",
+      "description": "implicit conic case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_conic_19",
+      "subtopic_id": "m3.deriv.implicit_conic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{y^2=4*x+8})}",
+      "description": "implicit conic case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_conic_20",
+      "subtopic_id": "m3.deriv.implicit_conic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^2+4*x+y^2=0})}",
+      "description": "implicit conic case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_cubic_01",
+      "subtopic_id": "m3.deriv.implicit_cubic_mixed",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^3+y^3=6*x*y})}",
+      "description": "implicit cubic case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_cubic_02",
+      "subtopic_id": "m3.deriv.implicit_cubic_mixed",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^3+y^3=3*x*y})}",
+      "description": "implicit cubic case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_cubic_03",
+      "subtopic_id": "m3.deriv.implicit_cubic_mixed",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^3-x*y+y^3=4})}",
+      "description": "implicit cubic case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_cubic_04",
+      "subtopic_id": "m3.deriv.implicit_cubic_mixed",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^2*y+y^3=6})}",
+      "description": "implicit cubic case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_cubic_05",
+      "subtopic_id": "m3.deriv.implicit_cubic_mixed",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^3+x*y^2=5})}",
+      "description": "implicit cubic case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_cubic_06",
+      "subtopic_id": "m3.deriv.implicit_cubic_mixed",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{2*x^3+3*y^3=6*x*y})}",
+      "description": "implicit cubic case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_cubic_07",
+      "subtopic_id": "m3.deriv.implicit_cubic_mixed",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^3-y^3=9})}",
+      "description": "implicit cubic case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_cubic_08",
+      "subtopic_id": "m3.deriv.implicit_cubic_mixed",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^3+y^2=4*x})}",
+      "description": "implicit cubic case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_cubic_09",
+      "subtopic_id": "m3.deriv.implicit_cubic_mixed",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{y^3+x^2=5*y})}",
+      "description": "implicit cubic case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_cubic_10",
+      "subtopic_id": "m3.deriv.implicit_cubic_mixed",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^3+x^2*y+y^2=7})}",
+      "description": "implicit cubic case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_cubic_11",
+      "subtopic_id": "m3.deriv.implicit_cubic_mixed",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^2*y^2+x^3=8})}",
+      "description": "implicit cubic case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_cubic_12",
+      "subtopic_id": "m3.deriv.implicit_cubic_mixed",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^3*y+y^3=2})}",
+      "description": "implicit cubic case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_cubic_13",
+      "subtopic_id": "m3.deriv.implicit_cubic_mixed",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x*y^2+x^2*y=6})}",
+      "description": "implicit cubic case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_cubic_14",
+      "subtopic_id": "m3.deriv.implicit_cubic_mixed",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^3+y^3=x*y})}",
+      "description": "implicit cubic case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_cubic_15",
+      "subtopic_id": "m3.deriv.implicit_cubic_mixed",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{(x+y)^3=4*x*y})}",
+      "description": "implicit cubic case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_cubic_16",
+      "subtopic_id": "m3.deriv.implicit_cubic_mixed",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^3-3*x*y^2=1})}",
+      "description": "implicit cubic case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_cubic_17",
+      "subtopic_id": "m3.deriv.implicit_cubic_mixed",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{2*x^2*y+x*y^2=3})}",
+      "description": "implicit cubic case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_cubic_18",
+      "subtopic_id": "m3.deriv.implicit_cubic_mixed",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^3+x*y=5})}",
+      "description": "implicit cubic case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_cubic_19",
+      "subtopic_id": "m3.deriv.implicit_cubic_mixed",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{y^3+2*x*y=4})}",
+      "description": "implicit cubic case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_cubic_20",
+      "subtopic_id": "m3.deriv.implicit_cubic_mixed",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^2*y+x*y^3=7})}",
+      "description": "implicit cubic case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_transcendental_01",
+      "subtopic_id": "m3.deriv.implicit_transcendental",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{sin({x*y})=x+y})}",
+      "description": "implicit transcendental case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_transcendental_02",
+      "subtopic_id": "m3.deriv.implicit_transcendental",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{\\e^y+x*y=1})}",
+      "description": "implicit transcendental case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_transcendental_03",
+      "subtopic_id": "m3.deriv.implicit_transcendental",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{ln({x*y})+x^2=3})}",
+      "description": "implicit transcendental case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_transcendental_04",
+      "subtopic_id": "m3.deriv.implicit_transcendental",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{sin({x})+cos({y})=1})}",
+      "description": "implicit transcendental case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_transcendental_05",
+      "subtopic_id": "m3.deriv.implicit_transcendental",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{tan({x*y})=x})}",
+      "description": "implicit transcendental case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_transcendental_06",
+      "subtopic_id": "m3.deriv.implicit_transcendental",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{exp({x*y})=x+y})}",
+      "description": "implicit transcendental case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_transcendental_07",
+      "subtopic_id": "m3.deriv.implicit_transcendental",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{ln({x+y})=x*y})}",
+      "description": "implicit transcendental case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_transcendental_08",
+      "subtopic_id": "m3.deriv.implicit_transcendental",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{sin({x})+y^3=x})}",
+      "description": "implicit transcendental case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_transcendental_09",
+      "subtopic_id": "m3.deriv.implicit_transcendental",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{cos({x*y})=y})}",
+      "description": "implicit transcendental case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_transcendental_10",
+      "subtopic_id": "m3.deriv.implicit_transcendental",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{exp({x})+sin({y})=2})}",
+      "description": "implicit transcendental case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_transcendental_11",
+      "subtopic_id": "m3.deriv.implicit_transcendental",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{ln({x^2+y^2})=1})}",
+      "description": "implicit transcendental case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_transcendental_12",
+      "subtopic_id": "m3.deriv.implicit_transcendental",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{atan({x*y})=x})}",
+      "description": "implicit transcendental case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_transcendental_13",
+      "subtopic_id": "m3.deriv.implicit_transcendental",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{sinh({x*y})=x})}",
+      "description": "implicit transcendental case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_transcendental_14",
+      "subtopic_id": "m3.deriv.implicit_transcendental",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{root2({x^2+y^2})=5})}",
+      "description": "implicit transcendental case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_transcendental_15",
+      "subtopic_id": "m3.deriv.implicit_transcendental",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x*\\e^y+y=3})}",
+      "description": "implicit transcendental case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_transcendental_16",
+      "subtopic_id": "m3.deriv.implicit_transcendental",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{exp({x+y})=x*y})}",
+      "description": "implicit transcendental case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_transcendental_17",
+      "subtopic_id": "m3.deriv.implicit_transcendental",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{cos({x})+sin({y})=x*y})}",
+      "description": "implicit transcendental case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_transcendental_18",
+      "subtopic_id": "m3.deriv.implicit_transcendental",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{ln({y})=x^2})}",
+      "description": "implicit transcendental case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_transcendental_19",
+      "subtopic_id": "m3.deriv.implicit_transcendental",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{tanh({x*y})=x})}",
+      "description": "implicit transcendental case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_implicit_transcendental_20",
+      "subtopic_id": "m3.deriv.implicit_transcendental",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{exp({x*y})+y=2})}",
+      "description": "implicit transcendental case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_power_01",
+      "subtopic_id": "m3.deriv.logarithmic_power",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^x})}",
+      "description": "log power case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_power_02",
+      "subtopic_id": "m3.deriv.logarithmic_power",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^(x+1)})}",
+      "description": "log power case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_power_03",
+      "subtopic_id": "m3.deriv.logarithmic_power",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{(x+1)^x})}",
+      "description": "log power case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_power_04",
+      "subtopic_id": "m3.deriv.logarithmic_power",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^(2*x)})}",
+      "description": "log power case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_power_05",
+      "subtopic_id": "m3.deriv.logarithmic_power",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{(x^2+1)^x})}",
+      "description": "log power case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_power_06",
+      "subtopic_id": "m3.deriv.logarithmic_power",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^(x^2)})}",
+      "description": "log power case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_power_07",
+      "subtopic_id": "m3.deriv.logarithmic_power",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{sin({x})^x})}",
+      "description": "log power case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_power_08",
+      "subtopic_id": "m3.deriv.logarithmic_power",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{(x^2+2)^x})}",
+      "description": "log power case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_power_09",
+      "subtopic_id": "m3.deriv.logarithmic_power",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^frac({1},{x})})}",
+      "description": "log power case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_power_10",
+      "subtopic_id": "m3.deriv.logarithmic_power",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^root2({x})})}",
+      "description": "log power case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_power_11",
+      "subtopic_id": "m3.deriv.logarithmic_power",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{(2*x+1)^x})}",
+      "description": "log power case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_power_12",
+      "subtopic_id": "m3.deriv.logarithmic_power",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{(x+3)^(x-1)})}",
+      "description": "log power case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_power_13",
+      "subtopic_id": "m3.deriv.logarithmic_power",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^ln({x})})}",
+      "description": "log power case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_power_14",
+      "subtopic_id": "m3.deriv.logarithmic_power",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{cosh({x})^x})}",
+      "description": "log power case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_power_15",
+      "subtopic_id": "m3.deriv.logarithmic_power",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{(exp({x})+1)^x})}",
+      "description": "log power case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_power_16",
+      "subtopic_id": "m3.deriv.logarithmic_power",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^sin({x})})}",
+      "description": "log power case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_power_17",
+      "subtopic_id": "m3.deriv.logarithmic_power",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{(x^2+x+1)^x})}",
+      "description": "log power case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_power_18",
+      "subtopic_id": "m3.deriv.logarithmic_power",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^(3*x+2)})}",
+      "description": "log power case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_power_19",
+      "subtopic_id": "m3.deriv.logarithmic_power",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{(1+x^2)^(2*x)})}",
+      "description": "log power case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_power_20",
+      "subtopic_id": "m3.deriv.logarithmic_power",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{(x+5)^frac({x},{2})})}",
+      "description": "log power case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_product_01",
+      "subtopic_id": "m3.deriv.logarithmic_product",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^x*(x+1)^x})}",
+      "description": "log product case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_product_02",
+      "subtopic_id": "m3.deriv.logarithmic_product",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^x*(x+1)^(x+2)})}",
+      "description": "log product case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_product_03",
+      "subtopic_id": "m3.deriv.logarithmic_product",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{(x^2+1)^x*(x+1)^x})}",
+      "description": "log product case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_product_04",
+      "subtopic_id": "m3.deriv.logarithmic_product",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^(2*x)*(x+1)^(3*x)})}",
+      "description": "log product case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_product_05",
+      "subtopic_id": "m3.deriv.logarithmic_product",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^x*(2*x+1)^x})}",
+      "description": "log product case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_product_06",
+      "subtopic_id": "m3.deriv.logarithmic_product",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{(x+1)^x*(x+2)^x})}",
+      "description": "log product case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_product_07",
+      "subtopic_id": "m3.deriv.logarithmic_product",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^x*(x^2+1)^x})}",
+      "description": "log product case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_product_08",
+      "subtopic_id": "m3.deriv.logarithmic_product",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^x*(x+1)^x*(x+2)^x})}",
+      "description": "log product case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_product_09",
+      "subtopic_id": "m3.deriv.logarithmic_product",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{(x+3)^x*(x+4)^x})}",
+      "description": "log product case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_product_10",
+      "subtopic_id": "m3.deriv.logarithmic_product",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^(2*x)*(x+2)^x})}",
+      "description": "log product case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_product_11",
+      "subtopic_id": "m3.deriv.logarithmic_product",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^x*exp({2*x})})}",
+      "description": "log product case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_product_12",
+      "subtopic_id": "m3.deriv.logarithmic_product",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^x*ln({x+2})})}",
+      "description": "log product case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_product_13",
+      "subtopic_id": "m3.deriv.logarithmic_product",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^(x)*(x+1)})}",
+      "description": "log product case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_product_14",
+      "subtopic_id": "m3.deriv.logarithmic_product",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{(x+1)^x*(x+2)^(x+1)})}",
+      "description": "log product case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_product_15",
+      "subtopic_id": "m3.deriv.logarithmic_product",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{(2*x+1)^x*(x+3)^x})}",
+      "description": "log product case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_product_16",
+      "subtopic_id": "m3.deriv.logarithmic_product",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^x*(x^2+2)^(x)})}",
+      "description": "log product case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_product_17",
+      "subtopic_id": "m3.deriv.logarithmic_product",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{(x+1)^(2*x)*(x+3)^x})}",
+      "description": "log product case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_product_18",
+      "subtopic_id": "m3.deriv.logarithmic_product",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^(3*x)*(x+1)^x})}",
+      "description": "log product case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_product_19",
+      "subtopic_id": "m3.deriv.logarithmic_product",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^x*(x+4)^frac({x},{2})})}",
+      "description": "log product case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_log_product_20",
+      "subtopic_id": "m3.deriv.logarithmic_product",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{(x+2)^x*(x+5)^x})}",
+      "description": "log product case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_partial_01",
+      "subtopic_id": "m3.deriv.partial_first_order",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^2*y+y^3})}",
+      "description": "partial case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_partial_02",
+      "subtopic_id": "m3.deriv.partial_first_order",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({y},{x^3*y^2})}",
+      "description": "partial case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_partial_03",
+      "subtopic_id": "m3.deriv.partial_first_order",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x*y+sin({x*y})})}",
+      "description": "partial case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_partial_04",
+      "subtopic_id": "m3.deriv.partial_first_order",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({y},{x^2*exp({y})})}",
+      "description": "partial case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_partial_05",
+      "subtopic_id": "m3.deriv.partial_first_order",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{ln({x^2+y^2})})}",
+      "description": "partial case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_partial_06",
+      "subtopic_id": "m3.deriv.partial_first_order",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({y},{x*cos({y})})}",
+      "description": "partial case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_partial_07",
+      "subtopic_id": "m3.deriv.partial_first_order",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{sin({x})*cos({y})})}",
+      "description": "partial case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_partial_08",
+      "subtopic_id": "m3.deriv.partial_first_order",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({y},{x^2*y^3+2*x*y})}",
+      "description": "partial case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_partial_09",
+      "subtopic_id": "m3.deriv.partial_first_order",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{exp({x*y})})}",
+      "description": "partial case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_partial_10",
+      "subtopic_id": "m3.deriv.partial_first_order",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({y},{x^3+y^3+x*y})}",
+      "description": "partial case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_partial_11",
+      "subtopic_id": "m3.deriv.partial_first_order",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{root2({x^2+y^2})})}",
+      "description": "partial case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_partial_12",
+      "subtopic_id": "m3.deriv.partial_first_order",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({y},{tan({x*y})})}",
+      "description": "partial case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_partial_13",
+      "subtopic_id": "m3.deriv.partial_first_order",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x*ln({y})})}",
+      "description": "partial case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_partial_14",
+      "subtopic_id": "m3.deriv.partial_first_order",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({y},{y*exp({x})})}",
+      "description": "partial case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_partial_15",
+      "subtopic_id": "m3.deriv.partial_first_order",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^2*y+x*y^2})}",
+      "description": "partial case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_partial_16",
+      "subtopic_id": "m3.deriv.partial_first_order",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({y},{cos({x*y})+x})}",
+      "description": "partial case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_partial_17",
+      "subtopic_id": "m3.deriv.partial_first_order",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{x^3*y-y^2})}",
+      "description": "partial case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_partial_18",
+      "subtopic_id": "m3.deriv.partial_first_order",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({y},{x*sinh({y})})}",
+      "description": "partial case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_partial_19",
+      "subtopic_id": "m3.deriv.partial_first_order",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{exp({x^2+y})})}",
+      "description": "partial case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_partial_20",
+      "subtopic_id": "m3.deriv.partial_first_order",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{derivation_diff({y},{x^2+y^2+x*y})}",
+      "description": "partial case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad2_01",
+      "subtopic_id": "m3.deriv.gradient_2d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({x^2+y^2},{x},{y})}",
+      "description": "grad2 case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad2_02",
+      "subtopic_id": "m3.deriv.gradient_2d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({x^2-y^2},{x},{y})}",
+      "description": "grad2 case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad2_03",
+      "subtopic_id": "m3.deriv.gradient_2d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({x*y},{x},{y})}",
+      "description": "grad2 case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad2_04",
+      "subtopic_id": "m3.deriv.gradient_2d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({x^3+y^3},{x},{y})}",
+      "description": "grad2 case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad2_05",
+      "subtopic_id": "m3.deriv.gradient_2d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({x^2*y},{x},{y})}",
+      "description": "grad2 case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad2_06",
+      "subtopic_id": "m3.deriv.gradient_2d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({sin({x})*y},{x},{y})}",
+      "description": "grad2 case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad2_07",
+      "subtopic_id": "m3.deriv.gradient_2d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({exp({x*y})},{x},{y})}",
+      "description": "grad2 case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad2_08",
+      "subtopic_id": "m3.deriv.gradient_2d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({ln({x^2+y^2})},{x},{y})}",
+      "description": "grad2 case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad2_09",
+      "subtopic_id": "m3.deriv.gradient_2d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({root2({x^2+y^2})},{x},{y})}",
+      "description": "grad2 case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad2_10",
+      "subtopic_id": "m3.deriv.gradient_2d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({x*cos({y})},{x},{y})}",
+      "description": "grad2 case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad2_11",
+      "subtopic_id": "m3.deriv.gradient_2d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({x^2*y^2},{x},{y})}",
+      "description": "grad2 case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad2_12",
+      "subtopic_id": "m3.deriv.gradient_2d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({tan({x*y})},{x},{y})}",
+      "description": "grad2 case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad2_13",
+      "subtopic_id": "m3.deriv.gradient_2d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({x^3*y-x*y^3},{x},{y})}",
+      "description": "grad2 case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad2_14",
+      "subtopic_id": "m3.deriv.gradient_2d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({exp({x})+exp({y})},{x},{y})}",
+      "description": "grad2 case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad2_15",
+      "subtopic_id": "m3.deriv.gradient_2d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({x*sin({y})+y*cos({x})},{x},{y})}",
+      "description": "grad2 case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad2_16",
+      "subtopic_id": "m3.deriv.gradient_2d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({cos({x*y})},{x},{y})}",
+      "description": "grad2 case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad2_17",
+      "subtopic_id": "m3.deriv.gradient_2d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({x^4+y^4},{x},{y})}",
+      "description": "grad2 case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad2_18",
+      "subtopic_id": "m3.deriv.gradient_2d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({x^2*y^3},{x},{y})}",
+      "description": "grad2 case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad2_19",
+      "subtopic_id": "m3.deriv.gradient_2d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({sinh({x*y})},{x},{y})}",
+      "description": "grad2 case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad2_20",
+      "subtopic_id": "m3.deriv.gradient_2d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({x*y+x+y},{x},{y})}",
+      "description": "grad2 case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad3_01",
+      "subtopic_id": "m3.deriv.gradient_3d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({x*y*z},{x},{y},{z})}",
+      "description": "grad3 case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad3_02",
+      "subtopic_id": "m3.deriv.gradient_3d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({x^2+y^2+z^2},{x},{y},{z})}",
+      "description": "grad3 case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad3_03",
+      "subtopic_id": "m3.deriv.gradient_3d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({x^3+y^3+z^3},{x},{y},{z})}",
+      "description": "grad3 case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad3_04",
+      "subtopic_id": "m3.deriv.gradient_3d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({x*y+y*z+z*x},{x},{y},{z})}",
+      "description": "grad3 case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad3_05",
+      "subtopic_id": "m3.deriv.gradient_3d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({x^2*y*z},{x},{y},{z})}",
+      "description": "grad3 case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad3_06",
+      "subtopic_id": "m3.deriv.gradient_3d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({exp({x*y*z})},{x},{y},{z})}",
+      "description": "grad3 case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad3_07",
+      "subtopic_id": "m3.deriv.gradient_3d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({sin({x})*y*z},{x},{y},{z})}",
+      "description": "grad3 case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad3_08",
+      "subtopic_id": "m3.deriv.gradient_3d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({x*ln({y})*z},{x},{y},{z})}",
+      "description": "grad3 case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad3_09",
+      "subtopic_id": "m3.deriv.gradient_3d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({root2({x^2+y^2+z^2})},{x},{y},{z})}",
+      "description": "grad3 case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad3_10",
+      "subtopic_id": "m3.deriv.gradient_3d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({x*y*z+x^2},{x},{y},{z})}",
+      "description": "grad3 case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad3_11",
+      "subtopic_id": "m3.deriv.gradient_3d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({x*cos({y})*sin({z})},{x},{y},{z})}",
+      "description": "grad3 case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad3_12",
+      "subtopic_id": "m3.deriv.gradient_3d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({x^2*y^2*z^2},{x},{y},{z})}",
+      "description": "grad3 case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad3_13",
+      "subtopic_id": "m3.deriv.gradient_3d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({exp({x})+exp({y})+exp({z})},{x},{y},{z})}",
+      "description": "grad3 case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad3_14",
+      "subtopic_id": "m3.deriv.gradient_3d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({x*y^2*z^3},{x},{y},{z})}",
+      "description": "grad3 case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad3_15",
+      "subtopic_id": "m3.deriv.gradient_3d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({cos({x*y*z})},{x},{y},{z})}",
+      "description": "grad3 case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad3_16",
+      "subtopic_id": "m3.deriv.gradient_3d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({x*z+y*z},{x},{y},{z})}",
+      "description": "grad3 case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad3_17",
+      "subtopic_id": "m3.deriv.gradient_3d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({x^3*y-y^2*z},{x},{y},{z})}",
+      "description": "grad3 case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad3_18",
+      "subtopic_id": "m3.deriv.gradient_3d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({sinh({x})*cosh({y})*z},{x},{y},{z})}",
+      "description": "grad3 case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad3_19",
+      "subtopic_id": "m3.deriv.gradient_3d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({x*y*z+x+y+z},{x},{y},{z})}",
+      "description": "grad3 case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_grad3_20",
+      "subtopic_id": "m3.deriv.gradient_3d",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{grad({ln({x*y*z})},{x},{y},{z})}",
+      "description": "grad3 case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_exp_trig_01",
+      "subtopic_id": "m3.taylor.maclaurin_exp_trig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({sin({x})},{x},{5})}",
+      "description": "mac exp trig case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_exp_trig_02",
+      "subtopic_id": "m3.taylor.maclaurin_exp_trig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({sin({x})},{x},{7})}",
+      "description": "mac exp trig case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_exp_trig_03",
+      "subtopic_id": "m3.taylor.maclaurin_exp_trig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({sin({2*x})},{x},{5})}",
+      "description": "mac exp trig case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_exp_trig_04",
+      "subtopic_id": "m3.taylor.maclaurin_exp_trig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({sin({2*x})},{x},{7})}",
+      "description": "mac exp trig case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_exp_trig_05",
+      "subtopic_id": "m3.taylor.maclaurin_exp_trig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({sin({3*x})},{x},{5})}",
+      "description": "mac exp trig case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_exp_trig_06",
+      "subtopic_id": "m3.taylor.maclaurin_exp_trig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({cos({x})},{x},{6})}",
+      "description": "mac exp trig case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_exp_trig_07",
+      "subtopic_id": "m3.taylor.maclaurin_exp_trig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({cos({x})},{x},{8})}",
+      "description": "mac exp trig case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_exp_trig_08",
+      "subtopic_id": "m3.taylor.maclaurin_exp_trig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({cos({2*x})},{x},{6})}",
+      "description": "mac exp trig case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_exp_trig_09",
+      "subtopic_id": "m3.taylor.maclaurin_exp_trig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({cos({3*x})},{x},{4})}",
+      "description": "mac exp trig case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_exp_trig_10",
+      "subtopic_id": "m3.taylor.maclaurin_exp_trig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({tan({x})},{x},{3})}",
+      "description": "mac exp trig case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_exp_trig_11",
+      "subtopic_id": "m3.taylor.maclaurin_exp_trig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({tan({x})},{x},{5})}",
+      "description": "mac exp trig case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_exp_trig_12",
+      "subtopic_id": "m3.taylor.maclaurin_exp_trig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({tan({x})},{x},{7})}",
+      "description": "mac exp trig case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_exp_trig_13",
+      "subtopic_id": "m3.taylor.maclaurin_exp_trig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({exp({x})},{x},{4})}",
+      "description": "mac exp trig case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_exp_trig_14",
+      "subtopic_id": "m3.taylor.maclaurin_exp_trig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({exp({x})},{x},{6})}",
+      "description": "mac exp trig case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_exp_trig_15",
+      "subtopic_id": "m3.taylor.maclaurin_exp_trig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({exp({x})},{x},{8})}",
+      "description": "mac exp trig case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_exp_trig_16",
+      "subtopic_id": "m3.taylor.maclaurin_exp_trig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({exp({2*x})},{x},{4})}",
+      "description": "mac exp trig case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_exp_trig_17",
+      "subtopic_id": "m3.taylor.maclaurin_exp_trig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({exp({-x})},{x},{5})}",
+      "description": "mac exp trig case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_exp_trig_18",
+      "subtopic_id": "m3.taylor.maclaurin_exp_trig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({exp({3*x})},{x},{4})}",
+      "description": "mac exp trig case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_exp_trig_19",
+      "subtopic_id": "m3.taylor.maclaurin_exp_trig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({sin({x})+cos({x})},{x},{5})}",
+      "description": "mac exp trig case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_exp_trig_20",
+      "subtopic_id": "m3.taylor.maclaurin_exp_trig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({exp({x})+sin({x})},{x},{5})}",
+      "description": "mac exp trig case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_hyperbolic_01",
+      "subtopic_id": "m3.taylor.maclaurin_hyperbolic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({sinh({x})},{x},{3})}",
+      "description": "mac hyperbolic case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_hyperbolic_02",
+      "subtopic_id": "m3.taylor.maclaurin_hyperbolic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({sinh({x})},{x},{4})}",
+      "description": "mac hyperbolic case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_hyperbolic_03",
+      "subtopic_id": "m3.taylor.maclaurin_hyperbolic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({sinh({x})},{x},{5})}",
+      "description": "mac hyperbolic case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_hyperbolic_04",
+      "subtopic_id": "m3.taylor.maclaurin_hyperbolic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({sinh({x})},{x},{6})}",
+      "description": "mac hyperbolic case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_hyperbolic_05",
+      "subtopic_id": "m3.taylor.maclaurin_hyperbolic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({sinh({x})},{x},{7})}",
+      "description": "mac hyperbolic case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_hyperbolic_06",
+      "subtopic_id": "m3.taylor.maclaurin_hyperbolic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({sinh({x})},{x},{8})}",
+      "description": "mac hyperbolic case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_hyperbolic_07",
+      "subtopic_id": "m3.taylor.maclaurin_hyperbolic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({sinh({2*x})},{x},{3})}",
+      "description": "mac hyperbolic case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_hyperbolic_08",
+      "subtopic_id": "m3.taylor.maclaurin_hyperbolic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({sinh({2*x})},{x},{5})}",
+      "description": "mac hyperbolic case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_hyperbolic_09",
+      "subtopic_id": "m3.taylor.maclaurin_hyperbolic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({sinh({2*x})},{x},{7})}",
+      "description": "mac hyperbolic case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_hyperbolic_10",
+      "subtopic_id": "m3.taylor.maclaurin_hyperbolic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({sinh({3*x})},{x},{5})}",
+      "description": "mac hyperbolic case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_hyperbolic_11",
+      "subtopic_id": "m3.taylor.maclaurin_hyperbolic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({cosh({x})},{x},{4})}",
+      "description": "mac hyperbolic case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_hyperbolic_12",
+      "subtopic_id": "m3.taylor.maclaurin_hyperbolic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({cosh({x})},{x},{5})}",
+      "description": "mac hyperbolic case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_hyperbolic_13",
+      "subtopic_id": "m3.taylor.maclaurin_hyperbolic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({cosh({x})},{x},{6})}",
+      "description": "mac hyperbolic case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_hyperbolic_14",
+      "subtopic_id": "m3.taylor.maclaurin_hyperbolic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({cosh({x})},{x},{7})}",
+      "description": "mac hyperbolic case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_hyperbolic_15",
+      "subtopic_id": "m3.taylor.maclaurin_hyperbolic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({cosh({x})},{x},{8})}",
+      "description": "mac hyperbolic case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_hyperbolic_16",
+      "subtopic_id": "m3.taylor.maclaurin_hyperbolic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({cosh({2*x})},{x},{4})}",
+      "description": "mac hyperbolic case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_hyperbolic_17",
+      "subtopic_id": "m3.taylor.maclaurin_hyperbolic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({cosh({2*x})},{x},{6})}",
+      "description": "mac hyperbolic case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_hyperbolic_18",
+      "subtopic_id": "m3.taylor.maclaurin_hyperbolic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({cosh({3*x})},{x},{4})}",
+      "description": "mac hyperbolic case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_hyperbolic_19",
+      "subtopic_id": "m3.taylor.maclaurin_hyperbolic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({tanh({x})},{x},{3})}",
+      "description": "mac hyperbolic case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_hyperbolic_20",
+      "subtopic_id": "m3.taylor.maclaurin_hyperbolic",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({tanh({x})},{x},{5})}",
+      "description": "mac hyperbolic case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_log_invtrig_01",
+      "subtopic_id": "m3.taylor.maclaurin_log_invtrig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({ln({1+x})},{x},{3})}",
+      "description": "mac log invtrig case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_log_invtrig_02",
+      "subtopic_id": "m3.taylor.maclaurin_log_invtrig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({ln({1+x})},{x},{4})}",
+      "description": "mac log invtrig case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_log_invtrig_03",
+      "subtopic_id": "m3.taylor.maclaurin_log_invtrig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({ln({1+x})},{x},{5})}",
+      "description": "mac log invtrig case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_log_invtrig_04",
+      "subtopic_id": "m3.taylor.maclaurin_log_invtrig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({ln({1+x})},{x},{6})}",
+      "description": "mac log invtrig case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_log_invtrig_05",
+      "subtopic_id": "m3.taylor.maclaurin_log_invtrig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({ln({1+x})},{x},{7})}",
+      "description": "mac log invtrig case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_log_invtrig_06",
+      "subtopic_id": "m3.taylor.maclaurin_log_invtrig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({ln({1+x})},{x},{8})}",
+      "description": "mac log invtrig case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_log_invtrig_07",
+      "subtopic_id": "m3.taylor.maclaurin_log_invtrig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({ln({1-x})},{x},{4})}",
+      "description": "mac log invtrig case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_log_invtrig_08",
+      "subtopic_id": "m3.taylor.maclaurin_log_invtrig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({ln({1-x})},{x},{6})}",
+      "description": "mac log invtrig case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_log_invtrig_09",
+      "subtopic_id": "m3.taylor.maclaurin_log_invtrig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({ln({1+2*x})},{x},{3})}",
+      "description": "mac log invtrig case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_log_invtrig_10",
+      "subtopic_id": "m3.taylor.maclaurin_log_invtrig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({ln({1+2*x})},{x},{5})}",
+      "description": "mac log invtrig case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_log_invtrig_11",
+      "subtopic_id": "m3.taylor.maclaurin_log_invtrig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({ln({1+frac({x},{2})})},{x},{4})}",
+      "description": "mac log invtrig case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_log_invtrig_12",
+      "subtopic_id": "m3.taylor.maclaurin_log_invtrig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({atan({x})},{x},{3})}",
+      "description": "mac log invtrig case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_log_invtrig_13",
+      "subtopic_id": "m3.taylor.maclaurin_log_invtrig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({atan({x})},{x},{5})}",
+      "description": "mac log invtrig case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_log_invtrig_14",
+      "subtopic_id": "m3.taylor.maclaurin_log_invtrig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({atan({x})},{x},{7})}",
+      "description": "mac log invtrig case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_log_invtrig_15",
+      "subtopic_id": "m3.taylor.maclaurin_log_invtrig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({atan({2*x})},{x},{5})}",
+      "description": "mac log invtrig case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_log_invtrig_16",
+      "subtopic_id": "m3.taylor.maclaurin_log_invtrig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({asin({x})},{x},{3})}",
+      "description": "mac log invtrig case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_log_invtrig_17",
+      "subtopic_id": "m3.taylor.maclaurin_log_invtrig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({asin({x})},{x},{5})}",
+      "description": "mac log invtrig case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_log_invtrig_18",
+      "subtopic_id": "m3.taylor.maclaurin_log_invtrig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({acos({x})},{x},{5})}",
+      "description": "mac log invtrig case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_log_invtrig_19",
+      "subtopic_id": "m3.taylor.maclaurin_log_invtrig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({acos({x})},{x},{2})}",
+      "description": "mac log invtrig case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_log_invtrig_20",
+      "subtopic_id": "m3.taylor.maclaurin_log_invtrig",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({atan({3*x})},{x},{3})}",
+      "description": "mac log invtrig case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_binomial_01",
+      "subtopic_id": "m3.taylor.maclaurin_binomial_rational",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({(1+x)^3},{x},{3})}",
+      "description": "mac binomial case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_binomial_02",
+      "subtopic_id": "m3.taylor.maclaurin_binomial_rational",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({(1+x)^4},{x},{4})}",
+      "description": "mac binomial case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_binomial_03",
+      "subtopic_id": "m3.taylor.maclaurin_binomial_rational",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({(1-x)^3},{x},{3})}",
+      "description": "mac binomial case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_binomial_04",
+      "subtopic_id": "m3.taylor.maclaurin_binomial_rational",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({(1-x)^4},{x},{4})}",
+      "description": "mac binomial case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_binomial_05",
+      "subtopic_id": "m3.taylor.maclaurin_binomial_rational",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({root2({1+x})},{x},{4})}",
+      "description": "mac binomial case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_binomial_06",
+      "subtopic_id": "m3.taylor.maclaurin_binomial_rational",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({root2({1-x})},{x},{4})}",
+      "description": "mac binomial case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_binomial_07",
+      "subtopic_id": "m3.taylor.maclaurin_binomial_rational",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({root2({1+2*x})},{x},{4})}",
+      "description": "mac binomial case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_binomial_08",
+      "subtopic_id": "m3.taylor.maclaurin_binomial_rational",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({frac({1},{1-x})},{x},{5})}",
+      "description": "mac binomial case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_binomial_09",
+      "subtopic_id": "m3.taylor.maclaurin_binomial_rational",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({frac({1},{1+x})},{x},{5})}",
+      "description": "mac binomial case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_binomial_10",
+      "subtopic_id": "m3.taylor.maclaurin_binomial_rational",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({frac({1},{1-2*x})},{x},{4})}",
+      "description": "mac binomial case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_binomial_11",
+      "subtopic_id": "m3.taylor.maclaurin_binomial_rational",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({frac({1},{1+x^2})},{x},{6})}",
+      "description": "mac binomial case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_binomial_12",
+      "subtopic_id": "m3.taylor.maclaurin_binomial_rational",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({(1+x)^(-1)},{x},{4})}",
+      "description": "mac binomial case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_binomial_13",
+      "subtopic_id": "m3.taylor.maclaurin_binomial_rational",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({(1+x)^(-2)},{x},{4})}",
+      "description": "mac binomial case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_binomial_14",
+      "subtopic_id": "m3.taylor.maclaurin_binomial_rational",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({(1-x)^(-1)},{x},{4})}",
+      "description": "mac binomial case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_binomial_15",
+      "subtopic_id": "m3.taylor.maclaurin_binomial_rational",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({(1+x)^frac({3},{2})},{x},{3})}",
+      "description": "mac binomial case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_binomial_16",
+      "subtopic_id": "m3.taylor.maclaurin_binomial_rational",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({(1+x)^frac({1},{3})},{x},{3})}",
+      "description": "mac binomial case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_binomial_17",
+      "subtopic_id": "m3.taylor.maclaurin_binomial_rational",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({(1+x^2)^2},{x},{4})}",
+      "description": "mac binomial case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_binomial_18",
+      "subtopic_id": "m3.taylor.maclaurin_binomial_rational",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({(2+x)^3},{x},{3})}",
+      "description": "mac binomial case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_binomial_19",
+      "subtopic_id": "m3.taylor.maclaurin_binomial_rational",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({(1+2*x)^4},{x},{3})}",
+      "description": "mac binomial case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_mac_binomial_20",
+      "subtopic_id": "m3.taylor.maclaurin_binomial_rational",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({frac({1},{(1-x)^2})},{x},{4})}",
+      "description": "mac binomial case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_shifted_01",
+      "subtopic_id": "m3.taylor.shifted_finite_point",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{taylor({cos({2*x})},{x},{1},{2})}",
+      "description": "shifted case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_shifted_02",
+      "subtopic_id": "m3.taylor.shifted_finite_point",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{taylor({cos({2*x})},{x},{1},{3})}",
+      "description": "shifted case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_shifted_03",
+      "subtopic_id": "m3.taylor.shifted_finite_point",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{taylor({cos({2*x})},{x},{1},{4})}",
+      "description": "shifted case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_shifted_04",
+      "subtopic_id": "m3.taylor.shifted_finite_point",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{taylor({sin({2*x})},{x},{1},{3})}",
+      "description": "shifted case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_shifted_05",
+      "subtopic_id": "m3.taylor.shifted_finite_point",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{taylor({sin({2*x})},{x},{1},{5})}",
+      "description": "shifted case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_shifted_06",
+      "subtopic_id": "m3.taylor.shifted_finite_point",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{taylor({exp({2*x})},{x},{1},{3})}",
+      "description": "shifted case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_shifted_07",
+      "subtopic_id": "m3.taylor.shifted_finite_point",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{taylor({exp({2*x})},{x},{0},{4})}",
+      "description": "shifted case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_shifted_08",
+      "subtopic_id": "m3.taylor.shifted_finite_point",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{taylor({ln({1+x})},{x},{1},{3})}",
+      "description": "shifted case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_shifted_09",
+      "subtopic_id": "m3.taylor.shifted_finite_point",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{taylor({ln({2+x})},{x},{1},{3})}",
+      "description": "shifted case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_shifted_10",
+      "subtopic_id": "m3.taylor.shifted_finite_point",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{taylor({ln({2+x})},{x},{1},{4})}",
+      "description": "shifted case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_shifted_11",
+      "subtopic_id": "m3.taylor.shifted_finite_point",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{taylor({root2({x})},{x},{4},{2})}",
+      "description": "shifted case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_shifted_12",
+      "subtopic_id": "m3.taylor.shifted_finite_point",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{taylor({root2({x})},{x},{4},{3})}",
+      "description": "shifted case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_shifted_13",
+      "subtopic_id": "m3.taylor.shifted_finite_point",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{taylor({root2({x+1})},{x},{3},{2})}",
+      "description": "shifted case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_shifted_14",
+      "subtopic_id": "m3.taylor.shifted_finite_point",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{taylor({frac({1},{x})},{x},{1},{3})}",
+      "description": "shifted case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_shifted_15",
+      "subtopic_id": "m3.taylor.shifted_finite_point",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{taylor({frac({1},{1+x})},{x},{2},{3})}",
+      "description": "shifted case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_shifted_16",
+      "subtopic_id": "m3.taylor.shifted_finite_point",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{taylor({exp({x})},{x},{2},{3})}",
+      "description": "shifted case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_shifted_17",
+      "subtopic_id": "m3.taylor.shifted_finite_point",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{taylor({sin({x})},{x},{1},{4})}",
+      "description": "shifted case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_shifted_18",
+      "subtopic_id": "m3.taylor.shifted_finite_point",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{taylor({cos({x})},{x},{2},{3})}",
+      "description": "shifted case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_shifted_19",
+      "subtopic_id": "m3.taylor.shifted_finite_point",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{taylor({tan({x})},{x},{1},{3})}",
+      "description": "shifted case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_shifted_20",
+      "subtopic_id": "m3.taylor.shifted_finite_point",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{taylor({ln({x})},{x},{1},{3})}",
+      "description": "shifted case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_compositions_01",
+      "subtopic_id": "m3.taylor.compositions_and_products",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({sin({x})*exp({x})},{x},{4})}",
+      "description": "compositions case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_compositions_02",
+      "subtopic_id": "m3.taylor.compositions_and_products",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({cos({x})*exp({x})},{x},{4})}",
+      "description": "compositions case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_compositions_03",
+      "subtopic_id": "m3.taylor.compositions_and_products",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({sin({x})*cos({x})},{x},{5})}",
+      "description": "compositions case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_compositions_04",
+      "subtopic_id": "m3.taylor.compositions_and_products",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({exp({x})*ln({1+x})},{x},{4})}",
+      "description": "compositions case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_compositions_05",
+      "subtopic_id": "m3.taylor.compositions_and_products",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({x*sin({x})},{x},{5})}",
+      "description": "compositions case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_compositions_06",
+      "subtopic_id": "m3.taylor.compositions_and_products",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({x^2*exp({x})},{x},{4})}",
+      "description": "compositions case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_compositions_07",
+      "subtopic_id": "m3.taylor.compositions_and_products",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({(1+x)*exp({x})},{x},{4})}",
+      "description": "compositions case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_compositions_08",
+      "subtopic_id": "m3.taylor.compositions_and_products",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({sin({x})*cos({2*x})},{x},{4})}",
+      "description": "compositions case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_compositions_09",
+      "subtopic_id": "m3.taylor.compositions_and_products",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({exp({2*x})*cos({x})},{x},{5})}",
+      "description": "compositions case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_compositions_10",
+      "subtopic_id": "m3.taylor.compositions_and_products",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({x*exp({x})*sin({x})},{x},{3})}",
+      "description": "compositions case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_compositions_11",
+      "subtopic_id": "m3.taylor.compositions_and_products",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({sin({x^2})},{x},{4})}",
+      "description": "compositions case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_compositions_12",
+      "subtopic_id": "m3.taylor.compositions_and_products",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({cos({x^2})},{x},{4})}",
+      "description": "compositions case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_compositions_13",
+      "subtopic_id": "m3.taylor.compositions_and_products",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({exp({-x^2})},{x},{5})}",
+      "description": "compositions case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_compositions_14",
+      "subtopic_id": "m3.taylor.compositions_and_products",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({ln({1+x^2})},{x},{4})}",
+      "description": "compositions case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_compositions_15",
+      "subtopic_id": "m3.taylor.compositions_and_products",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({exp({sin({x})})},{x},{4})}",
+      "description": "compositions case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_compositions_16",
+      "subtopic_id": "m3.taylor.compositions_and_products",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({root2({1+x^2})},{x},{4})}",
+      "description": "compositions case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_compositions_17",
+      "subtopic_id": "m3.taylor.compositions_and_products",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({atan({x^2})},{x},{4})}",
+      "description": "compositions case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_compositions_18",
+      "subtopic_id": "m3.taylor.compositions_and_products",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({sinh({x^2})},{x},{5})}",
+      "description": "compositions case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_compositions_19",
+      "subtopic_id": "m3.taylor.compositions_and_products",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({cos({sin({x})})},{x},{4})}",
+      "description": "compositions case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_compositions_20",
+      "subtopic_id": "m3.taylor.compositions_and_products",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{maclaurin({exp({x^2})*cos({x})},{x},{3})}",
+      "description": "compositions case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sin_01",
+      "subtopic_id": "m3.int.trig_sub_sin",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({9-x^2})},{x})}",
+      "description": "trig sub sin case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sin_02",
+      "subtopic_id": "m3.int.trig_sub_sin",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({16-x^2})},{x})}",
+      "description": "trig sub sin case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sin_03",
+      "subtopic_id": "m3.int.trig_sub_sin",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({25-x^2})},{x})}",
+      "description": "trig sub sin case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sin_04",
+      "subtopic_id": "m3.int.trig_sub_sin",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({4-x^2})},{x})}",
+      "description": "trig sub sin case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sin_05",
+      "subtopic_id": "m3.int.trig_sub_sin",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({9-x^2})})},{x})}",
+      "description": "trig sub sin case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sin_06",
+      "subtopic_id": "m3.int.trig_sub_sin",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({16-x^2})})},{x})}",
+      "description": "trig sub sin case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sin_07",
+      "subtopic_id": "m3.int.trig_sub_sin",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({x^2},{root2({9-x^2})})},{x})}",
+      "description": "trig sub sin case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sin_08",
+      "subtopic_id": "m3.int.trig_sub_sin",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({x},{root2({16-x^2})})},{x})}",
+      "description": "trig sub sin case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sin_09",
+      "subtopic_id": "m3.int.trig_sub_sin",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({9-4*x^2})},{x})}",
+      "description": "trig sub sin case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sin_10",
+      "subtopic_id": "m3.int.trig_sub_sin",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({16-9*x^2})},{x})}",
+      "description": "trig sub sin case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sin_11",
+      "subtopic_id": "m3.int.trig_sub_sin",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({1-x^2})},{x})}",
+      "description": "trig sub sin case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sin_12",
+      "subtopic_id": "m3.int.trig_sub_sin",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({1-x^2})})},{x})}",
+      "description": "trig sub sin case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sin_13",
+      "subtopic_id": "m3.int.trig_sub_sin",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({x},{root2({1-x^2})})},{x})}",
+      "description": "trig sub sin case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sin_14",
+      "subtopic_id": "m3.int.trig_sub_sin",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({4-9*x^2})},{x})}",
+      "description": "trig sub sin case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sin_15",
+      "subtopic_id": "m3.int.trig_sub_sin",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({4-9*x^2})})},{x})}",
+      "description": "trig sub sin case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sin_16",
+      "subtopic_id": "m3.int.trig_sub_sin",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({36-4*x^2})},{x})}",
+      "description": "trig sub sin case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sin_17",
+      "subtopic_id": "m3.int.trig_sub_sin",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({25-16*x^2})})},{x})}",
+      "description": "trig sub sin case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sin_18",
+      "subtopic_id": "m3.int.trig_sub_sin",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({2-x^2})},{x})}",
+      "description": "trig sub sin case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sin_19",
+      "subtopic_id": "m3.int.trig_sub_sin",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({49-x^2})},{x})}",
+      "description": "trig sub sin case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sin_20",
+      "subtopic_id": "m3.int.trig_sub_sin",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({64-x^2})})},{x})}",
+      "description": "trig sub sin case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_tan_01",
+      "subtopic_id": "m3.int.trig_sub_tan",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({x^2+9})},{x})}",
+      "description": "trig sub tan case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_tan_02",
+      "subtopic_id": "m3.int.trig_sub_tan",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({x^2+16})},{x})}",
+      "description": "trig sub tan case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_tan_03",
+      "subtopic_id": "m3.int.trig_sub_tan",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({x^2+25})},{x})}",
+      "description": "trig sub tan case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_tan_04",
+      "subtopic_id": "m3.int.trig_sub_tan",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({x^2+4})},{x})}",
+      "description": "trig sub tan case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_tan_05",
+      "subtopic_id": "m3.int.trig_sub_tan",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({x^2+9})})},{x})}",
+      "description": "trig sub tan case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_tan_06",
+      "subtopic_id": "m3.int.trig_sub_tan",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({x^2+16})})},{x})}",
+      "description": "trig sub tan case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_tan_07",
+      "subtopic_id": "m3.int.trig_sub_tan",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{x^2+9})},{x})}",
+      "description": "trig sub tan case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_tan_08",
+      "subtopic_id": "m3.int.trig_sub_tan",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{(x^2+9)^2})},{x})}",
+      "description": "trig sub tan case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_tan_09",
+      "subtopic_id": "m3.int.trig_sub_tan",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{(x^2+4)^2})},{x})}",
+      "description": "trig sub tan case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_tan_10",
+      "subtopic_id": "m3.int.trig_sub_tan",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{(x^2+16)^2})},{x})}",
+      "description": "trig sub tan case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_tan_11",
+      "subtopic_id": "m3.int.trig_sub_tan",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({4*x^2+9})},{x})}",
+      "description": "trig sub tan case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_tan_12",
+      "subtopic_id": "m3.int.trig_sub_tan",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({9*x^2+16})},{x})}",
+      "description": "trig sub tan case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_tan_13",
+      "subtopic_id": "m3.int.trig_sub_tan",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({4*x^2+9})})},{x})}",
+      "description": "trig sub tan case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_tan_14",
+      "subtopic_id": "m3.int.trig_sub_tan",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({x^2},{root2({x^2+9})})},{x})}",
+      "description": "trig sub tan case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_tan_15",
+      "subtopic_id": "m3.int.trig_sub_tan",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({x},{x^2+16})},{x})}",
+      "description": "trig sub tan case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_tan_16",
+      "subtopic_id": "m3.int.trig_sub_tan",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{x^2+2})},{x})}",
+      "description": "trig sub tan case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_tan_17",
+      "subtopic_id": "m3.int.trig_sub_tan",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{(4*x^2+9)^2})},{x})}",
+      "description": "trig sub tan case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_tan_18",
+      "subtopic_id": "m3.int.trig_sub_tan",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({x^2+1})},{x})}",
+      "description": "trig sub tan case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_tan_19",
+      "subtopic_id": "m3.int.trig_sub_tan",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({x^2+1})})},{x})}",
+      "description": "trig sub tan case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_tan_20",
+      "subtopic_id": "m3.int.trig_sub_tan",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({x^2+36})})},{x})}",
+      "description": "trig sub tan case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sec_01",
+      "subtopic_id": "m3.int.trig_sub_sec",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({x^2-9})},{x})}",
+      "description": "trig sub sec case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sec_02",
+      "subtopic_id": "m3.int.trig_sub_sec",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({x^2-16})},{x})}",
+      "description": "trig sub sec case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sec_03",
+      "subtopic_id": "m3.int.trig_sub_sec",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({x^2-25})},{x})}",
+      "description": "trig sub sec case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sec_04",
+      "subtopic_id": "m3.int.trig_sub_sec",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({x^2-4})},{x})}",
+      "description": "trig sub sec case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sec_05",
+      "subtopic_id": "m3.int.trig_sub_sec",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({x^2-9})})},{x})}",
+      "description": "trig sub sec case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sec_06",
+      "subtopic_id": "m3.int.trig_sub_sec",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({x^2-16})})},{x})}",
+      "description": "trig sub sec case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sec_07",
+      "subtopic_id": "m3.int.trig_sub_sec",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({4*x^2-9})},{x})}",
+      "description": "trig sub sec case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sec_08",
+      "subtopic_id": "m3.int.trig_sub_sec",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({9*x^2-16})},{x})}",
+      "description": "trig sub sec case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sec_09",
+      "subtopic_id": "m3.int.trig_sub_sec",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({4*x^2-9})})},{x})}",
+      "description": "trig sub sec case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sec_10",
+      "subtopic_id": "m3.int.trig_sub_sec",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({x^2},{root2({x^2-9})})},{x})}",
+      "description": "trig sub sec case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sec_11",
+      "subtopic_id": "m3.int.trig_sub_sec",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({x},{root2({x^2-16})})},{x})}",
+      "description": "trig sub sec case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sec_12",
+      "subtopic_id": "m3.int.trig_sub_sec",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({x^2-1})},{x})}",
+      "description": "trig sub sec case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sec_13",
+      "subtopic_id": "m3.int.trig_sub_sec",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({x^2-1})})},{x})}",
+      "description": "trig sub sec case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sec_14",
+      "subtopic_id": "m3.int.trig_sub_sec",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({9*x^2-25})},{x})}",
+      "description": "trig sub sec case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sec_15",
+      "subtopic_id": "m3.int.trig_sub_sec",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({9*x^2-25})})},{x})}",
+      "description": "trig sub sec case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sec_16",
+      "subtopic_id": "m3.int.trig_sub_sec",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({x^2-36})},{x})}",
+      "description": "trig sub sec case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sec_17",
+      "subtopic_id": "m3.int.trig_sub_sec",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({x^2-36})})},{x})}",
+      "description": "trig sub sec case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sec_18",
+      "subtopic_id": "m3.int.trig_sub_sec",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({4*x^2-25})},{x})}",
+      "description": "trig sub sec case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sec_19",
+      "subtopic_id": "m3.int.trig_sub_sec",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({4*x^2-25})})},{x})}",
+      "description": "trig sub sec case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_sec_20",
+      "subtopic_id": "m3.int.trig_sub_sec",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({x},{root2({x^2-9})})},{x})}",
+      "description": "trig sub sec case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_shifted_01",
+      "subtopic_id": "m3.int.trig_sub_shifted",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({9-(x-2)^2})},{x})}",
+      "description": "trig sub shifted case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_shifted_02",
+      "subtopic_id": "m3.int.trig_sub_shifted",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({9-(x-2)^2})})},{x})}",
+      "description": "trig sub shifted case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_shifted_03",
+      "subtopic_id": "m3.int.trig_sub_shifted",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({16-(x+1)^2})},{x})}",
+      "description": "trig sub shifted case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_shifted_04",
+      "subtopic_id": "m3.int.trig_sub_shifted",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({16-(x+1)^2})})},{x})}",
+      "description": "trig sub shifted case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_shifted_05",
+      "subtopic_id": "m3.int.trig_sub_shifted",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({4-(x-3)^2})},{x})}",
+      "description": "trig sub shifted case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_shifted_06",
+      "subtopic_id": "m3.int.trig_sub_shifted",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({4-(x-3)^2})})},{x})}",
+      "description": "trig sub shifted case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_shifted_07",
+      "subtopic_id": "m3.int.trig_sub_shifted",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({(x-1)^2+9})},{x})}",
+      "description": "trig sub shifted case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_shifted_08",
+      "subtopic_id": "m3.int.trig_sub_shifted",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({(x-1)^2+9})})},{x})}",
+      "description": "trig sub shifted case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_shifted_09",
+      "subtopic_id": "m3.int.trig_sub_shifted",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({(x+2)^2+16})},{x})}",
+      "description": "trig sub shifted case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_shifted_10",
+      "subtopic_id": "m3.int.trig_sub_shifted",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({(x+2)^2+16})})},{x})}",
+      "description": "trig sub shifted case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_shifted_11",
+      "subtopic_id": "m3.int.trig_sub_shifted",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{(x-1)^2+4})},{x})}",
+      "description": "trig sub shifted case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_shifted_12",
+      "subtopic_id": "m3.int.trig_sub_shifted",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{(x+3)^2+9})},{x})}",
+      "description": "trig sub shifted case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_shifted_13",
+      "subtopic_id": "m3.int.trig_sub_shifted",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({(x-2)^2-9})},{x})}",
+      "description": "trig sub shifted case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_shifted_14",
+      "subtopic_id": "m3.int.trig_sub_shifted",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({(x-2)^2-9})})},{x})}",
+      "description": "trig sub shifted case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_shifted_15",
+      "subtopic_id": "m3.int.trig_sub_shifted",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({(x+1)^2-16})},{x})}",
+      "description": "trig sub shifted case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_shifted_16",
+      "subtopic_id": "m3.int.trig_sub_shifted",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({(x+1)^2-16})})},{x})}",
+      "description": "trig sub shifted case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_shifted_17",
+      "subtopic_id": "m3.int.trig_sub_shifted",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({36-(x-1)^2})},{x})}",
+      "description": "trig sub shifted case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_shifted_18",
+      "subtopic_id": "m3.int.trig_sub_shifted",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({36-(x-1)^2})})},{x})}",
+      "description": "trig sub shifted case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_shifted_19",
+      "subtopic_id": "m3.int.trig_sub_shifted",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({root2({(x-4)^2+9})},{x})}",
+      "description": "trig sub shifted case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_shifted_20",
+      "subtopic_id": "m3.int.trig_sub_shifted",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({(x+5)^2+4})})},{x})}",
+      "description": "trig sub shifted case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_three_halves_01",
+      "subtopic_id": "m3.int.trig_sub_three_halves",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{(9-x^2)^frac({3},{2})})},{x})}",
+      "description": "trig sub three halves case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_three_halves_02",
+      "subtopic_id": "m3.int.trig_sub_three_halves",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{(16-x^2)^frac({3},{2})})},{x})}",
+      "description": "trig sub three halves case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_three_halves_03",
+      "subtopic_id": "m3.int.trig_sub_three_halves",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{(25-x^2)^frac({3},{2})})},{x})}",
+      "description": "trig sub three halves case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_three_halves_04",
+      "subtopic_id": "m3.int.trig_sub_three_halves",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{(36-x^2)^frac({3},{2})})},{x})}",
+      "description": "trig sub three halves case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_three_halves_05",
+      "subtopic_id": "m3.int.trig_sub_three_halves",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{(49-x^2)^frac({3},{2})})},{x})}",
+      "description": "trig sub three halves case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_three_halves_06",
+      "subtopic_id": "m3.int.trig_sub_three_halves",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{(x^2+9)^frac({3},{2})})},{x})}",
+      "description": "trig sub three halves case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_three_halves_07",
+      "subtopic_id": "m3.int.trig_sub_three_halves",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{(x^2+16)^frac({3},{2})})},{x})}",
+      "description": "trig sub three halves case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_three_halves_08",
+      "subtopic_id": "m3.int.trig_sub_three_halves",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{(x^2+25)^frac({3},{2})})},{x})}",
+      "description": "trig sub three halves case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_three_halves_09",
+      "subtopic_id": "m3.int.trig_sub_three_halves",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{(x^2+36)^frac({3},{2})})},{x})}",
+      "description": "trig sub three halves case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_three_halves_10",
+      "subtopic_id": "m3.int.trig_sub_three_halves",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{(x^2+49)^frac({3},{2})})},{x})}",
+      "description": "trig sub three halves case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_three_halves_11",
+      "subtopic_id": "m3.int.trig_sub_three_halves",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{(x^2-9)^frac({3},{2})})},{x})}",
+      "description": "trig sub three halves case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_three_halves_12",
+      "subtopic_id": "m3.int.trig_sub_three_halves",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{(x^2-16)^frac({3},{2})})},{x})}",
+      "description": "trig sub three halves case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_three_halves_13",
+      "subtopic_id": "m3.int.trig_sub_three_halves",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{(x^2-25)^frac({3},{2})})},{x})}",
+      "description": "trig sub three halves case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_three_halves_14",
+      "subtopic_id": "m3.int.trig_sub_three_halves",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{(x^2-36)^frac({3},{2})})},{x})}",
+      "description": "trig sub three halves case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_three_halves_15",
+      "subtopic_id": "m3.int.trig_sub_three_halves",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{(x^2-49)^frac({3},{2})})},{x})}",
+      "description": "trig sub three halves case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_three_halves_16",
+      "subtopic_id": "m3.int.trig_sub_three_halves",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({9-x^2})^3})},{x})}",
+      "description": "trig sub three halves case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_three_halves_17",
+      "subtopic_id": "m3.int.trig_sub_three_halves",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({x^2+9})^3})},{x})}",
+      "description": "trig sub three halves case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_three_halves_18",
+      "subtopic_id": "m3.int.trig_sub_three_halves",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({x^2-9})^3})},{x})}",
+      "description": "trig sub three halves case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_three_halves_19",
+      "subtopic_id": "m3.int.trig_sub_three_halves",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{(4-9*x^2)^frac({3},{2})})},{x})}",
+      "description": "trig sub three halves case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_trig_sub_three_halves_20",
+      "subtopic_id": "m3.int.trig_sub_three_halves",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{(4*x^2+9)^frac({3},{2})})},{x})}",
+      "description": "trig sub three halves case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_weierstrass_01",
+      "subtopic_id": "m3.int.weierstrass_half_angle",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{2+cos({x})})},{x})}",
+      "description": "weierstrass case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_weierstrass_02",
+      "subtopic_id": "m3.int.weierstrass_half_angle",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{2-cos({x})})},{x})}",
+      "description": "weierstrass case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_weierstrass_03",
+      "subtopic_id": "m3.int.weierstrass_half_angle",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{3+cos({x})})},{x})}",
+      "description": "weierstrass case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_weierstrass_04",
+      "subtopic_id": "m3.int.weierstrass_half_angle",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{3+2*cos({x})})},{x})}",
+      "description": "weierstrass case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_weierstrass_05",
+      "subtopic_id": "m3.int.weierstrass_half_angle",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{4+cos({x})})},{x})}",
+      "description": "weierstrass case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_weierstrass_06",
+      "subtopic_id": "m3.int.weierstrass_half_angle",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{2+sin({x})})},{x})}",
+      "description": "weierstrass case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_weierstrass_07",
+      "subtopic_id": "m3.int.weierstrass_half_angle",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{2-sin({x})})},{x})}",
+      "description": "weierstrass case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_weierstrass_08",
+      "subtopic_id": "m3.int.weierstrass_half_angle",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{3+sin({x})})},{x})}",
+      "description": "weierstrass case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_weierstrass_09",
+      "subtopic_id": "m3.int.weierstrass_half_angle",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{4+2*sin({x})})},{x})}",
+      "description": "weierstrass case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_weierstrass_10",
+      "subtopic_id": "m3.int.weierstrass_half_angle",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{5+3*sin({x})})},{x})}",
+      "description": "weierstrass case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_weierstrass_11",
+      "subtopic_id": "m3.int.weierstrass_half_angle",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{sin({x})+cos({x})+2})},{x})}",
+      "description": "weierstrass case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_weierstrass_12",
+      "subtopic_id": "m3.int.weierstrass_half_angle",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{sin({x})-cos({x})+3})},{x})}",
+      "description": "weierstrass case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_weierstrass_13",
+      "subtopic_id": "m3.int.weierstrass_half_angle",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{2*sin({x})+3*cos({x})+6})},{x})}",
+      "description": "weierstrass case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_weierstrass_14",
+      "subtopic_id": "m3.int.weierstrass_half_angle",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{sin({x})+2*cos({x})+5})},{x})}",
+      "description": "weierstrass case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_weierstrass_15",
+      "subtopic_id": "m3.int.weierstrass_half_angle",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{sin({2*x})+3})},{x})}",
+      "description": "weierstrass case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_weierstrass_16",
+      "subtopic_id": "m3.int.weierstrass_half_angle",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{cos({2*x})+3})},{x})}",
+      "description": "weierstrass case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_weierstrass_17",
+      "subtopic_id": "m3.int.weierstrass_half_angle",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{2+sin({x})+2*cos({x})})},{x})}",
+      "description": "weierstrass case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_weierstrass_18",
+      "subtopic_id": "m3.int.weierstrass_half_angle",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{3+sin({x})-cos({x})})},{x})}",
+      "description": "weierstrass case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_weierstrass_19",
+      "subtopic_id": "m3.int.weierstrass_half_angle",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{4+2*sin({x})+cos({x})})},{x})}",
+      "description": "weierstrass case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_weierstrass_20",
+      "subtopic_id": "m3.int.weierstrass_half_angle",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{6+3*sin({x})+2*cos({x})})},{x})}",
+      "description": "weierstrass case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_root_sub_01",
+      "subtopic_id": "m3.int.rationalizing_root_sub",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{1+root2({x})})},{x})}",
+      "description": "root sub case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_root_sub_02",
+      "subtopic_id": "m3.int.rationalizing_root_sub",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({root2({x})},{1+x})},{x})}",
+      "description": "root sub case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_root_sub_03",
+      "subtopic_id": "m3.int.rationalizing_root_sub",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{x*root2({x+1})})},{x})}",
+      "description": "root sub case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_root_sub_04",
+      "subtopic_id": "m3.int.rationalizing_root_sub",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{1+root2({x+1})})},{x})}",
+      "description": "root sub case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_root_sub_05",
+      "subtopic_id": "m3.int.rationalizing_root_sub",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({root2({x+1})},{x})},{x})}",
+      "description": "root sub case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_root_sub_06",
+      "subtopic_id": "m3.int.rationalizing_root_sub",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({x})+1})},{x})}",
+      "description": "root sub case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_root_sub_07",
+      "subtopic_id": "m3.int.rationalizing_root_sub",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({root2({x})},{x+4})},{x})}",
+      "description": "root sub case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_root_sub_08",
+      "subtopic_id": "m3.int.rationalizing_root_sub",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{1+root2({2*x})})},{x})}",
+      "description": "root sub case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_root_sub_09",
+      "subtopic_id": "m3.int.rationalizing_root_sub",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({2*x+1})})},{x})}",
+      "description": "root sub case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_root_sub_10",
+      "subtopic_id": "m3.int.rationalizing_root_sub",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{x*root2({2*x+1})})},{x})}",
+      "description": "root sub case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_root_sub_11",
+      "subtopic_id": "m3.int.rationalizing_root_sub",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({root2({2*x+1})},{x})},{x})}",
+      "description": "root sub case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_root_sub_12",
+      "subtopic_id": "m3.int.rationalizing_root_sub",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{root2({x+4})+2})},{x})}",
+      "description": "root sub case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_root_sub_13",
+      "subtopic_id": "m3.int.rationalizing_root_sub",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({root2({x})},{x+1})},{x})}",
+      "description": "root sub case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_root_sub_14",
+      "subtopic_id": "m3.int.rationalizing_root_sub",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({x},{1+root2({x})})},{x})}",
+      "description": "root sub case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_root_sub_15",
+      "subtopic_id": "m3.int.rationalizing_root_sub",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({root2({x+1})},{x+2})},{x})}",
+      "description": "root sub case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_root_sub_16",
+      "subtopic_id": "m3.int.rationalizing_root_sub",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{x*root2({x+4})})},{x})}",
+      "description": "root sub case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_root_sub_17",
+      "subtopic_id": "m3.int.rationalizing_root_sub",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({root2({3*x+1})},{x})},{x})}",
+      "description": "root sub case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_root_sub_18",
+      "subtopic_id": "m3.int.rationalizing_root_sub",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{1+root2({3*x})})},{x})}",
+      "description": "root sub case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_root_sub_19",
+      "subtopic_id": "m3.int.rationalizing_root_sub",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({1},{1+root2({x+2})})},{x})}",
+      "description": "root sub case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_root_sub_20",
+      "subtopic_id": "m3.int.rationalizing_root_sub",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral({frac({root2({x+2})},{x})},{x})}",
+      "description": "root sub case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_half_01",
+      "subtopic_id": "m3.int.improper_half_line",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{inf},{frac({1},{x^2+4*x+5})})}",
+      "description": "improper half case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_half_02",
+      "subtopic_id": "m3.int.improper_half_line",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{inf},{frac({1},{x^2+6*x+10})})}",
+      "description": "improper half case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_half_03",
+      "subtopic_id": "m3.int.improper_half_line",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{inf},{frac({1},{x^2+8*x+17})})}",
+      "description": "improper half case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_half_04",
+      "subtopic_id": "m3.int.improper_half_line",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{inf},{frac({1},{x^2+1})})}",
+      "description": "improper half case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_half_05",
+      "subtopic_id": "m3.int.improper_half_line",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{inf},{frac({1},{x^2+4})})}",
+      "description": "improper half case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_half_06",
+      "subtopic_id": "m3.int.improper_half_line",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{inf},{frac({1},{x^2+9})})}",
+      "description": "improper half case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_half_07",
+      "subtopic_id": "m3.int.improper_half_line",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{inf},{frac({1},{x^2+16})})}",
+      "description": "improper half case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_half_08",
+      "subtopic_id": "m3.int.improper_half_line",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{inf},{frac({1},{x^2+2*x+2})})}",
+      "description": "improper half case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_half_09",
+      "subtopic_id": "m3.int.improper_half_line",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{inf},{frac({1},{x^2+4*x+8})})}",
+      "description": "improper half case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_half_10",
+      "subtopic_id": "m3.int.improper_half_line",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{inf},{frac({1},{x^2+6*x+18})})}",
+      "description": "improper half case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_half_11",
+      "subtopic_id": "m3.int.improper_half_line",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{inf},{frac({1},{x^2+2*x+5})})}",
+      "description": "improper half case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_half_12",
+      "subtopic_id": "m3.int.improper_half_line",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{inf},{frac({1},{x^2+4*x+13})})}",
+      "description": "improper half case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_half_13",
+      "subtopic_id": "m3.int.improper_half_line",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{inf},{frac({1},{1+4*x^2})})}",
+      "description": "improper half case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_half_14",
+      "subtopic_id": "m3.int.improper_half_line",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{inf},{frac({1},{1+9*x^2})})}",
+      "description": "improper half case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_half_15",
+      "subtopic_id": "m3.int.improper_half_line",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{inf},{exp({-x})})}",
+      "description": "improper half case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_half_16",
+      "subtopic_id": "m3.int.improper_half_line",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{inf},{exp({-2*x})})}",
+      "description": "improper half case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_half_17",
+      "subtopic_id": "m3.int.improper_half_line",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{inf},{exp({-4*x})})}",
+      "description": "improper half case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_half_18",
+      "subtopic_id": "m3.int.improper_half_line",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{inf},{exp({-5*x})})}",
+      "description": "improper half case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_half_19",
+      "subtopic_id": "m3.int.improper_half_line",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{inf},{x*exp({-2*x})})}",
+      "description": "improper half case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_half_20",
+      "subtopic_id": "m3.int.improper_half_line",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{inf},{x*exp({-3*x})})}",
+      "description": "improper half case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_bilateral_01",
+      "subtopic_id": "m3.int.improper_bilateral",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({-inf},{inf},{x^2+0*x+1})}",
+      "description": "improper bilateral case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_bilateral_02",
+      "subtopic_id": "m3.int.improper_bilateral",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({-inf},{inf},{x^2+2*x+2})}",
+      "description": "improper bilateral case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_bilateral_03",
+      "subtopic_id": "m3.int.improper_bilateral",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({-inf},{inf},{x^2+4*x+5})}",
+      "description": "improper bilateral case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_bilateral_04",
+      "subtopic_id": "m3.int.improper_bilateral",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({-inf},{inf},{x^2+6*x+10})}",
+      "description": "improper bilateral case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_bilateral_05",
+      "subtopic_id": "m3.int.improper_bilateral",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({-inf},{inf},{x^2+8*x+17})}",
+      "description": "improper bilateral case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_bilateral_06",
+      "subtopic_id": "m3.int.improper_bilateral",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({-inf},{inf},{x^2+10*x+26})}",
+      "description": "improper bilateral case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_bilateral_07",
+      "subtopic_id": "m3.int.improper_bilateral",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({-inf},{inf},{x^2+0*x+4})}",
+      "description": "improper bilateral case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_bilateral_08",
+      "subtopic_id": "m3.int.improper_bilateral",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({-inf},{inf},{x^2+2*x+5})}",
+      "description": "improper bilateral case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_bilateral_09",
+      "subtopic_id": "m3.int.improper_bilateral",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({-inf},{inf},{x^2+4*x+8})}",
+      "description": "improper bilateral case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_bilateral_10",
+      "subtopic_id": "m3.int.improper_bilateral",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({-inf},{inf},{x^2+6*x+13})}",
+      "description": "improper bilateral case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_bilateral_11",
+      "subtopic_id": "m3.int.improper_bilateral",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({-inf},{inf},{x^2+8*x+20})}",
+      "description": "improper bilateral case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_bilateral_12",
+      "subtopic_id": "m3.int.improper_bilateral",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({-inf},{inf},{x^2+0*x+9})}",
+      "description": "improper bilateral case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_bilateral_13",
+      "subtopic_id": "m3.int.improper_bilateral",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({-inf},{inf},{x^2+2*x+10})}",
+      "description": "improper bilateral case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_bilateral_14",
+      "subtopic_id": "m3.int.improper_bilateral",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({-inf},{inf},{x^2+4*x+13})}",
+      "description": "improper bilateral case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_bilateral_15",
+      "subtopic_id": "m3.int.improper_bilateral",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({-inf},{inf},{x^2+6*x+18})}",
+      "description": "improper bilateral case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_bilateral_16",
+      "subtopic_id": "m3.int.improper_bilateral",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({-inf},{inf},{x^2+0*x+16})}",
+      "description": "improper bilateral case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_bilateral_17",
+      "subtopic_id": "m3.int.improper_bilateral",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({-inf},{inf},{x^2+2*x+17})}",
+      "description": "improper bilateral case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_bilateral_18",
+      "subtopic_id": "m3.int.improper_bilateral",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({-inf},{inf},{x^2+4*x+20})}",
+      "description": "improper bilateral case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_bilateral_19",
+      "subtopic_id": "m3.int.improper_bilateral",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({-inf},{inf},{x^2+0*x+25})}",
+      "description": "improper bilateral case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_improper_bilateral_20",
+      "subtopic_id": "m3.int.improper_bilateral",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({-inf},{inf},{x^2+2*x+26})}",
+      "description": "improper bilateral case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_triple_01",
+      "subtopic_id": "m3.int.iterated_triple",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{integral_def({0},{1},{integral_def({0},{1},{x*y*z},{x})},{y})},{z})}",
+      "description": "triple case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_triple_02",
+      "subtopic_id": "m3.int.iterated_triple",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{integral_def({0},{1},{integral_def({0},{1},{x+y+z},{x})},{y})},{z})}",
+      "description": "triple case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_triple_03",
+      "subtopic_id": "m3.int.iterated_triple",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{integral_def({0},{1},{integral_def({0},{1},{x^2},{x})},{y})},{z})}",
+      "description": "triple case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_triple_04",
+      "subtopic_id": "m3.int.iterated_triple",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{integral_def({0},{1},{integral_def({0},{1},{x*y},{x})},{y})},{z})}",
+      "description": "triple case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_triple_05",
+      "subtopic_id": "m3.int.iterated_triple",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{integral_def({0},{1},{integral_def({0},{1},{x*y*z^2},{x})},{y})},{z})}",
+      "description": "triple case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_triple_06",
+      "subtopic_id": "m3.int.iterated_triple",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{integral_def({0},{1},{integral_def({0},{1},{x^2*y*z},{x})},{y})},{z})}",
+      "description": "triple case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_triple_07",
+      "subtopic_id": "m3.int.iterated_triple",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{integral_def({0},{1},{integral_def({0},{1},{x*y^2*z},{x})},{y})},{z})}",
+      "description": "triple case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_triple_08",
+      "subtopic_id": "m3.int.iterated_triple",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{integral_def({0},{1},{integral_def({0},{1},{x*y*z^2},{x})},{y})},{z})}",
+      "description": "triple case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_triple_09",
+      "subtopic_id": "m3.int.iterated_triple",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{integral_def({0},{1},{integral_def({0},{1},{x^2*y^2*z},{x})},{y})},{z})}",
+      "description": "triple case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_triple_10",
+      "subtopic_id": "m3.int.iterated_triple",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{integral_def({0},{1},{integral_def({0},{1},{x^3},{x})},{y})},{z})}",
+      "description": "triple case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_triple_11",
+      "subtopic_id": "m3.int.iterated_triple",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{integral_def({0},{1},{integral_def({0},{1},{y^2},{x})},{y})},{z})}",
+      "description": "triple case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_triple_12",
+      "subtopic_id": "m3.int.iterated_triple",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{integral_def({0},{1},{integral_def({0},{1},{z^2},{x})},{y})},{z})}",
+      "description": "triple case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_triple_13",
+      "subtopic_id": "m3.int.iterated_triple",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{integral_def({0},{1},{integral_def({0},{1},{x*y*z+x},{x})},{y})},{z})}",
+      "description": "triple case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_triple_14",
+      "subtopic_id": "m3.int.iterated_triple",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{integral_def({0},{1},{integral_def({0},{1},{x*y*z+y},{x})},{y})},{z})}",
+      "description": "triple case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_triple_15",
+      "subtopic_id": "m3.int.iterated_triple",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{integral_def({0},{1},{integral_def({0},{1},{x*y*z+z},{x})},{y})},{z})}",
+      "description": "triple case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_triple_16",
+      "subtopic_id": "m3.int.iterated_triple",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{integral_def({0},{1},{integral_def({0},{1},{x^2+y^2+z^2},{x})},{y})},{z})}",
+      "description": "triple case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_triple_17",
+      "subtopic_id": "m3.int.iterated_triple",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{integral_def({0},{1},{integral_def({0},{1},{x*y+x*z+y*z},{x})},{y})},{z})}",
+      "description": "triple case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_triple_18",
+      "subtopic_id": "m3.int.iterated_triple",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{integral_def({0},{1},{integral_def({0},{1},{x^2*y*z^2},{x})},{y})},{z})}",
+      "description": "triple case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_triple_19",
+      "subtopic_id": "m3.int.iterated_triple",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{integral_def({0},{1},{integral_def({0},{1},{x^3*y*z},{x})},{y})},{z})}",
+      "description": "triple case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
+    },
+    {
+      "id": "rw25_triple_20",
+      "subtopic_id": "m3.int.iterated_triple",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{integral_def({0},{1},{integral_def({0},{1},{integral_def({0},{1},{x*y^3*z},{x})},{y})},{z})}",
+      "description": "triple case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
     }
   ]
 }

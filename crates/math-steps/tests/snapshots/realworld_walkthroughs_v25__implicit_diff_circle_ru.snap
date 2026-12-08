@@ -1,0 +1,14 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v25.rs
+expression: rendered
+---
+problem: d/dx(x^2 + y^2 = 25)
+method: Продифференцируем соотношение неявно
+answer: -2x/(2y)
+domain: действительные числа; 2y != 0
+status: Символически доказано
+step 0 [Conclusion]: Продифференцируем обе части неявно и выразим наклон | d/dx(x^2 + y^2 = 25) -> -2x/(2y)
+  text: Продифференцируем обе части неявно и выразим наклон
+  summary: Neg(2*x/2*y)
+  calc: d/dx(x^2+y^2+Neg(25)) = 2*x
+  calc: d/dy(x^2+y^2+Neg(25)) = 2*y

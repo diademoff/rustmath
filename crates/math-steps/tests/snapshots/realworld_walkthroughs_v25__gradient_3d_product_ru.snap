@@ -1,0 +1,15 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v25.rs
+expression: rendered
+---
+problem: grad(x*y*z,x,y,z)
+method: Продифференцируем выражение
+answer: [[y*z], [x*z], [x*y]]
+domain: действительные числа
+status: Символически доказано
+step 0 [Conclusion]: Продифференцируем выражение по каждой указанной переменной и составим градиент | grad(x*y*z,x,y,z) -> mat({mat_row({y*z})},{mat_row({x*z})},{mat_row({x*y})})
+  text: Продифференцируем выражение по каждой указанной переменной и составим градиент
+  summary: [y*z; x*z; x*y]
+  calc: d/dx(x*y*z) = y*z
+  calc: d/dy(x*y*z) = x*z
+  calc: d/dz(x*y*z) = x*y

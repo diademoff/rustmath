@@ -1,0 +1,18 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v25.rs
+expression: rendered
+---
+problem: taylor(sin(x),x,0,5)
+method: Разложим функцию в многочлен Тейлора
+answer: (1/120)*x^5 - (1/6)*x^3 + x
+domain: действительные числа
+status: Символически доказано
+step 0 [Conclusion]: Разложим функцию в многочлен Тейлора в окрестности центра | taylor(sin(x),x,0,5) -> (1/120)*x^5 - (1/6)*x^3 + x
+  text: Разложим функцию в многочлен Тейлора в окрестности центра
+  summary: x^5/120+Neg(x^3/6)+x
+  calc: sin(x) = 0
+  calc: d/dx(sin(x)) = 1
+  calc: d^2/dx^2(sin(x)) = 0
+  calc: d^3/dx^3(sin(x)) = Neg(1/6)
+  calc: d^4/dx^4(sin(x)) = 0
+  calc: d^5/dx^5(sin(x)) = 1/120

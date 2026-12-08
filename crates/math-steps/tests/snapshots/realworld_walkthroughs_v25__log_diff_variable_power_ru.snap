@@ -1,0 +1,16 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v25.rs
+expression: rendered
+---
+problem: d/dx(x^x)
+method: Продифференцируем выражение
+answer: x^x*(x/x + ln(x))
+domain: действительные числа; x != 0; x > 0
+status: Символически доказано
+step 0 [Conclusion]: Применим цепное правило | d/dx(x^x) -> x^x*(x/x + ln(x))
+  text: Применим цепное правило
+  summary: x^x*(x/x+ln(x))
+  subproof: d/dx(x*ln(x)) | Продифференцируем выражение | x/x+ln(x)
+    step 0 [Conclusion]: Применим цепное правило | d/dx(x*ln(x)) -> x/x + ln(x)
+      text: Применим цепное правило
+      summary: x/x+ln(x)

@@ -1,0 +1,18 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v25.rs
+expression: rendered
+---
+problem: taylor(sin(x),x,0,5)
+method: Expand the function into a Taylor polynomial
+answer: (1/120)*x^5 - (1/6)*x^3 + x
+domain: real
+status: Symbolically proved
+step 0 [Conclusion]: Expand the function into its Taylor polynomial at the center | taylor(sin(x),x,0,5) -> (1/120)*x^5 - (1/6)*x^3 + x
+  text: Expand the function into its Taylor polynomial at the center
+  summary: x^5/120+Neg(x^3/6)+x
+  calc: sin(x) = 0
+  calc: d/dx(sin(x)) = 1
+  calc: d^2/dx^2(sin(x)) = 0
+  calc: d^3/dx^3(sin(x)) = Neg(1/6)
+  calc: d^4/dx^4(sin(x)) = 0
+  calc: d^5/dx^5(sin(x)) = 1/120
