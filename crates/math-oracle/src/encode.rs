@@ -132,17 +132,7 @@ pub(crate) fn wire_answer(answer: &Answer) -> Result<Value, OracleError> {
             assignments,
             free_vars,
             ..
-        } => {
-            let mut values = serde_json::Map::new();
-            for (name, value) in assignments {
-                values.insert(name.as_str().to_owned(), wire(value)?);
-            }
-            json!({
-                "kind": "system",
-                "assignments": values,
-                "free_vars": free_vars.iter().map(|name| name.as_str()).collect::<Vec<_>>(),
-            })
-        }
+        } => wire_system_answer(assignments, free_vars)?,
         Answer::NoSolution { base_set } => json!({
             "kind": "no_solution",
             "base_set": base_name(*base_set),
@@ -168,6 +158,21 @@ pub(crate) fn wire_answer(answer: &Answer) -> Result<Value, OracleError> {
         | Answer::Ode(_) => crate::encode_m4::wire_answer_m4(answer)?,
         _ => return Err(OracleError::Encode("unknown answer variant".to_owned())),
     })
+}
+
+fn wire_system_answer(
+    assignments: &std::collections::BTreeMap<math_core::ast::SymbolId, Expr>,
+    free_vars: &[math_core::ast::SymbolId],
+) -> Result<Value, OracleError> {
+    let mut values = serde_json::Map::new();
+    for (name, value) in assignments {
+        values.insert(name.as_str().to_owned(), wire(value)?);
+    }
+    Ok(json!({
+        "kind": "system",
+        "assignments": values,
+        "free_vars": free_vars.iter().map(|name| name.as_str()).collect::<Vec<_>>(),
+    }))
 }
 
 fn wire_m3_answer(answer: &Answer) -> Result<Value, OracleError> {

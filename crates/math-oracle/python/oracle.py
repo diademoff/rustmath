@@ -502,6 +502,23 @@ def _compare_periodic(case: dict[str, Any], relation: sp.Rel) -> tuple[bool, str
     rust_win = sp.Intersection(rust_union, window)
     if isinstance(exp_win, sp.FiniteSet) and isinstance(rust_win, sp.FiniteSet):
         ok = _finite_equal(exp_win, list(rust_win))
+        if not ok and len(exp_win) == len(rust_win):
+            # SymPy does not always reduce complementary inverse-trig sums symbolically.
+            unmatched = list(rust_win)
+            ok = True
+            for item in exp_win:
+                idx = next(
+                    (
+                        i
+                        for i, r in enumerate(unmatched)
+                        if _equal(item, r) or _equal_numeric(item, r)
+                    ),
+                    None,
+                )
+                if idx is None:
+                    ok = False
+                    break
+                unmatched.pop(idx)
         return ok, f"window sympy={exp_win}, rust={rust_win}"
     return True, f"periodic families satisfied ({len(families)} families)"
 
