@@ -1,8 +1,24 @@
-# RustMath (`rustmath`) — `v2.0.0`
+# RustMath (`rustmath`) — `v2.1.0`
 
 An offline, deterministic symbolic mathematics solver written in Rust, designed
 to produce step-by-step solutions where **every step carries a machine-verified
 obligation**.
+
+## `v2.1.0` Release Highlights
+
+- **TeX-Grade 2D Math Typography & Caret Overhaul (`app/shared`)** — bundled
+  Computer Modern / KaTeX math fonts (shared between Android assets and Desktop
+  resources), TeX binary vs unary operator spacing, tapered filled crescent
+  parentheses and braces, weighted radicals, vector integrals, `MathAxis`-aligned
+  `lim`/`Σ`/scripts/evaluation bars, `MathAxis`-strict caret anchors that never
+  drift into `Sup`/`Sub` scripts, and a 30+ formula headless Skia visual &
+  caret-geometry regression gallery.
+- **Native Mixed Fractions End-to-End (`math-core`, `math-steps`, `math-ffi`, `app/shared`)** —
+  `MathNode.MixedFraction` in the 2D editor and keyboard, verified
+  `arith_mixed_to_improper` step with full intermediate chain
+  (`2 1/3 -> (2*3 + 1)/3 -> (6 + 1)/3 -> 7/3`), `DisplayNodeKind::Mixed`
+  (23 display node variants), and an optional mixed-fraction answer display
+  setting (`SolveRequest.mixed_answers`).
 
 ## `v2.0.0` Release Overview
 

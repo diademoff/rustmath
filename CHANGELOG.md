@@ -5,6 +5,45 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-08
+
+TeX-grade 2D formula typography, `MathAxis`-strict caret overhaul, native mixed
+fractions end-to-end across editor, keyboard, and Rust core, and a 30+ formula
+headless Skia visual & caret-geometry regression gallery.
+
+### Added
+- **Native Mixed Fractions End-to-End (`math-core`, `math-steps`, `math-ffi`, `app/shared`)**:
+  - Added `FuncKind::Mixed` (`{mfrac({w},{n},{d})}`), `DisplayNodeKind::Mixed`
+    (variant #23 across Rust & Kotlin DTOs + LaTeX exporter), verified
+    `arith_mixed_to_improper` rule (101 rules & 101 verified theory cards) with
+    a full 4-element intermediate calculation chain
+    `2 1/3 -> (2*3 + 1)/3 -> (6 + 1)/3 -> 7/3`, proper negative mixed-number
+    handling (`-2 1/3 = -7/3`), and mixed-fraction support inside arithmetic and
+    equations.
+  - Added `SolveRequest.mixed_answers` (`RenderOpts.mixed_answers`) and a
+    Settings toggle (`AppPersistence` schema `5 -> 6`) formatting improper
+    rational answers as mixed numbers (`2 1/3`, `-2 1/3`) on demand.
+  - Added `MathNode.MixedFraction` (3 slots: `whole`, `num`, `den`) with smart
+    preceding-integer promotion, 2D slot navigation & graceful backspace
+    unwrapping, `KeyId.MIXED_FRACTION` on the Functions sheet and Fraction
+    long-press popup, and `MixedFractionEditorTest.kt`.
+- **TeX-Grade Math Typography & Vector Glyphs (`app/shared`)**:
+  - Bundled MIT-licensed Computer Modern / KaTeX math fonts (`KaTeX_Main-*`,
+    `KaTeX_Math-Italic`, shared between Android assets and Desktop resources)
+    with italic math variables/Greek letters, upright digits/functions/operators,
+    and TeX binary vs unary sign spacing.
+  - Added `TexVectorGlyphs.kt`: tapered filled TeX crescent parentheses, TeX
+    curly braces, weighted TeX radical `sqrt`, vector integral `∫`,
+    `ScriptAttachLayout`, `OperatorWithLimitsLayout` (`lim` and `Σ` centered on
+    `MathAxis`), `EvalBarAxisLayout`, and depth-scaled fractions in
+    `DisplayFormulaView`.
+- **Caret Overhaul & Skia Visual Gallery (`app/shared`)**:
+  - Rewrote `buildRowCaretAnchors` in `FormulaRowView.kt` strictly around
+    `MathAxis` so main-row carets never float into adjacent `Sup` scripts or
+    sink into `Sub` scripts, synchronized geometry updates atomically, and added
+    `TexTypographyAndCaretGalleryTest.kt` verifying 30+ nested formulas and
+    exact caret-axis geometry in headless Skia.
+
 ## [2.0.0] - 2026-12-07
 
 Complete verified human-steps release: semantic AST diff highlighting with
