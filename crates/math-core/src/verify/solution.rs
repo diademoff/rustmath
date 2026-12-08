@@ -128,15 +128,17 @@ pub(crate) fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFail
             super::matrix_verify::check_m4_answer(&last.obligation, answer, &last.after)
         }
         Obligation::SeriesCheck { kind } => check_series_answer(kind, answer, &last.after),
-        Obligation::ExprIdentity | Obligation::TrigIdentity => match answer {
-            Answer::Expr(value)
-                if eval::equivalent(value, &last.after)
-                    || super::trig_equiv::equivalent(value, &last.after) =>
-            {
-                None
+        Obligation::ExprIdentity | Obligation::TrigIdentity | Obligation::NumberTheoryCheck => {
+            match answer {
+                Answer::Expr(value)
+                    if eval::equivalent(value, &last.after)
+                        || super::trig_equiv::equivalent(value, &last.after) =>
+                {
+                    None
+                }
+                _ => Some(VerifyFailure::NonZeroResidual),
             }
-            _ => Some(VerifyFailure::NonZeroResidual),
-        },
+        }
         Obligation::RootIsolation { .. } | Obligation::DomainFilter { .. } => match answer {
             Answer::RootSet { .. } => None,
             _ => Some(VerifyFailure::VietaMismatch),
@@ -207,6 +209,7 @@ fn is_answer_step(step: &Step) -> bool {
                 | Obligation::RootIsolation { .. }
                 | Obligation::ComplexIdentity { .. }
                 | Obligation::CombinatoricsCheck
+                | Obligation::NumberTheoryCheck
                 | Obligation::MatrixCheck { .. }
                 | Obligation::SeriesCheck { .. }
                 | Obligation::NoSolutionProof

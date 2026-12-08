@@ -11,17 +11,32 @@ use super::chain_equiv::chain_equiv;
 use super::obligations::{VerificationContext, target_symbol};
 use super::solution::{coefficient, difference_expr, vieta_totals};
 use super::tcb_gates::{eq_scale_factor_allowed, root_isolation_shape_ok};
-use super::{domain_check, eval, rational_eval::univariate, root_check, sym_surd};
+use super::{domain_check, eval, exact_eval, rational_eval::univariate, root_check, sym_surd};
 
 /// Exact algebraic identity of two residuals after canonical reduction.
 fn identity_holds(left: &Expr, right: &Expr) -> bool {
     chain_equiv(left, right)
 }
 
+/// Exact constant identity for nested radicals that the polynomial evaluator
+/// cannot absorb, such as `sqrt(3 + 2*sqrt(2)) == sqrt(2) + 1`.
+fn exact_constant_identity(left: &Expr, right: &Expr) -> bool {
+    match (
+        exact_eval::constant_expr_value(left),
+        exact_eval::constant_expr_value(right),
+    ) {
+        (Some(a), Some(b)) => a == b,
+        _ => false,
+    }
+}
+
 pub(super) fn check_expr_identity(step: &Step) -> Option<VerifyFailure> {
     let relational =
         matches!(step.before, Expr::Rel(_, _, _)) || matches!(step.after, Expr::Rel(_, _, _));
-    if relational || !eval::eval_diff_is_zero(&step.before, &step.after) {
+    if relational
+        || !(eval::eval_diff_is_zero(&step.before, &step.after)
+            || exact_constant_identity(&step.before, &step.after))
+    {
         Some(VerifyFailure::NonZeroResidual)
     } else {
         None

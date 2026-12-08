@@ -178,6 +178,7 @@ fn self_guarding(obligation: &Obligation) -> bool {
             | Obligation::OdeCheck { .. }
             | Obligation::OdeStep { .. }
             | Obligation::SumStep
+            | Obligation::NumberTheoryCheck
     )
 }
 fn conclusion_allowed(step: &Step) -> bool {
@@ -285,6 +286,7 @@ fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailur
             calc_gate(step, calc_verify::check_definite(ctx, step))
         }
         Obligation::AreaCheck => calc_gate(step, calc_verify::check_area(ctx, step)),
+        Obligation::NumberTheoryCheck => calc_gate(step, super::number_theory::check(step)),
         Obligation::ComplexIdentity { check_polar } => {
             calc_gate(step, complex_verify::check_complex(ctx, step, *check_polar))
         }

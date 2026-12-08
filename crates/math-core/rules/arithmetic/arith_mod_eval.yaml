@@ -1,0 +1,26 @@
+id: arith_mod_eval
+version: 1
+topic: arithmetic
+phase: eval_exact_arith
+methods: [arithmetic_standard]
+priority: 93
+kernel: arith_mod_eval
+require: []
+domain_add: []
+obligation:
+  kind: number_theory_check
+explain_key: arith_mod_eval
+explain_args: []
+tests:
+  positive:
+    - input: "{mod({17},{5})}"
+      expected_after: "{2}"
+    - input: "{mod({20},{5})}"
+      expected_after: "{0}"
+  negative:
+    - input: "{mod({5},{0})}"
+      reason: "division by zero is undefined"
+  domain_boundary:
+    - input: "{mod({-7},{3})}"
+      expected_applicable: true
+      reason: "Euclidean remainder stays non-negative for a negative dividend"

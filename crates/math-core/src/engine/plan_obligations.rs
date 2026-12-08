@@ -59,6 +59,7 @@ pub(crate) fn rule_obligation(
         ObligationKind::LimitCheck => Obligation::LimitCheck,
         ObligationKind::DefiniteIntegralCheck => Obligation::DefiniteIntegralCheck,
         ObligationKind::AreaCheck => Obligation::AreaCheck,
+        ObligationKind::NumberTheoryCheck => Obligation::NumberTheoryCheck,
         ObligationKind::ComplexIdentity
         | ObligationKind::CombinatoricsCheck
         | ObligationKind::MatrixCheck

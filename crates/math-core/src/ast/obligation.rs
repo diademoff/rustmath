@@ -226,4 +226,6 @@ pub enum Obligation {
     },
     /// Finite-sum rewrite certificate.
     SumStep,
+    /// Exact integer number-theory recomputation.
+    NumberTheoryCheck,
 }

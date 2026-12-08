@@ -1,0 +1,26 @@
+id: arith_lcm_from_gcd
+version: 1
+topic: arithmetic
+phase: eval_exact_arith
+methods: [arithmetic_standard]
+priority: 94
+kernel: arith_lcm_from_gcd
+require: []
+domain_add: []
+obligation:
+  kind: number_theory_check
+explain_key: arith_lcm_from_gcd
+explain_args: []
+tests:
+  positive:
+    - input: "{lcm({4},{6})}"
+      expected_after: "{12}"
+    - input: "{lcm({21},{6})}"
+      expected_after: "{42}"
+  negative:
+    - input: "{lcm({0},{6})}"
+      reason: "the least common multiple is undefined for a zero argument"
+  domain_boundary:
+    - input: "{lcm({-4},{6})}"
+      expected_applicable: true
+      reason: "the sign does not change the absolute least common multiple"

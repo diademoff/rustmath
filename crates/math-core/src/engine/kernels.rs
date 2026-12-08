@@ -68,6 +68,46 @@ pub(crate) fn apply(
     }
 }
 
+/// Simplify radicals, preferring the verified denest/rationalize chain.
+fn simplify_radicals(current: &Expr) -> Result<Option<KernelOutcome>, Unsupported> {
+    if let Some(outcome) = radical_step(current) {
+        return Ok(Some(outcome));
+    }
+    canon(current).and_then(|after| expression_step(current, after))
+}
+
+/// Adapts the verified radical chain into one kernel outcome.
+fn radical_step(current: &Expr) -> Option<KernelOutcome> {
+    let mut steps = super::m2_radicals::radical_chain(current)?;
+    let first = steps.remove(0);
+    let mut result = outcome(
+        first.after.clone(),
+        first.obligation.clone(),
+        None,
+        first.args.clone(),
+    );
+    result.step.rule = Some(first.rule);
+    result.step.detail = first.detail;
+    result.extra_steps = steps
+        .into_iter()
+        .map(|step| {
+            (
+                None,
+                KernelStep {
+                    after: step.after,
+                    obligation: step.obligation,
+                    args: step.args,
+                    kind: step.kind,
+                    rule: Some(step.rule),
+                    detail: step.detail,
+                    substeps: Vec::new(),
+                },
+            )
+        })
+        .collect();
+    Some(result)
+}
+
 fn system_kernel(
     phase: PhaseId,
     method: MethodId,
@@ -121,9 +161,8 @@ fn equation_kernel(
         PhaseId::SimplifyRadicals if method == MethodId::QuadraticFormula => {
             m1_kernels::simplify_radicals(problem, current, target)
         }
-        PhaseId::SimplifyRadicals | PhaseId::ApplyLogRules => {
-            canon(current).and_then(|after| expression_step(current, after))
-        }
+        PhaseId::SimplifyRadicals => simplify_radicals(current),
+        PhaseId::ApplyLogRules => canon(current).and_then(|after| expression_step(current, after)),
         PhaseId::FinalCanonical => steps_m1_m2::arithmetic_final(current),
         PhaseId::NormalizeSides => {
             normalize_equation(current).and_then(|after| expression_step(current, after))

@@ -43,6 +43,7 @@ mod matrix_verify;
 mod matrix_verify_core;
 mod matrix_verify_eigen;
 mod matrix_verify_vector;
+mod number_theory;
 mod numeric_eval;
 mod numeric_interval;
 mod numeric_scan;

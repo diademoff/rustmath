@@ -1,0 +1,26 @@
+id: arith_prime_factor
+version: 1
+topic: arithmetic
+phase: eval_exact_arith
+methods: [arithmetic_standard]
+priority: 92
+kernel: arith_prime_factor
+require: []
+domain_add: []
+obligation:
+  kind: number_theory_check
+explain_key: arith_prime_factor
+explain_args: []
+tests:
+  positive:
+    - input: "{prime_factor({72})}"
+      expected_after: "{2^3*3^2}"
+    - input: "{prime_factor({97})}"
+      expected_after: "{97}"
+  negative:
+    - input: "{prime_factor({1})}"
+      reason: "one has no prime factorization"
+  domain_boundary:
+    - input: "{prime_factor({4})}"
+      expected_applicable: true
+      reason: "a prime power is a valid factorization"

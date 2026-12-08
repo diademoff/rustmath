@@ -1,0 +1,26 @@
+id: arith_percent_to_frac
+version: 1
+topic: arithmetic
+phase: eval_exact_arith
+methods: [arithmetic_standard]
+priority: 96
+kernel: arith_percent_to_frac
+require: []
+domain_add: []
+obligation:
+  kind: expr_identity
+explain_key: arith_percent_to_frac
+explain_args: []
+tests:
+  positive:
+    - input: "{percent({50})}"
+      expected_after: "{frac({1},{2})}"
+    - input: "{percent({25})}"
+      expected_after: "{frac({1},{4})}"
+  negative:
+    - input: "{50}"
+      reason: "there is no percentage sign to convert"
+  domain_boundary:
+    - input: "{percent({0})}"
+      expected_applicable: true
+      reason: "zero percent converts to the exact zero fraction"

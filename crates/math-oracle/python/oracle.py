@@ -121,6 +121,17 @@ def _function(func: dict[str, Any]) -> sp.Expr:
         return sp.arg(args[0])
     if kind == "mixed":
         return args[0] + args[1] / args[2]
+    if kind == "percent":
+        return args[0] / 100
+    if kind == "gcd":
+        return sp.gcd(args[0], args[1])
+    if kind == "lcm":
+        return sp.lcm(args[0], args[1])
+    if kind == "mod":
+        return sp.Mod(args[0], args[1])
+    if kind == "prime_factor":
+        factors = sp.factorint(args[0])
+        return sp.Mul(*[sp.Integer(prime) ** power for prime, power in factors.items()])
     raise ValueError(f"unsupported function kind: {kind!r}")
 
 

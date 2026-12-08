@@ -90,6 +90,7 @@ pub enum UnaryOp {
     PlusMinus,
     Factorial,
     Overline,
+    Percent,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

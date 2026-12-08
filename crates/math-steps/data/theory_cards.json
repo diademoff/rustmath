@@ -1,4 +1,142 @@
 {
+  "arith_gcd_euclid": {
+    "example": {
+      "after": "{6}",
+      "before": "{gcd({48},{18})}"
+    },
+    "formula": "gcd(a, b) = gcd(b, a mod b)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{gcd({a},{b})=gcd({b},{mod({a},{b})})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{gcd({a},{b})=gcd({b},{mod({a},{b})})}"
+      }
+    ],
+    "text": {
+      "en": "The Euclidean algorithm replaces the pair by the divisor and the remainder. The remainder is strictly smaller, so the process ends at zero, and the last non-zero remainder is the greatest common divisor.",
+      "ru": "Алгоритм Евклида заменяет пару на делитель и остаток. Остаток строго меньше делителя, поэтому процесс заканчивается нулём, а последний ненулевой остаток и есть наибольший общий делитель."
+    }
+  },
+  "arith_lcm_from_gcd": {
+    "example": {
+      "after": "{12}",
+      "before": "{lcm({4},{6})}"
+    },
+    "formula": "lcm(a, b) = |a*b| / gcd(a, b)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{lcm({a},{b})=frac({abs({a*b})},{gcd({a},{b})})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{lcm({a},{b})=frac({abs({a*b})},{gcd({a},{b})})}"
+      }
+    ],
+    "text": {
+      "en": "The product of two numbers counts shared prime factors once for each copy, while the gcd counts them once. Dividing the product by the gcd leaves every prime at its highest exponent.",
+      "ru": "Произведение двух чисел учитывает общие простые множители в каждой копии, а наибольший общий делитель — по одному разу. Деление произведения на него оставляет каждый простой множитель в наибольшей степени."
+    }
+  },
+  "arith_mod_eval": {
+    "example": {
+      "after": "{2}",
+      "before": "{mod({17},{5})}"
+    },
+    "formula": "a = q*b + r with 0 <= r < b",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{a=q*b+r}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{a=q*b+r}"
+      }
+    ],
+    "text": {
+      "en": "Euclidean division chooses the quotient so that the remainder is never negative. A negative dividend therefore still produces a remainder between zero and the divisor.",
+      "ru": "Деление с остатком выбирает частное так, чтобы остаток был неотрицательным. Поэтому и при отрицательном делимом остаток лежит между нулём и делителем."
+    }
+  },
+  "arith_percent_to_frac": {
+    "example": {
+      "after": "{frac({1},{2})}",
+      "before": "{percent({50})}"
+    },
+    "formula": "p% = p/100",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{percent({p})=frac({p},{100})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{percent({p})=frac({p},{100})}"
+      }
+    ],
+    "text": {
+      "en": "The percent sign is shorthand for multiplication by one hundredth. Replacing it with a fraction over one hundred lets the usual fraction arithmetic continue unchanged.",
+      "ru": "Знак процента означает умножение на одну сотую. Замена на дробь со знаменателем сто позволяет продолжить обычные действия с дробями без изменений."
+    }
+  },
+  "arith_prime_factor": {
+    "example": {
+      "after": "{2^3*3^2}",
+      "before": "{prime_factor({72})}"
+    },
+    "formula": "n = p1^k1 * ... * pm^km",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{n=p^k*q^m*r^j}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{n=p^k*q^m*r^j}"
+      }
+    ],
+    "text": {
+      "en": "Trial division removes the smallest prime as many times as possible before moving to the next candidate. Each extracted prime is prime by construction, and the product of the collected powers reconstructs the original number.",
+      "ru": "Перебор делителей убирает наименьший простой множитель столько раз, сколько возможно, и только затем переходит к следующему кандидату. Каждый найденный множитель прост по построению, а произведение собранных степеней даёт исходное число."
+    }
+  },
+  "radical_denest": {
+    "example": {
+      "after": "{root2({2})+1}",
+      "before": "{root2({3+2*root2({2})})}"
+    },
+    "formula": "sqrt(a + b*sqrt(c)) = sqrt(x) + sqrt(y) when x + y = a and 2*sqrt(x*y) = b*sqrt(c)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{root2({a+b*root2({c})})=root2({x})+root2({y})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{root2({a+b*root2({c})})=root2({x})+root2({y})}"
+      }
+    ],
+    "text": {
+      "en": "A nested radical can collapse when the radicand is itself a perfect square of a smaller surd. The discriminant decides whether the two outer roots have a rational difference, and the positive branch keeps the principal root.",
+      "ru": "Вложенный радикал может исчезнуть, если подкоренное выражение само является полным квадратом меньшего сурда. Дискриминант показывает, рациональна ли разность двух внешних корней, а положительная ветвь сохраняет главный корень."
+    }
+  },
   "arith_mixed_to_improper": {
     "example": {
       "after": "{frac({7},{3})}",

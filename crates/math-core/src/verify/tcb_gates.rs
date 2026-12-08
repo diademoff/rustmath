@@ -218,6 +218,7 @@ pub(crate) fn is_conclusion_obligation(obligation: &Obligation) -> bool {
             | Obligation::ConicCheck
             | Obligation::FunctionAnalysisCheck
             | Obligation::OdeCheck { .. }
+            | Obligation::NumberTheoryCheck
     )
 }
 

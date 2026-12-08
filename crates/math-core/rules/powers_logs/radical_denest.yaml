@@ -1,0 +1,26 @@
+id: radical_denest
+version: 1
+topic: powers_and_logs
+phase: simplify_radicals
+methods: [powers_logs_standard]
+priority: 90
+kernel: radical_denest
+require: []
+domain_add: []
+obligation:
+  kind: expr_identity
+explain_key: radical_denest
+explain_args: []
+tests:
+  positive:
+    - input: "{root2({3+2*root2({2})})}"
+      expected_after: "{root2({2})+1}"
+    - input: "{root2({7-4*root2({3})})}"
+      expected_after: "{2-root2({3})}"
+  negative:
+    - input: "{root2({2+root2({2})})}"
+      reason: "the discriminant is not a rational perfect square"
+  domain_boundary:
+    - input: "{root2({3-2*root2({2})})}"
+      expected_applicable: true
+      reason: "the denested root is the non-negative sqrt(2) - 1"

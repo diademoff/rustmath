@@ -235,9 +235,41 @@ fn eval_func(kind: FuncKind, args: &[Expr]) -> Option<f64> {
                 a.signum()
             }
         }
+        (FuncKind::Percent | FuncKind::Gcd | FuncKind::Lcm | FuncKind::Mod, _) => {
+            numeric_special(kind, args)?
+        }
         _ => return None,
     };
     val.is_finite().then_some(val)
+}
+
+fn numeric_special(kind: FuncKind, args: &[Expr]) -> Option<f64> {
+    let a = eval_f64(args.first()?)?;
+    match kind {
+        FuncKind::Percent => Some(a / 100.0),
+        FuncKind::Gcd => Some(numeric_gcd(a, eval_f64(args.get(1)?)?)),
+        FuncKind::Lcm => {
+            let b = eval_f64(args.get(1)?)?;
+            let divisor = numeric_gcd(a, b);
+            (divisor != 0.0).then(|| (a * b / divisor).abs())
+        }
+        FuncKind::Mod => {
+            let b = eval_f64(args.get(1)?)?;
+            (b > 0.0).then(|| a.rem_euclid(b))
+        }
+        _ => None,
+    }
+}
+
+fn numeric_gcd(left: f64, right: f64) -> f64 {
+    let mut a = left.abs().round();
+    let mut b = right.abs().round();
+    while b > 0.0 {
+        let remainder = a.rem_euclid(b);
+        a = b;
+        b = remainder;
+    }
+    a
 }
 
 fn format_f64_digits(val: f64) -> Option<String> {

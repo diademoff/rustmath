@@ -91,6 +91,8 @@ pub enum VerifyFailure {
     OdeMismatch,
     /// The ODE initial value does not match.
     OdeIvpMismatch,
+    /// An integer number-theory value does not match.
+    NumberTheoryMismatch,
 }
 /// Verification outcome for one step.
 #[derive(Clone, Debug, PartialEq, Eq)]

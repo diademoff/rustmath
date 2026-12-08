@@ -170,6 +170,12 @@ fn eval_function(
             let fraction = num.checked_div(&den).ok()?;
             whole.checked_add(&fraction).ok()
         }
+        FuncKind::Percent if args.len() == 1 => {
+            let value = eval_depth(&args[0], values, depth)?;
+            value
+                .checked_div(&QuadSurd::from_rat(&Rat::from_i64(100)))
+                .ok()
+        }
         _ => None,
     }
 }

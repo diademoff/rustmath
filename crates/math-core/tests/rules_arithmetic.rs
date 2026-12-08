@@ -162,7 +162,7 @@ fn arithmetic_registry_has_exactly_ten_rules() {
         .iter()
         .filter(|rule| rule.spec().topic == TopicId::Arithmetic)
         .count();
-    assert_eq!(count, 11);
+    assert_eq!(count, 16);
 }
 
 #[test]
@@ -183,6 +183,11 @@ fn arithmetic_rule_ids_match_the_manifest() {
             "pow_int",
             "sqrt_perfect_square",
             "sub_int",
+            "arith_percent_to_frac",
+            "arith_gcd_euclid",
+            "arith_lcm_from_gcd",
+            "arith_mod_eval",
+            "arith_prime_factor",
             "add_fractions_common_denom",
             "div_fractions",
             "mul_fractions",
@@ -205,6 +210,11 @@ fn arithmetic_explain_keys_are_clean() {
         ("add_fractions_common_denom", "frac_add_common"),
         ("mul_fractions", "frac_mul"),
         ("div_fractions", "frac_div"),
+        ("arith_percent_to_frac", "arith_percent_to_frac"),
+        ("arith_gcd_euclid", "arith_gcd_euclid"),
+        ("arith_lcm_from_gcd", "arith_lcm_from_gcd"),
+        ("arith_mod_eval", "arith_mod_eval"),
+        ("arith_prime_factor", "arith_prime_factor"),
     ];
     let registry = registry();
     for (id, key) in expected {
@@ -225,6 +235,11 @@ fn explain_arg_arities_match_the_documented_contract() {
         ("add_fractions_common_denom", 1),
         ("mul_fractions", 0),
         ("div_fractions", 0),
+        ("arith_percent_to_frac", 0),
+        ("arith_gcd_euclid", 0),
+        ("arith_lcm_from_gcd", 0),
+        ("arith_mod_eval", 0),
+        ("arith_prime_factor", 0),
     ];
     let registry = registry();
     for (id, arity) in expected {

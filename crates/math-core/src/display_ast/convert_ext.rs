@@ -29,6 +29,10 @@ pub(super) fn func_kind(kind: FuncKind, list: &[Expr], opts: DisplayOpts) -> Dis
             op: UnaryOp::Overline,
             arg: arg_at(list, 0, opts),
         },
+        FuncKind::Percent => DisplayNodeKind::Unary {
+            op: UnaryOp::Percent,
+            arg: arg_at(list, 0, opts),
+        },
         FuncKind::Choose | FuncKind::Perm => DisplayNodeKind::Binom {
             kind: if kind == FuncKind::Choose {
                 BinomKindDto::Choose

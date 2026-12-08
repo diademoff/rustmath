@@ -191,13 +191,18 @@ fn apply(kind: FuncKind, values: &[f64]) -> Option<f64> {
             }
             Some(*values.first()? + *values.get(1)? / den)
         }
+        FuncKind::Percent => values.first().map(|value| value / 100.0),
         FuncKind::Factorial
         | FuncKind::Choose
         | FuncKind::Perm
         | FuncKind::Re
         | FuncKind::Im
         | FuncKind::Conj
-        | FuncKind::Arg => None,
+        | FuncKind::Arg
+        | FuncKind::Gcd
+        | FuncKind::Lcm
+        | FuncKind::Mod
+        | FuncKind::PrimeFactor => None,
     }
 }
 

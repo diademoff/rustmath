@@ -160,6 +160,10 @@ impl fmt::Display for Expr {
                     && let [whole, num, den] = args.as_slice()
                 {
                     write!(f, "{whole} {num}/{den}")
+                } else if *kind == FuncKind::Percent
+                    && let [percent] = args.as_slice()
+                {
+                    write!(f, "{percent}%")
                 } else {
                     write!(f, "{}(", func_name(*kind))?;
                     prec::write_sequence(f, args, ",")?;
@@ -226,6 +230,11 @@ fn func_name(kind: FuncKind) -> &'static str {
         FuncKind::Conj => "conj",
         FuncKind::Arg => "arg",
         FuncKind::Mixed => "mfrac",
+        FuncKind::Percent => "percent",
+        FuncKind::Gcd => "gcd",
+        FuncKind::Lcm => "lcm",
+        FuncKind::Mod => "mod",
+        FuncKind::PrimeFactor => "prime_factor",
     }
 }
 

@@ -262,16 +262,7 @@ fn outer_derivative(kind: FuncKind, args: &[Expr]) -> Result<Expr, Unsupported> 
             mul(vec![abs(u.clone()), sqrt(add(vec![square(&u), one()]))]),
         )),
         FuncKind::Sign => zero(),
-        FuncKind::Factorial
-        | FuncKind::Choose
-        | FuncKind::Perm
-        | FuncKind::Re
-        | FuncKind::Im
-        | FuncKind::Conj
-        | FuncKind::Arg
-        | FuncKind::Mixed => {
-            return Err(Unsupported::OutOfScope("differentiation_not_supported"));
-        }
+        _ => return Err(Unsupported::OutOfScope("differentiation_not_supported")),
     };
     Ok(value)
 }

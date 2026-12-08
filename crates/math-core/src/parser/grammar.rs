@@ -272,6 +272,15 @@ impl Parser {
                 format!("unknown operator {:?}", token.value),
             )
         })?;
+        // `gcd`, `lcm` and `mod` all map to `SEQUENCE`; keep the call name.
+        if (kind == CoreNodeType::Sequence && matches!(token.value.as_str(), "gcd" | "lcm" | "mod"))
+            || (kind == CoreNodeType::Function
+                && matches!(token.value.as_str(), "prime_factor" | "factor"))
+        {
+            let mut node = CoreNode::branch(kind, args);
+            node.value = Some(token.value.clone());
+            return Ok(node);
+        }
         Ok(CoreNode::branch(kind, args))
     }
 }

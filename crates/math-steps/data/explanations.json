@@ -1,4 +1,46 @@
 {
+  "arith_gcd_euclid": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply the Euclidean algorithm to find the greatest common divisor",
+      "ru": "Применим алгоритм Евклида, чтобы найти наибольший общий делитель"
+    }
+  },
+  "arith_lcm_from_gcd": {
+    "arity": 0,
+    "templates": {
+      "default": "Compute the least common multiple from the greatest common divisor",
+      "ru": "Найдём наименьшее общее кратное через наибольший общий делитель"
+    }
+  },
+  "arith_mod_eval": {
+    "arity": 0,
+    "templates": {
+      "default": "Divide with remainder and keep the Euclidean remainder",
+      "ru": "Разделим с остатком и оставим неотрицательный остаток"
+    }
+  },
+  "arith_percent_to_frac": {
+    "arity": 0,
+    "templates": {
+      "default": "Rewrite the percentage as a fraction over one hundred",
+      "ru": "Запишем процент обыкновенной дробью со знаменателем сто"
+    }
+  },
+  "arith_prime_factor": {
+    "arity": 0,
+    "templates": {
+      "default": "Factor the number into prime powers by trial division",
+      "ru": "Разложим число на простые множители перебором делителей"
+    }
+  },
+  "radical_denest": {
+    "arity": 0,
+    "templates": {
+      "default": "Complete the square under the root and remove the nested radical",
+      "ru": "Выделим полный квадрат под корнем и уберём вложенный радикал"
+    }
+  },
   "abs_eq_split_cases": {
     "arity": 0,
     "templates": {

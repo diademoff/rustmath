@@ -9,6 +9,26 @@ use super::{
 use crate::ast::{Expr, MethodId, SymbolId, Unsupported};
 use crate::canon::{canon, canon_expand};
 
+/// Kernels whose work already happened in the arithmetic/radical chains.
+fn is_passive_kernel(name: &str) -> bool {
+    matches!(
+        name,
+        "compute_discriminant"
+            | "zero_product_split"
+            | "apply_vieta"
+            | "complete_square_step"
+            | "complete_square_solve"
+            | "complete_square_no_real"
+            | "arith_mixed_to_improper"
+            | "arith_percent_to_frac"
+            | "arith_gcd_euclid"
+            | "arith_lcm_from_gcd"
+            | "arith_mod_eval"
+            | "arith_prime_factor"
+            | "radical_denest"
+    )
+}
+
 /// Dispatches one named YAML kernel.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn apply_named(
@@ -23,6 +43,9 @@ pub(crate) fn apply_named(
 ) -> Result<Option<KernelOutcome>, Unsupported> {
     if let Some(outcome) = apply_m4_named(name, current, problem, target, allow_complex) {
         return outcome;
+    }
+    if is_passive_kernel(name) {
+        return Ok(None);
     }
     match name {
         "ineq_linear_solve" => inequality::linear_scaling(rule_id, current, problem, target),
@@ -52,13 +75,6 @@ pub(crate) fn apply_named(
         | "system_cramer"
         | "system_matrix_inverse" => systems::named(name, current, problem, vars),
         "system_parametric_solve" => systems_param::solve(current, problem, vars),
-        "compute_discriminant"
-        | "zero_product_split"
-        | "apply_vieta"
-        | "complete_square_step"
-        | "complete_square_solve"
-        | "complete_square_no_real"
-        | "arith_mixed_to_improper" => Ok(None),
         "trig_evaluate" => deriv::trig_evaluate(current, problem),
         "deriv_solve" | "deriv_higher_order" => deriv::differentiate(rule_id, current),
         "limit_direct" | "limit_algebraic" | "limit_lhopital" | "limit_taylor" => {

@@ -1,0 +1,26 @@
+id: arith_gcd_euclid
+version: 1
+topic: arithmetic
+phase: eval_exact_arith
+methods: [arithmetic_standard]
+priority: 95
+kernel: arith_gcd_euclid
+require: []
+domain_add: []
+obligation:
+  kind: number_theory_check
+explain_key: arith_gcd_euclid
+explain_args: []
+tests:
+  positive:
+    - input: "{gcd({48},{18})}"
+      expected_after: "{6}"
+    - input: "{gcd({1071},{462})}"
+      expected_after: "{21}"
+  negative:
+    - input: "{gcd({0},{0})}"
+      reason: "the gcd of two zeros is undefined"
+  domain_boundary:
+    - input: "{gcd({0},{15})}"
+      expected_applicable: true
+      reason: "a zero argument still has the well-defined gcd 15"

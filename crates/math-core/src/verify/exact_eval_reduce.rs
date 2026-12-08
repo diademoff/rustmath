@@ -24,6 +24,10 @@ pub(crate) fn reduction(expr: &Expr) -> Option<Expr> {
             FuncKind::Abs => abs_reduction(args),
             FuncKind::Root => super::exact_eval_root::root_reduction(args),
             FuncKind::Mixed => Expr::mixed_to_sum(args),
+            FuncKind::Percent => percent_reduction(args),
+            FuncKind::Gcd => gcd_reduction(args),
+            FuncKind::Lcm => lcm_reduction(args),
+            FuncKind::Mod => mod_reduction(args),
             _ => None,
         },
         _ => None,
@@ -309,6 +313,63 @@ fn log_reduction(args: &[Expr]) -> Option<Expr> {
     is_positive_arg(argument)
         .then(|| constant_atom(&Expr::log(argument.clone(), base.clone())))
         .flatten()
+}
+
+fn percent_reduction(args: &[Expr]) -> Option<Expr> {
+    let [argument] = args else {
+        return None;
+    };
+    Some(Expr::mul(vec![
+        argument.clone(),
+        Expr::pow(Expr::int(100), Expr::int(-1)),
+    ]))
+}
+
+fn int_pair(args: &[Expr]) -> Option<(Int, Int)> {
+    let [left, right] = args else {
+        return None;
+    };
+    Some((signed_int(left)?, signed_int(right)?))
+}
+
+/// Reads a signed integer literal or a product of literals.
+fn signed_int(expr: &Expr) -> Option<Int> {
+    match expr {
+        Expr::Int(value) => Some(value.clone()),
+        Expr::Rat(value) if value.is_integer() => Some(value.numer()),
+        Expr::Mul(items) => items.iter().try_fold(Int::one(), |total, item| {
+            total.checked_mul(&signed_int(item)?).ok()
+        }),
+        _ => None,
+    }
+}
+
+fn gcd_reduction(args: &[Expr]) -> Option<Expr> {
+    let (left, right) = int_pair(args)?;
+    (!left.is_zero() || !right.is_zero()).then(|| Expr::Int(left.gcd(&right)))
+}
+
+fn lcm_reduction(args: &[Expr]) -> Option<Expr> {
+    let (left, right) = int_pair(args)?;
+    if left.is_zero() || right.is_zero() {
+        return None;
+    }
+    let divisor = left.gcd(&right);
+    let product = left.abs().checked_mul(&right.abs()).ok()?;
+    product
+        .checked_div_exact(&divisor)
+        .ok()
+        .flatten()
+        .map(Expr::Int)
+}
+
+fn mod_reduction(args: &[Expr]) -> Option<Expr> {
+    let (dividend, divisor) = int_pair(args)?;
+    divisor
+        .is_positive()
+        .then(|| dividend.checked_rem_euclid(&divisor).ok())
+        .flatten()
+        .map(Expr::Int)
 }
 
 fn abs_reduction(args: &[Expr]) -> Option<Expr> {

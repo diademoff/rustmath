@@ -55,6 +55,12 @@ pub(super) fn convert(node: &CoreNode, depth: usize) -> Result<Expr, ParseError>
             Ok(divide(child(node, 0, next)?, child(node, 1, next)?))
         }
         CoreNodeType::FractionMixed => convert_mixed(node, next),
+        CoreNodeType::Percentage => Ok(Expr::func(FuncKind::Percent, vec![child(node, 0, next)?])),
+        CoreNodeType::Sequence => convert_sequence(node, next),
+        CoreNodeType::Function if is_prime_factor_name(node) => Ok(Expr::func(
+            FuncKind::PrimeFactor,
+            convert_children(node, next)?,
+        )),
         CoreNodeType::Positive | CoreNodeType::Bracket => child(node, 0, next),
         CoreNodeType::Negative => Ok(negate(child(node, 0, next)?)),
         CoreNodeType::Power => Ok(Expr::pow(child(node, 0, next)?, child(node, 1, next)?)),
@@ -171,6 +177,22 @@ fn convert_relation(node: &CoreNode, op: RelOp, depth: usize) -> Result<Expr, Pa
     ))
 }
 
+/// Converts the integer-operator `SEQUENCE` nodes that carry a call name.
+fn convert_sequence(node: &CoreNode, depth: usize) -> Result<Expr, ParseError> {
+    let kind = match node.value.as_deref() {
+        Some("gcd") => FuncKind::Gcd,
+        Some("lcm") => FuncKind::Lcm,
+        Some("mod") => FuncKind::Mod,
+        _ => return Ok(Expr::opaque(node.clone())),
+    };
+    Ok(Expr::func(kind, convert_children(node, depth)?))
+}
+
+/// True when a `FUNCTION` node names prime factorization explicitly.
+fn is_prime_factor_name(node: &CoreNode) -> bool {
+    matches!(node.value.as_deref(), Some("prime_factor" | "factor"))
+}
+
 fn convert_children(node: &CoreNode, depth: usize) -> Result<Vec<Expr>, ParseError> {
     node.children
         .iter()
@@ -250,6 +272,11 @@ pub fn to_core_node(expr: &Expr) -> CoreNode {
             | FuncKind::Im
             | FuncKind::Conj
             | FuncKind::Arg => super::convert_m4_wire::to_core_node(expr),
+            FuncKind::Percent => map_node(CoreNodeType::Percentage, args),
+            FuncKind::Gcd => named_branch(CoreNodeType::Sequence, "gcd", args),
+            FuncKind::Lcm => named_branch(CoreNodeType::Sequence, "lcm", args),
+            FuncKind::Mod => named_branch(CoreNodeType::Sequence, "mod", args),
+            FuncKind::PrimeFactor => named_branch(CoreNodeType::Function, "prime_factor", args),
             _ => map_node(func_node_type(*kind), args),
         },
         Expr::Rel(op, left, right) => CoreNode::branch(
@@ -273,6 +300,15 @@ fn int_node(value: &Int) -> CoreNode {
 
 fn map_node(kind: CoreNodeType, items: &[Expr]) -> CoreNode {
     CoreNode::branch(kind, items.iter().map(to_core_node).collect())
+}
+
+/// Builds a call-like node whose operator name is part of the wire value.
+fn named_branch(kind: CoreNodeType, name: &str, items: &[Expr]) -> CoreNode {
+    CoreNode {
+        kind,
+        value: Some(name.to_owned()),
+        children: items.iter().map(to_core_node).collect(),
+    }
 }
 
 fn const_name(value: MathConst) -> &'static str {

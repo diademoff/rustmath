@@ -41,6 +41,7 @@ pub fn obligation_name(obligation: &Obligation) -> &'static str {
         Obligation::LimitCheck => "limit_check",
         Obligation::DefiniteIntegralCheck => "definite_integral_check",
         Obligation::AreaCheck => "area_check",
+        Obligation::NumberTheoryCheck => "number_theory_check",
         other => crate::json_out_m3::obligation_name_m3(other)
             .unwrap_or_else(|| crate::json_out_m4::obligation_name_m4(other)),
     }
@@ -65,6 +66,7 @@ pub fn obligation_json(obligation: &Obligation) -> Value {
             "kind": "matrix_step",
             "step": matrix_step_name(*kind),
         }),
+        Obligation::NumberTheoryCheck => json!({ "kind": "number_theory_check" }),
         other => crate::json_out_m3::obligation_json_m3(other)
             .or_else(|| crate::json_out_m4::obligation_json_m4(other))
             .unwrap_or(json!({ "kind": obligation_name(obligation) })),

@@ -88,6 +88,8 @@ pub enum ObligationKind {
     FunctionAnalysisCheck,
     /// ODE solution certificate.
     OdeCheck,
+    /// Exact integer number-theory recomputation.
+    NumberTheoryCheck,
 }
 
 /// Obligation section of a rule spec.

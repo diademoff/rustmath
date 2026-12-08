@@ -106,6 +106,8 @@ pub const KNOWN_KERNELS: &[&str] = &[
     "quadratic_formula_two_real", "quadratic_formula_double_root", "quadratic_no_real_roots",
     "apply_vieta", "complete_square_step", "complete_square_solve", "complete_square_no_real",
     "arith_mixed_to_improper",
+    "arith_percent_to_frac", "arith_gcd_euclid", "arith_lcm_from_gcd", "arith_mod_eval",
+    "arith_prime_factor", "radical_denest",
     // M2
     "poly_expand", "poly_factor_rational_roots", "rational_together", "rational_cancel_gcd",
     "powers_logs_simplify", "higher_poly_solve", "rational_eq_solve", "radical_eq_solve",

@@ -81,6 +81,16 @@ pub enum FuncKind {
     Arg,
     /// Mixed fraction `whole + num/den` with three arguments.
     Mixed,
+    /// Percentage `p%`, equal to `p / 100`.
+    Percent,
+    /// Greatest common divisor of two integers.
+    Gcd,
+    /// Least common multiple of two integers.
+    Lcm,
+    /// Euclidean remainder `a mod b`.
+    Mod,
+    /// Prime factorization of a positive integer.
+    PrimeFactor,
 }
 
 /// Direction of a limit.

@@ -143,6 +143,18 @@ pub(crate) fn arithmetic_chain(problem: &Expr) -> Result<Vec<ChainStep>, Unsuppo
     if matches!(problem, Expr::Rel(_, _, _) | Expr::System(_)) {
         return Ok(Vec::new());
     }
+    if let Some(step) = super::m1_number_theory::percent_step(problem) {
+        let rewritten = step.after.clone();
+        let mut steps = vec![step];
+        steps.extend(arithmetic_chain(&rewritten)?);
+        return Ok(steps);
+    }
+    if let Some(steps) = super::m1_number_theory::number_theory_chain(problem) {
+        return Ok(steps);
+    }
+    if let Some(steps) = super::m2_radicals::radical_chain(problem) {
+        return Ok(steps);
+    }
     let flat = flatten_assoc(problem);
     let steps = match &flat {
         Expr::Add(terms) if terms.len() >= 2 => add_chain(terms)?,

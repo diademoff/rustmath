@@ -218,6 +218,7 @@ simple_obligation!(
         | CombinatoricsCheck
         | ConicCheck
         | FunctionAnalysisCheck
+        | NumberTheoryCheck
 );
 
 fn obligation_for(rule: &CompiledRule, env: &BTreeMap<String, Expr>) -> Result<Obligation, String> {

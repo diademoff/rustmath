@@ -288,6 +288,11 @@ fn func_name(kind: FuncKind) -> &'static str {
         FuncKind::Conj => "conj",
         FuncKind::Arg => "arg",
         FuncKind::Mixed => "mixed",
+        FuncKind::Percent => "percent",
+        FuncKind::Gcd => "gcd",
+        FuncKind::Lcm => "lcm",
+        FuncKind::Mod => "mod",
+        FuncKind::PrimeFactor => "prime_factor",
         _ => "unknown",
     }
 }
