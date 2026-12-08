@@ -113,7 +113,7 @@ fn equation_kernel(
         PhaseId::SubstituteExponential => {
             steps_m2_sys::substitute_exponential(current, problem, target)
         }
-        PhaseId::RaiseBothSides => eq_kernels::raise_both_sides(problem, target),
+        PhaseId::RaiseBothSides => eq_kernels::raise_both_sides(current, problem, target),
         PhaseId::ApplyInjective => eq_kernels::apply_injective(method, current, problem, target),
         PhaseId::FilterDomainRoots => {
             eq_kernels::filter_domain_roots(method, current, problem, target)

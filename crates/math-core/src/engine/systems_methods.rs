@@ -6,11 +6,13 @@
 #![forbid(unsafe_code)]
 
 use crate::ast::{
-    CalcKind, CalcLine, Confidence, Expr, MethodId, Obligation, StepDetail, SymbolId, Unsupported,
+    CalcKind, CalcLine, Confidence, Expr, MethodId, Obligation, StepDetail, StepKind, SymbolId,
+    Unsupported,
 };
 use crate::num::Rat;
 
-use super::kernels::{KernelOutcome, outcome};
+use super::eval_chain;
+use super::kernels::{KernelOutcome, KernelStep, outcome};
 use super::m2_sys_steps;
 use super::poly_extract::{num_error, rat_expr};
 use super::systems::{
@@ -108,6 +110,7 @@ pub(crate) fn cramer(
     let mut lines = vec![det_line("Delta", &matrix, &determinant)];
     let mut args = vec![rat_expr(&determinant)];
     let mut values = Vec::with_capacity(count);
+    let mut ratio_lines = Vec::with_capacity(count);
     for column in 0..count {
         let mut replaced = matrix.clone();
         for row in 0..count {
@@ -120,7 +123,9 @@ pub(crate) fn cramer(
             &numerator,
         ));
         args.push(rat_expr(&numerator));
-        values.push(numerator.checked_div(&determinant).map_err(num_error)?);
+        let value = numerator.checked_div(&determinant).map_err(num_error)?;
+        ratio_lines.push(ratio_line(vars, column, &numerator, &determinant, &value));
+        values.push(value);
     }
     let mut result = outcome(
         solved_system(vars, &values),
@@ -130,18 +135,98 @@ pub(crate) fn cramer(
     );
     result.step.rule = Some("system_cramer");
     result.step.detail = Some(StepDetail::Calculations(lines));
+    result.extra_steps.push((
+        None,
+        KernelStep {
+            after: result.step.after.clone(),
+            obligation: Obligation::ExprIdentity,
+            args: Vec::new(),
+            kind: StepKind::Conclusion,
+            rule: None,
+            detail: Some(StepDetail::Calculations(ratio_lines)),
+            substeps: Vec::new(),
+        },
+    ));
     Ok(Some(result))
 }
 
+/// `x = Delta_1 / Delta = ...` with every arithmetic stage shown.
+fn ratio_line(
+    vars: &[SymbolId],
+    column: usize,
+    numerator: &Rat,
+    denominator: &Rat,
+    value: &Rat,
+) -> CalcLine {
+    let quotient = Expr::mul(vec![
+        rat_expr(numerator),
+        Expr::pow(rat_expr(denominator), Expr::int(-1)),
+    ]);
+    CalcLine {
+        kind: CalcKind::ExprChain,
+        lhs: vars.get(column).cloned().map(Expr::Symbol),
+        var: None,
+        formula: None,
+        chain: eval_chain::arith_eval_chain(&quotient, &rat_expr(value)),
+        confidence: Confidence::Proved,
+    }
+}
+
 fn det_line(name: &str, matrix: &[Vec<Rat>], value: &Rat) -> CalcLine {
+    let chain = match determinant_expansion(matrix) {
+        Some(expansion) => eval_chain::arith_eval_chain(&expansion, &rat_expr(value)),
+        None => vec![rat_expr(value)],
+    };
     CalcLine {
         kind: CalcKind::Det,
         lhs: Some(Expr::sym(name)),
         var: None,
         formula: Some(Expr::det(super::m2_sys_proof::matrix_expr(matrix))),
-        chain: vec![rat_expr(value)],
+        chain,
         confidence: Confidence::Proved,
     }
+}
+
+/// Cofactor expansion of a 2x2 or 3x3 numeric matrix, or `None`.
+fn determinant_expansion(matrix: &[Vec<Rat>]) -> Option<Expr> {
+    match matrix.len() {
+        2 => Some(Expr::add(vec![
+            Expr::mul(vec![entry(matrix, 0, 0)?, entry(matrix, 1, 1)?]),
+            Expr::mul(vec![
+                Expr::int(-1),
+                entry(matrix, 0, 1)?,
+                entry(matrix, 1, 0)?,
+            ]),
+        ])),
+        3 => Some(Expr::add(vec![
+            Expr::mul(vec![entry(matrix, 0, 0)?, minor(matrix, [1, 2], [1, 2])?]),
+            Expr::mul(vec![
+                Expr::int(-1),
+                entry(matrix, 0, 1)?,
+                minor(matrix, [1, 2], [0, 2])?,
+            ]),
+            Expr::mul(vec![entry(matrix, 0, 2)?, minor(matrix, [1, 2], [0, 1])?]),
+        ])),
+        _ => None,
+    }
+}
+
+fn minor(matrix: &[Vec<Rat>], rows: [usize; 2], columns: [usize; 2]) -> Option<Expr> {
+    Some(Expr::add(vec![
+        Expr::mul(vec![
+            entry(matrix, rows[0], columns[0])?,
+            entry(matrix, rows[1], columns[1])?,
+        ]),
+        Expr::mul(vec![
+            Expr::int(-1),
+            entry(matrix, rows[0], columns[1])?,
+            entry(matrix, rows[1], columns[0])?,
+        ]),
+    ]))
+}
+
+fn entry(matrix: &[Vec<Rat>], row: usize, column: usize) -> Option<Expr> {
+    Some(rat_expr(matrix.get(row)?.get(column)?))
 }
 
 /// Matrix inverse: exact adjugate divided by `det(A)`, then `A^-1 * b`.

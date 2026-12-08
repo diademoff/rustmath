@@ -2,7 +2,7 @@
 
 use core::cmp::Ordering;
 
-use crate::ast::{Constraint, Expr, FuncKind, RelOp, Root, SymbolId, Unsupported};
+use crate::ast::{Constraint, Expr, FuncKind, RelOp, Root, Step, SymbolId, Unsupported};
 use crate::canon::surd::QuadSurd;
 use crate::canon::{canon, canon_expand};
 
@@ -254,6 +254,19 @@ pub(crate) fn raise_both_sides(problem: &Expr, _var: &SymbolId) -> Result<Raise,
         canon_expand(&target)?,
         Expr::int(0),
     )))
+}
+
+/// Builds verified substeps refining the raise rewrite `before -> after`.
+pub(crate) fn raise_substeps(
+    problem: &Expr,
+    var: &SymbolId,
+    before: &Expr,
+    after: &Expr,
+) -> Vec<Step> {
+    let Some(form) = parse(problem) else {
+        return Vec::new();
+    };
+    super::m2_radical_steps::raise_substeps(problem, var, &form, before, after)
 }
 
 fn refuted_without_raising(form: &Form) -> Result<bool, Unsupported> {

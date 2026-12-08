@@ -55,10 +55,15 @@ alternative: Решим систему линейных уравнений по 
 answer: x = 2, y = -1
 step 0 [Transform]: Решим систему по правилу Крамера | system(3x - y = 7, 2x + 3y = 1) -> system(x = 2, y = -1)
   text: Решим систему по правилу Крамера
-  calc: Delta = [3 Neg(1); 2 3] = 11
-  calc: Delta_1 = [7 Neg(1); 1 3] = 22
-  calc: Delta_2 = [3 7; 2 1] = Neg(11)
-step 1 [Conclusion]: Проверим ответ | system(x = 2, y = -1) -> system(x = 2, y = -1)
+  calc: Delta = [3 Neg(1); 2 3] = 2+3*3 = 9+2 = 11
+  calc: Delta_1 = [7 Neg(1); 1 3] = 1+3*7 = 21+1 = 22
+  calc: Delta_2 = [3 7; 2 1] = 3+Neg(2*7) = 3+Neg(14) = Neg(11)
+step 1 [Conclusion]: Решим систему по правилу Крамера | system(x = 2, y = -1) -> system(x = 2, y = -1)
+  text: Решим систему по правилу Крамера
+  summary: x = 2, y = Neg(1)
+  calc: x = 22/11 = 2
+  calc: y = Neg(11/11) = Neg(1)
+step 2 [Conclusion]: Проверим ответ | system(x = 2, y = -1) -> system(x = 2, y = -1)
   text: Проверим ответ
   summary: Eq(x,2), Eq(y,Neg(1))
 

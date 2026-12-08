@@ -12,6 +12,7 @@ use super::alg_eq;
 use super::eq_kernels_trans::{exp_injective, final_from, log_injective};
 use super::kernels::{KernelOutcome, no_solution, outcome};
 use super::log_eq;
+use super::m2_radical_steps;
 use super::radical_eq;
 use super::rational_eq;
 use super::transcendental_eq;
@@ -37,6 +38,7 @@ pub(crate) fn clear_denominators(
 }
 
 pub(crate) fn raise_both_sides(
+    current: &Expr,
     problem: &Expr,
     target: Option<&SymbolId>,
 ) -> Result<Option<KernelOutcome>, Unsupported> {
@@ -45,12 +47,11 @@ pub(crate) fn raise_both_sides(
     };
     match radical_eq::raise_both_sides(problem, var)? {
         radical_eq::Raise::Skip => Ok(None),
-        radical_eq::Raise::Implication(after) => Ok(Some(outcome(
-            after,
-            Obligation::ImplicationStep,
-            None,
-            Vec::new(),
-        ))),
+        radical_eq::Raise::Implication(after) => {
+            let mut result = outcome(after.clone(), Obligation::ImplicationStep, None, Vec::new());
+            result.step.substeps = radical_eq::raise_substeps(problem, var, current, &after);
+            Ok(Some(result))
+        }
         radical_eq::Raise::Injective(after) => Ok(Some(outcome(
             after,
             Obligation::ApplyInjective {
@@ -289,16 +290,20 @@ fn rational_final(
                 }),
                 discarded.clone(),
             );
-            with_root_checks(result, problem, var, &guards, &[], &discarded)
+            let result = with_root_checks(result, problem, var, &guards, &[], &discarded);
+            m2_radical_steps::with_reduced_subproof(result, current, var)
         }
-        rational_eq::RationalSolution::Filtered { kept, discarded } => with_root_checks(
-            root_set_outcome(current, kept.clone(), discarded.clone()),
-            problem,
-            var,
-            &guards,
-            &kept,
-            &discarded,
-        ),
+        rational_eq::RationalSolution::Filtered { kept, discarded } => {
+            let result = with_root_checks(
+                root_set_outcome(current, kept.clone(), discarded.clone()),
+                problem,
+                var,
+                &guards,
+                &kept,
+                &discarded,
+            );
+            m2_radical_steps::with_reduced_subproof(result, current, var)
+        }
     }))
 }
 
@@ -309,7 +314,7 @@ fn radical_final(
 ) -> Result<Option<KernelOutcome>, Unsupported> {
     let guards = radical_eq::radical_guards(problem, var);
     let solution = radical_eq::radical_solution(problem, var)?;
-    Ok(Some(if solution.kept.is_empty() {
+    let result = if solution.kept.is_empty() {
         let result = outcome(
             current.clone(),
             Obligation::NoSolutionProof,
@@ -328,5 +333,8 @@ fn radical_final(
             &solution.kept,
             &solution.discarded,
         )
-    }))
+    };
+    Ok(Some(m2_radical_steps::with_reduced_subproof(
+        result, current, var,
+    )))
 }

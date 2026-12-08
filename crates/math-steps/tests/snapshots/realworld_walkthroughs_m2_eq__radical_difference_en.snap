@@ -16,7 +16,39 @@ step 1 [Transform]: Isolate the radical | sqrt(2x - 1) - sqrt(x - 4) = 2 -> sqrt
   text: Isolate the radical
 step 2 [Transform]: Raise both sides to a power | sqrt(2x - 1) = sqrt(x - 4) + 2 -> x^2 - 18x + 65 = 0
   text: Raise both sides to a power
+  step 0 [Transform]: Isolate the radical and square both sides | sqrt(2x - 1) = sqrt(x - 4) + 2 -> (x - 1)^2 = 16x - 64
+    text: Isolate the radical and square both sides
+  step 1 [Transform]: Expand the polynomial | (x - 1)^2 = 16x - 64 -> x^2 - 2x + 1 = 16x - 64
+    text: Expand the polynomial
+  step 2 [Transform]: Move all terms to the left side | x^2 - 2x + 1 = 16x - 64 -> x^2 - 18x + 65 = 0
+    text: Move all terms to the left side
 step 3 [Conclusion]: Isolate the radical and square both sides | x^2 - 18x + 65 = 0 -> x^2 - 18x + 65 = 0
+  text: Isolate the radical and square both sides
+  summary: Eq(x^2+Neg(18*x)+65,0)
+  subproof: Eq(x^2+Neg(18*x)+65,0) | Factoring | 5, 13
+    step 0 [Transform]: Factor the quadratic into linear factors | x^2 - 18x + 65 = 0 -> (x - 13)(x - 5) = 0
+      text: Factor the quadratic into linear factors
+      step 0 [Transform]: Factor the quadratic into linear factors | x^2 - 18x + 65 = 0 -> x^2 - 13x - 5x + 65 = 0
+        text: Factor the quadratic into linear factors
+  calc: Neg(13)+Neg(5) = Neg(18)
+  calc: 5*13 = 65
+      step 1 [Transform]: Factor the quadratic into linear factors | x^2 - 13x - 5x + 65 = 0 -> x*(x - 13) - 5(x - 13) = 0
+        text: Factor the quadratic into linear factors
+      step 2 [Transform]: Factor the quadratic into linear factors | x*(x - 13) - 5(x - 13) = 0 -> (x - 13)(x - 5) = 0
+        text: Factor the quadratic into linear factors
+    step 1 [Conclusion]: Set each factor equal to zero | (x - 13)(x - 5) = 0 -> (x - 13)(x - 5) = 0
+      text: Set each factor equal to zero
+      summary: 5, 13
+  case split:
+    branch: Eq(x+Neg(13),0) | Standard linear method | 13
+      step 0 [Conclusion]: Solve the linear factor: root is 13 | x - 13 = 0 -> x = 13
+        text: Solve the linear factor: root is 13
+        summary: 13
+    branch: Eq(x+Neg(5),0) | Standard linear method | 5
+      step 0 [Conclusion]: Solve the linear factor: root is 5 | x - 5 = 0 -> x = 5
+        text: Solve the linear factor: root is 5
+        summary: 5
+step 4 [Conclusion]: Isolate the radical and square both sides | x^2 - 18x + 65 = 0 -> x^2 - 18x + 65 = 0
   text: Isolate the radical and square both sides
   summary: 5, 13
   check: 5 -> Valid [lhs=2 / rhs=2]

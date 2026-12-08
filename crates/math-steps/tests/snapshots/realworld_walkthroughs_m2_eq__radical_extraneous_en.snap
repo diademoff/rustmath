@@ -13,7 +13,29 @@ step 0 [Conclusion]: Collect the domain restrictions | sqrt(x + 1) = x - 1 -> sq
   guard: Ge(x+1,0)
 step 1 [Transform]: Raise both sides to a power | sqrt(x + 1) = x - 1 -> -x^2 + 3x = 0
   text: Raise both sides to a power
+  step 0 [Transform]: Isolate the radical and square both sides | sqrt(x + 1) = x - 1 -> x + 1 = (x - 1)^2
+    text: Isolate the radical and square both sides
+  step 1 [Transform]: Move all terms to the left side | x + 1 = (x - 1)^2 -> -x^2 + 3x = 0
+    text: Move all terms to the left side
 step 2 [Conclusion]: Isolate the radical and square both sides | -x^2 + 3x = 0 -> -x^2 + 3x = 0
+  text: Isolate the radical and square both sides
+  summary: Eq(Neg(x^2)+3*x,0)
+  subproof: Eq(Neg(x^2)+3*x,0) | Factoring | 0, 3
+    step 0 [Transform]: Factor the quadratic into linear factors | -x^2 + 3x = 0 -> -x*(x - 3) = 0
+      text: Factor the quadratic into linear factors
+    step 1 [Conclusion]: Set each factor equal to zero | -x*(x - 3) = 0 -> -x*(x - 3) = 0
+      text: Set each factor equal to zero
+      summary: 0, 3
+  case split:
+    branch: Eq(x,0) | Standard linear method | 0
+      step 0 [Conclusion]: Solve the linear factor: root is 0 | x = 0 -> x = 0
+        text: Solve the linear factor: root is 0
+        summary: 0
+    branch: Eq(x+Neg(3),0) | Standard linear method | 3
+      step 0 [Conclusion]: Solve the linear factor: root is 3 | x - 3 = 0 -> x = 3
+        text: Solve the linear factor: root is 3
+        summary: 3
+step 3 [Conclusion]: Isolate the radical and square both sides | -x^2 + 3x = 0 -> -x^2 + 3x = 0
   text: Isolate the radical and square both sides
   summary: 3
   check: 3 -> Valid [lhs=2 / rhs=2]

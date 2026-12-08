@@ -89,11 +89,17 @@ alternative: Solve the linear system by Cramer's rule
 answer: x = 2, y = -1, z = 1
 step 0 [Transform]: Solve the system with Cramer's rule | system(x + 3z - 2y = 7, 2x + y + z = 4, 2y - 3x - 2z = -10) -> system(x = 2, y = -1, z = 1)
   text: Solve the system with Cramer's rule
-  calc: Delta = [1 Neg(2) 3; 2 1 1; Neg(3) 2 Neg(2)] = 15
-  calc: Delta_1 = [7 Neg(2) 3; 4 1 1; Neg(10) 2 Neg(2)] = 30
-  calc: Delta_2 = [1 7 3; 2 4 1; Neg(3) Neg(10) Neg(2)] = Neg(15)
-  calc: Delta_3 = [1 Neg(2) 7; 2 1 4; Neg(3) 2 Neg(10)] = 15
-step 1 [Conclusion]: Verify the answer | system(x = 2, y = -1, z = 1) -> system(x = 2, y = -1, z = 1)
+  calc: Delta = [1 Neg(2) 3; 2 1 1; Neg(3) 2 Neg(2)] = (Neg(2)+Neg(2))+2*(3+Neg(2*2))+3*(3+2*2) = (Neg(2)+Neg(2))+2*(3+Neg(4))+3*(3+2*2) = (Neg(2)+Neg(2))+2*(3+Neg(4))+3*(4+3) = 2*(3+Neg(4))+3*(4+3)+Neg(4) = 3*(4+3)+Neg(4)+Neg(2) = 3*7+Neg(4)+Neg(2) = 21+Neg(4)+Neg(2) = 15
+  calc: Delta_1 = [7 Neg(2) 3; 4 1 1; Neg(10) 2 Neg(2)] = 7*(Neg(2)+Neg(2))+2*(10+Neg(2*4))+3*(10+2*4) = 7*(Neg(2)+Neg(2))+2*(10+Neg(8))+3*(10+2*4) = 7*(Neg(2)+Neg(2))+2*(10+Neg(8))+3*(8+10) = 2*(10+Neg(8))+3*(8+10)+Neg(4*7) = 2*(10+Neg(8))+3*(8+10)+Neg(28) = 2*2+3*(8+10)+Neg(28) = 4+3*(8+10)+Neg(28) = 4+3*18+Neg(28) = 4+54+Neg(28) = 30
+  calc: Delta_2 = [1 7 3; 2 4 1; Neg(3) Neg(10) Neg(2)] = (10+Neg(2*4))+3*(3*4+Neg(2*10))+Neg(7*(3+Neg(2*2))) = (10+Neg(8))+3*(3*4+Neg(2*10))+Neg(7*(3+Neg(2*2))) = (10+Neg(8))+3*(3*4+Neg(2*10))+Neg(7*(3+Neg(4))) = (10+Neg(8))+3*(3*4+Neg(20))+Neg(7*(3+Neg(4))) = (10+Neg(8))+3*(12+Neg(20))+Neg(7*(3+Neg(4))) = 2+3*(12+Neg(20))+Neg(7*(3+Neg(4))) = 2+7+3*(12+Neg(20)) = 2+7+Neg(3*8) = 2+7+Neg(24) = Neg(15)
+  calc: Delta_3 = [1 Neg(2) 7; 2 1 4; Neg(3) 2 Neg(10)] = (Neg(10)+Neg(2*4))+2*(3*4+Neg(2*10))+7*(3+2*2) = (Neg(10)+Neg(8))+2*(3*4+Neg(2*10))+7*(3+2*2) = (Neg(10)+Neg(8))+2*(3*4+Neg(20))+7*(3+2*2) = (Neg(10)+Neg(8))+2*(12+Neg(20))+7*(3+2*2) = (Neg(10)+Neg(8))+2*(12+Neg(20))+7*(4+3) = 2*(12+Neg(20))+7*(4+3)+Neg(18) = 7*(4+3)+Neg(18)+Neg(2*8) = 7*(4+3)+Neg(18)+Neg(16) = 7*7+Neg(18)+Neg(16) = 49+Neg(18)+Neg(16) = 15
+step 1 [Conclusion]: Solve the system with Cramer's rule | system(x = 2, y = -1, z = 1) -> system(x = 2, y = -1, z = 1)
+  text: Solve the system with Cramer's rule
+  summary: x = 2, y = Neg(1), z = 1
+  calc: x = 30/15 = 2
+  calc: y = Neg(15/15) = Neg(1)
+  calc: z = 15/15 = 1
+step 2 [Conclusion]: Verify the answer | system(x = 2, y = -1, z = 1) -> system(x = 2, y = -1, z = 1)
   text: Verify the answer
   summary: Eq(x,2), Eq(y,Neg(1)), Eq(z,1)
 

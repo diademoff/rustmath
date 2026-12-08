@@ -58,6 +58,7 @@ mod m1_quad_steps;
 mod m2_domain;
 mod m2_higher_poly;
 mod m2_radical_filter;
+mod m2_radical_steps;
 mod m2_sign_chart;
 mod m2_sys_proof;
 mod m2_sys_steps;
