@@ -135,7 +135,7 @@ Audit of `v2.0.0` outputs, real-world usage, and editor ergonomics identified fo
 - **Extended Inequalities & Parametric Analysis**: richer radical, logarithmic, exponential, and nested absolute-value inequalities with full domain guards and sign charts; expanded parametric equation/inequality case trees.
 - **QA Gate**: add >= 400 clean-room cases, RU+EN golden walkthroughs, multi-method SymPy oracle tests, and wild-benchmark progress report.
 
-### `v2.5.0` — Calculus & Multivariable Analysis Pack
+### `v2.5.0` — Calculus & Multivariable Analysis Pack (Completed)
 - **Differentiation Extensions**: implicit differentiation (`F(x, y) = 0 -> dy/dx`), logarithmic differentiation (`y = x^x`, products/powers), partial derivatives (`df/dx`, `df/dy`, mixed partials), gradient vector, and directional derivatives.
 - **Series Expansions**: standalone Taylor and Maclaurin polynomial/series expansion up to order `n` around `x_0` (both via derivative table and known-series composition/substitution, with explicit term-by-term verification).
 - **Integration Extensions**: trigonometric substitutions (`sqrt(a^2 - x^2)`, `sqrt(a^2 + x^2)`, `sqrt(x^2 - a^2)`), universal tangent-half-angle (Weierstrass) substitution, rationalizing root substitutions, expanded improper integrals (interior discontinuities and mixed bounds), and iterated double/triple integrals with inner-to-outer `SubProof` traces.

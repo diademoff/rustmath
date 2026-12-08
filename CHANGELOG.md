@@ -5,6 +5,47 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.0] - 2026-12-08
+
+Calculus & Multivariable Analysis Pack: implicit and logarithmic
+differentiation, multivariable gradient vectors, standalone Taylor and
+Maclaurin polynomial expansion, trigonometric/Weierstrass/rationalizing
+integral substitutions, iterated triple definite integrals, and +480 verified
+clean-room real-world corpus cases.
+
+### Added
+- **Implicit/Logarithmic Differentiation, Gradient & Standalone Taylor (`math-core`, `math-steps`, `math-oracle`, `seedgen`)**:
+  - Added `FuncKind::{Grad, Taylor}`, `MethodId::{DerivImplicit, TaylorExpand}`,
+    `Obligation::{ImplicitDerivCheck, GradientCheck, TaylorCheck}`, and
+    `PhaseId::TaylorExpand`.
+  - Added step-by-step solvers (`m3_deriv_implicit`, `m3_deriv_ext`,
+    `m3_taylor_cmd`) for implicit curves (`F(x, y) = G(x, y)`), logarithmic
+    differentiation of `f(x)^{g(x)}` (with verified nested sub-proof),
+    2D/3D multivariable gradients (`grad(f, x, y[, z])`), and standalone
+    `taylor(f, x, x0, n)` / `maclaurin(f, x, n)` expansions via `taylor::series_at`.
+  - Added independent TCB verifiers in `verify::calc_verify_ext` checking
+    `H_x + H_y * y' == 0` with `H_y != 0`, componentwise `DerivativeCheck` with
+    combined confidence for gradients, and both `P^(n+1)(x) == 0` (rejecting
+    non-polynomial forgeries) and `P^(k)(x0) == f^(k)(x0)` for all `k = 0..=n`.
+  - Added 3 verified YAML rules (`deriv_implicit`, `deriv_grad`, `taylor_expand`),
+    RU+EN templates & theory cards, and `seedgen` families (`LADDER_VERSION = 13`).
+- **Trigonometric, Weierstrass & Rationalizing Integral Substitutions + Triple Integrals (`math-core`)**:
+  - Added `integrate_trig_sub` covering `sqrt(a^2 - u^2)`, `sqrt(u^2 + a^2)`,
+    `sqrt(u^2 - a^2)`, `(a^2 +- u^2)^(3/2)`, and `1/(u^2 + a^2)^2` with linear
+    shifts and completing-the-square normalization.
+  - Added `integrate_weierstrass` covering tangent half-angle substitution
+    `t = tan(u/2)` for `1/(a*sin + b*cos + c)` and rationalizing `u = sqrt(ax + b)`
+    substitutions — all verified unchanged by `Obligation::AntiderivativeCheck`.
+  - Generalized `definite.rs` recursive innermost-first reduction to arbitrary
+    iterated definite integrals including triple integrals.
+- **Real-World Coverage & Differential Oracle Expansion (`seedgen`, `math-steps`, `math-oracle`)**:
+  - Added stage `v2.5.0 / V25` with **+480 active verified cases** across **24
+    new subtopics** (**2,156 active cases / 165 subtopics**, `0` active
+    failures, `0` overdue xfails, `0` granularity violations), regenerated
+    `docs/TOPIC-COVERAGE.md`, added 24 RU+EN golden walkthrough snapshots
+    (`realworld_walkthroughs_v25`), and verified **7,377/7,377** offline SymPy
+    1.14.0 differential oracle agreement (**2,204/2,204** real-world cases).
+
 ## [2.4.0] - 2026-12-08
 
 Advanced Algebra & Nonlinear Systems Pack: multi-solution 2×2 and 3×3 nonlinear

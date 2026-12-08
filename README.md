@@ -1,8 +1,25 @@
-# RustMath (`rustmath`) — `v2.4.0`
+# RustMath (`rustmath`) — `v2.5.0`
 
 An offline, deterministic symbolic mathematics solver written in Rust, designed
 to produce step-by-step solutions where **every step carries a machine-verified
 obligation**.
+
+## `v2.5.0` Release Highlights
+
+- **Calculus & Multivariable Analysis Pack (`math-core`, `math-steps`, `math-oracle`)** —
+  implicit differentiation (`MethodId::DerivImplicit`, `H_x + H_y * y' == 0`
+  with `H_y != 0`), logarithmic differentiation sub-proofs for `f(x)^g(x)`,
+  2D/3D multivariable gradients (`grad`), standalone `taylor`/`maclaurin`
+  expansions (`MethodId::TaylorExpand`, verified with `P^(n+1)(x) == 0` and
+  `P^(k)(x0) == f^(k)(x0)` in `verify::calc_verify_ext`), trigonometric/Weierstrass/
+  rationalizing integral substitutions (`integrate_trig_sub`, `integrate_weierstrass`),
+  and iterated triple definite integrals.
+- **Expanded Real-World QA & SymPy Differential Oracle (`seedgen`, `math-oracle`)** —
+  **2,156 active verified clean-room cases** across **165 subtopics** (+480
+  cases / +24 subtopics, `0` active failures, `0` overdue xfails, `0`
+  granularity violations), **7,377/7,377** offline SymPy 1.14.0 oracle
+  agreement (**2,204/2,204** real-world multi-method checks), **66/66** methods
+  covered, and **322 RU+EN `insta` golden walkthroughs**.
 
 ## `v2.4.0` Release Highlights
 
