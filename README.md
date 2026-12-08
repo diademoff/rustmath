@@ -1,8 +1,25 @@
-# RustMath (`rustmath`) — `v2.1.0`
+# RustMath (`rustmath`) — `v2.2.0`
 
 An offline, deterministic symbolic mathematics solver written in Rust, designed
 to produce step-by-step solutions where **every step carries a machine-verified
 obligation**.
+
+## `v2.2.0` Release Highlights
+
+- **Zero-Teleport Granular Steps Across M1–M4 (`math-core`, `math-steps`)** —
+  reusable verified `eval_chain` builder expanding symbolic formulas through
+  substitution and exact arithmetic stages (`b^2 - 4ac`, quadratic roots,
+  direct limits, FTC definite integrals, Cramer/matrix determinants, complex
+  polar modulus & `i^2 = -1`, vector norms, combinatorics), verified
+  split/group/factor and completing-the-square substeps, integer non-monic
+  factors `(2x + 1)(x - 2) = 0`, multi-step radical squaring substeps with
+  nested `SubProof(ReducedEquation)`, textbook display ordering, and derived
+  `Conclusion` summaries.
+- **Step-Granularity CI Gate & 3-Level UI Verbosity (`seedgen`, `app/shared`)** —
+  automated granularity auditor in `seedgen` enforcing zero collapsed chains
+  and zero missing composite substeps across all active corpora, plus a
+  **Brief / Standard / Detailed** verbosity switcher in `StepsScreen` and
+  Settings (`AppPersistence` schema v7).
 
 ## `v2.1.0` Release Highlights
 

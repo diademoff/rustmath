@@ -5,6 +5,44 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-12-08
+
+Universal verified step-expansion engine (`eval_chain`), textbook presentation
+ordering, zero-teleport M1–M4 granularity pass, automated Step-Granularity CI
+Gate in `seedgen`, and 3-level UI step detail selector (`Brief / Standard / Detailed`).
+
+### Added
+- **Universal Verified Step-Expansion Infrastructure (`math-core`, `math-steps`)**:
+  - Added `engine::eval_chain` (`subst_eval_chain`, `arith_eval_chain`) producing
+    stepwise substitution and arithmetic reduction chains (`formula -> substituted -> powers/roots -> products -> sums/fractions -> final`)
+    with anti-oscillation display deduplication.
+  - Updated `display_ast::order` and `ast::expr_display` to textbook polynomial
+    and algebraic presentation order (descending degree, positive leading terms,
+    rational-before-radical constant order, proper product sign parity) and
+    populated meaningful derived `summary_spans` on `Conclusion` steps
+    (`a = ..., b = ..., c = ...`, `D = 1 > 0 (2 real roots)`).
+- **Zero-Teleport Granularity Across M1–M4 Solvers (`math-core`, `math-steps`)**:
+  - **M1 Quadratics**: integer non-monic factoring `(2x + 1)(x - 2) = 0`, 3
+    verified split-middle-term/grouping/factoring substeps, 3 verified
+    completing-the-square substeps, accurate `divide_leading_coeff` rule
+    titles, and full numeric substitution chains for discriminant `D` and roots
+    `x_1, x_2`.
+  - **M2 Equations & Linear Systems**: verified multi-step radical squaring
+    substeps (`m2_radical_steps`), nested `SubProof(ReducedEquation)` on
+    radical and rational equations before domain/extraneous root filtering, and
+    2×2/3×3 Cramer determinant cofactor and ratio-division arithmetic chains.
+  - **M3 Calculus & M4 Advanced**: stepwise FTC definite-integral endpoint
+    chains, direct-limit substitution chains, 2×2/3×3 determinant cofactor
+    chains, complex polar modulus and `i^2 = -1` arithmetic chains, vector dot
+    and norm chains, and factorial/choose/permutation product chains (`n <= 8`).
+- **Step-Granularity CI Gate & 3-Level UI Detail Switcher (`seedgen`, `app/shared`)**:
+  - Added `tools/seedgen/src/eval_granularity.rs` rejecting collapsed
+    formula-to-scalar chains, short 2×2/3×3 determinant chains, and missing
+    composite M1/M2 substeps across all active real-world corpus cases and
+    alternatives.
+  - Added **Brief / Standard / Detailed** step-verbosity control in
+    `StepsScreen` and Settings (`AppPersistence` schema `6 -> 7`).
+
 ## [2.1.0] - 2026-12-08
 
 TeX-grade 2D formula typography, `MathAxis`-strict caret overhaul, native mixed

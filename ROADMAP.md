@@ -94,7 +94,7 @@ Audit of `v2.0.0` outputs, real-world usage, and editor ergonomics identified fo
 
 ---
 
-### `v2.1.0` — TeX-Grade 2D Editor, Caret Overhaul, Native Mixed Fractions & Wild Benchmark Baseline
+### `v2.1.0` — TeX-Grade 2D Editor, Caret Overhaul, Native Mixed Fractions & Wild Benchmark Baseline (Completed)
 - **Native Mixed Fractions (`MixedFraction(whole, num, den)`) End-to-End**:
   - Editor AST node (`MathNode.MixedFraction`), dedicated keyboard key with smart promotion (typing an integer then pressing the mixed-fraction key moves the integer into `whole` and focuses `num`), protocol serialization/parsing, and `math-core` AST + `display_ast` support.
   - Pedagogical conversion step (`2 1/3 -> (2*3 + 1)/3 -> 7/3`) verified in `math-core`, plus a user setting/toggle to format improper fractional answers as mixed numbers or improper fractions.
@@ -106,7 +106,7 @@ Audit of `v2.0.0` outputs, real-world usage, and editor ergonomics identified fo
 - **Unfiltered Wild Benchmark Baseline**:
   - Build the >= 1,000-problem unfiltered real-problem benchmark harness and record the `v2.1.0` baseline for `Unsupported %`, `Step-Teleport %`, and top failure clusters to guide `v2.2.0`–`v2.6.0`.
 
-### `v2.2.0` — Universal Granular Step Engine & Zero-Teleport Refactor (All M1–M4 Methods)
+### `v2.2.0` — Universal Granular Step Engine & Zero-Teleport Refactor (All M1–M4 Methods, Completed)
 - **Reusable Verified Step-Expansion Infrastructure (`math-core`)**:
   - Build a generic, independently verified arithmetic & algebraic chain builder (`eval_chain`) that expands any symbolic formula + bindings step-by-step (`formula -> substituted -> powers/roots -> products/quotients -> sums/fractions -> final`), preserving unsimplified intermediate expressions for `CalcLine.chain`.
   - Fix textbook display ordering across `display_ast` (descending degree in polynomials, standard `b^2 - 4ac` order, `2x - 1` instead of `-1 + 2x`) and populate meaningful derived `summary_spans` on every `Conclusion` step (`a = ..., b = ..., c = ...`, `D = 1 > 0 => 2 real roots`).
