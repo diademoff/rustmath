@@ -153,6 +153,9 @@ fn is_m4_method(method: MethodId) -> bool {
             | MethodId::MatrixInverse
             | MethodId::MatrixRank
             | MethodId::MatrixEigen
+            | MethodId::MatrixLu
+            | MethodId::MatrixQr
+            | MethodId::MatrixSubspace
             | MethodId::VectorOps
             | MethodId::SumFinite
             | MethodId::SeriesConvergence
@@ -161,6 +164,9 @@ fn is_m4_method(method: MethodId) -> bool {
             | MethodId::FunctionAnalyze
             | MethodId::OdeFirstOrder
             | MethodId::OdeSecondOrder
+            | MethodId::OdeSystem
+            | MethodId::LaplaceTransform
+            | MethodId::InverseLaplace
     )
 }
 

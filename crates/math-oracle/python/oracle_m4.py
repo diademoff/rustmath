@@ -30,6 +30,7 @@ def evaluate(case: dict[str, Any], core: Any) -> dict[str, Any]:
             "conic": _compare_conic,
             "function_analysis": _compare_function_analysis,
             "ode": _compare_ode,
+            "system": _compare_ode_system,
         }
         handler = handlers.get(answer.get("kind"))
         if handler is None:
@@ -76,6 +77,12 @@ def _compare_expr(case: dict[str, Any], core: Any) -> tuple[bool, str]:
     method = case.get("method", "")
     problem_node = case["problem"]
     rust = core._to_sympy(case["answer"]["expr"])
+    if method == "laplace_transform":
+        return _compare_laplace(problem_node, rust, core, direct=True)
+    if method == "inverse_laplace":
+        return _compare_laplace(problem_node, rust, core, direct=False)
+    if method in ("matrix_lu", "matrix_qr", "matrix_subspace"):
+        return _compare_matrix_decomp(method, problem_node, rust, core)
     if method == "vector_ops":
         expected = _vector_expected(problem_node, core)
     elif method == "matrix_arith" and "mul" in problem_node:
@@ -86,7 +93,7 @@ def _compare_expr(case: dict[str, Any], core: Any) -> tuple[bool, str]:
     else:
         problem = core._to_sympy(problem_node)
         if method == "matrix_inverse":
-            expected = problem.inv()
+            expected = problem if "pow" in problem_node else problem.inv()
         elif method == "matrix_det":
             expected = problem.det() if isinstance(problem, sp.MatrixBase) else problem
         elif method == "matrix_rank":
@@ -728,7 +735,7 @@ def _ode_symbols(node: dict[str, Any], dependent: str) -> set[str]:
 
 
 def _ode_eval(core: Any, node: dict[str, Any], x: sp.Symbol, dependent: str,
-              y_value: sp.Expr, dy_value: sp.Expr | None, d2_value: sp.Expr | None) -> sp.Expr:
+              derivs: list[sp.Expr | None]) -> sp.Expr:
     if "int" in node:
         return sp.Integer(int(node["int"]))
     if "rat" in node:
@@ -737,41 +744,42 @@ def _ode_eval(core: Any, node: dict[str, Any], x: sp.Symbol, dependent: str,
         return core._CONSTANTS[node["const"]]
     if "symbol" in node:
         name = node["symbol"]
-        return y_value if name == dependent else core._symbol(name)
+        return derivs[0] if name == dependent else core._symbol(name)
     if "pow" in node:
-        return (_ode_eval(core, node["pow"]["base"], x, dependent, y_value, dy_value, d2_value)
-                ** _ode_eval(core, node["pow"]["exp"], x, dependent, y_value, dy_value, d2_value))
+        return (_ode_eval(core, node["pow"]["base"], x, dependent, derivs)
+                ** _ode_eval(core, node["pow"]["exp"], x, dependent, derivs))
     if "mul" in node:
         result = sp.Integer(1)
         for item in node["mul"]:
-            result *= _ode_eval(core, item, x, dependent, y_value, dy_value, d2_value)
+            result *= _ode_eval(core, item, x, dependent, derivs)
         return result
     if "add" in node:
-        return sum(_ode_eval(core, item, x, dependent, y_value, dy_value, d2_value)
+        return sum(_ode_eval(core, item, x, dependent, derivs)
                    for item in node["add"])
     if "func" in node:
         return core._function(node["func"])
     if "rel" in node:
         relation = node["rel"]
-        return (_ode_eval(core, relation["left"], x, dependent, y_value, dy_value, d2_value)
-                - _ode_eval(core, relation["right"], x, dependent, y_value, dy_value, d2_value))
+        return (_ode_eval(core, relation["left"], x, dependent, derivs)
+                - _ode_eval(core, relation["right"], x, dependent, derivs))
     if "deriv" in node:
-        item = node["deriv"]
-        if item["order"] == 1:
-            if dy_value is None:
-                raise ValueError("missing first derivative")
-            return dy_value
-        if d2_value is None:
-            raise ValueError("missing second derivative")
-        return d2_value
+        order = int(node["deriv"]["order"])
+        if order >= len(derivs) or derivs[order] is None:
+            raise ValueError(f"missing derivative of order {order}")
+        return derivs[order]
     if "func_call" in node:
+        call = node["func_call"]
+        if call["name"] == dependent:
+            order = int(call["order"])
+            if order < len(derivs) and derivs[order] is not None:
+                return derivs[order]
         raise ValueError("function call in ODE equation")
     raise ValueError(f"unsupported ODE node {node!r}")
 
 
 def _residual(core: Any, equation: dict[str, Any], x: sp.Symbol, dependent: str,
-              y_value: sp.Expr, dy_value: sp.Expr | None, d2_value: sp.Expr | None) -> sp.Expr:
-    residual = sp.simplify(_ode_eval(core, equation, x, dependent, y_value, dy_value, d2_value))
+              derivs: list[sp.Expr | None]) -> sp.Expr:
+    residual = sp.simplify(_ode_eval(core, equation, x, dependent, derivs))
     if not core._equal(residual, sp.Integer(0)):
         residual = sp.simplify(sp.expand(sp.trigsimp(residual)))
     if not core._equal(residual, sp.Integer(0)):
@@ -830,18 +838,28 @@ def _compare_ode(case: dict[str, Any], core: Any) -> tuple[bool, str]:
         if sp.simplify(fy) == 0:
             return False, "implicit relation is singular in y"
         dy_value = sp.simplify(-sp.diff(implicit, x) / fy)
-        residual = _residual(core, equation, x, dependent, y, dy_value, None)
+        residual = _residual(core, equation, x, dependent, [y, dy_value, None])
         if not (_generic_zero(residual) or core._equal(residual, sp.Integer(0))):
             return False, f"implicit residual {residual}"
         return True, "implicit ODE residual is zero"
     if sp.simplify(left - core._symbol(dependent)) != 0:
         return False, f"explicit solution does not define {dependent}"
     y_value = sp.expand(right)
-    dy_value = sp.simplify(sp.diff(y_value, x))
-    d2_value = sp.simplify(sp.diff(y_value, x, 2))
-    residual = _residual(core, equation, x, dependent, y_value, dy_value, d2_value)
+    derivs: list[sp.Expr | None] = [y_value]
+    for k in range(1, 5):
+        derivs.append(sp.simplify(sp.diff(derivs[-1], x)))
+    residual = _residual(core, equation, x, dependent, derivs)
     if not (_generic_zero(residual) or core._equal(residual, sp.Integer(0))):
-        return False, f"ODE residual {residual}"
+        # Check deterministic constant assignments numerically for radical/Cauchy-Euler roots.
+        free_consts = sorted(residual.free_symbols - {x}, key=lambda s: s.name)
+        num_ok = True
+        for chosen in (free_consts or [None]):
+            sub_map = {c: (sp.Integer(1) if c == chosen else sp.Integer(0)) for c in free_consts}
+            if not core._equal_numeric(residual.subs(sub_map), sp.Integer(0), x):
+                num_ok = False
+                break
+        if not num_ok:
+            return False, f"ODE residual {residual}"
     for condition in _conditions(case, equation):
         rel = condition["rel"]
         call = rel["left"].get("func_call") or rel["right"].get("func_call")
@@ -857,7 +875,7 @@ def _compare_ode(case: dict[str, Any], core: Any) -> tuple[bool, str]:
     singular = answer.get("singular_solutions", [])
     for item in singular:
         candidate = core._to_sympy(item)
-        residual = _residual(core, equation, x, dependent, candidate, sp.Integer(0), sp.Integer(0))
+        residual = _residual(core, equation, x, dependent, [candidate, sp.Integer(0), sp.Integer(0)])
         if not (_generic_zero(residual) or core._equal(residual, sp.Integer(0))):
             return False, f"singular solution residual {residual}"
     for item in answer.get("excluded_values", []):
@@ -867,3 +885,108 @@ def _compare_ode(case: dict[str, Any], core: Any) -> tuple[bool, str]:
             return False, f"excluded value {value} is attained"
     _ = constants
     return True, "ODE residual and initial values match"
+
+
+def _compare_ode_system(case: dict[str, Any], core: Any) -> tuple[bool, str]:
+    assignments = {
+        core._symbol(name): core._to_sympy(expr)
+        for name, expr in case["answer"]["assignments"].items()
+    }
+    items = case["problem"]["system"]
+    indep = None
+    for item in items:
+        rel = item["rel"]
+        left, right = rel["left"], rel["right"]
+        if "deriv" in left:
+            dep = core._symbol(left["deriv"]["body"]["symbol"])
+            t = core._symbol(left["deriv"]["var"] or "t")
+            indep = t
+            lhs = sp.diff(assignments[dep], t)
+            rhs = core._to_sympy(right).subs(assignments)
+            res = sp.simplify(lhs - rhs)
+            if not (core._equal(res, sp.Integer(0)) or core._equal_numeric(res, sp.Integer(0), t)):
+                return False, f"ODE system residual for {dep}: {res}"
+        elif "func_call" in left:
+            dep = core._symbol(left["func_call"]["name"])
+            pt = core._to_sympy(left["func_call"]["args"][0])
+            expected = core._to_sympy(right)
+            t = indep or core._symbol("t")
+            actual = sp.simplify(assignments[dep].subs(t, pt))
+            if not core._equal(actual, expected):
+                return False, f"ODE system IVP {dep}({pt}): sympy={expected}, rust={actual}"
+    return True, "2x2 ODE system verified"
+
+
+def _compare_laplace(
+    problem_node: dict[str, Any], rust: sp.Expr, core: Any, *, direct: bool
+) -> tuple[bool, str]:
+    args = problem_node["func"]["args"]
+    body = core._to_sympy(args[0])
+    src = core._to_sympy(args[1])
+    dst = core._to_sympy(args[2])
+    if direct:
+        t_pos = sp.Symbol(src.name, positive=True)
+        expected = sp.laplace_transform(body.subs(src, t_pos), t_pos, dst, noconds=True)
+        agree = core._equal(rust, expected) or core._equal_numeric(rust, expected, dst)
+        return agree, f"sympy laplace={expected}, rust={rust}"
+    t_pos = sp.Symbol(dst.name, positive=True)
+    recovered = sp.laplace_transform(rust.subs(dst, t_pos), t_pos, src, noconds=True)
+    agree = core._equal(recovered, body) or core._equal_numeric(recovered, body, src)
+    return agree, f"L{{rust}}={recovered}, expected={body}"
+
+
+def _compare_matrix_decomp(
+    method: str, problem_node: dict[str, Any], rust: sp.Expr, core: Any
+) -> tuple[bool, str]:
+    fn = problem_node["func"]
+    kind = fn["kind"]
+    matrix = core._to_sympy(fn["args"][0])
+    if not isinstance(rust, sp.Tuple):
+        return False, f"expected labelled system, got {rust}"
+    labelled = {eq.lhs.name: eq.rhs for eq in rust.args if isinstance(eq, sp.Equality)}
+    if method == "matrix_lu":
+        l_mat, u_mat, p_mat = labelled["L"], labelled["U"], labelled["P"]
+        n = matrix.rows
+        for i in range(n):
+            if not core._equal(l_mat[i, i], sp.Integer(1)):
+                return False, "L not unit lower triangular"
+            for j in range(n):
+                if j > i and not core._equal(l_mat[i, j], sp.Integer(0)):
+                    return False, "L has nonzero upper entry"
+                if j < i and not core._equal(u_mat[i, j], sp.Integer(0)):
+                    return False, "U has nonzero lower entry"
+        ok = core._equal(p_mat * matrix, l_mat * u_mat)
+        return ok, f"LU check P*A == L*U: {ok}"
+    if method == "matrix_qr":
+        q_mat, r_mat = labelled["Q"], labelled["R"]
+        cols = matrix.cols
+        for i in range(cols):
+            for j in range(i):
+                if not core._equal(r_mat[i, j], sp.Integer(0)):
+                    return False, "R not upper triangular"
+        if not core._equal(q_mat.T * q_mat, sp.eye(cols)):
+            return False, "Q not orthonormal"
+        ok = core._equal(q_mat * r_mat, matrix)
+        return ok, f"QR check Q*R == A: {ok}"
+    vecs = [eq.rhs for eq in rust.args if isinstance(eq, sp.Equality)]
+    rank = matrix.rank()
+    if kind == "nullspace":
+        expected_dim = matrix.cols - rank
+        if expected_dim == 0:
+            ok = len(vecs) == 1 and vecs[0] == sp.zeros(matrix.cols, 1)
+            return ok, f"trivial nullspace: {ok}"
+        if len(vecs) != expected_dim:
+            return False, f"nullspace dim expected {expected_dim}, got {len(vecs)}"
+        for v in vecs:
+            if not core._equal(matrix * v, sp.zeros(matrix.rows, 1)):
+                return False, f"A*v != 0 for {v}"
+        stacked = sp.Matrix.hstack(*vecs)
+        return stacked.rank() == expected_dim, "nullspace basis verified"
+    if len(vecs) != rank:
+        return False, f"colspace dim expected {rank}, got {len(vecs)}"
+    cols_of_a = [matrix.col(c) for c in range(matrix.cols)]
+    for v in vecs:
+        if not any(core._equal(v, c) for c in cols_of_a):
+            return False, f"vector {v} is not a column of A"
+    stacked = sp.Matrix.hstack(*vecs)
+    return stacked.rank() == rank, "colspace basis verified"
