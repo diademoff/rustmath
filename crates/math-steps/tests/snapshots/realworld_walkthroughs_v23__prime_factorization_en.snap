@@ -1,0 +1,13 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v23.rs
+expression: rendered
+---
+problem: prime_factor(72)
+method: Standard arithmetic
+answer: 2^3*3^2
+domain: real
+status: Symbolically proved
+step 0 [Conclusion]: Factor the number into prime powers by trial division | prime_factor(72) -> 2^3*3^2
+  text: Factor the number into prime powers by trial division
+  summary: 2^3*3^2
+  calc: 72 = 2*36 = 18*2*2 = 9*2*2*2 = 3*2*2*2*3 = 2*2*2*3*3 = 2^3*3^2

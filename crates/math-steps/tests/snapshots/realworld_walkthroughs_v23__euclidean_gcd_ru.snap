@@ -1,0 +1,16 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v23.rs
+expression: rendered
+---
+problem: gcd(48,18)
+method: Стандартная арифметика
+answer: 6
+domain: действительные числа
+status: Символически доказано
+step 0 [Conclusion]: Применим алгоритм Евклида, чтобы найти наибольший общий делитель | gcd(48,18) -> 6
+  text: Применим алгоритм Евклида, чтобы найти наибольший общий делитель
+  summary: 6
+  calc: gcd(48,18) = gcd(18,12) = gcd(12,6) = gcd(6,0) = 6
+  calc: 48+Neg(2*18) = 12
+  calc: 18+Neg(12) = 6
+  calc: 12+Neg(2*6) = 0

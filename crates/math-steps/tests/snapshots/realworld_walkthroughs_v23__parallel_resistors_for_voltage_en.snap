@@ -1,0 +1,20 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v23.rs
+expression: rendered
+---
+problem: 1/f = 1/u + 1/v
+method: Solve the equation with a parameter
+answer: f*u/(u - f)
+domain: real; f != 0; u != 0; v != 0; f*u*v != 0; u - f != 0
+status: Symbolically proved
+step 0 [Conclusion]: Collect the domain restrictions | 1/f = 1/u + 1/v -> 1/f = 1/u + 1/v
+  text: Collect the domain restrictions
+  summary: Neq(f,0), Neq(u,0), Neq(v,0), Neq(f*u*v,0)
+  guard: Neq(f,0)
+  guard: Neq(u,0)
+  guard: Neq(v,0)
+  guard: Neq(f*u*v,0)
+step 1 [Transform]: Write the equation in standard form | 1/f = 1/u + 1/v -> 1/f - 1/u - 1/v = 0
+  text: Write the equation in standard form
+step 2 [Transform]: Clear the symbolic denominators and solve for the variable | 1/f - 1/u - 1/v = 0 -> v = f*u/(u - f)
+  text: Clear the symbolic denominators and solve for the variable

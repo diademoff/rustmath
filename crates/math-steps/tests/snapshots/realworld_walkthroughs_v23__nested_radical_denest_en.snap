@@ -1,0 +1,17 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v23.rs
+expression: rendered
+---
+problem: sqrt(3 + 2*sqrt(2))
+method: Simplify powers, roots and logarithms
+answer: 1 + sqrt(2)
+domain: real
+status: Symbolically proved
+step 0 [Transform]: Complete the square under the root and remove the nested radical | sqrt(3 + 2*sqrt(2)) -> sqrt((1 + sqrt(2))^2)
+  text: Complete the square under the root and remove the nested radical
+step 1 [Transform]: Complete the square under the root and remove the nested radical | sqrt((1 + sqrt(2))^2) -> 1 + sqrt(2)
+  text: Complete the square under the root and remove the nested radical
+step 2 [Conclusion]: Write the final canonical form | 1 + sqrt(2) -> 1 + sqrt(2)
+  text: Write the final canonical form
+  summary: 1+sqrt(2)
+  calc: 1+sqrt(2) = 1+sqrt(2)

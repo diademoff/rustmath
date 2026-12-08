@@ -1,0 +1,16 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v23.rs
+expression: rendered
+---
+problem: 25%*80
+method: Standard arithmetic
+answer: 20
+domain: real
+status: Symbolically proved
+step 0 [Transform]: Rewrite the percentage as a fraction over one hundred | 25%*80 -> 25*80/100
+  text: Rewrite the percentage as a fraction over one hundred
+  calc: 80*Percent(25) = 80*25/100
+step 1 [Conclusion]: Reduce the fraction by 100 | 25*80/100 -> 20
+  text: Reduce the fraction by 100
+  summary: 20
+  calc: 25*80/100 = 20

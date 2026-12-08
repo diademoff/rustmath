@@ -1,0 +1,16 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v23.rs
+expression: rendered
+---
+problem: 25%*80
+method: Стандартная арифметика
+answer: 20
+domain: действительные числа
+status: Символически доказано
+step 0 [Transform]: Запишем процент обыкновенной дробью со знаменателем сто | 25%*80 -> 25*80/100
+  text: Запишем процент обыкновенной дробью со знаменателем сто
+  calc: 80*Percent(25) = 80*25/100
+step 1 [Conclusion]: Сократим дробь на 100 | 25*80/100 -> 20
+  text: Сократим дробь на 100
+  summary: 20
+  calc: 25*80/100 = 20

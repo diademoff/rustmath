@@ -4658,6 +4658,886 @@
         "min_steps": 0,
         "max_steps": 30
       }
+    },
+    {
+      "id": "rw23_m3_trig_eq_basic_01",
+      "subtopic_id": "m3.trig.eq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})=frac({1},{2})}",
+      "description": "Basic trigonometric equation with special angles"
+    },
+    {
+      "id": "rw23_m3_trig_eq_basic_02",
+      "subtopic_id": "m3.trig.eq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})=frac({-1},{2})}",
+      "description": "Basic trigonometric equation with special angles"
+    },
+    {
+      "id": "rw23_m3_trig_eq_basic_03",
+      "subtopic_id": "m3.trig.eq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})=frac({root2({2})},{2})}",
+      "description": "Basic trigonometric equation with special angles"
+    },
+    {
+      "id": "rw23_m3_trig_eq_basic_04",
+      "subtopic_id": "m3.trig.eq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})=frac({-root2({2})},{2})}",
+      "description": "Basic trigonometric equation with special angles"
+    },
+    {
+      "id": "rw23_m3_trig_eq_basic_05",
+      "subtopic_id": "m3.trig.eq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})=frac({root2({3})},{2})}",
+      "description": "Basic trigonometric equation with special angles"
+    },
+    {
+      "id": "rw23_m3_trig_eq_basic_06",
+      "subtopic_id": "m3.trig.eq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})=frac({-root2({3})},{2})}",
+      "description": "Basic trigonometric equation with special angles"
+    },
+    {
+      "id": "rw23_m3_trig_eq_basic_07",
+      "subtopic_id": "m3.trig.eq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})=0}",
+      "description": "Basic trigonometric equation with special angles"
+    },
+    {
+      "id": "rw23_m3_trig_eq_basic_08",
+      "subtopic_id": "m3.trig.eq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})=1}",
+      "description": "Basic trigonometric equation with special angles"
+    },
+    {
+      "id": "rw23_m3_trig_eq_basic_09",
+      "subtopic_id": "m3.trig.eq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})=-1}",
+      "description": "Basic trigonometric equation with special angles"
+    },
+    {
+      "id": "rw23_m3_trig_eq_basic_10",
+      "subtopic_id": "m3.trig.eq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})=2}",
+      "description": "Basic trigonometric equation with special angles"
+    },
+    {
+      "id": "rw23_m3_trig_eq_basic_11",
+      "subtopic_id": "m3.trig.eq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({x})=frac({1},{2})}",
+      "description": "Basic trigonometric equation with special angles"
+    },
+    {
+      "id": "rw23_m3_trig_eq_basic_12",
+      "subtopic_id": "m3.trig.eq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({x})=frac({-1},{2})}",
+      "description": "Basic trigonometric equation with special angles"
+    },
+    {
+      "id": "rw23_m3_trig_eq_basic_13",
+      "subtopic_id": "m3.trig.eq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({x})=frac({root2({2})},{2})}",
+      "description": "Basic trigonometric equation with special angles"
+    },
+    {
+      "id": "rw23_m3_trig_eq_basic_14",
+      "subtopic_id": "m3.trig.eq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({x})=frac({-root2({2})},{2})}",
+      "description": "Basic trigonometric equation with special angles"
+    },
+    {
+      "id": "rw23_m3_trig_eq_basic_15",
+      "subtopic_id": "m3.trig.eq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({x})=0}",
+      "description": "Basic trigonometric equation with special angles"
+    },
+    {
+      "id": "rw23_m3_trig_eq_basic_16",
+      "subtopic_id": "m3.trig.eq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({x})=1}",
+      "description": "Basic trigonometric equation with special angles"
+    },
+    {
+      "id": "rw23_m3_trig_eq_basic_17",
+      "subtopic_id": "m3.trig.eq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({x})=-1}",
+      "description": "Basic trigonometric equation with special angles"
+    },
+    {
+      "id": "rw23_m3_trig_eq_basic_18",
+      "subtopic_id": "m3.trig.eq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({x})=frac({-3},{2})}",
+      "description": "Basic trigonometric equation with special angles"
+    },
+    {
+      "id": "rw23_m3_trig_eq_basic_19",
+      "subtopic_id": "m3.trig.eq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{tan({x})=1}",
+      "description": "Basic trigonometric equation with special angles"
+    },
+    {
+      "id": "rw23_m3_trig_eq_basic_20",
+      "subtopic_id": "m3.trig.eq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{tan({x})=-1}",
+      "description": "Basic trigonometric equation with special angles"
+    },
+    {
+      "id": "rw23_m3_trig_eq_basic_21",
+      "subtopic_id": "m3.trig.eq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{tan({x})=root2({3})}",
+      "description": "Basic trigonometric equation with special angles"
+    },
+    {
+      "id": "rw23_m3_trig_eq_basic_22",
+      "subtopic_id": "m3.trig.eq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{tan({x})=0}",
+      "description": "Basic trigonometric equation with special angles"
+    },
+    {
+      "id": "rw23_m3_trig_eq_linear_arg_01",
+      "subtopic_id": "m3.trig.eq_linear_arg",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({2*x+pi/3})=frac({1},{2})}",
+      "description": "Trigonometric equation with a shifted linear argument"
+    },
+    {
+      "id": "rw23_m3_trig_eq_linear_arg_02",
+      "subtopic_id": "m3.trig.eq_linear_arg",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({2*x+pi})=frac({1},{2})}",
+      "description": "Trigonometric equation with a shifted linear argument"
+    },
+    {
+      "id": "rw23_m3_trig_eq_linear_arg_03",
+      "subtopic_id": "m3.trig.eq_linear_arg",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({3*x-pi/6})=frac({root2({2})},{2})}",
+      "description": "Trigonometric equation with a shifted linear argument"
+    },
+    {
+      "id": "rw23_m3_trig_eq_linear_arg_04",
+      "subtopic_id": "m3.trig.eq_linear_arg",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({2*x})=frac({1},{2})}",
+      "description": "Trigonometric equation with a shifted linear argument"
+    },
+    {
+      "id": "rw23_m3_trig_eq_linear_arg_05",
+      "subtopic_id": "m3.trig.eq_linear_arg",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({2*x-pi/3})=frac({1},{2})}",
+      "description": "Trigonometric equation with a shifted linear argument"
+    },
+    {
+      "id": "rw23_m3_trig_eq_linear_arg_06",
+      "subtopic_id": "m3.trig.eq_linear_arg",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({3*x+pi/4})=frac({root2({2})},{2})}",
+      "description": "Trigonometric equation with a shifted linear argument"
+    },
+    {
+      "id": "rw23_m3_trig_eq_linear_arg_07",
+      "subtopic_id": "m3.trig.eq_linear_arg",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({x/2+pi/3})=0}",
+      "description": "Trigonometric equation with a shifted linear argument"
+    },
+    {
+      "id": "rw23_m3_trig_eq_linear_arg_08",
+      "subtopic_id": "m3.trig.eq_linear_arg",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{tan({2*x})=root2({3})}",
+      "description": "Trigonometric equation with a shifted linear argument"
+    },
+    {
+      "id": "rw23_m3_trig_eq_linear_arg_09",
+      "subtopic_id": "m3.trig.eq_linear_arg",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{tan({2*x+pi/4})=1}",
+      "description": "Trigonometric equation with a shifted linear argument"
+    },
+    {
+      "id": "rw23_m3_trig_eq_linear_arg_10",
+      "subtopic_id": "m3.trig.eq_linear_arg",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{tan({3*x-pi/6})=-root2({3})}",
+      "description": "Trigonometric equation with a shifted linear argument"
+    },
+    {
+      "id": "rw23_m3_trig_eq_linear_arg_11",
+      "subtopic_id": "m3.trig.eq_linear_arg",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{tan({x/2})=1}",
+      "description": "Trigonometric equation with a shifted linear argument"
+    },
+    {
+      "id": "rw23_m3_trig_eq_linear_arg_12",
+      "subtopic_id": "m3.trig.eq_linear_arg",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cot({2*x+pi/3})=1}",
+      "description": "Trigonometric equation with a shifted linear argument"
+    },
+    {
+      "id": "rw23_m3_trig_eq_linear_arg_13",
+      "subtopic_id": "m3.trig.eq_linear_arg",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cot({3*x})=root2({3})}",
+      "description": "Trigonometric equation with a shifted linear argument"
+    },
+    {
+      "id": "rw23_m3_trig_eq_linear_arg_14",
+      "subtopic_id": "m3.trig.eq_linear_arg",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({2*x-pi/2})=-1}",
+      "description": "Trigonometric equation with a shifted linear argument"
+    },
+    {
+      "id": "rw23_m3_trig_eq_linear_arg_15",
+      "subtopic_id": "m3.trig.eq_linear_arg",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({2*x+pi/2})=-1}",
+      "description": "Trigonometric equation with a shifted linear argument"
+    },
+    {
+      "id": "rw23_m3_trig_eq_linear_arg_16",
+      "subtopic_id": "m3.trig.eq_linear_arg",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({3*x+pi/6})=frac({-root2({3})},{2})}",
+      "description": "Trigonometric equation with a shifted linear argument"
+    },
+    {
+      "id": "rw23_m3_trig_eq_linear_arg_17",
+      "subtopic_id": "m3.trig.eq_linear_arg",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({2*x-pi/6})=frac({-root2({3})},{2})}",
+      "description": "Trigonometric equation with a shifted linear argument"
+    },
+    {
+      "id": "rw23_m3_trig_eq_linear_arg_18",
+      "subtopic_id": "m3.trig.eq_linear_arg",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{tan({4*x})=1}",
+      "description": "Trigonometric equation with a shifted linear argument"
+    },
+    {
+      "id": "rw23_m3_trig_eq_linear_arg_19",
+      "subtopic_id": "m3.trig.eq_linear_arg",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({2*x})=0}",
+      "description": "Trigonometric equation with a shifted linear argument"
+    },
+    {
+      "id": "rw23_m3_trig_eq_linear_arg_20",
+      "subtopic_id": "m3.trig.eq_linear_arg",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({2*x})=1}",
+      "description": "Trigonometric equation with a shifted linear argument"
+    },
+    {
+      "id": "rw23_m3_trig_eq_linear_arg_21",
+      "subtopic_id": "m3.trig.eq_linear_arg",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{tan({2*x})=0}",
+      "description": "Trigonometric equation with a shifted linear argument"
+    },
+    {
+      "id": "rw23_m3_trig_eq_linear_arg_22",
+      "subtopic_id": "m3.trig.eq_linear_arg",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cot({2*x})=1}",
+      "description": "Trigonometric equation with a shifted linear argument"
+    },
+    {
+      "id": "rw23_m3_trig_eq_quadratic_01",
+      "subtopic_id": "m3.trig.eq_quadratic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{2*cos({x})^2-cos({x})-1=0}",
+      "description": "Quadratic equation in a single trigonometric function"
+    },
+    {
+      "id": "rw23_m3_trig_eq_quadratic_02",
+      "subtopic_id": "m3.trig.eq_quadratic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})^2+sin({x})-2=0}",
+      "description": "Quadratic equation in a single trigonometric function"
+    },
+    {
+      "id": "rw23_m3_trig_eq_quadratic_03",
+      "subtopic_id": "m3.trig.eq_quadratic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})^2+cos({x})-1=0}",
+      "description": "Quadratic equation in a single trigonometric function"
+    },
+    {
+      "id": "rw23_m3_trig_eq_quadratic_04",
+      "subtopic_id": "m3.trig.eq_quadratic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{2*sin({x})^2-1=0}",
+      "description": "Quadratic equation in a single trigonometric function"
+    },
+    {
+      "id": "rw23_m3_trig_eq_quadratic_05",
+      "subtopic_id": "m3.trig.eq_quadratic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{3*cos({x})^2-2*cos({x})=0}",
+      "description": "Quadratic equation in a single trigonometric function"
+    },
+    {
+      "id": "rw23_m3_trig_eq_quadratic_06",
+      "subtopic_id": "m3.trig.eq_quadratic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{2*cos({x})^2-3*cos({x})+1=0}",
+      "description": "Quadratic equation in a single trigonometric function"
+    },
+    {
+      "id": "rw23_m3_trig_eq_quadratic_07",
+      "subtopic_id": "m3.trig.eq_quadratic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{2*sin({x})^2+3*sin({x})+1=0}",
+      "description": "Quadratic equation in a single trigonometric function"
+    },
+    {
+      "id": "rw23_m3_trig_eq_quadratic_08",
+      "subtopic_id": "m3.trig.eq_quadratic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{4*cos({x})^2-1=0}",
+      "description": "Quadratic equation in a single trigonometric function"
+    },
+    {
+      "id": "rw23_m3_trig_eq_quadratic_09",
+      "subtopic_id": "m3.trig.eq_quadratic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})^2-sin({x})=0}",
+      "description": "Quadratic equation in a single trigonometric function"
+    },
+    {
+      "id": "rw23_m3_trig_eq_quadratic_10",
+      "subtopic_id": "m3.trig.eq_quadratic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({x})^2-cos({x})=0}",
+      "description": "Quadratic equation in a single trigonometric function"
+    },
+    {
+      "id": "rw23_m3_trig_eq_quadratic_11",
+      "subtopic_id": "m3.trig.eq_quadratic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{2*tan({x})^2-3*tan({x})+1=0}",
+      "description": "Quadratic equation in a single trigonometric function"
+    },
+    {
+      "id": "rw23_m3_trig_eq_quadratic_12",
+      "subtopic_id": "m3.trig.eq_quadratic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{tan({x})^2-1=0}",
+      "description": "Quadratic equation in a single trigonometric function"
+    },
+    {
+      "id": "rw23_m3_trig_eq_quadratic_13",
+      "subtopic_id": "m3.trig.eq_quadratic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{2*sin({x})^2+sin({x})-1=0}",
+      "description": "Quadratic equation in a single trigonometric function"
+    },
+    {
+      "id": "rw23_m3_trig_eq_quadratic_14",
+      "subtopic_id": "m3.trig.eq_quadratic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{2*cos({x})^2+cos({x})-1=0}",
+      "description": "Quadratic equation in a single trigonometric function"
+    },
+    {
+      "id": "rw23_m3_trig_eq_quadratic_15",
+      "subtopic_id": "m3.trig.eq_quadratic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})^2-3*sin({x})+2=0}",
+      "description": "Quadratic equation in a single trigonometric function"
+    },
+    {
+      "id": "rw23_m3_trig_eq_quadratic_16",
+      "subtopic_id": "m3.trig.eq_quadratic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({x})^2+cos({x})-2=0}",
+      "description": "Quadratic equation in a single trigonometric function"
+    },
+    {
+      "id": "rw23_m3_trig_eq_quadratic_17",
+      "subtopic_id": "m3.trig.eq_quadratic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{3*sin({x})^2-2*sin({x})-1=0}",
+      "description": "Quadratic equation in a single trigonometric function"
+    },
+    {
+      "id": "rw23_m3_trig_eq_quadratic_18",
+      "subtopic_id": "m3.trig.eq_quadratic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{3*cos({x})^2+2*cos({x})-1=0}",
+      "description": "Quadratic equation in a single trigonometric function"
+    },
+    {
+      "id": "rw23_m3_trig_eq_quadratic_19",
+      "subtopic_id": "m3.trig.eq_quadratic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{2*sin({x})^2+5*sin({x})+3=0}",
+      "description": "Quadratic equation in a single trigonometric function"
+    },
+    {
+      "id": "rw23_m3_trig_eq_quadratic_20",
+      "subtopic_id": "m3.trig.eq_quadratic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{2*cos({x})^2-5*cos({x})+3=0}",
+      "description": "Quadratic equation in a single trigonometric function"
+    },
+    {
+      "id": "rw23_m3_trig_eq_quadratic_21",
+      "subtopic_id": "m3.trig.eq_quadratic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{2*cos({x})^2+3*cos({x})-2=0}",
+      "description": "Quadratic equation in a single trigonometric function"
+    },
+    {
+      "id": "rw23_m3_trig_eq_quadratic_22",
+      "subtopic_id": "m3.trig.eq_quadratic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{3*tan({x})^2-1=0}",
+      "description": "Quadratic equation in a single trigonometric function"
+    },
+    {
+      "id": "rw23_m3_trig_eq_homogeneous_aux_01",
+      "subtopic_id": "m3.trig.eq_homogeneous_aux",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})+cos({x})=0}",
+      "description": "Homogeneous or auxiliary-angle trigonometric equation"
+    },
+    {
+      "id": "rw23_m3_trig_eq_homogeneous_aux_02",
+      "subtopic_id": "m3.trig.eq_homogeneous_aux",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})+cos({x})=1}",
+      "description": "Homogeneous or auxiliary-angle trigonometric equation"
+    },
+    {
+      "id": "rw23_m3_trig_eq_homogeneous_aux_03",
+      "subtopic_id": "m3.trig.eq_homogeneous_aux",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})+2*cos({x})=1}",
+      "description": "Homogeneous or auxiliary-angle trigonometric equation"
+    },
+    {
+      "id": "rw23_m3_trig_eq_homogeneous_aux_04",
+      "subtopic_id": "m3.trig.eq_homogeneous_aux",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{2*sin({x})+3*cos({x})=0}",
+      "description": "Homogeneous or auxiliary-angle trigonometric equation"
+    },
+    {
+      "id": "rw23_m3_trig_eq_homogeneous_aux_05",
+      "subtopic_id": "m3.trig.eq_homogeneous_aux",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{3*sin({x})-4*cos({x})=0}",
+      "description": "Homogeneous or auxiliary-angle trigonometric equation"
+    },
+    {
+      "id": "rw23_m3_trig_eq_homogeneous_aux_06",
+      "subtopic_id": "m3.trig.eq_homogeneous_aux",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})-cos({x})=0}",
+      "description": "Homogeneous or auxiliary-angle trigonometric equation"
+    },
+    {
+      "id": "rw23_m3_trig_eq_homogeneous_aux_07",
+      "subtopic_id": "m3.trig.eq_homogeneous_aux",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{2*sin({x})-cos({x})=0}",
+      "description": "Homogeneous or auxiliary-angle trigonometric equation"
+    },
+    {
+      "id": "rw23_m3_trig_eq_homogeneous_aux_08",
+      "subtopic_id": "m3.trig.eq_homogeneous_aux",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{3*sin({x})+cos({x})=0}",
+      "description": "Homogeneous or auxiliary-angle trigonometric equation"
+    },
+    {
+      "id": "rw23_m3_trig_eq_homogeneous_aux_09",
+      "subtopic_id": "m3.trig.eq_homogeneous_aux",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{3*sin({x})+4*cos({x})=5}",
+      "description": "Homogeneous or auxiliary-angle trigonometric equation"
+    },
+    {
+      "id": "rw23_m3_trig_eq_homogeneous_aux_10",
+      "subtopic_id": "m3.trig.eq_homogeneous_aux",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{3*sin({x})+4*cos({x})=0}",
+      "description": "Homogeneous or auxiliary-angle trigonometric equation"
+    },
+    {
+      "id": "rw23_m3_trig_eq_homogeneous_aux_11",
+      "subtopic_id": "m3.trig.eq_homogeneous_aux",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{5*sin({x})+12*cos({x})=0}",
+      "description": "Homogeneous or auxiliary-angle trigonometric equation"
+    },
+    {
+      "id": "rw23_m3_trig_eq_homogeneous_aux_12",
+      "subtopic_id": "m3.trig.eq_homogeneous_aux",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{4*sin({x})-3*cos({x})=0}",
+      "description": "Homogeneous or auxiliary-angle trigonometric equation"
+    },
+    {
+      "id": "rw23_m3_trig_eq_homogeneous_aux_13",
+      "subtopic_id": "m3.trig.eq_homogeneous_aux",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{5*sin({x})+12*cos({x})=13}",
+      "description": "Homogeneous or auxiliary-angle trigonometric equation"
+    },
+    {
+      "id": "rw23_m3_trig_eq_homogeneous_aux_14",
+      "subtopic_id": "m3.trig.eq_homogeneous_aux",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{8*sin({x})+15*cos({x})=17}",
+      "description": "Homogeneous or auxiliary-angle trigonometric equation"
+    },
+    {
+      "id": "rw23_m3_trig_eq_homogeneous_aux_15",
+      "subtopic_id": "m3.trig.eq_homogeneous_aux",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{12*sin({x})-5*cos({x})=0}",
+      "description": "Homogeneous or auxiliary-angle trigonometric equation"
+    },
+    {
+      "id": "rw23_m3_trig_eq_homogeneous_aux_16",
+      "subtopic_id": "m3.trig.eq_homogeneous_aux",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{2*sin({x})-2*cos({x})=0}",
+      "description": "Homogeneous or auxiliary-angle trigonometric equation"
+    },
+    {
+      "id": "rw23_m3_trig_eq_homogeneous_aux_17",
+      "subtopic_id": "m3.trig.eq_homogeneous_aux",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{3*sin({x})-cos({x})=0}",
+      "description": "Homogeneous or auxiliary-angle trigonometric equation"
+    },
+    {
+      "id": "rw23_m3_trig_eq_homogeneous_aux_18",
+      "subtopic_id": "m3.trig.eq_homogeneous_aux",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{2*sin({x})+cos({x})=0}",
+      "description": "Homogeneous or auxiliary-angle trigonometric equation"
+    },
+    {
+      "id": "rw23_m3_trig_eq_homogeneous_aux_19",
+      "subtopic_id": "m3.trig.eq_homogeneous_aux",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{2*sin({x})+3*cos({x})=4}",
+      "description": "Homogeneous or auxiliary-angle trigonometric equation"
+    },
+    {
+      "id": "rw23_m3_trig_eq_homogeneous_aux_20",
+      "subtopic_id": "m3.trig.eq_homogeneous_aux",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{3*sin({x})+4*cos({x})=1}",
+      "description": "Homogeneous or auxiliary-angle trigonometric equation"
+    },
+    {
+      "id": "rw23_m3_trig_eq_homogeneous_aux_21",
+      "subtopic_id": "m3.trig.eq_homogeneous_aux",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})+cos({x})=-1}",
+      "description": "Homogeneous or auxiliary-angle trigonometric equation"
+    },
+    {
+      "id": "rw23_m3_trig_eq_homogeneous_aux_22",
+      "subtopic_id": "m3.trig.eq_homogeneous_aux",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{3*sin({x})+4*cos({x})=-5}",
+      "description": "Homogeneous or auxiliary-angle trigonometric equation"
+    },
+    {
+      "id": "rw23_m3_trig_ineq_basic_01",
+      "subtopic_id": "m3.trig.ineq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})>frac({1},{2})}",
+      "description": "Basic trigonometric inequality on a principal period"
+    },
+    {
+      "id": "rw23_m3_trig_ineq_basic_02",
+      "subtopic_id": "m3.trig.ineq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})<=frac({1},{2})}",
+      "description": "Basic trigonometric inequality on a principal period"
+    },
+    {
+      "id": "rw23_m3_trig_ineq_basic_03",
+      "subtopic_id": "m3.trig.ineq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})<frac({1},{2})}",
+      "description": "Basic trigonometric inequality on a principal period"
+    },
+    {
+      "id": "rw23_m3_trig_ineq_basic_04",
+      "subtopic_id": "m3.trig.ineq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})>=frac({1},{2})}",
+      "description": "Basic trigonometric inequality on a principal period"
+    },
+    {
+      "id": "rw23_m3_trig_ineq_basic_05",
+      "subtopic_id": "m3.trig.ineq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})>frac({-1},{2})}",
+      "description": "Basic trigonometric inequality on a principal period"
+    },
+    {
+      "id": "rw23_m3_trig_ineq_basic_06",
+      "subtopic_id": "m3.trig.ineq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})<=frac({-1},{2})}",
+      "description": "Basic trigonometric inequality on a principal period"
+    },
+    {
+      "id": "rw23_m3_trig_ineq_basic_07",
+      "subtopic_id": "m3.trig.ineq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})<0}",
+      "description": "Basic trigonometric inequality on a principal period"
+    },
+    {
+      "id": "rw23_m3_trig_ineq_basic_08",
+      "subtopic_id": "m3.trig.ineq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})>=0}",
+      "description": "Basic trigonometric inequality on a principal period"
+    },
+    {
+      "id": "rw23_m3_trig_ineq_basic_09",
+      "subtopic_id": "m3.trig.ineq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})<1}",
+      "description": "Basic trigonometric inequality on a principal period"
+    },
+    {
+      "id": "rw23_m3_trig_ineq_basic_10",
+      "subtopic_id": "m3.trig.ineq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})>-1}",
+      "description": "Basic trigonometric inequality on a principal period"
+    },
+    {
+      "id": "rw23_m3_trig_ineq_basic_11",
+      "subtopic_id": "m3.trig.ineq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})>2}",
+      "description": "Basic trigonometric inequality on a principal period"
+    },
+    {
+      "id": "rw23_m3_trig_ineq_basic_12",
+      "subtopic_id": "m3.trig.ineq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})<=2}",
+      "description": "Basic trigonometric inequality on a principal period"
+    },
+    {
+      "id": "rw23_m3_trig_ineq_basic_13",
+      "subtopic_id": "m3.trig.ineq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({x})>=frac({1},{2})}",
+      "description": "Basic trigonometric inequality on a principal period"
+    },
+    {
+      "id": "rw23_m3_trig_ineq_basic_14",
+      "subtopic_id": "m3.trig.ineq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({x})<frac({1},{2})}",
+      "description": "Basic trigonometric inequality on a principal period"
+    },
+    {
+      "id": "rw23_m3_trig_ineq_basic_15",
+      "subtopic_id": "m3.trig.ineq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({x})>frac({-1},{2})}",
+      "description": "Basic trigonometric inequality on a principal period"
+    },
+    {
+      "id": "rw23_m3_trig_ineq_basic_16",
+      "subtopic_id": "m3.trig.ineq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({x})<=frac({-1},{2})}",
+      "description": "Basic trigonometric inequality on a principal period"
+    },
+    {
+      "id": "rw23_m3_trig_ineq_basic_17",
+      "subtopic_id": "m3.trig.ineq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({x})>0}",
+      "description": "Basic trigonometric inequality on a principal period"
+    },
+    {
+      "id": "rw23_m3_trig_ineq_basic_18",
+      "subtopic_id": "m3.trig.ineq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({x})<=0}",
+      "description": "Basic trigonometric inequality on a principal period"
+    },
+    {
+      "id": "rw23_m3_trig_ineq_basic_19",
+      "subtopic_id": "m3.trig.ineq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({x})>=-1}",
+      "description": "Basic trigonometric inequality on a principal period"
+    },
+    {
+      "id": "rw23_m3_trig_ineq_basic_20",
+      "subtopic_id": "m3.trig.ineq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{tan({x})<0}",
+      "description": "Basic trigonometric inequality on a principal period"
+    },
+    {
+      "id": "rw23_m3_trig_ineq_basic_21",
+      "subtopic_id": "m3.trig.ineq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{tan({x})<1}",
+      "description": "Basic trigonometric inequality on a principal period"
+    },
+    {
+      "id": "rw23_m3_trig_ineq_basic_22",
+      "subtopic_id": "m3.trig.ineq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{tan({x})>=root2({3})}",
+      "description": "Basic trigonometric inequality on a principal period"
     }
   ]
 }

@@ -1,0 +1,19 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v23.rs
+expression: rendered
+---
+problem: 2 1/3 + 1 1/2
+method: Standard arithmetic
+answer: 23/6
+domain: real
+status: Symbolically proved
+step 0 [Transform]: Convert the mixed number to an improper fraction | 2 1/3 + 1 1/2 -> 7/3 + 3/2
+  text: Convert the mixed number to an improper fraction
+  calc: 2 1/3 = 2 1/3 = 1+2*3/3 = 6+1/3 = 7/3
+  calc: 1 1/2 = 1 1/2 = 2+1/2 = 2+1/2 = 3/2
+step 1 [Transform]: Combine fractions over a common denominator | 7/3 + 3/2 -> 14/6 + 9/6
+  text: Combine fractions over a common denominator
+step 2 [Transform]: Combine fractions over a common denominator | 14/6 + 9/6 -> (14 + 9)/6
+  text: Combine fractions over a common denominator
+step 3 [Transform]: Evaluate the exact arithmetic | (14 + 9)/6 -> 23/6
+  text: Evaluate the exact arithmetic

@@ -1,0 +1,12 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v23.rs
+expression: rendered
+---
+problem: sin(x) > 1/2
+method: Solve the trigonometric inequality on one period
+answer: x ∈ (2*pi*k + (1/6)*pi, 2*pi*k + (5/6)*pi), k ∈ ℤ
+domain: real
+status: Numerically checked
+step 0 [Conclusion]: Read the solution interval from the principal period | sin(x) > 1/2 -> sin(x) > 1/2
+  text: Read the solution interval from the principal period
+  summary: x ∈ (k*2*pi+pi/6, k*2*pi+5*pi/6), k ∈ ℤ

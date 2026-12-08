@@ -17,6 +17,10 @@
       "milestone": "M4"
     },
     {
+      "stage": "v2.3.0",
+      "milestone": "V23"
+    },
+    {
       "stage": "v2.1+",
       "milestone": "OOS"
     }
@@ -1117,6 +1121,204 @@
       "milestone": "OOS",
       "domain": "integrals",
       "title": "Singular integrands are out of scope",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m1.arith.mixed_fractions",
+      "stage": "v2.3.0",
+      "milestone": "V23",
+      "domain": "arithmetic",
+      "title": "Mixed fraction arithmetic",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m1.arith.percentages",
+      "stage": "v2.3.0",
+      "milestone": "V23",
+      "domain": "arithmetic",
+      "title": "Percentages and percent change",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m1.arith.proportions",
+      "stage": "v2.3.0",
+      "milestone": "V23",
+      "domain": "arithmetic",
+      "title": "Proportions and cross-multiplication",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m1.nt.gcd_euclid",
+      "stage": "v2.3.0",
+      "milestone": "V23",
+      "domain": "number-theory",
+      "title": "Euclidean greatest common divisor",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m1.nt.lcm",
+      "stage": "v2.3.0",
+      "milestone": "V23",
+      "domain": "number-theory",
+      "title": "Least common multiple via gcd",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m1.nt.modulo",
+      "stage": "v2.3.0",
+      "milestone": "V23",
+      "domain": "number-theory",
+      "title": "Euclidean modulo",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m1.nt.prime_factorization",
+      "stage": "v2.3.0",
+      "milestone": "V23",
+      "domain": "number-theory",
+      "title": "Prime factorization",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.radicals.denest",
+      "stage": "v2.3.0",
+      "milestone": "V23",
+      "domain": "radicals",
+      "title": "Nested radical denesting",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.radicals.rationalize_binomial",
+      "stage": "v2.3.0",
+      "milestone": "V23",
+      "domain": "radicals",
+      "title": "Binomial surd rationalization",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.poly.long_division_exact",
+      "stage": "v2.3.0",
+      "milestone": "V23",
+      "domain": "polynomials",
+      "title": "Exact polynomial long division",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.poly.long_division_remainder",
+      "stage": "v2.3.0",
+      "milestone": "V23",
+      "domain": "polynomials",
+      "title": "Polynomial division with remainder",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.ineq.system_bounded",
+      "stage": "v2.3.0",
+      "milestone": "V23",
+      "domain": "inequalities",
+      "title": "Bounded inequality systems",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.ineq.system_unbounded",
+      "stage": "v2.3.0",
+      "milestone": "V23",
+      "domain": "inequalities",
+      "title": "Unbounded inequality systems",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.ineq.system_empty_and_quad",
+      "stage": "v2.3.0",
+      "milestone": "V23",
+      "domain": "inequalities",
+      "title": "Empty and quadratic inequality systems",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.literal.pi_formulas",
+      "stage": "v2.3.0",
+      "milestone": "V23",
+      "domain": "literal",
+      "title": "Literal formulas with pi",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.literal.rational_formulas",
+      "stage": "v2.3.0",
+      "milestone": "V23",
+      "domain": "literal",
+      "title": "Rational literal formulas",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m2.literal.radical_formulas",
+      "stage": "v2.3.0",
+      "milestone": "V23",
+      "domain": "literal",
+      "title": "Radical literal formulas",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.trig.eq_basic",
+      "stage": "v2.3.0",
+      "milestone": "V23",
+      "domain": "trigonometry",
+      "title": "Basic trigonometric equations",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.trig.eq_linear_arg",
+      "stage": "v2.3.0",
+      "milestone": "V23",
+      "domain": "trigonometry",
+      "title": "Trigonometric equations with linear arguments",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.trig.eq_quadratic",
+      "stage": "v2.3.0",
+      "milestone": "V23",
+      "domain": "trigonometry",
+      "title": "Quadratic trigonometric equations",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.trig.eq_homogeneous_aux",
+      "stage": "v2.3.0",
+      "milestone": "V23",
+      "domain": "trigonometry",
+      "title": "Homogeneous and auxiliary-angle equations",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m3.trig.ineq_basic",
+      "stage": "v2.3.0",
+      "milestone": "V23",
+      "domain": "trigonometry",
+      "title": "Basic trigonometric inequalities",
       "seedgen_families": [],
       "multi_method": false
     }

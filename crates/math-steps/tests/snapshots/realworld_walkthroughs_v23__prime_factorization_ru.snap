@@ -1,0 +1,13 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v23.rs
+expression: rendered
+---
+problem: prime_factor(72)
+method: Стандартная арифметика
+answer: 2^3*3^2
+domain: действительные числа
+status: Символически доказано
+step 0 [Conclusion]: Разложим число на простые множители перебором делителей | prime_factor(72) -> 2^3*3^2
+  text: Разложим число на простые множители перебором делителей
+  summary: 2^3*3^2
+  calc: 72 = 2*36 = 18*2*2 = 9*2*2*2 = 3*2*2*2*3 = 2*2*2*3*3 = 2^3*3^2

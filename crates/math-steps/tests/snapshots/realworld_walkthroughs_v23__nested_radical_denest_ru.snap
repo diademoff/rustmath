@@ -1,0 +1,17 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v23.rs
+expression: rendered
+---
+problem: sqrt(3 + 2*sqrt(2))
+method: Упростим степени, корни и логарифмы
+answer: 1 + sqrt(2)
+domain: действительные числа
+status: Символически доказано
+step 0 [Transform]: Выделим полный квадрат под корнем и уберём вложенный радикал | sqrt(3 + 2*sqrt(2)) -> sqrt((1 + sqrt(2))^2)
+  text: Выделим полный квадрат под корнем и уберём вложенный радикал
+step 1 [Transform]: Выделим полный квадрат под корнем и уберём вложенный радикал | sqrt((1 + sqrt(2))^2) -> 1 + sqrt(2)
+  text: Выделим полный квадрат под корнем и уберём вложенный радикал
+step 2 [Conclusion]: Запишем окончательный канонический вид | 1 + sqrt(2) -> 1 + sqrt(2)
+  text: Запишем окончательный канонический вид
+  summary: 1+sqrt(2)
+  calc: 1+sqrt(2) = 1+sqrt(2)

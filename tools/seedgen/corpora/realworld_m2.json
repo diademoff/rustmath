@@ -4943,6 +4943,1948 @@
       "input": "{x^2+y^2+z^2=1}",
       "description": "Multivariable relation guard",
       "oracle_check": false
+    },
+    {
+      "id": "rw23_m2_radicals_denest_01",
+      "subtopic_id": "m2.radicals.denest",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({3+2*root2({2})})}",
+      "description": "Nested radical denesting with surd 2"
+    },
+    {
+      "id": "rw23_m2_radicals_denest_02",
+      "subtopic_id": "m2.radicals.denest",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({4+2*root2({3})})}",
+      "description": "Nested radical denesting with surd 3"
+    },
+    {
+      "id": "rw23_m2_radicals_denest_03",
+      "subtopic_id": "m2.radicals.denest",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({5+2*root2({6})})}",
+      "description": "Nested radical denesting with surd 6"
+    },
+    {
+      "id": "rw23_m2_radicals_denest_04",
+      "subtopic_id": "m2.radicals.denest",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({6+2*root2({5})})}",
+      "description": "Nested radical denesting with surd 5"
+    },
+    {
+      "id": "rw23_m2_radicals_denest_05",
+      "subtopic_id": "m2.radicals.denest",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({7+2*root2({10})})}",
+      "description": "Nested radical denesting with surd 10"
+    },
+    {
+      "id": "rw23_m2_radicals_denest_06",
+      "subtopic_id": "m2.radicals.denest",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({8+2*root2({15})})}",
+      "description": "Nested radical denesting with surd 15"
+    },
+    {
+      "id": "rw23_m2_radicals_denest_07",
+      "subtopic_id": "m2.radicals.denest",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({7+2*root2({6})})}",
+      "description": "Nested radical denesting with surd 6"
+    },
+    {
+      "id": "rw23_m2_radicals_denest_08",
+      "subtopic_id": "m2.radicals.denest",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({8+2*root2({7})})}",
+      "description": "Nested radical denesting with surd 7"
+    },
+    {
+      "id": "rw23_m2_radicals_denest_09",
+      "subtopic_id": "m2.radicals.denest",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({9+2*root2({14})})}",
+      "description": "Nested radical denesting with surd 14"
+    },
+    {
+      "id": "rw23_m2_radicals_denest_10",
+      "subtopic_id": "m2.radicals.denest",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({10+2*root2({21})})}",
+      "description": "Nested radical denesting with surd 21"
+    },
+    {
+      "id": "rw23_m2_radicals_denest_11",
+      "subtopic_id": "m2.radicals.denest",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({12+2*root2({35})})}",
+      "description": "Nested radical denesting with surd 35"
+    },
+    {
+      "id": "rw23_m2_radicals_denest_12",
+      "subtopic_id": "m2.radicals.denest",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({6+4*root2({2})})}",
+      "description": "Nested radical denesting with surd 2"
+    },
+    {
+      "id": "rw23_m2_radicals_denest_13",
+      "subtopic_id": "m2.radicals.denest",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({7+4*root2({3})})}",
+      "description": "Nested radical denesting with surd 3"
+    },
+    {
+      "id": "rw23_m2_radicals_denest_14",
+      "subtopic_id": "m2.radicals.denest",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({9+4*root2({5})})}",
+      "description": "Nested radical denesting with surd 5"
+    },
+    {
+      "id": "rw23_m2_radicals_denest_15",
+      "subtopic_id": "m2.radicals.denest",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({11+4*root2({6})})}",
+      "description": "Nested radical denesting with surd 6"
+    },
+    {
+      "id": "rw23_m2_radicals_denest_16",
+      "subtopic_id": "m2.radicals.denest",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({13+4*root2({10})})}",
+      "description": "Nested radical denesting with surd 10"
+    },
+    {
+      "id": "rw23_m2_radicals_denest_17",
+      "subtopic_id": "m2.radicals.denest",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({17+4*root2({15})})}",
+      "description": "Nested radical denesting with surd 15"
+    },
+    {
+      "id": "rw23_m2_radicals_denest_18",
+      "subtopic_id": "m2.radicals.denest",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({11+6*root2({2})})}",
+      "description": "Nested radical denesting with surd 2"
+    },
+    {
+      "id": "rw23_m2_radicals_denest_19",
+      "subtopic_id": "m2.radicals.denest",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({12+6*root2({3})})}",
+      "description": "Nested radical denesting with surd 3"
+    },
+    {
+      "id": "rw23_m2_radicals_denest_20",
+      "subtopic_id": "m2.radicals.denest",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({14+4*root2({6})})}",
+      "description": "Nested radical denesting with surd 6"
+    },
+    {
+      "id": "rw23_m2_radicals_denest_21",
+      "subtopic_id": "m2.radicals.denest",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({11-4*root2({6})})}",
+      "description": "Nested radical denesting with surd 6"
+    },
+    {
+      "id": "rw23_m2_radicals_denest_22",
+      "subtopic_id": "m2.radicals.denest",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({17-4*root2({15})})}",
+      "description": "Nested radical denesting with surd 15"
+    },
+    {
+      "id": "rw23_m2_radicals_denest_23",
+      "subtopic_id": "m2.radicals.denest",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({11-6*root2({2})})}",
+      "description": "Nested radical denesting with surd 2"
+    },
+    {
+      "id": "rw23_m2_radicals_denest_24",
+      "subtopic_id": "m2.radicals.denest",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({12-6*root2({3})})}",
+      "description": "Nested radical denesting with surd 3"
+    },
+    {
+      "id": "rw23_m2_radicals_denest_25",
+      "subtopic_id": "m2.radicals.denest",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({23-6*root2({10})})}",
+      "description": "Nested radical denesting with surd 10"
+    },
+    {
+      "id": "rw23_m2_radicals_denest_26",
+      "subtopic_id": "m2.radicals.denest",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({14-6*root2({5})})}",
+      "description": "Nested radical denesting with surd 5"
+    },
+    {
+      "id": "rw23_m2_radicals_rationalize_binomial_01",
+      "subtopic_id": "m2.radicals.rationalize_binomial",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({1},{root2({8})-root2({2})})}",
+      "description": "Rationalize a binomial surd denominator"
+    },
+    {
+      "id": "rw23_m2_radicals_rationalize_binomial_02",
+      "subtopic_id": "m2.radicals.rationalize_binomial",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({1},{root2({12})-root2({3})})}",
+      "description": "Rationalize a binomial surd denominator"
+    },
+    {
+      "id": "rw23_m2_radicals_rationalize_binomial_03",
+      "subtopic_id": "m2.radicals.rationalize_binomial",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({2},{root2({18})-root2({2})})}",
+      "description": "Rationalize a binomial surd denominator"
+    },
+    {
+      "id": "rw23_m2_radicals_rationalize_binomial_04",
+      "subtopic_id": "m2.radicals.rationalize_binomial",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({3},{root2({20})-root2({5})})}",
+      "description": "Rationalize a binomial surd denominator"
+    },
+    {
+      "id": "rw23_m2_radicals_rationalize_binomial_05",
+      "subtopic_id": "m2.radicals.rationalize_binomial",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({2},{root2({27})-root2({3})})}",
+      "description": "Rationalize a binomial surd denominator"
+    },
+    {
+      "id": "rw23_m2_radicals_rationalize_binomial_06",
+      "subtopic_id": "m2.radicals.rationalize_binomial",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({1},{root2({32})-root2({2})})}",
+      "description": "Rationalize a binomial surd denominator"
+    },
+    {
+      "id": "rw23_m2_radicals_rationalize_binomial_07",
+      "subtopic_id": "m2.radicals.rationalize_binomial",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({3},{root2({45})-root2({5})})}",
+      "description": "Rationalize a binomial surd denominator"
+    },
+    {
+      "id": "rw23_m2_radicals_rationalize_binomial_08",
+      "subtopic_id": "m2.radicals.rationalize_binomial",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({2},{root2({50})-root2({2})})}",
+      "description": "Rationalize a binomial surd denominator"
+    },
+    {
+      "id": "rw23_m2_radicals_rationalize_binomial_09",
+      "subtopic_id": "m2.radicals.rationalize_binomial",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({1},{root2({63})-root2({7})})}",
+      "description": "Rationalize a binomial surd denominator"
+    },
+    {
+      "id": "rw23_m2_radicals_rationalize_binomial_10",
+      "subtopic_id": "m2.radicals.rationalize_binomial",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({1},{root2({72})-root2({2})})}",
+      "description": "Rationalize a binomial surd denominator"
+    },
+    {
+      "id": "rw23_m2_radicals_rationalize_binomial_11",
+      "subtopic_id": "m2.radicals.rationalize_binomial",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({2},{root2({75})-root2({3})})}",
+      "description": "Rationalize a binomial surd denominator"
+    },
+    {
+      "id": "rw23_m2_radicals_rationalize_binomial_12",
+      "subtopic_id": "m2.radicals.rationalize_binomial",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({1},{root2({98})-root2({2})})}",
+      "description": "Rationalize a binomial surd denominator"
+    },
+    {
+      "id": "rw23_m2_radicals_rationalize_binomial_13",
+      "subtopic_id": "m2.radicals.rationalize_binomial",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({1},{root2({5})-2})}",
+      "description": "Rationalize a binomial surd denominator"
+    },
+    {
+      "id": "rw23_m2_radicals_rationalize_binomial_14",
+      "subtopic_id": "m2.radicals.rationalize_binomial",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({2},{root2({7})-2})}",
+      "description": "Rationalize a binomial surd denominator"
+    },
+    {
+      "id": "rw23_m2_radicals_rationalize_binomial_15",
+      "subtopic_id": "m2.radicals.rationalize_binomial",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({3},{root2({10})-3})}",
+      "description": "Rationalize a binomial surd denominator"
+    },
+    {
+      "id": "rw23_m2_radicals_rationalize_binomial_16",
+      "subtopic_id": "m2.radicals.rationalize_binomial",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({1},{root2({13})-4})}",
+      "description": "Rationalize a binomial surd denominator"
+    },
+    {
+      "id": "rw23_m2_radicals_rationalize_binomial_17",
+      "subtopic_id": "m2.radicals.rationalize_binomial",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({2},{root2({2})-1})}",
+      "description": "Rationalize a binomial surd denominator"
+    },
+    {
+      "id": "rw23_m2_radicals_rationalize_binomial_18",
+      "subtopic_id": "m2.radicals.rationalize_binomial",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({3},{root2({3})-1})}",
+      "description": "Rationalize a binomial surd denominator"
+    },
+    {
+      "id": "rw23_m2_radicals_rationalize_binomial_19",
+      "subtopic_id": "m2.radicals.rationalize_binomial",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({4},{root2({5})-1})}",
+      "description": "Rationalize a binomial surd denominator"
+    },
+    {
+      "id": "rw23_m2_radicals_rationalize_binomial_20",
+      "subtopic_id": "m2.radicals.rationalize_binomial",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({5},{root2({6})-2})}",
+      "description": "Rationalize a binomial surd denominator"
+    },
+    {
+      "id": "rw23_m2_radicals_rationalize_binomial_21",
+      "subtopic_id": "m2.radicals.rationalize_binomial",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({1},{root2({3})+1})}",
+      "description": "Rationalize a binomial surd denominator"
+    },
+    {
+      "id": "rw23_m2_radicals_rationalize_binomial_22",
+      "subtopic_id": "m2.radicals.rationalize_binomial",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({1},{root2({7})+2})}",
+      "description": "Rationalize a binomial surd denominator"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_exact_01",
+      "subtopic_id": "m2.poly.long_division_exact",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{polydiv({x^3-1},{x-1})}",
+      "description": "Exact polynomial division by x-1"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_exact_02",
+      "subtopic_id": "m2.poly.long_division_exact",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{polydiv({x^3+x^2+x+1},{x+1})}",
+      "description": "Exact polynomial division by x+1"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_exact_03",
+      "subtopic_id": "m2.poly.long_division_exact",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{polydiv({x^2-9},{x-3})}",
+      "description": "Exact polynomial division by x-3"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_exact_04",
+      "subtopic_id": "m2.poly.long_division_exact",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{polydiv({x^2-16},{x+4})}",
+      "description": "Exact polynomial division by x+4"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_exact_05",
+      "subtopic_id": "m2.poly.long_division_exact",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{polydiv({x^3-8},{x-2})}",
+      "description": "Exact polynomial division by x-2"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_exact_06",
+      "subtopic_id": "m2.poly.long_division_exact",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{polydiv({x^3+8},{x+2})}",
+      "description": "Exact polynomial division by x+2"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_exact_07",
+      "subtopic_id": "m2.poly.long_division_exact",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{polydiv({x^3-27},{x-3})}",
+      "description": "Exact polynomial division by x-3"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_exact_08",
+      "subtopic_id": "m2.poly.long_division_exact",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{polydiv({x^3+27},{x+3})}",
+      "description": "Exact polynomial division by x+3"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_exact_09",
+      "subtopic_id": "m2.poly.long_division_exact",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{polydiv({x^2-5*x+6},{x-2})}",
+      "description": "Exact polynomial division by x-2"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_exact_10",
+      "subtopic_id": "m2.poly.long_division_exact",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{polydiv({x^2-5*x+6},{x-3})}",
+      "description": "Exact polynomial division by x-3"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_exact_11",
+      "subtopic_id": "m2.poly.long_division_exact",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{polydiv({x^2+7*x+12},{x+3})}",
+      "description": "Exact polynomial division by x+3"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_exact_12",
+      "subtopic_id": "m2.poly.long_division_exact",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{polydiv({x^2+7*x+12},{x+4})}",
+      "description": "Exact polynomial division by x+4"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_exact_13",
+      "subtopic_id": "m2.poly.long_division_exact",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{polydiv({x^3-6*x^2+11*x-6},{x-1})}",
+      "description": "Exact polynomial division by x-1"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_exact_14",
+      "subtopic_id": "m2.poly.long_division_exact",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{polydiv({x^3-6*x^2+11*x-6},{x-2})}",
+      "description": "Exact polynomial division by x-2"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_exact_15",
+      "subtopic_id": "m2.poly.long_division_exact",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{polydiv({x^3-6*x^2+11*x-6},{x-3})}",
+      "description": "Exact polynomial division by x-3"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_exact_16",
+      "subtopic_id": "m2.poly.long_division_exact",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{polydiv({2*x^3+3*x^2-2*x},{x+2})}",
+      "description": "Exact polynomial division by x+2"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_exact_17",
+      "subtopic_id": "m2.poly.long_division_exact",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{polydiv({x^4-1},{x-1})}",
+      "description": "Exact polynomial division by x-1"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_exact_18",
+      "subtopic_id": "m2.poly.long_division_exact",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{polydiv({x^4-1},{x+1})}",
+      "description": "Exact polynomial division by x+1"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_exact_19",
+      "subtopic_id": "m2.poly.long_division_exact",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{polydiv({x^4-16},{x-2})}",
+      "description": "Exact polynomial division by x-2"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_exact_20",
+      "subtopic_id": "m2.poly.long_division_exact",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{polydiv({x^4-16},{x+2})}",
+      "description": "Exact polynomial division by x+2"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_exact_21",
+      "subtopic_id": "m2.poly.long_division_exact",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{polydiv({x^3+2*x^2-x-2},{x+2})}",
+      "description": "Exact polynomial division by x+2"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_exact_22",
+      "subtopic_id": "m2.poly.long_division_exact",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{polydiv({x^3+2*x^2-x-2},{x-1})}",
+      "description": "Exact polynomial division by x-1"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_remainder_01",
+      "subtopic_id": "m2.poly.long_division_remainder",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x^2+1},{x+1})}",
+      "description": "Improper rational expression with divisor x+1"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_remainder_02",
+      "subtopic_id": "m2.poly.long_division_remainder",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x^2+x+1},{x+2})}",
+      "description": "Improper rational expression with divisor x+2"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_remainder_03",
+      "subtopic_id": "m2.poly.long_division_remainder",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x^3+1},{x+2})}",
+      "description": "Improper rational expression with divisor x+2"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_remainder_04",
+      "subtopic_id": "m2.poly.long_division_remainder",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x^3+1},{x^2+1})}",
+      "description": "Improper rational expression with divisor x^2+1"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_remainder_05",
+      "subtopic_id": "m2.poly.long_division_remainder",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x^4+2*x^3+x},{x^2+x+1})}",
+      "description": "Improper rational expression with divisor x^2+x+1"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_remainder_06",
+      "subtopic_id": "m2.poly.long_division_remainder",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x^3+3*x+7},{x+2})}",
+      "description": "Improper rational expression with divisor x+2"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_remainder_07",
+      "subtopic_id": "m2.poly.long_division_remainder",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x^3-2*x^2+4},{x-1})}",
+      "description": "Improper rational expression with divisor x-1"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_remainder_08",
+      "subtopic_id": "m2.poly.long_division_remainder",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x^4+1},{x^2+1})}",
+      "description": "Improper rational expression with divisor x^2+1"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_remainder_09",
+      "subtopic_id": "m2.poly.long_division_remainder",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({2*x^3+x^2+1},{x+1})}",
+      "description": "Improper rational expression with divisor x+1"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_remainder_10",
+      "subtopic_id": "m2.poly.long_division_remainder",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({3*x^3-2*x+5},{x-2})}",
+      "description": "Improper rational expression with divisor x-2"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_remainder_11",
+      "subtopic_id": "m2.poly.long_division_remainder",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x^3+5*x^2+3*x+2},{x^2+1})}",
+      "description": "Improper rational expression with divisor x^2+1"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_remainder_12",
+      "subtopic_id": "m2.poly.long_division_remainder",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x^4+x^3+x},{x^2+2})}",
+      "description": "Improper rational expression with divisor x^2+2"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_remainder_13",
+      "subtopic_id": "m2.poly.long_division_remainder",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x^2+2*x+3},{2*x+1})}",
+      "description": "Improper rational expression with divisor 2*x+1"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_remainder_14",
+      "subtopic_id": "m2.poly.long_division_remainder",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x^3-x+4},{x^2-2})}",
+      "description": "Improper rational expression with divisor x^2-2"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_remainder_15",
+      "subtopic_id": "m2.poly.long_division_remainder",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x^4-3*x^2+2*x-1},{x^2+x+1})}",
+      "description": "Improper rational expression with divisor x^2+x+1"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_remainder_16",
+      "subtopic_id": "m2.poly.long_division_remainder",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({2*x^4-x^2+3},{x^2+1})}",
+      "description": "Improper rational expression with divisor x^2+1"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_remainder_17",
+      "subtopic_id": "m2.poly.long_division_remainder",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x^3+2*x+1},{x-3})}",
+      "description": "Improper rational expression with divisor x-3"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_remainder_18",
+      "subtopic_id": "m2.poly.long_division_remainder",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x^5+1},{x^2+1})}",
+      "description": "Improper rational expression with divisor x^2+1"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_remainder_19",
+      "subtopic_id": "m2.poly.long_division_remainder",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x^4+2*x^2+3*x+4},{x^2+x})}",
+      "description": "Improper rational expression with divisor x^2+x"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_remainder_20",
+      "subtopic_id": "m2.poly.long_division_remainder",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x^3-5*x+6},{x+3})}",
+      "description": "Improper rational expression with divisor x+3"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_remainder_21",
+      "subtopic_id": "m2.poly.long_division_remainder",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x^4+3*x^3+2*x+1},{x^2+2*x+1})}",
+      "description": "Improper rational expression with divisor x^2+2*x+1"
+    },
+    {
+      "id": "rw23_m2_poly_long_division_remainder_22",
+      "subtopic_id": "m2.poly.long_division_remainder",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x^3+x^2+x+2},{x^2+1})}",
+      "description": "Improper rational expression with divisor x^2+1"
+    },
+    {
+      "id": "rw23_m2_ineq_system_bounded_01",
+      "subtopic_id": "m2.ineq.system_bounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>1},{x<5})}",
+      "description": "Bounded intersection of x>1 and x<5"
+    },
+    {
+      "id": "rw23_m2_ineq_system_bounded_02",
+      "subtopic_id": "m2.ineq.system_bounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>=1},{x<=5})}",
+      "description": "Bounded intersection of x>=1 and x<=5"
+    },
+    {
+      "id": "rw23_m2_ineq_system_bounded_03",
+      "subtopic_id": "m2.ineq.system_bounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x<3},{x>=-2})}",
+      "description": "Bounded intersection of x<3 and x>=-2"
+    },
+    {
+      "id": "rw23_m2_ineq_system_bounded_04",
+      "subtopic_id": "m2.ineq.system_bounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>-4},{x<=-1})}",
+      "description": "Bounded intersection of x>-4 and x<=-1"
+    },
+    {
+      "id": "rw23_m2_ineq_system_bounded_05",
+      "subtopic_id": "m2.ineq.system_bounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x<=7},{x>=2})}",
+      "description": "Bounded intersection of x<=7 and x>=2"
+    },
+    {
+      "id": "rw23_m2_ineq_system_bounded_06",
+      "subtopic_id": "m2.ineq.system_bounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>0},{x<1})}",
+      "description": "Bounded intersection of x>0 and x<1"
+    },
+    {
+      "id": "rw23_m2_ineq_system_bounded_07",
+      "subtopic_id": "m2.ineq.system_bounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>2},{x<8})}",
+      "description": "Bounded intersection of x>2 and x<8"
+    },
+    {
+      "id": "rw23_m2_ineq_system_bounded_08",
+      "subtopic_id": "m2.ineq.system_bounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>=-3},{x<4})}",
+      "description": "Bounded intersection of x>=-3 and x<4"
+    },
+    {
+      "id": "rw23_m2_ineq_system_bounded_09",
+      "subtopic_id": "m2.ineq.system_bounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x<=6},{x>-2})}",
+      "description": "Bounded intersection of x<=6 and x>-2"
+    },
+    {
+      "id": "rw23_m2_ineq_system_bounded_10",
+      "subtopic_id": "m2.ineq.system_bounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>=1},{x<10})}",
+      "description": "Bounded intersection of x>=1 and x<10"
+    },
+    {
+      "id": "rw23_m2_ineq_system_bounded_11",
+      "subtopic_id": "m2.ineq.system_bounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x<0},{x>-5})}",
+      "description": "Bounded intersection of x<0 and x>-5"
+    },
+    {
+      "id": "rw23_m2_ineq_system_bounded_12",
+      "subtopic_id": "m2.ineq.system_bounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x<=2},{x>=1})}",
+      "description": "Bounded intersection of x<=2 and x>=1"
+    },
+    {
+      "id": "rw23_m2_ineq_system_bounded_13",
+      "subtopic_id": "m2.ineq.system_bounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>frac({1},{2})},{x<frac({3},{2})})}",
+      "description": "Bounded intersection of x>frac({1},{2}) and x<frac({3},{2})"
+    },
+    {
+      "id": "rw23_m2_ineq_system_bounded_14",
+      "subtopic_id": "m2.ineq.system_bounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>-1},{x<0})}",
+      "description": "Bounded intersection of x>-1 and x<0"
+    },
+    {
+      "id": "rw23_m2_ineq_system_bounded_15",
+      "subtopic_id": "m2.ineq.system_bounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>=2},{x<3})}",
+      "description": "Bounded intersection of x>=2 and x<3"
+    },
+    {
+      "id": "rw23_m2_ineq_system_bounded_16",
+      "subtopic_id": "m2.ineq.system_bounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x<=4},{x>=-4})}",
+      "description": "Bounded intersection of x<=4 and x>=-4"
+    },
+    {
+      "id": "rw23_m2_ineq_system_bounded_17",
+      "subtopic_id": "m2.ineq.system_bounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>10},{x<20})}",
+      "description": "Bounded intersection of x>10 and x<20"
+    },
+    {
+      "id": "rw23_m2_ineq_system_bounded_18",
+      "subtopic_id": "m2.ineq.system_bounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>=-10},{x<=-2})}",
+      "description": "Bounded intersection of x>=-10 and x<=-2"
+    },
+    {
+      "id": "rw23_m2_ineq_system_bounded_19",
+      "subtopic_id": "m2.ineq.system_bounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x<9},{x>=3})}",
+      "description": "Bounded intersection of x<9 and x>=3"
+    },
+    {
+      "id": "rw23_m2_ineq_system_bounded_20",
+      "subtopic_id": "m2.ineq.system_bounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>1},{x<2})}",
+      "description": "Bounded intersection of x>1 and x<2"
+    },
+    {
+      "id": "rw23_m2_ineq_system_bounded_21",
+      "subtopic_id": "m2.ineq.system_bounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>=-7},{x<-3})}",
+      "description": "Bounded intersection of x>=-7 and x<-3"
+    },
+    {
+      "id": "rw23_m2_ineq_system_bounded_22",
+      "subtopic_id": "m2.ineq.system_bounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x<=8},{x>7})}",
+      "description": "Bounded intersection of x<=8 and x>7"
+    },
+    {
+      "id": "rw23_m2_ineq_system_bounded_23",
+      "subtopic_id": "m2.ineq.system_bounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>0},{x<10},{x>3})}",
+      "description": "Intersection of three inequalities"
+    },
+    {
+      "id": "rw23_m2_ineq_system_unbounded_01",
+      "subtopic_id": "m2.ineq.system_unbounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>1},{x>2})}",
+      "description": "Half-line or point intersection of x>1 and x>2"
+    },
+    {
+      "id": "rw23_m2_ineq_system_unbounded_02",
+      "subtopic_id": "m2.ineq.system_unbounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>=1},{x>=3})}",
+      "description": "Half-line or point intersection of x>=1 and x>=3"
+    },
+    {
+      "id": "rw23_m2_ineq_system_unbounded_03",
+      "subtopic_id": "m2.ineq.system_unbounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x<4},{x<2})}",
+      "description": "Half-line or point intersection of x<4 and x<2"
+    },
+    {
+      "id": "rw23_m2_ineq_system_unbounded_04",
+      "subtopic_id": "m2.ineq.system_unbounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x<=5},{x<=0})}",
+      "description": "Half-line or point intersection of x<=5 and x<=0"
+    },
+    {
+      "id": "rw23_m2_ineq_system_unbounded_05",
+      "subtopic_id": "m2.ineq.system_unbounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>0},{x>7})}",
+      "description": "Half-line or point intersection of x>0 and x>7"
+    },
+    {
+      "id": "rw23_m2_ineq_system_unbounded_06",
+      "subtopic_id": "m2.ineq.system_unbounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x<-2},{x<-5})}",
+      "description": "Half-line or point intersection of x<-2 and x<-5"
+    },
+    {
+      "id": "rw23_m2_ineq_system_unbounded_07",
+      "subtopic_id": "m2.ineq.system_unbounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>=3},{x<=3})}",
+      "description": "Half-line or point intersection of x>=3 and x<=3"
+    },
+    {
+      "id": "rw23_m2_ineq_system_unbounded_08",
+      "subtopic_id": "m2.ineq.system_unbounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>=0},{x<=0})}",
+      "description": "Half-line or point intersection of x>=0 and x<=0"
+    },
+    {
+      "id": "rw23_m2_ineq_system_unbounded_09",
+      "subtopic_id": "m2.ineq.system_unbounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>2},{x>=2})}",
+      "description": "Half-line or point intersection of x>2 and x>=2"
+    },
+    {
+      "id": "rw23_m2_ineq_system_unbounded_10",
+      "subtopic_id": "m2.ineq.system_unbounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x<2},{x<=2})}",
+      "description": "Half-line or point intersection of x<2 and x<=2"
+    },
+    {
+      "id": "rw23_m2_ineq_system_unbounded_11",
+      "subtopic_id": "m2.ineq.system_unbounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>=-3},{x>=-1})}",
+      "description": "Half-line or point intersection of x>=-3 and x>=-1"
+    },
+    {
+      "id": "rw23_m2_ineq_system_unbounded_12",
+      "subtopic_id": "m2.ineq.system_unbounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x<=6},{x<1})}",
+      "description": "Half-line or point intersection of x<=6 and x<1"
+    },
+    {
+      "id": "rw23_m2_ineq_system_unbounded_13",
+      "subtopic_id": "m2.ineq.system_unbounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>frac({1},{3})},{x>frac({2},{3})})}",
+      "description": "Half-line or point intersection of x>frac({1},{3}) and x>frac({2},{3})"
+    },
+    {
+      "id": "rw23_m2_ineq_system_unbounded_14",
+      "subtopic_id": "m2.ineq.system_unbounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x<frac({1},{4})},{x<frac({3},{4})})}",
+      "description": "Half-line or point intersection of x<frac({1},{4}) and x<frac({3},{4})"
+    },
+    {
+      "id": "rw23_m2_ineq_system_unbounded_15",
+      "subtopic_id": "m2.ineq.system_unbounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>=5},{x<=5})}",
+      "description": "Half-line or point intersection of x>=5 and x<=5"
+    },
+    {
+      "id": "rw23_m2_ineq_system_unbounded_16",
+      "subtopic_id": "m2.ineq.system_unbounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>-1},{x>0})}",
+      "description": "Half-line or point intersection of x>-1 and x>0"
+    },
+    {
+      "id": "rw23_m2_ineq_system_unbounded_17",
+      "subtopic_id": "m2.ineq.system_unbounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x<=-2},{x<=-9})}",
+      "description": "Half-line or point intersection of x<=-2 and x<=-9"
+    },
+    {
+      "id": "rw23_m2_ineq_system_unbounded_18",
+      "subtopic_id": "m2.ineq.system_unbounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>=4},{x>6})}",
+      "description": "Half-line or point intersection of x>=4 and x>6"
+    },
+    {
+      "id": "rw23_m2_ineq_system_unbounded_19",
+      "subtopic_id": "m2.ineq.system_unbounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x<7},{x<3})}",
+      "description": "Half-line or point intersection of x<7 and x<3"
+    },
+    {
+      "id": "rw23_m2_ineq_system_unbounded_20",
+      "subtopic_id": "m2.ineq.system_unbounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x<=0},{x<0})}",
+      "description": "Half-line or point intersection of x<=0 and x<0"
+    },
+    {
+      "id": "rw23_m2_ineq_system_unbounded_21",
+      "subtopic_id": "m2.ineq.system_unbounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>=12},{x>=12})}",
+      "description": "Half-line or point intersection of x>=12 and x>=12"
+    },
+    {
+      "id": "rw23_m2_ineq_system_unbounded_22",
+      "subtopic_id": "m2.ineq.system_unbounded",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>-8},{x<=-8})}",
+      "description": "Half-line or point intersection of x>-8 and x<=-8"
+    },
+    {
+      "id": "rw23_m2_ineq_system_empty_and_quad_01",
+      "subtopic_id": "m2.ineq.system_empty_and_quad",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x<1},{x>2})}",
+      "description": "Empty intersection of x<1 and x>2"
+    },
+    {
+      "id": "rw23_m2_ineq_system_empty_and_quad_02",
+      "subtopic_id": "m2.ineq.system_empty_and_quad",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x<=-3},{x>=3})}",
+      "description": "Empty intersection of x<=-3 and x>=3"
+    },
+    {
+      "id": "rw23_m2_ineq_system_empty_and_quad_03",
+      "subtopic_id": "m2.ineq.system_empty_and_quad",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>5},{x<4})}",
+      "description": "Empty intersection of x>5 and x<4"
+    },
+    {
+      "id": "rw23_m2_ineq_system_empty_and_quad_04",
+      "subtopic_id": "m2.ineq.system_empty_and_quad",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x<=0},{x>=1})}",
+      "description": "Empty intersection of x<=0 and x>=1"
+    },
+    {
+      "id": "rw23_m2_ineq_system_empty_and_quad_05",
+      "subtopic_id": "m2.ineq.system_empty_and_quad",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x<-1},{x>1})}",
+      "description": "Empty intersection of x<-1 and x>1"
+    },
+    {
+      "id": "rw23_m2_ineq_system_empty_and_quad_06",
+      "subtopic_id": "m2.ineq.system_empty_and_quad",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x>=2},{x<=1})}",
+      "description": "Empty intersection of x>=2 and x<=1"
+    },
+    {
+      "id": "rw23_m2_ineq_system_empty_and_quad_07",
+      "subtopic_id": "m2.ineq.system_empty_and_quad",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x^2<4},{x>0})}",
+      "description": "Quadratic and linear system x^2<4 with x>0"
+    },
+    {
+      "id": "rw23_m2_ineq_system_empty_and_quad_08",
+      "subtopic_id": "m2.ineq.system_empty_and_quad",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x^2>=9},{x<5})}",
+      "description": "Quadratic and linear system x^2>=9 with x<5"
+    },
+    {
+      "id": "rw23_m2_ineq_system_empty_and_quad_09",
+      "subtopic_id": "m2.ineq.system_empty_and_quad",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x^2<=9},{x>=-1})}",
+      "description": "Quadratic and linear system x^2<=9 with x>=-1"
+    },
+    {
+      "id": "rw23_m2_ineq_system_empty_and_quad_10",
+      "subtopic_id": "m2.ineq.system_empty_and_quad",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x^2>1},{x<3})}",
+      "description": "Quadratic and linear system x^2>1 with x<3"
+    },
+    {
+      "id": "rw23_m2_ineq_system_empty_and_quad_11",
+      "subtopic_id": "m2.ineq.system_empty_and_quad",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x^2-5*x+6<0},{x>0})}",
+      "description": "Quadratic and linear system x^2-5*x+6<0 with x>0"
+    },
+    {
+      "id": "rw23_m2_ineq_system_empty_and_quad_12",
+      "subtopic_id": "m2.ineq.system_empty_and_quad",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x^2-5*x+6>=0},{x<4})}",
+      "description": "Quadratic and linear system x^2-5*x+6>=0 with x<4"
+    },
+    {
+      "id": "rw23_m2_ineq_system_empty_and_quad_13",
+      "subtopic_id": "m2.ineq.system_empty_and_quad",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x^2<=16},{x>=0})}",
+      "description": "Quadratic and linear system x^2<=16 with x>=0"
+    },
+    {
+      "id": "rw23_m2_ineq_system_empty_and_quad_14",
+      "subtopic_id": "m2.ineq.system_empty_and_quad",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x^2>4},{x<=0})}",
+      "description": "Quadratic and linear system x^2>4 with x<=0"
+    },
+    {
+      "id": "rw23_m2_ineq_system_empty_and_quad_15",
+      "subtopic_id": "m2.ineq.system_empty_and_quad",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x^2-9<0},{x>=-2})}",
+      "description": "Quadratic and linear system x^2-9<0 with x>=-2"
+    },
+    {
+      "id": "rw23_m2_ineq_system_empty_and_quad_16",
+      "subtopic_id": "m2.ineq.system_empty_and_quad",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x^2-4*x<0},{x<3})}",
+      "description": "Quadratic and linear system x^2-4*x<0 with x<3"
+    },
+    {
+      "id": "rw23_m2_ineq_system_empty_and_quad_17",
+      "subtopic_id": "m2.ineq.system_empty_and_quad",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x^2-4>=0},{x<1})}",
+      "description": "Quadratic and linear system x^2-4>=0 with x<1"
+    },
+    {
+      "id": "rw23_m2_ineq_system_empty_and_quad_18",
+      "subtopic_id": "m2.ineq.system_empty_and_quad",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x^2-2*x-3<=0},{x>0})}",
+      "description": "Quadratic and linear system x^2-2*x-3<=0 with x>0"
+    },
+    {
+      "id": "rw23_m2_ineq_system_empty_and_quad_19",
+      "subtopic_id": "m2.ineq.system_empty_and_quad",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x^2-6*x+8>0},{x<3})}",
+      "description": "Quadratic and linear system x^2-6*x+8>0 with x<3"
+    },
+    {
+      "id": "rw23_m2_ineq_system_empty_and_quad_20",
+      "subtopic_id": "m2.ineq.system_empty_and_quad",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x^2+2*x-3<0},{x>-1})}",
+      "description": "Quadratic and linear system x^2+2*x-3<0 with x>-1"
+    },
+    {
+      "id": "rw23_m2_ineq_system_empty_and_quad_21",
+      "subtopic_id": "m2.ineq.system_empty_and_quad",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x^2-x-6<=0},{x>=0})}",
+      "description": "Quadratic and linear system x^2-x-6<=0 with x>=0"
+    },
+    {
+      "id": "rw23_m2_ineq_system_empty_and_quad_22",
+      "subtopic_id": "m2.ineq.system_empty_and_quad",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{system({x^2>=1},{x<0})}",
+      "description": "Quadratic and linear system x^2>=1 with x<0"
+    },
+    {
+      "id": "rw23_m2_literal_pi_formulas_01",
+      "subtopic_id": "m2.literal.pi_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{A=pi*r^2}",
+      "description": "Literal circle or cylinder formula solved for r",
+      "oracle_check": false,
+      "target_var": "r"
+    },
+    {
+      "id": "rw23_m2_literal_pi_formulas_02",
+      "subtopic_id": "m2.literal.pi_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{S=4*pi*r^2}",
+      "description": "Literal circle or cylinder formula solved for r",
+      "oracle_check": false,
+      "target_var": "r"
+    },
+    {
+      "id": "rw23_m2_literal_pi_formulas_03",
+      "subtopic_id": "m2.literal.pi_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{V=pi*r^2*h}",
+      "description": "Literal circle or cylinder formula solved for h",
+      "oracle_check": false,
+      "target_var": "h"
+    },
+    {
+      "id": "rw23_m2_literal_pi_formulas_04",
+      "subtopic_id": "m2.literal.pi_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{A=frac({1},{2})*pi*r^2}",
+      "description": "Literal circle or cylinder formula solved for r",
+      "oracle_check": false,
+      "target_var": "r"
+    },
+    {
+      "id": "rw23_m2_literal_pi_formulas_05",
+      "subtopic_id": "m2.literal.pi_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{A=pi*d^2/4}",
+      "description": "Literal circle or cylinder formula solved for d",
+      "oracle_check": false,
+      "target_var": "d"
+    },
+    {
+      "id": "rw23_m2_literal_pi_formulas_06",
+      "subtopic_id": "m2.literal.pi_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{L=2*pi*r*h}",
+      "description": "Literal circle or cylinder formula solved for h",
+      "oracle_check": false,
+      "target_var": "h"
+    },
+    {
+      "id": "rw23_m2_literal_pi_formulas_07",
+      "subtopic_id": "m2.literal.pi_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{L=2*pi*r*h}",
+      "description": "Literal circle or cylinder formula solved for r",
+      "oracle_check": false,
+      "target_var": "r"
+    },
+    {
+      "id": "rw23_m2_literal_pi_formulas_08",
+      "subtopic_id": "m2.literal.pi_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{A=pi*(r+R)*l}",
+      "description": "Literal circle or cylinder formula solved for l",
+      "oracle_check": false,
+      "target_var": "l"
+    },
+    {
+      "id": "rw23_m2_literal_pi_formulas_09",
+      "subtopic_id": "m2.literal.pi_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{A=pi*(r+R)*l}",
+      "description": "Literal circle or cylinder formula solved for R",
+      "oracle_check": false,
+      "target_var": "R"
+    },
+    {
+      "id": "rw23_m2_literal_pi_formulas_10",
+      "subtopic_id": "m2.literal.pi_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{V=frac({1},{3})*pi*r^2*h}",
+      "description": "Literal circle or cylinder formula solved for h",
+      "oracle_check": false,
+      "target_var": "h"
+    },
+    {
+      "id": "rw23_m2_literal_pi_formulas_11",
+      "subtopic_id": "m2.literal.pi_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{T=2*pi*r}",
+      "description": "Literal circle or cylinder formula solved for r",
+      "oracle_check": false,
+      "target_var": "r"
+    },
+    {
+      "id": "rw23_m2_literal_pi_formulas_12",
+      "subtopic_id": "m2.literal.pi_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{P=2*pi*r}",
+      "description": "Literal circle or cylinder formula solved for r",
+      "oracle_check": false,
+      "target_var": "r"
+    },
+    {
+      "id": "rw23_m2_literal_pi_formulas_13",
+      "subtopic_id": "m2.literal.pi_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{l=r*theta}",
+      "description": "Literal circle or cylinder formula solved for r",
+      "oracle_check": false,
+      "target_var": "r"
+    },
+    {
+      "id": "rw23_m2_literal_pi_formulas_14",
+      "subtopic_id": "m2.literal.pi_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{A=pi*r^2+2*pi*r*h}",
+      "description": "Literal circle or cylinder formula solved for h",
+      "oracle_check": false,
+      "target_var": "h"
+    },
+    {
+      "id": "rw23_m2_literal_pi_formulas_15",
+      "subtopic_id": "m2.literal.pi_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{V=pi*r^2*h+pi*R^2*h}",
+      "description": "Literal circle or cylinder formula solved for h",
+      "oracle_check": false,
+      "target_var": "h"
+    },
+    {
+      "id": "rw23_m2_literal_pi_formulas_16",
+      "subtopic_id": "m2.literal.pi_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{A=4*pi*R^2}",
+      "description": "Literal circle or cylinder formula solved for R",
+      "oracle_check": false,
+      "target_var": "R"
+    },
+    {
+      "id": "rw23_m2_literal_pi_formulas_17",
+      "subtopic_id": "m2.literal.pi_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{C=pi*d}",
+      "description": "Literal circle or cylinder formula solved for d",
+      "oracle_check": false,
+      "target_var": "d"
+    },
+    {
+      "id": "rw23_m2_literal_pi_formulas_18",
+      "subtopic_id": "m2.literal.pi_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{S=2*pi*r^2}",
+      "description": "Literal circle or cylinder formula solved for r",
+      "oracle_check": false,
+      "target_var": "r"
+    },
+    {
+      "id": "rw23_m2_literal_pi_formulas_19",
+      "subtopic_id": "m2.literal.pi_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{S=frac({3},{4})*pi*r^2}",
+      "description": "Literal circle or cylinder formula solved for r",
+      "oracle_check": false,
+      "target_var": "r"
+    },
+    {
+      "id": "rw23_m2_literal_pi_formulas_20",
+      "subtopic_id": "m2.literal.pi_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{S=pi*R^2}",
+      "description": "Literal circle or cylinder formula solved for R",
+      "oracle_check": false,
+      "target_var": "R"
+    },
+    {
+      "id": "rw23_m2_literal_pi_formulas_21",
+      "subtopic_id": "m2.literal.pi_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{A=pi*(r+R)^2}",
+      "description": "Literal circle or cylinder formula solved for r",
+      "oracle_check": false,
+      "target_var": "r"
+    },
+    {
+      "id": "rw23_m2_literal_pi_formulas_22",
+      "subtopic_id": "m2.literal.pi_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{A=2*pi*r*l}",
+      "description": "Literal circle or cylinder formula solved for l",
+      "oracle_check": false,
+      "target_var": "l"
+    },
+    {
+      "id": "rw23_m2_literal_pi_formulas_23",
+      "subtopic_id": "m2.literal.pi_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{S=pi*r*h}",
+      "description": "Literal circle or cylinder formula solved for h",
+      "oracle_check": false,
+      "target_var": "h"
+    },
+    {
+      "id": "rw23_m2_literal_rational_formulas_01",
+      "subtopic_id": "m2.literal.rational_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{1/f=1/u+1/v}",
+      "description": "Rational literal formula solved for v",
+      "oracle_check": false,
+      "target_var": "v"
+    },
+    {
+      "id": "rw23_m2_literal_rational_formulas_02",
+      "subtopic_id": "m2.literal.rational_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{1/f=1/u+1/v}",
+      "description": "Rational literal formula solved for u",
+      "oracle_check": false,
+      "target_var": "u"
+    },
+    {
+      "id": "rw23_m2_literal_rational_formulas_03",
+      "subtopic_id": "m2.literal.rational_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({1},{a})+frac({1},{b})=frac({1},{c})}",
+      "description": "Rational literal formula solved for c",
+      "oracle_check": false,
+      "target_var": "c"
+    },
+    {
+      "id": "rw23_m2_literal_rational_formulas_04",
+      "subtopic_id": "m2.literal.rational_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({a},{b})=frac({c},{d})}",
+      "description": "Rational literal formula solved for d",
+      "oracle_check": false,
+      "target_var": "d"
+    },
+    {
+      "id": "rw23_m2_literal_rational_formulas_05",
+      "subtopic_id": "m2.literal.rational_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{y=frac({a},{x})}",
+      "description": "Rational literal formula solved for x",
+      "oracle_check": false,
+      "target_var": "x"
+    },
+    {
+      "id": "rw23_m2_literal_rational_formulas_06",
+      "subtopic_id": "m2.literal.rational_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{y=frac({x},{x+1})}",
+      "description": "Rational literal formula solved for x",
+      "oracle_check": false,
+      "target_var": "x"
+    },
+    {
+      "id": "rw23_m2_literal_rational_formulas_07",
+      "subtopic_id": "m2.literal.rational_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x},{a})+frac({y},{b})=1}",
+      "description": "Rational literal formula solved for x",
+      "oracle_check": false,
+      "target_var": "x"
+    },
+    {
+      "id": "rw23_m2_literal_rational_formulas_08",
+      "subtopic_id": "m2.literal.rational_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x},{a})+frac({y},{b})=1}",
+      "description": "Rational literal formula solved for y",
+      "oracle_check": false,
+      "target_var": "y"
+    },
+    {
+      "id": "rw23_m2_literal_rational_formulas_09",
+      "subtopic_id": "m2.literal.rational_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{S=frac({a},{1-r})}",
+      "description": "Rational literal formula solved for r",
+      "oracle_check": false,
+      "target_var": "r"
+    },
+    {
+      "id": "rw23_m2_literal_rational_formulas_10",
+      "subtopic_id": "m2.literal.rational_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{y=frac({m*x+b},{x})}",
+      "description": "Rational literal formula solved for x",
+      "oracle_check": false,
+      "target_var": "x"
+    },
+    {
+      "id": "rw23_m2_literal_rational_formulas_11",
+      "subtopic_id": "m2.literal.rational_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({a},{x})=frac({b},{y})}",
+      "description": "Rational literal formula solved for y",
+      "oracle_check": false,
+      "target_var": "y"
+    },
+    {
+      "id": "rw23_m2_literal_rational_formulas_12",
+      "subtopic_id": "m2.literal.rational_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{t=frac({d},{v})}",
+      "description": "Rational literal formula solved for v",
+      "oracle_check": false,
+      "target_var": "v"
+    },
+    {
+      "id": "rw23_m2_literal_rational_formulas_13",
+      "subtopic_id": "m2.literal.rational_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{P=frac({n*R*T},{V})}",
+      "description": "Rational literal formula solved for V",
+      "oracle_check": false,
+      "target_var": "V"
+    },
+    {
+      "id": "rw23_m2_literal_rational_formulas_14",
+      "subtopic_id": "m2.literal.rational_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x-a},{b})=c}",
+      "description": "Rational literal formula solved for x",
+      "oracle_check": false,
+      "target_var": "x"
+    },
+    {
+      "id": "rw23_m2_literal_rational_formulas_15",
+      "subtopic_id": "m2.literal.rational_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x},{a})+frac({x},{b})=c}",
+      "description": "Rational literal formula solved for x",
+      "oracle_check": false,
+      "target_var": "x"
+    },
+    {
+      "id": "rw23_m2_literal_rational_formulas_16",
+      "subtopic_id": "m2.literal.rational_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{z=frac({x*y},{x+y})}",
+      "description": "Rational literal formula solved for y",
+      "oracle_check": false,
+      "target_var": "y"
+    },
+    {
+      "id": "rw23_m2_literal_rational_formulas_17",
+      "subtopic_id": "m2.literal.rational_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({a},{b})=frac({x},{x+c})}",
+      "description": "Rational literal formula solved for x",
+      "oracle_check": false,
+      "target_var": "x"
+    },
+    {
+      "id": "rw23_m2_literal_rational_formulas_18",
+      "subtopic_id": "m2.literal.rational_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{w=frac({p},{q+r})}",
+      "description": "Rational literal formula solved for r",
+      "oracle_check": false,
+      "target_var": "r"
+    },
+    {
+      "id": "rw23_m2_literal_rational_formulas_19",
+      "subtopic_id": "m2.literal.rational_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{1/f=1/u+1/v}",
+      "description": "Rational literal formula solved for f",
+      "oracle_check": false,
+      "target_var": "f"
+    },
+    {
+      "id": "rw23_m2_literal_rational_formulas_20",
+      "subtopic_id": "m2.literal.rational_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({1},{x})=frac({1},{a})+frac({1},{b})}",
+      "description": "Rational literal formula solved for x",
+      "oracle_check": false,
+      "target_var": "x"
+    },
+    {
+      "id": "rw23_m2_literal_rational_formulas_21",
+      "subtopic_id": "m2.literal.rational_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{y=frac({a*x},{b+x})}",
+      "description": "Rational literal formula solved for x",
+      "oracle_check": false,
+      "target_var": "x"
+    },
+    {
+      "id": "rw23_m2_literal_rational_formulas_22",
+      "subtopic_id": "m2.literal.rational_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({a},{x})=frac({b},{y})}",
+      "description": "Rational literal formula solved for x",
+      "oracle_check": false,
+      "target_var": "x"
+    },
+    {
+      "id": "rw23_m2_literal_radical_formulas_01",
+      "subtopic_id": "m2.literal.radical_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{v=root2({2*g*h})}",
+      "description": "Radical literal formula solved for h",
+      "oracle_check": false,
+      "target_var": "h"
+    },
+    {
+      "id": "rw23_m2_literal_radical_formulas_02",
+      "subtopic_id": "m2.literal.radical_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{v=root2({2*g*h})}",
+      "description": "Radical literal formula solved for g",
+      "oracle_check": false,
+      "target_var": "g"
+    },
+    {
+      "id": "rw23_m2_literal_radical_formulas_03",
+      "subtopic_id": "m2.literal.radical_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{s=root2({2*a*t})}",
+      "description": "Radical literal formula solved for t",
+      "oracle_check": false,
+      "target_var": "t"
+    },
+    {
+      "id": "rw23_m2_literal_radical_formulas_04",
+      "subtopic_id": "m2.literal.radical_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{s=root2({2*a*t})}",
+      "description": "Radical literal formula solved for a",
+      "oracle_check": false,
+      "target_var": "a"
+    },
+    {
+      "id": "rw23_m2_literal_radical_formulas_05",
+      "subtopic_id": "m2.literal.radical_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{x=root2({y})}",
+      "description": "Radical literal formula solved for y",
+      "oracle_check": false,
+      "target_var": "y"
+    },
+    {
+      "id": "rw23_m2_literal_radical_formulas_06",
+      "subtopic_id": "m2.literal.radical_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{x=root2({a+b})}",
+      "description": "Radical literal formula solved for b",
+      "oracle_check": false,
+      "target_var": "b"
+    },
+    {
+      "id": "rw23_m2_literal_radical_formulas_07",
+      "subtopic_id": "m2.literal.radical_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{x=root2({a*b})}",
+      "description": "Radical literal formula solved for b",
+      "oracle_check": false,
+      "target_var": "b"
+    },
+    {
+      "id": "rw23_m2_literal_radical_formulas_08",
+      "subtopic_id": "m2.literal.radical_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{x=root2({a^2+b})}",
+      "description": "Radical literal formula solved for b",
+      "oracle_check": false,
+      "target_var": "b"
+    },
+    {
+      "id": "rw23_m2_literal_radical_formulas_09",
+      "subtopic_id": "m2.literal.radical_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{x=root2({a*b+c})}",
+      "description": "Radical literal formula solved for b",
+      "oracle_check": false,
+      "target_var": "b"
+    },
+    {
+      "id": "rw23_m2_literal_radical_formulas_10",
+      "subtopic_id": "m2.literal.radical_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{x=root2({a^2+b*c})}",
+      "description": "Radical literal formula solved for b",
+      "oracle_check": false,
+      "target_var": "b"
+    },
+    {
+      "id": "rw23_m2_literal_radical_formulas_11",
+      "subtopic_id": "m2.literal.radical_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{x=root2({a})}",
+      "description": "Radical literal formula solved for a",
+      "oracle_check": false,
+      "target_var": "a"
+    },
+    {
+      "id": "rw23_m2_literal_radical_formulas_12",
+      "subtopic_id": "m2.literal.radical_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{x=root2({a+b})}",
+      "description": "Radical literal formula solved for a",
+      "oracle_check": false,
+      "target_var": "a"
+    },
+    {
+      "id": "rw23_m2_literal_radical_formulas_13",
+      "subtopic_id": "m2.literal.radical_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{x=root2({a-b})}",
+      "description": "Radical literal formula solved for b",
+      "oracle_check": false,
+      "target_var": "b"
+    },
+    {
+      "id": "rw23_m2_literal_radical_formulas_14",
+      "subtopic_id": "m2.literal.radical_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{x=root2({a/b})}",
+      "description": "Radical literal formula solved for b",
+      "oracle_check": false,
+      "target_var": "b"
+    },
+    {
+      "id": "rw23_m2_literal_radical_formulas_15",
+      "subtopic_id": "m2.literal.radical_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{x=root2({a/b})}",
+      "description": "Radical literal formula solved for a",
+      "oracle_check": false,
+      "target_var": "a"
+    },
+    {
+      "id": "rw23_m2_literal_radical_formulas_16",
+      "subtopic_id": "m2.literal.radical_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{x=root2({a+b*c})}",
+      "description": "Radical literal formula solved for c",
+      "oracle_check": false,
+      "target_var": "c"
+    },
+    {
+      "id": "rw23_m2_literal_radical_formulas_17",
+      "subtopic_id": "m2.literal.radical_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{r=root2({frac({3*V},{4*pi})})}",
+      "description": "Radical literal formula solved for V",
+      "oracle_check": false,
+      "target_var": "V"
+    },
+    {
+      "id": "rw23_m2_literal_radical_formulas_18",
+      "subtopic_id": "m2.literal.radical_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{x=root2({a*b-c})}",
+      "description": "Radical literal formula solved for c",
+      "oracle_check": false,
+      "target_var": "c"
+    },
+    {
+      "id": "rw23_m2_literal_radical_formulas_19",
+      "subtopic_id": "m2.literal.radical_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{x=root2({a-b})}",
+      "description": "Radical literal formula solved for a",
+      "oracle_check": false,
+      "target_var": "a"
+    },
+    {
+      "id": "rw23_m2_literal_radical_formulas_20",
+      "subtopic_id": "m2.literal.radical_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{x=root2({a*b})}",
+      "description": "Radical literal formula solved for a",
+      "oracle_check": false,
+      "target_var": "a"
+    },
+    {
+      "id": "rw23_m2_literal_radical_formulas_21",
+      "subtopic_id": "m2.literal.radical_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{x=root2({a+b*c})}",
+      "description": "Radical literal formula solved for a",
+      "oracle_check": false,
+      "target_var": "a"
+    },
+    {
+      "id": "rw23_m2_literal_radical_formulas_22",
+      "subtopic_id": "m2.literal.radical_formulas",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{x=root2({a*b-c})}",
+      "description": "Radical literal formula solved for b",
+      "oracle_check": false,
+      "target_var": "b"
     }
   ]
 }

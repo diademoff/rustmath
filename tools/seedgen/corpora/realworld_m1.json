@@ -1634,6 +1634,1238 @@
       "input": "{0=0}",
       "description": "Identity without a variable",
       "oracle_check": false
+    },
+    {
+      "id": "rw23_m1_arith_mixed_fractions_01",
+      "subtopic_id": "m1.arith.mixed_fractions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mfrac({2},{1},{3})+mfrac({1},{1},{2})}",
+      "description": "Mixed numbers with common whole parts"
+    },
+    {
+      "id": "rw23_m1_arith_mixed_fractions_02",
+      "subtopic_id": "m1.arith.mixed_fractions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mfrac({3},{2},{5})-frac({4},{5})}",
+      "description": "Mixed number minus a proper fraction"
+    },
+    {
+      "id": "rw23_m1_arith_mixed_fractions_03",
+      "subtopic_id": "m1.arith.mixed_fractions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mfrac({1},{3},{4})*frac({8},{7})}",
+      "description": "Mixed number times a fraction"
+    },
+    {
+      "id": "rw23_m1_arith_mixed_fractions_04",
+      "subtopic_id": "m1.arith.mixed_fractions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({15},{4})/mfrac({1},{1},{4})}",
+      "description": "Improper fraction divided by a mixed number"
+    },
+    {
+      "id": "rw23_m1_arith_mixed_fractions_05",
+      "subtopic_id": "m1.arith.mixed_fractions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mfrac({2},{1},{3})/mfrac({1},{1},{2})}",
+      "description": "Mixed number divided by a mixed number"
+    },
+    {
+      "id": "rw23_m1_arith_mixed_fractions_06",
+      "subtopic_id": "m1.arith.mixed_fractions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{-mfrac({2},{1},{3})}",
+      "description": "Negative mixed number conversion"
+    },
+    {
+      "id": "rw23_m1_arith_mixed_fractions_07",
+      "subtopic_id": "m1.arith.mixed_fractions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mfrac({-2},{1},{3})}",
+      "description": "Negative whole part in a mixed number"
+    },
+    {
+      "id": "rw23_m1_arith_mixed_fractions_08",
+      "subtopic_id": "m1.arith.mixed_fractions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mfrac({5},{2},{7})+mfrac({1},{3},{7})}",
+      "description": "Mixed numbers summing to a whole"
+    },
+    {
+      "id": "rw23_m1_arith_mixed_fractions_09",
+      "subtopic_id": "m1.arith.mixed_fractions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mfrac({7},{1},{8})-mfrac({2},{3},{8})}",
+      "description": "Mixed numbers with equal fractional parts"
+    },
+    {
+      "id": "rw23_m1_arith_mixed_fractions_10",
+      "subtopic_id": "m1.arith.mixed_fractions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mfrac({4},{1},{2})*mfrac({2},{2},{3})}",
+      "description": "Product of mixed numbers"
+    },
+    {
+      "id": "rw23_m1_arith_mixed_fractions_11",
+      "subtopic_id": "m1.arith.mixed_fractions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mfrac({1},{1},{6})+mfrac({2},{5},{6})}",
+      "description": "Mixed numbers whose fractions sum to one"
+    },
+    {
+      "id": "rw23_m1_arith_mixed_fractions_12",
+      "subtopic_id": "m1.arith.mixed_fractions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mfrac({9},{3},{4})-mfrac({3},{3},{4})}",
+      "description": "Mixed numbers with the same fraction"
+    },
+    {
+      "id": "rw23_m1_arith_mixed_fractions_13",
+      "subtopic_id": "m1.arith.mixed_fractions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mfrac({2},{3},{5})*frac({5},{13})}",
+      "description": "Mixed number times a reciprocal"
+    },
+    {
+      "id": "rw23_m1_arith_mixed_fractions_14",
+      "subtopic_id": "m1.arith.mixed_fractions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({mfrac({2},{1},{3})},{mfrac({1},{1},{2})})}",
+      "description": "Quotient written as a compound fraction"
+    },
+    {
+      "id": "rw23_m1_arith_mixed_fractions_15",
+      "subtopic_id": "m1.arith.mixed_fractions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mfrac({6},{2},{3})-mfrac({1},{1},{3})}",
+      "description": "Difference of mixed numbers"
+    },
+    {
+      "id": "rw23_m1_arith_mixed_fractions_16",
+      "subtopic_id": "m1.arith.mixed_fractions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mfrac({1},{7},{8})+mfrac({2},{1},{8})}",
+      "description": "Mixed numbers with denominators of eight"
+    },
+    {
+      "id": "rw23_m1_arith_mixed_fractions_17",
+      "subtopic_id": "m1.arith.mixed_fractions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mfrac({3},{1},{2})*2}",
+      "description": "Mixed number scaled by an integer"
+    },
+    {
+      "id": "rw23_m1_arith_mixed_fractions_18",
+      "subtopic_id": "m1.arith.mixed_fractions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mfrac({5},{1},{4})+frac({3},{4})}",
+      "description": "Mixed number plus a fraction completing a whole"
+    },
+    {
+      "id": "rw23_m1_arith_mixed_fractions_19",
+      "subtopic_id": "m1.arith.mixed_fractions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mfrac({2},{2},{9})*mfrac({3},{3},{4})}",
+      "description": "Mixed number product with proper fractions"
+    },
+    {
+      "id": "rw23_m1_arith_mixed_fractions_20",
+      "subtopic_id": "m1.arith.mixed_fractions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mfrac({8},{1},{3})-frac({2},{3})}",
+      "description": "Mixed number minus a fraction"
+    },
+    {
+      "id": "rw23_m1_arith_mixed_fractions_21",
+      "subtopic_id": "m1.arith.mixed_fractions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({mfrac({3},{1},{2})},{frac({1},{4})})}",
+      "description": "Mixed number over a unit fraction"
+    },
+    {
+      "id": "rw23_m1_arith_mixed_fractions_22",
+      "subtopic_id": "m1.arith.mixed_fractions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mfrac({-1},{2},{5})+mfrac({3},{2},{5})}",
+      "description": "Negative and positive mixed numbers"
+    },
+    {
+      "id": "rw23_m1_arith_percentages_01",
+      "subtopic_id": "m1.arith.percentages",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{percent({25})}",
+      "description": "Percent converted to a reduced fraction"
+    },
+    {
+      "id": "rw23_m1_arith_percentages_02",
+      "subtopic_id": "m1.arith.percentages",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{percent({50})}",
+      "description": "Percent converted to one half"
+    },
+    {
+      "id": "rw23_m1_arith_percentages_03",
+      "subtopic_id": "m1.arith.percentages",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{percent({75})}",
+      "description": "Percent converted to three quarters"
+    },
+    {
+      "id": "rw23_m1_arith_percentages_04",
+      "subtopic_id": "m1.arith.percentages",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{percent({150})}",
+      "description": "Percent greater than one"
+    },
+    {
+      "id": "rw23_m1_arith_percentages_05",
+      "subtopic_id": "m1.arith.percentages",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{percent({200})}",
+      "description": "Percent equal to two"
+    },
+    {
+      "id": "rw23_m1_arith_percentages_06",
+      "subtopic_id": "m1.arith.percentages",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{percent({10})}",
+      "description": "Percent converted to one tenth"
+    },
+    {
+      "id": "rw23_m1_arith_percentages_07",
+      "subtopic_id": "m1.arith.percentages",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{percent({12.5})}",
+      "description": "Decimal percent conversion"
+    },
+    {
+      "id": "rw23_m1_arith_percentages_08",
+      "subtopic_id": "m1.arith.percentages",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{percent({25})*80}",
+      "description": "Percent of a number"
+    },
+    {
+      "id": "rw23_m1_arith_percentages_09",
+      "subtopic_id": "m1.arith.percentages",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{percent({75})*200}",
+      "description": "Three quarters of two hundred"
+    },
+    {
+      "id": "rw23_m1_arith_percentages_10",
+      "subtopic_id": "m1.arith.percentages",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{percent({150})*40}",
+      "description": "More than one hundred percent of a number"
+    },
+    {
+      "id": "rw23_m1_arith_percentages_11",
+      "subtopic_id": "m1.arith.percentages",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{percent({33})*300}",
+      "description": "Percent of a round number"
+    },
+    {
+      "id": "rw23_m1_arith_percentages_12",
+      "subtopic_id": "m1.arith.percentages",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{percent({10})*250}",
+      "description": "Ten percent of two hundred fifty"
+    },
+    {
+      "id": "rw23_m1_arith_percentages_13",
+      "subtopic_id": "m1.arith.percentages",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{80*(1+percent({15}))}",
+      "description": "Percent increase applied to a price"
+    },
+    {
+      "id": "rw23_m1_arith_percentages_14",
+      "subtopic_id": "m1.arith.percentages",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{200*(1-percent({20}))}",
+      "description": "Percent decrease applied to a price"
+    },
+    {
+      "id": "rw23_m1_arith_percentages_15",
+      "subtopic_id": "m1.arith.percentages",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{60*(1+percent({50}))}",
+      "description": "Fifty percent increase"
+    },
+    {
+      "id": "rw23_m1_arith_percentages_16",
+      "subtopic_id": "m1.arith.percentages",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{500*(1-percent({12}))}",
+      "description": "Twelve percent discount"
+    },
+    {
+      "id": "rw23_m1_arith_percentages_17",
+      "subtopic_id": "m1.arith.percentages",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{45*(1+percent({100}))}",
+      "description": "Doubling by percent increase"
+    },
+    {
+      "id": "rw23_m1_arith_percentages_18",
+      "subtopic_id": "m1.arith.percentages",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{percent({5})*40}",
+      "description": "Five percent of forty"
+    },
+    {
+      "id": "rw23_m1_arith_percentages_19",
+      "subtopic_id": "m1.arith.percentages",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{percent({120})*50}",
+      "description": "One hundred twenty percent of fifty"
+    },
+    {
+      "id": "rw23_m1_arith_percentages_20",
+      "subtopic_id": "m1.arith.percentages",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{250*(1+percent({4}))}",
+      "description": "Small percent increase"
+    },
+    {
+      "id": "rw23_m1_arith_percentages_21",
+      "subtopic_id": "m1.arith.percentages",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{percent({95})*200}",
+      "description": "Ninety five percent of two hundred"
+    },
+    {
+      "id": "rw23_m1_arith_percentages_22",
+      "subtopic_id": "m1.arith.percentages",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{120*(1-percent({25}))}",
+      "description": "Quarter discount"
+    },
+    {
+      "id": "rw23_m1_arith_proportions_01",
+      "subtopic_id": "m1.arith.proportions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x},{8})=frac({3},{4})}",
+      "description": "Proportion with an unknown numerator"
+    },
+    {
+      "id": "rw23_m1_arith_proportions_02",
+      "subtopic_id": "m1.arith.proportions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x},{12})=frac({3},{4})}",
+      "description": "Proportion scaled by three"
+    },
+    {
+      "id": "rw23_m1_arith_proportions_03",
+      "subtopic_id": "m1.arith.proportions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({2},{x})=frac({8},{20})}",
+      "description": "Proportion with an unknown denominator"
+    },
+    {
+      "id": "rw23_m1_arith_proportions_04",
+      "subtopic_id": "m1.arith.proportions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({5},{x})=frac({10},{18})}",
+      "description": "Cross multiplication with a reduced ratio"
+    },
+    {
+      "id": "rw23_m1_arith_proportions_05",
+      "subtopic_id": "m1.arith.proportions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x+1},{5})=frac({3},{10})}",
+      "description": "Proportion with a shifted unknown"
+    },
+    {
+      "id": "rw23_m1_arith_proportions_06",
+      "subtopic_id": "m1.arith.proportions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x-2},{7})=frac({4},{7})}",
+      "description": "Proportion with equal denominators"
+    },
+    {
+      "id": "rw23_m1_arith_proportions_07",
+      "subtopic_id": "m1.arith.proportions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({3*x},{8})=frac({9},{16})}",
+      "description": "Proportion with a scaled unknown"
+    },
+    {
+      "id": "rw23_m1_arith_proportions_08",
+      "subtopic_id": "m1.arith.proportions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x+3},{4})=frac({7},{8})}",
+      "description": "Proportion with a sum in the numerator"
+    },
+    {
+      "id": "rw23_m1_arith_proportions_09",
+      "subtopic_id": "m1.arith.proportions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({2*x-1},{5})=frac({7},{10})}",
+      "description": "Proportion with an affine numerator"
+    },
+    {
+      "id": "rw23_m1_arith_proportions_10",
+      "subtopic_id": "m1.arith.proportions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x},{9})=frac({2},{3})}",
+      "description": "Unknown over nine"
+    },
+    {
+      "id": "rw23_m1_arith_proportions_11",
+      "subtopic_id": "m1.arith.proportions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({4},{x})=frac({6},{9})}",
+      "description": "Four over an unknown"
+    },
+    {
+      "id": "rw23_m1_arith_proportions_12",
+      "subtopic_id": "m1.arith.proportions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x+5},{8})=frac({9},{8})}",
+      "description": "Proportion with matching denominators"
+    },
+    {
+      "id": "rw23_m1_arith_proportions_13",
+      "subtopic_id": "m1.arith.proportions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({3*x+1},{5})=frac({2},{1})}",
+      "description": "Proportion equalling two"
+    },
+    {
+      "id": "rw23_m1_arith_proportions_14",
+      "subtopic_id": "m1.arith.proportions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x},{6})=frac({5},{3})}",
+      "description": "Unknown over six"
+    },
+    {
+      "id": "rw23_m1_arith_proportions_15",
+      "subtopic_id": "m1.arith.proportions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({7},{x})=frac({14},{20})}",
+      "description": "Seven over an unknown"
+    },
+    {
+      "id": "rw23_m1_arith_proportions_16",
+      "subtopic_id": "m1.arith.proportions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x-1},{3})=frac({5},{9})}",
+      "description": "Difference in the numerator"
+    },
+    {
+      "id": "rw23_m1_arith_proportions_17",
+      "subtopic_id": "m1.arith.proportions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({2*x},{7})=frac({8},{21})}",
+      "description": "Doubled unknown over seven"
+    },
+    {
+      "id": "rw23_m1_arith_proportions_18",
+      "subtopic_id": "m1.arith.proportions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x},{4})=frac({5},{8})}",
+      "description": "Unknown over four"
+    },
+    {
+      "id": "rw23_m1_arith_proportions_19",
+      "subtopic_id": "m1.arith.proportions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({12},{x+1})=frac({4},{3})}",
+      "description": "Twelve over a shifted unknown"
+    },
+    {
+      "id": "rw23_m1_arith_proportions_20",
+      "subtopic_id": "m1.arith.proportions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({5*x},{6})=frac({10},{9})}",
+      "description": "Five times the unknown"
+    },
+    {
+      "id": "rw23_m1_arith_proportions_21",
+      "subtopic_id": "m1.arith.proportions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({x+2},{2})=frac({9},{4})}",
+      "description": "Sum over two"
+    },
+    {
+      "id": "rw23_m1_arith_proportions_22",
+      "subtopic_id": "m1.arith.proportions",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{frac({3},{x-2})=frac({9},{12})}",
+      "description": "Three over a shifted unknown"
+    },
+    {
+      "id": "rw23_m1_nt_gcd_euclid_01",
+      "subtopic_id": "m1.nt.gcd_euclid",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{gcd({48},{18})}",
+      "description": "Euclidean gcd of 48 and 18"
+    },
+    {
+      "id": "rw23_m1_nt_gcd_euclid_02",
+      "subtopic_id": "m1.nt.gcd_euclid",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{gcd({1071},{462})}",
+      "description": "Euclidean gcd of 1071 and 462"
+    },
+    {
+      "id": "rw23_m1_nt_gcd_euclid_03",
+      "subtopic_id": "m1.nt.gcd_euclid",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{gcd({270},{192})}",
+      "description": "Euclidean gcd of 270 and 192"
+    },
+    {
+      "id": "rw23_m1_nt_gcd_euclid_04",
+      "subtopic_id": "m1.nt.gcd_euclid",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{gcd({91},{52})}",
+      "description": "Euclidean gcd of 91 and 52"
+    },
+    {
+      "id": "rw23_m1_nt_gcd_euclid_05",
+      "subtopic_id": "m1.nt.gcd_euclid",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{gcd({84},{36})}",
+      "description": "Euclidean gcd of 84 and 36"
+    },
+    {
+      "id": "rw23_m1_nt_gcd_euclid_06",
+      "subtopic_id": "m1.nt.gcd_euclid",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{gcd({252},{105})}",
+      "description": "Euclidean gcd of 252 and 105"
+    },
+    {
+      "id": "rw23_m1_nt_gcd_euclid_07",
+      "subtopic_id": "m1.nt.gcd_euclid",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{gcd({1001},{143})}",
+      "description": "Euclidean gcd of 1001 and 143"
+    },
+    {
+      "id": "rw23_m1_nt_gcd_euclid_08",
+      "subtopic_id": "m1.nt.gcd_euclid",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{gcd({725},{175})}",
+      "description": "Euclidean gcd of 725 and 175"
+    },
+    {
+      "id": "rw23_m1_nt_gcd_euclid_09",
+      "subtopic_id": "m1.nt.gcd_euclid",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{gcd({48},{60})}",
+      "description": "Euclidean gcd of 48 and 60"
+    },
+    {
+      "id": "rw23_m1_nt_gcd_euclid_10",
+      "subtopic_id": "m1.nt.gcd_euclid",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{gcd({64},{144})}",
+      "description": "Euclidean gcd of 64 and 144"
+    },
+    {
+      "id": "rw23_m1_nt_gcd_euclid_11",
+      "subtopic_id": "m1.nt.gcd_euclid",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{gcd({391},{299})}",
+      "description": "Euclidean gcd of 391 and 299"
+    },
+    {
+      "id": "rw23_m1_nt_gcd_euclid_12",
+      "subtopic_id": "m1.nt.gcd_euclid",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{gcd({128},{72})}",
+      "description": "Euclidean gcd of 128 and 72"
+    },
+    {
+      "id": "rw23_m1_nt_gcd_euclid_13",
+      "subtopic_id": "m1.nt.gcd_euclid",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{gcd({486},{270})}",
+      "description": "Euclidean gcd of 486 and 270"
+    },
+    {
+      "id": "rw23_m1_nt_gcd_euclid_14",
+      "subtopic_id": "m1.nt.gcd_euclid",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{gcd({315},{180})}",
+      "description": "Euclidean gcd of 315 and 180"
+    },
+    {
+      "id": "rw23_m1_nt_gcd_euclid_15",
+      "subtopic_id": "m1.nt.gcd_euclid",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{gcd({1764},{1008})}",
+      "description": "Euclidean gcd of 1764 and 1008"
+    },
+    {
+      "id": "rw23_m1_nt_gcd_euclid_16",
+      "subtopic_id": "m1.nt.gcd_euclid",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{gcd({529},{437})}",
+      "description": "Euclidean gcd of 529 and 437"
+    },
+    {
+      "id": "rw23_m1_nt_gcd_euclid_17",
+      "subtopic_id": "m1.nt.gcd_euclid",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{gcd({629},{481})}",
+      "description": "Euclidean gcd of 629 and 481"
+    },
+    {
+      "id": "rw23_m1_nt_gcd_euclid_18",
+      "subtopic_id": "m1.nt.gcd_euclid",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{gcd({1000},{625})}",
+      "description": "Euclidean gcd of 1000 and 625"
+    },
+    {
+      "id": "rw23_m1_nt_gcd_euclid_19",
+      "subtopic_id": "m1.nt.gcd_euclid",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{gcd({999},{666})}",
+      "description": "Euclidean gcd of 999 and 666"
+    },
+    {
+      "id": "rw23_m1_nt_gcd_euclid_20",
+      "subtopic_id": "m1.nt.gcd_euclid",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{gcd({847},{539})}",
+      "description": "Euclidean gcd of 847 and 539"
+    },
+    {
+      "id": "rw23_m1_nt_gcd_euclid_21",
+      "subtopic_id": "m1.nt.gcd_euclid",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{gcd({546},{273})}",
+      "description": "Euclidean gcd of 546 and 273"
+    },
+    {
+      "id": "rw23_m1_nt_gcd_euclid_22",
+      "subtopic_id": "m1.nt.gcd_euclid",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{gcd({0},{15})}",
+      "description": "Euclidean gcd of 0 and 15"
+    },
+    {
+      "id": "rw23_m1_nt_lcm_01",
+      "subtopic_id": "m1.nt.lcm",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{lcm({4},{6})}",
+      "description": "Least common multiple of 4 and 6"
+    },
+    {
+      "id": "rw23_m1_nt_lcm_02",
+      "subtopic_id": "m1.nt.lcm",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{lcm({21},{6})}",
+      "description": "Least common multiple of 21 and 6"
+    },
+    {
+      "id": "rw23_m1_nt_lcm_03",
+      "subtopic_id": "m1.nt.lcm",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{lcm({12},{18})}",
+      "description": "Least common multiple of 12 and 18"
+    },
+    {
+      "id": "rw23_m1_nt_lcm_04",
+      "subtopic_id": "m1.nt.lcm",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{lcm({8},{12})}",
+      "description": "Least common multiple of 8 and 12"
+    },
+    {
+      "id": "rw23_m1_nt_lcm_05",
+      "subtopic_id": "m1.nt.lcm",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{lcm({15},{20})}",
+      "description": "Least common multiple of 15 and 20"
+    },
+    {
+      "id": "rw23_m1_nt_lcm_06",
+      "subtopic_id": "m1.nt.lcm",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{lcm({9},{24})}",
+      "description": "Least common multiple of 9 and 24"
+    },
+    {
+      "id": "rw23_m1_nt_lcm_07",
+      "subtopic_id": "m1.nt.lcm",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{lcm({14},{21})}",
+      "description": "Least common multiple of 14 and 21"
+    },
+    {
+      "id": "rw23_m1_nt_lcm_08",
+      "subtopic_id": "m1.nt.lcm",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{lcm({16},{24})}",
+      "description": "Least common multiple of 16 and 24"
+    },
+    {
+      "id": "rw23_m1_nt_lcm_09",
+      "subtopic_id": "m1.nt.lcm",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{lcm({35},{50})}",
+      "description": "Least common multiple of 35 and 50"
+    },
+    {
+      "id": "rw23_m1_nt_lcm_10",
+      "subtopic_id": "m1.nt.lcm",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{lcm({18},{27})}",
+      "description": "Least common multiple of 18 and 27"
+    },
+    {
+      "id": "rw23_m1_nt_lcm_11",
+      "subtopic_id": "m1.nt.lcm",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{lcm({7},{11})}",
+      "description": "Least common multiple of 7 and 11"
+    },
+    {
+      "id": "rw23_m1_nt_lcm_12",
+      "subtopic_id": "m1.nt.lcm",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{lcm({13},{17})}",
+      "description": "Least common multiple of 13 and 17"
+    },
+    {
+      "id": "rw23_m1_nt_lcm_13",
+      "subtopic_id": "m1.nt.lcm",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{lcm({6},{8})}",
+      "description": "Least common multiple of 6 and 8"
+    },
+    {
+      "id": "rw23_m1_nt_lcm_14",
+      "subtopic_id": "m1.nt.lcm",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{lcm({10},{15})}",
+      "description": "Least common multiple of 10 and 15"
+    },
+    {
+      "id": "rw23_m1_nt_lcm_15",
+      "subtopic_id": "m1.nt.lcm",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{lcm({24},{36})}",
+      "description": "Least common multiple of 24 and 36"
+    },
+    {
+      "id": "rw23_m1_nt_lcm_16",
+      "subtopic_id": "m1.nt.lcm",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{lcm({45},{60})}",
+      "description": "Least common multiple of 45 and 60"
+    },
+    {
+      "id": "rw23_m1_nt_lcm_17",
+      "subtopic_id": "m1.nt.lcm",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{lcm({22},{33})}",
+      "description": "Least common multiple of 22 and 33"
+    },
+    {
+      "id": "rw23_m1_nt_lcm_18",
+      "subtopic_id": "m1.nt.lcm",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{lcm({28},{42})}",
+      "description": "Least common multiple of 28 and 42"
+    },
+    {
+      "id": "rw23_m1_nt_lcm_19",
+      "subtopic_id": "m1.nt.lcm",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{lcm({51},{68})}",
+      "description": "Least common multiple of 51 and 68"
+    },
+    {
+      "id": "rw23_m1_nt_lcm_20",
+      "subtopic_id": "m1.nt.lcm",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{lcm({55},{88})}",
+      "description": "Least common multiple of 55 and 88"
+    },
+    {
+      "id": "rw23_m1_nt_lcm_21",
+      "subtopic_id": "m1.nt.lcm",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{lcm({14},{35})}",
+      "description": "Least common multiple of 14 and 35"
+    },
+    {
+      "id": "rw23_m1_nt_lcm_22",
+      "subtopic_id": "m1.nt.lcm",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{lcm({12},{15})}",
+      "description": "Least common multiple of 12 and 15"
+    },
+    {
+      "id": "rw23_m1_nt_modulo_01",
+      "subtopic_id": "m1.nt.modulo",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mod({17},{5})}",
+      "description": "Euclidean remainder of 17 modulo 5"
+    },
+    {
+      "id": "rw23_m1_nt_modulo_02",
+      "subtopic_id": "m1.nt.modulo",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mod({-7},{3})}",
+      "description": "Euclidean remainder of -7 modulo 3"
+    },
+    {
+      "id": "rw23_m1_nt_modulo_03",
+      "subtopic_id": "m1.nt.modulo",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mod({20},{5})}",
+      "description": "Euclidean remainder of 20 modulo 5"
+    },
+    {
+      "id": "rw23_m1_nt_modulo_04",
+      "subtopic_id": "m1.nt.modulo",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mod({-20},{7})}",
+      "description": "Euclidean remainder of -20 modulo 7"
+    },
+    {
+      "id": "rw23_m1_nt_modulo_05",
+      "subtopic_id": "m1.nt.modulo",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mod({23},{6})}",
+      "description": "Euclidean remainder of 23 modulo 6"
+    },
+    {
+      "id": "rw23_m1_nt_modulo_06",
+      "subtopic_id": "m1.nt.modulo",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mod({-23},{6})}",
+      "description": "Euclidean remainder of -23 modulo 6"
+    },
+    {
+      "id": "rw23_m1_nt_modulo_07",
+      "subtopic_id": "m1.nt.modulo",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mod({100},{9})}",
+      "description": "Euclidean remainder of 100 modulo 9"
+    },
+    {
+      "id": "rw23_m1_nt_modulo_08",
+      "subtopic_id": "m1.nt.modulo",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mod({-100},{9})}",
+      "description": "Euclidean remainder of -100 modulo 9"
+    },
+    {
+      "id": "rw23_m1_nt_modulo_09",
+      "subtopic_id": "m1.nt.modulo",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mod({7},{2})}",
+      "description": "Euclidean remainder of 7 modulo 2"
+    },
+    {
+      "id": "rw23_m1_nt_modulo_10",
+      "subtopic_id": "m1.nt.modulo",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mod({-7},{2})}",
+      "description": "Euclidean remainder of -7 modulo 2"
+    },
+    {
+      "id": "rw23_m1_nt_modulo_11",
+      "subtopic_id": "m1.nt.modulo",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mod({0},{5})}",
+      "description": "Euclidean remainder of 0 modulo 5"
+    },
+    {
+      "id": "rw23_m1_nt_modulo_12",
+      "subtopic_id": "m1.nt.modulo",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mod({41},{8})}",
+      "description": "Euclidean remainder of 41 modulo 8"
+    },
+    {
+      "id": "rw23_m1_nt_modulo_13",
+      "subtopic_id": "m1.nt.modulo",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mod({-41},{8})}",
+      "description": "Euclidean remainder of -41 modulo 8"
+    },
+    {
+      "id": "rw23_m1_nt_modulo_14",
+      "subtopic_id": "m1.nt.modulo",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mod({55},{11})}",
+      "description": "Euclidean remainder of 55 modulo 11"
+    },
+    {
+      "id": "rw23_m1_nt_modulo_15",
+      "subtopic_id": "m1.nt.modulo",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mod({-55},{11})}",
+      "description": "Euclidean remainder of -55 modulo 11"
+    },
+    {
+      "id": "rw23_m1_nt_modulo_16",
+      "subtopic_id": "m1.nt.modulo",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mod({19},{4})}",
+      "description": "Euclidean remainder of 19 modulo 4"
+    },
+    {
+      "id": "rw23_m1_nt_modulo_17",
+      "subtopic_id": "m1.nt.modulo",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mod({-19},{4})}",
+      "description": "Euclidean remainder of -19 modulo 4"
+    },
+    {
+      "id": "rw23_m1_nt_modulo_18",
+      "subtopic_id": "m1.nt.modulo",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mod({81},{10})}",
+      "description": "Euclidean remainder of 81 modulo 10"
+    },
+    {
+      "id": "rw23_m1_nt_modulo_19",
+      "subtopic_id": "m1.nt.modulo",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mod({-81},{10})}",
+      "description": "Euclidean remainder of -81 modulo 10"
+    },
+    {
+      "id": "rw23_m1_nt_modulo_20",
+      "subtopic_id": "m1.nt.modulo",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mod({37},{7})}",
+      "description": "Euclidean remainder of 37 modulo 7"
+    },
+    {
+      "id": "rw23_m1_nt_modulo_21",
+      "subtopic_id": "m1.nt.modulo",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mod({-37},{7})}",
+      "description": "Euclidean remainder of -37 modulo 7"
+    },
+    {
+      "id": "rw23_m1_nt_modulo_22",
+      "subtopic_id": "m1.nt.modulo",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{mod({12},{13})}",
+      "description": "Euclidean remainder of 12 modulo 13"
+    },
+    {
+      "id": "rw23_m1_nt_prime_factorization_01",
+      "subtopic_id": "m1.nt.prime_factorization",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{prime_factor({72})}",
+      "description": "Prime factorization of 72"
+    },
+    {
+      "id": "rw23_m1_nt_prime_factorization_02",
+      "subtopic_id": "m1.nt.prime_factorization",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{prime_factor({360})}",
+      "description": "Prime factorization of 360"
+    },
+    {
+      "id": "rw23_m1_nt_prime_factorization_03",
+      "subtopic_id": "m1.nt.prime_factorization",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{prime_factor({97})}",
+      "description": "Prime factorization of 97"
+    },
+    {
+      "id": "rw23_m1_nt_prime_factorization_04",
+      "subtopic_id": "m1.nt.prime_factorization",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{prime_factor({2})}",
+      "description": "Prime factorization of 2"
+    },
+    {
+      "id": "rw23_m1_nt_prime_factorization_05",
+      "subtopic_id": "m1.nt.prime_factorization",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{prime_factor({3})}",
+      "description": "Prime factorization of 3"
+    },
+    {
+      "id": "rw23_m1_nt_prime_factorization_06",
+      "subtopic_id": "m1.nt.prime_factorization",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{prime_factor({100})}",
+      "description": "Prime factorization of 100"
+    },
+    {
+      "id": "rw23_m1_nt_prime_factorization_07",
+      "subtopic_id": "m1.nt.prime_factorization",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{prime_factor({84})}",
+      "description": "Prime factorization of 84"
+    },
+    {
+      "id": "rw23_m1_nt_prime_factorization_08",
+      "subtopic_id": "m1.nt.prime_factorization",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{prime_factor({128})}",
+      "description": "Prime factorization of 128"
+    },
+    {
+      "id": "rw23_m1_nt_prime_factorization_09",
+      "subtopic_id": "m1.nt.prime_factorization",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{prime_factor({243})}",
+      "description": "Prime factorization of 243"
+    },
+    {
+      "id": "rw23_m1_nt_prime_factorization_10",
+      "subtopic_id": "m1.nt.prime_factorization",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{prime_factor({210})}",
+      "description": "Prime factorization of 210"
+    },
+    {
+      "id": "rw23_m1_nt_prime_factorization_11",
+      "subtopic_id": "m1.nt.prime_factorization",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{prime_factor({2310})}",
+      "description": "Prime factorization of 2310"
+    },
+    {
+      "id": "rw23_m1_nt_prime_factorization_12",
+      "subtopic_id": "m1.nt.prime_factorization",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{prime_factor({441})}",
+      "description": "Prime factorization of 441"
+    },
+    {
+      "id": "rw23_m1_nt_prime_factorization_13",
+      "subtopic_id": "m1.nt.prime_factorization",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{prime_factor({1024})}",
+      "description": "Prime factorization of 1024"
+    },
+    {
+      "id": "rw23_m1_nt_prime_factorization_14",
+      "subtopic_id": "m1.nt.prime_factorization",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{prime_factor({625})}",
+      "description": "Prime factorization of 625"
+    },
+    {
+      "id": "rw23_m1_nt_prime_factorization_15",
+      "subtopic_id": "m1.nt.prime_factorization",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{prime_factor({169})}",
+      "description": "Prime factorization of 169"
+    },
+    {
+      "id": "rw23_m1_nt_prime_factorization_16",
+      "subtopic_id": "m1.nt.prime_factorization",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{prime_factor({199})}",
+      "description": "Prime factorization of 199"
+    },
+    {
+      "id": "rw23_m1_nt_prime_factorization_17",
+      "subtopic_id": "m1.nt.prime_factorization",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{prime_factor({211})}",
+      "description": "Prime factorization of 211"
+    },
+    {
+      "id": "rw23_m1_nt_prime_factorization_18",
+      "subtopic_id": "m1.nt.prime_factorization",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{prime_factor({1001})}",
+      "description": "Prime factorization of 1001"
+    },
+    {
+      "id": "rw23_m1_nt_prime_factorization_19",
+      "subtopic_id": "m1.nt.prime_factorization",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{prime_factor({91})}",
+      "description": "Prime factorization of 91"
+    },
+    {
+      "id": "rw23_m1_nt_prime_factorization_20",
+      "subtopic_id": "m1.nt.prime_factorization",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{prime_factor({143})}",
+      "description": "Prime factorization of 143"
+    },
+    {
+      "id": "rw23_m1_nt_prime_factorization_21",
+      "subtopic_id": "m1.nt.prime_factorization",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{prime_factor({256})}",
+      "description": "Prime factorization of 256"
+    },
+    {
+      "id": "rw23_m1_nt_prime_factorization_22",
+      "subtopic_id": "m1.nt.prime_factorization",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{prime_factor({729})}",
+      "description": "Prime factorization of 729"
     }
   ]
 }

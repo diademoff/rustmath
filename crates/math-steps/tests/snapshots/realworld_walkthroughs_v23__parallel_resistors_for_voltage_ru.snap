@@ -1,0 +1,20 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v23.rs
+expression: rendered
+---
+problem: 1/f = 1/u + 1/v
+method: Решим уравнение с параметром
+answer: f*u/(u - f)
+domain: действительные числа; f != 0; u != 0; v != 0; f*u*v != 0; u - f != 0
+status: Символически доказано
+step 0 [Conclusion]: Соберём ограничения области определения | 1/f = 1/u + 1/v -> 1/f = 1/u + 1/v
+  text: Соберём ограничения области определения
+  summary: Neq(f,0), Neq(u,0), Neq(v,0), Neq(f*u*v,0)
+  guard: Neq(f,0)
+  guard: Neq(u,0)
+  guard: Neq(v,0)
+  guard: Neq(f*u*v,0)
+step 1 [Transform]: Запишем уравнение в стандартном виде | 1/f = 1/u + 1/v -> 1/f - 1/u - 1/v = 0
+  text: Запишем уравнение в стандартном виде
+step 2 [Transform]: Освободимся от буквенных знаменателей и выразим переменную | 1/f - 1/u - 1/v = 0 -> v = f*u/(u - f)
+  text: Освободимся от буквенных знаменателей и выразим переменную
