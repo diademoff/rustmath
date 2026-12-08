@@ -9,10 +9,13 @@ use crate::num::Rat;
 
 use super::classifier::{Classification, ProblemKind};
 use super::kernels::{KernelOutcome, KernelStep, outcome};
-use super::{m4_ode_second_steps, m4_ode_steps, m4_ode_support, ode_first, ode_ivp, ode_second};
+use super::{
+    m4_ode_second_steps, m4_ode_steps, m4_ode_support, ode_cauchy_euler, ode_first, ode_higher,
+    ode_ivp, ode_second, ode_variation,
+};
 
 pub(super) use super::ode_classify::{
-    OdeProblem, analyze, derivative_form, is_zero, linear_form, split_linear,
+    OdeProblem, analyze, derivative_form, is_zero, linear_form, residual, split_linear,
 };
 
 fn is_ode_method(method: MethodId) -> bool {
@@ -81,12 +84,29 @@ pub(super) fn named_kernel(
     if !name.starts_with("ode_") {
         return Ok(None);
     }
+    if name == "ode_system_2x2" {
+        return super::ode_system::solve(problem);
+    }
     let Some(parsed) = analyze(problem)? else {
         return Ok(None);
     };
     match name {
         "ode_apply_ivp" => apply_ivp(&parsed),
         "ode_second_const_coeff" => second_general(&parsed),
+        "ode_cauchy_euler" => {
+            if parsed.order == 2 {
+                extended_general(&parsed)
+            } else {
+                Ok(None)
+            }
+        }
+        "ode_higher_order" => {
+            if parsed.order >= 3 {
+                extended_general(&parsed)
+            } else {
+                Ok(None)
+            }
+        }
         "ode_first_separable" => first_named(&parsed, ode_first::FirstClass::Separable),
         "ode_first_linear" => first_named(&parsed, ode_first::FirstClass::Linear),
         "ode_first_bernoulli" => first_named(&parsed, ode_first::FirstClass::Bernoulli),
@@ -161,9 +181,29 @@ fn general_auto(parsed: &OdeProblem) -> Result<Option<KernelOutcome>, Unsupporte
             };
             first_outcome(parsed, class, solution)
         }
-        2 => second_general(parsed),
+        2 => match second_general(parsed)? {
+            Some(outcome) => Ok(Some(outcome)),
+            None => extended_general(parsed),
+        },
+        3..=4 => extended_general(parsed),
         _ => Ok(None),
     }
+}
+
+fn extended_general(parsed: &OdeProblem) -> Result<Option<KernelOutcome>, Unsupported> {
+    if parsed.order >= 3 {
+        let Some(solution) = ode_higher::solve_higher(parsed)? else {
+            return Ok(None);
+        };
+        return Ok(single_check(parsed, solution));
+    }
+    if let Some(solution) = ode_cauchy_euler::solve(parsed)? {
+        return Ok(single_check(parsed, solution));
+    }
+    if let Some(solution) = ode_variation::variation(parsed)? {
+        return Ok(single_check(parsed, solution));
+    }
+    Ok(None)
 }
 
 fn assemble(
@@ -231,7 +271,11 @@ fn apply_ivp(parsed: &OdeProblem) -> Result<Option<KernelOutcome>, Unsupported> 
 fn general_solution(parsed: &OdeProblem) -> Result<Option<OdeSolution>, Unsupported> {
     match parsed.order {
         1 => Ok(ode_first::solve(parsed)?.map(|(_, solution)| solution)),
-        2 => ode_second::solve(parsed),
+        2 => match ode_second::solve(parsed)? {
+            Some(solution) => Ok(Some(solution)),
+            None => ode_cauchy_euler::solve(parsed),
+        },
+        3..=4 => ode_higher::solve_higher(parsed),
         _ => Ok(None),
     }
 }

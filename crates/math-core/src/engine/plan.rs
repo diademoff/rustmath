@@ -139,6 +139,12 @@ pub(crate) fn phases(method: MethodId) -> &'static [PhaseId] {
     if let Some(phases) = super::ode::phases(method) {
         return phases;
     }
+    if let Some(phases) = super::ode_system::phases(method) {
+        return phases;
+    }
+    if let Some(phases) = super::m4_laplace::phases(method) {
+        return phases;
+    }
     if let Some(phases) = super::series::phases(method) {
         return phases;
     }

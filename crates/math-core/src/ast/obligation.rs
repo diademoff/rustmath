@@ -227,6 +227,10 @@ pub enum Obligation {
         /// Solution form to verify.
         form: OdeForm,
     },
+    /// Independent 2x2 linear ODE system certificate.
+    OdeSystemCheck,
+    /// Direct or inverse Laplace transform certificate.
+    LaplaceCheck,
     /// One compositional ODE solution step.
     OdeStep {
         /// Dependent variable.

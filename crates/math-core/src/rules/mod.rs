@@ -132,6 +132,8 @@ pub const KNOWN_KERNELS: &[&str] = &[
     "conic_classify_canonical", "func_analyze_properties",
     "ode_first_separable", "ode_first_linear", "ode_first_bernoulli", "ode_first_homogeneous",
     "ode_first_exact", "ode_second_const_coeff", "ode_apply_ivp",
+    "ode_cauchy_euler", "ode_higher_order", "ode_system_2x2",
+    "laplace_direct", "laplace_inverse",
 ];
 
 impl fmt::Display for RuleError {

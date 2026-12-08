@@ -32,6 +32,11 @@ const M4_IDS: &[&str] = &[
     "ode_first_exact",
     "ode_second_const_coeff",
     "ode_apply_ivp",
+    "ode_cauchy_euler",
+    "ode_higher_order",
+    "ode_system_2x2",
+    "laplace_direct",
+    "laplace_inverse",
 ];
 
 fn registry() -> RuleRegistry {
@@ -70,7 +75,7 @@ fn builtin_registry_holds_all_m1_to_m4_rules() {
 }
 
 #[test]
-fn all_24_m4_rule_ids_are_present() {
+fn all_29_m4_rule_ids_are_present() {
     let rules = registry();
     for id in M4_IDS {
         assert!(rules.get(id).is_some(), "missing rule {id}");
@@ -128,7 +133,7 @@ fn m4_topics_are_covered() {
         (TopicId::Series, 3),
         (TopicId::ConicSections, 1),
         (TopicId::FunctionProperties, 1),
-        (TopicId::DiffEquations, 7),
+        (TopicId::DiffEquations, 12),
     ] {
         let count = rules
             .rules()

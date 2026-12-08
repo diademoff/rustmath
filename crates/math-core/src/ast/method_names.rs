@@ -112,6 +112,9 @@ define_method_names!(
     FunctionAnalyze => "function_analyze",
     OdeFirstOrder => "ode_first_order",
     OdeSecondOrder => "ode_second_order",
+    OdeSystem => "ode_system",
+    LaplaceTransform => "laplace_transform",
+    InverseLaplace => "inverse_laplace",
 );
 
 #[cfg(test)]
@@ -122,7 +125,7 @@ mod tests {
 
     #[test]
     fn method_names_round_trip_and_are_unique() {
-        assert_eq!(MethodId::ALL.len(), 66);
+        assert_eq!(MethodId::ALL.len(), 69);
         let mut seen_ids = BTreeSet::new();
         let mut seen_names = BTreeSet::new();
         for &method in MethodId::ALL {

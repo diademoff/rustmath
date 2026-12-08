@@ -61,6 +61,11 @@ pub(crate) fn is_textbook_method(method: MethodId) -> bool {
 /// M4 methods that follow textbook rewrites and must anchor on the problem.
 pub(crate) fn is_m4_textbook(method: MethodId) -> bool {
     matches!(method, MethodId::OdeFirstOrder | MethodId::OdeSecondOrder)
+        || method == MethodId::OdeSystem
+        || matches!(
+            method,
+            MethodId::LaplaceTransform | MethodId::InverseLaplace
+        )
         || super::classify_m4::is_matrix_method(method)
         || super::m4_dispatch_complex_comb::phases(method).is_some()
         || super::series::phases(method).is_some()

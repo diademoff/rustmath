@@ -4,6 +4,8 @@
 //! integer generator parameters with plain `f64` arithmetic; nothing here
 //! calls the solver, parser, or verifier.
 
+use std::collections::BTreeMap;
+
 use math_core::MethodId;
 use math_core::ast::OdeForm;
 
@@ -54,6 +56,56 @@ pub const FAMILIES: &[FamilySpec] = &[
         tags: &[],
         allowed_vars: VARS_NONE,
         build: build_second_forced,
+    },
+    FamilySpec {
+        id: "m4_ode_cauchy_euler",
+        tier: Tier::T7,
+        topic: Topic::Odes,
+        difficulty_weight: 35,
+        expected_methods: &[MethodId::OdeSecondOrder],
+        tags: &[],
+        allowed_vars: VARS_NONE,
+        build: build_cauchy_euler,
+    },
+    FamilySpec {
+        id: "m4_ode_higher_order",
+        tier: Tier::T7,
+        topic: Topic::Odes,
+        difficulty_weight: 45,
+        expected_methods: &[MethodId::OdeSecondOrder],
+        tags: &[],
+        allowed_vars: VARS_NONE,
+        build: build_higher_order,
+    },
+    FamilySpec {
+        id: "m4_ode_system_2x2",
+        tier: Tier::T7,
+        topic: Topic::Odes,
+        difficulty_weight: 50,
+        expected_methods: &[MethodId::OdeSystem],
+        tags: &[],
+        allowed_vars: VARS_NONE,
+        build: build_system,
+    },
+    FamilySpec {
+        id: "m4_laplace_direct",
+        tier: Tier::T7,
+        topic: Topic::Odes,
+        difficulty_weight: 30,
+        expected_methods: &[MethodId::LaplaceTransform],
+        tags: &[],
+        allowed_vars: VARS_NONE,
+        build: build_laplace_direct,
+    },
+    FamilySpec {
+        id: "m4_laplace_inverse",
+        tier: Tier::T7,
+        topic: Topic::Odes,
+        difficulty_weight: 30,
+        expected_methods: &[MethodId::InverseLaplace],
+        tags: &[],
+        allowed_vars: VARS_NONE,
+        build: build_laplace_inverse,
     },
 ];
 
@@ -332,5 +384,117 @@ fn build_second_forced(ctx: &mut GenCtx) -> BuiltCase {
             &[ic_row(p.to_string()), slope_row(q.to_string())],
         );
         ode_case(protocol, OdeForm::Particular, point, Vec::new(), Vec::new())
+    }
+}
+
+fn build_cauchy_euler(ctx: &mut GenCtx) -> BuiltCase {
+    let b = 1 + (ctx.local_seed % 10) as i64;
+    let c = 1 + ((ctx.local_seed / 10) % 10) as i64;
+    let equation = format!(
+        "x^2*nderivation_diff({{x}},{{2}},{{y}})-{b}*x*derivation_diff({{x}},{{y}})+{c}*y=0"
+    );
+    BuiltCase {
+        protocol: wrap(&equation),
+        opts: ProblemOpts::default(),
+        expected: ExpectedOutcome::Solved(AnswerKind::Ode),
+        truth: PlantedTruth::OdeExpect {
+            form: OdeForm::Explicit,
+            probes: Vec::new(),
+            singular: Vec::new(),
+            excluded: Vec::new(),
+        },
+        var: None,
+        notes: None,
+    }
+}
+
+fn build_higher_order(ctx: &mut GenCtx) -> BuiltCase {
+    let r1 = 1 + (ctx.local_seed % 50) as i64;
+    let r2 = 100;
+    let r3 = 101;
+    let s1 = r1 + r2 + r3;
+    let s2 = r1 * r2 + r1 * r3 + r2 * r3;
+    let s3 = r1 * r2 * r3;
+    let equation = format!(
+        "nderivation_diff({{x}},{{3}},{{y}})-{s1}*nderivation_diff({{x}},{{2}},{{y}})+{s2}*derivation_diff({{x}},{{y}})-{s3}*y=0"
+    );
+    BuiltCase {
+        protocol: wrap(&equation),
+        opts: ProblemOpts::default(),
+        expected: ExpectedOutcome::Solved(AnswerKind::Ode),
+        truth: PlantedTruth::OdeExpect {
+            form: OdeForm::Explicit,
+            probes: Vec::new(),
+            singular: Vec::new(),
+            excluded: Vec::new(),
+        },
+        var: None,
+        notes: None,
+    }
+}
+
+fn build_system(ctx: &mut GenCtx) -> BuiltCase {
+    let first = (ctx.local_seed % 11) as i64 - 5;
+    let second = ((ctx.local_seed / 11) % 11) as i64 - 5;
+    let protocol = format!(
+        "system({{=({{derivation_diff({{t}},{{x}})}},{{0}})}},{{=({{derivation_diff({{t}},{{y}})}},{{0}})}},{{=({{function({{x}},{{0}})}},{{{first}}})}},{{=({{function({{y}},{{0}})}},{{{second}}})}})"
+    );
+    let mut values = BTreeMap::new();
+    values.insert("x", first as f64);
+    values.insert("y", second as f64);
+    BuiltCase {
+        protocol,
+        opts: ProblemOpts::default(),
+        expected: ExpectedOutcome::Solved(AnswerKind::SystemSolution),
+        truth: PlantedTruth::SystemValues(values),
+        var: None,
+        notes: None,
+    }
+}
+
+fn build_laplace_direct(ctx: &mut GenCtx) -> BuiltCase {
+    let rate = (ctx.local_seed % 10) as i64 - 5;
+    let power = 1 + ((ctx.local_seed / 10) % 5) as i64;
+    let protocol = format!("{{laplace({{\\e^({rate}*t)*t^{power}}},{{t}},{{s}})}}");
+    let factorial = (1..=power).product::<i64>() as f64;
+    let pole = rate as f64;
+    let probes = [pole + 1.5, pole + 2.5]
+        .iter()
+        .map(|&s| (s, factorial / (s - pole).powi((power + 1) as i32)))
+        .collect();
+    BuiltCase {
+        protocol,
+        opts: ProblemOpts::default(),
+        expected: ExpectedOutcome::Solved(AnswerKind::Expr),
+        truth: PlantedTruth::ExprEquivProbes(probes),
+        var: Some("s"),
+        notes: None,
+    }
+}
+
+fn build_laplace_inverse(ctx: &mut GenCtx) -> BuiltCase {
+    let first = 1 + (ctx.local_seed % 8) as i64;
+    let second = first + 1 + ((ctx.local_seed / 8) % 5) as i64;
+    let numerator = 1 + ((ctx.local_seed / 40) % 4) as i64;
+    let protocol =
+        format!("{{ilaplace({{(s+{numerator})/((s+{first})*(s+{second}))}},{{s}},{{t}})}}");
+    let left = (numerator - first) as f64 / (second - first) as f64;
+    let right = (numerator - second) as f64 / (first - second) as f64;
+    let probes = [0.5_f64, 1.0]
+        .iter()
+        .map(|&t| {
+            (
+                t,
+                left * (-(first as f64) * t).exp() + right * (-(second as f64) * t).exp(),
+            )
+        })
+        .collect();
+    BuiltCase {
+        protocol,
+        opts: ProblemOpts::default(),
+        expected: ExpectedOutcome::Solved(AnswerKind::Expr),
+        truth: PlantedTruth::ExprEquivProbes(probes),
+        var: Some("t"),
+        notes: None,
     }
 }

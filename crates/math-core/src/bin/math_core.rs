@@ -24,7 +24,7 @@ const USAGE: &str = "usage:
 methods: arithmetic_standard, linear_standard, quadratic_formula, quadratic_factoring,
          poly_standard, system_gaussian, deriv_standard, limit_lhopital, integral_by_parts,
          integral_definite, area_split_zeros, complex_arith, matrix_det, series_convergence,
-         conic_classify, function_analyze, ode_first_order, ... (all 66 built-in method ids)";
+         conic_classify, function_analyze, ode_first_order, ... (all 69 built-in method ids)";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Command {

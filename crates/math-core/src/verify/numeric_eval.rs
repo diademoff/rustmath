@@ -206,7 +206,9 @@ fn apply(kind: FuncKind, values: &[f64]) -> Option<f64> {
         | FuncKind::PrimeFactor
         | FuncKind::PolyDiv
         | FuncKind::Grad
-        | FuncKind::Taylor => None,
+        | FuncKind::Taylor
+        | FuncKind::Laplace
+        | FuncKind::InvLaplace => None,
     }
 }
 

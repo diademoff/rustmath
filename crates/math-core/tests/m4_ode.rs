@@ -160,18 +160,14 @@ ode_cases! {
 }
 
 #[test]
-fn rejects_third_order() {
-    assert!(matches!(
-        rejected(&eq(add(vec![dx(3), y()]), i(0))),
-        Unsupported::OutOfScope("ode_order_budget")
-    ));
+fn supports_third_order() {
+    let solution = solve(&eq(add(vec![dx(3), y()]), i(0)), &Opts::new()).expect("third order");
+    assert!(verify(&solution).passed());
 }
 #[test]
-fn rejects_fourth_order() {
-    assert!(matches!(
-        rejected(&eq(dx(4), i(0))),
-        Unsupported::OutOfScope("ode_order_budget")
-    ));
+fn supports_fourth_order() {
+    let solution = solve(&eq(dx(4), i(0)), &Opts::new()).expect("fourth order");
+    assert!(verify(&solution).passed());
 }
 #[test]
 fn rejects_variable_coefficients() {

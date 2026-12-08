@@ -182,6 +182,8 @@ fn self_guarding(obligation: &Obligation) -> bool {
             | Obligation::ConicCheck
             | Obligation::FunctionAnalysisCheck
             | Obligation::OdeCheck { .. }
+            | Obligation::OdeSystemCheck
+            | Obligation::LaplaceCheck
             | Obligation::OdeStep { .. }
             | Obligation::SumStep
             | Obligation::NumberTheoryCheck
@@ -337,6 +339,8 @@ fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailur
             calc_gate(step, func_verify::check_func_analysis(ctx, step))
         }
         Obligation::OdeCheck { form } => calc_gate(step, ode_verify::check_ode(ctx, step, *form)),
+        Obligation::OdeSystemCheck => calc_gate(step, super::ode_system_verify::check(ctx, step)),
+        Obligation::LaplaceCheck => calc_gate(step, super::laplace_verify::check(ctx, step)),
         _ => Some(VerifyFailure::NonZeroResidual),
     }
 }

@@ -1,0 +1,28 @@
+id: ode_higher_order
+version: 1
+topic: diff_equations
+phase: ode_solve_general
+methods: [ode_second_order]
+priority: 90
+kernel: ode_higher_order
+require: []
+domain_add: []
+obligation:
+  kind: ode_check
+  ode_form: explicit
+explain_key: ode_higher_order
+explain_args: []
+tests:
+  positive:
+    - input: "{nderivation_diff({x},{3},{y})-6*nderivation_diff({x},{2},{y})+11*derivation_diff({x},{y})-6*y=0}"
+      target: "x"
+      expected_after: "{nderivation_diff({x},{3},{y})-6*nderivation_diff({x},{2},{y})+11*derivation_diff({x},{y})-6*y=0}"
+  negative:
+    - input: "{nderivation_diff({x},{2},{y})+y=0}"
+      target: "x"
+      reason: "second-order equations belong to the second-order rule"
+  domain_boundary:
+    - input: "{nderivation_diff({x},{4},{y})-5*nderivation_diff({x},{2},{y})+4*y=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "a fourth-order characteristic polynomial still factors exactly"

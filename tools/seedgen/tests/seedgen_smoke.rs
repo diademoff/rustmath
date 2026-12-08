@@ -302,13 +302,13 @@ fn t7_m4_ladder_topic_and_digest_invariants() -> TestResult {
     assert_eq!(pass_a, pass_b);
     assert_ne!(routing_digest(&seeds), routing_digest(&seeds[1..]));
 
-    // Pinned bit-exact 10,000-seed routing+protocol digest for LADDER_VERSION = 12 (zero f64/solve).
+    // Pinned bit-exact 10,000-seed routing+protocol digest for LADDER_VERSION = 14 (zero f64/solve).
     let sweep10k = sweep_seeds(10_000, true);
     assert_eq!(sweep10k.len(), 10_000);
     let digest = routing_digest(&sweep10k);
     assert_eq!(
         (LADDER_VERSION, digest),
-        (13, 0xf9c2_081b_8625_f809),
+        (14, 0x84e4_64b4_c70e_ddac),
         "10k digest mismatch (got 0x{digest:016x}); bump LADDER_VERSION when family set changes"
     );
     for (seed, scale) in [(116, 5_829), (192, 9_648)] {

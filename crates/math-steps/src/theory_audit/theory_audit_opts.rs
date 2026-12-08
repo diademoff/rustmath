@@ -278,6 +278,8 @@ fn obligation_for(rule: &CompiledRule, env: &BTreeMap<String, Expr>) -> Result<O
         K::OdeCheck => Obligation::OdeCheck {
             form: parse_ode_form(&spec.ode_form),
         },
+        K::OdeSystemCheck => Obligation::OdeSystemCheck,
+        K::LaplaceCheck => Obligation::LaplaceCheck,
         _ => return Err(format!("theory card '{id}': unknown obligation kind")),
     })
 }

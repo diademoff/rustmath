@@ -1,0 +1,27 @@
+id: ode_system_2x2
+version: 1
+topic: diff_equations
+phase: ode_system_solve
+methods: [ode_system]
+priority: 100
+kernel: ode_system_2x2
+require: []
+domain_add: []
+obligation:
+  kind: ode_system_check
+explain_key: ode_system_2x2
+explain_args: []
+tests:
+  positive:
+    - input: "{system({=({derivation_diff({t},{x})},{x+y})},{=({derivation_diff({t},{y})},{4*x+y})})}"
+      target: "x"
+      expected_after: "{system({=({derivation_diff({t},{x})},{x+y})},{=({derivation_diff({t},{y})},{4*x+y})})}"
+  negative:
+    - input: "{system({=({derivation_diff({t},{x})},{x*y})},{=({derivation_diff({t},{y})},{y})})}"
+      target: "x"
+      reason: "nonlinear right-hand sides are out of scope"
+  domain_boundary:
+    - input: "{system({=({derivation_diff({t},{x})},{y})},{=({derivation_diff({t},{y})},{-x})})}"
+      target: "x"
+      expected_applicable: true
+      reason: "complex eigenvalues still yield a real trigonometric solution"

@@ -1,0 +1,27 @@
+id: laplace_direct
+version: 1
+topic: diff_equations
+phase: laplace_direct
+methods: [laplace_transform]
+priority: 100
+kernel: laplace_direct
+require: []
+domain_add: []
+obligation:
+  kind: laplace_check
+explain_key: laplace_direct
+explain_args: []
+tests:
+  positive:
+    - input: "{laplace({t^2},{t},{s})}"
+      target: "s"
+      expected_after: "{laplace({t^2},{t},{s})}"
+  negative:
+    - input: "{laplace({function({f},{t})},{t},{s})}"
+      target: "s"
+      reason: "unknown functions have no table entry"
+  domain_boundary:
+    - input: "{laplace({\\e^(2*t)*sin({t})},{t},{s})}"
+      target: "s"
+      expected_applicable: true
+      reason: "the frequency shift follows from the first shift theorem"

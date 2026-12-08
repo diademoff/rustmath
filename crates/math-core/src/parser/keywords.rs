@@ -77,6 +77,8 @@ pub(crate) fn keyword_type(name: &str) -> Option<T> {
         "grad" => T::Function,
         "taylor" => T::Function,
         "maclaurin" => T::Function,
+        "laplace" => T::Function,
+        "ilaplace" => T::Function,
         // Angle units and complex wrappers.
         "deg" => T::Degree,
         "deg_min" => T::DegreeMinute,

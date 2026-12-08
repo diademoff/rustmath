@@ -12,8 +12,8 @@ pub const MAX_BINOMIAL_EXP: u32 = 16;
 pub const MAX_FINITE_SUM_DIRECT: i64 = 200;
 /// Largest absolute matrix power exponent evaluated exactly.
 pub const MAX_MATRIX_POWER: u32 = 256;
-/// Only first-order and constant-coefficient second-order ODEs.
-pub const MAX_ODE_ORDER: u8 = 2;
+/// Up to fourth-order constant-coefficient linear ODEs.
+pub const MAX_ODE_ORDER: u8 = 4;
 /// Total graph samples across all segments.
 pub const MAX_GRAPH_SAMPLES: usize = 200;
 

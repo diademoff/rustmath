@@ -124,6 +124,9 @@ fn apply_m4_named(
     if name.starts_with("ode_") {
         return Some(super::ode::named_kernel(name, problem));
     }
+    if matches!(name, "laplace_direct" | "laplace_inverse") {
+        return Some(super::m4_laplace::solve(problem, name == "laplace_direct"));
+    }
     Some(match name {
         "complex_arith_eval" => super::complex::arith_kernel(problem, current),
         "complex_polar_form" => super::complex_polar::polar_kernel(problem, current),

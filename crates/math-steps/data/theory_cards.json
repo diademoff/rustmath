@@ -2874,5 +2874,120 @@
       "before": "{system({=({x^2+y^2},{4})},{=({x+y},{10})})}",
       "after": "{2*y^2-20*y+96=0}"
     }
+  },
+  "ode_cauchy_euler": {
+    "example": {
+      "after": null,
+      "before": "{x^2*nderivation_diff({x},{2},{y})-2*x*derivation_diff({x},{y})+2*y=0}"
+    },
+    "formula": "x^2*y'' + a*x*y' + b*y = 0 has indicial equation r*(r-1) + a*r + b = 0",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{x^2*nderivation_diff({x},{2},{y})+a*x*derivation_diff({x},{y})+b*y=0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{x^2*nderivation_diff({x},{2},{y})+a*x*derivation_diff({x},{y})+b*y=0}"
+      }
+    ],
+    "text": {
+      "en": "The substitution y = x^r turns every term into the same power of x, so the differential equation becomes the indicial quadratic. Its roots give power solutions, with a logarithm for a repeated root and trigonometric functions of ln x for complex roots.",
+      "ru": "Подстановка y = x^r делает все слагаемые одной степенью x, и дифференциальное уравнение превращается в индикаторное квадратное. Его корни дают степенные решения, логарифм при кратном корне и тригонометрические функции от ln x при комплексных корнях."
+    }
+  },
+  "ode_higher_order": {
+    "example": {
+      "after": null,
+      "before": "{nderivation_diff({x},{3},{y})-6*nderivation_diff({x},{2},{y})+11*derivation_diff({x},{y})-6*y=0}"
+    },
+    "formula": "a_n*y^(n) + ... + a_0*y = 0 factors through the characteristic polynomial",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{a*r^3+b*r^2+c*r+d=0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{a*r^3+b*r^2+c*r+d=0}"
+      }
+    ],
+    "text": {
+      "en": "For constant coefficients each derivative becomes a power of the characteristic variable. Real roots contribute exponentials, repeated roots add polynomial factors, and complex pairs contribute damped sines and cosines.",
+      "ru": "При постоянных коэффициентах каждая производная превращается в степень характеристической переменной. Вещественные корни дают экспоненты, кратные корни добавляют многочленные множители, а комплексные пары дают затухающие синусы и косинусы."
+    }
+  },
+  "ode_system_2x2": {
+    "example": {
+      "after": null,
+      "before": "{system({=({derivation_diff({t},{x})},{2*x})},{=({derivation_diff({t},{y})},{3*y})})}"
+    },
+    "formula": "X' = A*X with eigenvalues of A determining the solution",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{system({=({derivation_diff({t},{x})},{a*x+b*y})},{=({derivation_diff({t},{y})},{c*x+d*y})})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{system({=({derivation_diff({t},{x})},{a*x+b*y})},{=({derivation_diff({t},{y})},{c*x+d*y})})}"
+      }
+    ],
+    "text": {
+      "en": "The matrix of coefficients carries the whole system. Its eigenvalues and eigenvectors give exponential modes; a repeated eigenvalue adds a generalized eigenvector with a polynomial factor, and complex eigenvalues become real trigonometric modes.",
+      "ru": "Матрица коэффициентов полностью задаёт систему. Её собственные значения и векторы дают экспоненциальные моды; кратный корень добавляет обобщённый вектор с многочленным множителем, а комплексные корни становятся вещественными тригонометрическими модами."
+    }
+  },
+  "laplace_direct": {
+    "example": {
+      "after": null,
+      "before": "{laplace({t},{t},{s})}"
+    },
+    "formula": "L{f}(s) = integral from 0 to infinity of e^(-s*t)*f(t) dt",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{laplace({function({f},{t})},{t},{s})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{laplace({function({f},{t})},{t},{s})}"
+      }
+    ],
+    "text": {
+      "en": "The Laplace transform turns differentiation into multiplication by s and convolution into a product. Linearity, the table of elementary functions, the frequency shift, and the t^n rule cover the standard transform pairs.",
+      "ru": "Преобразование Лапласа превращает дифференцирование в умножение на s, а свёртку — в произведение. Линейность, таблица элементарных функций, сдвиг по частоте и правило t^n покрывают стандартные пары."
+    }
+  },
+  "laplace_inverse": {
+    "example": {
+      "after": null,
+      "before": "{ilaplace({frac({1},{s})},{s},{t})}"
+    },
+    "formula": "F(s) = N(s)/D(s) is inverted by partial fractions and completing the square",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{ilaplace({function({F},{s})},{s},{t})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{ilaplace({function({F},{s})},{s},{t})}"
+      }
+    ],
+    "text": {
+      "en": "A proper rational transform splits into linear and quadratic partial fractions. Linear factors return exponentials, while an irreducible quadratic is completed to a square and returns a damped sine or cosine.",
+      "ru": "Правильная рациональная функция разлагается на линейные и квадратичные простейшие дроби. Линейные множители дают экспоненты, а неприводимый квадратичный множитель дополняется до полного квадрата и даёт затухающие синус или косинус."
+    }
   }
 }

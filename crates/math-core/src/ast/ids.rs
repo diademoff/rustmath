@@ -227,6 +227,9 @@ pub enum MethodId {
     FunctionAnalyze,
     OdeFirstOrder,
     OdeSecondOrder,
+    OdeSystem,
+    LaplaceTransform,
+    InverseLaplace,
 }
 
 /// Injective rewrite used to justify a non-equivalent implication step.

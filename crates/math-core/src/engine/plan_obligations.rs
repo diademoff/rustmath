@@ -74,7 +74,11 @@ pub(crate) fn rule_obligation(
         | ObligationKind::SeriesCheck
         | ObligationKind::ConicCheck
         | ObligationKind::FunctionAnalysisCheck
-        | ObligationKind::OdeCheck => m4_rule_obligation(rule).unwrap_or(Obligation::ExprIdentity),
+        | ObligationKind::OdeCheck
+        | ObligationKind::OdeSystemCheck
+        | ObligationKind::LaplaceCheck => {
+            m4_rule_obligation(rule).unwrap_or(Obligation::ExprIdentity)
+        }
     }
 }
 

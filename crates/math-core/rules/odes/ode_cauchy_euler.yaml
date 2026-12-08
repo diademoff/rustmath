@@ -1,0 +1,28 @@
+id: ode_cauchy_euler
+version: 1
+topic: diff_equations
+phase: ode_solve_general
+methods: [ode_second_order]
+priority: 90
+kernel: ode_cauchy_euler
+require: []
+domain_add: []
+obligation:
+  kind: ode_check
+  ode_form: explicit
+explain_key: ode_cauchy_euler
+explain_args: []
+tests:
+  positive:
+    - input: "{x^2*nderivation_diff({x},{2},{y})-2*x*derivation_diff({x},{y})+2*y=0}"
+      target: "x"
+      expected_after: "{x^2*nderivation_diff({x},{2},{y})-2*x*derivation_diff({x},{y})+2*y=0}"
+  negative:
+    - input: "{nderivation_diff({x},{2},{y})+y=0}"
+      target: "x"
+      reason: "constant coefficients belong to the constant-coefficient rule"
+  domain_boundary:
+    - input: "{x^2*nderivation_diff({x},{2},{y})+x*derivation_diff({x},{y})+y=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "a positive domain still admits the logarithmic trigonometric family"

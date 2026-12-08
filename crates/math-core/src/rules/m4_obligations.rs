@@ -72,6 +72,8 @@ pub(crate) fn m4_rule_obligation(rule: &CompiledRule) -> Option<Obligation> {
         ObligationKind::OdeCheck => Obligation::OdeCheck {
             form: ode_form_kind(obligation).unwrap_or(OdeForm::Explicit),
         },
+        ObligationKind::OdeSystemCheck => Obligation::OdeSystemCheck,
+        ObligationKind::LaplaceCheck => Obligation::LaplaceCheck,
         _ => return None,
     })
 }

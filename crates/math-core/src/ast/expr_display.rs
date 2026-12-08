@@ -238,6 +238,8 @@ fn func_name(kind: FuncKind) -> &'static str {
         FuncKind::PolyDiv => "polydiv",
         FuncKind::Grad => "grad",
         FuncKind::Taylor => "taylor",
+        FuncKind::Laplace => "laplace",
+        FuncKind::InvLaplace => "ilaplace",
     }
 }
 

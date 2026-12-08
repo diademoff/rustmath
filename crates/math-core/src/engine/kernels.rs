@@ -62,6 +62,9 @@ pub(crate) fn apply(
         PhaseId::OdeSolveGeneral | PhaseId::OdeApplyIvp => {
             super::ode::phase(phase, method, problem)
         }
+        PhaseId::OdeSystemSolve => super::ode_system::solve(problem),
+        PhaseId::LaplaceDirect => super::m4_laplace::solve(problem, true),
+        PhaseId::LaplaceInverse => super::m4_laplace::solve(problem, false),
         PhaseId::ConicCompleteSquare => super::conics::phase(phase, method, problem),
         PhaseId::FuncStudyProperty => super::functions::phase(phase, method, problem),
         phase => matrix::phase(phase, method, current, problem, allow_complex),

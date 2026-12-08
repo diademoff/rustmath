@@ -69,6 +69,13 @@ pub(super) fn convert(node: &CoreNode, depth: usize) -> Result<Expr, ParseError>
             Ok(Expr::func(FuncKind::Grad, convert_children(node, next)?))
         }
         CoreNodeType::Function if is_taylor_name(node) => convert_taylor(node, next),
+        CoreNodeType::Function if node.value.as_deref() == Some("laplace") => {
+            Ok(Expr::func(FuncKind::Laplace, convert_children(node, next)?))
+        }
+        CoreNodeType::Function if node.value.as_deref() == Some("ilaplace") => Ok(Expr::func(
+            FuncKind::InvLaplace,
+            convert_children(node, next)?,
+        )),
         CoreNodeType::Positive | CoreNodeType::Bracket => child(node, 0, next),
         CoreNodeType::Negative => Ok(negate(child(node, 0, next)?)),
         CoreNodeType::Power => Ok(Expr::pow(child(node, 0, next)?, child(node, 1, next)?)),
@@ -317,6 +324,8 @@ pub fn to_core_node(expr: &Expr) -> CoreNode {
             FuncKind::PolyDiv => named_branch(CoreNodeType::Function, "polydiv", args),
             FuncKind::Grad => named_branch(CoreNodeType::Function, "grad", args),
             FuncKind::Taylor => named_branch(CoreNodeType::Function, "taylor", args),
+            FuncKind::Laplace => named_branch(CoreNodeType::Function, "laplace", args),
+            FuncKind::InvLaplace => named_branch(CoreNodeType::Function, "ilaplace", args),
             _ => map_node(func_node_type(*kind), args),
         },
         Expr::Rel(op, left, right) => CoreNode::branch(

@@ -1,0 +1,27 @@
+id: laplace_inverse
+version: 1
+topic: diff_equations
+phase: laplace_inverse
+methods: [inverse_laplace]
+priority: 100
+kernel: laplace_inverse
+require: []
+domain_add: []
+obligation:
+  kind: laplace_check
+explain_key: laplace_inverse
+explain_args: []
+tests:
+  positive:
+    - input: "{ilaplace({(s+3)/((s+1)*(s+2))},{s},{t})}"
+      target: "t"
+      expected_after: "{ilaplace({(s+3)/((s+1)*(s+2))},{s},{t})}"
+  negative:
+    - input: "{ilaplace({s^2+1},{s},{t})}"
+      target: "t"
+      reason: "a polynomial is not a proper rational transform"
+  domain_boundary:
+    - input: "{ilaplace({(s+1)/(s^2+2*s+5)},{s},{t})}"
+      target: "t"
+      expected_applicable: true
+      reason: "completing the square gives a damped oscillation"

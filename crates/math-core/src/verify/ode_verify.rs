@@ -29,10 +29,13 @@ fn ode(ctx: &VerificationContext<'_>, step: &Step, form: OdeForm) -> Check {
     let (equation, conditions) = problem_parts(ctx.original_problem)?;
     let dependent = solution.dependent_var.clone();
     let independent = solution.independent_var.clone();
+    let mut confidence = Confidence::Proved;
     match form {
-        OdeForm::Explicit => check_explicit(&equation, None, solution, &dependent, &independent)?,
+        OdeForm::Explicit => {
+            confidence = check_explicit(&equation, None, solution, &dependent, &independent)?;
+        }
         OdeForm::Particular => {
-            check_explicit(
+            confidence = check_explicit(
                 &equation,
                 Some(&conditions),
                 solution,
@@ -47,7 +50,7 @@ fn ode(ctx: &VerificationContext<'_>, step: &Step, form: OdeForm) -> Check {
     if !super::chain_equiv::chain_equiv(&step.after, &solution.relation) {
         return Err(VerifyFailure::OdeMismatch);
     }
-    Ok(Confidence::Proved)
+    Ok(confidence)
 }
 
 fn problem_parts(problem: &Expr) -> Result<(Expr, Vec<Expr>), VerifyFailure> {
@@ -94,30 +97,127 @@ fn check_explicit(
     solution: &OdeSolution,
     dependent: &SymbolId,
     independent: &SymbolId,
-) -> Result<(), VerifyFailure> {
+) -> Result<Confidence, VerifyFailure> {
     let value = relation_value(&solution.relation, dependent)?;
-    let first = diff::differentiate(&value, independent).map_err(|_| VerifyFailure::OdeMismatch)?;
-    let second =
-        diff::differentiate(&first, independent).map_err(|_| VerifyFailure::OdeMismatch)?;
-    let values = [value.clone(), first.clone(), second.clone()];
+    let order = equation_order(equation, dependent);
+    let mut values = vec![value.clone()];
+    for _ in 0..order {
+        let next = diff::differentiate(
+            values.last().ok_or(VerifyFailure::OdeMismatch)?,
+            independent,
+        )
+        .map_err(|_| VerifyFailure::OdeMismatch)?;
+        values.push(next);
+    }
     let residual = substitute_ode(&relation_residual(equation), dependent, &values)
         .ok_or(VerifyFailure::OdeMismatch)?;
     if !trig_equiv::equivalent(&residual, &Expr::int(0)) {
-        return Err(VerifyFailure::OdeMismatch);
+        if !numeric_zero(&residual, independent) {
+            return Err(VerifyFailure::OdeMismatch);
+        }
+        if let Some(conditions) = conditions {
+            for condition in conditions {
+                check_condition(condition, &values, dependent, independent)?;
+            }
+        }
+        return Ok(Confidence::Numeric);
     }
     if let Some(conditions) = conditions {
         for condition in conditions {
-            check_condition(condition, &value, &first, &second, dependent, independent)?;
+            check_condition(condition, &values, dependent, independent)?;
         }
     }
-    Ok(())
+    Ok(Confidence::Proved)
+}
+
+/// Deterministic fallback for radical characteristic coefficients.
+fn numeric_zero(expr: &Expr, var: &SymbolId) -> bool {
+    let symbols = expr
+        .free_symbols()
+        .into_iter()
+        .filter(|symbol| symbol != var)
+        .collect::<Vec<_>>();
+    if symbols.is_empty() {
+        return samples_zero(expr, var);
+    }
+    symbols.into_iter().all(|chosen| {
+        let mut candidate = expr.clone();
+        for symbol in expr.free_symbols() {
+            if symbol == *var {
+                continue;
+            }
+            let value = if symbol == chosen {
+                Expr::int(1)
+            } else {
+                Expr::int(0)
+            };
+            candidate = substitute_expr(&candidate, &symbol, &value);
+        }
+        samples_zero(&candidate, var)
+    })
+}
+
+fn samples_zero(expr: &Expr, var: &SymbolId) -> bool {
+    [0.25_f64, 0.5, 0.75, 1.25, 1.5].iter().all(|point| {
+        super::numeric_eval::eval_at(expr, var, *point).is_some_and(|value| value.abs() <= 1e-7)
+    })
+}
+
+/// Highest derivative order of `dependent` appearing in `equation`.
+fn equation_order(equation: &Expr, dependent: &SymbolId) -> usize {
+    fn walk(expr: &Expr, dependent: &SymbolId, order: &mut u8) {
+        match expr {
+            Expr::Deriv {
+                body,
+                order: current,
+                ..
+            } => {
+                if matches!(body.as_ref(), Expr::Symbol(name) if name == dependent) {
+                    *order = (*order).max(*current);
+                }
+                walk(body, dependent, order);
+            }
+            Expr::FuncCall {
+                name,
+                order: current,
+                args,
+            } => {
+                if name == dependent {
+                    *order = (*order).max(*current);
+                }
+                for arg in args {
+                    walk(arg, dependent, order);
+                }
+            }
+            Expr::Pow(base, exponent) => {
+                walk(base, dependent, order);
+                walk(exponent, dependent, order);
+            }
+            Expr::Mul(items) | Expr::Add(items) | Expr::System(items) => {
+                for item in items {
+                    walk(item, dependent, order);
+                }
+            }
+            Expr::Func(_, args) => {
+                for arg in args {
+                    walk(arg, dependent, order);
+                }
+            }
+            Expr::Rel(_, left, right) => {
+                walk(left, dependent, order);
+                walk(right, dependent, order);
+            }
+            _ => {}
+        }
+    }
+    let mut order = 1;
+    walk(equation, dependent, &mut order);
+    usize::from(order)
 }
 
 fn check_condition(
     condition: &Expr,
-    value: &Expr,
-    first: &Expr,
-    second: &Expr,
+    values: &[Expr],
     dependent: &SymbolId,
     independent: &SymbolId,
 ) -> Result<(), VerifyFailure> {
@@ -142,12 +242,9 @@ fn check_condition(
         return Err(VerifyFailure::OdeIvpMismatch);
     };
     let point = args.first().ok_or(VerifyFailure::OdeIvpMismatch)?;
-    let source = match order {
-        0 => value,
-        1 => first,
-        2 => second,
-        _ => return Err(VerifyFailure::OdeIvpMismatch),
-    };
+    let source = values
+        .get(usize::from(*order))
+        .ok_or(VerifyFailure::OdeIvpMismatch)?;
     let evaluated = substitute_expr(source, independent, point);
     if same(&evaluated, claimed) || eval::equivalent(&evaluated, claimed) {
         Ok(())
@@ -193,7 +290,7 @@ fn check_singular(
         let second =
             diff::differentiate(&first, independent).map_err(|_| VerifyFailure::OdeMismatch)?;
         let values = [singular.clone(), first, second];
-        let residual = substitute_ode(&relation_residual(equation), dependent, &values)
+        let residual = substitute_ode(&relation_residual(equation), dependent, &values[..])
             .ok_or(VerifyFailure::OdeMismatch)?;
         if !trig_equiv::equivalent(&residual, &Expr::int(0)) {
             return Err(VerifyFailure::OdeMismatch);
@@ -212,11 +309,7 @@ pub(super) fn relation_residual(expr: &Expr) -> Expr {
     }
 }
 
-pub(super) fn substitute_ode(
-    expr: &Expr,
-    dependent: &SymbolId,
-    values: &[Expr; 3],
-) -> Option<Expr> {
+pub(super) fn substitute_ode(expr: &Expr, dependent: &SymbolId, values: &[Expr]) -> Option<Expr> {
     match expr {
         Expr::Symbol(name) if name == dependent => values[0].clone().into(),
         Expr::Deriv { body, order, .. } if refers_to(body, dependent) => {

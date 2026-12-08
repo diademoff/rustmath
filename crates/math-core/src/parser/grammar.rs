@@ -277,7 +277,14 @@ impl Parser {
             || (kind == CoreNodeType::Function
                 && matches!(
                     token.value.as_str(),
-                    "prime_factor" | "factor" | "polydiv" | "grad" | "taylor" | "maclaurin"
+                    "prime_factor"
+                        | "factor"
+                        | "polydiv"
+                        | "grad"
+                        | "taylor"
+                        | "maclaurin"
+                        | "laplace"
+                        | "ilaplace"
                 ))
         {
             let mut node = CoreNode::branch(kind, args);

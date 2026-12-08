@@ -2161,5 +2161,61 @@
       "default": "The reduced equation has no real roots, so the system has no real solution",
       "ru": "Приведённое уравнение не имеет действительных корней, поэтому система не имеет действительных решений"
     }
+  },
+  "ode_cauchy_euler": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the equidimensional equation",
+      "ru": "Решим эквидистанционное уравнение"
+    }
+  },
+  "ode_higher_order": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the higher-order constant-coefficient equation",
+      "ru": "Решим уравнение старшего порядка с постоянными коэффициентами"
+    }
+  },
+  "ode_system_2x2": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the linear system by eigenvalues",
+      "ru": "Решим линейную систему через собственные значения"
+    }
+  },
+  "laplace_direct": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply the Laplace transform table",
+      "ru": "Применим таблицу преобразования Лапласа"
+    }
+  },
+  "laplace_inverse": {
+    "arity": 0,
+    "templates": {
+      "default": "Invert the Laplace transform",
+      "ru": "Обратим преобразование Лапласа"
+    }
+  },
+  "method_ode_system": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the linear ODE system",
+      "ru": "Решим линейную систему дифференциальных уравнений"
+    }
+  },
+  "method_laplace_transform": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply the Laplace transform",
+      "ru": "Применим преобразование Лапласа"
+    }
+  },
+  "method_inverse_laplace": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply the inverse Laplace transform",
+      "ru": "Применим обратное преобразование Лапласа"
+    }
   }
 }

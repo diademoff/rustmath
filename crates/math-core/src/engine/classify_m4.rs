@@ -111,6 +111,12 @@ pub(super) fn classify_or_pending(
     if let Some(result) = super::matrix::classify(input, opts) {
         return result.map(Some);
     }
+    if let Some(result) = super::ode_system::classify(input, opts) {
+        return result.map(Some);
+    }
+    if let Some(result) = super::m4_laplace::classify(input, opts) {
+        return result.map(Some);
+    }
     if let Some(result) = super::ode::classify(input, opts) {
         return result.map(Some);
     }

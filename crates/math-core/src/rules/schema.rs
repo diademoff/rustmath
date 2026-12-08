@@ -100,6 +100,10 @@ pub enum ObligationKind {
     FunctionAnalysisCheck,
     /// ODE solution certificate.
     OdeCheck,
+    /// 2x2 linear ODE system certificate.
+    OdeSystemCheck,
+    /// Laplace transform certificate.
+    LaplaceCheck,
     /// Exact integer number-theory recomputation.
     NumberTheoryCheck,
 }

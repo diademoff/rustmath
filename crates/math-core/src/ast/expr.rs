@@ -97,6 +97,10 @@ pub enum FuncKind {
     Grad,
     /// Standalone Taylor/Maclaurin expansion request.
     Taylor,
+    /// Direct Laplace transform `laplace(f, t, s)`.
+    Laplace,
+    /// Inverse Laplace transform `ilaplace(F, s, t)`.
+    InvLaplace,
 }
 
 /// Direction of a limit.

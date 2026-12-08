@@ -135,6 +135,9 @@ fn de_m4_phase(text: &str) -> Option<PhaseId> {
         "func_study_property" => PhaseId::FuncStudyProperty,
         "ode_solve_general" => PhaseId::OdeSolveGeneral,
         "ode_apply_ivp" => PhaseId::OdeApplyIvp,
+        "ode_system_solve" => PhaseId::OdeSystemSolve,
+        "laplace_direct" => PhaseId::LaplaceDirect,
+        "laplace_inverse" => PhaseId::LaplaceInverse,
         _ => return None,
     })
 }

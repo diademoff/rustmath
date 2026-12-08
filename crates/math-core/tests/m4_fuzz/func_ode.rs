@@ -242,7 +242,7 @@ fn ivp_case(rng: &mut Rng, index: usize) -> CaseSpec {
 
 fn reject_case(rng: &mut Rng) -> Expr {
     match rng.below(3) {
-        0 => eq(add(vec![dx(3), y()]), int(0)),
+        0 => eq(add(vec![dx(5), y()]), int(0)),
         1 => eq(add(vec![mul(vec![x(), dx(2)]), y()]), int(0)),
         _ => eq(add(vec![dx(2), pow(y(), int(2))]), int(0)),
     }

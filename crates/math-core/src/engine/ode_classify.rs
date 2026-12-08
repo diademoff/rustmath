@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use crate::ast::{Expr, MAX_ODE_ORDER, MethodId, RelOp, SymbolId, Unsupported};
 use crate::canon::canon;
 
-use super::ode_second;
+use super::{ode_cauchy_euler, ode_higher, ode_second};
 
 /// A parsed ODE problem with its initial conditions.
 #[derive(Clone, Debug)]
@@ -37,8 +37,27 @@ pub(super) fn analyze(problem: &Expr) -> Result<Option<OdeProblem>, Unsupported>
     }
     let method = match order {
         1 => MethodId::OdeFirstOrder,
-        2 => {
-            if ode_second::coefficients(&equation, &dependent, &independent).is_none() {
+        2..=4 => {
+            let constant = ode_second::coefficients(&equation, &dependent, &independent).is_some()
+                || ode_higher::constant_coefficients(&OdeProblem {
+                    equation: equation.clone(),
+                    conditions: conditions.clone(),
+                    dependent: dependent.clone(),
+                    independent: independent.clone(),
+                    order,
+                    method: MethodId::OdeSecondOrder,
+                })
+                .is_some();
+            let cauchy = order == 2
+                && ode_cauchy_euler::is_cauchy_euler(&OdeProblem {
+                    equation: equation.clone(),
+                    conditions: conditions.clone(),
+                    dependent: dependent.clone(),
+                    independent: independent.clone(),
+                    order,
+                    method: MethodId::OdeSecondOrder,
+                });
+            if !constant && !cauchy {
                 return Err(Unsupported::OutOfScope("ode_variable_coefficients: M5"));
             }
             MethodId::OdeSecondOrder

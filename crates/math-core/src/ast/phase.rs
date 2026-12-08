@@ -119,6 +119,9 @@ pub enum PhaseId {
     FuncStudyProperty,
     OdeSolveGeneral,
     OdeApplyIvp,
+    OdeSystemSolve,
+    LaplaceDirect,
+    LaplaceInverse,
     // Cross-topic
     /// Apply Vieta's formulas to relate roots and coefficients.
     ApplyVieta,

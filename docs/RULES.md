@@ -444,6 +444,11 @@ independent certificate that `verify()` must prove.
 | `ode_first_homogeneous` | `ode_solve_general` | `ode_first_homogeneous` | `ode_check` |
 | `ode_first_exact` | `ode_solve_general` | `ode_first_exact` | `ode_check` |
 | `ode_second_const_coeff` | `ode_solve_general` | `ode_second_const_coeff` | `ode_check` |
+| `ode_cauchy_euler` | `ode_solve_general` | `ode_cauchy_euler` | `ode_check` |
+| `ode_higher_order` | `ode_solve_general` | `ode_higher_order` | `ode_check` |
+| `ode_system_2x2` | `ode_system_solve` | `ode_system_2x2` | `ode_system_check` |
+| `laplace_direct` | `laplace_direct` | `laplace_direct` | `laplace_check` |
+| `laplace_inverse` | `laplace_inverse` | `laplace_inverse` | `laplace_check` |
 | `ode_apply_ivp` | `ode_apply_ivp` | `ode_apply_ivp` | `ode_check` |
 
 ## M5 theory cards, explanations & display

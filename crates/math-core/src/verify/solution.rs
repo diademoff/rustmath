@@ -43,6 +43,7 @@ pub fn verify(solution: &Solution) -> Report {
         cross_step_failures.extend(failures);
     }
     if matches!(solution.answer, Answer::SystemSolution { .. })
+        && !problem_has_derivative(&solution.problem)
         && let Some(failure) = system_verify::check_system_answer(&context)
     {
         cross_step_failures.push(failure);
@@ -76,6 +77,12 @@ fn has_numeric(step_reports: &[StepReport], branch_reports: &[BranchReport]) -> 
             .iter()
             .flat_map(|branch| branch.step_reports.iter())
             .any(|report| report.effective_confidence() == Some(Confidence::Numeric))
+}
+
+fn problem_has_derivative(problem: &Expr) -> bool {
+    matches!(problem, Expr::Deriv { .. })
+        || matches!(problem, Expr::System(items) if items.iter().any(problem_has_derivative))
+        || problem.any_child(|child| matches!(child, Expr::Deriv { .. }))
 }
 pub(crate) fn verify_steps(
     ctx: &VerificationContext<'_>,
@@ -180,6 +187,14 @@ pub(crate) fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFail
             Answer::Ode(_) => None,
             _ => Some(VerifyFailure::OdeMismatch),
         },
+        Obligation::OdeSystemCheck => match answer {
+            Answer::SystemSolution { .. } => None,
+            _ => Some(VerifyFailure::OdeMismatch),
+        },
+        Obligation::LaplaceCheck => match answer {
+            Answer::Expr(value) if eval::equivalent(value, &last.after) => None,
+            _ => Some(VerifyFailure::NonZeroResidual),
+        },
         Obligation::ConicCheck => match answer {
             Answer::Conic(_) => None,
             _ => Some(VerifyFailure::ConicMismatch),
@@ -238,6 +253,8 @@ fn is_answer_step(step: &Step) -> bool {
                 | Obligation::SystemSubstitution
                 | Obligation::NonlinearSystemProof
                 | Obligation::OdeCheck { .. }
+                | Obligation::OdeSystemCheck
+                | Obligation::LaplaceCheck
                 | Obligation::ConicCheck
                 | Obligation::FunctionAnalysisCheck
         )
