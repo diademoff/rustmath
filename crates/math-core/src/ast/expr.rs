@@ -101,6 +101,14 @@ pub enum FuncKind {
     Laplace,
     /// Inverse Laplace transform `ilaplace(F, s, t)`.
     InvLaplace,
+    /// LU decomposition of a matrix.
+    Lu,
+    /// Gram-Schmidt/QR decomposition of a matrix.
+    Qr,
+    /// Nullspace basis of a matrix.
+    Nullspace,
+    /// Column-space basis of a matrix.
+    Colspace,
 }
 
 /// Direction of a limit.

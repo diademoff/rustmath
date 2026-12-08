@@ -27,10 +27,21 @@ fn contains_det(expr: &Expr) -> bool {
 }
 
 fn negative_integer(expr: &Expr) -> bool {
+    integer_constant(expr).is_some_and(|value| value < 0)
+}
+
+/// Folds a constant integer product such as the unary-minus `Mul([-1, 1])`.
+fn integer_constant(expr: &Expr) -> Option<i64> {
     match expr {
-        Expr::Int(value) => value.is_negative(),
-        Expr::Rat(value) if value.is_integer() => value.numer().is_negative(),
-        _ => false,
+        Expr::Int(value) => value.to_i64(),
+        Expr::Rat(value) if value.is_integer() => value.numer().to_i64(),
+        Expr::Mul(items) => items.iter().try_fold(1i64, |total, item| {
+            total.checked_mul(integer_constant(item)?)
+        }),
+        Expr::Add(items) => items.iter().try_fold(0i64, |total, item| {
+            total.checked_add(integer_constant(item)?)
+        }),
+        _ => None,
     }
 }
 
@@ -53,6 +64,9 @@ fn abs_of_vector(expr: &Expr) -> bool {
 }
 
 fn detect(input: &Expr) -> Option<MethodId> {
+    if let Some(method) = decomp_method(input) {
+        return Some(method);
+    }
     if contains_det(input) {
         return Some(MethodId::MatrixDet);
     }
@@ -66,6 +80,20 @@ fn detect(input: &Expr) -> Option<MethodId> {
         return Some(MethodId::MatrixArith);
     }
     None
+}
+
+fn decomp_method(expr: &Expr) -> Option<MethodId> {
+    let Expr::Func(kind, _) = expr else {
+        return None;
+    };
+    Some(match kind {
+        crate::ast::FuncKind::Lu => MethodId::MatrixLu,
+        crate::ast::FuncKind::Qr => MethodId::MatrixQr,
+        crate::ast::FuncKind::Nullspace | crate::ast::FuncKind::Colspace => {
+            MethodId::MatrixSubspace
+        }
+        _ => return None,
+    })
 }
 
 /// Routes matrix and vector inputs to their methods.
@@ -113,6 +141,9 @@ fn reduce(
         MethodId::MatrixDet => det_kernel(problem, current),
         MethodId::MatrixInverse => inverse_kernel(problem, current),
         MethodId::MatrixRank => rank_kernel(problem, current),
+        MethodId::MatrixLu => super::m4_matrix_decomp::lu_kernel(problem),
+        MethodId::MatrixQr => super::m4_matrix_decomp::qr_kernel(problem),
+        MethodId::MatrixSubspace => super::m4_matrix_decomp::subspace_kernel(problem),
         _ => Ok(None),
     }
 }
@@ -131,6 +162,9 @@ pub(crate) fn named_kernel(
         "matrix_rank_eval" => rank_kernel(problem, current),
         "matrix_eigen_eval" => super::matrix_eigen::kernel(problem, current, allow_complex),
         "vector_ops_eval" => super::vector::kernel(problem, current),
+        "matrix_lu_decomp" => super::m4_matrix_decomp::lu_kernel(problem),
+        "matrix_qr_decomp" => super::m4_matrix_decomp::qr_kernel(problem),
+        "matrix_nullspace" | "matrix_colspace" => super::m4_matrix_decomp::subspace_kernel(problem),
         _ => return None,
     })
 }
@@ -143,6 +177,9 @@ pub(crate) fn phases(method: MethodId) -> Option<&'static [PhaseId]> {
         }
         MethodId::MatrixRank => &[PhaseId::MatrixNullspace],
         MethodId::MatrixEigen => &[PhaseId::MatrixCharPoly],
+        MethodId::MatrixLu | MethodId::MatrixQr | MethodId::MatrixSubspace => {
+            &[PhaseId::MatrixReduce]
+        }
         MethodId::VectorOps => &[PhaseId::VectorCompute],
         _ => return None,
     })
@@ -299,19 +336,11 @@ fn eval_power(base: &Expr, exponent: &Expr, depth: usize) -> Result<Option<Matri
     let Some(matrix) = evaluate(base, depth)? else {
         return Ok(None);
     };
-    let Some(value) = as_i64(exponent) else {
+    let Some(value) = integer_constant(exponent) else {
         return Ok(None);
     };
     if value.unsigned_abs() > u64::from(MAX_MATRIX_POWER) {
         return Err(Unsupported::OutOfScope("matrix_power_budget"));
     }
     matrix_ops::power(&matrix, value).map(Some)
-}
-
-fn as_i64(expr: &Expr) -> Option<i64> {
-    match expr {
-        Expr::Int(value) => value.to_i64(),
-        Expr::Rat(value) if value.is_integer() => value.numer().to_i64(),
-        _ => None,
-    }
 }

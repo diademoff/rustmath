@@ -92,6 +92,8 @@ pub enum ObligationKind {
     MatrixCheck,
     /// Exact matrix row transformation.
     MatrixStep,
+    /// Independent matrix decomposition certificate.
+    MatrixDecompCheck,
     /// Series closed-form or convergence certificate.
     SeriesCheck,
     /// Conic invariant and extraction certificate.

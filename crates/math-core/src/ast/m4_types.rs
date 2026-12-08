@@ -301,6 +301,20 @@ pub enum MatrixCheckKind {
     VectorNorm,
 }
 
+/// Matrix decomposition certificate kind.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[non_exhaustive]
+pub enum DecompKind {
+    /// `P*A = L*U` factorization.
+    Lu,
+    /// `Q*R = A` orthogonal factorization.
+    Qr,
+    /// Nullspace basis of `A`.
+    Nullspace,
+    /// Column-space basis of `A`.
+    Colspace,
+}
+
 /// Series certificate kind.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[non_exhaustive]

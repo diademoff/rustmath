@@ -71,6 +71,7 @@ pub(crate) fn rule_obligation(
         | ObligationKind::CombinatoricsCheck
         | ObligationKind::MatrixCheck
         | ObligationKind::MatrixStep
+        | ObligationKind::MatrixDecompCheck
         | ObligationKind::SeriesCheck
         | ObligationKind::ConicCheck
         | ObligationKind::FunctionAnalysisCheck

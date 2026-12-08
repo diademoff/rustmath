@@ -104,6 +104,9 @@ fn check_m4_truth(truth: &PlantedTruth, answer: &Answer) -> Result<(), OracleMis
         PlantedTruth::ComplexValue { re, im } => check_complex_value(*re, *im, answer),
         PlantedTruth::ComplexRoots(roots) => check_complex_roots(roots, answer),
         PlantedTruth::MatrixValues(rows) => check_matrix_values(rows, answer),
+        PlantedTruth::Decomposition { kind, matrix } => {
+            crate::oracle_decomp::check(*kind, matrix, answer)
+        }
         PlantedTruth::EigenValues(values) => check_eigen_values(values, answer),
         PlantedTruth::SeriesExpect {
             verdict,

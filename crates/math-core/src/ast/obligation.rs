@@ -213,6 +213,11 @@ pub enum Obligation {
         /// Kind of matrix step.
         kind: MatrixStepKind,
     },
+    /// Independent matrix decomposition certificate.
+    MatrixDecompCheck {
+        /// Decomposition family to verify.
+        kind: super::DecompKind,
+    },
     /// Series certificate.
     SeriesCheck {
         /// Kind of series check.

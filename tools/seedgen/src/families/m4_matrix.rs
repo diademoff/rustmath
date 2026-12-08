@@ -4,6 +4,7 @@
 //! integer arithmetic; nothing here calls the solver, parser, or verifier.
 
 use math_core::MethodId;
+use math_core::ast::DecompKind;
 
 use crate::families::helpers::VARS_NONE;
 use crate::families::m4_matrix_vec::{det, grid, mat_proto, matrix_case, mul, to_float};
@@ -73,6 +74,46 @@ pub const FAMILIES: &[FamilySpec] = &[
         tags: &[],
         allowed_vars: VARS_NONE,
         build: build_eigen,
+    },
+    FamilySpec {
+        id: "m4_matrix_lu",
+        tier: Tier::T7,
+        topic: Topic::Matrices,
+        difficulty_weight: 62,
+        expected_methods: &[MethodId::MatrixLu],
+        tags: &[],
+        allowed_vars: VARS_NONE,
+        build: build_lu,
+    },
+    FamilySpec {
+        id: "m4_matrix_qr",
+        tier: Tier::T7,
+        topic: Topic::Matrices,
+        difficulty_weight: 64,
+        expected_methods: &[MethodId::MatrixQr],
+        tags: &[],
+        allowed_vars: VARS_NONE,
+        build: build_qr,
+    },
+    FamilySpec {
+        id: "m4_matrix_nullspace",
+        tier: Tier::T7,
+        topic: Topic::Matrices,
+        difficulty_weight: 66,
+        expected_methods: &[MethodId::MatrixSubspace],
+        tags: &[],
+        allowed_vars: VARS_NONE,
+        build: build_nullspace,
+    },
+    FamilySpec {
+        id: "m4_matrix_colspace",
+        tier: Tier::T7,
+        topic: Topic::Matrices,
+        difficulty_weight: 68,
+        expected_methods: &[MethodId::MatrixSubspace],
+        tags: &[],
+        allowed_vars: VARS_NONE,
+        build: build_colspace,
     },
 ];
 
@@ -316,4 +357,107 @@ fn build_eigen(ctx: &mut GenCtx) -> BuiltCase {
         var: None,
         notes: None,
     }
+}
+
+fn decomp_case(
+    body: String,
+    method: &'static str,
+    kind: DecompKind,
+    grid: &[Vec<i64>],
+) -> BuiltCase {
+    BuiltCase {
+        protocol: wrap(&body),
+        opts: ProblemOpts {
+            forced_method: Some(method),
+            ..ProblemOpts::default()
+        },
+        expected: ExpectedOutcome::Solved(AnswerKind::Expr),
+        truth: PlantedTruth::Decomposition {
+            kind,
+            matrix: to_float(grid),
+        },
+        var: None,
+        notes: None,
+    }
+}
+
+fn build_lu(ctx: &mut GenCtx) -> BuiltCase {
+    let seed = ctx.local_seed as i64;
+    let grid = if seed % 3 == 0 {
+        vec![
+            vec![1 + seed % 5, (seed / 5) % 7 - 3, (seed / 35) % 7 - 3],
+            vec![0, 1 + (seed / 7) % 5, (seed / 245) % 7 - 3],
+            vec![0, 0, 1 + (seed / 11) % 5],
+        ]
+    } else {
+        let a = 1 + seed % 5;
+        let b = (seed / 5) % 7 - 3;
+        let c = (seed / 35) % 7 - 3;
+        let mut d = 1 + (seed / 245) % 5;
+        if a * d - b * c == 0 {
+            d += 1;
+        }
+        vec![vec![a, b], vec![c, d]]
+    };
+    decomp_case(
+        format!("lu({{{}}})", mat_proto(&grid)),
+        "matrix_lu",
+        DecompKind::Lu,
+        &grid,
+    )
+}
+
+fn build_qr(ctx: &mut GenCtx) -> BuiltCase {
+    let seed = ctx.local_seed as i64;
+    let grid = if seed % 4 == 0 {
+        vec![
+            vec![1 + seed, (seed / 3) % 5 - 2, 0],
+            vec![0, 1 + (seed / 7) % 4, (seed / 11) % 5 - 2],
+            vec![0, 0, 1 + (seed / 13) % 4],
+        ]
+    } else {
+        vec![vec![1 + seed, (seed / 3) % 5 - 2], vec![0, 1]]
+    };
+    decomp_case(
+        format!("qr({{{}}})", mat_proto(&grid)),
+        "matrix_qr",
+        DecompKind::Qr,
+        &grid,
+    )
+}
+
+fn build_nullspace(ctx: &mut GenCtx) -> BuiltCase {
+    let seed = ctx.local_seed as i64;
+    let (u, v) = (
+        [1 + seed % 5, (seed / 5) % 7 - 3],
+        [(seed / 35) % 7 - 3, 1 + (seed / 245) % 5],
+    );
+    let grid = vec![
+        vec![u[0] * v[0], u[0] * v[1]],
+        vec![u[1] * v[0], u[1] * v[1]],
+    ];
+    decomp_case(
+        format!("nullspace({{{}}})", mat_proto(&grid)),
+        "matrix_subspace",
+        DecompKind::Nullspace,
+        &grid,
+    )
+}
+
+fn build_colspace(ctx: &mut GenCtx) -> BuiltCase {
+    let seed = ctx.local_seed as i64;
+    let (u, v) = (
+        [1 + seed % 5, (seed / 5) % 7 - 3],
+        [(seed / 35) % 7 - 3, 1 + (seed / 245) % 5],
+    );
+    let grid = vec![
+        vec![u[0] * v[0], u[0] * v[1], u[0]],
+        vec![u[1] * v[0], u[1] * v[1], u[1]],
+    ];
+    decomp_case(
+        format!("colspace({{{}}})", mat_proto(&grid)),
+        "matrix_subspace",
+        DecompKind::Colspace,
+        &grid,
+    )
 }

@@ -94,6 +94,9 @@ pub(super) fn is_matrix_method(method: MethodId) -> bool {
             | MethodId::MatrixRank
             | MethodId::MatrixEigen
             | MethodId::VectorOps
+            | MethodId::MatrixLu
+            | MethodId::MatrixQr
+            | MethodId::MatrixSubspace
     )
 }
 

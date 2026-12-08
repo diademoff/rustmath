@@ -128,6 +128,7 @@ pub const KNOWN_KERNELS: &[&str] = &[
     "comb_factorial_eval", "comb_choose_perm_eval", "comb_binomial_expand",
     "matrix_arith_eval", "matrix_det_eval", "matrix_inverse_eval", "matrix_rank_eval",
     "matrix_eigen_eval", "vector_ops_eval",
+    "matrix_lu_decomp", "matrix_qr_decomp", "matrix_nullspace", "matrix_colspace",
     "sum_finite_eval", "series_convergence_test", "series_power_radius",
     "conic_classify_canonical", "func_analyze_properties",
     "ode_first_separable", "ode_first_linear", "ode_first_bernoulli", "ode_first_homogeneous",

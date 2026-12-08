@@ -15,6 +15,12 @@ pub(crate) fn rat_value(expr: &Expr) -> Option<Rat> {
     match expr {
         Expr::Int(value) => Some(Rat::from_int(value.clone())),
         Expr::Rat(value) => Some(value.clone()),
+        Expr::Mul(items) => items.iter().try_fold(Rat::one(), |total, item| {
+            total.checked_mul(&rat_value(item)?).ok()
+        }),
+        Expr::Add(items) => items.iter().try_fold(Rat::zero(), |total, item| {
+            total.checked_add(&rat_value(item)?).ok()
+        }),
         _ => None,
     }
 }

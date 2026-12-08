@@ -331,6 +331,9 @@ fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailur
         Obligation::MatrixStep { kind } => {
             calc_gate(step, matrix_step::check_matrix_step(ctx, step, *kind))
         }
+        Obligation::MatrixDecompCheck { kind } => {
+            calc_gate(step, super::decomp_verify::check_decomp(ctx, step, *kind))
+        }
         Obligation::SeriesCheck { kind } => {
             calc_gate(step, series_verify::check_series(ctx, step, *kind))
         }

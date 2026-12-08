@@ -208,7 +208,11 @@ fn apply(kind: FuncKind, values: &[f64]) -> Option<f64> {
         | FuncKind::Grad
         | FuncKind::Taylor
         | FuncKind::Laplace
-        | FuncKind::InvLaplace => None,
+        | FuncKind::InvLaplace
+        | FuncKind::Lu
+        | FuncKind::Qr
+        | FuncKind::Nullspace
+        | FuncKind::Colspace => None,
     }
 }
 

@@ -135,6 +135,10 @@ pub(crate) fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFail
         | Obligation::MatrixCheck { .. } => {
             super::matrix_verify::check_m4_answer(&last.obligation, answer, &last.after)
         }
+        Obligation::MatrixDecompCheck { .. } => match answer {
+            Answer::Expr(value) if value == &last.after => None,
+            _ => Some(VerifyFailure::MatrixMismatch),
+        },
         Obligation::SeriesCheck { kind } => check_series_answer(kind, answer, &last.after),
         Obligation::ExprIdentity | Obligation::TrigIdentity | Obligation::NumberTheoryCheck => {
             match answer {
@@ -244,6 +248,7 @@ fn is_answer_step(step: &Step) -> bool {
                 | Obligation::CombinatoricsCheck
                 | Obligation::NumberTheoryCheck
                 | Obligation::MatrixCheck { .. }
+                | Obligation::MatrixDecompCheck { .. }
                 | Obligation::SeriesCheck { .. }
                 | Obligation::NoSolutionProof
                 | Obligation::IdentityProof

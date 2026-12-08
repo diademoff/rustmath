@@ -21,6 +21,7 @@ pub mod inspect;
 pub mod inspect_dto;
 pub mod known_gaps;
 pub mod oracle_check;
+mod oracle_decomp;
 pub mod oracle_eval;
 pub mod oracle_leak;
 pub mod oracle_m4;

@@ -7,8 +7,8 @@ use math_core::rules::{CompiledRule, ObligationKind, Pattern, eval_require};
 use math_core::verify::fixtures::verify_eval_real;
 use math_core::verify::{VerificationContext, fixtures, verify_step};
 use math_core::{
-    Answer, Confidence, Domain, Expr, InjectiveKind, MatrixCheckKind, Obligation, OdeForm, Opts,
-    SeriesCheckKind, Solution, SymbolId, solve, solve_with_report,
+    Answer, Confidence, DecompKind, Domain, Expr, InjectiveKind, MatrixCheckKind, Obligation,
+    OdeForm, Opts, SeriesCheckKind, Solution, SymbolId, solve, solve_with_report,
 };
 
 use crate::card::{Locale, TextSpan};
@@ -272,6 +272,9 @@ fn obligation_for(rule: &CompiledRule, env: &BTreeMap<String, Expr>) -> Result<O
         K::MatrixCheck => Obligation::MatrixCheck {
             kind: parse_matrix_kind(&spec.matrix_kind),
         },
+        K::MatrixDecompCheck => Obligation::MatrixDecompCheck {
+            kind: parse_decomp_kind(&spec.matrix_kind),
+        },
         K::SeriesCheck => Obligation::SeriesCheck {
             kind: parse_series_kind(&spec.series_kind),
         },
@@ -309,6 +312,8 @@ macro_rules! string_variants {
 string_variants!(parse_matrix_kind, MatrixCheckKind, MatrixCheckKind::Arithmetic,
     "determinant" => Determinant | "inverse" => Inverse | "rank" => Rank | "eigen" => Eigen
     | "vector_dot" => VectorDot | "vector_cross" => VectorCross | "vector_norm" => VectorNorm);
+string_variants!(parse_decomp_kind, DecompKind, DecompKind::Lu,
+    "qr" => Qr | "nullspace" => Nullspace | "colspace" => Colspace);
 string_variants!(parse_series_kind, SeriesCheckKind, SeriesCheckKind::FiniteDirect,
     "telescoping" => Telescoping | "geometric_sum" => GeometricSum
     | "convergence_test" => ConvergenceTest | "power_radius_and_interval" => PowerRadiusAndInterval);

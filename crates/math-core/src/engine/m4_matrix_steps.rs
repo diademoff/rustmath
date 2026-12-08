@@ -8,7 +8,7 @@
 
 use crate::ast::{
     Answer, CalcKind, CalcLine, Confidence, Expr, MatrixCheckKind, MatrixStepKind, Obligation,
-    StepDetail, StepKind, Unsupported,
+    RelOp, StepDetail, StepKind, Unsupported,
 };
 use crate::canon::canon;
 
@@ -338,7 +338,7 @@ fn eliminate_row(
     Ok(())
 }
 
-fn matrix_expr(matrix: &Matrix) -> Result<Expr, Unsupported> {
+pub(crate) fn matrix_expr(matrix: &Matrix) -> Result<Expr, Unsupported> {
     let mut rows = Vec::with_capacity(matrix.len());
     for row in matrix {
         let mut cells = Vec::with_capacity(row.len());
@@ -348,4 +348,43 @@ fn matrix_expr(matrix: &Matrix) -> Result<Expr, Unsupported> {
         rows.push(cells);
     }
     Ok(Expr::Matrix(rows))
+}
+
+/// Labels a list of matrices as `name = matrix` equations.
+pub(crate) fn labelled_matrices(parts: &[(&str, &Matrix)]) -> Result<Expr, Unsupported> {
+    let mut items = Vec::with_capacity(parts.len());
+    for (name, matrix) in parts {
+        items.push(Expr::rel(RelOp::Eq, Expr::sym(name), matrix_expr(matrix)?));
+    }
+    Ok(Expr::system(items))
+}
+
+/// Labels column vectors as `v1 = matrix`, `v2 = matrix`, ...
+pub(crate) fn labelled_vectors(vectors: &[Vec<Expr>], prefix: &str) -> Result<Expr, Unsupported> {
+    let mut items = Vec::with_capacity(vectors.len());
+    for (index, vector) in vectors.iter().enumerate() {
+        let rows = vector.iter().map(|cell| vec![cell.clone()]).collect();
+        let value = matrix_expr(&rows)?;
+        let label = format!("{prefix}{}", index + 1);
+        items.push(Expr::rel(RelOp::Eq, Expr::sym(&label), value));
+    }
+    Ok(Expr::system(items))
+}
+
+/// One display-only calculation line per transformation stage.
+pub(crate) fn stage_detail(stages: &[Matrix]) -> Result<StepDetail, Unsupported> {
+    let lines = stages
+        .iter()
+        .map(|stage| {
+            Ok(CalcLine {
+                kind: CalcKind::ExprChain,
+                lhs: None,
+                var: None,
+                formula: None,
+                chain: vec![matrix_expr(stage)?],
+                confidence: Confidence::Proved,
+            })
+        })
+        .collect::<Result<Vec<_>, Unsupported>>()?;
+    Ok(StepDetail::Calculations(lines))
 }

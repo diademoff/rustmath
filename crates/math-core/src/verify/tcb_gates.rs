@@ -220,6 +220,7 @@ pub(crate) fn is_conclusion_obligation(obligation: &Obligation) -> bool {
             | Obligation::ComplexIdentity { .. }
             | Obligation::CombinatoricsCheck
             | Obligation::MatrixCheck { .. }
+            | Obligation::MatrixDecompCheck { .. }
             | Obligation::SeriesCheck { .. }
             | Obligation::ConicCheck
             | Obligation::FunctionAnalysisCheck

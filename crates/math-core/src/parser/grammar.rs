@@ -285,6 +285,11 @@ impl Parser {
                         | "maclaurin"
                         | "laplace"
                         | "ilaplace"
+                        | "lu"
+                        | "qr"
+                        | "gram_schmidt"
+                        | "nullspace"
+                        | "colspace"
                 ))
         {
             let mut node = CoreNode::branch(kind, args);

@@ -93,6 +93,7 @@ mod m4_dispatch_complex_comb;
 mod m4_laplace;
 mod m4_laplace_inv;
 mod m4_matrix_cells;
+mod m4_matrix_decomp;
 mod m4_matrix_steps;
 mod m4_ode_second_steps;
 mod m4_ode_steps;

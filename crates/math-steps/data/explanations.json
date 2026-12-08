@@ -2217,5 +2217,54 @@
       "default": "Apply the inverse Laplace transform",
       "ru": "Применим обратное преобразование Лапласа"
     }
+  },
+  "matrix_lu_decomp": {
+    "arity": 0,
+    "templates": {
+      "default": "Factor the matrix as P*A = L*U",
+      "ru": "Разложим матрицу как P*A = L*U"
+    }
+  },
+  "matrix_qr_decomp": {
+    "arity": 0,
+    "templates": {
+      "default": "Orthogonalise the columns to get Q*R = A",
+      "ru": "Ортогонализуем столбцы и получим Q*R = A"
+    }
+  },
+  "matrix_nullspace": {
+    "arity": 0,
+    "templates": {
+      "default": "Find a basis of the nullspace",
+      "ru": "Найдём базис ядра матрицы"
+    }
+  },
+  "matrix_colspace": {
+    "arity": 0,
+    "templates": {
+      "default": "Find a basis of the column space",
+      "ru": "Найдём базис пространства столбцов"
+    }
+  },
+  "method_matrix_lu": {
+    "arity": 0,
+    "templates": {
+      "default": "LU decomposition",
+      "ru": "LU-разложение"
+    }
+  },
+  "method_matrix_qr": {
+    "arity": 0,
+    "templates": {
+      "default": "QR decomposition",
+      "ru": "QR-разложение"
+    }
+  },
+  "method_matrix_subspace": {
+    "arity": 0,
+    "templates": {
+      "default": "Matrix subspaces",
+      "ru": "Подпространства матрицы"
+    }
   }
 }

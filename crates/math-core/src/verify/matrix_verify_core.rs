@@ -247,3 +247,51 @@ fn eliminate(
     }
     Some(())
 }
+
+/// Transposes a rectangular matrix.
+pub(super) fn transpose(matrix: &Matrix) -> Matrix {
+    let width = matrix.first().map(Vec::len).unwrap_or(0);
+    (0..width)
+        .map(|column| matrix.iter().map(|row| row[column].clone()).collect())
+        .collect()
+}
+
+/// Structural exact zero, falling back to algebraic equality for expressions.
+pub(super) fn is_zero_expr(expr: &Expr) -> bool {
+    match expr {
+        Expr::Int(value) => value.is_zero(),
+        Expr::Rat(value) => value.is_zero(),
+        _ => is_zero(expr),
+    }
+}
+
+/// Structural exact one.
+pub(super) fn is_one(expr: &Expr) -> bool {
+    match expr {
+        Expr::Int(value) => value.to_i64() == Some(1),
+        Expr::Rat(value) => value.is_integer() && value.numer().to_i64() == Some(1),
+        _ => is_zero_expr(&Expr::add(vec![expr.clone(), Expr::int(-1)])),
+    }
+}
+
+/// True when the square matrix is a permutation matrix.
+pub(super) fn is_permutation(matrix: &Matrix) -> bool {
+    is_permutation_rows(matrix) && is_permutation_rows(&transpose(matrix))
+}
+
+fn is_permutation_rows(matrix: &Matrix) -> bool {
+    for row in matrix {
+        let mut ones = 0;
+        for cell in row {
+            if is_one(cell) {
+                ones += 1;
+            } else if !is_zero_expr(cell) {
+                return false;
+            }
+        }
+        if ones != 1 {
+            return false;
+        }
+    }
+    matrix.len() == matrix.first().map(Vec::len).unwrap_or(0)
+}

@@ -2989,5 +2989,105 @@
       "en": "A proper rational transform splits into linear and quadratic partial fractions. Linear factors return exponentials, while an irreducible quadratic is completed to a square and returns a damped sine or cosine.",
       "ru": "Правильная рациональная функция разлагается на линейные и квадратичные простейшие дроби. Линейные множители дают экспоненты, а неприводимый квадратичный множитель дополняется до полного квадрата и даёт затухающие синус или косинус."
     }
+  },
+  "matrix_lu_decomp": {
+    "formula": "P*A = L*U, with L unit lower triangular, U upper triangular and P a permutation",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{P*A=L*U}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{P*A=L*U}"
+      }
+    ],
+    "text": {
+      "en": "Partial pivoting swaps the largest available pivot into place, records the swap in P, and eliminates below the diagonal. The multipliers collected below the diagonal form the unit lower-triangular factor L, while the eliminated matrix is the upper-triangular factor U.",
+      "ru": "Частичный выбор ведущего элемента переносит наибольший доступный элемент на диагональ, записывает перестановку в P и обнуляет элементы ниже диагонали. Собранные множители образуют нижнюю треугольную матрицу L с единицами на диагонали, а преобразованная матрица — верхнюю треугольную U."
+    },
+    "example": {
+      "before": "{lu({mat({mat_row({4},{3})},{mat_row({6},{3})})})}",
+      "opts": {
+        "method": "matrix_lu"
+      }
+    }
+  },
+  "matrix_qr_decomp": {
+    "formula": "A = Q*R with Q^T*Q = I and R upper triangular",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{A=Q*R}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{A=Q*R}"
+      }
+    ],
+    "text": {
+      "en": "Gram-Schmidt subtracts from each column its projection on the earlier orthonormal directions. Normalising the remainder gives an orthonormal column of Q, and the projection coefficients collected in order form the upper-triangular factor R.",
+      "ru": "Грама — Шмидта вычитает из каждого столбца его проекцию на предыдущие ортонормированные направления. Нормировка остатка даёт ортонормированный столбец Q, а собранные коэффициенты проекций образуют верхнюю треугольную матрицу R."
+    },
+    "example": {
+      "before": "{qr({mat({mat_row({1},{0})},{mat_row({0},{1})})})}",
+      "opts": {
+        "method": "matrix_qr"
+      }
+    }
+  },
+  "matrix_nullspace": {
+    "formula": "A*v = 0 for every basis vector v, with dimension n - rank(A)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{A*v=0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{A*v=0}"
+      }
+    ],
+    "text": {
+      "en": "The nullspace collects every vector that the matrix sends to zero. After exact row reduction, each free column yields one basis vector: set that free variable to one, read the pivot variables from the reduced rows, and the resulting vectors are independent.",
+      "ru": "Ядро состоит из всех векторов, которые матрица переводит в ноль. После точного приведения каждый свободный столбец даёт базисный вектор: свободная переменная равна единице, а ведущие переменные берутся из приведённых строк; полученные векторы линейно независимы."
+    },
+    "example": {
+      "before": "{nullspace({mat({mat_row({1},{2})},{mat_row({2},{4})})})}",
+      "opts": {
+        "method": "matrix_subspace"
+      }
+    }
+  },
+  "matrix_colspace": {
+    "formula": "columns of A at the pivot positions span the column space, dimension rank(A)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{A}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{A}"
+      }
+    ],
+    "text": {
+      "en": "The column space is spanned by the pivot columns of the original matrix. Row reduction identifies which columns are independent without replacing them, so the emitted basis vectors are literal columns of A and their count equals the rank.",
+      "ru": "Пространство столбцов натянуто на ведущие столбцы исходной матрицы. Приведение строк показывает, какие столбцы независимы, не заменяя их, поэтому выданные базисные векторы являются настоящими столбцами A, а их число равно рангу."
+    },
+    "example": {
+      "before": "{colspace({mat({mat_row({1},{2})},{mat_row({2},{4})})})}",
+      "opts": {
+        "method": "matrix_subspace"
+      }
+    }
   }
 }

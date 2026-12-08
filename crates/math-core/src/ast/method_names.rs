@@ -105,6 +105,9 @@ define_method_names!(
     MatrixRank => "matrix_rank",
     MatrixEigen => "matrix_eigen",
     VectorOps => "vector_ops",
+    MatrixLu => "matrix_lu",
+    MatrixQr => "matrix_qr",
+    MatrixSubspace => "matrix_subspace",
     SumFinite => "sum_finite",
     SeriesConvergence => "series_convergence",
     SeriesRadius => "series_radius",
@@ -125,7 +128,7 @@ mod tests {
 
     #[test]
     fn method_names_round_trip_and_are_unique() {
-        assert_eq!(MethodId::ALL.len(), 69);
+        assert_eq!(MethodId::ALL.len(), 72);
         let mut seen_ids = BTreeSet::new();
         let mut seen_names = BTreeSet::new();
         for &method in MethodId::ALL {

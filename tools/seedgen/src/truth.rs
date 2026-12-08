@@ -5,7 +5,9 @@
 
 use std::collections::BTreeMap;
 
-use math_core::ast::{ConicKind, ConvergenceVerdict, DivergenceKind, Expr, OdeForm, Parity};
+use math_core::ast::{
+    ConicKind, ConvergenceVerdict, DecompKind, DivergenceKind, Expr, OdeForm, Parity,
+};
 
 use crate::types::ProblemOpts;
 
@@ -193,6 +195,13 @@ pub enum PlantedTruth {
     ComplexRoots(Vec<(f64, f64)>),
     /// Planted matrix (or scalar as `1x1`) entries for `Answer::Expr`.
     MatrixValues(Vec<Vec<f64>>),
+    /// Planted decomposition of `matrix` checked against a labelled system answer.
+    Decomposition {
+        /// Decomposition family.
+        kind: DecompKind,
+        /// Input matrix entries.
+        matrix: Vec<Vec<f64>>,
+    },
     /// Planted eigenvalues in ascending order for `Answer::Eigen`.
     EigenValues(Vec<f64>),
     /// Planted series verdict, radius, and closed-form sum for `Answer::Series`.

@@ -5,7 +5,9 @@
 //! here so [`schema`](super::schema) and [`registry`](super::registry) stay
 //! within the file-size caps.
 
-use crate::ast::{MatrixCheckKind, MatrixStepKind, Obligation, OdeForm, SeriesCheckKind};
+use crate::ast::{
+    DecompKind, MatrixCheckKind, MatrixStepKind, Obligation, OdeForm, SeriesCheckKind,
+};
 
 use super::RuleError;
 use super::schema::{CompiledRule, ObligationKind, ObligationSpec, RuleSpec};
@@ -22,6 +24,18 @@ pub(crate) fn matrix_check_kind(obligation: &ObligationSpec) -> Option<MatrixChe
         "vector_dot" => MatrixCheckKind::VectorDot,
         "vector_cross" => MatrixCheckKind::VectorCross,
         "vector_norm" => MatrixCheckKind::VectorNorm,
+        _ => return None,
+    })
+}
+
+/// Resolves the validated `matrix_kind` name onto a decomposition kind.
+#[must_use]
+pub(crate) fn decomp_kind(obligation: &ObligationSpec) -> Option<DecompKind> {
+    Some(match obligation.matrix_kind.as_deref()? {
+        "lu" => DecompKind::Lu,
+        "qr" => DecompKind::Qr,
+        "nullspace" => DecompKind::Nullspace,
+        "colspace" => DecompKind::Colspace,
         _ => return None,
     })
 }
@@ -64,6 +78,9 @@ pub(crate) fn m4_rule_obligation(rule: &CompiledRule) -> Option<Obligation> {
         ObligationKind::MatrixStep => Obligation::MatrixStep {
             kind: obligation.matrix_step.unwrap_or(MatrixStepKind::RowOp),
         },
+        ObligationKind::MatrixDecompCheck => Obligation::MatrixDecompCheck {
+            kind: decomp_kind(obligation).unwrap_or(DecompKind::Lu),
+        },
         ObligationKind::SeriesCheck => Obligation::SeriesCheck {
             kind: series_check_kind(obligation).unwrap_or(SeriesCheckKind::FiniteDirect),
         },
@@ -99,6 +116,10 @@ pub(crate) fn check_typed_obligation(spec: &RuleSpec) -> Result<(), RuleError> {
         ObligationKind::MatrixStep if obligation.matrix_step.is_some() => {}
         ObligationKind::MatrixStep => {
             return Err(err("matrix_step requires a known matrix_step"));
+        }
+        ObligationKind::MatrixDecompCheck if decomp_kind(obligation).is_some() => {}
+        ObligationKind::MatrixDecompCheck => {
+            return Err(err("matrix_decomp_check requires a known matrix_kind"));
         }
         ObligationKind::SeriesCheck if series_check_kind(obligation).is_some() => {}
         ObligationKind::SeriesCheck => {

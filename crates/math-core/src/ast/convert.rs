@@ -76,6 +76,16 @@ pub(super) fn convert(node: &CoreNode, depth: usize) -> Result<Expr, ParseError>
             FuncKind::InvLaplace,
             convert_children(node, next)?,
         )),
+        CoreNodeType::Function if matrix_decomp_kind(node).is_some() => {
+            let Some(kind) = matrix_decomp_kind(node) else {
+                return Err(ParseError::new(
+                    "unknown_function",
+                    0,
+                    format!("unknown function {:?}", node.value),
+                ));
+            };
+            Ok(Expr::func(kind, convert_children(node, next)?))
+        }
         CoreNodeType::Positive | CoreNodeType::Bracket => child(node, 0, next),
         CoreNodeType::Negative => Ok(negate(child(node, 0, next)?)),
         CoreNodeType::Power => Ok(Expr::pow(child(node, 0, next)?, child(node, 1, next)?)),
@@ -220,6 +230,16 @@ fn is_taylor_name(node: &CoreNode) -> bool {
     matches!(node.value.as_deref(), Some("taylor" | "maclaurin"))
 }
 
+fn matrix_decomp_kind(node: &CoreNode) -> Option<FuncKind> {
+    Some(match node.value.as_deref()? {
+        "lu" => FuncKind::Lu,
+        "qr" | "gram_schmidt" => FuncKind::Qr,
+        "nullspace" => FuncKind::Nullspace,
+        "colspace" => FuncKind::Colspace,
+        _ => return None,
+    })
+}
+
 /// Normalizes `maclaurin(f, x, n)` to `taylor(f, x, 0, n)`.
 fn convert_taylor(node: &CoreNode, depth: usize) -> Result<Expr, ParseError> {
     let mut args = convert_children(node, depth)?;
@@ -326,6 +346,10 @@ pub fn to_core_node(expr: &Expr) -> CoreNode {
             FuncKind::Taylor => named_branch(CoreNodeType::Function, "taylor", args),
             FuncKind::Laplace => named_branch(CoreNodeType::Function, "laplace", args),
             FuncKind::InvLaplace => named_branch(CoreNodeType::Function, "ilaplace", args),
+            FuncKind::Lu => named_branch(CoreNodeType::Function, "lu", args),
+            FuncKind::Qr => named_branch(CoreNodeType::Function, "qr", args),
+            FuncKind::Nullspace => named_branch(CoreNodeType::Function, "nullspace", args),
+            FuncKind::Colspace => named_branch(CoreNodeType::Function, "colspace", args),
             _ => map_node(func_node_type(*kind), args),
         },
         Expr::Rel(op, left, right) => CoreNode::branch(

@@ -1,0 +1,34 @@
+id: matrix_qr_decomp
+version: 1
+topic: matrices_vectors
+phase: matrix_reduce
+methods: [matrix_qr]
+priority: 100
+# Exact Gram-Schmidt orthogonalisation is recomputed by the kernel; the YAML
+# keeps the auditable contract, explanation key and co-located test matrix.
+kernel: matrix_qr_decomp
+require: []
+domain_add: []
+obligation:
+  kind: matrix_decomp_check
+  matrix_kind: qr
+explain_key: matrix_qr_decomp
+explain_args: []
+tests:
+  positive:
+    - input: "{qr({mat({mat_row({1},{0})},{mat_row({0},{1})})})}"
+      expected_after: "{qr({mat({mat_row({1},{0})},{mat_row({0},{1})})})}"
+    - input: "{qr({mat({mat_row({1},{1})},{mat_row({1},{0})})})}"
+      expected_after: "{qr({mat({mat_row({1},{1})},{mat_row({1},{0})})})}"
+  negative:
+    - input: "{lu({mat({mat_row({1},{0})},{mat_row({0},{1})})})}"
+      reason: "an LU request belongs to the LU rule"
+    - input: "{mat({mat_row({1},{2})},{mat_row({3},{4})})}"
+      reason: "a bare matrix has no orthogonalisation request"
+  domain_boundary:
+    - input: "{qr({mat({mat_row({0},{1})},{mat_row({1},{0})})})}"
+      expected_applicable: true
+      reason: "permuted basis columns are orthogonal after Gram-Schmidt"
+    - input: "{gram_schmidt({mat({mat_row({1},{2})},{mat_row({0},{1})})})}"
+      expected_applicable: true
+      reason: "the readable alias resolves to the same QR kernel"
