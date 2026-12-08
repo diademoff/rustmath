@@ -842,16 +842,20 @@ def _compare_integral(case: dict[str, Any], node: dict[str, Any]) -> tuple[bool,
 
 
 def _compare_iterated(case: dict[str, Any], outer: dict[str, Any]) -> tuple[bool, str]:
-    inner = outer["body"]["integral"]
-    body = _to_sympy(inner["body"])
+    layers: list[dict[str, Any]] = [outer]
+    current = outer
+    while "integral" in current["body"]:
+        current = current["body"]["integral"]
+        layers.append(current)
+    body = _to_sympy(current["body"])
     syms = sorted(body.free_symbols, key=lambda s: s.name)
-    inner_var = _symbol(inner["var"]) if inner.get("var") else syms[-1]
-    outer_var = _symbol(outer["var"]) if outer.get("var") else syms[0]
-    in_lo = _to_sympy(inner["bounds"]["lower"])
-    in_hi = _to_sympy(inner["bounds"]["upper"])
-    out_lo = _to_sympy(outer["bounds"]["lower"])
-    out_hi = _to_sympy(outer["bounds"]["upper"])
-    expected = sp.integrate(sp.integrate(body, (inner_var, in_lo, in_hi)), (outer_var, out_lo, out_hi))
+    expected: Any = body
+    for idx, layer in enumerate(reversed(layers)):
+        var_name = layer.get("var")
+        var = _symbol(var_name) if var_name else syms[len(syms) - 1 - idx]
+        lo = _to_sympy(layer["bounds"]["lower"])
+        hi = _to_sympy(layer["bounds"]["upper"])
+        expected = sp.integrate(expected, (var, lo, hi))
     return _match_limit_or_integral_value(expected, case["answer"])
 
 
