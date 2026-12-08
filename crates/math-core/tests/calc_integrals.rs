@@ -185,11 +185,8 @@ fn rejects_cubic_denominator() {
 }
 
 #[test]
-fn rejects_repeated_quadratic() {
-    assert_out_of_scope(
-        "{integral({frac({1},{(x^2+1)^2})})}",
-        "repeated_irreducible_quadratic",
-    );
+fn solves_repeated_quadratic() {
+    let _ = antiderivative("{integral({frac({1},{(x^2+1)^2})})}");
 }
 
 #[test]

@@ -52,61 +52,126 @@ pub(crate) fn reduce_iterated(
 ) -> Result<Option<Expr>, Unsupported> {
     let Expr::Integral {
         body,
-        var: outer_var,
-        bounds: Some((outer_lower, outer_upper)),
+        var,
+        bounds: Some((lower, upper)),
     } = problem
     else {
         return Ok(None);
     };
+    if !contains_integral(body) {
+        return Ok(None);
+    }
+    let (inferred_outer, inferred_inner) = ambiguous_vars(body, var.as_ref(), target)?;
+    let Some(reduced) = evaluate_nested(body, inferred_inner.as_ref())? else {
+        return Ok(None);
+    };
+    Ok(Some(Expr::integral(
+        reduced,
+        var.clone().or(inferred_outer),
+        Some((lower.as_ref().clone(), upper.as_ref().clone())),
+    )))
+}
+
+/// Legacy inference for nested integrals whose variables are both omitted.
+fn ambiguous_vars(
+    body: &Expr,
+    outer: Option<&SymbolId>,
+    target: Option<&SymbolId>,
+) -> Result<(Option<SymbolId>, Option<SymbolId>), Unsupported> {
+    if outer.is_some() {
+        return Ok((None, None));
+    }
     let Expr::Integral {
-        body: inner_body,
-        var: inner_var,
-        bounds: Some((inner_lower, inner_upper)),
-    } = body.as_ref()
+        body: innermost,
+        var: inner,
+        ..
+    } = body
+    else {
+        return Ok((None, None));
+    };
+    if inner.is_some() || contains_integral(innermost) {
+        return Ok((None, None));
+    }
+    let symbols: Vec<SymbolId> = innermost.free_symbols().into_iter().collect();
+    if symbols.len() != 2 {
+        return Err(Unsupported::NeedsAssumption {
+            reason: "multiple_variables_specify_target",
+            symbols,
+        });
+    }
+    let outer = target.cloned().unwrap_or_else(|| symbols[0].clone());
+    let inner = if symbols[1] != outer {
+        symbols[1].clone()
+    } else {
+        symbols[0].clone()
+    };
+    Ok((Some(outer), Some(inner)))
+}
+
+/// Evaluates the innermost integral and returns its value in the enclosing body.
+fn evaluate_nested(expr: &Expr, hint: Option<&SymbolId>) -> Result<Option<Expr>, Unsupported> {
+    let Expr::Integral {
+        body,
+        var,
+        bounds: Some((lower, upper)),
+    } = expr
     else {
         return Ok(None);
     };
-    let symbols: Vec<SymbolId> = inner_body.free_symbols().into_iter().collect();
-    let (inner, outer) = match (inner_var.clone(), outer_var.clone()) {
-        (Some(inner), Some(outer)) => (inner, outer),
-        (inner_opt, outer_opt) if symbols.len() == 2 => {
-            let outer = outer_opt
-                .or_else(|| target.cloned())
-                .unwrap_or_else(|| symbols[0].clone());
-            let inner = inner_opt.unwrap_or_else(|| {
-                if symbols[1] != outer {
-                    symbols[1].clone()
-                } else {
-                    symbols[0].clone()
-                }
-            });
-            (inner, outer)
-        }
-        _ => {
-            return Err(Unsupported::NeedsAssumption {
-                reason: "multiple_variables_specify_target",
-                symbols,
-            });
-        }
-    };
-    if inner == outer {
-        return Err(Unsupported::OutOfScope("iterated_variable_bounds: M4"));
-    }
-    for bound in [outer_lower, outer_upper, inner_lower, inner_upper] {
+    for bound in [lower.as_ref(), upper.as_ref()] {
         if !bound.free_symbols().is_empty() {
             return Err(Unsupported::OutOfScope("iterated_variable_bounds: M4"));
         }
     }
-    if interior_singularity(inner_body, &inner, inner_lower, inner_upper)? {
+    let inner_body = if contains_integral(body) {
+        match evaluate_nested(body, None)? {
+            Some(value) => value,
+            None => return Ok(None),
+        }
+    } else {
+        body.as_ref().clone()
+    };
+    let Some(var) = resolve_integration_var(var.as_ref(), &inner_body, hint) else {
+        return Err(Unsupported::NeedsAssumption {
+            reason: "multiple_variables_specify_target",
+            symbols: inner_body.free_symbols().into_iter().collect(),
+        });
+    };
+    if interior_singularity(&inner_body, &var, lower, upper)? {
         return Err(Unsupported::OutOfScope("interior_singularity"));
     }
-    let (primitive, _) = integrate::find_antiderivative(inner_body, &inner)?;
-    let value = antiderivative_difference(&primitive, &inner, inner_lower, inner_upper)?;
-    Ok(Some(Expr::integral(
-        value,
-        Some(outer),
-        Some((outer_lower.as_ref().clone(), outer_upper.as_ref().clone())),
-    )))
+    let (primitive, _) = integrate::find_antiderivative(&inner_body, &var)?;
+    Ok(Some(antiderivative_difference(
+        &primitive, &var, lower, upper,
+    )?))
+}
+
+fn contains_integral(expr: &Expr) -> bool {
+    match expr {
+        Expr::Integral { .. } => true,
+        Expr::Add(items) | Expr::Mul(items) => items.iter().any(contains_integral),
+        Expr::Pow(base, exponent) => contains_integral(base) || contains_integral(exponent),
+        Expr::Func(_, args) => args.iter().any(contains_integral),
+        _ => false,
+    }
+}
+
+fn resolve_integration_var(
+    explicit: Option<&SymbolId>,
+    body: &Expr,
+    hint: Option<&SymbolId>,
+) -> Option<SymbolId> {
+    if let Some(var) = explicit {
+        return Some(var.clone());
+    }
+    let symbols: Vec<SymbolId> = body.free_symbols().into_iter().collect();
+    if let Some(hint) = hint.filter(|hint| symbols.contains(hint)) {
+        return Some(hint.clone());
+    }
+    if symbols.len() == 1 {
+        return Some(symbols[0].clone());
+    }
+    None
 }
 
 /// Evaluates a proper definite integral with the Newton-Leibniz formula.

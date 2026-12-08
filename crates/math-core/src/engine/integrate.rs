@@ -10,6 +10,8 @@ use super::deriv_rules;
 use super::integrate_frac;
 use super::integrate_parts;
 use super::integrate_table;
+use super::integrate_trig_sub;
+use super::integrate_weierstrass;
 
 /// Maximum recursive integration depth shared across methods.
 pub(crate) const MAX_INTEGRATION_DEPTH: usize = 6;
@@ -62,7 +64,10 @@ pub(crate) fn solve(
     }
     let found = match method {
         MethodId::IntegralTable => integrate_table::table(body, var)?,
-        MethodId::IntegralSubstitution => substitution(body, var, depth)?,
+        MethodId::IntegralSubstitution => match substitution(body, var, depth)? {
+            Some(expr) => Some(expr),
+            None => special_substitution(body, var)?,
+        },
         MethodId::IntegralByParts => match integrate_parts::integrate(body, var, depth)? {
             Some(expr) => Some(expr),
             None => super::m3_int_steps::parts_sum(body, var, depth)?,
@@ -107,6 +112,9 @@ pub(crate) fn basic(
     if let Some(value) = substitution(expr, var, depth)? {
         return Ok(Some(value));
     }
+    if let Some(value) = special_substitution(expr, var)? {
+        return Ok(Some(value));
+    }
     if let Some(value) = integrate_parts::integrate(expr, var, depth)? {
         return Ok(Some(value));
     }
@@ -132,6 +140,14 @@ fn integrate_sum(expr: &Expr, var: &SymbolId, depth: usize) -> Result<Option<Exp
 
 fn substitution(expr: &Expr, var: &SymbolId, depth: usize) -> Result<Option<Expr>, Unsupported> {
     Ok(substitution_trace(expr, var, depth)?.map(|trace| trace.result))
+}
+
+/// Trigonometric, tangent-half-angle and rationalizing-root substitutions.
+fn special_substitution(expr: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsupported> {
+    if let Some(value) = integrate_trig_sub::integrate(expr, var)? {
+        return Ok(Some(value));
+    }
+    integrate_weierstrass::integrate(expr, var)
 }
 
 /// Returns the exact `u := g(x)` trace used by the substitution engine.
