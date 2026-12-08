@@ -34,6 +34,11 @@ pub(crate) fn map_didactic(
     );
     let branches = map_branches(&didactic.branches, request.locale, &theory_cards);
     let alternative_forms = crate::alt_forms::alternative_forms(&solution.answer, &didactic.answer);
+    let plot = if request.preview_only {
+        None
+    } else {
+        crate::plot_builder::build_plot(solution, request.locale)
+    };
     SolveResponse {
         ok: true,
         problem: didactic.problem,
@@ -64,6 +69,7 @@ pub(crate) fn map_didactic(
         available_actions,
         theory_cards,
         editor_protocol: request.protocol_input.clone(),
+        plot,
     }
 }
 

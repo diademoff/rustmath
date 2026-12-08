@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::dto_detail::{ActionHintDto, ConditionalBranchDto, PropertySectionDto, StepDetailDto};
 use crate::dto_display::{DisplayNode, TextSpanDto};
+use crate::dto_plot::PlotDataDto;
 
 /// Output locale requested by the caller.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -255,6 +256,9 @@ pub struct SolveResponse {
     /// Original keyboard-protocol input, echoed so the UI can reopen it in the editor.
     #[serde(default)]
     pub editor_protocol: String,
+    /// Optional 2D geometric plot data (functions, conics, definite areas, Argand plane).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plot: Option<PlotDataDto>,
 }
 
 /// Output of one parse call.

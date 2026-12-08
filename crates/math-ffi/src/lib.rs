@@ -15,6 +15,10 @@ mod api_map_detail;
 pub mod dto;
 pub mod dto_detail;
 pub mod dto_display;
+pub mod dto_plot;
+mod plot_argand;
+mod plot_builder;
+mod plot_conic;
 
 pub use api::{ffi_parse, ffi_solve, ffi_solve_json};
 pub use dto::{
@@ -26,3 +30,7 @@ pub use dto_detail::{
     StepDetailDto,
 };
 pub use dto_display::{DisplayNode, DisplayNodeKind, TextSpanDto};
+pub use dto_plot::{
+    PLOT_MICRO_SCALE, PlotCircleDto, PlotDataDto, PlotKindDto, PlotMarkerDto, PlotMarkerKindDto,
+    PlotPointDto, PlotSegmentDto, PlotShadedRegionDto, PlotStrokeDto, PlotVectorDto,
+};
