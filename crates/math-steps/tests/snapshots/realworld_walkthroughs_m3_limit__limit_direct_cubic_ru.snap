@@ -10,4 +10,4 @@ status: Символически доказано
 step 0 [Conclusion]: Подставим точку предела | lim(3*x^3 - x + 2, x->-1) -> 0
   text: Подставим точку предела
   summary: 0
-  calc: lim_{x->Neg(1)}(3*x^3+Neg(x)+2) = 0
+  calc: lim_{x->Neg(1)}(3*x^3+Neg(x)+2) = 2+3*(Neg(1))^3+Neg(Neg(1)) = 2+Neg(3)+Neg(Neg(1)) = 1+2+Neg(3) = 0

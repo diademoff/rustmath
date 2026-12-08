@@ -12,3 +12,4 @@ step 0 [Transform]: Expand the dot product into summands | [1 2 3; 4 5 6] -> 4+2
 step 1 [Conclusion]: Evaluate the vector operation | 4+2*5+3*6 -> 32
   text: Evaluate the vector operation
   summary: 32
+  calc: 4+2*5+3*6 = 4+10+3*6 = 4+10+18 = 32

@@ -6,10 +6,11 @@
 #![forbid(unsafe_code)]
 
 use crate::ast::{
-    Answer, Confidence, Domain, Expr, MethodId, Obligation, RuleId, Step, StepDetail, SubProof,
-    SubProofRole, SymbolId,
+    Answer, CalcKind, CalcLine, Confidence, Domain, Expr, FuncKind, MethodId, Obligation, RuleId,
+    Step, StepDetail, SubProof, SubProofRole, SymbolId,
 };
 
+use super::eval_chain;
 use super::integrate;
 use super::kernels::{KernelOutcome, KernelStep};
 
@@ -27,13 +28,14 @@ pub(crate) struct Chain<'a> {
 pub(crate) fn definite_outcome(chain: &Chain<'_>, value: Expr) -> KernelOutcome {
     let args = step_args(chain);
     let first = bar_step(chain, args.clone());
+    let detail = evaluation_detail(chain, &value);
     let last = KernelStep {
         after: value.clone(),
         obligation: Obligation::DefiniteIntegralCheck,
         args,
         kind: Step::default_kind_for(&Obligation::DefiniteIntegralCheck),
         rule: Some("integrate_definite"),
-        detail: None,
+        detail,
         substeps: Vec::new(),
     };
     wrap(first, Answer::Expr(value), last)
@@ -100,6 +102,36 @@ fn wrap(first: KernelStep, answer: Answer, last: KernelStep) -> KernelOutcome {
 
 fn step_args(chain: &Chain<'_>) -> Vec<Expr> {
     vec![chain.primitive.clone(), ftc_difference(chain)]
+}
+
+/// Stepwise arithmetic evaluation of `F(b) - F(a)` down to the value.
+fn evaluation_detail(chain: &Chain<'_>, value: &Expr) -> Option<StepDetail> {
+    let difference = ftc_difference(chain);
+    if !arithmetic_only(&difference) {
+        return None;
+    }
+    let eval_chain = eval_chain::arith_eval_chain(&difference, value);
+    (eval_chain.len() >= 2).then(|| {
+        StepDetail::Calculations(vec![CalcLine {
+            kind: CalcKind::ExprChain,
+            lhs: None,
+            var: Some(chain.var.clone()),
+            formula: None,
+            chain: eval_chain,
+            confidence: Confidence::Proved,
+        }])
+    })
+}
+
+/// True when the tree is built only from exact arithmetic and square roots.
+fn arithmetic_only(expr: &Expr) -> bool {
+    match expr {
+        Expr::Int(_) | Expr::Rat(_) => true,
+        Expr::Pow(base, exponent) => arithmetic_only(base) && arithmetic_only(exponent),
+        Expr::Mul(items) | Expr::Add(items) => items.iter().all(arithmetic_only),
+        Expr::Func(FuncKind::Sqrt, args) => args.len() == 1 && arithmetic_only(&args[0]),
+        _ => false,
+    }
 }
 
 /// Evaluated difference `F(b) - F(a)` kept next to the evaluation bar in args.

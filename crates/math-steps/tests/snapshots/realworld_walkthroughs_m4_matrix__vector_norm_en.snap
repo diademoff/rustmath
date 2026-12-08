@@ -12,3 +12,4 @@ step 0 [Transform]: Expand the norm as the square root of the dot product | |[3 
 step 1 [Conclusion]: Evaluate the vector operation | sqrt(3*3+4*4) -> 5
   text: Evaluate the vector operation
   summary: 5
+  calc: sqrt(3*3+4*4) = sqrt(9+4*4) = sqrt(9+16) = sqrt(25) = 5

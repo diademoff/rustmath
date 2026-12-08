@@ -10,7 +10,7 @@ status: Symbolically proved
 step 0 [Conclusion]: Evaluate the binomial coefficient or permutation | perm(5,2) -> 5*4
   text: Evaluate the binomial coefficient or permutation
   summary: 4*5
-  calc: Factorial(5)/Factorial(3)
 step 1 [Conclusion]: Evaluate the binomial coefficient or permutation | 5*4 -> 20
   text: Evaluate the binomial coefficient or permutation
   summary: 20
+  calc: 4*5 = 20

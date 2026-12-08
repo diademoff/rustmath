@@ -10,9 +10,11 @@ status: Symbolically proved
 step 0 [Conclusion]: Evaluate the complex expression in rectangular form | (3 + 4*i)/(1 - 2*i) -> (3 + 4*i)*conj(1 - 2*i)/((1 - 2*i)*conj(1 - 2*i))
   text: Evaluate the complex expression in rectangular form
   summary: (3+4*i)*Overline(1+Neg(2*i))/(1+Neg(2*i))*Overline(1+Neg(2*i))
+  calc: i^2 = Neg(1)
 step 1 [Conclusion]: Evaluate the complex expression in rectangular form | (3 + 4*i)*conj(1 - 2*i)/((1 - 2*i)*conj(1 - 2*i)) -> (3 + 4*i)*conj(1 - 2*i)/(1 - 2*(-1)*2)
   text: Evaluate the complex expression in rectangular form
   summary: (3+4*i)*Overline(1+Neg(2*i))/1+Neg(2)*Neg(2)
+  calc: i^2 = Neg(1)
 step 2 [Conclusion]: Evaluate the complex expression in rectangular form | (3 + 4*i)*conj(1 - 2*i)/(1 - 2*(-1)*2) -> 2*i - 1
   text: Evaluate the complex expression in rectangular form
   summary: Neg(1)+2*i

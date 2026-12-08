@@ -1,5 +1,7 @@
 //! Textbook multi-step rewrites backing the four M3 limit methods.
 
+use std::collections::BTreeMap;
+
 use crate::ast::{
     CalcKind, CalcLine, Confidence, Expr, IndeterminateForm, LimitStepKind, MathConst, Obligation,
     StepDetail, StepKind, SymbolId, Unsupported,
@@ -7,6 +9,7 @@ use crate::ast::{
 use crate::canon::eval::as_rat;
 use crate::poly::rational;
 
+use super::eval_chain;
 use super::kernels::{KernelOutcome, KernelStep};
 use super::limits::{MAX_LHOPITAL_STEPS, differentiate_ratio, value_parts};
 use super::limits_helpers::{LimitData, LimitValue};
@@ -33,7 +36,7 @@ pub(super) fn build(
 
 fn direct(current: &Expr, data: &LimitData, value: LimitValue, args: Vec<Expr>) -> KernelOutcome {
     let detail = match &value {
-        LimitValue::Finite(finite) => Some(evaluation_detail(finite, current, &data.var)),
+        LimitValue::Finite(finite) => Some(evaluation_detail(finite, current, data)),
         _ => None,
     };
     let (after, answer) = value_parts(value, current);
@@ -273,8 +276,18 @@ fn form_detail(form: IndeterminateForm, current: &Expr, var: &SymbolId) -> StepD
     detail(Some(form), current, var, Vec::new())
 }
 
-fn evaluation_detail(value: &Expr, current: &Expr, var: &SymbolId) -> StepDetail {
-    detail(None, current, var, vec![value.clone()])
+fn evaluation_detail(value: &Expr, current: &Expr, data: &LimitData) -> StepDetail {
+    let symbols = data.body.free_symbols();
+    if symbols.len() != 1 || !symbols.contains(&data.var) {
+        return detail(None, current, &data.var, vec![value.clone()]);
+    }
+    let bindings = BTreeMap::from([(data.var.clone(), data.point.clone())]);
+    let mut chain = eval_chain::subst_eval_chain(&data.body, &bindings, value);
+    // The limit line starts at the substituted body, not its symbolic form.
+    if chain.len() > 1 {
+        chain.remove(0);
+    }
+    detail(None, current, &data.var, chain)
 }
 
 fn detail(

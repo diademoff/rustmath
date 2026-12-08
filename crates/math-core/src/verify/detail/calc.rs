@@ -339,5 +339,7 @@ fn substitute_bindings(expr: &Expr, bindings: &BTreeMap<SymbolId, Expr>) -> Expr
 }
 
 fn expr_equiv(left: &Expr, right: &Expr) -> bool {
-    eval::equivalent(left, right) || super::super::trig_equiv::equivalent(left, right)
+    eval::equivalent(left, right)
+        || super::super::trig_equiv::equivalent(left, right)
+        || super::super::complex_verify_core::equivalent(left, right)
 }

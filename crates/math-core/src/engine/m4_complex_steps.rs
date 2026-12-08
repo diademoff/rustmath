@@ -10,6 +10,7 @@ use crate::ast::{
     StepKind,
 };
 
+use super::eval_chain;
 use super::kernels::{KernelOutcome, KernelStep};
 
 /// Builds one complex identity step.
@@ -242,11 +243,20 @@ pub(crate) fn arith_steps(problem: &Expr, rectangle: &Expr) -> Vec<KernelStep> {
             steps.push(complex_step(candidate, false, "complex_arith_eval"));
         }
     };
+    let square_detail = || StepDetail::Calculations(vec![imaginary_square()]);
     if let Some((expanded, evaluated)) = conjugate_split(problem) {
+        let start = steps.len();
         push(expanded, &mut steps);
         push(evaluated, &mut steps);
+        for step in &mut steps[start..] {
+            step.detail = Some(square_detail());
+        }
     } else if let Some(candidate) = foil(problem) {
+        let start = steps.len();
         push(candidate, &mut steps);
+        if steps.len() > start {
+            steps[start].detail = Some(square_detail());
+        }
     } else if let Some(candidate) = grouping(problem) {
         push(candidate, &mut steps);
     }
@@ -260,6 +270,18 @@ pub(crate) fn arith_steps(problem: &Expr, rectangle: &Expr) -> Vec<KernelStep> {
 /// Builds one display-only calculation line around one exact value.
 pub(crate) fn calculation(value: Expr) -> StepDetail {
     calculations(vec![value])
+}
+
+/// Builds one calculation detail around an explicit verified chain.
+pub(crate) fn calculation_chain(chain: Vec<Expr>) -> StepDetail {
+    StepDetail::Calculations(vec![CalcLine {
+        kind: CalcKind::ExprChain,
+        lhs: None,
+        var: None,
+        formula: None,
+        chain,
+        confidence: Confidence::Proved,
+    }])
 }
 
 /// Builds display-only calculation lines around several exact values.
@@ -277,6 +299,51 @@ pub(crate) fn calculations(values: Vec<Expr>) -> StepDetail {
             })
             .collect(),
     )
+}
+
+/// Stepwise `r = sqrt(a^2 + b^2)` modulus and argument detail.
+pub(crate) fn polar_detail(re: &Expr, im: &Expr, modulus: &Expr, argument: &Expr) -> StepDetail {
+    let formula = Expr::func(
+        FuncKind::Sqrt,
+        vec![Expr::add(vec![
+            Expr::pow(re.clone(), Expr::int(2)),
+            Expr::pow(im.clone(), Expr::int(2)),
+        ])],
+    );
+    let chain = eval_chain::arith_eval_chain(&formula, modulus);
+    StepDetail::Calculations(vec![
+        CalcLine {
+            kind: CalcKind::ExprChain,
+            lhs: None,
+            var: None,
+            formula: None,
+            chain,
+            confidence: Confidence::Proved,
+        },
+        CalcLine {
+            kind: CalcKind::ExprChain,
+            lhs: None,
+            var: None,
+            formula: None,
+            chain: vec![argument.clone()],
+            confidence: Confidence::Proved,
+        },
+    ])
+}
+
+/// Calculation line showing the `i^2 = -1` step used by complex products.
+pub(crate) fn imaginary_square() -> CalcLine {
+    CalcLine {
+        kind: CalcKind::ExprChain,
+        lhs: None,
+        var: None,
+        formula: None,
+        chain: vec![
+            Expr::pow(Expr::constant(MathConst::I), Expr::int(2)),
+            Expr::int(-1),
+        ],
+        confidence: Confidence::Proved,
+    }
 }
 
 /// Builds one ordinary algebraic rewrite step with an attached calculation.

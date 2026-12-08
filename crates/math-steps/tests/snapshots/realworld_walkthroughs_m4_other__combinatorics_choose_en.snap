@@ -10,7 +10,7 @@ status: Symbolically proved
 step 0 [Conclusion]: Evaluate the binomial coefficient or permutation | choose(5,2) -> 2*5
   text: Evaluate the binomial coefficient or permutation
   summary: 2*5
-  calc: Factorial(5)/Factorial(2)*Factorial(3)
 step 1 [Conclusion]: Evaluate the binomial coefficient or permutation | 2*5 -> 10
   text: Evaluate the binomial coefficient or permutation
   summary: 10
+  calc: 4*5/2 = 20/2 = 10

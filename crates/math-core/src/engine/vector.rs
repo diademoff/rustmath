@@ -5,8 +5,9 @@
 use crate::ast::{Answer, Expr, FuncKind, MatrixCheckKind, Obligation, StepKind, Unsupported};
 use crate::canon::canon;
 
+use super::eval_chain;
 use super::kernels::KernelOutcome;
-use super::m4_matrix_steps::{assemble, distinct, step};
+use super::m4_matrix_steps::{assemble, calculation, distinct, step};
 use super::matrix_ops;
 
 const DIM: &str = "matrix_dim_or_nesting";
@@ -186,6 +187,7 @@ pub(crate) fn kernel(problem: &Expr, current: &Expr) -> Result<Option<KernelOutc
     };
     let expanded = value_expr(kind, &left, &right)?;
     let after = canon(&expanded)?;
+    let chain = eval_chain::arith_eval_chain(&expanded, &after);
     let args = args_for(kind, &left, &right);
     let mut steps = Vec::new();
     if distinct(&expanded, current) && distinct(&expanded, &after) {
@@ -208,6 +210,13 @@ pub(crate) fn kernel(problem: &Expr, current: &Expr) -> Result<Option<KernelOutc
         StepKind::Conclusion,
         "vector_ops_eval",
     );
+    let numeric = left
+        .iter()
+        .chain(right.iter())
+        .all(|value| value.free_symbols().is_empty());
+    if numeric && chain.len() >= 2 && !matches!(kind, Kind::Cross) {
+        last.detail = Some(calculation(chain));
+    }
     last.args = args;
     steps.push(last);
     Ok(assemble(steps, Some(Answer::Expr(after))))

@@ -156,10 +156,12 @@ pub(crate) fn polar_kernel(
     if super::m4_complex_steps::distinct(&polar, &rect) {
         let mut step =
             super::m4_complex_steps::complex_step(polar.clone(), false, "complex_polar_form");
-        step.detail = Some(super::m4_complex_steps::calculations(vec![
-            modulus.clone(),
-            argument.clone(),
-        ]));
+        step.detail = Some(super::m4_complex_steps::polar_detail(
+            &value.re.to_expr(),
+            &value.im.to_expr(),
+            &modulus,
+            &argument,
+        ));
         steps.push(step);
     }
     let mut last = super::m4_complex_steps::complex_step(rect, true, "complex_polar_form");

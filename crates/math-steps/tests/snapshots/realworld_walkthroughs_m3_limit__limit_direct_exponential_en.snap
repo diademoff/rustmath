@@ -10,4 +10,4 @@ status: Symbolically proved
 step 0 [Conclusion]: Substitute the limit point | lim(e^x + 2, x->0) -> 3
   text: Substitute the limit point
   summary: 3
-  calc: lim_{x->0}(e^x+2) = 3
+  calc: lim_{x->0}(e^x+2) = 2+e^0 = 3

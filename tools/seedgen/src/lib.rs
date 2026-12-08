@@ -9,6 +9,7 @@
 pub mod coverage;
 pub mod coverage_dto;
 pub mod eval_corpus;
+pub mod eval_granularity;
 pub mod eval_rubric;
 pub mod eval_schema;
 mod eval_witness_m3;

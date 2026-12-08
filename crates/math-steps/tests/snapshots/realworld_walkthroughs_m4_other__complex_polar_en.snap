@@ -10,7 +10,7 @@ status: Symbolically proved
 step 0 [Conclusion]: Write the complex number in polar form | 1 + i -> sqrt(2)*((1/2)*sqrt(2) + i*(1/2)*sqrt(2))
   text: Write the complex number in polar form
   summary: (sqrt(2)/2+i*sqrt(2)/2)*sqrt(2)
-  calc: sqrt(2)
+  calc: sqrt(1^2+1^2) = sqrt(1+1^2) = sqrt(1+1) = sqrt(2)
   calc: pi/4
 step 1 [Conclusion]: Write the complex number in polar form | sqrt(2)*((1/2)*sqrt(2) + i*(1/2)*sqrt(2)) -> 1 + i
   text: Write the complex number in polar form

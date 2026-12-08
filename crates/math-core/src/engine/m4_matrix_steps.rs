@@ -7,10 +7,12 @@
 #![forbid(unsafe_code)]
 
 use crate::ast::{
-    Answer, Expr, MatrixCheckKind, MatrixStepKind, Obligation, StepKind, Unsupported,
+    Answer, CalcKind, CalcLine, Confidence, Expr, MatrixCheckKind, MatrixStepKind, Obligation,
+    StepDetail, StepKind, Unsupported,
 };
 use crate::canon::canon;
 
+use super::eval_chain;
 use super::kernels::{KernelOutcome, KernelStep};
 use super::matrix_ops::{self, Matrix};
 
@@ -42,6 +44,18 @@ pub(crate) fn assemble(steps: Vec<KernelStep>, answer: Option<Answer>) -> Option
         guards: Vec::new(),
         extra_steps: iter.map(|item| (None, item)).collect(),
     })
+}
+
+/// Builds one display-only expression-chain calculation detail.
+pub(crate) fn calculation(chain: Vec<Expr>) -> StepDetail {
+    StepDetail::Calculations(vec![CalcLine {
+        kind: CalcKind::ExprChain,
+        lhs: None,
+        var: None,
+        formula: None,
+        chain,
+        confidence: Confidence::Proved,
+    }])
 }
 
 /// True when two expressions differ both structurally and visually.
@@ -84,7 +98,8 @@ pub(crate) fn arith_steps(current: &Expr, after: &Expr) -> Result<Vec<KernelStep
 
 /// Emits the cofactor expansion then the evaluated determinant.
 pub(crate) fn det_steps(matrix: &Matrix, after: &Expr) -> Result<Vec<KernelStep>, Unsupported> {
-    let mut args = vec![matrix_expr(matrix)?];
+    let original = matrix_expr(matrix)?;
+    let mut args = vec![original.clone()];
     let mut steps = Vec::new();
     if let Some(expansion) = super::steps_m4_alg::cofactor_expansion(matrix) {
         if (2..=3).contains(&matrix.len()) && distinct(&expansion, after) {
@@ -107,9 +122,34 @@ pub(crate) fn det_steps(matrix: &Matrix, after: &Expr) -> Result<Vec<KernelStep>
         StepKind::Conclusion,
         "matrix_det_eval",
     );
+    last.detail = determinant_detail(matrix, &original, after);
     last.args = args;
     steps.push(last);
     Ok(steps)
+}
+
+/// Stepwise cofactor-expansion arithmetic for a numeric 2x2/3x3 determinant.
+fn determinant_detail(matrix: &Matrix, matrix_expr: &Expr, after: &Expr) -> Option<StepDetail> {
+    if !(2..=3).contains(&matrix.len())
+        || !matrix
+            .iter()
+            .flatten()
+            .all(|cell| cell.free_symbols().is_empty())
+    {
+        return None;
+    }
+    let expansion = super::steps_m4_alg::cofactor_expansion(matrix)?;
+    let chain = eval_chain::arith_eval_chain(&expansion, after);
+    (chain.len() >= 2).then(|| {
+        StepDetail::Calculations(vec![CalcLine {
+            kind: CalcKind::Det,
+            lhs: None,
+            var: None,
+            formula: Some(Expr::det(matrix_expr.clone())),
+            chain,
+            confidence: Confidence::Proved,
+        }])
+    })
 }
 
 /// Emits the Gauss-Jordan chain `A -> [A | I] -> [I | A^-1] -> A^-1`.

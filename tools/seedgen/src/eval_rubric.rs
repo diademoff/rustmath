@@ -192,9 +192,11 @@ fn axis_steps(
     }
     check_noops("primary", &solution.steps, failures);
     check_noops_answer("primary", &solution.answer, failures);
+    failures.extend(crate::eval_granularity::violations(&solution.steps));
     for alt in &solution.alternatives {
         check_noops(alt.method.as_str(), &alt.steps, failures);
         check_noops_answer(alt.method.as_str(), &alt.answer, failures);
+        failures.extend(crate::eval_granularity::violations(&alt.steps));
     }
     check_conclusions("ru", ru, failures);
     check_conclusions("en", en, failures);
