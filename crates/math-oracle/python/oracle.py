@@ -119,6 +119,8 @@ def _function(func: dict[str, Any]) -> sp.Expr:
         return sp.conjugate(args[0])
     if kind == "arg":
         return sp.arg(args[0])
+    if kind == "mixed":
+        return args[0] + args[1] / args[2]
     raise ValueError(f"unsupported function kind: {kind!r}")
 
 
@@ -276,6 +278,10 @@ def _wire_domain(node: dict[str, Any], variable: sp.Symbol) -> sp.Set:
             radicand = _to_sympy(args[1])
             if degree.is_integer and degree.is_even and variable in radicand.free_symbols:
                 result = sp.Intersection(result, _real_solution_set(sp.Ge(radicand, 0), variable))
+        if kind == "mixed" and len(args) == 3:
+            denom = _to_sympy(args[2])
+            if variable in denom.free_symbols:
+                result = sp.Intersection(result, sp.Complement(sp.S.Reals, _real_solution_set(sp.Eq(denom, 0), variable)))
         for item in args:
             result = sp.Intersection(result, _wire_domain(item, variable))
     elif "rel" in node:

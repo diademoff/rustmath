@@ -287,6 +287,7 @@ fn func_name(kind: FuncKind) -> &'static str {
         FuncKind::Im => "im",
         FuncKind::Conj => "conj",
         FuncKind::Arg => "arg",
+        FuncKind::Mixed => "mixed",
         _ => "unknown",
     }
 }
