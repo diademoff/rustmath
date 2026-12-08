@@ -1,0 +1,13 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v26.rs
+expression: rendered
+---
+problem: nullspace(mat({mat_row({1},{2})},{mat_row({2},{4})}))
+method: Matrix subspaces
+answer: system(v1 = [[-2], [1]])
+domain: real
+status: Symbolically proved
+step 0 [Conclusion]: Find a basis of the nullspace | nullspace(mat({mat_row({1},{2})},{mat_row({2},{4})})) -> system(v1 = mat({mat_row({-2})},{mat_row({1})}))
+  text: Find a basis of the nullspace
+  summary: {Eq(v1,[Neg(2); 1])}
+  calc: [1 2; 2 4]

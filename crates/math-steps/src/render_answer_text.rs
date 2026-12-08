@@ -1,4 +1,4 @@
-//! Plain-text answer rendering for matrices.
+//! Plain-text answer rendering for matrices and labelled systems.
 //!
 //! `Expr::Display` keeps the protocol form pinned by `display_corpus.json`;
 //! answer summaries instead use human-readable bracket notation.
@@ -12,26 +12,43 @@ pub(crate) fn answer_expr_text(expr: &Expr, mixed: bool) -> String {
     if mixed && let Expr::Rat(value) = expr {
         return mixed_rat_text(value);
     }
-    let Expr::Matrix(rows) = expr else {
-        return expr.to_string();
-    };
-    let body: Vec<String> = rows
-        .iter()
-        .map(|cells| {
-            cells
+    match expr {
+        Expr::Matrix(rows) => {
+            let body: Vec<String> = rows
                 .iter()
-                .map(|cell| answer_expr_text(cell, mixed))
+                .map(|cells| {
+                    cells
+                        .iter()
+                        .map(|cell| answer_expr_text(cell, mixed))
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                })
+                .collect();
+            format!(
+                "[{}]",
+                body.iter()
+                    .map(|row| format!("[{row}]"))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            )
+        }
+        Expr::System(items) => format!(
+            "system({})",
+            items
+                .iter()
+                .map(|item| answer_expr_text(item, mixed))
                 .collect::<Vec<_>>()
                 .join(", ")
-        })
-        .collect();
-    format!(
-        "[{}]",
-        body.iter()
-            .map(|row| format!("[{row}]"))
-            .collect::<Vec<_>>()
-            .join(", ")
-    )
+        ),
+        Expr::Rel(math_core::RelOp::Eq, left, right) => {
+            format!(
+                "{} = {}",
+                answer_expr_text(left, mixed),
+                answer_expr_text(right, mixed)
+            )
+        }
+        _ => expr.to_string(),
+    }
 }
 
 /// Formats an improper rational as `whole num/den` when eligible.

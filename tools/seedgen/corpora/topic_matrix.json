@@ -29,6 +29,10 @@
       "milestone": "V25"
     },
     {
+      "stage": "v2.6.0",
+      "milestone": "V26"
+    },
+    {
       "stage": "v2.1+",
       "milestone": "OOS"
     }
@@ -1715,6 +1719,268 @@
       "domain": "integrals",
       "title": "Iterated triple definite integrals",
       "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m4.ode.cauchy_euler_real",
+      "stage": "v2.6.0",
+      "milestone": "V26",
+      "domain": "odes",
+      "title": "Cauchy-Euler ODEs with distinct real indicial roots",
+      "seedgen_families": [
+        "m4_ode_cauchy_euler"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.ode.cauchy_euler_repeated",
+      "stage": "v2.6.0",
+      "milestone": "V26",
+      "domain": "odes",
+      "title": "Cauchy-Euler ODEs with repeated indicial roots",
+      "seedgen_families": [
+        "m4_ode_cauchy_euler"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.ode.cauchy_euler_complex",
+      "stage": "v2.6.0",
+      "milestone": "V26",
+      "domain": "odes",
+      "title": "Cauchy-Euler ODEs with complex conjugate roots",
+      "seedgen_families": [
+        "m4_ode_cauchy_euler"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.ode.higher_order_3rd",
+      "stage": "v2.6.0",
+      "milestone": "V26",
+      "domain": "odes",
+      "title": "3rd-order constant-coefficient linear ODEs",
+      "seedgen_families": [
+        "m4_ode_higher_order"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.ode.higher_order_4th",
+      "stage": "v2.6.0",
+      "milestone": "V26",
+      "domain": "odes",
+      "title": "4th-order constant-coefficient linear ODEs",
+      "seedgen_families": [
+        "m4_ode_higher_order"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.ode.variation_of_parameters",
+      "stage": "v2.6.0",
+      "milestone": "V26",
+      "domain": "odes",
+      "title": "2nd-order ODEs via variation of parameters",
+      "seedgen_families": [],
+      "multi_method": false
+    },
+    {
+      "id": "m4.ode.system_2x2_real",
+      "stage": "v2.6.0",
+      "milestone": "V26",
+      "domain": "odes",
+      "title": "2x2 linear ODE systems with real eigenvalues",
+      "seedgen_families": [
+        "m4_ode_system_2x2"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.ode.system_2x2_complex_repeated",
+      "stage": "v2.6.0",
+      "milestone": "V26",
+      "domain": "odes",
+      "title": "2x2 linear ODE systems with complex or repeated eigenvalues",
+      "seedgen_families": [
+        "m4_ode_system_2x2"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.ode.system_2x2_ivp",
+      "stage": "v2.6.0",
+      "milestone": "V26",
+      "domain": "odes",
+      "title": "2x2 linear ODE systems with initial conditions",
+      "seedgen_families": [
+        "m4_ode_system_2x2"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.laplace.direct_poly_exp",
+      "stage": "v2.6.0",
+      "milestone": "V26",
+      "domain": "odes",
+      "title": "Direct Laplace transforms of polynomials and exponentials",
+      "seedgen_families": [
+        "m4_laplace_direct"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.laplace.direct_trig_hyp",
+      "stage": "v2.6.0",
+      "milestone": "V26",
+      "domain": "odes",
+      "title": "Direct Laplace transforms of trig and hyperbolic functions",
+      "seedgen_families": [
+        "m4_laplace_direct"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.laplace.direct_shift_rules",
+      "stage": "v2.6.0",
+      "milestone": "V26",
+      "domain": "odes",
+      "title": "Direct Laplace transforms with frequency and t^n shifts",
+      "seedgen_families": [
+        "m4_laplace_direct"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.laplace.direct_linearity",
+      "stage": "v2.6.0",
+      "milestone": "V26",
+      "domain": "odes",
+      "title": "Direct Laplace transforms of linear combinations",
+      "seedgen_families": [
+        "m4_laplace_direct"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.laplace.inverse_basic",
+      "stage": "v2.6.0",
+      "milestone": "V26",
+      "domain": "odes",
+      "title": "Basic inverse Laplace transforms",
+      "seedgen_families": [
+        "m4_laplace_inverse"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.laplace.inverse_partial_frac",
+      "stage": "v2.6.0",
+      "milestone": "V26",
+      "domain": "odes",
+      "title": "Inverse Laplace transforms via partial fractions",
+      "seedgen_families": [
+        "m4_laplace_inverse"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.laplace.inverse_complete_square",
+      "stage": "v2.6.0",
+      "milestone": "V26",
+      "domain": "odes",
+      "title": "Inverse Laplace transforms via completing the square",
+      "seedgen_families": [
+        "m4_laplace_inverse"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.linalg.matrix_inverse_pow_syntax",
+      "stage": "v2.6.0",
+      "milestone": "V26",
+      "domain": "matrices",
+      "title": "Matrix inverse via M^-1 exponent syntax",
+      "seedgen_families": [
+        "m4_matrix_inv"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.linalg.lu_2x2",
+      "stage": "v2.6.0",
+      "milestone": "V26",
+      "domain": "matrices",
+      "title": "2x2 LU decomposition",
+      "seedgen_families": [
+        "m4_matrix_lu"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.linalg.lu_3x3_pivot",
+      "stage": "v2.6.0",
+      "milestone": "V26",
+      "domain": "matrices",
+      "title": "3x3 LU decomposition with partial pivoting",
+      "seedgen_families": [
+        "m4_matrix_lu"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.linalg.qr_2x2",
+      "stage": "v2.6.0",
+      "milestone": "V26",
+      "domain": "matrices",
+      "title": "2x2 Gram-Schmidt and QR decomposition",
+      "seedgen_families": [
+        "m4_matrix_qr"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.linalg.qr_3x3",
+      "stage": "v2.6.0",
+      "milestone": "V26",
+      "domain": "matrices",
+      "title": "3x3 Gram-Schmidt and QR decomposition",
+      "seedgen_families": [
+        "m4_matrix_qr"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.linalg.nullspace_deficient",
+      "stage": "v2.6.0",
+      "milestone": "V26",
+      "domain": "matrices",
+      "title": "Matrix nullspace basis for rank-deficient matrices",
+      "seedgen_families": [
+        "m4_matrix_nullspace"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.linalg.nullspace_full_rank",
+      "stage": "v2.6.0",
+      "milestone": "V26",
+      "domain": "matrices",
+      "title": "Matrix nullspace for full-rank matrices",
+      "seedgen_families": [
+        "m4_matrix_nullspace"
+      ],
+      "multi_method": false
+    },
+    {
+      "id": "m4.linalg.colspace_basis",
+      "stage": "v2.6.0",
+      "milestone": "V26",
+      "domain": "matrices",
+      "title": "Matrix column-space basis via RREF",
+      "seedgen_families": [
+        "m4_matrix_colspace"
+      ],
       "multi_method": false
     }
   ]

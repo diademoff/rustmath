@@ -1,0 +1,16 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v26.rs
+expression: rendered
+---
+problem: lu(mat({mat_row({1},{2},{3})},{mat_row({4},{5},{6})},{mat_row({7},{8},{10})}))
+method: LU decomposition
+answer: system(L = [[1, 0, 0], [4, 1, 0], [7, 2, 1]], U = [[1, 2, 3], [0, -3, -6], [0, 0, 1]], P = [[1, 0, 0], [0, 1, 0], [0, 0, 1]])
+domain: real
+status: Symbolically proved
+step 0 [Conclusion]: Factor the matrix as P*A = L*U | lu(mat({mat_row({1},{2},{3})},{mat_row({4},{5},{6})},{mat_row({7},{8},{10})})) -> system(L = mat({mat_row({1},{0},{0})},{mat_row({4},{1},{0})},{mat_row({7},{2},{1})}), U = mat({mat_row({1},{2},{3})},{mat_row({0},{-3},{-6})},{mat_row({0},{0},{1})}), P = mat({mat_row({1},{0},{0})},{mat_row({0},{1},{0})},{mat_row({0},{0},{1})}))
+  text: Factor the matrix as P*A = L*U
+  summary: {Eq(L,[1 0 0; 4 1 0; 7 2 1]); Eq(U,[1 2 3; 0 Neg(3) Neg(6); 0 0 1]); Eq(P,[1 0 0; 0 1 0; 0 0 1])}
+  calc: [1 2 3; 4 5 6; 7 8 10]
+  calc: [1 2 3; 0 Neg(3) Neg(6); 7 8 10]
+  calc: [1 2 3; 0 Neg(3) Neg(6); 0 Neg(6) Neg(11)]
+  calc: [1 2 3; 0 Neg(3) Neg(6); 0 0 1]

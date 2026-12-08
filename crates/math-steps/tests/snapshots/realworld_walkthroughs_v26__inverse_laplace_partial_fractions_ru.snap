@@ -1,0 +1,12 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v26.rs
+expression: rendered
+---
+problem: ilaplace((s + 3)/((s + 1)(s + 2)),s,t)
+method: Применим обратное преобразование Лапласа
+answer: 2*e^(-t) - e^(-2t)
+domain: действительные числа
+status: Символически доказано
+step 0 [Conclusion]: Обратим преобразование Лапласа | ilaplace((s + 3)/((s + 1)(s + 2)),s,t) -> 2*e^(-t) - e^(-2t)
+  text: Обратим преобразование Лапласа
+  summary: 2*e^Neg(t)+Neg(e^Neg(2*t))

@@ -1,0 +1,12 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v26.rs
+expression: rendered
+---
+problem: laplace(e^(2t)*sin(t),t,s)
+method: Применим преобразование Лапласа
+answer: 1/((s - 2)^2 + 1)
+domain: действительные числа
+status: Символически доказано
+step 0 [Conclusion]: Применим таблицу преобразования Лапласа | laplace(e^(2t)*sin(t),t,s) -> 1/((s - 2)^2 + 1)
+  text: Применим таблицу преобразования Лапласа
+  summary: 1/(s+Neg(2))^2+1

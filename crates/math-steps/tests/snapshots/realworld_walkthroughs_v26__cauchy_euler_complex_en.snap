@@ -1,0 +1,12 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v26.rs
+expression: rendered
+---
+problem: x^2*d^2/dx^2(y) + x*d/dx(y) + y = 0
+method: Solve the second-order ODE
+answer: Differential equation solution: explicit solution; y = x^0*(C1*cos(ln(x)) + C2*sin(ln(x))); sound only; constants C1, C2
+domain: real
+status: Symbolically proved
+step 0 [Conclusion]: Solve the equidimensional equation | x^2*d^2/dx^2(y) + x*d/dx(y) + y = 0 -> y = x^0*(C1*cos(ln(x)) + C2*sin(ln(x)))
+  text: Solve the equidimensional equation
+  summary: Differential equation solution: explicit solution; y = x^0*(C1*cos(ln(x)) + C2*sin(ln(x))); sound only; constants C1, C2

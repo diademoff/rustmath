@@ -1,0 +1,15 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v26.rs
+expression: rendered
+---
+problem: qr(mat({mat_row({1},{1})},{mat_row({1},{0})}))
+method: QR decomposition
+answer: system(Q = [[(1/2)*sqrt(2), (1/2)*sqrt(2)], [(1/2)*sqrt(2), -1/2*sqrt(2)]], R = [[sqrt(2), (1/2)*sqrt(2)], [0, (1/2)*sqrt(2)]])
+domain: real
+status: Symbolically proved
+step 0 [Conclusion]: Orthogonalise the columns to get Q*R = A | qr(mat({mat_row({1},{1})},{mat_row({1},{0})})) -> system(Q = mat({mat_row({(1/2)*sqrt(2)},{(1/2)*sqrt(2)})},{mat_row({(1/2)*sqrt(2)},{-1/2*sqrt(2)})}), R = mat({mat_row({sqrt(2)},{(1/2)*sqrt(2)})},{mat_row({0},{(1/2)*sqrt(2)})}))
+  text: Orthogonalise the columns to get Q*R = A
+  summary: {Eq(Q,[sqrt(2)/2 sqrt(2)/2; sqrt(2)/2 Neg(sqrt(2)/2)]); Eq(R,[sqrt(2) sqrt(2)/2; 0 sqrt(2)/2])}
+  calc: [1 1; 1 0]
+  calc: [sqrt(2)/2 0; sqrt(2)/2 0]
+  calc: [sqrt(2)/2 sqrt(2)/2; sqrt(2)/2 Neg(sqrt(2)/2)]

@@ -1,0 +1,12 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v26.rs
+expression: rendered
+---
+problem: ilaplace((s + 1)/(s^2 + 2s + 5),s,t)
+method: Применим обратное преобразование Лапласа
+answer: e^(-t)*cos(2t)
+domain: действительные числа
+status: Символически доказано
+step 0 [Conclusion]: Обратим преобразование Лапласа | ilaplace((s + 1)/(s^2 + 2s + 5),s,t) -> e^(-t)*cos(2t)
+  text: Обратим преобразование Лапласа
+  summary: e^Neg(t)*cos(2*t)

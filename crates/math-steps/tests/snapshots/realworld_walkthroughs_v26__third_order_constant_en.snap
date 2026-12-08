@@ -1,0 +1,12 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v26.rs
+expression: rendered
+---
+problem: d^3/dx^3(y) - 6*d^2/dx^2(y) + 11*d/dx(y) - 6y = 0
+method: Solve the second-order ODE
+answer: Differential equation solution: explicit solution; y = C1*e^(3x)*x^0 + C2*e^(2x)*x^0 + C3*e^x*x^0; sound only; constants C1, C2, C3
+domain: real
+status: Symbolically proved
+step 0 [Conclusion]: Solve the higher-order constant-coefficient equation | d^3/dx^3(y) - 6*d^2/dx^2(y) + 11*d/dx(y) - 6y = 0 -> y = C1*e^(3x)*x^0 + C2*e^(2x)*x^0 + C3*e^x*x^0
+  text: Solve the higher-order constant-coefficient equation
+  summary: Differential equation solution: explicit solution; y = C1*e^(3x)*x^0 + C2*e^(2x)*x^0 + C3*e^x*x^0; sound only; constants C1, C2, C3

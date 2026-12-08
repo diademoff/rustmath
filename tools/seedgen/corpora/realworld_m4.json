@@ -3033,6 +3033,6246 @@
       "input": "{nderivation_diff({x},{2},{y})+x*y=0}",
       "description": "Variable-coefficient second-order ODE guard",
       "oracle_check": false
+    },
+    {
+      "id": "rw26_cauchy_real_01",
+      "subtopic_id": "m4.ode.cauchy_euler_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-2*x*derivation_diff({x},{y})+2*y=0}",
+      "description": "cauchy euler real case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_real_02",
+      "subtopic_id": "m4.ode.cauchy_euler_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-4*x*derivation_diff({x},{y})+6*y=0}",
+      "description": "cauchy euler real case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_real_03",
+      "subtopic_id": "m4.ode.cauchy_euler_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-3*x*derivation_diff({x},{y})+3*y=0}",
+      "description": "cauchy euler real case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_real_04",
+      "subtopic_id": "m4.ode.cauchy_euler_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})+4*x*derivation_diff({x},{y})+2*y=0}",
+      "description": "cauchy euler real case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_real_05",
+      "subtopic_id": "m4.ode.cauchy_euler_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})+1*x*derivation_diff({x},{y})-1*y=0}",
+      "description": "cauchy euler real case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_real_06",
+      "subtopic_id": "m4.ode.cauchy_euler_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-5*x*derivation_diff({x},{y})+8*y=0}",
+      "description": "cauchy euler real case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_real_07",
+      "subtopic_id": "m4.ode.cauchy_euler_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-2*x*derivation_diff({x},{y})-10*y=0}",
+      "description": "cauchy euler real case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_real_08",
+      "subtopic_id": "m4.ode.cauchy_euler_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-4*x*derivation_diff({x},{y})+4*y=0}",
+      "description": "cauchy euler real case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_real_09",
+      "subtopic_id": "m4.ode.cauchy_euler_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-6*x*derivation_diff({x},{y})+10*y=0}",
+      "description": "cauchy euler real case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_real_10",
+      "subtopic_id": "m4.ode.cauchy_euler_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-6*x*derivation_diff({x},{y})+12*y=0}",
+      "description": "cauchy euler real case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_real_11",
+      "subtopic_id": "m4.ode.cauchy_euler_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})+5*x*derivation_diff({x},{y})+3*y=0}",
+      "description": "cauchy euler real case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_real_12",
+      "subtopic_id": "m4.ode.cauchy_euler_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-7*x*derivation_diff({x},{y})+15*y=0}",
+      "description": "cauchy euler real case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_real_13",
+      "subtopic_id": "m4.ode.cauchy_euler_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})+7*x*derivation_diff({x},{y})+8*y=0}",
+      "description": "cauchy euler real case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_real_14",
+      "subtopic_id": "m4.ode.cauchy_euler_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-5*x*derivation_diff({x},{y})+5*y=0}",
+      "description": "cauchy euler real case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_real_15",
+      "subtopic_id": "m4.ode.cauchy_euler_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-7*x*derivation_diff({x},{y})+12*y=0}",
+      "description": "cauchy euler real case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_real_16",
+      "subtopic_id": "m4.ode.cauchy_euler_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-8*x*derivation_diff({x},{y})+20*y=0}",
+      "description": "cauchy euler real case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_real_17",
+      "subtopic_id": "m4.ode.cauchy_euler_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-1*x*derivation_diff({x},{y})-3*y=0}",
+      "description": "cauchy euler real case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_real_18",
+      "subtopic_id": "m4.ode.cauchy_euler_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-10*x*derivation_diff({x},{y})+30*y=0}",
+      "description": "cauchy euler real case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_real_19",
+      "subtopic_id": "m4.ode.cauchy_euler_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})+7*x*derivation_diff({x},{y})+8*y=0}",
+      "description": "cauchy euler real case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_real_20",
+      "subtopic_id": "m4.ode.cauchy_euler_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-8*x*derivation_diff({x},{y})+14*y=0}",
+      "description": "cauchy euler real case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_repeated_01",
+      "subtopic_id": "m4.ode.cauchy_euler_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-1*x*derivation_diff({x},{y})+1*y=0}",
+      "description": "cauchy euler repeated case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_repeated_02",
+      "subtopic_id": "m4.ode.cauchy_euler_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-3*x*derivation_diff({x},{y})+4*y=0}",
+      "description": "cauchy euler repeated case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_repeated_03",
+      "subtopic_id": "m4.ode.cauchy_euler_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-5*x*derivation_diff({x},{y})+9*y=0}",
+      "description": "cauchy euler repeated case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_repeated_04",
+      "subtopic_id": "m4.ode.cauchy_euler_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})+3*x*derivation_diff({x},{y})+1*y=0}",
+      "description": "cauchy euler repeated case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_repeated_05",
+      "subtopic_id": "m4.ode.cauchy_euler_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})+5*x*derivation_diff({x},{y})+4*y=0}",
+      "description": "cauchy euler repeated case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_repeated_06",
+      "subtopic_id": "m4.ode.cauchy_euler_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-7*x*derivation_diff({x},{y})+16*y=0}",
+      "description": "cauchy euler repeated case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_repeated_07",
+      "subtopic_id": "m4.ode.cauchy_euler_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})+7*x*derivation_diff({x},{y})+9*y=0}",
+      "description": "cauchy euler repeated case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_repeated_08",
+      "subtopic_id": "m4.ode.cauchy_euler_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-9*x*derivation_diff({x},{y})+25*y=0}",
+      "description": "cauchy euler repeated case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_repeated_09",
+      "subtopic_id": "m4.ode.cauchy_euler_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})+9*x*derivation_diff({x},{y})+16*y=0}",
+      "description": "cauchy euler repeated case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_repeated_10",
+      "subtopic_id": "m4.ode.cauchy_euler_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-11*x*derivation_diff({x},{y})+36*y=0}",
+      "description": "cauchy euler repeated case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_repeated_11",
+      "subtopic_id": "m4.ode.cauchy_euler_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-13*x*derivation_diff({x},{y})+49*y=0}",
+      "description": "cauchy euler repeated case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_repeated_12",
+      "subtopic_id": "m4.ode.cauchy_euler_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})+11*x*derivation_diff({x},{y})+25*y=0}",
+      "description": "cauchy euler repeated case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_repeated_13",
+      "subtopic_id": "m4.ode.cauchy_euler_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-15*x*derivation_diff({x},{y})+64*y=0}",
+      "description": "cauchy euler repeated case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_repeated_14",
+      "subtopic_id": "m4.ode.cauchy_euler_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})+13*x*derivation_diff({x},{y})+36*y=0}",
+      "description": "cauchy euler repeated case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_repeated_15",
+      "subtopic_id": "m4.ode.cauchy_euler_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-17*x*derivation_diff({x},{y})+81*y=0}",
+      "description": "cauchy euler repeated case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_repeated_16",
+      "subtopic_id": "m4.ode.cauchy_euler_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-19*x*derivation_diff({x},{y})+100*y=0}",
+      "description": "cauchy euler repeated case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_repeated_17",
+      "subtopic_id": "m4.ode.cauchy_euler_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})+15*x*derivation_diff({x},{y})+49*y=0}",
+      "description": "cauchy euler repeated case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_repeated_18",
+      "subtopic_id": "m4.ode.cauchy_euler_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-21*x*derivation_diff({x},{y})+121*y=0}",
+      "description": "cauchy euler repeated case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_repeated_19",
+      "subtopic_id": "m4.ode.cauchy_euler_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-23*x*derivation_diff({x},{y})+144*y=0}",
+      "description": "cauchy euler repeated case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_repeated_20",
+      "subtopic_id": "m4.ode.cauchy_euler_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})+17*x*derivation_diff({x},{y})+64*y=0}",
+      "description": "cauchy euler repeated case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_complex_01",
+      "subtopic_id": "m4.ode.cauchy_euler_complex",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})+1*x*derivation_diff({x},{y})+1*y=0}",
+      "description": "cauchy euler complex case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_complex_02",
+      "subtopic_id": "m4.ode.cauchy_euler_complex",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})+1*x*derivation_diff({x},{y})+2*y=0}",
+      "description": "cauchy euler complex case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_complex_03",
+      "subtopic_id": "m4.ode.cauchy_euler_complex",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})+1*x*derivation_diff({x},{y})+4*y=0}",
+      "description": "cauchy euler complex case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_complex_04",
+      "subtopic_id": "m4.ode.cauchy_euler_complex",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})+1*x*derivation_diff({x},{y})+5*y=0}",
+      "description": "cauchy euler complex case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_complex_05",
+      "subtopic_id": "m4.ode.cauchy_euler_complex",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})+1*x*derivation_diff({x},{y})+9*y=0}",
+      "description": "cauchy euler complex case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_complex_06",
+      "subtopic_id": "m4.ode.cauchy_euler_complex",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})+1*x*derivation_diff({x},{y})+10*y=0}",
+      "description": "cauchy euler complex case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_complex_07",
+      "subtopic_id": "m4.ode.cauchy_euler_complex",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})+1*x*derivation_diff({x},{y})+13*y=0}",
+      "description": "cauchy euler complex case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_complex_08",
+      "subtopic_id": "m4.ode.cauchy_euler_complex",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})+1*x*derivation_diff({x},{y})+16*y=0}",
+      "description": "cauchy euler complex case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_complex_09",
+      "subtopic_id": "m4.ode.cauchy_euler_complex",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})+1*x*derivation_diff({x},{y})+17*y=0}",
+      "description": "cauchy euler complex case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_complex_10",
+      "subtopic_id": "m4.ode.cauchy_euler_complex",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})+1*x*derivation_diff({x},{y})+25*y=0}",
+      "description": "cauchy euler complex case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_complex_11",
+      "subtopic_id": "m4.ode.cauchy_euler_complex",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-1*x*derivation_diff({x},{y})+2*y=0}",
+      "description": "cauchy euler complex case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_complex_12",
+      "subtopic_id": "m4.ode.cauchy_euler_complex",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-1*x*derivation_diff({x},{y})+3*y=0}",
+      "description": "cauchy euler complex case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_complex_13",
+      "subtopic_id": "m4.ode.cauchy_euler_complex",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-1*x*derivation_diff({x},{y})+5*y=0}",
+      "description": "cauchy euler complex case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_complex_14",
+      "subtopic_id": "m4.ode.cauchy_euler_complex",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-1*x*derivation_diff({x},{y})+6*y=0}",
+      "description": "cauchy euler complex case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_complex_15",
+      "subtopic_id": "m4.ode.cauchy_euler_complex",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-1*x*derivation_diff({x},{y})+8*y=0}",
+      "description": "cauchy euler complex case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_complex_16",
+      "subtopic_id": "m4.ode.cauchy_euler_complex",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-1*x*derivation_diff({x},{y})+10*y=0}",
+      "description": "cauchy euler complex case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_complex_17",
+      "subtopic_id": "m4.ode.cauchy_euler_complex",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-1*x*derivation_diff({x},{y})+13*y=0}",
+      "description": "cauchy euler complex case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_complex_18",
+      "subtopic_id": "m4.ode.cauchy_euler_complex",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})-1*x*derivation_diff({x},{y})+17*y=0}",
+      "description": "cauchy euler complex case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_complex_19",
+      "subtopic_id": "m4.ode.cauchy_euler_complex",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})+3*x*derivation_diff({x},{y})+3*y=0}",
+      "description": "cauchy euler complex case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_cauchy_complex_20",
+      "subtopic_id": "m4.ode.cauchy_euler_complex",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{x^2*nderivation_diff({x},{2},{y})+3*x*derivation_diff({x},{y})+5*y=0}",
+      "description": "cauchy euler complex case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher3_01",
+      "subtopic_id": "m4.ode.higher_order_3rd",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{3},{y})-6*nderivation_diff({x},{2},{y})+11*derivation_diff({x},{y})-6*y=0}",
+      "description": "higher order 3rd case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher3_02",
+      "subtopic_id": "m4.ode.higher_order_3rd",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{3},{y})-7*nderivation_diff({x},{2},{y})+14*derivation_diff({x},{y})-8*y=0}",
+      "description": "higher order 3rd case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher3_03",
+      "subtopic_id": "m4.ode.higher_order_3rd",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{3},{y})-8*nderivation_diff({x},{2},{y})+17*derivation_diff({x},{y})-10*y=0}",
+      "description": "higher order 3rd case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher3_04",
+      "subtopic_id": "m4.ode.higher_order_3rd",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{3},{y})-8*nderivation_diff({x},{2},{y})+19*derivation_diff({x},{y})-12*y=0}",
+      "description": "higher order 3rd case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher3_05",
+      "subtopic_id": "m4.ode.higher_order_3rd",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{3},{y})-9*nderivation_diff({x},{2},{y})+23*derivation_diff({x},{y})-15*y=0}",
+      "description": "higher order 3rd case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher3_06",
+      "subtopic_id": "m4.ode.higher_order_3rd",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{3},{y})-9*nderivation_diff({x},{2},{y})+26*derivation_diff({x},{y})-24*y=0}",
+      "description": "higher order 3rd case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher3_07",
+      "subtopic_id": "m4.ode.higher_order_3rd",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{3},{y})-10*nderivation_diff({x},{2},{y})+31*derivation_diff({x},{y})-30*y=0}",
+      "description": "higher order 3rd case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher3_08",
+      "subtopic_id": "m4.ode.higher_order_3rd",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{3},{y})-11*nderivation_diff({x},{2},{y})+38*derivation_diff({x},{y})-40*y=0}",
+      "description": "higher order 3rd case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher3_09",
+      "subtopic_id": "m4.ode.higher_order_3rd",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{3},{y})-12*nderivation_diff({x},{2},{y})+47*derivation_diff({x},{y})-60*y=0}",
+      "description": "higher order 3rd case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher3_10",
+      "subtopic_id": "m4.ode.higher_order_3rd",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{3},{y})-2*nderivation_diff({x},{2},{y})-1*derivation_diff({x},{y})+2*y=0}",
+      "description": "higher order 3rd case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher3_11",
+      "subtopic_id": "m4.ode.higher_order_3rd",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{3},{y})-2*nderivation_diff({x},{2},{y})-5*derivation_diff({x},{y})+6*y=0}",
+      "description": "higher order 3rd case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher3_12",
+      "subtopic_id": "m4.ode.higher_order_3rd",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{3},{y})+6*nderivation_diff({x},{2},{y})+11*derivation_diff({x},{y})+6*y=0}",
+      "description": "higher order 3rd case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher3_13",
+      "subtopic_id": "m4.ode.higher_order_3rd",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{3},{y})-4*nderivation_diff({x},{2},{y})+1*derivation_diff({x},{y})+6*y=0}",
+      "description": "higher order 3rd case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher3_14",
+      "subtopic_id": "m4.ode.higher_order_3rd",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{3},{y})+4*nderivation_diff({x},{2},{y})+1*derivation_diff({x},{y})-6*y=0}",
+      "description": "higher order 3rd case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher3_15",
+      "subtopic_id": "m4.ode.higher_order_3rd",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{3},{y})+1*nderivation_diff({x},{2},{y})-4*derivation_diff({x},{y})-4*y=0}",
+      "description": "higher order 3rd case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher3_16",
+      "subtopic_id": "m4.ode.higher_order_3rd",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{3},{y})-4*nderivation_diff({x},{2},{y})+5*derivation_diff({x},{y})-2*y=0}",
+      "description": "higher order 3rd case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher3_17",
+      "subtopic_id": "m4.ode.higher_order_3rd",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{3},{y})-7*nderivation_diff({x},{2},{y})+16*derivation_diff({x},{y})-12*y=0}",
+      "description": "higher order 3rd case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher3_18",
+      "subtopic_id": "m4.ode.higher_order_3rd",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{3},{y})-1*nderivation_diff({x},{2},{y})-1*derivation_diff({x},{y})+1*y=0}",
+      "description": "higher order 3rd case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher3_19",
+      "subtopic_id": "m4.ode.higher_order_3rd",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{3},{y})-2*nderivation_diff({x},{2},{y})-1*derivation_diff({x},{y})+2*y=0}",
+      "description": "higher order 3rd case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher3_20",
+      "subtopic_id": "m4.ode.higher_order_3rd",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{3},{y})-9*nderivation_diff({x},{2},{y})+24*derivation_diff({x},{y})-20*y=0}",
+      "description": "higher order 3rd case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher4_01",
+      "subtopic_id": "m4.ode.higher_order_4th",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{4},{y})-10*nderivation_diff({x},{3},{y})+35*nderivation_diff({x},{2},{y})-50*derivation_diff({x},{y})+24*y=0}",
+      "description": "higher order 4th case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher4_02",
+      "subtopic_id": "m4.ode.higher_order_4th",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{4},{y})-11*nderivation_diff({x},{3},{y})+41*nderivation_diff({x},{2},{y})-61*derivation_diff({x},{y})+30*y=0}",
+      "description": "higher order 4th case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher4_03",
+      "subtopic_id": "m4.ode.higher_order_4th",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{4},{y})-12*nderivation_diff({x},{3},{y})+49*nderivation_diff({x},{2},{y})-78*derivation_diff({x},{y})+40*y=0}",
+      "description": "higher order 4th case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher4_04",
+      "subtopic_id": "m4.ode.higher_order_4th",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{4},{y})-13*nderivation_diff({x},{3},{y})+59*nderivation_diff({x},{2},{y})-107*derivation_diff({x},{y})+60*y=0}",
+      "description": "higher order 4th case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher4_05",
+      "subtopic_id": "m4.ode.higher_order_4th",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{4},{y})-14*nderivation_diff({x},{3},{y})+71*nderivation_diff({x},{2},{y})-154*derivation_diff({x},{y})+120*y=0}",
+      "description": "higher order 4th case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher4_06",
+      "subtopic_id": "m4.ode.higher_order_4th",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{4},{y})-5*nderivation_diff({x},{2},{y})+4*y=0}",
+      "description": "higher order 4th case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher4_07",
+      "subtopic_id": "m4.ode.higher_order_4th",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{4},{y})-5*nderivation_diff({x},{2},{y})+4*y=0}",
+      "description": "higher order 4th case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher4_08",
+      "subtopic_id": "m4.ode.higher_order_4th",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{4},{y})-7*nderivation_diff({x},{3},{y})+17*nderivation_diff({x},{2},{y})-17*derivation_diff({x},{y})+6*y=0}",
+      "description": "higher order 4th case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher4_09",
+      "subtopic_id": "m4.ode.higher_order_4th",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{4},{y})-8*nderivation_diff({x},{3},{y})+23*nderivation_diff({x},{2},{y})-28*derivation_diff({x},{y})+12*y=0}",
+      "description": "higher order 4th case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher4_10",
+      "subtopic_id": "m4.ode.higher_order_4th",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{4},{y})-9*nderivation_diff({x},{3},{y})+29*nderivation_diff({x},{2},{y})-39*derivation_diff({x},{y})+18*y=0}",
+      "description": "higher order 4th case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher4_11",
+      "subtopic_id": "m4.ode.higher_order_4th",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{4},{y})+10*nderivation_diff({x},{3},{y})+35*nderivation_diff({x},{2},{y})+50*derivation_diff({x},{y})+24*y=0}",
+      "description": "higher order 4th case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher4_12",
+      "subtopic_id": "m4.ode.higher_order_4th",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{4},{y})-8*nderivation_diff({x},{3},{y})+17*nderivation_diff({x},{2},{y})+2*derivation_diff({x},{y})-24*y=0}",
+      "description": "higher order 4th case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher4_13",
+      "subtopic_id": "m4.ode.higher_order_4th",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{4},{y})+2*nderivation_diff({x},{3},{y})-13*nderivation_diff({x},{2},{y})-14*derivation_diff({x},{y})+24*y=0}",
+      "description": "higher order 4th case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher4_14",
+      "subtopic_id": "m4.ode.higher_order_4th",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{4},{y})-4*nderivation_diff({x},{3},{y})-7*nderivation_diff({x},{2},{y})+22*derivation_diff({x},{y})+24*y=0}",
+      "description": "higher order 4th case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher4_15",
+      "subtopic_id": "m4.ode.higher_order_4th",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{4},{y})+4*nderivation_diff({x},{3},{y})-7*nderivation_diff({x},{2},{y})-22*derivation_diff({x},{y})+24*y=0}",
+      "description": "higher order 4th case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher4_16",
+      "subtopic_id": "m4.ode.higher_order_4th",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{4},{y})-10*nderivation_diff({x},{3},{y})+37*nderivation_diff({x},{2},{y})-60*derivation_diff({x},{y})+36*y=0}",
+      "description": "higher order 4th case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher4_17",
+      "subtopic_id": "m4.ode.higher_order_4th",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{4},{y})-5*nderivation_diff({x},{2},{y})+4*y=0}",
+      "description": "higher order 4th case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher4_18",
+      "subtopic_id": "m4.ode.higher_order_4th",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{4},{y})-2*nderivation_diff({x},{2},{y})+1*y=0}",
+      "description": "higher order 4th case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher4_19",
+      "subtopic_id": "m4.ode.higher_order_4th",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{4},{y})-15*nderivation_diff({x},{3},{y})+80*nderivation_diff({x},{2},{y})-180*derivation_diff({x},{y})+144*y=0}",
+      "description": "higher order 4th case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_higher4_20",
+      "subtopic_id": "m4.ode.higher_order_4th",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{+1*nderivation_diff({x},{4},{y})-7*nderivation_diff({x},{3},{y})+9*nderivation_diff({x},{2},{y})+7*derivation_diff({x},{y})-10*y=0}",
+      "description": "higher order 4th case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_variation_01",
+      "subtopic_id": "m4.ode.variation_of_parameters",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nderivation_diff({x},{2},{y})+y=sec({x})}",
+      "description": "variation of parameters case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_variation_02",
+      "subtopic_id": "m4.ode.variation_of_parameters",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nderivation_diff({x},{2},{y})+y=tan({x})}",
+      "description": "variation of parameters case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_variation_03",
+      "subtopic_id": "m4.ode.variation_of_parameters",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nderivation_diff({x},{2},{y})=frac({1},{x})}",
+      "description": "variation of parameters case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_variation_04",
+      "subtopic_id": "m4.ode.variation_of_parameters",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nderivation_diff({x},{2},{y})-2*derivation_diff({x},{y})+y=frac({\\e^x},{x})}",
+      "description": "variation of parameters case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_variation_05",
+      "subtopic_id": "m4.ode.variation_of_parameters",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nderivation_diff({x},{2},{y})=frac({4},{x})}",
+      "description": "variation of parameters case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_variation_06",
+      "subtopic_id": "m4.ode.variation_of_parameters",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nderivation_diff({x},{2},{y})=frac({5},{x})}",
+      "description": "variation of parameters case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_variation_07",
+      "subtopic_id": "m4.ode.variation_of_parameters",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nderivation_diff({x},{2},{y})=x^3}",
+      "description": "variation of parameters case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_variation_08",
+      "subtopic_id": "m4.ode.variation_of_parameters",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nderivation_diff({t},{2},{y})+y=sec({t})}",
+      "description": "variation of parameters case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_variation_09",
+      "subtopic_id": "m4.ode.variation_of_parameters",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nderivation_diff({t},{2},{y})+y=tan({t})}",
+      "description": "variation of parameters case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_variation_10",
+      "subtopic_id": "m4.ode.variation_of_parameters",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nderivation_diff({t},{2},{y})=frac({1},{t})}",
+      "description": "variation of parameters case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_variation_11",
+      "subtopic_id": "m4.ode.variation_of_parameters",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nderivation_diff({z},{2},{y})+y=sec({z})}",
+      "description": "variation of parameters case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_variation_12",
+      "subtopic_id": "m4.ode.variation_of_parameters",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nderivation_diff({x},{2},{y})=frac({1},{x^2})}",
+      "description": "variation of parameters case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_variation_13",
+      "subtopic_id": "m4.ode.variation_of_parameters",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nderivation_diff({x},{2},{y})=frac({2},{x})}",
+      "description": "variation of parameters case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_variation_14",
+      "subtopic_id": "m4.ode.variation_of_parameters",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nderivation_diff({x},{2},{y})=frac({3},{x})}",
+      "description": "variation of parameters case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_variation_15",
+      "subtopic_id": "m4.ode.variation_of_parameters",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nderivation_diff({x},{2},{y})=x}",
+      "description": "variation of parameters case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_variation_16",
+      "subtopic_id": "m4.ode.variation_of_parameters",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nderivation_diff({x},{2},{y})=x^2}",
+      "description": "variation of parameters case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_variation_17",
+      "subtopic_id": "m4.ode.variation_of_parameters",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nderivation_diff({x},{2},{y})=x^2+1}",
+      "description": "variation of parameters case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_variation_18",
+      "subtopic_id": "m4.ode.variation_of_parameters",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nderivation_diff({x},{2},{y})=3*x}",
+      "description": "variation of parameters case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_variation_19",
+      "subtopic_id": "m4.ode.variation_of_parameters",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nderivation_diff({x},{2},{y})-2*derivation_diff({x},{y})+y=frac({2*\\e^x},{x})}",
+      "description": "variation of parameters case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_variation_20",
+      "subtopic_id": "m4.ode.variation_of_parameters",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nderivation_diff({t},{2},{y})=frac({2},{t})}",
+      "description": "variation of parameters case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_real_01",
+      "subtopic_id": "m4.ode.system_2x2_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{x+y})},{=({derivation_diff({t},{y})},{+2*y})})",
+      "description": "system 2x2 real case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_real_02",
+      "subtopic_id": "m4.ode.system_2x2_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{x+2*y})},{=({derivation_diff({t},{y})},{+3*y})})",
+      "description": "system 2x2 real case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_real_03",
+      "subtopic_id": "m4.ode.system_2x2_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{2*x+3*y})},{=({derivation_diff({t},{y})},{+5*y})})",
+      "description": "system 2x2 real case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_real_04",
+      "subtopic_id": "m4.ode.system_2x2_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{+y})},{=({derivation_diff({t},{y})},{+3*y})})",
+      "description": "system 2x2 real case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_real_05",
+      "subtopic_id": "m4.ode.system_2x2_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{x+2*y})},{=({derivation_diff({t},{y})},{2*x+y})})",
+      "description": "system 2x2 real case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_real_06",
+      "subtopic_id": "m4.ode.system_2x2_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{2*x+y})},{=({derivation_diff({t},{y})},{x+2*y})})",
+      "description": "system 2x2 real case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_real_07",
+      "subtopic_id": "m4.ode.system_2x2_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{+y})},{=({derivation_diff({t},{y})},{x})})",
+      "description": "system 2x2 real case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_real_08",
+      "subtopic_id": "m4.ode.system_2x2_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{3*x+y})},{=({derivation_diff({t},{y})},{x+3*y})})",
+      "description": "system 2x2 real case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_real_09",
+      "subtopic_id": "m4.ode.system_2x2_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{x})},{=({derivation_diff({t},{y})},{2*x+3*y})})",
+      "description": "system 2x2 real case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_real_10",
+      "subtopic_id": "m4.ode.system_2x2_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{2*x})},{=({derivation_diff({t},{y})},{x+5*y})})",
+      "description": "system 2x2 real case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_real_11",
+      "subtopic_id": "m4.ode.system_2x2_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{4*x+y})},{=({derivation_diff({t},{y})},{+y})})",
+      "description": "system 2x2 real case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_real_12",
+      "subtopic_id": "m4.ode.system_2x2_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{-1*x+y})},{=({derivation_diff({t},{y})},{+2*y})})",
+      "description": "system 2x2 real case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_real_13",
+      "subtopic_id": "m4.ode.system_2x2_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{x-y})},{=({derivation_diff({t},{y})},{+4*y})})",
+      "description": "system 2x2 real case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_real_14",
+      "subtopic_id": "m4.ode.system_2x2_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{2*x+y})},{=({derivation_diff({t},{y})},{-y})})",
+      "description": "system 2x2 real case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_real_15",
+      "subtopic_id": "m4.ode.system_2x2_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{x+2*y})},{=({derivation_diff({t},{y})},{0})})",
+      "description": "system 2x2 real case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_real_16",
+      "subtopic_id": "m4.ode.system_2x2_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{3*x+y})},{=({derivation_diff({t},{y})},{2*x+2*y})})",
+      "description": "system 2x2 real case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_real_17",
+      "subtopic_id": "m4.ode.system_2x2_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{2*x+3*y})},{=({derivation_diff({t},{y})},{x+4*y})})",
+      "description": "system 2x2 real case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_real_18",
+      "subtopic_id": "m4.ode.system_2x2_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{+2*y})},{=({derivation_diff({t},{y})},{x+y})})",
+      "description": "system 2x2 real case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_real_19",
+      "subtopic_id": "m4.ode.system_2x2_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{2*x})},{=({derivation_diff({t},{y})},{3*x+6*y})})",
+      "description": "system 2x2 real case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_real_20",
+      "subtopic_id": "m4.ode.system_2x2_real",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{5*x+2*y})},{=({derivation_diff({t},{y})},{2*x+5*y})})",
+      "description": "system 2x2 real case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_cplx_rep_01",
+      "subtopic_id": "m4.ode.system_2x2_complex_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{+y})},{=({derivation_diff({t},{y})},{-1*x})})",
+      "description": "system 2x2 complex repeated case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_cplx_rep_02",
+      "subtopic_id": "m4.ode.system_2x2_complex_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{x+y})},{=({derivation_diff({t},{y})},{-1*x+y})})",
+      "description": "system 2x2 complex repeated case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_cplx_rep_03",
+      "subtopic_id": "m4.ode.system_2x2_complex_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{2*x+y})},{=({derivation_diff({t},{y})},{-1*x+2*y})})",
+      "description": "system 2x2 complex repeated case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_cplx_rep_04",
+      "subtopic_id": "m4.ode.system_2x2_complex_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{+y})},{=({derivation_diff({t},{y})},{-4*x})})",
+      "description": "system 2x2 complex repeated case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_cplx_rep_05",
+      "subtopic_id": "m4.ode.system_2x2_complex_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{x+2*y})},{=({derivation_diff({t},{y})},{-2*x+y})})",
+      "description": "system 2x2 complex repeated case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_cplx_rep_06",
+      "subtopic_id": "m4.ode.system_2x2_complex_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{+2*y})},{=({derivation_diff({t},{y})},{-2*x})})",
+      "description": "system 2x2 complex repeated case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_cplx_rep_07",
+      "subtopic_id": "m4.ode.system_2x2_complex_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{-1*x+y})},{=({derivation_diff({t},{y})},{-1*x-y})})",
+      "description": "system 2x2 complex repeated case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_cplx_rep_08",
+      "subtopic_id": "m4.ode.system_2x2_complex_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{x+3*y})},{=({derivation_diff({t},{y})},{-3*x+y})})",
+      "description": "system 2x2 complex repeated case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_cplx_rep_09",
+      "subtopic_id": "m4.ode.system_2x2_complex_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{+y})},{=({derivation_diff({t},{y})},{-9*x})})",
+      "description": "system 2x2 complex repeated case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_cplx_rep_10",
+      "subtopic_id": "m4.ode.system_2x2_complex_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{2*x+2*y})},{=({derivation_diff({t},{y})},{-2*x+2*y})})",
+      "description": "system 2x2 complex repeated case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_cplx_rep_11",
+      "subtopic_id": "m4.ode.system_2x2_complex_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{x+y})},{=({derivation_diff({t},{y})},{+y})})",
+      "description": "system 2x2 complex repeated case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_cplx_rep_12",
+      "subtopic_id": "m4.ode.system_2x2_complex_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{x})},{=({derivation_diff({t},{y})},{x+y})})",
+      "description": "system 2x2 complex repeated case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_cplx_rep_13",
+      "subtopic_id": "m4.ode.system_2x2_complex_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{2*x})},{=({derivation_diff({t},{y})},{+2*y})})",
+      "description": "system 2x2 complex repeated case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_cplx_rep_14",
+      "subtopic_id": "m4.ode.system_2x2_complex_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{2*x+y})},{=({derivation_diff({t},{y})},{+2*y})})",
+      "description": "system 2x2 complex repeated case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_cplx_rep_15",
+      "subtopic_id": "m4.ode.system_2x2_complex_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{2*x})},{=({derivation_diff({t},{y})},{x+2*y})})",
+      "description": "system 2x2 complex repeated case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_cplx_rep_16",
+      "subtopic_id": "m4.ode.system_2x2_complex_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{-1*x+y})},{=({derivation_diff({t},{y})},{-y})})",
+      "description": "system 2x2 complex repeated case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_cplx_rep_17",
+      "subtopic_id": "m4.ode.system_2x2_complex_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{+y})},{=({derivation_diff({t},{y})},{0})})",
+      "description": "system 2x2 complex repeated case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_cplx_rep_18",
+      "subtopic_id": "m4.ode.system_2x2_complex_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{3*x+2*y})},{=({derivation_diff({t},{y})},{+3*y})})",
+      "description": "system 2x2 complex repeated case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_cplx_rep_19",
+      "subtopic_id": "m4.ode.system_2x2_complex_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{3*x})},{=({derivation_diff({t},{y})},{2*x+3*y})})",
+      "description": "system 2x2 complex repeated case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_cplx_rep_20",
+      "subtopic_id": "m4.ode.system_2x2_complex_repeated",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{x+2*y})},{=({derivation_diff({t},{y})},{+y})})",
+      "description": "system 2x2 complex repeated case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_ivp_01",
+      "subtopic_id": "m4.ode.system_2x2_ivp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{x+y})},{=({derivation_diff({t},{y})},{+2*y})},{=({function({x},{0})},{1})},{=({function({y},{0})},{0})})",
+      "description": "system 2x2 ivp case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_ivp_02",
+      "subtopic_id": "m4.ode.system_2x2_ivp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{x+2*y})},{=({derivation_diff({t},{y})},{+3*y})},{=({function({x},{0})},{0})},{=({function({y},{0})},{1})})",
+      "description": "system 2x2 ivp case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_ivp_03",
+      "subtopic_id": "m4.ode.system_2x2_ivp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{2*x+3*y})},{=({derivation_diff({t},{y})},{+5*y})},{=({function({x},{0})},{2})},{=({function({y},{0})},{1})})",
+      "description": "system 2x2 ivp case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_ivp_04",
+      "subtopic_id": "m4.ode.system_2x2_ivp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{+y})},{=({derivation_diff({t},{y})},{+3*y})},{=({function({x},{0})},{1})},{=({function({y},{0})},{-1})})",
+      "description": "system 2x2 ivp case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_ivp_05",
+      "subtopic_id": "m4.ode.system_2x2_ivp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{x+2*y})},{=({derivation_diff({t},{y})},{2*x+y})},{=({function({x},{0})},{1})},{=({function({y},{0})},{1})})",
+      "description": "system 2x2 ivp case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_ivp_06",
+      "subtopic_id": "m4.ode.system_2x2_ivp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{2*x+y})},{=({derivation_diff({t},{y})},{x+2*y})},{=({function({x},{0})},{3})},{=({function({y},{0})},{0})})",
+      "description": "system 2x2 ivp case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_ivp_07",
+      "subtopic_id": "m4.ode.system_2x2_ivp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{+y})},{=({derivation_diff({t},{y})},{x})},{=({function({x},{0})},{2})},{=({function({y},{0})},{-2})})",
+      "description": "system 2x2 ivp case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_ivp_08",
+      "subtopic_id": "m4.ode.system_2x2_ivp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{3*x+y})},{=({derivation_diff({t},{y})},{x+3*y})},{=({function({x},{0})},{1})},{=({function({y},{0})},{2})})",
+      "description": "system 2x2 ivp case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_ivp_09",
+      "subtopic_id": "m4.ode.system_2x2_ivp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{x})},{=({derivation_diff({t},{y})},{2*x+3*y})},{=({function({x},{0})},{0})},{=({function({y},{0})},{4})})",
+      "description": "system 2x2 ivp case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_ivp_10",
+      "subtopic_id": "m4.ode.system_2x2_ivp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{2*x})},{=({derivation_diff({t},{y})},{x+5*y})},{=({function({x},{0})},{5})},{=({function({y},{0})},{0})})",
+      "description": "system 2x2 ivp case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_ivp_11",
+      "subtopic_id": "m4.ode.system_2x2_ivp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{4*x+y})},{=({derivation_diff({t},{y})},{+y})},{=({function({x},{0})},{-1})},{=({function({y},{0})},{2})})",
+      "description": "system 2x2 ivp case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_ivp_12",
+      "subtopic_id": "m4.ode.system_2x2_ivp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{-1*x+y})},{=({derivation_diff({t},{y})},{+2*y})},{=({function({x},{0})},{2})},{=({function({y},{0})},{3})})",
+      "description": "system 2x2 ivp case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_ivp_13",
+      "subtopic_id": "m4.ode.system_2x2_ivp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{+y})},{=({derivation_diff({t},{y})},{-1*x})},{=({function({x},{0})},{1})},{=({function({y},{0})},{0})})",
+      "description": "system 2x2 ivp case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_ivp_14",
+      "subtopic_id": "m4.ode.system_2x2_ivp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{x+y})},{=({derivation_diff({t},{y})},{-1*x+y})},{=({function({x},{0})},{0})},{=({function({y},{0})},{1})})",
+      "description": "system 2x2 ivp case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_ivp_15",
+      "subtopic_id": "m4.ode.system_2x2_ivp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{2*x+y})},{=({derivation_diff({t},{y})},{-1*x+2*y})},{=({function({x},{0})},{2})},{=({function({y},{0})},{2})})",
+      "description": "system 2x2 ivp case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_ivp_16",
+      "subtopic_id": "m4.ode.system_2x2_ivp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{+y})},{=({derivation_diff({t},{y})},{-4*x})},{=({function({x},{0})},{1})},{=({function({y},{0})},{-1})})",
+      "description": "system 2x2 ivp case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_ivp_17",
+      "subtopic_id": "m4.ode.system_2x2_ivp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{x+2*y})},{=({derivation_diff({t},{y})},{-2*x+y})},{=({function({x},{0})},{3})},{=({function({y},{0})},{1})})",
+      "description": "system 2x2 ivp case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_ivp_18",
+      "subtopic_id": "m4.ode.system_2x2_ivp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{x+y})},{=({derivation_diff({t},{y})},{+y})},{=({function({x},{0})},{1})},{=({function({y},{0})},{0})})",
+      "description": "system 2x2 ivp case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_ivp_19",
+      "subtopic_id": "m4.ode.system_2x2_ivp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{x})},{=({derivation_diff({t},{y})},{x+y})},{=({function({x},{0})},{0})},{=({function({y},{0})},{1})})",
+      "description": "system 2x2 ivp case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_sys_ivp_20",
+      "subtopic_id": "m4.ode.system_2x2_ivp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "system({=({derivation_diff({t},{x})},{2*x})},{=({derivation_diff({t},{y})},{+2*y})},{=({function({x},{0})},{4})},{=({function({y},{0})},{-3})})",
+      "description": "system 2x2 ivp case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_poly_exp_01",
+      "subtopic_id": "m4.laplace.direct_poly_exp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({1},{t},{s})}",
+      "description": "direct poly exp case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_poly_exp_02",
+      "subtopic_id": "m4.laplace.direct_poly_exp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({t},{t},{s})}",
+      "description": "direct poly exp case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_poly_exp_03",
+      "subtopic_id": "m4.laplace.direct_poly_exp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({t^2},{t},{s})}",
+      "description": "direct poly exp case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_poly_exp_04",
+      "subtopic_id": "m4.laplace.direct_poly_exp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({t^3},{t},{s})}",
+      "description": "direct poly exp case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_poly_exp_05",
+      "subtopic_id": "m4.laplace.direct_poly_exp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({t^4},{t},{s})}",
+      "description": "direct poly exp case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_poly_exp_06",
+      "subtopic_id": "m4.laplace.direct_poly_exp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({t^5},{t},{s})}",
+      "description": "direct poly exp case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_poly_exp_07",
+      "subtopic_id": "m4.laplace.direct_poly_exp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({t^6},{t},{s})}",
+      "description": "direct poly exp case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_poly_exp_08",
+      "subtopic_id": "m4.laplace.direct_poly_exp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({3*t^2},{t},{s})}",
+      "description": "direct poly exp case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_poly_exp_09",
+      "subtopic_id": "m4.laplace.direct_poly_exp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({5*t^4},{t},{s})}",
+      "description": "direct poly exp case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_poly_exp_10",
+      "subtopic_id": "m4.laplace.direct_poly_exp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({-2*t^3},{t},{s})}",
+      "description": "direct poly exp case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_poly_exp_11",
+      "subtopic_id": "m4.laplace.direct_poly_exp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({\\e^(1*t)},{t},{s})}",
+      "description": "direct poly exp case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_poly_exp_12",
+      "subtopic_id": "m4.laplace.direct_poly_exp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({\\e^(2*t)},{t},{s})}",
+      "description": "direct poly exp case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_poly_exp_13",
+      "subtopic_id": "m4.laplace.direct_poly_exp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({\\e^(-1*t)},{t},{s})}",
+      "description": "direct poly exp case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_poly_exp_14",
+      "subtopic_id": "m4.laplace.direct_poly_exp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({\\e^(-3*t)},{t},{s})}",
+      "description": "direct poly exp case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_poly_exp_15",
+      "subtopic_id": "m4.laplace.direct_poly_exp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({\\e^(4*t)},{t},{s})}",
+      "description": "direct poly exp case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_poly_exp_16",
+      "subtopic_id": "m4.laplace.direct_poly_exp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({7},{t},{s})}",
+      "description": "direct poly exp case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_poly_exp_17",
+      "subtopic_id": "m4.laplace.direct_poly_exp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({-4},{t},{s})}",
+      "description": "direct poly exp case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_poly_exp_18",
+      "subtopic_id": "m4.laplace.direct_poly_exp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({2*\\e^(3*t)},{t},{s})}",
+      "description": "direct poly exp case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_poly_exp_19",
+      "subtopic_id": "m4.laplace.direct_poly_exp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({5*\\e^(-2*t)},{t},{s})}",
+      "description": "direct poly exp case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_poly_exp_20",
+      "subtopic_id": "m4.laplace.direct_poly_exp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({9*t^5},{t},{s})}",
+      "description": "direct poly exp case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_trig_hyp_01",
+      "subtopic_id": "m4.laplace.direct_trig_hyp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({sin({t})},{t},{s})}",
+      "description": "direct trig hyp case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_trig_hyp_02",
+      "subtopic_id": "m4.laplace.direct_trig_hyp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({sin({2*t})},{t},{s})}",
+      "description": "direct trig hyp case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_trig_hyp_03",
+      "subtopic_id": "m4.laplace.direct_trig_hyp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({sin({3*t})},{t},{s})}",
+      "description": "direct trig hyp case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_trig_hyp_04",
+      "subtopic_id": "m4.laplace.direct_trig_hyp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({sin({4*t})},{t},{s})}",
+      "description": "direct trig hyp case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_trig_hyp_05",
+      "subtopic_id": "m4.laplace.direct_trig_hyp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({sin({5*t})},{t},{s})}",
+      "description": "direct trig hyp case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_trig_hyp_06",
+      "subtopic_id": "m4.laplace.direct_trig_hyp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({cos({t})},{t},{s})}",
+      "description": "direct trig hyp case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_trig_hyp_07",
+      "subtopic_id": "m4.laplace.direct_trig_hyp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({cos({2*t})},{t},{s})}",
+      "description": "direct trig hyp case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_trig_hyp_08",
+      "subtopic_id": "m4.laplace.direct_trig_hyp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({cos({3*t})},{t},{s})}",
+      "description": "direct trig hyp case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_trig_hyp_09",
+      "subtopic_id": "m4.laplace.direct_trig_hyp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({cos({4*t})},{t},{s})}",
+      "description": "direct trig hyp case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_trig_hyp_10",
+      "subtopic_id": "m4.laplace.direct_trig_hyp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({cos({5*t})},{t},{s})}",
+      "description": "direct trig hyp case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_trig_hyp_11",
+      "subtopic_id": "m4.laplace.direct_trig_hyp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({sinh({t})},{t},{s})}",
+      "description": "direct trig hyp case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_trig_hyp_12",
+      "subtopic_id": "m4.laplace.direct_trig_hyp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({sinh({2*t})},{t},{s})}",
+      "description": "direct trig hyp case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_trig_hyp_13",
+      "subtopic_id": "m4.laplace.direct_trig_hyp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({sinh({3*t})},{t},{s})}",
+      "description": "direct trig hyp case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_trig_hyp_14",
+      "subtopic_id": "m4.laplace.direct_trig_hyp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({sinh({4*t})},{t},{s})}",
+      "description": "direct trig hyp case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_trig_hyp_15",
+      "subtopic_id": "m4.laplace.direct_trig_hyp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({cosh({t})},{t},{s})}",
+      "description": "direct trig hyp case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_trig_hyp_16",
+      "subtopic_id": "m4.laplace.direct_trig_hyp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({cosh({2*t})},{t},{s})}",
+      "description": "direct trig hyp case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_trig_hyp_17",
+      "subtopic_id": "m4.laplace.direct_trig_hyp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({cosh({3*t})},{t},{s})}",
+      "description": "direct trig hyp case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_trig_hyp_18",
+      "subtopic_id": "m4.laplace.direct_trig_hyp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({cosh({4*t})},{t},{s})}",
+      "description": "direct trig hyp case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_trig_hyp_19",
+      "subtopic_id": "m4.laplace.direct_trig_hyp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({3*sin({2*t})},{t},{s})}",
+      "description": "direct trig hyp case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_trig_hyp_20",
+      "subtopic_id": "m4.laplace.direct_trig_hyp",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({2*cos({3*t})},{t},{s})}",
+      "description": "direct trig hyp case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_shift_01",
+      "subtopic_id": "m4.laplace.direct_shift_rules",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({\\e^(t)*sin({t})},{t},{s})}",
+      "description": "direct shift rules case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_shift_02",
+      "subtopic_id": "m4.laplace.direct_shift_rules",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({\\e^(2*t)*sin({t})},{t},{s})}",
+      "description": "direct shift rules case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_shift_03",
+      "subtopic_id": "m4.laplace.direct_shift_rules",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({\\e^(-t)*cos({t})},{t},{s})}",
+      "description": "direct shift rules case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_shift_04",
+      "subtopic_id": "m4.laplace.direct_shift_rules",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({\\e^(3*t)*cos({2*t})},{t},{s})}",
+      "description": "direct shift rules case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_shift_05",
+      "subtopic_id": "m4.laplace.direct_shift_rules",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({\\e^(t)*t},{t},{s})}",
+      "description": "direct shift rules case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_shift_06",
+      "subtopic_id": "m4.laplace.direct_shift_rules",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({\\e^(2*t)*t^2},{t},{s})}",
+      "description": "direct shift rules case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_shift_07",
+      "subtopic_id": "m4.laplace.direct_shift_rules",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({\\e^(-t)*t^3},{t},{s})}",
+      "description": "direct shift rules case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_shift_08",
+      "subtopic_id": "m4.laplace.direct_shift_rules",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({\\e^(t)*sinh({t})},{t},{s})}",
+      "description": "direct shift rules case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_shift_09",
+      "subtopic_id": "m4.laplace.direct_shift_rules",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({\\e^(2*t)*cosh({t})},{t},{s})}",
+      "description": "direct shift rules case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_shift_10",
+      "subtopic_id": "m4.laplace.direct_shift_rules",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({t*sin({t})},{t},{s})}",
+      "description": "direct shift rules case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_shift_11",
+      "subtopic_id": "m4.laplace.direct_shift_rules",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({t^2*sin({t})},{t},{s})}",
+      "description": "direct shift rules case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_shift_12",
+      "subtopic_id": "m4.laplace.direct_shift_rules",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({t*cos({t})},{t},{s})}",
+      "description": "direct shift rules case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_shift_13",
+      "subtopic_id": "m4.laplace.direct_shift_rules",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({t^2*cos({t})},{t},{s})}",
+      "description": "direct shift rules case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_shift_14",
+      "subtopic_id": "m4.laplace.direct_shift_rules",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({t*sinh({t})},{t},{s})}",
+      "description": "direct shift rules case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_shift_15",
+      "subtopic_id": "m4.laplace.direct_shift_rules",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({t*cosh({t})},{t},{s})}",
+      "description": "direct shift rules case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_shift_16",
+      "subtopic_id": "m4.laplace.direct_shift_rules",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({\\e^(2*t)*t},{t},{s})}",
+      "description": "direct shift rules case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_shift_17",
+      "subtopic_id": "m4.laplace.direct_shift_rules",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({t^3*sin({t})},{t},{s})}",
+      "description": "direct shift rules case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_shift_18",
+      "subtopic_id": "m4.laplace.direct_shift_rules",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({t^2*sinh({t})},{t},{s})}",
+      "description": "direct shift rules case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_shift_19",
+      "subtopic_id": "m4.laplace.direct_shift_rules",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({t^3*cos({t})},{t},{s})}",
+      "description": "direct shift rules case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_shift_20",
+      "subtopic_id": "m4.laplace.direct_shift_rules",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({\\e^(2*t)*t^3},{t},{s})}",
+      "description": "direct shift rules case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_linear_01",
+      "subtopic_id": "m4.laplace.direct_linearity",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({1+t},{t},{s})}",
+      "description": "direct linearity case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_linear_02",
+      "subtopic_id": "m4.laplace.direct_linearity",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({1+t+t^2},{t},{s})}",
+      "description": "direct linearity case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_linear_03",
+      "subtopic_id": "m4.laplace.direct_linearity",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({t+t^2+t^3},{t},{s})}",
+      "description": "direct linearity case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_linear_04",
+      "subtopic_id": "m4.laplace.direct_linearity",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({2+3*t},{t},{s})}",
+      "description": "direct linearity case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_linear_05",
+      "subtopic_id": "m4.laplace.direct_linearity",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({5*t+2},{t},{s})}",
+      "description": "direct linearity case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_linear_06",
+      "subtopic_id": "m4.laplace.direct_linearity",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({sin({t})+cos({t})},{t},{s})}",
+      "description": "direct linearity case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_linear_07",
+      "subtopic_id": "m4.laplace.direct_linearity",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({2*sin({t})+3*cos({t})},{t},{s})}",
+      "description": "direct linearity case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_linear_08",
+      "subtopic_id": "m4.laplace.direct_linearity",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({\\e^(t)+\\e^(-t)},{t},{s})}",
+      "description": "direct linearity case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_linear_09",
+      "subtopic_id": "m4.laplace.direct_linearity",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({\\e^(2*t)+t},{t},{s})}",
+      "description": "direct linearity case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_linear_10",
+      "subtopic_id": "m4.laplace.direct_linearity",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({1+t+\\e^(t)},{t},{s})}",
+      "description": "direct linearity case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_linear_11",
+      "subtopic_id": "m4.laplace.direct_linearity",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({t^2+\\e^(-t)},{t},{s})}",
+      "description": "direct linearity case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_linear_12",
+      "subtopic_id": "m4.laplace.direct_linearity",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({sin({2*t})+cos({3*t})},{t},{s})}",
+      "description": "direct linearity case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_linear_13",
+      "subtopic_id": "m4.laplace.direct_linearity",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({sinh({t})+cosh({t})},{t},{s})}",
+      "description": "direct linearity case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_linear_14",
+      "subtopic_id": "m4.laplace.direct_linearity",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({3+2*t+\\e^(t)},{t},{s})}",
+      "description": "direct linearity case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_linear_15",
+      "subtopic_id": "m4.laplace.direct_linearity",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({t^3+t+1},{t},{s})}",
+      "description": "direct linearity case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_linear_16",
+      "subtopic_id": "m4.laplace.direct_linearity",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({4*sin({t})+\\e^(t)},{t},{s})}",
+      "description": "direct linearity case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_linear_17",
+      "subtopic_id": "m4.laplace.direct_linearity",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({cos({t})+t^2},{t},{s})}",
+      "description": "direct linearity case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_linear_18",
+      "subtopic_id": "m4.laplace.direct_linearity",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({\\e^(3*t)+2*cos({t})},{t},{s})}",
+      "description": "direct linearity case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_linear_19",
+      "subtopic_id": "m4.laplace.direct_linearity",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({1+sin({t})+cos({t})},{t},{s})}",
+      "description": "direct linearity case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lap_linear_20",
+      "subtopic_id": "m4.laplace.direct_linearity",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{laplace({t+t^2+sin({t})},{t},{s})}",
+      "description": "direct linearity case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_basic_01",
+      "subtopic_id": "m4.laplace.inverse_basic",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({1},{s})},{s},{t})}",
+      "description": "inverse basic case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_basic_02",
+      "subtopic_id": "m4.laplace.inverse_basic",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({1},{s^2})},{s},{t})}",
+      "description": "inverse basic case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_basic_03",
+      "subtopic_id": "m4.laplace.inverse_basic",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({1},{s^3})},{s},{t})}",
+      "description": "inverse basic case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_basic_04",
+      "subtopic_id": "m4.laplace.inverse_basic",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({1},{s^4})},{s},{t})}",
+      "description": "inverse basic case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_basic_05",
+      "subtopic_id": "m4.laplace.inverse_basic",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({1},{s-1})},{s},{t})}",
+      "description": "inverse basic case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_basic_06",
+      "subtopic_id": "m4.laplace.inverse_basic",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({1},{s-2})},{s},{t})}",
+      "description": "inverse basic case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_basic_07",
+      "subtopic_id": "m4.laplace.inverse_basic",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({1},{s+1})},{s},{t})}",
+      "description": "inverse basic case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_basic_08",
+      "subtopic_id": "m4.laplace.inverse_basic",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({1},{s+3})},{s},{t})}",
+      "description": "inverse basic case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_basic_09",
+      "subtopic_id": "m4.laplace.inverse_basic",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({1},{(s-2)^2})},{s},{t})}",
+      "description": "inverse basic case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_basic_10",
+      "subtopic_id": "m4.laplace.inverse_basic",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({1},{(s+1)^2})},{s},{t})}",
+      "description": "inverse basic case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_basic_11",
+      "subtopic_id": "m4.laplace.inverse_basic",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({1},{(s-3)^2})},{s},{t})}",
+      "description": "inverse basic case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_basic_12",
+      "subtopic_id": "m4.laplace.inverse_basic",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({1},{(s+2)^3})},{s},{t})}",
+      "description": "inverse basic case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_basic_13",
+      "subtopic_id": "m4.laplace.inverse_basic",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({2},{s-1})},{s},{t})}",
+      "description": "inverse basic case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_basic_14",
+      "subtopic_id": "m4.laplace.inverse_basic",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({3},{s+2})},{s},{t})}",
+      "description": "inverse basic case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_basic_15",
+      "subtopic_id": "m4.laplace.inverse_basic",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({5},{s^2})},{s},{t})}",
+      "description": "inverse basic case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_basic_16",
+      "subtopic_id": "m4.laplace.inverse_basic",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({1},{2*s-4})},{s},{t})}",
+      "description": "inverse basic case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_basic_17",
+      "subtopic_id": "m4.laplace.inverse_basic",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({3},{s+5})},{s},{t})}",
+      "description": "inverse basic case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_basic_18",
+      "subtopic_id": "m4.laplace.inverse_basic",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({4},{s-3})},{s},{t})}",
+      "description": "inverse basic case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_basic_19",
+      "subtopic_id": "m4.laplace.inverse_basic",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({2},{(s+1)^2})},{s},{t})}",
+      "description": "inverse basic case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_basic_20",
+      "subtopic_id": "m4.laplace.inverse_basic",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({1},{(2*s+1)})},{s},{t})}",
+      "description": "inverse basic case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_pf_01",
+      "subtopic_id": "m4.laplace.inverse_partial_frac",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({s+3},{(s+1)*(s+2)})},{s},{t})}",
+      "description": "inverse partial frac case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_pf_02",
+      "subtopic_id": "m4.laplace.inverse_partial_frac",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({1},{(s-1)*(s-2)})},{s},{t})}",
+      "description": "inverse partial frac case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_pf_03",
+      "subtopic_id": "m4.laplace.inverse_partial_frac",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({1},{(s+1)*(s-3)})},{s},{t})}",
+      "description": "inverse partial frac case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_pf_04",
+      "subtopic_id": "m4.laplace.inverse_partial_frac",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({s},{(s+1)*(s+2)})},{s},{t})}",
+      "description": "inverse partial frac case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_pf_05",
+      "subtopic_id": "m4.laplace.inverse_partial_frac",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({2*s+1},{(s-1)*(s-2)})},{s},{t})}",
+      "description": "inverse partial frac case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_pf_06",
+      "subtopic_id": "m4.laplace.inverse_partial_frac",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({1},{(s-1)*(s-2)*(s-3)})},{s},{t})}",
+      "description": "inverse partial frac case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_pf_07",
+      "subtopic_id": "m4.laplace.inverse_partial_frac",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({s},{(s+1)*(s+2)*(s+3)})},{s},{t})}",
+      "description": "inverse partial frac case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_pf_08",
+      "subtopic_id": "m4.laplace.inverse_partial_frac",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({s+2},{(s-1)*(s+3)})},{s},{t})}",
+      "description": "inverse partial frac case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_pf_09",
+      "subtopic_id": "m4.laplace.inverse_partial_frac",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({3*s+1},{(s+2)*(s-1)})},{s},{t})}",
+      "description": "inverse partial frac case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_pf_10",
+      "subtopic_id": "m4.laplace.inverse_partial_frac",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({1},{(s+2)*(s-2)})},{s},{t})}",
+      "description": "inverse partial frac case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_pf_11",
+      "subtopic_id": "m4.laplace.inverse_partial_frac",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({1},{(s-3)*(s+3)})},{s},{t})}",
+      "description": "inverse partial frac case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_pf_12",
+      "subtopic_id": "m4.laplace.inverse_partial_frac",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({s+1},{(s-2)*(s-4)})},{s},{t})}",
+      "description": "inverse partial frac case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_pf_13",
+      "subtopic_id": "m4.laplace.inverse_partial_frac",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({2*s},{(s+1)*(s+4)})},{s},{t})}",
+      "description": "inverse partial frac case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_pf_14",
+      "subtopic_id": "m4.laplace.inverse_partial_frac",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({5},{(s-2)*(s+5)})},{s},{t})}",
+      "description": "inverse partial frac case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_pf_15",
+      "subtopic_id": "m4.laplace.inverse_partial_frac",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({s-1},{(s+2)*(s+3)})},{s},{t})}",
+      "description": "inverse partial frac case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_pf_16",
+      "subtopic_id": "m4.laplace.inverse_partial_frac",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({2*s+3},{(s-1)*(s+1)})},{s},{t})}",
+      "description": "inverse partial frac case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_pf_17",
+      "subtopic_id": "m4.laplace.inverse_partial_frac",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({1},{(s+1)*(s+2)*(s+4)})},{s},{t})}",
+      "description": "inverse partial frac case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_pf_18",
+      "subtopic_id": "m4.laplace.inverse_partial_frac",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({s+4},{(s-2)*(s-3)})},{s},{t})}",
+      "description": "inverse partial frac case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_pf_19",
+      "subtopic_id": "m4.laplace.inverse_partial_frac",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({3},{(s-1)*(s+5)})},{s},{t})}",
+      "description": "inverse partial frac case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_pf_20",
+      "subtopic_id": "m4.laplace.inverse_partial_frac",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({s},{(s-2)*(s-3)*(s+4)})},{s},{t})}",
+      "description": "inverse partial frac case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_cs_01",
+      "subtopic_id": "m4.laplace.inverse_complete_square",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({1},{s^2+1})},{s},{t})}",
+      "description": "inverse complete square case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_cs_02",
+      "subtopic_id": "m4.laplace.inverse_complete_square",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({1},{s^2+4})},{s},{t})}",
+      "description": "inverse complete square case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_cs_03",
+      "subtopic_id": "m4.laplace.inverse_complete_square",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({1},{s^2+9})},{s},{t})}",
+      "description": "inverse complete square case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_cs_04",
+      "subtopic_id": "m4.laplace.inverse_complete_square",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({s},{s^2+1})},{s},{t})}",
+      "description": "inverse complete square case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_cs_05",
+      "subtopic_id": "m4.laplace.inverse_complete_square",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({s},{s^2+4})},{s},{t})}",
+      "description": "inverse complete square case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_cs_06",
+      "subtopic_id": "m4.laplace.inverse_complete_square",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({s+1},{s^2+2*s+5})},{s},{t})}",
+      "description": "inverse complete square case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_cs_07",
+      "subtopic_id": "m4.laplace.inverse_complete_square",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({s+2},{s^2+4*s+8})},{s},{t})}",
+      "description": "inverse complete square case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_cs_08",
+      "subtopic_id": "m4.laplace.inverse_complete_square",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({1},{s^2+2*s+5})},{s},{t})}",
+      "description": "inverse complete square case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_cs_09",
+      "subtopic_id": "m4.laplace.inverse_complete_square",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({2},{s^2+4})},{s},{t})}",
+      "description": "inverse complete square case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_cs_10",
+      "subtopic_id": "m4.laplace.inverse_complete_square",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({3*s},{s^2+9})},{s},{t})}",
+      "description": "inverse complete square case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_cs_11",
+      "subtopic_id": "m4.laplace.inverse_complete_square",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({2*s+1},{s^2+1})},{s},{t})}",
+      "description": "inverse complete square case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_cs_12",
+      "subtopic_id": "m4.laplace.inverse_complete_square",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({s+3},{s^2+6*s+13})},{s},{t})}",
+      "description": "inverse complete square case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_cs_13",
+      "subtopic_id": "m4.laplace.inverse_complete_square",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({1},{s^2-2*s+5})},{s},{t})}",
+      "description": "inverse complete square case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_cs_14",
+      "subtopic_id": "m4.laplace.inverse_complete_square",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({s},{s^2+2*s+2})},{s},{t})}",
+      "description": "inverse complete square case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_cs_15",
+      "subtopic_id": "m4.laplace.inverse_complete_square",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({s+1},{s^2-2*s+10})},{s},{t})}",
+      "description": "inverse complete square case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_cs_16",
+      "subtopic_id": "m4.laplace.inverse_complete_square",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({5},{s^2+2*s+2})},{s},{t})}",
+      "description": "inverse complete square case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_cs_17",
+      "subtopic_id": "m4.laplace.inverse_complete_square",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({3*s+2},{s^2+4*s+13})},{s},{t})}",
+      "description": "inverse complete square case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_cs_18",
+      "subtopic_id": "m4.laplace.inverse_complete_square",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({1},{2*s^2+2})},{s},{t})}",
+      "description": "inverse complete square case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_cs_19",
+      "subtopic_id": "m4.laplace.inverse_complete_square",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({s+2},{s^2+4})},{s},{t})}",
+      "description": "inverse complete square case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_ilap_cs_20",
+      "subtopic_id": "m4.laplace.inverse_complete_square",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{ilaplace({frac({4},{s^2+6*s+10})},{s},{t})}",
+      "description": "inverse complete square case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_inv_pow_01",
+      "subtopic_id": "m4.linalg.matrix_inverse_pow_syntax",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{2})},{mat_row({3},{4})})^-1}",
+      "description": "matrix inverse pow syntax case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_inv_pow_02",
+      "subtopic_id": "m4.linalg.matrix_inverse_pow_syntax",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{mat({mat_row({2},{1})},{mat_row({1},{2})})^-1}",
+      "description": "matrix inverse pow syntax case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_inv_pow_03",
+      "subtopic_id": "m4.linalg.matrix_inverse_pow_syntax",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{1})},{mat_row({1},{3})})^-1}",
+      "description": "matrix inverse pow syntax case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_inv_pow_04",
+      "subtopic_id": "m4.linalg.matrix_inverse_pow_syntax",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{mat({mat_row({2},{3})},{mat_row({1},{2})})^-1}",
+      "description": "matrix inverse pow syntax case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_inv_pow_05",
+      "subtopic_id": "m4.linalg.matrix_inverse_pow_syntax",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{mat({mat_row({4},{1})},{mat_row({2},{3})})^-1}",
+      "description": "matrix inverse pow syntax case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_inv_pow_06",
+      "subtopic_id": "m4.linalg.matrix_inverse_pow_syntax",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{-2})},{mat_row({3},{4})})^-1}",
+      "description": "matrix inverse pow syntax case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_inv_pow_07",
+      "subtopic_id": "m4.linalg.matrix_inverse_pow_syntax",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{mat({mat_row({2},{0})},{mat_row({1},{3})})^-1}",
+      "description": "matrix inverse pow syntax case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_inv_pow_08",
+      "subtopic_id": "m4.linalg.matrix_inverse_pow_syntax",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{mat({mat_row({3},{2})},{mat_row({4},{3})})^-1}",
+      "description": "matrix inverse pow syntax case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_inv_pow_09",
+      "subtopic_id": "m4.linalg.matrix_inverse_pow_syntax",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{mat({mat_row({5},{2})},{mat_row({2},{1})})^-1}",
+      "description": "matrix inverse pow syntax case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_inv_pow_10",
+      "subtopic_id": "m4.linalg.matrix_inverse_pow_syntax",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{2})},{mat_row({2},{5})})^-1}",
+      "description": "matrix inverse pow syntax case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_inv_pow_11",
+      "subtopic_id": "m4.linalg.matrix_inverse_pow_syntax",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{mat({mat_row({2},{1},{0})},{mat_row({1},{2},{1})},{mat_row({0},{1},{2})})^-1}",
+      "description": "matrix inverse pow syntax case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_inv_pow_12",
+      "subtopic_id": "m4.linalg.matrix_inverse_pow_syntax",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{2},{0})},{mat_row({2},{1},{1})},{mat_row({0},{1},{3})})^-1}",
+      "description": "matrix inverse pow syntax case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_inv_pow_13",
+      "subtopic_id": "m4.linalg.matrix_inverse_pow_syntax",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{0},{1})},{mat_row({0},{1},{1})},{mat_row({1},{1},{0})})^-1}",
+      "description": "matrix inverse pow syntax case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_inv_pow_14",
+      "subtopic_id": "m4.linalg.matrix_inverse_pow_syntax",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{mat({mat_row({2},{1},{1})},{mat_row({1},{2},{1})},{mat_row({1},{1},{3})})^-1}",
+      "description": "matrix inverse pow syntax case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_inv_pow_15",
+      "subtopic_id": "m4.linalg.matrix_inverse_pow_syntax",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{mat({mat_row({3},{1},{0})},{mat_row({1},{3},{1})},{mat_row({0},{1},{3})})^-1}",
+      "description": "matrix inverse pow syntax case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_inv_pow_16",
+      "subtopic_id": "m4.linalg.matrix_inverse_pow_syntax",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{2},{3})},{mat_row({0},{1},{4})},{mat_row({5},{6},{0})})^-1}",
+      "description": "matrix inverse pow syntax case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_inv_pow_17",
+      "subtopic_id": "m4.linalg.matrix_inverse_pow_syntax",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{mat({mat_row({2},{0},{1})},{mat_row({1},{3},{0})},{mat_row({0},{1},{4})})^-1}",
+      "description": "matrix inverse pow syntax case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_inv_pow_18",
+      "subtopic_id": "m4.linalg.matrix_inverse_pow_syntax",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{mat({mat_row({1},{1},{1})},{mat_row({1},{2},{3})},{mat_row({1},{4},{9})})^-1}",
+      "description": "matrix inverse pow syntax case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_inv_pow_19",
+      "subtopic_id": "m4.linalg.matrix_inverse_pow_syntax",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{mat({mat_row({4},{1},{2})},{mat_row({0},{3},{1})},{mat_row({0},{0},{2})})^-1}",
+      "description": "matrix inverse pow syntax case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_inv_pow_20",
+      "subtopic_id": "m4.linalg.matrix_inverse_pow_syntax",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{mat({mat_row({2},{1},{0})},{mat_row({1},{3},{1})},{mat_row({0},{1},{2})})^-1}",
+      "description": "matrix inverse pow syntax case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu2_01",
+      "subtopic_id": "m4.linalg.lu_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({4},{3})},{mat_row({6},{3})})})}",
+      "description": "lu 2x2 case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu2_02",
+      "subtopic_id": "m4.linalg.lu_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({1},{2})},{mat_row({3},{4})})})}",
+      "description": "lu 2x2 case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu2_03",
+      "subtopic_id": "m4.linalg.lu_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({2},{1})},{mat_row({1},{2})})})}",
+      "description": "lu 2x2 case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu2_04",
+      "subtopic_id": "m4.linalg.lu_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({0},{1})},{mat_row({1},{0})})})}",
+      "description": "lu 2x2 case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu2_05",
+      "subtopic_id": "m4.linalg.lu_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({2},{0})},{mat_row({0},{3})})})}",
+      "description": "lu 2x2 case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu2_06",
+      "subtopic_id": "m4.linalg.lu_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({1},{2})},{mat_row({2},{5})})})}",
+      "description": "lu 2x2 case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu2_07",
+      "subtopic_id": "m4.linalg.lu_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({3},{1})},{mat_row({2},{4})})})}",
+      "description": "lu 2x2 case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu2_08",
+      "subtopic_id": "m4.linalg.lu_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({1},{0})},{mat_row({2},{3})})})}",
+      "description": "lu 2x2 case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu2_09",
+      "subtopic_id": "m4.linalg.lu_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({5},{1})},{mat_row({2},{3})})})}",
+      "description": "lu 2x2 case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu2_10",
+      "subtopic_id": "m4.linalg.lu_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({2},{3})},{mat_row({4},{5})})})}",
+      "description": "lu 2x2 case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu2_11",
+      "subtopic_id": "m4.linalg.lu_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({1},{1})},{mat_row({3},{2})})})}",
+      "description": "lu 2x2 case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu2_12",
+      "subtopic_id": "m4.linalg.lu_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({4},{2})},{mat_row({1},{3})})})}",
+      "description": "lu 2x2 case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu2_13",
+      "subtopic_id": "m4.linalg.lu_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({0},{2})},{mat_row({3},{1})})})}",
+      "description": "lu 2x2 case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu2_14",
+      "subtopic_id": "m4.linalg.lu_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({2},{1})},{mat_row({4},{3})})})}",
+      "description": "lu 2x2 case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu2_15",
+      "subtopic_id": "m4.linalg.lu_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({3},{2})},{mat_row({1},{2})})})}",
+      "description": "lu 2x2 case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu2_16",
+      "subtopic_id": "m4.linalg.lu_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({6},{3})},{mat_row({4},{2})})})}",
+      "description": "lu 2x2 case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu2_17",
+      "subtopic_id": "m4.linalg.lu_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({1},{3})},{mat_row({2},{7})})})}",
+      "description": "lu 2x2 case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu2_18",
+      "subtopic_id": "m4.linalg.lu_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({2},{2})},{mat_row({1},{3})})})}",
+      "description": "lu 2x2 case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu2_19",
+      "subtopic_id": "m4.linalg.lu_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({0},{1})},{mat_row({2},{3})})})}",
+      "description": "lu 2x2 case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu2_20",
+      "subtopic_id": "m4.linalg.lu_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({3},{0})},{mat_row({1},{2})})})}",
+      "description": "lu 2x2 case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu3_01",
+      "subtopic_id": "m4.linalg.lu_3x3_pivot",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({1},{2},{3})},{mat_row({4},{5},{6})},{mat_row({7},{8},{10})})})}",
+      "description": "lu 3x3 pivot case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu3_02",
+      "subtopic_id": "m4.linalg.lu_3x3_pivot",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({4},{3},{2})},{mat_row({6},{3},{1})},{mat_row({2},{1},{3})})})}",
+      "description": "lu 3x3 pivot case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu3_03",
+      "subtopic_id": "m4.linalg.lu_3x3_pivot",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({2},{1},{0})},{mat_row({1},{2},{1})},{mat_row({0},{1},{2})})})}",
+      "description": "lu 3x3 pivot case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu3_04",
+      "subtopic_id": "m4.linalg.lu_3x3_pivot",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({1},{2},{0})},{mat_row({2},{1},{1})},{mat_row({0},{1},{3})})})}",
+      "description": "lu 3x3 pivot case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu3_05",
+      "subtopic_id": "m4.linalg.lu_3x3_pivot",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({3},{1},{2})},{mat_row({1},{4},{1})},{mat_row({2},{1},{5})})})}",
+      "description": "lu 3x3 pivot case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu3_06",
+      "subtopic_id": "m4.linalg.lu_3x3_pivot",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({1},{0},{0})},{mat_row({2},{1},{0})},{mat_row({3},{2},{1})})})}",
+      "description": "lu 3x3 pivot case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu3_07",
+      "subtopic_id": "m4.linalg.lu_3x3_pivot",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({2},{3},{1})},{mat_row({4},{1},{2})},{mat_row({1},{1},{1})})})}",
+      "description": "lu 3x3 pivot case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu3_08",
+      "subtopic_id": "m4.linalg.lu_3x3_pivot",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({0},{2},{1})},{mat_row({3},{1},{4})},{mat_row({1},{5},{2})})})}",
+      "description": "lu 3x3 pivot case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu3_09",
+      "subtopic_id": "m4.linalg.lu_3x3_pivot",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({5},{1},{2})},{mat_row({1},{4},{0})},{mat_row({2},{0},{3})})})}",
+      "description": "lu 3x3 pivot case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu3_10",
+      "subtopic_id": "m4.linalg.lu_3x3_pivot",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({1},{2},{3})},{mat_row({0},{1},{4})},{mat_row({5},{6},{0})})})}",
+      "description": "lu 3x3 pivot case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu3_11",
+      "subtopic_id": "m4.linalg.lu_3x3_pivot",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({2},{0},{1})},{mat_row({1},{3},{0})},{mat_row({0},{1},{4})})})}",
+      "description": "lu 3x3 pivot case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu3_12",
+      "subtopic_id": "m4.linalg.lu_3x3_pivot",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({1},{1},{1})},{mat_row({1},{2},{3})},{mat_row({1},{4},{9})})})}",
+      "description": "lu 3x3 pivot case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu3_13",
+      "subtopic_id": "m4.linalg.lu_3x3_pivot",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({4},{1},{2})},{mat_row({0},{3},{1})},{mat_row({0},{0},{2})})})}",
+      "description": "lu 3x3 pivot case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu3_14",
+      "subtopic_id": "m4.linalg.lu_3x3_pivot",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({2},{1},{0})},{mat_row({1},{3},{1})},{mat_row({0},{1},{2})})})}",
+      "description": "lu 3x3 pivot case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu3_15",
+      "subtopic_id": "m4.linalg.lu_3x3_pivot",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({3},{2},{1})},{mat_row({1},{3},{2})},{mat_row({2},{1},{4})})})}",
+      "description": "lu 3x3 pivot case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu3_16",
+      "subtopic_id": "m4.linalg.lu_3x3_pivot",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({6},{2},{1})},{mat_row({2},{5},{3})},{mat_row({1},{3},{4})})})}",
+      "description": "lu 3x3 pivot case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu3_17",
+      "subtopic_id": "m4.linalg.lu_3x3_pivot",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({1},{3},{2})},{mat_row({4},{1},{1})},{mat_row({2},{2},{3})})})}",
+      "description": "lu 3x3 pivot case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu3_18",
+      "subtopic_id": "m4.linalg.lu_3x3_pivot",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({0},{1},{2})},{mat_row({3},{2},{1})},{mat_row({1},{4},{0})})})}",
+      "description": "lu 3x3 pivot case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu3_19",
+      "subtopic_id": "m4.linalg.lu_3x3_pivot",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({2},{2},{1})},{mat_row({1},{3},{2})},{mat_row({3},{1},{4})})})}",
+      "description": "lu 3x3 pivot case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_lu3_20",
+      "subtopic_id": "m4.linalg.lu_3x3_pivot",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{lu({mat({mat_row({7},{1},{2})},{mat_row({1},{5},{0})},{mat_row({2},{0},{6})})})}",
+      "description": "lu 3x3 pivot case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr2_01",
+      "subtopic_id": "m4.linalg.qr_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({1},{1})},{mat_row({1},{0})})})}",
+      "description": "qr 2x2 case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr2_02",
+      "subtopic_id": "m4.linalg.qr_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({1},{0})},{mat_row({0},{1})})})}",
+      "description": "qr 2x2 case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr2_03",
+      "subtopic_id": "m4.linalg.qr_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({0},{1})},{mat_row({1},{0})})})}",
+      "description": "qr 2x2 case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr2_04",
+      "subtopic_id": "m4.linalg.qr_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({1},{2})},{mat_row({0},{1})})})}",
+      "description": "qr 2x2 case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr2_05",
+      "subtopic_id": "m4.linalg.qr_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({2},{1})},{mat_row({1},{1})})})}",
+      "description": "qr 2x2 case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr2_06",
+      "subtopic_id": "m4.linalg.qr_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({1},{1})},{mat_row({2},{1})})})}",
+      "description": "qr 2x2 case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr2_07",
+      "subtopic_id": "m4.linalg.qr_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({3},{1})},{mat_row({1},{2})})})}",
+      "description": "qr 2x2 case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr2_08",
+      "subtopic_id": "m4.linalg.qr_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({1},{3})},{mat_row({2},{1})})})}",
+      "description": "qr 2x2 case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr2_09",
+      "subtopic_id": "m4.linalg.qr_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({4},{1})},{mat_row({1},{3})})})}",
+      "description": "qr 2x2 case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr2_10",
+      "subtopic_id": "m4.linalg.qr_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({2},{3})},{mat_row({1},{1})})})}",
+      "description": "qr 2x2 case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr2_11",
+      "subtopic_id": "m4.linalg.qr_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({1},{0})},{mat_row({1},{1})})})}",
+      "description": "qr 2x2 case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr2_12",
+      "subtopic_id": "m4.linalg.qr_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({0},{2})},{mat_row({1},{1})})})}",
+      "description": "qr 2x2 case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr2_13",
+      "subtopic_id": "m4.linalg.qr_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({5},{2})},{mat_row({1},{3})})})}",
+      "description": "qr 2x2 case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr2_14",
+      "subtopic_id": "m4.linalg.qr_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({3},{2})},{mat_row({2},{1})})})}",
+      "description": "qr 2x2 case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr2_15",
+      "subtopic_id": "m4.linalg.qr_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({1},{4})},{mat_row({2},{3})})})}",
+      "description": "qr 2x2 case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr2_16",
+      "subtopic_id": "m4.linalg.qr_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({2},{1})},{mat_row({3},{2})})})}",
+      "description": "qr 2x2 case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr2_17",
+      "subtopic_id": "m4.linalg.qr_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({4},{3})},{mat_row({2},{1})})})}",
+      "description": "qr 2x2 case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr2_18",
+      "subtopic_id": "m4.linalg.qr_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({6},{1})},{mat_row({1},{2})})})}",
+      "description": "qr 2x2 case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr2_19",
+      "subtopic_id": "m4.linalg.qr_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({1},{5})},{mat_row({2},{1})})})}",
+      "description": "qr 2x2 case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr2_20",
+      "subtopic_id": "m4.linalg.qr_2x2",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({3},{1})},{mat_row({4},{2})})})}",
+      "description": "qr 2x2 case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr3_01",
+      "subtopic_id": "m4.linalg.qr_3x3",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({0},{-1},{1})},{mat_row({3},{-2},{-2})},{mat_row({4},{2},{-2})})})}",
+      "description": "qr 3x3 case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr3_02",
+      "subtopic_id": "m4.linalg.qr_3x3",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({0},{2},{-2})},{mat_row({2},{-1},{-2})},{mat_row({-2},{1},{1})})})}",
+      "description": "qr 3x3 case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr3_03",
+      "subtopic_id": "m4.linalg.qr_3x3",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({-1},{3},{3})},{mat_row({2},{-2},{2})},{mat_row({2},{1},{-2})})})}",
+      "description": "qr 3x3 case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr3_04",
+      "subtopic_id": "m4.linalg.qr_3x3",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({-2},{2},{0})},{mat_row({2},{4},{3})},{mat_row({-1},{-2},{2})})})}",
+      "description": "qr 3x3 case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr3_05",
+      "subtopic_id": "m4.linalg.qr_3x3",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({1},{2},{1})},{mat_row({0},{0},{-1})},{mat_row({4},{-1},{3})})})}",
+      "description": "qr 3x3 case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr3_06",
+      "subtopic_id": "m4.linalg.qr_3x3",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({0},{-1},{1})},{mat_row({1},{-2},{3})},{mat_row({-2},{4},{2})})})}",
+      "description": "qr 3x3 case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr3_07",
+      "subtopic_id": "m4.linalg.qr_3x3",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({2},{4},{4})},{mat_row({0},{0},{3})},{mat_row({0},{2},{1})})})}",
+      "description": "qr 3x3 case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr3_08",
+      "subtopic_id": "m4.linalg.qr_3x3",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({4},{1},{0})},{mat_row({3},{1},{3})},{mat_row({0},{-2},{1})})})}",
+      "description": "qr 3x3 case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr3_09",
+      "subtopic_id": "m4.linalg.qr_3x3",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({-1},{0},{0})},{mat_row({-2},{-1},{1})},{mat_row({2},{0},{2})})})}",
+      "description": "qr 3x3 case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr3_10",
+      "subtopic_id": "m4.linalg.qr_3x3",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({2},{0},{1})},{mat_row({-2},{-2},{4})},{mat_row({1},{1},{1})})})}",
+      "description": "qr 3x3 case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr3_11",
+      "subtopic_id": "m4.linalg.qr_3x3",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({-1},{3},{2})},{mat_row({-2},{4},{2})},{mat_row({0},{3},{4})})})}",
+      "description": "qr 3x3 case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr3_12",
+      "subtopic_id": "m4.linalg.qr_3x3",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({-1},{2},{2})},{mat_row({4},{2},{0})},{mat_row({3},{-1},{2})})})}",
+      "description": "qr 3x3 case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr3_13",
+      "subtopic_id": "m4.linalg.qr_3x3",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({1},{4},{3})},{mat_row({0},{0},{-2})},{mat_row({-1},{-2},{-1})})})}",
+      "description": "qr 3x3 case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr3_14",
+      "subtopic_id": "m4.linalg.qr_3x3",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({0},{0},{2})},{mat_row({1},{4},{-1})},{mat_row({-2},{3},{0})})})}",
+      "description": "qr 3x3 case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr3_15",
+      "subtopic_id": "m4.linalg.qr_3x3",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({2},{-1},{2})},{mat_row({2},{-2},{4})},{mat_row({1},{4},{-1})})})}",
+      "description": "qr 3x3 case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr3_16",
+      "subtopic_id": "m4.linalg.qr_3x3",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({0},{4},{-2})},{mat_row({4},{-1},{3})},{mat_row({3},{3},{0})})})}",
+      "description": "qr 3x3 case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr3_17",
+      "subtopic_id": "m4.linalg.qr_3x3",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({0},{1},{-1})},{mat_row({0},{0},{-2})},{mat_row({3},{0},{-2})})})}",
+      "description": "qr 3x3 case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr3_18",
+      "subtopic_id": "m4.linalg.qr_3x3",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({2},{0},{2})},{mat_row({-2},{-2},{4})},{mat_row({-1},{-2},{-2})})})}",
+      "description": "qr 3x3 case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr3_19",
+      "subtopic_id": "m4.linalg.qr_3x3",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({-1},{1},{2})},{mat_row({-2},{1},{-2})},{mat_row({0},{0},{3})})})}",
+      "description": "qr 3x3 case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_qr3_20",
+      "subtopic_id": "m4.linalg.qr_3x3",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{qr({mat({mat_row({2},{2},{4})},{mat_row({4},{4},{-2})},{mat_row({4},{3},{2})})})}",
+      "description": "qr 3x3 case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_def_01",
+      "subtopic_id": "m4.linalg.nullspace_deficient",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({1},{2})},{mat_row({2},{4})})})}",
+      "description": "nullspace deficient case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_def_02",
+      "subtopic_id": "m4.linalg.nullspace_deficient",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({1},{3})},{mat_row({2},{6})})})}",
+      "description": "nullspace deficient case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_def_03",
+      "subtopic_id": "m4.linalg.nullspace_deficient",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({2},{4})},{mat_row({1},{2})})})}",
+      "description": "nullspace deficient case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_def_04",
+      "subtopic_id": "m4.linalg.nullspace_deficient",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({1},{-1})},{mat_row({2},{-2})})})}",
+      "description": "nullspace deficient case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_def_05",
+      "subtopic_id": "m4.linalg.nullspace_deficient",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({0},{0})},{mat_row({0},{0})})})}",
+      "description": "nullspace deficient case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_def_06",
+      "subtopic_id": "m4.linalg.nullspace_deficient",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({1},{2},{3})},{mat_row({2},{4},{6})})})}",
+      "description": "nullspace deficient case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_def_07",
+      "subtopic_id": "m4.linalg.nullspace_deficient",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({1},{2},{3})},{mat_row({4},{5},{6})})})}",
+      "description": "nullspace deficient case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_def_08",
+      "subtopic_id": "m4.linalg.nullspace_deficient",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({1},{0},{1})},{mat_row({0},{1},{1})})})}",
+      "description": "nullspace deficient case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_def_09",
+      "subtopic_id": "m4.linalg.nullspace_deficient",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({1},{2},{1})},{mat_row({2},{4},{2})})})}",
+      "description": "nullspace deficient case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_def_10",
+      "subtopic_id": "m4.linalg.nullspace_deficient",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({1},{2},{3})},{mat_row({4},{5},{6})},{mat_row({7},{8},{9})})})}",
+      "description": "nullspace deficient case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_def_11",
+      "subtopic_id": "m4.linalg.nullspace_deficient",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({1},{1},{1})},{mat_row({2},{2},{2})},{mat_row({0},{0},{0})})})}",
+      "description": "nullspace deficient case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_def_12",
+      "subtopic_id": "m4.linalg.nullspace_deficient",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({2},{1},{0})},{mat_row({4},{2},{0})},{mat_row({1},{1},{1})})})}",
+      "description": "nullspace deficient case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_def_13",
+      "subtopic_id": "m4.linalg.nullspace_deficient",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({1},{0},{-1})},{mat_row({0},{1},{2})},{mat_row({1},{1},{1})})})}",
+      "description": "nullspace deficient case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_def_14",
+      "subtopic_id": "m4.linalg.nullspace_deficient",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({3},{1},{2})},{mat_row({6},{2},{4})},{mat_row({1},{0},{1})})})}",
+      "description": "nullspace deficient case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_def_15",
+      "subtopic_id": "m4.linalg.nullspace_deficient",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({1},{2},{0})},{mat_row({2},{4},{0})},{mat_row({0},{0},{1})})})}",
+      "description": "nullspace deficient case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_def_16",
+      "subtopic_id": "m4.linalg.nullspace_deficient",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({2},{0},{2})},{mat_row({0},{2},{2})},{mat_row({1},{1},{2})})})}",
+      "description": "nullspace deficient case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_def_17",
+      "subtopic_id": "m4.linalg.nullspace_deficient",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({1},{1},{2})},{mat_row({2},{2},{4})},{mat_row({3},{3},{6})})})}",
+      "description": "nullspace deficient case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_def_18",
+      "subtopic_id": "m4.linalg.nullspace_deficient",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({0},{1},{1})},{mat_row({0},{2},{2})},{mat_row({0},{3},{3})})})}",
+      "description": "nullspace deficient case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_def_19",
+      "subtopic_id": "m4.linalg.nullspace_deficient",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({1},{2})},{mat_row({3},{6})})})}",
+      "description": "nullspace deficient case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_def_20",
+      "subtopic_id": "m4.linalg.nullspace_deficient",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({4},{2})},{mat_row({2},{1})})})}",
+      "description": "nullspace deficient case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_full_01",
+      "subtopic_id": "m4.linalg.nullspace_full_rank",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({1},{0})},{mat_row({0},{1})})})}",
+      "description": "nullspace full rank case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_full_02",
+      "subtopic_id": "m4.linalg.nullspace_full_rank",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({2},{1})},{mat_row({1},{2})})})}",
+      "description": "nullspace full rank case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_full_03",
+      "subtopic_id": "m4.linalg.nullspace_full_rank",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({1},{2})},{mat_row({3},{4})})})}",
+      "description": "nullspace full rank case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_full_04",
+      "subtopic_id": "m4.linalg.nullspace_full_rank",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({2},{0})},{mat_row({0},{3})})})}",
+      "description": "nullspace full rank case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_full_05",
+      "subtopic_id": "m4.linalg.nullspace_full_rank",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({3},{1})},{mat_row({2},{4})})})}",
+      "description": "nullspace full rank case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_full_06",
+      "subtopic_id": "m4.linalg.nullspace_full_rank",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({1},{1})},{mat_row({1},{3})})})}",
+      "description": "nullspace full rank case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_full_07",
+      "subtopic_id": "m4.linalg.nullspace_full_rank",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({4},{1})},{mat_row({2},{3})})})}",
+      "description": "nullspace full rank case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_full_08",
+      "subtopic_id": "m4.linalg.nullspace_full_rank",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({0},{1})},{mat_row({1},{0})})})}",
+      "description": "nullspace full rank case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_full_09",
+      "subtopic_id": "m4.linalg.nullspace_full_rank",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({5},{2})},{mat_row({2},{1})})})}",
+      "description": "nullspace full rank case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_full_10",
+      "subtopic_id": "m4.linalg.nullspace_full_rank",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({1},{2})},{mat_row({2},{5})})})}",
+      "description": "nullspace full rank case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_full_11",
+      "subtopic_id": "m4.linalg.nullspace_full_rank",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({1},{0},{0})},{mat_row({0},{1},{0})},{mat_row({0},{0},{1})})})}",
+      "description": "nullspace full rank case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_full_12",
+      "subtopic_id": "m4.linalg.nullspace_full_rank",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({2},{1},{0})},{mat_row({1},{2},{1})},{mat_row({0},{1},{2})})})}",
+      "description": "nullspace full rank case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_full_13",
+      "subtopic_id": "m4.linalg.nullspace_full_rank",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({1},{2},{0})},{mat_row({2},{1},{1})},{mat_row({0},{1},{3})})})}",
+      "description": "nullspace full rank case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_full_14",
+      "subtopic_id": "m4.linalg.nullspace_full_rank",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({1},{0},{1})},{mat_row({0},{1},{1})},{mat_row({1},{1},{0})})})}",
+      "description": "nullspace full rank case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_full_15",
+      "subtopic_id": "m4.linalg.nullspace_full_rank",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({3},{1},{0})},{mat_row({1},{3},{1})},{mat_row({0},{1},{3})})})}",
+      "description": "nullspace full rank case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_full_16",
+      "subtopic_id": "m4.linalg.nullspace_full_rank",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({1},{2},{3})},{mat_row({0},{1},{4})},{mat_row({5},{6},{0})})})}",
+      "description": "nullspace full rank case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_full_17",
+      "subtopic_id": "m4.linalg.nullspace_full_rank",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({2},{0},{1})},{mat_row({1},{3},{0})},{mat_row({0},{1},{4})})})}",
+      "description": "nullspace full rank case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_full_18",
+      "subtopic_id": "m4.linalg.nullspace_full_rank",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({1},{1},{1})},{mat_row({1},{2},{3})},{mat_row({1},{4},{9})})})}",
+      "description": "nullspace full rank case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_full_19",
+      "subtopic_id": "m4.linalg.nullspace_full_rank",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({4},{1},{2})},{mat_row({0},{3},{1})},{mat_row({0},{0},{2})})})}",
+      "description": "nullspace full rank case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_null_full_20",
+      "subtopic_id": "m4.linalg.nullspace_full_rank",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nullspace({mat({mat_row({2},{1},{0})},{mat_row({1},{3},{1})},{mat_row({0},{1},{2})})})}",
+      "description": "nullspace full rank case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_colspace_01",
+      "subtopic_id": "m4.linalg.colspace_basis",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{colspace({mat({mat_row({1},{2},{3})},{mat_row({4},{5},{6})})})}",
+      "description": "colspace basis case 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_colspace_02",
+      "subtopic_id": "m4.linalg.colspace_basis",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{colspace({mat({mat_row({1},{2})},{mat_row({2},{4})})})}",
+      "description": "colspace basis case 2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_colspace_03",
+      "subtopic_id": "m4.linalg.colspace_basis",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{colspace({mat({mat_row({1},{0})},{mat_row({0},{1})})})}",
+      "description": "colspace basis case 3",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_colspace_04",
+      "subtopic_id": "m4.linalg.colspace_basis",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{colspace({mat({mat_row({1},{2})},{mat_row({3},{4})})})}",
+      "description": "colspace basis case 4",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_colspace_05",
+      "subtopic_id": "m4.linalg.colspace_basis",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{colspace({mat({mat_row({1},{2},{3})},{mat_row({2},{4},{6})})})}",
+      "description": "colspace basis case 5",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_colspace_06",
+      "subtopic_id": "m4.linalg.colspace_basis",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{colspace({mat({mat_row({1},{0},{1})},{mat_row({0},{1},{1})})})}",
+      "description": "colspace basis case 6",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_colspace_07",
+      "subtopic_id": "m4.linalg.colspace_basis",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{colspace({mat({mat_row({2},{1})},{mat_row({4},{2})})})}",
+      "description": "colspace basis case 7",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_colspace_08",
+      "subtopic_id": "m4.linalg.colspace_basis",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{colspace({mat({mat_row({1},{1})},{mat_row({2},{2})})})}",
+      "description": "colspace basis case 8",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_colspace_09",
+      "subtopic_id": "m4.linalg.colspace_basis",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{colspace({mat({mat_row({3},{1},{2})},{mat_row({6},{2},{4})})})}",
+      "description": "colspace basis case 9",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_colspace_10",
+      "subtopic_id": "m4.linalg.colspace_basis",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{colspace({mat({mat_row({1},{2},{1})},{mat_row({2},{4},{2})})})}",
+      "description": "colspace basis case 10",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_colspace_11",
+      "subtopic_id": "m4.linalg.colspace_basis",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{colspace({mat({mat_row({1},{2},{3})},{mat_row({4},{5},{6})},{mat_row({7},{8},{9})})})}",
+      "description": "colspace basis case 11",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_colspace_12",
+      "subtopic_id": "m4.linalg.colspace_basis",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{colspace({mat({mat_row({1},{0},{0})},{mat_row({0},{1},{0})},{mat_row({0},{0},{1})})})}",
+      "description": "colspace basis case 12",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_colspace_13",
+      "subtopic_id": "m4.linalg.colspace_basis",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{colspace({mat({mat_row({1},{1},{0})},{mat_row({0},{1},{1})},{mat_row({0},{0},{1})})})}",
+      "description": "colspace basis case 13",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_colspace_14",
+      "subtopic_id": "m4.linalg.colspace_basis",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{colspace({mat({mat_row({2},{1},{0})},{mat_row({1},{2},{1})},{mat_row({0},{1},{2})})})}",
+      "description": "colspace basis case 14",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_colspace_15",
+      "subtopic_id": "m4.linalg.colspace_basis",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{colspace({mat({mat_row({1},{2},{0})},{mat_row({2},{1},{1})},{mat_row({0},{1},{3})})})}",
+      "description": "colspace basis case 15",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_colspace_16",
+      "subtopic_id": "m4.linalg.colspace_basis",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{colspace({mat({mat_row({1},{1},{1})},{mat_row({1},{2},{3})},{mat_row({1},{4},{9})})})}",
+      "description": "colspace basis case 16",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_colspace_17",
+      "subtopic_id": "m4.linalg.colspace_basis",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{colspace({mat({mat_row({4},{1})},{mat_row({2},{3})})})}",
+      "description": "colspace basis case 17",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_colspace_18",
+      "subtopic_id": "m4.linalg.colspace_basis",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{colspace({mat({mat_row({5},{2})},{mat_row({2},{1})})})}",
+      "description": "colspace basis case 18",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_colspace_19",
+      "subtopic_id": "m4.linalg.colspace_basis",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{colspace({mat({mat_row({1},{3})},{mat_row({2},{4})})})}",
+      "description": "colspace basis case 19",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
+    },
+    {
+      "id": "rw26_colspace_20",
+      "subtopic_id": "m4.linalg.colspace_basis",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{colspace({mat({mat_row({0},{1})},{mat_row({1},{1})})})}",
+      "description": "colspace basis case 20",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 128
+      }
     }
   ]
 }

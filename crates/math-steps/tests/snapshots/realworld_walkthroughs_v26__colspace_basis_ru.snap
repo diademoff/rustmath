@@ -1,0 +1,13 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v26.rs
+expression: rendered
+---
+problem: colspace(mat({mat_row({1},{2},{3})},{mat_row({4},{5},{6})}))
+method: Подпространства матрицы
+answer: system(c1 = [[1], [4]], c2 = [[2], [5]])
+domain: действительные числа
+status: Символически доказано
+step 0 [Conclusion]: Найдём базис пространства столбцов | colspace(mat({mat_row({1},{2},{3})},{mat_row({4},{5},{6})})) -> system(c1 = mat({mat_row({1})},{mat_row({4})}), c2 = mat({mat_row({2})},{mat_row({5})}))
+  text: Найдём базис пространства столбцов
+  summary: {Eq(c1,[1; 4]); Eq(c2,[2; 5])}
+  calc: [1 2 3; 4 5 6]
