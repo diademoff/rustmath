@@ -237,7 +237,7 @@ fn subproof_card(
             parent_ok,
             theory_cards,
         )?,
-        answer_spans: render_answer_spans(&proof.answer, catalog, locale, proof.confidence),
+        answer_spans: render_answer_spans(&proof.answer, catalog, locale, proof.confidence, false),
         domain: render_domain(&proof.domain, locale),
         confidence: proof.confidence,
         confidence_label: render_confidence(proof.confidence, locale),

@@ -159,6 +159,8 @@ fn walk(expr: &Expr, var: &SymbolId, bounds: Option<&Bounds>, depth: usize) -> b
                 FuncKind::Cot | FuncKind::Csc => {
                     first.is_some_and(|arg| trig_guard(arg, var, bounds, 0.0))
                 }
+                FuncKind::Mixed => matches!(args.as_slice(), [_, _, den]
+                    if root_guard(den, var, bounds)),
                 _ => false,
             };
             hit || args.iter().any(|arg| walk(arg, var, bounds, next))

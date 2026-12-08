@@ -21,6 +21,7 @@ pub use order::sort_roots_for_display;
 pub struct DisplayOpts {
     pub augmented_col: Option<u8>,
     pub stack_delim: StackDelim,
+    pub mixed_answers: bool,
 }
 
 impl Default for DisplayOpts {
@@ -28,6 +29,7 @@ impl Default for DisplayOpts {
         Self {
             augmented_col: None,
             stack_delim: StackDelim::Brace,
+            mixed_answers: false,
         }
     }
 }
@@ -254,5 +256,10 @@ pub enum DisplayNodeKind {
         op: RelOpDto,
         left: Box<DisplayNode>,
         right: Box<DisplayNode>,
+    },
+    Mixed {
+        whole: Box<DisplayNode>,
+        num: Box<DisplayNode>,
+        den: Box<DisplayNode>,
     },
 }

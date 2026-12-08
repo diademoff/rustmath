@@ -86,6 +86,7 @@ pub(crate) fn render_branches(
                     catalog,
                     locale,
                     branch.confidence,
+                    false,
                 ),
                 domain: render_domain(&branch.domain, locale),
                 confidence: branch.confidence,
@@ -330,12 +331,19 @@ pub(crate) fn render_alternative(
     Ok(AlternativeCard {
         method_id: alternative.method,
         method_label: method_label(alternative.method.as_str(), catalog, locale)?,
-        answer: render_answer_text(&alternative.answer, catalog, locale, alternative.confidence),
+        answer: render_answer_text(
+            &alternative.answer,
+            catalog,
+            locale,
+            alternative.confidence,
+            false,
+        ),
         answer_spans: render_answer_spans(
             &alternative.answer,
             catalog,
             locale,
             alternative.confidence,
+            false,
         ),
         steps,
         domain: render_domain(&alternative.domain, locale),

@@ -1,4 +1,4 @@
-//! Strict audit of the RU/EN explanation catalog and the 100 theory cards.
+//! Strict audit of the RU/EN explanation catalog and the 101 theory cards.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 use math_core::rules::RuleRegistry;
 use math_core::{Expr, SymbolId, parse_protocol, to_expr};
@@ -163,7 +163,7 @@ fn explanations_render_without_placeholder_leak() {
 
 #[test]
 fn theory_catalog_has_100_cards() {
-    assert_eq!(TheoryCatalog::builtin().len(), 100);
+    assert_eq!(TheoryCatalog::builtin().len(), 101);
 }
 
 #[test]

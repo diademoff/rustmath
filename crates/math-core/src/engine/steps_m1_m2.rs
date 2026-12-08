@@ -4,6 +4,7 @@
 use crate::ast::{Answer, CalcKind, CalcLine, Confidence, Expr, StepDetail, StepKind, Unsupported};
 use crate::num::Rat;
 
+pub(crate) use super::m1_mixed::{expand_mixed_step, has_mixed_zero_denominator};
 use super::poly_extract::rat_expr;
 use super::runner::flatten_assoc;
 pub(crate) use super::steps_m1_arith::{ChainStep, arithmetic_final};
@@ -130,6 +131,15 @@ fn reduce_single_fraction(expr: &Expr) -> Option<ChainStep> {
 }
 
 pub(crate) fn arithmetic_chain(problem: &Expr) -> Result<Vec<ChainStep>, Unsupported> {
+    if has_mixed_zero_denominator(problem) {
+        return Err(Unsupported::OutOfScope("division_by_zero"));
+    }
+    if let Some(step) = expand_mixed_step(problem) {
+        let converted = step.after.clone();
+        let mut steps = vec![step];
+        steps.extend(arithmetic_chain(&converted)?);
+        return Ok(steps);
+    }
     if matches!(problem, Expr::Rel(_, _, _) | Expr::System(_)) {
         return Ok(Vec::new());
     }

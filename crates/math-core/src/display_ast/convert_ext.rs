@@ -38,6 +38,11 @@ pub(super) fn func_kind(kind: FuncKind, list: &[Expr], opts: DisplayOpts) -> Dis
             n: arg_at(list, 0, opts),
             r: arg_at(list, 1, opts),
         },
+        FuncKind::Mixed => DisplayNodeKind::Mixed {
+            whole: arg_at(list, 0, opts),
+            num: arg_at(list, 1, opts),
+            den: arg_at(list, 2, opts),
+        },
         FuncKind::Log => DisplayNodeKind::Func {
             name: "log".to_owned(),
             order: 0,

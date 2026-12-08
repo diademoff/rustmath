@@ -177,6 +177,11 @@ fn function_rule(
     budget: &mut usize,
 ) -> Result<Expr, Unsupported> {
     match kind {
+        FuncKind::Mixed => {
+            let sum = Expr::mixed_to_sum(args)
+                .ok_or(Unsupported::OutOfScope("function_argument_missing"))?;
+            return diff(&sum, var, depth, budget);
+        }
         FuncKind::Log
             if args
                 .get(1)
@@ -263,7 +268,8 @@ fn outer_derivative(kind: FuncKind, args: &[Expr]) -> Result<Expr, Unsupported> 
         | FuncKind::Re
         | FuncKind::Im
         | FuncKind::Conj
-        | FuncKind::Arg => {
+        | FuncKind::Arg
+        | FuncKind::Mixed => {
             return Err(Unsupported::OutOfScope("differentiation_not_supported"));
         }
     };

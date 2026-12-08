@@ -126,6 +126,12 @@ fn annotate_compound(
             annotate_nodes(e1, e2, added);
             false
         }
+        (Mixed { whole: w1, num: n1, den: d1 }, Mixed { whole: w2, num: n2, den: d2 }) => {
+            annotate_nodes(w1, w2, added);
+            annotate_nodes(n1, n2, added);
+            annotate_nodes(d1, d2, added);
+            false
+        }
         (Root { degree: d1, radicand: r1 }, Root { degree: d2, radicand: r2 }) => {
             let changed = annotate_opt(d1, d2, added);
             annotate_nodes(r1, r2, added);

@@ -144,7 +144,7 @@ fn every_catalog_template_respects_arity() {
 }
 #[test]
 fn registry_has_all_builtin_rules() {
-    assert_eq!(registry().rules().len(), 100);
+    assert_eq!(registry().rules().len(), 101);
 }
 #[test]
 fn kernel_keys_are_present() {

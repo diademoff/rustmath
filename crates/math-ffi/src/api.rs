@@ -8,7 +8,8 @@ use math_core::{
     solve_with_report, to_expr, to_expr_for_solve,
 };
 use math_steps::{
-    Locale, render_preview_with_report, render_solution_with_report, render_unsupported,
+    Locale, RenderOpts, render_preview_with_report_opts, render_solution_with_report_opts,
+    render_unsupported,
 };
 
 use crate::api_actions::available_actions;
@@ -88,10 +89,13 @@ fn render_success(
     report: &Report,
 ) -> SolveResponse {
     let locale = locale_of(request.locale);
+    let render_opts = RenderOpts {
+        mixed_answers: request.mixed_answers,
+    };
     let rendered = if request.preview_only {
-        render_preview_with_report(solution, report, locale)
+        render_preview_with_report_opts(solution, report, locale, render_opts)
     } else {
-        render_solution_with_report(solution, report, locale)
+        render_solution_with_report_opts(solution, report, locale, render_opts)
     };
     match rendered {
         Ok(didactic) => {

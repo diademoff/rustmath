@@ -70,6 +70,9 @@ pub struct SolveRequest {
     /// Request an answer-only preview without rendered steps or alternatives.
     #[serde(default)]
     pub preview_only: bool,
+    /// Render improper rational answers as mixed numbers.
+    #[serde(default)]
+    pub mixed_answers: bool,
 }
 
 /// Localized "Why?" theory card attached to one step.

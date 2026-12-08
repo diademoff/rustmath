@@ -141,6 +141,9 @@ fn convert(expr: &Expr, depth: usize) -> Option<Frac> {
         }
         Expr::Mul(items) => convert_mul(items, next),
         Expr::Pow(base, exponent) => convert_pow(base, exponent, expr, next),
+        Expr::Func(FuncKind::Mixed, args) if args.len() == 3 => {
+            convert(&Expr::mixed_to_sum(args)?, next)
+        }
         Expr::Func(kind, args) => match args.as_slice() {
             [argument] => trig_frac(*kind, argument, expr, next),
             _ => Some(simple(MultiPoly::var(atom("\u{1}o", expr)))),

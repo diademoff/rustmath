@@ -21,10 +21,13 @@ fn matrix(rows: Vec<Vec<i64>>) -> Expr {
 fn matrix_answers_render_as_brackets_without_protocol_syntax() {
     let answer = Answer::Expr(matrix(vec![vec![1, 2]]));
     let catalog = Catalog::embedded().unwrap();
-    let text = render_answer_text(&answer, &catalog, Locale::En, Confidence::Proved);
+    let text = render_answer_text(&answer, &catalog, Locale::En, Confidence::Proved, false);
     assert_eq!(text, "[[1, 2]]");
     assert!(!text.contains("{mat_row("));
-    assert_eq!(answer_expr_text(&matrix(vec![vec![1, 2]])), "[[1, 2]]");
+    assert_eq!(
+        answer_expr_text(&matrix(vec![vec![1, 2]]), false),
+        "[[1, 2]]"
+    );
 }
 
 #[test]

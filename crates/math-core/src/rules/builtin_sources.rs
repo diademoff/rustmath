@@ -5,6 +5,7 @@ pub(super) const BUILTIN_SOURCES: &[&str] = &[
     include_str!("../../rules/area/area_split_zeros.yaml"),
     include_str!("../../rules/arithmetic/add_fractions_common_denom.yaml"),
     include_str!("../../rules/arithmetic/add_int.yaml"),
+    include_str!("../../rules/arithmetic/arith_mixed_to_improper.yaml"),
     include_str!("../../rules/arithmetic/div_exact.yaml"),
     include_str!("../../rules/arithmetic/div_fractions.yaml"),
     include_str!("../../rules/arithmetic/mul_fractions.yaml"),

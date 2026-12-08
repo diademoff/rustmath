@@ -23,9 +23,15 @@ impl fmt::Display for Expr {
             Self::Mul(items) => prec::write_mul(f, items),
             Self::Add(items) => prec::write_add(f, items),
             Self::Func(kind, args) => {
-                write!(f, "{}(", func_name(*kind))?;
-                prec::write_sequence(f, args, ",")?;
-                f.write_str(")")
+                if *kind == FuncKind::Mixed
+                    && let [whole, num, den] = args.as_slice()
+                {
+                    write!(f, "{whole} {num}/{den}")
+                } else {
+                    write!(f, "{}(", func_name(*kind))?;
+                    prec::write_sequence(f, args, ",")?;
+                    f.write_str(")")
+                }
             }
             Self::Rel(op, left, right) => write!(f, "{left} {} {right}", op.as_str()),
             Self::System(items) => {
@@ -86,6 +92,7 @@ fn func_name(kind: FuncKind) -> &'static str {
         FuncKind::Im => "im",
         FuncKind::Conj => "conj",
         FuncKind::Arg => "arg",
+        FuncKind::Mixed => "mfrac",
     }
 }
 

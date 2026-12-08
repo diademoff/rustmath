@@ -23,6 +23,7 @@ pub(crate) fn reduction(expr: &Expr) -> Option<Expr> {
             FuncKind::Log => log_reduction(args),
             FuncKind::Abs => abs_reduction(args),
             FuncKind::Root => super::exact_eval_root::root_reduction(args),
+            FuncKind::Mixed => Expr::mixed_to_sum(args),
             _ => None,
         },
         _ => None,

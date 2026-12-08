@@ -50,6 +50,7 @@ mod m1_kernels;
 mod m1_linear;
 mod m1_linear_core;
 mod m1_linear_terminal;
+mod m1_mixed;
 mod m1_quad;
 mod m1_quad_forms;
 mod m1_quad_steps;

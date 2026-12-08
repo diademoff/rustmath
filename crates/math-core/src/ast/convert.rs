@@ -116,10 +116,18 @@ fn parse_number(text: &str) -> Result<Expr, ParseError> {
 fn convert_mixed(node: &CoreNode, depth: usize) -> Result<Expr, ParseError> {
     match node.children.len() {
         2 => Ok(divide(child(node, 0, depth)?, child(node, 1, depth)?)),
-        3 => Ok(Expr::add(vec![
-            child(node, 0, depth)?,
-            divide(child(node, 1, depth)?, child(node, 2, depth)?),
-        ])),
+        3 => {
+            let whole = child(node, 0, depth)?;
+            let num = child(node, 1, depth)?;
+            let den = child(node, 2, depth)?;
+            if let Some(magnitude) = negative_whole(&whole)
+                && is_non_negative(&num)
+            {
+                // `-2 1/3` means `-(2 + 1/3)`, never `-2 + 1/3`.
+                return Ok(negate(Expr::add(vec![magnitude, divide(num, den)])));
+            }
+            Ok(Expr::add(vec![whole, divide(num, den)]))
+        }
         _ => Err(ParseError::new(
             "fraction_mixed_arity",
             0,
@@ -128,6 +136,28 @@ fn convert_mixed(node: &CoreNode, depth: usize) -> Result<Expr, ParseError> {
                 node.children.len()
             ),
         )),
+    }
+}
+
+/// Returns the absolute whole part when `whole` encodes a negative integer.
+fn negative_whole(whole: &Expr) -> Option<Expr> {
+    match whole {
+        Expr::Int(value) if value.is_negative() => Some(Expr::Int(value.abs())),
+        Expr::Mul(factors) => match factors.as_slice() {
+            [Expr::Int(minus_one), Expr::Int(value)] if minus_one == &Int::from_i64(-1) => {
+                Some(Expr::Int(value.abs()))
+            }
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+fn is_non_negative(expr: &Expr) -> bool {
+    match expr {
+        Expr::Int(value) => !value.is_negative(),
+        Expr::Rat(value) => !value.is_negative(),
+        _ => true,
     }
 }
 
@@ -171,7 +201,7 @@ pub(super) fn negate(expr: Expr) -> Expr {
     Expr::mul(vec![Expr::int(-1), expr])
 }
 
-fn divide(left: Expr, right: Expr) -> Expr {
+pub(super) fn divide(left: Expr, right: Expr) -> Expr {
     if let (Expr::Int(numer), Expr::Int(denom)) = (&left, &right)
         && !denom.is_zero()
         && let Ok(value) = Rat::new(numer.clone(), denom.clone())
@@ -260,6 +290,7 @@ fn func_node_type(kind: FuncKind) -> CoreNodeType {
         FuncKind::Ln => CoreNodeType::Ln,
         FuncKind::Log10 => CoreNodeType::Log10,
         FuncKind::Log => CoreNodeType::Log,
+        FuncKind::Mixed => CoreNodeType::FractionMixed,
         other => super::convert_m3::func_node_type(other),
     }
 }

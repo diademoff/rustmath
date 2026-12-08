@@ -165,6 +165,11 @@ fn function_rule(
     guards: &mut Vec<Constraint>,
     budget: &mut usize,
 ) -> Result<Expr, Unsupported> {
+    if kind == FuncKind::Mixed {
+        let sum =
+            Expr::mixed_to_sum(args).ok_or(Unsupported::OutOfScope("function_argument_missing"))?;
+        return diff(&sum, var, depth, guards, budget);
+    }
     if kind == FuncKind::Log
         && args
             .get(1)
@@ -243,7 +248,8 @@ pub(crate) fn outer_rule(kind: FuncKind, args: &[Expr]) -> Result<Expr, Unsuppor
         | FuncKind::Re
         | FuncKind::Im
         | FuncKind::Conj
-        | FuncKind::Arg => {
+        | FuncKind::Arg
+        | FuncKind::Mixed => {
             return Err(Unsupported::OutOfScope("differentiation_not_supported"));
         }
     };

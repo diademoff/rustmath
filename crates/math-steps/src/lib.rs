@@ -33,7 +33,11 @@ pub use card_detail::{
     StepDetailCard, SubProofCard,
 };
 pub use catalog::{Catalog, render_unsupported};
-pub use render::{render_preview_with_report, render_solution, render_solution_with_report};
+pub use render::{
+    RenderOpts, render_preview_with_opts, render_preview_with_report,
+    render_preview_with_report_opts, render_solution, render_solution_with_opts,
+    render_solution_with_report, render_solution_with_report_opts,
+};
 pub use theory::{TheoryCard, TheoryCardError, TheoryCatalog, TheoryExample, audit_theory_cards};
 
 /// Failure produced while loading or rendering didactic content.

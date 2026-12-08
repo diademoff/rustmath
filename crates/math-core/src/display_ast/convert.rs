@@ -19,7 +19,7 @@ pub fn expr_to_display_with_opts(expr: &Expr, opts: DisplayOpts) -> DisplayNode 
 
 fn convert(expr: &Expr, opts: DisplayOpts) -> DisplayNodeKind {
     match expr {
-        Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) => scalar_kind(expr),
+        Expr::Int(_) | Expr::Rat(_) | Expr::Const(_) | Expr::Symbol(_) => scalar_kind(expr, opts),
         Expr::Pow(_, _) | Expr::Mul(_) | Expr::Add(_) => algebra_kind(expr, opts),
         Expr::Func(kind, list) => func_kind(*kind, list, opts),
         Expr::Deriv { .. } | Expr::Limit { .. } | Expr::Integral { .. } => {
@@ -244,7 +244,7 @@ fn apply_sign(kind: DisplayNodeKind, negative: bool) -> DisplayNodeKind {
     }
 }
 
-fn scalar_kind(expr: &Expr) -> DisplayNodeKind {
+fn scalar_kind(expr: &Expr, opts: DisplayOpts) -> DisplayNodeKind {
     match expr {
         Expr::Int(value) => {
             let kind = DisplayNodeKind::Atom {
@@ -253,6 +253,7 @@ fn scalar_kind(expr: &Expr) -> DisplayNodeKind {
             };
             apply_sign(kind, value.is_negative())
         }
+        Expr::Rat(value) if opts.mixed_answers => mixed_rat_kind(value),
         Expr::Rat(value) => {
             let num = DisplayNode::atom(AtomKind::Number, value.numer().abs().to_string());
             let den = DisplayNode::atom(AtomKind::Number, value.denom().to_string());
@@ -280,4 +281,41 @@ fn scalar_kind(expr: &Expr) -> DisplayNodeKind {
             text: expr.to_string(),
         },
     }
+}
+
+/// Renders an improper rational answer as `whole num/den` when eligible.
+fn mixed_rat_kind(value: &crate::num::Rat) -> DisplayNodeKind {
+    let numer = value.numer().abs();
+    let denom = value.denom();
+    if denom.to_i64().is_none_or(|den| den <= 1) {
+        return improper_kind(value);
+    }
+    let Ok(whole) = numer.checked_div_euclid(&denom) else {
+        return improper_kind(value);
+    };
+    if numer <= denom {
+        return improper_kind(value);
+    }
+    let Ok(remainder) = numer.checked_rem_euclid(&denom) else {
+        return improper_kind(value);
+    };
+    if remainder.is_zero() {
+        return improper_kind(value);
+    }
+    let kind = DisplayNodeKind::Mixed {
+        whole: Box::new(DisplayNode::atom(AtomKind::Number, whole.to_string())),
+        num: Box::new(DisplayNode::atom(AtomKind::Number, remainder.to_string())),
+        den: Box::new(DisplayNode::atom(AtomKind::Number, denom.to_string())),
+    };
+    apply_sign(kind, value.is_negative())
+}
+
+fn improper_kind(value: &crate::num::Rat) -> DisplayNodeKind {
+    let num = DisplayNode::atom(AtomKind::Number, value.numer().abs().to_string());
+    let den = DisplayNode::atom(AtomKind::Number, value.denom().to_string());
+    let kind = DisplayNodeKind::Frac {
+        num: Box::new(num),
+        den: Box::new(den),
+    };
+    apply_sign(kind, value.is_negative())
 }

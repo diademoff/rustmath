@@ -1,4 +1,27 @@
 {
+  "arith_mixed_to_improper": {
+    "example": {
+      "after": "{frac({7},{3})}",
+      "before": "{mfrac({2},{1},{3})}"
+    },
+    "formula": "w + n/d = (w*d + n)/d for d != 0",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{mfrac({w},{n},{d})=frac({w*d+n},{d})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{mfrac({w},{n},{d})=frac({w*d+n},{d})}"
+      }
+    ],
+    "text": {
+      "en": "A mixed number adds its whole part to a proper fraction. Rewriting it as one improper fraction puts the whole part over the same denominator, which lets the following arithmetic work on numerators alone.",
+      "ru": "Смешанное число складывает целую часть с правильной дробью. Перевод в одну неправильную дробь приводит целую часть к тому же знаменателю, после чего дальнейшие действия выполняются только с числителями."
+    }
+  },
   "abs_eq_split_cases": {
     "example": {
       "after": null,

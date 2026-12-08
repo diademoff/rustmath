@@ -103,6 +103,7 @@ fn func_name(value: math_core::ast::FuncKind) -> &'static str {
         F::Ln => "ln",
         F::Log10 => "log10",
         F::Log => "log",
+        F::Mixed => "mfrac",
         other => {
             let name = crate::json_out_m3::func_name_m3(other);
             if name == "unknown" {

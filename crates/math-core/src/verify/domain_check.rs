@@ -133,6 +133,11 @@ fn function_required(
             }
         }
         FuncKind::Abs => {}
+        FuncKind::Mixed => {
+            if let [_, _, den] = args {
+                out.insert(Constraint::NonZero(den.clone()));
+            }
+        }
         _ => {}
     }
 }

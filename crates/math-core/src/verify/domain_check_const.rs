@@ -89,6 +89,16 @@ fn check_call(kind: FuncKind, args: &[Expr]) -> Result<(), VerifyFailure> {
         }
         return Ok(());
     }
+    if kind == FuncKind::Mixed {
+        if let [_, _, den] = args
+            && exact_eval::constant_expr_value(den).is_some_and(|value| value.is_zero())
+        {
+            return Err(VerifyFailure::MissingDomainGuard(Constraint::NonZero(
+                den.clone(),
+            )));
+        }
+        return Ok(());
+    }
     let Some(argument) = args.first() else {
         return Ok(());
     };

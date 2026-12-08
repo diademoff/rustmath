@@ -185,6 +185,7 @@ fn matrix_determinant_funccall_and_opaque_convert() {
     let opts = DisplayOpts {
         augmented_col: Some(1),
         stack_delim: StackDelim::Brace,
+        mixed_answers: false,
     };
     let DisplayNodeKind::Matrix {
         delim,

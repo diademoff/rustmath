@@ -184,6 +184,13 @@ fn apply(kind: FuncKind, values: &[f64]) -> Option<f64> {
         } else {
             0.0
         }),
+        FuncKind::Mixed => {
+            let den = *values.get(2)?;
+            if den == 0.0 {
+                return None;
+            }
+            Some(*values.first()? + *values.get(1)? / den)
+        }
         FuncKind::Factorial
         | FuncKind::Choose
         | FuncKind::Perm

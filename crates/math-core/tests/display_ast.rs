@@ -276,6 +276,7 @@ fn relation_and_system_variants_convert() {
     let opts = DisplayOpts {
         augmented_col: None,
         stack_delim: StackDelim::Bracket,
+        mixed_answers: false,
     };
     assert_eq!(
         sig(&expr_to_display_with_opts(&sys, opts)),

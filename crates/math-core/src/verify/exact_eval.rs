@@ -163,6 +163,13 @@ fn eval_function(
             let base = eval_depth(&args[1], values, depth)?;
             log_value(&argument, &base)
         }
+        FuncKind::Mixed if args.len() == 3 => {
+            let whole = eval_depth(&args[0], values, depth)?;
+            let num = eval_depth(&args[1], values, depth)?;
+            let den = eval_depth(&args[2], values, depth)?;
+            let fraction = num.checked_div(&den).ok()?;
+            whole.checked_add(&fraction).ok()
+        }
         _ => None,
     }
 }

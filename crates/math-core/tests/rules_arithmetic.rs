@@ -162,7 +162,7 @@ fn arithmetic_registry_has_exactly_ten_rules() {
         .iter()
         .filter(|rule| rule.spec().topic == TopicId::Arithmetic)
         .count();
-    assert_eq!(count, 10);
+    assert_eq!(count, 11);
 }
 
 #[test]
@@ -187,6 +187,7 @@ fn arithmetic_rule_ids_match_the_manifest() {
             "div_fractions",
             "mul_fractions",
             "reduce_fraction",
+            "arith_mixed_to_improper",
         ]
     );
 }

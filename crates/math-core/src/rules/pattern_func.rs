@@ -31,6 +31,7 @@ pub(super) fn lookup(name: &str) -> Option<(FuncKind, usize)> {
         "im" => (FuncKind::Im, 1),
         "conj" => (FuncKind::Conj, 1),
         "arg" => (FuncKind::Arg, 1),
+        "mfrac" => (FuncKind::Mixed, 3),
         _ => return None,
     })
 }

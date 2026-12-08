@@ -2,7 +2,10 @@
 
 use std::collections::BTreeMap;
 
-use math_core::display_ast::{expr_to_display, interval_set_to_display, sort_roots_for_display};
+use math_core::display_ast::{
+    DisplayOpts, expr_to_display, expr_to_display_with_opts, interval_set_to_display,
+    sort_roots_for_display,
+};
 use math_core::{
     Answer, Condition, Confidence, DivergenceKind, Expr, RelOp, Root, Step, StepKind, SymbolId,
 };
@@ -85,10 +88,11 @@ pub(crate) fn render_answer_spans(
     catalog: &Catalog,
     locale: Locale,
     confidence: Confidence,
+    mixed: bool,
 ) -> Vec<TextSpan> {
     match answer {
-        Answer::Expr(expr) => vec![TextSpan::math(expr_to_display(expr))],
-        Answer::RootSet { roots, .. } => root_spans(roots, locale),
+        Answer::Expr(expr) => vec![TextSpan::math(answer_expr_display(expr, mixed))],
+        Answer::RootSet { roots, .. } => root_spans(roots, locale, mixed),
         Answer::NoSolution { .. } => vec![TextSpan::text(localized(
             locale,
             "No real solution",
@@ -109,7 +113,7 @@ pub(crate) fn render_answer_spans(
             ..
         } => system_spans(assignments, free_vars, locale),
         Answer::Conditional { branches } => vec![TextSpan::text(render_conditional(
-            branches, catalog, locale,
+            branches, catalog, locale, mixed,
         ))],
         Answer::Antiderivative { expr, constant, .. } => vec![
             TextSpan::math(expr_to_display(expr)),
@@ -161,13 +165,13 @@ fn system_spans(
     spans
 }
 
-fn root_spans(roots: &[Root], locale: Locale) -> Vec<TextSpan> {
+fn root_spans(roots: &[Root], locale: Locale, mixed: bool) -> Vec<TextSpan> {
     let mut spans = Vec::new();
     for (index, root) in sort_roots_for_display(roots).iter().enumerate() {
         if index > 0 {
             push_text(&mut spans, ", ");
         }
-        spans.push(TextSpan::math(expr_to_display(&root.expr)));
+        spans.push(TextSpan::math(answer_expr_display(&root.expr, mixed)));
         if root.multiplicity > 1 {
             let suffix = match locale {
                 Locale::En => format!(" (multiplicity {})", root.multiplicity),
@@ -191,7 +195,7 @@ pub(crate) fn render_step_summary_spans(
         StepKind::Conclusion => {
             let spans = final_answer.map_or_else(
                 || vec![TextSpan::math(expr_to_display(&step.after))],
-                |answer| render_answer_spans(answer, catalog, locale, confidence),
+                |answer| render_answer_spans(answer, catalog, locale, confidence, false),
             );
             if spans.is_empty() {
                 vec![TextSpan::math(expr_to_display(&step.after))]
@@ -209,9 +213,10 @@ pub(crate) fn render_answer_text(
     catalog: &Catalog,
     locale: Locale,
     confidence: Confidence,
+    mixed: bool,
 ) -> String {
     match answer {
-        Answer::Expr(expr) => answer_expr_text(expr),
+        Answer::Expr(expr) => answer_expr_text(expr, mixed),
         Answer::RootSet { roots, .. } => sort_roots_for_display(roots)
             .iter()
             .map(|root| {
@@ -220,7 +225,7 @@ pub(crate) fn render_answer_text(
                     (true, Locale::En) => format!(" (multiplicity {})", root.multiplicity),
                     (true, Locale::Ru) => format!(" (кратность {})", root.multiplicity),
                 };
-                format!("{}{suffix}", root.expr)
+                format!("{}{suffix}", answer_expr_text(&root.expr, mixed))
             })
             .collect::<Vec<_>>()
             .join(", "),
@@ -246,7 +251,7 @@ pub(crate) fn render_answer_text(
             free_vars,
             ..
         } => render_system(assignments, free_vars, locale),
-        Answer::Conditional { branches } => render_conditional(branches, catalog, locale),
+        Answer::Conditional { branches } => render_conditional(branches, catalog, locale, mixed),
         Answer::Antiderivative { expr, constant, .. } => format!("{expr} + {constant}"),
         Answer::Diverges { kind } => render_divergence(*kind, locale),
         other => crate::render_m4::render_answer_m4(other, catalog, locale, confidence)
@@ -267,6 +272,7 @@ fn render_conditional(
     branches: &[math_core::ConditionalBranch],
     catalog: &Catalog,
     locale: Locale,
+    mixed: bool,
 ) -> String {
     let (when, otherwise) = match locale {
         Locale::En => ("if", "otherwise"),
@@ -275,7 +281,8 @@ fn render_conditional(
     branches
         .iter()
         .map(|branch| {
-            let answer = render_answer_text(&branch.answer, catalog, locale, branch.confidence);
+            let answer =
+                render_answer_text(&branch.answer, catalog, locale, branch.confidence, mixed);
             if branch.condition.is_empty() {
                 format!("{otherwise}: {answer}")
             } else {
@@ -284,6 +291,21 @@ fn render_conditional(
         })
         .collect::<Vec<_>>()
         .join("; ")
+}
+
+/// Renders one answer expression, honoring the mixed-number presentation flag.
+fn answer_expr_display(expr: &Expr, mixed: bool) -> math_core::display_ast::DisplayNode {
+    if mixed {
+        expr_to_display_with_opts(
+            expr,
+            DisplayOpts {
+                mixed_answers: true,
+                ..DisplayOpts::default()
+            },
+        )
+    } else {
+        expr_to_display(expr)
+    }
 }
 
 fn render_system(

@@ -19,6 +19,13 @@ use crate::render_spans::{
 };
 use crate::render_step_detail::{display_step, render_detail, substep_count};
 
+/// Presentation options for rendered didactic output.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct RenderOpts {
+    /// Render improper rational answers as mixed numbers.
+    pub mixed_answers: bool,
+}
+
 /// Renders a verified solution into localized step cards.
 ///
 /// # Errors
@@ -29,7 +36,21 @@ pub fn render_solution(
     solution: &Solution,
     locale: Locale,
 ) -> Result<DidacticSolution, StepsError> {
-    render_solution_with_report(solution, &math_core::verify(solution), locale)
+    render_solution_with_opts(solution, locale, RenderOpts::default())
+}
+
+/// Renders a verified solution using explicit presentation options.
+///
+/// # Errors
+///
+/// Returns [`StepsError`] when the embedded catalog or rule registry fails to
+/// load, or when a step has no explanation entry.
+pub fn render_solution_with_opts(
+    solution: &Solution,
+    locale: Locale,
+    opts: RenderOpts,
+) -> Result<DidacticSolution, StepsError> {
+    render_solution_with_report_opts(solution, &math_core::verify(solution), locale, opts)
 }
 
 /// Renders a solution against an existing verification report.
@@ -42,6 +63,21 @@ pub fn render_solution_with_report(
     solution: &Solution,
     report: &Report,
     locale: Locale,
+) -> Result<DidacticSolution, StepsError> {
+    render_solution_with_report_opts(solution, report, locale, RenderOpts::default())
+}
+
+/// Renders a solution against a report using explicit presentation options.
+///
+/// # Errors
+///
+/// Returns [`StepsError`] when the embedded catalog or rule registry fails to
+/// load, or when a step has no explanation entry.
+pub fn render_solution_with_report_opts(
+    solution: &Solution,
+    report: &Report,
+    locale: Locale,
+    opts: RenderOpts,
 ) -> Result<DidacticSolution, StepsError> {
     let catalog = Catalog::embedded_ref()?;
     let registry = registry()?;
@@ -81,12 +117,14 @@ pub fn render_solution_with_report(
         )?,
         _ => Vec::new(),
     };
+    let (answer, answer_spans) =
+        answer_pair(&solution.answer, catalog, locale, solution.confidence, opts);
     Ok(DidacticSolution {
         problem: solution.problem.to_string(),
         method_id: solution.method,
         method_label: method_label(solution.method.as_str(), catalog, locale)?,
-        answer: render_answer_text(&solution.answer, catalog, locale, solution.confidence),
-        answer_spans: render_answer_spans(&solution.answer, catalog, locale, solution.confidence),
+        answer,
+        answer_spans,
         steps,
         alternatives,
         domain: render_domain(&solution.domain, locale),
@@ -101,6 +139,19 @@ pub fn render_solution_with_report(
         theory_cards,
     })
 }
+/// Renders the answer-only preview using explicit presentation options.
+///
+/// # Errors
+///
+/// Returns [`StepsError`] when the embedded catalog fails to load.
+pub fn render_preview_with_opts(
+    solution: &Solution,
+    locale: Locale,
+    opts: RenderOpts,
+) -> Result<DidacticSolution, StepsError> {
+    render_preview_with_report_opts(solution, &math_core::verify(solution), locale, opts)
+}
+
 /// Renders the answer-only preview of a solution against a report.
 ///
 /// # Errors
@@ -111,14 +162,30 @@ pub fn render_preview_with_report(
     report: &Report,
     locale: Locale,
 ) -> Result<DidacticSolution, StepsError> {
+    render_preview_with_report_opts(solution, report, locale, RenderOpts::default())
+}
+
+/// Renders the answer-only preview using explicit presentation options.
+///
+/// # Errors
+///
+/// Returns [`StepsError`] when the embedded catalog fails to load.
+pub fn render_preview_with_report_opts(
+    solution: &Solution,
+    report: &Report,
+    locale: Locale,
+    opts: RenderOpts,
+) -> Result<DidacticSolution, StepsError> {
     let catalog = Catalog::embedded_ref()?;
+    let (answer, answer_spans) =
+        answer_pair(&solution.answer, catalog, locale, solution.confidence, opts);
     Ok(DidacticSolution {
         problem: solution.problem.to_string(),
         method_id: solution.method,
         method_label: method_label(solution.method.as_str(), catalog, locale)?,
         steps: Vec::new(),
-        answer: render_answer_text(&solution.answer, catalog, locale, solution.confidence),
-        answer_spans: render_answer_spans(&solution.answer, catalog, locale, solution.confidence),
+        answer,
+        answer_spans,
         alternatives: Vec::new(),
         domain: render_domain(&solution.domain, locale),
         verified: report.passed(),
@@ -135,6 +202,19 @@ pub fn render_preview_with_report(
 
 fn registry() -> Result<&'static RuleRegistry, StepsError> {
     RuleRegistry::builtin_ref().map_err(|error| StepsError::Registry(error.to_string()))
+}
+
+fn answer_pair(
+    answer: &Answer,
+    catalog: &Catalog,
+    locale: Locale,
+    confidence: math_core::Confidence,
+    opts: RenderOpts,
+) -> (String, Vec<TextSpan>) {
+    (
+        render_answer_text(answer, catalog, locale, confidence, opts.mixed_answers),
+        render_answer_spans(answer, catalog, locale, confidence, opts.mixed_answers),
+    )
 }
 
 fn display_sides(step: &Step) -> (DisplayNode, DisplayNode) {

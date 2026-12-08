@@ -299,6 +299,10 @@ fn func_value(
             let value = trig_equiv_angles::special_value(kind, first)?;
             split_with(&value, env, depth)
         }
+        FuncKind::Mixed if args.len() == 3 => {
+            let sum = Expr::mixed_to_sum(args)?;
+            split_with(&sum, env, depth)
+        }
         _ => None,
     }
 }

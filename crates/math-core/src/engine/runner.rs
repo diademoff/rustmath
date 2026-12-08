@@ -148,8 +148,14 @@ pub(crate) fn run_method(
 ) -> Result<MethodRun, RunError> {
     let chain = if method == MethodId::ArithmeticStandard {
         steps_m1_m2::arithmetic_chain(&classification.problem).map_err(RunError::Unsupported)?
+    } else if steps_m1_m2::has_mixed_zero_denominator(&classification.problem) {
+        return Err(RunError::Unsupported(Unsupported::OutOfScope(
+            "division_by_zero",
+        )));
     } else {
-        Vec::new()
+        steps_m1_m2::expand_mixed_step(&classification.problem)
+            .into_iter()
+            .collect()
     };
     let current = if exact_start(method) {
         classification.problem.clone()

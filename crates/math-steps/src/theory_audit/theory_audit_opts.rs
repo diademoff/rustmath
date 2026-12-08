@@ -38,9 +38,27 @@ pub(crate) fn solve_conclusion(
             "theory card '{id}': explanation catalog failed: {detail}"
         ))
     })?;
-    let en = render_answer_spans(&solution.answer, catalog, Locale::En, solution.confidence);
-    let ru = render_answer_spans(&solution.answer, catalog, Locale::Ru, solution.confidence);
-    let plain = render_answer_text(&solution.answer, catalog, Locale::En, solution.confidence);
+    let en = render_answer_spans(
+        &solution.answer,
+        catalog,
+        Locale::En,
+        solution.confidence,
+        false,
+    );
+    let ru = render_answer_spans(
+        &solution.answer,
+        catalog,
+        Locale::Ru,
+        solution.confidence,
+        false,
+    );
+    let plain = render_answer_text(
+        &solution.answer,
+        catalog,
+        Locale::En,
+        solution.confidence,
+        false,
+    );
     Ok((plain, None, en, ru))
 }
 

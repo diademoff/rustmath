@@ -293,6 +293,13 @@
       "ru": "Сократим дробь на ARG1"
     }
   },
+  "frac_mixed": {
+    "arity": 0,
+    "templates": {
+      "default": "Convert the mixed number to an improper fraction",
+      "ru": "Переведём смешанное число в неправильную дробь"
+    }
+  },
   "func_analyze_properties": {
     "arity": 0,
     "templates": {

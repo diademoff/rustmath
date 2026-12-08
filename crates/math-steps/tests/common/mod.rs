@@ -96,6 +96,9 @@ fn math_text(node: &DisplayNode) -> String {
         }
         K::IntervalSet { items } => detail::interval_set(items),
         K::Stack { rows, .. } => detail::stack(rows),
+        K::Mixed { whole, num, den } => {
+            format!("{} {}/{}", math_text(whole), math_text(num), math_text(den))
+        }
     }
 }
 

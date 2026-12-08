@@ -57,7 +57,8 @@ pub(crate) fn apply_named(
         | "apply_vieta"
         | "complete_square_step"
         | "complete_square_solve"
-        | "complete_square_no_real" => Ok(None),
+        | "complete_square_no_real"
+        | "arith_mixed_to_improper" => Ok(None),
         "trig_evaluate" => deriv::trig_evaluate(current, problem),
         "deriv_solve" | "deriv_higher_order" => deriv::differentiate(rule_id, current),
         "limit_direct" | "limit_algebraic" | "limit_lhopital" | "limit_taylor" => {

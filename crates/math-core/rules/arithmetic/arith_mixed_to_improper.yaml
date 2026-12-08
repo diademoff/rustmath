@@ -1,0 +1,24 @@
+id: arith_mixed_to_improper
+version: 1
+topic: arithmetic
+phase: reduce_fractions
+methods: [arithmetic_standard, linear_standard]
+priority: 90
+kernel: arith_mixed_to_improper
+require: []
+obligation:
+  kind: expr_identity
+explain_key: frac_mixed
+tests:
+  positive:
+    - input: "{mfrac({2},{1},{3})}"
+      expected_after: "{frac({7},{3})}"
+    - input: "{mfrac({1},{1},{2})}"
+      expected_after: "{frac({3},{2})}"
+  negative:
+    - input: "{frac({7},{3})}"
+      reason: "the input is already an improper fraction"
+  domain_boundary:
+    - input: "{mfrac({2},{1},{0})}"
+      expected_applicable: false
+      reason: "a zero denominator is undefined"

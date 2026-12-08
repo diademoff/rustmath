@@ -79,6 +79,8 @@ pub enum FuncKind {
     Conj,
     /// Principal argument.
     Arg,
+    /// Mixed fraction `whole + num/den` with three arguments.
+    Mixed,
 }
 
 /// Direction of a limit.
@@ -279,6 +281,27 @@ impl Expr {
     #[must_use]
     pub fn root(degree: Self, radicand: Self) -> Self {
         Self::func(FuncKind::Root, vec![degree, radicand])
+    }
+
+    /// Builds a mixed fraction `whole + num/den`.
+    ///
+    /// The sign of a negative mixed number lives outside, as
+    /// `-1 * mixed(|whole|, num, den)`.
+    #[must_use]
+    pub fn mixed(whole: Self, num: Self, den: Self) -> Self {
+        Self::func(FuncKind::Mixed, vec![whole, num, den])
+    }
+
+    /// Expands a mixed fraction into the exact sum `whole + num/den`.
+    #[must_use]
+    pub fn mixed_to_sum(args: &[Self]) -> Option<Self> {
+        let [whole, num, den] = args else {
+            return None;
+        };
+        Some(Self::add(vec![
+            whole.clone(),
+            Self::mul(vec![num.clone(), Self::pow(den.clone(), Self::int(-1))]),
+        ]))
     }
 
     /// Builds the natural logarithm.
