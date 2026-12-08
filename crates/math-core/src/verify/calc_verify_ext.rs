@@ -8,6 +8,7 @@ use crate::ast::{Confidence, Expr, FuncKind, RelOp, Step, SymbolId, VerifyFailur
 use super::calc_support::Ctx;
 use super::calc_verify::check_derivative;
 use super::numeric_eval::numeric_value;
+use super::tcb_gates_v3::{implicit_deriv_hy_nonzero_ok, taylor_degree_gate_ok};
 use super::{diff, domain_check, eval, trig_equiv};
 
 type Calc = Result<Confidence, VerifyFailure>;
@@ -31,7 +32,7 @@ pub(crate) fn check_implicit_derivative(ctx: &Ctx<'_>, step: &Step) -> Calc {
         Expr::Rel(RelOp::Eq, lhs, rhs) => implicit_partials(lhs, rhs, var)?,
         _ => return Err(VerifyFailure::ImplicitDerivMismatch),
     };
-    if eval::equivalent(&partial_y, &Expr::int(0)) {
+    if !implicit_deriv_hy_nonzero_ok(eval::equivalent(&partial_y, &Expr::int(0))) {
         return Err(VerifyFailure::ImplicitDerivMismatch);
     }
     let residual = Expr::add(vec![
@@ -130,8 +131,9 @@ pub(crate) fn check_taylor(ctx: &Ctx<'_>, step: &Step) -> Calc {
         .ok_or(VerifyFailure::TaylorMismatch)?;
     let excess_degree = u8::try_from(order + 1).map_err(|_| VerifyFailure::TaylorMismatch)?;
     let excess = differentiate_order(&step.after, var, excess_degree)?;
-    if !eval::equivalent(&excess, &Expr::int(0)) && !trig_equiv::equivalent(&excess, &Expr::int(0))
-    {
+    let excess_zero =
+        eval::equivalent(&excess, &Expr::int(0)) || trig_equiv::equivalent(&excess, &Expr::int(0));
+    if !taylor_degree_gate_ok(order, usize::from(u8::MAX - 1), excess_zero) {
         return Err(VerifyFailure::TaylorMismatch);
     }
     let point_value = numeric_value(point);

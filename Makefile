@@ -76,7 +76,15 @@ ci: fmt lint modularity test matrix-check
 
 kani:
 	@if cargo kani --version >/dev/null 2>&1; then \
-		cargo kani -p math-core --lib; \
+		for target in \
+			ord_int_leaves_satisfy_total_order_axioms \
+			ord_rel_depth2_composites_satisfy_total_order_axioms \
+			ord_limit_composites_satisfy_total_order_axioms \
+			ord_rank_maps_all_nineteen_variants_injectively \
+			ord_cross_rank_is_strictly_antisymmetric_and_transitive \
+			parser_proofs domain_proofs verify_proofs compositional_m3_proofs v3_tcb_proofs; do \
+			CARGO_INCREMENTAL=0 cargo kani -p math-core --lib --harness "$$target" || exit 1; \
+		done; \
 	else \
 		echo "Error: cargo-kani is not installed (run: cargo install --locked kani-verifier && cargo kani setup)" >&2; \
 		exit 1; \

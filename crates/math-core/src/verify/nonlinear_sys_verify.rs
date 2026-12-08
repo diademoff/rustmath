@@ -17,6 +17,7 @@ use crate::poly::unipoly::UniPoly;
 
 use super::eval;
 use super::obligations::VerificationContext;
+use super::tcb_gates_v3::nonlinear_tuple_gate_ok;
 
 /// Checks a `NonlinearSystemProof` obligation.
 pub(crate) fn check(
@@ -50,13 +51,17 @@ fn check_tuples(
     let expected: BTreeSet<&SymbolId> = vars.iter().collect();
     let mut seen: Vec<&BTreeMap<SymbolId, Expr>> = Vec::with_capacity(tuples.len());
     for tuple in tuples {
-        if tuple.keys().collect::<BTreeSet<_>>() != expected || tuple.len() != vars.len() {
-            return Err(VerifyFailure::NonlinearTupleMismatch);
-        }
-        if tuple.values().any(|value| !value.free_symbols().is_empty()) {
-            return Err(VerifyFailure::NonlinearTupleMismatch);
-        }
-        if seen.iter().any(|prev| tuples_equivalent(prev, tuple, vars)) {
+        let keys_match =
+            tuple.keys().collect::<BTreeSet<_>>() == expected && tuple.len() == vars.len();
+        let has_free_symbol = tuple.values().any(|value| !value.free_symbols().is_empty());
+        let is_duplicate = seen.iter().any(|prev| tuples_equivalent(prev, tuple, vars));
+        if !nonlinear_tuple_gate_ok(
+            vars.len(),
+            tuples.len(),
+            keys_match,
+            has_free_symbol,
+            is_duplicate,
+        ) {
             return Err(VerifyFailure::NonlinearTupleMismatch);
         }
         seen.push(tuple);

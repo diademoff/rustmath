@@ -4,6 +4,7 @@ use crate::ast::{Expr, FuncKind, MathConst, SymbolId};
 use crate::num::Rat;
 
 use super::diff;
+use super::tcb_gates_v3::{laplace_func_kind_allowed, laplace_power_shift_ok};
 
 pub(super) fn direct_table(time: &Expr, t: &SymbolId, s: &SymbolId) -> Option<Expr> {
     if let Expr::Add(items) = time {
@@ -62,7 +63,7 @@ fn product(items: &[Expr], t: &SymbolId, s: &SymbolId) -> Option<Expr> {
             });
         } else if let Some(value) = power(item, t) {
             power_value = power_value.checked_add(value)?;
-            if power_value > 12 {
+            if !laplace_power_shift_ok(power_value) {
                 return None;
             }
         } else {
@@ -152,6 +153,9 @@ fn partition(kind: FuncKind, rate: &Rat, s: &SymbolId) -> Option<Expr> {
     let w = number(rate);
     let square = Expr::pow(s.clone(), Expr::int(2));
     let w_square = Expr::pow(w.clone(), Expr::int(2));
+    if !laplace_func_kind_allowed(kind) {
+        return None;
+    }
     let (numerator, denominator) = match kind {
         FuncKind::Sin => (w, Expr::add(vec![square, w_square])),
         FuncKind::Cos => (s, Expr::add(vec![square, w_square])),

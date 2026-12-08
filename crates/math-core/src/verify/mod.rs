@@ -81,6 +81,7 @@ mod sym_surd;
 mod sym_surd_check;
 mod system_verify;
 mod tcb_gates;
+mod tcb_gates_v3;
 mod trig_eq_verify;
 mod trig_equiv;
 mod trig_equiv_angles;
@@ -101,6 +102,13 @@ pub(crate) use tcb_gates::{
     detail_substeps_combo_allowed, eq_scale_factor_allowed, no_solution_base_set_allowed,
     no_solution_constant_verdict, opaque_guard_verdict, quadratic_discriminant_negative_i64,
     root_isolation_shape_ok, substep_depth_allowed,
+};
+#[cfg(kani)]
+pub(crate) use tcb_gates_v3::{
+    decomp_shape_gate_ok, implicit_deriv_hy_nonzero_ok, laplace_func_kind_allowed,
+    laplace_power_shift_ok, mixed_fraction_improper_i128, nonlinear_tuple_gate_ok,
+    number_theory_gcd_args_ok, number_theory_mod_divisor_ok, periodic_family_gate_ok,
+    taylor_degree_gate_ok,
 };
 pub mod fixtures;
 /// Small shared helpers for the independent M4 obligation checkers.

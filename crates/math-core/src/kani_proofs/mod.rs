@@ -6,4 +6,5 @@ mod compositional_m3_proofs;
 mod domain_proofs;
 mod ord_proofs;
 mod parser_proofs;
+mod v3_tcb_proofs;
 mod verify_proofs;

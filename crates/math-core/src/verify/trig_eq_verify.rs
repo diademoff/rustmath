@@ -10,6 +10,7 @@ use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 
 use super::obligations::VerificationContext;
+use super::tcb_gates_v3::periodic_family_gate_ok;
 use super::{numeric_eval, trig_equiv, trig_equiv_radicals};
 
 const TOLERANCE: f64 = 1e-9;
@@ -23,13 +24,13 @@ pub(super) fn check_equation(
     let Some(Answer::PeriodicSet { var, families, .. }) = ctx.answer else {
         return Err(VerifyFailure::NonZeroResidual);
     };
-    if families.is_empty() || step.before != step.after {
+    if !periodic_family_gate_ok(families.is_empty(), step.before == step.after, true) {
         return Err(VerifyFailure::NonZeroResidual);
     }
     let residual = residual_expr(ctx.original_problem);
     let mut exact = true;
     for family in families {
-        if !positive(&family.period) {
+        if !periodic_family_gate_ok(false, true, positive(&family.period)) {
             return Err(VerifyFailure::NonZeroResidual);
         }
         for k in SAMPLES {
@@ -62,11 +63,11 @@ pub(super) fn check_inequality(
     let Some(Answer::PeriodicIntervalSet { var, intervals }) = ctx.answer else {
         return Err(VerifyFailure::NonZeroResidual);
     };
-    if intervals.is_empty() || step.before != step.after {
+    if !periodic_family_gate_ok(intervals.is_empty(), step.before == step.after, true) {
         return Err(VerifyFailure::NonZeroResidual);
     }
     for interval in intervals {
-        if !positive(&interval.period) {
+        if !periodic_family_gate_ok(false, true, positive(&interval.period)) {
             return Err(VerifyFailure::NonZeroResidual);
         }
         let span = numeric_span(&interval.lower, &interval.upper);

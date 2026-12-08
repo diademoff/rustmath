@@ -11,17 +11,19 @@ use crate::verify::conclusion_obligation_allowed;
 fn compositional_m3_conclusion_gate_is_sound() {
     let before_eq_after: bool = kani::any();
     let has_detail: bool = kani::any();
-    for obligation in [
-        Obligation::TrigIdentity,
-        Obligation::DerivStep,
-        Obligation::FtcEvalBar,
-        Obligation::IntegralStep { subst: None },
-    ] {
-        assert_eq!(
-            conclusion_obligation_allowed(&obligation, before_eq_after, has_detail),
-            before_eq_after || has_detail
-        );
-    }
+    let tag: u8 = kani::any();
+    kani::assume(tag < 4);
+    let obligation = match tag {
+        0 => Obligation::TrigIdentity,
+        1 => Obligation::DerivStep,
+        2 => Obligation::FtcEvalBar,
+        _ => Obligation::IntegralStep { subst: None },
+    };
+    assert_eq!(
+        conclusion_obligation_allowed(&obligation, before_eq_after, has_detail),
+        before_eq_after || has_detail
+    );
+    core::mem::forget(obligation);
     let terminal = Obligation::AntiderivativeBackSubst {
         var: crate::ast::SymbolId::new("u"),
         expr: Expr::int(0),

@@ -331,6 +331,6 @@ fn tcb_scalar_detail_and_conclusion_gates() {
         ),
         before_eq_after || has_detail
     );
-    core::mem::forget(combo_allowed);
-    core::mem::forget(allowed);
+    let _ = combo_allowed;
+    let _ = allowed;
 }

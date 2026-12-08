@@ -1,4 +1,4 @@
-# Formal TCB Hardening with Kani (`v1.1.0`)
+# Formal TCB Hardening with Kani (`v1.1.0` → `v3.0.0`)
 
 RustMath scopes bounded model checking with [Kani](https://model-checking.github.io/kani/)
 strictly to the compact **Trusted Computing Base (TCB)** inside `math-core`,
@@ -17,9 +17,9 @@ make kani
 cargo kani -p math-core --lib --harness eq_scale_rejects_zero_factor_and_unguarded_symbol
 ```
 
-Verified with **Kani 0.68.0** and **CBMC 6.11.0** (`23/23` harnesses passing, `0` failures).
+Verified with **Kani 0.68.0** and **CBMC 6.11.0** (`32/32` harnesses passing, `0` failures).
 
-## Verified TCB Proof Harnesses (23 total)
+## Verified TCB Proof Harnesses (32 total)
 
 ### 1. `Expr::Ord` Total-Order Axioms (`crates/math-core/src/kani_proofs/ord_proofs.rs`)
 | Harness | Bounded Scope & Property Proved |
@@ -59,6 +59,19 @@ Verified with **Kani 0.68.0** and **CBMC 6.11.0** (`23/23` harnesses passing, `0
 | `no_solution_quadratic_discriminant_forbids_solvable_equations` | Bounded integer quadratics in `[-8, 8]` and rational witnesses `p/q` (`p in [-8, 8]`, `q in [1, 4]`): `a == 0` or any solvable quadratic with witness `a*p^2 + b*p*q + c*q^2 == 0` can never pass `quadratic_discriminant_negative_i64`; whenever accepted, `4a * P(p/q) > 0` strictly. |
 | `tcb_calc_gate_prevents_false_proved_downgrade` | `calc_gate`: a step claiming `Confidence::Proved` is always rejected with `FalseProvedDowngrade` when the checker yields `Confidence::Numeric`, and every checker `Err` is preserved. |
 | `tcb_opaque_guard_rejects_opaque_in_before_or_after` | `opaque_guard_verdict` & `Expr::contains_opaque`: any `Opaque` node in `before` or `after` always yields `OpaqueNotVerifiable`. |
+| `tcb_scalar_detail_and_conclusion_gates` | `substep_depth_allowed`, `detail_substeps_combo_allowed`, `conclusion_kind_allowed`, `conclusion_obligation_allowed`: bounds nested substeps to depth `<= 4`, forbids simultaneous `SubProof`/`CaseSplit` + `substeps`, and prevents scaling steps from concluding solutions. |
+
+### 5. Compositional Calculus & `v2.1`–`v2.6` TCB Gates (`compositional_m3_proofs.rs`, `v3_tcb_proofs.rs`)
+| Harness | Bounded Scope & Property Proved |
+|---|---|
+| `compositional_m3_conclusion_gate_is_sound` | M3 step obligations (`TrigIdentity`, `DerivStep`, `FtcEvalBar`, `IntegralStep`) conclude only when unchanged or carrying verified detail, while `AntiderivativeBackSubst` is always a valid answer conclusion. |
+| `v3_mixed_fraction_gate_rejects_bad_denom_and_preserves_signed_value` | `mixed_fraction_improper_i128` over `whole in [-8, 8]`, `numer, denom in [-4, 8]`: rejects every `denom <= 0` or `numer < 0` and preserves exact sign-consistent improper fraction value `w*d ± n`. |
+| `v3_periodic_solution_gate_and_shift_invariance` | `periodic_family_gate_ok` rejects empty sets, mutated step terms, and non-positive periods; bounded integer shift invariance proves `(base + k * p) mod p == base mod p` for all `p in [1, 6]`, `k in [-2, 2]`. |
+| `v3_nonlinear_tuple_gate_forbids_empty_symbolic_and_duplicate_tuples` | `nonlinear_tuple_gate_ok` over `var_count, tuple_count <= 4` and all boolean flags: forbids empty vars/tuples, key mismatches, symbolic entries, and duplicate tuples. |
+| `v3_taylor_degree_and_implicit_hy_gates` | `taylor_degree_gate_ok` rejects `order > max_order` and non-vanishing `(n + 1)`-th derivative (`P^(n+1)(x) != 0`); `implicit_deriv_hy_nonzero_ok` rejects `H_y == 0`. |
+| `v3_laplace_table_gate_restricts_func_kinds_and_power_bound` | `laplace_func_kind_allowed` admits strictly `{Sin, Cos, Sinh, Cosh}` and rejects every unsupported function kind; `laplace_power_shift_ok` enforces `power <= 12`. |
+| `v3_matrix_decomp_and_conclusion_obligations_sound` | `decomp_shape_gate_ok` enforces exact factor counts (`LU = 3`, `QR = 2`, `Nullspace`/`Colspace >= 1`), canonical labels, and `step.args == after`; all 10 `v2.3`–`v2.6` answer obligations obey `conclusion_obligation_allowed` and `calc_gate` anti-downgrade. |
+| `v3_number_theory_euclidean_div_mod_and_gcd_sound` | `number_theory_mod_divisor_ok` rejects `m <= 0` while `div_euclid`/`rem_euclid` satisfy `0 <= r < m` and `q*m + r == a`; `number_theory_gcd_args_ok` rejects `(0, 0)` while `gcd(a, b) > 0` divides both `a` and `b`. |
 
 ## Defects Hardened During Formal Verification
 
@@ -68,6 +81,6 @@ Verified with **Kani 0.68.0** and **CBMC 6.11.0** (`23/23` harnesses passing, `0
 ## Scope Boundaries
 
 Kani checks bounded input lengths, bounded tree depths, and bounded integer
-coefficients; it complements (rather than replaces) the 5,136-case SymPy 1.14.0
+coefficients; it complements (rather than replaces) the 12,768-case SymPy 1.14.0
 differential oracle, 10,000,000-execution parser fuzzing campaign, 70,000-case M4
 fuzz suite, 1,500+ metamorphic comparisons, and `make seedgen-audit`.

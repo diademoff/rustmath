@@ -13,6 +13,7 @@ use super::matrix_verify_core::{
     matrix_expr, multiply, rank_by, transpose,
 };
 use super::obligations::VerificationContext;
+use super::tcb_gates_v3::decomp_shape_gate_ok;
 
 /// Verifies one decomposition conclusion directly against `step.after`.
 pub(super) fn check_decomp(
@@ -22,7 +23,13 @@ pub(super) fn check_decomp(
 ) -> CheckResult<Confidence> {
     let matrix = problem_matrix(ctx.original_problem)?;
     let factors = extract_after_factors(&step.after, kind)?;
-    if !step.args.is_empty() && step.args != factors {
+    if !decomp_shape_gate_ok(
+        kind,
+        factors.len(),
+        step.args.is_empty(),
+        step.args == factors,
+        true,
+    ) {
         return Err(VerifyFailure::MatrixMismatch);
     }
     let ok = match kind {
