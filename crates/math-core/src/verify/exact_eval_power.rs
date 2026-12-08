@@ -1,0 +1,188 @@
+//! Exact logarithm-product and power normal forms used by `verify`.
+
+use crate::ast::{Expr, FuncKind};
+use crate::canon::surd::QuadSurd;
+use crate::num::Rat;
+
+use super::exact_eval::{as_rat, constant_expr_value};
+
+/// Combines `log(u, b) + log(v, b)` into `log(u*v, b)` for positive constants.
+pub(crate) fn log_sum_reduction(items: &[Expr]) -> Option<Expr> {
+    if items.len() < 2 {
+        return None;
+    }
+    let mut base: Option<Expr> = None;
+    let mut product = QuadSurd::from_rat(&Rat::one());
+    for item in items {
+        let (sign, term) = log_factor(item)?;
+        let Expr::Func(FuncKind::Log, args) = term else {
+            return None;
+        };
+        let [argument, item_base] = args.as_slice() else {
+            return None;
+        };
+        match &base {
+            Some(existing) if existing != item_base => return None,
+            Some(_) => {}
+            None => base = Some(item_base.clone()),
+        }
+        let value = constant_expr_value(argument)?;
+        if value.sign_real().ok() != Some(core::cmp::Ordering::Greater) {
+            return None;
+        }
+        let powered = if sign == 1 {
+            value
+        } else {
+            QuadSurd::from_rat(&Rat::one()).checked_div(&value).ok()?
+        };
+        product = product.checked_mul(&powered).ok()?;
+    }
+    Some(Expr::log(product.to_expr(), base?))
+}
+
+fn log_factor(item: &Expr) -> Option<(i64, &Expr)> {
+    if matches!(item, Expr::Func(FuncKind::Log, _)) {
+        return Some((1, item));
+    }
+    let Expr::Mul(items) = item else {
+        return None;
+    };
+    let [coefficient, term] = items.as_slice() else {
+        return None;
+    };
+    let value = constant_expr_value(coefficient)?;
+    if !value.b().is_zero() || !value.a().is_integer() {
+        return None;
+    }
+    let sign = value.a().numer().to_i64()?;
+    matches!(sign, 1 | -1).then_some((sign, term))
+}
+
+/// Normal form for `a^(log_b(c))` and affine log exponents.
+///
+/// `a^(log_b(c)) = c^(log_b(a))`, and a rational shift in the exponent is a
+/// log of a scaled argument. This lets `verify` compare exponential equations
+/// such as `2^x = 3^(x-1)` exactly.
+pub(crate) fn power_normal_form(expr: &Expr) -> Option<Expr> {
+    let Expr::Pow(base, exponent) = expr else {
+        return None;
+    };
+    let base_value = positive_rational(base)?;
+    let exponent = log_affine_argument(exponent)?;
+    let Expr::Func(FuncKind::Log, args) = &exponent else {
+        return None;
+    };
+    let [argument, log_base] = args.as_slice() else {
+        return None;
+    };
+    let argument_value = positive_rational(argument)?;
+    let log_base_value = positive_rational(log_base)?;
+    if log_base_value.is_one() {
+        return None;
+    }
+    let result = if base_value >= argument_value {
+        Expr::pow(base.as_ref().clone(), exponent.clone())
+    } else {
+        Expr::pow(
+            argument.clone(),
+            Expr::log(base.as_ref().clone(), log_base.clone()),
+        )
+    };
+    Some(result)
+}
+
+fn positive_rational(expr: &Expr) -> Option<Rat> {
+    let value = QuadSurd::try_from_expr(expr).ok().flatten()?;
+    if !value.b().is_zero() || !value.a().is_positive() {
+        return None;
+    }
+    Some(value.a().clone())
+}
+
+fn log_affine_argument(expr: &Expr) -> Option<Expr> {
+    let items = match expr {
+        Expr::Add(items) => items.as_slice(),
+        other => core::slice::from_ref(other),
+    };
+    let mut base: Option<Expr> = None;
+    let mut product = Rat::one();
+    let mut constant = Rat::zero();
+    let mut saw_log = false;
+    for item in items {
+        if let Some(value) = constant_rational_of(item) {
+            constant = constant.checked_add(&value).ok()?;
+            continue;
+        }
+        let (coefficient, term) = coefficient_and_log(item)?;
+        let Expr::Func(FuncKind::Log, args) = term else {
+            return None;
+        };
+        let [argument, log_base] = args.as_slice() else {
+            return None;
+        };
+        let argument_value = positive_rational(argument)?;
+        let log_base_value = positive_rational(log_base)?;
+        if log_base_value.is_one() {
+            return None;
+        }
+        match &base {
+            Some(existing) if existing != log_base => return None,
+            Some(_) => {}
+            None => base = Some(log_base.clone()),
+        }
+        product = product
+            .checked_mul(&rational_power(&argument_value, &coefficient)?)
+            .ok()?;
+        saw_log = true;
+    }
+    if !saw_log || !constant.is_integer() {
+        return None;
+    }
+    let shift = constant.numer().to_i64()?;
+    let shift = i32::try_from(shift).ok()?;
+    let base_expr = base?;
+    let base_value = positive_rational(&base_expr)?;
+    product = product
+        .checked_mul(&base_value.checked_pow(shift).ok()?)
+        .ok()?;
+    product
+        .is_positive()
+        .then(|| Expr::log(rat_to_expr(&product), base_expr))
+}
+
+fn coefficient_and_log(item: &Expr) -> Option<(Rat, &Expr)> {
+    if matches!(item, Expr::Func(FuncKind::Log, _)) {
+        return Some((Rat::one(), item));
+    }
+    let Expr::Mul(items) = item else {
+        return None;
+    };
+    let [coefficient, term] = items.as_slice() else {
+        return None;
+    };
+    Some((constant_rational_of(coefficient)?, term))
+}
+
+fn constant_rational_of(expr: &Expr) -> Option<Rat> {
+    if let Some(value) = as_rat(expr) {
+        return Some(value);
+    }
+    let value = QuadSurd::try_from_expr(expr).ok().flatten()?;
+    value.b().is_zero().then(|| value.a().clone())
+}
+
+fn rational_power(base: &Rat, exponent: &Rat) -> Option<Rat> {
+    if !exponent.is_integer() {
+        return None;
+    }
+    let power = i32::try_from(exponent.numer().to_i64()?).ok()?;
+    base.checked_pow(power).ok()
+}
+
+fn rat_to_expr(value: &Rat) -> Expr {
+    if value.is_integer() {
+        Expr::Int(value.numer())
+    } else {
+        Expr::Rat(value.clone())
+    }
+}

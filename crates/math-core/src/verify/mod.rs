@@ -27,6 +27,7 @@ mod domain_filter_log;
 mod domain_filter_sym;
 mod eval;
 mod exact_eval;
+mod exact_eval_power;
 mod exact_eval_reduce;
 mod exact_eval_root;
 mod filter_cert;

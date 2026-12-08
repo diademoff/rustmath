@@ -17,6 +17,7 @@ pub(crate) fn minus_one() -> QuadSurd {
 pub(crate) fn reduction(expr: &Expr) -> Option<Expr> {
     match expr {
         Expr::Pow(base, exponent) => power_reduction(base, exponent),
+        Expr::Add(items) => super::exact_eval_power::log_sum_reduction(items),
         Expr::Func(kind, args) => match kind {
             FuncKind::Ln => ln_reduction(args),
             FuncKind::Log10 => log10_reduction(args),

@@ -1,10 +1,11 @@
 //! Absolute-value equation case splitting for the M2 engine.
 
 use crate::ast::{
-    Answer, BranchConnector, CaseItem, CaseSplitKind, Completeness, Confidence, Domain, Expr,
-    FuncKind, MethodId, Obligation, RelOp, Root, RuleId, Step, StepDetail, SubProof, SubProofRole,
-    SymbolId, Unsupported,
+    Answer, Bound, BranchConnector, CaseItem, CaseSplitKind, Completeness, Condition, Confidence,
+    Domain, Endpoint, Expr, FuncKind, Interval, MethodId, Obligation, RelOp, Root, RuleId, Step,
+    StepDetail, SubProof, SubProofRole, SymbolId, Unsupported,
 };
+use crate::canon::interval::coalesce_intervals;
 use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 
@@ -106,12 +107,18 @@ fn linear_value(a: &Rat, b: &Rat, point: &Rat) -> Result<Rat, Unsupported> {
     value.checked_add(b).map_err(num_error)
 }
 
-fn cell_root(
+enum CellSolution {
+    None,
+    Point(Rat),
+    All,
+}
+
+fn cell_solution(
     first: (&Rat, &Rat),
     second: (&Rat, &Rat),
     constant: &Rat,
     sample: &Rat,
-) -> Result<Option<Rat>, Unsupported> {
+) -> Result<CellSolution, Unsupported> {
     let sign = |(a, b): (&Rat, &Rat)| -> Result<Rat, Unsupported> {
         Ok(if linear_value(a, b, sample)?.is_positive() {
             Rat::one()
@@ -132,16 +139,25 @@ fn cell_root(
         .checked_add(&s2.checked_mul(second.1).map_err(num_error)?)
         .map_err(num_error)?;
     if slope.is_zero() {
-        return if &intercept == constant {
-            Err(Unsupported::OutOfScope("abs_interval_solution"))
+        return Ok(if &intercept == constant {
+            CellSolution::All
         } else {
-            Ok(None)
-        };
+            CellSolution::None
+        });
     }
     let numerator = constant.checked_sub(&intercept).map_err(num_error)?;
-    Ok(Some(numerator.checked_div(&slope).map_err(num_error)?))
+    Ok(CellSolution::Point(
+        numerator.checked_div(&slope).map_err(num_error)?,
+    ))
 }
 
+fn cell_interval(low: Option<&Rat>, high: Option<&Rat>) -> Result<Interval, Unsupported> {
+    let lower = low.map_or_else(Bound::neg_inf, |value| Bound::open(rat_expr(value)));
+    let upper = high.map_or_else(Bound::pos_inf, |value| Bound::open(rat_expr(value)));
+    Interval::new(lower, upper)
+}
+
+#[allow(clippy::too_many_lines)]
 fn piecewise(
     problem: &Expr,
     first: &Expr,
@@ -162,33 +178,73 @@ fn piecewise(
     let r2 = b2.neg_val().checked_div(&a2).map_err(num_error)?;
     let (low, high) = if r1 <= r2 { (r1, r2) } else { (r2, r1) };
     let one = Rat::one();
-    let samples = if low == high {
-        vec![
-            low.checked_sub(&one).map_err(num_error)?,
-            high.checked_add(&one).map_err(num_error)?,
-        ]
-    } else {
+    let below = low.checked_sub(&one).map_err(num_error)?;
+    let above = high.checked_add(&one).map_err(num_error)?;
+    let mut cells = vec![(None, Some(&low), below)];
+    if low != high {
         let middle = low
             .checked_add(&high)
             .map_err(num_error)?
             .checked_div(&Rat::from_i64(2))
             .map_err(num_error)?;
-        vec![
-            low.checked_sub(&one).map_err(num_error)?,
-            middle,
-            high.checked_add(&one).map_err(num_error)?,
-        ]
-    };
-    let mut candidates = Vec::new();
-    for sample in samples {
-        if let Some(root) = cell_root((&a1, &b1), (&a2, &b2), constant, &sample)?
-            && alg_eq::residual_is_zero(problem, var, &rat_expr(&root))?
-            && !candidates.contains(&rat_expr(&root))
-        {
-            candidates.push(rat_expr(&root));
+        cells.push((Some(&low), Some(&high), middle));
+    }
+    cells.push((Some(&high), None, above));
+    let mut raw = Vec::new();
+    let first_coeffs = (&a1, &b1);
+    let second_coeffs = (&a2, &b2);
+    for (lower, upper, sample) in cells {
+        match cell_solution(first_coeffs, second_coeffs, constant, &sample)? {
+            CellSolution::None => {}
+            CellSolution::All => raw.push(cell_interval(lower, upper)?),
+            CellSolution::Point(root) => {
+                let inside = lower.is_none_or(|value| root > *value)
+                    && upper.is_none_or(|value| root < *value);
+                if inside && alg_eq::residual_is_zero(problem, var, &rat_expr(&root))? {
+                    raw.push(Interval::point(rat_expr(&root)));
+                }
+            }
         }
     }
-    Ok(Some(partition(problem, var, candidates)?))
+    if alg_eq::residual_is_zero(problem, var, &rat_expr(&low))? {
+        raw.push(Interval::point(rat_expr(&low)));
+    }
+    if low != high && alg_eq::residual_is_zero(problem, var, &rat_expr(&high))? {
+        raw.push(Interval::point(rat_expr(&high)));
+    }
+    let intervals = coalesce_intervals(raw, &Condition::empty())?;
+    if intervals.is_empty() {
+        return Ok(Some(TransSolution::NoSolution));
+    }
+    if let Some(roots) = point_roots(&intervals) {
+        return Ok(Some(TransSolution::Roots {
+            kept: roots,
+            discarded: Vec::new(),
+        }));
+    }
+    Ok(Some(TransSolution::Interval {
+        var: var.clone(),
+        intervals,
+    }))
+}
+
+fn point_roots(intervals: &[Interval]) -> Option<Vec<Root>> {
+    let mut roots = Vec::new();
+    for interval in intervals {
+        let (Endpoint::Finite(lower), Endpoint::Finite(upper)) =
+            (interval.lower().endpoint(), interval.upper().endpoint())
+        else {
+            return None;
+        };
+        if lower != upper || !interval.lower().is_inclusive() || !interval.upper().is_inclusive() {
+            return None;
+        }
+        roots.push(Root {
+            expr: lower.clone(),
+            multiplicity: 1,
+        });
+    }
+    Some(roots)
 }
 
 fn solve_sum(problem: &Expr, var: &SymbolId) -> Result<Option<TransSolution>, Unsupported> {
@@ -336,9 +392,12 @@ pub(crate) fn split_detail(items: Vec<CaseItem>) -> StepDetail {
 
 /// Solves an absolute-value equation over the reals.
 ///
+/// Sums of two absolute values may yield an `Interval` answer; identical
+/// same-expression pairs still return `"abs_interval_solution"`.
+///
 /// # Errors
 ///
-/// Returns `"abs_interval_solution"` when a whole interval satisfies it.
+/// Propagates numeric and canonicalization failures.
 pub(crate) fn abs_solution(problem: &Expr, var: &SymbolId) -> Result<TransSolution, Unsupported> {
     if let Some(solution) = solve_single(problem, var)? {
         return Ok(solution);

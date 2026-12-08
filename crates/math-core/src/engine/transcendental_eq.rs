@@ -1,8 +1,8 @@
 //! Exponential equation solving for the M2 engine.
 
 use super::alg_eq::{self, difference, equation_parts};
-use super::poly_extract::{self, rat_expr};
-use crate::ast::{Expr, MathConst, RelOp, Root, SymbolId, Unsupported};
+use super::poly_extract::{self, num_error, rat_expr};
+use crate::ast::{Expr, Interval, MathConst, RelOp, Root, SymbolId, Unsupported};
 use crate::canon::canon;
 use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
@@ -17,6 +17,10 @@ pub(crate) enum TransSolution {
     Roots {
         kept: Vec<Root>,
         discarded: Vec<Expr>,
+    },
+    Interval {
+        var: SymbolId,
+        intervals: Vec<Interval>,
     },
     NoSolution,
 }
@@ -262,12 +266,85 @@ pub(crate) fn exp_solution(problem: &Expr, var: &SymbolId) -> Result<TransSoluti
         return form_solution(&base, &exponent, &value, var);
     }
     if let Some((b1, e1, b2, e2)) = both_exp(problem) {
+        if let Some(root) = different_base_root(&b1, &e1, &b2, &e2, var)? {
+            return Ok(TransSolution::Roots {
+                kept: vec![Root {
+                    expr: root,
+                    multiplicity: 1,
+                }],
+                discarded: Vec::new(),
+            });
+        }
         return aligned_solution((&b1, &e1), (&b2, &e2), var);
     }
     match super::eq_kernels::quadratic_exp_solution(problem, var)? {
         Some(solution) => Ok(solution),
         None => Err(Unsupported::OutOfScope("mixed_transcendental_equation")),
     }
+}
+
+/// Solves `a^(p*x+q) = b^(r*x+s)` by taking logarithms of both sides.
+fn different_base_root(
+    b1: &Expr,
+    e1: &Expr,
+    b2: &Expr,
+    e2: &Expr,
+    var: &SymbolId,
+) -> Result<Option<Expr>, Unsupported> {
+    let Some((p, q)) = affine_coefficients(e1, var)? else {
+        return Ok(None);
+    };
+    let Some((r, s)) = affine_coefficients(e2, var)? else {
+        return Ok(None);
+    };
+    let (Some(b1), Some(b2)) = (const_rational(b1), const_rational(b2)) else {
+        return Ok(None);
+    };
+    let Some(base) = power_ratio(&b1, &p, &b2, &r) else {
+        return Ok(None);
+    };
+    let Some(argument) = power_ratio(&b2, &s, &b1, &q) else {
+        return Ok(None);
+    };
+    if base.is_one() || !base.is_positive() || !argument.is_positive() {
+        return Ok(None);
+    }
+    let (base, argument) = if base < Rat::one() {
+        let inverse_base = Rat::one().checked_div(&base).map_err(num_error)?;
+        let inverse_argument = Rat::one().checked_div(&argument).map_err(num_error)?;
+        (inverse_base, inverse_argument)
+    } else {
+        (base, argument)
+    };
+    let root = canon(&Expr::log(rat_expr(&argument), rat_expr(&base)))?;
+    Ok(Some(root))
+}
+
+fn affine_coefficients(expr: &Expr, var: &SymbolId) -> Result<Option<(Rat, Rat)>, Unsupported> {
+    let Some(coefficients) = poly_extract::expression_coefficients(expr, var)? else {
+        return Ok(None);
+    };
+    if coefficients.keys().any(|degree| *degree > 1) {
+        return Ok(None);
+    }
+    let slope = coefficients.get(&1).cloned().unwrap_or_else(Rat::zero);
+    let constant = coefficients.get(&0).cloned().unwrap_or_else(Rat::zero);
+    Ok((!slope.is_zero()).then_some((slope, constant)))
+}
+
+/// `base^exponent / divisor^divisor_exponent` when both powers are rational.
+fn power_ratio(base: &Rat, exponent: &Rat, divisor: &Rat, other: &Rat) -> Option<Rat> {
+    let top = rat_power(base, exponent)?;
+    let bottom = rat_power(divisor, other)?;
+    top.checked_div(&bottom).ok()
+}
+
+fn rat_power(base: &Rat, exponent: &Rat) -> Option<Rat> {
+    if !exponent.is_integer() {
+        return None;
+    }
+    let power = i32::try_from(exponent.numer().to_i64()?).ok()?;
+    base.checked_pow(power).ok()
 }
 
 pub(crate) fn roots_of_expression(

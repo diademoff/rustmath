@@ -2,10 +2,13 @@
 
 use super::alg_eq::{self, equation_parts};
 use super::transcendental_eq::{
-    PolyRoots, TransSolution, is_valid_base, linear_target_root, roots_of_expression,
+    PolyRoots, TransSolution, const_rational, is_valid_base, linear_target_root, log_target,
+    roots_of_expression,
 };
 use crate::ast::{Constraint, Expr, FuncKind, MathConst, RelOp, Root, SymbolId, Unsupported};
+use crate::canon::canon;
 use crate::canon::surd::QuadSurd;
+use crate::num::{Int, Rat};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum LogStep {
@@ -96,25 +99,50 @@ fn single_log<'a>(expr: &'a Expr, base: &Expr) -> Option<&'a Expr> {
     (found == *base).then_some(argument)
 }
 
-fn negative_log<'a>(term: &'a Expr, base: &Expr) -> Option<&'a Expr> {
-    let Expr::Mul(items) = term else {
+/// Reads `log_b(u)` in the common base, returning its coefficient and argument.
+fn signed_log(term: &Expr, common: &Expr) -> Option<(Rat, Expr)> {
+    match term {
+        Expr::Mul(items) => {
+            let mut coefficient = Rat::one();
+            let mut log = None;
+            for item in items {
+                if let Some(value) = const_rational(item) {
+                    coefficient = coefficient.checked_mul(&value).ok()?;
+                } else if log.is_none() {
+                    log = Some(item.clone());
+                } else {
+                    return None;
+                }
+            }
+            let (base_coefficient, argument) = log_term(&log?, common)?;
+            Some((coefficient.checked_mul(&base_coefficient).ok()?, argument))
+        }
+        _ => log_term(term, common),
+    }
+}
+
+fn log_term(term: &Expr, common: &Expr) -> Option<(Rat, Expr)> {
+    let (argument, base) = log_parts(term)?;
+    if base == *common {
+        return Some((Rat::one(), argument.clone()));
+    }
+    let ratio = canon(&log_target(&base, common)).ok()?;
+    let power = const_rational(&ratio)?;
+    if power.is_zero() {
         return None;
-    };
-    let [coefficient, rest] = items.as_slice() else {
-        return None;
-    };
-    matches!(coefficient, Expr::Int(value) if value.to_i64() == Some(-1))
-        .then(|| single_log(rest, base))?
+    }
+    let coefficient = Rat::one().checked_div(&power).ok()?;
+    Some((coefficient, argument.clone()))
 }
 
 enum Side {
-    Log(Vec<Expr>, Vec<Expr>),
+    Log(Vec<(Rat, Expr)>),
     Constant(Expr),
 }
 
 fn side(expr: &Expr, base: &Expr) -> Option<Side> {
-    if let Some(argument) = single_log(expr, base) {
-        return Some(Side::Log(vec![argument.clone()], Vec::new()));
+    if let Some(term) = signed_log(expr, base) {
+        return Some(Side::Log(vec![term]));
     }
     if expr.free_symbols().is_empty() {
         return Some(Side::Constant(expr.clone()));
@@ -122,23 +150,103 @@ fn side(expr: &Expr, base: &Expr) -> Option<Side> {
     let Expr::Add(items) = expr else {
         return None;
     };
-    let mut plus = Vec::new();
-    let mut minus = Vec::new();
+    let mut terms = Vec::with_capacity(items.len());
     for item in items {
-        if let Some(argument) = single_log(item, base) {
-            plus.push(argument.clone());
-        } else {
-            minus.push(negative_log(item, base)?.clone());
-        }
+        terms.push(signed_log(item, base)?);
     }
-    Some(Side::Log(plus, minus))
+    Some(Side::Log(terms))
 }
 
-fn product(mut items: Vec<Expr>) -> Expr {
-    match items.len() {
+fn combine_terms(mut left: Vec<(Rat, Expr)>, right: &[(Rat, Expr)]) -> Vec<(Rat, Expr)> {
+    for (coefficient, argument) in right {
+        let negated = Rat::zero()
+            .checked_sub(coefficient)
+            .unwrap_or_else(|_| Rat::zero());
+        match left.iter().position(|(_, existing)| existing == argument) {
+            Some(index) => {
+                let sum = left[index]
+                    .0
+                    .checked_add(&negated)
+                    .unwrap_or_else(|_| Rat::zero());
+                if sum.is_zero() {
+                    left.remove(index);
+                } else {
+                    left[index].0 = sum;
+                }
+            }
+            None if !negated.is_zero() => left.push((negated, argument.clone())),
+            None => {}
+        }
+    }
+    left
+}
+
+fn common_denominator(terms: &[(Rat, Expr)]) -> Int {
+    let mut common = Int::one();
+    for (coefficient, _) in terms {
+        let denom = coefficient.denom();
+        let gcd = common.gcd(&denom);
+        let reduced = common
+            .checked_div_exact(&gcd)
+            .ok()
+            .flatten()
+            .unwrap_or_else(|| common.clone());
+        common = reduced.checked_mul(&denom).unwrap_or(common);
+    }
+    common
+}
+
+fn power_product(terms: &[(Rat, Expr)], positive: bool) -> Option<Expr> {
+    let mut factors = Vec::new();
+    for (coefficient, argument) in terms {
+        if coefficient.is_zero() || coefficient.is_negative() == positive {
+            continue;
+        }
+        let power = coefficient.numer().to_i64()?;
+        let magnitude = power.unsigned_abs();
+        factors.push(Expr::pow(
+            argument.clone(),
+            Expr::int(i64::try_from(magnitude).ok()?),
+        ));
+    }
+    Some(match factors.len() {
         0 => Expr::int(1),
-        1 => items.remove(0),
-        _ => Expr::mul(items),
+        1 => factors.remove(0),
+        _ => Expr::mul(factors),
+    })
+}
+
+fn product_residual(terms: &[(Rat, Expr)], constant: Option<&Expr>, base: &Expr) -> Option<Expr> {
+    let denominator = common_denominator(terms);
+    let scale = Rat::from_int(denominator);
+    let mut scaled = Vec::with_capacity(terms.len());
+    for (coefficient, argument) in terms {
+        let value = coefficient.checked_mul(&scale).ok()?;
+        if !value.is_integer() {
+            return None;
+        }
+        scaled.push((value, argument.clone()));
+    }
+    let positive = power_product(&scaled, true)?;
+    let negative = power_product(&scaled, false)?;
+    let right = match constant {
+        Some(value) => {
+            let exponent = Expr::mul(vec![rat_expr(&scale), value.clone()]);
+            Expr::pow(base.clone(), exponent)
+        }
+        None => Expr::int(1),
+    };
+    Some(Expr::add(vec![
+        positive,
+        Expr::mul(vec![Expr::int(-1), right, negative]),
+    ]))
+}
+
+fn rat_expr(value: &Rat) -> Expr {
+    if value.is_integer() {
+        Expr::Int(value.numer())
+    } else {
+        Expr::Rat(value.clone())
     }
 }
 
@@ -155,19 +263,16 @@ fn log_residual(problem: &Expr) -> Result<Option<Expr>, Unsupported> {
     let (Some(left), Some(right)) = (side(left, &base), side(right, &base)) else {
         return Ok(None);
     };
-    Ok(Some(match (left, right) {
-        (Side::Log(ln, ld), Side::Log(rn, rd)) => Expr::add(vec![
-            Expr::mul(vec![product(ln), product(rd)]),
-            Expr::mul(vec![Expr::int(-1), product(rn), product(ld)]),
-        ]),
-        (Side::Log(n, d), Side::Constant(c)) | (Side::Constant(c), Side::Log(n, d)) => {
-            Expr::add(vec![
-                product(n),
-                Expr::mul(vec![Expr::int(-1), Expr::pow(base, c), product(d)]),
-            ])
+    Ok(match (left, right) {
+        (Side::Log(left), Side::Log(right)) => {
+            let terms = combine_terms(left, &right);
+            product_residual(&terms, None, &base)
         }
-        _ => return Ok(None),
-    }))
+        (Side::Log(terms), Side::Constant(value)) | (Side::Constant(value), Side::Log(terms)) => {
+            product_residual(&terms, Some(&value), &base)
+        }
+        (Side::Constant(_), Side::Constant(_)) => None,
+    })
 }
 
 fn log_apply(problem: &Expr) -> Option<LogStep> {

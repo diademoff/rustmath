@@ -26,6 +26,7 @@ pub(crate) fn as_rat(expr: &Expr) -> Option<Rat> {
     }
 }
 
+pub(crate) use super::exact_eval_power::power_normal_form;
 pub(crate) use super::exact_eval_reduce::{
     is_provably_non_negative_const, is_provably_positive_const, minus_one, power_reduction,
     reduction,

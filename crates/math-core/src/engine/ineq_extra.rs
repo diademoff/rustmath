@@ -218,6 +218,89 @@ fn abs_holds(
     Ok(holds(op, left.checked_sub(&right)?.sign_real()?))
 }
 
+fn abs_offset(argument: &Expr) -> Option<(&Expr, QuadSurd)> {
+    if let Some(inner) = abs_argument(argument) {
+        return Some((inner, QuadSurd::from_rat(&Rat::zero())));
+    }
+    let Expr::Add(items) = argument else {
+        return None;
+    };
+    let [first, second] = items.as_slice() else {
+        return None;
+    };
+    for (candidate, offset) in [(first, second), (second, first)] {
+        if let Some(inner) = abs_argument(candidate)
+            && let Some(value) = QuadSurd::try_from_expr(offset).ok().flatten()
+            && value.b().is_zero()
+        {
+            return Some((inner, value));
+        }
+    }
+    None
+}
+
+/// Critical points for `||linear| + offset| op constant`.
+fn nested_abs_intervals(
+    problem: &Expr,
+    var: &SymbolId,
+) -> Result<Option<Vec<Interval>>, Unsupported> {
+    let Some((original_op, left, right)) = relation(problem) else {
+        return Ok(None);
+    };
+    let (argument, other) = if let Some(argument) = abs_argument(left) {
+        (argument, right)
+    } else if let Some(argument) = abs_argument(right) {
+        (argument, left)
+    } else {
+        return Ok(None);
+    };
+    let Some((inner, offset)) = abs_offset(argument) else {
+        return Ok(None);
+    };
+    let Some(inner) = UniPoly::from_expr(inner, var)? else {
+        return Ok(None);
+    };
+    if inner.degree().is_none_or(|degree| degree > 1) {
+        return Ok(None);
+    }
+    let Some(bound) = QuadSurd::try_from_expr(other)? else {
+        return Ok(None);
+    };
+    let mut critical = roots_of(&inner)?;
+    let slope = inner.coeff(1);
+    let intercept = inner.coeff(0);
+    if !slope.is_zero() {
+        for radius in [
+            bound.checked_sub(&offset)?,
+            QuadSurd::from_rat(&Rat::from_i64(-1))
+                .checked_mul(&bound)?
+                .checked_sub(&offset)?,
+        ] {
+            if radius.sign_real()? == Ordering::Less {
+                continue;
+            }
+            for direction in [
+                QuadSurd::from_rat(&Rat::one()),
+                QuadSurd::from_rat(&Rat::from_i64(-1)),
+            ] {
+                let target = radius
+                    .checked_mul(&direction)?
+                    .checked_sub(&QuadSurd::from_rat(&intercept))?;
+                critical.push(target.checked_div(&QuadSurd::from_rat(&slope))?);
+            }
+        }
+    }
+    let critical = sorted_roots(critical)?;
+    let residual = super::alg_eq::difference(left, right);
+    let check = |point: &QuadSurd| -> Result<bool, Unsupported> {
+        let Some(value) = crate::verify::eval_at_point(&residual, var, point) else {
+            return Err(Unsupported::OutOfScope("mixed_transcendental_equation"));
+        };
+        Ok(holds(original_op, value.sign_real()?))
+    };
+    intervals_from_checks(&critical, check, check).map(Some)
+}
+
 /// Solves `|f(x)| op g(x)` and `|f(x)| op |g(x)|` over the reals.
 pub(crate) fn abs_solve(
     current: &Expr,
@@ -235,6 +318,11 @@ pub(crate) fn abs_solve(
     } else {
         return Ok(None);
     };
+    if UniPoly::from_expr(argument, var)?.is_none()
+        && let Some(intervals) = nested_abs_intervals(problem, var)?
+    {
+        return finish(current, var, intervals, Vec::new());
+    }
     let Some(first) = UniPoly::from_expr(argument, var)? else {
         return Ok(None);
     };

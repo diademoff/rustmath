@@ -3,12 +3,13 @@
 use core::cmp::Ordering;
 
 use crate::ast::{
-    Answer, Condition, Constraint, Endpoint, Expr, FuncKind, Interval, RelOp, SymbolId,
+    Answer, Bound, Condition, Constraint, Endpoint, Expr, FuncKind, Interval, RelOp, SymbolId,
     Unsupported, VerifyFailure,
 };
-use crate::canon::interval::cmp_endpoint;
+use crate::canon::interval::{cmp_endpoint, coalesce_intervals};
 use crate::canon::surd::QuadSurd;
-use crate::num::Int;
+use crate::num::{Int, Rat};
+use crate::poly::unipoly::UniPoly;
 
 use super::ineq_shapes::{add_roots, root_complete, shape_boundaries};
 use super::interval_scan::rel_parts;
@@ -141,7 +142,11 @@ pub(crate) fn check_interval_sign_proof(
         return Some(VerifyFailure::IntervalSignMismatch);
     };
     if op == RelOp::Eq {
-        return Some(VerifyFailure::IntervalSignMismatch);
+        let Some(expected) = abs_sum_intervals(ctx.original_problem, &expected_var) else {
+            return Some(VerifyFailure::IntervalSignMismatch);
+        };
+        return (expected.as_slice() != intervals.as_slice())
+            .then_some(VerifyFailure::IntervalSignMismatch);
     }
     if has_parameter_endpoints(intervals, &expected_var)
         || has_parameter_domain(ctx.active_domain, &expected_var)
@@ -346,4 +351,132 @@ fn samples_match(
         }
     }
     None
+}
+
+fn abs_pair(expr: &Expr) -> Option<(&Expr, &Expr)> {
+    let Expr::Add(items) = expr else {
+        return None;
+    };
+    let [first, second] = items.as_slice() else {
+        return None;
+    };
+    Some((abs_inner(first)?, abs_inner(second)?))
+}
+
+fn abs_inner(expr: &Expr) -> Option<&Expr> {
+    let Expr::Func(FuncKind::Abs, args) = expr else {
+        return None;
+    };
+    args.first()
+}
+
+fn linear_rat(expr: &Expr, var: &SymbolId) -> Option<(Rat, Rat)> {
+    let poly = UniPoly::from_expr(expr, var).ok().flatten()?;
+    if poly.degree().is_some_and(|degree| degree > 1) {
+        return None;
+    }
+    Some((poly.coeff(1), poly.coeff(0)))
+}
+
+fn cell_value(a: &Rat, b: &Rat, point: &Rat) -> Option<Rat> {
+    a.checked_mul(point).ok()?.checked_add(b).ok()
+}
+
+#[allow(clippy::too_many_lines)]
+fn abs_sum_intervals(problem: &Expr, var: &SymbolId) -> Option<Vec<Interval>> {
+    let (op, left, right) = rel_parts(problem)?;
+    if op != RelOp::Eq {
+        return None;
+    }
+    let (first, second, constant) = if let Some((first, second)) = abs_pair(left) {
+        (first, second, exact_eval::constant_rational(right)?)
+    } else {
+        let (first, second) = abs_pair(right)?;
+        (first, second, exact_eval::constant_rational(left)?)
+    };
+    let (a1, b1) = linear_rat(first, var)?;
+    let (a2, b2) = linear_rat(second, var)?;
+    if a1.is_zero() || a2.is_zero() {
+        return None;
+    }
+    let r1 = b1.neg_val().checked_div(&a1).ok()?;
+    let r2 = b2.neg_val().checked_div(&a2).ok()?;
+    let (low, high) = if r1 <= r2 { (r1, r2) } else { (r2, r1) };
+    let one = Rat::one();
+    let below = low.checked_sub(&one).ok()?;
+    let above = high.checked_add(&one).ok()?;
+    let mut cells = vec![(None, Some(low.clone()), below)];
+    if low != high {
+        let middle = low
+            .checked_add(&high)
+            .ok()?
+            .checked_div(&Rat::from_i64(2))
+            .ok()?;
+        cells.push((Some(low.clone()), Some(high.clone()), middle));
+    }
+    cells.push((Some(high.clone()), None, above));
+    let residual = difference_expr(left, right);
+    let zero_at = |value: &Rat| {
+        exact_eval::eval_at_point(&residual, var, &QuadSurd::from_rat(value))
+            == Some(eval::zero_surd())
+    };
+    let mut raw = Vec::new();
+    for (lower, upper, sample) in cells {
+        let s1 = if cell_value(&a1, &b1, &sample)?.is_positive() {
+            Rat::one()
+        } else {
+            Rat::from_i64(-1)
+        };
+        let s2 = if cell_value(&a2, &b2, &sample)?.is_positive() {
+            Rat::one()
+        } else {
+            Rat::from_i64(-1)
+        };
+        let slope = s1
+            .checked_mul(&a1)
+            .ok()?
+            .checked_add(&s2.checked_mul(&a2).ok()?)
+            .ok()?;
+        let intercept = s1
+            .checked_mul(&b1)
+            .ok()?
+            .checked_add(&s2.checked_mul(&b2).ok()?)
+            .ok()?;
+        if slope.is_zero() {
+            if intercept == constant {
+                raw.push(cell_interval(lower.as_ref(), upper.as_ref())?);
+            }
+            continue;
+        }
+        let root = constant
+            .checked_sub(&intercept)
+            .ok()?
+            .checked_div(&slope)
+            .ok()?;
+        let inside = lower.as_ref().is_none_or(|value| root > *value)
+            && upper.as_ref().is_none_or(|value| root < *value);
+        if inside && zero_at(&root) {
+            raw.push(Interval::point(rat_to_expr(&root)));
+        }
+    }
+    for point in [&low, &high] {
+        if zero_at(point) {
+            raw.push(Interval::point(rat_to_expr(point)));
+        }
+    }
+    coalesce_intervals(raw, &Condition::empty()).ok()
+}
+
+fn cell_interval(lower: Option<&Rat>, upper: Option<&Rat>) -> Option<Interval> {
+    let lower = lower.map_or_else(Bound::neg_inf, |value| Bound::open(rat_to_expr(value)));
+    let upper = upper.map_or_else(Bound::pos_inf, |value| Bound::open(rat_to_expr(value)));
+    Interval::new(lower, upper).ok()
+}
+
+fn rat_to_expr(value: &Rat) -> Expr {
+    if value.is_integer() {
+        Expr::Int(value.numer())
+    } else {
+        Expr::Rat(value.clone())
+    }
 }

@@ -108,7 +108,17 @@ pub(crate) fn real_roots(poly: &UniPoly) -> Result<RootExtraction, Unsupported> 
                         }
                     }
                     None => {
-                        if crate::verify::fixtures::sturm_real_root_count(&factor.poly)? > 0 {
+                        let special = if degree == 4 {
+                            super::m2_poly_special::quartic_roots(&factor.poly)?
+                        } else {
+                            None
+                        };
+                        if let Some(roots) = special {
+                            for (root, inner) in roots {
+                                add_root(&mut merged, root, multiplicity.saturating_mul(inner))?;
+                            }
+                        } else if crate::verify::fixtures::sturm_real_root_count(&factor.poly)? > 0
+                        {
                             unresolved_real = true;
                         }
                     }

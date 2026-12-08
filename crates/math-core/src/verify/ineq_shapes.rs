@@ -26,6 +26,12 @@ fn shape_boundaries_pair(
     var: &SymbolId,
     out: &mut Vec<QuadSurd>,
 ) -> bool {
+    if let Some(exprs) = nested_abs_exprs(left, right, var) {
+        for expr in exprs {
+            add_roots(&expr, var, out);
+        }
+        return true;
+    }
     if let Some(argument) = interval_scan::sqrt_argument(left) {
         add_roots(right, var, out);
         add_roots(
@@ -65,6 +71,65 @@ fn shape_boundaries_pair(
         return true;
     }
     false
+}
+
+fn nested_abs_exprs(left: &Expr, right: &Expr, var: &SymbolId) -> Option<Vec<Expr>> {
+    let Expr::Func(FuncKind::Abs, args) = left else {
+        return None;
+    };
+    let [argument] = args.as_slice() else {
+        return None;
+    };
+    if UniPoly::from_expr(argument, var).ok().flatten().is_some() {
+        return None;
+    }
+    let (inner, offset) = abs_offset(argument)?;
+    UniPoly::from_expr(inner, var).ok().flatten()?;
+    let bound = exact_eval::constant_rational(right)?;
+    let mut exprs = vec![inner.clone()];
+    for radius in [
+        bound.checked_sub(&offset).ok()?,
+        bound.neg_val().checked_sub(&offset).ok()?,
+    ] {
+        if radius.is_negative() {
+            continue;
+        }
+        let value = rat_to_expr(&radius);
+        exprs.push(difference_expr(inner, &value));
+        exprs.push(Expr::add(vec![inner.clone(), value]));
+    }
+    Some(exprs)
+}
+
+fn abs_offset(argument: &Expr) -> Option<(&Expr, Rat)> {
+    if let Expr::Func(FuncKind::Abs, args) = argument
+        && let [inner] = args.as_slice()
+    {
+        return Some((inner, Rat::zero()));
+    }
+    let Expr::Add(items) = argument else {
+        return None;
+    };
+    let [first, second] = items.as_slice() else {
+        return None;
+    };
+    for (candidate, offset) in [(first, second), (second, first)] {
+        if let Expr::Func(FuncKind::Abs, args) = candidate
+            && let [inner] = args.as_slice()
+            && let Some(value) = exact_eval::constant_rational(offset)
+        {
+            return Some((inner, value));
+        }
+    }
+    None
+}
+
+fn rat_to_expr(value: &Rat) -> Expr {
+    if value.is_integer() {
+        Expr::Int(value.numer())
+    } else {
+        Expr::Rat(value.clone())
+    }
 }
 
 fn log_form(expr: &Expr) -> Option<(&Expr, Expr)> {
@@ -125,6 +190,9 @@ fn shape_complete(problem: &Expr, var: &SymbolId, critical: &[QuadSurd]) -> bool
 }
 
 fn shape_complete_pair(left: &Expr, right: &Expr, var: &SymbolId, critical: &[QuadSurd]) -> bool {
+    if let Some(exprs) = nested_abs_exprs(left, right, var) {
+        return exprs.iter().all(|expr| covered_expr(expr, var, critical));
+    }
     if let Some(argument) = interval_scan::sqrt_argument(left) {
         return covered_expr(argument, var, critical)
             && covered_expr(right, var, critical)

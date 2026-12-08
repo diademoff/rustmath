@@ -86,6 +86,16 @@ pub(super) fn final_from(
     let solution = solver(problem, var)?;
     Ok(Some(match solution {
         TransSolution::NoSolution => trans_no_solution(current),
+        TransSolution::Interval { var, intervals } => {
+            let mut result = outcome(
+                current.clone(),
+                Obligation::IntervalSignProof,
+                Some(Answer::IntervalSet { var, intervals }),
+                Vec::new(),
+            );
+            result.guards = guards.to_vec();
+            result
+        }
         TransSolution::Roots { kept, discarded } if kept.is_empty() => {
             super::eq_kernels::with_root_checks(
                 trans_no_solution(current),
@@ -244,7 +254,7 @@ fn quad_coefficients(
     candidate: &Expr,
     var: &SymbolId,
 ) -> Result<Option<Vec<Rat>>, Unsupported> {
-    let mut coefficients = vec![Rat::zero(); 3];
+    let mut coefficients = vec![Rat::zero(); 5];
     for term in terms {
         let (value, core) = split_quad_term(term);
         if core.free_symbols().is_empty() {
@@ -263,7 +273,7 @@ fn quad_coefficients(
         if !degree.is_integer() {
             return Ok(None);
         }
-        let Some(index) = degree.numer().to_i64().filter(|n| (0..=2).contains(n)) else {
+        let Some(index) = degree.numer().to_i64().filter(|n| (0..=4).contains(n)) else {
             return Ok(None);
         };
         let index = usize::try_from(index)
