@@ -81,6 +81,9 @@ pub(crate) fn check_truth(
             check_inequality(probes, boundaries, answer, env)
         }
         (PlantedTruth::SystemValues(values), _) => check_system_values(values, answer, env),
+        (PlantedTruth::SolutionTuples(tuples), _) => {
+            crate::oracle_sets::check_solution_tuples(tuples, answer, env)
+        }
         (
             PlantedTruth::SystemUnderdetermined {
                 free_count,

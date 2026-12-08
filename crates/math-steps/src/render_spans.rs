@@ -1,8 +1,8 @@
 //! Span-level didactic rendering shared by cards and detail sections.
-
-use std::cmp::Ordering;
-use std::collections::BTreeMap;
-
+use crate::StepsError;
+use crate::card::{Locale, TextSpan};
+use crate::catalog::Catalog;
+use crate::render_answer_text::answer_expr_text;
 use math_core::display_ast::{
     DisplayOpts, expr_to_display, expr_to_display_with_opts, interval_set_to_display,
     sort_roots_for_display,
@@ -11,12 +11,8 @@ use math_core::{
     Answer, Condition, Confidence, Constraint, DivergenceKind, Expr, RelOp, Root, RootCheckItem,
     RootVerdict, Step, StepDetail, StepKind, SymbolId,
 };
-
-use crate::StepsError;
-use crate::card::{Locale, TextSpan};
-use crate::catalog::Catalog;
-use crate::render_answer_text::answer_expr_text;
-
+use std::cmp::Ordering;
+use std::collections::BTreeMap;
 /// Splits one template into prose and mathematics fragments.
 ///
 /// # Errors
@@ -61,7 +57,6 @@ pub(crate) fn render_template_spans(
     push_text(&mut spans, &template[cursor..]);
     Ok(spans)
 }
-
 fn push_text(spans: &mut Vec<TextSpan>, text: &str) {
     if !text.is_empty() {
         spans.push(TextSpan::text(text));
@@ -120,6 +115,9 @@ pub(crate) fn render_answer_spans(
             free_vars,
             ..
         } => system_spans(assignments, free_vars, locale),
+        Answer::SolutionTuples { vars, tuples, .. } => {
+            crate::render_tuples::tuple_spans(vars, tuples, mixed)
+        }
         Answer::Conditional { branches } => vec![TextSpan::text(render_conditional(
             branches, catalog, locale, mixed,
         ))],
@@ -395,6 +393,9 @@ pub(crate) fn render_answer_text(
             free_vars,
             ..
         } => render_system(assignments, free_vars, locale),
+        Answer::SolutionTuples { vars, tuples, .. } => {
+            crate::render_tuples::tuple_text(vars, tuples, mixed)
+        }
         Answer::Conditional { branches } => render_conditional(branches, catalog, locale, mixed),
         Answer::Antiderivative { expr, constant, .. } => format!("{expr} + {constant}"),
         Answer::Diverges { kind } => render_divergence(*kind, locale),

@@ -112,6 +112,7 @@ pub(crate) fn is_m2_textbook(method: MethodId) -> bool {
             | MethodId::SystemElimination
             | MethodId::SystemCramer
             | MethodId::SystemMatrixInverse
+            | MethodId::SystemNonlinear
     )
 }
 

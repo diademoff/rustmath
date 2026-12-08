@@ -149,6 +149,8 @@ pub enum Obligation {
     SystemEquivStep,
     /// System-solution residual and rank certificate.
     SystemSubstitution,
+    /// Independent substitution of every nonlinear-system tuple.
+    NonlinearSystemProof,
     // M3
     /// Independent differentiation proves `d/dx(before) == after`.
     DerivativeCheck,

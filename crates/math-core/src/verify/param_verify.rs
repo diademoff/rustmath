@@ -173,6 +173,7 @@ fn check_branch_answer(ctx: &VerificationContext<'_>) -> Option<VerifyFailure> {
         | Answer::FunctionAnalysis(_)
         | Answer::PeriodicSet { .. }
         | Answer::PeriodicIntervalSet { .. }
+        | Answer::SolutionTuples { .. }
         | Answer::Ode(_) => Some(VerifyFailure::NonZeroResidual),
     }
 }

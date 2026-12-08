@@ -115,6 +115,11 @@ fn system_kernel(
     problem: &Expr,
     vars: &[SymbolId],
 ) -> Option<Result<Option<KernelOutcome>, Unsupported>> {
+    if method == MethodId::SystemNonlinear {
+        return Some(super::m2_sys_nonlinear::phase(
+            phase, current, problem, vars,
+        ));
+    }
     if !systems_methods::is_system(method) {
         return None;
     }

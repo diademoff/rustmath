@@ -205,6 +205,7 @@ pub(crate) fn is_conclusion_obligation(obligation: &Obligation) -> bool {
             | Obligation::IntervalSignProof
             | Obligation::ParametricCaseSplit
             | Obligation::SystemSubstitution
+            | Obligation::NonlinearSystemProof
             | Obligation::DerivativeCheck
             | Obligation::AntiderivativeCheck
             | Obligation::LimitCheck

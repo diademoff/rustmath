@@ -172,6 +172,10 @@ pub(crate) fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFail
             Answer::SystemSolution { .. } => None,
             _ => Some(VerifyFailure::SystemRankMismatch),
         },
+        Obligation::NonlinearSystemProof => match answer {
+            Answer::SolutionTuples { .. } | Answer::NoSolution { .. } => None,
+            _ => Some(VerifyFailure::NonlinearTupleMismatch),
+        },
         Obligation::OdeCheck { .. } => match answer {
             Answer::Ode(_) => None,
             _ => Some(VerifyFailure::OdeMismatch),
@@ -229,6 +233,7 @@ fn is_answer_step(step: &Step) -> bool {
                 | Obligation::IntervalSignProof
                 | Obligation::ParametricCaseSplit
                 | Obligation::SystemSubstitution
+                | Obligation::NonlinearSystemProof
                 | Obligation::OdeCheck { .. }
                 | Obligation::ConicCheck
                 | Obligation::FunctionAnalysisCheck

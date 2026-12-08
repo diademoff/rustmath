@@ -54,6 +54,8 @@ pub(crate) enum ProblemKind {
     PowersLogsExpr,
     /// Solve a numeric linear system in the given unknowns.
     LinearSystem { vars: Vec<SymbolId> },
+    /// Solve a square nonlinear system in the given unknowns.
+    NonlinearSystem { vars: Vec<SymbolId> },
     /// Differentiate an expression to the given order.
     Derivative { var: SymbolId, order: u8 },
     /// Evaluate a single-variable limit.

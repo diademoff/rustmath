@@ -124,6 +124,7 @@ fn m1_candidate_methods(
                 vec![MethodId::SystemGaussian]
             }
         }
+        ProblemKind::NonlinearSystem { .. } => vec![MethodId::SystemNonlinear],
         _ => return Ok(None),
     };
     Ok(Some(methods))

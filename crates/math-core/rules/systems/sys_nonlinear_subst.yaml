@@ -1,0 +1,25 @@
+id: sys_nonlinear_subst
+version: 1
+topic: linear_systems
+phase: eliminate_variable
+methods: [system_nonlinear]
+priority: 100
+# Isolates one unknown from a linear equation and substitutes into the rest.
+kernel: system_nonlinear_solve
+require: []
+domain_add: []
+obligation:
+  kind: nonlinear_system_proof
+explain_key: sys_nonlinear_subst
+explain_args: []
+tests:
+  positive:
+    - input: "{system({=({x^2+y^2},{25})},{=({x+y},{7})})}"
+      expected_after: "{2*y^2-14*y+24=0}"
+  negative:
+    - input: "{system({=({x^2+y^2},{25})},{=({x^3+y^3},{91})})}"
+      reason: "outside the substitution family"
+  domain_boundary:
+    - input: "{system({=({x^2+y^2},{25})},{=({x+y},{7})})}"
+      expected_applicable: true
+      reason: "circle and line reduce to a quadratic"

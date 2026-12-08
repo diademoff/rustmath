@@ -163,7 +163,7 @@ fn explanations_render_without_placeholder_leak() {
 
 #[test]
 fn theory_catalog_has_100_cards() {
-    assert_eq!(TheoryCatalog::builtin().len(), 117);
+    assert_eq!(TheoryCatalog::builtin().len(), 121);
 }
 
 #[test]

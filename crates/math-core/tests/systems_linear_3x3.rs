@@ -240,16 +240,6 @@ fn overdetermined_3x2_inconsistent_is_no_solution() {
 
 rejects!(
     (
-        nonlinear_system_is_out_of_scope,
-        "{system({=({x^2+y^2},{5})},{=({x-y},{1})})}",
-        Unsupported::OutOfScope("nonlinear_systems: M4")
-    ),
-    (
-        cross_term_system_is_out_of_scope,
-        "{system({=({x*y},{3})},{=({x-y},{1})})}",
-        Unsupported::OutOfScope("nonlinear_systems: M4")
-    ),
-    (
         four_by_four_system_is_out_of_scope,
         "{system({=({a+b},{1})},{=({b+c},{1})},{=({c+d},{1})},{=({d+a},{1})})}",
         Unsupported::OutOfScope("systems_over_3x3: M4")
@@ -263,6 +253,26 @@ rejects!(
         }
     ),
 );
+
+#[test]
+fn nonlinear_system_is_solved_by_the_nonlinear_method() {
+    let solution = solve_ok("{system({=({x^2+y^2},{5})},{=({x-y},{1})})}");
+    assert_eq!(solution.method, MethodId::SystemNonlinear);
+    assert!(matches!(
+        solution.answer,
+        Answer::SolutionTuples { ref tuples, .. } if tuples.len() == 2
+    ));
+}
+
+#[test]
+fn cross_term_system_is_solved_by_substitution() {
+    let solution = solve_ok("{system({=({x*y},{3})},{=({x-y},{1})})}");
+    assert_eq!(solution.method, MethodId::SystemNonlinear);
+    assert!(matches!(
+        solution.answer,
+        Answer::SolutionTuples { ref tuples, .. } if tuples.len() == 2
+    ));
+}
 
 #[test]
 fn declared_parametric_system_solves() {

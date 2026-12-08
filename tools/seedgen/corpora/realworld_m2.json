@@ -4926,13 +4926,20 @@
       "id": "rw_m2_oos_nonlinear_system",
       "subtopic_id": "oos.systems.nonlinear",
       "target_stage": "v2.1+",
-      "status": "out_of_scope",
+      "status": "active",
       "input": "system({=({x^2+y^2},{1})},{=({x*y},{0})})",
       "description": "Nonlinear system guard",
-      "oracle_check": false,
+      "oracle_check": true,
       "system_vars": [
         "x",
         "y"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "primary_methods": [
+        "system_nonlinear"
       ]
     },
     {

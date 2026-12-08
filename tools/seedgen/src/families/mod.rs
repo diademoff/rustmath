@@ -10,6 +10,7 @@ pub mod m2_expr;
 pub mod m2_extra;
 pub mod m2_ineq;
 pub mod m2_param;
+pub mod m2_sys_nonlinear;
 pub mod m2_systems;
 pub mod m3_area;
 pub mod m3_deriv;
@@ -45,6 +46,7 @@ pub fn register_all_families() -> Vec<&'static FamilySpec> {
         m2_ineq::FAMILIES,
         m2_param::FAMILIES,
         m2_systems::FAMILIES,
+        m2_sys_nonlinear::FAMILIES,
         m3_trig::FAMILIES,
         m3_trig_eq::FAMILIES,
         m3_deriv::FAMILIES,

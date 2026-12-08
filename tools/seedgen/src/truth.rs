@@ -20,6 +20,8 @@ pub enum AnswerKind {
     IntervalSet,
     /// `Answer::SystemSolution`.
     SystemSolution,
+    /// `Answer::SolutionTuples`.
+    SolutionTuples,
     /// `Answer::Conditional`.
     Conditional,
     /// `Answer::Antiderivative`.
@@ -69,6 +71,7 @@ impl ExpectedOutcome {
                 AnswerKind::RootSet => "solved_root_set",
                 AnswerKind::IntervalSet => "solved_interval_set",
                 AnswerKind::SystemSolution => "solved_system_solution",
+                AnswerKind::SolutionTuples => "solved_solution_tuples",
                 AnswerKind::Conditional => "solved_conditional",
                 AnswerKind::Antiderivative => "solved_antiderivative",
                 AnswerKind::Complex => "solved_complex",
@@ -161,6 +164,8 @@ pub enum PlantedTruth {
     },
     /// Unique system solution values.
     SystemValues(BTreeMap<&'static str, f64>),
+    /// Nonlinear system tuples as `(variable, value)` maps in canonical order.
+    SolutionTuples(Vec<BTreeMap<&'static str, f64>>),
     /// Underdetermined system: free-variable count and the planted equations.
     SystemUnderdetermined {
         /// Expected number of free variables.
@@ -264,6 +269,10 @@ impl PlantedTruth {
             }
             Self::Inequality { probes, .. } if probes.is_empty() => Some("no inequality probes"),
             Self::SystemValues(values) if values.is_empty() => Some("no system values"),
+            Self::SolutionTuples(tuples) if tuples.is_empty() => Some("no solution tuples"),
+            Self::SolutionTuples(tuples) if tuples.iter().any(|tuple| tuple.is_empty()) => {
+                Some("empty solution tuple")
+            }
             Self::SystemUnderdetermined {
                 free_count,
                 equations,

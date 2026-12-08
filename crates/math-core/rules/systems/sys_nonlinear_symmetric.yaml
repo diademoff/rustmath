@@ -1,0 +1,25 @@
+id: sys_nonlinear_symmetric
+version: 1
+topic: linear_systems
+phase: eliminate_variable
+methods: [system_nonlinear]
+priority: 90
+# Reduces a symmetric sum/product system with Vieta's formulas.
+kernel: system_nonlinear_solve
+require: []
+domain_add: []
+obligation:
+  kind: nonlinear_system_proof
+explain_key: sys_nonlinear_symmetric
+explain_args: []
+tests:
+  positive:
+    - input: "{system({=({x+y},{5})},{=({x*y},{6})})}"
+      expected_after: "{x^2-5*x+6=0}"
+  negative:
+    - input: "{system({=({x+y},{5})},{=({x^2+y^2},{13})})}"
+      reason: "not a sum/product or circle/product pair"
+  domain_boundary:
+    - input: "{system({=({x+y},{4})},{=({x*y},{4})})}"
+      expected_applicable: true
+      reason: "a double root still yields one tuple"

@@ -169,6 +169,8 @@ pub enum MethodId {
     SystemMatrixInverse,
     /// Single-parameter system case split.
     SystemParametric,
+    /// Substitution/elimination for multi-solution nonlinear systems.
+    SystemNonlinear,
     // M3
     /// Exact trigonometric evaluation.
     TrigStandard,

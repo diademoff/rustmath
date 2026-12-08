@@ -57,6 +57,8 @@ pub enum VerifyFailure {
     },
     /// Independent system rank disagrees with the claimed solution.
     SystemRankMismatch,
+    /// A nonlinear-system tuple is malformed or fails an original equation.
+    NonlinearTupleMismatch,
     /// An explicit resource cap was exceeded inside verification.
     BudgetExceeded(&'static str),
     /// The derivative does not match the expected result.

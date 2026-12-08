@@ -1,0 +1,25 @@
+id: sys_nonlinear_no_solution
+version: 1
+topic: linear_systems
+phase: eliminate_variable
+methods: [system_nonlinear]
+priority: 70
+# Concludes no real tuple when the reduced equation has no real roots.
+kernel: system_nonlinear_solve
+require: []
+domain_add: []
+obligation:
+  kind: nonlinear_system_proof
+explain_key: sys_nonlinear_no_solution
+explain_args: []
+tests:
+  positive:
+    - input: "{system({=({x^2+y^2},{4})},{=({x+y},{10})})}"
+      expected_after: "{2*y^2-20*y+96=0}"
+  negative:
+    - input: "{system({=({x^2+y^2},{25})},{=({x+y},{7})})}"
+      reason: "this system has real tuples"
+  domain_boundary:
+    - input: "{system({=({x^2+y^2},{4})},{=({x+y},{10})})}"
+      expected_applicable: true
+      reason: "negative discriminant proves no real tuple"

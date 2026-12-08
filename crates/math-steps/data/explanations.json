@@ -2091,5 +2091,40 @@
       "default": "Read the solution interval from the principal period",
       "ru": "Выпишем промежуток решения на главном периоде"
     }
+  },
+  "method_system_nonlinear": {
+    "arity": 0,
+    "templates": {
+      "default": "Nonlinear system by substitution and elimination",
+      "ru": "Нелинейная система методом подстановки и исключения"
+    }
+  },
+  "sys_nonlinear_subst": {
+    "arity": 0,
+    "templates": {
+      "default": "Isolate one unknown from a linear equation and substitute it into the other equation",
+      "ru": "Выразим одну неизвестную из линейного уравнения и подставим в другое уравнение"
+    }
+  },
+  "sys_nonlinear_symmetric": {
+    "arity": 0,
+    "templates": {
+      "default": "Reduce the symmetric system to a quadratic through Vieta's formulas",
+      "ru": "Сведём симметричную систему к квадратному уравнению по формулам Виета"
+    }
+  },
+  "sys_nonlinear_elim": {
+    "arity": 0,
+    "templates": {
+      "default": "Subtract the equations to remove the common quadratic part",
+      "ru": "Вычтем уравнения, чтобы убрать общую квадратичную часть"
+    }
+  },
+  "sys_nonlinear_no_solution": {
+    "arity": 0,
+    "templates": {
+      "default": "The reduced equation has no real roots, so the system has no real solution",
+      "ru": "Приведённое уравнение не имеет действительных корней, поэтому система не имеет действительных решений"
+    }
   }
 }

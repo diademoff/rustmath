@@ -94,6 +94,7 @@ fn system_phases(method: MethodId) -> Option<&'static [PhaseId]> {
             PhaseId::ComputeDeterminants,
             PhaseId::AnalyzeParameters,
         ],
+        MethodId::SystemNonlinear => &[PhaseId::VerifyAnswer],
         _ => return None,
     })
 }

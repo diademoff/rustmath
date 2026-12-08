@@ -29,7 +29,7 @@ fn rng_sequence_is_pinned() {
 
 #[test]
 fn all_methods_are_known() {
-    assert_eq!(MethodId::ALL.len(), 63);
+    assert_eq!(MethodId::ALL.len(), 64);
     assert_eq!(metamorphic::INVARIANTS.len(), 7);
 }
 

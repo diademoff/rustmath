@@ -161,6 +161,7 @@ fn self_guarding(obligation: &Obligation) -> bool {
             | Obligation::DomainFilter { .. }
             | Obligation::IntervalSignProof
             | Obligation::NoSolutionProof
+            | Obligation::NonlinearSystemProof
             | Obligation::DerivativeCheck
             | Obligation::AntiderivativeCheck
             | Obligation::LimitCheck
@@ -248,6 +249,7 @@ fn compositional_result(
             kind,
         } => super::ode_step::check_ode_step(ctx, step, dependent, independent, kind),
         Obligation::SumStep => super::sum_step::check_sum_step(ctx, step),
+        Obligation::NonlinearSystemProof => super::nonlinear_sys_verify::check(ctx, step),
         _ => return None,
     })
 }

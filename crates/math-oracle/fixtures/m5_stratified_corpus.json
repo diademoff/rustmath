@@ -3676,194 +3676,159 @@
       "input": "{x-4<3*x+2}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_1_263",
+      "id": "seedgen_m2_ineq_linear_1_322",
       "topic": "inequalities",
       "input": "{-x-4>=3*x-4}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_2_526",
+      "id": "seedgen_m2_ineq_linear_2_645",
       "topic": "inequalities",
       "input": "{-5*x-5>=-4*x+2}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_3_789",
+      "id": "seedgen_m2_ineq_linear_3_967",
       "topic": "inequalities",
       "input": "{-5*x-4<x+1}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_4_1052",
+      "id": "seedgen_m2_ineq_linear_4_1290",
       "topic": "inequalities",
-      "input": "{-4*x+3<=-x+2}"
+      "input": "{4*x-1<=2*x-4}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_5_1315",
+      "id": "seedgen_m2_ineq_linear_5_1612",
       "topic": "inequalities",
       "input": "{3*x+5>=6*x+4}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_6_1578",
+      "id": "seedgen_m2_ineq_linear_6_1935",
       "topic": "inequalities",
       "input": "{x-6>5*x+2}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_7_1842",
+      "id": "seedgen_m2_ineq_linear_7_2258",
       "topic": "inequalities",
       "input": "{3*x>-6*x-4}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_8_2105",
+      "id": "seedgen_m2_ineq_linear_8_2580",
       "topic": "inequalities",
       "input": "{5*x-2>-3*x+3}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_9_2368",
+      "id": "seedgen_m2_ineq_linear_9_2903",
       "topic": "inequalities",
       "input": "{2*x+1<=-5*x-3}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_10_2631",
+      "id": "seedgen_m2_ineq_linear_10_3225",
       "topic": "inequalities",
       "input": "{-3*x+3<=4*x-3}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_11_2894",
+      "id": "seedgen_m2_ineq_linear_11_3548",
       "topic": "inequalities",
       "input": "{6*x-4>-4*x}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_12_3157",
+      "id": "seedgen_m2_ineq_linear_12_3870",
       "topic": "inequalities",
-      "input": "{x+1>=-5*x+1}"
+      "input": "{-5*x+4>=-7*x+2}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_13_3421",
+      "id": "seedgen_m2_ineq_linear_13_4193",
       "topic": "inequalities",
-      "input": "{2*x+4<5*x-1}"
+      "input": "{7*x+3<-x+4}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_14_3684",
+      "id": "seedgen_m2_ineq_linear_14_4516",
       "topic": "inequalities",
-      "input": "{-x-1<-2*x+3}"
+      "input": "{2*x-1<-6*x+4}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_15_3947",
+      "id": "seedgen_m2_ineq_linear_15_4838",
       "topic": "inequalities",
       "input": "{-3*x-5<=3*x+1}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_16_4210",
+      "id": "seedgen_m2_ineq_linear_16_5161",
       "topic": "inequalities",
       "input": "{-3*x+5>=-6*x-5}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_17_4473",
+      "id": "seedgen_m2_ineq_linear_17_5483",
       "topic": "inequalities",
       "input": "{-5*x+3<2*x-6}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_18_4736",
+      "id": "seedgen_m2_ineq_linear_18_5806",
       "topic": "inequalities",
       "input": "{-4*x-6>-3*x-1}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_19_5000",
+      "id": "seedgen_m2_ineq_linear_19_6129",
       "topic": "inequalities",
       "input": "{-5*x-2<-2*x+3}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_20_5263",
+      "id": "seedgen_m2_ineq_linear_20_6451",
       "topic": "inequalities",
-      "input": "{-3*x+3<x-6}"
+      "input": "{-2*x-2<-x-8}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_21_5526",
+      "id": "seedgen_m2_ineq_linear_21_6774",
       "topic": "inequalities",
-      "input": "{4*x-4>-3*x+2}"
+      "input": "{-7*x-3>x-3}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_22_5789",
+      "id": "seedgen_m2_ineq_linear_22_7096",
       "topic": "inequalities",
-      "input": "{5*x>=7*x+4}"
+      "input": "{4*x-8>=7*x-7}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_23_6052",
+      "id": "seedgen_m2_ineq_linear_23_7419",
       "topic": "inequalities",
-      "input": "{-7*x-4<=-5*x+4}"
+      "input": "{-2*x+3<=-4}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_24_6315",
+      "id": "seedgen_m2_ineq_linear_24_7741",
       "topic": "inequalities",
       "input": "{-4*x+5>=8*x+5}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_25_6578",
+      "id": "seedgen_m2_ineq_linear_25_8064",
       "topic": "inequalities",
       "input": "{-3*x<=-2*x-5}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_26_6842",
+      "id": "seedgen_m2_ineq_linear_26_8387",
       "topic": "inequalities",
       "input": "{7*x-6>=-6*x-7}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_27_7105",
+      "id": "seedgen_m2_ineq_linear_27_8709",
       "topic": "inequalities",
       "input": "{6*x+5<4*x+1}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_28_7368",
+      "id": "seedgen_m2_ineq_linear_28_9032",
       "topic": "inequalities",
-      "input": "{6*x+5>-5*x}"
+      "input": "{-4*x+7>-3*x}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_29_7631",
+      "id": "seedgen_m2_ineq_linear_29_9354",
       "topic": "inequalities",
-      "input": "{-6*x+5<=-4*x+7}"
+      "input": "{-5*x+6<=-8*x+9}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_30_7894",
+      "id": "seedgen_m2_ineq_linear_30_9677",
       "topic": "inequalities",
-      "input": "{4*x+7>3*x-8}"
+      "input": "{-7*x-7>-6*x+8}"
     },
     {
-      "id": "seedgen_m2_ineq_linear_31_8157",
+      "id": "seedgen_m2_ineq_linear_31_10000",
       "topic": "inequalities",
-      "input": "{7*x-4>=8*x+8}"
-    },
-    {
-      "id": "seedgen_m2_ineq_linear_32_8421",
-      "topic": "inequalities",
-      "input": "{2*x+2>-8*x-8}"
-    },
-    {
-      "id": "seedgen_m2_ineq_linear_33_8684",
-      "topic": "inequalities",
-      "input": "{7*x-6<-7*x-3}"
-    },
-    {
-      "id": "seedgen_m2_ineq_linear_34_8947",
-      "topic": "inequalities",
-      "input": "{5*x-4<=8*x+7}"
-    },
-    {
-      "id": "seedgen_m2_ineq_linear_35_9210",
-      "topic": "inequalities",
-      "input": "{2*x-3<=-2*x+5}"
-    },
-    {
-      "id": "seedgen_m2_ineq_linear_36_9473",
-      "topic": "inequalities",
-      "input": "{-x-5<=6*x-2}"
-    },
-    {
-      "id": "seedgen_m2_ineq_linear_37_9736",
-      "topic": "inequalities",
-      "input": "{9*x-4>=2*x}"
-    },
-    {
-      "id": "seedgen_m2_ineq_linear_38_10000",
-      "topic": "inequalities",
-      "input": "{x-9>=8*x+6}"
+      "input": "{4*x-3>=-7*x-3}"
     },
     {
       "id": "seedgen_m2_ineq_poly_0_0",
@@ -3871,194 +3836,159 @@
       "input": "{x^2-9>=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_1_263",
+      "id": "seedgen_m2_ineq_poly_1_322",
       "topic": "inequalities",
       "input": "{x^2+9*x+18>0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_2_526",
+      "id": "seedgen_m2_ineq_poly_2_645",
       "topic": "inequalities",
       "input": "{x^3+9*x^2+20*x<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_3_789",
+      "id": "seedgen_m2_ineq_poly_3_967",
       "topic": "inequalities",
       "input": "{x^3+13*x^2+50*x+56<0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_4_1052",
+      "id": "seedgen_m2_ineq_poly_4_1290",
       "topic": "inequalities",
       "input": "{x^2+10*x+24<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_5_1315",
+      "id": "seedgen_m2_ineq_poly_5_1612",
       "topic": "inequalities",
       "input": "{x^3+5*x^2-4*x-20>0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_6_1578",
+      "id": "seedgen_m2_ineq_poly_6_1935",
       "topic": "inequalities",
-      "input": "{x^2-x-2>0}"
+      "input": "{x^2-1>0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_7_1842",
+      "id": "seedgen_m2_ineq_poly_7_2258",
       "topic": "inequalities",
       "input": "{x^2+5*x-6<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_8_2105",
+      "id": "seedgen_m2_ineq_poly_8_2580",
       "topic": "inequalities",
       "input": "{x^2+10*x+21<0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_9_2368",
+      "id": "seedgen_m2_ineq_poly_9_2903",
       "topic": "inequalities",
       "input": "{x^3+5*x^2-x-5<0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_10_2631",
+      "id": "seedgen_m2_ineq_poly_10_3225",
       "topic": "inequalities",
       "input": "{x^2+3*x-4>=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_11_2894",
+      "id": "seedgen_m2_ineq_poly_11_3548",
       "topic": "inequalities",
       "input": "{x^3+6*x^2+5*x<0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_12_3157",
+      "id": "seedgen_m2_ineq_poly_12_3870",
       "topic": "inequalities",
       "input": "{x^3-4*x^2-27*x+90<0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_13_3421",
+      "id": "seedgen_m2_ineq_poly_13_4193",
       "topic": "inequalities",
       "input": "{x^2+9*x+18>=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_14_3684",
+      "id": "seedgen_m2_ineq_poly_14_4516",
       "topic": "inequalities",
       "input": "{x^3-4*x^2-7*x+10<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_15_3947",
+      "id": "seedgen_m2_ineq_poly_15_4838",
       "topic": "inequalities",
       "input": "{x^3-6*x^2+11*x-6<0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_16_4210",
+      "id": "seedgen_m2_ineq_poly_16_5161",
       "topic": "inequalities",
-      "input": "{x^2+4*x+3<0}"
+      "input": "{x^2+9*x+20<0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_17_4473",
+      "id": "seedgen_m2_ineq_poly_17_5483",
       "topic": "inequalities",
-      "input": "{x^2-8*x<=0}"
+      "input": "{x^2+12*x+27<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_18_4736",
+      "id": "seedgen_m2_ineq_poly_18_5806",
       "topic": "inequalities",
-      "input": "{x^3+11*x^2+20*x-32<=0}"
+      "input": "{x^3+x^2-16*x-16<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_19_5000",
+      "id": "seedgen_m2_ineq_poly_19_6129",
       "topic": "inequalities",
       "input": "{x^3+8*x^2+7*x>=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_20_5263",
+      "id": "seedgen_m2_ineq_poly_20_6451",
       "topic": "inequalities",
       "input": "{x^2+10*x+9>0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_21_5526",
+      "id": "seedgen_m2_ineq_poly_21_6774",
       "topic": "inequalities",
       "input": "{x^2+8*x+7<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_22_5789",
+      "id": "seedgen_m2_ineq_poly_22_7096",
       "topic": "inequalities",
       "input": "{x^2+17*x+72<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_23_6052",
+      "id": "seedgen_m2_ineq_poly_23_7419",
       "topic": "inequalities",
       "input": "{x^2+10*x+21<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_24_6315",
+      "id": "seedgen_m2_ineq_poly_24_7741",
       "topic": "inequalities",
       "input": "{x^2+5*x<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_25_6578",
+      "id": "seedgen_m2_ineq_poly_25_8064",
       "topic": "inequalities",
       "input": "{x^3+21*x^2+140*x+288>=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_26_6842",
+      "id": "seedgen_m2_ineq_poly_26_8387",
       "topic": "inequalities",
-      "input": "{x^2+9*x+14<0}"
+      "input": "{x^2+6*x+5<0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_27_7105",
+      "id": "seedgen_m2_ineq_poly_27_8709",
       "topic": "inequalities",
-      "input": "{x^2+4*x-12<=0}"
+      "input": "{x^2+x<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_28_7368",
+      "id": "seedgen_m2_ineq_poly_28_9032",
       "topic": "inequalities",
-      "input": "{x^3-6*x^2+5*x+12<0}"
+      "input": "{x^3+15*x^2+56*x+60<0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_29_7631",
+      "id": "seedgen_m2_ineq_poly_29_9354",
       "topic": "inequalities",
-      "input": "{x^3+10*x^2+24*x>=0}"
+      "input": "{x^3+2*x^2-24*x>=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_30_7894",
+      "id": "seedgen_m2_ineq_poly_30_9677",
       "topic": "inequalities",
-      "input": "{x^2+3*x-10>0}"
+      "input": "{x^2-5*x>0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_31_8157",
+      "id": "seedgen_m2_ineq_poly_31_10000",
       "topic": "inequalities",
-      "input": "{x^3-16*x^2+55*x+72>0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_poly_32_8421",
-      "topic": "inequalities",
-      "input": "{x^2-5*x+4>=0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_poly_33_8684",
-      "topic": "inequalities",
-      "input": "{x^2+5*x-14>0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_poly_34_8947",
-      "topic": "inequalities",
-      "input": "{x^2+10*x+21>0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_poly_35_9210",
-      "topic": "inequalities",
-      "input": "{x^2+3*x<0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_poly_36_9473",
-      "topic": "inequalities",
-      "input": "{x^3-12*x^2+11*x+168>0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_poly_37_9736",
-      "topic": "inequalities",
-      "input": "{x^2+9*x+14>0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_poly_38_10000",
-      "topic": "inequalities",
-      "input": "{x^2+14*x+48<0}"
+      "input": "{x^3-4*x^2-25*x+100>0}"
     },
     {
       "id": "seedgen_m2_ineq_poly_signed_0_0",
@@ -4066,194 +3996,159 @@
       "input": "{-2*x^2-2*x+24<0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_signed_1_263",
+      "id": "seedgen_m2_ineq_poly_signed_1_322",
       "topic": "inequalities",
       "input": "{3*x^2-42*x+147>0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_signed_2_526",
+      "id": "seedgen_m2_ineq_poly_signed_2_645",
       "topic": "inequalities",
-      "input": "{x^2-144!=0}"
+      "input": "{x^2-36!=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_signed_3_789",
+      "id": "seedgen_m2_ineq_poly_signed_3_967",
       "topic": "inequalities",
       "input": "{-3*x^2-27*x+30<0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_signed_4_1052",
+      "id": "seedgen_m2_ineq_poly_signed_4_1290",
       "topic": "inequalities",
       "input": "{5*x^2-500!=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_signed_5_1315",
+      "id": "seedgen_m2_ineq_poly_signed_5_1612",
       "topic": "inequalities",
       "input": "{5*x^2+100*x+500>0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_signed_6_1578",
+      "id": "seedgen_m2_ineq_poly_signed_6_1935",
       "topic": "inequalities",
-      "input": "{2*x^2+24*x+72<=0}"
+      "input": "{2*x^2+12*x+18<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_signed_7_1842",
+      "id": "seedgen_m2_ineq_poly_signed_7_2258",
       "topic": "inequalities",
-      "input": "{-2*x^2+28*x-26>=0}"
+      "input": "{-2*x^2-32*x-110>=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_signed_8_2105",
+      "id": "seedgen_m2_ineq_poly_signed_8_2580",
       "topic": "inequalities",
       "input": "{4*x^2+64*x+256<0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_signed_9_2368",
+      "id": "seedgen_m2_ineq_poly_signed_9_2903",
       "topic": "inequalities",
       "input": "{x^2-22*x+121<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_signed_10_2631",
+      "id": "seedgen_m2_ineq_poly_signed_10_3225",
       "topic": "inequalities",
-      "input": "{-x^2-15*x-14>0}"
+      "input": "{-x^2-28*x-195>0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_signed_11_2894",
+      "id": "seedgen_m2_ineq_poly_signed_11_3548",
       "topic": "inequalities",
-      "input": "{2*x^2-128!=0}"
+      "input": "{2*x^2-18!=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_signed_12_3157",
+      "id": "seedgen_m2_ineq_poly_signed_12_3870",
       "topic": "inequalities",
       "input": "{4*x^2-900!=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_signed_13_3421",
+      "id": "seedgen_m2_ineq_poly_signed_13_4193",
       "topic": "inequalities",
       "input": "{-5*x^2-45*x-100<0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_signed_14_3684",
+      "id": "seedgen_m2_ineq_poly_signed_14_4516",
       "topic": "inequalities",
-      "input": "{x^2-25!=0}"
+      "input": "{x^2-121!=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_signed_15_3947",
+      "id": "seedgen_m2_ineq_poly_signed_15_4838",
       "topic": "inequalities",
-      "input": "{5*x^2+90*x+405<=0}"
+      "input": "{5*x^2-50*x+125<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_signed_16_4210",
+      "id": "seedgen_m2_ineq_poly_signed_16_5161",
       "topic": "inequalities",
-      "input": "{2*x^2-32!=0}"
+      "input": "{2*x^2-8!=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_signed_17_4473",
+      "id": "seedgen_m2_ineq_poly_signed_17_5483",
       "topic": "inequalities",
       "input": "{-6*x^2+66*x+72<0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_signed_18_4736",
+      "id": "seedgen_m2_ineq_poly_signed_18_5806",
       "topic": "inequalities",
-      "input": "{-5*x^2+30*x-25<=0}"
+      "input": "{-5*x^2-90*x-280<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_signed_19_5000",
+      "id": "seedgen_m2_ineq_poly_signed_19_6129",
+      "topic": "inequalities",
+      "input": "{5*x^2-605!=0}"
+    },
+    {
+      "id": "seedgen_m2_ineq_poly_signed_20_6451",
+      "topic": "inequalities",
+      "input": "{5*x^2+70*x+245<=0}"
+    },
+    {
+      "id": "seedgen_m2_ineq_poly_signed_21_6774",
+      "topic": "inequalities",
+      "input": "{3*x^2-147!=0}"
+    },
+    {
+      "id": "seedgen_m2_ineq_poly_signed_22_7096",
+      "topic": "inequalities",
+      "input": "{4*x^2-72*x+324>=0}"
+    },
+    {
+      "id": "seedgen_m2_ineq_poly_signed_23_7419",
+      "topic": "inequalities",
+      "input": "{4*x^2-112*x+784<0}"
+    },
+    {
+      "id": "seedgen_m2_ineq_poly_signed_24_7741",
+      "topic": "inequalities",
+      "input": "{4*x^2-484!=0}"
+    },
+    {
+      "id": "seedgen_m2_ineq_poly_signed_25_8064",
+      "topic": "inequalities",
+      "input": "{-2*x^2-24*x-54>0}"
+    },
+    {
+      "id": "seedgen_m2_ineq_poly_signed_26_8387",
       "topic": "inequalities",
       "input": "{5*x^2-980!=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_signed_20_5263",
+      "id": "seedgen_m2_ineq_poly_signed_27_8709",
       "topic": "inequalities",
-      "input": "{5*x^2+150*x+1125<=0}"
+      "input": "{3*x^2-147!=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_signed_21_5526",
+      "id": "seedgen_m2_ineq_poly_signed_28_9032",
       "topic": "inequalities",
-      "input": "{3*x^2-27!=0}"
+      "input": "{3*x^2-30*x+75>=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_signed_22_5789",
+      "id": "seedgen_m2_ineq_poly_signed_29_9354",
       "topic": "inequalities",
-      "input": "{4*x^2+112*x+784>=0}"
+      "input": "{-4*x^2+4*x+24<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_signed_23_6052",
+      "id": "seedgen_m2_ineq_poly_signed_30_9677",
       "topic": "inequalities",
-      "input": "{4*x^2-32*x+64<0}"
+      "input": "{3*x^2-1200!=0}"
     },
     {
-      "id": "seedgen_m2_ineq_poly_signed_24_6315",
+      "id": "seedgen_m2_ineq_poly_signed_31_10000",
       "topic": "inequalities",
-      "input": "{4*x^2-1156!=0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_poly_signed_25_6578",
-      "topic": "inequalities",
-      "input": "{-2*x^2-60*x-448>0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_poly_signed_26_6842",
-      "topic": "inequalities",
-      "input": "{5*x^2-5!=0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_poly_signed_27_7105",
-      "topic": "inequalities",
-      "input": "{3*x^2-12!=0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_poly_signed_28_7368",
-      "topic": "inequalities",
-      "input": "{3*x^2+12*x+12>=0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_poly_signed_29_7631",
-      "topic": "inequalities",
-      "input": "{-4*x^2-56*x-132<=0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_poly_signed_30_7894",
-      "topic": "inequalities",
-      "input": "{3*x^2-972!=0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_poly_signed_31_8157",
-      "topic": "inequalities",
-      "input": "{3*x^2-66*x+363<=0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_poly_signed_32_8421",
-      "topic": "inequalities",
-      "input": "{-5*x^2-140*x-900<=0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_poly_signed_33_8684",
-      "topic": "inequalities",
-      "input": "{x^2-225!=0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_poly_signed_34_8947",
-      "topic": "inequalities",
-      "input": "{3*x^2+24*x+48>=0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_poly_signed_35_9210",
-      "topic": "inequalities",
-      "input": "{6*x^2-6!=0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_poly_signed_36_9473",
-      "topic": "inequalities",
-      "input": "{3*x^2+48*x+192<=0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_poly_signed_37_9736",
-      "topic": "inequalities",
-      "input": "{6*x^2-864!=0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_poly_signed_38_10000",
-      "topic": "inequalities",
-      "input": "{3*x^2+120*x+1200<0}"
+      "input": "{3*x^2+108*x+972<=0}"
     },
     {
       "id": "seedgen_m2_ineq_even_mult_0_0",
@@ -4261,194 +4156,159 @@
       "input": "{(x-10)^2*(x-13)^2>0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_1_263",
+      "id": "seedgen_m2_ineq_even_mult_1_322",
       "topic": "inequalities",
       "input": "{(x-6)^2*(x-9)^2>0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_2_526",
+      "id": "seedgen_m2_ineq_even_mult_2_645",
       "topic": "inequalities",
       "input": "{(x-18)*(x-24)^2>0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_3_789",
+      "id": "seedgen_m2_ineq_even_mult_3_967",
       "topic": "inequalities",
       "input": "{(x-16)^2*(x-26)^2>0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_4_1052",
+      "id": "seedgen_m2_ineq_even_mult_4_1290",
       "topic": "inequalities",
       "input": "{(x-18)^2*(x-24)^2>0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_5_1315",
+      "id": "seedgen_m2_ineq_even_mult_5_1612",
       "topic": "inequalities",
       "input": "{(x-20)^2*(x-27)^2<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_6_1578",
+      "id": "seedgen_m2_ineq_even_mult_6_1935",
       "topic": "inequalities",
       "input": "{(x-5)*(x-11)^2>0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_7_1842",
+      "id": "seedgen_m2_ineq_even_mult_7_2258",
       "topic": "inequalities",
       "input": "{(x-8)*(x-18)^2>0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_8_2105",
+      "id": "seedgen_m2_ineq_even_mult_8_2580",
       "topic": "inequalities",
       "input": "{(x-11)*(x-13)^2>=0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_9_2368",
+      "id": "seedgen_m2_ineq_even_mult_9_2903",
       "topic": "inequalities",
       "input": "{(x-17)^2*(x-24)^2<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_10_2631",
+      "id": "seedgen_m2_ineq_even_mult_10_3225",
       "topic": "inequalities",
       "input": "{(x-2)*(x-4)^2>0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_11_2894",
+      "id": "seedgen_m2_ineq_even_mult_11_3548",
       "topic": "inequalities",
       "input": "{(x-15)^2*(x-23)^2<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_12_3157",
+      "id": "seedgen_m2_ineq_even_mult_12_3870",
       "topic": "inequalities",
       "input": "{(x-12)*(x-20)^2>=0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_13_3421",
+      "id": "seedgen_m2_ineq_even_mult_13_4193",
       "topic": "inequalities",
       "input": "{(x-13)*(x-19)^2>0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_14_3684",
+      "id": "seedgen_m2_ineq_even_mult_14_4516",
       "topic": "inequalities",
       "input": "{(x-12)^2*(x-21)^2<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_15_3947",
+      "id": "seedgen_m2_ineq_even_mult_15_4838",
       "topic": "inequalities",
       "input": "{(x-2)*(x-7)^2>=0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_16_4210",
+      "id": "seedgen_m2_ineq_even_mult_16_5161",
       "topic": "inequalities",
       "input": "{(x-8)*(x-14)^2>=0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_17_4473",
+      "id": "seedgen_m2_ineq_even_mult_17_5483",
       "topic": "inequalities",
       "input": "{(x-5)*(x-13)^2>=0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_18_4736",
+      "id": "seedgen_m2_ineq_even_mult_18_5806",
       "topic": "inequalities",
       "input": "{(x-2)^2*(x-11)^2>0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_19_5000",
+      "id": "seedgen_m2_ineq_even_mult_19_6129",
       "topic": "inequalities",
       "input": "{(x-13)*(x-16)^2>0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_20_5263",
+      "id": "seedgen_m2_ineq_even_mult_20_6451",
       "topic": "inequalities",
       "input": "{(x-19)^2*(x-23)^2<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_21_5526",
+      "id": "seedgen_m2_ineq_even_mult_21_6774",
       "topic": "inequalities",
       "input": "{(x-7)^2*(x-10)^2<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_22_5789",
+      "id": "seedgen_m2_ineq_even_mult_22_7096",
       "topic": "inequalities",
       "input": "{(x-8)^2*(x-16)^2>0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_23_6052",
+      "id": "seedgen_m2_ineq_even_mult_23_7419",
       "topic": "inequalities",
       "input": "{(x-12)*(x-17)^2>=0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_24_6315",
+      "id": "seedgen_m2_ineq_even_mult_24_7741",
       "topic": "inequalities",
       "input": "{(x-1)^2*(x-4)^2>0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_25_6578",
+      "id": "seedgen_m2_ineq_even_mult_25_8064",
       "topic": "inequalities",
       "input": "{(x-1)^2*(x-8)^2<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_26_6842",
+      "id": "seedgen_m2_ineq_even_mult_26_8387",
       "topic": "inequalities",
       "input": "{(x-19)^2*(x-29)^2<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_27_7105",
+      "id": "seedgen_m2_ineq_even_mult_27_8709",
       "topic": "inequalities",
       "input": "{(x-2)*(x-11)^2>=0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_28_7368",
+      "id": "seedgen_m2_ineq_even_mult_28_9032",
       "topic": "inequalities",
       "input": "{(x-7)^2*(x-12)^2>0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_29_7631",
+      "id": "seedgen_m2_ineq_even_mult_29_9354",
       "topic": "inequalities",
       "input": "{(x-11)*(x-16)^2>0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_30_7894",
+      "id": "seedgen_m2_ineq_even_mult_30_9677",
       "topic": "inequalities",
       "input": "{(x-3)*(x-13)^2>0}"
     },
     {
-      "id": "seedgen_m2_ineq_even_mult_31_8157",
+      "id": "seedgen_m2_ineq_even_mult_31_10000",
       "topic": "inequalities",
       "input": "{(x-17)^2*(x-24)^2>0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_even_mult_32_8421",
-      "topic": "inequalities",
-      "input": "{(x-20)^2*(x-25)^2>0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_even_mult_33_8684",
-      "topic": "inequalities",
-      "input": "{(x-3)^2*(x-4)^2<=0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_even_mult_34_8947",
-      "topic": "inequalities",
-      "input": "{(x-16)^2*(x-20)^2>0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_even_mult_35_9210",
-      "topic": "inequalities",
-      "input": "{(x-4)^2*(x-7)^2>0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_even_mult_36_9473",
-      "topic": "inequalities",
-      "input": "{(x-6)*(x-13)^2>=0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_even_mult_37_9736",
-      "topic": "inequalities",
-      "input": "{(x-12)*(x-16)^2>=0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_even_mult_38_10000",
-      "topic": "inequalities",
-      "input": "{(x-12)*(x-22)^2>=0}"
     },
     {
       "id": "seedgen_m2_ineq_rational_0_0",
@@ -4456,194 +4316,159 @@
       "input": "{frac({x+3},{x+5})>0}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_1_263",
+      "id": "seedgen_m2_ineq_rational_1_322",
       "topic": "inequalities",
       "input": "{frac({x-2},{x+1})<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_2_526",
+      "id": "seedgen_m2_ineq_rational_2_645",
       "topic": "inequalities",
       "input": "{frac({x+3},{x-3})<0}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_3_789",
+      "id": "seedgen_m2_ineq_rational_3_967",
       "topic": "inequalities",
       "input": "{frac({x+4},{x-3})>0}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_4_1052",
+      "id": "seedgen_m2_ineq_rational_4_1290",
       "topic": "inequalities",
-      "input": "{frac({x-3},{x+1})<0}"
+      "input": "{frac({x-5},{x+5})<0}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_5_1315",
+      "id": "seedgen_m2_ineq_rational_5_1612",
       "topic": "inequalities",
       "input": "{frac({x-3},{x+1})>3}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_6_1578",
+      "id": "seedgen_m2_ineq_rational_6_1935",
       "topic": "inequalities",
       "input": "{frac({x-2},{x-1})<0}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_7_1842",
+      "id": "seedgen_m2_ineq_rational_7_2258",
       "topic": "inequalities",
       "input": "{frac({x+5},{x+3})>=2}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_8_2105",
+      "id": "seedgen_m2_ineq_rational_8_2580",
       "topic": "inequalities",
       "input": "{frac({x+3},{x+5})>0}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_9_2368",
+      "id": "seedgen_m2_ineq_rational_9_2903",
       "topic": "inequalities",
       "input": "{frac({x+5},{x-5})<=3}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_10_2631",
+      "id": "seedgen_m2_ineq_rational_10_3225",
       "topic": "inequalities",
       "input": "{frac({x+4},{x-4})>0}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_11_2894",
+      "id": "seedgen_m2_ineq_rational_11_3548",
       "topic": "inequalities",
       "input": "{frac({x+2},{x-3})>=0}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_12_3157",
+      "id": "seedgen_m2_ineq_rational_12_3870",
       "topic": "inequalities",
-      "input": "{frac({x+1},{x+6})<=0}"
+      "input": "{frac({x+1},{x-3})<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_13_3421",
+      "id": "seedgen_m2_ineq_rational_13_4193",
       "topic": "inequalities",
-      "input": "{frac({x+6},{x+1})<=0}"
+      "input": "{frac({x+1},{x-2})<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_14_3684",
+      "id": "seedgen_m2_ineq_rational_14_4516",
       "topic": "inequalities",
-      "input": "{frac({x-3},{x+6})<=2}"
+      "input": "{frac({x+6},{x+2})<=2}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_15_3947",
+      "id": "seedgen_m2_ineq_rational_15_4838",
       "topic": "inequalities",
       "input": "{frac({x+4},{x+1})>=1}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_16_4210",
+      "id": "seedgen_m2_ineq_rational_16_5161",
       "topic": "inequalities",
       "input": "{frac({x+7},{x-4})<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_17_4473",
+      "id": "seedgen_m2_ineq_rational_17_5483",
       "topic": "inequalities",
       "input": "{frac({x+1},{x-4})<=3}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_18_4736",
+      "id": "seedgen_m2_ineq_rational_18_5806",
       "topic": "inequalities",
       "input": "{frac({x-5},{x-2})<2}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_19_5000",
+      "id": "seedgen_m2_ineq_rational_19_6129",
       "topic": "inequalities",
       "input": "{frac({x-7},{x-2})<=2}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_20_5263",
+      "id": "seedgen_m2_ineq_rational_20_6451",
       "topic": "inequalities",
-      "input": "{frac({x+1},{x+3})<=0}"
+      "input": "{frac({x+8},{x-6})<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_21_5526",
+      "id": "seedgen_m2_ineq_rational_21_6774",
       "topic": "inequalities",
-      "input": "{frac({x+2},{x-7})<2}"
+      "input": "{frac({x-2},{x+2})<2}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_22_5789",
+      "id": "seedgen_m2_ineq_rational_22_7096",
       "topic": "inequalities",
-      "input": "{frac({x-2},{x-3})<2}"
+      "input": "{frac({x-1},{x-5})<2}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_23_6052",
+      "id": "seedgen_m2_ineq_rational_23_7419",
       "topic": "inequalities",
-      "input": "{frac({x-6},{x+2})<=0}"
+      "input": "{frac({x+8},{x+1})<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_24_6315",
+      "id": "seedgen_m2_ineq_rational_24_7741",
       "topic": "inequalities",
       "input": "{frac({x-5},{x-3})>2}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_25_6578",
+      "id": "seedgen_m2_ineq_rational_25_8064",
       "topic": "inequalities",
       "input": "{frac({x+3},{x-8})>1}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_26_6842",
+      "id": "seedgen_m2_ineq_rational_26_8387",
       "topic": "inequalities",
       "input": "{frac({x-3},{x+3})<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_27_7105",
+      "id": "seedgen_m2_ineq_rational_27_8709",
       "topic": "inequalities",
       "input": "{frac({x-4},{x+3})<0}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_28_7368",
+      "id": "seedgen_m2_ineq_rational_28_9032",
       "topic": "inequalities",
-      "input": "{frac({x-7},{x+6})<=0}"
+      "input": "{frac({x+7},{x+3})<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_29_7631",
+      "id": "seedgen_m2_ineq_rational_29_9354",
       "topic": "inequalities",
-      "input": "{frac({x+7},{x+8})<=3}"
+      "input": "{frac({x-7},{x-4})<=3}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_30_7894",
+      "id": "seedgen_m2_ineq_rational_30_9677",
       "topic": "inequalities",
-      "input": "{frac({x+5},{x+8})>0}"
+      "input": "{frac({x+7},{x-1})>0}"
     },
     {
-      "id": "seedgen_m2_ineq_rational_31_8157",
+      "id": "seedgen_m2_ineq_rational_31_10000",
       "topic": "inequalities",
-      "input": "{frac({x+7},{x-2})>0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_rational_32_8421",
-      "topic": "inequalities",
-      "input": "{frac({x-5},{x+2})<0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_rational_33_8684",
-      "topic": "inequalities",
-      "input": "{frac({x+5},{x+2})>1}"
-    },
-    {
-      "id": "seedgen_m2_ineq_rational_34_8947",
-      "topic": "inequalities",
-      "input": "{frac({x-9},{x+4})>=3}"
-    },
-    {
-      "id": "seedgen_m2_ineq_rational_35_9210",
-      "topic": "inequalities",
-      "input": "{frac({x+5},{x+7})<=0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_rational_36_9473",
-      "topic": "inequalities",
-      "input": "{frac({x+4},{x-3})>=0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_rational_37_9736",
-      "topic": "inequalities",
-      "input": "{frac({x+4},{x+5})<=3}"
-    },
-    {
-      "id": "seedgen_m2_ineq_rational_38_10000",
-      "topic": "inequalities",
-      "input": "{frac({x-4},{x-7})>=2}"
+      "input": "{frac({x+4},{x+2})>2}"
     },
     {
       "id": "seedgen_m2_ineq_system_0_0",
@@ -4651,194 +4476,159 @@
       "input": "{system({x+5>=0},{3*x+18<=0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_1_263",
+      "id": "seedgen_m2_ineq_system_1_322",
       "topic": "inequalities",
       "input": "{system({-x-1<0},{-2*x+8>=0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_2_526",
+      "id": "seedgen_m2_ineq_system_2_645",
       "topic": "inequalities",
       "input": "{system({-3*x-6<0},{-2*x+8>0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_3_789",
+      "id": "seedgen_m2_ineq_system_3_967",
       "topic": "inequalities",
       "input": "{system({x>0},{-x+5>=0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_4_1052",
+      "id": "seedgen_m2_ineq_system_4_1290",
       "topic": "inequalities",
-      "input": "{system({-3*x-15<0},{-2*x>0})}"
+      "input": "{system({-3*x-9<0},{-2*x+8>0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_5_1315",
+      "id": "seedgen_m2_ineq_system_5_1612",
       "topic": "inequalities",
       "input": "{system({3*x+9>=0},{-3*x+6>=0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_6_1578",
+      "id": "seedgen_m2_ineq_system_6_1935",
       "topic": "inequalities",
       "input": "{system({-2*x-10<=0},{2*x-2<=0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_7_1842",
+      "id": "seedgen_m2_ineq_system_7_2258",
       "topic": "inequalities",
       "input": "{system({2*x-10>0},{2*x+4<=0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_8_2105",
+      "id": "seedgen_m2_ineq_system_8_2580",
       "topic": "inequalities",
       "input": "{system({2*x>0},{3*x+12<0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_9_2368",
+      "id": "seedgen_m2_ineq_system_9_2903",
       "topic": "inequalities",
       "input": "{system({x+3>0},{3*x-6<0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_10_2631",
+      "id": "seedgen_m2_ineq_system_10_3225",
       "topic": "inequalities",
       "input": "{system({-x<=0},{3*x-15<=0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_11_2894",
+      "id": "seedgen_m2_ineq_system_11_3548",
       "topic": "inequalities",
       "input": "{system({-x-3<=0},{-x-1>0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_12_3157",
+      "id": "seedgen_m2_ineq_system_12_3870",
       "topic": "inequalities",
-      "input": "{system({3*x+15>0},{-2*x-6>0})}"
+      "input": "{system({3*x+24>0},{-2*x-8>0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_13_3421",
+      "id": "seedgen_m2_ineq_system_13_4193",
       "topic": "inequalities",
-      "input": "{system({-2*x-4<=0},{3*x-6<0})}"
+      "input": "{system({-2*x-4<=0},{3*x<0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_14_3684",
+      "id": "seedgen_m2_ineq_system_14_4516",
       "topic": "inequalities",
-      "input": "{system({2*x+10>=0},{-x>0})}"
+      "input": "{system({2*x+12>=0},{-x+1>0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_15_3947",
+      "id": "seedgen_m2_ineq_system_15_4838",
       "topic": "inequalities",
       "input": "{system({2*x+2>=0},{-2*x-4>0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_16_4210",
+      "id": "seedgen_m2_ineq_system_16_5161",
       "topic": "inequalities",
       "input": "{system({-2*x-10<0},{-3*x-21>=0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_17_4473",
+      "id": "seedgen_m2_ineq_system_17_5483",
       "topic": "inequalities",
       "input": "{system({-x-6<0},{3*x+15<0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_18_4736",
+      "id": "seedgen_m2_ineq_system_18_5806",
       "topic": "inequalities",
       "input": "{system({-x-7<=0},{-2*x+2>=0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_19_5000",
+      "id": "seedgen_m2_ineq_system_19_6129",
       "topic": "inequalities",
       "input": "{system({-x-5<=0},{-3*x-6>0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_20_5263",
+      "id": "seedgen_m2_ineq_system_20_6451",
       "topic": "inequalities",
-      "input": "{system({-2*x-2<0},{-2*x+10>=0})}"
+      "input": "{system({-2*x<0},{-2*x+8>=0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_21_5526",
+      "id": "seedgen_m2_ineq_system_21_6774",
       "topic": "inequalities",
-      "input": "{system({-3*x-18<=0},{x+7<0})}"
+      "input": "{system({-3*x-12<=0},{x+9<0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_22_5789",
+      "id": "seedgen_m2_ineq_system_22_7096",
       "topic": "inequalities",
-      "input": "{system({-3*x+9<=0},{2*x+10<0})}"
+      "input": "{system({-3*x<=0},{2*x+12<0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_23_6052",
+      "id": "seedgen_m2_ineq_system_23_7419",
       "topic": "inequalities",
-      "input": "{system({2*x-10>=0},{-3*x-9>=0})}"
+      "input": "{system({2*x-2>=0},{-3*x>=0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_24_6315",
+      "id": "seedgen_m2_ineq_system_24_7741",
       "topic": "inequalities",
       "input": "{system({2*x-4>0},{2*x+8<0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_25_6578",
+      "id": "seedgen_m2_ineq_system_25_8064",
       "topic": "inequalities",
       "input": "{system({-x-8<=0},{-x-6>0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_26_6842",
+      "id": "seedgen_m2_ineq_system_26_8387",
       "topic": "inequalities",
       "input": "{system({x+5>=0},{x+2<0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_27_7105",
+      "id": "seedgen_m2_ineq_system_27_8709",
       "topic": "inequalities",
       "input": "{system({x+6>0},{-x-3>=0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_28_7368",
+      "id": "seedgen_m2_ineq_system_28_9032",
       "topic": "inequalities",
-      "input": "{system({2*x+2>0},{x-4<=0})}"
+      "input": "{system({2*x+8>0},{x-4<=0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_29_7631",
+      "id": "seedgen_m2_ineq_system_29_9354",
       "topic": "inequalities",
-      "input": "{system({-2*x+12<0},{x+2<0})}"
+      "input": "{system({-2*x-2<0},{x+9<0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_30_7894",
+      "id": "seedgen_m2_ineq_system_30_9677",
       "topic": "inequalities",
-      "input": "{system({x+6>=0},{-2*x-10>0})}"
+      "input": "{system({x+4>=0},{-2*x+8>0})}"
     },
     {
-      "id": "seedgen_m2_ineq_system_31_8157",
+      "id": "seedgen_m2_ineq_system_31_10000",
       "topic": "inequalities",
-      "input": "{system({3*x+21>=0},{2*x+10<0})}"
-    },
-    {
-      "id": "seedgen_m2_ineq_system_32_8421",
-      "topic": "inequalities",
-      "input": "{system({3*x+9>0},{2*x+4<0})}"
-    },
-    {
-      "id": "seedgen_m2_ineq_system_33_8684",
-      "topic": "inequalities",
-      "input": "{system({-2*x+8<0},{2*x+2<=0})}"
-    },
-    {
-      "id": "seedgen_m2_ineq_system_34_8947",
-      "topic": "inequalities",
-      "input": "{system({x+8>0},{-x+2>=0})}"
-    },
-    {
-      "id": "seedgen_m2_ineq_system_35_9210",
-      "topic": "inequalities",
-      "input": "{system({-3*x+6<=0},{3*x+24<0})}"
-    },
-    {
-      "id": "seedgen_m2_ineq_system_36_9473",
-      "topic": "inequalities",
-      "input": "{system({-3*x<0},{2*x-12<0})}"
-    },
-    {
-      "id": "seedgen_m2_ineq_system_37_9736",
-      "topic": "inequalities",
-      "input": "{system({2*x-8>=0},{-x-1>=0})}"
-    },
-    {
-      "id": "seedgen_m2_ineq_system_38_10000",
-      "topic": "inequalities",
-      "input": "{system({x-4>0},{-x-5>0})}"
+      "input": "{system({3*x+18>=0},{2*x+10<0})}"
     },
     {
       "id": "seedgen_m2_ineq_abs_trans_0_0",
@@ -4846,194 +4636,159 @@
       "input": "{abs({x+2})<4}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_1_263",
+      "id": "seedgen_m2_ineq_abs_trans_1_322",
       "topic": "inequalities",
       "input": "{log({x-1},{3})>1}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_2_526",
+      "id": "seedgen_m2_ineq_abs_trans_2_645",
       "topic": "inequalities",
       "input": "{5^(x-3)>=25}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_3_789",
+      "id": "seedgen_m2_ineq_abs_trans_3_967",
       "topic": "inequalities",
       "input": "{log({x+2},{2})<=1}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_4_1052",
+      "id": "seedgen_m2_ineq_abs_trans_4_1290",
       "topic": "inequalities",
       "input": "{5^(x+3)>=25}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_5_1315",
+      "id": "seedgen_m2_ineq_abs_trans_5_1612",
       "topic": "inequalities",
       "input": "{5^(x+2)<=125}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_6_1578",
+      "id": "seedgen_m2_ineq_abs_trans_6_1935",
       "topic": "inequalities",
       "input": "{abs({3*x-1})<6}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_7_1842",
+      "id": "seedgen_m2_ineq_abs_trans_7_2258",
       "topic": "inequalities",
       "input": "{5^(x+3)<=125}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_8_2105",
+      "id": "seedgen_m2_ineq_abs_trans_8_2580",
       "topic": "inequalities",
       "input": "{log({x},{2})>=3}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_9_2368",
+      "id": "seedgen_m2_ineq_abs_trans_9_2903",
       "topic": "inequalities",
       "input": "{abs({x+5})<6}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_10_2631",
+      "id": "seedgen_m2_ineq_abs_trans_10_3225",
       "topic": "inequalities",
       "input": "{abs({3*x-1})<1}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_11_2894",
+      "id": "seedgen_m2_ineq_abs_trans_11_3548",
       "topic": "inequalities",
       "input": "{abs({4*x+5})>=3}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_12_3157",
+      "id": "seedgen_m2_ineq_abs_trans_12_3870",
       "topic": "inequalities",
-      "input": "{abs({2*x-5})>=5}"
+      "input": "{abs({2*x-3})>=3}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_13_3421",
+      "id": "seedgen_m2_ineq_abs_trans_13_4193",
       "topic": "inequalities",
-      "input": "{abs({x+2})>3}"
+      "input": "{abs({x+7})>6}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_14_3684",
+      "id": "seedgen_m2_ineq_abs_trans_14_4516",
       "topic": "inequalities",
       "input": "{log({x+2},{3})<2}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_15_3947",
+      "id": "seedgen_m2_ineq_abs_trans_15_4838",
       "topic": "inequalities",
       "input": "{2^(x-1)<4}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_16_4210",
+      "id": "seedgen_m2_ineq_abs_trans_16_5161",
       "topic": "inequalities",
       "input": "{abs({x+1})>4}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_17_4473",
+      "id": "seedgen_m2_ineq_abs_trans_17_5483",
       "topic": "inequalities",
       "input": "{3^(x)>=27}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_18_4736",
+      "id": "seedgen_m2_ineq_abs_trans_18_5806",
       "topic": "inequalities",
       "input": "{log({x-3},{3})<=3}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_19_5000",
+      "id": "seedgen_m2_ineq_abs_trans_19_6129",
       "topic": "inequalities",
       "input": "{log({x-3},{2})>1}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_20_5263",
+      "id": "seedgen_m2_ineq_abs_trans_20_6451",
       "topic": "inequalities",
       "input": "{5^(x-1)<125}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_21_5526",
+      "id": "seedgen_m2_ineq_abs_trans_21_6774",
       "topic": "inequalities",
-      "input": "{abs({2*x-6})>6}"
+      "input": "{abs({2*x-4})>5}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_22_5789",
+      "id": "seedgen_m2_ineq_abs_trans_22_7096",
       "topic": "inequalities",
       "input": "{log({x+3},{2})>1}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_23_6052",
+      "id": "seedgen_m2_ineq_abs_trans_23_7419",
       "topic": "inequalities",
       "input": "{5^(x+2)<=5}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_24_6315",
+      "id": "seedgen_m2_ineq_abs_trans_24_7741",
       "topic": "inequalities",
       "input": "{log({x-3},{2})<=2}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_25_6578",
+      "id": "seedgen_m2_ineq_abs_trans_25_8064",
       "topic": "inequalities",
       "input": "{5^(x+1)>=125}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_26_6842",
+      "id": "seedgen_m2_ineq_abs_trans_26_8387",
       "topic": "inequalities",
       "input": "{3^(x+2)<3}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_27_7105",
+      "id": "seedgen_m2_ineq_abs_trans_27_8709",
       "topic": "inequalities",
       "input": "{5^(x+3)<=25}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_28_7368",
+      "id": "seedgen_m2_ineq_abs_trans_28_9032",
       "topic": "inequalities",
-      "input": "{abs({3*x+5})<=3}"
+      "input": "{abs({3*x-3})<=2}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_29_7631",
+      "id": "seedgen_m2_ineq_abs_trans_29_9354",
       "topic": "inequalities",
-      "input": "{abs({3*x-5})<=2}"
+      "input": "{abs({3*x-4})<=1}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_30_7894",
+      "id": "seedgen_m2_ineq_abs_trans_30_9677",
       "topic": "inequalities",
       "input": "{log({x-3},{2})<=2}"
     },
     {
-      "id": "seedgen_m2_ineq_abs_trans_31_8157",
+      "id": "seedgen_m2_ineq_abs_trans_31_10000",
       "topic": "inequalities",
       "input": "{log({x+2},{2})>1}"
-    },
-    {
-      "id": "seedgen_m2_ineq_abs_trans_32_8421",
-      "topic": "inequalities",
-      "input": "{2^(x)>=8}"
-    },
-    {
-      "id": "seedgen_m2_ineq_abs_trans_33_8684",
-      "topic": "inequalities",
-      "input": "{abs({4*x-7})<=8}"
-    },
-    {
-      "id": "seedgen_m2_ineq_abs_trans_34_8947",
-      "topic": "inequalities",
-      "input": "{abs({x-2})>6}"
-    },
-    {
-      "id": "seedgen_m2_ineq_abs_trans_35_9210",
-      "topic": "inequalities",
-      "input": "{log({x+1},{2})>=1}"
-    },
-    {
-      "id": "seedgen_m2_ineq_abs_trans_36_9473",
-      "topic": "inequalities",
-      "input": "{log({x+3},{3})>1}"
-    },
-    {
-      "id": "seedgen_m2_ineq_abs_trans_37_9736",
-      "topic": "inequalities",
-      "input": "{log({x+2},{3})>=1}"
-    },
-    {
-      "id": "seedgen_m2_ineq_abs_trans_38_10000",
-      "topic": "inequalities",
-      "input": "{5^(x+3)>125}"
     },
     {
       "id": "seedgen_m2_ineq_radical_log_0_0",
@@ -5041,194 +4796,159 @@
       "input": "{root2({2*x-3})<4}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_1_263",
+      "id": "seedgen_m2_ineq_radical_log_1_322",
       "topic": "inequalities",
       "input": "{root2({2*x-6})<1}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_2_526",
+      "id": "seedgen_m2_ineq_radical_log_2_645",
       "topic": "inequalities",
       "input": "{log10({3*x-2})<0}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_3_789",
+      "id": "seedgen_m2_ineq_radical_log_3_967",
       "topic": "inequalities",
-      "input": "{ln({4*x+6})<0}"
+      "input": "{ln({4*x+2})<0}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_4_1052",
+      "id": "seedgen_m2_ineq_radical_log_4_1290",
       "topic": "inequalities",
       "input": "{root2({x+1})>3}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_5_1315",
+      "id": "seedgen_m2_ineq_radical_log_5_1612",
       "topic": "inequalities",
       "input": "{log10({4*x-6})<2}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_6_1578",
+      "id": "seedgen_m2_ineq_radical_log_6_1935",
       "topic": "inequalities",
       "input": "{ln({3*x+7})>=0}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_7_1842",
+      "id": "seedgen_m2_ineq_radical_log_7_2258",
       "topic": "inequalities",
       "input": "{root2({3*x-7})>=4}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_8_2105",
+      "id": "seedgen_m2_ineq_radical_log_8_2580",
       "topic": "inequalities",
-      "input": "{root2({3*x+7})<2}"
+      "input": "{root2({3*x+4})<2}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_9_2368",
+      "id": "seedgen_m2_ineq_radical_log_9_2903",
       "topic": "inequalities",
-      "input": "{log10({4*x-6})>=2}"
+      "input": "{log10({4*x+5})>=2}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_10_2631",
+      "id": "seedgen_m2_ineq_radical_log_10_3225",
       "topic": "inequalities",
       "input": "{log10({3*x+8})>=0}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_11_2894",
+      "id": "seedgen_m2_ineq_radical_log_11_3548",
       "topic": "inequalities",
       "input": "{log10({x-7})>=0}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_12_3157",
+      "id": "seedgen_m2_ineq_radical_log_12_3870",
       "topic": "inequalities",
       "input": "{log10({3*x+5})<2}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_13_3421",
+      "id": "seedgen_m2_ineq_radical_log_13_4193",
       "topic": "inequalities",
-      "input": "{log10({2*x-5})<0}"
+      "input": "{log10({2*x-6})<0}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_14_3684",
+      "id": "seedgen_m2_ineq_radical_log_14_4516",
       "topic": "inequalities",
-      "input": "{root2({3*x+5})>1}"
+      "input": "{root2({3*x+9})>1}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_15_3947",
+      "id": "seedgen_m2_ineq_radical_log_15_4838",
       "topic": "inequalities",
-      "input": "{root2({x+2})>=2}"
+      "input": "{root2({x+1})>=2}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_16_4210",
+      "id": "seedgen_m2_ineq_radical_log_16_5161",
       "topic": "inequalities",
       "input": "{root2({3*x+9})<1}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_17_4473",
+      "id": "seedgen_m2_ineq_radical_log_17_5483",
       "topic": "inequalities",
       "input": "{root2({3*x+2})<=4}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_18_4736",
+      "id": "seedgen_m2_ineq_radical_log_18_5806",
       "topic": "inequalities",
       "input": "{root2({x-5})>3}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_19_5000",
+      "id": "seedgen_m2_ineq_radical_log_19_6129",
       "topic": "inequalities",
-      "input": "{root2({2*x-8})<1}"
+      "input": "{root2({2*x+7})<1}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_20_5263",
+      "id": "seedgen_m2_ineq_radical_log_20_6451",
       "topic": "inequalities",
-      "input": "{ln({2*x+5})<=0}"
+      "input": "{ln({2*x-1})<=0}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_21_5526",
+      "id": "seedgen_m2_ineq_radical_log_21_6774",
       "topic": "inequalities",
-      "input": "{ln({2*x-3})<0}"
+      "input": "{ln({2*x-9})<0}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_22_5789",
+      "id": "seedgen_m2_ineq_radical_log_22_7096",
       "topic": "inequalities",
-      "input": "{log10({3*x-1})>2}"
+      "input": "{log10({3*x-8})>2}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_23_6052",
+      "id": "seedgen_m2_ineq_radical_log_23_7419",
       "topic": "inequalities",
       "input": "{root2({2*x-4})>1}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_24_6315",
+      "id": "seedgen_m2_ineq_radical_log_24_7741",
       "topic": "inequalities",
-      "input": "{root2({3*x-6})<5}"
+      "input": "{root2({3*x+5})<5}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_25_6578",
+      "id": "seedgen_m2_ineq_radical_log_25_8064",
       "topic": "inequalities",
-      "input": "{ln({4*x+8})<0}"
+      "input": "{ln({4*x-6})<0}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_26_6842",
+      "id": "seedgen_m2_ineq_radical_log_26_8387",
       "topic": "inequalities",
-      "input": "{root2({x+3})>=3}"
+      "input": "{root2({x-8})>=3}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_27_7105",
+      "id": "seedgen_m2_ineq_radical_log_27_8709",
       "topic": "inequalities",
-      "input": "{ln({2*x+9})<0}"
+      "input": "{ln({2*x+2})<0}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_28_7368",
+      "id": "seedgen_m2_ineq_radical_log_28_9032",
       "topic": "inequalities",
-      "input": "{root2({3*x+6})<4}"
+      "input": "{root2({3*x+1})<4}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_29_7631",
+      "id": "seedgen_m2_ineq_radical_log_29_9354",
       "topic": "inequalities",
-      "input": "{log10({2*x-4})<2}"
+      "input": "{log10({2*x+8})<2}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_30_7894",
+      "id": "seedgen_m2_ineq_radical_log_30_9677",
       "topic": "inequalities",
       "input": "{log10({x-5})>=2}"
     },
     {
-      "id": "seedgen_m2_ineq_radical_log_31_8157",
+      "id": "seedgen_m2_ineq_radical_log_31_10000",
       "topic": "inequalities",
       "input": "{root2({x-7})<=4}"
-    },
-    {
-      "id": "seedgen_m2_ineq_radical_log_32_8421",
-      "topic": "inequalities",
-      "input": "{log10({3*x-2})<=2}"
-    },
-    {
-      "id": "seedgen_m2_ineq_radical_log_33_8684",
-      "topic": "inequalities",
-      "input": "{ln({3*x+1})<=0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_radical_log_34_8947",
-      "topic": "inequalities",
-      "input": "{root2({x-11})<=4}"
-    },
-    {
-      "id": "seedgen_m2_ineq_radical_log_35_9210",
-      "topic": "inequalities",
-      "input": "{log10({2*x-10})>=0}"
-    },
-    {
-      "id": "seedgen_m2_ineq_radical_log_36_9473",
-      "topic": "inequalities",
-      "input": "{root2({x-3})<5}"
-    },
-    {
-      "id": "seedgen_m2_ineq_radical_log_37_9736",
-      "topic": "inequalities",
-      "input": "{root2({x-1})<3}"
-    },
-    {
-      "id": "seedgen_m2_ineq_radical_log_38_10000",
-      "topic": "inequalities",
-      "input": "{root2({3*x+9})>=1}"
     },
     {
       "id": "seedgen_m2_sys_2x2_unique_0_0",
@@ -5240,7 +4960,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_1_263",
+      "id": "seedgen_m2_sys_2x2_unique_1_322",
       "topic": "systems",
       "input": "{system({=({x-y},{-1})},{=({3*x-2*y},{-5})})}",
       "system_vars": [
@@ -5249,7 +4969,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_2_526",
+      "id": "seedgen_m2_sys_2x2_unique_2_645",
       "topic": "systems",
       "input": "{system({=({x+2*y},{2})},{=({3*x+7*y},{6})})}",
       "system_vars": [
@@ -5258,7 +4978,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_3_789",
+      "id": "seedgen_m2_sys_2x2_unique_3_967",
       "topic": "systems",
       "input": "{system({=({x+y},{0})},{=({x+2*y},{-4})})}",
       "system_vars": [
@@ -5267,16 +4987,16 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_4_1052",
+      "id": "seedgen_m2_sys_2x2_unique_4_1290",
       "topic": "systems",
-      "input": "{system({=({x-y},{-1})},{=({2*x-y},{1})})}",
+      "input": "{system({=({x-y},{0})},{=({2*x-y},{0})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_5_1315",
+      "id": "seedgen_m2_sys_2x2_unique_5_1612",
       "topic": "systems",
       "input": "{system({=({x-2*y},{6})},{=({x-y},{2})})}",
       "system_vars": [
@@ -5285,7 +5005,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_6_1578",
+      "id": "seedgen_m2_sys_2x2_unique_6_1935",
       "topic": "systems",
       "input": "{system({=({x-y},{7})},{=({3*x-2*y},{16})})}",
       "system_vars": [
@@ -5294,7 +5014,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_7_1842",
+      "id": "seedgen_m2_sys_2x2_unique_7_2258",
       "topic": "systems",
       "input": "{system({=({x+y},{-7})},{=({3*x+4*y},{-24})})}",
       "system_vars": [
@@ -5303,7 +5023,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_8_2105",
+      "id": "seedgen_m2_sys_2x2_unique_8_2580",
       "topic": "systems",
       "input": "{system({=({x+y},{8})},{=({x+2*y},{12})})}",
       "system_vars": [
@@ -5312,7 +5032,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_9_2368",
+      "id": "seedgen_m2_sys_2x2_unique_9_2903",
       "topic": "systems",
       "input": "{system({=({x-y},{3})},{=({4*x-3*y},{10})})}",
       "system_vars": [
@@ -5321,7 +5041,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_10_2631",
+      "id": "seedgen_m2_sys_2x2_unique_10_3225",
       "topic": "systems",
       "input": "{system({=({x+y},{-4})},{=({2*x+3*y},{-10})})}",
       "system_vars": [
@@ -5330,7 +5050,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_11_2894",
+      "id": "seedgen_m2_sys_2x2_unique_11_3548",
       "topic": "systems",
       "input": "{system({=({x-2*y},{3})},{=({3*x-5*y},{9})})}",
       "system_vars": [
@@ -5339,34 +5059,34 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_12_3157",
+      "id": "seedgen_m2_sys_2x2_unique_12_3870",
       "topic": "systems",
-      "input": "{system({=({x+2*y},{10})},{=({4*x+9*y},{45})})}",
+      "input": "{system({=({x+2*y},{-3})},{=({4*x+9*y},{-13})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_13_3421",
+      "id": "seedgen_m2_sys_2x2_unique_13_4193",
       "topic": "systems",
-      "input": "{system({=({x-3*y},{-3})},{=({2*x-5*y},{-4})})}",
+      "input": "{system({=({x-3*y},{-6})},{=({2*x-5*y},{-10})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_14_3684",
+      "id": "seedgen_m2_sys_2x2_unique_14_4516",
       "topic": "systems",
-      "input": "{system({=({x-y},{-1})},{=({x},{-5})})}",
+      "input": "{system({=({x-y},{3})},{=({x},{-2})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_15_3947",
+      "id": "seedgen_m2_sys_2x2_unique_15_4838",
       "topic": "systems",
       "input": "{system({=({x-y},{3})},{=({4*x-3*y},{13})})}",
       "system_vars": [
@@ -5375,7 +5095,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_16_4210",
+      "id": "seedgen_m2_sys_2x2_unique_16_5161",
       "topic": "systems",
       "input": "{system({=({x+2*y},{-9})},{=({4*x+9*y},{-40})})}",
       "system_vars": [
@@ -5384,7 +5104,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_17_4473",
+      "id": "seedgen_m2_sys_2x2_unique_17_5483",
       "topic": "systems",
       "input": "{system({=({x-3*y},{5})},{=({4*x-11*y},{18})})}",
       "system_vars": [
@@ -5393,7 +5113,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_18_4736",
+      "id": "seedgen_m2_sys_2x2_unique_18_5806",
       "topic": "systems",
       "input": "{system({=({x+y},{-3})},{=({4*x+5*y},{-12})})}",
       "system_vars": [
@@ -5402,7 +5122,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_19_5000",
+      "id": "seedgen_m2_sys_2x2_unique_19_6129",
       "topic": "systems",
       "input": "{system({=({x+2*y},{-2})},{=({3*x+7*y},{-5})})}",
       "system_vars": [
@@ -5411,43 +5131,43 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_20_5263",
+      "id": "seedgen_m2_sys_2x2_unique_20_6451",
       "topic": "systems",
-      "input": "{system({=({x-3*y},{0})},{=({4*x-11*y},{1})})}",
+      "input": "{system({=({x-3*y},{-16})},{=({4*x-11*y},{-57})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_21_5526",
+      "id": "seedgen_m2_sys_2x2_unique_21_6774",
       "topic": "systems",
-      "input": "{system({=({x+3*y},{-12})},{=({3*x+10*y},{-39})})}",
+      "input": "{system({=({x+3*y},{16})},{=({3*x+10*y},{55})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_22_5789",
+      "id": "seedgen_m2_sys_2x2_unique_22_7096",
       "topic": "systems",
-      "input": "{system({=({x+3*y},{23})},{=({x+4*y},{29})})}",
+      "input": "{system({=({x+3*y},{-9})},{=({x+4*y},{-14})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_23_6052",
+      "id": "seedgen_m2_sys_2x2_unique_23_7419",
       "topic": "systems",
-      "input": "{system({=({x+3*y},{19})},{=({3*x+10*y},{62})})}",
+      "input": "{system({=({x+3*y},{-25})},{=({3*x+10*y},{-82})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_24_6315",
+      "id": "seedgen_m2_sys_2x2_unique_24_7741",
       "topic": "systems",
       "input": "{system({=({x+y},{2})},{=({2*x+3*y},{10})})}",
       "system_vars": [
@@ -5456,7 +5176,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_25_6578",
+      "id": "seedgen_m2_sys_2x2_unique_25_8064",
       "topic": "systems",
       "input": "{system({=({x+2*y},{16})},{=({4*x+9*y},{70})})}",
       "system_vars": [
@@ -5465,7 +5185,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_26_6842",
+      "id": "seedgen_m2_sys_2x2_unique_26_8387",
       "topic": "systems",
       "input": "{system({=({x+y},{-14})},{=({2*x+3*y},{-35})})}",
       "system_vars": [
@@ -5474,7 +5194,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_27_7105",
+      "id": "seedgen_m2_sys_2x2_unique_27_8709",
       "topic": "systems",
       "input": "{system({=({x+2*y},{14})},{=({2*x+5*y},{34})})}",
       "system_vars": [
@@ -5483,99 +5203,36 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_28_7368",
+      "id": "seedgen_m2_sys_2x2_unique_28_9032",
       "topic": "systems",
-      "input": "{system({=({x+3*y},{2})},{=({3*x+10*y},{5})})}",
+      "input": "{system({=({x+3*y},{10})},{=({3*x+10*y},{34})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_29_7631",
+      "id": "seedgen_m2_sys_2x2_unique_29_9354",
       "topic": "systems",
-      "input": "{system({=({x-y},{13})},{=({2*x-y},{20})})}",
+      "input": "{system({=({x-y},{2})},{=({2*x-y},{3})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_30_7894",
+      "id": "seedgen_m2_sys_2x2_unique_30_9677",
       "topic": "systems",
-      "input": "{system({=({x-2*y},{6})},{=({2*x-3*y},{9})})}",
+      "input": "{system({=({x-2*y},{0})},{=({2*x-3*y},{-2})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_unique_31_8157",
+      "id": "seedgen_m2_sys_2x2_unique_31_10000",
       "topic": "systems",
-      "input": "{system({=({x+3*y},{3})},{=({x+4*y},{6})})}",
-      "system_vars": [
-        "x",
-        "y"
-      ]
-    },
-    {
-      "id": "seedgen_m2_sys_2x2_unique_32_8421",
-      "topic": "systems",
-      "input": "{system({=({x+3*y},{16})},{=({4*x+13*y},{69})})}",
-      "system_vars": [
-        "x",
-        "y"
-      ]
-    },
-    {
-      "id": "seedgen_m2_sys_2x2_unique_33_8684",
-      "topic": "systems",
-      "input": "{system({=({x+3*y},{-4})},{=({4*x+13*y},{-18})})}",
-      "system_vars": [
-        "x",
-        "y"
-      ]
-    },
-    {
-      "id": "seedgen_m2_sys_2x2_unique_34_8947",
-      "topic": "systems",
-      "input": "{system({=({x+2*y},{0})},{=({2*x+5*y},{3})})}",
-      "system_vars": [
-        "x",
-        "y"
-      ]
-    },
-    {
-      "id": "seedgen_m2_sys_2x2_unique_35_9210",
-      "topic": "systems",
-      "input": "{system({=({x+2*y},{-2})},{=({2*x+5*y},{-5})})}",
-      "system_vars": [
-        "x",
-        "y"
-      ]
-    },
-    {
-      "id": "seedgen_m2_sys_2x2_unique_36_9473",
-      "topic": "systems",
-      "input": "{system({=({x-y},{-11})},{=({x},{-4})})}",
-      "system_vars": [
-        "x",
-        "y"
-      ]
-    },
-    {
-      "id": "seedgen_m2_sys_2x2_unique_37_9736",
-      "topic": "systems",
-      "input": "{system({=({x+y},{4})},{=({x+2*y},{10})})}",
-      "system_vars": [
-        "x",
-        "y"
-      ]
-    },
-    {
-      "id": "seedgen_m2_sys_2x2_unique_38_10000",
-      "topic": "systems",
-      "input": "{system({=({x+y},{0})},{=({2*x+3*y},{3})})}",
+      "input": "{system({=({x+3*y},{-9})},{=({x+4*y},{-10})})}",
       "system_vars": [
         "x",
         "y"
@@ -5591,7 +5248,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_1_263",
+      "id": "seedgen_m2_sys_general_1_322",
       "topic": "systems",
       "input": "{system({=({2*x+2*y},{-2})},{=({5*x-y},{-1})})}",
       "system_vars": [
@@ -5600,7 +5257,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_2_526",
+      "id": "seedgen_m2_sys_general_2_645",
       "topic": "systems",
       "input": "{system({=({2*x-y+z},{-10})},{=({-2*x+3*y-z},{20})},{=({x-y+3*z},{-5})})}",
       "system_vars": [
@@ -5610,16 +5267,16 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_3_789",
+      "id": "seedgen_m2_sys_general_3_967",
       "topic": "systems",
-      "input": "{system({=({2*x+3*y},{-2})},{=({3*x-2*y},{-2})})}",
+      "input": "{system({=({2*x+3*y},{3})},{=({3*x-2*y},{6})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_4_1052",
+      "id": "seedgen_m2_sys_general_4_1290",
       "topic": "systems",
       "input": "{system({=({2*x-3*y},{-4})},{=({3*x-6*y},{-6})})}",
       "system_vars": [
@@ -5628,7 +5285,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_5_1315",
+      "id": "seedgen_m2_sys_general_5_1612",
       "topic": "systems",
       "input": "{system({=({2*x-2*y},{-4})},{=({3*x+2*y},{-6})})}",
       "system_vars": [
@@ -5637,7 +5294,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_6_1578",
+      "id": "seedgen_m2_sys_general_6_1935",
       "topic": "systems",
       "input": "{system({=({5*x+3*y},{-6})},{=({4*x-2*y},{4})})}",
       "system_vars": [
@@ -5646,7 +5303,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_7_1842",
+      "id": "seedgen_m2_sys_general_7_2258",
       "topic": "systems",
       "input": "{system({=({2*x+2*y},{-4})},{=({3*x+4*y},{2})})}",
       "system_vars": [
@@ -5655,25 +5312,25 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_8_2105",
+      "id": "seedgen_m2_sys_general_8_2580",
       "topic": "systems",
-      "input": "{system({=({4*x+2*y},{6})},{=({2*x+4*y},{-6})})}",
+      "input": "{system({=({4*x+2*y},{2})},{=({2*x+4*y},{3})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_9_2368",
+      "id": "seedgen_m2_sys_general_9_2903",
       "topic": "systems",
-      "input": "{system({=({2*x-3*y},{-3})},{=({5*x-2*y},{2})})}",
+      "input": "{system({=({2*x-3*y},{5})},{=({5*x-2*y},{3})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_10_2631",
+      "id": "seedgen_m2_sys_general_10_3225",
       "topic": "systems",
       "input": "{system({=({5*x+2*y},{5})},{=({3*x-3*y},{1})})}",
       "system_vars": [
@@ -5682,7 +5339,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_11_2894",
+      "id": "seedgen_m2_sys_general_11_3548",
       "topic": "systems",
       "input": "{system({=({3*x+y+z},{16})},{=({-x+2*y-z},{-4})},{=({x-y+2*z},{2})})}",
       "system_vars": [
@@ -5692,7 +5349,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_12_3157",
+      "id": "seedgen_m2_sys_general_12_3870",
       "topic": "systems",
       "input": "{system({=({3*x+2*y+z},{18})},{=({2*x+2*y-z},{20})},{=({x-y+6*z},{-17})})}",
       "system_vars": [
@@ -5702,18 +5359,18 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_13_3421",
+      "id": "seedgen_m2_sys_general_13_4193",
       "topic": "systems",
-      "input": "{system({=({3*x+2*y},{-1})},{=({4*x-2*y},{-5})})}",
+      "input": "{system({=({3*x+2*y},{1})},{=({4*x-2*y},{4})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_14_3684",
+      "id": "seedgen_m2_sys_general_14_4516",
       "topic": "systems",
-      "input": "{system({=({3*x-2*y+z},{-16})},{=({-x+2*y-z},{4})},{=({x-y+3*z},{-5})})}",
+      "input": "{system({=({3*x-2*y+z},{30})},{=({-x+2*y-z},{-24})},{=({x-y+3*z},{31})})}",
       "system_vars": [
         "x",
         "y",
@@ -5721,16 +5378,16 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_15_3947",
+      "id": "seedgen_m2_sys_general_15_4838",
       "topic": "systems",
-      "input": "{system({=({4*x+2*y},{-7})},{=({2*x+2*y},{-6})})}",
+      "input": "{system({=({4*x+2*y},{4})},{=({2*x+2*y},{-1})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_16_4210",
+      "id": "seedgen_m2_sys_general_16_5161",
       "topic": "systems",
       "input": "{system({=({2*x+2*y},{-3})},{=({5*x+2*y},{8})})}",
       "system_vars": [
@@ -5739,7 +5396,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_17_4473",
+      "id": "seedgen_m2_sys_general_17_5483",
       "topic": "systems",
       "input": "{system({=({5*x+y},{7})},{=({4*x+2*y},{4})})}",
       "system_vars": [
@@ -5748,7 +5405,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_18_4736",
+      "id": "seedgen_m2_sys_general_18_5806",
       "topic": "systems",
       "input": "{system({=({4*x-y},{-2})},{=({5*x-3*y},{-6})})}",
       "system_vars": [
@@ -5757,18 +5414,18 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_19_5000",
+      "id": "seedgen_m2_sys_general_19_6129",
       "topic": "systems",
-      "input": "{system({=({2*x+2*y},{-4})},{=({3*x-y},{-4})})}",
+      "input": "{system({=({2*x+2*y},{3})},{=({3*x-y},{8})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_20_5263",
+      "id": "seedgen_m2_sys_general_20_6451",
       "topic": "systems",
-      "input": "{system({=({3*x-y+z},{-7})},{=({-x+3*y-z},{9})},{=({x-y+4*z},{-11})})}",
+      "input": "{system({=({3*x-y+z},{-7})},{=({-x+3*y-z},{27})},{=({x-y+4*z},{-26})})}",
       "system_vars": [
         "x",
         "y",
@@ -5776,9 +5433,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_21_5526",
+      "id": "seedgen_m2_sys_general_21_6774",
       "topic": "systems",
-      "input": "{system({=({2*x-2*y+z},{17})},{=({-x+3*y-z},{-15})},{=({x-y+3*z},{-9})})}",
+      "input": "{system({=({2*x-2*y+z},{29})},{=({-x+3*y-z},{-34})},{=({x-y+3*z},{32})})}",
       "system_vars": [
         "x",
         "y",
@@ -5786,9 +5443,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_22_5789",
+      "id": "seedgen_m2_sys_general_22_7096",
       "topic": "systems",
-      "input": "{system({=({2*x+y+z},{14})},{=({-x+3*y-z},{23})},{=({x-y+4*z},{-19})})}",
+      "input": "{system({=({2*x+y+z},{-17})},{=({-x+3*y-z},{-16})},{=({x-y+4*z},{25})})}",
       "system_vars": [
         "x",
         "y",
@@ -5796,7 +5453,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_23_6052",
+      "id": "seedgen_m2_sys_general_23_7419",
       "topic": "systems",
       "input": "{system({=({4*x-2*y},{5})},{=({5*x-3*y},{-5})})}",
       "system_vars": [
@@ -5805,27 +5462,27 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_24_6315",
+      "id": "seedgen_m2_sys_general_24_7741",
       "topic": "systems",
-      "input": "{system({=({2*x-4*y},{9})},{=({3*x-y},{-2})})}",
+      "input": "{system({=({2*x-4*y},{5})},{=({3*x-y},{2})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_25_6578",
+      "id": "seedgen_m2_sys_general_25_8064",
       "topic": "systems",
-      "input": "{system({=({3*x+4*y},{-2})},{=({2*x-2*y},{4})})}",
+      "input": "{system({=({3*x+4*y},{-6})},{=({2*x-2*y},{5})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_26_6842",
+      "id": "seedgen_m2_sys_general_26_8387",
       "topic": "systems",
-      "input": "{system({=({2*x-2*y+z},{11})},{=({x+3*y-z},{-14})},{=({x-y+3*z},{-2})})}",
+      "input": "{system({=({2*x-2*y+z},{30})},{=({x+3*y-z},{-4})},{=({x-y+3*z},{40})})}",
       "system_vars": [
         "x",
         "y",
@@ -5833,9 +5490,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_27_7105",
+      "id": "seedgen_m2_sys_general_27_8709",
       "topic": "systems",
-      "input": "{system({=({2*x+y+z},{14})},{=({-x+3*y-z},{11})},{=({x-y+3*z},{-19})})}",
+      "input": "{system({=({2*x+y+z},{30})},{=({-x+3*y-z},{1})},{=({x-y+3*z},{31})})}",
       "system_vars": [
         "x",
         "y",
@@ -5843,18 +5500,18 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_28_7368",
+      "id": "seedgen_m2_sys_general_28_9032",
       "topic": "systems",
-      "input": "{system({=({2*x+2*y},{6})},{=({3*x-2*y},{6})})}",
+      "input": "{system({=({2*x+2*y},{4})},{=({3*x-2*y},{-3})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_29_7631",
+      "id": "seedgen_m2_sys_general_29_9354",
       "topic": "systems",
-      "input": "{system({=({3*x+2*y+z},{0})},{=({-x+3*y-z},{40})},{=({x-y+4*z},{-35})})}",
+      "input": "{system({=({3*x+2*y+z},{-8})},{=({-x+3*y-z},{1})},{=({x-y+4*z},{25})})}",
       "system_vars": [
         "x",
         "y",
@@ -5862,18 +5519,18 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_30_7894",
+      "id": "seedgen_m2_sys_general_30_9677",
       "topic": "systems",
-      "input": "{system({=({5*x+2*y},{-4})},{=({6*x-2*y},{-8})})}",
+      "input": "{system({=({5*x+2*y},{-3})},{=({6*x-2*y},{-2})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_31_8157",
+      "id": "seedgen_m2_sys_general_31_10000",
       "topic": "systems",
-      "input": "{system({=({3*x+2*y+z},{-9})},{=({2*x+3*y-z},{-21})},{=({x-y+4*z},{22})})}",
+      "input": "{system({=({3*x+2*y+z},{57})},{=({2*x+3*y-z},{43})},{=({x-y+4*z},{28})})}",
       "system_vars": [
         "x",
         "y",
@@ -5881,74 +5538,295 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_32_8421",
+      "id": "seedgen_m2_sys_nonlinear_circle_line_0_0",
       "topic": "systems",
-      "input": "{system({=({2*x+2*y+z},{-12})},{=({-2*x+3*y-z},{-8})},{=({x-y+2*z},{11})})}",
-      "system_vars": [
-        "x",
-        "y",
-        "z"
-      ]
-    },
-    {
-      "id": "seedgen_m2_sys_general_33_8684",
-      "topic": "systems",
-      "input": "{system({=({3*x-2*y+z},{-6})},{=({2*x+3*y-z},{-25})},{=({x-y+3*z},{25})})}",
-      "system_vars": [
-        "x",
-        "y",
-        "z"
-      ]
-    },
-    {
-      "id": "seedgen_m2_sys_general_34_8947",
-      "topic": "systems",
-      "input": "{system({=({2*x-2*y},{10})},{=({3*x-4*y},{-9})})}",
+      "input": "{system({=({x^2+y^2},{61})},{=({x+y},{-11})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_35_9210",
+      "id": "seedgen_m2_sys_nonlinear_circle_line_1_322",
       "topic": "systems",
-      "input": "{system({=({2*x+y+z},{-17})},{=({x+2*y-z},{-16})},{=({x-y+3*z},{0})})}",
-      "system_vars": [
-        "x",
-        "y",
-        "z"
-      ]
-    },
-    {
-      "id": "seedgen_m2_sys_general_36_9473",
-      "topic": "systems",
-      "input": "{system({=({2*x-y},{3})},{=({3*x-4*y},{-2})})}",
+      "input": "{system({=({x^2+y^2},{260})},{=({x+y},{-18})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_general_37_9736",
+      "id": "seedgen_m2_sys_nonlinear_circle_line_2_645",
       "topic": "systems",
-      "input": "{system({=({2*x-y+z},{17})},{=({2*x+2*y-z},{24})},{=({x-y+3*z},{29})})}",
-      "system_vars": [
-        "x",
-        "y",
-        "z"
-      ]
-    },
-    {
-      "id": "seedgen_m2_sys_general_38_10000",
-      "topic": "systems",
-      "input": "{system({=({5*x+y},{11})},{=({6*x-y},{-7})})}",
+      "input": "{system({=({x^2+y^2},{37})},{=({x+y},{-5})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_edge_2_526",
+      "id": "seedgen_m2_sys_nonlinear_circle_line_3_967",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{117})},{=({x+y},{3})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_4_1290",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{505})},{=({x+y},{-7})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_5_1612",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{250})},{=({x+y},{-10})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_6_1935",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{365})},{=({x+y},{-27})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_7_2258",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{325})},{=({x+y},{-25})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_8_2580",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{754})},{=({x+y},{32})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_9_2903",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{61})},{=({x+y},{11})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_10_3225",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{365})},{=({x+y},{-21})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_11_3548",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{306})},{=({x+y},{24})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_12_3870",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{85})},{=({x+y},{-11})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_13_4193",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{1360})},{=({x+y},{-52})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_14_4516",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{61})},{=({x+y},{-11})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_15_4838",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{625})},{=({x+y},{-35})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_16_5161",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{785})},{=({x+y},{-27})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_17_5483",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{832})},{=({x+y},{40})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_18_5806",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{848})},{=({x+y},{36})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_19_6129",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{820})},{=({x+y},{-14})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_20_6451",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{68})},{=({x+y},{-6})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_21_6774",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{785})},{=({x+y},{-27})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_22_7096",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{538})},{=({x+y},{-26})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_23_7419",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{362})},{=({x+y},{20})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_24_7741",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{1810})},{=({x+y},{-58})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_25_8064",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{569})},{=({x+y},{-7})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_26_8387",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{145})},{=({x+y},{11})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_27_8709",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{985})},{=({x+y},{41})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_28_9032",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{522})},{=({x+y},{-12})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_29_9354",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{1754})},{=({x+y},{-12})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_30_9677",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{505})},{=({x+y},{7})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_circle_line_31_10000",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{306})},{=({x+y},{24})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_2x2_edge_2_645",
       "topic": "systems",
       "input": "{system({=({4*x+4*y},{1})},{=({4*x+4*y},{3})})}",
       "system_vars": [
@@ -5957,7 +5835,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_edge_3_789",
+      "id": "seedgen_m2_sys_2x2_edge_3_967",
       "topic": "systems",
       "input": "{system({=({5*x+2*y},{-1})},{=({5*x+2*y},{3})})}",
       "system_vars": [
@@ -5966,7 +5844,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_edge_9_2368",
+      "id": "seedgen_m2_sys_2x2_edge_9_2903",
       "topic": "systems",
       "input": "{system({=({4*x+3*y},{2})},{=({4*x+3*y},{4})})}",
       "system_vars": [
@@ -5975,7 +5853,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_edge_10_2631",
+      "id": "seedgen_m2_sys_2x2_edge_10_3225",
       "topic": "systems",
       "input": "{system({=({5*x+5*y},{-1})},{=({20*x+20*y},{-4})})}",
       "system_vars": [
@@ -5984,16 +5862,16 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_edge_12_3157",
+      "id": "seedgen_m2_sys_2x2_edge_12_3870",
       "topic": "systems",
-      "input": "{system({=({2*x-y},{0})},{=({2*x-y},{5})})}",
+      "input": "{system({=({2*x-y},{-5})},{=({2*x-y},{0})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_edge_13_3421",
+      "id": "seedgen_m2_sys_2x2_edge_13_4193",
       "topic": "systems",
       "input": "{system({=({5*x-2*y},{3})},{=({10*x-4*y},{6})})}",
       "system_vars": [
@@ -6002,7 +5880,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_edge_15_3947",
+      "id": "seedgen_m2_sys_2x2_edge_15_4838",
       "topic": "systems",
       "input": "{system({=({2*x+4*y},{3})},{=({2*x+4*y},{6})})}",
       "system_vars": [
@@ -6011,7 +5889,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_edge_16_4210",
+      "id": "seedgen_m2_sys_2x2_edge_16_5161",
       "topic": "systems",
       "input": "{system({=({2*x+y},{3})},{=({8*x+4*y},{12})})}",
       "system_vars": [
@@ -6020,7 +5898,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_edge_19_5000",
+      "id": "seedgen_m2_sys_2x2_edge_19_6129",
       "topic": "systems",
       "input": "{system({=({5*x-2*y},{5})},{=({5*x-2*y},{9})})}",
       "system_vars": [
@@ -6029,43 +5907,43 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_edge_20_5263",
+      "id": "seedgen_m2_sys_2x2_edge_20_6451",
       "topic": "systems",
-      "input": "{system({=({2*x+y},{0})},{=({6*x+3*y},{0})})}",
+      "input": "{system({=({2*x+y},{-4})},{=({6*x+3*y},{-12})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_edge_21_5526",
+      "id": "seedgen_m2_sys_2x2_edge_21_6774",
       "topic": "systems",
-      "input": "{system({=({5*x+2*y},{-2})},{=({15*x+6*y},{-6})})}",
+      "input": "{system({=({5*x+2*y},{4})},{=({15*x+6*y},{12})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_edge_22_5789",
+      "id": "seedgen_m2_sys_2x2_edge_22_7096",
       "topic": "systems",
-      "input": "{system({=({2*x-y},{-1})},{=({2*x-y},{1})})}",
+      "input": "{system({=({2*x-y},{-3})},{=({2*x-y},{-1})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_edge_23_6052",
+      "id": "seedgen_m2_sys_2x2_edge_23_7419",
       "topic": "systems",
-      "input": "{system({=({x-2*y},{4})},{=({2*x-4*y},{8})})}",
+      "input": "{system({=({x-2*y},{-4})},{=({2*x-4*y},{-8})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_edge_24_6315",
+      "id": "seedgen_m2_sys_2x2_edge_24_7741",
       "topic": "systems",
       "input": "{system({=({4*x-4*y},{-1})},{=({12*x-12*y},{-3})})}",
       "system_vars": [
@@ -6074,7 +5952,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_edge_25_6578",
+      "id": "seedgen_m2_sys_2x2_edge_25_8064",
       "topic": "systems",
       "input": "{system({=({4*x+2*y},{6})},{=({4*x+2*y},{8})})}",
       "system_vars": [
@@ -6083,7 +5961,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_edge_27_7105",
+      "id": "seedgen_m2_sys_2x2_edge_27_8709",
       "topic": "systems",
       "input": "{system({=({2*x+4*y},{3})},{=({4*x+8*y},{6})})}",
       "system_vars": [
@@ -6092,54 +5970,873 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_edge_29_7631",
+      "id": "seedgen_m2_sys_2x2_edge_29_9354",
       "topic": "systems",
-      "input": "{system({=({x-4*y},{-3})},{=({2*x-8*y},{-6})})}",
+      "input": "{system({=({x-4*y},{-8})},{=({2*x-8*y},{-16})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_edge_32_8421",
+      "id": "seedgen_m2_sys_nonlinear_elim_0_0",
       "topic": "systems",
-      "input": "{system({=({4*x-y},{-2})},{=({12*x-3*y},{-6})})}",
+      "input": "{system({=({x^2+y^2},{328})},{=({x^2+y^2+2x},{364})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_edge_34_8947",
+      "id": "seedgen_m2_sys_nonlinear_elim_1_322",
       "topic": "systems",
-      "input": "{system({=({3*x+5*y},{-1})},{=({6*x+10*y},{-2})})}",
+      "input": "{system({=({x^2+y^2},{109})},{=({x^2+y^2+2x},{115})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_edge_36_9473",
+      "id": "seedgen_m2_sys_nonlinear_elim_2_645",
       "topic": "systems",
-      "input": "{system({=({4*x-4*y},{1})},{=({4*x-4*y},{4})})}",
+      "input": "{system({=({x^2+y^2},{338})},{=({x^2+y^2+2x},{312})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_edge_37_9736",
+      "id": "seedgen_m2_sys_nonlinear_elim_3_967",
       "topic": "systems",
-      "input": "{system({=({2*x+4*y},{-7})},{=({6*x+12*y},{-21})})}",
+      "input": "{system({=({x^2+y^2},{394})},{=({x^2+y^2+2x},{364})})}",
       "system_vars": [
         "x",
         "y"
       ]
     },
     {
-      "id": "seedgen_m2_sys_2x2_edge_38_10000",
+      "id": "seedgen_m2_sys_nonlinear_elim_4_1290",
       "topic": "systems",
-      "input": "{system({=({5*x+y},{3})},{=({20*x+4*y},{12})})}",
+      "input": "{system({=({x^2+y^2},{425})},{=({x^2+y^2+2x},{457})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_5_1612",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{346})},{=({x^2+y^2+2x},{316})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_6_1935",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{340})},{=({x^2+y^2+2x},{368})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_7_2258",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{370})},{=({x^2+y^2+2x},{336})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_8_2580",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{13})},{=({x^2+y^2+2x},{7})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_9_2903",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{85})},{=({x^2+y^2+2x},{67})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_10_3225",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{170})},{=({x^2+y^2+2x},{148})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_11_3548",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{146})},{=({x^2+y^2+2x},{168})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_12_3870",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{205})},{=({x^2+y^2+2x},{177})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_13_4193",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{45})},{=({x^2+y^2+2x},{33})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_14_4516",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{221})},{=({x^2+y^2+2x},{201})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_15_4838",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{244})},{=({x^2+y^2+2x},{220})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_16_5161",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{181})},{=({x^2+y^2+2x},{199})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_17_5483",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{164})},{=({x^2+y^2+2x},{180})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_18_5806",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{1130})},{=({x^2+y^2+2x},{1104})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_19_6129",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{650})},{=({x^2+y^2+2x},{600})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_20_6451",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{1885})},{=({x^2+y^2+2x},{1843})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_21_6774",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{1060})},{=({x^2+y^2+2x},{1072})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_22_7096",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{234})},{=({x^2+y^2+2x},{240})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_23_7419",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{41})},{=({x^2+y^2+2x},{51})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_24_7741",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{58})},{=({x^2+y^2+2x},{52})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_25_8064",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{929})},{=({x^2+y^2+2x},{969})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_26_8387",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{1940})},{=({x^2+y^2+2x},{1996})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_27_8709",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{905})},{=({x^2+y^2+2x},{847})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_28_9032",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{2754})},{=({x^2+y^2+2x},{2844})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_29_9354",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{3005})},{=({x^2+y^2+2x},{3073})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_30_9677",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{730})},{=({x^2+y^2+2x},{688})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_elim_31_10000",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{5072})},{=({x^2+y^2+2x},{4984})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_0_0",
+      "topic": "systems",
+      "input": "{system({=({x+y},{-1})},{=({x*y},{-90})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_1_322",
+      "topic": "systems",
+      "input": "{system({=({x+y},{11})},{=({x*y},{28})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_2_645",
+      "topic": "systems",
+      "input": "{system({=({x+y},{13})},{=({x*y},{12})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_3_967",
+      "topic": "systems",
+      "input": "{system({=({x+y},{25})},{=({x*y},{150})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_4_1290",
+      "topic": "systems",
+      "input": "{system({=({x+y},{13})},{=({x*y},{36})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_5_1612",
+      "topic": "systems",
+      "input": "{system({=({x+y},{-4})},{=({x*y},{-21})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_6_1935",
+      "topic": "systems",
+      "input": "{system({=({x+y},{-17})},{=({x*y},{-270})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_7_2258",
+      "topic": "systems",
+      "input": "{system({=({x+y},{-24})},{=({x*y},{143})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_8_2580",
+      "topic": "systems",
+      "input": "{system({=({x+y},{6})},{=({x*y},{-160})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_9_2903",
+      "topic": "systems",
+      "input": "{system({=({x+y},{7})},{=({x*y},{6})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_10_3225",
+      "topic": "systems",
+      "input": "{system({=({x+y},{18})},{=({x*y},{80})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_11_3548",
+      "topic": "systems",
+      "input": "{system({=({x+y},{-16})},{=({x*y},{-105})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_12_3870",
+      "topic": "systems",
+      "input": "{system({=({x+y},{32})},{=({x*y},{135})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_13_4193",
+      "topic": "systems",
+      "input": "{system({=({x+y},{-42})},{=({x*y},{440})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_14_4516",
+      "topic": "systems",
+      "input": "{system({=({x+y},{-9})},{=({x*y},{-220})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_15_4838",
+      "topic": "systems",
+      "input": "{system({=({x+y},{4})},{=({x*y},{-21})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_16_5161",
+      "topic": "systems",
+      "input": "{system({=({x+y},{-36})},{=({x*y},{299})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_17_5483",
+      "topic": "systems",
+      "input": "{system({=({x+y},{26})},{=({x*y},{165})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_18_5806",
+      "topic": "systems",
+      "input": "{system({=({x+y},{-9})},{=({x*y},{20})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_19_6129",
+      "topic": "systems",
+      "input": "{system({=({x+y},{-41})},{=({x*y},{364})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_20_6451",
+      "topic": "systems",
+      "input": "{system({=({x+y},{-7})},{=({x*y},{-60})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_21_6774",
+      "topic": "systems",
+      "input": "{system({=({x+y},{-7})},{=({x*y},{6})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_22_7096",
+      "topic": "systems",
+      "input": "{system({=({x+y},{-58})},{=({x*y},{777})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_23_7419",
+      "topic": "systems",
+      "input": "{system({=({x+y},{-4})},{=({x*y},{-117})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_24_7741",
+      "topic": "systems",
+      "input": "{system({=({x+y},{7})},{=({x*y},{-494})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_25_8064",
+      "topic": "systems",
+      "input": "{system({=({x+y},{34})},{=({x*y},{288})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_26_8387",
+      "topic": "systems",
+      "input": "{system({=({x+y},{15})},{=({x*y},{-16})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_27_8709",
+      "topic": "systems",
+      "input": "{system({=({x+y},{3})},{=({x*y},{-1054})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_28_9032",
+      "topic": "systems",
+      "input": "{system({=({x+y},{-5})},{=({x*y},{6})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_29_9354",
+      "topic": "systems",
+      "input": "{system({=({x+y},{-5})},{=({x*y},{-500})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_30_9677",
+      "topic": "systems",
+      "input": "{system({=({x+y},{-10})},{=({x*y},{-651})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_symmetric_31_10000",
+      "topic": "systems",
+      "input": "{system({=({x+y},{6})},{=({x*y},{-27})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_0_0",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{169})},{=({x+y},{42})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_1_322",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{841})},{=({x+y},{75})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_2_645",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{1764})},{=({x+y},{93})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_3_967",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{2916})},{=({x+y},{110})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_4_1290",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{16})},{=({x+y},{35})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_5_1612",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{4489})},{=({x+y},{139})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_6_1935",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{6241})},{=({x+y},{189})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_7_2258",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{6241})},{=({x+y},{181})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_8_2580",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{3136})},{=({x+y},{122})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_9_2903",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{8649})},{=({x+y},{201})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_10_3225",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{441})},{=({x+y},{53})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_11_3548",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{841})},{=({x+y},{89})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_12_3870",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{784})},{=({x+y},{97})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_13_4193",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{576})},{=({x+y},{58})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_14_4516",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{5776})},{=({x+y},{188})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_15_4838",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{4761})},{=({x+y},{169})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_16_5161",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{16900})},{=({x+y},{280})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_17_5483",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{2809})},{=({x+y},{156})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_18_5806",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{12321})},{=({x+y},{268})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_19_6129",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{5929})},{=({x+y},{171})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_20_6451",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{19600})},{=({x+y},{287})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_21_6774",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{16900})},{=({x+y},{274})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_22_7096",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{15376})},{=({x+y},{279})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_23_7419",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{729})},{=({x+y},{66})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_24_7741",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{1521})},{=({x+y},{136})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_25_8064",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{13689})},{=({x+y},{239})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_26_8387",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{16384})},{=({x+y},{312})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_27_8709",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{1156})},{=({x+y},{88})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_28_9032",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{30276})},{=({x+y},{400})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_29_9354",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{20449})},{=({x+y},{309})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_30_9677",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{12321})},{=({x+y},{237})})}",
+      "system_vars": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "id": "seedgen_m2_sys_nonlinear_no_solution_31_10000",
+      "topic": "systems",
+      "input": "{system({=({x^2+y^2},{33124})},{=({x+y},{442})})}",
       "system_vars": [
         "x",
         "y"
@@ -6156,7 +6853,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_1_263",
+      "id": "seedgen_m2_sys_3x3_unique_1_322",
       "topic": "systems",
       "input": "{system({=({x-2*y+z},{2})},{=({-2*x+5*y-2*z},{-5})},{=({x-y+2*z},{1})})}",
       "system_vars": [
@@ -6166,7 +6863,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_2_526",
+      "id": "seedgen_m2_sys_3x3_unique_2_645",
       "topic": "systems",
       "input": "{system({=({x-y+z},{-5})},{=({-x+2*y-z},{7})},{=({x+2*z},{-6})})}",
       "system_vars": [
@@ -6176,7 +6873,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_3_789",
+      "id": "seedgen_m2_sys_3x3_unique_3_967",
       "topic": "systems",
       "input": "{system({=({x+2*y+z},{1})},{=({x+3*y+z},{2})},{=({x+3*y+2*z},{1})})}",
       "system_vars": [
@@ -6186,9 +6883,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_4_1052",
+      "id": "seedgen_m2_sys_3x3_unique_4_1290",
       "topic": "systems",
-      "input": "{system({=({x-2*y+z},{7})},{=({2*x-3*y+2*z},{11})},{=({x-y+2*z},{2})})}",
+      "input": "{system({=({x-2*y+z},{-2})},{=({2*x-3*y+2*z},{-3})},{=({x-y+2*z},{2})})}",
       "system_vars": [
         "x",
         "y",
@@ -6196,7 +6893,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_5_1315",
+      "id": "seedgen_m2_sys_3x3_unique_5_1612",
       "topic": "systems",
       "input": "{system({=({x+2*y+z},{-3})},{=({-2*x-3*y-2*z},{5})},{=({x+3*y+2*z},{-6})})}",
       "system_vars": [
@@ -6206,7 +6903,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_6_1578",
+      "id": "seedgen_m2_sys_3x3_unique_6_1935",
       "topic": "systems",
       "input": "{system({=({x+y+z},{3})},{=({-2*x-y-2*z},{-2})},{=({x+2*y+2*z},{6})})}",
       "system_vars": [
@@ -6216,7 +6913,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_7_1842",
+      "id": "seedgen_m2_sys_3x3_unique_7_2258",
       "topic": "systems",
       "input": "{system({=({x-2*y+z},{14})},{=({2*x-3*y+2*z},{24})},{=({x-y+2*z},{12})})}",
       "system_vars": [
@@ -6226,7 +6923,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_8_2105",
+      "id": "seedgen_m2_sys_3x3_unique_8_2580",
       "topic": "systems",
       "input": "{system({=({x+y+z},{1})},{=({-x-z},{-3})},{=({x+2*y+2*z},{-1})})}",
       "system_vars": [
@@ -6236,7 +6933,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_9_2368",
+      "id": "seedgen_m2_sys_3x3_unique_9_2903",
       "topic": "systems",
       "input": "{system({=({x-y+z},{3})},{=({x+z},{0})},{=({x+2*z},{-4})})}",
       "system_vars": [
@@ -6246,7 +6943,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_10_2631",
+      "id": "seedgen_m2_sys_3x3_unique_10_3225",
       "topic": "systems",
       "input": "{system({=({x-2*y+z},{-8})},{=({x-y+z},{-7})},{=({x-y+2*z},{-9})})}",
       "system_vars": [
@@ -6256,7 +6953,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_11_2894",
+      "id": "seedgen_m2_sys_3x3_unique_11_3548",
       "topic": "systems",
       "input": "{system({=({x+2*y+z},{1})},{=({x+3*y+z},{2})},{=({x+3*y+2*z},{3})})}",
       "system_vars": [
@@ -6266,9 +6963,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_12_3157",
+      "id": "seedgen_m2_sys_3x3_unique_12_3870",
       "topic": "systems",
-      "input": "{system({=({x+y+z},{1})},{=({-x-z},{0})},{=({x+2*y+2*z},{4})})}",
+      "input": "{system({=({x+y+z},{-2})},{=({-x-z},{2})},{=({x+2*y+2*z},{-1})})}",
       "system_vars": [
         "x",
         "y",
@@ -6276,9 +6973,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_13_3421",
+      "id": "seedgen_m2_sys_3x3_unique_13_4193",
       "topic": "systems",
-      "input": "{system({=({x-2*y+z},{-3})},{=({2*x-3*y+2*z},{-4})},{=({x-y+2*z},{2})})}",
+      "input": "{system({=({x-2*y+z},{-1})},{=({2*x-3*y+2*z},{3})},{=({x-y+2*z},{8})})}",
       "system_vars": [
         "x",
         "y",
@@ -6286,9 +6983,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_14_3684",
+      "id": "seedgen_m2_sys_3x3_unique_14_4516",
       "topic": "systems",
-      "input": "{system({=({x+y+z},{-3})},{=({2*x+3*y+2*z},{-10})},{=({x+2*y+2*z},{-7})})}",
+      "input": "{system({=({x+y+z},{-3})},{=({2*x+3*y+2*z},{-5})},{=({x+2*y+2*z},{-7})})}",
       "system_vars": [
         "x",
         "y",
@@ -6296,7 +6993,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_15_3947",
+      "id": "seedgen_m2_sys_3x3_unique_15_4838",
       "topic": "systems",
       "input": "{system({=({x+y+z},{-14})},{=({-x-z},{9})},{=({x+2*y+2*z},{-24})})}",
       "system_vars": [
@@ -6306,7 +7003,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_16_4210",
+      "id": "seedgen_m2_sys_3x3_unique_16_5161",
       "topic": "systems",
       "input": "{system({=({x-y+z},{-1})},{=({x+z},{-6})},{=({x+2*z},{-10})})}",
       "system_vars": [
@@ -6316,7 +7013,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_17_4473",
+      "id": "seedgen_m2_sys_3x3_unique_17_5483",
       "topic": "systems",
       "input": "{system({=({x-y+z},{1})},{=({2*x-y+2*z},{-1})},{=({x+2*z},{-5})})}",
       "system_vars": [
@@ -6326,7 +7023,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_18_4736",
+      "id": "seedgen_m2_sys_3x3_unique_18_5806",
       "topic": "systems",
       "input": "{system({=({x+2*y+z},{13})},{=({2*x+5*y+2*z},{31})},{=({x+3*y+2*z},{21})})}",
       "system_vars": [
@@ -6336,7 +7033,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_19_5000",
+      "id": "seedgen_m2_sys_3x3_unique_19_6129",
       "topic": "systems",
       "input": "{system({=({x+y+z},{-1})},{=({2*x+3*y+2*z},{-4})},{=({x+2*y+2*z},{-7})})}",
       "system_vars": [
@@ -6346,9 +7043,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_20_5263",
+      "id": "seedgen_m2_sys_3x3_unique_20_6451",
       "topic": "systems",
-      "input": "{system({=({x-y+z},{-5})},{=({-2*x+3*y-2*z},{12})},{=({x+2*z},{-2})})}",
+      "input": "{system({=({x-y+z},{0})},{=({-2*x+3*y-2*z},{-3})},{=({x+2*z},{-4})})}",
       "system_vars": [
         "x",
         "y",
@@ -6356,9 +7053,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_21_5526",
+      "id": "seedgen_m2_sys_3x3_unique_21_6774",
       "topic": "systems",
-      "input": "{system({=({x-2*y+z},{17})},{=({2*x-3*y+2*z},{29})},{=({x-y+2*z},{15})})}",
+      "input": "{system({=({x-2*y+z},{-6})},{=({2*x-3*y+2*z},{-13})},{=({x-y+2*z},{-13})})}",
       "system_vars": [
         "x",
         "y",
@@ -6366,9 +7063,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_22_5789",
+      "id": "seedgen_m2_sys_3x3_unique_22_7096",
       "topic": "systems",
-      "input": "{system({=({x+y+z},{-4})},{=({-2*x-y-2*z},{6})},{=({x+2*y+2*z},{-9})})}",
+      "input": "{system({=({x+y+z},{-1})},{=({-2*x-y-2*z},{6})},{=({x+2*y+2*z},{-3})})}",
       "system_vars": [
         "x",
         "y",
@@ -6376,9 +7073,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_23_6052",
+      "id": "seedgen_m2_sys_3x3_unique_23_7419",
       "topic": "systems",
-      "input": "{system({=({x+2*y+z},{3})},{=({-2*x-3*y-2*z},{-5})},{=({x+3*y+2*z},{2})})}",
+      "input": "{system({=({x+2*y+z},{-2})},{=({-2*x-3*y-2*z},{4})},{=({x+3*y+2*z},{-6})})}",
       "system_vars": [
         "x",
         "y",
@@ -6386,7 +7083,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_24_6315",
+      "id": "seedgen_m2_sys_3x3_unique_24_7741",
       "topic": "systems",
       "input": "{system({=({x+2*y+z},{5})},{=({x+3*y+z},{6})},{=({x+3*y+2*z},{3})})}",
       "system_vars": [
@@ -6396,7 +7093,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_25_6578",
+      "id": "seedgen_m2_sys_3x3_unique_25_8064",
       "topic": "systems",
       "input": "{system({=({x+2*y+z},{-20})},{=({x+3*y+z},{-26})},{=({x+3*y+2*z},{-29})})}",
       "system_vars": [
@@ -6406,7 +7103,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_26_6842",
+      "id": "seedgen_m2_sys_3x3_unique_26_8387",
       "topic": "systems",
       "input": "{system({=({x+2*y+z},{-6})},{=({2*x+5*y+2*z},{-16})},{=({x+3*y+2*z},{-13})})}",
       "system_vars": [
@@ -6416,7 +7113,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_27_7105",
+      "id": "seedgen_m2_sys_3x3_unique_27_8709",
       "topic": "systems",
       "input": "{system({=({x-2*y+z},{-3})},{=({2*x-3*y+2*z},{0})},{=({x-y+2*z},{8})})}",
       "system_vars": [
@@ -6426,9 +7123,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_28_7368",
+      "id": "seedgen_m2_sys_3x3_unique_28_9032",
       "topic": "systems",
-      "input": "{system({=({x+2*y+z},{-5})},{=({-x-y-z},{1})},{=({x+3*y+2*z},{-5})})}",
+      "input": "{system({=({x+2*y+z},{19})},{=({-x-y-z},{-15})},{=({x+3*y+2*z},{30})})}",
       "system_vars": [
         "x",
         "y",
@@ -6436,9 +7133,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_29_7631",
+      "id": "seedgen_m2_sys_3x3_unique_29_9354",
       "topic": "systems",
-      "input": "{system({=({x+y+z},{-5})},{=({x+2*y+z},{-8})},{=({x+2*y+2*z},{-8})})}",
+      "input": "{system({=({x+y+z},{7})},{=({x+2*y+z},{12})},{=({x+2*y+2*z},{17})})}",
       "system_vars": [
         "x",
         "y",
@@ -6446,9 +7143,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_30_7894",
+      "id": "seedgen_m2_sys_3x3_unique_30_9677",
       "topic": "systems",
-      "input": "{system({=({x+y+z},{2})},{=({-x-z},{0})},{=({x+2*y+2*z},{-2})})}",
+      "input": "{system({=({x+y+z},{-1})},{=({-x-z},{2})},{=({x+2*y+2*z},{3})})}",
       "system_vars": [
         "x",
         "y",
@@ -6456,79 +7153,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_unique_31_8157",
+      "id": "seedgen_m2_sys_3x3_unique_31_10000",
       "topic": "systems",
-      "input": "{system({=({x-y+z},{-2})},{=({-x+2*y-z},{8})},{=({x+2*z},{8})})}",
-      "system_vars": [
-        "x",
-        "y",
-        "z"
-      ]
-    },
-    {
-      "id": "seedgen_m2_sys_3x3_unique_32_8421",
-      "topic": "systems",
-      "input": "{system({=({x+y+z},{3})},{=({x+2*y+z},{-2})},{=({x+2*y+2*z},{1})})}",
-      "system_vars": [
-        "x",
-        "y",
-        "z"
-      ]
-    },
-    {
-      "id": "seedgen_m2_sys_3x3_unique_33_8684",
-      "topic": "systems",
-      "input": "{system({=({x+2*y+z},{1})},{=({2*x+5*y+2*z},{7})},{=({x+3*y+2*z},{0})})}",
-      "system_vars": [
-        "x",
-        "y",
-        "z"
-      ]
-    },
-    {
-      "id": "seedgen_m2_sys_3x3_unique_34_8947",
-      "topic": "systems",
-      "input": "{system({=({x+y+z},{-2})},{=({2*x+3*y+2*z},{-3})},{=({x+2*y+2*z},{3})})}",
-      "system_vars": [
-        "x",
-        "y",
-        "z"
-      ]
-    },
-    {
-      "id": "seedgen_m2_sys_3x3_unique_35_9210",
-      "topic": "systems",
-      "input": "{system({=({x-y+z},{7})},{=({2*x-y+2*z},{7})},{=({x+2*z},{7})})}",
-      "system_vars": [
-        "x",
-        "y",
-        "z"
-      ]
-    },
-    {
-      "id": "seedgen_m2_sys_3x3_unique_36_9473",
-      "topic": "systems",
-      "input": "{system({=({x+2*y+z},{-12})},{=({x+3*y+z},{-16})},{=({x+3*y+2*z},{-15})})}",
-      "system_vars": [
-        "x",
-        "y",
-        "z"
-      ]
-    },
-    {
-      "id": "seedgen_m2_sys_3x3_unique_37_9736",
-      "topic": "systems",
-      "input": "{system({=({x+y+z},{14})},{=({2*x+3*y+2*z},{30})},{=({x+2*y+2*z},{23})})}",
-      "system_vars": [
-        "x",
-        "y",
-        "z"
-      ]
-    },
-    {
-      "id": "seedgen_m2_sys_3x3_unique_38_10000",
-      "topic": "systems",
-      "input": "{system({=({x+2*y+z},{20})},{=({-2*x-3*y-2*z},{-34})},{=({x+3*y+2*z},{28})})}",
+      "input": "{system({=({x-y+z},{-13})},{=({-x+2*y-z},{12})},{=({x+2*z},{-21})})}",
       "system_vars": [
         "x",
         "y",
@@ -6546,7 +7173,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_1_263",
+      "id": "seedgen_m2_sys_3x3_edge_1_322",
       "topic": "systems",
       "input": "{system({=({x+y-2*z},{1})},{=({2*x+2*y-4*z},{2})},{=({x-y},{-3})})}",
       "system_vars": [
@@ -6556,7 +7183,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_2_526",
+      "id": "seedgen_m2_sys_3x3_edge_2_645",
       "topic": "systems",
       "input": "{system({=({x+y+2*z},{2})},{=({2*x+2*y+4*z},{4})},{=({x-y},{-1})})}",
       "system_vars": [
@@ -6566,7 +7193,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_3_789",
+      "id": "seedgen_m2_sys_3x3_edge_3_967",
       "topic": "systems",
       "input": "{system({=({x+y+3*z},{2})},{=({x+y+3*z},{6})},{=({x-y},{3})})}",
       "system_vars": [
@@ -6576,7 +7203,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_4_1052",
+      "id": "seedgen_m2_sys_3x3_edge_4_1290",
       "topic": "systems",
       "input": "{system({=({x+y-2*z},{3})},{=({x+y-2*z},{5})},{=({x-y},{-4})})}",
       "system_vars": [
@@ -6586,7 +7213,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_5_1315",
+      "id": "seedgen_m2_sys_3x3_edge_5_1612",
       "topic": "systems",
       "input": "{system({=({x+y+2*z},{4})},{=({x+y+2*z},{8})},{=({x-y},{-3})})}",
       "system_vars": [
@@ -6596,7 +7223,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_6_1578",
+      "id": "seedgen_m2_sys_3x3_edge_6_1935",
       "topic": "systems",
       "input": "{system({=({x+y-3*z},{5})},{=({2*x+2*y-6*z},{10})},{=({x-y},{0})})}",
       "system_vars": [
@@ -6606,7 +7233,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_7_1842",
+      "id": "seedgen_m2_sys_3x3_edge_7_2258",
       "topic": "systems",
       "input": "{system({=({x+y-2*z},{5})},{=({2*x+2*y-4*z},{10})},{=({x-y},{4})})}",
       "system_vars": [
@@ -6616,7 +7243,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_8_2105",
+      "id": "seedgen_m2_sys_3x3_edge_8_2580",
       "topic": "systems",
       "input": "{system({=({x+y+3*z},{2})},{=({x+y+3*z},{3})},{=({x-y},{-1})})}",
       "system_vars": [
@@ -6626,7 +7253,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_9_2368",
+      "id": "seedgen_m2_sys_3x3_edge_9_2903",
       "topic": "systems",
       "input": "{system({=({x+y+z},{2})},{=({2*x+2*y+2*z},{4})},{=({x-y},{-1})})}",
       "system_vars": [
@@ -6636,9 +7263,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_10_2631",
+      "id": "seedgen_m2_sys_3x3_edge_10_3225",
       "topic": "systems",
-      "input": "{system({=({x+y+z},{2})},{=({x+y+z},{5})},{=({x-y},{4})})}",
+      "input": "{system({=({x+y+z},{3})},{=({x+y+z},{6})},{=({x-y},{4})})}",
       "system_vars": [
         "x",
         "y",
@@ -6646,7 +7273,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_11_2894",
+      "id": "seedgen_m2_sys_3x3_edge_11_3548",
       "topic": "systems",
       "input": "{system({=({x+y+2*z},{5})},{=({2*x+2*y+4*z},{10})},{=({x-y},{1})})}",
       "system_vars": [
@@ -6656,7 +7283,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_12_3157",
+      "id": "seedgen_m2_sys_3x3_edge_12_3870",
       "topic": "systems",
       "input": "{system({=({x+y-3*z},{3})},{=({x+y-3*z},{7})},{=({x-y},{2})})}",
       "system_vars": [
@@ -6666,7 +7293,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_13_3421",
+      "id": "seedgen_m2_sys_3x3_edge_13_4193",
       "topic": "systems",
       "input": "{system({=({x+y+2*z},{5})},{=({2*x+2*y+4*z},{10})},{=({x-y},{2})})}",
       "system_vars": [
@@ -6676,7 +7303,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_14_3684",
+      "id": "seedgen_m2_sys_3x3_edge_14_4516",
       "topic": "systems",
       "input": "{system({=({x+y+z},{3})},{=({x+y+z},{7})},{=({x-y},{-4})})}",
       "system_vars": [
@@ -6686,7 +7313,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_15_3947",
+      "id": "seedgen_m2_sys_3x3_edge_15_4838",
       "topic": "systems",
       "input": "{system({=({x+y-2*z},{5})},{=({2*x+2*y-4*z},{10})},{=({x-y},{-4})})}",
       "system_vars": [
@@ -6696,9 +7323,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_16_4210",
+      "id": "seedgen_m2_sys_3x3_edge_16_5161",
       "topic": "systems",
-      "input": "{system({=({x+y+2*z},{5})},{=({x+y+2*z},{9})},{=({x-y},{4})})}",
+      "input": "{system({=({x+y+2*z},{4})},{=({x+y+2*z},{8})},{=({x-y},{4})})}",
       "system_vars": [
         "x",
         "y",
@@ -6706,9 +7333,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_17_4473",
+      "id": "seedgen_m2_sys_3x3_edge_17_5483",
       "topic": "systems",
-      "input": "{system({=({x+y+z},{6})},{=({x+y+z},{7})},{=({x-y},{-1})})}",
+      "input": "{system({=({x+y+z},{2})},{=({x+y+z},{3})},{=({x-y},{-1})})}",
       "system_vars": [
         "x",
         "y",
@@ -6716,7 +7343,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_18_4736",
+      "id": "seedgen_m2_sys_3x3_edge_18_5806",
       "topic": "systems",
       "input": "{system({=({x+y+2*z},{5})},{=({2*x+2*y+4*z},{10})},{=({x-y},{0})})}",
       "system_vars": [
@@ -6726,7 +7353,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_19_5000",
+      "id": "seedgen_m2_sys_3x3_edge_19_6129",
       "topic": "systems",
       "input": "{system({=({x+y+z},{2})},{=({x+y+z},{4})},{=({x-y},{3})})}",
       "system_vars": [
@@ -6736,7 +7363,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_20_5263",
+      "id": "seedgen_m2_sys_3x3_edge_20_6451",
       "topic": "systems",
       "input": "{system({=({x+y+3*z},{2})},{=({2*x+2*y+6*z},{4})},{=({x-y},{-4})})}",
       "system_vars": [
@@ -6746,7 +7373,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_21_5526",
+      "id": "seedgen_m2_sys_3x3_edge_21_6774",
       "topic": "systems",
       "input": "{system({=({x+y+3*z},{4})},{=({x+y+3*z},{8})},{=({x-y},{-2})})}",
       "system_vars": [
@@ -6756,9 +7383,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_22_5789",
+      "id": "seedgen_m2_sys_3x3_edge_22_7096",
       "topic": "systems",
-      "input": "{system({=({x+y-z},{4})},{=({2*x+2*y-2*z},{8})},{=({x-y},{-3})})}",
+      "input": "{system({=({x+y-z},{1})},{=({2*x+2*y-2*z},{2})},{=({x-y},{-3})})}",
       "system_vars": [
         "x",
         "y",
@@ -6766,9 +7393,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_23_6052",
+      "id": "seedgen_m2_sys_3x3_edge_23_7419",
       "topic": "systems",
-      "input": "{system({=({x+y+3*z},{6})},{=({3*x+3*y+9*z},{18})},{=({x-y},{0})})}",
+      "input": "{system({=({x+y+3*z},{4})},{=({3*x+3*y+9*z},{12})},{=({x-y},{0})})}",
       "system_vars": [
         "x",
         "y",
@@ -6776,9 +7403,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_24_6315",
+      "id": "seedgen_m2_sys_3x3_edge_24_7741",
       "topic": "systems",
-      "input": "{system({=({x+y+z},{3})},{=({x+y+z},{5})},{=({x-y},{3})})}",
+      "input": "{system({=({x+y+z},{5})},{=({x+y+z},{7})},{=({x-y},{3})})}",
       "system_vars": [
         "x",
         "y",
@@ -6786,9 +7413,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_25_6578",
+      "id": "seedgen_m2_sys_3x3_edge_25_8064",
       "topic": "systems",
-      "input": "{system({=({x+y-3*z},{3})},{=({x+y-3*z},{5})},{=({x-y},{-3})})}",
+      "input": "{system({=({x+y-3*z},{5})},{=({x+y-3*z},{7})},{=({x-y},{-3})})}",
       "system_vars": [
         "x",
         "y",
@@ -6796,9 +7423,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_26_6842",
+      "id": "seedgen_m2_sys_3x3_edge_26_8387",
       "topic": "systems",
-      "input": "{system({=({x+y+2*z},{1})},{=({3*x+3*y+6*z},{3})},{=({x-y},{3})})}",
+      "input": "{system({=({x+y+2*z},{5})},{=({3*x+3*y+6*z},{15})},{=({x-y},{3})})}",
       "system_vars": [
         "x",
         "y",
@@ -6806,7 +7433,7 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_27_7105",
+      "id": "seedgen_m2_sys_3x3_edge_27_8709",
       "topic": "systems",
       "input": "{system({=({x+y+z},{6})},{=({3*x+3*y+3*z},{18})},{=({x-y},{-1})})}",
       "system_vars": [
@@ -6816,9 +7443,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_28_7368",
+      "id": "seedgen_m2_sys_3x3_edge_28_9032",
       "topic": "systems",
-      "input": "{system({=({x+y+z},{8})},{=({3*x+3*y+3*z},{24})},{=({x-y},{-2})})}",
+      "input": "{system({=({x+y+z},{3})},{=({3*x+3*y+3*z},{9})},{=({x-y},{-2})})}",
       "system_vars": [
         "x",
         "y",
@@ -6826,9 +7453,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_29_7631",
+      "id": "seedgen_m2_sys_3x3_edge_29_9354",
       "topic": "systems",
-      "input": "{system({=({x+y+3*z},{7})},{=({2*x+2*y+6*z},{14})},{=({x-y},{4})})}",
+      "input": "{system({=({x+y+3*z},{2})},{=({2*x+2*y+6*z},{4})},{=({x-y},{4})})}",
       "system_vars": [
         "x",
         "y",
@@ -6836,9 +7463,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_30_7894",
+      "id": "seedgen_m2_sys_3x3_edge_30_9677",
       "topic": "systems",
-      "input": "{system({=({x+y+2*z},{6})},{=({3*x+3*y+6*z},{18})},{=({x-y},{1})})}",
+      "input": "{system({=({x+y+2*z},{9})},{=({3*x+3*y+6*z},{27})},{=({x-y},{1})})}",
       "system_vars": [
         "x",
         "y",
@@ -6846,79 +7473,9 @@
       ]
     },
     {
-      "id": "seedgen_m2_sys_3x3_edge_31_8157",
+      "id": "seedgen_m2_sys_3x3_edge_31_10000",
       "topic": "systems",
-      "input": "{system({=({x+y+3*z},{6})},{=({2*x+2*y+6*z},{12})},{=({x-y},{-2})})}",
-      "system_vars": [
-        "x",
-        "y",
-        "z"
-      ]
-    },
-    {
-      "id": "seedgen_m2_sys_3x3_edge_32_8421",
-      "topic": "systems",
-      "input": "{system({=({x+y-2*z},{7})},{=({3*x+3*y-6*z},{21})},{=({x-y},{-2})})}",
-      "system_vars": [
-        "x",
-        "y",
-        "z"
-      ]
-    },
-    {
-      "id": "seedgen_m2_sys_3x3_edge_33_8684",
-      "topic": "systems",
-      "input": "{system({=({x+y-3*z},{8})},{=({2*x+2*y-6*z},{16})},{=({x-y},{3})})}",
-      "system_vars": [
-        "x",
-        "y",
-        "z"
-      ]
-    },
-    {
-      "id": "seedgen_m2_sys_3x3_edge_34_8947",
-      "topic": "systems",
-      "input": "{system({=({x+y+2*z},{2})},{=({3*x+3*y+6*z},{6})},{=({x-y},{-4})})}",
-      "system_vars": [
-        "x",
-        "y",
-        "z"
-      ]
-    },
-    {
-      "id": "seedgen_m2_sys_3x3_edge_35_9210",
-      "topic": "systems",
-      "input": "{system({=({x+y+z},{8})},{=({x+y+z},{10})},{=({x-y},{3})})}",
-      "system_vars": [
-        "x",
-        "y",
-        "z"
-      ]
-    },
-    {
-      "id": "seedgen_m2_sys_3x3_edge_36_9473",
-      "topic": "systems",
-      "input": "{system({=({x+y+2*z},{9})},{=({2*x+2*y+4*z},{18})},{=({x-y},{3})})}",
-      "system_vars": [
-        "x",
-        "y",
-        "z"
-      ]
-    },
-    {
-      "id": "seedgen_m2_sys_3x3_edge_37_9736",
-      "topic": "systems",
-      "input": "{system({=({x+y+2*z},{2})},{=({3*x+3*y+6*z},{6})},{=({x-y},{0})})}",
-      "system_vars": [
-        "x",
-        "y",
-        "z"
-      ]
-    },
-    {
-      "id": "seedgen_m2_sys_3x3_edge_38_10000",
-      "topic": "systems",
-      "input": "{system({=({x+y+3*z},{2})},{=({2*x+2*y+6*z},{4})},{=({x-y},{-4})})}",
+      "input": "{system({=({x+y+3*z},{5})},{=({2*x+2*y+6*z},{10})},{=({x-y},{-2})})}",
       "system_vars": [
         "x",
         "y",

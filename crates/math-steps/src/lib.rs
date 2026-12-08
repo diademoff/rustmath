@@ -19,6 +19,7 @@ mod render_matrix_tests;
 mod render_periodic;
 mod render_spans;
 mod render_step_detail;
+mod render_tuples;
 mod theory;
 mod theory_audit;
 

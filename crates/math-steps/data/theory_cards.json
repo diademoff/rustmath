@@ -2689,5 +2689,121 @@
       "en": "The dot product combines coordinates into a scalar that measures alignment, and the norm is its square root at a vector with itself. Cross products produce a vector orthogonal to both inputs in three dimensions.",
       "ru": "Скалярное произведение сворачивает координаты в число, измеряющее сонаправленность, а норма — корень из скалярного квадрата вектора. Векторное произведение даёт вектор, ортогональный обоим исходным, в трёхмерном пространстве."
     }
+  },
+  "sys_nonlinear_subst": {
+    "formula": "a linear equation isolates one unknown and the other equation becomes univariate",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{system({=({x^2+y^2},{25})},{=({x+y},{7})})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{system({=({x^2+y^2},{25})},{=({x+y},{7})})}"
+      }
+    ],
+    "text": {
+      "en": "A linear member of the system has a constant coefficient in one unknown, so that unknown becomes a function of the others. Substituting it into the nonlinear member removes both variables from one equation and leaves an exact univariate polynomial, whose real roots are then paired with the substituted values.",
+      "ru": "Линейное уравнение системы имеет постоянный коэффициент при одной неизвестной, поэтому эта неизвестная выражается через остальные. Подстановка в нелинейное уравнение убирает из него обе переменные и оставляет точный многочлен от одной переменной, после чего его действительные корни дополняются найденными значениями."
+    },
+    "example": {
+      "before": "{system({=({x^2+y^2},{25})},{=({x+y},{7})})}",
+      "after": "{2*y^2-14*y+24=0}"
+    }
+  },
+  "sys_nonlinear_symmetric": {
+    "formula": "x + y = s and x*y = p give t^2 - s*t + p = 0",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{x+y=s}"
+      },
+      {
+        "k": "text",
+        "text": " and "
+      },
+      {
+        "k": "math",
+        "proto": "{x*y=p}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{x+y=s}"
+      },
+      {
+        "k": "text",
+        "text": " и "
+      },
+      {
+        "k": "math",
+        "proto": "{x*y=p}"
+      }
+    ],
+    "text": {
+      "en": "The sum and the product of the two unknowns are the elementary symmetric polynomials. Their roots are exactly the two unknowns, so one quadratic in a single letter produces both orderings, deduplicated when the roots coincide.",
+      "ru": "Сумма и произведение двух неизвестных являются элементарными симметрическими многочленами. Их корни — это ровно сами неизвестные, поэтому одно квадратное уравнение от одной буквы даёт оба порядка, а совпадающие корни не дублируются."
+    },
+    "example": {
+      "before": "{system({=({x+y},{5})},{=({x*y},{6})})}",
+      "after": "{x^2-5*x+6=0}"
+    }
+  },
+  "sys_nonlinear_elim": {
+    "formula": "subtracting equations with the same quadratic part leaves a linear equation",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{system({=({x^2+y^2},{25})},{=({x^2+y^2+2*x},{24})})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{system({=({x^2+y^2},{25})},{=({x^2+y^2+2*x},{24})})}"
+      }
+    ],
+    "text": {
+      "en": "When both equations contain the same quadratic part, their difference cancels it exactly. The resulting linear equation joins the original quadratic one, returning the system to the substitution family without losing any solution.",
+      "ru": "Когда оба уравнения содержат одинаковую квадратичную часть, их разность сокращает её полностью. Полученное линейное уравнение вместе с исходным квадратичным возвращает систему к семейству подстановки без потери решений."
+    },
+    "example": {
+      "before": "{system({=({x^2+y^2},{25})},{=({x^2+y^2+2*x},{24})})}",
+      "after": "{y^2-99/4=0}"
+    }
+  },
+  "sys_nonlinear_no_solution": {
+    "formula": "a reduced equation with negative discriminant has no real tuple",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{a*x^2+b*x+c=0}"
+      },
+      {
+        "k": "text",
+        "text": ", discriminant below zero"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{a*x^2+b*x+c=0}"
+      },
+      {
+        "k": "text",
+        "text": ", дискриминант меньше нуля"
+      }
+    ],
+    "text": {
+      "en": "After the exact substitution the system is equivalent to a single univariate equation. For a quadratic a negative discriminant excludes every real root, so every candidate tuple disappears and the whole system has no real solution.",
+      "ru": "После точной подстановки система эквивалентна одному уравнению от одной переменной. Для квадратного уравнения отрицательный дискриминант исключает все действительные корни, поэтому все кандидаты исчезают и система не имеет действительного решения."
+    },
+    "example": {
+      "before": "{system({=({x^2+y^2},{4})},{=({x+y},{10})})}",
+      "after": "{2*y^2-20*y+96=0}"
+    }
   }
 }

@@ -218,10 +218,21 @@ pub(crate) fn classify_system(
     if equations.len() > 3 || unknowns.len() > 3 || unknowns.is_empty() {
         return Err(Unsupported::OutOfScope("systems_over_3x3: M4"));
     }
-    if !equations
+    let all_linear = equations
         .iter()
-        .all(|equation| linear_in_unknowns(equation, &unknowns))
-    {
+        .all(|equation| linear_in_unknowns(equation, &unknowns));
+    if !all_linear {
+        let square = unknowns.len() == equations.len() && (2..=3).contains(&equations.len());
+        if square && params.is_empty() {
+            return Ok(super::classifier::Classification {
+                problem: input.clone(),
+                kind: ProblemKind::NonlinearSystem {
+                    vars: unknowns.clone(),
+                },
+                target: None,
+                target_vars: unknowns,
+            });
+        }
         return Err(Unsupported::OutOfScope("nonlinear_systems: M4"));
     }
     match params.len() {

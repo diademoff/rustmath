@@ -204,6 +204,7 @@ simple_obligation!(
         | EqAddSub
         | Substitution
         | NoSolutionProof
+        | NonlinearSystemProof
         | IdentityProof
         | ImplicationStep
         | IntervalSignProof

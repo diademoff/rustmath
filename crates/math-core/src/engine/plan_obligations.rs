@@ -54,6 +54,7 @@ pub(crate) fn rule_obligation(
         ObligationKind::ParametricCaseSplit => Obligation::ParametricCaseSplit,
         ObligationKind::SystemEquivStep => Obligation::SystemEquivStep,
         ObligationKind::SystemSubstitution => Obligation::SystemSubstitution,
+        ObligationKind::NonlinearSystemProof => Obligation::NonlinearSystemProof,
         ObligationKind::DerivativeCheck => Obligation::DerivativeCheck,
         ObligationKind::AntiderivativeCheck => Obligation::AntiderivativeCheck,
         ObligationKind::LimitCheck => Obligation::LimitCheck,

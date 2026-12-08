@@ -163,6 +163,7 @@ fn answer_kind(answer: &Answer) -> Option<AnswerKind> {
         Answer::RootSet { .. } => Some(AnswerKind::RootSet),
         Answer::IntervalSet { .. } => Some(AnswerKind::IntervalSet),
         Answer::SystemSolution { .. } => Some(AnswerKind::SystemSolution),
+        Answer::SolutionTuples { .. } => Some(AnswerKind::SolutionTuples),
         Answer::Conditional { .. } => Some(AnswerKind::Conditional),
         Answer::Antiderivative { .. } => Some(AnswerKind::Antiderivative),
         Answer::Complex(_) => Some(AnswerKind::Complex),

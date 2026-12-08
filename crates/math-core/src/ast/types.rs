@@ -159,6 +159,15 @@ pub enum Answer {
         /// Completeness claim.
         completeness: Completeness,
     },
+    /// Multi-solution nonlinear system answer.
+    SolutionTuples {
+        /// Ordered unknowns every tuple binds.
+        vars: Vec<SymbolId>,
+        /// Non-empty tuples sorted deterministically by their values.
+        tuples: Vec<BTreeMap<SymbolId, Expr>>,
+        /// Completeness claim.
+        completeness: Completeness,
+    },
     /// Parametric case split.
     Conditional {
         /// Flat mutually exclusive branches.

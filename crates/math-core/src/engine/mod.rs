@@ -68,6 +68,8 @@ mod m2_radical_filter;
 mod m2_radical_steps;
 mod m2_radicals;
 mod m2_sign_chart;
+mod m2_sys_nonlinear;
+mod m2_sys_nonlinear_forms;
 mod m2_sys_proof;
 mod m2_sys_steps;
 mod m3_def_area_steps;

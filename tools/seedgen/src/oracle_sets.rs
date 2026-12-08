@@ -150,6 +150,59 @@ fn system_parts(
     }
 }
 
+/// Checks a nonlinear-system tuple set against planted values.
+pub(crate) fn check_solution_tuples(
+    planted: &[BTreeMap<&'static str, f64>],
+    answer: &Answer,
+    env: &[(&str, f64)],
+) -> Result<(), OracleMismatch> {
+    let Answer::SolutionTuples { tuples, .. } = answer else {
+        return Err(mismatch(
+            MismatchCode::TruthShape,
+            format!("solution tuples vs {answer:?}"),
+        ));
+    };
+    if tuples.len() != planted.len() {
+        return Err(mismatch(
+            MismatchCode::RootCount,
+            format!("{} tuples, want {}", tuples.len(), planted.len()),
+        ));
+    }
+    let mut used = vec![false; planted.len()];
+    for tuple in tuples {
+        let mut matched = false;
+        for (index, want) in planted.iter().enumerate() {
+            if used[index] || want.len() != tuple.len() {
+                continue;
+            }
+            let mut same = true;
+            for (name, value) in want {
+                let Some(expr) = tuple.get(&SymbolId::new(*name)) else {
+                    same = false;
+                    break;
+                };
+                let got = eval_in(expr, env, "tuple")?;
+                if (got - value).abs() > VALUE_TOL * (1.0 + value.abs()) {
+                    same = false;
+                    break;
+                }
+            }
+            if same {
+                used[index] = true;
+                matched = true;
+                break;
+            }
+        }
+        if !matched {
+            return Err(mismatch(
+                MismatchCode::SystemValue,
+                format!("unexpected tuple {tuple:?}"),
+            ));
+        }
+    }
+    Ok(())
+}
+
 /// Checks a unique system solution against planted values.
 pub(crate) fn check_system_values(
     values: &BTreeMap<&'static str, f64>,
