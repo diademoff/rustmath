@@ -63,6 +63,36 @@ pub struct Root {
     pub multiplicity: u8,
 }
 
+/// One branch `base + period * param` of a periodic solution family.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct PeriodicFamily {
+    /// Principal angle expression.
+    pub base: Expr,
+    /// Positive period expression.
+    pub period: Expr,
+    /// Integer parameter symbol, for example `k`.
+    pub param: SymbolId,
+}
+
+/// One open or closed interval shifted by an integer period.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct PeriodicInterval {
+    /// Left endpoint expression.
+    pub lower: Expr,
+    /// Right endpoint expression.
+    pub upper: Expr,
+    /// Whether the left endpoint belongs to the set.
+    pub lower_closed: bool,
+    /// Whether the right endpoint belongs to the set.
+    pub upper_closed: bool,
+    /// Positive period of the interval family.
+    pub period: Expr,
+    /// Integer parameter symbol, for example `k`.
+    pub param: SymbolId,
+}
+
 /// How a divergent limit or integral fails to converge.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[non_exhaustive]
@@ -96,6 +126,15 @@ pub enum Answer {
     },
     /// Equation that holds for every value in the domain.
     Identity(Domain),
+    /// Periodic trigonometric solution family.
+    PeriodicSet {
+        /// Solved variable.
+        var: SymbolId,
+        /// Non-empty solution families.
+        families: Vec<PeriodicFamily>,
+        /// Completeness claim.
+        completeness: Completeness,
+    },
     // M2
     /// Solution set of an inequality.
     IntervalSet {
@@ -103,6 +142,13 @@ pub enum Answer {
         var: SymbolId,
         /// Non-empty, sorted and coalesced intervals.
         intervals: Vec<Interval>,
+    },
+    /// Periodic trigonometric inequality solution set.
+    PeriodicIntervalSet {
+        /// Target variable.
+        var: SymbolId,
+        /// Non-empty interval families.
+        intervals: Vec<PeriodicInterval>,
     },
     /// Solution of a linear system.
     SystemSolution {

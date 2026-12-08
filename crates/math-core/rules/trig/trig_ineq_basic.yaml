@@ -1,0 +1,39 @@
+id: trig_ineq_basic
+version: 1
+topic: trigonometry
+phase: build_sign_chart
+methods: [trig_inequality]
+priority: 100
+# sin/cos/tan of a linear argument against a constant, with exact principal
+# periods and open or closed endpoints, plus empty and full-period cases.
+kernel: trig_ineq_solve
+require: []
+domain_add: []
+obligation:
+  kind: trig_inequality_proof
+explain_key: trig_ineq_basic
+explain_args: []
+tests:
+  positive:
+    - input: "{sin({x})>frac({1},{2})}"
+      target: "x"
+      expected_after: "{sin({x})>frac({1},{2})}"
+    - input: "{cos({2x})<=frac({1},{2})}"
+      target: "x"
+      expected_after: "{cos({2x})<=frac({1},{2})}"
+  negative:
+    - input: "{sin({x})+cos({x})>1}"
+      target: "x"
+      reason: "two trigonometric functions are out of scope"
+    - input: "{sin({x^2})>0}"
+      target: "x"
+      reason: "a non-linear trigonometric argument is out of scope"
+  domain_boundary:
+    - input: "{sin({x})>2}"
+      target: "x"
+      expected_applicable: true
+      reason: "an out-of-range sine inequality has no solution"
+    - input: "{cos({x})>=-1}"
+      target: "x"
+      expected_applicable: true
+      reason: "the full period is the solution set"

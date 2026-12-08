@@ -210,6 +210,8 @@ pub(crate) fn is_conclusion_obligation(obligation: &Obligation) -> bool {
             | Obligation::LimitCheck
             | Obligation::DefiniteIntegralCheck
             | Obligation::AreaCheck
+            | Obligation::TrigEquationProof
+            | Obligation::TrigInequalityProof
             | Obligation::AntiderivativeBackSubst { .. }
             | Obligation::ComplexIdentity { .. }
             | Obligation::CombinatoricsCheck

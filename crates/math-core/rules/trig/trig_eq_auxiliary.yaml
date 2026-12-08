@@ -1,0 +1,39 @@
+id: trig_eq_auxiliary
+version: 1
+topic: trigonometry
+phase: build_sign_chart
+methods: [trig_equation]
+priority: 90
+# a sin(u) + b cos(u) = c with a, b, c non-zero is divided by
+# R = sqrt(a^2 + b^2) and solved as sin(u + phi) = c/R.
+kernel: trig_eq_solve
+require: []
+domain_add: []
+obligation:
+  kind: trig_equation_proof
+explain_key: trig_eq_auxiliary
+explain_args: []
+tests:
+  positive:
+    - input: "{sin({x})+cos({x})=1}"
+      target: "x"
+      expected_after: "{sin({x})+cos({x})=1}"
+    - input: "{3*sin({x})+4*cos({x})=5}"
+      target: "x"
+      expected_after: "{3*sin({x})+4*cos({x})=5}"
+  negative:
+    - input: "{sin({x})+cos({x})=0}"
+      target: "x"
+      reason: "a zero right-hand side is the homogeneous form"
+    - input: "{sin({x})+sin({y})=1}"
+      target: "x"
+      reason: "two trigonometric variables are out of scope"
+  domain_boundary:
+    - input: "{sin({x})+cos({x})=2}"
+      target: "x"
+      expected_applicable: false
+      reason: "|c| exceeds sqrt(a^2 + b^2), so the no-solution rule owns it"
+    - input: "{sqrt({2})*sin({x})=1}"
+      target: "x"
+      expected_applicable: false
+      reason: "a single sine term is a basic equation"

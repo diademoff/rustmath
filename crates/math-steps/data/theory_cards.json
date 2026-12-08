@@ -2534,5 +2534,65 @@
       "en": "The dot product combines coordinates into a scalar that measures alignment, and the norm is its square root at a vector with itself. Cross products produce a vector orthogonal to both inputs in three dimensions.",
       "ru": "Скалярное произведение сворачивает координаты в число, измеряющее сонаправленность, а норма — корень из скалярного квадрата вектора. Векторное произведение даёт вектор, ортогональный обоим исходным, в трёхмерном пространстве."
     }
+  },
+  "trig_eq_basic": {
+    "formula": "sin(u) = a implies u = (-1)^k asin(a) + pi k for integer k",
+    "text": {
+      "en": "A basic trigonometric equation is solved on one period and then shifted by the period of the function. The inverse trigonometric function gives the principal angle, and every other solution is obtained by the symmetry of the circle.",
+      "ru": "Простейшее тригонометрическое уравнение решается на одном периоде и затем сдвигается на период функции. Обратная тригонометрическая функция даёт главный угол, а остальные решения получаются из симметрии окружности."
+    },
+    "example": {
+      "before": "{sin({x})=frac({1},{2})}"
+    }
+  },
+  "trig_eq_quadratic": {
+    "formula": "A t^2 + B t + C = 0 with t = f(u)",
+    "text": {
+      "en": "After the substitution t equals the trigonometric function, the equation becomes quadratic. Only roots inside the range of sine or cosine survive, and each surviving root gives its own periodic family.",
+      "ru": "После замены t на тригонометрическую функцию уравнение становится квадратным. Остаются только корни в области значений синуса или косинуса, и каждый такой корень даёт своё периодическое семейство."
+    },
+    "example": {
+      "before": "{sin({x})^2+sin({x})-2=0}"
+    }
+  },
+  "trig_eq_homogeneous": {
+    "formula": "a sin(u) + b cos(u) = 0 implies tan(u) = -b/a",
+    "text": {
+      "en": "Dividing a homogeneous equation by cos(u) is legitimate because cos(u) = 0 together with a non-zero sine coefficient would force sin(u) = 0, which is impossible. The result is a basic tangent equation with period pi.",
+      "ru": "Делить однородное уравнение на cos(u) можно, поскольку cos(u) = 0 вместе с ненулевым коэффициентом при синусе потребовало бы sin(u) = 0, что невозможно. Получается простейшее уравнение для тангенса с периодом pi."
+    },
+    "example": {
+      "before": "{sin({x})+cos({x})=0}"
+    }
+  },
+  "trig_eq_auxiliary": {
+    "formula": "a sin(u) + b cos(u) = R sin(u + phi), R = sqrt(a^2 + b^2)",
+    "text": {
+      "en": "The auxiliary angle turns a sum of sine and cosine into a single sine wave. Its amplitude is the square root of the sum of squares, so a right-hand side larger than the amplitude leaves no real solution.",
+      "ru": "Вспомогательный угол превращает сумму синуса и косинуса в одну синусоиду. Её амплитуда равна корню из суммы квадратов, поэтому правая часть больше амплитуды не даёт действительных решений."
+    },
+    "example": {
+      "before": "{sin({x})+cos({x})=1}"
+    }
+  },
+  "trig_eq_no_solution": {
+    "formula": "-1 <= sin(u) <= 1 and -1 <= cos(u) <= 1",
+    "text": {
+      "en": "Sine and cosine never leave the interval from minus one to one. A constant outside that interval therefore makes the equation impossible, and the same amplitude bound explains the empty auxiliary-angle case.",
+      "ru": "Синус и косинус не выходят за отрезок от минус единицы до единицы. Поэтому постоянная вне этого отрезка делает уравнение невозможным, и та же оценка амплитуды объясняет пустой случай вспомогательного угла."
+    },
+    "example": {
+      "before": "{sin({x})=2}"
+    }
+  },
+  "trig_ineq_basic": {
+    "formula": "sin(u) > a on (-pi/2, pi/2) endpoints follow from asin(a)",
+    "text": {
+      "en": "A basic trigonometric inequality is read on the principal period: the inverse trigonometric value marks the two boundary angles, and the direction of the inequality decides which arc between them is kept. Strictness decides whether the endpoints belong.",
+      "ru": "Простейшее тригонометрическое неравенство читается на главном периоде: обратное тригонометрическое значение задаёт два граничных угла, а знак неравенства выбирает дугу между ними. Строгость определяет, входят ли концы."
+    },
+    "example": {
+      "before": "{sin({x})>frac({1},{2})}"
+    }
   }
 }

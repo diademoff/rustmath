@@ -76,6 +76,8 @@ pub(crate) fn apply_named(
         | "system_matrix_inverse" => systems::named(name, current, problem, vars),
         "system_parametric_solve" => systems_param::solve(current, problem, vars),
         "trig_evaluate" => deriv::trig_evaluate(current, problem),
+        "trig_eq_solve" => super::m3_trig_eq::solve_equation(rule_id, current, problem, target),
+        "trig_ineq_solve" => super::m3_trig_eq::solve_inequality(rule_id, current, problem, target),
         "deriv_solve" | "deriv_higher_order" => deriv::differentiate(rule_id, current),
         "limit_direct" | "limit_algebraic" | "limit_lhopital" | "limit_taylor" => {
             limits::solve(name, current, target)

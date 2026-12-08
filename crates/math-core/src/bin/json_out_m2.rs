@@ -94,6 +94,7 @@ pub fn constraint_json(constraint: &Constraint) -> Value {
     }
 }
 
+#[allow(clippy::too_many_lines)]
 pub fn answer_json(answer: &Answer) -> Value {
     match answer {
         Answer::Expr(expr) => json!({ "kind": "expr", "expr": crate::json_out::expr_json(expr) }),
@@ -143,6 +144,27 @@ pub fn answer_json(answer: &Answer) -> Value {
         Answer::Diverges { kind } => json!({
             "kind": "diverges",
             "divergence": divergence_name(*kind),
+        }),
+        Answer::PeriodicSet { var, families, .. } => json!({
+            "kind": "periodic_set",
+            "var": var.as_str(),
+            "families": families.iter().map(|family| json!({
+                "base": crate::json_out::expr_json(&family.base),
+                "period": crate::json_out::expr_json(&family.period),
+                "param": family.param.as_str(),
+            })).collect::<Vec<_>>(),
+        }),
+        Answer::PeriodicIntervalSet { var, intervals } => json!({
+            "kind": "periodic_interval_set",
+            "var": var.as_str(),
+            "intervals": intervals.iter().map(|interval| json!({
+                "lower": crate::json_out::expr_json(&interval.lower),
+                "upper": crate::json_out::expr_json(&interval.upper),
+                "lower_closed": interval.lower_closed,
+                "upper_closed": interval.upper_closed,
+                "period": crate::json_out::expr_json(&interval.period),
+                "param": interval.param.as_str(),
+            })).collect::<Vec<_>>(),
         }),
         other => crate::json_out_m4::answer_json_m4(other).unwrap_or(json!({ "kind": "unknown" })),
     }

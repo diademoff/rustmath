@@ -1,0 +1,38 @@
+id: trig_eq_homogeneous
+version: 1
+topic: trigonometry
+phase: build_sign_chart
+methods: [trig_equation]
+priority: 100
+# a sin(u) + b cos(u) = 0 divides by cos(u) and reduces to tan(u) = -b/a.
+kernel: trig_eq_solve
+require: []
+domain_add: []
+obligation:
+  kind: trig_equation_proof
+explain_key: trig_eq_homogeneous
+explain_args: []
+tests:
+  positive:
+    - input: "{sin({x})+cos({x})=0}"
+      target: "x"
+      expected_after: "{sin({x})+cos({x})=0}"
+    - input: "{sin({2x})-cos({2x})=0}"
+      target: "x"
+      expected_after: "{sin({2x})-cos({2x})=0}"
+  negative:
+    - input: "{sin({x})+cos({x})=1}"
+      target: "x"
+      reason: "a non-zero right-hand side needs the auxiliary angle"
+    - input: "{sin({x})+1=0}"
+      target: "x"
+      reason: "one trigonometric function is a basic equation"
+  domain_boundary:
+    - input: "{sqrt({3})*sin({x})-cos({x})=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "irrational coefficients reduce to tan(x) = sqrt(3)/3"
+    - input: "{cos({x})+sin({x})=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "the coefficient order does not matter"

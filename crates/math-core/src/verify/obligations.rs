@@ -167,6 +167,8 @@ fn self_guarding(obligation: &Obligation) -> bool {
             | Obligation::DefiniteIntegralCheck
             | Obligation::AreaCheck
             | Obligation::TrigIdentity
+            | Obligation::TrigEquationProof
+            | Obligation::TrigInequalityProof
             | Obligation::DerivStep
             | Obligation::IntegralStep { .. }
             | Obligation::AntiderivativeBackSubst { .. }
@@ -229,6 +231,8 @@ fn compositional_result(
 ) -> Option<Result<Confidence, VerifyFailure>> {
     Some(match obligation {
         Obligation::TrigIdentity => super::trig_equiv_identities::check_trig_identity(ctx, step),
+        Obligation::TrigEquationProof => super::trig_eq_verify::check_equation(ctx, step),
+        Obligation::TrigInequalityProof => super::trig_eq_verify::check_inequality(ctx, step),
         Obligation::DerivStep => super::calc_step::check_deriv_step(ctx, step),
         Obligation::IntegralStep { subst } => {
             super::calc_step::check_integral_step(ctx, step, subst.as_ref())
@@ -248,6 +252,13 @@ fn compositional_result(
     })
 }
 
+fn check_no_solution(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailure> {
+    match super::trig_eq_verify::check_no_solution(ctx) {
+        Some(result) => calc_gate(step, result),
+        None => super::solution::check_no_solution(ctx),
+    }
+}
+
 fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailure> {
     if let Some(failure) = precheck_step(ctx, step) {
         return Some(failure);
@@ -261,7 +272,7 @@ fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailur
         Obligation::EqScale { factor } => check_eq_scale(ctx, step, factor),
         Obligation::Substitution => check_substitution(ctx, step),
         Obligation::RootIsolation { degree } => check_root_isolation(ctx, step, *degree),
-        Obligation::NoSolutionProof => super::solution::check_no_solution(ctx),
+        Obligation::NoSolutionProof => check_no_solution(ctx, step),
         Obligation::IdentityProof => super::solution::check_identity(ctx),
         Obligation::InequalityPreserved { scale, flipped } => {
             ineq_verify::check_inequality_preserved(ctx, step, scale.as_ref(), *flipped)

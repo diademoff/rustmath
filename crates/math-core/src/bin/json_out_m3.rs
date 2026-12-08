@@ -120,6 +120,7 @@ pub fn divergence_text(kind: DivergenceKind) -> &'static str {
 }
 
 /// Formats an [`Answer`] for human-readable CLI output.
+#[allow(clippy::too_many_lines)]
 pub fn answer_text(answer: &Answer) -> String {
     match answer {
         Answer::Expr(expr) => expr.to_string(),
@@ -153,6 +154,40 @@ pub fn answer_text(answer: &Answer) -> String {
             intervals
                 .iter()
                 .map(ToString::to_string)
+                .collect::<Vec<_>>()
+                .join(" ∪ ")
+        ),
+        Answer::PeriodicSet { var, families, .. } => format!(
+            "{} = {}",
+            var,
+            families
+                .iter()
+                .map(|family| format!("{} + {}*{}", family.base, family.period, family.param))
+                .collect::<Vec<_>>()
+                .join(" or ")
+        ),
+        Answer::PeriodicIntervalSet { var, intervals } => format!(
+            "{} ∈ {}",
+            var,
+            intervals
+                .iter()
+                .map(|interval| {
+                    let lower = format!(
+                        "{}{} + {}*{}",
+                        if interval.lower_closed { "[" } else { "(" },
+                        interval.lower,
+                        interval.period,
+                        interval.param
+                    );
+                    let upper = format!(
+                        "{} + {}*{}{}",
+                        interval.upper,
+                        interval.period,
+                        interval.param,
+                        if interval.upper_closed { "]" } else { ")" }
+                    );
+                    format!("{lower}, {upper}")
+                })
                 .collect::<Vec<_>>()
                 .join(" ∪ ")
         ),

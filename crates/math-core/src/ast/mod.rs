@@ -57,5 +57,6 @@ pub use report::{AlternativeReport, BranchReport, Report, StepReport, VerifyFail
 pub use step::{Step, StepKind};
 pub use types::{
     AlternativeSolution, Answer, Completeness, Confidence, DivergenceKind, IntegralSubst,
-    LimitStepKind, MatrixStepKind, Obligation, Root, Solution, Unsupported,
+    LimitStepKind, MatrixStepKind, Obligation, PeriodicFamily, PeriodicInterval, Root, Solution,
+    Unsupported,
 };

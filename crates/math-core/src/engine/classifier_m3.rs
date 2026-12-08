@@ -11,6 +11,7 @@ use super::classifier::{Classification, ProblemKind};
 ///
 /// Returns [`Unsupported`] for out-of-scope M3 forms, an over-budget derivative
 /// order, or an ambiguous differentiation variable.
+#[allow(clippy::too_many_lines)]
 pub(super) fn classify(input: &Expr, opts: &Opts) -> Result<Option<Classification>, Unsupported> {
     if opts.area_mode() {
         return area(input, opts);
@@ -58,6 +59,9 @@ pub(super) fn classify(input: &Expr, opts: &Opts) -> Result<Option<Classificatio
         return Err(Unsupported::OutOfScope("calculus_pending_m3"));
     }
     if contains_transcendental(input) {
+        if let Some(classification) = super::m3_trig_eq::classify(input, opts)? {
+            return Ok(Some(classification));
+        }
         return match input {
             Expr::Rel(_, _, _) => Err(Unsupported::OutOfScope("mixed_transcendental_equation")),
             Expr::System(_) => Err(Unsupported::OutOfScope("calculus_pending_m3")),

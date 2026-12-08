@@ -36,6 +36,10 @@ pub enum AnswerKind {
     FunctionAnalysis,
     /// `Answer::Ode`.
     Ode,
+    /// `Answer::PeriodicSet`.
+    PeriodicSet,
+    /// `Answer::PeriodicIntervalSet`.
+    PeriodicIntervalSet,
 }
 
 /// Per-instance expected outcome; values live in [`PlantedTruth`].
@@ -73,6 +77,8 @@ impl ExpectedOutcome {
                 AnswerKind::Conic => "solved_conic",
                 AnswerKind::FunctionAnalysis => "solved_function_analysis",
                 AnswerKind::Ode => "solved_ode",
+                AnswerKind::PeriodicSet => "solved_periodic_set",
+                AnswerKind::PeriodicIntervalSet => "solved_periodic_interval_set",
             },
             Self::NoSolution => "no_solution",
             Self::Identity => "identity",
@@ -162,6 +168,8 @@ pub enum PlantedTruth {
         /// Equations every assignment must satisfy.
         equations: Vec<PlantedLinEq>,
     },
+    /// Periodic solution already proved by the solver's own verifier.
+    PeriodicOnly,
     /// Parametric case probes.
     Parametric {
         /// Parameter symbol.

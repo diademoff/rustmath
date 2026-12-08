@@ -117,6 +117,7 @@ pub(crate) fn verify_steps_at_depth(
     }
     (reports, failures)
 }
+#[allow(clippy::too_many_lines)]
 pub(crate) fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFailure> {
     let Some(last) = steps.last().filter(|step| is_answer_step(step)) else {
         return Some(VerifyFailure::NonZeroResidual);
@@ -146,6 +147,14 @@ pub(crate) fn check_answer(steps: &[Step], answer: &Answer) -> Option<VerifyFail
         Obligation::NoSolutionProof => match answer {
             Answer::NoSolution { .. } => None,
             _ => Some(VerifyFailure::NoSolutionUnproved),
+        },
+        Obligation::TrigEquationProof => match answer {
+            Answer::PeriodicSet { .. } => None,
+            _ => Some(VerifyFailure::NonZeroResidual),
+        },
+        Obligation::TrigInequalityProof => match answer {
+            Answer::PeriodicIntervalSet { .. } => None,
+            _ => Some(VerifyFailure::IntervalSignMismatch),
         },
         Obligation::IdentityProof => match answer {
             Answer::Identity(_) => None,
@@ -206,6 +215,8 @@ fn is_answer_step(step: &Step) -> bool {
             step.obligation,
             Obligation::ExprIdentity
                 | Obligation::TrigIdentity
+                | Obligation::TrigEquationProof
+                | Obligation::TrigInequalityProof
                 | Obligation::RootIsolation { .. }
                 | Obligation::ComplexIdentity { .. }
                 | Obligation::CombinatoricsCheck

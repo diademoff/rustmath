@@ -1,0 +1,39 @@
+id: trig_eq_basic
+version: 1
+topic: trigonometry
+phase: build_sign_chart
+methods: [trig_equation]
+priority: 120
+# Basic f(k*x + b) = a reduction; the kernel emits the periodic families and
+# the independent verifier substitutes k = -1, 0, 1, 2 back into the problem.
+kernel: trig_eq_solve
+require: []
+domain_add: []
+obligation:
+  kind: trig_equation_proof
+explain_key: trig_eq_basic
+explain_args: []
+tests:
+  positive:
+    - input: "{sin({x})=frac({1},{2})}"
+      target: "x"
+      expected_after: "{sin({x})=frac({1},{2})}"
+    - input: "{cos({3x})=0}"
+      target: "x"
+      expected_after: "{cos({3x})=0}"
+  negative:
+    - input: "{sin({x})=frac({y},{2})}"
+      target: "x"
+      reason: "the right-hand side is not an exact constant"
+    - input: "{sin({x^2})=frac({1},{2})}"
+      target: "x"
+      reason: "the trigonometric argument is not linear"
+  domain_boundary:
+    - input: "{tan({x})=1}"
+      target: "x"
+      expected_applicable: true
+      reason: "the tangent of a special value gives a pi-rational family"
+    - input: "{sin({x})=2}"
+      target: "x"
+      expected_applicable: false
+      reason: "an out-of-range sine is owned by the no-solution rule"

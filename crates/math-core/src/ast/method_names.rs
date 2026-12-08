@@ -75,6 +75,8 @@ define_method_names!(
     SystemMatrixInverse => "system_matrix_inverse",
     SystemParametric => "system_parametric",
     TrigStandard => "trig_standard",
+    TrigEquation => "trig_equation",
+    TrigInequality => "trig_inequality",
     DerivStandard => "deriv_standard",
     DerivHigherOrder => "deriv_higher_order",
     LimitDirect => "limit_direct",
@@ -116,7 +118,7 @@ mod tests {
 
     #[test]
     fn method_names_round_trip_and_are_unique() {
-        assert_eq!(MethodId::ALL.len(), 60);
+        assert_eq!(MethodId::ALL.len(), 62);
         let mut seen_ids = BTreeSet::new();
         let mut seen_names = BTreeSet::new();
         for &method in MethodId::ALL {

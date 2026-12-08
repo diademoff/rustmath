@@ -100,6 +100,12 @@ pub(crate) fn render_answer_spans(
             "No real solution",
             "Действительных корней нет",
         ))],
+        Answer::PeriodicSet { var, families, .. } => {
+            crate::render_periodic::family_spans(var, families, locale)
+        }
+        Answer::PeriodicIntervalSet { var, intervals } => {
+            crate::render_periodic::interval_spans(var, intervals)
+        }
         Answer::Identity(_) => vec![TextSpan::text(localized(
             locale,
             "True for every value in the domain",
@@ -363,6 +369,12 @@ pub(crate) fn render_answer_text(
             .join(", "),
         Answer::NoSolution { .. } => {
             localized(locale, "No real solution", "Действительных корней нет")
+        }
+        Answer::PeriodicSet { var, families, .. } => {
+            crate::render_periodic::family_text(var, families, locale)
+        }
+        Answer::PeriodicIntervalSet { var, intervals } => {
+            crate::render_periodic::interval_text(var, intervals)
         }
         Answer::Identity(_) => localized(
             locale,

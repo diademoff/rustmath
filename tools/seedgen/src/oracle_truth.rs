@@ -48,7 +48,7 @@ pub(crate) fn check_truth(
     env: &[(&str, f64)],
 ) -> Result<(), OracleMismatch> {
     match (truth, answer) {
-        (PlantedTruth::StructuralOnly, _) => Ok(()),
+        (PlantedTruth::StructuralOnly | PlantedTruth::PeriodicOnly, _) => Ok(()),
         (PlantedTruth::ExactValue(want), Answer::Expr(expr)) => {
             let got = eval_in(expr, env, "answer")?;
             expect_close(got, *want, VALUE_TOL, "value")

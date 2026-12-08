@@ -162,6 +162,10 @@ pub enum Obligation {
     AreaCheck,
     /// Independent trigonometric/hyperbolic identity across domain guards.
     TrigIdentity,
+    /// Independent substitution audit of periodic trigonometric families.
+    TrigEquationProof,
+    /// Independent sample audit of periodic trigonometric intervals.
+    TrigInequalityProof,
     /// A single symbolic differentiation transformation.
     DerivStep,
     /// A single symbolic integration step.

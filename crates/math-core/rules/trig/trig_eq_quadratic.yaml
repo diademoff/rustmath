@@ -1,0 +1,39 @@
+id: trig_eq_quadratic
+version: 1
+topic: trigonometry
+phase: build_sign_chart
+methods: [trig_equation]
+priority: 110
+# A f(u)^2 + B f(u) + C = 0 for one trigonometric function f, including the
+# Pythagorean normalization of mixed sin^2/cos and cos^2/sin pairs.
+kernel: trig_eq_solve
+require: []
+domain_add: []
+obligation:
+  kind: trig_equation_proof
+explain_key: trig_eq_quadratic
+explain_args: []
+tests:
+  positive:
+    - input: "{sin({x})^2+sin({x})-2=0}"
+      target: "x"
+      expected_after: "{sin({x})^2+sin({x})-2=0}"
+    - input: "{sin({x})^2+cos({x})-1=0}"
+      target: "x"
+      expected_after: "{sin({x})^2+cos({x})-1=0}"
+  negative:
+    - input: "{sin({x})^3+sin({x})-2=0}"
+      target: "x"
+      reason: "a cubic in the trigonometric function is out of scope"
+    - input: "{sin({x})^2+sin({y})-2=0}"
+      target: "x"
+      reason: "two trigonometric variables are out of scope"
+  domain_boundary:
+    - input: "{2*cos({x})^2-cos({x})-1=0}"
+      target: "x"
+      expected_applicable: true
+      reason: "both quadratic roots are inside the cosine range"
+    - input: "{cos({x})^2+cos({x})+2=0}"
+      target: "x"
+      expected_applicable: false
+      reason: "a negative discriminant is not certified by this rule"

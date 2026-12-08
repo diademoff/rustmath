@@ -1,0 +1,39 @@
+id: trig_eq_no_solution
+version: 1
+topic: trigonometry
+phase: build_sign_chart
+methods: [trig_equation]
+priority: 130
+# sin(u) = a or cos(u) = a outside [-1, 1], and an auxiliary angle with
+# |c| > sqrt(a^2 + b^2), have an empty real solution set.
+kernel: trig_eq_solve
+require: []
+domain_add: []
+obligation:
+  kind: no_solution_proof
+explain_key: trig_eq_no_solution
+explain_args: []
+tests:
+  positive:
+    - input: "{sin({x})=2}"
+      target: "x"
+      expected_after: "{sin({x})=2}"
+    - input: "{cos({2x})=-3}"
+      target: "x"
+      expected_after: "{cos({2x})=-3}"
+  negative:
+    - input: "{sin({x})=1}"
+      target: "x"
+      reason: "a value equal to one has a non-empty solution set"
+    - input: "{tan({x})=2}"
+      target: "x"
+      reason: "the tangent range is all real numbers"
+  domain_boundary:
+    - input: "{sin({x})=-1}"
+      target: "x"
+      expected_applicable: false
+      reason: "the boundary value still has a solution"
+    - input: "{sin({x})+cos({x})=2}"
+      target: "x"
+      expected_applicable: true
+      reason: "the auxiliary amplitude is smaller than the constant"

@@ -170,6 +170,10 @@ pub enum MethodId {
     // M3
     /// Exact trigonometric evaluation.
     TrigStandard,
+    /// Trigonometric equation reduction.
+    TrigEquation,
+    /// Trigonometric inequality reduction.
+    TrigInequality,
     /// First-order differentiation.
     DerivStandard,
     /// Higher-order differentiation.

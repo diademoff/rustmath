@@ -72,6 +72,10 @@ pub enum ObligationKind {
     DefiniteIntegralCheck,
     /// Partition at zeros and sum sub-integral magnitudes.
     AreaCheck,
+    /// Independent periodic trigonometric family certificate.
+    TrigEquationProof,
+    /// Independent periodic trigonometric interval certificate.
+    TrigInequalityProof,
     /// Complex identity with an optional polar certificate.
     ComplexIdentity,
     /// Exact combinatorics recomputation.

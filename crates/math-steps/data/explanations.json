@@ -2000,5 +2000,61 @@
       "default": "Find the antiderivative and interior zeros",
       "ru": "Найдём первообразную и внутренние нули"
     }
+  },
+  "method_trig_equation": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the trigonometric equation and write the periodic solution",
+      "ru": "Решим тригонометрическое уравнение и запишем периодическое решение"
+    }
+  },
+  "method_trig_inequality": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the trigonometric inequality on one period",
+      "ru": "Решим тригонометрическое неравенство на одном периоде"
+    }
+  },
+  "trig_eq_basic": {
+    "arity": 0,
+    "templates": {
+      "default": "Reduce to the basic trigonometric equation and add the period",
+      "ru": "Сведём к простейшему тригонометрическому уравнению и добавим период"
+    }
+  },
+  "trig_eq_quadratic": {
+    "arity": 0,
+    "templates": {
+      "default": "Substitute t for the trigonometric function and solve the quadratic",
+      "ru": "Сделаем замену t на тригонометрическую функцию и решим квадратное уравнение"
+    }
+  },
+  "trig_eq_homogeneous": {
+    "arity": 0,
+    "templates": {
+      "default": "Divide the homogeneous equation by cos(u) to obtain tan(u)",
+      "ru": "Разделим однородное уравнение на cos(u) и получим tan(u)"
+    }
+  },
+  "trig_eq_auxiliary": {
+    "arity": 0,
+    "templates": {
+      "default": "Divide by the amplitude sqrt(a^2 + b^2) and use the auxiliary angle",
+      "ru": "Разделим на амплитуду sqrt(a^2 + b^2) и используем вспомогательный угол"
+    }
+  },
+  "trig_eq_no_solution": {
+    "arity": 0,
+    "templates": {
+      "default": "The trigonometric function has no value that can equal this constant",
+      "ru": "Тригонометрическая функция не принимает такого значения"
+    }
+  },
+  "trig_ineq_basic": {
+    "arity": 0,
+    "templates": {
+      "default": "Read the solution interval from the principal period",
+      "ru": "Выпишем промежуток решения на главном периоде"
+    }
   }
 }

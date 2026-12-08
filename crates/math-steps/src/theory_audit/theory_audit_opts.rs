@@ -215,6 +215,8 @@ simple_obligation!(
         | LimitCheck
         | DefiniteIntegralCheck
         | AreaCheck
+        | TrigEquationProof
+        | TrigInequalityProof
         | CombinatoricsCheck
         | ConicCheck
         | FunctionAnalysisCheck

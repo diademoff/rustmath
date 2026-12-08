@@ -3,7 +3,7 @@
 //! M5-07 metamorphic property suite across M1 to M4.
 //!
 //! Implements the seven invariants from `docs/PLAN-M5.md` section 1.6 with
-//! an explicit reviewed skip table so all 60 methods are accounted for.
+//! an explicit reviewed skip table so all 62 methods are accounted for.
 //! Uses a pinned SplitMix64 generator and asserts at least 1,500 comparisons.
 
 mod metamorphic;
@@ -29,7 +29,7 @@ fn rng_sequence_is_pinned() {
 
 #[test]
 fn all_methods_are_known() {
-    assert_eq!(MethodId::ALL.len(), 60);
+    assert_eq!(MethodId::ALL.len(), 62);
     assert_eq!(metamorphic::INVARIANTS.len(), 7);
 }
 

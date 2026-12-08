@@ -286,6 +286,8 @@ fn roots_for(ctx: &VerificationContext<'_>, step: &Step, var: &SymbolId) -> Vec<
             Answer::NoSolution { .. }
             | Answer::Identity(_)
             | Answer::IntervalSet { .. }
+            | Answer::PeriodicSet { .. }
+            | Answer::PeriodicIntervalSet { .. }
             | Answer::SystemSolution { .. }
             | Answer::Conditional { .. }
             | Answer::Antiderivative { .. }

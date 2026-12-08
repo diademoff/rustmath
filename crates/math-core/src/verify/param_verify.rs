@@ -171,6 +171,8 @@ fn check_branch_answer(ctx: &VerificationContext<'_>) -> Option<VerifyFailure> {
         | Answer::Eigen(_)
         | Answer::Conic(_)
         | Answer::FunctionAnalysis(_)
+        | Answer::PeriodicSet { .. }
+        | Answer::PeriodicIntervalSet { .. }
         | Answer::Ode(_) => Some(VerifyFailure::NonZeroResidual),
     }
 }

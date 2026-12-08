@@ -116,7 +116,7 @@ pub const KNOWN_KERNELS: &[&str] = &[
     "ineq_transcendental_solve", "ineq_param_solve", "system_gaussian_rref", "system_substitution",
     "system_elimination", "system_cramer", "system_matrix_inverse", "system_parametric_solve",
     // M3
-    "trig_evaluate",
+    "trig_evaluate", "trig_eq_solve", "trig_ineq_solve",
     "deriv_solve", "deriv_higher_order",
     "limit_direct", "limit_algebraic", "limit_lhopital", "limit_taylor",
     "integrate_table", "integrate_substitution", "integrate_by_parts", "integrate_partial_fractions",

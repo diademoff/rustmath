@@ -58,6 +58,10 @@ pub(crate) enum ProblemKind {
     Limit { var: SymbolId },
     /// Evaluate an exact trigonometric or hyperbolic expression.
     TrigExpr,
+    /// Solve a trigonometric equation with periodic answer families.
+    TrigEq { var: SymbolId },
+    /// Solve a basic trigonometric inequality.
+    TrigIneq { var: SymbolId },
     /// Integrate an indefinite integral.
     IndefiniteIntegral { var: SymbolId },
     /// Evaluate a proper or improper definite integral.

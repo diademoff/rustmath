@@ -16,6 +16,8 @@ pub(super) fn candidate_methods(kind: &ProblemKind) -> Option<Vec<MethodId>> {
             MethodId::LimitTaylor,
         ],
         ProblemKind::TrigExpr => vec![MethodId::TrigStandard],
+        ProblemKind::TrigEq { .. } => vec![MethodId::TrigEquation],
+        ProblemKind::TrigIneq { .. } => vec![MethodId::TrigInequality],
         ProblemKind::IndefiniteIntegral { .. } => vec![
             MethodId::IntegralTable,
             MethodId::IntegralSubstitution,
@@ -34,6 +36,7 @@ pub(super) fn candidate_methods(kind: &ProblemKind) -> Option<Vec<MethodId>> {
 pub(super) fn m3_phases(method: MethodId) -> Option<&'static [PhaseId]> {
     Some(match method {
         MethodId::TrigStandard => &[PhaseId::TrigEvaluate],
+        MethodId::TrigEquation | MethodId::TrigInequality => &[PhaseId::BuildSignChart],
         MethodId::DerivStandard | MethodId::DerivHigherOrder => &[PhaseId::DifferentiateStep],
         MethodId::LimitDirect => &[PhaseId::LimitSubstitute],
         MethodId::LimitAlgebraic => &[PhaseId::LimitSimplify],

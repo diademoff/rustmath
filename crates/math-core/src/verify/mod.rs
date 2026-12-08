@@ -73,6 +73,7 @@ mod sym_surd;
 mod sym_surd_check;
 mod system_verify;
 mod tcb_gates;
+mod trig_eq_verify;
 mod trig_equiv;
 mod trig_equiv_angles;
 mod trig_equiv_identities;

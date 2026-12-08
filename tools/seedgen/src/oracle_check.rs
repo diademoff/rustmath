@@ -171,6 +171,8 @@ fn answer_kind(answer: &Answer) -> Option<AnswerKind> {
         Answer::Conic(_) => Some(AnswerKind::Conic),
         Answer::FunctionAnalysis(_) => Some(AnswerKind::FunctionAnalysis),
         Answer::Ode(_) => Some(AnswerKind::Ode),
+        Answer::PeriodicSet { .. } => Some(AnswerKind::PeriodicSet),
+        Answer::PeriodicIntervalSet { .. } => Some(AnswerKind::PeriodicIntervalSet),
         _ => None,
     }
 }

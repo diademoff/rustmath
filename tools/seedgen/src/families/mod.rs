@@ -18,6 +18,7 @@ pub mod m3_int_def;
 pub mod m3_int_indef;
 pub mod m3_limits;
 pub mod m3_trig;
+pub mod m3_trig_eq;
 pub mod m4_complex_comb;
 pub mod m4_conics_funcs;
 pub mod m4_extra;
@@ -45,6 +46,7 @@ pub fn register_all_families() -> Vec<&'static FamilySpec> {
         m2_param::FAMILIES,
         m2_systems::FAMILIES,
         m3_trig::FAMILIES,
+        m3_trig_eq::FAMILIES,
         m3_deriv::FAMILIES,
         m3_limits::FAMILIES,
         m3_int_indef::FAMILIES,
