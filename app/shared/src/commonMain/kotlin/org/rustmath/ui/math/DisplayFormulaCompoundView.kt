@@ -70,27 +70,30 @@ internal fun DisplayFuncView(kind: DisplayNodeKindDto.Func, style: DisplayStyle)
 
 @Composable
 internal fun DisplayDerivView(kind: DisplayNodeKindDto.Deriv, style: DisplayStyle) {
-    val d = DisplayStyle((style.fontSize.value * 0.85f).coerceAtLeast(10f).sp, style.textColor, style.locale)
+    val d = style.nestedFraction
     val order = if (kind.order > 1) kind.order.toString() else ""
-    val orderPad = Modifier.padding(bottom = (d.fontSize.value * 0.25f).dp)
     MathAxisRowLayout {
         FractionAxisLayout(
             barColor = style.textColor,
             vGapDp = 1.5.dp,
             hPadDp = 2.5.dp,
-            barHeightDp = 1.2.dp,
+            barHeightDp = 1.1.dp,
             nodeTag = "display_deriv",
             numerator = {
-                MathAxisRowLayout {
+                ScriptAttachLayout(
+                    superscript = if (order.isNotEmpty()) { { DisplayText(order, style.script) } } else null,
+                ) {
                     DisplayText("d", d)
-                    if (order.isNotEmpty()) DisplayText(order, style.script, orderPad)
                 }
             },
             denominator = {
                 MathAxisRowLayout {
                     DisplayText("d", d)
-                    DisplayText(kind.variable ?: "x", d, italic = true)
-                    if (order.isNotEmpty()) DisplayText(order, style.script, orderPad)
+                    ScriptAttachLayout(
+                        superscript = if (order.isNotEmpty()) { { DisplayText(order, style.script) } } else null,
+                    ) {
+                        DisplayText(kind.variable ?: "x", d, italic = true)
+                    }
                 }
             },
         )
@@ -100,35 +103,39 @@ internal fun DisplayDerivView(kind: DisplayNodeKindDto.Deriv, style: DisplayStyl
 
 @Composable
 internal fun DisplayPrimeView(kind: DisplayNodeKindDto.Prime, style: DisplayStyle) {
-    MathAxisRowLayout {
+    ScriptAttachLayout(
+        superscript = { DisplayText("'".repeat(kind.order.coerceAtLeast(1)), style.script) },
+    ) {
         DisplayNodeView(kind.base, style)
-        DisplayText(
-            text = "'".repeat(kind.order.coerceAtLeast(1)),
-            style = style.script,
-            modifier = Modifier.padding(bottom = (style.fontSize.value * 0.35f).dp),
-        )
     }
 }
 
 @Composable
 internal fun DisplayLimitView(kind: DisplayNodeKindDto.Limit, style: DisplayStyle) {
-    val mark = when (kind.dir) {
-        LimitDirDto.LEFT -> "⁻"
-        LimitDirDto.RIGHT -> "⁺"
-        LimitDirDto.BOTH -> ""
-    }
-    val limStyle = DisplayStyle((style.fontSize.value * 0.9f).coerceAtLeast(12f).sp, style.textColor, style.locale)
+    val limStyle = DisplayStyle((style.fontSize.value * 0.92f).coerceAtLeast(12f).sp, style.textColor, style.locale, style.depth)
+    val dirStyle = style.script.script
     MathAxisRowLayout {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            DisplayText("lim", limStyle)
-            MathAxisRowLayout {
-                kind.variable?.let {
-                    DisplayText(it, style.script, italic = true)
-                    DisplayText("→", style.script)
+        OperatorWithLimitsLayout(
+            modifier = Modifier.padding(end = 3.dp),
+            lower = {
+                MathAxisRowLayout {
+                    kind.variable?.let {
+                        DisplayText(it, style.script, italic = true)
+                        DisplayText("→", style.script)
+                    }
+                    ScriptAttachLayout(
+                        superscript = when (kind.dir) {
+                            LimitDirDto.LEFT -> { { DisplayText("−", dirStyle) } }
+                            LimitDirDto.RIGHT -> { { DisplayText("+", dirStyle) } }
+                            LimitDirDto.BOTH -> null
+                        },
+                    ) {
+                        DisplayNodeView(kind.point, style.script)
+                    }
                 }
-                DisplayNodeView(kind.point, style.script)
-                if (mark.isNotEmpty()) DisplayText(mark, style.script)
-            }
+            },
+        ) {
+            DisplayText("lim", limStyle)
         }
         DisplayNodeView(kind.body, style)
     }
@@ -136,13 +143,19 @@ internal fun DisplayLimitView(kind: DisplayNodeKindDto.Limit, style: DisplayStyl
 
 @Composable
 internal fun DisplayIntegralView(kind: DisplayNodeKindDto.Integral, style: DisplayStyle) {
+    val scale = (style.fontSize.value / 24f).coerceIn(0.65f, 1.5f)
+    val intHeightDp = (style.fontSize.value * 1.75f).coerceAtLeast(28f).dp
     MathAxisRowLayout {
-        DisplayText("∫", DisplayStyle((style.fontSize.value * 1.45f).sp, style.textColor, style.locale))
-        BoundsColumn(kind.upper, kind.lower, style.script)
+        TexIntegralGlyph(color = style.textColor, heightDp = intHeightDp, scale = scale)
+        if (kind.upper != null || kind.lower != null) {
+            Box(modifier = Modifier.padding(end = 2.dp)) {
+                BoundsColumn(kind.upper, kind.lower, style.script)
+            }
+        }
         DisplayNodeView(kind.body, style)
         kind.variable?.let {
-            Spacer(Modifier.width(3.dp))
-            DisplayText("d", style, italic = true)
+            Spacer(Modifier.width(4.dp))
+            DisplayText("d", style)
             DisplayText(it, style, italic = true)
         }
     }
@@ -150,31 +163,31 @@ internal fun DisplayIntegralView(kind: DisplayNodeKindDto.Integral, style: Displ
 
 @Composable
 internal fun DisplayEvalBarView(kind: DisplayNodeKindDto.EvalBar, style: DisplayStyle) {
-    MathAxisRowLayout {
+    EvalBarAxisLayout(
+        barColor = style.textColor,
+        upper = { DisplayNodeView(kind.upper, style.script) },
+        lower = { DisplayNodeView(kind.lower, style.script) },
+    ) {
         DisplayNodeView(kind.body, style)
-        DisplayText("|", style)
-        BoundsColumn(kind.upper, kind.lower, style.script)
     }
 }
 
 @Composable
 internal fun DisplaySigmaView(kind: DisplayNodeKindDto.Sigma, style: DisplayStyle) {
-    val sigma = DisplayStyle((style.fontSize.value * 1.35f).sp, style.textColor, style.locale)
+    val sigma = DisplayStyle((style.fontSize.value * 1.40f).sp, style.textColor, style.locale, style.depth)
     MathAxisRowLayout {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            DisplayNodeView(kind.upper, style.script)
-            Text(
-                text = "Σ",
-                color = style.textColor,
-                fontSize = sigma.fontSize,
-                lineHeight = (sigma.fontSize.value * 1.05f).sp,
-                fontFamily = FontFamily.Serif,
-            )
-            MathAxisRowLayout {
-                DisplayText(kind.variable, style.script, italic = true)
-                DisplayText(" = ", style.script)
-                DisplayNodeView(kind.lower, style.script)
-            }
+        OperatorWithLimitsLayout(
+            modifier = Modifier.padding(end = 4.dp),
+            upper = { DisplayNodeView(kind.upper, style.script) },
+            lower = {
+                MathAxisRowLayout {
+                    DisplayText(kind.variable, style.script, italic = true)
+                    DisplayText("=", style.script)
+                    DisplayNodeView(kind.lower, style.script)
+                }
+            },
+        ) {
+            DisplayText("Σ", sigma)
         }
         DisplayNodeView(kind.body, style)
     }
@@ -250,16 +263,18 @@ internal fun DisplayBinomView(kind: DisplayNodeKindDto.Binom, style: DisplayStyl
     }
     MathAxisRowLayout {
         if (style.locale == LocaleDto.RU) {
-            DisplayText(letter, style)
-            Column {
-                DisplayNodeView(kind.r, style.script)
-                DisplayNodeView(kind.n, style.script)
+            ScriptAttachLayout(
+                superscript = { DisplayNodeView(kind.r, style.script) },
+                subscript = { DisplayNodeView(kind.n, style.script) },
+            ) {
+                DisplayText(letter, style)
             }
         } else {
             val offset = Modifier.padding(top = (style.fontSize.value * 0.32f).dp)
             Box(modifier = offset) { DisplayNodeView(kind.n, style.script) }
-            DisplayText(letter, style)
-            Box(modifier = offset) { DisplayNodeView(kind.r, style.script) }
+            ScriptAttachLayout(subscript = { DisplayNodeView(kind.r, style.script) }) {
+                DisplayText(letter, style)
+            }
         }
     }
 }

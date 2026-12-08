@@ -87,10 +87,10 @@ internal fun MathRowView(
 
     val analysis = remember(row) { RowAnalyzer.analyze(row) }
     val forbidden = analysis.forbiddenCaretIndices
-    val maxCaretHeightPx = with(LocalDensity.current) { (fontSize * 1.35f).toPx() }
+    val nominalCaretHeightPx = with(LocalDensity.current) { (fontSize * 1.18f).toPx() }
     val geometryHolder = remember(path) { RowGeometryHolder() }
-    val onGeometry = rememberRowGeometryCallback(caretMap, path, row.size, forbidden, maxCaretHeightPx, geometryHolder)
-    val positionMod = rowMod.registerRowPosition(caretMap, path, row.size, forbidden, maxCaretHeightPx, geometryHolder)
+    val onGeometry = rememberRowGeometryCallback(caretMap, path, row.size, forbidden, nominalCaretHeightPx, geometryHolder)
+    val positionMod = rowMod.registerRowPosition(caretMap, path, row.size, forbidden, nominalCaretHeightPx, geometryHolder)
 
     FormulaThreePassRowLayout(
         row = row,
@@ -121,7 +121,15 @@ internal fun MathRowView(
                     .layoutId(RowLayoutTag.Real(idx))
                     .selectionHighlight(isSelected, isEdge, primaryContainer),
             ) {
-                MathNodeView(child, path, idx, depth, scriptLevel, childCtx)
+                MathNodeView(
+                    node = child,
+                    parentPath = path,
+                    nodeIndex = idx,
+                    depth = depth,
+                    scriptLevel = scriptLevel,
+                    ctx = childCtx,
+                    prevNode = row.children.getOrNull(idx - 1),
+                )
             }
         }
         analysis.parenPairs.forEachIndexed { pairIdx, pair ->
@@ -157,9 +165,9 @@ private fun rememberRowGeometryCallback(
     path: SlotPath,
     rowSize: Int,
     forbidden: Set<Int>,
-    maxCaretHeightPx: Float,
+    nominalCaretHeightPx: Float,
     holder: RowGeometryHolder,
-): ((RowLayoutGeometry) -> Unit)? = remember(caretMap, path, rowSize, forbidden, maxCaretHeightPx, holder) {
+): ((RowLayoutGeometry) -> Unit)? = remember(caretMap, path, rowSize, forbidden, nominalCaretHeightPx, holder) {
     if (caretMap == null) {
         null
     } else {
@@ -167,7 +175,10 @@ private fun rememberRowGeometryCallback(
             holder.geometry = geom
             val lastRect = holder.lastLocalRect
             if (lastRect != null && geom.childRects.size == rowSize) {
-                caretMap.registerRowCarets(path, buildRowCaretAnchors(path, lastRect, geom, forbidden, maxCaretHeightPx))
+                holder.publishedGeometry = geom
+                holder.publishedForSize = rowSize
+                holder.publishedForbidden = forbidden
+                caretMap.registerRowCarets(path, buildRowCaretAnchors(path, lastRect, geom, forbidden, nominalCaretHeightPx))
             }
         }
     }
@@ -178,24 +189,27 @@ private fun Modifier.registerRowPosition(
     path: SlotPath,
     rowSize: Int,
     forbidden: Set<Int>,
-    maxCaretHeightPx: Float,
+    nominalCaretHeightPx: Float,
     holder: RowGeometryHolder,
 ): Modifier = if (caretMap != null) {
     onGloballyPositioned { coords ->
         val localRect = caretMap.localRectOf(coords) ?: return@onGloballyPositioned
         val prevRect = holder.lastLocalRect
+        val geom = holder.geometry
         if (prevRect != null && rectMatchesApprox(prevRect, localRect) &&
-            holder.publishedForSize == rowSize && holder.publishedForbidden == forbidden
+            holder.publishedForSize == rowSize &&
+            holder.publishedForbidden == forbidden &&
+            holder.publishedGeometry == geom
         ) {
             return@onGloballyPositioned
         }
         holder.lastLocalRect = localRect
         caretMap.registerSlot(SlotBounds(path, rect = localRect, isEmpty = false))
-        val geom = holder.geometry
         if (geom != null && geom.childRects.size == rowSize) {
+            holder.publishedGeometry = geom
             holder.publishedForSize = rowSize
             holder.publishedForbidden = forbidden
-            caretMap.registerRowCarets(path, buildRowCaretAnchors(path, localRect, geom, forbidden, maxCaretHeightPx))
+            caretMap.registerRowCarets(path, buildRowCaretAnchors(path, localRect, geom, forbidden, nominalCaretHeightPx))
         }
     }
 } else {
@@ -289,6 +303,7 @@ private fun Modifier.selectionHighlight(
 
 private class RowGeometryHolder {
     var geometry: RowLayoutGeometry? = null
+    var publishedGeometry: RowLayoutGeometry? = null
     var lastLocalRect: Rect? = null
     var publishedForSize: Int = -1
     var publishedForbidden: Set<Int> = emptySet()
@@ -298,12 +313,17 @@ private class EmptyRectHolder {
     var rect: Rect? = null
 }
 
+/**
+ * Computes canvas-local caret anchors centered strictly on this row's [RowLayoutGeometry.axisY]
+ * with [nominalCaretHeightPx], preventing main-row carets from floating up into adjacent `Sup`
+ * nodes or sinking into `Sub` nodes after exiting scripts.
+ */
 private fun buildRowCaretAnchors(
     path: SlotPath,
     rowRect: Rect,
     geom: RowLayoutGeometry,
     forbidden: Set<Int>,
-    maxCaretHeightPx: Float,
+    nominalCaretHeightPx: Float,
 ): List<CaretAnchor> {
     val localChildRects = geom.childRects
     val count = localChildRects.size
@@ -311,37 +331,27 @@ private fun buildRowCaretAnchors(
     val ox = rowRect.left
     val oy = rowRect.top
     val axisY = oy + geom.axisY
+    val halfH = nominalCaretHeightPx * 0.5f
 
     for (i in 0..count) {
         if (i in forbidden) continue
         val missingBase = geom.missingBaseRects[i]
-        val (x, rawTop, rawBottom) = when {
-            missingBase != null -> {
-                val centerX = ox + (missingBase.left + missingBase.right) * 0.5f
-                Triple(centerX, oy + missingBase.top, oy + missingBase.bottom)
-            }
-
-            count == 0 -> Triple(ox, rowRect.top, rowRect.bottom)
-            i == 0 -> {
-                val first = localChildRects[0]
-                Triple(ox + first.left, oy + first.top, oy + first.bottom)
-            }
-
-            i == count -> {
-                val last = localChildRects[count - 1]
-                Triple(ox + last.right, oy + last.top, oy + last.bottom)
-            }
-
-            else -> {
-                val leftChild = localChildRects[i - 1]
-                val rightChild = localChildRects[i]
-                val midX = ox + (leftChild.right + rightChild.left) * 0.5f
-                Triple(midX, oy + minOf(leftChild.top, rightChild.top), oy + maxOf(leftChild.bottom, rightChild.bottom))
-            }
+        if (missingBase != null) {
+            val centerX = ox + (missingBase.left + missingBase.right) * 0.5f
+            val mbTop = oy + missingBase.top
+            val mbBottom = oy + missingBase.bottom
+            val mbH = (mbBottom - mbTop).coerceAtMost(nominalCaretHeightPx)
+            val mbMid = (mbTop + mbBottom) * 0.5f
+            anchors.add(CaretAnchor(path, i, centerX, mbMid - mbH * 0.5f, mbMid + mbH * 0.5f))
+            continue
         }
-        val clampedH = (rawBottom - rawTop).coerceAtMost(maxCaretHeightPx)
-        val centerY = if (rawBottom - rawTop > maxCaretHeightPx) axisY else (rawTop + rawBottom) * 0.5f
-        anchors.add(CaretAnchor(path, i, x, centerY - clampedH * 0.5f, centerY + clampedH * 0.5f))
+        val x = when {
+            count == 0 -> ox
+            i == 0 -> ox + localChildRects[0].left
+            i == count -> ox + localChildRects[count - 1].right
+            else -> ox + (localChildRects[i - 1].right + localChildRects[i].left) * 0.5f
+        }
+        anchors.add(CaretAnchor(path, i, x, axisY - halfH, axisY + halfH))
     }
     return anchors
 }

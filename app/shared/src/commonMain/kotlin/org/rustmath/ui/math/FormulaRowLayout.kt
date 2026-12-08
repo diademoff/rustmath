@@ -322,23 +322,9 @@ internal fun AutoParenGlyph(
     modifier: Modifier = Modifier,
 ) {
     val drawColor = if (isGhost) color.copy(alpha = 0.34f) else color
-    val widthDp = (9f * scale).coerceIn(7f, 12f).dp
-    val strokeDp = (1.6f * scale).coerceAtLeast(1.2f).dp
+    val widthDp = (8.5f * scale).coerceIn(6.5f, 12.5f).dp
     Canvas(modifier = modifier.width(widthDp).fillMaxHeight()) {
-        val strokePx = strokeDp.toPx()
-        val w = size.width
-        val h = size.height
-        val padY = 1.5f
-        val path = Path().apply {
-            if (isOpen) {
-                moveTo(w - 1.5f, padY)
-                quadraticTo(1.5f, h * 0.5f, w - 1.5f, h - padY)
-            } else {
-                moveTo(1.5f, padY)
-                quadraticTo(w - 1.5f, h * 0.5f, 1.5f, h - padY)
-            }
-        }
-        drawPath(path, drawColor, style = Stroke(strokePx, cap = StrokeCap.Round))
+        drawTexParen(isOpen = isOpen, color = drawColor)
     }
 }
 

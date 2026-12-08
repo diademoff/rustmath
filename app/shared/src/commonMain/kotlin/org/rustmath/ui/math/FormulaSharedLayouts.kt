@@ -159,16 +159,7 @@ internal fun SystemDelimitedStack(
     Layout(content = content, modifier = Modifier.drawBehind {
         val h = size.height
         when (delim) {
-            StackDelimDto.BRACE -> {
-                val w = 12.dp.toPx()
-                val mid = h / 2f
-                val path = Path().apply {
-                    moveTo(w, 2f)
-                    cubicTo(w * 0.3f, 2f, w * 0.55f, mid - 6f, 2f, mid)
-                    cubicTo(w * 0.55f, mid + 6f, w * 0.3f, h - 2f, w, h - 2f)
-                }
-                drawPath(path, strokeColor, style = Stroke(1.8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-            }
+            StackDelimDto.BRACE -> drawTexLeftBrace(strokeColor, widthPx = 13.dp.toPx())
 
             StackDelimDto.BRACKET -> {
                 val stroke = 1.6.dp.toPx()
@@ -194,26 +185,18 @@ internal fun HeadWithSubscriptLayout(
     subscriptContent: (@Composable () -> Unit)? = null,
     superscriptContent: (@Composable () -> Unit)? = null,
 ) {
-    MathAxisRowLayout {
+    val fonts = LocalMathFonts.current
+    ScriptAttachLayout(
+        superscript = superscriptContent,
+        subscript = subscriptContent,
+    ) {
         Text(
             text = baseText,
             color = textColor,
             fontSize = fontSize,
-            lineHeight = (fontSize.value * 1.25f).sp,
-            fontWeight = FontWeight.Medium,
+            lineHeight = (fontSize.value * 1.18f).sp,
+            fontFamily = fonts.roman,
+            fontWeight = FontWeight.Normal,
         )
-        if (subscriptContent != null && superscriptContent != null) {
-            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                superscriptContent()
-                subscriptContent()
-            }
-        } else {
-            subscriptContent?.let {
-                Box(modifier = Modifier.padding(top = (fontSize.value * 0.35f).dp, end = 1.dp)) { it() }
-            }
-            superscriptContent?.let {
-                Box(modifier = Modifier.padding(bottom = (fontSize.value * 0.35f).dp)) { it() }
-            }
-        }
     }
 }

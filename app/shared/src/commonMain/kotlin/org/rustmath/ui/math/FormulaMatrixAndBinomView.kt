@@ -58,27 +58,24 @@ internal fun BinomNodeView(
     }
     val nPath = parentPath.child(nodeIndex, 0)
     val kPath = parentPath.child(nodeIndex, 1)
+    val fonts = LocalMathFonts.current
 
     if (isRu) {
-        MathAxisRowLayout(
+        ScriptAttachLayout(
             modifier = Modifier
                 .padding(horizontal = 2.dp)
                 .reportBounds("binom:$nodeTag", ctx.onInspectBounds),
+            superscript = { MathRowView(node.k, kPath, depth, ctx, scriptLevel = nextScript) },
+            subscript = { MathRowView(node.n, nPath, depth, ctx, scriptLevel = nextScript) },
         ) {
             Text(
                 text = letter,
                 color = ctx.textColor,
                 fontSize = fontSize,
-                lineHeight = (fontSize.value * 1.2f).sp,
-                fontWeight = FontWeight.Medium,
+                lineHeight = (fontSize.value * 1.18f).sp,
+                fontFamily = fonts.roman,
+                fontWeight = FontWeight.Normal,
             )
-            Column(
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-                modifier = Modifier.padding(start = 1.dp),
-            ) {
-                MathRowView(node.k, kPath, depth, ctx, scriptLevel = nextScript)
-                MathRowView(node.n, nPath, depth, ctx, scriptLevel = nextScript)
-            }
         }
     } else {
         MathAxisRowLayout(
@@ -89,15 +86,17 @@ internal fun BinomNodeView(
             Box(modifier = Modifier.padding(top = (fontSize.value * 0.34f).dp, end = 1.dp)) {
                 MathRowView(node.n, nPath, depth, ctx, scriptLevel = nextScript)
             }
-            Text(
-                text = letter,
-                color = ctx.textColor,
-                fontSize = fontSize,
-                lineHeight = (fontSize.value * 1.2f).sp,
-                fontWeight = FontWeight.Medium,
-            )
-            Box(modifier = Modifier.padding(top = (fontSize.value * 0.34f).dp, start = 1.dp)) {
-                MathRowView(node.k, kPath, depth, ctx, scriptLevel = nextScript)
+            ScriptAttachLayout(
+                subscript = { MathRowView(node.k, kPath, depth, ctx, scriptLevel = nextScript) },
+            ) {
+                Text(
+                    text = letter,
+                    color = ctx.textColor,
+                    fontSize = fontSize,
+                    lineHeight = (fontSize.value * 1.18f).sp,
+                    fontFamily = fonts.roman,
+                    fontWeight = FontWeight.Normal,
+                )
             }
         }
     }

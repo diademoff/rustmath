@@ -46,6 +46,7 @@ kotlin {
         }
 
         val desktopMain by getting {
+            resources.srcDir("src/commonMain/resources")
             dependencies {
                 implementation(compose.desktop.currentOs)
                 implementation(libs.kotlinx.coroutines.swing)
@@ -67,6 +68,8 @@ android {
     defaultConfig {
         minSdk = 24
     }
+
+    sourceSets["main"].assets.srcDir("src/commonMain/resources")
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

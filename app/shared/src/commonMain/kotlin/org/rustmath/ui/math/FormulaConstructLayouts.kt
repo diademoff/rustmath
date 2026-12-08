@@ -303,17 +303,6 @@ private fun RadicalSymbolCanvas(
     hookWidthDp: Dp,
 ) {
     Canvas(Modifier) {
-        val strokePx = strokeWidthDp.toPx()
-        val hookW = hookWidthDp.toPx()
-        val topY = strokePx * 0.9f
-        val h = size.height
-        val path = Path().apply {
-            moveTo(1f, h * 0.56f)
-            lineTo(hookW * 0.30f, h * 0.48f)
-            lineTo(hookW * 0.58f, h - strokePx)
-            lineTo(hookW, topY)
-            lineTo(size.width, topY)
-        }
-        drawPath(path, strokeColor, style = Stroke(strokePx, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawTexRadical(strokeColor, strokeWidthDp.toPx(), hookWidthDp.toPx())
     }
 }
