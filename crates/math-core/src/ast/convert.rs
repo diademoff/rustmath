@@ -144,8 +144,10 @@ fn negative_whole(whole: &Expr) -> Option<Expr> {
     match whole {
         Expr::Int(value) if value.is_negative() => Some(Expr::Int(value.abs())),
         Expr::Mul(factors) => match factors.as_slice() {
-            [Expr::Int(minus_one), Expr::Int(value)] if minus_one == &Int::from_i64(-1) => {
-                Some(Expr::Int(value.abs()))
+            [Expr::Int(minus_one), Expr::Int(value)]
+                if minus_one == &Int::from_i64(-1) && value.is_positive() =>
+            {
+                Some(Expr::Int(value.clone()))
             }
             _ => None,
         },
