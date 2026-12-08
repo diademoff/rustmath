@@ -98,6 +98,24 @@ pub fn export_stratified_corpus(
     topic_filter: Option<Topic>,
     family_filter: Option<&str>,
 ) -> ExportCorpus {
+    export_stratified_corpus_offset(
+        samples_per_family,
+        0,
+        tier_filter,
+        topic_filter,
+        family_filter,
+    )
+}
+
+/// Exports a stratified solvable corpus starting at `seed_offset` for each family.
+#[must_use]
+pub fn export_stratified_corpus_offset(
+    samples_per_family: usize,
+    seed_offset: u64,
+    tier_filter: Option<Tier>,
+    topic_filter: Option<Topic>,
+    family_filter: Option<&str>,
+) -> ExportCorpus {
     let mut cases = Vec::new();
     for &spec in all_families() {
         if tier_filter.is_some_and(|t| spec.tier != t) {
@@ -113,14 +131,18 @@ pub fn export_stratified_corpus(
         for k in 0..count {
             let scale = scale_for_sample(k, count);
             // Skip pending, out-of-scope, parametric Conditional (unencoded by math-oracle), and tracked solver gaps.
-            if let Ok((problem, built)) = build_family(spec, k as u64, scale, None, None)
-                && !matches!(
-                    built.expected,
-                    ExpectedOutcome::Pending
-                        | ExpectedOutcome::OutOfScope
-                        | ExpectedOutcome::Solved(AnswerKind::Conditional)
-                )
-                && match_known_gap(&problem, &built).is_none()
+            if let Ok((problem, built)) = build_family(
+                spec,
+                seed_offset.saturating_add(k as u64),
+                scale,
+                None,
+                None,
+            ) && !matches!(
+                built.expected,
+                ExpectedOutcome::Pending
+                    | ExpectedOutcome::OutOfScope
+                    | ExpectedOutcome::Solved(AnswerKind::Conditional)
+            ) && match_known_gap(&problem, &built).is_none()
             {
                 cases.push(problem_to_export_case(&problem));
             }

@@ -18,11 +18,12 @@ pub(super) fn apply(solution: &OdeSolution, problem: &OdeProblem) -> Option<OdeS
     if problem.order == 1 {
         let c1 = solve_one(&at_point, &initial, first)?;
         let substituted = ode::substitute(&value, first, &c1);
-        result.relation = Expr::rel(
-            RelOp::Eq,
-            Expr::Symbol(problem.dependent.clone()),
-            canon(&super::ode_ivp::normalize_product(&substituted)).ok()?,
-        );
+        let rhs = canon(&super::ode_ivp::normalize_product(&substituted)).ok()?;
+        // If the IVP selects a valid singular equilibrium branch, it is no longer excluded.
+        if result.singular_solutions.contains(&rhs) {
+            result.excluded_values.retain(|excluded| excluded != &rhs);
+        }
+        result.relation = Expr::rel(RelOp::Eq, Expr::Symbol(problem.dependent.clone()), rhs);
         return Some(result);
     }
     let second = solution.constants.get(1)?;

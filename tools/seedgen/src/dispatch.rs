@@ -6,7 +6,7 @@ use std::process::ExitCode;
 use seedgen::coverage::{format_coverage, run_coverage};
 use seedgen::eval_corpus::{default_corpus_paths, evaluate_paths, format_json, format_text};
 use seedgen::eval_schema::StageVersion;
-use seedgen::export::export_stratified_corpus;
+use seedgen::export::export_stratified_corpus_offset;
 use seedgen::registry::all_families;
 use seedgen::render_out::format_family_list;
 use seedgen::topic_matrix::{
@@ -69,11 +69,12 @@ pub(crate) fn run_coverage_cmd(
 
 pub(crate) fn run_export(
     samples: usize,
+    seed_offset: u64,
     tier: Option<Tier>,
     topic: Option<Topic>,
     family: Option<&str>,
 ) -> ExitCode {
-    let corpus = export_stratified_corpus(samples, tier, topic, family);
+    let corpus = export_stratified_corpus_offset(samples, seed_offset, tier, topic, family);
     crate::print_json_result(serde_json::to_string_pretty(&corpus), false)
 }
 

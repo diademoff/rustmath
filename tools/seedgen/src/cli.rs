@@ -143,6 +143,7 @@ fn resolve_mode(raw: &RawArgs) -> Result<Mode, String> {
     if raw.export_corpus {
         return Ok(Mode::ExportCorpus {
             samples: raw.samples.unwrap_or(3),
+            seed_offset: raw.seed.unwrap_or(0),
             tier: raw.tier,
             topic: raw.topic,
             family: raw.family.clone(),

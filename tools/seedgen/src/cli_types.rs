@@ -50,6 +50,7 @@ pub enum Mode {
     },
     ExportCorpus {
         samples: usize,
+        seed_offset: u64,
         tier: Option<Tier>,
         topic: Option<Topic>,
         family: Option<String>,

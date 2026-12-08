@@ -195,3 +195,18 @@ fn ivp_second_resonant_sine() {
         Completeness::Complete,
     );
 }
+
+#[test]
+fn ivp_first_singular_equilibrium_clears_excluded_value() {
+    let value = assert_ode(
+        &system(vec![eq(dx(1), neg(y())), ic(0, 0, i(0))]),
+        OdeForm::Particular,
+        Completeness::SoundOnly,
+    );
+    assert_eq!(value.relation, eq(y(), i(0)));
+    assert!(
+        value.excluded_values.is_empty(),
+        "equilibrium y = 0 selected by IVP must not remain in excluded_values: {:?}",
+        value.excluded_values
+    );
+}

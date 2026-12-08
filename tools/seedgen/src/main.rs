@@ -46,10 +46,11 @@ fn main() -> ExitCode {
         } => dispatch::run_coverage_cmd(*samples, *diversity, *strict, cfg.json),
         Mode::ExportCorpus {
             samples,
+            seed_offset,
             tier,
             topic,
             family,
-        } => dispatch::run_export(*samples, *tier, *topic, family.as_deref()),
+        } => dispatch::run_export(*samples, *seed_offset, *tier, *topic, family.as_deref()),
         Mode::EvalCorpus { path } => dispatch::run_eval_corpus(path, cfg.json),
         Mode::Matrix {
             markdown,
