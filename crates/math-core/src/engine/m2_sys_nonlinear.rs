@@ -108,6 +108,7 @@ fn proof(reduction: &Reduction) -> Option<SubProof> {
             Obligation::NoSolutionProof,
         )
     } else {
+        let double = reduction.degree == 2 && reduction.roots.len() == 1;
         (
             Answer::RootSet {
                 roots: reduction
@@ -115,7 +116,7 @@ fn proof(reduction: &Reduction) -> Option<SubProof> {
                     .iter()
                     .map(|expr| Root {
                         expr: expr.clone(),
-                        multiplicity: 1,
+                        multiplicity: if double { 2 } else { 1 },
                     })
                     .collect(),
                 completeness: Completeness::Complete,

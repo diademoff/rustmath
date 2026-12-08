@@ -572,6 +572,66 @@ def _substitute(expr: sp.Expr, assignments: dict[sp.Symbol, sp.Expr]) -> sp.Expr
     return sp.simplify(expr.subs(assignments))
 
 
+def _real_nonlinear_solutions(
+    equations: list[sp.Eq], variables: list[sp.Symbol]
+) -> list[dict[sp.Symbol, sp.Expr]]:
+    raw = sp.solve(equations, variables, dict=True)
+    real: list[dict[sp.Symbol, sp.Expr]] = []
+    for sol in raw:
+        if not isinstance(sol, dict) or len(sol) != len(variables):
+            continue
+        if all(
+            _is_true(val.is_real) or (val.free_symbols == set() and abs(complex(sp.N(val, 25)).imag) < 1e-10)
+            for val in sol.values()
+        ):
+            real.append({v: sp.simplify(sol[v]) for v in variables})
+    return real
+
+
+def _compare_nonlinear_tuples(
+    case: dict[str, Any], equations: list[sp.Eq], variables: list[sp.Symbol]
+) -> tuple[bool, str]:
+    answer = case["answer"]
+    rust_tuples = [
+        {_symbol(name): _to_sympy(expr) for name, expr in item.items()}
+        for item in answer["tuples"]
+    ]
+    if not rust_tuples:
+        return False, "empty rust tuples"
+    for item in rust_tuples:
+        for equation in equations:
+            res = _substitute(equation.lhs - equation.rhs, item)
+            if not (_equal(res, sp.Integer(0)) or _equal_numeric(res, sp.Integer(0))):
+                return False, f"tuple {item} failed residual {res}"
+    expected = _real_nonlinear_solutions(equations, variables)
+    if len(expected) != len(rust_tuples):
+        return False, f"sympy tuples={expected}, rust tuples={rust_tuples}"
+    unmatched = list(rust_tuples)
+    for exp in expected:
+        idx = next(
+            (
+                i
+                for i, r in enumerate(unmatched)
+                if all(
+                    _equal(exp[v], r[v]) or _equal_numeric(exp[v], r[v])
+                    for v in variables
+                )
+            ),
+            None,
+        )
+        if idx is None:
+            return False, f"sympy tuples={expected}, rust tuples={rust_tuples}"
+        unmatched.pop(idx)
+    return not unmatched, f"sympy tuples={expected}"
+
+
+def _compare_nonlinear_no_solution(
+    _case: dict[str, Any], equations: list[sp.Eq], variables: list[sp.Symbol]
+) -> tuple[bool, str]:
+    expected = _real_nonlinear_solutions(equations, variables)
+    return not expected, f"sympy real tuples={expected}, rust=NoSolution"
+
+
 def _compare_system(case: dict[str, Any], system: sp.Tuple) -> tuple[bool, str]:
     answer = case["answer"]
     variables = [_symbol(name) for name in case["vars"]]
@@ -588,7 +648,14 @@ def _compare_system(case: dict[str, Any], system: sp.Tuple) -> tuple[bool, str]:
             rust_set = _interval_set(answer)
             return _set_equal(rust_set, expected), f"sympy ineq system={expected}, rust={rust_set}"
         raise OracleError(f"unknown inequality-system answer kind: {kind!r}")
-    solution = sp.linsolve(equations, variables)
+    if kind == "tuples":
+        return _compare_nonlinear_tuples(case, equations, variables)
+    try:
+        solution = sp.linsolve(equations, variables)
+    except Exception:  # noqa: BLE001
+        if kind == "no_solution":
+            return _compare_nonlinear_no_solution(case, equations, variables)
+        raise
     if kind == "no_solution":
         agree = solution == sp.S.EmptySet
         return agree, f"sympy linsolve={solution}, rust=NoSolution"

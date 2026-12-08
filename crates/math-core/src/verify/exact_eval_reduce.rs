@@ -53,9 +53,13 @@ pub(crate) fn power_reduction(base: &Expr, exponent: &Expr) -> Option<Expr> {
     }
     if let Expr::Func(FuncKind::Log, args) = exponent
         && let [argument, log_base] = args.as_slice()
-        && log_base == base
     {
-        return Some(argument.clone());
+        if log_base == base {
+            return Some(argument.clone());
+        }
+        if let Some(power) = super::exact_eval_power::exact_base_power(base, log_base) {
+            return Some(Expr::pow(argument.clone(), Expr::int(power)));
+        }
     }
     if matches!(base, Expr::Const(MathConst::E)) && as_int(exponent).is_some_and(Int::is_zero) {
         return Some(Expr::int(1));

@@ -179,6 +179,31 @@ fn rational_power(base: &Rat, exponent: &Rat) -> Option<Rat> {
     base.checked_pow(power).ok()
 }
 
+/// Returns `k >= 2` when `base == log_base^k` for small positive integers.
+pub(crate) fn exact_base_power(base: &Expr, log_base: &Expr) -> Option<i64> {
+    let base_int = positive_integer_gt_one(base)?;
+    let log_int = positive_integer_gt_one(log_base)?;
+    let mut acc = log_int;
+    for k in 2..=12 {
+        acc = acc.checked_mul(log_int)?;
+        if acc == base_int {
+            return Some(k);
+        }
+        if acc > base_int {
+            return None;
+        }
+    }
+    None
+}
+
+fn positive_integer_gt_one(expr: &Expr) -> Option<i64> {
+    let value = match expr {
+        Expr::Int(v) => v.to_i64()?,
+        _ => return None,
+    };
+    (value > 1).then_some(value)
+}
+
 fn rat_to_expr(value: &Rat) -> Expr {
     if value.is_integer() {
         Expr::Int(value.numer())

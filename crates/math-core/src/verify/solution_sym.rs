@@ -42,6 +42,12 @@ pub(crate) fn check_no_solution(ctx: &VerificationContext<'_>) -> Option<VerifyF
     {
         return None;
     }
+    if let Some(var) = target_symbol(ctx, ctx.original_problem)
+        && super::ineq_verify::abs_sum_intervals(ctx.original_problem, &var)
+            .is_some_and(|intervals| intervals.is_empty())
+    {
+        return None;
+    }
     if empty_numerator(ctx) {
         return None;
     }

@@ -133,6 +133,7 @@ pub(crate) fn wire_answer(answer: &Answer) -> Result<Value, OracleError> {
             free_vars,
             ..
         } => wire_system_answer(assignments, free_vars)?,
+        Answer::SolutionTuples { vars, tuples, .. } => wire_tuples_answer(vars, tuples)?,
         Answer::NoSolution { base_set } => json!({
             "kind": "no_solution",
             "base_set": base_name(*base_set),
@@ -172,6 +173,25 @@ fn wire_system_answer(
         "kind": "system",
         "assignments": values,
         "free_vars": free_vars.iter().map(|name| name.as_str()).collect::<Vec<_>>(),
+    }))
+}
+
+fn wire_tuples_answer(
+    vars: &[math_core::ast::SymbolId],
+    tuples: &[std::collections::BTreeMap<math_core::ast::SymbolId, Expr>],
+) -> Result<Value, OracleError> {
+    let mut wired = Vec::with_capacity(tuples.len());
+    for tuple in tuples {
+        let mut map = serde_json::Map::new();
+        for (name, value) in tuple {
+            map.insert(name.as_str().to_owned(), wire(value)?);
+        }
+        wired.push(Value::Object(map));
+    }
+    Ok(json!({
+        "kind": "tuples",
+        "vars": vars.iter().map(|name| name.as_str()).collect::<Vec<_>>(),
+        "tuples": wired,
     }))
 }
 

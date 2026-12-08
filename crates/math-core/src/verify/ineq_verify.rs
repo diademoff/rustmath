@@ -383,7 +383,7 @@ fn cell_value(a: &Rat, b: &Rat, point: &Rat) -> Option<Rat> {
 }
 
 #[allow(clippy::too_many_lines)]
-fn abs_sum_intervals(problem: &Expr, var: &SymbolId) -> Option<Vec<Interval>> {
+pub(crate) fn abs_sum_intervals(problem: &Expr, var: &SymbolId) -> Option<Vec<Interval>> {
     let (op, left, right) = rel_parts(problem)?;
     if op != RelOp::Eq {
         return None;

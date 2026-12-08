@@ -42,6 +42,7 @@ pub fn obligation_name(obligation: &Obligation) -> &'static str {
         Obligation::DefiniteIntegralCheck => "definite_integral_check",
         Obligation::AreaCheck => "area_check",
         Obligation::NumberTheoryCheck => "number_theory_check",
+        Obligation::NonlinearSystemProof => "nonlinear_system_proof",
         other => crate::json_out_m3::obligation_name_m3(other)
             .unwrap_or_else(|| crate::json_out_m4::obligation_name_m4(other)),
     }
@@ -166,6 +167,11 @@ pub fn answer_json(answer: &Answer) -> Value {
                 "param": interval.param.as_str(),
             })).collect::<Vec<_>>(),
         }),
+        Answer::SolutionTuples { vars, tuples, .. } => json!({
+            "kind": "solution_tuples",
+            "vars": vars.iter().map(SymbolId::as_str).collect::<Vec<_>>(),
+            "tuples": tuples.iter().map(assignment_json).collect::<Vec<_>>(),
+        }),
         other => crate::json_out_m4::answer_json_m4(other).unwrap_or(json!({ "kind": "unknown" })),
     }
 }
@@ -256,6 +262,7 @@ pub fn failure_json(failure: &VerifyFailure) -> Value {
         VerifyFailure::ParametricBranchInvalid { branch_index } => json!({ "kind": "parametric_branch_invalid", "branch_index": branch_index }),
         VerifyFailure::SystemResidualNonZero { equation_index } => json!({ "kind": "system_residual_nonzero", "equation_index": equation_index }),
         VerifyFailure::SystemRankMismatch => json!({ "kind": "system_rank_mismatch" }),
+        VerifyFailure::NonlinearTupleMismatch => json!({ "kind": "nonlinear_tuple_mismatch" }),
         VerifyFailure::BudgetExceeded(code) => json!({ "kind": "budget_exceeded", "code": code }),
         VerifyFailure::DerivativeMismatch => json!({ "kind": "derivative_mismatch" }),
         VerifyFailure::AntiderivativeMismatch => json!({ "kind": "antiderivative_mismatch" }),
