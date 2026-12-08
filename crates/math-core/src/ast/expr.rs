@@ -91,6 +91,8 @@ pub enum FuncKind {
     Mod,
     /// Prime factorization of a positive integer.
     PrimeFactor,
+    /// Explicit polynomial long division of two univariate polynomials.
+    PolyDiv,
 }
 
 /// Direction of a limit.

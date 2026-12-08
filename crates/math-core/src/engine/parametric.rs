@@ -15,7 +15,7 @@ use super::poly_extract::num_error;
 
 /// Solves `A*x + B = 0` and `A*x^2 + B*x + C = 0` for one target symbol.
 pub(crate) fn solve(
-    _current: &Expr,
+    current: &Expr,
     problem: &Expr,
     target: Option<&SymbolId>,
 ) -> Result<Option<KernelOutcome>, Unsupported> {
@@ -23,7 +23,7 @@ pub(crate) fn solve(
         return Ok(None);
     };
     let Some((coefficients, degree)) = coefficients(problem, var)? else {
-        return Ok(None);
+        return super::m2_literal::solve(current, problem, target);
     };
     let branches = match degree {
         1 => linear_branches(&coefficients[1], &coefficients[0], &[])?,

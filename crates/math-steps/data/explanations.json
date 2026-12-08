@@ -356,6 +356,20 @@
       "ru": "Решим неравенство с модулем разбором случаев"
     }
   },
+  "ineq_system_empty": {
+    "arity": 0,
+    "templates": {
+      "default": "The member inequalities have an empty intersection",
+      "ru": "Пересечение неравенств системы пусто"
+    }
+  },
+  "ineq_system_intersect": {
+    "arity": 0,
+    "templates": {
+      "default": "Intersect the solution intervals of all members",
+      "ru": "Пересечём промежутки решений всех неравенств"
+    }
+  },
   "ineq_linear_flip_negative": {
     "arity": 0,
     "templates": {
@@ -986,6 +1000,13 @@
       "ru": "Решим линейный множитель: корень равен ARG1"
     }
   },
+  "literal_clear_denom": {
+    "arity": 0,
+    "templates": {
+      "default": "Clear the symbolic denominators and solve for the variable",
+      "ru": "Освободимся от буквенных знаменателей и выразим переменную"
+    }
+  },
   "log_eq_exponentiate": {
     "arity": 0,
     "templates": {
@@ -1187,6 +1208,13 @@
     "templates": {
       "default": "Solve the inequality with a sign chart",
       "ru": "Решим неравенство методом интервалов"
+    }
+  },
+  "method_inequality_system": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the system of inequalities",
+      "ru": "Решим систему неравенств"
     }
   },
   "method_inequality_transcendental": {
@@ -1572,6 +1600,13 @@
     "templates": {
       "default": "Find the roots of the higher-degree polynomial",
       "ru": "Найдём корни многочлена старшей степени"
+    }
+  },
+  "poly_long_division": {
+    "arity": 0,
+    "templates": {
+      "default": "Divide the polynomials with a remainder",
+      "ru": "Разделим многочлены с остатком"
     }
   },
   "poly_multiply_factors": {

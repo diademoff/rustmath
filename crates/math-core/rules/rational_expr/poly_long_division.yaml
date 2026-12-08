@@ -1,0 +1,35 @@
+id: poly_long_division
+version: 1
+topic: rational_expressions
+phase: combine_fractions
+methods: [rational_standard]
+priority: 110
+# The kernel performs exact Euclidean division, records one round-by-round
+# subtraction trace and keeps the divisor non-vanishing guard.
+kernel: poly_long_division
+require: []
+domain_add: []
+obligation:
+  kind: expr_identity
+explain_key: poly_long_division
+explain_args: []
+tests:
+  positive:
+    - input: "{frac({x^3-1},{x-1})}"
+      target: "x"
+      expected_after: "{x^2+x+1}"
+    - input: "{polydiv({x^3-1},{x-1})}"
+      target: "x"
+      expected_after: "{x^2+x+1}"
+  negative:
+    - input: "{frac({x+1},{x+2})}"
+      target: "x"
+      reason: "the numerator degree does not exceed the denominator degree"
+    - input: "{frac({1},{x})}"
+      target: "x"
+      reason: "a proper fraction needs no division"
+  domain_boundary:
+    - input: "{polydiv({x^3+2*x^2+3*x+1},{x+1})}"
+      target: "x"
+      expected_applicable: true
+      reason: "a non-zero remainder leaves a proper fractional part"

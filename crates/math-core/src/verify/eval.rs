@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::ast::{Expr, FuncKind, RelOp, SymbolId, Unsupported};
+use crate::ast::{Expr, FuncKind, MathConst, RelOp, SymbolId, Unsupported};
 use crate::canon::surd::QuadSurd;
 use crate::num::{Int, Rat};
 
@@ -108,6 +108,8 @@ fn build(expr: &Expr, depth: usize) -> Result<Option<Polynomial>, Unsupported> {
         Expr::Pow(base, exponent) => fold_power(base, exponent, next),
         Expr::Func(FuncKind::Sqrt, args) => sqrt_poly(expr, args),
         Expr::Func(_, _) => reduced(expr, next),
+        Expr::Const(MathConst::Pi) => Ok(Some(symbol_poly(&const_atom("pi")))),
+        Expr::Const(MathConst::E) => Ok(Some(symbol_poly(&const_atom("exp")))),
         Expr::Const(_) | Expr::Rel(_, _, _) | Expr::System(_) | Expr::Opaque(_) => Ok(None),
         Expr::Deriv { .. } | Expr::Limit { .. } | Expr::Integral { .. } | Expr::EvalBar { .. } => {
             Ok(None)
@@ -209,6 +211,11 @@ fn constant_poly(value: QuadSurd) -> Polynomial {
         poly.insert(Monomial::new(), value);
     }
     poly
+}
+
+/// Anonymous positive atom standing for a transcendental constant in `verify`.
+pub(crate) fn const_atom(name: &str) -> SymbolId {
+    SymbolId::new(format!("\u{1}{name}"))
 }
 
 fn symbol_poly(name: &SymbolId) -> Polynomial {

@@ -4,7 +4,8 @@ use super::combinatorics::expand_kernel;
 use super::kernels::{KernelOutcome, combine_fractions, expression_step, factor_polynomial};
 use super::{
     area, definite, deriv, eq_kernels, ineq_extra, ineq_param, ineq_trans, inequality,
-    integrate_kernel, limits, m1_kernels, matrix, parametric, systems, systems_param,
+    integrate_kernel, limits, m1_kernels, m2_ineq_system, m2_poly_div, matrix, parametric, systems,
+    systems_param,
 };
 use crate::ast::{Expr, MethodId, SymbolId, Unsupported};
 use crate::canon::{canon, canon_expand};
@@ -54,6 +55,9 @@ pub(crate) fn apply_named(
         "ineq_abs_solve" => ineq_extra::abs_solve(current, problem, target),
         "ineq_transcendental_solve" => ineq_trans::transcendental_solve(current, problem, target),
         "ineq_param_solve" => ineq_param::solve(current, problem, target),
+        "ineq_system_intersect" => m2_ineq_system::intersect_only(current, problem, target),
+        "ineq_system_empty" => m2_ineq_system::empty_only(current, problem, target),
+        "poly_long_division" => m2_poly_div::rewrite_outcome(current, target),
         "factor_quadratic" => m1_kernels::factor_quadratic(problem, current, target),
         "quadratic_formula_two_real"
         | "quadratic_formula_double_root"
@@ -69,6 +73,7 @@ pub(crate) fn apply_named(
             eq_kernels::equation_solve_named(name, method, current, problem, target)
         }
         "param_eq_solve" => parametric::solve(current, problem, target),
+        "literal_solve" => super::m2_literal::rule_solve(current, problem, target),
         "system_gaussian_rref"
         | "system_substitution"
         | "system_elimination"

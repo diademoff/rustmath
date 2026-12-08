@@ -78,6 +78,7 @@ fn domain_guards(
         MethodId::PowersLogsStandard => log_eq::powers_logs_guards(problem, current, var),
         MethodId::InequalitySignChart => inequality_guards(current, problem, var)?,
         MethodId::ExponentialEqStandard => exp_guards(current, problem, var)?,
+        MethodId::ParametricStandard => super::m2_literal::guards(problem, var)?,
         _ => return Ok(Vec::new()),
     })
 }

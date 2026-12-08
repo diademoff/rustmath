@@ -111,9 +111,10 @@ pub const KNOWN_KERNELS: &[&str] = &[
     // M2
     "poly_expand", "poly_factor_rational_roots", "rational_together", "rational_cancel_gcd",
     "powers_logs_simplify", "higher_poly_solve", "rational_eq_solve", "radical_eq_solve",
-    "exp_eq_solve", "log_eq_solve", "abs_eq_solve", "param_eq_solve",
+    "exp_eq_solve", "log_eq_solve", "abs_eq_solve", "param_eq_solve", "literal_solve",
     "ineq_linear_solve", "ineq_poly_sign_chart", "ineq_rational_sign_chart", "ineq_abs_solve",
-    "ineq_transcendental_solve", "ineq_param_solve", "system_gaussian_rref", "system_substitution",
+    "ineq_transcendental_solve", "ineq_param_solve", "ineq_system_intersect", "ineq_system_empty",
+    "poly_long_division", "system_gaussian_rref", "system_substitution",
     "system_elimination", "system_cramer", "system_matrix_inverse", "system_parametric_solve",
     // M3
     "trig_evaluate", "trig_eq_solve", "trig_ineq_solve",

@@ -33,6 +33,7 @@ mod filter_cert;
 mod func_verify;
 mod func_verify_samples;
 mod ineq_shapes;
+mod ineq_sys_verify;
 mod ineq_verify;
 mod interval_roots;
 mod interval_scan;

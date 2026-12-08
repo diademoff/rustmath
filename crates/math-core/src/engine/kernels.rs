@@ -220,6 +220,7 @@ fn build_sign_chart(
         MethodId::InequalityTranscendental => {
             ineq_trans::transcendental_solve(current, problem, target)
         }
+        MethodId::InequalitySystem => super::m2_ineq_system::solve(current, problem, target),
         _ => inequality::build_sign_chart(method, current, problem, target),
     }
 }
@@ -279,6 +280,9 @@ pub(super) fn combine_fractions(
     let Some(var) = target else {
         return Ok(None);
     };
+    if let Some(outcome) = super::m2_poly_div::rewrite_outcome(current, target)? {
+        return Ok(Some(outcome));
+    }
     let Some(rewrite) = poly_extract::rational_rewrite(current, var)? else {
         return Ok(None);
     };

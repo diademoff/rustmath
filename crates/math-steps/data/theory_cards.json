@@ -1,165 +1,4 @@
 {
-  "arith_gcd_euclid": {
-    "example": {
-      "after": "{6}",
-      "before": "{gcd({48},{18})}"
-    },
-    "formula": "gcd(a, b) = gcd(b, a mod b)",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{gcd({a},{b})=gcd({b},{mod({a},{b})})}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{gcd({a},{b})=gcd({b},{mod({a},{b})})}"
-      }
-    ],
-    "text": {
-      "en": "The Euclidean algorithm replaces the pair by the divisor and the remainder. The remainder is strictly smaller, so the process ends at zero, and the last non-zero remainder is the greatest common divisor.",
-      "ru": "Алгоритм Евклида заменяет пару на делитель и остаток. Остаток строго меньше делителя, поэтому процесс заканчивается нулём, а последний ненулевой остаток и есть наибольший общий делитель."
-    }
-  },
-  "arith_lcm_from_gcd": {
-    "example": {
-      "after": "{12}",
-      "before": "{lcm({4},{6})}"
-    },
-    "formula": "lcm(a, b) = |a*b| / gcd(a, b)",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{lcm({a},{b})=frac({abs({a*b})},{gcd({a},{b})})}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{lcm({a},{b})=frac({abs({a*b})},{gcd({a},{b})})}"
-      }
-    ],
-    "text": {
-      "en": "The product of two numbers counts shared prime factors once for each copy, while the gcd counts them once. Dividing the product by the gcd leaves every prime at its highest exponent.",
-      "ru": "Произведение двух чисел учитывает общие простые множители в каждой копии, а наибольший общий делитель — по одному разу. Деление произведения на него оставляет каждый простой множитель в наибольшей степени."
-    }
-  },
-  "arith_mod_eval": {
-    "example": {
-      "after": "{2}",
-      "before": "{mod({17},{5})}"
-    },
-    "formula": "a = q*b + r with 0 <= r < b",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{a=q*b+r}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{a=q*b+r}"
-      }
-    ],
-    "text": {
-      "en": "Euclidean division chooses the quotient so that the remainder is never negative. A negative dividend therefore still produces a remainder between zero and the divisor.",
-      "ru": "Деление с остатком выбирает частное так, чтобы остаток был неотрицательным. Поэтому и при отрицательном делимом остаток лежит между нулём и делителем."
-    }
-  },
-  "arith_percent_to_frac": {
-    "example": {
-      "after": "{frac({1},{2})}",
-      "before": "{percent({50})}"
-    },
-    "formula": "p% = p/100",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{percent({p})=frac({p},{100})}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{percent({p})=frac({p},{100})}"
-      }
-    ],
-    "text": {
-      "en": "The percent sign is shorthand for multiplication by one hundredth. Replacing it with a fraction over one hundred lets the usual fraction arithmetic continue unchanged.",
-      "ru": "Знак процента означает умножение на одну сотую. Замена на дробь со знаменателем сто позволяет продолжить обычные действия с дробями без изменений."
-    }
-  },
-  "arith_prime_factor": {
-    "example": {
-      "after": "{2^3*3^2}",
-      "before": "{prime_factor({72})}"
-    },
-    "formula": "n = p1^k1 * ... * pm^km",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{n=p^k*q^m*r^j}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{n=p^k*q^m*r^j}"
-      }
-    ],
-    "text": {
-      "en": "Trial division removes the smallest prime as many times as possible before moving to the next candidate. Each extracted prime is prime by construction, and the product of the collected powers reconstructs the original number.",
-      "ru": "Перебор делителей убирает наименьший простой множитель столько раз, сколько возможно, и только затем переходит к следующему кандидату. Каждый найденный множитель прост по построению, а произведение собранных степеней даёт исходное число."
-    }
-  },
-  "radical_denest": {
-    "example": {
-      "after": "{root2({2})+1}",
-      "before": "{root2({3+2*root2({2})})}"
-    },
-    "formula": "sqrt(a + b*sqrt(c)) = sqrt(x) + sqrt(y) when x + y = a and 2*sqrt(x*y) = b*sqrt(c)",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{root2({a+b*root2({c})})=root2({x})+root2({y})}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{root2({a+b*root2({c})})=root2({x})+root2({y})}"
-      }
-    ],
-    "text": {
-      "en": "A nested radical can collapse when the radicand is itself a perfect square of a smaller surd. The discriminant decides whether the two outer roots have a rational difference, and the positive branch keeps the principal root.",
-      "ru": "Вложенный радикал может исчезнуть, если подкоренное выражение само является полным квадратом меньшего сурда. Дискриминант показывает, рациональна ли разность двух внешних корней, а положительная ветвь сохраняет главный корень."
-    }
-  },
-  "arith_mixed_to_improper": {
-    "example": {
-      "after": "{frac({7},{3})}",
-      "before": "{mfrac({2},{1},{3})}"
-    },
-    "formula": "w + n/d = (w*d + n)/d for d != 0",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{mfrac({w},{n},{d})=frac({w*d+n},{d})}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{mfrac({w},{n},{d})=frac({w*d+n},{d})}"
-      }
-    ],
-    "text": {
-      "en": "A mixed number adds its whole part to a proper fraction. Rewriting it as one improper fraction puts the whole part over the same denominator, which lets the following arithmetic work on numerators alone.",
-      "ru": "Смешанное число складывает целую часть с правильной дробью. Перевод в одну неправильную дробь приводит целую часть к тому же знаменателю, после чего дальнейшие действия выполняются только с числителями."
-    }
-  },
   "abs_eq_split_cases": {
     "example": {
       "after": null,
@@ -273,6 +112,144 @@
     "text": {
       "en": "Geometric area counts magnitude, so the interval is cut at each interior zero and every piece is integrated with its sign removed. Use it whenever the requested quantity is area rather than the signed integral.",
       "ru": "Геометрическая площадь считается по модулю, поэтому промежуток разбивают во всех внутренних нулях функции и каждый кусок интегрируют без знака. Применяйте правило, когда нужна именно площадь, а не знакопеременный интеграл."
+    }
+  },
+  "arith_gcd_euclid": {
+    "example": {
+      "after": "{6}",
+      "before": "{gcd({48},{18})}"
+    },
+    "formula": "gcd(a, b) = gcd(b, a mod b)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{gcd({a},{b})=gcd({b},{mod({a},{b})})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{gcd({a},{b})=gcd({b},{mod({a},{b})})}"
+      }
+    ],
+    "text": {
+      "en": "The Euclidean algorithm replaces the pair by the divisor and the remainder. The remainder is strictly smaller, so the process ends at zero, and the last non-zero remainder is the greatest common divisor.",
+      "ru": "Алгоритм Евклида заменяет пару на делитель и остаток. Остаток строго меньше делителя, поэтому процесс заканчивается нулём, а последний ненулевой остаток и есть наибольший общий делитель."
+    }
+  },
+  "arith_lcm_from_gcd": {
+    "example": {
+      "after": "{12}",
+      "before": "{lcm({4},{6})}"
+    },
+    "formula": "lcm(a, b) = |a*b| / gcd(a, b)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{lcm({a},{b})=frac({abs({a*b})},{gcd({a},{b})})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{lcm({a},{b})=frac({abs({a*b})},{gcd({a},{b})})}"
+      }
+    ],
+    "text": {
+      "en": "The product of two numbers counts shared prime factors once for each copy, while the gcd counts them once. Dividing the product by the gcd leaves every prime at its highest exponent.",
+      "ru": "Произведение двух чисел учитывает общие простые множители в каждой копии, а наибольший общий делитель — по одному разу. Деление произведения на него оставляет каждый простой множитель в наибольшей степени."
+    }
+  },
+  "arith_mixed_to_improper": {
+    "example": {
+      "after": "{frac({7},{3})}",
+      "before": "{mfrac({2},{1},{3})}"
+    },
+    "formula": "w + n/d = (w*d + n)/d for d != 0",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{mfrac({w},{n},{d})=frac({w*d+n},{d})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{mfrac({w},{n},{d})=frac({w*d+n},{d})}"
+      }
+    ],
+    "text": {
+      "en": "A mixed number adds its whole part to a proper fraction. Rewriting it as one improper fraction puts the whole part over the same denominator, which lets the following arithmetic work on numerators alone.",
+      "ru": "Смешанное число складывает целую часть с правильной дробью. Перевод в одну неправильную дробь приводит целую часть к тому же знаменателю, после чего дальнейшие действия выполняются только с числителями."
+    }
+  },
+  "arith_mod_eval": {
+    "example": {
+      "after": "{2}",
+      "before": "{mod({17},{5})}"
+    },
+    "formula": "a = q*b + r with 0 <= r < b",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{a=q*b+r}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{a=q*b+r}"
+      }
+    ],
+    "text": {
+      "en": "Euclidean division chooses the quotient so that the remainder is never negative. A negative dividend therefore still produces a remainder between zero and the divisor.",
+      "ru": "Деление с остатком выбирает частное так, чтобы остаток был неотрицательным. Поэтому и при отрицательном делимом остаток лежит между нулём и делителем."
+    }
+  },
+  "arith_percent_to_frac": {
+    "example": {
+      "after": "{frac({1},{2})}",
+      "before": "{percent({50})}"
+    },
+    "formula": "p% = p/100",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{percent({p})=frac({p},{100})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{percent({p})=frac({p},{100})}"
+      }
+    ],
+    "text": {
+      "en": "The percent sign is shorthand for multiplication by one hundredth. Replacing it with a fraction over one hundred lets the usual fraction arithmetic continue unchanged.",
+      "ru": "Знак процента означает умножение на одну сотую. Замена на дробь со знаменателем сто позволяет продолжить обычные действия с дробями без изменений."
+    }
+  },
+  "arith_prime_factor": {
+    "example": {
+      "after": "{2^3*3^2}",
+      "before": "{prime_factor({72})}"
+    },
+    "formula": "n = p1^k1 * ... * pm^km",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{n=p^k*q^m*r^j}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{n=p^k*q^m*r^j}"
+      }
+    ],
+    "text": {
+      "en": "Trial division removes the smallest prime as many times as possible before moving to the next candidate. Each extracted prime is prime by construction, and the product of the collected powers reconstructs the original number.",
+      "ru": "Перебор делителей убирает наименьший простой множитель столько раз, сколько возможно, и только затем переходит к следующему кандидату. Каждый найденный множитель прост по построению, а произведение собранных степеней даёт исходное число."
     }
   },
   "comb_binomial_expand": {
@@ -865,6 +842,52 @@
       "ru": "Рациональное выражение меняет знак в нулях числителя и в полюсах знаменателя. Оба множества отмечают как критические точки, полюсы исключают и проверяют каждый промежуток."
     }
   },
+  "ineq_system_empty": {
+    "example": {
+      "after": "{system({x>2},{x<1})}",
+      "before": "{system({x<1},{x>2})}"
+    },
+    "formula": "a system has no solution exactly when the intersection of its member solution sets is empty",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{system({x<1},{x>2})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{system({x<1},{x>2})}"
+      }
+    ],
+    "text": {
+      "en": "Each member inequality contributes an interval set. When no real number belongs to every member set at once, the whole system has no solution and the empty intersection is the certificate.",
+      "ru": "Каждое неравенство системы задаёт свой промежуток. Если ни одно действительное число не принадлежит сразу всем промежуткам, система не имеет решений, и пустое пересечение служит доказательством."
+    }
+  },
+  "ineq_system_intersect": {
+    "example": {
+      "after": "{system({x>1},{x<5})}",
+      "before": "{system({x<5},{x>1})}"
+    },
+    "formula": "the solution set of a system is the intersection of the member solution sets",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{system({x<5},{x>1})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{system({x<5},{x>1})}"
+      }
+    ],
+    "text": {
+      "en": "Solve every member inequality on its own, then intersect the resulting intervals. Open endpoints stay open unless every member includes the boundary point.",
+      "ru": "Решим каждое неравенство системы отдельно, а затем пересечём полученные промежутки. Открытый конец остаётся открытым, если хотя бы одно неравенство не включает граничную точку."
+    }
+  },
   "integrate_by_parts": {
     "example": {
       "after": "{(x-1)*exp({x})}",
@@ -1139,6 +1162,32 @@
     "text": {
       "en": "If two different constants are declared equal, the resulting statement is false for every value of the variable. The contradiction proves that the solution set is empty.",
       "ru": "Если два разных числа объявлены равными, полученное утверждение ложно при любом значении переменной. Противоречие доказывает, что множество решений пусто."
+    }
+  },
+  "literal_clear_denom": {
+    "example": {
+      "after": "{=({v},{4})}",
+      "before": "{1/2=1/4+1/v}",
+      "opts": {
+        "target_var": "v"
+      }
+    },
+    "formula": "a literal formula is solved by clearing symbolic denominators and isolating the target variable",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{1/2=1/4+1/v}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{1/2=1/4+1/v}"
+      }
+    ],
+    "text": {
+      "en": "Multiplying by every symbolic denominator removes the fractions, but each cleared denominator must stay nonzero. The positive constants pi and e are treated as fixed nonzero factors.",
+      "ru": "Умножение на каждый буквенный знаменатель убирает дроби, но каждый такой знаменатель должен оставаться ненулевым. Положительные постоянные pi и e считаются фиксированными ненулевыми множителями."
     }
   },
   "log_eq_exponentiate": {
@@ -1722,6 +1771,29 @@
       "ru": "Для третьей и более высокой степени многочлен раскладывают и применяют правило нулевого произведения к каждому множителю. Все действительные корни всех множителей входят в полное множество решений, включая кратные."
     }
   },
+  "poly_long_division": {
+    "example": {
+      "after": "{x^2+x+1}",
+      "before": "{frac({x^3-1},{x-1})}"
+    },
+    "formula": "P = Q*S + R with deg(R) < deg(Q), hence P/Q = S + R/Q",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{frac({x^3-1},{x-1})=x^2+x+1}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{frac({x^3-1},{x-1})=x^2+x+1}"
+      }
+    ],
+    "text": {
+      "en": "Long division subtracts the leading quotient term times the divisor round by round until the remainder has lower degree. The divisor must stay nonzero, so the identity holds on its domain.",
+      "ru": "Деление уголком на каждом шаге вычитает старший член частного, умноженный на делитель, пока степень остатка не станет меньше степени делителя. Делитель должен оставаться ненулевым, поэтому тождество верно на его области определения."
+    }
+  },
   "pow_int": {
     "example": {
       "after": "{9}",
@@ -2090,6 +2162,29 @@
     "text": {
       "en": "A product is zero exactly when at least one factor is zero, because the real numbers have no zero divisors. Split the product into separate equations and solve each factor.",
       "ru": "Произведение равно нулю тогда и только тогда, когда хотя бы один множитель равен нулю, поскольку в действительных числах нет делителей нуля. Произведение разбивают на отдельные уравнения и решают каждый множитель."
+    }
+  },
+  "radical_denest": {
+    "example": {
+      "after": "{root2({2})+1}",
+      "before": "{root2({3+2*root2({2})})}"
+    },
+    "formula": "sqrt(a + b*sqrt(c)) = sqrt(x) + sqrt(y) when x + y = a and 2*sqrt(x*y) = b*sqrt(c)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{root2({a+b*root2({c})})=root2({x})+root2({y})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{root2({a+b*root2({c})})=root2({x})+root2({y})}"
+      }
+    ],
+    "text": {
+      "en": "A nested radical can collapse when the radicand is itself a perfect square of a smaller surd. The discriminant decides whether the two outer roots have a rational difference, and the positive branch keeps the principal root.",
+      "ru": "Вложенный радикал может исчезнуть, если подкоренное выражение само является полным квадратом меньшего сурда. Дискриминант показывает, рациональна ли разность двух внешних корней, а положительная ветвь сохраняет главный корень."
     }
   },
   "radical_eq_isolate_square": {
@@ -2489,6 +2584,56 @@
       "ru": "Выражение одной переменной из одного уравнения и подстановка в остальные понижает размерность системы. Подстановка эквивалентна, пока решённое уравнение сохраняется."
     }
   },
+  "trig_eq_auxiliary": {
+    "example": {
+      "before": "{sin({x})+cos({x})=1}"
+    },
+    "formula": "a sin(u) + b cos(u) = R sin(u + phi), R = sqrt(a^2 + b^2)",
+    "text": {
+      "en": "The auxiliary angle turns a sum of sine and cosine into a single sine wave. Its amplitude is the square root of the sum of squares, so a right-hand side larger than the amplitude leaves no real solution.",
+      "ru": "Вспомогательный угол превращает сумму синуса и косинуса в одну синусоиду. Её амплитуда равна корню из суммы квадратов, поэтому правая часть больше амплитуды не даёт действительных решений."
+    }
+  },
+  "trig_eq_basic": {
+    "example": {
+      "before": "{sin({x})=frac({1},{2})}"
+    },
+    "formula": "sin(u) = a implies u = (-1)^k asin(a) + pi k for integer k",
+    "text": {
+      "en": "A basic trigonometric equation is solved on one period and then shifted by the period of the function. The inverse trigonometric function gives the principal angle, and every other solution is obtained by the symmetry of the circle.",
+      "ru": "Простейшее тригонометрическое уравнение решается на одном периоде и затем сдвигается на период функции. Обратная тригонометрическая функция даёт главный угол, а остальные решения получаются из симметрии окружности."
+    }
+  },
+  "trig_eq_homogeneous": {
+    "example": {
+      "before": "{sin({x})+cos({x})=0}"
+    },
+    "formula": "a sin(u) + b cos(u) = 0 implies tan(u) = -b/a",
+    "text": {
+      "en": "Dividing a homogeneous equation by cos(u) is legitimate because cos(u) = 0 together with a non-zero sine coefficient would force sin(u) = 0, which is impossible. The result is a basic tangent equation with period pi.",
+      "ru": "Делить однородное уравнение на cos(u) можно, поскольку cos(u) = 0 вместе с ненулевым коэффициентом при синусе потребовало бы sin(u) = 0, что невозможно. Получается простейшее уравнение для тангенса с периодом pi."
+    }
+  },
+  "trig_eq_no_solution": {
+    "example": {
+      "before": "{sin({x})=2}"
+    },
+    "formula": "-1 <= sin(u) <= 1 and -1 <= cos(u) <= 1",
+    "text": {
+      "en": "Sine and cosine never leave the interval from minus one to one. A constant outside that interval therefore makes the equation impossible, and the same amplitude bound explains the empty auxiliary-angle case.",
+      "ru": "Синус и косинус не выходят за отрезок от минус единицы до единицы. Поэтому постоянная вне этого отрезка делает уравнение невозможным, и та же оценка амплитуды объясняет пустой случай вспомогательного угла."
+    }
+  },
+  "trig_eq_quadratic": {
+    "example": {
+      "before": "{sin({x})^2+sin({x})-2=0}"
+    },
+    "formula": "A t^2 + B t + C = 0 with t = f(u)",
+    "text": {
+      "en": "After the substitution t equals the trigonometric function, the equation becomes quadratic. Only roots inside the range of sine or cosine survive, and each surviving root gives its own periodic family.",
+      "ru": "После замены t на тригонометрическую функцию уравнение становится квадратным. Остаются только корни в области значений синуса или косинуса, и каждый такой корень даёт своё периодическое семейство."
+    }
+  },
   "trig_evaluate_special": {
     "example": {
       "after": "{frac({1},{2})}",
@@ -2512,6 +2657,16 @@
       "ru": "Особые углы имеют точные тригонометрические значения, выводимые из равностороннего треугольника и единичного квадрата. Точное значение используют вместо десятичного приближения, когда результат должен быть точным."
     }
   },
+  "trig_ineq_basic": {
+    "example": {
+      "before": "{sin({x})>frac({1},{2})}"
+    },
+    "formula": "sin(u) > a on (-pi/2, pi/2) endpoints follow from asin(a)",
+    "text": {
+      "en": "A basic trigonometric inequality is read on the principal period: the inverse trigonometric value marks the two boundary angles, and the direction of the inequality decides which arc between them is kept. Strictness decides whether the endpoints belong.",
+      "ru": "Простейшее тригонометрическое неравенство читается на главном периоде: обратное тригонометрическое значение задаёт два граничных угла, а знак неравенства выбирает дугу между ними. Строгость определяет, входят ли концы."
+    }
+  },
   "vector_ops_eval": {
     "example": {
       "after": "{32}",
@@ -2533,66 +2688,6 @@
     "text": {
       "en": "The dot product combines coordinates into a scalar that measures alignment, and the norm is its square root at a vector with itself. Cross products produce a vector orthogonal to both inputs in three dimensions.",
       "ru": "Скалярное произведение сворачивает координаты в число, измеряющее сонаправленность, а норма — корень из скалярного квадрата вектора. Векторное произведение даёт вектор, ортогональный обоим исходным, в трёхмерном пространстве."
-    }
-  },
-  "trig_eq_basic": {
-    "formula": "sin(u) = a implies u = (-1)^k asin(a) + pi k for integer k",
-    "text": {
-      "en": "A basic trigonometric equation is solved on one period and then shifted by the period of the function. The inverse trigonometric function gives the principal angle, and every other solution is obtained by the symmetry of the circle.",
-      "ru": "Простейшее тригонометрическое уравнение решается на одном периоде и затем сдвигается на период функции. Обратная тригонометрическая функция даёт главный угол, а остальные решения получаются из симметрии окружности."
-    },
-    "example": {
-      "before": "{sin({x})=frac({1},{2})}"
-    }
-  },
-  "trig_eq_quadratic": {
-    "formula": "A t^2 + B t + C = 0 with t = f(u)",
-    "text": {
-      "en": "After the substitution t equals the trigonometric function, the equation becomes quadratic. Only roots inside the range of sine or cosine survive, and each surviving root gives its own periodic family.",
-      "ru": "После замены t на тригонометрическую функцию уравнение становится квадратным. Остаются только корни в области значений синуса или косинуса, и каждый такой корень даёт своё периодическое семейство."
-    },
-    "example": {
-      "before": "{sin({x})^2+sin({x})-2=0}"
-    }
-  },
-  "trig_eq_homogeneous": {
-    "formula": "a sin(u) + b cos(u) = 0 implies tan(u) = -b/a",
-    "text": {
-      "en": "Dividing a homogeneous equation by cos(u) is legitimate because cos(u) = 0 together with a non-zero sine coefficient would force sin(u) = 0, which is impossible. The result is a basic tangent equation with period pi.",
-      "ru": "Делить однородное уравнение на cos(u) можно, поскольку cos(u) = 0 вместе с ненулевым коэффициентом при синусе потребовало бы sin(u) = 0, что невозможно. Получается простейшее уравнение для тангенса с периодом pi."
-    },
-    "example": {
-      "before": "{sin({x})+cos({x})=0}"
-    }
-  },
-  "trig_eq_auxiliary": {
-    "formula": "a sin(u) + b cos(u) = R sin(u + phi), R = sqrt(a^2 + b^2)",
-    "text": {
-      "en": "The auxiliary angle turns a sum of sine and cosine into a single sine wave. Its amplitude is the square root of the sum of squares, so a right-hand side larger than the amplitude leaves no real solution.",
-      "ru": "Вспомогательный угол превращает сумму синуса и косинуса в одну синусоиду. Её амплитуда равна корню из суммы квадратов, поэтому правая часть больше амплитуды не даёт действительных решений."
-    },
-    "example": {
-      "before": "{sin({x})+cos({x})=1}"
-    }
-  },
-  "trig_eq_no_solution": {
-    "formula": "-1 <= sin(u) <= 1 and -1 <= cos(u) <= 1",
-    "text": {
-      "en": "Sine and cosine never leave the interval from minus one to one. A constant outside that interval therefore makes the equation impossible, and the same amplitude bound explains the empty auxiliary-angle case.",
-      "ru": "Синус и косинус не выходят за отрезок от минус единицы до единицы. Поэтому постоянная вне этого отрезка делает уравнение невозможным, и та же оценка амплитуды объясняет пустой случай вспомогательного угла."
-    },
-    "example": {
-      "before": "{sin({x})=2}"
-    }
-  },
-  "trig_ineq_basic": {
-    "formula": "sin(u) > a on (-pi/2, pi/2) endpoints follow from asin(a)",
-    "text": {
-      "en": "A basic trigonometric inequality is read on the principal period: the inverse trigonometric value marks the two boundary angles, and the direction of the inequality decides which arc between them is kept. Strictness decides whether the endpoints belong.",
-      "ru": "Простейшее тригонометрическое неравенство читается на главном периоде: обратное тригонометрическое значение задаёт два граничных угла, а знак неравенства выбирает дугу между ними. Строгость определяет, входят ли концы."
-    },
-    "example": {
-      "before": "{sin({x})>frac({1},{2})}"
     }
   }
 }

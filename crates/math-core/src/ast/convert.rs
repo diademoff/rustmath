@@ -61,6 +61,9 @@ pub(super) fn convert(node: &CoreNode, depth: usize) -> Result<Expr, ParseError>
             FuncKind::PrimeFactor,
             convert_children(node, next)?,
         )),
+        CoreNodeType::Function if is_poly_div_name(node) => {
+            Ok(Expr::func(FuncKind::PolyDiv, convert_children(node, next)?))
+        }
         CoreNodeType::Positive | CoreNodeType::Bracket => child(node, 0, next),
         CoreNodeType::Negative => Ok(negate(child(node, 0, next)?)),
         CoreNodeType::Power => Ok(Expr::pow(child(node, 0, next)?, child(node, 1, next)?)),
@@ -193,6 +196,10 @@ fn is_prime_factor_name(node: &CoreNode) -> bool {
     matches!(node.value.as_deref(), Some("prime_factor" | "factor"))
 }
 
+fn is_poly_div_name(node: &CoreNode) -> bool {
+    node.value.as_deref() == Some("polydiv")
+}
+
 fn convert_children(node: &CoreNode, depth: usize) -> Result<Vec<Expr>, ParseError> {
     node.children
         .iter()
@@ -277,6 +284,7 @@ pub fn to_core_node(expr: &Expr) -> CoreNode {
             FuncKind::Lcm => named_branch(CoreNodeType::Sequence, "lcm", args),
             FuncKind::Mod => named_branch(CoreNodeType::Sequence, "mod", args),
             FuncKind::PrimeFactor => named_branch(CoreNodeType::Function, "prime_factor", args),
+            FuncKind::PolyDiv => named_branch(CoreNodeType::Function, "polydiv", args),
             _ => map_node(func_node_type(*kind), args),
         },
         Expr::Rel(op, left, right) => CoreNode::branch(

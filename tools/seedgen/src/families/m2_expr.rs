@@ -3,7 +3,7 @@
 use math_core::MethodId;
 
 use crate::families::helpers::{VARS_SINGLE, expr_probes};
-use crate::fmt_expr::{frac, linear, mul_coeff, paren_linear, quadratic, wrap};
+use crate::fmt_expr::{frac, linear, mul_coeff, paren_linear, poly_desc, quadratic, wrap};
 use crate::registry::{FamilySpec, GenCtx};
 use crate::truth::{AnswerKind, BuiltCase, ExpectedOutcome};
 use crate::types::{Tier, Topic};
@@ -63,7 +63,48 @@ pub const FAMILIES: &[FamilySpec] = &[
         allowed_vars: VARS_SINGLE,
         build: build_powers_logs,
     },
+    FamilySpec {
+        id: "m2_poly_long_div",
+        tier: Tier::T3,
+        topic: Topic::Polynomials,
+        difficulty_weight: 40,
+        expected_methods: &[MethodId::RationalStandard],
+        tags: &[],
+        allowed_vars: VARS_SINGLE,
+        build: build_poly_long_div,
+    },
 ];
+
+fn build_poly_long_div(ctx: &mut GenCtx) -> BuiltCase {
+    let max_c = ctx.scaled(6, 10);
+    let r1 = ctx.rng.range_i64(-max_c, max_c);
+    let r2 = r1 + ctx.rng.range_i64(1, max_c);
+    let r3 = r2 + ctx.rng.range_i64(1, max_c);
+    let mut r0 = ctx.rng.range_i64(-max_c, max_c);
+    while r0 == r1 || r0 == r2 || r0 == r3 {
+        r0 += 1;
+    }
+    let coeffs = [
+        1,
+        -(r1 + r2 + r3),
+        r1 * r2 + r1 * r3 + r2 * r3,
+        -(r1 * r2 * r3),
+    ];
+    let num = poly_desc(&coeffs, ctx.var);
+    let den = linear(1, -r0, ctx.var);
+    let truth = expr_probes(PROBE_PTS, |x| {
+        let numerator = ((x - r1 as f64) * (x - r2 as f64)) * (x - r3 as f64);
+        numerator / (x - r0 as f64)
+    });
+    BuiltCase {
+        protocol: wrap(&frac(&num, &den)),
+        opts: Default::default(),
+        expected: ExpectedOutcome::Solved(AnswerKind::Expr),
+        truth,
+        var: Some(ctx.var),
+        notes: None,
+    }
+}
 
 fn build_poly_expand(ctx: &mut GenCtx) -> BuiltCase {
     let max_c = ctx.scaled(5, 9);

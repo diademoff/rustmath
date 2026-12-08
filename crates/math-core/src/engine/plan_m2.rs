@@ -5,6 +5,7 @@ use crate::ast::{Expr, MethodId, PhaseId, Unsupported};
 use super::classifier::ProblemKind;
 use super::poly_extract;
 
+#[allow(clippy::too_many_lines)]
 pub(super) fn m2_phases(method: MethodId) -> &'static [PhaseId] {
     if let Some(phases) = transcendental_phases(method) {
         return phases;
@@ -60,9 +61,11 @@ pub(super) fn m2_phases(method: MethodId) -> &'static [PhaseId] {
             PhaseId::NormalizeStandardForm,
             PhaseId::FilterDomainRoots,
         ],
-        MethodId::ParametricStandard => {
-            &[PhaseId::NormalizeStandardForm, PhaseId::AnalyzeParameters]
-        }
+        MethodId::ParametricStandard => &[
+            PhaseId::CollectDomain,
+            PhaseId::NormalizeStandardForm,
+            PhaseId::AnalyzeParameters,
+        ],
         // Remaining M2 methods are classified and planned in later M2 tasks.
         _ => &[],
     }
@@ -114,6 +117,7 @@ fn inequality_phases(method: MethodId) -> Option<&'static [PhaseId]> {
         MethodId::InequalityAbsSplit => &[PhaseId::BuildSignChart],
         MethodId::InequalityTranscendental => &[PhaseId::BuildSignChart],
         MethodId::InequalityParametric => &[PhaseId::AnalyzeParameters],
+        MethodId::InequalitySystem => &[PhaseId::BuildSignChart],
         _ => return None,
     })
 }
@@ -164,6 +168,7 @@ pub(super) fn candidate_methods(
         ProblemKind::AbsIneq { .. } => vec![MethodId::InequalityAbsSplit],
         ProblemKind::TranscendentalIneq { .. } => vec![MethodId::InequalityTranscendental],
         ProblemKind::ParametricIneq { .. } => vec![MethodId::InequalityParametric],
+        ProblemKind::IneqSystem { .. } => vec![MethodId::InequalitySystem],
         ProblemKind::PolynomialExpr { var } => {
             if poly_extract::has_nontrivial_factorization(problem, var)? {
                 vec![MethodId::PolyStandard, MethodId::PolyFactoring]

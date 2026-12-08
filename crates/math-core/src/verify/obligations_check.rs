@@ -135,6 +135,9 @@ pub(super) fn check_root_isolation(
         .flatten()
         .and_then(|poly| univariate(&poly, &var));
     let Some(coefficients) = coefficients else {
+        if let Some(result) = radical_root_isolation(ctx, &var, roots, degree) {
+            return result;
+        }
         return symbolic_root_isolation(ctx, step, &var, roots, degree);
     };
     if let Some(failure) = root_check::check_roots(ctx, &var, roots) {
@@ -167,6 +170,49 @@ fn check_linear_isolation(
         return Some(VerifyFailure::VietaMismatch);
     }
     None
+}
+
+/// Certifies one root of `sqrt(R) = C` by squaring under `C >= 0`.
+fn radical_root_isolation(
+    ctx: &VerificationContext<'_>,
+    var: &SymbolId,
+    roots: &[Root],
+    degree: u8,
+) -> Option<Option<VerifyFailure>> {
+    let Expr::Rel(RelOp::Eq, left, right) = ctx.original_problem else {
+        return None;
+    };
+    let (radicand, other) = match (
+        super::interval_scan::sqrt_argument(left),
+        super::interval_scan::sqrt_argument(right),
+    ) {
+        (Some(radicand), None) => (radicand, right),
+        (None, Some(radicand)) => (radicand, left),
+        _ => return None,
+    };
+    let [root] = roots else {
+        return Some(Some(VerifyFailure::VietaMismatch));
+    };
+    if degree != 1 || root.multiplicity != 1 || !rhs_nonnegative(ctx, other) {
+        return Some(Some(VerifyFailure::VietaMismatch));
+    }
+    let radicand = domain_check::substitute_expr(radicand, var, &root.expr);
+    let other = domain_check::substitute_expr(other, var, &root.expr);
+    let square = Expr::pow(other, Expr::int(2));
+    if !eval::eval_diff_is_zero(&radicand, &square) {
+        return Some(Some(VerifyFailure::InvalidRoot(root.expr.clone())));
+    }
+    Some(None)
+}
+
+fn rhs_nonnegative(ctx: &VerificationContext<'_>, expr: &Expr) -> bool {
+    let Some(poly) = sym_surd::poly_of(expr) else {
+        return false;
+    };
+    matches!(
+        sym_surd::sign_of(ctx.active_domain, &poly),
+        Some(sym_surd::Sign::Positive | sym_surd::Sign::NonNegative | sym_surd::Sign::Zero)
+    )
 }
 
 fn symbolic_root_isolation(

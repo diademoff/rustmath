@@ -66,7 +66,7 @@ fn payload<'a>(
 
 #[test]
 fn builtin_registry_holds_all_m1_to_m4_rules() {
-    assert_eq!(registry().rules().len(), 89 + M4_IDS.len());
+    assert_eq!(registry().rules().len(), 93 + M4_IDS.len());
 }
 
 #[test]

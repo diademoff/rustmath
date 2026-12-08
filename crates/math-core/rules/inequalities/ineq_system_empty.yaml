@@ -1,0 +1,35 @@
+id: ineq_system_empty
+version: 1
+topic: inequalities
+phase: build_sign_chart
+methods: [inequality_system]
+priority: 110
+# The same intersection kernel emits a NoSolution certificate once the exact
+# intersection of the member interval sets is empty.
+kernel: ineq_system_empty
+require: []
+domain_add: []
+obligation:
+  kind: no_solution_proof
+explain_key: ineq_system_empty
+explain_args: []
+tests:
+  positive:
+    - input: "system({x<1},{x>2})"
+      target: "x"
+      expected_after: "system({x>2},{x<1})"
+    - input: "system({x<3},{x>3})"
+      target: "x"
+      expected_after: "system({x>3},{x<3})"
+  negative:
+    - input: "system({x<5},{x>1})"
+      target: "x"
+      reason: "a non-empty intersection uses the interval rule"
+    - input: "{x^2<4}"
+      target: "x"
+      reason: "a single inequality is not a system"
+  domain_boundary:
+    - input: "system({x>=4},{x<=4})"
+      target: "x"
+      expected_applicable: false
+      reason: "the shared endpoint makes a non-empty point interval"

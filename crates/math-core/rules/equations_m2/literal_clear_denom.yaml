@@ -1,0 +1,41 @@
+id: literal_clear_denom
+version: 1
+topic: parametric_equations
+phase: analyze_parameters
+methods: [parametric_standard]
+priority: 110
+# The literal kernel clears every symbolic denominator with an explicit
+# non-vanishing guard, replaces pi and e by positive sentinels, and solves the
+# cleared polynomial for the requested target variable.
+kernel: literal_solve
+require: []
+domain_add: []
+obligation:
+  kind: root_isolation
+  degree: "1"
+explain_key: literal_clear_denom
+explain_args: []
+tests:
+  positive:
+    - input: "{1/f=1/u+1/v}"
+      target: "v"
+      expected_after: "{=({v},{frac({f*u},{u-f})})}"
+    - input: "{C=2*pi*r}"
+      target: "r"
+      expected_after: "{=({r},{frac({C},{2*pi})})}"
+  negative:
+    - input: "{a*x^3+b*x+c=0}"
+      target: "x"
+      reason: "a cubic literal formula is out of scope"
+    - input: "{x+y=2}"
+      target: "x"
+      reason: "no symbolic parameter remains"
+  domain_boundary:
+    - input: "{1/f=1/u}"
+      target: "u"
+      expected_applicable: true
+      reason: "clearing one denominator keeps the f != 0 guard"
+    - input: "{A=pi*r^2}"
+      target: "r"
+      expected_applicable: true
+      reason: "the positive pi sentinel keeps the quadratic non-degenerate"

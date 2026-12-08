@@ -140,6 +140,7 @@ pub(crate) fn contains_powers_logs(expr: &Expr) -> bool {
     }
 }
 
+#[allow(clippy::too_many_lines)]
 pub(crate) fn classify_system(
     input: &Expr,
     opts: &crate::ast::Opts,
@@ -147,6 +148,41 @@ pub(crate) fn classify_system(
     let Expr::System(equations) = input else {
         return Err(Unsupported::OutOfScope("invalid_system"));
     };
+    let symbols = input.free_symbols();
+    if equations.len() >= 2
+        && equations.iter().all(|item| {
+            matches!(
+                item,
+                Expr::Rel(
+                    crate::ast::RelOp::Lt
+                        | crate::ast::RelOp::Le
+                        | crate::ast::RelOp::Gt
+                        | crate::ast::RelOp::Ge,
+                    _,
+                    _
+                )
+            )
+        })
+    {
+        if symbols.len() != 1 {
+            return Err(Unsupported::NeedsAssumption {
+                reason: "multiple_variables_specify_target",
+                symbols: symbols.into_iter().collect(),
+            });
+        }
+        let Some(var) = symbols.into_iter().next() else {
+            return Err(Unsupported::OutOfScope("invalid_system"));
+        };
+        if opts.target_var().is_some_and(|target| target != &var) {
+            return Err(Unsupported::OutOfScope("invalid_system"));
+        }
+        return Ok(super::classifier::Classification {
+            problem: input.clone(),
+            kind: ProblemKind::IneqSystem { var: var.clone() },
+            target: Some(var.clone()),
+            target_vars: vec![var],
+        });
+    }
     if equations.len() < 2
         || !equations
             .iter()
@@ -154,7 +190,6 @@ pub(crate) fn classify_system(
     {
         return Err(Unsupported::OutOfScope("invalid_system"));
     }
-    let symbols = input.free_symbols();
     let (unknowns, params) = match opts.system_vars() {
         Some(vars) => {
             let mut unknowns = vars.to_vec();
@@ -233,11 +268,12 @@ pub(crate) fn classify_parametric_equation(
     let Some(residual) = poly_extract::equation_residual(input) else {
         return Err(Unsupported::OutOfScope("parametric_form_not_supported"));
     };
-    let Some(poly) = MultiPoly::from_expr(&residual)? else {
-        return Err(Unsupported::OutOfScope("parametric_form_not_supported"));
+    let degree = match MultiPoly::from_expr(&residual)? {
+        Some(poly) => poly.degree_in(target),
+        None => 0,
     };
-    let degree = poly.degree_in(target);
-    if !(1..=2).contains(&degree) {
+    let supported = (1..=2).contains(&degree) || super::m2_literal::supported(input, target)?;
+    if !supported {
         return Err(Unsupported::OutOfScope("parametric_form_not_supported"));
     }
     Ok(Classification {

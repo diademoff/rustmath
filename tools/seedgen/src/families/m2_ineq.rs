@@ -75,7 +75,64 @@ pub const FAMILIES: &[FamilySpec] = &[
         allowed_vars: VARS_SINGLE,
         build: build_radical_log,
     },
+    FamilySpec {
+        id: "m2_ineq_system",
+        tier: Tier::T4,
+        topic: Topic::Inequalities,
+        difficulty_weight: 30,
+        expected_methods: &[MethodId::InequalitySystem],
+        tags: &[],
+        allowed_vars: VARS_SINGLE,
+        build: build_system,
+    },
 ];
+
+fn build_system(ctx: &mut GenCtx) -> BuiltCase {
+    let cap = ctx.scaled(6, 10);
+    let lo = ctx.rng.range_i64(-cap, 0);
+    let hi = lo + ctx.rng.range_i64(1, cap);
+    let a1 = ctx.rng.nonzero_i64(-3, 3);
+    let a2 = ctx.rng.nonzero_i64(-3, 3);
+    let lo_op = *ctx.rng.pick(&[">", ">="]).unwrap_or(&">=");
+    let hi_op = *ctx.rng.pick(&["<", "<="]).unwrap_or(&"<=");
+    if ctx.rng.chance(30) {
+        let first = half_line(a1, hi, lo_op, ctx.var);
+        let second = half_line(a2, lo, hi_op, ctx.var);
+        let body = format!("system({{{first}}},{{{second}}})");
+        return BuiltCase {
+            protocol: wrap(&body),
+            opts: Default::default(),
+            expected: ExpectedOutcome::NoSolution,
+            truth: PlantedTruth::StructuralOnly,
+            var: Some(ctx.var),
+            notes: Some("empty intersection"),
+        };
+    }
+    let first = half_line(a1, lo, lo_op, ctx.var);
+    let second = half_line(a2, hi, hi_op, ctx.var);
+    let body = format!("system({{{first}}},{{{second}}})");
+    let truth = ineq_truth(
+        vec![(lo as f64, lo_op == ">="), (hi as f64, hi_op == "<=")],
+        |x| eval_ineq_op(x, lo_op, lo as f64) && eval_ineq_op(x, hi_op, hi as f64),
+    );
+    ineq_case(&body, ctx.var, truth)
+}
+
+/// Builds a linear half-line with the requested root and direction.
+fn half_line(a: i64, root: i64, op: &str, var: &str) -> String {
+    let body = linear(a, -a * root, var);
+    let base = op.trim_end_matches('=');
+    let want_greater = base == ">";
+    let directed = if want_greater == (a > 0) { ">" } else { "<" };
+    let inclusive = op.ends_with('=');
+    let symbol = match (directed, inclusive) {
+        (">", true) => ">=",
+        (">", false) => ">",
+        ("<", true) => "<=",
+        _ => "<",
+    };
+    format!("{body}{symbol}0")
+}
 
 fn ineq_case(body: &str, var: &'static str, truth: PlantedTruth) -> BuiltCase {
     BuiltCase {

@@ -19,6 +19,9 @@ pub(crate) fn sign_of(domain: &Domain, poly: &MultiPoly) -> Option<Sign> {
             Sign::Negative
         });
     }
+    if let Some(sign) = atom_sign(poly) {
+        return Some(sign);
+    }
     for constraint in &domain.constraints {
         let (expr, base) = match constraint {
             crate::ast::Constraint::Zero(expr) => (expr, Sign::Zero),
@@ -45,10 +48,50 @@ pub(crate) fn sign_of(domain: &Domain, poly: &MultiPoly) -> Option<Sign> {
     None
 }
 pub(crate) fn nonzero(domain: &Domain, poly: &MultiPoly) -> bool {
-    matches!(
+    if matches!(
         sign_of(domain, poly),
         Some(Sign::Positive | Sign::Negative | Sign::NonZero)
-    )
+    ) {
+        return true;
+    }
+    domain.constraints.iter().any(|constraint| {
+        let crate::ast::Constraint::NonZero(expr) = constraint else {
+            return false;
+        };
+        poly_of(expr).is_some_and(|known| {
+            !known.is_zero()
+                && (known == *poly
+                    || poly
+                        .exact_div_by(&known)
+                        .is_ok_and(|quotient| quotient.is_some()))
+        })
+    })
+}
+
+/// Sign of a polynomial built only from positive transcendental atoms.
+fn atom_sign(poly: &MultiPoly) -> Option<Sign> {
+    let mut signs = Vec::new();
+    for (monomial, coefficient) in poly.terms() {
+        if !monomial.keys().all(is_positive_atom) {
+            return None;
+        }
+        if coefficient.is_zero() {
+            return None;
+        }
+        signs.push(coefficient.is_positive());
+    }
+    match signs.first() {
+        Some(first) if signs.iter().all(|current| current == first) => Some(if *first {
+            Sign::Positive
+        } else {
+            Sign::Negative
+        }),
+        _ => None,
+    }
+}
+
+fn is_positive_atom(symbol: &SymbolId) -> bool {
+    matches!(symbol.as_str(), "\u{1}pi" | "\u{1}exp")
 }
 pub(crate) fn coeff(coeffs: &BTreeMap<u32, MultiPoly>, degree: u32) -> MultiPoly {
     coeffs.get(&degree).cloned().unwrap_or_else(MultiPoly::zero)
@@ -67,8 +110,41 @@ pub(crate) fn equation_coeffs(problem: &Expr, var: &SymbolId) -> Option<BTreeMap
     let Expr::Rel(RelOp::Eq, left, right) = problem else {
         return None;
     };
-    let poly = poly_of(&difference(left, right))?;
-    Some(poly.coeffs_in(var))
+    if let Some(poly) = poly_of(&difference(left, right)) {
+        return Some(poly.coeffs_in(var));
+    }
+    let numerator = super::rational_eval::residual_numerator(left, right)?;
+    coeffs_from_numerator(&numerator, var)
+}
+
+fn coeffs_from_numerator(
+    poly: &super::eval::Polynomial,
+    var: &SymbolId,
+) -> Option<BTreeMap<u32, MultiPoly>> {
+    let mut out: BTreeMap<u32, MultiPoly> = BTreeMap::new();
+    for (monomial, coefficient) in poly {
+        if !coefficient.b().is_zero() {
+            return None;
+        }
+        let mut term = MultiPoly::constant(coefficient.a().clone());
+        let mut power = 0_u32;
+        for (symbol, exponent) in monomial {
+            let exponent = u32::try_from(*exponent).ok()?;
+            if symbol == var {
+                power = exponent;
+            } else {
+                term = term
+                    .checked_mul(&MultiPoly::var(symbol.clone()).checked_pow(exponent).ok()?)
+                    .ok()?;
+            }
+        }
+        let combined = match out.get(&power) {
+            Some(existing) => existing.checked_add(&term).ok()?,
+            None => term,
+        };
+        out.insert(power, combined);
+    }
+    Some(out)
 }
 pub(crate) fn inequality_coeffs(
     problem: &Expr,
@@ -80,14 +156,43 @@ pub(crate) fn inequality_coeffs(
     Some((*op, poly_of(&difference(left, right))?.coeffs_in(var)))
 }
 pub(crate) fn zero_constraints(domain: &Domain) -> Vec<MultiPoly> {
-    domain
+    let mut zeros = domain
         .constraints
         .iter()
         .filter_map(|constraint| match constraint {
             crate::ast::Constraint::Zero(expr) => poly_of(expr),
             _ => None,
         })
-        .collect()
+        .collect::<Vec<_>>();
+    let derived = zeros
+        .iter()
+        .filter_map(|poly| single_remaining_factor(domain, poly))
+        .collect::<Vec<_>>();
+    zeros.extend(derived);
+    zeros
+}
+
+/// From `factor * known_nonzero = 0` derive the remaining factor is zero.
+fn single_remaining_factor(domain: &Domain, poly: &MultiPoly) -> Option<MultiPoly> {
+    let mut terms = poly.terms().iter();
+    let (monomial, coefficient) = terms.next()?;
+    if terms.next().is_some() || coefficient.is_zero() {
+        return None;
+    }
+    let mut unknown = Vec::new();
+    for var in monomial.keys() {
+        let atom = MultiPoly::var(var.clone());
+        if !matches!(
+            sign_of(domain, &atom),
+            Some(Sign::Positive | Sign::Negative | Sign::NonZero)
+        ) {
+            unknown.push(var.clone());
+        }
+    }
+    let [remaining] = unknown.as_slice() else {
+        return None;
+    };
+    Some(MultiPoly::var(remaining.clone()))
 }
 pub(crate) fn sym_expr(expr: &Expr) -> Option<SymQuadSurd> {
     SymQuadSurd::from_expr(expr).ok().flatten()

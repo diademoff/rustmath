@@ -1,6 +1,6 @@
 //! Symbolic quadratic surds over `Q(params)[s]`, `s^2 = d`.
 pub(crate) use super::sym_surd_check::*;
-use crate::ast::{Expr, FuncKind, RelOp, Unsupported};
+use crate::ast::{Expr, FuncKind, MathConst, RelOp, Unsupported};
 use crate::num::{Int, Rat};
 use crate::poly::multivar::MultiPoly;
 const MAX_DEPTH: usize = 64;
@@ -167,6 +167,7 @@ fn parse(expr: &Expr, depth: usize) -> Result<Option<SymQuadSurd>, Unsupported> 
     let next = depth + 1;
     match expr {
         Expr::Int(_) | Expr::Rat(_) | Expr::Symbol(_) => Ok(poly(expr).map(SymQuadSurd::from_poly)),
+        Expr::Const(MathConst::Pi | MathConst::E) => Ok(poly(expr).map(SymQuadSurd::from_poly)),
         Expr::Add(items) => fold(items, SymQuadSurd::zero(), SymQuadSurd::checked_add, next),
         Expr::Mul(items) => fold(items, SymQuadSurd::one(), SymQuadSurd::checked_mul, next),
         Expr::Pow(base, exponent) => power(base, exponent, next),
@@ -216,7 +217,22 @@ fn power(base: &Expr, exponent: &Expr, depth: usize) -> Result<Option<SymQuadSur
     }
 }
 fn poly(expr: &Expr) -> Option<MultiPoly> {
-    MultiPoly::from_expr(expr).ok().flatten()
+    poly_of(expr)
+}
+
+/// Maps transcendental constants to anonymous positive atoms before extraction.
+fn rewrite_constants(expr: &Expr) -> Expr {
+    match expr {
+        Expr::Const(MathConst::Pi) => Expr::Symbol(super::eval::const_atom("pi")),
+        Expr::Const(MathConst::E) => Expr::Symbol(super::eval::const_atom("exp")),
+        Expr::Pow(base, exponent) => {
+            Expr::pow(rewrite_constants(base), rewrite_constants(exponent))
+        }
+        Expr::Add(items) => Expr::add(items.iter().map(rewrite_constants).collect()),
+        Expr::Mul(items) => Expr::mul(items.iter().map(rewrite_constants).collect()),
+        Expr::Func(kind, args) => Expr::func(*kind, args.iter().map(rewrite_constants).collect()),
+        _ => expr.clone(),
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -341,5 +357,7 @@ pub(crate) fn monomial_term(
 }
 
 pub(super) fn poly_of(expr: &Expr) -> Option<MultiPoly> {
-    MultiPoly::from_expr(expr).ok().flatten()
+    MultiPoly::from_expr(&rewrite_constants(expr))
+        .ok()
+        .flatten()
 }

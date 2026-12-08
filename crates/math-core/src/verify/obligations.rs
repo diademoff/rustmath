@@ -253,12 +253,16 @@ fn compositional_result(
 }
 
 fn check_no_solution(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailure> {
+    if super::ineq_sys_verify::is_system(ctx.original_problem) {
+        return super::ineq_sys_verify::check_no_solution(ctx);
+    }
     match super::trig_eq_verify::check_no_solution(ctx) {
         Some(result) => calc_gate(step, result),
         None => super::solution::check_no_solution(ctx),
     }
 }
 
+#[allow(clippy::too_many_lines)]
 fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailure> {
     if let Some(failure) = precheck_step(ctx, step) {
         return Some(failure);
@@ -283,6 +287,11 @@ fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailur
         }
         Obligation::DomainFilter { discarded } => {
             domain_filter::check_domain_filter(ctx, step, discarded)
+        }
+        Obligation::IntervalSignProof
+            if super::ineq_sys_verify::is_system(ctx.original_problem) =>
+        {
+            super::ineq_sys_verify::check_interval_sign_proof(ctx)
         }
         Obligation::IntervalSignProof => ineq_verify::check_interval_sign_proof(ctx, step),
         Obligation::ParametricCaseSplit => param_verify::check_partition_ctx(ctx),

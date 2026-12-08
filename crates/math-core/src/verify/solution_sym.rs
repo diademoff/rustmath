@@ -204,11 +204,29 @@ pub(crate) fn check_symbolic_no_solution(
     let Some(coeffs) = sym_surd::equation_coeffs(problem, var) else {
         return Some(VerifyFailure::NoSolutionUnproved);
     };
-    match *coeffs.keys().next_back().unwrap_or(&0) {
+    let zeros = sym_surd::zero_constraints(domain);
+    let effective = coeffs
+        .iter()
+        .rev()
+        .find(|(_, poly)| !zero_mod(poly, &zeros))
+        .map(|(degree, _)| *degree)
+        .unwrap_or(0);
+    match effective {
         0 => match sym_surd::sign_of(domain, &sym_surd::coeff(&coeffs, 0)) {
             Some(Sign::Zero) | None => Some(VerifyFailure::NoSolutionUnproved),
             Some(_) => None,
         },
+        1 => {
+            let leading = sym_surd::coeff(&coeffs, 1);
+            if sym_surd::nonzero(domain, &leading) {
+                Some(VerifyFailure::NoSolutionUnproved)
+            } else {
+                match sym_surd::sign_of(domain, &sym_surd::coeff(&coeffs, 0)) {
+                    Some(Sign::Zero) | None => Some(VerifyFailure::NoSolutionUnproved),
+                    Some(_) => None,
+                }
+            }
+        }
         2 => {
             let Ok(disc) = sym_surd::discriminant(
                 &sym_surd::coeff(&coeffs, 2),
@@ -223,6 +241,13 @@ pub(crate) fn check_symbolic_no_solution(
         }
         _ => Some(VerifyFailure::NoSolutionUnproved),
     }
+}
+
+fn zero_mod(
+    poly: &crate::poly::multivar::MultiPoly,
+    zeros: &[crate::poly::multivar::MultiPoly],
+) -> bool {
+    poly.is_zero() || zeros.iter().any(|zero| sym_surd::divisible(poly, zero))
 }
 
 fn rational(value: &QuadSurd) -> Option<Rat> {

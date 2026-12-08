@@ -1,6 +1,6 @@
 //! Expression-family classification for the M1/M2 solver.
 
-use crate::ast::{Expr, SymbolId, Unsupported};
+use crate::ast::{Expr, FuncKind, SymbolId, Unsupported};
 
 use super::classifier::{Classification, ProblemKind};
 use super::classify_helpers::{contains_powers_logs, expression_degree, is_rational};
@@ -29,6 +29,14 @@ pub(super) fn classify_expression(
             target: None,
         });
     };
+    if matches!(input, Expr::Func(FuncKind::PolyDiv, args) if args.len() == 2) {
+        return Ok(Classification {
+            problem: input.clone(),
+            kind: ProblemKind::RationalExpr { var: var.clone() },
+            target_vars: vec![var.clone()],
+            target: Some(var),
+        });
+    }
     if is_rational(input, &var)? {
         return Ok(Classification {
             problem: input.clone(),

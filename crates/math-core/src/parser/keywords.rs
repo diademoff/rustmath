@@ -73,6 +73,7 @@ pub(crate) fn keyword_type(name: &str) -> Option<T> {
         "mod" => T::Sequence,
         "prime_factor" => T::Function,
         "factor" => T::Function,
+        "polydiv" => T::Function,
         // Angle units and complex wrappers.
         "deg" => T::Degree,
         "deg_min" => T::DegreeMinute,

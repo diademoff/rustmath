@@ -155,6 +155,8 @@ pub enum MethodId {
     InequalityTranscendental,
     /// Parametric inequality case split.
     InequalityParametric,
+    /// Intersection of one-variable inequality members.
+    InequalitySystem,
     /// Gaussian elimination.
     SystemGaussian,
     /// Substitution method.

@@ -68,6 +68,7 @@ define_method_names!(
     InequalityAbsSplit => "inequality_abs_split",
     InequalityTranscendental => "inequality_transcendental",
     InequalityParametric => "inequality_parametric",
+    InequalitySystem => "inequality_system",
     SystemGaussian => "system_gaussian",
     SystemSubstitution => "system_substitution",
     SystemElimination => "system_elimination",
@@ -118,7 +119,7 @@ mod tests {
 
     #[test]
     fn method_names_round_trip_and_are_unique() {
-        assert_eq!(MethodId::ALL.len(), 62);
+        assert_eq!(MethodId::ALL.len(), 63);
         let mut seen_ids = BTreeSet::new();
         let mut seen_names = BTreeSet::new();
         for &method in MethodId::ALL {

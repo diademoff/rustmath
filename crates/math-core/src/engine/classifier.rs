@@ -44,6 +44,8 @@ pub(crate) enum ProblemKind {
     TranscendentalIneq { var: SymbolId },
     /// Solve a single-parameter inequality by exact case analysis.
     ParametricIneq { var: SymbolId },
+    /// Solve a system of one-variable inequalities by intersection.
+    IneqSystem { var: SymbolId },
     /// Simplify a univariate polynomial expression.
     PolynomialExpr { var: SymbolId },
     /// Combine or cancel a univariate rational expression.

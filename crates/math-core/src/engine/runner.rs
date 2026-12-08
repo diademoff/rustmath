@@ -105,6 +105,7 @@ pub(crate) fn is_m2_textbook(method: MethodId) -> bool {
             | MethodId::InequalityLinear
             | MethodId::InequalitySignChart
             | MethodId::InequalityParametric
+            | MethodId::InequalitySystem
             | MethodId::SystemParametric
             | MethodId::SystemGaussian
             | MethodId::SystemSubstitution

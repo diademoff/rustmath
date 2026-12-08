@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::ast::{Expr, SymbolId};
+use crate::ast::{Expr, FuncKind, SymbolId};
 use crate::canon::surd::QuadSurd;
 use crate::num::{Int, Rat};
 use crate::poly::unipoly::UniPoly;
@@ -115,6 +115,14 @@ pub(crate) fn fraction(expr: &Expr) -> Option<(Polynomial, Polynomial)> {
         Expr::Add(items) => fraction_sum(items),
         Expr::Mul(items) => fraction_product(items),
         Expr::Pow(base, exponent) => fraction_power(base, exponent),
+        Expr::Func(FuncKind::PolyDiv, args) if args.len() == 2 => {
+            let (numer, denom) = fraction(&args[0])?;
+            let (divisor, divisor_denom) = fraction(&args[1])?;
+            Some((
+                eval::mul_poly(&numer, &divisor_denom).ok()?,
+                eval::mul_poly(&denom, &divisor).ok()?,
+            ))
+        }
         _ => {
             let poly = eval::polynomial(expr).ok().flatten()?;
             Some((poly, one_poly()))

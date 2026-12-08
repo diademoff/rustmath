@@ -12,7 +12,7 @@ const KEYS: &str = concat!(
     "method_quadratic_factoring err_out_of_scope err_needs_assumption err_step_limit err_verification_failed err_parse_failure ",
     "method_poly_standard method_poly_factoring method_rational_standard method_powers_logs_standard method_higher_poly_rational_roots method_rational_eq_standard ",
     "method_radical_eq_isolate_square method_exponential_eq_standard method_logarithmic_eq_standard method_absolute_eq_split method_parametric_standard method_inequality_linear ",
-    "method_inequality_sign_chart method_inequality_abs_split method_inequality_transcendental method_inequality_parametric method_system_gaussian method_system_substitution ",
+    "method_inequality_sign_chart method_inequality_abs_split method_inequality_transcendental method_inequality_parametric method_inequality_system method_system_gaussian method_system_substitution ",
     "method_system_elimination method_system_cramer method_system_matrix_inverse method_system_parametric",
 );
 fn entries() -> Map {
@@ -144,7 +144,7 @@ fn every_catalog_template_respects_arity() {
 }
 #[test]
 fn registry_has_all_builtin_rules() {
-    assert_eq!(registry().rules().len(), 113);
+    assert_eq!(registry().rules().len(), 117);
 }
 #[test]
 fn kernel_keys_are_present() {

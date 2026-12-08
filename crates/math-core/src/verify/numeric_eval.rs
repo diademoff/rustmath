@@ -202,7 +202,8 @@ fn apply(kind: FuncKind, values: &[f64]) -> Option<f64> {
         | FuncKind::Gcd
         | FuncKind::Lcm
         | FuncKind::Mod
-        | FuncKind::PrimeFactor => None,
+        | FuncKind::PrimeFactor
+        | FuncKind::PolyDiv => None,
     }
 }
 
