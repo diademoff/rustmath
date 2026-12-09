@@ -15,5 +15,4 @@ step 0 [Conclusion]: Collect the domain restrictions | ln(x) + ln(x - 1) = ln(6)
 step 1 [Conclusion]: Exponentiate the logarithmic equation | ln(x) + ln(x - 1) = ln(6) -> ln(x) + ln(x - 1) = ln(6)
   text: Exponentiate the logarithmic equation
   summary: 3
-  check: 3 -> ExtraneousMismatch
   check: Neg(2) -> DomainViolation [violated=Gt(x,0)]

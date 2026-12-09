@@ -15,5 +15,4 @@ step 0 [Conclusion]: Соберём ограничения области опр
 step 1 [Conclusion]: Потенцируем логарифмическое уравнение | ln(x) + ln(x - 1) = ln(6) -> ln(x) + ln(x - 1) = ln(6)
   text: Потенцируем логарифмическое уравнение
   summary: 3
-  check: 3 -> ExtraneousMismatch
   check: Neg(2) -> DomainViolation [violated=Gt(x,0)]

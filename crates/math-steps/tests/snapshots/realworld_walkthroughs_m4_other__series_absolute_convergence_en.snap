@@ -4,7 +4,7 @@ expression: rendered
 ---
 problem: sum(1/n^2, n, 1, inf)
 method: Test series convergence
-answer: Series result: converges absolutely; limit comparison
+answer: Series result: converges absolutely; p-series
 domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Test the series for convergence | sum(1/n^2, n, 1, inf) -> sum(1/n^2, n, 1, inf)
@@ -19,4 +19,4 @@ step 0 [Conclusion]: Test the series for convergence | sum(1/n^2, n, 1, inf) -> 
       summary: 1
 step 1 [Conclusion]: Test the series for convergence | sum(1/n^2, n, 1, inf) -> sum(1/n^2, n, 1, inf)
   text: Test the series for convergence
-  summary: converges absolutely; limit comparison
+  summary: converges absolutely; p-series
