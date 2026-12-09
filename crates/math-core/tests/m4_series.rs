@@ -304,8 +304,37 @@ fn sum_tele2_sym_closed_form() {
 }
 
 #[test]
-fn ratio_battery_declines_unverifiable() {
-    let body = Expr::mul(vec![sym("n"), inv(Expr::pow(int(2), sym("n")))]);
+fn ratio_battery_proves_exp_factorial_and_declines_unverifiable() {
+    let n_over_2n = Expr::mul(vec![sym("n"), inv(Expr::pow(int(2), sym("n")))]);
+    let sol = solved(&Expr::sum(n_over_2n, var("n"), int(1), inf()), &Opts::new());
+    assert_eq!(sol.confidence, math_core::ast::Confidence::Proved);
+    assert!(matches!(
+        sol.answer,
+        Answer::Series(ref s)
+            if s.verdict == ConvergenceVerdict::ConvergesAbsolutely
+                && s.test == SeriesTestKind::RatioTest
+    ));
+
+    let exp_over_fact = Expr::mul(vec![
+        Expr::pow(int(2), sym("n")),
+        inv(Expr::func(
+            math_core::ast::FuncKind::Factorial,
+            vec![sym("n")],
+        )),
+    ]);
+    let sol_fact = solved(
+        &Expr::sum(exp_over_fact, var("n"), int(1), inf()),
+        &Opts::new(),
+    );
+    assert_eq!(sol_fact.confidence, math_core::ast::Confidence::Proved);
+    assert!(matches!(
+        sol_fact.answer,
+        Answer::Series(ref s)
+            if s.verdict == ConvergenceVerdict::ConvergesAbsolutely
+                && s.test == SeriesTestKind::RatioTest
+    ));
+
+    let body = Expr::mul(vec![Expr::ln(sym("n")), inv(Expr::pow(sym("n"), int(2)))]);
     let problem = Expr::sum(body, var("n"), int(1), inf());
     assert!(matches!(
         solve(&problem, &Opts::new()),

@@ -20,11 +20,19 @@ pub(super) type VerdictResult = Result<(bool, bool, Confidence), VerifyFailure>;
 
 pub(super) fn pseries_power(body: &Expr, var: &SymbolId) -> Option<Expr> {
     if let Expr::Pow(base, exponent) = body
-        && matches!(base.as_ref(), Expr::Symbol(name) if name == var)
-        && let Some(power) = m4_support::rat_value(exponent)
-        && power.is_negative()
+        && let Some(outer) = m4_support::rat_value(exponent)
     {
-        return Some(numeric_eval::rat_expr(&power.abs()));
+        if matches!(base.as_ref(), Expr::Symbol(name) if name == var) && outer.is_negative() {
+            return Some(numeric_eval::rat_expr(&outer.abs()));
+        }
+        if let Expr::Pow(inner_base, inner_exp) = base.as_ref()
+            && matches!(inner_base.as_ref(), Expr::Symbol(name) if name == var)
+            && let Some(inner) = m4_support::rat_value(inner_exp)
+            && let Ok(prod) = inner.checked_mul(&outer)
+            && prod.is_negative()
+        {
+            return Some(numeric_eval::rat_expr(&prod.abs()));
+        }
     }
     if let Expr::Mul(items) = body {
         let mut power = None;

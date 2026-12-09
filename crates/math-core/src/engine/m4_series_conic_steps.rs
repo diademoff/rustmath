@@ -32,6 +32,7 @@ pub(crate) fn test_quotient(
         SeriesTestKind::RatioTest | SeriesTestKind::RootTest | SeriesTestKind::Geometric => {
             super::series_conv::geometric_parts(body, var)
                 .map(|parts| parts.ratio)
+                .or_else(|| super::series::simplified_ratio(body, var))
                 .unwrap_or_else(|| shifted_ratio(body, var))
         }
         SeriesTestKind::NthTermDivergence => body.clone(),
@@ -60,7 +61,10 @@ pub(crate) fn alternating_base(body: &Expr, var: &SymbolId) -> Option<Expr> {
     for item in items {
         let alt = match item {
             Expr::Pow(base, exponent) => {
-                super::series_conv::rat_value(base) == Some(crate::num::Rat::from_i64(-1))
+                crate::canon::canon(base)
+                    .ok()
+                    .and_then(|v| super::series_conv::rat_value(&v))
+                    == Some(crate::num::Rat::from_i64(-1))
                     && matches!(exponent.as_ref(), Expr::Symbol(name) if name == var)
             }
             _ => false,

@@ -201,9 +201,19 @@ fn is_one_power(item: &Expr) -> bool {
 
 pub(crate) fn pseries_power(body: &Expr, var: &SymbolId) -> Option<Rat> {
     match body {
-        Expr::Pow(base, exponent) if matches!(base.as_ref(), Expr::Symbol(name) if name == var) => {
-            let power = rat_value(exponent)?;
-            power.is_negative().then(|| power.neg_val())
+        Expr::Pow(base, exponent) => {
+            let outer = rat_value(exponent)?;
+            if matches!(base.as_ref(), Expr::Symbol(name) if name == var) {
+                return outer.is_negative().then(|| outer.neg_val());
+            }
+            if let Expr::Pow(inner_base, inner_exp) = base.as_ref()
+                && matches!(inner_base.as_ref(), Expr::Symbol(name) if name == var)
+                && let Some(inner) = rat_value(inner_exp)
+                && let Ok(prod) = inner.checked_mul(&outer)
+            {
+                return prod.is_negative().then(|| prod.neg_val());
+            }
+            None
         }
         Expr::Mul(items) => {
             let mut found = None;

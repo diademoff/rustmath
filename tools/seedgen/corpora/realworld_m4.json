@@ -2272,6 +2272,35 @@
       }
     },
     {
+      "id": "rw_series_converge_10",
+      "subtopic_id": "m4.series.converge",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({k},{1},{inf},{frac({(-1)^k},{k^2})})}",
+      "description": "Alternating p-series with explicit negative power denominator",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_series_converge_11",
+      "subtopic_id": "m4.series.converge",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{sigma_def({k},{1},{inf},{frac({2^k},{factorial({k})})})}",
+      "description": "Exponential-over-factorial infinite series via ratio test",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:series_test_limit"
+        ]
+      }
+    },
+    {
       "id": "rw_series_radius_01",
       "subtopic_id": "m4.series.radius",
       "target_stage": "v1.7.0",

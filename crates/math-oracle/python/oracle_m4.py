@@ -152,6 +152,16 @@ def _series_term(node: dict[str, Any], core: Any) -> tuple[sp.Expr, sp.Symbol, s
 
 
 def _expected_verdict(core: Any, body: sp.Expr, var: sp.Symbol, lower: sp.Expr) -> str | None:
+    if body.has(sp.factorial):
+        try:
+            ratio_expr = sp.combsimp(body.subs(var, var + 1) / body)
+            lim = sp.limit(sp.Abs(ratio_expr), var, sp.oo)
+            if core._is_true(sp.Lt(lim, 1)):
+                return "converges_absolutely"
+            if lim is sp.oo or core._is_true(sp.Gt(lim, 1)):
+                return "diverges"
+        except Exception:
+            pass
     series = sp.Sum(body, (var, lower, sp.oo))
     converges = series.is_convergent()
     if not core._is_true(converges):

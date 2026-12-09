@@ -163,7 +163,7 @@ pub(super) fn classify_complex_comb(
     {
         return Some(Ok(classification));
     }
-    if !matches!(input, Expr::Rel(_, _, _)) && input.free_symbols().is_empty() {
+    if !matches!(input, Expr::Rel(_, _, _) | Expr::Sum { .. }) && input.free_symbols().is_empty() {
         if complex::contains_complex(input) {
             return Some(Ok(expression_kind(
                 input,

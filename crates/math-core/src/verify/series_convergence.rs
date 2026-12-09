@@ -105,9 +105,112 @@ fn ratio_verdict(parts: &SumParts) -> VerdictResult {
     if let Some(r) = constant_ratio(&parts.body, &parts.var, &Expr::int(0)) {
         return compare_to_one(&r);
     }
-    let quotient = ratio(&parts.body, &parts.var);
-    let limit = rational_limit(&quotient, &parts.var).ok_or(VerifyFailure::SeriesMismatch)?;
-    compare_to_one(&limit)
+    let quotient =
+        simplified_ratio(&parts.body, &parts.var).unwrap_or_else(|| ratio(&parts.body, &parts.var));
+    if let Some(limit) = rational_limit(&quotient, &parts.var) {
+        return compare_to_one(&limit);
+    }
+    match degree_class(&quotient, &parts.var) {
+        Some(Ordering::Greater) => Ok((false, true, Confidence::Proved)),
+        Some(Ordering::Less) => Ok((true, true, Confidence::Proved)),
+        _ => Err(VerifyFailure::SeriesMismatch),
+    }
+}
+
+fn simplified_ratio(body: &Expr, var: &crate::ast::SymbolId) -> Option<Expr> {
+    let mut factors = Vec::new();
+    flatten_mul(body, &mut factors);
+    let mut parts = Vec::new();
+    let mut saw_special = false;
+    for factor in factors {
+        if !factor.free_symbols().contains(var) {
+            continue;
+        }
+        if let Some(piece) = special_factor_ratio(factor, var) {
+            saw_special = true;
+            parts.push(piece);
+            continue;
+        }
+        let shifted = super::domain_check::substitute_expr(
+            factor,
+            var,
+            &Expr::add(vec![Expr::Symbol(var.clone()), Expr::int(1)]),
+        );
+        parts.push(shifted);
+        parts.push(Expr::pow(factor.clone(), Expr::int(-1)));
+    }
+    (saw_special && !parts.is_empty()).then(|| Expr::mul(parts))
+}
+
+fn flatten_mul<'a>(expr: &'a Expr, out: &mut Vec<&'a Expr>) {
+    match expr {
+        Expr::Mul(items) => {
+            for item in items {
+                flatten_mul(item, out);
+            }
+        }
+        other => out.push(other),
+    }
+}
+
+fn special_factor_ratio(factor: &Expr, var: &crate::ast::SymbolId) -> Option<Expr> {
+    match factor {
+        Expr::Func(crate::ast::FuncKind::Factorial, args) if args.len() == 1 => {
+            let shift = unit_linear_shift(&args[0], var)?;
+            Some(Expr::add(vec![
+                Expr::Symbol(var.clone()),
+                Expr::int(shift.checked_add(1)?),
+            ]))
+        }
+        Expr::Pow(base, exponent) => {
+            if let Some(power) = super::m4_support::int_value(exponent) {
+                if let Expr::Func(crate::ast::FuncKind::Factorial, args) = base.as_ref()
+                    && args.len() == 1
+                    && power.abs() <= 4
+                {
+                    let shift = unit_linear_shift(&args[0], var)?;
+                    let step = Expr::add(vec![
+                        Expr::Symbol(var.clone()),
+                        Expr::int(shift.checked_add(1)?),
+                    ]);
+                    return Some(Expr::pow(step, Expr::int(power)));
+                }
+                if let Expr::Pow(inner_base, inner_exp) = base.as_ref()
+                    && !inner_base.free_symbols().contains(var)
+                    && let Some(slope) = linear_int_slope(inner_exp, var)
+                {
+                    return Some(Expr::pow(
+                        inner_base.as_ref().clone(),
+                        Expr::int(slope.checked_mul(power)?),
+                    ));
+                }
+                return None;
+            }
+            if !base.free_symbols().contains(var)
+                && let Some(slope) = linear_int_slope(exponent, var)
+            {
+                return Some(Expr::pow(base.as_ref().clone(), Expr::int(slope)));
+            }
+            None
+        }
+        _ => None,
+    }
+}
+
+fn unit_linear_shift(expr: &Expr, var: &crate::ast::SymbolId) -> Option<i64> {
+    let poly = crate::poly::unipoly::UniPoly::from_expr(expr, var).ok()??;
+    if poly.degree() != Some(1) || !poly.coeff(1).is_one() || !poly.coeff(0).is_integer() {
+        return None;
+    }
+    poly.coeff(0).numer().to_i64()
+}
+
+fn linear_int_slope(expr: &Expr, var: &crate::ast::SymbolId) -> Option<i64> {
+    let poly = crate::poly::unipoly::UniPoly::from_expr(expr, var).ok()??;
+    if poly.degree() != Some(1) || !poly.coeff(1).is_integer() {
+        return None;
+    }
+    poly.coeff(1).numer().to_i64()
 }
 
 fn root_verdict(parts: &SumParts) -> VerdictResult {

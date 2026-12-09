@@ -295,16 +295,122 @@ fn tele_closed(body: &Expr, var: &SymbolId, upper: &SymbolId, lower: i64) -> Opt
     canon(&Expr::mul(vec![rat_expr(&scale), Expr::add(tail)])).ok()
 }
 
+/// Simplifies `a_{n+1} / a_n` into a rational expression when factors are powers,
+/// exponentials `c^(a*n + b)`, rational expressions, or factorials `(n + s)!`.
+pub(crate) fn simplified_ratio(body: &Expr, var: &SymbolId) -> Option<Expr> {
+    let mut factors = Vec::new();
+    flatten_mul_refs(body, &mut factors);
+    let mut parts = Vec::new();
+    let mut saw_non_rational = false;
+    for factor in factors {
+        if !factor.free_symbols().contains(var) {
+            continue;
+        }
+        if let Some(piece) = factor_ratio(factor, var) {
+            saw_non_rational = true;
+            parts.push(piece);
+            continue;
+        }
+        let shifted = substitute(
+            factor,
+            var,
+            &Expr::add(vec![Expr::Symbol(var.clone()), Expr::int(1)]),
+        );
+        parts.push(shifted);
+        parts.push(Expr::pow(factor.clone(), Expr::int(-1)));
+    }
+    if !saw_non_rational || parts.is_empty() {
+        return None;
+    }
+    canon(&Expr::mul(parts)).ok()
+}
+
+fn flatten_mul_refs<'a>(expr: &'a Expr, out: &mut Vec<&'a Expr>) {
+    match expr {
+        Expr::Mul(items) => {
+            for item in items {
+                flatten_mul_refs(item, out);
+            }
+        }
+        other => out.push(other),
+    }
+}
+
+fn factor_ratio(factor: &Expr, var: &SymbolId) -> Option<Expr> {
+    match factor {
+        Expr::Func(crate::ast::FuncKind::Factorial, args) if args.len() == 1 => {
+            let shift = linear_unit_shift(&args[0], var)?;
+            Some(Expr::add(vec![
+                Expr::Symbol(var.clone()),
+                Expr::int(shift.checked_add(1)?),
+            ]))
+        }
+        Expr::Pow(base, exponent) => {
+            if let Some(power) = series_conv::int_value(exponent) {
+                if let Expr::Func(crate::ast::FuncKind::Factorial, args) = base.as_ref()
+                    && args.len() == 1
+                    && power.abs() <= 4
+                {
+                    let shift = linear_unit_shift(&args[0], var)?;
+                    let step = Expr::add(vec![
+                        Expr::Symbol(var.clone()),
+                        Expr::int(shift.checked_add(1)?),
+                    ]);
+                    return Some(Expr::pow(step, Expr::int(power)));
+                }
+                if let Expr::Pow(inner_base, inner_exp) = base.as_ref()
+                    && !inner_base.free_symbols().contains(var)
+                    && let Some(slope) = linear_slope_int(inner_exp, var)
+                {
+                    return Some(Expr::pow(
+                        inner_base.as_ref().clone(),
+                        Expr::int(slope.checked_mul(power)?),
+                    ));
+                }
+                return None;
+            }
+            if !base.free_symbols().contains(var)
+                && let Some(slope) = linear_slope_int(exponent, var)
+            {
+                return Some(Expr::pow(base.as_ref().clone(), Expr::int(slope)));
+            }
+            None
+        }
+        _ => None,
+    }
+}
+
+fn linear_unit_shift(expr: &Expr, var: &SymbolId) -> Option<i64> {
+    let poly = UniPoly::from_expr(expr, var).ok()??;
+    if poly.degree() != Some(1) || !poly.coeff(1).is_one() || !poly.coeff(0).is_integer() {
+        return None;
+    }
+    poly.coeff(0).numer().to_i64()
+}
+
+fn linear_slope_int(expr: &Expr, var: &SymbolId) -> Option<i64> {
+    let poly = UniPoly::from_expr(expr, var).ok()??;
+    if poly.degree() != Some(1) || !poly.coeff(1).is_integer() {
+        return None;
+    }
+    poly.coeff(1).numer().to_i64()
+}
+
 /// Ratio test via the exact limit of `a_{n+1} / a_n`, mirroring the certificate.
 pub(crate) fn ratio_term(body: &Expr, var: &SymbolId) -> Option<series_conv::ConvResult> {
-    let shifted = Expr::add(vec![Expr::Symbol(var.clone()), Expr::int(1)]);
-    let quotient = Expr::mul(vec![
-        substitute(body, var, &shifted),
-        Expr::pow(body.clone(), Expr::int(-1)),
-    ]);
+    let quotient = simplified_ratio(body, var).unwrap_or_else(|| {
+        let shifted = Expr::add(vec![Expr::Symbol(var.clone()), Expr::int(1)]);
+        Expr::mul(vec![
+            substitute(body, var, &shifted),
+            Expr::pow(body.clone(), Expr::int(-1)),
+        ])
+    });
     let limit = match series_conv::limit_at_inf(&quotient, var)? {
+        series_conv::InfLimit::Zero => Rat::zero(),
         series_conv::InfLimit::Finite(value) => value,
-        _ => return None,
+        series_conv::InfLimit::Infinite => {
+            return Some(series_conv::diverges(SeriesTestKind::RatioTest));
+        }
     };
     let gap = Rat::one()
         .checked_sub(&limit.checked_mul(&limit).ok()?)
