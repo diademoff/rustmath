@@ -213,3 +213,16 @@ fn neg_infinity_negative_slope_exp_diverges_positively() {
     );
     assert!(verify(&solution).passed());
 }
+
+#[test]
+fn shifted_rational_ratio_euler_limits_solve_and_verify() {
+    assert_answer(
+        "{lim({inf},{(frac({x+2},{x+3}))^(3*x)})}",
+        canon(&expr("{\\e^(-3)}")).unwrap(),
+    );
+    assert_answer("{lim({inf},{(frac({x+2},{x+2}))^(4*x)})}", Expr::int(1));
+    assert_answer(
+        "{lim({inf},{(frac({2*x+5},{2*x-1}))^(x)})}",
+        canon(&expr("{\\e^3}")).unwrap(),
+    );
+}

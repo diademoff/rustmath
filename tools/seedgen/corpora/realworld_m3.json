@@ -2727,6 +2727,32 @@
       }
     },
     {
+      "id": "rw_m3_limit_inf_pole_13",
+      "subtopic_id": "m3.limit.inf_pole",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{inf},{(frac({x+2},{x+3}))^(3*x)})}",
+      "description": "Shifted rational ratio raised to a linear power at infinity",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m3_limit_inf_pole_14",
+      "subtopic_id": "m3.limit.inf_pole",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{inf},{(frac({x+2},{x+2}))^(4*x)})}",
+      "description": "Identical rational ratio raised to a linear power at infinity",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
       "id": "rw_m3_int_poly_01",
       "subtopic_id": "m3.int.poly",
       "target_stage": "v1.6.0",

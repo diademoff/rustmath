@@ -151,13 +151,17 @@ pub(crate) fn power_infinity(body: &Expr, var: &SymbolId, positive: bool) -> Opt
         suffix += 1;
     }
     let inverse = Expr::pow(Expr::Symbol(u.clone()), Expr::int(-1));
-    let base = canon(&substitute(base, var, &inverse)).ok()?;
+    let slope = if let Some(rational_slope) = rational_base_slope(base, var) {
+        rational_slope
+    } else {
+        let base_inv = canon(&substitute(base, var, &inverse)).ok()?;
+        let base_series = taylor::series_of(&base_inv, &u, &Rat::zero(), 1)?;
+        if !base_series.coeff(0).is_one() {
+            return None;
+        }
+        base_series.coeff(1)
+    };
     let exponent = canon(&substitute(exponent, var, &inverse)).ok()?;
-    let base_series = taylor::series_of(&base, &u, &Rat::zero(), 1)?;
-    if !base_series.coeff(0).is_one() {
-        return None;
-    }
-    let slope = base_series.coeff(1);
     let growth = slope
         .checked_mul(&taylor_series::laurent_minus_one(&exponent, &u)?)
         .ok()?;
@@ -170,6 +174,29 @@ pub(crate) fn power_infinity(body: &Expr, var: &SymbolId, positive: bool) -> Opt
         canon(&Expr::mul(factors)).ok()?
     };
     Some(LimitValue::Finite(value))
+}
+
+fn rational_base_slope(base: &Expr, var: &SymbolId) -> Option<Rat> {
+    let form = crate::poly::rational::extract_rational(base, var).ok()??;
+    let deg_n = form.numer.degree()?;
+    let deg_d = form.denom.degree()?;
+    if deg_n != deg_d {
+        return None;
+    }
+    let lead_n = form.numer.coeff(deg_n);
+    let lead_d = form.denom.coeff(deg_d);
+    if lead_n != lead_d || lead_n.is_zero() {
+        return None;
+    }
+    if deg_n == 0 {
+        return Some(Rat::zero());
+    }
+    form.numer
+        .coeff(deg_n - 1)
+        .checked_sub(&form.denom.coeff(deg_d - 1))
+        .ok()?
+        .checked_div(&lead_n)
+        .ok()
 }
 
 fn split_scaled_power<'a>(
