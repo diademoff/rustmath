@@ -8,9 +8,9 @@ use crate::ast::{
 use crate::num::Rat;
 use crate::poly::unipoly::UniPoly;
 
-use super::interval_scan::rel_parts;
+use super::interval_scan::{cell_samples, holds_at, rel_parts, roots_of, sorted_critical};
 use super::obligations::VerificationContext;
-use super::{eval, exact_eval, trig_equiv};
+use super::{eval, exact_eval, rational_eval, sturm, trig_equiv};
 
 /// Independently verifies `log_b(a*x + c) op k` when `b^k` is a positive non-surd
 /// constant (returns `None` when this shape does not apply).
@@ -152,6 +152,64 @@ fn rat_expr(value: &Rat) -> Expr {
         Expr::Int(value.numer())
     } else {
         Expr::Rat(value.clone())
+    }
+}
+
+/// Proves `|A(x)| op B(x)` (or symmetric) has an empty real solution set by exact
+/// piecewise-rational sign inspection across every critical root and open cell.
+pub(super) fn empty_abs_inequality(
+    ctx: &VerificationContext<'_>,
+    op: RelOp,
+    left: &Expr,
+    right: &Expr,
+) -> bool {
+    let Some((inner, other)) = abs_pair(left, right) else {
+        return false;
+    };
+    let Some(var) = super::obligations::target_symbol(ctx, ctx.original_problem) else {
+        return false;
+    };
+    let neg_other = Expr::mul(vec![Expr::int(-1), other.clone()]);
+    let mut critical = Vec::new();
+    for (lhs, rhs) in [
+        (inner, &Expr::int(0)),
+        (inner, other),
+        (inner, &neg_other),
+        (other, &Expr::int(0)),
+    ] {
+        let Some((numer, denom)) = rational_eval::univariate_fraction(lhs, rhs, &var) else {
+            return false;
+        };
+        for poly in [&numer, &denom] {
+            if poly.is_zero() {
+                continue;
+            }
+            let Some(roots) = roots_of(poly) else {
+                return false;
+            };
+            if sturm::real_root_count(poly) != Ok(roots.len()) {
+                return false;
+            }
+            critical.extend(roots);
+        }
+    }
+    let Some(critical) = sorted_critical(critical) else {
+        return false;
+    };
+    let Some(samples) = cell_samples(&critical) else {
+        return false;
+    };
+    critical
+        .iter()
+        .chain(samples.iter())
+        .all(|point| !holds_at(ctx.original_problem, &var, point, op))
+}
+
+fn abs_pair<'a>(left: &'a Expr, right: &'a Expr) -> Option<(&'a Expr, &'a Expr)> {
+    match (left, right) {
+        (Expr::Func(FuncKind::Abs, args), other) if args.len() == 1 => Some((&args[0], other)),
+        (other, Expr::Func(FuncKind::Abs, args)) if args.len() == 1 => Some((&args[0], other)),
+        _ => None,
     }
 }
 

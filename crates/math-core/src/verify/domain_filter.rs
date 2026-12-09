@@ -102,10 +102,16 @@ fn implication_inequality(
     eval::equivalent(l2, argument) && eval::equivalent(r2, &Expr::pow(r1.clone(), Expr::int(2)))
 }
 fn sqrt_reduction(sqrt_side: &Expr, other: &Expr, target: &Expr) -> bool {
-    let Some(argument) = sqrt_argument(sqrt_side) else {
+    if let Some(argument) = sqrt_argument(sqrt_side) {
+        let expected = difference_expr(argument, &Expr::pow(other.clone(), Expr::int(2)));
+        if matches_expected(target, &expected) {
+            return true;
+        }
+    }
+    let Some((radicand, rhs)) = interval_scan::isolated_single_sqrt(sqrt_side, other) else {
         return false;
     };
-    let expected = difference_expr(argument, &Expr::pow(other.clone(), Expr::int(2)));
+    let expected = difference_expr(&radicand, &Expr::pow(rhs, Expr::int(2)));
     matches_expected(target, &expected)
 }
 

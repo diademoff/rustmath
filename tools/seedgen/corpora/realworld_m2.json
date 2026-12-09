@@ -479,6 +479,38 @@
       }
     },
     {
+      "id": "rw_m2_radical_09",
+      "subtopic_id": "m2.eq.radical",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{2*root2({x+6})+2=x-3}",
+      "description": "Scaled radical with constant shift and extraneous quadratic branch",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_radical_10",
+      "subtopic_id": "m2.eq.radical",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{2*root2({x+4})-3=x+5}",
+      "description": "Scaled radical with shift and empty real solution set",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      }
+    },
+    {
       "id": "rw_m2_log_ext_01",
       "subtopic_id": "m2.eq.log_ext",
       "target_stage": "v1.5.0",
@@ -2468,6 +2500,22 @@
         ],
         "required_obligations": [
           "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_abs_trans_09",
+      "subtopic_id": "m2.ineq.abs_trans",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{abs({-5*x+3})<=x-4}",
+      "description": "Absolute-value inequality with linear RHS proved empty",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "no_solution_proof"
         ]
       }
     },

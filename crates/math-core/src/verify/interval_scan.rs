@@ -121,16 +121,14 @@ fn same_base_log_empty(ctx: &VerificationContext<'_>, left: &Expr, right: &Expr)
         .all(|root| !in_intrinsic_domain(ctx, &var, root))
 }
 fn sqrt_equation_empty(ctx: &VerificationContext<'_>, left: &Expr, right: &Expr) -> bool {
-    let (radicand, other) = match (sqrt_argument(left), sqrt_argument(right)) {
-        (Some(r), None) => (r, right),
-        (None, Some(r)) => (r, left),
-        _ => return false,
+    let Some((radicand, other)) = isolated_single_sqrt(left, right) else {
+        return false;
     };
     let Some(var) = super::obligations::target_symbol(ctx, ctx.original_problem) else {
         return false;
     };
     let squared = Expr::pow(other.clone(), Expr::int(2));
-    let Some((numer, _)) = rational_eval::univariate_fraction(radicand, &squared, &var) else {
+    let Some((numer, _)) = rational_eval::univariate_fraction(&radicand, &squared, &var) else {
         return false;
     };
     if numer.is_zero() {
@@ -147,10 +145,96 @@ fn sqrt_equation_empty(ctx: &VerificationContext<'_>, left: &Expr, right: &Expr)
     }
     roots.iter().all(|root| {
         !in_intrinsic_domain(ctx, &var, root)
-            || super::exact_eval::eval_at_point(other, &var, root)
+            || super::exact_eval::eval_at_point(&other, &var, root)
                 .and_then(|value| value.sign_real().ok())
                 == Some(Ordering::Less)
     })
+}
+
+/// Extracts `(radicand, rhs)` so `left = right` is equivalent to `sqrt(radicand) = rhs`.
+pub(crate) fn isolated_single_sqrt(left: &Expr, right: &Expr) -> Option<(Expr, Expr)> {
+    let diff = difference_expr(left, right);
+    let mut terms = Vec::new();
+    flatten_add_refs(&diff, &mut terms);
+    let mut found: Option<(Rat, Expr)> = None;
+    let mut rest = Vec::new();
+    for term in terms {
+        if let Some((coeff, radicand)) = scaled_sqrt_term(term) {
+            if found.is_some() {
+                return None;
+            }
+            found = Some((coeff, radicand.clone()));
+        } else {
+            if contains_sqrt(term) {
+                return None;
+            }
+            rest.push(Expr::mul(vec![Expr::int(-1), term.clone()]));
+        }
+    }
+    let (coeff, radicand) = found?;
+    if coeff.is_zero() {
+        return None;
+    }
+    let rhs_sum = match rest.len() {
+        0 => Expr::int(0),
+        1 => rest.remove(0),
+        _ => Expr::add(rest),
+    };
+    let inv = Rat::one().checked_div(&coeff).ok()?;
+    let rhs = if inv.is_one() {
+        rhs_sum
+    } else {
+        Expr::mul(vec![Expr::Rat(inv), rhs_sum])
+    };
+    Some((radicand, rhs))
+}
+
+fn flatten_add_refs<'a>(expr: &'a Expr, out: &mut Vec<&'a Expr>) {
+    match expr {
+        Expr::Add(items) => {
+            for item in items {
+                flatten_add_refs(item, out);
+            }
+        }
+        other => out.push(other),
+    }
+}
+
+fn flatten_mul_refs<'a>(expr: &'a Expr, out: &mut Vec<&'a Expr>) {
+    match expr {
+        Expr::Mul(items) => {
+            for item in items {
+                flatten_mul_refs(item, out);
+            }
+        }
+        other => out.push(other),
+    }
+}
+
+fn scaled_sqrt_term(expr: &Expr) -> Option<(Rat, &Expr)> {
+    if let Some(arg) = sqrt_argument(expr) {
+        return Some((Rat::one(), arg));
+    }
+    let mut factors = Vec::new();
+    flatten_mul_refs(expr, &mut factors);
+    let mut coeff = Rat::one();
+    let mut radicand = None;
+    for factor in factors {
+        if let Some(val) = super::exact_eval::constant_rational(factor) {
+            coeff = coeff.checked_mul(&val).ok()?;
+        } else {
+            let arg = sqrt_argument(factor)?;
+            if radicand.is_some() {
+                return None;
+            }
+            radicand = Some(arg);
+        }
+    }
+    (!coeff.is_zero()).then_some((coeff, radicand?))
+}
+
+fn contains_sqrt(expr: &Expr) -> bool {
+    matches!(expr, Expr::Func(FuncKind::Sqrt, _)) || expr.any_child(contains_sqrt)
 }
 
 fn two_sqrt_equation_empty(ctx: &VerificationContext<'_>, left: &Expr, right: &Expr) -> bool {
@@ -346,7 +430,10 @@ fn empty_shape_pair(op: RelOp, left: &Expr, right: &Expr) -> bool {
     false
 }
 fn empty_inequality(ctx: &VerificationContext<'_>, op: RelOp, left: &Expr, right: &Expr) -> bool {
-    if empty_shape_pair(op, left, right) || empty_shape_pair(flip_rel(op), right, left) {
+    if empty_shape_pair(op, left, right)
+        || empty_shape_pair(flip_rel(op), right, left)
+        || super::ineq_trans_verify::empty_abs_inequality(ctx, op, left, right)
+    {
         return true;
     }
     let Some(var) = super::obligations::target_symbol(ctx, ctx.original_problem) else {

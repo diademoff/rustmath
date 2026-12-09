@@ -3,8 +3,10 @@
 use core::cmp::Ordering;
 
 use crate::ast::{Constraint, Expr, FuncKind, RelOp, Root, Step, SymbolId, Unsupported};
+use crate::canon::eval::as_rat;
 use crate::canon::surd::QuadSurd;
 use crate::canon::{canon, canon_expand};
+use crate::num::Rat;
 
 use super::alg_eq::{self, difference, equation_parts};
 
@@ -108,11 +110,13 @@ fn parse(problem: &Expr) -> Option<Form> {
 }
 
 fn parse_side(left: &Expr, right: &Expr) -> Option<Form> {
+    if let Some((coeff, radicand)) = scaled_sqrt(left) {
+        return Some(Form::SingleSqrt {
+            radicand: radicand.clone(),
+            other: scale_by_inv(right.clone(), &coeff)?,
+        });
+    }
     match left {
-        Expr::Func(FuncKind::Sqrt, args) if args.len() == 1 => Some(Form::SingleSqrt {
-            radicand: args[0].clone(),
-            other: right.clone(),
-        }),
         Expr::Func(FuncKind::Root, args) if args.len() == 2 => Some(Form::Root {
             degree: int_of(&args[0])?,
             radicand: args[1].clone(),
@@ -127,13 +131,13 @@ fn negate(expr: &Expr) -> Expr {
     Expr::mul(vec![Expr::int(-1), expr.clone()])
 }
 
-/// Splits an additive side into signed square roots and remaining terms.
+/// Splits an additive side into scaled square roots and remaining terms.
 fn isolate_terms(items: &[Expr], right: &Expr) -> Option<Form> {
-    let mut radicals: Vec<(bool, Expr)> = Vec::new();
+    let mut radicals: Vec<(Rat, Expr)> = Vec::new();
     let mut rest = Vec::new();
     for item in items {
-        match signed_sqrt(item) {
-            Some((positive, radicand)) => radicals.push((positive, radicand.clone())),
+        match scaled_sqrt(item) {
+            Some((coeff, radicand)) => radicals.push((coeff, radicand.clone())),
             None => rest.push(item.clone()),
         }
     }
@@ -141,37 +145,56 @@ fn isolate_terms(items: &[Expr], right: &Expr) -> Option<Form> {
     terms.extend(rest.iter().map(negate));
     let other = Expr::add(terms);
     match radicals.as_slice() {
-        [(true, radicand)] => Some(Form::SingleSqrt {
+        [(coeff, radicand)] => Some(Form::SingleSqrt {
             radicand: radicand.clone(),
-            other,
+            other: scale_by_inv(other, coeff)?,
         }),
-        [(true, first), (positive, second)] => Some(Form::TwoSqrt {
-            first: first.clone(),
-            second: second.clone(),
-            other,
-            minus: !positive,
-        }),
-        _ => None,
-    }
-}
-
-fn signed_sqrt(expr: &Expr) -> Option<(bool, &Expr)> {
-    match expr {
-        Expr::Func(FuncKind::Sqrt, args) if args.len() == 1 => Some((true, &args[0])),
-        Expr::Mul(items) if items.len() == 2 => {
-            let negative = items
-                .iter()
-                .any(|item| matches!(item, Expr::Int(value) if value.to_i64() == Some(-1)));
-            if !negative {
-                return None;
-            }
-            items.iter().find_map(|item| match item {
-                Expr::Func(FuncKind::Sqrt, args) if args.len() == 1 => Some((false, &args[0])),
-                _ => None,
+        [(c1, first), (c2, second)] if c1.is_one() && (c2.is_one() || c2.neg_val().is_one()) => {
+            Some(Form::TwoSqrt {
+                first: first.clone(),
+                second: second.clone(),
+                other,
+                minus: c2.is_negative(),
             })
         }
         _ => None,
     }
+}
+
+fn scaled_sqrt(expr: &Expr) -> Option<(Rat, &Expr)> {
+    if let Expr::Func(FuncKind::Sqrt, args) = expr
+        && args.len() == 1
+    {
+        return Some((Rat::one(), &args[0]));
+    }
+    let Expr::Mul(items) = expr else {
+        return None;
+    };
+    let mut coeff = Rat::one();
+    let mut radicand = None;
+    for item in items {
+        if let Some(val) = as_rat(item) {
+            coeff = coeff.checked_mul(&val).ok()?;
+        } else if let Expr::Func(FuncKind::Sqrt, args) = item
+            && args.len() == 1
+        {
+            if radicand.is_some() {
+                return None;
+            }
+            radicand = Some(&args[0]);
+        } else {
+            return None;
+        }
+    }
+    (!coeff.is_zero()).then_some((coeff, radicand?))
+}
+
+fn scale_by_inv(expr: Expr, coeff: &Rat) -> Option<Expr> {
+    if coeff.is_one() {
+        return Some(expr);
+    }
+    let inv = Rat::one().checked_div(coeff).ok()?;
+    canon(&Expr::mul(vec![Expr::Rat(inv), expr])).ok()
 }
 
 fn int_of(expr: &Expr) -> Option<i64> {
