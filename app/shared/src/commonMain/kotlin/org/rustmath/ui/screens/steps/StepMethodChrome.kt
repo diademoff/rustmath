@@ -1,5 +1,7 @@
 package org.rustmath.ui.screens.steps
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +26,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
@@ -131,13 +134,16 @@ internal fun MethodStripRow(
                 )
             }
         }
-        if (showBottomDivider) {
-            HorizontalDivider(
-                thickness = 1.dp,
-                color = scheme.outlineVariant.copy(alpha = 0.45f),
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
-        }
+        val dividerAlpha by animateFloatAsState(
+            targetValue = if (showBottomDivider) 0.45f else 0f,
+            animationSpec = tween(200),
+            label = "method_strip_divider",
+        )
+        HorizontalDivider(
+            thickness = 1.dp,
+            color = scheme.outlineVariant.copy(alpha = dividerAlpha),
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
     }
 }
 

@@ -18,10 +18,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -59,6 +60,7 @@ import org.rustmath.ui.screens.steps.StepGuideControls
 import org.rustmath.ui.screens.steps.StepSpineMapper
 import org.rustmath.ui.screens.steps.VerticalStepRow
 import org.rustmath.ui.screens.steps.buildMethodOptions
+import org.rustmath.ui.screens.steps.ensureItemComfortablyVisible
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -98,7 +100,10 @@ fun StepsScreen(
 
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val density = LocalDensity.current
+    val bottomReservePx = with(density) { 112.dp.roundToPx() }
+    val topMarginPx = with(density) { 8.dp.roundToPx() }
 
     val hasMethodStrip = methods.size > 1 || method.label.isNotBlank()
     val headerOffset = if (hasMethodStrip) 1 else 0
@@ -120,7 +125,11 @@ fun StepsScreen(
             ActiveSpineTarget.None -> null
         }
         if (targetIndex != null) {
-            listState.animateScrollToItem(index = targetIndex, scrollOffset = 0)
+            listState.ensureItemComfortablyVisible(
+                targetIndex = targetIndex,
+                bottomReservePx = bottomReservePx,
+                topMarginPx = topMarginPx,
+            )
         }
     }
 
@@ -138,7 +147,7 @@ fun StepsScreen(
             modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
-                MediumTopAppBar(
+                TopAppBar(
                     scrollBehavior = scrollBehavior,
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = MaterialTheme.colorScheme.background,

@@ -1,7 +1,7 @@
 package org.rustmath.ui.screens.steps
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -10,6 +10,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -26,13 +27,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,6 +42,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,6 +50,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import org.rustmath.model.StepCardDto
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
@@ -57,18 +60,58 @@ import org.rustmath.ui.math.TextSpansView
 internal val M3EmphasizedEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
 /**
- * Expanded step body: cross-fading highlighted `before` equation, vertical downward arrow paired
+ * Gently scrolls a [LazyListState] only when [targetIndex] is outside the comfortable viewport
+ * band, avoiding jarring jumps on short lists or when the next step is already visible.
+ */
+internal suspend fun LazyListState.ensureItemComfortablyVisible(
+    targetIndex: Int,
+    bottomReservePx: Int,
+    topMarginPx: Int,
+) {
+    withFrameNanos { }
+    scrollVisibleIntoBand(targetIndex, bottomReservePx, topMarginPx)
+    // Re-check once after the 240 ms card expand/collapse completes in case bottom grew under controls.
+    delay(250L)
+    scrollVisibleIntoBand(targetIndex, bottomReservePx, topMarginPx)
+}
+
+private suspend fun LazyListState.scrollVisibleIntoBand(
+    targetIndex: Int,
+    bottomReservePx: Int,
+    topMarginPx: Int,
+) {
+    val info = layoutInfo
+    val item = info.visibleItemsInfo.firstOrNull { it.index == targetIndex }
+    if (item == null) {
+        animateScrollToItem(index = targetIndex, scrollOffset = -topMarginPx)
+        return
+    }
+    val viewportTop = info.viewportStartOffset + topMarginPx
+    val viewportBottom = (info.viewportEndOffset - bottomReservePx).coerceAtLeast(viewportTop + 120)
+    val delta = when {
+        item.offset < viewportTop -> item.offset - viewportTop
+        item.offset + item.size > viewportBottom -> minOf(
+            item.offset + item.size - viewportBottom,
+            item.offset - viewportTop,
+        )
+        else -> 0
+    }
+    if (delta != 0) {
+        animateScrollBy(delta.toFloat(), tween(240, easing = M3EmphasizedEasing))
+    }
+}
+
+/**
+ * Expanded step body rendered beneath the stable step header: vertical downward arrow paired
  * with the explanation, M3 tonal "Why" and "Explain how" actions, highlighted `after` equation,
  * and an inline horizontal substep carousel when multiple substeps exist.
  */
 @Composable
-internal fun StepTransitionPane(
+internal fun StepTransitionBodyPane(
     row: VerticalStepRowModel,
     activeSlideIndex: Int,
     hasNextMainStep: Boolean,
-    showCloseButton: Boolean,
     strings: UiStrings,
-    onCollapse: () -> Unit,
     onSelectSlide: (Int) -> Unit,
     onAdvancePastLastSlide: () -> Unit,
     onOpenWhy: (StepCardDto) -> Unit,
@@ -76,7 +119,6 @@ internal fun StepTransitionPane(
     modifier: Modifier = Modifier,
 ) {
     val safeSlide = activeSlideIndex.coerceIn(0, row.slides.lastIndex.coerceAtLeast(0))
-    val currentSlide = row.slides[safeSlide]
     val hasMultipleSlides = row.slides.size > 1
     var dragAccum by remember(row.index, safeSlide) { mutableFloatStateOf(0f) }
 
@@ -106,14 +148,6 @@ internal fun StepTransitionPane(
                 },
             ),
     ) {
-        TopHighlightedHeader(
-            slide = currentSlide,
-            isInitialProblem = row.isInitialProblem,
-            showCloseButton = showCloseButton,
-            strings = strings,
-            onCollapse = onCollapse,
-        )
-
         AnimatedContent(
             targetState = safeSlide,
             transitionSpec = {
@@ -124,6 +158,7 @@ internal fun StepTransitionPane(
                     .togetherWith(
                         slideOutHorizontally(tween(200, easing = M3EmphasizedEasing), exitOffset) + fadeOut(tween(140)),
                     )
+                    .using(SizeTransform(clip = false) { _, _ -> tween(220, easing = M3EmphasizedEasing) })
             },
             label = "substep_slide",
         ) { slideIdx ->
@@ -153,66 +188,6 @@ internal fun StepTransitionPane(
 }
 
 @Composable
-private fun TopHighlightedHeader(
-    slide: StepSlide,
-    isInitialProblem: Boolean,
-    showCloseButton: Boolean,
-    strings: UiStrings,
-    onCollapse: () -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val fontSize = if (isInitialProblem) 22.sp else 20.sp
-    val weight = if (isInitialProblem) FontWeight.Bold else FontWeight.Normal
-
-    Row(
-        verticalAlignment = Alignment.Top,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 16.dp, end = if (showCloseButton) 4.dp else 16.dp, top = 14.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .padding(top = 4.dp)
-                .horizontalScroll(rememberScrollState()),
-        ) {
-            Crossfade(
-                targetState = Pair(slide.beforeDisplay, slide.beforeText),
-                animationSpec = tween(200),
-                label = "before_formula_crossfade",
-            ) { (display, text) ->
-                when {
-                    display != null -> DisplayFormulaView(
-                        node = display,
-                        fontSize = fontSize,
-                        textColor = scheme.onSurface,
-                        fontWeight = weight,
-                        showDiffHighlights = true,
-                    )
-                    text.isNotBlank() -> Text(text, fontSize = fontSize, fontWeight = weight, color = scheme.onSurface)
-                    !slide.isConclusion && slide.summarySpans.isNotEmpty() -> TextSpansView(
-                        spans = slide.summarySpans,
-                        textStyle = MaterialTheme.typography.titleMedium,
-                        mathFontSize = fontSize,
-                        textColor = scheme.onSurface,
-                    )
-                }
-            }
-        }
-        if (showCloseButton) {
-            IconButton(onClick = onCollapse, modifier = Modifier.size(48.dp)) {
-                Icon(
-                    imageVector = RustMathIcons.Close,
-                    contentDescription = strings.closeStepLabel,
-                    tint = scheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-        }
-    }
-}
-
-@Composable
 private fun SlideTransitionBody(
     slide: StepSlide,
     strings: UiStrings,
@@ -224,7 +199,7 @@ private fun SlideTransitionBody(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 14.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 14.dp),
     ) {
         Row(
             modifier = Modifier

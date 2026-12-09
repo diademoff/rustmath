@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -27,12 +28,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -157,9 +160,28 @@ private fun GuidedNestedStepsList(
     val scheme = MaterialTheme.colorScheme
     val rows = remember(steps, theoryCards) { StepSpineMapper.buildRows(steps, theoryCards) }
     var walk by remember(steps, proofHeader) { mutableStateOf(SpineWalkState.initial(rows, expandAll = false)) }
+    var userNavigated by remember(steps, proofHeader) { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+    val density = LocalDensity.current
+    val bottomReservePx = with(density) { 108.dp.roundToPx() }
+    val topMarginPx = with(density) { 8.dp.roundToPx() }
+    val headerOffset = if (proofHeader != null) 1 else 0
+
+    LaunchedEffect(walk.target, userNavigated) {
+        if (!userNavigated) return@LaunchedEffect
+        val targetIndex = when (val target = walk.target) {
+            is ActiveSpineTarget.Step -> headerOffset + target.index
+            ActiveSpineTarget.Solution -> headerOffset + rows.size
+            ActiveSpineTarget.None -> null
+        }
+        if (targetIndex != null) {
+            listState.ensureItemComfortablyVisible(targetIndex, bottomReservePx, topMarginPx)
+        }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
+            state = listState,
             contentPadding = PaddingValues(top = 8.dp, bottom = 96.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
@@ -201,10 +223,10 @@ private fun GuidedNestedStepsList(
                     hasNextMainStep = row.index < rows.lastIndex,
                     showCloseButton = true,
                     strings = strings,
-                    onExpand = { walk = walk.openStep(row.index, rows) },
+                    onExpand = { userNavigated = true; walk = walk.openStep(row.index, rows) },
                     onCollapse = { walk = walk.collapse() },
-                    onSelectSlide = { sub -> walk = walk.selectSubstep(row.index, sub, rows) },
-                    onAdvancePastLastSlide = { walk = walk.advance(rows) },
+                    onSelectSlide = { sub -> userNavigated = true; walk = walk.selectSubstep(row.index, sub, rows) },
+                    onAdvancePastLastSlide = { userNavigated = true; walk = walk.advance(rows) },
                     onOpenWhy = onOpenWhy,
                     onOpenDrilldown = onPushDrilldown,
                 )
@@ -225,7 +247,7 @@ private fun GuidedNestedStepsList(
                         isSpotlighted = walk.isSolutionFocused(),
                         isDimmed = walk.hasSpotlight() && !walk.isSolutionFocused(),
                         strings = strings,
-                        onClick = { walk = SpineWalkState(ActiveSpineTarget.Solution, 0) },
+                        onClick = { userNavigated = true; walk = SpineWalkState(ActiveSpineTarget.Solution, 0) },
                         onDismissSpotlight = { walk = walk.collapse() },
                     )
                 }
@@ -235,8 +257,8 @@ private fun GuidedNestedStepsList(
         StepGuideControls(
             mode = walk.guideMode(rows, expandAll = false),
             strings = strings,
-            onPrevious = { walk = walk.retreat(rows) },
-            onNext = { walk = walk.advance(rows) },
+            onPrevious = { userNavigated = true; walk = walk.retreat(rows) },
+            onNext = { userNavigated = true; walk = walk.advance(rows) },
             modifier = Modifier.align(Alignment.BottomCenter),
         )
     }
