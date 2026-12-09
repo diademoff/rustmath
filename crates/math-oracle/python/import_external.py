@@ -266,7 +266,10 @@ def _parse_latex_expr(raw: str) -> sp.Basic | None:
     return parsed if isinstance(parsed, sp.Basic) else None
 
 
-def _extract_symbolic_prompt(problem: str, subject: str) -> tuple[str, str, str, int, bool] | None:
+def _extract_symbolic_prompt(
+    problem: str,
+    subject: str,
+) -> tuple[str, str, str, int, bool, str | None] | None:
     text = " ".join(problem.strip().split())
     if len(text) > 260 or _PROSE_REJECT.search(text):
         return None
@@ -298,8 +301,8 @@ def _extract_symbolic_prompt(problem: str, subject: str) -> tuple[str, str, str,
     is_rel = isinstance(expr, (sp.Eq, sp.Lt, sp.Le, sp.Gt, sp.Ge))
     if _FACTOR_PREFIX.match(text) and not is_rel and len(expr.free_symbols) == 1:
         try:
-            inner = to_protocol(expr)[1:-1]
-            return f"{{factor({{{inner}}})}}", "poly_expr", "m1.poly.factor", 1, False
+            proto = to_protocol(expr)
+            return proto, "poly_expr", "m1.poly.factor", 1, False, "poly_factoring"
         except UnsupportedProtocolExpr:
             return None
 
@@ -314,8 +317,8 @@ def _extract_symbolic_prompt(problem: str, subject: str) -> tuple[str, str, str,
         if isinstance(expr, sp.Eq):
             topic = "trig" if expr.has(sp.sin, sp.cos, sp.tan, sp.cot) else "alg_eq"
             tier = 3 if topic == "trig" else 2
-            return proto, topic, f"ext.{subject.lower().replace(' ', '_')}.eq", tier, allow_complex
-        return proto, "ineq", f"ext.{subject.lower().replace(' ', '_')}.ineq", 2, False
+            return proto, topic, f"ext.{subject.lower().replace(' ', '_')}.eq", tier, allow_complex, None
+        return proto, "ineq", f"ext.{subject.lower().replace(' ', '_')}.ineq", 2, False, None
 
     if not is_rel and _EVAL_PREFIX.match(text):
         if len(expr.free_symbols) > 0 and not isinstance(expr, (sp.Integral, sp.Derivative, sp.Limit, sp.Sum)):
@@ -327,17 +330,17 @@ def _extract_symbolic_prompt(problem: str, subject: str) -> tuple[str, str, str,
         except UnsupportedProtocolExpr:
             return None
         if isinstance(expr, sp.Integral):
-            return proto, "integrals", "m3.int.ext", 3, False
+            return proto, "integrals", "m3.int.ext", 3, False, None
         if isinstance(expr, sp.Derivative):
-            return proto, "deriv", "m3.deriv.ext", 3, False
+            return proto, "deriv", "m3.deriv.ext", 3, False, None
         if isinstance(expr, sp.Limit):
-            return proto, "limits", "m3.lim.ext", 3, False
+            return proto, "limits", "m3.lim.ext", 3, False, None
         if isinstance(expr, sp.Sum):
-            return proto, "series", "m4.series.ext", 4, False
+            return proto, "series", "m4.series.ext", 4, False, None
         if allow_complex:
-            return proto, "complex", "m4.complex.ext", 4, True
+            return proto, "complex", "m4.complex.ext", 4, True, None
         topic = "arith" if not expr.free_symbols else "poly_expr"
-        return proto, topic, f"ext.{subject.lower().replace(' ', '_')}.eval", 1, False
+        return proto, topic, f"ext.{subject.lower().replace(' ', '_')}.eval", 1, False, None
 
     return None
 
@@ -372,10 +375,11 @@ def _import_parquet_math(
         extracted = _extract_symbolic_prompt(prob, str(subj))
         if extracted is None:
             continue
-        proto, topic, subtopic, tier, allow_complex = extracted
-        if len(proto) > 220 or proto in seen:
+        proto, topic, subtopic, tier, allow_complex, method = extracted
+        key = f"{method or ''}:{proto}"
+        if len(proto) > 220 or key in seen:
             continue
-        seen.add(proto)
+        seen.add(key)
         row: dict[str, Any] = {
             "id": f"{source_kind}_{idx:06d}",
             "tier": tier,
@@ -386,6 +390,8 @@ def _import_parquet_math(
         }
         if allow_complex:
             row["allow_complex"] = True
+        if method is not None:
+            row["method"] = method
         yield row
         emitted += 1
         if limit is not None and emitted >= limit:

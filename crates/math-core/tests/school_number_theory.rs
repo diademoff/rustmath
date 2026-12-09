@@ -87,3 +87,14 @@ fn binomial_surd_denominators_rationalize() {
     assert_answer("{frac({1},{root2({2})+1})}", "{root2({2})-1}");
     assert_answer("{frac({2},{root2({8})-root2({2})})}", "{root2({2})}");
 }
+
+#[test]
+fn symbolic_number_theory_is_out_of_scope() {
+    for input in ["{prime_factor({t^2-49})}", "{gcd({x},{6})}"] {
+        let err = solve(&expr(input), &Opts::default()).unwrap_err();
+        assert!(
+            matches!(err, math_core::ast::Unsupported::OutOfScope(_)),
+            "{input} returned {err:?}"
+        );
+    }
+}

@@ -9,6 +9,16 @@ pub(super) fn classify_expression(
     input: &Expr,
     target: Option<SymbolId>,
 ) -> Result<Classification, Unsupported> {
+    if matches!(
+        input,
+        Expr::Func(
+            FuncKind::Gcd | FuncKind::Lcm | FuncKind::Mod | FuncKind::PrimeFactor,
+            _
+        )
+    ) && !input.free_symbols().is_empty()
+    {
+        return Err(Unsupported::OutOfScope("number_theory_requires_integers"));
+    }
     let present = target
         .as_ref()
         .filter(|var| input.free_symbols().contains(*var))
