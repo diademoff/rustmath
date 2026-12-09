@@ -58,6 +58,9 @@ pub(crate) enum TrigEqForm {
         b: Expr,
         branches: Vec<(FuncKind, QuadSurd)>,
     },
+    LinearFamilies {
+        families: Vec<(Expr, Expr)>,
+    },
     NoSolution,
 }
 
@@ -65,7 +68,7 @@ impl TrigEqForm {
     /// Rule id that owns this shape, so each derivation gets its own text.
     pub(crate) fn rule_name(&self) -> &'static str {
         match self {
-            Self::Basic { .. } => "trig_eq_basic",
+            Self::Basic { .. } | Self::LinearFamilies { .. } => "trig_eq_basic",
             Self::Quadratic { .. } | Self::FactoredProduct { .. } => "trig_eq_quadratic",
             Self::Homogeneous { .. } => "trig_eq_homogeneous",
             Self::Auxiliary { .. } => "trig_eq_auxiliary",
@@ -93,6 +96,7 @@ pub(crate) fn classify(problem: &Expr, var: &SymbolId) -> Option<TrigEqForm> {
         return Some(form);
     }
     super::m3_trig_eq_double::classify_double_angle(&expanded, var)
+        .or_else(|| super::m3_trig_eq_equal::classify_equal_trig(&expanded, var))
 }
 
 pub(super) fn from_expanded(expanded: &Expr, var: &SymbolId) -> Option<TrigEqForm> {

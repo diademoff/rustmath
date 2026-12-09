@@ -281,3 +281,36 @@ fn double_angle_and_factored_trig_equations_are_proved() {
     }
     assert!(!verify(&forged).passed());
 }
+
+#[test]
+fn equal_trig_and_cofunction_equations_solve_and_prune_subsets() {
+    assert_families(
+        "{sin({4*x})=sin({x})}",
+        &[("0", "2*pi/3"), ("pi/5", "2*pi/5")],
+    );
+    assert_families("{sin({3*x})=sin({x})}", &[("0", "pi"), ("pi/4", "pi/2")]);
+    assert_eq!(
+        solved("{sin({3*x})=sin({x})}").confidence,
+        Confidence::Proved
+    );
+
+    assert_families("{sin({3*x})=cos({x})}", &[("pi/8", "pi/2"), ("pi/4", "pi")]);
+    assert_families(
+        "{sin({4*x})=cos({x})}",
+        &[("pi/10", "2*pi/5"), ("pi/6", "2*pi/3")],
+    );
+
+    // cos(3x) = cos(x) prunes k*pi inside (pi/2)*k and proves exactly.
+    let cos3 = solved("{cos({3*x})=cos({x})}");
+    assert_eq!(cos3.confidence, Confidence::Proved);
+    assert_families("{cos({3*x})=cos({x})}", &[("0", "pi/2")]);
+
+    // Identity sin(x) = -sin(-x) must not emit a partial periodic set.
+    assert!(solve(&expr("{sin({x})=-sin({-x})}"), &Opts::new()).is_err());
+
+    let mut forged = solved("{sin({3*x})=cos({x})}");
+    if let Answer::PeriodicSet { families, .. } = &mut forged.answer {
+        families[0].base = expr("{pi/3}");
+    }
+    assert!(!verify(&forged).passed());
+}

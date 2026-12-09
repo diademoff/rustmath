@@ -190,6 +190,9 @@ fn form_solution(form: &TrigEqForm) -> Option<(m3_trig_eq_values::Families, Rat,
         TrigEqForm::FactoredProduct { k, b, branches } => {
             factored_families(branches).map(|families| (families, k.clone(), b.clone()))
         }
+        TrigEqForm::LinearFamilies { families } => {
+            Some((families.clone(), Rat::one(), Expr::int(0)))
+        }
     }
 }
 

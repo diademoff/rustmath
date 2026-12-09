@@ -4926,6 +4926,30 @@
       "description": "Basic trigonometric equation with special angles"
     },
     {
+      "id": "rw23_m3_trig_eq_basic_23",
+      "subtopic_id": "m3.trig.eq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({4*x})=sin({x})}",
+      "description": "Equal-sine trigonometric equation with linear arguments"
+    },
+    {
+      "id": "rw23_m3_trig_eq_basic_24",
+      "subtopic_id": "m3.trig.eq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({3*x})=cos({x})}",
+      "description": "Cofunction sine-equals-cosine trigonometric equation"
+    },
+    {
+      "id": "rw23_m3_trig_eq_basic_25",
+      "subtopic_id": "m3.trig.eq_basic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({3*x})=cos({x})}",
+      "description": "Equal-cosine trigonometric equation with redundant family pruning"
+    },
+    {
       "id": "rw23_m3_trig_eq_linear_arg_01",
       "subtopic_id": "m3.trig.eq_linear_arg",
       "target_stage": "v2.3.0",

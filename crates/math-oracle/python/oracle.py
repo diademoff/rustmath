@@ -495,8 +495,16 @@ def _compare_periodic(case: dict[str, Any], relation: sp.Rel) -> tuple[bool, str
         for k_val in (-1, 0, 1, 2):
             pt = base + period * k_val
             val = residual.subs(variable, pt)
-            if not (_equal(val, sp.Integer(0)) or abs(complex(sp.N(val, 20))) < 1e-10):
-                return False, f"residual nonzero at {pt}: {val}"
+            if val.free_symbols:
+                if not _equal(val, sp.Integer(0)):
+                    return False, f"residual nonzero at {pt}: {val}"
+            else:
+                try:
+                    if abs(complex(sp.N(val, 25))) >= 1e-10:
+                        return False, f"residual nonzero at {pt}: {val}"
+                except Exception:
+                    if not _equal(val, sp.Integer(0)):
+                        return False, f"residual nonzero at {pt}: {val}"
         rust_sets.append(sp.ImageSet(sp.Lambda(k_sym, base + period * k_sym), sp.S.Integers))
     rust_union = sp.Union(*rust_sets)
     expected = sp.solveset(relation, variable, domain=sp.S.Reals)
@@ -506,24 +514,22 @@ def _compare_periodic(case: dict[str, Any], relation: sp.Rel) -> tuple[bool, str
     exp_win = sp.Intersection(expected, window)
     rust_win = sp.Intersection(rust_union, window)
     if isinstance(exp_win, sp.FiniteSet) and isinstance(rust_win, sp.FiniteSet):
+        if len(exp_win) != len(rust_win):
+            return False, f"window sympy={exp_win}, rust={rust_win}"
+        if not exp_win.free_symbols and not rust_win.free_symbols:
+            try:
+                exp_c = [complex(sp.N(v, 25)) for v in exp_win]
+                rust_c = [complex(sp.N(v, 25)) for v in rust_win]
+                if all(abs(c.imag) < 1e-12 for c in exp_c) and all(
+                    abs(c.imag) < 1e-12 for c in rust_c
+                ):
+                    exp_nums = sorted(c.real for c in exp_c)
+                    rust_nums = sorted(c.real for c in rust_c)
+                    ok = all(abs(a - b) < 1e-10 for a, b in zip(exp_nums, rust_nums))
+                    return ok, f"window sympy={exp_win}, rust={rust_win}"
+            except Exception:
+                pass
         ok = _finite_equal(exp_win, list(rust_win))
-        if not ok and len(exp_win) == len(rust_win):
-            # SymPy does not always reduce complementary inverse-trig sums symbolically.
-            unmatched = list(rust_win)
-            ok = True
-            for item in exp_win:
-                idx = next(
-                    (
-                        i
-                        for i, r in enumerate(unmatched)
-                        if _equal(item, r) or _equal_numeric(item, r)
-                    ),
-                    None,
-                )
-                if idx is None:
-                    ok = False
-                    break
-                unmatched.pop(idx)
         return ok, f"window sympy={exp_win}, rust={rust_win}"
     return True, f"periodic families satisfied ({len(families)} families)"
 
