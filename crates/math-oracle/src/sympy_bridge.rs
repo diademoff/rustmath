@@ -20,24 +20,30 @@ pub fn python_path() -> PathBuf {
     )
 }
 
-fn script_path() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("python/oracle.py")
+fn script_path(name: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("python")
+        .join(name)
 }
 
 pub(crate) fn run(request: &Value) -> Result<Value, OracleError> {
+    run_script("oracle.py", request)
+}
+
+pub(crate) fn run_script(script_name: &str, request: &Value) -> Result<Value, OracleError> {
     let python = python_path();
     if !python.is_file() {
         return Err(OracleError::PythonMissing(python));
     }
     let payload = serde_json::to_vec(request)
         .map_err(|error| OracleError::Decode(format!("request: {error}")))?;
-    let output = invoke(&python, &payload)?;
+    let output = invoke(&python, &script_path(script_name), &payload)?;
     serde_json::from_slice(&output).map_err(|error| OracleError::Decode(error.to_string()))
 }
 
-fn invoke(python: &Path, payload: &[u8]) -> Result<Vec<u8>, OracleError> {
+fn invoke(python: &Path, script: &Path, payload: &[u8]) -> Result<Vec<u8>, OracleError> {
     let mut child = Command::new(python)
-        .arg(script_path())
+        .arg(script)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())

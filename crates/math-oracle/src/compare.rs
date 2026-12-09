@@ -140,7 +140,7 @@ fn solve_case(case: &CorpusCase) -> Result<Value, OracleError> {
     Ok(payload)
 }
 
-fn is_m4_method(method: MethodId) -> bool {
+pub(crate) fn is_m4_method(method: MethodId) -> bool {
     matches!(
         method,
         MethodId::ComplexArith

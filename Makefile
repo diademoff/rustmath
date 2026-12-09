@@ -1,7 +1,7 @@
 SHELL := /usr/bin/bash
 
 .DEFAULT_GOAL := help
-.PHONY: help fmt lint modularity test matrix-check oracle bench deny ci kani seedgen seedgen-audit clean
+.PHONY: help fmt lint modularity test matrix-check oracle gap-finder bench deny ci kani seedgen seedgen-audit clean
 
 help:
 	@echo "make fmt        - check Rust formatting"
@@ -10,6 +10,7 @@ help:
 	@echo "make test       - run workspace Rust tests (excluding Python math-oracle)"
 	@echo "make matrix-check - verify the generated topic coverage document"
 	@echo "make oracle     - run offline SymPy 1.14.0 differential tests (dev-only)"
+	@echo "make gap-finder - run tiered differential SymPy gap explorer (pass ARGS=\"...\")"
 	@echo "make bench      - execute latency benchmarks and peak RSS check"
 	@echo "make deny       - check dependency licenses against deny.toml"
 	@echo "make ci         - run full per-task local CI suite (fmt, lint, modularity, test)"
@@ -51,6 +52,9 @@ oracle:
 	else \
 		echo "[skip] crates/math-oracle not yet initialized"; \
 	fi
+
+gap-finder:
+	@cargo run -q -p math-oracle --bin gap_finder -- $(ARGS)
 
 bench:
 	@if [ -d crates/math-core/benches ]; then \

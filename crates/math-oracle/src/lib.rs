@@ -10,6 +10,13 @@ use std::path::PathBuf;
 mod compare;
 mod encode;
 mod encode_m4;
+pub mod gap_gen;
+pub mod gap_report;
+pub mod gap_runner;
+mod gap_tier1;
+mod gap_tier2;
+mod gap_tier3;
+mod gap_tier4;
 mod sympy_bridge;
 
 pub use compare::{Corpus, CorpusCase};
