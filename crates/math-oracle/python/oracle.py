@@ -423,6 +423,22 @@ def _real_solution_set(relation: Any, variable: sp.Symbol) -> sp.Set:
     if relation is sp.false:
         return sp.S.EmptySet
     expected = sp.solveset(relation, variable, domain=sp.S.Reals)
+    if expected.has(sp.ConditionSet) and isinstance(relation, sp.Eq):
+        combined = sp.Eq(sp.logcombine(sp.together(relation.lhs - relation.rhs), force=True), 0)
+        alt = sp.solveset(combined, variable, domain=sp.S.Reals)
+        if not alt.has(sp.ConditionSet):
+            return alt
+        try:
+            roots = sp.solve(combined, variable)
+            real_roots = [
+                r
+                for r in roots
+                if _is_true(r.is_real)
+                or (not r.free_symbols and abs(complex(sp.N(r, 25)).imag) < 1e-10)
+            ]
+            return sp.FiniteSet(*real_roots)
+        except Exception:
+            pass
     if isinstance(expected, sp.ConditionSet):
         expected = sp.reduce_inequalities(relation, variable).as_set()
     return expected
