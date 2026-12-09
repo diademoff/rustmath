@@ -23,6 +23,9 @@ pub(crate) fn evaluate(
 
 fn exact(current: &Expr, canonical: Expr) -> Result<Option<KernelOutcome>, Unsupported> {
     if same_visible(current, &canonical) {
+        if let Some(outcome) = super::m3_trig_inv::evaluate_exact(current)? {
+            return Ok(Some(outcome));
+        }
         return Err(Unsupported::OutOfScope("trig_not_exact"));
     }
     let answer = Answer::Expr(canonical.clone());
@@ -35,21 +38,23 @@ fn exact(current: &Expr, canonical: Expr) -> Result<Option<KernelOutcome>, Unsup
 }
 
 fn symbolic(current: &Expr) -> Result<Option<KernelOutcome>, Unsupported> {
-    let Some(rewritten) = rewrite_all(current) else {
-        return Err(Unsupported::OutOfScope("trig_not_exact"));
-    };
-    let after = canon(&rewritten)?;
-    if same_visible(current, &after) {
-        return Err(Unsupported::OutOfScope("trig_not_exact"));
+    if let Some(rewritten) = rewrite_all(current) {
+        let after = canon(&rewritten)?;
+        if !same_visible(current, &after) {
+            let mut result = kernels::outcome(
+                after.clone(),
+                Obligation::TrigIdentity,
+                Some(Answer::Expr(after)),
+                vec![current.clone()],
+            );
+            super::deriv::collect_pole_guards(current, &mut result.guards);
+            return Ok(Some(result));
+        }
     }
-    let mut result = kernels::outcome(
-        after.clone(),
-        Obligation::TrigIdentity,
-        Some(Answer::Expr(after)),
-        vec![current.clone()],
-    );
-    super::deriv::collect_pole_guards(current, &mut result.guards);
-    Ok(Some(result))
+    if let Some(outcome) = super::m3_trig_rat::simplify(current)? {
+        return Ok(Some(outcome));
+    }
+    Err(Unsupported::OutOfScope("trig_not_exact"))
 }
 
 fn same_visible(left: &Expr, right: &Expr) -> bool {

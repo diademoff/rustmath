@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::ast::{Expr, FuncKind, Unsupported};
+use crate::ast::{Expr, FuncKind, MathConst, Unsupported};
 use crate::num::{Int, Rat};
 
 use super::eval::{as_int, fold_pow, is_total, rat_to_expr, to_unsupported};
@@ -196,6 +196,44 @@ fn accumulate(powers: &mut BTreeMap<Expr, Rat>, base: Expr, power: Rat) -> Resul
     Ok(())
 }
 
+fn is_finite_real_const(expr: &Expr, depth: usize) -> bool {
+    if depth > 64 {
+        return false;
+    }
+    let next = depth + 1;
+    match expr {
+        Expr::Int(_) | Expr::Rat(_) | Expr::Const(MathConst::Pi | MathConst::E) => true,
+        Expr::Add(items) | Expr::Mul(items) => {
+            items.iter().all(|item| is_finite_real_const(item, next))
+        }
+        Expr::Pow(base, exp) => {
+            is_finite_real_const(base, next)
+                && is_finite_real_const(exp, next)
+                && (is_positive_const_literal(base, next) || is_pos_int_literal(exp))
+        }
+        _ => false,
+    }
+}
+
+fn is_positive_const_literal(expr: &Expr, depth: usize) -> bool {
+    if depth > 64 {
+        return false;
+    }
+    match expr {
+        Expr::Int(v) => v.is_positive(),
+        Expr::Rat(v) => v.is_positive(),
+        Expr::Const(MathConst::Pi | MathConst::E) => true,
+        Expr::Pow(base, exp) => {
+            is_positive_const_literal(base, depth + 1) && is_finite_real_const(exp, depth + 1)
+        }
+        _ => false,
+    }
+}
+
+fn is_pos_int_literal(expr: &Expr) -> bool {
+    matches!(expr, Expr::Int(v) if v.is_positive())
+}
+
 fn positive_power(exponent: &Expr) -> Option<Rat> {
     let value = as_int(exponent)?;
     if !value.is_positive() {
@@ -207,6 +245,9 @@ fn positive_power(exponent: &Expr) -> Option<Rat> {
 
 fn canon_pow(base: &Expr, exponent: &Expr, depth: usize) -> Result<Expr, Unsupported> {
     let base = canon_at(base, depth)?;
+    if matches!(&base, Expr::Int(value) if value.is_one()) && is_finite_real_const(exponent, 0) {
+        return Ok(Expr::int(1));
+    }
     let exponent = canon_at(exponent, depth)?;
     if let Some(result) = super::normalize_m3::canon_pow_infinity(&base, &exponent)? {
         return Ok(result);

@@ -72,6 +72,9 @@ fn exact_values(expr: &Expr, depth: usize) -> Expr {
 }
 
 fn exact_function(kind: FuncKind, argument: &Expr) -> Option<Expr> {
+    if let Some(composed) = super::trig_equiv_inv::exact_inv_composition(kind, argument) {
+        return Some(normalize_surd(composed));
+    }
     let value = match kind {
         FuncKind::Sin | FuncKind::Cos | FuncKind::Sinh | FuncKind::Cosh => {
             trig_equiv_angles::special_value(kind, argument)

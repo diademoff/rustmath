@@ -171,3 +171,74 @@ fn higher_order_derivatives_use_reduction_subproofs() {
         assert_eq!(reductions, usize::from(order) - 1, "{input}");
     }
 }
+
+#[test]
+fn unit_base_huge_exponent_and_inverse_trig_compositions_prove() {
+    let huge = solve_verified("{1^(2^235423523)}", &Opts::new());
+    assert!(same(&answer(&huge), &expr("{1}")));
+    assert!(math_core::solve(&expr("{1^(frac({1},{0}))}"), &Opts::new()).is_err());
+    let inv_cases = [
+        (
+            "{cos({asin({frac({2},{3})})})}",
+            "{frac({root2({5})},{3})}",
+            2,
+        ),
+        ("{cos({asin({frac({5},{13})})})}", "{frac({12},{13})}", 2),
+        ("{tan({acos({frac({1},{3})})})}", "{2*root2({2})}", 2),
+        ("{tan({acos({frac({-1},{3})})})}", "{-2*root2({2})}", 2),
+        ("{acos({cos({7})})}", "{7-2*\\pi}", 1),
+        ("{acos({sin({2})})}", "{2-frac({\\pi},{2})}", 2),
+        ("{asin({sin({2})})}", "{\\pi-2}", 1),
+    ];
+    for (input, expected, min_steps) in inv_cases {
+        let solution = solve_verified(input, &Opts::new());
+        assert_steps(&solution, min_steps);
+        assert!(
+            same(&answer(&solution), &expr(expected)),
+            "{input}: got {:?}",
+            answer(&solution)
+        );
+    }
+    assert!(math_core::solve(&expr("{cos({asin({2})})}"), &Opts::new()).is_err());
+}
+
+#[test]
+fn rational_trig_identities_simplify_with_textbook_steps() {
+    let cases = [
+        (
+            "{frac({cos({x})},{(sin({x})+1)})+frac({(sin({x})+1)},{cos({x})})}",
+            "{frac({2},{cos({x})})}",
+            1,
+        ),
+        (
+            "{frac({1},{(-(tan({x}))^2+1)})+frac({1},{(-(cot({x}))^2+1)})}",
+            "{1}",
+            2,
+        ),
+        (
+            "{frac({sec({x})},{sin({x})})-frac({sin({x})},{cos({x})})}",
+            "{cot({x})}",
+            3,
+        ),
+        (
+            "{frac({cos({x})},{(-sin({x})+1)})-frac({cos({x})},{(sin({x})+1)})}",
+            "{2*tan({x})}",
+            2,
+        ),
+        (
+            "{frac({cos({x})},{(sin({x})+1)})+frac({sin({x})},{cos({x})})}",
+            "{frac({1},{cos({x})})}",
+            1,
+        ),
+    ];
+    for (input, expected, min_steps) in cases {
+        let solution = solve_verified(input, &Opts::new());
+        assert_eq!(solution.method, MethodId::TrigStandard, "{input}");
+        assert_steps(&solution, min_steps);
+        assert!(
+            same(&answer(&solution), &expr(expected)),
+            "{input}: got {:?}",
+            answer(&solution)
+        );
+    }
+}

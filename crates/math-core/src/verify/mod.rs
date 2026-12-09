@@ -93,6 +93,7 @@ mod trig_equiv_angles;
 mod trig_equiv_exp;
 mod trig_equiv_ext;
 mod trig_equiv_identities;
+mod trig_equiv_inv;
 mod trig_equiv_radicals;
 pub(crate) use chain_equiv::is_no_op;
 pub use diagnostics::dump_failure;

@@ -965,6 +965,34 @@
       "ru": "Вычислим тригонометрические значения"
     }
   },
+  "kernel_trig_inv_compose": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply the right-triangle identity for an inverse trigonometric composition",
+      "ru": "Применим тождество прямоугольного треугольника для обратной тригонометрической функции"
+    }
+  },
+  "kernel_trig_inv_range": {
+    "arity": 0,
+    "templates": {
+      "default": "Reduce the angle into the principal range of the inverse trigonometric function",
+      "ru": "Приведём угол к главной области значений обратной тригонометрической функции"
+    }
+  },
+  "kernel_trig_pythag_simplify": {
+    "arity": 0,
+    "templates": {
+      "default": "Combine over a common denominator, apply the Pythagorean identity, and cancel common factors",
+      "ru": "Приведём к общему знаменателю, применим основное тригонометрическое тождество и сократим общие множители"
+    }
+  },
+  "kernel_trig_to_sin_cos": {
+    "arity": 0,
+    "templates": {
+      "default": "Rewrite trigonometric functions in terms of sine and cosine",
+      "ru": "Выразим тригонометрические функции через синус и косинус"
+    }
+  },
   "kernel_unsupported": {
     "arity": 0,
     "templates": {

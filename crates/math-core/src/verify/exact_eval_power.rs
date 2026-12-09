@@ -6,6 +6,49 @@ use crate::num::Rat;
 
 use super::exact_eval::{as_rat, constant_expr_value};
 
+/// Reduces `1^e -> 1` when `e` is a structurally finite real constant expression,
+/// avoiding integer bit-budget exhaustion on huge exponents like `1^(2^235423523)`.
+pub(crate) fn unit_base_power_reduction(base: &Expr, exponent: &Expr) -> Option<Expr> {
+    let base_is_one =
+        matches!(base, Expr::Int(v) if v.is_one()) || matches!(base, Expr::Rat(v) if v.is_one());
+    (base_is_one && is_finite_real_const(exponent, 0)).then(|| Expr::int(1))
+}
+
+fn is_finite_real_const(expr: &Expr, depth: usize) -> bool {
+    if depth > 64 {
+        return false;
+    }
+    let next = depth + 1;
+    match expr {
+        Expr::Int(_) | Expr::Rat(_) | Expr::Const(MathConst::Pi | MathConst::E) => true,
+        Expr::Add(items) | Expr::Mul(items) => {
+            items.iter().all(|item| is_finite_real_const(item, next))
+        }
+        Expr::Pow(base, exp) => {
+            is_finite_real_const(base, next)
+                && is_finite_real_const(exp, next)
+                && (is_positive_const(base, next)
+                    || matches!(exp.as_ref(), Expr::Int(v) if v.is_positive()))
+        }
+        _ => false,
+    }
+}
+
+fn is_positive_const(expr: &Expr, depth: usize) -> bool {
+    if depth > 64 {
+        return false;
+    }
+    match expr {
+        Expr::Int(v) => v.is_positive(),
+        Expr::Rat(v) => v.is_positive(),
+        Expr::Const(MathConst::Pi | MathConst::E) => true,
+        Expr::Pow(base, exp) => {
+            is_positive_const(base, depth + 1) && is_finite_real_const(exp, depth + 1)
+        }
+        _ => false,
+    }
+}
+
 /// Reduces `b^(k * log_b(a)) -> a^k` (and `e^(k*ln(a))`, `10^(k*log10(a))`,
 /// `(b^p)^(k*log_b(a)) -> a^(p*k)`) for positive `a` and small integer `k`.
 pub(crate) fn scaled_log_power_reduction(base: &Expr, exponent: &Expr) -> Option<Expr> {

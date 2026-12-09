@@ -36,6 +36,9 @@ pub(crate) fn reduction(expr: &Expr) -> Option<Expr> {
 }
 
 pub(crate) fn power_reduction(base: &Expr, exponent: &Expr) -> Option<Expr> {
+    if let Some(one) = super::exact_eval_power::unit_base_power_reduction(base, exponent) {
+        return Some(one);
+    }
     if let Some(simplified) = simplify_arg(exponent) {
         return Some(Expr::pow(base.clone(), simplified));
     }

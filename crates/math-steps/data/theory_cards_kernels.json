@@ -2609,6 +2609,130 @@
       "ru": "Для табличных углов на единичной окружности значения синуса, косинуса и тангенса известны точно в радикалах, что позволяет упростить выражение без приближений."
     }
   },
+  "kernel_trig_inv_compose": {
+    "example": {
+      "after": "{root2({1-(frac({2},{3}))^2})}",
+      "before": "{cos({asin({frac({2},{3})})})}"
+    },
+    "formula": "cos(arcsin(u)) = sqrt(1 - u^2), sin(arccos(u)) = sqrt(1 - u^2)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{cos({asin({u})})=root2({1-u^2})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{sin({acos({u})})=root2({1-u^2})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{cos({asin({u})})=root2({1-u^2})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{sin({acos({u})})=root2({1-u^2})}"
+      }
+    ],
+    "text": {
+      "en": "Because arcsine takes values from minus half pi to half pi and arccosine takes values from zero to pi, the complementary cosine or sine is always non-negative on the unit interval.",
+      "ru": "Поскольку значения арксинуса лежат от минус половины пи до половины пи, а арккосинуса — от нуля до пи, дополнительный косинус или синус всегда неотрицателен."
+    }
+  },
+  "kernel_trig_inv_range": {
+    "example": {
+      "after": "{7-2*\\pi}",
+      "before": "{acos({cos({7})})}"
+    },
+    "formula": "arccos(cos(x)) in [0, pi], arcsin(sin(x)) in [-pi/2, pi/2]",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{acos({cos({x})})=x-2*k*\\pi}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{acos({cos({x})})=x-2*k*\\pi}"
+      }
+    ],
+    "text": {
+      "en": "Inverse trigonometric functions return the unique angle in their principal branch that shares the same sine, cosine, or tangent value after shifting by full or half periods.",
+      "ru": "Обратная тригонометрическая функция возвращает единственный угол из своей главной ветви с тем же значением синуса, косинуса или тангенса после сдвига на период."
+    }
+  },
+  "kernel_trig_pythag_simplify": {
+    "example": {
+      "after": "{frac({2},{cos({x})})}",
+      "before": "{frac({cos({x})},{sin({x})+1})+frac({sin({x})+1},{cos({x})})}"
+    },
+    "formula": "sin(u)^2 + cos(u)^2 = 1",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{sin({u})^2+cos({u})^2=1}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{sin({u})^2+cos({u})^2=1}"
+      }
+    ],
+    "text": {
+      "en": "Combining rational trigonometric terms over a common denominator exposes Pythagorean pairs and common polynomial factors that cancel cleanly.",
+      "ru": "Приведение рациональных тригонометрических выражений к общему знаменателю позволяет применить основное тригонометрическое тождество и сократить общие множители."
+    }
+  },
+  "kernel_trig_to_sin_cos": {
+    "example": {
+      "after": "{frac({1},{cos({x})*sin({x})})-frac({sin({x})},{cos({x})})}",
+      "before": "{frac({sec({x})},{sin({x})})-frac({sin({x})},{cos({x})})}"
+    },
+    "formula": "tan(u) = sin(u)/cos(u), sec(u) = 1/cos(u)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{tan({u})=frac({sin({u})},{cos({u})})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{sec({u})=frac({1},{cos({u})})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{tan({u})=frac({sin({u})},{cos({u})})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{sec({u})=frac({1},{cos({u})})}"
+      }
+    ],
+    "text": {
+      "en": "Rewriting tangent, cotangent, secant, and cosecant as ratios of sine and cosine places every term in the same algebraic basis for simplification.",
+      "ru": "Запись тангенса, котангенса, секанса и косеканса через синус и косинус переводит все слагаемые в единую основу для дальнейшего упрощения."
+    }
+  },
   "kernel_vector_compute": {
     "example": {
       "after": "{26}",

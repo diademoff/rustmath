@@ -117,9 +117,11 @@ fn numeric_limit_never_renders_proved_ru() {
 }
 
 #[test]
-fn numeric_trig_power_integral_never_renders_proved_both_locales() {
-    let en = render("{integral({3*sin({x})^2})}", &Opts::new(), Locale::En);
-    let ru = render("{integral({3*sin({x})^2})}", &Opts::new(), Locale::Ru);
+fn numeric_trig_equation_never_renders_proved_both_locales() {
+    let proved = render("{integral({3*sin({x})^2})}", &Opts::new(), Locale::En);
+    assert_eq!(proved.confidence, Confidence::Proved);
+    let en = render("{sin({x})=frac({1},{3})}", &Opts::new(), Locale::En);
+    let ru = render("{sin({x})=frac({1},{3})}", &Opts::new(), Locale::Ru);
     assert_numeric_never_claims_proved(&en);
     assert_numeric_never_claims_proved(&ru);
 }
