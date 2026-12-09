@@ -53,7 +53,7 @@ fn trig_power(expr: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsupported> 
         ]),
         (FuncKind::Sin, 3) => triple(argument, &slope, true)?,
         (FuncKind::Cos, 3) => triple(argument, &slope, false)?,
-        _ => return Ok(None),
+        _ => return super::integrate_trig_ext::extended_power(*kind, power, argument, &slope, var),
     };
     Ok(Some(canon(&value)?))
 }
@@ -75,11 +75,11 @@ fn trig_product(expr: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsupported
     let Expr::Mul(items) = expr else {
         return Ok(None);
     };
-    let Some((a, b, mut constant)) = trig_slopes(items, var) else {
-        return Ok(None);
-    };
-    constant.push(trig_product_value(&a, &b, var)?);
-    Ok(Some(canon(&Expr::mul(constant))?))
+    if let Some((a, b, mut constant)) = trig_slopes(items, var) {
+        constant.push(trig_product_value(&a, &b, var)?);
+        return Ok(Some(canon(&Expr::mul(constant))?));
+    }
+    super::integrate_trig_ext::general_product(expr, var)
 }
 
 fn trig_slopes(items: &[Expr], var: &SymbolId) -> Option<(Rat, Rat, Vec<Expr>)> {
@@ -193,38 +193,31 @@ pub(crate) fn self_cyclic(expr: &Expr, var: &SymbolId) -> Result<Option<Expr>, U
 
 /// Pythagorean rewrite of `sin^2`, `cos^2`, `sin^3`, `cos^3`.
 pub(crate) fn trig_rewrite(expr: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsupported> {
-    let Expr::Pow(base, exponent) = expr else {
-        return Ok(None);
-    };
-    let Expr::Func(kind @ (FuncKind::Sin | FuncKind::Cos), args) = base.as_ref() else {
-        return Ok(None);
-    };
-    let [argument] = args.as_slice() else {
-        return Ok(None);
-    };
-    if linear_slope(argument, var).is_none() {
-        return Ok(None);
+    if let Expr::Pow(base, exponent) = expr
+        && let Expr::Func(kind @ (FuncKind::Sin | FuncKind::Cos), args) = base.as_ref()
+        && let [argument] = args.as_slice()
+        && linear_slope(argument, var).is_some()
+        && let Expr::Int(value) = exponent.as_ref()
+        && let Some(power @ (2 | 3)) = value.to_i64()
+    {
+        let sine = Expr::func(FuncKind::Sin, vec![argument.clone()]);
+        let cosine = Expr::func(FuncKind::Cos, vec![argument.clone()]);
+        let unit_minus = |square: Expr| {
+            Expr::add(vec![
+                Expr::int(1),
+                Expr::mul(vec![Expr::int(-1), Expr::pow(square, Expr::int(2))]),
+            ])
+        };
+        let value = match (kind, power) {
+            (FuncKind::Sin, 2) => unit_minus(cosine),
+            (FuncKind::Cos, 2) => unit_minus(sine),
+            (FuncKind::Sin, 3) => Expr::mul(vec![sine, unit_minus(cosine)]),
+            (FuncKind::Cos, 3) => Expr::mul(vec![cosine, unit_minus(sine)]),
+            _ => return Ok(None),
+        };
+        return Ok(Some(value));
     }
-    let power = match exponent.as_ref() {
-        Expr::Int(value) => value.to_i64(),
-        _ => None,
-    };
-    let sine = Expr::func(FuncKind::Sin, vec![argument.clone()]);
-    let cosine = Expr::func(FuncKind::Cos, vec![argument.clone()]);
-    let unit_minus = |square: Expr| {
-        Expr::add(vec![
-            Expr::int(1),
-            Expr::mul(vec![Expr::int(-1), Expr::pow(square, Expr::int(2))]),
-        ])
-    };
-    let value = match (kind, power) {
-        (FuncKind::Sin, Some(2)) => unit_minus(cosine),
-        (FuncKind::Cos, Some(2)) => unit_minus(sine),
-        (FuncKind::Sin, Some(3)) => Expr::mul(vec![sine, unit_minus(cosine)]),
-        (FuncKind::Cos, Some(3)) => Expr::mul(vec![cosine, unit_minus(sine)]),
-        _ => return Ok(None),
-    };
-    Ok(Some(value))
+    super::integrate_trig_ext::extended_rewrite(expr, var)
 }
 
 fn cyclic_parts(items: &[Expr], var: &SymbolId) -> Option<(FuncKind, Rat, Rat, Vec<Expr>)> {

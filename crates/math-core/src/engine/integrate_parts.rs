@@ -9,7 +9,7 @@ use crate::num::{NumError, Rat};
 use crate::poly::unipoly::UniPoly;
 use std::collections::BTreeMap;
 /// Hard cap on recursive by-parts nesting (tighter than `MAX_INTEGRATION_DEPTH` to bound tree blowup).
-const MAX_PARTS_DEPTH: usize = 4;
+const MAX_PARTS_DEPTH: usize = 6;
 /// LIATE by-parts split and its first expansion.
 #[derive(Clone, Debug)]
 pub(crate) struct Plan {
@@ -35,7 +35,7 @@ pub(crate) fn integrate(
     if let Some((constants, core)) = split_constants(expr, var)
         && core != *expr
     {
-        let Some(inner) = integrate(&core, var, depth + 1)? else {
+        let Some(inner) = integrate(&core, var, depth)? else {
             return Ok(None);
         };
         let mut factors = constants;

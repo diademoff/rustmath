@@ -124,7 +124,16 @@ pub(crate) fn parts_sum(
     var: &SymbolId,
     depth: usize,
 ) -> Result<Option<Expr>, Unsupported> {
-    let Expr::Add(items) = expr else {
+    let expanded_storage;
+    let target = if matches!(expr, Expr::Add(_)) {
+        expr
+    } else if let Some(expanded) = super::integrate_expand::expand_for_integration(expr, var)? {
+        expanded_storage = expanded;
+        &expanded_storage
+    } else {
+        return Ok(None);
+    };
+    let Expr::Add(items) = target else {
         return Ok(None);
     };
     let mut genuine = false;
@@ -175,6 +184,18 @@ fn parts_steps(
     antiderivative: &Expr,
 ) -> Result<Vec<KernelStep>, Unsupported> {
     let Some(trace) = parts_trace(body, var)? else {
+        if let Some(expanded) = super::integrate_expand::expand_for_integration(body, var)? {
+            return Ok(vec![
+                step(
+                    Expr::integral(expanded.clone(), Some(var.clone()), None),
+                    Obligation::IntegralStep { subst: None },
+                    "integrate_linearity",
+                    vec![expanded],
+                    None,
+                ),
+                final_step(antiderivative.clone(), "integrate_by_parts", Vec::new()),
+            ]);
+        }
         return Ok(Vec::new());
     };
     Ok(match trace.kind {

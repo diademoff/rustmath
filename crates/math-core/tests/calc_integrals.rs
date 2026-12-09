@@ -323,3 +323,38 @@ fn radical_parts_usub_guards_and_nested_log_integrals_prove() {
         assert_eq!(sol.confidence, Confidence::Proved, "{input}");
     }
 }
+
+#[test]
+fn degree_4_to_6_partial_fractions_expanded_and_higher_parts_prove() {
+    for input in [
+        "{integral({frac({1},{x*(x+1)^2*(x-1)})},{x})}",
+        "{integral({frac({1},{x^4*(x^2+1)})},{x})}",
+        "{integral({frac({1},{x^4+x^2+1})},{x})}",
+        "{integral({x^2*(2*x^2+x)^2},{x})}",
+        "{integral({root2({x})*(x^2+1)},{x})}",
+        "{integral({frac({x^2+1},{root2({x})})},{x})}",
+        "{integral({(x+\\e^x)^2},{x})}",
+        "{integral({x^3*cos({x})},{x})}",
+        "{integral({x^3*sin({x})},{x})}",
+        "{integral({(x^6-x^5+x^4-x^3+1)*\\e^x},{x})}",
+        "{integral({sec({x})*tan({x})},{x})}",
+        "{integral({csc({2*x})*cot({2*x})},{x})}",
+        "{integral({sec({x})},{x})}",
+        "{integral({csc({x})},{x})}",
+        "{integral({tanh({x})},{x})}",
+        "{integral({coth({x})},{x})}",
+        "{integral({(sech({x}))^2},{x})}",
+        "{integral({(sin({x}))^4},{x})}",
+        "{integral({(cos({x}))^4},{x})}",
+        "{integral({(sin({x}))^5},{x})}",
+        "{integral({(cos({x}))^5},{x})}",
+        "{integral({(tan({x}))^2},{x})}",
+        "{integral({(tan({2*x})+1)^2},{x})}",
+        "{integral({sin({5*x})*sin({3*x})},{x})}",
+        "{integral({cos({4*x})*cos({2*x})},{x})}",
+        "{integral({(sinh({x}))^2},{x})}",
+    ] {
+        let sol = solution(input);
+        assert_eq!(sol.confidence, Confidence::Proved, "{input}");
+    }
+}

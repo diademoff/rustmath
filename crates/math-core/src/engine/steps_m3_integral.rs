@@ -34,12 +34,33 @@ fn num_error(error: crate::num::NumError) -> Unsupported {
     crate::canon::eval::to_unsupported(error)
 }
 
-/// Linearity split for a sum or constant multiple table integral.
+/// Linearity split (and algebraic expansion when applicable) for a table integral.
 pub(crate) fn table_steps(
     body: &Expr,
     var: &SymbolId,
     antiderivative: &Expr,
 ) -> Result<Vec<KernelStep>, Unsupported> {
+    if let Some(expanded) = super::integrate_expand::expand_for_integration(body, var)?
+        && let Some(rewrite) = linearity_rewrite(&expanded, var)
+    {
+        return Ok(vec![
+            super::m3_int_steps::step(
+                Expr::integral(expanded.clone(), Some(var.clone()), None),
+                Obligation::IntegralStep { subst: None },
+                "integrate_linearity",
+                vec![expanded],
+                None,
+            ),
+            super::m3_int_steps::step(
+                rewrite.clone(),
+                Obligation::IntegralStep { subst: None },
+                "integrate_linearity",
+                vec![rewrite],
+                None,
+            ),
+            super::m3_int_steps::final_step(antiderivative.clone(), "integrate_table", Vec::new()),
+        ]);
+    }
     let Some(rewrite) = linearity_rewrite(body, var) else {
         return Ok(Vec::new());
     };
@@ -62,6 +83,9 @@ fn linearity_rewrite(body: &Expr, var: &SymbolId) -> Option<Expr> {
         )),
         Expr::Mul(_) => {
             let (constants, core) = split_constant(body, var)?;
+            if constants == Expr::int(1) {
+                return None;
+            }
             Some(Expr::mul(vec![
                 constants,
                 Expr::integral(core, Some(var.clone()), None),

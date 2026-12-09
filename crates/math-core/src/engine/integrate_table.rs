@@ -19,7 +19,7 @@ pub(crate) fn table(expr: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsuppo
             Expr::Symbol(var.clone()),
         ]))?));
     }
-    match expr {
+    let direct = match expr {
         Expr::Add(items) => {
             let mut terms = Vec::with_capacity(items.len());
             for item in items {
@@ -28,29 +28,77 @@ pub(crate) fn table(expr: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsuppo
                 };
                 terms.push(term);
             }
-            Ok(Some(canon(&Expr::add(terms))?))
+            Some(canon(&Expr::add(terms))?)
         }
-        Expr::Mul(items) => {
-            let mut constant = Vec::new();
-            let mut rest = Vec::new();
-            for item in items {
-                if item.free_symbols().contains(var) {
-                    rest.push(item.clone());
-                } else {
-                    constant.push(item.clone());
-                }
-            }
-            if rest.len() != 1 {
-                return Ok(None);
-            }
-            let Some(inner) = table(&rest[0], var)? else {
-                return Ok(None);
-            };
-            constant.push(inner);
-            Ok(Some(canon(&Expr::mul(constant))?))
-        }
-        _ => table_atom(expr, var),
+        Expr::Mul(items) => table_mul(items, var)?,
+        _ => table_atom(expr, var)?,
+    };
+    if direct.is_some() {
+        return Ok(direct);
     }
+    if let Some(expanded) = super::integrate_expand::expand_for_integration(expr, var)? {
+        return table(&expanded, var);
+    }
+    Ok(None)
+}
+
+fn table_mul(items: &[Expr], var: &SymbolId) -> Result<Option<Expr>, Unsupported> {
+    let mut constant = Vec::new();
+    let mut rest = Vec::new();
+    for item in items {
+        if item.free_symbols().contains(var) {
+            rest.push(item.clone());
+        } else {
+            constant.push(item.clone());
+        }
+    }
+    let inner = match rest.as_slice() {
+        [single] => table(single, var)?,
+        [first, second] => trig_pair_atom(first, second, var)?,
+        _ => None,
+    };
+    let Some(inner) = inner else {
+        return Ok(None);
+    };
+    constant.push(inner);
+    Ok(Some(canon(&Expr::mul(constant))?))
+}
+
+fn trig_pair_atom(
+    first: &Expr,
+    second: &Expr,
+    var: &SymbolId,
+) -> Result<Option<Expr>, Unsupported> {
+    let (Expr::Func(k1, a1), Expr::Func(k2, a2)) = (first, second) else {
+        return Ok(None);
+    };
+    let ([u], [v]) = (a1.as_slice(), a2.as_slice()) else {
+        return Ok(None);
+    };
+    if u != v {
+        return Ok(None);
+    }
+    let Some((slope, _)) = linear_slope(u, var) else {
+        return Ok(None);
+    };
+    let pair = (*k1, *k2);
+    let raw = match pair {
+        (FuncKind::Sec, FuncKind::Tan) | (FuncKind::Tan, FuncKind::Sec) => {
+            Expr::func(FuncKind::Sec, vec![u.clone()])
+        }
+        (FuncKind::Csc, FuncKind::Cot) | (FuncKind::Cot, FuncKind::Csc) => {
+            neg(Expr::func(FuncKind::Csc, vec![u.clone()]))
+        }
+        (FuncKind::Sech, FuncKind::Tanh) | (FuncKind::Tanh, FuncKind::Sech) => {
+            neg(Expr::func(FuncKind::Sech, vec![u.clone()]))
+        }
+        (FuncKind::Csch, FuncKind::Coth) | (FuncKind::Coth, FuncKind::Csch) => {
+            neg(Expr::func(FuncKind::Csch, vec![u.clone()]))
+        }
+        _ => return Ok(None),
+    };
+    let inv = slope.checked_recip().map_err(num)?;
+    Ok(Some(canon(&Expr::mul(vec![rat_to_expr(&inv), raw]))?))
 }
 
 fn table_atom(expr: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsupported> {
@@ -149,6 +197,16 @@ fn func_atom(kind: FuncKind, args: &[Expr], var: &SymbolId) -> Result<Option<Exp
             FuncKind::Cosh => Expr::func(FuncKind::Sinh, vec![x]),
             FuncKind::Tan => neg(ln_abs(Expr::func(FuncKind::Cos, vec![x]))),
             FuncKind::Cot => ln_abs(Expr::func(FuncKind::Sin, vec![x])),
+            FuncKind::Sec => ln_abs(Expr::add(vec![
+                Expr::func(FuncKind::Sec, vec![x.clone()]),
+                Expr::func(FuncKind::Tan, vec![x]),
+            ])),
+            FuncKind::Csc => neg(ln_abs(Expr::add(vec![
+                Expr::func(FuncKind::Csc, vec![x.clone()]),
+                Expr::func(FuncKind::Cot, vec![x]),
+            ]))),
+            FuncKind::Tanh => Expr::ln(Expr::func(FuncKind::Cosh, vec![x])),
+            FuncKind::Coth => ln_abs(Expr::func(FuncKind::Sinh, vec![x])),
             _ => return Ok(None),
         },
         _ => return Ok(None),
@@ -319,6 +377,10 @@ fn trig_reciprocal_square(
         (FuncKind::Sec, 2) | (FuncKind::Cos, -2) => Expr::func(FuncKind::Tan, vec![arg.clone()]),
         (FuncKind::Csc, 2) | (FuncKind::Sin, -2) => {
             neg(Expr::func(FuncKind::Cot, vec![arg.clone()]))
+        }
+        (FuncKind::Sech, 2) | (FuncKind::Cosh, -2) => Expr::func(FuncKind::Tanh, vec![arg.clone()]),
+        (FuncKind::Csch, 2) | (FuncKind::Sinh, -2) => {
+            neg(Expr::func(FuncKind::Coth, vec![arg.clone()]))
         }
         _ => return Ok(None),
     };

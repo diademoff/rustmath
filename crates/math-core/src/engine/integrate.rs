@@ -14,7 +14,7 @@ use super::integrate_trig_sub;
 use super::integrate_weierstrass;
 
 /// Maximum recursive integration depth shared across methods.
-pub(crate) const MAX_INTEGRATION_DEPTH: usize = 6;
+pub(crate) const MAX_INTEGRATION_DEPTH: usize = 8;
 
 /// Dispatches the ordered integration attempts and exports the reusable entry point.
 #[allow(dead_code)] // Reused by the definite-integral and area solvers.
@@ -121,7 +121,13 @@ pub(crate) fn basic(
     if let Some(value) = integrate_frac::integrate(expr, var)? {
         return Ok(Some(value));
     }
-    integrate_sum(expr, var, depth)
+    if let Some(value) = integrate_sum(expr, var, depth)? {
+        return Ok(Some(value));
+    }
+    if let Some(expanded) = super::integrate_expand::expand_for_integration(expr, var)? {
+        return integrate_sum(&expanded, var, depth);
+    }
+    Ok(None)
 }
 
 fn integrate_sum(expr: &Expr, var: &SymbolId, depth: usize) -> Result<Option<Expr>, Unsupported> {

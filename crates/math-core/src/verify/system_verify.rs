@@ -161,7 +161,7 @@ fn symbolic_rank(
     system: &System,
     free_vars: &[SymbolId],
 ) -> Result<(), VerifyFailure> {
-    if !free_vars.is_empty() || system.rows.len() != system.vars.len() {
+    if !free_vars.is_empty() || system.rows.len() != system.vars.len() || system.vars.len() > 3 {
         return Err(VerifyFailure::SystemRankMismatch);
     }
     let matrix = system.rows.iter().map(|(coeffs, _)| coeffs.clone()).collect::<Vec<_>>();
@@ -220,7 +220,7 @@ fn determinant(matrix: &[Vec<MultiPoly>]) -> Option<MultiPoly> {
 }
 fn extract(problem: &Expr, vars: &[SymbolId]) -> Option<System> {
     let Expr::System(equations) = problem else { return None };
-    if !(2..=3).contains(&equations.len()) || vars.is_empty() || vars.len() > 3 {
+    if !(2..=8).contains(&equations.len()) || vars.is_empty() || vars.len() > 8 {
         return None;
     }
     let rows = equations
