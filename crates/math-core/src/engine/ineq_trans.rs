@@ -2,7 +2,9 @@
 
 use core::cmp::Ordering;
 
-use crate::ast::{Constraint, Expr, FuncKind, Interval, MathConst, RelOp, SymbolId, Unsupported};
+use crate::ast::{
+    Bound, Constraint, Expr, FuncKind, Interval, MathConst, RelOp, SymbolId, Unsupported,
+};
 use crate::canon::canon;
 use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
@@ -258,7 +260,7 @@ fn logarithmic(
         return Ok(None);
     };
     let Some(bound) = const_surd(&canon(&Expr::pow(base.clone(), constant.clone()))?) else {
-        return Ok(None);
+        return linear_symbolic_log(current, op, argument, base, constant, var);
     };
     if !bound.b().is_zero() {
         return Ok(None);
@@ -300,6 +302,93 @@ fn logarithmic(
         chart_points,
         &chart_guards,
     )
+}
+
+/// Solves `log_b(a*x + c) op k` when `b^k` is a positive non-surd constant (such as `e^(-2)`).
+fn linear_symbolic_log(
+    current: &Expr,
+    op: RelOp,
+    argument: &Expr,
+    base: &Expr,
+    constant: &Expr,
+    var: &SymbolId,
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    let Some(poly) = UniPoly::from_expr(argument, var)? else {
+        return Ok(None);
+    };
+    if poly.degree() != Some(1) {
+        return Ok(None);
+    }
+    let Some(c_rat) = crate::canon::eval::as_rat(&canon(constant)?) else {
+        return Ok(None);
+    };
+    let Some(order) = base_order(base)? else {
+        return Ok(None);
+    };
+    let a = poly.coeff(1);
+    let b = poly.coeff(0);
+    if a.is_zero() {
+        return Ok(None);
+    }
+    let target = canon(&Expr::pow(base.clone(), Expr::Rat(c_rat)))?;
+    let x0 = canon(&Expr::Rat(
+        b.neg_val()
+            .checked_div(&a)
+            .map_err(super::poly_extract::num_error)?,
+    ))?;
+    let x1 = canon(&Expr::mul(vec![
+        Expr::add(vec![target, Expr::Rat(b.neg_val())]),
+        Expr::Rat(
+            Rat::one()
+                .checked_div(&a)
+                .map_err(super::poly_extract::num_error)?,
+        ),
+    ]))?;
+    let effective = if order == Ordering::Greater {
+        op
+    } else {
+        super::ineq_extra::flip_op(op)
+    };
+    let intervals = linear_log_intervals(a.is_positive(), effective, x0, x1)?;
+    finish(
+        current,
+        var,
+        intervals,
+        vec![Constraint::positive(argument.clone())],
+    )
+}
+
+fn linear_log_intervals(
+    positive_slope: bool,
+    op: RelOp,
+    x0: Expr,
+    x1: Expr,
+) -> Result<Vec<Interval>, Unsupported> {
+    if positive_slope {
+        match op {
+            RelOp::Lt => Ok(vec![Interval::new(Bound::open(x0), Bound::open(x1))?]),
+            RelOp::Le => Ok(vec![Interval::new(Bound::open(x0), Bound::closed(x1))?]),
+            RelOp::Gt => Ok(vec![Interval::new(Bound::open(x1), Bound::pos_inf())?]),
+            RelOp::Ge => Ok(vec![Interval::new(Bound::closed(x1), Bound::pos_inf())?]),
+            RelOp::Neq => Ok(vec![
+                Interval::new(Bound::open(x0), Bound::open(x1.clone()))?,
+                Interval::new(Bound::open(x1), Bound::pos_inf())?,
+            ]),
+            RelOp::Eq => Ok(Vec::new()),
+        }
+    } else {
+        match op {
+            RelOp::Lt => Ok(vec![Interval::new(Bound::open(x1), Bound::open(x0))?]),
+            RelOp::Le => Ok(vec![Interval::new(Bound::closed(x1), Bound::open(x0))?]),
+            RelOp::Gt => Ok(vec![Interval::new(Bound::neg_inf(), Bound::open(x1))?]),
+            RelOp::Ge => Ok(vec![Interval::new(Bound::neg_inf(), Bound::closed(x1))?]),
+            RelOp::Neq => Ok(vec![
+                Interval::new(Bound::neg_inf(), Bound::open(x1.clone()))?,
+                Interval::new(Bound::open(x1), Bound::open(x0))?,
+            ]),
+            RelOp::Eq => Ok(Vec::new()),
+        }
+    }
 }
 
 /// Solves single-step radical, exponential and logarithmic inequalities.

@@ -158,6 +158,9 @@ pub(crate) fn check_interval_sign_proof(
             intervals,
         );
     }
+    if let Some(verdict) = super::ineq_trans_verify::check_linear_log(ctx, var, intervals) {
+        return verdict;
+    }
     if validate_intervals(intervals).is_none() {
         return Some(VerifyFailure::IntervalSignMismatch);
     }

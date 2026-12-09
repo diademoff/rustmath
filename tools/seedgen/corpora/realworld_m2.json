@@ -2544,6 +2544,38 @@
       }
     },
     {
+      "id": "rw_m2_ineq_radical_log_09",
+      "subtopic_id": "m2.ineq.radical_log",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{ln({4*x-3})<=-2}",
+      "description": "Natural-log linear inequality with negative constant RHS",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_ineq_radical_log_10",
+      "subtopic_id": "m2.ineq.radical_log",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{ln({2*x+7})>2}",
+      "description": "Natural-log linear inequality with positive constant RHS",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "interval_sign_proof"
+        ]
+      }
+    },
+    {
       "id": "rw_m2_ineq_rational_01",
       "subtopic_id": "m2.ineq.rational",
       "target_stage": "v1.5.0",

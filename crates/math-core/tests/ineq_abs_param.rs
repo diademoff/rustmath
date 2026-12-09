@@ -158,4 +158,30 @@ mod transcendental_cases {
             matches!(constraint, math_core::ast::Constraint::Positive(expr) if expr.free_symbols().contains(&x))
         }));
     }
+
+    #[test]
+    fn linear_natural_log_transcendental_bounds_verify_and_reject_tamper() {
+        for input in [
+            "{ln({4*x-3})<=-2}",
+            "{ln({2*x+7})>2}",
+            "{ln({-2*x+5})<=1}",
+            "{ln({-3*x+2})>=-1}",
+        ] {
+            let sol = solve_ok(input);
+            let mut forged = sol.clone();
+            if let math_core::ast::Answer::IntervalSet { intervals, .. } = &mut forged.answer {
+                let first = intervals[0].clone();
+                let swapped = math_core::ast::Interval::new(
+                    math_core::ast::Bound::closed(math_core::ast::Expr::int(0)),
+                    first.upper().clone(),
+                )
+                .unwrap();
+                intervals[0] = swapped;
+            }
+            assert!(
+                !math_core::verify(&forged).passed(),
+                "tampered bound accepted for {input}"
+            );
+        }
+    }
 }

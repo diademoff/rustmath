@@ -1,6 +1,8 @@
 //! Value-aware interval endpoints, coalescing and canonical guards.
 //! Unorderable endpoints return `None`; nothing is guessed with floats.
-use crate::ast::{Bound, Condition, Endpoint, Expr, FuncKind, Guard, Interval, RelOp, Unsupported};
+use crate::ast::{
+    Bound, Condition, Endpoint, Expr, FuncKind, Guard, Interval, MathConst, RelOp, Unsupported,
+};
 use crate::canon::eval::{as_int, as_rat, to_unsupported};
 use crate::canon::surd::QuadSurd;
 use crate::num::{Int, Rat};
@@ -173,7 +175,57 @@ fn cmp_finite(lhs: &Expr, rhs: &Expr, cond: &Condition) -> Option<Ordering> {
     cmp_surds(lhs, rhs)
         .or_else(|| cmp_odd_roots(lhs, rhs))
         .or_else(|| cmp_logs(lhs, rhs))
+        .or_else(|| cmp_shifted_exp(lhs, rhs))
         .or_else(|| cmp_parametric(lhs, rhs, cond))
+}
+
+fn cmp_shifted_exp(lhs: &Expr, rhs: &Expr) -> Option<Ordering> {
+    let diff = crate::canon::canon(&Expr::add(vec![
+        lhs.clone(),
+        Expr::mul(vec![Expr::int(-1), rhs.clone()]),
+    ]))
+    .ok()?;
+    let coeff = positive_exp_coeff(&diff)?;
+    if coeff.is_zero() {
+        Some(Ordering::Equal)
+    } else if coeff.is_positive() {
+        Some(Ordering::Greater)
+    } else {
+        Some(Ordering::Less)
+    }
+}
+
+fn positive_exp_coeff(expr: &Expr) -> Option<Rat> {
+    if is_positive_exp_atom(expr) {
+        return Some(Rat::one());
+    }
+    let Expr::Mul(items) = expr else {
+        return None;
+    };
+    let mut coeff = Rat::one();
+    let mut saw_exp = false;
+    for item in items {
+        if let Some(q) = as_rat(item) {
+            coeff = coeff.checked_mul(&q).ok()?;
+        } else if is_positive_exp_atom(item) {
+            saw_exp = true;
+        } else {
+            return None;
+        }
+    }
+    saw_exp.then_some(coeff)
+}
+
+fn is_positive_exp_atom(expr: &Expr) -> bool {
+    match expr {
+        Expr::Const(MathConst::E) => true,
+        Expr::Pow(base, exp) => {
+            let valid_base = matches!(base.as_ref(), Expr::Const(MathConst::E))
+                || as_rat(base).is_some_and(|v| v.is_positive());
+            valid_base && as_rat(exp).is_some()
+        }
+        _ => false,
+    }
 }
 fn cmp_surds(lhs: &Expr, rhs: &Expr) -> Option<Ordering> {
     let left = QuadSurd::try_from_expr(lhs).ok().flatten()?;
