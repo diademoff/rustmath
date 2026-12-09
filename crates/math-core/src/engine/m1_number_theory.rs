@@ -72,6 +72,9 @@ pub(crate) fn percent_step(problem: &Expr) -> Option<ChainStep> {
         problem.clone(),
         step.after.clone(),
     )]));
+    if matches!(problem, Expr::Rel(_, _, _)) {
+        step.obligation = Obligation::EqAddSub;
+    }
     Some(step)
 }
 

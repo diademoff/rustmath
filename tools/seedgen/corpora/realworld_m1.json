@@ -2911,6 +2911,14 @@
       "status": "active",
       "input": "{prime_factor({729})}",
       "description": "Prime factorization of 729"
+    },
+    {
+      "id": "rw24_m1_linear_percent_01",
+      "subtopic_id": "m1.linear.fractional",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{percent({20})*x+(-3)=-2}",
+      "description": "Linear equation with percentage coefficient"
     }
   ]
 }

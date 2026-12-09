@@ -164,9 +164,17 @@ pub(crate) fn run_method(
             "division_by_zero",
         )));
     } else {
-        steps_m1_m2::expand_mixed_step(&classification.problem)
+        let mut steps: Vec<_> = steps_m1_m2::expand_mixed_step(&classification.problem)
             .into_iter()
-            .collect()
+            .collect();
+        let mut cur = steps
+            .last()
+            .map_or_else(|| classification.problem.clone(), |step| step.after.clone());
+        while let Some(step) = super::m1_number_theory::percent_step(&cur) {
+            cur = step.after.clone();
+            steps.push(step);
+        }
+        steps
     };
     let current = if exact_start(method) {
         classification.problem.clone()

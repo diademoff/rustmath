@@ -33,6 +33,9 @@ pub(crate) fn canon_func(kind: FuncKind, args: &[Expr]) -> Result<Option<Expr>, 
         FuncKind::Log10 => canon_log10(args),
         FuncKind::Log => canon_log(args),
         FuncKind::Mixed => Ok(Expr::mixed_to_sum(args)),
+        FuncKind::Percent => Ok(args
+            .first()
+            .map(|arg| Expr::mul(vec![arg.clone(), Expr::pow(Expr::int(100), Expr::int(-1))]))),
         _ => Ok(None),
     }
 }

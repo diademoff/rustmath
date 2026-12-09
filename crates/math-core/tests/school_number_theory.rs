@@ -39,6 +39,14 @@ fn percentages_convert_to_fractions() {
     assert_answer("{percent({50})}", "{frac({1},{2})}");
     assert_answer("{percent({25})}", "{frac({1},{4})}");
     assert_answer("{percent({200})}", "{2}");
+    let eq = proved("{percent({20})*x+(-3)=-2}");
+    assert!(
+        matches!(eq, Answer::RootSet { ref roots, .. } if roots.len() == 1 && roots[0].expr == Expr::int(5))
+    );
+    let eq2 = proved("{percent({25})*x+(-4)=4}");
+    assert!(
+        matches!(eq2, Answer::RootSet { ref roots, .. } if roots.len() == 1 && roots[0].expr == Expr::int(32))
+    );
 }
 
 #[test]
