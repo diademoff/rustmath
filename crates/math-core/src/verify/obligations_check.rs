@@ -40,7 +40,8 @@ pub(super) fn check_expr_identity(step: &Step) -> Option<VerifyFailure> {
         matches!(step.before, Expr::Rel(_, _, _)) || matches!(step.after, Expr::Rel(_, _, _));
     if relational
         || !(eval::eval_diff_is_zero(&step.before, &step.after)
-            || exact_constant_identity(&step.before, &step.after))
+            || exact_constant_identity(&step.before, &step.after)
+            || super::trig_equiv::equivalent(&step.before, &step.after))
     {
         Some(VerifyFailure::NonZeroResidual)
     } else {

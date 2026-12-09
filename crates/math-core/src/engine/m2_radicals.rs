@@ -138,10 +138,57 @@ fn negate(expr: Expr) -> Expr {
     Expr::mul(vec![Expr::int(-1), expr])
 }
 
+/// Rationalizes `n / (c1*sqrt(p) + c2*sqrt(q))` into exact `(n*c1/D)*sqrt(p) - (n*c2/D)*sqrt(q)`.
+fn rationalize_two_sqrts(numerator: &Expr, denominator: &Expr) -> Option<Expr> {
+    let numer = as_rat(numerator)?;
+    let Expr::Add(terms) = denominator else {
+        return None;
+    };
+    let [first, second] = terms.as_slice() else {
+        return None;
+    };
+    let (c1, p) = surd_term(first)?;
+    let (c2, q) = surd_term(second)?;
+    let d1 = c1
+        .checked_mul(&c1)
+        .ok()?
+        .checked_mul(&Rat::from_int(p.clone()))
+        .ok()?;
+    let d2 = c2
+        .checked_mul(&c2)
+        .ok()?
+        .checked_mul(&Rat::from_int(q.clone()))
+        .ok()?;
+    let denom = d1.checked_sub(&d2).ok()?;
+    if denom.is_zero() {
+        return None;
+    }
+    let s1 = numer.checked_mul(&c1).ok()?.checked_div(&denom).ok()?;
+    let s2 = numer
+        .checked_mul(&c2)
+        .ok()?
+        .neg_val()
+        .checked_div(&denom)
+        .ok()?;
+    let t1 = Expr::mul(vec![
+        rat_expr(&s1),
+        Expr::func(FuncKind::Sqrt, vec![Expr::Int(p)]),
+    ]);
+    let t2 = Expr::mul(vec![
+        rat_expr(&s2),
+        Expr::func(FuncKind::Sqrt, vec![Expr::Int(q)]),
+    ]);
+    crate::canon::canon(&Expr::add(vec![t1, t2])).ok()
+}
+
 fn rationalize_chain(problem: &Expr) -> Option<Vec<ChainStep>> {
     let (numerator, denominator) = split_quotient(problem)?;
     let conjugate = conjugate_of(&denominator)?;
-    let final_form = QuadSurd::try_from_expr(problem).ok().flatten()?.to_expr();
+    let final_form = QuadSurd::try_from_expr(problem)
+        .ok()
+        .flatten()
+        .map(|s| s.to_expr())
+        .or_else(|| rationalize_two_sqrts(&numerator, &denominator))?;
     let product = Expr::mul(vec![denominator.clone(), conjugate.clone()]);
     let middle = Expr::mul(vec![
         numerator,

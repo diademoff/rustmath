@@ -289,6 +289,14 @@
       "description": "Powers and root in one expression"
     },
     {
+      "id": "rw_m1_arith_pow_07",
+      "subtopic_id": "m1.arith.powers_roots",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{frac({2},{root2({6})+root2({2})})}",
+      "description": "Rationalization of a sum of two distinct square roots"
+    },
+    {
       "id": "rw_m1_lin_one_01",
       "subtopic_id": "m1.linear.one_step",
       "target_stage": "v1.4.0",
@@ -493,6 +501,15 @@
       "status": "active",
       "input": "{root2({2})*x+1=3}",
       "description": "Linear equation with quadratic-surd leading coefficient",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_both_10",
+      "subtopic_id": "m1.linear.both_sides",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{(-5*x-7)^2=(-5*x-7)^2+-2}",
+      "description": "Cancelling quadratic squares reducing to a constant contradiction",
       "target_var": "x"
     },
     {

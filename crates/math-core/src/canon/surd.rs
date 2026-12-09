@@ -290,7 +290,11 @@ fn fold_sum(items: &[Expr], depth: usize) -> Result<Option<QuadSurd>, Unsupporte
         let Some(value) = from_expr(item, depth)? else {
             return Ok(None);
         };
-        total = total.checked_add(&value)?;
+        total = match total.checked_add(&value) {
+            Ok(sum) => sum,
+            Err(Unsupported::OutOfScope("incompatible_surds")) => return Ok(None),
+            Err(err) => return Err(err),
+        };
     }
     Ok(Some(total))
 }
@@ -300,7 +304,11 @@ fn fold_product(items: &[Expr], depth: usize) -> Result<Option<QuadSurd>, Unsupp
         let Some(value) = from_expr(item, depth)? else {
             return Ok(None);
         };
-        total = total.checked_mul(&value)?;
+        total = match total.checked_mul(&value) {
+            Ok(prod) => prod,
+            Err(Unsupported::OutOfScope("incompatible_surds")) => return Ok(None),
+            Err(err) => return Err(err),
+        };
     }
     Ok(Some(total))
 }

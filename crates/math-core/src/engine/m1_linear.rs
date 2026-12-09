@@ -62,7 +62,7 @@ fn chained(mut steps: Vec<KernelStep>) -> Option<KernelOutcome> {
     })
 }
 
-fn normalize_sides(current: &Expr, _var: &SymbolId) -> Result<Option<KernelOutcome>, Unsupported> {
+fn normalize_sides(current: &Expr, var: &SymbolId) -> Result<Option<KernelOutcome>, Unsupported> {
     let Some((left, right)) = sides(current) else {
         return Ok(None);
     };
@@ -97,7 +97,60 @@ fn normalize_sides(current: &Expr, _var: &SymbolId) -> Result<Option<KernelOutco
         ));
         current = after;
     }
+    cancel_higher_degree_terms(&current, var, &mut steps)?;
     Ok(chained(steps))
+}
+
+fn cancel_higher_degree_terms(
+    current: &Expr,
+    var: &SymbolId,
+    steps: &mut Vec<KernelStep>,
+) -> Result<(), Unsupported> {
+    let Some((left, right)) = sides(current) else {
+        return Ok(());
+    };
+    if side_coeffs(left, var)?.is_some() && side_coeffs(right, var)?.is_some() {
+        return Ok(());
+    }
+    let Some(coeffs) = poly_extract::polynomial_coefficients(current, var)? else {
+        return Ok(());
+    };
+    if coeffs.keys().any(|degree| *degree > 1) {
+        return Ok(());
+    }
+    let expanded = Expr::rel(
+        RelOp::Eq,
+        crate::canon::canon_expand(left)?,
+        crate::canon::canon_expand(right)?,
+    );
+    if expanded != *current {
+        steps.push(step(
+            "kernel_normalize_standard_form",
+            expanded.clone(),
+            Obligation::EqAddSub,
+            Vec::new(),
+            StepKind::Transform,
+        ));
+    }
+    let linear_lhs = canon(&linear_side(
+        &coefficient(&coeffs, 1),
+        &coefficient(&coeffs, 0),
+        var,
+    ))?;
+    let collapsed = Expr::rel(RelOp::Eq, linear_lhs, Expr::int(0));
+    if collapsed != expanded {
+        steps.push(step(
+            "combine_linear_terms",
+            collapsed,
+            Obligation::EqAddSub,
+            vec![
+                rat_expr(&coefficient(&coeffs, 1)),
+                rat_expr(&coefficient(&coeffs, 0)),
+            ],
+            StepKind::Transform,
+        ));
+    }
+    Ok(())
 }
 
 fn move_vars_left(current: &Expr, var: &SymbolId) -> Result<Option<KernelOutcome>, Unsupported> {
