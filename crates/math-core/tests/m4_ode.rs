@@ -388,3 +388,21 @@ fn variation_of_parameters_supports_scaled_harmonic_frequency() {
         assert_eq!(value.form, OdeForm::Explicit);
     }
 }
+
+#[test]
+fn separable_multi_root_and_fractional_integrating_factor_verify() {
+    let inputs = [
+        "{-3*y-y^2+derivation_diff({x},{y})+4=0}",
+        "{x*derivation_diff({x},{y})-y^2+1=0}",
+        "{-2*x^3+2*x*derivation_diff({x},{y})-y=0}",
+        "{(x-1)*y+x^2*(y-1)*derivation_diff({x},{y})=0}",
+        "{x^2*derivation_diff({x},{y})-(x-1)*y=0}",
+    ];
+    for input in inputs {
+        let node = math_core::parse_protocol(input).unwrap();
+        let problem = math_core::to_expr_for_solve(&node).unwrap();
+        let solution =
+            solve(&problem, &Opts::new()).unwrap_or_else(|e| panic!("ODE {input} failed: {e:?}"));
+        assert!(verify(&solution).passed(), "ODE {input} failed verify");
+    }
+}

@@ -134,6 +134,7 @@ fn check_explicit(
     }
     let residual = substitute_ode(&relation_residual(equation), dependent, &values)
         .ok_or(VerifyFailure::OdeMismatch)?;
+    let residual = super::ode_step_support::merge_fractional_powers(&residual);
     if !trig_equiv::equivalent(&residual, &Expr::int(0)) {
         if !numeric_zero(&residual, independent) {
             return Err(VerifyFailure::OdeMismatch);

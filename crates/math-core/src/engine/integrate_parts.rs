@@ -244,7 +244,7 @@ pub(crate) fn merge_powers(expr: &Expr) -> Result<Expr, Unsupported> {
 }
 struct Accum {
     coefficient: Rat,
-    powers: BTreeMap<Expr, i64>,
+    powers: BTreeMap<Expr, Rat>,
     others: Vec<Expr>,
 }
 impl Accum {
@@ -273,16 +273,34 @@ impl Accum {
                         .map_err(num)?;
                     self.scale(&factor)?;
                 }
-                Expr::Int(value) => {
-                    let delta = value
-                        .to_i64()
+                other if as_rat(other).is_some() && as_rat(base).is_none() => {
+                    let delta = as_rat(other)
                         .ok_or(Unsupported::OutOfScope("expression_budget_exceeded"))?;
-                    self.power(base.as_ref().clone(), delta)?;
+                    self.power(base.as_ref().clone(), &delta)?;
                 }
                 _ => self.others.push(item.clone()),
             },
+            Expr::Func(FuncKind::Sqrt, args) if args.len() == 1 && as_rat(&args[0]).is_none() => {
+                let half = Rat::new(crate::num::Int::from_i64(1), crate::num::Int::from_i64(2))
+                    .map_err(num)?;
+                self.power(args[0].clone(), &half)?;
+            }
+            Expr::Func(FuncKind::Root, args) if args.len() == 2 && as_rat(&args[1]).is_none() => {
+                if let Some(deg) = as_rat(&args[0])
+                    .filter(|r| r.is_integer() && r.is_positive())
+                    .and_then(|r| r.numer().to_i64())
+                    .filter(|&d| d >= 2)
+                {
+                    let exp =
+                        Rat::new(crate::num::Int::from_i64(1), crate::num::Int::from_i64(deg))
+                            .map_err(num)?;
+                    self.power(args[1].clone(), &exp)?;
+                } else {
+                    self.power(item.clone(), &Rat::one())?;
+                }
+            }
             Expr::Symbol(_) | Expr::Func(_, _) | Expr::Const(_) => {
-                self.power(item.clone(), 1)?;
+                self.power(item.clone(), &Rat::one())?;
             }
             _ => self.others.push(item.clone()),
         }
@@ -292,20 +310,21 @@ impl Accum {
         self.coefficient = self.coefficient.checked_mul(factor).map_err(num)?;
         Ok(())
     }
-    fn power(&mut self, base: Expr, delta: i64) -> Result<(), Unsupported> {
-        let slot = self.powers.entry(base).or_insert(0);
-        *slot = slot
-            .checked_add(delta)
-            .ok_or(Unsupported::OutOfScope("expression_budget_exceeded"))?;
+    fn power(&mut self, base: Expr, delta: &Rat) -> Result<(), Unsupported> {
+        let slot = self.powers.entry(base).or_insert_with(Rat::zero);
+        *slot = slot.checked_add(delta).map_err(num)?;
         Ok(())
     }
     fn finish(self) -> Result<Expr, Unsupported> {
         let mut output = self.others;
         for (base, power) in self.powers {
-            match power {
-                0 => {}
-                1 => output.push(base),
-                _ => output.push(Expr::pow(base, Expr::int(power))),
+            if power.is_zero() {
+                continue;
+            }
+            if power.is_one() {
+                output.push(base);
+            } else {
+                output.push(Expr::pow(base, rat_to_expr(&power)));
             }
         }
         if !self.coefficient.is_one() || output.is_empty() {

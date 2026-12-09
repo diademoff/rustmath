@@ -3,6 +3,7 @@
 use crate::ast::{Completeness, Expr, OdeForm, OdeSolution, SymbolId, Unsupported};
 use crate::canon::canon;
 use crate::num::Rat;
+use crate::poly::unipoly::UniPoly;
 
 use super::integrate;
 use super::ode::{self, OdeProblem};
@@ -221,9 +222,7 @@ fn separable(slope: &Expr, problem: &OdeProblem) -> Result<Option<OdeSolution>, 
         Expr::add(vec![left, Expr::mul(vec![Expr::int(-1), right])]),
         Expr::Symbol(ode_ivp::constant()),
     );
-    let singular: Vec<Expr> = ode::solve_for_symbol(&ode_ivp::flatten_negative_powers(&g), y)
-        .into_iter()
-        .collect();
+    let singular = singular_roots(&ode_ivp::flatten_negative_powers(&g), y);
     Ok(Some(ode_ivp::make_solution(
         problem,
         OdeForm::Implicit,
@@ -233,6 +232,107 @@ fn separable(slope: &Expr, problem: &OdeProblem) -> Result<Option<OdeSolution>, 
         singular,
         Completeness::SoundOnly,
     )))
+}
+
+fn singular_roots(expr: &Expr, var: &SymbolId) -> Vec<Expr> {
+    let mut out = Vec::new();
+    collect_singular_roots(expr, var, &mut out);
+    out
+}
+
+fn collect_singular_roots(expr: &Expr, var: &SymbolId, out: &mut Vec<Expr>) {
+    if !ode::contains_symbol(expr, var) {
+        return;
+    }
+    match expr {
+        Expr::Mul(factors) => {
+            for factor in factors {
+                collect_singular_roots(factor, var, out);
+            }
+        }
+        Expr::Pow(base, exp) => {
+            if ode::rat(exp).is_some_and(|p| p.is_positive()) {
+                collect_singular_roots(base, var, out);
+            }
+        }
+        _ => {
+            if let Ok(Some(poly)) = UniPoly::from_expr(expr, var) {
+                for root in poly_rational_roots(&poly) {
+                    if !out.contains(&root) {
+                        out.push(root);
+                    }
+                }
+            } else if let Some(root) = ode::solve_for_symbol(expr, var)
+                && !ode::contains_symbol(&root, var)
+                && !out.contains(&root)
+            {
+                out.push(root);
+            }
+        }
+    }
+}
+
+fn poly_rational_roots(poly: &UniPoly) -> Vec<Expr> {
+    let Ok((_, coeffs)) = poly.primitive_int_coeffs() else {
+        return Vec::new();
+    };
+    let Some(mut ints) = coeffs
+        .iter()
+        .map(|c| c.to_i64())
+        .collect::<Option<Vec<_>>>()
+    else {
+        return Vec::new();
+    };
+    let mut roots = Vec::new();
+    while ints.first() == Some(&0) {
+        if !roots.contains(&Expr::int(0)) {
+            roots.push(Expr::int(0));
+        }
+        ints.remove(0);
+    }
+    let (Some(&c0), Some(&cn)) = (ints.first(), ints.last()) else {
+        return roots;
+    };
+    if ints.len() < 2 || cn == 0 {
+        return roots;
+    }
+    for p in int_divisors(c0.abs()) {
+        for q in int_divisors(cn.abs()) {
+            for sign in [1_i64, -1_i64] {
+                let Ok(val) = Rat::new(
+                    crate::num::Int::from_i64(sign * p),
+                    crate::num::Int::from_i64(q),
+                ) else {
+                    continue;
+                };
+                if poly.eval_rat(&val).is_ok_and(|r| r.is_zero()) {
+                    let node = ode::number(&val);
+                    if !roots.contains(&node) {
+                        roots.push(node);
+                    }
+                }
+            }
+        }
+    }
+    roots
+}
+
+fn int_divisors(n: i64) -> Vec<i64> {
+    if n <= 0 {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    let mut d = 1_i64;
+    while d.saturating_mul(d) <= n {
+        if n % d == 0 {
+            out.push(d);
+            if d != n / d {
+                out.push(n / d);
+            }
+        }
+        d += 1;
+    }
+    out
 }
 
 fn separable_power(

@@ -70,7 +70,7 @@ pub(super) fn integrating_factor_pair(
     let mut forward = Vec::with_capacity(terms.len());
     let mut inverse = Vec::with_capacity(terms.len());
     for term in terms {
-        if let Some((coeff, arg)) = scaled_ln(term) {
+        if let Some((coeff, arg)) = scaled_ln(term, var) {
             forward.push(if coeff.is_one() {
                 arg.clone()
             } else {
@@ -90,11 +90,27 @@ pub(super) fn integrating_factor_pair(
     Ok((mu, mu_inv))
 }
 
-fn scaled_ln(term: &Expr) -> Option<(Rat, Expr)> {
+fn strip_const_scale(expr: &Expr, var: &SymbolId) -> Expr {
+    let Expr::Mul(items) = expr else {
+        return expr.clone();
+    };
+    let variable: Vec<Expr> = items
+        .iter()
+        .filter(|item| item.free_symbols().contains(var))
+        .cloned()
+        .collect();
+    if variable.is_empty() || variable.len() == items.len() {
+        expr.clone()
+    } else {
+        mul_or_one(variable)
+    }
+}
+
+fn scaled_ln(term: &Expr, var: &SymbolId) -> Option<(Rat, Expr)> {
     if let Expr::Func(FuncKind::Ln, args) = term
         && let [arg] = args.as_slice()
     {
-        return Some((Rat::one(), arg.clone()));
+        return Some((Rat::one(), strip_const_scale(arg, var)));
     }
     let Expr::Mul(items) = term else {
         return None;
@@ -110,7 +126,7 @@ fn scaled_ln(term: &Expr) -> Option<(Rat, Expr)> {
             if arg.is_some() {
                 return None;
             }
-            arg = Some(inner.clone());
+            arg = Some(strip_const_scale(inner, var));
         } else {
             return None;
         }

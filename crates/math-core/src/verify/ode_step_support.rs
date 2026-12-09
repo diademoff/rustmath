@@ -343,7 +343,152 @@ fn is_dependent_body(body: &Expr, dependent: &SymbolId) -> bool {
     }
 }
 
+fn has_fractional_power(expr: &Expr) -> bool {
+    match expr {
+        Expr::Func(crate::ast::FuncKind::Sqrt, args) if args.len() == 1 => {
+            matches!(args[0], Expr::Symbol(_))
+        }
+        Expr::Pow(_, exp) => {
+            super::m4_support::rat_value(exp).is_some_and(|r| !r.is_integer())
+                || expr.any_child(has_fractional_power)
+        }
+        other => other.any_child(has_fractional_power),
+    }
+}
+
+/// Combines `u^(p/q) * u^k -> u^(p/q + k)` for integer `k` when a fractional power is already present.
+pub(super) fn merge_fractional_powers(expr: &Expr) -> Expr {
+    if !has_fractional_power(expr) {
+        return expr.clone();
+    }
+    merge_fractional_inner(expr)
+}
+
+fn merge_fractional_inner(expr: &Expr) -> Expr {
+    match expr {
+        Expr::Add(items) => Expr::add(items.iter().map(merge_fractional_inner).collect()),
+        Expr::Pow(base, exp) => {
+            let base = merge_fractional_inner(base);
+            let exp = merge_fractional_inner(exp);
+            if let Expr::Mul(factors) = &base
+                && super::m4_support::int_value(&exp).is_some()
+            {
+                let parts = factors
+                    .iter()
+                    .map(|f| Expr::pow(f.clone(), exp.clone()))
+                    .collect::<Vec<_>>();
+                return merge_mul_fractional(&parts);
+            }
+            Expr::pow(base, exp)
+        }
+        Expr::Func(kind, args) => {
+            Expr::func(*kind, args.iter().map(merge_fractional_inner).collect())
+        }
+        Expr::Mul(items) => merge_mul_fractional(items),
+        other => other.clone(),
+    }
+}
+
+fn merge_mul_fractional(items: &[Expr]) -> Expr {
+    let mut flat = Vec::with_capacity(items.len());
+    for item in items {
+        match merge_fractional_inner(item) {
+            Expr::Mul(inner) => flat.extend(inner),
+            other => flat.push(other),
+        }
+    }
+    if let Some(add_idx) = flat.iter().position(|f| matches!(f, Expr::Add(_))) {
+        let Expr::Add(terms) = flat.remove(add_idx) else {
+            return Expr::mul(flat);
+        };
+        let distributed = terms
+            .into_iter()
+            .map(|term| {
+                let mut factors = flat.clone();
+                factors.push(term);
+                merge_mul_fractional(&factors)
+            })
+            .collect();
+        return Expr::add(distributed);
+    }
+    let has_frac_sym = flat
+        .iter()
+        .any(|f| power_base_exp(f).is_some_and(|(_, _, is_frac)| is_frac));
+    if !has_frac_sym {
+        return Expr::mul(flat);
+    }
+    combine_fractional_factors(flat)
+}
+
+fn combine_fractional_factors(flat: Vec<Expr>) -> Expr {
+    let mut exps: std::collections::BTreeMap<Expr, crate::num::Rat> =
+        std::collections::BTreeMap::new();
+    let mut rest = Vec::new();
+    for factor in flat {
+        if let Some((base, exp, _)) = power_base_exp(&factor) {
+            let entry = exps.entry(base).or_insert_with(crate::num::Rat::zero);
+            if let Ok(sum) = entry.checked_add(&exp) {
+                *entry = sum;
+            } else {
+                rest.push(factor);
+            }
+        } else {
+            rest.push(factor);
+        }
+    }
+    for (base, exp) in exps {
+        if exp.is_zero() {
+            continue;
+        }
+        if exp.is_one() {
+            rest.push(base);
+        } else {
+            let exp_node = if exp.is_integer() {
+                Expr::Int(exp.numer())
+            } else {
+                Expr::Rat(exp)
+            };
+            rest.push(Expr::pow(base, exp_node));
+        }
+    }
+    match rest.len() {
+        0 => Expr::int(1),
+        1 => rest.remove(0),
+        _ => Expr::mul(rest),
+    }
+}
+
+fn power_base_exp(expr: &Expr) -> Option<(Expr, crate::num::Rat, bool)> {
+    let half =
+        crate::num::Rat::new(crate::num::Int::from_i64(1), crate::num::Int::from_i64(2)).ok()?;
+    match expr {
+        Expr::Symbol(_) => Some((expr.clone(), crate::num::Rat::one(), false)),
+        Expr::Func(crate::ast::FuncKind::Sqrt, args)
+            if args.len() == 1 && matches!(args[0], Expr::Symbol(_)) =>
+        {
+            Some((args[0].clone(), half, true))
+        }
+        Expr::Pow(base, exp) if matches!(base.as_ref(), Expr::Symbol(_)) => {
+            let r = super::m4_support::rat_value(exp)?;
+            Some((base.as_ref().clone(), r.clone(), !r.is_integer()))
+        }
+        Expr::Pow(base, exp) => {
+            if let Expr::Func(crate::ast::FuncKind::Sqrt, args) = base.as_ref()
+                && args.len() == 1
+                && matches!(args[0], Expr::Symbol(_))
+            {
+                let r = super::m4_support::rat_value(exp)?.checked_mul(&half).ok()?;
+                return Some((args[0].clone(), r.clone(), !r.is_integer()));
+            }
+            None
+        }
+        _ => None,
+    }
+}
+
 /// Algebraic equivalence after derivative lowering.
 pub(super) fn equivalent(a: &Expr, b: &Expr, dependent: &SymbolId) -> bool {
-    trig_equiv::equivalent(&lower(a, dependent), &lower(b, dependent))
+    let lhs = merge_fractional_powers(&lower(a, dependent));
+    let rhs = merge_fractional_powers(&lower(b, dependent));
+    trig_equiv::equivalent(&lhs, &rhs)
 }
