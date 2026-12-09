@@ -965,6 +965,38 @@
       }
     },
     {
+      "id": "rw_m2_abs_10",
+      "subtopic_id": "m2.eq.abs",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{abs({abs({x-3})-4})=3}",
+      "description": "Nested absolute value equation with four real roots",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_abs_11",
+      "subtopic_id": "m2.eq.abs",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{abs({abs({x-3})-3})=4}",
+      "description": "Nested absolute value equation with one active outer branch",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
       "id": "rw_m2_higher_poly_01",
       "subtopic_id": "m2.eq.higher_poly",
       "target_stage": "v1.5.0",

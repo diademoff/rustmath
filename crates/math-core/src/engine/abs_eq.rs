@@ -24,6 +24,9 @@ fn const_rational(expr: &Expr) -> Option<Rat> {
     match expr {
         Expr::Int(value) => Some(Rat::from_int(value.clone())),
         Expr::Rat(value) => Some(value.clone()),
+        _ if expr.free_symbols().is_empty() => {
+            crate::canon::eval::as_rat(&crate::canon::canon(expr).ok()?)
+        }
         _ => None,
     }
 }
@@ -288,6 +291,9 @@ fn solve_single(problem: &Expr, var: &SymbolId) -> Result<Option<TransSolution>,
         if constant.is_negative() {
             return Ok(Some(TransSolution::NoSolution));
         }
+        if let Some(nested) = solve_nested_abs(problem, argument, &constant, var)? {
+            return Ok(Some(nested));
+        }
         if constant.is_zero() {
             let roots = pair_roots(argument, &Expr::int(0), var)?;
             return Ok(Some(partition(problem, var, roots)?));
@@ -300,6 +306,62 @@ fn solve_single(problem: &Expr, var: &SymbolId) -> Result<Option<TransSolution>,
         return Ok(Some(TransSolution::NoSolution));
     }
     Ok(Some(solve_pair(problem, argument, other, var)?))
+}
+
+fn abs_offset(expr: &Expr) -> Option<(&Expr, Rat)> {
+    if let Some(inner) = abs_arg(expr) {
+        return Some((inner, Rat::zero()));
+    }
+    let Expr::Add(items) = expr else {
+        return None;
+    };
+    let [first, second] = items.as_slice() else {
+        return None;
+    };
+    for (candidate, offset) in [(first, second), (second, first)] {
+        if let Some(inner) = abs_arg(candidate)
+            && let Some(val) = const_rational(offset)
+        {
+            return Some((inner, val));
+        }
+    }
+    None
+}
+
+fn solve_nested_abs(
+    problem: &Expr,
+    argument: &Expr,
+    bound: &Rat,
+    var: &SymbolId,
+) -> Result<Option<TransSolution>, Unsupported> {
+    let Some((inner, offset)) = abs_offset(argument) else {
+        return Ok(None);
+    };
+    let mut candidates = Vec::new();
+    for radius in [
+        bound.checked_sub(&offset).map_err(num_error)?,
+        bound.neg_val().checked_sub(&offset).map_err(num_error)?,
+    ] {
+        if radius.is_negative() {
+            continue;
+        }
+        if radius.is_zero() {
+            match roots_of_expression(inner, var)? {
+                PolyRoots::Roots(found) => {
+                    candidates.extend(found.into_iter().map(|root| root.expr));
+                }
+                PolyRoots::ZeroPoly => {
+                    return Err(Unsupported::OutOfScope("abs_interval_solution"));
+                }
+                PolyRoots::NonPoly => return Ok(None),
+            }
+        } else {
+            candidates.extend(pair_roots(inner, &rat_expr(&radius), var)?);
+        }
+    }
+    candidates.sort();
+    candidates.dedup();
+    Ok(Some(partition(problem, var, candidates)?))
 }
 
 /// Builds verified `|A| = B` split branches `A = B` and `A = -B`.

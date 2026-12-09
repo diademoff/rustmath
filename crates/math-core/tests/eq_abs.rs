@@ -129,3 +129,13 @@ fn abs_two_terms_larger_constant() {
 fn abs_scaled_shifted_argument() {
     assert_roots("{abs({3*x-2})=7}", &[rational(-5, 3), num(3)]);
 }
+
+#[test]
+fn nested_abs_equations_solve_all_branches() {
+    assert_roots(
+        "{abs({abs({x-3})-4})=3}",
+        &[num(-4), num(2), num(4), num(10)],
+    );
+    assert_roots("{abs({abs({x-3})-3})=4}", &[num(-4), num(10)]);
+    assert_roots("{abs({abs({x-4})-2})=2}", &[num(0), num(4), num(8)]);
+}
