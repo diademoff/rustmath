@@ -53,6 +53,11 @@ pub(crate) enum TrigEqForm {
         cosine: Rat,
         constant: Rat,
     },
+    FactoredProduct {
+        k: Rat,
+        b: Expr,
+        branches: Vec<(FuncKind, QuadSurd)>,
+    },
     NoSolution,
 }
 
@@ -61,7 +66,7 @@ impl TrigEqForm {
     pub(crate) fn rule_name(&self) -> &'static str {
         match self {
             Self::Basic { .. } => "trig_eq_basic",
-            Self::Quadratic { .. } => "trig_eq_quadratic",
+            Self::Quadratic { .. } | Self::FactoredProduct { .. } => "trig_eq_quadratic",
             Self::Homogeneous { .. } => "trig_eq_homogeneous",
             Self::Auxiliary { .. } => "trig_eq_auxiliary",
             Self::NoSolution => "trig_eq_no_solution",
@@ -82,11 +87,15 @@ pub(crate) fn classify(problem: &Expr, var: &SymbolId) -> Option<TrigEqForm> {
     if let Some(form) = from_expanded(&expanded, var) {
         return Some(form);
     }
-    let rewritten = pythagorean(&expanded, var)?;
-    from_expanded(&canon_expand(&rewritten).ok()?, var)
+    if let Some(rewritten) = pythagorean(&expanded, var)
+        && let Some(form) = from_expanded(&canon_expand(&rewritten).ok()?, var)
+    {
+        return Some(form);
+    }
+    super::m3_trig_eq_double::classify_double_angle(&expanded, var)
 }
 
-fn from_expanded(expanded: &Expr, var: &SymbolId) -> Option<TrigEqForm> {
+pub(super) fn from_expanded(expanded: &Expr, var: &SymbolId) -> Option<TrigEqForm> {
     for func in TRIG_KINDS {
         let Some(poly) = poly_in_function(expanded, func) else {
             continue;
@@ -248,7 +257,7 @@ fn function_argument(expr: &Expr, func: FuncKind) -> Option<&Expr> {
 }
 
 /// Rewrites `sin^2(u)` through `1 - cos^2(u)` (or the cosine mirror).
-fn pythagorean(expanded: &Expr, var: &SymbolId) -> Option<Expr> {
+pub(super) fn pythagorean(expanded: &Expr, var: &SymbolId) -> Option<Expr> {
     for (squared, other) in [
         (FuncKind::Sin, FuncKind::Cos),
         (FuncKind::Cos, FuncKind::Sin),
@@ -328,7 +337,7 @@ pub(crate) fn linear_argument(expr: &Expr, var: &SymbolId) -> Option<(Rat, Expr)
     Some((slope, constant))
 }
 
-fn split_coefficient(term: &Expr) -> (QuadSurd, Expr) {
+pub(super) fn split_coefficient(term: &Expr) -> (QuadSurd, Expr) {
     let Expr::Mul(items) = term else {
         return match surd_of(term) {
             Some(value) => (value, Expr::int(1)),
@@ -351,15 +360,15 @@ fn split_coefficient(term: &Expr) -> (QuadSurd, Expr) {
     (coefficient, core)
 }
 
-fn surd_of(expr: &Expr) -> Option<QuadSurd> {
+pub(super) fn surd_of(expr: &Expr) -> Option<QuadSurd> {
     QuadSurd::try_from_expr(&canon(expr).ok()?).ok().flatten()
 }
 
-fn rational(value: &QuadSurd) -> Option<Rat> {
+pub(super) fn rational(value: &QuadSurd) -> Option<Rat> {
     value.b().is_zero().then(|| value.a().clone())
 }
 
-fn within_unit(value: &QuadSurd) -> bool {
+pub(super) fn within_unit(value: &QuadSurd) -> bool {
     let one = one();
     let below = one.checked_sub(value).ok().and_then(|v| v.sign_real().ok());
     let above = one.checked_add(value).ok().and_then(|v| v.sign_real().ok());
@@ -372,7 +381,7 @@ fn within_unit(value: &QuadSurd) -> bool {
     ok(below) && ok(above)
 }
 
-fn flatten_add(expr: &Expr) -> Vec<Expr> {
+pub(super) fn flatten_add(expr: &Expr) -> Vec<Expr> {
     match expr {
         Expr::Add(items) => items.iter().flat_map(flatten_add).collect(),
         other => vec![other.clone()],

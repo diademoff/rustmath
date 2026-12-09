@@ -187,7 +187,25 @@ fn form_solution(form: &TrigEqForm) -> Option<(m3_trig_eq_values::Families, Rat,
         } => {
             auxiliary_families(a, cosine, constant).map(|families| (families, k.clone(), b.clone()))
         }
+        TrigEqForm::FactoredProduct { k, b, branches } => {
+            factored_families(branches).map(|families| (families, k.clone(), b.clone()))
+        }
     }
+}
+
+fn factored_families(branches: &[(FuncKind, QuadSurd)]) -> Option<m3_trig_eq_values::Families> {
+    let mut collected = Vec::new();
+    for (func, value) in branches {
+        let ValueFamilies::Families(fams) = m3_trig_eq_values::solve_value(*func, value) else {
+            continue;
+        };
+        for family in fams {
+            if !contains_family(&collected, &family) {
+                collected.push(family);
+            }
+        }
+    }
+    (!collected.is_empty()).then_some(collected)
 }
 
 fn families(func: FuncKind, value: &QuadSurd) -> Option<m3_trig_eq_values::Families> {

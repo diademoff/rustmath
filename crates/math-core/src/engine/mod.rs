@@ -86,6 +86,7 @@ mod m3_limit_steps;
 mod m3_taylor_cmd;
 mod m3_trig;
 mod m3_trig_eq;
+mod m3_trig_eq_double;
 mod m3_trig_eq_forms;
 mod m3_trig_eq_values;
 mod m3_trig_ineq;

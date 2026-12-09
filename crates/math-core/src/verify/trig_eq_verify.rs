@@ -351,7 +351,15 @@ fn simplify(expr: &Expr) -> Expr {
         Expr::Add(items) => Expr::add(items.iter().map(simplify).collect()),
         Expr::Mul(items) => Expr::mul(items.iter().map(simplify).collect()),
         Expr::Pow(base, exponent) => Expr::pow(simplify(base), simplify(exponent)),
-        Expr::Func(kind, args) => Expr::func(*kind, args.iter().map(simplify).collect()),
+        Expr::Func(kind, args) => {
+            let simplified: Vec<Expr> = args.iter().map(simplify).collect();
+            if let [arg] = simplified.as_slice()
+                && let Some(exact) = super::trig_equiv_angles::special_value(*kind, arg)
+            {
+                return exact;
+            }
+            Expr::func(*kind, simplified)
+        }
         other => other.clone(),
     }
 }

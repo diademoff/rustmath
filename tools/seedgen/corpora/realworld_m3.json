@@ -5227,6 +5227,38 @@
       "description": "Quadratic equation in a single trigonometric function"
     },
     {
+      "id": "rw23_m3_trig_eq_quadratic_23",
+      "subtopic_id": "m3.trig.eq_quadratic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({2*x})=sin({x})}",
+      "description": "Double-angle cosine reduced to quadratic in sine"
+    },
+    {
+      "id": "rw23_m3_trig_eq_quadratic_24",
+      "subtopic_id": "m3.trig.eq_quadratic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({2*x})=cos({x})}",
+      "description": "Double-angle sine factored by cosine"
+    },
+    {
+      "id": "rw23_m3_trig_eq_quadratic_25",
+      "subtopic_id": "m3.trig.eq_quadratic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{cos({2*x})=cos({x})}",
+      "description": "Double-angle cosine reduced to quadratic in cosine"
+    },
+    {
+      "id": "rw23_m3_trig_eq_quadratic_26",
+      "subtopic_id": "m3.trig.eq_quadratic",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({2*x})=sin({x})}",
+      "description": "Double-angle sine factored by sine"
+    },
+    {
       "id": "rw23_m3_trig_eq_homogeneous_aux_01",
       "subtopic_id": "m3.trig.eq_homogeneous_aux",
       "target_stage": "v2.3.0",

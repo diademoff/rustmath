@@ -224,3 +224,60 @@ fn periodic_answers_keep_explicit_targets() {
     assert_eq!(completeness, Completeness::Complete);
     assert_eq!(families[0].param, SymbolId::new("k"));
 }
+
+#[test]
+fn double_angle_and_factored_trig_equations_are_proved() {
+    let cos2_sin = solved("{cos({2*x})=sin({x})}");
+    assert_eq!(cos2_sin.confidence, Confidence::Proved);
+    assert_eq!(families("{cos({2*x})=sin({x})}").len(), 3);
+
+    let sin2_cos = solved("{sin({2*x})=cos({x})}");
+    assert_eq!(sin2_cos.confidence, Confidence::Proved);
+    assert_families(
+        "{sin({2*x})=cos({x})}",
+        &[
+            ("pi/2", "2*pi"),
+            ("-pi/2", "2*pi"),
+            ("pi/6", "2*pi"),
+            ("5*pi/6", "2*pi"),
+        ],
+    );
+
+    let cos2_cos = solved("{cos({2*x})=cos({x})}");
+    assert_eq!(cos2_cos.confidence, Confidence::Proved);
+    assert_eq!(families("{cos({2*x})=cos({x})}").len(), 3);
+
+    let sin2_sin = solved("{sin({2*x})=sin({x})}");
+    assert_eq!(sin2_sin.confidence, Confidence::Proved);
+    assert_families(
+        "{sin({2*x})=sin({x})}",
+        &[
+            ("0", "2*pi"),
+            ("pi", "2*pi"),
+            ("pi/3", "2*pi"),
+            ("-pi/3", "2*pi"),
+        ],
+    );
+
+    let sin2_out_of_range_branch = solved("{sin({2*x})=3*cos({x})}");
+    assert_eq!(sin2_out_of_range_branch.confidence, Confidence::Proved);
+    assert_families(
+        "{sin({2*x})=3*cos({x})}",
+        &[("pi/2", "2*pi"), ("-pi/2", "2*pi")],
+    );
+
+    let product_one = solved("{2*sin({x})*cos({x})=1}");
+    assert_eq!(product_one.confidence, Confidence::Proved);
+    assert_families("{2*sin({x})*cos({x})=1}", &[("pi/4", "pi")]);
+
+    assert_families(
+        "{2*sin({x})*cos({x})=frac({1},{2})}",
+        &[("pi/12", "pi"), ("5*pi/12", "pi")],
+    );
+
+    let mut forged = solved("{sin({2*x})=cos({x})}");
+    if let Answer::PeriodicSet { families, .. } = &mut forged.answer {
+        families[0].base = expr("{pi/4}");
+    }
+    assert!(!verify(&forged).passed());
+}
