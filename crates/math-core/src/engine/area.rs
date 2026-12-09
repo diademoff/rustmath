@@ -186,8 +186,11 @@ pub(crate) fn trig_zeros(
     };
     let (s0, s1) = (low * slope_f / PI, high * slope_f / PI);
     let (lo_s, hi_s) = if s0 <= s1 { (s0, s1) } else { (s1, s0) };
-    let start = lo_s.floor() as i64 - 2;
-    let end = hi_s.ceil() as i64 + 2;
+    if !lo_s.is_finite() || !hi_s.is_finite() || (hi_s - lo_s) > MAX_TRIG_ROOTS as f64 {
+        return None;
+    }
+    let start = (lo_s.floor() as i64).checked_sub(2)?;
+    let end = (hi_s.ceil() as i64).checked_add(2)?;
     if end.saturating_sub(start) > MAX_TRIG_ROOTS {
         return None;
     }

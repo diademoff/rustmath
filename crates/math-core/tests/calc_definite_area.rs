@@ -335,3 +335,13 @@ fn m6_m7_non_monic_repeated_irrational_and_neg_slope_area() {
     assert_area("{integral_def({0},{2*pi},{sin({-x})})}", "{4}");
     assert_area("{integral_def({0},{2*pi},{2*sin({x})})}", "{8}");
 }
+
+#[test]
+fn improper_trig_definite_integral_does_not_overflow() {
+    // Must cleanly return OutOfScope rather than overflowing i64 on infinite bounds.
+    let res = solve(
+        &expr("{integral_def({-\\infty},{\\infty},{frac({1},{sin({x})})},{x})}"),
+        &Opts::new(),
+    );
+    assert!(res.is_err());
+}
