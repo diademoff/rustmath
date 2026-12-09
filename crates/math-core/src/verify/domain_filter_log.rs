@@ -46,15 +46,21 @@ fn exact_log_residual_zero(expr: &Expr) -> bool {
     if exact_prime_log_sum_zero(&constant, &atoms) {
         return true;
     }
-    if !constant.is_zero() {
-        return false;
-    }
     let mut groups: BTreeMap<LogBase, Vec<(Rat, QuadSurd)>> = BTreeMap::new();
     for (coeff, atom) in atoms {
         let Some((base, argument)) = log_parts(&atom) else {
             return false;
         };
         groups.entry(base).or_default().push((coeff, argument));
+    }
+    if !constant.is_zero() {
+        if groups.len() != 1 {
+            return false;
+        }
+        let Some((LogBase::Rat(base), terms)) = groups.iter_mut().next() else {
+            return false;
+        };
+        terms.push((constant, QuadSurd::from_rat(base)));
     }
     groups.values().all(|terms| log_product_is_one(terms))
 }

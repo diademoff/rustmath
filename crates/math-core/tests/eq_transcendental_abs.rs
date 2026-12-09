@@ -310,6 +310,8 @@ fn t2_verified_exp_log_and_abs_soundness() {
         "{ln({x+2})+ln({x+8})=ln({12})}",
         "{log({x+1},{2})+log({x+1},{4})=1}",
         "{log({x+1},{2})+log({x+1},{4})=5}",
+        "{log10({x+3})+log10({x+6})=1}",
+        "{log10({x+4})+log10({x+7})=2}",
     ] {
         let sol = solve(&expr(valid), &Opts::new()).unwrap();
         assert!(math_core::verify::verify(&sol).passed(), "failed: {valid}");

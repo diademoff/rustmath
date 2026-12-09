@@ -10741,6 +10741,22 @@
       "status": "active",
       "input": "{ln({5*x+6})<=ln({x+5})}",
       "description": "Same-base natural logarithm inequality with two linear arguments"
+    },
+    {
+      "id": "rw24_m2_log10_sum_const_01",
+      "subtopic_id": "m2.eq.log_ext",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log10({x+3})+log10({x+6})=1}",
+      "description": "Base-10 logarithm sum equal to integer constant"
+    },
+    {
+      "id": "rw24_m2_log10_sum_const_02",
+      "subtopic_id": "m2.eq.log_ext",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{log10({x+4})+log10({x+7})=2}",
+      "description": "Base-10 logarithm sum with quadratic surd root"
     }
   ]
 }
