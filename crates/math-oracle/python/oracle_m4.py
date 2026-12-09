@@ -904,9 +904,19 @@ def _compare_ode(case: dict[str, Any], core: Any) -> tuple[bool, str]:
         residual = _residual(core, equation, x, dependent, [candidate, sp.Integer(0), sp.Integer(0)])
         if not (_generic_zero(residual) or core._equal(residual, sp.Integer(0))):
             return False, f"singular solution residual {residual}"
+    const_subs = {core._symbol(name): sp.Integer(1) for name in constants}
     for item in answer.get("excluded_values", []):
         value = core._to_sympy(item)
         solutions = sp.solveset(sp.Eq(y_value, value), x, domain=sp.S.Reals)
+        if isinstance(solutions, sp.ConditionSet) and const_subs:
+            specialized = y_value.subs(const_subs)
+            solutions = sp.solveset(sp.Eq(specialized, value), x, domain=sp.S.Reals)
+            if isinstance(solutions, sp.ConditionSet):
+                roots = [
+                    r for r in sp.solve(sp.Eq(specialized, value), x)
+                    if r.is_real and not specialized.subs(x, r).has(sp.oo, -sp.oo, sp.zoo, sp.nan)
+                ]
+                solutions = sp.FiniteSet(*roots)
         if solutions != sp.S.EmptySet:
             return False, f"excluded value {value} is attained"
     _ = constants
