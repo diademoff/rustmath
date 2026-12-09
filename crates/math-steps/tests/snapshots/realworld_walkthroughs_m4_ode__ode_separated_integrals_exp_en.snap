@@ -1,0 +1,18 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_m4_ode.rs
+expression: rendered
+---
+problem: integral(1/y, y) = integral(x^2 + e^x, x)
+method: Solve the first-order ODE
+answer: Differential equation solution: explicit solution; y = C1*e^((1/3)*x^3 + e^x); sound only; constants C1; excluded values 0
+domain: ℝ; y != 0
+status: Symbolically proved
+step 0 [Transform]: Separate the variables and integrate | integral(1/y, y) = integral(x^2 + e^x, x) -> ln(y) = (1/3)*x^3 + C1 + e^x
+  text: Separate the variables and integrate
+  calc: integral(1/y) dy = ln(y)
+  calc: integral(x^2+e^x) dx = x^3/3+e^x
+step 1 [Transform]: Separate the variables and integrate | ln(y) = (1/3)*x^3 + C1 + e^x -> y = C1*e^((1/3)*x^3 + e^x)
+  text: Separate the variables and integrate
+step 2 [Conclusion]: Separate the variables and integrate | y = C1*e^((1/3)*x^3 + e^x) -> y = C1*e^((1/3)*x^3 + e^x)
+  text: Separate the variables and integrate
+  summary: explicit solution: Eq(y,C1*e^x^3/3+e^x) (sound only); excluded: 0

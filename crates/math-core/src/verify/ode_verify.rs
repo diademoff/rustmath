@@ -26,9 +26,10 @@ fn ode(ctx: &VerificationContext<'_>, step: &Step, form: OdeForm) -> Check {
     if solution.form != form {
         return Err(VerifyFailure::OdeMismatch);
     }
-    let (equation, conditions) = problem_parts(ctx.original_problem)?;
+    let (raw_equation, conditions) = problem_parts(ctx.original_problem)?;
     let dependent = solution.dependent_var.clone();
     let independent = solution.independent_var.clone();
+    let equation = effective_ode_equation(&raw_equation, &dependent, &independent)?;
     let mut confidence = Confidence::Proved;
     match form {
         OdeForm::Explicit => {
@@ -66,6 +67,28 @@ fn problem_parts(problem: &Expr) -> Result<(Expr, Vec<Expr>), VerifyFailure> {
         }
         _ => Err(VerifyFailure::OdeMismatch),
     }
+}
+
+/// Differentiates an integral-form ODE `∫ h(y) dy = ∫ f(x) dx` once via FTC.
+fn effective_ode_equation(
+    equation: &Expr,
+    dependent: &SymbolId,
+    independent: &SymbolId,
+) -> Result<Expr, VerifyFailure> {
+    if !contains_integral(equation) {
+        return Ok(equation.clone());
+    }
+    let diffed =
+        super::ode_step_support::total_diff(&relation_residual(equation), dependent, independent)
+            .ok_or(VerifyFailure::OdeMismatch)?;
+    if is_zero(&diffed) {
+        return Err(VerifyFailure::OdeMismatch);
+    }
+    Ok(Expr::rel(RelOp::Eq, diffed, Expr::int(0)))
+}
+
+fn contains_integral(expr: &Expr) -> bool {
+    matches!(expr, Expr::Integral { .. }) || expr.any_child(contains_integral)
 }
 
 fn relation_value(relation: &Expr, dependent: &SymbolId) -> Result<Expr, VerifyFailure> {

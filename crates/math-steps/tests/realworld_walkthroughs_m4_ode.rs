@@ -11,6 +11,10 @@ use math_steps::{DidacticSolution, Locale};
 const CASES: &[(&str, &str)] = &[
     ("ode_separable", "{derivation_diff({x},{y})=3*y}"),
     (
+        "ode_separated_integrals_exp",
+        "{integral({frac({1},{y})},{y})=integral({x^2+\\e^(x)},{x})}",
+    ),
+    (
         "ode_linear_integrating_factor",
         "{derivation_diff({x},{y})+2*y=6}",
     ),

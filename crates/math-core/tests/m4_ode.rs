@@ -276,3 +276,47 @@ fn implicit_exact_has_constant() {
     );
     assert!(value.constants.contains(&sid("C1")));
 }
+
+#[test]
+fn separated_integral_dy_over_y_equals_poly_plus_exp() {
+    let left = Expr::integral(div(i(1), y()), Some(sid("y")), None);
+    let right = Expr::integral(add(vec![pow(x(), i(2)), exp(x())]), Some(sid("x")), None);
+    let problem = eq(left.clone(), right.clone());
+    let solution = solve_ok(&problem);
+    let value = ode(&solution);
+    assert_eq!(value.form, OdeForm::Explicit);
+    assert_eq!(value.completeness, Completeness::SoundOnly);
+    assert_eq!(value.dependent_var, sid("y"));
+    assert_eq!(value.independent_var, sid("x"));
+    assert_eq!(value.constants, vec![sid("C1")]);
+    assert!(value.singular_solutions.is_empty());
+    assert_eq!(value.excluded_values, vec![i(0)]);
+    assert!(solution.steps.len() >= 3);
+
+    // Swapped sides produce the exact same verified explicit family.
+    let swapped = assert_ode(&eq(right, left), OdeForm::Explicit, Completeness::SoundOnly);
+    assert_eq!(swapped.relation, value.relation);
+
+    // Tampering with the exponent or claiming y = 0 as singular must fail verification.
+    let mut forged = solution.clone();
+    let bad_rel = eq(
+        y(),
+        mul(vec![sym("C1"), exp(add(vec![pow(x(), i(2)), exp(x())]))]),
+    );
+    if let Answer::Ode(ode_ans) = &mut forged.answer {
+        ode_ans.relation = bad_rel.clone();
+    }
+    if let Some(last) = forged.steps.last_mut() {
+        last.after = bad_rel;
+    }
+    assert!(!verify(&forged).passed());
+}
+
+#[test]
+fn separated_integral_implicit_trig_verifies() {
+    let left = Expr::integral(cos(y()), Some(sid("y")), None);
+    let right = Expr::integral(x(), Some(sid("x")), None);
+    let value = assert_ode(&eq(left, right), OdeForm::Implicit, Completeness::SoundOnly);
+    assert_eq!(value.constants, vec![sid("C1")]);
+    assert!(value.excluded_values.is_empty());
+}

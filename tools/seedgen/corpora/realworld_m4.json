@@ -2826,6 +2826,26 @@
       }
     },
     {
+      "id": "rw_ode_first_classes_10",
+      "subtopic_id": "m4.ode.first_classes",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{integral({frac({1},{y})},{y})=integral({x^2+\\e^(x)},{x})}",
+      "description": "Separated integral ODE witness: integral(dy/y) = integral((x^2 + e^x) dx)",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 3,
+        "max_steps": 30,
+        "required_details": [
+          "calculations:antideriv"
+        ],
+        "required_obligations": [
+          "ode_step:integrate_both_sides",
+          "ode_step:exp_lift"
+        ]
+      }
+    },
+    {
       "id": "rw_ode_second_homog_01",
       "subtopic_id": "m4.ode.second_homog",
       "target_stage": "v1.7.0",

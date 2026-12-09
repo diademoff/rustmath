@@ -181,11 +181,39 @@ fn integrate_both_sides() {
         Expr::integral(y(), Some(dep()), None),
         Expr::integral(x(), Some(ind()), None),
     );
+    let swapped = eq(
+        Expr::integral(x(), Some(ind()), None),
+        Expr::integral(y(), Some(dep()), None),
+    );
     let integrated = eq(
         mul(vec![div(i(1), i(2)), pw(y(), i(2))]),
         mul(vec![div(i(1), i(2)), pw(x(), i(2))]),
     );
-    assert_eq!(None, g(formal, integrated, OdeStepKind::IntegrateBothSides));
+    let wrong_sign = eq(
+        mul(vec![div(i(1), i(2)), pw(y(), i(2))]),
+        neg(mul(vec![div(i(1), i(2)), pw(x(), i(2))])),
+    );
+    assert_eq!(
+        None,
+        g(
+            formal.clone(),
+            integrated.clone(),
+            OdeStepKind::IntegrateBothSides
+        )
+    );
+    assert_eq!(
+        None,
+        g(swapped, integrated, OdeStepKind::IntegrateBothSides)
+    );
+    reject(g(formal, wrong_sign, OdeStepKind::IntegrateBothSides));
+    reject(g(
+        eq(
+            Expr::integral(i(0), Some(dep()), None),
+            Expr::integral(i(0), Some(ind()), None),
+        ),
+        eq(i(0), i(0)),
+        OdeStepKind::IntegrateBothSides,
+    ));
 }
 
 #[test]

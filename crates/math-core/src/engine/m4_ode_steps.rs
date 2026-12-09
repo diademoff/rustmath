@@ -27,6 +27,15 @@ pub(super) fn first_trace(
     problem: &OdeProblem,
     solution: &OdeSolution,
 ) -> Result<Option<Vec<KernelStep>>, Unsupported> {
+    if let Some(sep) = &problem.separated_integrals {
+        if class != FirstClass::Separable {
+            return Ok(None);
+        }
+        let Some(steps) = super::ode_integral::trace(sep, problem, solution, class.rule())? else {
+            return Ok(None);
+        };
+        return finish(problem, solution, steps, class.rule(), Vec::new());
+    }
     let Some((a, b)) = ode::derivative_form(
         &problem.equation,
         &problem.dependent,

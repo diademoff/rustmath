@@ -108,6 +108,7 @@ mod ode_classify;
 mod ode_first;
 mod ode_first_exact;
 mod ode_higher;
+mod ode_integral;
 mod ode_ivp;
 mod ode_ivp_solve;
 mod ode_second;

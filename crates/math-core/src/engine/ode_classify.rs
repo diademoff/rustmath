@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use crate::ast::{Expr, MAX_ODE_ORDER, MethodId, RelOp, SymbolId, Unsupported};
 use crate::canon::canon;
 
-use super::{ode_cauchy_euler, ode_higher, ode_second};
+use super::{ode_cauchy_euler, ode_higher, ode_integral, ode_second};
 
 /// A parsed ODE problem with its initial conditions.
 #[derive(Clone, Debug)]
@@ -16,6 +16,7 @@ pub(super) struct OdeProblem {
     pub(super) independent: SymbolId,
     pub(super) order: u8,
     pub(super) method: MethodId,
+    pub(super) separated_integrals: Option<ode_integral::SeparatedIntegrals>,
 }
 
 /// Parses an ODE problem, rejecting out-of-scope orders and forms.
@@ -24,8 +25,13 @@ pub(super) fn analyze(problem: &Expr) -> Result<Option<OdeProblem>, Unsupported>
         return Ok(None);
     }
     let (equation, conditions) = problem_parts(problem)?;
-    let Some((dependent, independent, order)) = derivative_summary(&equation)? else {
-        return Ok(None);
+    let (dependent, independent, order, separated_integrals) = match derivative_summary(&equation)?
+    {
+        Some((dep, indep, order)) => (dep, indep, order, None),
+        None => match ode_integral::detect(&equation) {
+            Some((dep, indep, sep)) => (dep, indep, 1, Some(sep)),
+            None => return Ok(None),
+        },
     };
     if order > MAX_ODE_ORDER {
         return Err(Unsupported::OutOfScope("ode_order_budget"));
@@ -38,25 +44,18 @@ pub(super) fn analyze(problem: &Expr) -> Result<Option<OdeProblem>, Unsupported>
     let method = match order {
         1 => MethodId::OdeFirstOrder,
         2..=4 => {
+            let probe = OdeProblem {
+                equation: equation.clone(),
+                conditions: conditions.clone(),
+                dependent: dependent.clone(),
+                independent: independent.clone(),
+                order,
+                method: MethodId::OdeSecondOrder,
+                separated_integrals: None,
+            };
             let constant = ode_second::coefficients(&equation, &dependent, &independent).is_some()
-                || ode_higher::constant_coefficients(&OdeProblem {
-                    equation: equation.clone(),
-                    conditions: conditions.clone(),
-                    dependent: dependent.clone(),
-                    independent: independent.clone(),
-                    order,
-                    method: MethodId::OdeSecondOrder,
-                })
-                .is_some();
-            let cauchy = order == 2
-                && ode_cauchy_euler::is_cauchy_euler(&OdeProblem {
-                    equation: equation.clone(),
-                    conditions: conditions.clone(),
-                    dependent: dependent.clone(),
-                    independent: independent.clone(),
-                    order,
-                    method: MethodId::OdeSecondOrder,
-                });
+                || ode_higher::constant_coefficients(&probe).is_some();
+            let cauchy = order == 2 && ode_cauchy_euler::is_cauchy_euler(&probe);
             if !constant && !cauchy {
                 return Err(Unsupported::OutOfScope("ode_variable_coefficients: M5"));
             }
@@ -71,6 +70,7 @@ pub(super) fn analyze(problem: &Expr) -> Result<Option<OdeProblem>, Unsupported>
         independent,
         order,
         method,
+        separated_integrals,
     }))
 }
 

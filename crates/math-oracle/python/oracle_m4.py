@@ -757,7 +757,23 @@ def _ode_eval(core: Any, node: dict[str, Any], x: sp.Symbol, dependent: str,
         return sum(_ode_eval(core, item, x, dependent, derivs)
                    for item in node["add"])
     if "func" in node:
-        return core._function(node["func"])
+        expr = core._function(node["func"])
+        if derivs[0] is not None:
+            expr = expr.subs(core._symbol(dependent), derivs[0])
+        return expr
+    if "integral" in node:
+        item = node["integral"]
+        if item.get("bounds") is not None:
+            raise ValueError("definite integral in ODE equation")
+        body_val = _ode_eval(core, item["body"], x, dependent, derivs)
+        var_name = item.get("var")
+        if var_name == dependent:
+            if len(derivs) < 2 or derivs[1] is None:
+                raise ValueError("missing first derivative for integral ODE")
+            return body_val * derivs[1]
+        if var_name == x.name:
+            return body_val
+        raise ValueError(f"unsupported integral variable {var_name!r} in ODE equation")
     if "rel" in node:
         relation = node["rel"]
         return (_ode_eval(core, relation["left"], x, dependent, derivs)

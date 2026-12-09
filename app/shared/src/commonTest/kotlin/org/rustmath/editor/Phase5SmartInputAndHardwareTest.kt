@@ -224,5 +224,15 @@ class Phase5SmartInputAndHardwareTest {
         // Protocol whitespace boundary `{6/2 3}` never collapses `2 3` into `23`.
         val protoSpace = TextToAstParser.parse("{6/2 3}")
         assertEquals("{6/2*3}", ProtocolSerializer.serialize(protoSpace))
+
+        // LaTeX and Unicode indefinite integral ODEs normalize into structured IntegralNodes.
+        val latexOde = TextToAstParser.parse("""\int dy/y = \int (x^2+e^x) dx""")
+        assertEquals("{integral({frac({1},{y})},{y})=integral({x^2+\\e^x},{x})}", ProtocolSerializer.serialize(latexOde))
+
+        val unicodeOde = TextToAstParser.parse("""∫ \frac{dy}{y} = ∫ (x² + eˣ)\,dx""")
+        assertEquals("{integral({frac({1},{y})},{y})=integral({x^2+\\e^x},{x})}", ProtocolSerializer.serialize(unicodeOde))
+
+        val subtractedOde = TextToAstParser.parse("""\int dy/y - \int (x^2+e^x) dx = 0""")
+        assertEquals("{integral({frac({1},{y})},{y})-integral({x^2+\\e^x},{x})=0}", ProtocolSerializer.serialize(subtractedOde))
     }
 }

@@ -237,7 +237,9 @@ fn integrate_both_sides(
     }
     if contains_integral(&expanded)
         && let Some(before_differentiated) = total_diff(&expanded, dependent, independent)
-        && equivalent(&differentiated, &before_differentiated, dependent)
+        && !is_zero(&before_differentiated)
+        && (equivalent(&differentiated, &before_differentiated, dependent)
+            || equivalent(&differentiated, &neg(before_differentiated), dependent))
     {
         return Ok(());
     }

@@ -100,6 +100,25 @@ class EndToEndRustBridgeTest {
     }
 
     @Test
+    fun separatedIntegralOdePasteSolvesAndVerifiesEndToEnd() {
+        val parsedAst = TextToAstParser.parse("""\int dy/y = \int (x^2+e^x) dx""")
+        val proto = ProtocolSerializer.serialize(parsedAst)
+        assertEquals("{integral({frac({1},{y})},{y})=integral({x^2+\\e^x},{x})}", proto)
+
+        val parseResp = NativeSolverClient.parse(proto)
+        assertTrue(parseResp.ok, "Parse failed: ${parseResp.error}")
+
+        for (locale in listOf(LocaleDto.EN, LocaleDto.RU)) {
+            val solved = NativeSolverClient.solve(SolveRequest(protocolInput = proto, locale = locale))
+            assertTrue(solved.ok, "Solve failed ($locale): ${solved.error}")
+            assertTrue(solved.verify.passed, "Verification failed ($locale)")
+            assertEquals("proved", solved.verify.overallConfidence)
+            assertTrue(solved.answer.contains("C1"), "Unexpected ODE answer ($locale): ${solved.answer}")
+            assertTrue(solved.steps.size >= 3, "Expected >=3 steps ($locale), got ${solved.steps.size}")
+        }
+    }
+
+    @Test
     fun inputs144CorpusParsesThroughDisplayParserAndNativeBridge() {
         val corpusPath = System.getProperty("rustmath.corpus.path")
         val file = if (!corpusPath.isNullOrBlank()) File(corpusPath) else File("../crates/math-core/tests/fixtures/inputs_144.json")

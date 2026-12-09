@@ -36,6 +36,12 @@ pub(super) fn solve_class(
     class: FirstClass,
     problem: &OdeProblem,
 ) -> Result<Option<OdeSolution>, Unsupported> {
+    if let Some(sep) = &problem.separated_integrals {
+        return match class {
+            FirstClass::Separable => super::ode_integral::solve(sep, problem),
+            _ => Ok(None),
+        };
+    }
     let Some((a, b)) = ode::derivative_form(
         &problem.equation,
         &problem.dependent,
