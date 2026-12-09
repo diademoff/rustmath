@@ -167,17 +167,17 @@ impl Parser {
             Some(Item::Sign(sign)) => Some(sign.clone()),
             _ => None,
         };
+        let next_is_brace = self
+            .tokens
+            .get(self.index + 1)
+            .is_some_and(|token| token.value == "{");
         if let Some(sign) = last_sign {
-            if keywords::is_relational(&sign) {
+            if keywords::is_relational(&sign) && next_is_brace {
                 items.pop();
                 return self.parse_operand_list(&sign, depth);
             }
-            let next_pos = self.tokens.get(self.index + 1).map(|token| token.pos);
-            if self
-                .tokens
-                .get(self.index + 1)
-                .is_some_and(|token| token.value == "{")
-            {
+            if next_is_brace {
+                let next_pos = self.tokens.get(self.index + 1).map(|token| token.pos);
                 return Err(ParseError::new(
                     "operand_list_after_arithmetic",
                     next_pos.unwrap_or(0),
@@ -348,6 +348,7 @@ mod tests {
     #[test] fn keyword_with_empty_group_argument() { let node = parse("{imag({})}"); assert_eq!(node.kind, CoreNodeType::Imaginary); assert_eq!(node.children[0].kind, CoreNodeType::Empty); }
     #[test] fn system_rows() { let node = parse("system({=({x},{1})},{=({y},{2})})"); assert_eq!(node.kind, CoreNodeType::System); assert_eq!(node.children.len(), 2); }
     #[test] fn relational_operand_list() { for sign in ["=", "<", "<=", ">", ">=", "!="] { let source = format!("{{{sign}({{1}},{{2}})}}"); assert_eq!(parse(&source).children.len(), 2, "{sign}"); } }
+    #[test] fn infix_relation_followed_by_parenthesized_rhs() { for sign in ["=", "<", "<=", ">", ">=", "!="] { let node = parse(&format!("{{x{sign}(2+3)^2}}")); assert_eq!(node.children.len(), 2, "{sign}"); } let eq = parse("{frac({x+23},{6})=(frac({5},{root2({3})}))^2}"); assert_eq!(eq.kind, CoreNodeType::Equals); }
     #[test] fn arithmetic_operand_list_is_rejected() { assert_eq!(parse_protocol("{*({1},{2})}").unwrap_err().code, "operand_list_after_arithmetic"); }
     #[test] fn arithmetic_paren_then_brace_is_rejected() { assert_eq!(parse_protocol("{2*({3+4})}").unwrap_err().code, "operand_list_after_arithmetic"); }
     #[test] fn bracket_grouping() { let node = parse("{2*(3+4)}"); assert_eq!(node.kind, CoreNodeType::Multiply); assert_eq!(node.children[1].kind, CoreNodeType::Bracket); }

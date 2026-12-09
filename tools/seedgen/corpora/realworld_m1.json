@@ -604,6 +604,16 @@
       "target_var": "y"
     },
     {
+      "id": "rw_m1_lin_frac_08",
+      "subtopic_id": "m1.linear.fractional",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{frac({x+23},{6})=(frac({5},{root2({3})}))^2}",
+      "description": "Fractional linear equation with parenthesized squared radical fraction on RHS",
+      "target_var": "x",
+      "oracle_check": true
+    },
+    {
       "id": "rw_m1_quad_monic_01",
       "subtopic_id": "m1.quad.monic",
       "target_stage": "v1.4.0",
