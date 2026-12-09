@@ -12016,7 +12016,7 @@
     },
     {
       "id": "rw25_trig_cot_all_poles_01",
-      "subtopic_id": "m3.trig.equations",
+      "subtopic_id": "m3.trig.eq_linear_arg",
       "target_stage": "v2.5.0",
       "status": "active",
       "input": "{cot({2*x})=cot({x})}",
