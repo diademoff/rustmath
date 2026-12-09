@@ -337,4 +337,17 @@ fn equal_tangent_equations_filter_poles_and_prove() {
     assert_families("{tan({3*x})=tan({x})}", &[("0", "pi")]);
     assert_families("{tan({2*x})=tan({x})}", &[("0", "pi")]);
     assert_families("{tan({4*x})=tan({x})}", &[("0", "pi/3")]);
+
+    let cot2 = solved("{cot({2*x})=cot({x})}");
+    assert_eq!(cot2.confidence, Confidence::Proved);
+    assert!(matches!(cot2.answer, Answer::NoSolution { .. }));
+
+    let cot3 = solved("{cot({3*x})=cot({x})}");
+    assert_eq!(cot3.confidence, Confidence::Proved);
+    assert_families("{cot({3*x})=cot({x})}", &[("pi/2", "pi")]);
+
+    // Forging NoSolution on cot(3x) = cot(x) must fail verification.
+    let mut forged = cot2.clone();
+    forged.problem = expr("{cot({3*x})=cot({x})}");
+    assert!(!verify(&forged).passed());
 }

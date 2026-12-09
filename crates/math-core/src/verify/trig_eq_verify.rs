@@ -138,6 +138,9 @@ pub(super) fn check_no_solution(
                     Err(VerifyFailure::NoSolutionUnproved)
                 });
             }
+            if super::trig_eq_verify_poles::tan_cot_pair_all_poles(left, right) {
+                return Some(Ok(Confidence::Proved));
+            }
             let residual = residual_expr(ctx.original_problem);
             if let Some((sine, cosine, constant, _)) = sin_cos_terms(&residual) {
                 let radius = sine

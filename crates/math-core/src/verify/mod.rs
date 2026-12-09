@@ -87,6 +87,7 @@ mod system_verify;
 mod tcb_gates;
 mod tcb_gates_v3;
 mod trig_eq_verify;
+mod trig_eq_verify_poles;
 mod trig_equiv;
 mod trig_equiv_angles;
 mod trig_equiv_identities;

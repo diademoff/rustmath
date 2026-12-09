@@ -12013,6 +12013,19 @@
         "min_steps": 1,
         "max_steps": 16
       }
+    },
+    {
+      "id": "rw25_trig_cot_all_poles_01",
+      "subtopic_id": "m3.trig.equations",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{cot({2*x})=cot({x})}",
+      "description": "Equal cotangent equation whose algebraic candidates all hit poles",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 16
+      }
     }
   ]
 }
