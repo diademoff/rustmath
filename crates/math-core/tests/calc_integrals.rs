@@ -278,3 +278,16 @@ fn usub_radical_integrals_are_proved_symbolically() {
         assert_eq!(sol.confidence, Confidence::Proved, "{input}");
     }
 }
+
+#[test]
+fn parts_with_trig_power_double_and_triple_angles_are_proved() {
+    for input in [
+        "{integral({x*(sin({x}))^2},{x})}",
+        "{integral({x*(sin({x}))^3},{x})}",
+        "{integral({x^2*(sin({x}))^2},{x})}",
+    ] {
+        let sol = solution(input);
+        assert_eq!(sol.method, MethodId::IntegralByParts, "{input}");
+        assert_eq!(sol.confidence, Confidence::Proved, "{input}");
+    }
+}

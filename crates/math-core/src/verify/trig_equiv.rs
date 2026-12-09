@@ -4,8 +4,9 @@
 //! circular and hyperbolic quotient/reciprocal rewrites (`tan`, `cot`, `sec`,
 //! `csc`, `tanh`, `coth`, `sech`, `csch`), special angles (`sin`/`cos` on the
 //! `pi/12` grid, `sinh(0)`, `cosh(0)`), odd/even parity, Pythagorean reduction
-//! (`sin^2 -> 1 - cos^2`, `sinh^2 -> cosh^2 - 1`), and `e^u * e^v -> e^(u+v)`.
-//! Angle-addition and half-angle identities stay conservatively unproven (`false`).
+//! (`sin^2 -> 1 - cos^2`, `sinh^2 -> cosh^2 - 1`), multiple-angle Chebyshev
+//! expansion (`sin(k*u)`/`cos(k*u)`/`sinh(k*u)`/`cosh(k*u)` for `2 <= k <= 6`),
+//! and `e^u * e^v -> e^(u+v)`.
 //! Fails closed whenever any denominator reduces to zero or any constant is non-finite.
 
 use crate::ast::{Expr, FuncKind, MathConst, SymbolId};
@@ -26,6 +27,9 @@ const MAX_POLY_TERMS: usize = 512;
 /// Maximum exponent reduced by Pythagorean expansion to prevent binomial DoS.
 const MAX_PYTHAG_EXP: u32 = 16;
 
+/// Maximum integer angle multiplier expanded via Chebyshev recurrence.
+const MAX_ANGLE_MULT: u32 = 6;
+
 /// Proves `a == b` using exact symbolic polynomial/trig/hyperbolic reduction.
 ///
 /// `eval::eval_diff_is_zero` is an exact rational/surd symbolic checker (never
@@ -37,7 +41,14 @@ pub(crate) fn equivalent(a: &Expr, b: &Expr) -> bool {
     if eval::eval_diff_is_zero(a, b) {
         return true;
     }
-    let (Some(lhs), Some(rhs)) = (convert(a, 0), convert(b, 0)) else {
+    equivalent_mode(a, b, false) || equivalent_mode(a, b, true)
+}
+
+fn equivalent_mode(a: &Expr, b: &Expr, expand_multiples: bool) -> bool {
+    let (Some(lhs), Some(rhs)) = (
+        convert(a, 0, expand_multiples),
+        convert(b, 0, expand_multiples),
+    ) else {
         return false;
     };
     // Both denominators must remain provably nonzero after Pythagorean reduction.
@@ -120,7 +131,7 @@ fn frac_pow(value: Frac, exponent: i64) -> Option<Frac> {
     }
 }
 
-fn convert(expr: &Expr, depth: usize) -> Option<Frac> {
+fn convert(expr: &Expr, depth: usize, expand_multiples: bool) -> Option<Frac> {
     if depth > 64 {
         return None;
     }
@@ -135,14 +146,14 @@ fn convert(expr: &Expr, depth: usize) -> Option<Frac> {
         Expr::Add(items) => {
             let mut total = simple(MultiPoly::constant(Rat::zero()));
             for item in items {
-                total = frac_add(total, convert(item, next)?)?;
+                total = frac_add(total, convert(item, next, expand_multiples)?)?;
             }
             Some(total)
         }
-        Expr::Mul(items) => convert_mul(items, next),
-        Expr::Pow(base, exponent) => convert_pow(base, exponent, expr, next),
+        Expr::Mul(items) => convert_mul(items, next, expand_multiples),
+        Expr::Pow(base, exponent) => convert_pow(base, exponent, expr, next, expand_multiples),
         Expr::Func(FuncKind::Mixed, args) if args.len() == 3 => {
-            convert(&Expr::mixed_to_sum(args)?, next)
+            convert(&Expr::mixed_to_sum(args)?, next, expand_multiples)
         }
         Expr::Func(FuncKind::Sqrt, args) if args.len() == 1 => root_frac(2, &args[0]),
         Expr::Func(FuncKind::Root, args) if args.len() == 2 => {
@@ -153,7 +164,7 @@ fn convert(expr: &Expr, depth: usize) -> Option<Frac> {
             }
         }
         Expr::Func(kind, args) => match args.as_slice() {
-            [argument] => trig_frac(*kind, argument, expr, next),
+            [argument] => trig_frac(*kind, argument, expr, next, expand_multiples),
             _ => Some(simple(MultiPoly::var(atom("\u{1}o", expr)))),
         },
         Expr::Opaque(_)
@@ -170,13 +181,13 @@ fn convert(expr: &Expr, depth: usize) -> Option<Frac> {
     }
 }
 
-fn convert_mul(items: &[Expr], depth: usize) -> Option<Frac> {
+fn convert_mul(items: &[Expr], depth: usize, expand_multiples: bool) -> Option<Frac> {
     let mut total = simple(MultiPoly::constant(Rat::one()));
     let mut exponents = Vec::new();
     for item in items {
         match e_argument(item) {
             Some(argument) => exponents.push(argument),
-            None => total = frac_mul(total, convert(item, depth)?)?,
+            None => total = frac_mul(total, convert(item, depth, expand_multiples)?)?,
         }
     }
     if !exponents.is_empty() {
@@ -191,7 +202,13 @@ fn convert_mul(items: &[Expr], depth: usize) -> Option<Frac> {
     Some(total)
 }
 
-fn convert_pow(base: &Expr, exponent: &Expr, expr: &Expr, depth: usize) -> Option<Frac> {
+fn convert_pow(
+    base: &Expr,
+    exponent: &Expr,
+    expr: &Expr,
+    depth: usize,
+    expand_multiples: bool,
+) -> Option<Frac> {
     if matches!(base, Expr::Const(MathConst::E)) {
         return if is_zero(exponent) {
             Some(simple(MultiPoly::one()))
@@ -203,10 +220,10 @@ fn convert_pow(base: &Expr, exponent: &Expr, expr: &Expr, depth: usize) -> Optio
         && matches!(**inner, Expr::Const(MathConst::E))
     {
         let combined = mul_expr(vec![exponent.clone(), (**power).clone()]);
-        return convert_pow(inner, &combined, expr, depth);
+        return convert_pow(inner, &combined, expr, depth, expand_multiples);
     }
     match integer(exponent) {
-        Some(value) => frac_pow(convert(base, depth)?, value),
+        Some(value) => frac_pow(convert(base, depth, expand_multiples)?, value),
         None => {
             if let Some(r) = rational_exponent(exponent)
                 && let Some(den) = r.denom().to_i64().filter(|&d| d >= 2)
@@ -249,16 +266,84 @@ fn rational_exponent(expr: &Expr) -> Option<Rat> {
     value.b().is_zero().then(|| value.a().clone())
 }
 
-fn trig_frac_direct(kind: FuncKind, argument: &Expr, expr: &Expr, depth: usize) -> Option<Frac> {
+fn extract_int_multiple(argument: &Expr) -> Option<(u32, Expr)> {
+    let Expr::Mul(items) = argument else {
+        return None;
+    };
+    let mut mult: Option<i64> = None;
+    let mut rest = Vec::with_capacity(items.len());
+    for item in items {
+        if mult.is_none()
+            && let Some(k) = integer(item)
+            && (2..=i64::from(MAX_ANGLE_MULT)).contains(&k)
+        {
+            mult = Some(k);
+        } else {
+            rest.push(item.clone());
+        }
+    }
+    let k = u32::try_from(mult?).ok()?;
+    let base = match rest.len() {
+        0 => return None,
+        1 => rest.remove(0),
+        _ => mul_expr(rest),
+    };
+    (!base.free_symbols().is_empty()).then_some((k, base))
+}
+
+fn expand_multiple_angle(kind: FuncKind, k: u32, base: &Expr) -> Option<Frac> {
+    let hyperbolic = matches!(kind, FuncKind::Sinh | FuncKind::Cosh);
+    let (s_tag, c_tag) = if hyperbolic {
+        ("\u{1}sinh", "\u{1}cosh")
+    } else {
+        ("\u{1}sin", "\u{1}cos")
+    };
+    let s1 = MultiPoly::var(atom(s_tag, base));
+    let c1 = MultiPoly::var(atom(c_tag, base));
+    let (mut sk, mut ck) = (s1.clone(), c1.clone());
+    for _ in 1..k {
+        let next_s = bounded(
+            bounded(sk.checked_mul(&c1).ok()?)?
+                .checked_add(&bounded(ck.checked_mul(&s1).ok()?)?)
+                .ok()?,
+        )?;
+        let prod_cc = bounded(ck.checked_mul(&c1).ok()?)?;
+        let prod_ss = bounded(sk.checked_mul(&s1).ok()?)?;
+        let next_c = bounded(if hyperbolic {
+            prod_cc.checked_add(&prod_ss).ok()?
+        } else {
+            prod_cc.checked_sub(&prod_ss).ok()?
+        })?;
+        sk = next_s;
+        ck = next_c;
+    }
+    let poly = if matches!(kind, FuncKind::Sin | FuncKind::Sinh) {
+        sk
+    } else {
+        ck
+    };
+    Some(simple(poly))
+}
+
+fn trig_frac_direct(
+    kind: FuncKind,
+    argument: &Expr,
+    expr: &Expr,
+    depth: usize,
+    expand_multiples: bool,
+) -> Option<Frac> {
     if let Some(positive) = negated(argument) {
-        let value = trig_frac(kind, &positive, expr, depth)?;
+        let value = trig_frac(kind, &positive, expr, depth, expand_multiples)?;
         if matches!(kind, FuncKind::Sin | FuncKind::Sinh) {
             return Some((value.0.checked_neg().ok()?, value.1));
         }
         return Some(value);
     }
     if let Some(value) = trig_equiv_angles::special_value(kind, argument) {
-        return convert(&value, depth);
+        return convert(&value, depth, expand_multiples);
+    }
+    if expand_multiples && let Some((k, base)) = extract_int_multiple(argument) {
+        return expand_multiple_angle(kind, k, &base);
     }
     let tag = match kind {
         FuncKind::Sin => "\u{1}sin",
@@ -269,45 +354,51 @@ fn trig_frac_direct(kind: FuncKind, argument: &Expr, expr: &Expr, depth: usize) 
     Some(simple(MultiPoly::var(atom(tag, argument))))
 }
 
-fn trig_frac(kind: FuncKind, argument: &Expr, expr: &Expr, depth: usize) -> Option<Frac> {
+fn trig_frac(
+    kind: FuncKind,
+    argument: &Expr,
+    expr: &Expr,
+    depth: usize,
+    expand_multiples: bool,
+) -> Option<Frac> {
     match kind {
         FuncKind::Sin | FuncKind::Cos | FuncKind::Sinh | FuncKind::Cosh => {
-            trig_frac_direct(kind, argument, expr, depth)
+            trig_frac_direct(kind, argument, expr, depth, expand_multiples)
         }
         FuncKind::Tan => {
-            let s = trig_frac(FuncKind::Sin, argument, expr, depth)?;
-            let c = trig_frac(FuncKind::Cos, argument, expr, depth)?;
+            let s = trig_frac(FuncKind::Sin, argument, expr, depth, expand_multiples)?;
+            let c = trig_frac(FuncKind::Cos, argument, expr, depth, expand_multiples)?;
             frac_div(s, c)
         }
         FuncKind::Cot => {
-            let c = trig_frac(FuncKind::Cos, argument, expr, depth)?;
-            let s = trig_frac(FuncKind::Sin, argument, expr, depth)?;
+            let c = trig_frac(FuncKind::Cos, argument, expr, depth, expand_multiples)?;
+            let s = trig_frac(FuncKind::Sin, argument, expr, depth, expand_multiples)?;
             frac_div(c, s)
         }
         FuncKind::Sec => {
-            let c = trig_frac(FuncKind::Cos, argument, expr, depth)?;
+            let c = trig_frac(FuncKind::Cos, argument, expr, depth, expand_multiples)?;
             frac_div(simple(MultiPoly::one()), c)
         }
         FuncKind::Csc => {
-            let s = trig_frac(FuncKind::Sin, argument, expr, depth)?;
+            let s = trig_frac(FuncKind::Sin, argument, expr, depth, expand_multiples)?;
             frac_div(simple(MultiPoly::one()), s)
         }
         FuncKind::Tanh => {
-            let s = trig_frac(FuncKind::Sinh, argument, expr, depth)?;
-            let c = trig_frac(FuncKind::Cosh, argument, expr, depth)?;
+            let s = trig_frac(FuncKind::Sinh, argument, expr, depth, expand_multiples)?;
+            let c = trig_frac(FuncKind::Cosh, argument, expr, depth, expand_multiples)?;
             frac_div(s, c)
         }
         FuncKind::Coth => {
-            let c = trig_frac(FuncKind::Cosh, argument, expr, depth)?;
-            let s = trig_frac(FuncKind::Sinh, argument, expr, depth)?;
+            let c = trig_frac(FuncKind::Cosh, argument, expr, depth, expand_multiples)?;
+            let s = trig_frac(FuncKind::Sinh, argument, expr, depth, expand_multiples)?;
             frac_div(c, s)
         }
         FuncKind::Sech => {
-            let c = trig_frac(FuncKind::Cosh, argument, expr, depth)?;
+            let c = trig_frac(FuncKind::Cosh, argument, expr, depth, expand_multiples)?;
             frac_div(simple(MultiPoly::one()), c)
         }
         FuncKind::Csch => {
-            let s = trig_frac(FuncKind::Sinh, argument, expr, depth)?;
+            let s = trig_frac(FuncKind::Sinh, argument, expr, depth, expand_multiples)?;
             frac_div(simple(MultiPoly::one()), s)
         }
         _ => Some(simple(MultiPoly::var(atom("\u{1}o", expr)))),
