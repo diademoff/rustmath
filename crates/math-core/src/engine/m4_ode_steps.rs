@@ -65,7 +65,10 @@ pub(super) fn first_trace(
             return finish(problem, solution, steps, rule, vec![slope]);
         }
         FirstClass::Linear => linear_steps(problem, &a, &b, normalized, rule, &mut steps)?,
-        FirstClass::Bernoulli => bernoulli_steps(problem, &b, raw, rule, &mut steps)?,
+        FirstClass::Bernoulli => {
+            let b_norm = canon(&Expr::mul(vec![Expr::int(-1), slope.clone()]))?;
+            bernoulli_steps(problem, &b_norm, normalized, rule, &mut steps)?
+        }
         FirstClass::Homogeneous => {
             homogeneous_steps(problem, &slope, normalized, solution, rule, &mut steps)?;
             return finish(problem, solution, steps, rule, vec![slope]);
@@ -91,7 +94,7 @@ fn separable_steps(
         return Err(crate::ast::Unsupported::OutOfScope("ode_step_trace"));
     };
     let f = canon(&f)?;
-    let g = ode_ivp::flatten_negative_powers(&g);
+    let g = ode_ivp::flatten_negative_powers(&canon(&g)?);
     let raw_inv = Expr::pow(g.clone(), Expr::int(-1));
     let inv_g = if matches!(&g, Expr::Pow(_, _))
         || matches!(&g, Expr::Mul(items) if items.iter().any(|i| matches!(i, Expr::Pow(_, _))))
@@ -179,11 +182,25 @@ fn linear_steps(
     let left = Expr::mul(vec![mu.clone(), Expr::Symbol(problem.dependent.clone())]);
     let raw_integrand = Expr::mul(vec![mu.clone(), q]);
     let integrand = if contains_exp(&mu) {
-        raw_integrand
+        ode_ivp::normalize_product(&raw_integrand)
     } else {
-        crate::canon::canon_expand(&raw_integrand)?
+        ode_ivp::normalize_product(&crate::canon::canon_expand(&raw_integrand)?)
     };
-    let rhs_core = match integrate::basic(&integrand, &problem.independent, 0)? {
+    let rhs_eval = match integrate::basic(&integrand, &problem.independent, 0)? {
+        Some(eval) => Some(eval),
+        None => {
+            let expanded = canon(&ode_ivp::expand_double_sin(
+                &integrand,
+                &problem.independent,
+            ))?;
+            if expanded != integrand {
+                integrate::basic(&expanded, &problem.independent, 0)?
+            } else {
+                None
+            }
+        }
+    };
+    let rhs_core = match rhs_eval {
         Some(eval) => log_without_abs(&eval, &problem.independent),
         None => Expr::integral(integrand, Some(problem.independent.clone()), None),
     };

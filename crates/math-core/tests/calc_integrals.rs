@@ -371,6 +371,7 @@ fn extended_usub_proportional_power_factored_and_mixed_sums_prove() {
         "{integral({frac({\\e^(x+1)},{(\\e^x+1)})},{x})}",
         "{integral({frac({(1+frac({1},{x}))},{(x+ln({x}))^(frac({3},{2}))})+frac({1},{x})},{x})}",
         "{integral({frac({(sin({x})+cos({x}))},{root({3},{sin({x})-cos({x})})})},{x})}",
+        "{integral({frac({1},{\\e^x+1})},{x})}",
     ] {
         let sol = solution(input);
         assert_eq!(sol.confidence, Confidence::Proved, "{input}");

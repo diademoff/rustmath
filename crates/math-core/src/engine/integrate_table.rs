@@ -157,6 +157,9 @@ fn power_atom(base: &Expr, exponent: &Expr, var: &SymbolId) -> Result<Option<Exp
             if let Some(value) = reciprocal_quadratic(base, var)? {
                 return Ok(Some(value));
             }
+            if let Some(value) = reciprocal_linear_exp(base, var)? {
+                return Ok(Some(value));
+            }
             if let Some(inner) = sqrt_radicand(base)
                 && let Some(value) = radical_quadratic(&inner, var)?
             {
@@ -281,6 +284,62 @@ fn scale_substitute(
         Expr::pow(rat_to_expr(slope), Expr::int(-1)),
     ]);
     Ok(Some(canon(&scaled)?))
+}
+
+/// Integrates `1 / (a * e^(k*x + c) + b)` as `(1/b) * (x - (1/k) * ln|a*e^(k*x+c) + b|)`.
+fn reciprocal_linear_exp(base: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsupported> {
+    let Expr::Add(terms) = base else {
+        return Ok(None);
+    };
+    let [t1, t2] = terms.as_slice() else {
+        return Ok(None);
+    };
+    let (exp_term, const_term) = if !t1.free_symbols().contains(var) {
+        (t2, t1)
+    } else if !t2.free_symbols().contains(var) {
+        (t1, t2)
+    } else {
+        return Ok(None);
+    };
+    let Some(b) = as_rat(const_term) else {
+        return Ok(None);
+    };
+    if b.is_zero() {
+        return Ok(None);
+    }
+    let Some(k) = exp_linear_slope(exp_term, var) else {
+        return Ok(None);
+    };
+    let inv_b = b.checked_recip().map_err(num)?;
+    let inv_k = k.checked_recip().map_err(num)?;
+    let x = Expr::Symbol(var.clone());
+    let inner = Expr::add(vec![
+        x,
+        neg(Expr::mul(vec![rat_to_expr(&inv_k), ln_abs(base.clone())])),
+    ]);
+    Ok(Some(canon(&Expr::mul(vec![rat_to_expr(&inv_b), inner]))?))
+}
+
+fn exp_linear_slope(expr: &Expr, var: &SymbolId) -> Option<Rat> {
+    match expr {
+        Expr::Pow(base, exp) if matches!(base.as_ref(), Expr::Const(MathConst::E)) => {
+            linear_slope(exp, var).map(|(k, _)| k)
+        }
+        Expr::Mul(items) => {
+            let mut found = None;
+            for item in items {
+                if item.free_symbols().contains(var) {
+                    if found.is_some() {
+                        return None;
+                    }
+                    found = exp_linear_slope(item, var);
+                    found.as_ref()?;
+                }
+            }
+            found
+        }
+        _ => None,
+    }
 }
 
 fn reciprocal_quadratic(base: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsupported> {

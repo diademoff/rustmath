@@ -64,11 +64,173 @@ pub(super) fn normalize_product(expr: &Expr) -> Expr {
                 );
             }
             let product = Expr::mul(flat);
-            canon(&product)
-                .map(|value| merge_exponentials(&value))
+            super::integrate_parts::merge_powers(&product)
+                .and_then(|merged| canon(&merged))
+                .and_then(|value| canon(&merge_exponentials(&value)))
                 .unwrap_or(product)
         }
         other => other.clone(),
+    }
+}
+
+/// Rewrites `sin(2*x)` into `2*sin(x)*cos(x)` so linear-ODE integrating factors cancel cleanly.
+pub(super) fn expand_double_sin(expr: &Expr, var: &SymbolId) -> Expr {
+    match expr {
+        Expr::Func(FuncKind::Sin, args) if args.len() == 1 => {
+            if let Some((slope, intercept)) = super::integrate::linear_slope(&args[0], var)
+                && intercept.is_zero()
+                && slope == Rat::from_i64(2)
+            {
+                let x = Expr::Symbol(var.clone());
+                return Expr::mul(vec![
+                    Expr::int(2),
+                    Expr::func(FuncKind::Sin, vec![x.clone()]),
+                    Expr::func(FuncKind::Cos, vec![x]),
+                ]);
+            }
+            expr.clone()
+        }
+        Expr::Add(items) => Expr::add(items.iter().map(|i| expand_double_sin(i, var)).collect()),
+        Expr::Mul(items) => Expr::mul(items.iter().map(|i| expand_double_sin(i, var)).collect()),
+        Expr::Pow(b, e) => Expr::pow(expand_double_sin(b, var), expand_double_sin(e, var)),
+        other => other.clone(),
+    }
+}
+
+/// Splits `base^(u(x) + v(y))` into `(base^u(x), base^v(y))` for constant `base`.
+pub(super) fn separate_exp_pow(
+    base: &Expr,
+    exponent: &Expr,
+    x: &SymbolId,
+    y: &SymbolId,
+) -> Option<(Expr, Expr)> {
+    if ode::contains_symbol(base, x) || ode::contains_symbol(base, y) {
+        return None;
+    }
+    let Expr::Add(terms) = exponent else {
+        return None;
+    };
+    let mut x_terms = Vec::new();
+    let mut y_terms = Vec::new();
+    for term in terms {
+        let has_x = ode::contains_symbol(term, x);
+        let has_y = ode::contains_symbol(term, y);
+        if has_x && has_y {
+            return None;
+        }
+        if has_y {
+            y_terms.push(term.clone());
+        } else {
+            x_terms.push(term.clone());
+        }
+    }
+    if x_terms.is_empty() || y_terms.is_empty() {
+        return None;
+    }
+    Some((
+        Expr::pow(base.clone(), Expr::add(x_terms)),
+        Expr::pow(base.clone(), Expr::add(y_terms)),
+    ))
+}
+
+/// Factors a sum of separated terms when all terms share a common `x`-factor or `y`-factor.
+pub(super) fn separate_add(items: &[Expr], x: &SymbolId, y: &SymbolId) -> Option<(Expr, Expr)> {
+    if items.len() < 2 {
+        return None;
+    }
+    let mut pairs = Vec::with_capacity(items.len());
+    for item in items {
+        let (fx, gy) = super::ode_first::separate(item, x, y)?;
+        pairs.push((canon(&fx).ok()?, canon(&gy).ok()?));
+    }
+    let first_x = &pairs[0].0;
+    if pairs.iter().all(|(fx, _)| fx == first_x) {
+        let sum_y = Expr::add(pairs.iter().map(|(_, gy)| gy.clone()).collect());
+        return Some((first_x.clone(), sum_y));
+    }
+    let first_y = &pairs[0].1;
+    if pairs.iter().all(|(_, gy)| gy == first_y) {
+        let sum_x = Expr::add(pairs.iter().map(|(fx, _)| fx.clone()).collect());
+        return Some((sum_x, first_y.clone()));
+    }
+    // Also check opposite signs on shared `x`-factor (e.g. `e^x * e^(-y) + (-e^x) * 1`).
+    let neg_x = canon(&Expr::mul(vec![Expr::int(-1), first_x.clone()])).ok()?;
+    let mut signed_y = Vec::with_capacity(pairs.len());
+    let mut all_match = true;
+    for (fx, gy) in &pairs {
+        if fx == first_x {
+            signed_y.push(gy.clone());
+        } else if *fx == neg_x {
+            signed_y.push(Expr::mul(vec![Expr::int(-1), gy.clone()]));
+        } else {
+            all_match = false;
+            break;
+        }
+    }
+    if all_match {
+        return Some((first_x.clone(), Expr::add(signed_y)));
+    }
+    None
+}
+
+/// Returns the exact real root of `a*e^(k*var + c) + b = 0`, if any.
+pub(super) fn linear_exp_root(expr: &Expr, var: &SymbolId) -> Option<Expr> {
+    let Expr::Add(terms) = expr else {
+        return None;
+    };
+    let [t1, t2] = terms.as_slice() else {
+        return None;
+    };
+    let (exp_term, const_term) = if !ode::contains_symbol(t1, var) {
+        (t2, t1)
+    } else if !ode::contains_symbol(t2, var) {
+        (t1, t2)
+    } else {
+        return None;
+    };
+    let b = as_rat(const_term)?;
+    let (a, k, c) = linear_exp_parts(exp_term, var)?;
+    if a.is_zero() || k.is_zero() {
+        return None;
+    }
+    let rhs = b.neg_val().checked_div(&a).ok()?;
+    if !rhs.is_positive() {
+        return None;
+    }
+    let ln_rhs = if rhs.is_one() {
+        Expr::int(0)
+    } else {
+        Expr::ln(ode::number(&rhs))
+    };
+    let inv_k = k.checked_recip().ok()?;
+    let shifted = Expr::add(vec![ln_rhs, ode::number(&c.neg_val())]);
+    canon(&Expr::mul(vec![ode::number(&inv_k), shifted])).ok()
+}
+
+fn linear_exp_parts(expr: &Expr, var: &SymbolId) -> Option<(Rat, Rat, Rat)> {
+    match expr {
+        Expr::Pow(base, exp) if matches!(base.as_ref(), Expr::Const(MathConst::E)) => {
+            let (k, c) = super::integrate::linear_slope(exp, var)?;
+            Some((Rat::one(), k, c))
+        }
+        Expr::Mul(items) => {
+            let mut coeff = Rat::one();
+            let mut found = None;
+            for item in items {
+                if ode::contains_symbol(item, var) {
+                    if found.is_some() {
+                        return None;
+                    }
+                    found = linear_exp_parts(item, var);
+                    found.as_ref()?;
+                } else {
+                    coeff = coeff.checked_mul(&as_rat(item)?).ok()?;
+                }
+            }
+            let (a, k, c) = found?;
+            Some((coeff.checked_mul(&a).ok()?, k, c))
+        }
+        _ => None,
     }
 }
 

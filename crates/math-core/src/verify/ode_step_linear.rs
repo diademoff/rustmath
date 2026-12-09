@@ -214,7 +214,92 @@ fn constant_roots(divisor: &Expr, variable: &SymbolId) -> Option<Vec<Expr>> {
         }
         return Some(out);
     }
+    if let Some(roots) = linear_exp_constant_roots(divisor, variable) {
+        return Some(roots);
+    }
     poly_constant_roots(divisor, variable)
+}
+
+/// Independent root finder for `a*e^(k*var + c) + b = 0` divisors.
+fn linear_exp_constant_roots(divisor: &Expr, variable: &SymbolId) -> Option<Vec<Expr>> {
+    let Expr::Add(terms) = divisor else {
+        return None;
+    };
+    let [t1, t2] = terms.as_slice() else {
+        return None;
+    };
+    let (exp_term, const_term) = if !t1.free_symbols().contains(variable) {
+        (t2, t1)
+    } else if !t2.free_symbols().contains(variable) {
+        (t1, t2)
+    } else {
+        return None;
+    };
+    let b = super::m4_support::rat_value(const_term)?;
+    let (a, k, c) = linear_exp_term(exp_term, variable)?;
+    if a.is_zero() || k.is_zero() {
+        return None;
+    }
+    let rhs = b.neg_val().checked_div(&a).ok()?;
+    if !rhs.is_positive() {
+        return Some(Vec::new());
+    }
+    let ln_rhs = if rhs.is_one() {
+        zero()
+    } else {
+        Expr::ln(rat_to_expr(&rhs))
+    };
+    let inv_k = k.checked_recip().ok()?;
+    let shifted = Expr::add(vec![ln_rhs, rat_to_expr(&c.neg_val())]);
+    let root = if c.is_zero() && rhs.is_one() {
+        zero()
+    } else {
+        Expr::mul(vec![rat_to_expr(&inv_k), shifted])
+    };
+    Some(vec![root])
+}
+
+fn linear_exp_term(
+    expr: &Expr,
+    var: &SymbolId,
+) -> Option<(crate::num::Rat, crate::num::Rat, crate::num::Rat)> {
+    match expr {
+        Expr::Pow(base, exp) if matches!(base.as_ref(), Expr::Const(crate::ast::MathConst::E)) => {
+            let poly = UniPoly::from_expr(exp, var).ok()??;
+            if poly.degree() != Some(1) {
+                return None;
+            }
+            Some((crate::num::Rat::one(), poly.coeff(1), poly.coeff(0)))
+        }
+        Expr::Mul(items) => {
+            let mut coeff = crate::num::Rat::one();
+            let mut found = None;
+            for item in items {
+                if item.free_symbols().contains(var) {
+                    if found.is_some() {
+                        return None;
+                    }
+                    found = linear_exp_term(item, var);
+                    found.as_ref()?;
+                } else {
+                    coeff = coeff
+                        .checked_mul(&super::m4_support::rat_value(item)?)
+                        .ok()?;
+                }
+            }
+            let (a, k, c) = found?;
+            Some((coeff.checked_mul(&a).ok()?, k, c))
+        }
+        _ => None,
+    }
+}
+
+fn rat_to_expr(value: &crate::num::Rat) -> Expr {
+    if value.is_integer() {
+        Expr::Int(value.numer())
+    } else {
+        Expr::Rat(value.clone())
+    }
 }
 
 fn poly_constant_roots(divisor: &Expr, variable: &SymbolId) -> Option<Vec<Expr>> {

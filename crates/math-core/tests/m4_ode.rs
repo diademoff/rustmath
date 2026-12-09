@@ -398,6 +398,12 @@ fn separable_multi_root_and_fractional_integrating_factor_verify() {
         "{(x-1)*y+x^2*(y-1)*derivation_diff({x},{y})=0}",
         "{x^2*derivation_diff({x},{y})-(x-1)*y=0}",
         "{root2({y^2-1})*derivation_diff({x},{y})-root2({x^2-1})=0}",
+        "{2*x*y-x*\\e^(-x^2)+derivation_diff({x},{y})=0}",
+        "{cos({x})*y-frac({sin({2*x})},{2})+derivation_diff({x},{y})=0}",
+        "{tan({x})*y-sin({2*x})+derivation_diff({x},{y})=0}",
+        "{\\e^x-\\e^(x-y)+derivation_diff({x},{y})=0}",
+        "{-frac({x},{ln({x})})+x*derivation_diff({x},{y})-y=0}",
+        "{x*y^2+x*derivation_diff({x},{y})-y=0}",
     ];
     for input in inputs {
         let node = math_core::parse_protocol(input).unwrap();

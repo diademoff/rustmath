@@ -71,10 +71,14 @@ pub(super) fn solve_class(
             separable(&slope, problem)
         }
         FirstClass::Bernoulli => {
-            if a != Expr::int(1) || homogeneous(&slope, problem)?.is_some() {
+            if ode::contains_symbol(&a, &problem.dependent)
+                || ode::is_zero(&a)
+                || homogeneous(&slope, problem)?.is_some()
+            {
                 return Ok(None);
             }
-            bernoulli(&b, problem)
+            let b_norm = canon(&Expr::mul(vec![Expr::int(-1), slope.clone()]))?;
+            bernoulli(&b_norm, problem)
         }
         FirstClass::Homogeneous => {
             if exact_natural(&a, &b, problem)?.is_some() {
@@ -123,8 +127,18 @@ pub(super) fn linear_rhs(p: &Expr, q: &Expr, var: &SymbolId) -> Result<Option<Ex
             ode_ivp::normalize_product(&crate::canon::canon_expand(&Expr::mul(vec![mu, other]))?)
         }
     };
-    let Some(integral) = integrate::basic(&integrand, var, 0)? else {
-        return Ok(None);
+    let integral = match integrate::basic(&integrand, var, 0)? {
+        Some(value) => value,
+        None => {
+            let expanded = canon(&ode_ivp::expand_double_sin(&integrand, var))?;
+            if expanded == integrand {
+                return Ok(None);
+            }
+            let Some(value) = integrate::basic(&expanded, var, 0)? else {
+                return Ok(None);
+            };
+            value
+        }
     };
     let particular = ode_ivp::normalize_product(&Expr::mul(vec![integral, inverse.clone()]));
     let family =
@@ -180,6 +194,9 @@ pub(super) fn separate(expr: &Expr, x: &SymbolId, y: &SymbolId) -> Option<(Expr,
             Some((left, right))
         }
         Expr::Pow(base, exponent) => {
+            if let Some(pair) = ode_ivp::separate_exp_pow(base, exponent, x, y) {
+                return Some(pair);
+            }
             if ode::contains_symbol(exponent, x) || ode::contains_symbol(exponent, y) {
                 return None;
             }
@@ -187,6 +204,7 @@ pub(super) fn separate(expr: &Expr, x: &SymbolId, y: &SymbolId) -> Option<(Expr,
             let exponent = exponent.as_ref().clone();
             Some((Expr::pow(l, exponent.clone()), Expr::pow(r, exponent)))
         }
+        Expr::Add(items) => ode_ivp::separate_add(items, x, y),
         _ => None,
     }
 }
@@ -211,6 +229,7 @@ fn separable(slope: &Expr, problem: &OdeProblem) -> Result<Option<OdeSolution>, 
     if let Some((coefficient, power)) = ode_ivp::split_power(&g, y) {
         return separable_power(problem, &f, &coefficient, &power);
     }
+    let (f, g) = (canon(&f)?, canon(&g)?);
     let Some(left) = integrate::basic(&Expr::pow(g.clone(), Expr::int(-1)), y, 0)? else {
         return Ok(None);
     };
@@ -242,6 +261,12 @@ fn singular_roots(expr: &Expr, var: &SymbolId) -> Vec<Expr> {
 
 fn collect_singular_roots(expr: &Expr, var: &SymbolId, out: &mut Vec<Expr>) {
     if !ode::contains_symbol(expr, var) {
+        return;
+    }
+    if let Some(root) = ode_ivp::linear_exp_root(expr, var) {
+        if !out.contains(&root) {
+            out.push(root);
+        }
         return;
     }
     match expr {
