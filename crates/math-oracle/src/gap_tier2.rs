@@ -31,7 +31,7 @@ pub const TOPICS: &[GapTopicSpec] = &[
 fn build_alg_eq(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let (a, b) = (rng.nonzero_i64(-5, 5), rng.nonzero_i64(-6, 6));
     let (c, d) = (rng.nonzero_i64(-5, 5), rng.nonzero_i64(-6, 6));
-    let (sub, pat, body) = match idx % 15 {
+    let (sub, pat, body) = match idx % 18 {
         0 => alg_cubic(rng),
         1 => (
             "m2.eq.higher_poly",
@@ -173,7 +173,7 @@ fn alg_abs(rng: &mut GapRng, a: i64, b: i64, c: i64, d: i64) -> String {
 fn build_exp_log_eq(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let (a, b) = (rng.range_i64(2, 5), rng.nonzero_i64(-5, 5));
     let (c, d) = (rng.range_i64(1, 9), rng.nonzero_i64(-4, 4));
-    let (sub, pat, body) = match idx % 14 {
+    let (sub, pat, body) = match idx % 17 {
         0 => (
             "m2.eq.exp_log",
             "exp_single_linear",
@@ -271,7 +271,7 @@ fn build_ineq(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let op = *rng.pick(&["<", "<=", ">", ">="]).unwrap_or(&"<");
     let (a, b) = (rng.nonzero_i64(-5, 5), rng.nonzero_i64(-7, 7));
     let (c, d) = (rng.nonzero_i64(-5, 5), rng.nonzero_i64(-7, 7));
-    let (sub, pat, body) = match idx % 14 {
+    let (sub, pat, body) = match idx % 17 {
         0 => (
             "m2.ineq.linear",
             "ineq_linear",
@@ -383,7 +383,7 @@ fn build_systems(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let (a, b) = (rng.nonzero_i64(-5, 5), rng.nonzero_i64(-5, 5));
     let (c, d) = (rng.nonzero_i64(-5, 5), rng.nonzero_i64(-5, 5));
     let (e, f) = (rng.range_i64(-8, 8), rng.range_i64(-8, 8));
-    let (sub, pat, body, vars) = match idx % 9 {
+    let (sub, pat, body, vars) = match idx % 12 {
         0 => (
             "m2.sys.2x2_unique",
             "sys_2x2_linear",

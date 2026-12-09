@@ -4,6 +4,9 @@ use crate::gap_gen::{GapRng, fmt_linear, fmt_quad, frac};
 
 /// Tier 1 Wave 3 arithmetic patterns (`slot` 10..=11).
 pub(crate) fn t1_arith(rng: &mut GapRng, slot: usize) -> (&'static str, &'static str, String) {
+    if slot >= 12 {
+        return crate::gap_wave4_alg::t1_arith(rng, slot);
+    }
     match slot {
         10 => {
             let p = *rng.pick(&[3, 5, 6, 7]).unwrap_or(&5);
@@ -31,6 +34,9 @@ pub(crate) fn t1_arith(rng: &mut GapRng, slot: usize) -> (&'static str, &'static
 
 /// Tier 1 Wave 3 linear equation patterns (`slot` 10..=11).
 pub(crate) fn t1_linear(rng: &mut GapRng, slot: usize) -> (&'static str, &'static str, String) {
+    if slot >= 12 {
+        return crate::gap_wave4_alg::t1_linear(rng, slot);
+    }
     let r = *rng.pick(&[2, 3, 5]).unwrap_or(&2);
     let (a, b) = (rng.nonzero_i64(-6, 6), rng.nonzero_i64(-6, 6));
     match slot {
@@ -57,6 +63,9 @@ pub(crate) fn t1_linear(rng: &mut GapRng, slot: usize) -> (&'static str, &'stati
 
 /// Tier 1 Wave 3 quadratic patterns (`slot` 8..=9).
 pub(crate) fn t1_quadratic(rng: &mut GapRng, slot: usize) -> (&'static str, &'static str, String) {
+    if slot >= 10 {
+        return crate::gap_wave4_alg::t1_quadratic(rng, slot);
+    }
     let (a, b) = (rng.nonzero_i64(-5, 5), rng.range_i64(2, 7));
     let (p, q) = (rng.range_i64(2, 5), rng.range_i64(2, 5));
     match slot {
@@ -84,6 +93,9 @@ pub(crate) fn t1_quadratic(rng: &mut GapRng, slot: usize) -> (&'static str, &'st
 
 /// Tier 1 Wave 3 polynomial/rational expression patterns (`slot` 7..=8).
 pub(crate) fn t1_poly_expr(rng: &mut GapRng, slot: usize) -> (&'static str, &'static str, String) {
+    if slot >= 9 {
+        return crate::gap_wave4_alg::t1_poly_expr(rng, slot);
+    }
     let a = rng.range_i64(1, 5);
     match slot {
         7 => (
@@ -106,6 +118,9 @@ pub(crate) fn t1_poly_expr(rng: &mut GapRng, slot: usize) -> (&'static str, &'st
 
 /// Tier 2 Wave 3 algebraic equation patterns (`slot` 11..=14).
 pub(crate) fn t2_alg_eq(rng: &mut GapRng, slot: usize) -> (&'static str, &'static str, String) {
+    if slot >= 15 {
+        return crate::gap_wave4_alg::t2_alg_eq(rng, slot);
+    }
     let (a, b) = (rng.range_i64(1, 4), rng.nonzero_i64(-5, 5));
     let (c, d) = (rng.range_i64(1, 4), rng.nonzero_i64(-5, 5));
     match slot {
@@ -154,6 +169,9 @@ pub(crate) fn t2_alg_eq(rng: &mut GapRng, slot: usize) -> (&'static str, &'stati
 
 /// Tier 2 Wave 3 exponential/logarithmic patterns (`slot` 10..=13).
 pub(crate) fn t2_exp_log(rng: &mut GapRng, slot: usize) -> (&'static str, &'static str, String) {
+    if slot >= 14 {
+        return crate::gap_wave4_alg::t2_exp_log(rng, slot);
+    }
     let (a, b, c) = (
         rng.range_i64(2, 4),
         rng.range_i64(1, 5),
@@ -198,6 +216,9 @@ pub(crate) fn t2_ineq(
     slot: usize,
     op: &str,
 ) -> (&'static str, &'static str, String) {
+    if slot >= 14 {
+        return crate::gap_wave4_alg::t2_ineq(rng, slot, op);
+    }
     let (a, b) = (rng.nonzero_i64(-4, 4), rng.nonzero_i64(-6, 6));
     let (c, d) = (rng.nonzero_i64(-4, 4), rng.nonzero_i64(-6, 6));
     match slot {
@@ -245,6 +266,9 @@ pub(crate) fn t2_systems(
     rng: &mut GapRng,
     slot: usize,
 ) -> (&'static str, &'static str, String, Vec<&'static str>) {
+    if slot >= 9 {
+        return crate::gap_wave4_alg::t2_systems(rng, slot);
+    }
     let (a, b) = (rng.nonzero_i64(-4, 4), rng.range_i64(-5, 5));
     let (c, d) = (rng.nonzero_i64(-4, 4), rng.range_i64(-5, 5));
     match slot {

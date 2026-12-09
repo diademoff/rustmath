@@ -340,7 +340,7 @@ def _root_set_answer(
     real = _real_roots(expected_expr, variable)
     if real is not None:
         return _multiset_equal(real, actual), f"sympy roots={real}, rust roots={actual}"
-    expected = sp.solveset(relation, variable, domain=sp.S.Reals)
+    expected = _real_solution_set(relation, variable)
     candidates = (
         list(expected) if isinstance(expected, sp.FiniteSet) else sp.solve(relation, variable)
     )
@@ -417,28 +417,75 @@ def _endpoint(bound: dict[str, Any]) -> sp.Expr:
     return _to_sympy(bound["expr"])
 
 
+def _has_nested_abs(expr: Any) -> bool:
+    if not isinstance(expr, sp.Basic):
+        return False
+    return any(
+        any(arg.has(sp.Abs) for arg in atom.args)
+        for atom in expr.atoms(sp.Abs)
+    )
+
+
+def _normalize_log_relation(relation: sp.Rel, variable: sp.Symbol) -> sp.Rel | None:
+    if not relation.has(sp.log):
+        return None
+    diff = sp.together(relation.lhs - relation.rhs)
+    num, den = sp.fraction(diff)
+    if variable in den.free_symbols:
+        return None
+    if _is_true(sp.Gt(den, 0)):
+        flipped = type(relation)
+    elif _is_true(sp.Lt(den, 0)):
+        flip_map = {
+            sp.Lt: sp.Gt,
+            sp.Le: sp.Ge,
+            sp.Gt: sp.Lt,
+            sp.Ge: sp.Le,
+            sp.Eq: sp.Eq,
+            sp.Ne: sp.Ne,
+        }
+        flipped = flip_map.get(type(relation), type(relation))
+    else:
+        return None
+    return flipped(sp.logcombine(num, force=True), 0)
+
+
 def _real_solution_set(relation: Any, variable: sp.Symbol) -> sp.Set:
     if relation is sp.true:
         return sp.S.Reals
     if relation is sp.false:
         return sp.S.EmptySet
-    expected = sp.solveset(relation, variable, domain=sp.S.Reals)
-    if expected.has(sp.ConditionSet) and isinstance(relation, sp.Eq):
-        combined = sp.Eq(sp.logcombine(sp.together(relation.lhs - relation.rhs), force=True), 0)
-        alt = sp.solveset(combined, variable, domain=sp.S.Reals)
-        if not alt.has(sp.ConditionSet):
-            return alt
+    # SymPy 1.14.0 solveset drops branches on nested Abs(Abs(x-a)-b) > c when c > b.
+    if _has_nested_abs(relation):
         try:
-            roots = sp.solve(combined, variable)
-            real_roots = [
-                r
-                for r in roots
-                if _is_true(r.is_real)
-                or (not r.free_symbols and abs(complex(sp.N(r, 25)).imag) < 1e-10)
-            ]
-            return sp.FiniteSet(*real_roots)
+            return sp.reduce_inequalities(relation, variable).as_set()
         except Exception:
             pass
+    try:
+        expected = sp.solveset(relation, variable, domain=sp.S.Reals)
+    except NotImplementedError:
+        expected = sp.ConditionSet(variable, relation, sp.S.Reals)
+    if expected.has(sp.ConditionSet):
+        normalized = _normalize_log_relation(relation, variable)
+        if normalized is not None:
+            try:
+                alt = sp.solveset(normalized, variable, domain=sp.S.Reals)
+                if not alt.has(sp.ConditionSet):
+                    return alt
+            except NotImplementedError:
+                pass
+            if isinstance(normalized, sp.Eq):
+                try:
+                    roots = sp.solve(normalized, variable)
+                    real_roots = [
+                        r
+                        for r in roots
+                        if _is_true(r.is_real)
+                        or (not r.free_symbols and abs(complex(sp.N(r, 25)).imag) < 1e-10)
+                    ]
+                    return sp.FiniteSet(*real_roots)
+                except Exception:
+                    pass
     if isinstance(expected, sp.ConditionSet):
         expected = sp.reduce_inequalities(relation, variable).as_set()
     return expected

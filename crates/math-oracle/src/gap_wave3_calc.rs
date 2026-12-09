@@ -4,6 +4,9 @@ use crate::gap_gen::{GapRng, fmt_linear, frac};
 
 /// Tier 3 Wave 3 trig equation patterns (`slot` 9..=12).
 pub(crate) fn t3_trig(rng: &mut GapRng, slot: usize) -> (&'static str, String) {
+    if slot >= 13 {
+        return crate::gap_wave4_calc::t3_trig(rng, slot);
+    }
     let a = rng.range_i64(2, 4);
     match slot {
         9 => ("trig_cos_eq_neg_cos", format!("cos({{{a}*x}})=-cos({{x}})")),
@@ -25,6 +28,9 @@ pub(crate) fn t3_trig(rng: &mut GapRng, slot: usize) -> (&'static str, String) {
 
 /// Tier 3 Wave 3 limit patterns (`slot` 10..=13).
 pub(crate) fn t3_limits(rng: &mut GapRng, slot: usize) -> (&'static str, &'static str, String) {
+    if slot >= 14 {
+        return crate::gap_wave4_calc::t3_limits(rng, slot);
+    }
     let (a, b, c) = (
         rng.range_i64(1, 4),
         rng.range_i64(1, 5),
@@ -74,6 +80,9 @@ pub(crate) fn t3_limits(rng: &mut GapRng, slot: usize) -> (&'static str, &'stati
 
 /// Tier 3 Wave 3 derivative patterns (`slot` 10..=13).
 pub(crate) fn t3_deriv(rng: &mut GapRng, slot: usize) -> (&'static str, &'static str, String) {
+    if slot >= 14 {
+        return crate::gap_wave4_calc::t3_deriv(rng, slot);
+    }
     let (a, b) = (rng.range_i64(1, 4), rng.range_i64(2, 5));
     match slot {
         10 => (
@@ -104,6 +113,9 @@ pub(crate) fn t3_deriv(rng: &mut GapRng, slot: usize) -> (&'static str, &'static
 
 /// Tier 3 Wave 3 integral patterns (`slot` 13..=17).
 pub(crate) fn t3_integrals(rng: &mut GapRng, slot: usize) -> (&'static str, &'static str, String) {
+    if slot >= 18 {
+        return crate::gap_wave4_calc::t3_integrals(rng, slot);
+    }
     let (a, b) = (rng.range_i64(1, 4), rng.range_i64(1, 4));
     match slot {
         13 => (
@@ -142,6 +154,9 @@ pub(crate) fn t3_integrals(rng: &mut GapRng, slot: usize) -> (&'static str, &'st
 
 /// Tier 4 Wave 3 ODE patterns (`slot` 11..=14).
 pub(crate) fn t4_ode(rng: &mut GapRng, slot: usize) -> (&'static str, &'static str, String) {
+    if slot >= 15 {
+        return crate::gap_wave4_calc::t4_ode(rng, slot);
+    }
     let (a, b) = (rng.range_i64(1, 3), rng.nonzero_i64(-3, 3));
     match slot {
         11 => (
@@ -182,6 +197,9 @@ pub(crate) fn t4_ode(rng: &mut GapRng, slot: usize) -> (&'static str, &'static s
 
 /// Tier 4 Wave 3 series patterns (`slot` 6..=8).
 pub(crate) fn t4_series(rng: &mut GapRng, slot: usize) -> (&'static str, &'static str, String) {
+    if slot >= 9 {
+        return crate::gap_wave4_calc::t4_series(rng, slot);
+    }
     let (n, a) = (rng.range_i64(4, 8), rng.range_i64(1, 4));
     match slot {
         6 => (
@@ -213,6 +231,9 @@ pub(crate) fn t4_matrices(
     rng: &mut GapRng,
     slot: usize,
 ) -> (&'static str, &'static str, String, Option<&'static str>) {
+    if slot >= 6 {
+        return crate::gap_wave4_calc::t4_matrices(rng, slot);
+    }
     let (a, b, c) = (
         rng.nonzero_i64(-3, 3),
         rng.range_i64(-3, 3),
@@ -256,6 +277,9 @@ pub(crate) fn t4_matrices(
 
 /// Tier 4 Wave 3 complex patterns (`slot` 5..=6).
 pub(crate) fn t4_complex(rng: &mut GapRng, slot: usize) -> (&'static str, &'static str, String) {
+    if slot >= 7 {
+        return crate::gap_wave4_calc::t4_complex(rng, slot);
+    }
     let (a, b) = (rng.range_i64(1, 3), rng.range_i64(1, 3));
     match slot {
         5 => (

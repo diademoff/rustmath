@@ -34,7 +34,7 @@ fn build_arith(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let c = rng.nonzero_i64(-9, 9);
     let d = rng.range_i64(2, 9);
     let e = rng.range_i64(1, 6);
-    let (sub, pat, body) = match idx % 12 {
+    let (sub, pat, body) = match idx % 15 {
         0 => (
             "m1.arith.fractions",
             "frac_add_mul",
@@ -170,7 +170,7 @@ fn build_linear(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let (a, b) = (rng.nonzero_i64(-7, 7), rng.nonzero_i64(-9, 9));
     let (c, d) = (rng.nonzero_i64(-7, 7), rng.nonzero_i64(-9, 9));
     let (p, q) = (rng.range_i64(2, 7), rng.range_i64(2, 7));
-    let (sub, pat, body) = match idx % 12 {
+    let (sub, pat, body) = match idx % 15 {
         0 => (
             "m1.linear.both_sides",
             "linear_both_sides",
@@ -314,7 +314,7 @@ fn build_quadratic(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
         rng.range_i64(-8, 8),
     );
     let (d, e) = (rng.nonzero_i64(-5, 5), rng.range_i64(-7, 7));
-    let (sub, pat, body) = match idx % 10 {
+    let (sub, pat, body) = match idx % 13 {
         0 => (
             "m1.quad.irrational",
             "quad_standard",
@@ -403,7 +403,7 @@ fn quad_ext(
 fn build_poly_expr(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let (a, b) = (rng.nonzero_i64(-5, 5), rng.nonzero_i64(-6, 6));
     let (c, d) = (rng.nonzero_i64(-5, 5), rng.nonzero_i64(-6, 6));
-    let (sub, pat, body) = match idx % 9 {
+    let (sub, pat, body) = match idx % 12 {
         0 => (
             "m2.expr.poly_expand",
             "poly_expand_sub_sq",
