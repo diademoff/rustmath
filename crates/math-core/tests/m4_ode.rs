@@ -343,3 +343,23 @@ fn linear_ode_with_logarithmic_integrating_factor_verifies() {
         assert!(solution.steps.len() >= 3);
     }
 }
+
+#[test]
+fn forced_second_order_ode_with_irrational_frequency_is_proved() {
+    let cases = [
+        eq(add(vec![dx(2), mul(vec![i(3), y()])]), cos(x())),
+        eq(add(vec![dx(2), mul(vec![i(6), y()])]), cos(x())),
+        eq(
+            add(vec![dx(2), mul(vec![i(2), dx(1)]), mul(vec![i(4), y()])]),
+            cos(x()),
+        ),
+    ];
+    for problem in cases {
+        let solution = solve_ok(&problem);
+        assert_eq!(solution.confidence, Confidence::Proved);
+        let value = ode(&solution);
+        assert_eq!(value.form, OdeForm::Explicit);
+        assert_eq!(value.completeness, Completeness::Complete);
+        assert!(solution.steps.len() >= 2);
+    }
+}

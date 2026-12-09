@@ -144,15 +144,10 @@ fn convert(expr: &Expr, depth: usize) -> Option<Frac> {
         Expr::Func(FuncKind::Mixed, args) if args.len() == 3 => {
             convert(&Expr::mixed_to_sum(args)?, next)
         }
-        Expr::Func(FuncKind::Sqrt, args) if args.len() == 1 => {
-            Some(simple(MultiPoly::var(atom("\u{1}root2", &args[0]))))
-        }
+        Expr::Func(FuncKind::Sqrt, args) if args.len() == 1 => root_frac(2, &args[0]),
         Expr::Func(FuncKind::Root, args) if args.len() == 2 => {
             if let Some(deg) = integer(&args[0]).filter(|&d| d >= 2) {
-                Some(simple(MultiPoly::var(atom(
-                    &format!("\u{1}root{deg}"),
-                    &args[1],
-                ))))
+                root_frac(deg, &args[1])
             } else {
                 Some(simple(MultiPoly::var(atom("\u{1}o", expr))))
             }
@@ -217,12 +212,36 @@ fn convert_pow(base: &Expr, exponent: &Expr, expr: &Expr, depth: usize) -> Optio
                 && let Some(den) = r.denom().to_i64().filter(|&d| d >= 2)
                 && let Some(num) = r.numer().to_i64()
             {
-                let root = simple(MultiPoly::var(atom(&format!("\u{1}root{den}"), base)));
+                let root = root_frac(den, base)?;
                 return frac_pow(root, num);
             }
             Some(simple(MultiPoly::var(atom("\u{1}p", expr))))
         }
     }
+}
+
+fn root_frac(deg: i64, radicand: &Expr) -> Option<Frac> {
+    if deg == 2
+        && let Some(r) = rational_exponent(radicand)
+        && !r.is_negative()
+    {
+        if r.is_zero() {
+            return Some(simple(MultiPoly::zero()));
+        }
+        let prod = r.numer().checked_mul(&r.denom()).ok()?;
+        let (k, d) = prod.square_free_part().ok()?;
+        let scale = Rat::new(k, r.denom()).ok()?;
+        if d.is_one() {
+            return Some(simple(MultiPoly::constant(scale)));
+        }
+        let atom_var = MultiPoly::var(SymbolId::new(format!("\u{1}croot2\u{1}{d}")));
+        let poly = bounded(atom_var.checked_mul(&MultiPoly::constant(scale)).ok()?)?;
+        return Some(simple(poly));
+    }
+    Some(simple(MultiPoly::var(atom(
+        &format!("\u{1}root{deg}"),
+        radicand,
+    ))))
 }
 
 fn rational_exponent(expr: &Expr) -> Option<Rat> {
@@ -314,6 +333,19 @@ fn factor(var: &SymbolId, exponent: u32) -> Option<MultiPoly> {
     }
     let text = var.as_str();
     let base = MultiPoly::var(var.clone());
+    if let Some(rest) = text.strip_prefix("\u{1}croot2\u{1}")
+        && exponent >= 2
+        && let Ok(d) = crate::num::Int::parse_decimal(rest)
+        && d.is_positive()
+    {
+        let even = d.checked_pow(exponent / 2).ok()?;
+        let coeff = MultiPoly::constant(Rat::from_int(even));
+        return if exponent % 2 == 1 {
+            bounded(coeff.checked_mul(&base).ok()?)
+        } else {
+            Some(coeff)
+        };
+    }
     let pair = [
         ("\u{1}sin\u{1}", "\u{1}cos\u{1}"),
         ("\u{1}sinh\u{1}", "\u{1}cosh\u{1}"),

@@ -3051,6 +3051,44 @@
       }
     },
     {
+      "id": "rw_ode_second_homog_10",
+      "subtopic_id": "m4.ode.second_homog",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{nderivation_diff({x},{2},{y})+3*y=cos({x})}",
+      "description": "Second-order forced cosine ODE with irrational natural frequency",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:ode_char_poly"
+        ],
+        "required_obligations": [
+          "ode_step:superposition"
+        ]
+      }
+    },
+    {
+      "id": "rw_ode_second_homog_11",
+      "subtopic_id": "m4.ode.second_homog",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{nderivation_diff({x},{2},{y})+2*nderivation_diff({x},{1},{y})+4*y=cos({x})}",
+      "description": "Damped second-order forced cosine ODE with irrational frequency",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "sub_proof:ode_char_poly"
+        ],
+        "required_obligations": [
+          "ode_step:superposition"
+        ]
+      }
+    },
+    {
       "id": "rw_m4_oos_ode_system",
       "subtopic_id": "oos.odes.system",
       "target_stage": "v2.1+",
