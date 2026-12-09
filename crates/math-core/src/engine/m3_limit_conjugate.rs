@@ -29,8 +29,11 @@ pub(super) fn conjugate_infinity_limit(
     var: &SymbolId,
     positive: bool,
 ) -> Option<LimitValue> {
-    let parsed = parse_quad_rad_sum(body, var)?;
     let sigma = Rat::from_i64(if positive { 1 } else { -1 });
+    if let Some((scale, inner)) = split_x_factor(body, var) {
+        return scaled_x_rad_limit(&scale, inner, var, &sigma);
+    }
+    let parsed = parse_quad_rad_sum(body, var)?;
     match parsed.radicals.as_slice() {
         [rad] if parsed.lin.is_zero() => Some(diverge_sign(rad.coeff.is_positive())),
         [rad] => single_rad_limit(rad, &parsed.lin, &parsed.constant, &sigma),
@@ -45,10 +48,13 @@ pub(super) fn conjugate_infinity_body(
     var: &SymbolId,
     positive: bool,
 ) -> Result<Option<Expr>, Unsupported> {
+    let sigma = Rat::from_i64(if positive { 1 } else { -1 });
+    if let Some((scale, inner)) = split_x_factor(body, var) {
+        return scaled_x_rad_conjugate(&scale, inner, var, &sigma);
+    }
     let Some(parsed) = parse_quad_rad_sum(body, var) else {
         return Ok(None);
     };
-    let sigma = Rat::from_i64(if positive { 1 } else { -1 });
     match parsed.radicals.as_slice() {
         [rad] if !parsed.lin.is_zero() => {
             single_rad_conjugate(rad, &parsed.lin, &parsed.constant, &sigma, var)
@@ -56,6 +62,82 @@ pub(super) fn conjugate_infinity_body(
         [r1, r2] if parsed.lin.is_zero() => two_rad_conjugate(r1, r2, &parsed.constant, var),
         _ => Ok(None),
     }
+}
+
+fn split_x_factor<'a>(body: &'a Expr, var: &SymbolId) -> Option<(Rat, &'a Expr)> {
+    let mut factors = Vec::new();
+    flatten_mul(body, &mut factors);
+    if factors.len() < 2 {
+        return None;
+    }
+    let mut scale = Rat::one();
+    let mut seen_x = false;
+    let mut sum_expr = None;
+    for factor in factors {
+        if let Some(val) = as_rat(factor) {
+            scale = scale.checked_mul(&val).ok()?;
+        } else if matches!(factor, Expr::Symbol(name) if name == var) && !seen_x {
+            seen_x = true;
+        } else if sum_expr.is_none() && matches!(factor, Expr::Add(_)) {
+            sum_expr = Some(factor);
+        } else {
+            return None;
+        }
+    }
+    (seen_x && !scale.is_zero()).then_some((scale, sum_expr?))
+}
+
+fn scaled_x_rad_limit(
+    scale: &Rat,
+    inner: &Expr,
+    var: &SymbolId,
+    sigma: &Rat,
+) -> Option<LimitValue> {
+    let parsed = parse_quad_rad_sum(inner, var)?;
+    let [rad] = parsed.radicals.as_slice() else {
+        return None;
+    };
+    if parsed.lin.is_zero() || !parsed.constant.is_zero() || !rad.q.is_zero() {
+        return None;
+    }
+    let a2 = rad.coeff.checked_mul(&rad.coeff).ok()?;
+    let b2 = parsed.lin.checked_mul(&parsed.lin).ok()?;
+    let sb = sigma.checked_mul(&parsed.lin).ok()?;
+    if a2.checked_mul(&rad.p).ok()? != b2 || rad.coeff.is_positive() == sb.is_positive() {
+        return None;
+    }
+    let numer = scale
+        .checked_mul(&a2)
+        .ok()?
+        .checked_mul(&rad.r)
+        .ok()?
+        .neg_val();
+    let denom = Rat::from_i64(2).checked_mul(&parsed.lin).ok()?;
+    Some(LimitValue::Finite(limits_helpers::rat_expr(
+        &numer.checked_div(&denom).ok()?,
+    )))
+}
+
+fn scaled_x_rad_conjugate(
+    scale: &Rat,
+    inner: &Expr,
+    var: &SymbolId,
+    sigma: &Rat,
+) -> Result<Option<Expr>, Unsupported> {
+    let Some(parsed) = parse_quad_rad_sum(inner, var) else {
+        return Ok(None);
+    };
+    let [rad] = parsed.radicals.as_slice() else {
+        return Ok(None);
+    };
+    if parsed.lin.is_zero() || !parsed.constant.is_zero() || !rad.q.is_zero() {
+        return Ok(None);
+    }
+    let Some(conj) = single_rad_conjugate(rad, &parsed.lin, &parsed.constant, sigma, var)? else {
+        return Ok(None);
+    };
+    let factor = linear_expr(scale, &Rat::zero(), var);
+    canon(&Expr::mul(vec![factor, conj])).map(Some)
 }
 
 fn single_rad_limit(rad: &QuadRad, b: &Rat, c: &Rat, sigma: &Rat) -> Option<LimitValue> {

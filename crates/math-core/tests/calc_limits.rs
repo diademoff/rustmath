@@ -226,3 +226,19 @@ fn shifted_rational_ratio_euler_limits_solve_and_verify() {
         canon(&expr("{\\e^3}")).unwrap(),
     );
 }
+
+#[test]
+fn scaled_radical_conjugate_and_general_exp_lhopital_limits_are_proved() {
+    let rad = solve(&expr("{lim({inf},{x*(root2({x^2+5})-x)})}"), &Opts::new()).unwrap();
+    assert_eq!(rad.confidence, Confidence::Proved);
+    assert_eq!(rad.answer, Answer::Expr(Expr::rat(5, 2)));
+    assert!(verify(&rad).passed());
+
+    let exp = solve(&expr("{lim({0},{frac({3^x-1},{2*x})})}"), &Opts::new()).unwrap();
+    assert_eq!(exp.confidence, Confidence::Proved);
+    assert_eq!(
+        exp.answer,
+        Answer::Expr(canon(&expr("{frac({ln({3})},{2})}")).unwrap())
+    );
+    assert!(verify(&exp).passed());
+}

@@ -2753,6 +2753,32 @@
       }
     },
     {
+      "id": "rw_m3_limit_inf_pole_15",
+      "subtopic_id": "m3.limit.inf_pole",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{inf},{x*(root2({x^2+5})-x)})}",
+      "description": "Scaled radical difference conjugate limit at infinity",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m3_limit_inf_pole_16",
+      "subtopic_id": "m3.limit.inf_pole",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{0},{frac({3^x-1},{2*x})})}",
+      "description": "General-base exponential difference quotient at zero via L'Hopital",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
       "id": "rw_m3_int_poly_01",
       "subtopic_id": "m3.int.poly",
       "target_stage": "v1.6.0",

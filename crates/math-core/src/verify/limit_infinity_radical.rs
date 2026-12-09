@@ -9,6 +9,7 @@ struct QuadTerm {
     coeff: Rat,
     p: Rat,
     q: Rat,
+    r: Rat,
 }
 
 /// Independently proves exact finite quadratic-radical conjugate limits at `±inf`.
@@ -47,13 +48,63 @@ pub(crate) fn radical_conjugate_divergence(
 
 fn radical_conjugate_value(body: &Expr, var: &SymbolId, point: &Expr) -> Option<Expr> {
     let positive = signed_inf(point)?;
-    let (radicals, lin, constant) = split_quad_rad_sum(body, var)?;
     let sigma = Rat::from_i64(if positive { 1 } else { -1 });
+    if let Some((scale, inner)) = split_x_factor(body, var) {
+        return scaled_x_rad_finite(&scale, inner, var, &sigma);
+    }
+    let (radicals, lin, constant) = split_quad_rad_sum(body, var)?;
     match radicals.as_slice() {
         [rad] if !lin.is_zero() => single_rad_finite(rad, &lin, &constant, &sigma),
         [r1, r2] if lin.is_zero() => two_rad_finite(r1, r2, &constant, &sigma),
         _ => None,
     }
+}
+
+fn split_x_factor<'a>(body: &'a Expr, var: &SymbolId) -> Option<(Rat, &'a Expr)> {
+    let mut factors = Vec::new();
+    flatten_mul(body, &mut factors);
+    if factors.len() < 2 {
+        return None;
+    }
+    let mut scale = Rat::one();
+    let mut seen_x = false;
+    let mut sum_expr = None;
+    for factor in factors {
+        if let Some(val) = exact_eval::constant_rational(factor) {
+            scale = scale.checked_mul(&val).ok()?;
+        } else if matches!(factor, Expr::Symbol(name) if name == var) && !seen_x {
+            seen_x = true;
+        } else if sum_expr.is_none() && matches!(factor, Expr::Add(_)) {
+            sum_expr = Some(factor);
+        } else {
+            return None;
+        }
+    }
+    (seen_x && !scale.is_zero()).then_some((scale, sum_expr?))
+}
+
+fn scaled_x_rad_finite(scale: &Rat, inner: &Expr, var: &SymbolId, sigma: &Rat) -> Option<Expr> {
+    let (radicals, lin, constant) = split_quad_rad_sum(inner, var)?;
+    let [rad] = radicals.as_slice() else {
+        return None;
+    };
+    if lin.is_zero() || !constant.is_zero() || !rad.q.is_zero() {
+        return None;
+    }
+    let a2 = rad.coeff.checked_mul(&rad.coeff).ok()?;
+    let b2 = lin.checked_mul(&lin).ok()?;
+    let sb = sigma.checked_mul(&lin).ok()?;
+    if a2.checked_mul(&rad.p).ok()? != b2 || rad.coeff.is_positive() == sb.is_positive() {
+        return None;
+    }
+    let num = scale
+        .checked_mul(&a2)
+        .ok()?
+        .checked_mul(&rad.r)
+        .ok()?
+        .neg_val();
+    let den = Rat::from_i64(2).checked_mul(&lin).ok()?;
+    Some(rat_expr(&num.checked_div(&den).ok()?))
 }
 
 fn single_rad_finite(rad: &QuadTerm, lin: &Rat, constant: &Rat, sigma: &Rat) -> Option<Expr> {
@@ -210,7 +261,7 @@ fn extract_quad_rad_term(expr: &Expr, var: &SymbolId) -> Option<QuadTerm> {
     if coeffs.keys().next_back().copied() != Some(2) {
         return None;
     }
-    let (mut p, mut q) = (Rat::zero(), Rat::zero());
+    let (mut p, mut q, mut r) = (Rat::zero(), Rat::zero(), Rat::zero());
     for (deg, surd) in coeffs {
         if !surd.b().is_zero() {
             return None;
@@ -219,9 +270,11 @@ fn extract_quad_rad_term(expr: &Expr, var: &SymbolId) -> Option<QuadTerm> {
             p = surd.a().clone();
         } else if deg == 1 {
             q = surd.a().clone();
+        } else if deg == 0 {
+            r = surd.a().clone();
         }
     }
-    p.is_positive().then_some(QuadTerm { coeff, p, q })
+    p.is_positive().then_some(QuadTerm { coeff, p, q, r })
 }
 
 fn sqrt_inner(expr: &Expr) -> Option<&Expr> {

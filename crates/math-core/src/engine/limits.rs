@@ -246,19 +246,22 @@ fn finite_lhopital(data: &LimitData, x0: &Rat) -> Result<Option<LimitValue>, Uns
         }
         let top = limits_helpers::value_at(&numer, &data.var, x0);
         let bottom = limits_helpers::value_at(&denom, &data.var, x0);
-        let (Some(top), Some(bottom)) = (top, bottom) else {
-            return Ok(None);
-        };
-        if !bottom.is_zero() {
-            if round == 0 {
+        if let (Some(top), Some(bottom)) = (top, bottom) {
+            if !bottom.is_zero() {
+                if round == 0 {
+                    return Ok(None);
+                }
+                let Some(value) = top.checked_div(&bottom).ok() else {
+                    return Ok(None);
+                };
+                return Ok(Some(LimitValue::Finite(limits_helpers::rat_expr(&value))));
+            }
+            if !top.is_zero() {
                 return Ok(None);
             }
-            let Some(value) = top.checked_div(&bottom).ok() else {
-                return Ok(None);
-            };
-            return Ok(Some(LimitValue::Finite(limits_helpers::rat_expr(&value))));
-        }
-        if !top.is_zero() {
+        } else if round > 0 {
+            return symbolic_lhopital_value(&numer, &denom, &data.var, x0);
+        } else {
             return Ok(None);
         }
         let Some(next) = differentiate_ratio(&numer, &denom, &data.var)? else {
@@ -267,6 +270,44 @@ fn finite_lhopital(data: &LimitData, x0: &Rat) -> Result<Option<LimitValue>, Uns
         (numer, denom, current) = next;
     }
     Ok(None)
+}
+
+fn symbolic_lhopital_value(
+    numer: &Expr,
+    denom: &Expr,
+    var: &SymbolId,
+    x0: &Rat,
+) -> Result<Option<LimitValue>, Unsupported> {
+    let pt = limits_helpers::rat_expr(x0);
+    let Ok(top) = canon(&limits_helpers::substitute(numer, var, &pt)) else {
+        return Ok(None);
+    };
+    let Ok(bot) = canon(&limits_helpers::substitute(denom, var, &pt)) else {
+        return Ok(None);
+    };
+    if !is_defined_real_const(&top) || !is_nonzero_real_const(&bot) {
+        return Ok(None);
+    }
+    let quotient = canon(&Expr::mul(vec![top, Expr::pow(bot, Expr::int(-1))]))?;
+    Ok(Some(LimitValue::Finite(quotient)))
+}
+
+fn is_nonzero_real_const(expr: &Expr) -> bool {
+    if as_rat(expr).is_some_and(|v| !v.is_zero()) {
+        return true;
+    }
+    if matches!(expr, Expr::Const(MathConst::E | MathConst::Pi)) {
+        return true;
+    }
+    if let Expr::Func(FuncKind::Ln, args) = expr
+        && let [arg] = args.as_slice()
+    {
+        return as_rat(arg).is_some_and(|v| v.is_positive() && !v.is_one());
+    }
+    if let Expr::Mul(items) = expr {
+        return !items.is_empty() && items.iter().all(is_nonzero_real_const);
+    }
+    false
 }
 
 pub(super) fn differentiate_ratio(
