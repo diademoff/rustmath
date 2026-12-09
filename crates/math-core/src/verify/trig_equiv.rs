@@ -96,12 +96,12 @@ fn equivalent_mode(
     let (Some(lhs), Some(rhs)) = (convert(a, 0, mode), convert(b, 0, mode)) else {
         return false;
     };
-    let mut shared_polys = BTreeMap::new();
+    let mut shared_fracs = BTreeMap::new();
     for (sym, expr) in shared_exprs {
         if let Some((num, den)) = convert(expr, 0, mode)
-            && den == MultiPoly::one()
+            && reduce(&den).is_some_and(|d| !d.is_zero())
         {
-            shared_polys.insert(sym.clone(), num);
+            shared_fracs.insert(sym.clone(), (num, den));
         }
     }
     let mut exp_map = BTreeMap::new();
@@ -109,10 +109,10 @@ fn equivalent_mode(
     collect_exp_atoms(b, &mut exp_map);
     let reduce_all = |poly: &MultiPoly| -> Option<MultiPoly> {
         let first = reduce(poly)?;
-        let with_roots = if shared_polys.is_empty() {
+        let with_roots = if shared_fracs.is_empty() {
             first
         } else {
-            reduce(&reduce_shared_roots(&first, &shared_polys)?)?
+            reduce(&reduce_shared_roots(&first, &shared_fracs)?)?
         };
         reduce_exps(&with_roots, &exp_map)
     };

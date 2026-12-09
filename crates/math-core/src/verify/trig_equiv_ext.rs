@@ -205,23 +205,36 @@ fn register_root2(radicand: &Expr, out: &mut BTreeMap<SymbolId, Expr>) {
     out.entry(sym).or_insert(norm);
 }
 
-/// Reduces even powers `r^(2k) -> radicand_poly^k` strictly for `root2` atoms
-/// proven present on both sides of the equivalence check.
+/// Reduces even powers `r^(2k) -> (num/den)^k` strictly for `root2` atoms
+/// proven present on both sides of the equivalence check, clearing nonzero
+/// denominators uniformly across all terms so zero-testing stays exact.
 pub(super) fn reduce_shared_roots(
     poly: &MultiPoly,
-    shared: &BTreeMap<SymbolId, MultiPoly>,
+    shared: &BTreeMap<SymbolId, Frac>,
 ) -> Option<MultiPoly> {
     if shared.is_empty() {
         return Some(poly.clone());
+    }
+    let mut max_half: BTreeMap<SymbolId, u32> = BTreeMap::new();
+    for monomial in poly.terms().keys() {
+        for (var, &exp) in monomial {
+            if exp >= 2
+                && let Some((_, den)) = shared.get(var)
+                && *den != MultiPoly::one()
+            {
+                let slot = max_half.entry(var.clone()).or_insert(0);
+                *slot = (*slot).max(exp / 2);
+            }
+        }
     }
     let mut total = MultiPoly::zero();
     for (monomial, coeff) in poly.terms() {
         let mut term = MultiPoly::constant(coeff.clone());
         for (var, &exp) in monomial {
             if exp >= 2
-                && let Some(rad_poly) = shared.get(var)
+                && let Some((rad_num, _)) = shared.get(var)
             {
-                let even = bounded(rad_poly.checked_pow(exp / 2).ok()?)?;
+                let even = bounded(rad_num.checked_pow(exp / 2).ok()?)?;
                 term = bounded(term.checked_mul(&even).ok()?)?;
                 if exp % 2 == 1 {
                     term = bounded(term.checked_mul(&MultiPoly::var(var.clone())).ok()?)?;
@@ -229,6 +242,16 @@ pub(super) fn reduce_shared_roots(
             } else {
                 let pow = bounded(MultiPoly::var(var.clone()).checked_pow(exp).ok()?)?;
                 term = bounded(term.checked_mul(&pow).ok()?)?;
+            }
+        }
+        for (var, &max_k) in &max_half {
+            let used_k = monomial.get(var).copied().unwrap_or(0) / 2;
+            let extra = max_k.saturating_sub(used_k);
+            if extra > 0
+                && let Some((_, den)) = shared.get(var)
+            {
+                let scale = bounded(den.checked_pow(extra).ok()?)?;
+                term = bounded(term.checked_mul(&scale).ok()?)?;
             }
         }
         total = bounded(total.checked_add(&term).ok()?)?;
