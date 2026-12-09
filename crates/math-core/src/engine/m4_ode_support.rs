@@ -117,11 +117,23 @@ fn strip_const_scale(expr: &Expr, var: &SymbolId) -> Expr {
     }
 }
 
+fn unwrap_ln_power(inner: &Expr, var: &SymbolId) -> (Rat, Expr) {
+    let stripped = strip_const_scale(inner, var);
+    if let Expr::Pow(base, exp) = &stripped
+        && let Some(power) = as_rat(exp)
+        && power.is_integer()
+        && power.is_positive()
+    {
+        return (power, strip_const_scale(base, var));
+    }
+    (Rat::one(), stripped)
+}
+
 fn scaled_ln(term: &Expr, var: &SymbolId) -> Option<(Rat, Expr)> {
     if let Expr::Func(FuncKind::Ln, args) = term
         && let [arg] = args.as_slice()
     {
-        return Some((Rat::one(), strip_const_scale(arg, var)));
+        return Some(unwrap_ln_power(arg, var));
     }
     let Expr::Mul(items) = term else {
         return None;
@@ -137,7 +149,9 @@ fn scaled_ln(term: &Expr, var: &SymbolId) -> Option<(Rat, Expr)> {
             if arg.is_some() {
                 return None;
             }
-            arg = Some(strip_const_scale(inner, var));
+            let (power, base) = unwrap_ln_power(inner, var);
+            coeff = coeff.checked_mul(&power).ok()?;
+            arg = Some(base);
         } else {
             return None;
         }

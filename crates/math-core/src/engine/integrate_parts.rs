@@ -76,19 +76,7 @@ pub(crate) fn plan_parts(
     } else {
         Expr::mul(rest)
     };
-    if matches!(&dv, Expr::Add(_))
-        || matches!(&dv, Expr::Mul(items) if items.iter().any(|i| matches!(i, Expr::Add(_))))
-        || (matches!(&chosen, Expr::Add(_))
-            && UniPoly::from_expr(&chosen, var).ok().flatten().is_none())
-    {
-        return Ok(None);
-    }
-    if rank(&chosen, var) == 2
-        && crate::poly::rational::extract_rational(&dv, var)
-            .ok()
-            .flatten()
-            .is_some()
-    {
+    if skip_parts_choice(&chosen, &dv, var) {
         return Ok(None);
     }
     let Some(v) = super::integrate::basic(&dv, var, depth + 1)? else {
@@ -124,6 +112,24 @@ pub(crate) fn plan_parts(
         result,
     }))
 }
+fn skip_parts_choice(chosen: &Expr, dv: &Expr, var: &SymbolId) -> bool {
+    let non_poly_add = |node: &Expr| {
+        matches!(node, Expr::Add(_)) && UniPoly::from_expr(node, var).ok().flatten().is_none()
+    };
+    if matches!(dv, Expr::Add(_))
+        || matches!(dv, Expr::Mul(items) if items.iter().any(|i| matches!(i, Expr::Add(_))))
+        || non_poly_add(chosen)
+        || matches!(chosen, Expr::Pow(base, _) if non_poly_add(base))
+    {
+        return true;
+    }
+    rank(chosen, var) == 2
+        && crate::poly::rational::extract_rational(dv, var)
+            .ok()
+            .flatten()
+            .is_some()
+}
+
 fn by_parts(expr: &Expr, var: &SymbolId, depth: usize) -> Result<Option<Expr>, Unsupported> {
     Ok(plan_parts(expr, var, depth)?.map(|plan| plan.result))
 }

@@ -218,11 +218,12 @@ fn restore_opaque(expr: &Expr, table: &BTreeMap<SymbolId, Expr>) -> Expr {
 }
 
 /// Exact equivalence for positive-rational-exponent univariate sums/products
-/// such as `(x^(3/2) - 3*x^(3/5))^2 * (4*x^(3/2) - (1/3)*x^(2/3))`.
+/// such as `(x^(3/2) - 3*x^(3/5))^2 * (4*x^(3/2) - (1/3)*x^(2/3))` or high-power
+/// sums in a shared compound base `((3x+2)^14 + (3x+2)^7 + 1)^2 * (3x+2)^6`.
 ///
 /// Soundness: requires the same single symbol `var` on both sides, strictly
-/// positive exponents only, and even-denominator exponents on `var` must be
-/// witnessed on BOTH sides (or neither) so the real domain `x >= 0` matches.
+/// positive exponents only, and even-denominator exponents on the base must be
+/// witnessed on BOTH sides (or neither) so the real domain matches.
 pub(crate) fn puiseux_equiv(a: &Expr, b: &Expr) -> bool {
     let syms_a = a.free_symbols();
     let syms_b = b.free_symbols();
@@ -232,27 +233,58 @@ pub(crate) fn puiseux_equiv(a: &Expr, b: &Expr) -> bool {
     let Some(var) = syms_a.into_iter().next() else {
         return false;
     };
-    let (Some((pa, even_a)), Some((pb, even_b))) = (to_puiseux(a, &var, 0), to_puiseux(b, &var, 0))
+    let sym_target = Expr::Symbol(var);
+    if puiseux_for_target(a, b, &sym_target) {
+        return true;
+    }
+    let Some(compound) = find_compound_power_base(a) else {
+        return false;
+    };
+    let target = normalize_key_expr(&compound);
+    puiseux_for_target(a, b, &target)
+}
+
+fn puiseux_for_target(a: &Expr, b: &Expr, target: &Expr) -> bool {
+    let (Some((pa, even_a)), Some((pb, even_b))) =
+        (to_puiseux(a, target, 0), to_puiseux(b, target, 0))
     else {
         return false;
     };
     even_a == even_b && pa == pb
 }
 
-fn to_puiseux(expr: &Expr, var: &SymbolId, depth: usize) -> Option<(BTreeMap<Rat, Rat>, bool)> {
+fn find_compound_power_base(expr: &Expr) -> Option<Expr> {
+    match expr {
+        Expr::Pow(base, exp)
+            if !matches!(base.as_ref(), Expr::Symbol(_))
+                && !base.free_symbols().is_empty()
+                && integer(exp).is_some_and(|n| n >= 2) =>
+        {
+            find_compound_power_base(base).or_else(|| Some(base.as_ref().clone()))
+        }
+        Expr::Add(items) | Expr::Mul(items) => items.iter().find_map(find_compound_power_base),
+        Expr::Pow(base, _) => find_compound_power_base(base),
+        _ => None,
+    }
+}
+
+fn to_puiseux(expr: &Expr, target: &Expr, depth: usize) -> Option<(BTreeMap<Rat, Rat>, bool)> {
     if depth > 24 {
         return None;
+    }
+    if expr == target || (!matches!(target, Expr::Symbol(_)) && normalize_key_expr(expr) == *target)
+    {
+        return Some((puiseux_monomial(Rat::one(), Rat::one()), false));
     }
     let next = depth + 1;
     match expr {
         Expr::Int(v) => Some((puiseux_const(Rat::from_int(v.clone())), false)),
         Expr::Rat(v) => Some((puiseux_const(v.clone()), false)),
-        Expr::Symbol(s) if s == var => Some((puiseux_monomial(Rat::one(), Rat::one()), false)),
         Expr::Add(items) => {
             let mut acc = BTreeMap::new();
             let mut even = false;
             for item in items {
-                let (part, e) = to_puiseux(item, var, next)?;
+                let (part, e) = to_puiseux(item, target, next)?;
                 even |= e;
                 puiseux_add(&mut acc, &part)?;
             }
@@ -262,19 +294,22 @@ fn to_puiseux(expr: &Expr, var: &SymbolId, depth: usize) -> Option<(BTreeMap<Rat
             let mut acc = puiseux_const(Rat::one());
             let mut even = false;
             for item in items {
-                let (part, e) = to_puiseux(item, var, next)?;
+                let (part, e) = to_puiseux(item, target, next)?;
                 even |= e;
                 acc = puiseux_mul(&acc, &part)?;
             }
             Some((acc, even))
         }
         Expr::Func(FuncKind::Sqrt, args)
-            if args.len() == 1 && args[0] == Expr::Symbol(var.clone()) =>
+            if args.len() == 1
+                && (&args[0] == target
+                    || (!matches!(target, Expr::Symbol(_))
+                        && normalize_key_expr(&args[0]) == *target)) =>
         {
             let half = Rat::new(Int::from_i64(1), Int::from_i64(2)).ok()?;
             Some((puiseux_monomial(half, Rat::one()), true))
         }
-        Expr::Pow(base, exp) => puiseux_pow(base, exp, var, next),
+        Expr::Pow(base, exp) => puiseux_pow(base, exp, target, next),
         _ => None,
     }
 }
@@ -282,7 +317,7 @@ fn to_puiseux(expr: &Expr, var: &SymbolId, depth: usize) -> Option<(BTreeMap<Rat
 fn puiseux_pow(
     base: &Expr,
     exp: &Expr,
-    var: &SymbolId,
+    target: &Expr,
     depth: usize,
 ) -> Option<(BTreeMap<Rat, Rat>, bool)> {
     let val = eval::constant_value(exp)?;
@@ -290,7 +325,8 @@ fn puiseux_pow(
         return None;
     }
     let r = val.a();
-    if matches!(base, Expr::Symbol(s) if s == var) {
+    if base == target || (!matches!(target, Expr::Symbol(_)) && normalize_key_expr(base) == *target)
+    {
         if !r.is_positive() {
             return None;
         }
@@ -301,7 +337,7 @@ fn puiseux_pow(
     if !(1..=6).contains(&n) {
         return None;
     }
-    let (base_p, even) = to_puiseux(base, var, depth)?;
+    let (base_p, even) = to_puiseux(base, target, depth)?;
     let mut acc = puiseux_const(Rat::one());
     for _ in 0..n {
         acc = puiseux_mul(&acc, &base_p)?;

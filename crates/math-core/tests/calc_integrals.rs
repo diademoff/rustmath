@@ -387,6 +387,7 @@ fn extended_usub_proportional_power_factored_and_mixed_sums_prove() {
         "{integral({frac({1},{x*(sin({ln({x})})+1)})},{x})}",
         "{integral({(cos({6*x}))^3*sin({x})},{x})}",
         "{integral({x^2*cos({4*x^3})*cos({5*x^3})},{x})}",
+        "{integral({(3*x+2)^6*((3*x+2)^14+(3*x+2)^7+1)^2},{x})}",
     ] {
         let sol = solution(input);
         assert_eq!(sol.confidence, Confidence::Proved, "{input}");

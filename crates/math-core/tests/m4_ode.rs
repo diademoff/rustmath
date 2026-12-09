@@ -411,6 +411,7 @@ fn separable_multi_root_and_fractional_integrating_factor_verify() {
         "{(x-y)*y+(x^2-1)*derivation_diff({x},{y})=0}",
         "{(x^2-1)*derivation_diff({x},{y})-2*x*ln({y})*y=0}",
         "{root2({x^2-1})*derivation_diff({x},{y})-root2({y^2-1})=0}",
+        "{-x^2*y+x^3*derivation_diff({x},{y})-y^2=0}",
     ];
     for input in inputs {
         let node = math_core::parse_protocol(input).unwrap();
