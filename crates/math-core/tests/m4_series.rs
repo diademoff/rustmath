@@ -349,3 +349,44 @@ fn bound_helpers_cover_endpoints() {
     assert!(!Bound::open(int(0)).is_inclusive());
     assert!(Bound::closed(int(0)).is_inclusive());
 }
+
+#[test]
+fn root_test_proves_rational_base_powers() {
+    let conv_body = Expr::pow(
+        Expr::mul(vec![
+            sym("k"),
+            inv(Expr::add(vec![Expr::mul(vec![int(4), sym("k")]), int(1)])),
+        ]),
+        sym("k"),
+    );
+    let sol = solved(&ksum(conv_body, 1, inf()), &Opts::new());
+    assert_eq!(sol.confidence, math_core::ast::Confidence::Proved);
+    assert!(matches!(
+        sol.answer,
+        Answer::Series(ref s)
+            if s.verdict == ConvergenceVerdict::ConvergesAbsolutely
+                && s.test == SeriesTestKind::RootTest
+    ));
+
+    let div_body = Expr::pow(
+        Expr::mul(vec![
+            Expr::mul(vec![int(3), sym("k")]),
+            inv(Expr::add(vec![sym("k"), int(1)])),
+        ]),
+        sym("k"),
+    );
+    let sol_div = solved(&ksum(div_body, 1, inf()), &Opts::new());
+    assert_eq!(sol_div.confidence, math_core::ast::Confidence::Proved);
+    assert!(matches!(
+        sol_div.answer,
+        Answer::Series(ref s)
+            if s.verdict == ConvergenceVerdict::Diverges
+                && s.test == SeriesTestKind::RootTest
+    ));
+
+    let inc_body = Expr::pow(
+        Expr::mul(vec![sym("k"), inv(Expr::add(vec![sym("k"), int(1)]))]),
+        sym("k"),
+    );
+    assert!(solve(&ksum(inc_body, 1, inf()), &Opts::new()).is_err());
+}

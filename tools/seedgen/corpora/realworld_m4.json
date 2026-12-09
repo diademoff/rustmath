@@ -9407,6 +9407,19 @@
         "min_steps": 1,
         "max_steps": 64
       }
+    },
+    {
+      "id": "rw26_series_root_test_01",
+      "subtopic_id": "m4.series.converge",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{sigma_def({k},{1},{\\infty},{(frac({k},{4*k+1}))^k})}",
+      "description": "Cauchy root test for rational-base k-th power series",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 32
+      }
     }
   ]
 }

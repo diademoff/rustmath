@@ -214,15 +214,70 @@ fn linear_int_slope(expr: &Expr, var: &crate::ast::SymbolId) -> Option<i64> {
 }
 
 fn root_verdict(parts: &SumParts) -> VerdictResult {
-    let Expr::Pow(base, exponent) = &parts.body else {
-        return Err(VerifyFailure::SeriesMismatch);
-    };
-    if !matches!(exponent.as_ref(), Expr::Symbol(name) if *name == parts.var)
-        || base.free_symbols().contains(&parts.var)
-    {
-        return Err(VerifyFailure::SeriesMismatch);
+    let base = root_base(&parts.body, &parts.var).ok_or(VerifyFailure::SeriesMismatch)?;
+    if !base.free_symbols().contains(&parts.var) {
+        return compare_to_one(&base);
     }
-    compare_to_one(base)
+    if let Some(limit) = rational_limit(&base, &parts.var) {
+        return compare_to_one(&limit);
+    }
+    match degree_class(&base, &parts.var) {
+        Some(Ordering::Less) => Ok((true, true, Confidence::Proved)),
+        Some(Ordering::Greater) => Ok((false, true, Confidence::Proved)),
+        _ => Err(VerifyFailure::SeriesMismatch),
+    }
+}
+
+fn root_base(body: &Expr, var: &crate::ast::SymbolId) -> Option<Expr> {
+    if let Expr::Pow(base, exponent) = body
+        && let Some(mult) = pure_var_multiple(exponent, var)
+    {
+        return Some(if mult == 1 {
+            base.as_ref().clone()
+        } else {
+            Expr::pow(base.as_ref().clone(), Expr::int(mult))
+        });
+    }
+    let Expr::Mul(items) = body else {
+        return None;
+    };
+    let mut factors = Vec::new();
+    let mut saw_var_power = false;
+    for item in items {
+        if !item.free_symbols().contains(var) {
+            if is_zero(item) {
+                return None;
+            }
+            continue;
+        }
+        let Expr::Pow(base, exponent) = item else {
+            return None;
+        };
+        let mult = pure_var_multiple(exponent, var)?;
+        saw_var_power = true;
+        factors.push(if mult == 1 {
+            base.as_ref().clone()
+        } else {
+            Expr::pow(base.as_ref().clone(), Expr::int(mult))
+        });
+    }
+    if !saw_var_power || factors.is_empty() {
+        return None;
+    }
+    Some(if factors.len() == 1 {
+        factors.remove(0)
+    } else {
+        Expr::mul(factors)
+    })
+}
+
+fn pure_var_multiple(exponent: &Expr, var: &crate::ast::SymbolId) -> Option<i64> {
+    let poly = crate::poly::unipoly::UniPoly::from_expr(exponent, var).ok()??;
+    if poly.degree() != Some(1) || !poly.coeff(0).is_zero() || !poly.coeff(1).is_integer() {
+        return None;
+    }
+    let mult = poly.coeff(1).numer().to_i64()?;
+    (1..=4).contains(&mult.unsigned_abs()).then_some(mult)
 }
 
 fn compare_to_one(value: &Expr) -> VerdictResult {

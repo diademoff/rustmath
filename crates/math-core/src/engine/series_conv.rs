@@ -160,6 +160,7 @@ pub(crate) fn solve_term(body: &Expr, var: &SymbolId, lower: i64) -> Option<Conv
         .or_else(|| pseries_term(body, var))
         .or_else(|| comparison_term(body, var))
         .or_else(|| alternating_term(body, var, lower))
+        .or_else(|| root_term(body, var))
         .or_else(|| super::series::ratio_term(body, var))
 }
 
@@ -271,6 +272,75 @@ fn base_converges_absolutely(base: &Expr, var: &SymbolId, lower: i64) -> bool {
             .is_ok_and(|gap| gap.is_positive());
     }
     super::series_power::telescope_parts(base, var).is_some() && lower >= 1
+}
+
+/// Extracts `f(k)` from `f(k)^k` or split products `∏ g_i(k)^(m_i * k)`.
+pub(crate) fn root_base(body: &Expr, var: &SymbolId) -> Option<Expr> {
+    if let Expr::Pow(base, exponent) = body
+        && let Some(mult) = pure_var_multiple(exponent, var)
+    {
+        return Some(if mult == 1 {
+            base.as_ref().clone()
+        } else {
+            Expr::pow(base.as_ref().clone(), Expr::int(mult))
+        });
+    }
+    let Expr::Mul(items) = body else {
+        return None;
+    };
+    let mut factors = Vec::new();
+    let mut saw_var_power = false;
+    for item in items {
+        if !item.free_symbols().contains(var) {
+            if canon(item).ok().is_some_and(|v| v == Expr::int(0)) {
+                return None;
+            }
+            continue;
+        }
+        let Expr::Pow(base, exponent) = item else {
+            return None;
+        };
+        let mult = pure_var_multiple(exponent, var)?;
+        saw_var_power = true;
+        factors.push(if mult == 1 {
+            base.as_ref().clone()
+        } else {
+            Expr::pow(base.as_ref().clone(), Expr::int(mult))
+        });
+    }
+    if !saw_var_power || factors.is_empty() {
+        return None;
+    }
+    Some(if factors.len() == 1 {
+        factors.remove(0)
+    } else {
+        Expr::mul(factors)
+    })
+}
+
+fn pure_var_multiple(exponent: &Expr, var: &SymbolId) -> Option<i64> {
+    let poly = crate::poly::UniPoly::from_expr(exponent, var).ok()??;
+    if poly.degree() != Some(1) || !poly.coeff(0).is_zero() || !poly.coeff(1).is_integer() {
+        return None;
+    }
+    let mult = poly.coeff(1).numer().to_i64()?;
+    (1..=4).contains(&mult.unsigned_abs()).then_some(mult)
+}
+
+fn root_term(body: &Expr, var: &SymbolId) -> Option<ConvResult> {
+    let base = root_base(body, var)?;
+    if !base.free_symbols().contains(var) {
+        return None;
+    }
+    match limit_at_inf(&base, var)? {
+        InfLimit::Zero => Some(absolute(SeriesTestKind::RootTest, None)),
+        InfLimit::Infinite => Some(diverges(SeriesTestKind::RootTest)),
+        InfLimit::Finite(value) => match abs_compare_one(&rat_expr(&value))? {
+            Ordering::Greater => Some(absolute(SeriesTestKind::RootTest, None)),
+            Ordering::Less => Some(diverges(SeriesTestKind::RootTest)),
+            Ordering::Equal => None,
+        },
+    }
 }
 
 /// Solves an infinite series via the convergence battery.

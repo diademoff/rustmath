@@ -29,7 +29,10 @@ pub(crate) fn test_quotient(
     comparison: Option<&Expr>,
 ) -> Option<Expr> {
     let candidate = match answer.test {
-        SeriesTestKind::RatioTest | SeriesTestKind::RootTest | SeriesTestKind::Geometric => {
+        SeriesTestKind::RootTest => super::series_conv::root_base(body, var)
+            .or_else(|| super::series_conv::geometric_parts(body, var).map(|parts| parts.ratio))
+            .unwrap_or_else(|| shifted_ratio(body, var)),
+        SeriesTestKind::RatioTest | SeriesTestKind::Geometric => {
             super::series_conv::geometric_parts(body, var)
                 .map(|parts| parts.ratio)
                 .or_else(|| super::series::simplified_ratio(body, var))
