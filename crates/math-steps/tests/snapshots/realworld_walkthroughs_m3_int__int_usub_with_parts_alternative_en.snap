@@ -7,13 +7,13 @@ method: Integrate by substitution
 answer: (1/4)*sin(2x)^2 + C
 domain: real
 status: Symbolically proved
-step 0 [Transform]: Substitute u = g(x) and du = g'(x) dx | integral(sin(2x)*cos(2x), x) -> integral((1/2)*u, u)
-  text: Substitute u = g(x) and du = g'(x) dx
+step 0 [Transform]: Substitute Eq(u,g(x)) and Eq(u',g(x)') | integral(sin(2x)*cos(2x), x) -> integral((1/2)*u, u)
+  text: Substitute u = g(x) and d(u) = d(g(x))
 step 1 [Transform]: Use a table integral | integral((1/2)*u, u) -> (1/4)*u^2
   text: Use a table integral
 step 2 [Conclusion]: Apply the substitution rule | (1/4)*u^2 -> (1/4)*sin(2x)^2
   text: Apply the substitution rule
-  summary: sin^2(2*x)/4 + C
+  summary: sin^2(2*x)/4+C
 
 alternative: Integrate by parts
 answer: (1/4)*sin(2x)^2 + C
@@ -21,4 +21,4 @@ step 0 [Transform]: Apply integration by parts | integral(sin(2x)*cos(2x), x) ->
   text: Apply integration by parts
 step 1 [Conclusion]: Apply integration by parts | sin(2x)*(1/2)*sin(2x) - integral(sin(2x)*cos(2x), x) -> (1/4)*sin(2x)^2
   text: Apply integration by parts
-  summary: sin^2(2*x)/4 + C
+  summary: sin^2(2*x)/4+C

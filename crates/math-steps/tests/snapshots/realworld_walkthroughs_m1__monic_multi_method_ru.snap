@@ -34,13 +34,13 @@ alternative: Формула корней квадратного уравнени
 answer: 2, 3
 step 0 [Conclusion]: Определим коэффициенты a, b и c | x^2 - 5x + 6 = 0 -> x^2 - 5x + 6 = 0
   text: Определим коэффициенты a, b и c
-  summary: a = 1, b = Neg(5), c = 6
+  summary: Eq(a,1), Eq(b,Neg(5)), Eq(c,6)
   calc: a = 1
   calc: b = Neg(5)
   calc: c = 6
 step 1 [Conclusion]: Вычислим дискриминант | x^2 - 5x + 6 = 0 -> x^2 - 5x + 6 = 0
   text: Вычислим дискриминант
-  summary: D = 1 > 0 (2 действительных корня)
+  summary: Gt(Eq(D,1),0) (2 действительных корня)
   calc: D = b^2+Neg(4*a*c) = (Neg(5))^2+Neg(4*6) = 25+Neg(4*6) = 25+Neg(24) = 1
 step 2 [Conclusion]: Применим формулу корней для двух действительных корней | x^2 - 5x + 6 = 0 -> x^2 - 5x + 6 = 0
   text: Применим формулу корней для двух действительных корней
@@ -53,7 +53,7 @@ alternative: Формулы Виета
 answer: 2, 3
 step 0 [Conclusion]: Определим коэффициенты a, b и c | x^2 - 5x + 6 = 0 -> x^2 - 5x + 6 = 0
   text: Определим коэффициенты a, b и c
-  summary: a = 1, b = Neg(5), c = 6
+  summary: Eq(a,1), Eq(b,Neg(5)), Eq(c,6)
   calc: a = 1
   calc: b = Neg(5)
   calc: c = 6

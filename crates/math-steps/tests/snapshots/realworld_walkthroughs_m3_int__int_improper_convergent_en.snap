@@ -9,10 +9,10 @@ domain: real
 status: Numerically checked
 step 0 [Transform]: Rewrite with the fundamental theorem | integral(1/x^2, x, 1, inf) -> evalbar(-1/x, x, 1, inf)
   text: Rewrite with the fundamental theorem
-  subproof: integral(1/x^2) dx | Integrate using the table | Neg(1/x) + C
+  subproof: integral(1/x^2) dx | Integrate using the table | Neg(1/x)+C
     step 0 [Conclusion]: Use a table integral | integral(1/x^2, x) -> -1/x
       text: Use a table integral
-      summary: Neg(1/x) + C
+      summary: Neg(1/x)+C
 step 1 [Conclusion]: Evaluate the improper integral by limits | evalbar(-1/x, x, 1, inf) -> 1
   text: Evaluate the improper integral by limits
   summary: 1

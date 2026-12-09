@@ -76,6 +76,8 @@ data class TheoryCardDto(
     val exampleAfterDisplay: DisplayNodeDto? = null,
     @SerialName("example_after_spans")
     val exampleAfterSpans: List<TextSpanDto> = emptyList(),
+    @SerialName("explanation_spans")
+    val explanationSpans: List<TextSpanDto> = emptyList(),
 )
 
 @Serializable
@@ -134,6 +136,10 @@ data class AlternativeDto(
     val branches: List<ConditionalBranchDto> = emptyList(),
     @SerialName("structured_sections")
     val structuredSections: List<PropertySectionDto> = emptyList(),
+    @SerialName("alternative_form_spans")
+    val alternativeFormSpans: List<List<TextSpanDto>> = emptyList(),
+    @SerialName("domain_spans")
+    val domainSpans: List<TextSpanDto> = emptyList(),
 )
 
 @Serializable
@@ -194,6 +200,10 @@ data class SolveResponse(
     @SerialName("editor_protocol")
     val editorProtocol: String = "",
     val plot: PlotDataDto? = null,
+    @SerialName("alternative_form_spans")
+    val alternativeFormSpans: List<List<TextSpanDto>> = emptyList(),
+    @SerialName("domain_spans")
+    val domainSpans: List<TextSpanDto> = emptyList(),
 )
 
 @Serializable

@@ -1,19 +1,24 @@
 //! Span-level didactic rendering shared by cards and detail sections.
+
+use std::cmp::Ordering;
+use std::collections::BTreeMap;
+
+use math_core::display_ast::{
+    AtomKind, DisplayNode, DisplayNodeKind, DisplayOpts, RelOpDto, expr_to_display,
+    expr_to_display_with_opts, interval_set_to_display, sort_roots_for_display,
+};
+use math_core::{
+    Answer, Condition, ConditionalBranch, Confidence, Constraint, Expr, RelOp, Root, RootCheckItem,
+    RootVerdict, Step, StepDetail, StepKind, SymbolId,
+};
+
 use crate::StepsError;
 use crate::card::{Locale, TextSpan};
 use crate::catalog::Catalog;
-use crate::render_answer_text::answer_expr_text;
-use math_core::display_ast::{
-    DisplayOpts, expr_to_display, expr_to_display_with_opts, interval_set_to_display,
-    sort_roots_for_display,
-};
-use math_core::{
-    Answer, Condition, Confidence, Constraint, DivergenceKind, Expr, RelOp, Root, RootCheckItem,
-    RootVerdict, Step, StepDetail, StepKind, SymbolId,
-};
-use std::cmp::Ordering;
-use std::collections::BTreeMap;
-/// Splits one template into prose and mathematics fragments.
+pub(crate) use crate::render_answer_text::render_answer_text;
+use crate::render_answer_text::render_divergence;
+
+/// Splits one template into prose and mathematics fragments, supporting `ARGn` and `[[proto]]`.
 ///
 /// # Errors
 ///
@@ -47,16 +52,45 @@ pub(crate) fn render_template_spans(
             .parse::<usize>()
             .ok()
             .filter(|position| *position > 0 && *position <= arity);
-        push_text(&mut spans, &template[cursor..index]);
+        push_inline_text_and_math(&mut spans, &template[cursor..index]);
         if let Some(argument) = position.and_then(|position| args.get(position - 1)) {
             spans.push(TextSpan::math(expr_to_display(argument)));
         }
         cursor = end;
         index = end;
     }
-    push_text(&mut spans, &template[cursor..]);
+    push_inline_text_and_math(&mut spans, &template[cursor..]);
     Ok(spans)
 }
+
+fn push_inline_text_and_math(spans: &mut Vec<TextSpan>, chunk: &str) {
+    if !chunk.contains("[[") {
+        push_text(spans, chunk);
+        return;
+    }
+    let mut rest = chunk;
+    while let Some(start) = rest.find("[[") {
+        push_text(spans, &rest[..start]);
+        let after = &rest[start + 2..];
+        let Some(end) = after.find("]]") else {
+            push_text(spans, &rest[start..]);
+            return;
+        };
+        let proto = &after[..end];
+        if let Some(display) = math_core::parse_protocol(proto)
+            .ok()
+            .and_then(|node| math_core::to_expr(&node).ok())
+            .map(|expr| expr_to_display(&expr))
+        {
+            spans.push(TextSpan::math(display));
+        } else {
+            push_text(spans, proto);
+        }
+        rest = &after[end + 2..];
+    }
+    push_text(spans, rest);
+}
+
 fn push_text(spans: &mut Vec<TextSpan>, text: &str) {
     if !text.is_empty() {
         spans.push(TextSpan::text(text));
@@ -79,7 +113,7 @@ pub(crate) fn condition_spans(condition: &Condition, locale: Locale) -> Vec<Text
     spans
 }
 
-/// Renders every answer shape as localized fragments.
+/// Renders every answer shape as localized prose and 2D TeX math fragments.
 pub(crate) fn render_answer_spans(
     answer: &Answer,
     catalog: &Catalog,
@@ -107,7 +141,8 @@ pub(crate) fn render_answer_spans(
             "Верно при всех значениях из области определения",
         ))],
         Answer::IntervalSet { var, intervals } => vec![
-            TextSpan::text(format!("{var} ∈ ")),
+            TextSpan::math(DisplayNode::atom(AtomKind::Symbol, var.as_str())),
+            TextSpan::text(" ∈ "),
             TextSpan::math(interval_set_to_display(intervals)),
         ],
         Answer::SystemSolution {
@@ -118,20 +153,51 @@ pub(crate) fn render_answer_spans(
         Answer::SolutionTuples { vars, tuples, .. } => {
             crate::render_tuples::tuple_spans(vars, tuples, mixed)
         }
-        Answer::Conditional { branches } => vec![TextSpan::text(render_conditional(
-            branches, catalog, locale, mixed,
-        ))],
-        Answer::Antiderivative { expr, constant, .. } => vec![
-            TextSpan::math(expr_to_display(expr)),
-            TextSpan::text(format!(" + {constant}")),
-        ],
-        Answer::Diverges { kind } => vec![TextSpan::text(render_divergence(*kind, locale))],
-        other => {
-            let text = crate::render_m4::render_answer_m4(other, catalog, locale, confidence)
-                .unwrap_or_else(|| localized(locale, "Verified answer", "Проверенный ответ"));
-            vec![TextSpan::text(text)]
+        Answer::Conditional { branches } => {
+            render_conditional_spans(branches, catalog, locale, mixed)
         }
+        Answer::Antiderivative { expr, constant, .. } => {
+            vec![TextSpan::math(DisplayNode::new(DisplayNodeKind::Add {
+                terms: vec![
+                    expr_to_display(expr),
+                    DisplayNode::atom(AtomKind::Symbol, constant.as_str()),
+                ],
+            }))]
+        }
+        Answer::Diverges { kind } => vec![TextSpan::text(render_divergence(*kind, locale))],
+        other => crate::render_m4_spans::render_answer_m4_spans(other, catalog, locale, confidence)
+            .unwrap_or_else(|| {
+                vec![TextSpan::text(localized(
+                    locale,
+                    "Verified answer",
+                    "Проверенный ответ",
+                ))]
+            }),
     }
+}
+
+fn render_conditional_spans(
+    branches: &[ConditionalBranch],
+    catalog: &Catalog,
+    locale: Locale,
+    mixed: bool,
+) -> Vec<TextSpan> {
+    let mut spans = Vec::new();
+    for (idx, branch) in branches.iter().enumerate() {
+        if idx > 0 {
+            spans.push(TextSpan::text("; "));
+        }
+        spans.extend(condition_spans(&branch.condition, locale));
+        spans.push(TextSpan::text(": "));
+        spans.extend(render_answer_spans(
+            &branch.answer,
+            catalog,
+            locale,
+            branch.confidence,
+            mixed,
+        ));
+    }
+    spans
 }
 
 fn system_spans(
@@ -149,17 +215,25 @@ fn system_spans(
     }
     if !free_vars.is_empty() {
         let label = localized(locale, "free", "свободные");
-        let list = free_vars
-            .iter()
-            .map(SymbolId::as_str)
-            .collect::<Vec<_>>()
-            .join(", ");
-        let text = if spans.is_empty() {
-            format!("{label}: {list}")
+        let prefix = if spans.is_empty() {
+            format!("{label}: ")
         } else {
-            format!(" ({label}: {list})")
+            format!(" ({label}: ")
         };
-        spans.push(TextSpan::text(text));
+        let had_assigned = !spans.is_empty();
+        spans.push(TextSpan::text(prefix));
+        for (idx, var) in free_vars.iter().enumerate() {
+            if idx > 0 {
+                spans.push(TextSpan::text(", "));
+            }
+            spans.push(TextSpan::math(DisplayNode::atom(
+                AtomKind::Symbol,
+                var.as_str(),
+            )));
+        }
+        if had_assigned {
+            spans.push(TextSpan::text(")"));
+        }
     }
     if spans.is_empty() {
         spans.push(TextSpan::text(localized(
@@ -243,33 +317,56 @@ fn calculation_summary(
         if !spans.is_empty() {
             spans.push(TextSpan::text(", "));
         }
-        spans.push(TextSpan::math(expr_to_display(lhs)));
-        spans.push(TextSpan::text(" = "));
-        spans.push(TextSpan::math(expr_to_display(last)));
+        let eq = Expr::rel(RelOp::Eq, lhs.clone(), last.clone());
+        spans.push(TextSpan::math(expr_to_display(&eq)));
     }
     spans
 }
 
 fn discriminant_summary(value: &Expr, locale: Locale) -> Option<Vec<TextSpan>> {
     let sign = constant_sign(value)?;
-    let suffix = match sign {
-        Ordering::Greater => localized(
-            locale,
-            " > 0 (2 real roots)",
-            " > 0 (2 действительных корня)",
-        ),
-        Ordering::Equal => localized(locale, " (1 repeated root)", " (1 кратный корень)"),
-        Ordering::Less => localized(
-            locale,
-            " < 0 (no real roots)",
-            " < 0 (нет действительных корней)",
-        ),
-    };
-    Some(vec![
-        TextSpan::text("D = "),
-        TextSpan::math(expr_to_display(value)),
-        TextSpan::text(suffix),
-    ])
+    let d_eq = expr_to_display(&Expr::rel(
+        RelOp::Eq,
+        Expr::Symbol(SymbolId::new("D")),
+        value.clone(),
+    ));
+    let zero = DisplayNode::atom(AtomKind::Number, "0");
+    let mut spans = Vec::new();
+    match sign {
+        Ordering::Greater => {
+            spans.push(TextSpan::math(DisplayNode::new(DisplayNodeKind::Rel {
+                op: RelOpDto::Gt,
+                left: Box::new(d_eq),
+                right: Box::new(zero),
+            })));
+            spans.push(TextSpan::text(localized(
+                locale,
+                " (2 real roots)",
+                " (2 действительных корня)",
+            )));
+        }
+        Ordering::Equal => {
+            spans.push(TextSpan::math(d_eq));
+            spans.push(TextSpan::text(localized(
+                locale,
+                " (1 repeated root)",
+                " (1 кратный корень)",
+            )));
+        }
+        Ordering::Less => {
+            spans.push(TextSpan::math(DisplayNode::new(DisplayNodeKind::Rel {
+                op: RelOpDto::Lt,
+                left: Box::new(d_eq),
+                right: Box::new(zero),
+            })));
+            spans.push(TextSpan::text(localized(
+                locale,
+                " (no real roots)",
+                " (нет действительных корней)",
+            )));
+        }
+    }
+    Some(spans)
 }
 
 fn constant_sign(expr: &Expr) -> Option<Ordering> {
@@ -343,103 +440,7 @@ fn root_check_summary(checks: &[RootCheckItem], locale: Locale) -> Vec<TextSpan>
     spans
 }
 
-/// Renders the plain-text final answer.
-pub(crate) fn render_answer_text(
-    answer: &Answer,
-    catalog: &Catalog,
-    locale: Locale,
-    confidence: Confidence,
-    mixed: bool,
-) -> String {
-    match answer {
-        Answer::Expr(expr) => answer_expr_text(expr, mixed),
-        Answer::RootSet { roots, .. } => sort_roots_for_display(roots)
-            .iter()
-            .map(|root| {
-                let suffix = match (root.multiplicity > 1, locale) {
-                    (false, _) => String::new(),
-                    (true, Locale::En) => format!(" (multiplicity {})", root.multiplicity),
-                    (true, Locale::Ru) => format!(" (кратность {})", root.multiplicity),
-                };
-                format!("{}{suffix}", answer_expr_text(&root.expr, mixed))
-            })
-            .collect::<Vec<_>>()
-            .join(", "),
-        Answer::NoSolution { .. } => {
-            localized(locale, "No real solution", "Действительных корней нет")
-        }
-        Answer::PeriodicSet { var, families, .. } => {
-            crate::render_periodic::family_text(var, families, locale)
-        }
-        Answer::PeriodicIntervalSet { var, intervals } => {
-            crate::render_periodic::interval_text(var, intervals)
-        }
-        Answer::Identity(_) => localized(
-            locale,
-            "True for every value in the domain",
-            "Верно при всех значениях из области определения",
-        ),
-        Answer::IntervalSet { var, intervals } => format!(
-            "{} ∈ {}",
-            var,
-            intervals
-                .iter()
-                .map(ToString::to_string)
-                .collect::<Vec<_>>()
-                .join(" ∪ ")
-        ),
-        Answer::SystemSolution {
-            assignments,
-            free_vars,
-            ..
-        } => crate::render_tuples::render_system_text(assignments, free_vars, locale),
-        Answer::SolutionTuples { vars, tuples, .. } => {
-            crate::render_tuples::tuple_text(vars, tuples, mixed)
-        }
-        Answer::Conditional { branches } => render_conditional(branches, catalog, locale, mixed),
-        Answer::Antiderivative { expr, constant, .. } => format!("{expr} + {constant}"),
-        Answer::Diverges { kind } => render_divergence(*kind, locale),
-        other => crate::render_m4::render_answer_m4(other, catalog, locale, confidence)
-            .unwrap_or_else(|| "Unsupported answer".to_owned()),
-    }
-}
-
-fn render_divergence(kind: DivergenceKind, locale: Locale) -> String {
-    match kind {
-        DivergenceKind::PosInfinity => "+∞".to_owned(),
-        DivergenceKind::NegInfinity => "-∞".to_owned(),
-        DivergenceKind::DoesNotExist => localized(locale, "Does not exist", "Не существует"),
-        _ => localized(locale, "Diverges", "Расходится"),
-    }
-}
-
-fn render_conditional(
-    branches: &[math_core::ConditionalBranch],
-    catalog: &Catalog,
-    locale: Locale,
-    mixed: bool,
-) -> String {
-    let (when, otherwise) = match locale {
-        Locale::En => ("if", "otherwise"),
-        Locale::Ru => ("если", "иначе"),
-    };
-    branches
-        .iter()
-        .map(|branch| {
-            let answer =
-                render_answer_text(&branch.answer, catalog, locale, branch.confidence, mixed);
-            if branch.condition.is_empty() {
-                format!("{otherwise}: {answer}")
-            } else {
-                format!("{when} {}: {answer}", branch.condition)
-            }
-        })
-        .collect::<Vec<_>>()
-        .join("; ")
-}
-
-/// Renders one answer expression, honoring the mixed-number presentation flag.
-fn answer_expr_display(expr: &Expr, mixed: bool) -> math_core::display_ast::DisplayNode {
+fn answer_expr_display(expr: &Expr, mixed: bool) -> DisplayNode {
     if mixed {
         expr_to_display_with_opts(
             expr,

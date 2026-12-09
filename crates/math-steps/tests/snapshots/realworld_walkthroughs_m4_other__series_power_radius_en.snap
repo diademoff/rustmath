@@ -17,4 +17,4 @@ step 0 [Conclusion]: Find the radius and interval of convergence | sum(x^n, n, 0
   calc: lim_{n->inf}(1) = 1
 step 1 [Conclusion]: Find the radius and interval of convergence | sum(x^n, n, 0, inf) -> sum(x^n, n, 0, inf)
   text: Find the radius and interval of convergence
-  summary: Series result: converges absolutely; ratio test; radius 1; (-1, 1)
+  summary: converges absolutely; ratio test; Eq(R,1); (Neg(1) (out), 1 (out))

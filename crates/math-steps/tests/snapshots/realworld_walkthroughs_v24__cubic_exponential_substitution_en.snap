@@ -9,7 +9,7 @@ domain: real
 status: Symbolically proved
 step 0 [Conclusion]: Substitute the common exponential | 8^x + 11*2^x - 6*4^x - 6 = 0 -> 8^x + 11*2^x - 6*4^x - 6 = 0
   text: Substitute the common exponential
-  summary: t = 2
+  summary: Eq(t,2)
   calc: t = 2
 step 1 [Conclusion]: Rewrite the exponential equation with a common base | 8^x + 11*2^x - 6*4^x - 6 = 0 -> 8^x + 11*2^x - 6*4^x - 6 = 0
   text: Rewrite the exponential equation with a common base

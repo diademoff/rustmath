@@ -9,9 +9,9 @@ domain: действительные числа; x - 1 != 0
 status: Символически доказано
 step 0 [Transform]: Разделим многочлены с остатком | polydiv(x^3 - 1,x - 1) -> x^2 + x + 1
   text: Разделим многочлены с остатком
-  calc: x^3+Neg(1) = x^2+Neg(1)+x^3+Neg(x^2)
-  calc: x^2+Neg(1) = x+Neg(1)+x^2+Neg(x)
-  calc: x+Neg(1) = x+Neg(1)+0
+  calc: x^3+Neg(1) = x^3+x^2+Neg(x^2)+Neg(1)
+  calc: x^2+Neg(1) = x^2+x+Neg(x)+Neg(1)
+  calc: x+Neg(1) = x+0+Neg(1)
 step 1 [Conclusion]: Запишем окончательный канонический вид | x^2 + x + 1 -> x^2 + x + 1
   text: Запишем окончательный канонический вид
   summary: x^2+x+1

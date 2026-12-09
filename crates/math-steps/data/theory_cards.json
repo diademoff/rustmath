@@ -4,17 +4,93 @@
       "after": null,
       "before": "{abs({x})=3}"
     },
+    "example_after_spans_en": [
+      {
+        "k": "math",
+        "proto": "{x=3}"
+      },
+      {
+        "k": "text",
+        "text": " or "
+      },
+      {
+        "k": "math",
+        "proto": "{x=-3}"
+      }
+    ],
+    "example_after_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{x=3}"
+      },
+      {
+        "k": "text",
+        "text": " или "
+      },
+      {
+        "k": "math",
+        "proto": "{x=-3}"
+      }
+    ],
     "formula": "|A| = c with c >= 0 gives A = c or A = -c",
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{abs({a})=c}"
+        "proto": "{abs({A})=c}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{gte({c},{0})}"
+      },
+      {
+        "k": "text",
+        "text": ") ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{A=c}"
+      },
+      {
+        "k": "text",
+        "text": " or "
+      },
+      {
+        "k": "math",
+        "proto": "{A=-c}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{abs({a})=c}"
+        "proto": "{abs({A})=c}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{gte({c},{0})}"
+      },
+      {
+        "k": "text",
+        "text": ") ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{A=c}"
+      },
+      {
+        "k": "text",
+        "text": " или "
+      },
+      {
+        "k": "math",
+        "proto": "{A=-c}"
       }
     ],
     "text": {
@@ -31,13 +107,69 @@
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{abs({a})}"
+        "proto": "{abs({a})=a}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{gte({a},{0})}"
+      },
+      {
+        "k": "text",
+        "text": "), "
+      },
+      {
+        "k": "math",
+        "proto": "{abs({a})=-a}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{a<0}"
+      },
+      {
+        "k": "text",
+        "text": ")"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{abs({a})}"
+        "proto": "{abs({a})=a}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{gte({a},{0})}"
+      },
+      {
+        "k": "text",
+        "text": "), "
+      },
+      {
+        "k": "math",
+        "proto": "{abs({a})=-a}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{a<0}"
+      },
+      {
+        "k": "text",
+        "text": ")"
       }
     ],
     "text": {
@@ -99,14 +231,22 @@
     "formula": "area = integral(a, b, |f(x)| dx), split at every zero of f in (a, b)",
     "formula_spans_en": [
       {
+        "k": "text",
+        "text": "S = "
+      },
+      {
         "k": "math",
-        "proto": "{integral_def({a},{b},{abs({function({f},{x})})})}"
+        "proto": "{integral_def({a},{b},{abs({function({f},{x})})})=integral_def({a},{c},{abs({function({f},{x})})})+integral_def({c},{b},{abs({function({f},{x})})})}"
       }
     ],
     "formula_spans_ru": [
       {
+        "k": "text",
+        "text": "S = "
+      },
+      {
         "k": "math",
-        "proto": "{integral_def({a},{b},{abs({function({f},{x})})})}"
+        "proto": "{integral_def({a},{b},{abs({function({f},{x})})})=integral_def({a},{c},{abs({function({f},{x})})})+integral_def({c},{b},{abs({function({f},{x})})})}"
       }
     ],
     "text": {
@@ -193,12 +333,44 @@
       {
         "k": "math",
         "proto": "{a=q*b+r}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{lte({0},{r})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{r<b}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
         "proto": "{a=q*b+r}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{lte({0},{r})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{r<b}"
       }
     ],
     "text": {
@@ -261,13 +433,13 @@
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{(a+b)^n}"
+        "proto": "{(a+b)^n=sigma_def({k},{0},{n},{frac({factorial({n})},{factorial({k})*factorial({n-k})})*a^(n-k)*b^k})}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{(a+b)^n}"
+        "proto": "{(a+b)^n=sigma_def({k},{0},{n},{frac({factorial({n})},{factorial({k})*factorial({n-k})})*a^(n-k)*b^k})}"
       }
     ],
     "text": {
@@ -307,13 +479,29 @@
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{factorial({n})}"
+        "proto": "{factorial({n})=n*factorial({n-1})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{factorial({0})=1}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{factorial({n})}"
+        "proto": "{factorial({n})=n*factorial({n-1})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{factorial({0})=1}"
       }
     ],
     "text": {
@@ -365,7 +553,83 @@
     "text": {
       "en": "Complex arithmetic treats i as a symbol with i^2 = -1, so real and imaginary parts combine separately. Multiplication follows distributivity and then replaces i^2 by -1.",
       "ru": "Арифметика комплексных чисел трактует i как символ с i^2 = -1, поэтому действительная и мнимая части складываются отдельно. Умножение идёт по распределительности, после чего i^2 заменяют на -1."
-    }
+    },
+    "text_spans_en": [
+      {
+        "k": "text",
+        "text": "Complex arithmetic treats "
+      },
+      {
+        "k": "math",
+        "proto": "{imag({})}"
+      },
+      {
+        "k": "text",
+        "text": " as a symbol with "
+      },
+      {
+        "k": "math",
+        "proto": "{imag({})^2=-1}"
+      },
+      {
+        "k": "text",
+        "text": ", so real and imaginary parts add independently. Multiplication distributes and replaces "
+      },
+      {
+        "k": "math",
+        "proto": "{imag({})^2}"
+      },
+      {
+        "k": "text",
+        "text": " with "
+      },
+      {
+        "k": "math",
+        "proto": "{-1}"
+      },
+      {
+        "k": "text",
+        "text": "."
+      }
+    ],
+    "text_spans_ru": [
+      {
+        "k": "text",
+        "text": "Арифметика комплексных чисел трактует "
+      },
+      {
+        "k": "math",
+        "proto": "{imag({})}"
+      },
+      {
+        "k": "text",
+        "text": " как символ с "
+      },
+      {
+        "k": "math",
+        "proto": "{imag({})^2=-1}"
+      },
+      {
+        "k": "text",
+        "text": ", поэтому действительная и мнимая части складываются отдельно. Умножение идёт по распределительности, после чего "
+      },
+      {
+        "k": "math",
+        "proto": "{imag({})^2}"
+      },
+      {
+        "k": "text",
+        "text": " заменяют на "
+      },
+      {
+        "k": "math",
+        "proto": "{-1}"
+      },
+      {
+        "k": "text",
+        "text": "."
+      }
+    ]
   },
   "complex_polar_form": {
     "example": {
@@ -443,7 +707,35 @@
     "text": {
       "en": "The discriminant B^2 - 4AC and the determinant of the quadratic part decide whether the conic is an ellipse, parabola, or hyperbola. Completing the square then reveals the centre and the canonical equation.",
       "ru": "Дискриминант B^2 - 4AC и определитель квадратичной части определяют, является ли кривая эллипсом, параболой или гиперболой. Дополнение до полного квадрата затем показывает центр и каноническое уравнение."
-    }
+    },
+    "text_spans_en": [
+      {
+        "k": "text",
+        "text": "The discriminant "
+      },
+      {
+        "k": "math",
+        "proto": "{B^2-4*A*C}"
+      },
+      {
+        "k": "text",
+        "text": " and quadratic determinant decide whether the curve is an ellipse, parabola, or hyperbola. Completing the square then reveals the center and canonical equation."
+      }
+    ],
+    "text_spans_ru": [
+      {
+        "k": "text",
+        "text": "Дискриминант "
+      },
+      {
+        "k": "math",
+        "proto": "{B^2-4*A*C}"
+      },
+      {
+        "k": "text",
+        "text": " и определитель квадратичной части определяют, является ли кривая эллипсом, параболой или гиперболой. Выделение полного квадрата затем показывает центр и каноническое уравнение."
+      }
+    ]
   },
   "deriv_basic": {
     "example": {
@@ -476,14 +768,14 @@
     "formula": "grad(f, x, y) = (df/dx, df/dy)",
     "formula_spans_en": [
       {
-        "k": "text",
-        "text": "the gradient stacks every first partial derivative into one vector"
+        "k": "math",
+        "proto": "{grad({f},{x},{y})=mat({mat_row({derivation_diff({x},{f})})},{mat_row({derivation_diff({y},{f})})})}"
       }
     ],
     "formula_spans_ru": [
       {
-        "k": "text",
-        "text": "градиент собирает все первые частные производные в один вектор"
+        "k": "math",
+        "proto": "{grad({f},{x},{y})=mat({mat_row({derivation_diff({x},{f})})},{mat_row({derivation_diff({y},{f})})})}"
       }
     ],
     "text": {
@@ -522,20 +814,96 @@
     "formula": "For F(x, y) = G(x, y), set H = F - G and solve H_x + H_y*y' = 0",
     "formula_spans_en": [
       {
+        "k": "math",
+        "proto": "{H_x+H_y*derivation_diff({x},{y})=0}"
+      },
+      {
         "k": "text",
-        "text": "differentiate the residual H with respect to x, treating y as a function of x"
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{derivation_diff({x},{y})=-frac({H_x},{H_y})}"
       }
     ],
     "formula_spans_ru": [
       {
+        "k": "math",
+        "proto": "{H_x+H_y*derivation_diff({x},{y})=0}"
+      },
+      {
         "k": "text",
-        "text": "дифференцируем невязку H по x, считая y функцией от x"
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{derivation_diff({x},{y})=-frac({H_x},{H_y})}"
       }
     ],
     "text": {
       "en": "Implicit differentiation moves every term to one side of the relation and differentiates the residual. The chain rule contributes H_y times the unknown slope, so the slope is minus the x partial divided by the y partial whenever that partial is nonzero.",
       "ru": "Неявное дифференцирование переносит все члены в одну сторону соотношения и дифференцирует невязку. Цепное правило даёт H_y, умноженное на неизвестный наклон, поэтому наклон равен минус частной производной по x, делённой на частную производную по y, если она отлична от нуля."
-    }
+    },
+    "text_spans_en": [
+      {
+        "k": "text",
+        "text": "Implicit differentiation moves every term to one side and differentiates the residual. The chain rule gives "
+      },
+      {
+        "k": "math",
+        "proto": "{H_y}"
+      },
+      {
+        "k": "text",
+        "text": " times the unknown slope, so "
+      },
+      {
+        "k": "math",
+        "proto": "{derivation_diff({x},{y})=-frac({H_x},{H_y})}"
+      },
+      {
+        "k": "text",
+        "text": " wherever "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({H_y},{0})}"
+      },
+      {
+        "k": "text",
+        "text": "."
+      }
+    ],
+    "text_spans_ru": [
+      {
+        "k": "text",
+        "text": "Неявное дифференцирование переносит все члены в одну сторону и дифференцирует невязку. Цепное правило даёт множитель "
+      },
+      {
+        "k": "math",
+        "proto": "{H_y}"
+      },
+      {
+        "k": "text",
+        "text": " при производной, поэтому "
+      },
+      {
+        "k": "math",
+        "proto": "{derivation_diff({x},{y})=-frac({H_x},{H_y})}"
+      },
+      {
+        "k": "text",
+        "text": " при "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({H_y},{0})}"
+      },
+      {
+        "k": "text",
+        "text": "."
+      }
+    ]
   },
   "deriv_product_quotient_chain": {
     "example": {
@@ -558,29 +926,6 @@
     "text": {
       "en": "The product rule splits the derivative of a product into two terms, and the quotient rule corrects it for division through the denominator squared. The chain rule multiplies by the inner derivative whenever functions are composed.",
       "ru": "Правило произведения разбивает производную произведения на два слагаемых, а правило частного учитывает деление через квадрат знаменателя. Правило цепочки домножает на производную внутренней функции при композиции."
-    }
-  },
-  "taylor_expand": {
-    "example": {
-      "after": "{1+x+frac({x^2},{2})+frac({x^3},{6})}",
-      "before": "{taylor({\\e^x},{x},{0},{3})}"
-    },
-    "formula": "P(x) = sum over k = 0..n of f^(k)(x0)/k! * (x - x0)^k",
-    "formula_spans_en": [
-      {
-        "k": "text",
-        "text": "each coefficient is the matching derivative at the center divided by its factorial"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "text",
-        "text": "каждый коэффициент равен соответствующей производной в центре, делённой на факториал"
-      }
-    ],
-    "text": {
-      "en": "The Taylor polynomial matches the value and the first n derivatives of the function at the chosen center. Evaluate every derivative at the center, divide by the factorial of its order, and multiply by the matching power of the shift.",
-      "ru": "Многочлен Тейлора совпадает со значением функции и её первыми n производными в выбранном центре. Вычисляем каждую производную в центре, делим на факториал её порядка и умножаем на соответствующую степень смещения."
     }
   },
   "div_exact": {
@@ -634,17 +979,77 @@
       "after": "{x=12*3^(-1)}",
       "before": "{3x=12}"
     },
+    "example_after_spans_en": [
+      {
+        "k": "math",
+        "proto": "{x=frac({12},{3})}"
+      },
+      {
+        "k": "text",
+        "text": " = "
+      },
+      {
+        "k": "math",
+        "proto": "{4}"
+      }
+    ],
+    "example_after_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{x=frac({12},{3})}"
+      },
+      {
+        "k": "text",
+        "text": " = "
+      },
+      {
+        "k": "math",
+        "proto": "{4}"
+      }
+    ],
     "formula": "a*x = b gives x = b/a for a != 0",
     "formula_spans_en": [
       {
         "k": "math",
         "proto": "{a*x=b}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{x=frac({b},{a})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({a},{0})}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
         "proto": "{a*x=b}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{x=frac({b},{a})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({a},{0})}"
       }
     ],
     "text": {
@@ -680,17 +1085,101 @@
       "after": null,
       "before": "{2^x=8}"
     },
+    "example_after_spans_en": [
+      {
+        "k": "math",
+        "proto": "{2^x=2^3}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{x=3}"
+      }
+    ],
+    "example_after_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{2^x=2^3}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{x=3}"
+      }
+    ],
     "formula": "b^u = b^v implies u = v for b > 0, b != 1",
     "formula_spans_en": [
       {
         "k": "math",
         "proto": "{b^u=b^v}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{u=v}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{b>0}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({b},{1})}"
+      },
+      {
+        "k": "text",
+        "text": ")"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
         "proto": "{b^u=b^v}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{u=v}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{b>0}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({b},{1})}"
+      },
+      {
+        "k": "text",
+        "text": ")"
       }
     ],
     "text": {
@@ -708,12 +1197,44 @@
       {
         "k": "math",
         "proto": "{a^0=1}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{neq({a},{0})}"
+      },
+      {
+        "k": "text",
+        "text": "), "
+      },
+      {
+        "k": "math",
+        "proto": "{a^1=a}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
         "proto": "{a^0=1}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{neq({a},{0})}"
+      },
+      {
+        "k": "text",
+        "text": "), "
+      },
+      {
+        "k": "math",
+        "proto": "{a^1=a}"
       }
     ],
     "text": {
@@ -741,7 +1262,7 @@
     ],
     "text": {
       "en": "Multiplication distributes over addition, so the common factor the common factor multiplies every term inside the parentheses. Expand before collecting like terms to keep the equality transparent.",
-      "ru": "Умножение распределяется по сложению, поэтому общий множитель the common factor умножает каждое слагаемое в скобках. Раскрывают скобки до приведения подобных, чтобы равенство оставалось прозрачным."
+      "ru": "Умножение распределяется по сложению, поэтому общий множитель умножает каждое слагаемое в скобках. Раскрывают скобки до приведения подобных, чтобы равенство оставалось прозрачным."
     }
   },
   "func_analyze_properties": {
@@ -757,12 +1278,44 @@
       {
         "k": "math",
         "proto": "{function({f},{x})}"
+      },
+      {
+        "k": "text",
+        "text": " → "
+      },
+      {
+        "k": "math",
+        "proto": "{derivation_diff({x},{function({f},{x})})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{nderivation_diff({x},{2},{function({f},{x})})}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
         "proto": "{function({f},{x})}"
+      },
+      {
+        "k": "text",
+        "text": " → "
+      },
+      {
+        "k": "math",
+        "proto": "{derivation_diff({x},{function({f},{x})})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{nderivation_diff({x},{2},{function({f},{x})})}"
       }
     ],
     "text": {
@@ -779,13 +1332,45 @@
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{abs({a})<c}"
+        "proto": "{abs({A})<c}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{-c<A}"
+      },
+      {
+        "k": "text",
+        "text": " and "
+      },
+      {
+        "k": "math",
+        "proto": "{A<c}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{abs({a})<c}"
+        "proto": "{abs({A})<c}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{-c<A}"
+      },
+      {
+        "k": "text",
+        "text": " и "
+      },
+      {
+        "k": "math",
+        "proto": "{A<c}"
       }
     ],
     "text": {
@@ -803,12 +1388,44 @@
       {
         "k": "math",
         "proto": "{a*x<b}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{a<0}"
+      },
+      {
+        "k": "text",
+        "text": ") ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{x>frac({b},{a})}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
         "proto": "{a*x<b}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{a<0}"
+      },
+      {
+        "k": "text",
+        "text": ") ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{x>frac({b},{a})}"
       }
     ],
     "text": {
@@ -874,10 +1491,26 @@
     "formula_spans_en": [
       {
         "k": "math",
+        "proto": "{function({P},{x})=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ sign intervals for "
+      },
+      {
+        "k": "math",
         "proto": "{function({P},{x})>0}"
       }
     ],
     "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{function({P},{x})=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ интервалы знака для "
+      },
       {
         "k": "math",
         "proto": "{function({P},{x})>0}"
@@ -898,12 +1531,28 @@
       {
         "k": "math",
         "proto": "{frac({function({P},{x})},{function({Q},{x})})>0}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({function({Q},{x})},{0})}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
         "proto": "{frac({function({P},{x})},{function({Q},{x})})>0}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({function({Q},{x})},{0})}"
       }
     ],
     "text": {
@@ -921,12 +1570,20 @@
       {
         "k": "math",
         "proto": "{system({x<1},{x>2})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ ∅"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
         "proto": "{system({x<1},{x>2})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ ∅"
       }
     ],
     "text": {
@@ -1012,13 +1669,13 @@
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{lim({inf},{integral_def({a},{t},{function({f},{x})})})}"
+        "proto": "{integral_def({a},{inf},{function({f},{x})})=lim({inf},{integral_def({a},{t},{function({f},{x})})})}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{lim({inf},{integral_def({a},{t},{function({f},{x})})})}"
+        "proto": "{integral_def({a},{inf},{function({f},{x})})=lim({inf},{integral_def({a},{t},{function({f},{x})})})}"
       }
     ],
     "text": {
@@ -1035,13 +1692,13 @@
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{frac({function({P},{x})},{function({Q},{x})})}"
+        "proto": "{frac({function({P},{x})},{(x-r_1)*(x-r_2)})=frac({A},{x-r_1})+frac({B},{x-r_2})}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{frac({function({P},{x})},{function({Q},{x})})}"
+        "proto": "{frac({function({P},{x})},{(x-r_1)*(x-r_2)})=frac({A},{x-r_1})+frac({B},{x-r_2})}"
       }
     ],
     "text": {
@@ -1058,13 +1715,29 @@
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{integral({function({f},{function({g},{x})})*derivation_diff({x},{function({g},{x})})})}"
+        "proto": "{integral({function({f},{function({g},{x})})*derivation_diff({x},{function({g},{x})})})=integral({function({f},{u})})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{u=function({g},{x})}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{integral({function({f},{function({g},{x})})*derivation_diff({x},{function({g},{x})})})}"
+        "proto": "{integral({function({f},{function({g},{x})})*derivation_diff({x},{function({g},{x})})})=integral({function({f},{u})})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{u=function({g},{x})}"
       }
     ],
     "text": {
@@ -1095,6 +1768,96 @@
       "ru": "Табличный интеграл сопоставляет подынтегральное выражение известной первообразной и применяет её напрямую. Проверяют исключение n = -1, где первообразной служит логарифм."
     }
   },
+  "laplace_direct": {
+    "example": {
+      "after": null,
+      "before": "{laplace({t},{t},{s})}"
+    },
+    "formula": "L{f}(s) = integral from 0 to infinity of e^(-s*t)*f(t) dt",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{laplace({function({f},{t})},{t},{s})=integral_def({0},{inf},{\\e^(-s*t)*function({f},{t})})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{laplace({function({f},{t})},{t},{s})=integral_def({0},{inf},{\\e^(-s*t)*function({f},{t})})}"
+      }
+    ],
+    "text": {
+      "en": "The Laplace transform turns differentiation into multiplication by s and convolution into a product. Linearity, the table of elementary functions, the frequency shift, and the t^n rule cover the standard transform pairs.",
+      "ru": "Преобразование Лапласа превращает дифференцирование в умножение на s, а свёртку — в произведение. Линейность, таблица элементарных функций, сдвиг по частоте и правило t^n покрывают стандартные пары."
+    },
+    "text_spans_en": [
+      {
+        "k": "text",
+        "text": "The Laplace transform turns differentiation into multiplication by "
+      },
+      {
+        "k": "math",
+        "proto": "{s}"
+      },
+      {
+        "k": "text",
+        "text": " and convolution into a product. Linearity, elementary pairs, frequency shift, and the "
+      },
+      {
+        "k": "math",
+        "proto": "{t^n}"
+      },
+      {
+        "k": "text",
+        "text": " rule cover standard transforms."
+      }
+    ],
+    "text_spans_ru": [
+      {
+        "k": "text",
+        "text": "Преобразование Лапласа превращает дифференцирование в умножение на "
+      },
+      {
+        "k": "math",
+        "proto": "{s}"
+      },
+      {
+        "k": "text",
+        "text": ", а свёртку — в произведение. Линейность, таблица элементарных пар, сдвиг по частоте и правило "
+      },
+      {
+        "k": "math",
+        "proto": "{t^n}"
+      },
+      {
+        "k": "text",
+        "text": " покрывают стандартные случаи."
+      }
+    ]
+  },
+  "laplace_inverse": {
+    "example": {
+      "after": null,
+      "before": "{ilaplace({frac({1},{s})},{s},{t})}"
+    },
+    "formula": "F(s) = N(s)/D(s) is inverted by partial fractions and completing the square",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{ilaplace({function({F},{s})},{s},{t})=function({f},{t})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{ilaplace({function({F},{s})},{s},{t})=function({f},{t})}"
+      }
+    ],
+    "text": {
+      "en": "A proper rational transform splits into linear and quadratic partial fractions. Linear factors return exponentials, while an irreducible quadratic is completed to a square and returns a damped sine or cosine.",
+      "ru": "Правильная рациональная функция разлагается на линейные и квадратичные простейшие дроби. Линейные множители дают экспоненты, а неприводимый квадратичный множитель дополняется до полного квадрата и даёт затухающие синус или косинус."
+    }
+  },
   "limit_algebraic": {
     "example": {
       "after": "{2}",
@@ -1104,13 +1867,13 @@
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{lim({c},{function({f},{x})})}"
+        "proto": "{lim({c},{frac({(x-c)*function({f},{x})},{(x-c)*function({g},{x})})})=lim({c},{frac({function({f},{x})},{function({g},{x})})})}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{lim({c},{function({f},{x})})}"
+        "proto": "{lim({c},{frac({(x-c)*function({f},{x})},{(x-c)*function({g},{x})})})=lim({c},{frac({function({f},{x})},{function({g},{x})})})}"
       }
     ],
     "text": {
@@ -1150,13 +1913,13 @@
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{lim({c},{frac({function({f},{x})},{function({g},{x})})})}"
+        "proto": "{lim({c},{frac({function({f},{x})},{function({g},{x})})})=lim({c},{frac({derivation_diff({x},{function({f},{x})})},{derivation_diff({x},{function({g},{x})})})})}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{lim({c},{frac({function({f},{x})},{function({g},{x})})})}"
+        "proto": "{lim({c},{frac({function({f},{x})},{function({g},{x})})})=lim({c},{frac({derivation_diff({x},{function({f},{x})})},{derivation_diff({x},{function({g},{x})})})})}"
       }
     ],
     "text": {
@@ -1173,13 +1936,13 @@
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{function({f},{x})}"
+        "proto": "{function({f},{x})=function({f},{c})+derivation_diff({x},{f})*(x-c)}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{function({f},{x})}"
+        "proto": "{function({f},{x})=function({f},{c})+derivation_diff({x},{f})*(x-c)}"
       }
     ],
     "text": {
@@ -1197,12 +1960,28 @@
       {
         "k": "math",
         "proto": "{c=c}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{0=0}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
         "proto": "{c=c}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{0=0}"
       }
     ],
     "text": {
@@ -1219,13 +1998,53 @@
     "formula_spans_en": [
       {
         "k": "math",
+        "proto": "{a=b}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{neq({a},{b})}"
+      },
+      {
+        "k": "text",
+        "text": ") ⇔ "
+      },
+      {
+        "k": "math",
         "proto": "{0=b-a}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ ∅"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
+        "proto": "{a=b}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{neq({a},{b})}"
+      },
+      {
+        "k": "text",
+        "text": ") ⇔ "
+      },
+      {
+        "k": "math",
         "proto": "{0=b-a}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ ∅"
       }
     ],
     "text": {
@@ -1264,17 +2083,85 @@
       "after": null,
       "before": "{log({x},{2})=3}"
     },
+    "example_after_spans_en": [
+      {
+        "k": "math",
+        "proto": "{x=2^3}"
+      },
+      {
+        "k": "text",
+        "text": " = "
+      },
+      {
+        "k": "math",
+        "proto": "{8}"
+      }
+    ],
+    "example_after_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{x=2^3}"
+      },
+      {
+        "k": "text",
+        "text": " = "
+      },
+      {
+        "k": "math",
+        "proto": "{8}"
+      }
+    ],
     "formula": "log_b(A) = c implies A = b^c for A > 0",
     "formula_spans_en": [
       {
         "k": "math",
         "proto": "{log({A},{b})=c}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{A=b^c}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{A>0}"
+      },
+      {
+        "k": "text",
+        "text": ")"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
         "proto": "{log({A},{b})=c}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{A=b^c}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{A>0}"
+      },
+      {
+        "k": "text",
+        "text": ")"
       }
     ],
     "text": {
@@ -1337,18 +2224,43 @@
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{A+B}"
+        "proto": "{mat({mat_row({a},{b})},{mat_row({c},{d})})+mat({mat_row({e},{f})},{mat_row({g},{h})})=mat({mat_row({a+e},{b+f})},{mat_row({c+g},{d+h})})}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{A+B}"
+        "proto": "{mat({mat_row({a},{b})},{mat_row({c},{d})})+mat({mat_row({e},{f})},{mat_row({g},{h})})=mat({mat_row({a+e},{b+f})},{mat_row({c+g},{d+h})})}"
       }
     ],
     "text": {
       "en": "Matrix addition and scalar multiplication act entry by entry, so the shapes must agree. Entries are combined exactly, and the result keeps the original shape.",
       "ru": "Сложение матриц и умножение на скаляр действуют поэлементно, поэтому размеры должны совпадать. Элементы складывают точно, и результат сохраняет исходную форму."
+    }
+  },
+  "matrix_colspace": {
+    "example": {
+      "before": "{colspace({mat({mat_row({1},{2})},{mat_row({2},{4})})})}",
+      "opts": {
+        "method": "matrix_subspace"
+      }
+    },
+    "formula": "columns of A at the pivot positions span the column space, dimension rank(A)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{A}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{A}"
+      }
+    ],
+    "text": {
+      "en": "The column space is spanned by the pivot columns of the original matrix. Row reduction identifies which columns are independent without replacing them, so the emitted basis vectors are literal columns of A and their count equals the rank.",
+      "ru": "Пространство столбцов натянуто на ведущие столбцы исходной матрицы. Приведение строк показывает, какие столбцы независимы, не заменяя их, поэтому выданные базисные векторы являются настоящими столбцами A, а их число равно рангу."
     }
   },
   "matrix_det_eval": {
@@ -1360,13 +2272,13 @@
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{det({mat({mat_row({a},{b})},{mat_row({c},{d})})})}"
+        "proto": "{det({mat({mat_row({a},{b})},{mat_row({c},{d})})})=a*d-b*c}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{det({mat({mat_row({a},{b})},{mat_row({c},{d})})})}"
+        "proto": "{det({mat({mat_row({a},{b})},{mat_row({c},{d})})})=a*d-b*c}"
       }
     ],
     "text": {
@@ -1387,18 +2299,62 @@
       {
         "k": "math",
         "proto": "{A*v=lambda*v}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{det({A-lambda*I})=0}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
         "proto": "{A*v=lambda*v}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{det({A-lambda*I})=0}"
       }
     ],
     "text": {
       "en": "An eigenvector is a direction that the matrix only stretches, and the eigenvalue is the stretch factor. The characteristic polynomial det(A - lambda*I) supplies the eigenvalues, and each one yields its own eigenvectors.",
       "ru": "Собственный вектор — направление, которое матрица только растягивает, а собственное значение — коэффициент растяжения. Характеристический многочлен det(A - lambda*I) даёт собственные значения, и каждое из них порождает свои векторы."
-    }
+    },
+    "text_spans_en": [
+      {
+        "k": "text",
+        "text": "An eigenvector is a direction that the matrix only stretches, and its eigenvalue is the stretch factor. The characteristic polynomial "
+      },
+      {
+        "k": "math",
+        "proto": "{det({A-lambda*I})=0}"
+      },
+      {
+        "k": "text",
+        "text": " yields the eigenvalues, and each gives its eigenvectors."
+      }
+    ],
+    "text_spans_ru": [
+      {
+        "k": "text",
+        "text": "Собственный вектор — направление, которое матрица только растягивает, а собственное значение — коэффициент растяжения. Характеристический многочлен "
+      },
+      {
+        "k": "math",
+        "proto": "{det({A-lambda*I})=0}"
+      },
+      {
+        "k": "text",
+        "text": " даёт собственные значения, и каждое порождает свои векторы."
+      }
+    ]
   },
   "matrix_inverse_eval": {
     "example": {
@@ -1409,18 +2365,165 @@
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{A^(-1)}"
+        "proto": "{A*A^(-1)=I}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({det({A})},{0})}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{A^(-1)}"
+        "proto": "{A*A^(-1)=I}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({det({A})},{0})}"
       }
     ],
     "text": {
       "en": "The adjugate divided by the determinant inverts the matrix because their product is the identity. A zero determinant blocks the inverse, since no matrix can undo a collapsed map.",
       "ru": "Присоединённая матрица, делённая на определитель, обращает матрицу, так как их произведение равно единичной. Нулевой определитель делает обратную невозможной: никакая матрица не отменит схлопнутое отображение."
+    }
+  },
+  "matrix_lu_decomp": {
+    "example": {
+      "before": "{lu({mat({mat_row({4},{3})},{mat_row({6},{3})})})}",
+      "opts": {
+        "method": "matrix_lu"
+      }
+    },
+    "formula": "P*A = L*U, with L unit lower triangular, U upper triangular and P a permutation",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{P}"
+      },
+      {
+        "k": "math",
+        "proto": "{A}"
+      },
+      {
+        "k": "text",
+        "text": " = "
+      },
+      {
+        "k": "math",
+        "proto": "{L*U}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{P}"
+      },
+      {
+        "k": "math",
+        "proto": "{A}"
+      },
+      {
+        "k": "text",
+        "text": " = "
+      },
+      {
+        "k": "math",
+        "proto": "{L*U}"
+      }
+    ],
+    "text": {
+      "en": "Partial pivoting swaps the largest available pivot into place, records the swap in P, and eliminates below the diagonal. The multipliers collected below the diagonal form the unit lower-triangular factor L, while the eliminated matrix is the upper-triangular factor U.",
+      "ru": "Частичный выбор ведущего элемента переносит наибольший доступный элемент на диагональ, записывает перестановку в P и обнуляет элементы ниже диагонали. Собранные множители образуют нижнюю треугольную матрицу L с единицами на диагонали, а преобразованная матрица — верхнюю треугольную U."
+    }
+  },
+  "matrix_nullspace": {
+    "example": {
+      "before": "{nullspace({mat({mat_row({1},{2})},{mat_row({2},{4})})})}",
+      "opts": {
+        "method": "matrix_subspace"
+      }
+    },
+    "formula": "A*v = 0 for every basis vector v, with dimension n - rank(A)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{A*v=0}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{d=n-r}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{A*v=0}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{d=n-r}"
+      }
+    ],
+    "text": {
+      "en": "The nullspace collects every vector that the matrix sends to zero. After exact row reduction, each free column yields one basis vector: set that free variable to one, read the pivot variables from the reduced rows, and the resulting vectors are independent.",
+      "ru": "Ядро состоит из всех векторов, которые матрица переводит в ноль. После точного приведения каждый свободный столбец даёт базисный вектор: свободная переменная равна единице, а ведущие переменные берутся из приведённых строк; полученные векторы линейно независимы."
+    }
+  },
+  "matrix_qr_decomp": {
+    "example": {
+      "before": "{qr({mat({mat_row({1},{0})},{mat_row({0},{1})})})}",
+      "opts": {
+        "method": "matrix_qr"
+      }
+    },
+    "formula": "A = Q*R with Q^T*Q = I and R upper triangular",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{A=Q*R}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{Q^T*Q=I}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{A=Q*R}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{Q^T*Q=I}"
+      }
+    ],
+    "text": {
+      "en": "Gram-Schmidt subtracts from each column its projection on the earlier orthonormal directions. Normalising the remainder gives an orthonormal column of Q, and the projection coefficients collected in order form the upper-triangular factor R.",
+      "ru": "Грама — Шмидта вычитает из каждого столбца его проекцию на предыдущие ортонормированные направления. Нормировка остатка даёт ортонормированный столбец Q, а собранные коэффициенты проекций образуют верхнюю треугольную матрицу R."
     }
   },
   "matrix_rank_eval": {
@@ -1431,14 +2534,46 @@
     "formula": "rank(A) = number of nonzero rows in row echelon form",
     "formula_spans_en": [
       {
+        "k": "text",
+        "text": "rank("
+      },
+      {
         "k": "math",
         "proto": "{A}"
+      },
+      {
+        "k": "text",
+        "text": ") = "
+      },
+      {
+        "k": "math",
+        "proto": "{r}"
+      },
+      {
+        "k": "text",
+        "text": " (number of nonzero rows in echelon form)"
       }
     ],
     "formula_spans_ru": [
       {
+        "k": "text",
+        "text": "ранг("
+      },
+      {
         "k": "math",
         "proto": "{A}"
+      },
+      {
+        "k": "text",
+        "text": ") = "
+      },
+      {
+        "k": "math",
+        "proto": "{r}"
+      },
+      {
+        "k": "text",
+        "text": " (число ненулевых строк в ступенчатом виде)"
       }
     ],
     "text": {
@@ -1455,13 +2590,29 @@
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{lhs+a=rhs}"
+        "proto": "{A+c=B}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{A=B-c}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{lhs+a=rhs}"
+        "proto": "{A+c=B}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{A=B-c}"
       }
     ],
     "text": {
@@ -1478,13 +2629,29 @@
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{lhs=rhs+a}"
+        "proto": "{A=B+c*x}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{A-c*x=B}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{lhs=rhs+a}"
+        "proto": "{A=B+c*x}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{A-c*x=B}"
       }
     ],
     "text": {
@@ -1547,19 +2714,118 @@
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{function({y},{x0})=y0}"
+        "proto": "{function({y},{x_0})=y_0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{C}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{function({y},{x0})=y0}"
+        "proto": "{function({y},{x_0})=y_0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{C}"
       }
     ],
     "text": {
       "en": "An initial condition selects one member of the general solution family by fixing its constant. Substitute the point into the general relation and solve for the constant exactly.",
       "ru": "Начальное условие выбирает одно решение из общего семейства, фиксируя его постоянную. Точку подставляют в общее соотношение и точно находят постоянную."
     }
+  },
+  "ode_cauchy_euler": {
+    "example": {
+      "after": null,
+      "before": "{x^2*nderivation_diff({x},{2},{y})-2*x*derivation_diff({x},{y})+2*y=0}"
+    },
+    "formula": "x^2*y'' + a*x*y' + b*y = 0 has indicial equation r*(r-1) + a*r + b = 0",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{x^2*nderivation_diff({x},{2},{y})+a*x*derivation_diff({x},{y})+b*y=0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{x^2*nderivation_diff({x},{2},{y})+a*x*derivation_diff({x},{y})+b*y=0}"
+      }
+    ],
+    "text": {
+      "en": "The substitution y = x^r turns every term into the same power of x, so the differential equation becomes the indicial quadratic. Its roots give power solutions, with a logarithm for a repeated root and trigonometric functions of ln x for complex roots.",
+      "ru": "Подстановка y = x^r делает все слагаемые одной степенью x, и дифференциальное уравнение превращается в индикаторное квадратное. Его корни дают степенные решения, логарифм при кратном корне и тригонометрические функции от ln x при комплексных корнях."
+    },
+    "text_spans_en": [
+      {
+        "k": "text",
+        "text": "The substitution "
+      },
+      {
+        "k": "math",
+        "proto": "{y=x^r}"
+      },
+      {
+        "k": "text",
+        "text": " turns every term into the same power of "
+      },
+      {
+        "k": "math",
+        "proto": "{x}"
+      },
+      {
+        "k": "text",
+        "text": ", reducing the ODE to an algebraic indicial equation. Its roots give powers, logarithms for repeated roots, and trigonometric functions of "
+      },
+      {
+        "k": "math",
+        "proto": "{ln({x})}"
+      },
+      {
+        "k": "text",
+        "text": " for complex roots."
+      }
+    ],
+    "text_spans_ru": [
+      {
+        "k": "text",
+        "text": "Подстановка "
+      },
+      {
+        "k": "math",
+        "proto": "{y=x^r}"
+      },
+      {
+        "k": "text",
+        "text": " делает все слагаемые одной степенью "
+      },
+      {
+        "k": "math",
+        "proto": "{x}"
+      },
+      {
+        "k": "text",
+        "text": ", сводя уравнение к алгебраическому характеристическому. Его корни дают степени, логарифм при кратном корне и тригонометрические функции от "
+      },
+      {
+        "k": "math",
+        "proto": "{ln({x})}"
+      },
+      {
+        "k": "text",
+        "text": " при комплексных корнях."
+      }
+    ]
   },
   "ode_first_bernoulli": {
     "example": {
@@ -1582,7 +2848,83 @@
     "text": {
       "en": "The Bernoulli substitution u = y^(1-n) turns the nonlinear equation into a linear one in u. The exponent n must differ from one, otherwise the equation is already linear.",
       "ru": "Подстановка Бернулли u = y^(1-n) превращает нелинейное уравнение в линейное относительно u. Показатель n должен отличаться от единицы, иначе уравнение уже линейно."
-    }
+    },
+    "text_spans_en": [
+      {
+        "k": "text",
+        "text": "The Bernoulli substitution "
+      },
+      {
+        "k": "math",
+        "proto": "{u=y^(1-n)}"
+      },
+      {
+        "k": "text",
+        "text": " turns the nonlinear equation into a linear equation in "
+      },
+      {
+        "k": "math",
+        "proto": "{u}"
+      },
+      {
+        "k": "text",
+        "text": ". The exponent "
+      },
+      {
+        "k": "math",
+        "proto": "{n}"
+      },
+      {
+        "k": "text",
+        "text": " must satisfy "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({n},{1})}"
+      },
+      {
+        "k": "text",
+        "text": ", otherwise the equation is already linear."
+      }
+    ],
+    "text_spans_ru": [
+      {
+        "k": "text",
+        "text": "Подстановка Бернулли "
+      },
+      {
+        "k": "math",
+        "proto": "{u=y^(1-n)}"
+      },
+      {
+        "k": "text",
+        "text": " превращает нелинейное уравнение в линейное относительно "
+      },
+      {
+        "k": "math",
+        "proto": "{u}"
+      },
+      {
+        "k": "text",
+        "text": ". Показатель "
+      },
+      {
+        "k": "math",
+        "proto": "{n}"
+      },
+      {
+        "k": "text",
+        "text": " должен удовлетворять "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({n},{1})}"
+      },
+      {
+        "k": "text",
+        "text": ", иначе уравнение уже линейно."
+      }
+    ]
   },
   "ode_first_exact": {
     "example": {
@@ -1628,7 +2970,83 @@
     "text": {
       "en": "A homogeneous slope depends only on the ratio y/x, so substituting y = u*x turns it into a separable equation in u and x. The relation is implicit after back-substitution.",
       "ru": "Однородная правая часть зависит только от отношения y/x, поэтому подстановка y = u*x превращает уравнение в уравнение с разделяющимися переменными для u и x. После обратной подстановки соотношение остаётся неявным."
-    }
+    },
+    "text_spans_en": [
+      {
+        "k": "text",
+        "text": "A homogeneous right side depends only on the ratio "
+      },
+      {
+        "k": "math",
+        "proto": "{frac({y},{x})}"
+      },
+      {
+        "k": "text",
+        "text": ", so substituting "
+      },
+      {
+        "k": "math",
+        "proto": "{y=u*x}"
+      },
+      {
+        "k": "text",
+        "text": " turns the equation into a separable equation in "
+      },
+      {
+        "k": "math",
+        "proto": "{u}"
+      },
+      {
+        "k": "text",
+        "text": " and "
+      },
+      {
+        "k": "math",
+        "proto": "{x}"
+      },
+      {
+        "k": "text",
+        "text": "."
+      }
+    ],
+    "text_spans_ru": [
+      {
+        "k": "text",
+        "text": "Однородная правая часть зависит только от отношения "
+      },
+      {
+        "k": "math",
+        "proto": "{frac({y},{x})}"
+      },
+      {
+        "k": "text",
+        "text": ", поэтому подстановка "
+      },
+      {
+        "k": "math",
+        "proto": "{y=u*x}"
+      },
+      {
+        "k": "text",
+        "text": " превращает уравнение в уравнение с разделяющимися переменными для "
+      },
+      {
+        "k": "math",
+        "proto": "{u}"
+      },
+      {
+        "k": "text",
+        "text": " и "
+      },
+      {
+        "k": "math",
+        "proto": "{x}"
+      },
+      {
+        "k": "text",
+        "text": "."
+      }
+    ]
   },
   "ode_first_linear": {
     "example": {
@@ -1651,7 +3069,35 @@
     "text": {
       "en": "Multiplying by the integrating factor turns the left side into the derivative of mu*y, so one integration solves the equation. The factor is positive, hence never zero.",
       "ru": "Умножение на интегрирующий множитель превращает левую часть в производную mu*y, и одно интегрирование решает уравнение. Множитель положителен, поэтому не обращается в ноль."
-    }
+    },
+    "text_spans_en": [
+      {
+        "k": "text",
+        "text": "Multiplying by the integrating factor turns the left side into the derivative of "
+      },
+      {
+        "k": "math",
+        "proto": "{mu*y}"
+      },
+      {
+        "k": "text",
+        "text": ", so one integration solves the equation. The factor is strictly positive and never zero."
+      }
+    ],
+    "text_spans_ru": [
+      {
+        "k": "text",
+        "text": "Умножение на интегрирующий множитель превращает левую часть в производную "
+      },
+      {
+        "k": "math",
+        "proto": "{mu*y}"
+      },
+      {
+        "k": "text",
+        "text": ", и одно интегрирование решает уравнение. Множитель положителен и никогда не обращается в ноль."
+      }
+    ]
   },
   "ode_first_separable": {
     "example": {
@@ -1663,17 +3109,100 @@
       {
         "k": "math",
         "proto": "{derivation_diff({x},{y})=function({g},{x})*function({h},{y})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{integral({frac({1},{function({h},{y})})})=integral({function({g},{x})})}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
         "proto": "{derivation_diff({x},{y})=function({g},{x})*function({h},{y})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{integral({frac({1},{function({h},{y})})})=integral({function({g},{x})})}"
       }
     ],
     "text": {
       "en": "A separable equation lets each variable move to its own side, after which both sides integrate independently. Division by h(y) requires h(y) != 0, and the constant solutions need a separate check.",
       "ru": "В уравнении с разделяющимися переменными каждая переменная уходит на свою сторону, после чего обе части интегрируют независимо. Деление на h(y) требует h(y) != 0, а постоянные решения проверяют отдельно."
+    },
+    "text_spans_en": [
+      {
+        "k": "text",
+        "text": "In a separable equation each variable moves to its own side, after which both sides integrate independently. Dividing by "
+      },
+      {
+        "k": "math",
+        "proto": "{function({h},{y})}"
+      },
+      {
+        "k": "text",
+        "text": " requires "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({function({h},{y})},{0})}"
+      },
+      {
+        "k": "text",
+        "text": ", and constant solutions are checked separately."
+      }
+    ],
+    "text_spans_ru": [
+      {
+        "k": "text",
+        "text": "В уравнении с разделяющимися переменными каждая переменная уходит на свою сторону, после чего обе части интегрируют независимо. Деление на "
+      },
+      {
+        "k": "math",
+        "proto": "{function({h},{y})}"
+      },
+      {
+        "k": "text",
+        "text": " требует "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({function({h},{y})},{0})}"
+      },
+      {
+        "k": "text",
+        "text": ", а постоянные решения проверяют отдельно."
+      }
+    ]
+  },
+  "ode_higher_order": {
+    "example": {
+      "after": null,
+      "before": "{nderivation_diff({x},{3},{y})-6*nderivation_diff({x},{2},{y})+11*derivation_diff({x},{y})-6*y=0}"
+    },
+    "formula": "a_n*y^(n) + ... + a_0*y = 0 factors through the characteristic polynomial",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{a*r^3+b*r^2+c*r+d=0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{a*r^3+b*r^2+c*r+d=0}"
+      }
+    ],
+    "text": {
+      "en": "For constant coefficients each derivative becomes a power of the characteristic variable. Real roots contribute exponentials, repeated roots add polynomial factors, and complex pairs contribute damped sines and cosines.",
+      "ru": "При постоянных коэффициентах каждая производная превращается в степень характеристической переменной. Вещественные корни дают экспоненты, кратные корни добавляют многочленные множители, а комплексные пары дают затухающие синусы и косинусы."
     }
   },
   "ode_second_const_coeff": {
@@ -1699,6 +3228,29 @@
       "ru": "Постоянные коэффициенты превращают дифференциальное уравнение в алгебраическое характеристическое уравнение для показателя. Его корни дают экспоненты, а кратный корень добавляет множитель x."
     }
   },
+  "ode_system_2x2": {
+    "example": {
+      "after": null,
+      "before": "{system({=({derivation_diff({t},{x})},{2*x})},{=({derivation_diff({t},{y})},{3*y})})}"
+    },
+    "formula": "X' = A*X with eigenvalues of A determining the solution",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{system({=({derivation_diff({t},{x})},{a*x+b*y})},{=({derivation_diff({t},{y})},{c*x+d*y})})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{system({=({derivation_diff({t},{x})},{a*x+b*y})},{=({derivation_diff({t},{y})},{c*x+d*y})})}"
+      }
+    ],
+    "text": {
+      "en": "The matrix of coefficients carries the whole system. Its eigenvalues and eigenvectors give exponential modes; a repeated eigenvalue adds a generalized eigenvector with a polynomial factor, and complex eigenvalues become real trigonometric modes.",
+      "ru": "Матрица коэффициентов полностью задаёт систему. Её собственные значения и векторы дают экспоненциальные моды; кратный корень добавляет обобщённый вектор с многочленным множителем, а комплексные корни становятся вещественными тригонометрическими модами."
+    }
+  },
   "param_eq_case_split": {
     "example": {
       "after": null,
@@ -1712,12 +3264,44 @@
       {
         "k": "math",
         "proto": "{a*x+b=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({a},{0})}"
+      },
+      {
+        "k": "text",
+        "text": " or "
+      },
+      {
+        "k": "math",
+        "proto": "{a=0}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
         "proto": "{a*x+b=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({a},{0})}"
+      },
+      {
+        "k": "text",
+        "text": " или "
+      },
+      {
+        "k": "math",
+        "proto": "{a=0}"
       }
     ],
     "text": {
@@ -1826,13 +3410,29 @@
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{function({P},{x})=0}"
+        "proto": "{function({P},{x})=a*(x-r_1)*(x-r_2)*function({Q},{x})}"
+      },
+      {
+        "k": "text",
+        "text": " = "
+      },
+      {
+        "k": "math",
+        "proto": "{0}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{function({P},{x})=0}"
+        "proto": "{function({P},{x})=a*(x-r_1)*(x-r_2)*function({Q},{x})}"
+      },
+      {
+        "k": "text",
+        "text": " = "
+      },
+      {
+        "k": "math",
+        "proto": "{0}"
       }
     ],
     "text": {
@@ -1872,13 +3472,29 @@
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{a^n}"
+        "proto": "{a^n=a*a^(n-1)}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{a^1=a}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{a^n}"
+        "proto": "{a^n=a*a^(n-1)}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{a^1=a}"
       }
     ],
     "text": {
@@ -2019,10 +3635,42 @@
     "formula_spans_en": [
       {
         "k": "math",
+        "proto": "{a*x^2+b*x+c=0}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{a=0}"
+      },
+      {
+        "k": "text",
+        "text": ") ⇒ "
+      },
+      {
+        "k": "math",
         "proto": "{b*x+c=0}"
       }
     ],
     "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{a*x^2+b*x+c=0}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{a=0}"
+      },
+      {
+        "k": "text",
+        "text": ") ⇒ "
+      },
       {
         "k": "math",
         "proto": "{b*x+c=0}"
@@ -2038,6 +3686,58 @@
       "after": null,
       "before": "{x^2-2x-1=0}"
     },
+    "example_after_spans_en": [
+      {
+        "k": "math",
+        "proto": "{D=8}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{(-2)^2-4*1*(-1)=8}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{D>0}"
+      },
+      {
+        "k": "text",
+        "text": ")"
+      }
+    ],
+    "example_after_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{D=8}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{(-2)^2-4*1*(-1)=8}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{D>0}"
+      },
+      {
+        "k": "text",
+        "text": ")"
+      }
+    ],
     "formula": "D = b^2 - 4*a*c",
     "formula_spans_en": [
       {
@@ -2061,6 +3761,18 @@
       "after": null,
       "before": "{x^2-5x+6=0}"
     },
+    "example_after_spans_en": [
+      {
+        "k": "math",
+        "proto": "{(x-2)*(x-3)=0}"
+      }
+    ],
+    "example_after_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{(x-2)*(x-3)=0}"
+      }
+    ],
     "formula": "a*x^2 + b*x + c = a*(x - r1)*(x - r2) for rational roots r1, r2",
     "formula_spans_en": [
       {
@@ -2111,13 +3823,37 @@
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{x=frac({-b+root2({b^2-4*a*c})},{2*a})}"
+        "proto": "{x=frac({add_sub({-b},{root2({b^2-4*a*c})})},{2*a})}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{D>0}"
+      },
+      {
+        "k": "text",
+        "text": ")"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{x=frac({-b+root2({b^2-4*a*c})},{2*a})}"
+        "proto": "{x=frac({add_sub({-b},{root2({b^2-4*a*c})})},{2*a})}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{D>0}"
+      },
+      {
+        "k": "text",
+        "text": ")"
       }
     ],
     "text": {
@@ -2134,13 +3870,37 @@
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{b^2-4*a*c<0}"
+        "proto": "{D=b^2-4*a*c}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{D<0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ no real roots"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{b^2-4*a*c<0}"
+        "proto": "{D=b^2-4*a*c}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{D<0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ действительных корней нет"
       }
     ],
     "text": {
@@ -2158,12 +3918,28 @@
       {
         "k": "math",
         "proto": "{a*x^2+b*x+c=0}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({a},{0})}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
         "proto": "{a*x^2+b*x+c=0}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({a},{0})}"
       }
     ],
     "text": {
@@ -2176,6 +3952,66 @@
       "after": "{x_1+x_2=5}",
       "before": "{x^2-5x+6=0}"
     },
+    "example_after_spans_en": [
+      {
+        "k": "math",
+        "proto": "{x_1+x_2=5}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{x_1*x_2=6}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{x_1=2}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{x_2=3}"
+      }
+    ],
+    "example_after_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{x_1+x_2=5}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{x_1*x_2=6}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{x_1=2}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{x_2=3}"
+      }
+    ],
     "formula": "x_1 + x_2 = -b/a and x_1*x_2 = c/a",
     "formula_spans_en": [
       {
@@ -2215,17 +4051,109 @@
       "after": "{x=2}",
       "before": "{(x-2)*(x-3)=0}"
     },
+    "example_after_spans_en": [
+      {
+        "k": "math",
+        "proto": "{x-2=0}"
+      },
+      {
+        "k": "text",
+        "text": " or "
+      },
+      {
+        "k": "math",
+        "proto": "{x-3=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{x=2}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{x=3}"
+      }
+    ],
+    "example_after_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{x-2=0}"
+      },
+      {
+        "k": "text",
+        "text": " или "
+      },
+      {
+        "k": "math",
+        "proto": "{x-3=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{x=2}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{x=3}"
+      }
+    ],
     "formula": "A*B = 0 implies A = 0 or B = 0",
     "formula_spans_en": [
       {
         "k": "math",
         "proto": "{A*B=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{A=0}"
+      },
+      {
+        "k": "text",
+        "text": " or "
+      },
+      {
+        "k": "math",
+        "proto": "{B=0}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
         "proto": "{A*B=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{A=0}"
+      },
+      {
+        "k": "text",
+        "text": " или "
+      },
+      {
+        "k": "math",
+        "proto": "{B=0}"
       }
     ],
     "text": {
@@ -2261,17 +4189,85 @@
       "after": null,
       "before": "{root2({x})=2}"
     },
+    "example_after_spans_en": [
+      {
+        "k": "math",
+        "proto": "{x=2^2}"
+      },
+      {
+        "k": "text",
+        "text": " = "
+      },
+      {
+        "k": "math",
+        "proto": "{4}"
+      }
+    ],
+    "example_after_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{x=2^2}"
+      },
+      {
+        "k": "text",
+        "text": " = "
+      },
+      {
+        "k": "math",
+        "proto": "{4}"
+      }
+    ],
     "formula": "sqrt(A) = B implies A = B^2 with B >= 0",
     "formula_spans_en": [
       {
         "k": "math",
         "proto": "{root2({A})=B}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{A=B^2}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{gte({B},{0})}"
+      },
+      {
+        "k": "text",
+        "text": ")"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
         "proto": "{root2({A})=B}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{A=B^2}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{gte({B},{0})}"
+      },
+      {
+        "k": "text",
+        "text": ")"
       }
     ],
     "text": {
@@ -2330,6 +4326,50 @@
       "after": null,
       "before": "{frac({x},{x-2})=3}"
     },
+    "example_after_spans_en": [
+      {
+        "k": "math",
+        "proto": "{x=3*(x-2)}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{neq({x},{2})}"
+      },
+      {
+        "k": "text",
+        "text": ") ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{x=3}"
+      }
+    ],
+    "example_after_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{x=3*(x-2)}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{neq({x},{2})}"
+      },
+      {
+        "k": "text",
+        "text": ") ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{x=3}"
+      }
+    ],
     "formula": "A/Q = C implies A = C*Q for Q != 0",
     "formula_spans_en": [
       {
@@ -2381,12 +4421,68 @@
       {
         "k": "math",
         "proto": "{root({n},{a^n})=a}"
+      },
+      {
+        "k": "text",
+        "text": " (odd "
+      },
+      {
+        "k": "math",
+        "proto": "{n}"
+      },
+      {
+        "k": "text",
+        "text": "), "
+      },
+      {
+        "k": "math",
+        "proto": "{root({n},{a^n})=abs({a})}"
+      },
+      {
+        "k": "text",
+        "text": " (even "
+      },
+      {
+        "k": "math",
+        "proto": "{n}"
+      },
+      {
+        "k": "text",
+        "text": ")"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
         "proto": "{root({n},{a^n})=a}"
+      },
+      {
+        "k": "text",
+        "text": " (нечёт. "
+      },
+      {
+        "k": "math",
+        "proto": "{n}"
+      },
+      {
+        "k": "text",
+        "text": "), "
+      },
+      {
+        "k": "math",
+        "proto": "{root({n},{a^n})=abs({a})}"
+      },
+      {
+        "k": "text",
+        "text": " (чёт. "
+      },
+      {
+        "k": "math",
+        "proto": "{n}"
+      },
+      {
+        "k": "text",
+        "text": ")"
       }
     ],
     "text": {
@@ -2404,12 +4500,28 @@
       {
         "k": "math",
         "proto": "{sigma_def({n},{1},{inf},{function({a},{n})})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{L=lim({inf},{abs({frac({function({a},{n+1})},{function({a},{n})})})})}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
         "proto": "{sigma_def({n},{1},{inf},{function({a},{n})})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{L=lim({inf},{abs({frac({function({a},{n+1})},{function({a},{n})})})})}"
       }
     ],
     "text": {
@@ -2426,13 +4538,29 @@
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{abs({x})<R}"
+        "proto": "{R=frac({1},{L})}"
+      },
+      {
+        "k": "text",
+        "text": ", converges for "
+      },
+      {
+        "k": "math",
+        "proto": "{abs({x-x_0})<R}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{abs({x})<R}"
+        "proto": "{R=frac({1},{L})}"
+      },
+      {
+        "k": "text",
+        "text": ", сходится при "
+      },
+      {
+        "k": "math",
+        "proto": "{abs({x-x_0})<R}"
       }
     ],
     "text": {
@@ -2495,18 +4623,134 @@
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{sigma_def({k},{m},{n},{function({a},{k})})}"
+        "proto": "{sigma_def({k},{m},{n},{function({a},{k})})=function({a},{m})+function({a},{m+1})+function({a},{n})}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{sigma_def({k},{m},{n},{function({a},{k})})}"
+        "proto": "{sigma_def({k},{m},{n},{function({a},{k})})=function({a},{m})+function({a},{m+1})+function({a},{n})}"
       }
     ],
     "text": {
       "en": "A finite sum has finitely many terms, so it can be expanded and added exactly. Closed forms such as arithmetic or geometric sums are shortcuts that must match the direct total.",
       "ru": "Конечная сумма содержит конечное число слагаемых, поэтому её можно раскрыть и сложить точно. Замкнутые формулы для арифметических и геометрических сумм — сокращения, которые обязаны совпадать с прямым итогом."
+    }
+  },
+  "sys_nonlinear_elim": {
+    "example": {
+      "after": "{y^2-99/4=0}",
+      "before": "{system({=({x^2+y^2},{25})},{=({x^2+y^2+2*x},{24})})}"
+    },
+    "formula": "subtracting equations with the same quadratic part leaves a linear equation",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{system({=({x^2+y^2},{25})},{=({x^2+y^2+2*x},{24})})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{system({=({x^2+y^2},{25})},{=({x^2+y^2+2*x},{24})})}"
+      }
+    ],
+    "text": {
+      "en": "When both equations contain the same quadratic part, their difference cancels it exactly. The resulting linear equation joins the original quadratic one, returning the system to the substitution family without losing any solution.",
+      "ru": "Когда оба уравнения содержат одинаковую квадратичную часть, их разность сокращает её полностью. Полученное линейное уравнение вместе с исходным квадратичным возвращает систему к семейству подстановки без потери решений."
+    }
+  },
+  "sys_nonlinear_no_solution": {
+    "example": {
+      "after": "{2*y^2-20*y+96=0}",
+      "before": "{system({=({x^2+y^2},{4})},{=({x+y},{10})})}"
+    },
+    "formula": "a reduced equation with negative discriminant has no real tuple",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{a*x^2+b*x+c=0}"
+      },
+      {
+        "k": "text",
+        "text": ", discriminant below zero"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{a*x^2+b*x+c=0}"
+      },
+      {
+        "k": "text",
+        "text": ", дискриминант меньше нуля"
+      }
+    ],
+    "text": {
+      "en": "After the exact substitution the system is equivalent to a single univariate equation. For a quadratic a negative discriminant excludes every real root, so every candidate tuple disappears and the whole system has no real solution.",
+      "ru": "После точной подстановки система эквивалентна одному уравнению от одной переменной. Для квадратного уравнения отрицательный дискриминант исключает все действительные корни, поэтому все кандидаты исчезают и система не имеет действительного решения."
+    }
+  },
+  "sys_nonlinear_subst": {
+    "example": {
+      "after": "{2*y^2-14*y+24=0}",
+      "before": "{system({=({x^2+y^2},{25})},{=({x+y},{7})})}"
+    },
+    "formula": "a linear equation isolates one unknown and the other equation becomes univariate",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{system({=({x^2+y^2},{25})},{=({x+y},{7})})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{system({=({x^2+y^2},{25})},{=({x+y},{7})})}"
+      }
+    ],
+    "text": {
+      "en": "A linear member of the system has a constant coefficient in one unknown, so that unknown becomes a function of the others. Substituting it into the nonlinear member removes both variables from one equation and leaves an exact univariate polynomial, whose real roots are then paired with the substituted values.",
+      "ru": "Линейное уравнение системы имеет постоянный коэффициент при одной неизвестной, поэтому эта неизвестная выражается через остальные. Подстановка в нелинейное уравнение убирает из него обе переменные и оставляет точный многочлен от одной переменной, после чего его действительные корни дополняются найденными значениями."
+    }
+  },
+  "sys_nonlinear_symmetric": {
+    "example": {
+      "after": "{x^2-5*x+6=0}",
+      "before": "{system({=({x+y},{5})},{=({x*y},{6})})}"
+    },
+    "formula": "x + y = s and x*y = p give t^2 - s*t + p = 0",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{x+y=s}"
+      },
+      {
+        "k": "text",
+        "text": " and "
+      },
+      {
+        "k": "math",
+        "proto": "{x*y=p}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{x+y=s}"
+      },
+      {
+        "k": "text",
+        "text": " и "
+      },
+      {
+        "k": "math",
+        "proto": "{x*y=p}"
+      }
+    ],
+    "text": {
+      "en": "The sum and the product of the two unknowns are the elementary symmetric polynomials. Their roots are exactly the two unknowns, so one quadratic in a single letter produces both orderings, deduplicated when the roots coincide.",
+      "ru": "Сумма и произведение двух неизвестных являются элементарными симметрическими многочленами. Их корни — это ровно сами неизвестные, поэтому одно квадратное уравнение от одной буквы даёт оба порядка, а совпадающие корни не дублируются."
     }
   },
   "system_cramer": {
@@ -2518,13 +4762,29 @@
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{det({A})}"
+        "proto": "{x_i=frac({det({A_i})},{det({A})})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({det({A})},{0})}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{det({A})}"
+        "proto": "{x_i=frac({det({A_i})},{det({A})})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({det({A})},{0})}"
       }
     ],
     "text": {
@@ -2541,13 +4801,29 @@
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{A*x=b}"
+        "proto": "{R_i}"
+      },
+      {
+        "k": "text",
+        "text": " → "
+      },
+      {
+        "k": "math",
+        "proto": "{R_i-k*R_j}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{A*x=b}"
+        "proto": "{R_i}"
+      },
+      {
+        "k": "text",
+        "text": " → "
+      },
+      {
+        "k": "math",
+        "proto": "{R_i-k*R_j}"
       }
     ],
     "text": {
@@ -2565,12 +4841,28 @@
       {
         "k": "math",
         "proto": "{A*x=b}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{I*x=x_0}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
         "proto": "{A*x=b}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{I*x=x_0}"
       }
     ],
     "text": {
@@ -2588,12 +4880,44 @@
       {
         "k": "math",
         "proto": "{A*x=b}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{x=A^(-1)*b}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({det({A})},{0})}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
         "proto": "{A*x=b}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{x=A^(-1)*b}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({det({A})},{0})}"
       }
     ],
     "text": {
@@ -2616,13 +4940,29 @@
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{det({A})}"
+        "proto": "{det({A})=0}"
+      },
+      {
+        "k": "text",
+        "text": " vs "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({det({A})},{0})}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{det({A})}"
+        "proto": "{det({A})=0}"
+      },
+      {
+        "k": "text",
+        "text": " и "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({det({A})},{0})}"
       }
     ],
     "text": {
@@ -2640,12 +4980,20 @@
       {
         "k": "math",
         "proto": "{x=function({f},{y})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ substitute into the other equation"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
         "proto": "{x=function({f},{y})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ подстановка во второе уравнение"
       }
     ],
     "text": {
@@ -2653,11 +5001,62 @@
       "ru": "Выражение одной переменной из одного уравнения и подстановка в остальные понижает размерность системы. Подстановка эквивалентна, пока решённое уравнение сохраняется."
     }
   },
+  "taylor_expand": {
+    "example": {
+      "after": "{1+x+frac({x^2},{2})+frac({x^3},{6})}",
+      "before": "{taylor({\\e^x},{x},{0},{3})}"
+    },
+    "formula": "P(x) = sum over k = 0..n of f^(k)(x0)/k! * (x - x0)^k",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{function({P},{x})=sigma_def({k},{0},{n},{frac({function({f},{x_0})},{factorial({k})})*(x-x_0)^k})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{function({P},{x})=sigma_def({k},{0},{n},{frac({function({f},{x_0})},{factorial({k})})*(x-x_0)^k})}"
+      }
+    ],
+    "text": {
+      "en": "The Taylor polynomial matches the value and the first n derivatives of the function at the chosen center. Evaluate every derivative at the center, divide by the factorial of its order, and multiply by the matching power of the shift.",
+      "ru": "Многочлен Тейлора совпадает со значением функции и её первыми n производными в выбранном центре. Вычисляем каждую производную в центре, делим на факториал её порядка и умножаем на соответствующую степень смещения."
+    }
+  },
   "trig_eq_auxiliary": {
     "example": {
       "before": "{sin({x})+cos({x})=1}"
     },
     "formula": "a sin(u) + b cos(u) = R sin(u + phi), R = sqrt(a^2 + b^2)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{a*sin({u})+b*cos({u})=R*sin({u+phi})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{R=root2({a^2+b^2})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{a*sin({u})+b*cos({u})=R*sin({u+phi})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{R=root2({a^2+b^2})}"
+      }
+    ],
     "text": {
       "en": "The auxiliary angle turns a sum of sine and cosine into a single sine wave. Its amplitude is the square root of the sum of squares, so a right-hand side larger than the amplitude leaves no real solution.",
       "ru": "Вспомогательный угол превращает сумму синуса и косинуса в одну синусоиду. Её амплитуда равна корню из суммы квадратов, поэтому правая часть больше амплитуды не даёт действительных решений."
@@ -2668,6 +5067,58 @@
       "before": "{sin({x})=frac({1},{2})}"
     },
     "formula": "sin(u) = a implies u = (-1)^k asin(a) + pi k for integer k",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{sin({u})=a}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{=({u},{(-1)^k*asin({a})+\\pi*k})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{k}"
+      },
+      {
+        "k": "text",
+        "text": " ∈ ℤ"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{sin({u})=a}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{=({u},{(-1)^k*asin({a})+\\pi*k})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{k}"
+      },
+      {
+        "k": "text",
+        "text": " ∈ ℤ"
+      }
+    ],
     "text": {
       "en": "A basic trigonometric equation is solved on one period and then shifted by the period of the function. The inverse trigonometric function gives the principal angle, and every other solution is obtained by the symmetry of the circle.",
       "ru": "Простейшее тригонометрическое уравнение решается на одном периоде и затем сдвигается на период функции. Обратная тригонометрическая функция даёт главный угол, а остальные решения получаются из симметрии окружности."
@@ -2678,6 +5129,34 @@
       "before": "{sin({x})+cos({x})=0}"
     },
     "formula": "a sin(u) + b cos(u) = 0 implies tan(u) = -b/a",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{a*sin({u})+b*cos({u})=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{tan({u})=frac({-b},{a})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{a*sin({u})+b*cos({u})=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{tan({u})=frac({-b},{a})}"
+      }
+    ],
     "text": {
       "en": "Dividing a homogeneous equation by cos(u) is legitimate because cos(u) = 0 together with a non-zero sine coefficient would force sin(u) = 0, which is impossible. The result is a basic tangent equation with period pi.",
       "ru": "Делить однородное уравнение на cos(u) можно, поскольку cos(u) = 0 вместе с ненулевым коэффициентом при синусе потребовало бы sin(u) = 0, что невозможно. Получается простейшее уравнение для тангенса с периодом pi."
@@ -2688,6 +5167,58 @@
       "before": "{sin({x})=2}"
     },
     "formula": "-1 <= sin(u) <= 1 and -1 <= cos(u) <= 1",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{lte({-1},{sin({u})})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{lte({sin({u})},{1})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{abs({a})>1}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ ∅"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{lte({-1},{sin({u})})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{lte({sin({u})},{1})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{abs({a})>1}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ ∅"
+      }
+    ],
     "text": {
       "en": "Sine and cosine never leave the interval from minus one to one. A constant outside that interval therefore makes the equation impossible, and the same amplitude bound explains the empty auxiliary-angle case.",
       "ru": "Синус и косинус не выходят за отрезок от минус единицы до единицы. Поэтому постоянная вне этого отрезка делает уравнение невозможным, и та же оценка амплитуды объясняет пустой случай вспомогательного угла."
@@ -2698,6 +5229,34 @@
       "before": "{sin({x})^2+sin({x})-2=0}"
     },
     "formula": "A t^2 + B t + C = 0 with t = f(u)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{A*t^2+B*t+C=0}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{t=sin({u})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{A*t^2+B*t+C=0}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{t=sin({u})}"
+      }
+    ],
     "text": {
       "en": "After the substitution t equals the trigonometric function, the equation becomes quadratic. Only roots inside the range of sine or cosine survive, and each surviving root gives its own periodic family.",
       "ru": "После замены t на тригонометрическую функцию уравнение становится квадратным. Остаются только корни в области значений синуса или косинуса, и каждый такой корень даёт своё периодическое семейство."
@@ -2731,6 +5290,50 @@
       "before": "{sin({x})>frac({1},{2})}"
     },
     "formula": "sin(u) > a on (-pi/2, pi/2) endpoints follow from asin(a)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{sin({u})>a}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{asin({a})<u}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{u<\\pi-asin({a})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{sin({u})>a}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{asin({a})<u}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{u<\\pi-asin({a})}"
+      }
+    ],
     "text": {
       "en": "A basic trigonometric inequality is read on the principal period: the inverse trigonometric value marks the two boundary angles, and the direction of the inequality decides which arc between them is kept. Strictness decides whether the endpoints belong.",
       "ru": "Простейшее тригонометрическое неравенство читается на главном периоде: обратное тригонометрическое значение задаёт два граничных угла, а знак неравенства выбирает дугу между ними. Строгость определяет, входят ли концы."
@@ -2757,337 +5360,6 @@
     "text": {
       "en": "The dot product combines coordinates into a scalar that measures alignment, and the norm is its square root at a vector with itself. Cross products produce a vector orthogonal to both inputs in three dimensions.",
       "ru": "Скалярное произведение сворачивает координаты в число, измеряющее сонаправленность, а норма — корень из скалярного квадрата вектора. Векторное произведение даёт вектор, ортогональный обоим исходным, в трёхмерном пространстве."
-    }
-  },
-  "sys_nonlinear_subst": {
-    "formula": "a linear equation isolates one unknown and the other equation becomes univariate",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{system({=({x^2+y^2},{25})},{=({x+y},{7})})}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{system({=({x^2+y^2},{25})},{=({x+y},{7})})}"
-      }
-    ],
-    "text": {
-      "en": "A linear member of the system has a constant coefficient in one unknown, so that unknown becomes a function of the others. Substituting it into the nonlinear member removes both variables from one equation and leaves an exact univariate polynomial, whose real roots are then paired with the substituted values.",
-      "ru": "Линейное уравнение системы имеет постоянный коэффициент при одной неизвестной, поэтому эта неизвестная выражается через остальные. Подстановка в нелинейное уравнение убирает из него обе переменные и оставляет точный многочлен от одной переменной, после чего его действительные корни дополняются найденными значениями."
-    },
-    "example": {
-      "before": "{system({=({x^2+y^2},{25})},{=({x+y},{7})})}",
-      "after": "{2*y^2-14*y+24=0}"
-    }
-  },
-  "sys_nonlinear_symmetric": {
-    "formula": "x + y = s and x*y = p give t^2 - s*t + p = 0",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{x+y=s}"
-      },
-      {
-        "k": "text",
-        "text": " and "
-      },
-      {
-        "k": "math",
-        "proto": "{x*y=p}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{x+y=s}"
-      },
-      {
-        "k": "text",
-        "text": " и "
-      },
-      {
-        "k": "math",
-        "proto": "{x*y=p}"
-      }
-    ],
-    "text": {
-      "en": "The sum and the product of the two unknowns are the elementary symmetric polynomials. Their roots are exactly the two unknowns, so one quadratic in a single letter produces both orderings, deduplicated when the roots coincide.",
-      "ru": "Сумма и произведение двух неизвестных являются элементарными симметрическими многочленами. Их корни — это ровно сами неизвестные, поэтому одно квадратное уравнение от одной буквы даёт оба порядка, а совпадающие корни не дублируются."
-    },
-    "example": {
-      "before": "{system({=({x+y},{5})},{=({x*y},{6})})}",
-      "after": "{x^2-5*x+6=0}"
-    }
-  },
-  "sys_nonlinear_elim": {
-    "formula": "subtracting equations with the same quadratic part leaves a linear equation",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{system({=({x^2+y^2},{25})},{=({x^2+y^2+2*x},{24})})}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{system({=({x^2+y^2},{25})},{=({x^2+y^2+2*x},{24})})}"
-      }
-    ],
-    "text": {
-      "en": "When both equations contain the same quadratic part, their difference cancels it exactly. The resulting linear equation joins the original quadratic one, returning the system to the substitution family without losing any solution.",
-      "ru": "Когда оба уравнения содержат одинаковую квадратичную часть, их разность сокращает её полностью. Полученное линейное уравнение вместе с исходным квадратичным возвращает систему к семейству подстановки без потери решений."
-    },
-    "example": {
-      "before": "{system({=({x^2+y^2},{25})},{=({x^2+y^2+2*x},{24})})}",
-      "after": "{y^2-99/4=0}"
-    }
-  },
-  "sys_nonlinear_no_solution": {
-    "formula": "a reduced equation with negative discriminant has no real tuple",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{a*x^2+b*x+c=0}"
-      },
-      {
-        "k": "text",
-        "text": ", discriminant below zero"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{a*x^2+b*x+c=0}"
-      },
-      {
-        "k": "text",
-        "text": ", дискриминант меньше нуля"
-      }
-    ],
-    "text": {
-      "en": "After the exact substitution the system is equivalent to a single univariate equation. For a quadratic a negative discriminant excludes every real root, so every candidate tuple disappears and the whole system has no real solution.",
-      "ru": "После точной подстановки система эквивалентна одному уравнению от одной переменной. Для квадратного уравнения отрицательный дискриминант исключает все действительные корни, поэтому все кандидаты исчезают и система не имеет действительного решения."
-    },
-    "example": {
-      "before": "{system({=({x^2+y^2},{4})},{=({x+y},{10})})}",
-      "after": "{2*y^2-20*y+96=0}"
-    }
-  },
-  "ode_cauchy_euler": {
-    "example": {
-      "after": null,
-      "before": "{x^2*nderivation_diff({x},{2},{y})-2*x*derivation_diff({x},{y})+2*y=0}"
-    },
-    "formula": "x^2*y'' + a*x*y' + b*y = 0 has indicial equation r*(r-1) + a*r + b = 0",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{x^2*nderivation_diff({x},{2},{y})+a*x*derivation_diff({x},{y})+b*y=0}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{x^2*nderivation_diff({x},{2},{y})+a*x*derivation_diff({x},{y})+b*y=0}"
-      }
-    ],
-    "text": {
-      "en": "The substitution y = x^r turns every term into the same power of x, so the differential equation becomes the indicial quadratic. Its roots give power solutions, with a logarithm for a repeated root and trigonometric functions of ln x for complex roots.",
-      "ru": "Подстановка y = x^r делает все слагаемые одной степенью x, и дифференциальное уравнение превращается в индикаторное квадратное. Его корни дают степенные решения, логарифм при кратном корне и тригонометрические функции от ln x при комплексных корнях."
-    }
-  },
-  "ode_higher_order": {
-    "example": {
-      "after": null,
-      "before": "{nderivation_diff({x},{3},{y})-6*nderivation_diff({x},{2},{y})+11*derivation_diff({x},{y})-6*y=0}"
-    },
-    "formula": "a_n*y^(n) + ... + a_0*y = 0 factors through the characteristic polynomial",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{a*r^3+b*r^2+c*r+d=0}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{a*r^3+b*r^2+c*r+d=0}"
-      }
-    ],
-    "text": {
-      "en": "For constant coefficients each derivative becomes a power of the characteristic variable. Real roots contribute exponentials, repeated roots add polynomial factors, and complex pairs contribute damped sines and cosines.",
-      "ru": "При постоянных коэффициентах каждая производная превращается в степень характеристической переменной. Вещественные корни дают экспоненты, кратные корни добавляют многочленные множители, а комплексные пары дают затухающие синусы и косинусы."
-    }
-  },
-  "ode_system_2x2": {
-    "example": {
-      "after": null,
-      "before": "{system({=({derivation_diff({t},{x})},{2*x})},{=({derivation_diff({t},{y})},{3*y})})}"
-    },
-    "formula": "X' = A*X with eigenvalues of A determining the solution",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{system({=({derivation_diff({t},{x})},{a*x+b*y})},{=({derivation_diff({t},{y})},{c*x+d*y})})}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{system({=({derivation_diff({t},{x})},{a*x+b*y})},{=({derivation_diff({t},{y})},{c*x+d*y})})}"
-      }
-    ],
-    "text": {
-      "en": "The matrix of coefficients carries the whole system. Its eigenvalues and eigenvectors give exponential modes; a repeated eigenvalue adds a generalized eigenvector with a polynomial factor, and complex eigenvalues become real trigonometric modes.",
-      "ru": "Матрица коэффициентов полностью задаёт систему. Её собственные значения и векторы дают экспоненциальные моды; кратный корень добавляет обобщённый вектор с многочленным множителем, а комплексные корни становятся вещественными тригонометрическими модами."
-    }
-  },
-  "laplace_direct": {
-    "example": {
-      "after": null,
-      "before": "{laplace({t},{t},{s})}"
-    },
-    "formula": "L{f}(s) = integral from 0 to infinity of e^(-s*t)*f(t) dt",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{laplace({function({f},{t})},{t},{s})}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{laplace({function({f},{t})},{t},{s})}"
-      }
-    ],
-    "text": {
-      "en": "The Laplace transform turns differentiation into multiplication by s and convolution into a product. Linearity, the table of elementary functions, the frequency shift, and the t^n rule cover the standard transform pairs.",
-      "ru": "Преобразование Лапласа превращает дифференцирование в умножение на s, а свёртку — в произведение. Линейность, таблица элементарных функций, сдвиг по частоте и правило t^n покрывают стандартные пары."
-    }
-  },
-  "laplace_inverse": {
-    "example": {
-      "after": null,
-      "before": "{ilaplace({frac({1},{s})},{s},{t})}"
-    },
-    "formula": "F(s) = N(s)/D(s) is inverted by partial fractions and completing the square",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{ilaplace({function({F},{s})},{s},{t})}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{ilaplace({function({F},{s})},{s},{t})}"
-      }
-    ],
-    "text": {
-      "en": "A proper rational transform splits into linear and quadratic partial fractions. Linear factors return exponentials, while an irreducible quadratic is completed to a square and returns a damped sine or cosine.",
-      "ru": "Правильная рациональная функция разлагается на линейные и квадратичные простейшие дроби. Линейные множители дают экспоненты, а неприводимый квадратичный множитель дополняется до полного квадрата и даёт затухающие синус или косинус."
-    }
-  },
-  "matrix_lu_decomp": {
-    "formula": "P*A = L*U, with L unit lower triangular, U upper triangular and P a permutation",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{P*A=L*U}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{P*A=L*U}"
-      }
-    ],
-    "text": {
-      "en": "Partial pivoting swaps the largest available pivot into place, records the swap in P, and eliminates below the diagonal. The multipliers collected below the diagonal form the unit lower-triangular factor L, while the eliminated matrix is the upper-triangular factor U.",
-      "ru": "Частичный выбор ведущего элемента переносит наибольший доступный элемент на диагональ, записывает перестановку в P и обнуляет элементы ниже диагонали. Собранные множители образуют нижнюю треугольную матрицу L с единицами на диагонали, а преобразованная матрица — верхнюю треугольную U."
-    },
-    "example": {
-      "before": "{lu({mat({mat_row({4},{3})},{mat_row({6},{3})})})}",
-      "opts": {
-        "method": "matrix_lu"
-      }
-    }
-  },
-  "matrix_qr_decomp": {
-    "formula": "A = Q*R with Q^T*Q = I and R upper triangular",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{A=Q*R}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{A=Q*R}"
-      }
-    ],
-    "text": {
-      "en": "Gram-Schmidt subtracts from each column its projection on the earlier orthonormal directions. Normalising the remainder gives an orthonormal column of Q, and the projection coefficients collected in order form the upper-triangular factor R.",
-      "ru": "Грама — Шмидта вычитает из каждого столбца его проекцию на предыдущие ортонормированные направления. Нормировка остатка даёт ортонормированный столбец Q, а собранные коэффициенты проекций образуют верхнюю треугольную матрицу R."
-    },
-    "example": {
-      "before": "{qr({mat({mat_row({1},{0})},{mat_row({0},{1})})})}",
-      "opts": {
-        "method": "matrix_qr"
-      }
-    }
-  },
-  "matrix_nullspace": {
-    "formula": "A*v = 0 for every basis vector v, with dimension n - rank(A)",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{A*v=0}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{A*v=0}"
-      }
-    ],
-    "text": {
-      "en": "The nullspace collects every vector that the matrix sends to zero. After exact row reduction, each free column yields one basis vector: set that free variable to one, read the pivot variables from the reduced rows, and the resulting vectors are independent.",
-      "ru": "Ядро состоит из всех векторов, которые матрица переводит в ноль. После точного приведения каждый свободный столбец даёт базисный вектор: свободная переменная равна единице, а ведущие переменные берутся из приведённых строк; полученные векторы линейно независимы."
-    },
-    "example": {
-      "before": "{nullspace({mat({mat_row({1},{2})},{mat_row({2},{4})})})}",
-      "opts": {
-        "method": "matrix_subspace"
-      }
-    }
-  },
-  "matrix_colspace": {
-    "formula": "columns of A at the pivot positions span the column space, dimension rank(A)",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{A}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{A}"
-      }
-    ],
-    "text": {
-      "en": "The column space is spanned by the pivot columns of the original matrix. Row reduction identifies which columns are independent without replacing them, so the emitted basis vectors are literal columns of A and their count equals the rank.",
-      "ru": "Пространство столбцов натянуто на ведущие столбцы исходной матрицы. Приведение строк показывает, какие столбцы независимы, не заменяя их, поэтому выданные базисные векторы являются настоящими столбцами A, а их число равно рангу."
-    },
-    "example": {
-      "before": "{colspace({mat({mat_row({1},{2})},{mat_row({2},{4})})})}",
-      "opts": {
-        "method": "matrix_subspace"
-      }
     }
   }
 }

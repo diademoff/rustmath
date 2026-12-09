@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,10 +41,14 @@ import org.rustmath.model.DomainGuardItemDto
 import org.rustmath.model.StepCardDto
 import org.rustmath.model.StepDetailDto
 import org.rustmath.model.SubProofDto
+import org.rustmath.model.TextSpanDto
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
 import org.rustmath.ui.math.DisplayFormulaView
+import org.rustmath.ui.math.DisplayText
+import org.rustmath.ui.math.LocalMathFonts
 import org.rustmath.ui.math.TextSpansView
+import org.rustmath.ui.math.rememberMathFontSet
 
 /** Guards nested sub-proof rendering so malformed data cannot recurse without bound. */
 private const val MAX_DETAIL_DEPTH = 4
@@ -199,24 +204,43 @@ private fun StepDetailView(
 }
 @Composable
 private fun CalculationLines(lines: List<CalcLineDto>) {
-    lines.forEach { line ->
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-        ) {
-            line.lhs?.let {
-                DisplayFormulaView(it, 16.sp, MaterialTheme.colorScheme.onSurfaceVariant)
-                if (line.formula != null || line.chain.isNotEmpty()) Text("=", style = MaterialTheme.typography.bodyMedium)
-            }
-            line.formula?.let { DisplayFormulaView(it, 18.sp, MaterialTheme.colorScheme.onSurface) }
-            line.chain.forEachIndexed { index, node ->
-                if (index > 0 || line.formula != null) Text("=", style = MaterialTheme.typography.bodyMedium)
-                DisplayFormulaView(node, 16.sp, MaterialTheme.colorScheme.onSurface)
-            }
-            line.indeterminate?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-            if (line.confidenceLabel.isNotBlank()) {
-                Text(line.confidenceLabel, style = MaterialTheme.typography.labelSmall)
+    val scheme = MaterialTheme.colorScheme
+    val mathFonts = rememberMathFontSet()
+    CompositionLocalProvider(LocalMathFonts provides mathFonts) {
+        lines.forEach { line ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+            ) {
+                line.lhs?.let {
+                    DisplayFormulaView(it, 16.sp, scheme.onSurfaceVariant)
+                    if (line.formula != null || line.chain.isNotEmpty()) {
+                        DisplayText("=", 16.sp, scheme.onSurfaceVariant)
+                    }
+                }
+                line.formula?.let { DisplayFormulaView(it, 18.sp, scheme.onSurface) }
+                line.chain.forEachIndexed { index, node ->
+                    if (index > 0 || line.formula != null) DisplayText("=", 16.sp, scheme.onSurfaceVariant)
+                    DisplayFormulaView(node, 16.sp, scheme.onSurface)
+                }
+                val indetDisplay = line.indeterminateDisplay
+                if (indetDisplay != null) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        modifier = Modifier.padding(start = 6.dp),
+                    ) {
+                        DisplayText("[", 16.sp, scheme.onSurfaceVariant)
+                        DisplayFormulaView(indetDisplay, 15.sp, scheme.onSurfaceVariant, showDiffHighlights = false)
+                        DisplayText("]", 16.sp, scheme.onSurfaceVariant)
+                    }
+                } else {
+                    line.indeterminate?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                }
+                if (line.confidenceLabel.isNotBlank()) {
+                    Text(line.confidenceLabel, style = MaterialTheme.typography.labelSmall)
+                }
             }
         }
     }
@@ -256,7 +280,15 @@ private fun SubProofBody(
     if (proof.answerSpans.isNotEmpty()) {
         TextSpansView(proof.answerSpans, MaterialTheme.typography.bodyLarge, 18.sp, MaterialTheme.colorScheme.primary)
     }
-    if (proof.domain.isNotBlank()) {
+    if (proof.domainSpans.isNotEmpty()) {
+        TextSpansView(
+            spans = listOf(TextSpanDto.Text("${strings.domainLabel}: ")) + proof.domainSpans,
+            textStyle = MaterialTheme.typography.bodySmall,
+            mathFontSize = 14.sp,
+            textColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            showDiffHighlights = false,
+        )
+    } else if (proof.domain.isNotBlank()) {
         Text("${strings.domainLabel}: ${proof.domain}", style = MaterialTheme.typography.bodySmall)
     }
     if (proof.confidenceLabel.isNotBlank()) {

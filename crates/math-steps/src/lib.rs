@@ -13,10 +13,12 @@ mod render;
 mod render_answer_text;
 mod render_detail;
 mod render_m4;
+mod render_m4_spans;
 mod render_m4_text;
 #[cfg(test)]
 mod render_matrix_tests;
 mod render_periodic;
+mod render_sections;
 mod render_spans;
 mod render_step_detail;
 mod render_tuples;

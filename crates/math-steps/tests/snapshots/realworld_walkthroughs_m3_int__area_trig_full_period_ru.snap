@@ -10,10 +10,10 @@ status: Проверено численно
 step 0 [Conclusion]: Найдём первообразную и внутренние нули | integral(sin(x), x, 0, 2*pi) -> integral(sin(x), x, 0, 2*pi)
   text: Найдём первообразную и внутренние нули
   summary: integral[0, 2*pi](sin(x)) dx
-  subproof: integral(sin(x)) dx | Проинтегрируем по таблице | Neg(cos(x)) + C
+  subproof: integral(sin(x)) dx | Проинтегрируем по таблице | Neg(cos(x))+C
     step 0 [Conclusion]: Используем табличный интеграл | integral(sin(x), x) -> -cos(x)
       text: Используем табличный интеграл
-      summary: Neg(cos(x)) + C
+      summary: Neg(cos(x))+C
 step 1 [Conclusion]: Разобьём интеграл площади в действительных нулях | integral(sin(x), x, 0, 2*pi) -> 4
   text: Разобьём интеграл площади в действительных нулях
   summary: 4

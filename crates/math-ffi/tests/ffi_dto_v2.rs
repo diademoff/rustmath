@@ -236,6 +236,7 @@ fn subproof() -> SubProofDto {
         steps: Vec::new(),
         answer_spans: vec![TextSpanDto::Math { display: atom("x") }],
         domain: "real numbers".to_owned(),
+        domain_spans: Vec::new(),
         confidence: "proved".to_owned(),
         confidence_label: "Symbolically proved".to_owned(),
     }
@@ -282,6 +283,7 @@ fn step_detail_enum_round_trips_with_tags() {
                 formula: None,
                 chain: vec![integer(1)],
                 indeterminate: None,
+                indeterminate_display: None,
                 confidence: "proved".to_owned(),
                 confidence_label: "Symbolically proved".to_owned(),
             }],

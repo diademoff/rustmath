@@ -42,7 +42,9 @@ internal data class MethodOption(
     val answer: String,
     val answerSpans: List<TextSpanDto>,
     val alternativeForms: List<String>,
+    val alternativeFormSpans: List<List<TextSpanDto>>,
     val domain: String,
+    val domainSpans: List<TextSpanDto>,
     val verified: Boolean,
     val confidence: String,
     val confidenceLabel: String,
@@ -55,12 +57,14 @@ internal fun buildMethodOptions(r: SolveResponse): List<MethodOption> =
     listOf(
         MethodOption(
             r.methodId, r.methodLabel.ifBlank { r.methodId }, r.answer, r.answerSpans, r.alternativeForms,
-            r.domain, r.verified, r.confidence, r.confidenceLabel, r.branches, r.structuredSections, r.steps,
+            r.alternativeFormSpans, r.domain, r.domainSpans, r.verified, r.confidence, r.confidenceLabel,
+            r.branches, r.structuredSections, r.steps,
         ),
     ) + r.alternatives.map { a ->
         MethodOption(
             a.methodId, a.methodLabel.ifBlank { a.methodId }, a.answer, a.answerSpans, a.alternativeForms,
-            a.domain, a.verified, a.confidence, a.confidenceLabel, a.branches, a.structuredSections, a.steps,
+            a.alternativeFormSpans, a.domain, a.domainSpans, a.verified, a.confidence, a.confidenceLabel,
+            a.branches, a.structuredSections, a.steps,
         )
     }
 

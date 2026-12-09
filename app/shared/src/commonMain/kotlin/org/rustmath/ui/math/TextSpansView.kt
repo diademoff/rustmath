@@ -17,7 +17,7 @@ import org.rustmath.model.TextSpanDto
 
 /**
  * Wraps localized prose and inline 2D math into one flow layout so mixed sentences with
- * fractions, powers, radicals, and intervals never truncate.
+ * fractions, powers, radicals, and intervals wrap smoothly word-by-word without truncating.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -30,6 +30,7 @@ fun TextSpansView(
     mathFontWeight: FontWeight = FontWeight.Normal,
     showDiffHighlights: Boolean = true,
 ) {
+    val hasInlineMath = spans.size > 1 && spans.any { it is TextSpanDto.Math }
     FlowRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.Start,
@@ -38,11 +39,20 @@ fun TextSpansView(
     ) {
         spans.forEach { span ->
             when (span) {
-                is TextSpanDto.Text -> Text(
-                    text = span.text,
-                    style = textStyle,
-                    color = textColor,
-                )
+                is TextSpanDto.Text -> {
+                    val chunks = if (hasInlineMath && span.text.length > 16 && span.text.contains(' ')) {
+                        splitProseWords(span.text)
+                    } else {
+                        listOf(span.text)
+                    }
+                    chunks.forEach { chunk ->
+                        Text(
+                            text = chunk,
+                            style = textStyle,
+                            color = textColor,
+                        )
+                    }
+                }
 
                 is TextSpanDto.Math -> DisplayFormulaView(
                     node = span.display,
@@ -55,4 +65,21 @@ fun TextSpansView(
             }
         }
     }
+}
+
+private fun splitProseWords(text: String): List<String> {
+    val result = mutableListOf<String>()
+    var start = 0
+    val len = text.length
+    while (start < len) {
+        var end = start
+        while (end < len && text[end] == ' ') end++
+        while (end < len && text[end] != ' ') end++
+        while (end < len && text[end] == ' ') end++
+        if (end > start) {
+            result.add(text.substring(start, end))
+        }
+        start = end
+    }
+    return result
 }

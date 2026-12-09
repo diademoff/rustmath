@@ -238,7 +238,9 @@ internal object StepSpineMapper {
 
     private fun slideFromStep(step: StepCardDto, parentFallback: StepCardDto?): StepSlide {
         val ownWhy = step.takeIf { it.whyId != null || it.why != null }
-        val fallbackWhy = parentFallback?.takeIf { it.whyId != null || it.why != null }
+        val fallbackWhy = parentFallback?.takeIf {
+            it.ruleId == step.ruleId && (it.whyId != null || it.why != null)
+        }
         val inlineFigure = inlineFigureFor(step.detail)
         val drilldown = drilldownFor(step.titleSpans, step.text, step.detail, step.substeps)
         return StepSlide(

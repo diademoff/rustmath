@@ -11,7 +11,8 @@ use crate::TheoryCard;
 use crate::card::{DidacticSolution, Locale, StepCard, TextSpan};
 use crate::catalog::{Catalog, ordered_args};
 use crate::render_detail::{
-    method_label, render_alternative, render_branches, render_domain, render_structured_sections,
+    method_label, render_alternative, render_branches, render_domain, render_domain_spans,
+    render_structured_sections,
 };
 use crate::render_spans::{
     render_answer_spans, render_answer_text, render_confidence, render_step_summary_spans,
@@ -128,6 +129,7 @@ pub fn render_solution_with_report_opts(
         steps,
         alternatives,
         domain: render_domain(&solution.domain, locale),
+        domain_spans: render_domain_spans(&solution.domain, locale),
         verified: report.passed(),
         confidence: solution.confidence,
         confidence_label: render_confidence(solution.confidence, locale),
@@ -188,6 +190,7 @@ pub fn render_preview_with_report_opts(
         answer_spans,
         alternatives: Vec::new(),
         domain: render_domain(&solution.domain, locale),
+        domain_spans: render_domain_spans(&solution.domain, locale),
         verified: report.passed(),
         confidence: solution.confidence,
         confidence_label: render_confidence(solution.confidence, locale),
@@ -326,10 +329,10 @@ impl Context<'_> {
         );
         let args = rule.map_or_else(|| step.args.clone(), |rule| ordered_args(rule, step));
         let (text, title_spans) = self.text_and_title(&explain_key, &args)?;
-        let why = self.catalog.theory_card(rule_id).cloned();
+        let why = self.catalog.theory_card_for(rule_id, &explain_key).cloned();
         if let Some(card) = &why {
             theory_cards
-                .entry(rule_id.to_owned())
+                .entry(card.rule_id.clone())
                 .or_insert_with(|| card.clone());
         }
         let report = reports.iter().find(|report| report.step_index == index);
@@ -360,7 +363,7 @@ impl Context<'_> {
             verified: passed,
             confidence: step.confidence,
             confidence_label: render_confidence(step.confidence, self.locale),
-            why_id: why.as_ref().map(|_| rule_id.to_owned()),
+            why_id: why.as_ref().map(|card| card.rule_id.clone()),
             why,
             kind: step.kind,
             title_spans,

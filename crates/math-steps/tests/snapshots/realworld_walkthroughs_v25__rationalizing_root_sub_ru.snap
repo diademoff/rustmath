@@ -9,4 +9,4 @@ domain: действительные числа; 2*sqrt(x) != 0; sqrt(x) + 1 != 
 status: Символически доказано
 step 0 [Conclusion]: Применим правило подстановки | integral(1/(sqrt(x) + 1), x) -> 2*sqrt(x) - 2*ln(abs(sqrt(x) + 1))
   text: Применим правило подстановки
-  summary: 2*sqrt(x)+Neg(2*ln(|sqrt(x)+1|)) + C
+  summary: 2*sqrt(x)+Neg(2*ln(|sqrt(x)+1|))+C

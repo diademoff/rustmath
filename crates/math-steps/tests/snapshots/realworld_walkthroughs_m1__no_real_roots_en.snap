@@ -9,13 +9,13 @@ domain: real
 status: Symbolically proved
 step 0 [Conclusion]: Identify the coefficients a, b and c | 2*x^2 + 6x + 7 = 0 -> 2*x^2 + 6x + 7 = 0
   text: Identify the coefficients a, b and c
-  summary: a = 2, b = 6, c = 7
+  summary: Eq(a,2), Eq(b,6), Eq(c,7)
   calc: a = 2
   calc: b = 6
   calc: c = 7
 step 1 [Conclusion]: Compute the discriminant | 2*x^2 + 6x + 7 = 0 -> 2*x^2 + 6x + 7 = 0
   text: Compute the discriminant
-  summary: D = Neg(20) < 0 (no real roots)
+  summary: Lt(Eq(D,Neg(20)),0) (no real roots)
   calc: D = b^2+Neg(4*a*c) = 6^2+Neg(2*4*7) = 36+Neg(2*4*7) = 36+Neg(56) = Neg(20)
 step 2 [Conclusion]: The discriminant is negative, so there are no real roots | 2*x^2 + 6x + 7 = 0 -> 2*x^2 + 6x + 7 = 0
   text: The discriminant is negative, so there are no real roots

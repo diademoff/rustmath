@@ -15,4 +15,4 @@ step 0 [Transform]: Разложим на простейшие дроби | inte
       summary: Eq(A,1/2), Eq(B,Neg(1/2)), Eq(C,Neg(1))
 step 1 [Conclusion]: Разложим на простейшие дроби | integral((1/2)/x - 1/(x + 2)^2 - (1/2)/(x + 2), x) -> 1/(x + 2) + (1/2)*ln(abs(x)) - (1/2)*ln(abs(x + 2))
   text: Разложим на простейшие дроби
-  summary: 1/x+2+ln(|x|)/2+Neg(ln(|x+2|)/2) + C
+  summary: 1/x+2+ln(|x|)/2+Neg(ln(|x+2|)/2)+C

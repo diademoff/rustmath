@@ -85,6 +85,9 @@ pub struct TheoryCardDto {
     pub formula: String,
     /// Localized explanation prose.
     pub explanation: String,
+    /// Localized explanation prose interleaved with 2D TeX math spans.
+    #[serde(default)]
+    pub explanation_spans: Vec<TextSpanDto>,
     /// Human-readable expression before the rewrite.
     pub example_before: String,
     /// Human-readable expression after the rewrite.
@@ -158,10 +161,15 @@ pub struct AlternativeDto {
     /// Alternative numeric or mixed-number forms of `answer`.
     #[serde(default)]
     pub alternative_forms: Vec<String>,
+    /// TeX span representations corresponding to `alternative_forms`.
+    #[serde(default)]
+    pub alternative_form_spans: Vec<Vec<TextSpanDto>>,
     #[serde(default)]
     pub answer_spans: Vec<TextSpanDto>,
     #[serde(default)]
     pub domain: String,
+    #[serde(default)]
+    pub domain_spans: Vec<TextSpanDto>,
     #[serde(default)]
     pub verified: bool,
     #[serde(default)]
@@ -219,8 +227,14 @@ pub struct SolveResponse {
     /// Alternative numeric or mixed-number forms of `answer`.
     #[serde(default)]
     pub alternative_forms: Vec<String>,
+    /// TeX span representations corresponding to `alternative_forms`.
+    #[serde(default)]
+    pub alternative_form_spans: Vec<Vec<TextSpanDto>>,
     /// Localized active domain.
     pub domain: String,
+    /// Structured TeX domain fragments.
+    #[serde(default)]
+    pub domain_spans: Vec<TextSpanDto>,
     /// Rendered primary steps.
     pub steps: Vec<StepCardDto>,
     /// Additional verified methods.

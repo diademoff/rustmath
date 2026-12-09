@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.rustmath.model.ConditionalBranchDto
 import org.rustmath.model.StepCardDto
+import org.rustmath.model.TextSpanDto
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.math.TextSpansView
 
@@ -62,7 +63,15 @@ private fun BranchCard(
             if (branch.answerSpans.isNotEmpty()) {
                 TextSpansView(branch.answerSpans, MaterialTheme.typography.bodyLarge, 18.sp, MaterialTheme.colorScheme.onSurface)
             }
-            if (branch.domain.isNotBlank()) {
+            if (branch.domainSpans.isNotEmpty()) {
+                TextSpansView(
+                    spans = listOf(TextSpanDto.Text("${strings.domainLabel}: ")) + branch.domainSpans,
+                    textStyle = MaterialTheme.typography.bodySmall,
+                    mathFontSize = 14.sp,
+                    textColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    showDiffHighlights = false,
+                )
+            } else if (branch.domain.isNotBlank()) {
                 Text(
                     text = "${strings.domainLabel}: ${branch.domain}",
                     style = MaterialTheme.typography.bodySmall,

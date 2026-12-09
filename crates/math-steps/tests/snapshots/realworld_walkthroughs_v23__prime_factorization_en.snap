@@ -10,4 +10,4 @@ status: Symbolically proved
 step 0 [Conclusion]: Factor the number into prime powers by trial division | prime_factor(72) -> 2^3*3^2
   text: Factor the number into prime powers by trial division
   summary: 2^3*3^2
-  calc: 72 = 2*36 = 18*2*2 = 9*2*2*2 = 3*2*2*2*3 = 2*2*2*3*3 = 2^3*3^2
+  calc: 72 = 2*36 = 2*2*18 = 2*2*2*9 = 2*2*2*3*3 = 2*2*2*3*3 = 2^3*3^2

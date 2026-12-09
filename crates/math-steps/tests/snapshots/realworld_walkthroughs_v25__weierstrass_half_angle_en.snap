@@ -9,4 +9,4 @@ domain: real; 2*sqrt(3) != 0; ((1/3)*sqrt(3)*tan((1/2)*x))^2 + 1 != 0; cos((1/2)
 status: Numerically checked
 step 0 [Conclusion]: Apply the substitution rule | integral(1/(cos(x) + 2), x) -> (2/3)*sqrt(3)*atan((1/3)*sqrt(3)*tan((1/2)*x))
   text: Apply the substitution rule
-  summary: 2*sqrt(3)*atan(sqrt(3)*tan(x/2)/3)/3 + C
+  summary: 2*sqrt(3)*atan(sqrt(3)*tan(x/2)/3)/3+C

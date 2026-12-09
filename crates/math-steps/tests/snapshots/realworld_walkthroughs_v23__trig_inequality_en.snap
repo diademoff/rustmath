@@ -9,4 +9,4 @@ domain: real
 status: Numerically checked
 step 0 [Conclusion]: Read the solution interval from the principal period | sin(x) > 1/2 -> sin(x) > 1/2
   text: Read the solution interval from the principal period
-  summary: x ∈ (k*2*pi+pi/6, k*2*pi+5*pi/6), k ∈ ℤ
+  summary: x ∈ (2*pi*k+pi/6 (out), 2*pi*k+5*pi/6 (out)), k ∈ ℤ

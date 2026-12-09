@@ -55,6 +55,7 @@ fn map_calc_line(line: &CalcLineCard) -> CalcLineDto {
         formula: line.formula.clone(),
         chain: line.chain.clone(),
         indeterminate: line.indeterminate.clone(),
+        indeterminate_display: line.indeterminate_display.clone(),
         confidence: confidence_label(Some(line.confidence)),
         confidence_label: line.confidence_label.clone(),
     }
@@ -124,6 +125,7 @@ fn map_subproof(
         steps: map_steps(&proof.steps, locale, theory_cards),
         answer_spans: proof.answer_spans.clone(),
         domain: proof.domain.clone(),
+        domain_spans: proof.domain_spans.clone(),
         confidence: confidence_label(Some(proof.confidence)),
         confidence_label: proof.confidence_label.clone(),
     }

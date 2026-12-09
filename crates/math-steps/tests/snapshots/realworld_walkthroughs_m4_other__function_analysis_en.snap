@@ -9,5 +9,5 @@ domain: real
 status: Symbolically proved
 step 0 [Conclusion]: Analyze the domain, parity, asymptotes and extrema | y = x^2 - 4 -> y = x^2 - 4
   text: Analyze the domain, parity, asymptotes and extrema
-  summary: Function analysis: function of x; even parity; x-intercepts [-2, 2]; y-intercept -4; critical points 0; local minimum at x = 0 (y = -4); graph samples 81
+  summary: Function analysis (x): even parity; zeros Neg(2), 2; Eq(y_0,Neg(4))
   calc: d/dx(x^2+Neg(4)) = 2*x

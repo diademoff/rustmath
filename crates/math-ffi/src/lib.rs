@@ -7,6 +7,7 @@
 #![forbid(unsafe_code)]
 
 pub mod alt_forms;
+pub mod alt_forms_spans;
 pub mod api;
 mod api_actions;
 mod api_errors;

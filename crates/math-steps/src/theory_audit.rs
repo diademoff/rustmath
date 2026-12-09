@@ -32,15 +32,21 @@ pub fn audit_theory_cards(catalog: &TheoryCatalog, require_complete: bool) -> Ve
     }
     for card in catalog.cards.values() {
         let id = card.rule_id.as_str();
-        let Some(rule) = registry.get(id) else {
-            errors.push(format!("theory card '{id}': unknown rule id"));
-            continue;
-        };
-        let key = rule.spec().explain_key.as_str();
-        if !arities.contains_key(key) {
-            errors.push(format!(
-                "theory card '{id}': missing explanation key '{key}'"
-            ));
+        let rule = registry.get(id);
+        match rule {
+            Some(rule) => {
+                let key = rule.spec().explain_key.as_str();
+                if !arities.contains_key(key) {
+                    errors.push(format!(
+                        "theory card '{id}': missing explanation key '{key}'"
+                    ));
+                }
+            }
+            None if arities.contains_key(id) => {}
+            None => {
+                errors.push(format!("theory card '{id}': unknown rule id"));
+                continue;
+            }
         }
         if card.text_en == card.text_ru {
             errors.push(format!("theory card '{id}': prose locales match"));
@@ -51,7 +57,10 @@ pub fn audit_theory_cards(catalog: &TheoryCatalog, require_complete: bool) -> Ve
         if card.formula_spans_ru.is_empty() {
             errors.push(format!("theory card '{id}': empty formula spans (ru)"));
         }
-        errors.extend(check_example(rule, card));
+        match rule {
+            Some(rule) => errors.extend(check_example(rule, card)),
+            None => errors.extend(check_kernel_example(card)),
+        }
     }
     errors
 }
@@ -164,6 +173,38 @@ fn check_conclusion(card: &TheoryCard) -> Vec<String> {
         errors.push(format!(
             "theory card '{id}': conclusion example before == after"
         ));
+    }
+    errors
+}
+
+fn check_kernel_example(card: &TheoryCard) -> Vec<String> {
+    let id = card.rule_id.as_str();
+    let before = match parse(&card.example_before) {
+        Ok(before) => before,
+        Err(detail) => return vec![format!("theory card '{id}': bad before: {detail}")],
+    };
+    let mut errors = Vec::new();
+    if card.example_after_display.is_some() {
+        match parse(&card.example_after) {
+            Ok(after) => {
+                if before == after || expr_to_display(&before) == expr_to_display(&after) {
+                    errors.push(format!(
+                        "theory card '{id}': degenerate example before == after"
+                    ));
+                }
+            }
+            Err(detail) => errors.push(format!("theory card '{id}': bad after: {detail}")),
+        }
+    } else if card.example_after == card.example_before {
+        errors.push(format!("theory card '{id}': example before == after"));
+    }
+    if card.example_after_spans_en.is_empty() || card.example_after_spans_ru.is_empty() {
+        errors.push(format!("theory card '{id}': empty example answer spans"));
+    }
+    if leaks_placeholder(&card.example_after_spans_en)
+        || leaks_placeholder(&card.example_after_spans_ru)
+    {
+        errors.push(format!("theory card '{id}': example answer spans leak ARG"));
     }
     errors
 }

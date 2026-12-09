@@ -41,6 +41,8 @@ pub struct CalcLineDto {
     pub formula: Option<DisplayNode>,
     pub chain: Vec<DisplayNode>,
     pub indeterminate: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub indeterminate_display: Option<DisplayNode>,
     pub confidence: String,
     pub confidence_label: String,
 }
@@ -99,6 +101,8 @@ pub struct SubProofDto {
     pub steps: Vec<StepCardDto>,
     pub answer_spans: Vec<TextSpanDto>,
     pub domain: String,
+    #[serde(default)]
+    pub domain_spans: Vec<TextSpanDto>,
     pub confidence: String,
     pub confidence_label: String,
 }
@@ -166,6 +170,8 @@ pub struct ConditionalBranchDto {
     pub steps: Vec<StepCardDto>,
     pub answer_spans: Vec<TextSpanDto>,
     pub domain: String,
+    #[serde(default)]
+    pub domain_spans: Vec<TextSpanDto>,
     pub confidence: String,
     pub confidence_label: String,
 }

@@ -120,18 +120,23 @@ fn quadratic_conclusion_summaries_derive_from_details() {
             .iter()
             .find(|step| step.rule_id == "quad_identify_coeffs")
             .expect("identify step");
-        assert_eq!(
-            summary_skeleton(&identify.summary_spans),
-            "# = #, # = #, # = #"
-        );
+        assert_eq!(summary_skeleton(&identify.summary_spans), "#, #, #");
         let discriminant = card
             .steps
             .iter()
             .find(|step| step.rule_id == "quad_discriminant")
             .expect("discriminant step");
         let summary = summary_skeleton(&discriminant.summary_spans);
-        assert!(summary.starts_with("D = #"), "{summary}");
-        assert!(summary.contains("> 0"), "{summary}");
+        assert!(summary.starts_with("# ("), "{summary}");
+        assert!(
+            matches!(
+                discriminant.summary_spans.first(),
+                Some(TextSpan::Math { display })
+                    if matches!(display.node, math_core::display_ast::DisplayNodeKind::Rel { op: math_core::display_ast::RelOpDto::Gt, .. })
+            ),
+            "expected TeX inequality D = 1 > 0: {:?}",
+            discriminant.summary_spans
+        );
     }
 }
 

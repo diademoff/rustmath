@@ -34,13 +34,13 @@ alternative: Quadratic formula
 answer: 2, 3
 step 0 [Conclusion]: Identify the coefficients a, b and c | x^2 - 5x + 6 = 0 -> x^2 - 5x + 6 = 0
   text: Identify the coefficients a, b and c
-  summary: a = 1, b = Neg(5), c = 6
+  summary: Eq(a,1), Eq(b,Neg(5)), Eq(c,6)
   calc: a = 1
   calc: b = Neg(5)
   calc: c = 6
 step 1 [Conclusion]: Compute the discriminant | x^2 - 5x + 6 = 0 -> x^2 - 5x + 6 = 0
   text: Compute the discriminant
-  summary: D = 1 > 0 (2 real roots)
+  summary: Gt(Eq(D,1),0) (2 real roots)
   calc: D = b^2+Neg(4*a*c) = (Neg(5))^2+Neg(4*6) = 25+Neg(4*6) = 25+Neg(24) = 1
 step 2 [Conclusion]: Apply the quadratic formula for two real roots | x^2 - 5x + 6 = 0 -> x^2 - 5x + 6 = 0
   text: Apply the quadratic formula for two real roots
@@ -53,7 +53,7 @@ alternative: Vieta's formulas
 answer: 2, 3
 step 0 [Conclusion]: Identify the coefficients a, b and c | x^2 - 5x + 6 = 0 -> x^2 - 5x + 6 = 0
   text: Identify the coefficients a, b and c
-  summary: a = 1, b = Neg(5), c = 6
+  summary: Eq(a,1), Eq(b,Neg(5)), Eq(c,6)
   calc: a = 1
   calc: b = Neg(5)
   calc: c = 6

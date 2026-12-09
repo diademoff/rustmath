@@ -24,6 +24,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +44,9 @@ import org.rustmath.model.DomainGuardItemDto
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
 import org.rustmath.ui.math.DisplayFormulaView
+import org.rustmath.ui.math.DisplayText
+import org.rustmath.ui.math.LocalMathFonts
+import org.rustmath.ui.math.rememberMathFontSet
 import org.rustmath.ui.screens.NumberLineSignChartView
 import org.rustmath.ui.screens.RootCheckView
 
@@ -92,31 +96,47 @@ internal fun InlineFigureBlock(
 @Composable
 internal fun CalculationLinesBlock(lines: List<CalcLineDto>) {
     val scheme = MaterialTheme.colorScheme
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-        lines.forEach { line ->
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-            ) {
-                line.lhs?.let {
-                    DisplayFormulaView(it, 16.sp, scheme.onSurfaceVariant)
-                    if (line.formula != null || line.chain.isNotEmpty()) {
-                        Text("=", style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+    val mathFonts = rememberMathFontSet()
+    CompositionLocalProvider(LocalMathFonts provides mathFonts) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+            lines.forEach { line ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                ) {
+                    line.lhs?.let {
+                        DisplayFormulaView(it, 16.sp, scheme.onSurfaceVariant)
+                        if (line.formula != null || line.chain.isNotEmpty()) {
+                            DisplayText("=", 16.sp, scheme.onSurfaceVariant)
+                        }
                     }
-                }
-                line.formula?.let { DisplayFormulaView(it, 17.sp, scheme.onSurface) }
-                line.chain.forEachIndexed { idx, node ->
-                    if (idx > 0 || line.formula != null) {
-                        Text("=", style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+                    line.formula?.let { DisplayFormulaView(it, 17.sp, scheme.onSurface) }
+                    line.chain.forEachIndexed { idx, node ->
+                        if (idx > 0 || line.formula != null) {
+                            DisplayText("=", 16.sp, scheme.onSurfaceVariant)
+                        }
+                        DisplayFormulaView(node, 16.sp, scheme.onSurface)
                     }
-                    DisplayFormulaView(node, 16.sp, scheme.onSurface)
-                }
-                line.indeterminate?.let {
-                    Text(it, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
-                }
-                if (line.confidence == "numeric" && line.confidenceLabel.isNotBlank()) {
-                    Text(line.confidenceLabel, style = MaterialTheme.typography.labelSmall, color = scheme.primary)
+                    val indetDisplay = line.indeterminateDisplay
+                    if (indetDisplay != null) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                            modifier = Modifier.padding(start = 6.dp),
+                        ) {
+                            DisplayText("[", 16.sp, scheme.onSurfaceVariant)
+                            DisplayFormulaView(indetDisplay, 15.sp, scheme.onSurfaceVariant, showDiffHighlights = false)
+                            DisplayText("]", 16.sp, scheme.onSurfaceVariant)
+                        }
+                    } else {
+                        line.indeterminate?.let {
+                            Text(it, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+                        }
+                    }
+                    if (line.confidence == "numeric" && line.confidenceLabel.isNotBlank()) {
+                        Text(line.confidenceLabel, style = MaterialTheme.typography.labelSmall, color = scheme.primary)
+                    }
                 }
             }
         }

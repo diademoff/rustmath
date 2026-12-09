@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import org.rustmath.model.ActionHintDto
 import org.rustmath.model.ErrorCodeDto
 import org.rustmath.model.SolveResponse
+import org.rustmath.model.TextSpanDto
 import org.rustmath.model.extractCandidateVariables
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
@@ -163,14 +164,37 @@ private fun LiveAnswerMetadata(
     response: SolveResponse,
     strings: UiStrings,
 ) {
-    if (response.alternativeForms.isNotEmpty()) {
+    if (response.alternativeFormSpans.isNotEmpty()) {
+        val joined = buildList {
+            add(TextSpanDto.Text("${strings.alternateForms}: "))
+            response.alternativeFormSpans.forEachIndexed { idx, form ->
+                if (idx > 0) add(TextSpanDto.Text("  ·  "))
+                addAll(form)
+            }
+        }
+        TextSpansView(
+            spans = joined,
+            textStyle = MaterialTheme.typography.bodyMedium,
+            mathFontSize = 16.sp,
+            textColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            showDiffHighlights = false,
+        )
+    } else if (response.alternativeForms.isNotEmpty()) {
         Text(
             text = "${strings.alternateForms}: ${response.alternativeForms.joinToString("  ·  ")}",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    if (response.domain.isNotBlank()) {
+    if (response.domainSpans.isNotEmpty()) {
+        TextSpansView(
+            spans = listOf(TextSpanDto.Text("${strings.domainLabel}: ")) + response.domainSpans,
+            textStyle = MaterialTheme.typography.bodyMedium,
+            mathFontSize = 15.sp,
+            textColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            showDiffHighlights = false,
+        )
+    } else if (response.domain.isNotBlank()) {
         Text(
             text = "${strings.domainLabel}: ${response.domain}",
             style = MaterialTheme.typography.bodyMedium,

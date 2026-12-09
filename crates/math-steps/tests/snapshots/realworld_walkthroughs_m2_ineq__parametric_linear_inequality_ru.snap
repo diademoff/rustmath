@@ -9,7 +9,7 @@ domain: действительные числа
 status: Символически доказано
 step 0 [Conclusion]: Разобьём неравенство с параметром на случаи | 2a*x <= 6 -> 2a*x <= 6
   text: Разобьём неравенство с параметром на случаи
-  summary: если a = 0: x ∈ (-inf, +inf); если a < 0: x ∈ [3/a, +inf); если a > 0: x ∈ (-inf, 3/a]
+  summary: если Eq(a,0): x ∈ (-inf, +inf); если Lt(a,0): x ∈ (3/a (in), +inf); если Gt(a,0): x ∈ (-inf, 3/a (in))
   case split:
     group: если Eq(a,0)
       conditional branch 0

@@ -14,6 +14,7 @@ import org.rustmath.editor.model.EditorSnapshot
 import org.rustmath.editor.model.RowNode
 import org.rustmath.model.LocaleDto
 import org.rustmath.model.SolverJson
+import org.rustmath.model.TextSpanDto
 import org.rustmath.ui.theme.ThemeMode
 
 interface StateStorage {
@@ -32,6 +33,7 @@ data class HistoryEntry(
     val answer: String,
     val methodLabel: String,
     val root: RowNode,
+    val answerSpans: List<TextSpanDto> = emptyList(),
 )
 
 @Serializable

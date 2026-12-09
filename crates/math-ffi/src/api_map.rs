@@ -34,6 +34,8 @@ pub(crate) fn map_didactic(
     );
     let branches = map_branches(&didactic.branches, request.locale, &theory_cards);
     let alternative_forms = crate::alt_forms::alternative_forms(&solution.answer, &didactic.answer);
+    let alternative_form_spans =
+        crate::alt_forms_spans::alternative_form_spans(&solution.answer, &didactic.answer);
     let plot = if request.preview_only {
         None
     } else {
@@ -46,7 +48,9 @@ pub(crate) fn map_didactic(
         method_label: didactic.method_label,
         answer: didactic.answer,
         alternative_forms,
+        alternative_form_spans,
         domain: didactic.domain,
+        domain_spans: didactic.domain_spans,
         steps,
         alternatives,
         verify: VerifySummaryDto {
@@ -93,14 +97,16 @@ fn map_theory_cards(
 }
 
 fn map_theory_card(card: &TheoryCard, locale: LocaleDto) -> TheoryCardDto {
-    let (explanation, formula_spans, example_after_spans) = match locale {
+    let (explanation, explanation_spans, formula_spans, example_after_spans) = match locale {
         LocaleDto::En => (
             &card.text_en,
+            &card.text_spans_en,
             &card.formula_spans_en,
             &card.example_after_spans_en,
         ),
         LocaleDto::Ru => (
             &card.text_ru,
+            &card.text_spans_ru,
             &card.formula_spans_ru,
             &card.example_after_spans_ru,
         ),
@@ -109,6 +115,7 @@ fn map_theory_card(card: &TheoryCard, locale: LocaleDto) -> TheoryCardDto {
         rule_id: card.rule_id.clone(),
         formula: card.formula.clone(),
         explanation: explanation.clone(),
+        explanation_spans: explanation_spans.clone(),
         example_before: render_example(&card.example_before),
         example_after: render_example(&card.example_after),
         formula_spans: formula_spans.clone(),
@@ -193,14 +200,22 @@ fn map_alternatives(
                 .get(index)
                 .map(|solution| crate::alt_forms::alternative_forms(&solution.answer, &card.answer))
                 .unwrap_or_default();
+            let alternative_form_spans = solutions
+                .get(index)
+                .map(|solution| {
+                    crate::alt_forms_spans::alternative_form_spans(&solution.answer, &card.answer)
+                })
+                .unwrap_or_default();
             AlternativeDto {
                 method_id: card.method_id.as_str().to_owned(),
                 method_label: card.method_label.clone(),
                 steps: map_steps(&card.steps, locale, theory_cards),
                 answer: card.answer.clone(),
                 alternative_forms,
+                alternative_form_spans,
                 answer_spans: card.answer_spans.clone(),
                 domain: card.domain.clone(),
+                domain_spans: card.domain_spans.clone(),
                 verified: card.verified,
                 confidence: confidence_label(Some(card.confidence)),
                 confidence_label: card.confidence_label.clone(),
@@ -225,6 +240,7 @@ fn map_branches(
             steps: map_steps(&card.steps, locale, theory_cards),
             answer_spans: card.answer_spans.clone(),
             domain: card.domain.clone(),
+            domain_spans: card.domain_spans.clone(),
             confidence: confidence_label(Some(card.confidence)),
             confidence_label: card.confidence_label.clone(),
         })

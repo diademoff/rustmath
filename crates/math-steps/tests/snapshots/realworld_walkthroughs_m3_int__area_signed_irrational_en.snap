@@ -10,10 +10,10 @@ status: Symbolically proved
 step 0 [Conclusion]: Find the antiderivative and interior zeros | integral(-x^2 + 2, x, -3, 3) -> integral(-x^2 + 2, x, -3, 3)
   text: Find the antiderivative and interior zeros
   summary: integral[Neg(3), 3](Neg(x^2)+2) dx
-  subproof: integral(Neg(x^2)+2) dx | Integrate using the table | Neg(x^3/3)+2*x + C
+  subproof: integral(Neg(x^2)+2) dx | Integrate using the table | Neg(x^3/3)+2*x+C
     step 0 [Conclusion]: Use a table integral | integral(-x^2 + 2, x) -> -(1/3)*x^3 + 2x
       text: Use a table integral
-      summary: Neg(x^3/3)+2*x + C
+      summary: Neg(x^3/3)+2*x+C
 step 1 [Conclusion]: Split the area integral at real zeros | integral(-x^2 + 2, x, -3, 3) -> (8/3)*sqrt(2) - 2(-3 - (4/3)*sqrt(2))
   text: Split the area integral at real zeros
   summary: 8*sqrt(2)/3+Neg(2*(Neg(3)+Neg(4*sqrt(2)/3)))

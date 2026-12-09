@@ -13,4 +13,4 @@ step 1 [Transform]: Linearize the Bernoulli equation | e^(-x)*(-1)*(d/dx(y) - x*
   text: Linearize the Bernoulli equation
 step 2 [Conclusion]: Linearize the Bernoulli equation | e^(-x)/y - (C1 + integral(-e^(-x)*(-1)*(-1)*x, x)) = 0 -> y = 1/(C1*e^x + x + 1)
   text: Linearize the Bernoulli equation
-  summary: Differential equation solution: explicit solution; y = 1/(C1*e^x + x + 1); sound only; constants C1; singular solutions 0
+  summary: explicit solution: Eq(y,1/C1*e^x+x+1) (sound only); singular: 0

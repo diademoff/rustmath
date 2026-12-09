@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import org.rustmath.bridge.NativeSolverClient
+import org.rustmath.editor.io.TextToAstParser
 import org.rustmath.model.AlternativeDto
 import org.rustmath.model.AtomKindDto
 import org.rustmath.model.CalcLineDto
@@ -30,7 +31,9 @@ import org.rustmath.model.StepDetailDto
 import org.rustmath.model.SubProofDto
 import org.rustmath.model.TextSpanDto
 import org.rustmath.model.VerifySummaryDto
+import org.rustmath.state.HistoryEntry
 import org.rustmath.ui.i18n.uiStringsFor
+import org.rustmath.ui.screens.LiveResultCard
 import org.rustmath.ui.screens.StepsScreen
 import org.rustmath.ui.theme.RustMathTheme
 import org.rustmath.ui.theme.ThemeMode
@@ -262,6 +265,75 @@ class VerticalStepsRenderTest {
                     StepsScreen(response, 0, uiStringsFor(request.locale), {}, {}, {})
                 }
             }
+        }
+    }
+
+    @Test
+    fun texAnswersDomainAlternativeFormsAndCaseSplitsRenderCleanly() {
+        val conic = NativeSolverClient.solve(SolveRequest("{x^2/4-y^2/9=1}", analysisMode = "conic", locale = LocaleDto.RU))
+        assertTrue(conic.ok && conic.answerSpans.any { it is TextSpanDto.Math }, "Conic answer must use TeX spans")
+        renderPng("live_conic_tex_ru_light", theme = ThemeMode.LIGHT) {
+            StepsScreen(conic, 0, uiStringsFor(LocaleDto.RU), {}, {}, {}, expandAllSubstepsByDefault = true)
+        }
+
+        val funcRat = NativeSolverClient.solve(SolveRequest("{frac({x^2+1},{x-1})}", analysisMode = "function", locale = LocaleDto.RU))
+        assertTrue(funcRat.ok && funcRat.structuredSections.isNotEmpty(), "Function analysis must emit structured sections")
+        val funcDomainRow = funcRat.structuredSections.flatMap { it.rows }.firstOrNull { it.label == "Область" }
+        assertTrue(
+            funcDomainRow != null && funcDomainRow.valueSpans.any { it is TextSpanDto.Math },
+            "Function analysis domain row must use TeX spans",
+        )
+        renderPng("live_func_domain_tex_ru_light", theme = ThemeMode.LIGHT) {
+            StepsScreen(funcRat, 0, uiStringsFor(LocaleDto.RU), {}, {}, {}, expandAllSubstepsByDefault = true)
+        }
+
+        val rationalEq = NativeSolverClient.solve(SolveRequest("{frac({1},{x-1})=2}", locale = LocaleDto.RU))
+        assertTrue(rationalEq.ok && rationalEq.domainSpans.any { it is TextSpanDto.Math }, "Restricted domain must use TeX spans")
+        renderPng("live_rational_domain_tex_ru_light", theme = ThemeMode.LIGHT) {
+            StepsScreen(rationalEq, 0, uiStringsFor(LocaleDto.RU), {}, {}, {}, expandAllSubstepsByDefault = true)
+        }
+
+        val fracAdd = NativeSolverClient.solve(SolveRequest("{frac({2},{3})+frac({5},{6})}", locale = LocaleDto.RU))
+        assertTrue(fracAdd.ok && fracAdd.alternativeFormSpans.isNotEmpty(), "3/2 must emit TeX alternativeFormSpans")
+        renderPng("live_frac_altforms_tex_ru_light", height = 900, theme = ThemeMode.LIGHT) {
+            LiveResultCard(fracAdd, null, false, uiStringsFor(LocaleDto.RU), {})
+        }
+        val histEntry = HistoryEntry(
+            protocol = "{frac({2},{3})+frac({5},{6})}",
+            answer = fracAdd.answer,
+            methodLabel = fracAdd.methodLabel,
+            root = TextToAstParser.parse("{frac({2},{3})+frac({5},{6})}"),
+            answerSpans = fracAdd.answerSpans,
+        )
+        assertTrue(histEntry.answerSpans.any { it is TextSpanDto.Math })
+
+        val param = NativeSolverClient.solve(SolveRequest("{x^2>a}", targetVar = "x", locale = LocaleDto.RU))
+        assertTrue(param.ok && param.branches.isNotEmpty(), "Parametric inequality must emit branches")
+        assertTrue(param.answerSpans.any { it is TextSpanDto.Math }, "Conditional answer must use TeX spans")
+        val caseSplit = param.steps.mapNotNull { it.detail as? StepDetailDto.CaseSplit }.firstOrNull()
+        if (caseSplit != null) {
+            renderPng("live_param_casesplit_ru_light", height = 1400, theme = ThemeMode.LIGHT) {
+                StepDrilldownOverlay(
+                    target = StepDrilldownTarget.CaseSplitTarget(emptyList(), "Разбор случаев", caseSplit),
+                    depth = 1,
+                    strings = uiStringsFor(LocaleDto.RU),
+                    onPop = {},
+                    onCloseAll = {},
+                    onOpenWhy = {},
+                    onPushDrilldown = {},
+                    branches = param.branches,
+                )
+            }
+        }
+
+        val lim = NativeSolverClient.solve(SolveRequest("{lim({0},{frac({sin({x})},{x})})}", locale = LocaleDto.EN))
+        assertTrue(lim.ok, "0/0 limit must solve")
+        val hasIndetDisplay = lim.steps.any { step ->
+            (step.detail as? StepDetailDto.Calculations)?.lines?.any { it.indeterminateDisplay != null } == true
+        }
+        assertTrue(hasIndetDisplay, "0/0 limit must populate indeterminateDisplay")
+        renderPng("live_limit_indet_en_light", theme = ThemeMode.LIGHT) {
+            StepsScreen(lim, 0, uiStringsFor(LocaleDto.EN), {}, {}, {}, expandAllSubstepsByDefault = true)
         }
     }
 

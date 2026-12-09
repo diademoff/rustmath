@@ -162,8 +162,11 @@ fn explanations_render_without_placeholder_leak() {
 }
 
 #[test]
-fn theory_catalog_has_100_cards() {
-    assert_eq!(TheoryCatalog::builtin().len(), 133);
+fn theory_catalog_has_all_cards() {
+    let kernels = include_str!("../data/theory_cards_kernels.json");
+    TheoryCatalog::from_json(CARDS).expect("theory_cards.json must parse");
+    TheoryCatalog::from_json(kernels).expect("theory_cards_kernels.json must parse");
+    assert_eq!(TheoryCatalog::builtin().len(), 232);
 }
 
 #[test]
@@ -262,5 +265,48 @@ fn seed_rule_explain_parity() {
     for rule in registry().rules() {
         let key = rule.spec().explain_key.as_str();
         assert_eq!(arity(&map[key]), rule.spec().explain_args.len(), "{key}");
+    }
+}
+
+#[test]
+fn theory_cards_use_tex_math_spans_without_ascii_leaks() {
+    let forbidden = [
+        "^", "!=", ">=", "<=", "sqrt(", "frac(", "det(", "lhs", "rhs",
+    ];
+    for (id, card) in TheoryCatalog::builtin().iter() {
+        assert!(
+            card.formula_spans_en
+                .iter()
+                .any(|s| matches!(s, math_steps::TextSpan::Math { .. })),
+            "{id}: formula_spans_en lacks TeX math"
+        );
+        assert!(
+            card.formula_spans_ru
+                .iter()
+                .any(|s| matches!(s, math_steps::TextSpan::Math { .. })),
+            "{id}: formula_spans_ru lacks TeX math"
+        );
+        assert!(!card.text_spans_en.is_empty(), "{id}: empty text_spans_en");
+        assert!(!card.text_spans_ru.is_empty(), "{id}: empty text_spans_ru");
+        for span in card
+            .formula_spans_en
+            .iter()
+            .chain(&card.formula_spans_ru)
+            .chain(&card.text_spans_en)
+            .chain(&card.text_spans_ru)
+        {
+            if let math_steps::TextSpan::Text { text } = span {
+                for pat in forbidden {
+                    assert!(
+                        !text.contains(pat),
+                        "{id}: plaintext '{pat}' leaked in span {text:?}"
+                    );
+                }
+            }
+        }
+        assert!(
+            !card.text_ru.contains("the common factor"),
+            "{id}: English leak in RU text"
+        );
     }
 }

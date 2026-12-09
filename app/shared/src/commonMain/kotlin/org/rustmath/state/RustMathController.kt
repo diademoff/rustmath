@@ -268,7 +268,13 @@ class RustMathController(
     private fun recordHistory(response: SolveResponse) {
         val proto = ProtocolSerializer.serialize(editorState.root)
         if (proto.isBlank()) return
-        val entry = HistoryEntry(proto, response.answer, response.methodLabel, editorState.root)
+        val entry = HistoryEntry(
+            protocol = proto,
+            answer = response.answer,
+            methodLabel = response.methodLabel,
+            root = editorState.root,
+            answerSpans = response.answerSpans,
+        )
         history = (listOf(entry) + history.filterNot { it.protocol == proto }).take(30)
         schedulePersist()
     }

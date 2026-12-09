@@ -1,44 +1,9 @@
 {
-  "arith_gcd_euclid": {
+  "abs_branch_root": {
     "arity": 0,
     "templates": {
-      "default": "Apply the Euclidean algorithm to find the greatest common divisor",
-      "ru": "Применим алгоритм Евклида, чтобы найти наибольший общий делитель"
-    }
-  },
-  "arith_lcm_from_gcd": {
-    "arity": 0,
-    "templates": {
-      "default": "Compute the least common multiple from the greatest common divisor",
-      "ru": "Найдём наименьшее общее кратное через наибольший общий делитель"
-    }
-  },
-  "arith_mod_eval": {
-    "arity": 0,
-    "templates": {
-      "default": "Divide with remainder and keep the Euclidean remainder",
-      "ru": "Разделим с остатком и оставим неотрицательный остаток"
-    }
-  },
-  "arith_percent_to_frac": {
-    "arity": 0,
-    "templates": {
-      "default": "Rewrite the percentage as a fraction over one hundred",
-      "ru": "Запишем процент обыкновенной дробью со знаменателем сто"
-    }
-  },
-  "arith_prime_factor": {
-    "arity": 0,
-    "templates": {
-      "default": "Factor the number into prime powers by trial division",
-      "ru": "Разложим число на простые множители перебором делителей"
-    }
-  },
-  "radical_denest": {
-    "arity": 0,
-    "templates": {
-      "default": "Complete the square under the root and remove the nested radical",
-      "ru": "Выделим полный квадрат под корнем и уберём вложенный радикал"
+      "default": "Solve one branch of the absolute-value split",
+      "ru": "Решим одну ветвь разбиения по модулю"
     }
   },
   "abs_eq_split_cases": {
@@ -97,11 +62,53 @@
       "ru": "Результат анализа ряда"
     }
   },
+  "area_find_zeros": {
+    "arity": 0,
+    "templates": {
+      "default": "Find the antiderivative and interior zeros",
+      "ru": "Найдём первообразную и внутренние нули"
+    }
+  },
   "area_split_zeros": {
     "arity": 0,
     "templates": {
       "default": "Split the area integral at real zeros",
       "ru": "Разобьём интеграл площади в действительных нулях"
+    }
+  },
+  "arith_gcd_euclid": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply the Euclidean algorithm to find the greatest common divisor",
+      "ru": "Применим алгоритм Евклида, чтобы найти наибольший общий делитель"
+    }
+  },
+  "arith_lcm_from_gcd": {
+    "arity": 0,
+    "templates": {
+      "default": "Compute the least common multiple from the greatest common divisor",
+      "ru": "Найдём наименьшее общее кратное через наибольший общий делитель"
+    }
+  },
+  "arith_mod_eval": {
+    "arity": 0,
+    "templates": {
+      "default": "Divide with remainder and keep the Euclidean remainder",
+      "ru": "Разделим с остатком и оставим неотрицательный остаток"
+    }
+  },
+  "arith_percent_to_frac": {
+    "arity": 0,
+    "templates": {
+      "default": "Rewrite the percentage as a fraction over one hundred",
+      "ru": "Запишем процент обыкновенной дробью со знаменателем сто"
+    }
+  },
+  "arith_prime_factor": {
+    "arity": 0,
+    "templates": {
+      "default": "Factor the number into prime powers by trial division",
+      "ru": "Разложим число на простые множители перебором делителей"
     }
   },
   "comb_binomial_expand": {
@@ -230,13 +237,6 @@
       "ru": "Разделим числа"
     }
   },
-  "taylor_expand": {
-    "arity": 0,
-    "templates": {
-      "default": "Expand the function into its Taylor polynomial at the center",
-      "ru": "Разложим функцию в многочлен Тейлора в окрестности центра"
-    }
-  },
   "err_area_requires_definite_integral": {
     "arity": 0,
     "templates": {
@@ -328,6 +328,13 @@
       "ru": "Перепишем показательное уравнение с общим основанием"
     }
   },
+  "factor_branch_root": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve one linear factor branch",
+      "ru": "Решим одну ветвь линейного множителя"
+    }
+  },
   "frac_add_common": {
     "arity": 1,
     "templates": {
@@ -340,6 +347,13 @@
     "templates": {
       "default": "Divide the fractions",
       "ru": "Разделим дроби"
+    }
+  },
+  "frac_mixed": {
+    "arity": 0,
+    "templates": {
+      "default": "Convert the mixed number to an improper fraction",
+      "ru": "Переведём смешанное число в неправильную дробь"
     }
   },
   "frac_mul": {
@@ -356,13 +370,6 @@
       "ru": "Сократим дробь на ARG1"
     }
   },
-  "frac_mixed": {
-    "arity": 0,
-    "templates": {
-      "default": "Convert the mixed number to an improper fraction",
-      "ru": "Переведём смешанное число в неправильную дробь"
-    }
-  },
   "func_analyze_properties": {
     "arity": 0,
     "templates": {
@@ -375,20 +382,6 @@
     "templates": {
       "default": "Solve the absolute-value inequality by cases",
       "ru": "Решим неравенство с модулем разбором случаев"
-    }
-  },
-  "ineq_system_empty": {
-    "arity": 0,
-    "templates": {
-      "default": "The member inequalities have an empty intersection",
-      "ru": "Пересечение неравенств системы пусто"
-    }
-  },
-  "ineq_system_intersect": {
-    "arity": 0,
-    "templates": {
-      "default": "Intersect the solution intervals of all members",
-      "ru": "Пересечём промежутки решений всех неравенств"
     }
   },
   "ineq_linear_flip_negative": {
@@ -424,6 +417,20 @@
     "templates": {
       "default": "Solve the rational inequality with a sign chart",
       "ru": "Решим рациональное неравенство методом интервалов"
+    }
+  },
+  "ineq_system_empty": {
+    "arity": 0,
+    "templates": {
+      "default": "The member inequalities have an empty intersection",
+      "ru": "Пересечение неравенств системы пусто"
+    }
+  },
+  "ineq_system_intersect": {
+    "arity": 0,
+    "templates": {
+      "default": "Intersect the solution intervals of all members",
+      "ru": "Пересечём промежутки решений всех неравенств"
     }
   },
   "int_by_parts": {
@@ -480,6 +487,48 @@
     "templates": {
       "default": "Use a table integral",
       "ru": "Используем табличный интеграл"
+    }
+  },
+  "integrate_ftc_bar": {
+    "arity": 0,
+    "templates": {
+      "default": "Rewrite with the fundamental theorem",
+      "ru": "Перепишем по основной теореме"
+    }
+  },
+  "integrate_linearity": {
+    "arity": 0,
+    "templates": {
+      "default": "Split the integral by linearity",
+      "ru": "Разобьём интеграл по линейности"
+    }
+  },
+  "integrate_partial_decomp": {
+    "arity": 0,
+    "templates": {
+      "default": "Decompose into partial fractions",
+      "ru": "Разложим на простейшие дроби"
+    }
+  },
+  "integrate_parts_apply": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply integration by parts",
+      "ru": "Применим интегрирование по частям"
+    }
+  },
+  "integrate_subst_forward": {
+    "arity": 0,
+    "templates": {
+      "default": "Substitute [[{u=function({g},{x})}]] and [[{derivation_prime({u})=derivation_prime({function({g},{x})})}]]",
+      "ru": "Подставим [[{u=function({g},{x})}]] и [[{derivation_prime({u})=derivation_prime({function({g},{x})})}]]"
+    }
+  },
+  "integrate_trig_rewrite": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply the trigonometric identity",
+      "ru": "Применим тригонометрическое тождество"
     }
   },
   "kernel_align_exp_base": {
@@ -923,6 +972,20 @@
       "ru": "Разложим произведение на множители, равные нулю"
     }
   },
+  "laplace_direct": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply the Laplace transform table",
+      "ru": "Применим таблицу преобразования Лапласа"
+    }
+  },
+  "laplace_inverse": {
+    "arity": 0,
+    "templates": {
+      "default": "Invert the Laplace transform",
+      "ru": "Обратим преобразование Лапласа"
+    }
+  },
   "limit_algebraic": {
     "arity": 0,
     "templates": {
@@ -1049,6 +1112,13 @@
       "ru": "Раскроем матричную операцию поэлементно"
     }
   },
+  "matrix_colspace": {
+    "arity": 0,
+    "templates": {
+      "default": "Find a basis of the column space",
+      "ru": "Найдём базис пространства столбцов"
+    }
+  },
   "matrix_det_eval": {
     "arity": 0,
     "templates": {
@@ -1066,8 +1136,8 @@
   "matrix_eigen_charpoly": {
     "arity": 0,
     "templates": {
-      "default": "Form the characteristic equation det(A - lambda I) = 0",
-      "ru": "Составим характеристическое уравнение det(A - lambda I) = 0"
+      "default": "Form the characteristic equation [[{det({A-lambda*I})=0}]]",
+      "ru": "Составим характеристическое уравнение [[{det({A-lambda*I})=0}]]"
     }
   },
   "matrix_eigen_eval": {
@@ -1080,8 +1150,8 @@
   "matrix_inverse_augment": {
     "arity": 0,
     "templates": {
-      "default": "Adjoin the identity matrix to form [A | I]",
-      "ru": "Припишем единичную матрицу, получив [A | I]"
+      "default": "Adjoin the identity matrix [[{I}]] to [[{A}]]",
+      "ru": "Припишем единичную матрицу [[{I}]] к [[{A}]]"
     }
   },
   "matrix_inverse_eval": {
@@ -1089,6 +1159,27 @@
     "templates": {
       "default": "Invert the matrix",
       "ru": "Обратим матрицу"
+    }
+  },
+  "matrix_lu_decomp": {
+    "arity": 0,
+    "templates": {
+      "default": "Factor [[{A}]] into triangular matrices [[{L}]], [[{U}]] with permutation [[{P}]]",
+      "ru": "Разложим [[{A}]] на треугольные матрицы [[{L}]], [[{U}]] с перестановкой [[{P}]]"
+    }
+  },
+  "matrix_nullspace": {
+    "arity": 0,
+    "templates": {
+      "default": "Find a basis of the nullspace",
+      "ru": "Найдём базис ядра матрицы"
+    }
+  },
+  "matrix_qr_decomp": {
+    "arity": 0,
+    "templates": {
+      "default": "Orthogonalise the columns to get [[{Q*R=A}]]",
+      "ru": "Ортогонализуем столбцы и получим [[{Q*R=A}]]"
     }
   },
   "matrix_rank_eval": {
@@ -1187,13 +1278,6 @@
     "templates": {
       "default": "Differentiate the expression",
       "ru": "Продифференцируем выражение"
-    }
-  },
-  "method_taylor_expand": {
-    "arity": 0,
-    "templates": {
-      "default": "Expand the function into a Taylor polynomial",
-      "ru": "Разложим функцию в многочлен Тейлора"
     }
   },
   "method_exponential_eq_standard": {
@@ -1301,6 +1385,20 @@
       "ru": "Проинтегрируем по таблице"
     }
   },
+  "method_inverse_laplace": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply the inverse Laplace transform",
+      "ru": "Применим обратное преобразование Лапласа"
+    }
+  },
+  "method_laplace_transform": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply the Laplace transform",
+      "ru": "Применим преобразование Лапласа"
+    }
+  },
   "method_limit_algebraic": {
     "arity": 0,
     "templates": {
@@ -1371,11 +1469,32 @@
       "ru": "Обратная матрица"
     }
   },
+  "method_matrix_lu": {
+    "arity": 0,
+    "templates": {
+      "default": "LU decomposition",
+      "ru": "LU-разложение"
+    }
+  },
+  "method_matrix_qr": {
+    "arity": 0,
+    "templates": {
+      "default": "QR decomposition",
+      "ru": "QR-разложение"
+    }
+  },
   "method_matrix_rank": {
     "arity": 0,
     "templates": {
       "default": "Matrix rank",
       "ru": "Ранг матрицы"
+    }
+  },
+  "method_matrix_subspace": {
+    "arity": 0,
+    "templates": {
+      "default": "Matrix subspaces",
+      "ru": "Подпространства матрицы"
     }
   },
   "method_ode_first_order": {
@@ -1390,6 +1509,13 @@
     "templates": {
       "default": "Solve the second-order ODE",
       "ru": "Решим дифференциальное уравнение второго порядка"
+    }
+  },
+  "method_ode_system": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the linear ODE system",
+      "ru": "Решим линейную систему дифференциальных уравнений"
     }
   },
   "method_parametric_standard": {
@@ -1420,6 +1546,13 @@
       "ru": "Упростим степени, корни и логарифмы"
     }
   },
+  "method_quadratic_completing_square": {
+    "arity": 0,
+    "templates": {
+      "default": "Completing the square",
+      "ru": "Выделение полного квадрата"
+    }
+  },
   "method_quadratic_factoring": {
     "arity": 0,
     "templates": {
@@ -1432,13 +1565,6 @@
     "templates": {
       "default": "Quadratic formula",
       "ru": "Формула корней квадратного уравнения"
-    }
-  },
-  "method_quadratic_completing_square": {
-    "arity": 0,
-    "templates": {
-      "default": "Completing the square",
-      "ru": "Выделение полного квадрата"
     }
   },
   "method_quadratic_vieta": {
@@ -1518,6 +1644,13 @@
       "ru": "Решим систему линейных уравнений через обратную матрицу"
     }
   },
+  "method_system_nonlinear": {
+    "arity": 0,
+    "templates": {
+      "default": "Nonlinear system by substitution and elimination",
+      "ru": "Нелинейная система методом подстановки и исключения"
+    }
+  },
   "method_system_parametric": {
     "arity": 0,
     "templates": {
@@ -1530,6 +1663,27 @@
     "templates": {
       "default": "Solve the linear system by substitution",
       "ru": "Решим систему линейных уравнений методом подстановки"
+    }
+  },
+  "method_taylor_expand": {
+    "arity": 0,
+    "templates": {
+      "default": "Expand the function into a Taylor polynomial",
+      "ru": "Разложим функцию в многочлен Тейлора"
+    }
+  },
+  "method_trig_equation": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the trigonometric equation and write the periodic solution",
+      "ru": "Решим тригонометрическое уравнение и запишем периодическое решение"
+    }
+  },
+  "method_trig_inequality": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the trigonometric inequality on one period",
+      "ru": "Решим тригонометрическое неравенство на одном периоде"
     }
   },
   "method_trig_standard": {
@@ -1558,6 +1712,13 @@
     "templates": {
       "default": "Apply the initial values to fix the constants",
       "ru": "Подставим начальные условия и найдём постоянные"
+    }
+  },
+  "ode_cauchy_euler": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the equidimensional equation",
+      "ru": "Решим эквидистанционное уравнение"
     }
   },
   "ode_first_bernoulli": {
@@ -1595,11 +1756,25 @@
       "ru": "Разделим переменные и проинтегрируем"
     }
   },
+  "ode_higher_order": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the higher-order constant-coefficient equation",
+      "ru": "Решим уравнение старшего порядка с постоянными коэффициентами"
+    }
+  },
   "ode_second_const_coeff": {
     "arity": 0,
     "templates": {
       "default": "Solve the constant-coefficient equation",
       "ru": "Решим уравнение с постоянными коэффициентами"
+    }
+  },
+  "ode_system_2x2": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the linear system by eigenvalues",
+      "ru": "Решим линейную систему через собственные значения"
     }
   },
   "param_eq_case_split": {
@@ -1735,13 +1910,6 @@
       "ru": "Вычислим дискриминант"
     }
   },
-  "quad_identify_coeffs": {
-    "arity": 0,
-    "templates": {
-      "default": "Identify the coefficients a, b and c",
-      "ru": "Определим коэффициенты a, b и c"
-    }
-  },
   "quad_factor_rational": {
     "arity": 0,
     "templates": {
@@ -1761,6 +1929,13 @@
     "templates": {
       "default": "Apply the quadratic formula for two real roots",
       "ru": "Применим формулу корней для двух действительных корней"
+    }
+  },
+  "quad_identify_coeffs": {
+    "arity": 0,
+    "templates": {
+      "default": "Identify the coefficients [[{a}]], [[{b}]] and [[{c}]]",
+      "ru": "Определим коэффициенты [[{a}]], [[{b}]] и [[{c}]]"
     }
   },
   "quad_move_terms_left": {
@@ -1789,6 +1964,13 @@
     "templates": {
       "default": "Set each factor equal to zero",
       "ru": "Приравняем каждый множитель к нулю"
+    }
+  },
+  "radical_denest": {
+    "arity": 0,
+    "templates": {
+      "default": "Complete the square under the root and remove the nested radical",
+      "ru": "Выделим полный квадрат под корнем и уберём вложенный радикал"
     }
   },
   "radical_eq_isolate_square": {
@@ -1903,6 +2085,34 @@
       "ru": "Вычислим конечную сумму в замкнутом виде"
     }
   },
+  "sys_nonlinear_elim": {
+    "arity": 0,
+    "templates": {
+      "default": "Subtract the equations to remove the common quadratic part",
+      "ru": "Вычтем уравнения, чтобы убрать общую квадратичную часть"
+    }
+  },
+  "sys_nonlinear_no_solution": {
+    "arity": 0,
+    "templates": {
+      "default": "The reduced equation has no real roots, so the system has no real solution",
+      "ru": "Приведённое уравнение не имеет действительных корней, поэтому система не имеет действительных решений"
+    }
+  },
+  "sys_nonlinear_subst": {
+    "arity": 0,
+    "templates": {
+      "default": "Isolate one unknown from a linear equation and substitute it into the other equation",
+      "ru": "Выразим одну неизвестную из линейного уравнения и подставим в другое уравнение"
+    }
+  },
+  "sys_nonlinear_symmetric": {
+    "arity": 0,
+    "templates": {
+      "default": "Reduce the symmetric system to a quadratic through Vieta's formulas",
+      "ru": "Сведём симметричную систему к квадратному уравнению по формулам Виета"
+    }
+  },
   "system_augment": {
     "arity": 0,
     "templates": {
@@ -1973,6 +2183,48 @@
       "ru": "Решим систему методом подстановки"
     }
   },
+  "taylor_expand": {
+    "arity": 0,
+    "templates": {
+      "default": "Expand the function into its Taylor polynomial at the center",
+      "ru": "Разложим функцию в многочлен Тейлора в окрестности центра"
+    }
+  },
+  "trig_eq_auxiliary": {
+    "arity": 0,
+    "templates": {
+      "default": "Divide by the amplitude [[{root2({a^2+b^2})}]] and use the auxiliary angle",
+      "ru": "Разделим на амплитуду [[{root2({a^2+b^2})}]] и используем вспомогательный угол"
+    }
+  },
+  "trig_eq_basic": {
+    "arity": 0,
+    "templates": {
+      "default": "Reduce to the basic trigonometric equation and add the period",
+      "ru": "Сведём к простейшему тригонометрическому уравнению и добавим период"
+    }
+  },
+  "trig_eq_homogeneous": {
+    "arity": 0,
+    "templates": {
+      "default": "Divide the homogeneous equation by [[{cos({u})}]] to obtain [[{tan({u})}]]",
+      "ru": "Разделим однородное уравнение на [[{cos({u})}]] и получим [[{tan({u})}]]"
+    }
+  },
+  "trig_eq_no_solution": {
+    "arity": 0,
+    "templates": {
+      "default": "The trigonometric function has no value that can equal this constant",
+      "ru": "Тригонометрическая функция не принимает такого значения"
+    }
+  },
+  "trig_eq_quadratic": {
+    "arity": 0,
+    "templates": {
+      "default": "Substitute t for the trigonometric function and solve the quadratic",
+      "ru": "Сделаем замену t на тригонометрическую функцию и решим квадратное уравнение"
+    }
+  },
   "trig_eval": {
     "arity": 0,
     "templates": {
@@ -1980,11 +2232,11 @@
       "ru": "Вычислим тригонометрическое выражение"
     }
   },
-  "vector_ops_eval": {
+  "trig_ineq_basic": {
     "arity": 0,
     "templates": {
-      "default": "Evaluate the vector operation",
-      "ru": "Вычислим операцию над векторами"
+      "default": "Read the solution interval from the principal period",
+      "ru": "Выпишем промежуток решения на главном периоде"
     }
   },
   "vector_cross_expand": {
@@ -2008,263 +2260,11 @@
       "ru": "Раскроем норму как корень из скалярного произведения"
     }
   },
-  "abs_branch_root": {
+  "vector_ops_eval": {
     "arity": 0,
     "templates": {
-      "default": "Solve one branch of the absolute-value split",
-      "ru": "Решим одну ветвь разбиения по модулю"
-    }
-  },
-  "factor_branch_root": {
-    "arity": 0,
-    "templates": {
-      "default": "Solve one linear factor branch",
-      "ru": "Решим одну ветвь линейного множителя"
-    }
-  },
-  "integrate_linearity": {
-    "arity": 0,
-    "templates": {
-      "default": "Split the integral by linearity",
-      "ru": "Разобьём интеграл по линейности"
-    }
-  },
-  "integrate_subst_forward": {
-    "arity": 0,
-    "templates": {
-      "default": "Substitute u = g(x) and du = g'(x) dx",
-      "ru": "Подставим u = g(x) и du = g'(x) dx"
-    }
-  },
-  "integrate_parts_apply": {
-    "arity": 0,
-    "templates": {
-      "default": "Apply integration by parts",
-      "ru": "Применим интегрирование по частям"
-    }
-  },
-  "integrate_trig_rewrite": {
-    "arity": 0,
-    "templates": {
-      "default": "Apply the trigonometric identity",
-      "ru": "Применим тригонометрическое тождество"
-    }
-  },
-  "integrate_partial_decomp": {
-    "arity": 0,
-    "templates": {
-      "default": "Decompose into partial fractions",
-      "ru": "Разложим на простейшие дроби"
-    }
-  },
-  "integrate_ftc_bar": {
-    "arity": 0,
-    "templates": {
-      "default": "Rewrite with the fundamental theorem",
-      "ru": "Перепишем по основной теореме"
-    }
-  },
-  "area_find_zeros": {
-    "arity": 0,
-    "templates": {
-      "default": "Find the antiderivative and interior zeros",
-      "ru": "Найдём первообразную и внутренние нули"
-    }
-  },
-  "method_trig_equation": {
-    "arity": 0,
-    "templates": {
-      "default": "Solve the trigonometric equation and write the periodic solution",
-      "ru": "Решим тригонометрическое уравнение и запишем периодическое решение"
-    }
-  },
-  "method_trig_inequality": {
-    "arity": 0,
-    "templates": {
-      "default": "Solve the trigonometric inequality on one period",
-      "ru": "Решим тригонометрическое неравенство на одном периоде"
-    }
-  },
-  "trig_eq_basic": {
-    "arity": 0,
-    "templates": {
-      "default": "Reduce to the basic trigonometric equation and add the period",
-      "ru": "Сведём к простейшему тригонометрическому уравнению и добавим период"
-    }
-  },
-  "trig_eq_quadratic": {
-    "arity": 0,
-    "templates": {
-      "default": "Substitute t for the trigonometric function and solve the quadratic",
-      "ru": "Сделаем замену t на тригонометрическую функцию и решим квадратное уравнение"
-    }
-  },
-  "trig_eq_homogeneous": {
-    "arity": 0,
-    "templates": {
-      "default": "Divide the homogeneous equation by cos(u) to obtain tan(u)",
-      "ru": "Разделим однородное уравнение на cos(u) и получим tan(u)"
-    }
-  },
-  "trig_eq_auxiliary": {
-    "arity": 0,
-    "templates": {
-      "default": "Divide by the amplitude sqrt(a^2 + b^2) and use the auxiliary angle",
-      "ru": "Разделим на амплитуду sqrt(a^2 + b^2) и используем вспомогательный угол"
-    }
-  },
-  "trig_eq_no_solution": {
-    "arity": 0,
-    "templates": {
-      "default": "The trigonometric function has no value that can equal this constant",
-      "ru": "Тригонометрическая функция не принимает такого значения"
-    }
-  },
-  "trig_ineq_basic": {
-    "arity": 0,
-    "templates": {
-      "default": "Read the solution interval from the principal period",
-      "ru": "Выпишем промежуток решения на главном периоде"
-    }
-  },
-  "method_system_nonlinear": {
-    "arity": 0,
-    "templates": {
-      "default": "Nonlinear system by substitution and elimination",
-      "ru": "Нелинейная система методом подстановки и исключения"
-    }
-  },
-  "sys_nonlinear_subst": {
-    "arity": 0,
-    "templates": {
-      "default": "Isolate one unknown from a linear equation and substitute it into the other equation",
-      "ru": "Выразим одну неизвестную из линейного уравнения и подставим в другое уравнение"
-    }
-  },
-  "sys_nonlinear_symmetric": {
-    "arity": 0,
-    "templates": {
-      "default": "Reduce the symmetric system to a quadratic through Vieta's formulas",
-      "ru": "Сведём симметричную систему к квадратному уравнению по формулам Виета"
-    }
-  },
-  "sys_nonlinear_elim": {
-    "arity": 0,
-    "templates": {
-      "default": "Subtract the equations to remove the common quadratic part",
-      "ru": "Вычтем уравнения, чтобы убрать общую квадратичную часть"
-    }
-  },
-  "sys_nonlinear_no_solution": {
-    "arity": 0,
-    "templates": {
-      "default": "The reduced equation has no real roots, so the system has no real solution",
-      "ru": "Приведённое уравнение не имеет действительных корней, поэтому система не имеет действительных решений"
-    }
-  },
-  "ode_cauchy_euler": {
-    "arity": 0,
-    "templates": {
-      "default": "Solve the equidimensional equation",
-      "ru": "Решим эквидистанционное уравнение"
-    }
-  },
-  "ode_higher_order": {
-    "arity": 0,
-    "templates": {
-      "default": "Solve the higher-order constant-coefficient equation",
-      "ru": "Решим уравнение старшего порядка с постоянными коэффициентами"
-    }
-  },
-  "ode_system_2x2": {
-    "arity": 0,
-    "templates": {
-      "default": "Solve the linear system by eigenvalues",
-      "ru": "Решим линейную систему через собственные значения"
-    }
-  },
-  "laplace_direct": {
-    "arity": 0,
-    "templates": {
-      "default": "Apply the Laplace transform table",
-      "ru": "Применим таблицу преобразования Лапласа"
-    }
-  },
-  "laplace_inverse": {
-    "arity": 0,
-    "templates": {
-      "default": "Invert the Laplace transform",
-      "ru": "Обратим преобразование Лапласа"
-    }
-  },
-  "method_ode_system": {
-    "arity": 0,
-    "templates": {
-      "default": "Solve the linear ODE system",
-      "ru": "Решим линейную систему дифференциальных уравнений"
-    }
-  },
-  "method_laplace_transform": {
-    "arity": 0,
-    "templates": {
-      "default": "Apply the Laplace transform",
-      "ru": "Применим преобразование Лапласа"
-    }
-  },
-  "method_inverse_laplace": {
-    "arity": 0,
-    "templates": {
-      "default": "Apply the inverse Laplace transform",
-      "ru": "Применим обратное преобразование Лапласа"
-    }
-  },
-  "matrix_lu_decomp": {
-    "arity": 0,
-    "templates": {
-      "default": "Factor the matrix as P*A = L*U",
-      "ru": "Разложим матрицу как P*A = L*U"
-    }
-  },
-  "matrix_qr_decomp": {
-    "arity": 0,
-    "templates": {
-      "default": "Orthogonalise the columns to get Q*R = A",
-      "ru": "Ортогонализуем столбцы и получим Q*R = A"
-    }
-  },
-  "matrix_nullspace": {
-    "arity": 0,
-    "templates": {
-      "default": "Find a basis of the nullspace",
-      "ru": "Найдём базис ядра матрицы"
-    }
-  },
-  "matrix_colspace": {
-    "arity": 0,
-    "templates": {
-      "default": "Find a basis of the column space",
-      "ru": "Найдём базис пространства столбцов"
-    }
-  },
-  "method_matrix_lu": {
-    "arity": 0,
-    "templates": {
-      "default": "LU decomposition",
-      "ru": "LU-разложение"
-    }
-  },
-  "method_matrix_qr": {
-    "arity": 0,
-    "templates": {
-      "default": "QR decomposition",
-      "ru": "QR-разложение"
-    }
-  },
-  "method_matrix_subspace": {
-    "arity": 0,
-    "templates": {
-      "default": "Matrix subspaces",
-      "ru": "Подпространства матрицы"
+      "default": "Evaluate the vector operation",
+      "ru": "Вычислим операцию над векторами"
     }
   }
 }

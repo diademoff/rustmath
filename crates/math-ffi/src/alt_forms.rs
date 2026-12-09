@@ -98,7 +98,7 @@ fn root_set_forms(roots: &[Root]) -> Option<Vec<String>> {
     Some(out)
 }
 
-fn mixed_fraction(rat: &Rat) -> Option<String> {
+pub(crate) fn mixed_fraction(rat: &Rat) -> Option<String> {
     let (q, abs_p) = (rat.denom(), rat.numer().abs());
     if q.is_one() || abs_p <= q {
         return None;
@@ -112,7 +112,7 @@ fn mixed_fraction(rat: &Rat) -> Option<String> {
     Some(format!("{sign}{whole} {rem}/{q}"))
 }
 
-fn rational_decimal(rat: &Rat) -> Option<(String, bool)> {
+pub(crate) fn rational_decimal(rat: &Rat) -> Option<(String, bool)> {
     let (q, abs_p) = (rat.denom(), rat.numer().abs());
     let sign = if rat.is_negative() { "-" } else { "" };
     let mut rem_q = q.clone();
@@ -171,7 +171,7 @@ fn int_to_f64(v: &Int) -> Option<f64> {
         .or_else(|| v.to_string().parse::<f64>().ok())
 }
 
-fn eval_f64(expr: &Expr) -> Option<f64> {
+pub(crate) fn eval_f64(expr: &Expr) -> Option<f64> {
     let val = match expr {
         Expr::Int(n) => int_to_f64(n)?,
         Expr::Rat(r) => int_to_f64(&r.numer())? / int_to_f64(&r.denom())?,
@@ -272,7 +272,7 @@ fn numeric_gcd(left: f64, right: f64) -> f64 {
     a
 }
 
-fn format_f64_digits(val: f64) -> Option<String> {
+pub(crate) fn format_f64_digits(val: f64) -> Option<String> {
     if !val.is_finite() || val.abs() >= 1e15 {
         return None;
     }

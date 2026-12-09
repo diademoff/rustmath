@@ -9,4 +9,4 @@ domain: действительные числа; 2*sqrt(-x^2 + 9) != 0; sqrt(-((
 status: Проверено численно
 step 0 [Conclusion]: Применим правило подстановки | integral(sqrt(-x^2 + 9), x) -> (1/2)*x*sqrt(-x^2 + 9) + (9/2)*asin((1/3)*x)
   text: Применим правило подстановки
-  summary: x*sqrt(Neg(x^2)+9)/2+9*asin(x/3)/2 + C
+  summary: x*sqrt(Neg(x^2)+9)/2+9*asin(x/3)/2+C

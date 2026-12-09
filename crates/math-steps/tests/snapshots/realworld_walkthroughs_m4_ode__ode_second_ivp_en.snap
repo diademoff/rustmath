@@ -19,8 +19,8 @@ step 0 [Transform]: Solve the constant-coefficient equation | system(d^2/dx^2(y)
       summary: i, Neg(i)
 step 1 [Conclusion]: Apply the initial values to fix the constants | system(y = C1*cos(x) + C2*sin(x), y(0) = 1, y'(0) = 0) -> y = cos(x)
   text: Apply the initial values to fix the constants
-  summary: Differential equation solution: particular solution; y = cos(x); complete
-  subproof: {Eq(d^2/dx^2(y)+y,0); Eq(y(0),1); Eq(y'(0),0)} | Solve the second-order ODE | Differential equation solution: particular solution; y = cos(x); complete
+  summary: particular solution: Eq(y,cos(x)) (complete)
+  subproof: {Eq(d^2/dx^2(y)+y,0); Eq(y(0),1); Eq(y'(0),0)} | Solve the second-order ODE | particular solution: Eq(y,cos(x)) (complete)
     step 0 [Conclusion]: Apply the initial values to fix the constants | system(d^2/dx^2(y) + y = 0, y(0) = 1, y'(0) = 0) -> y = cos(x)
       text: Apply the initial values to fix the constants
-      summary: Differential equation solution: particular solution; y = cos(x); complete
+      summary: particular solution: Eq(y,cos(x)) (complete)

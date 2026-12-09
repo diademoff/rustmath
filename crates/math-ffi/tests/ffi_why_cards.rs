@@ -258,6 +258,50 @@ fn alternative_steps_carry_localized_cards() {
     assert!(mapped > 0, "alternatives must reference theory cards");
 }
 
+#[test]
+fn kernel_rules_and_additive_tex_spans_populate() {
+    let frac = solve("{frac({2},{3})+frac({5},{6})}", LocaleDto::Ru);
+    assert_ok(&frac);
+    assert!(!frac.steps.is_empty());
+    for step in &frac.steps {
+        let id = step
+            .why_id
+            .as_deref()
+            .expect("kernel step must have why_id");
+        let card = frac.theory_cards.get(id).expect("theory card in map");
+        assert!(!card.explanation_spans.is_empty());
+        assert!(!card.formula_spans.is_empty());
+    }
+    assert!(
+        !frac.alternative_form_spans.is_empty(),
+        "3/2 must emit TeX alternative_form_spans"
+    );
+
+    let rational = solve("{frac({1},{x-1})=2}", LocaleDto::En);
+    assert_ok(&rational);
+    assert!(
+        rational
+            .domain_spans
+            .iter()
+            .any(|span| matches!(span, math_ffi::TextSpanDto::Math { .. })),
+        "restricted domain must emit TeX math spans: {:?}",
+        rational.domain_spans
+    );
+
+    let limit = solve("{lim({0},{frac({sin({x})},{x})})}", LocaleDto::En);
+    assert_ok(&limit);
+    let has_indeterminate_display = limit.steps.iter().any(|step| match &step.detail {
+        Some(math_ffi::StepDetailDto::Calculations { lines }) => lines
+            .iter()
+            .any(|line| line.indeterminate_display.is_some()),
+        _ => false,
+    });
+    assert!(
+        has_indeterminate_display,
+        "0/0 limit must populate indeterminate_display"
+    );
+}
+
 fn card_for_ru(rule_id: &str) -> String {
     TheoryCatalog::builtin()
         .get(rule_id)

@@ -24,19 +24,19 @@ alternative: Quadratic formula
 answer: 4/3 (multiplicity 2)
 step 0 [Conclusion]: Identify the coefficients a, b and c | 9*x^2 - 24x + 16 = 0 -> 9*x^2 - 24x + 16 = 0
   text: Identify the coefficients a, b and c
-  summary: a = 9, b = Neg(24), c = 16
+  summary: Eq(a,9), Eq(b,Neg(24)), Eq(c,16)
   calc: a = 9
   calc: b = Neg(24)
   calc: c = 16
 step 1 [Conclusion]: Compute the discriminant | 9*x^2 - 24x + 16 = 0 -> 9*x^2 - 24x + 16 = 0
   text: Compute the discriminant
-  summary: D = 0 (1 repeated root)
+  summary: Eq(D,0) (1 repeated root)
   calc: D = b^2+Neg(4*a*c) = (Neg(24))^2+Neg(4*9*16) = 576+Neg(4*9*16) = 576+Neg(576) = 0
 step 2 [Conclusion]: Apply the quadratic formula for the double root | 9*x^2 - 24x + 16 = 0 -> 9*x^2 - 24x + 16 = 0
   text: Apply the quadratic formula for the double root
   summary: 4/3 (multiplicity 2)
   calc: D = 0
-  calc: x_1 = Neg(b)/2*a = 24/2*9 = 24/18 = 4/3
+  calc: x_1 = Neg(b/2*a) = 24/2*9 = 24/18 = 4/3
 
 alternative: Vieta's formulas
 answer: 4/3 (multiplicity 2)
@@ -44,7 +44,7 @@ step 0 [Transform]: Divide both sides by the leading coefficient 9 | 9*x^2 - 24x
   text: Divide both sides by the leading coefficient 9
 step 1 [Conclusion]: Identify the coefficients a, b and c | x^2 - (8/3)*x + 16/9 = 0 -> x^2 - (8/3)*x + 16/9 = 0
   text: Identify the coefficients a, b and c
-  summary: a = 1, b = Neg(8/3), c = 16/9
+  summary: Eq(a,1), Eq(b,Neg(8/3)), Eq(c,16/9)
   calc: a = 1
   calc: b = Neg(8/3)
   calc: c = 16/9

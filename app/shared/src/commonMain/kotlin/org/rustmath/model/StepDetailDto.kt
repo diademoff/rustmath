@@ -45,6 +45,7 @@ data class CalcLineDto(
     val indeterminate: String? = null,
     val confidence: String = "",
     @SerialName("confidence_label") val confidenceLabel: String = "",
+    @SerialName("indeterminate_display") val indeterminateDisplay: DisplayNodeDto? = null,
 )
 
 @Serializable
@@ -97,6 +98,7 @@ data class SubProofDto(
     val domain: String = "",
     val confidence: String = "",
     @SerialName("confidence_label") val confidenceLabel: String = "",
+    @SerialName("domain_spans") val domainSpans: List<TextSpanDto> = emptyList(),
 )
 
 @Serializable
@@ -154,6 +156,7 @@ data class ConditionalBranchDto(
     val domain: String = "",
     val confidence: String = "",
     @SerialName("confidence_label") val confidenceLabel: String = "",
+    @SerialName("domain_spans") val domainSpans: List<TextSpanDto> = emptyList(),
 )
 
 @Serializable

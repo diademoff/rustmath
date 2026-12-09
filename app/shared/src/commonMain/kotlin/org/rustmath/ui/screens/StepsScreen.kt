@@ -265,7 +265,9 @@ fun StepsScreen(
                             answer = method.answer,
                             answerSpans = method.answerSpans,
                             alternativeForms = method.alternativeForms,
+                            alternativeFormSpans = method.alternativeFormSpans,
                             domain = method.domain.ifBlank { response.domain },
+                            domainSpans = method.domainSpans.ifEmpty { response.domainSpans },
                             verified = method.verified,
                             confidence = method.confidence.ifBlank { response.verify.overallConfidence },
                             confidenceLabel = method.confidenceLabel,
@@ -315,6 +317,7 @@ fun StepsScreen(
                     onPushDrilldown = { next ->
                         if (drilldownStack.size < MAX_DRILLDOWN_DEPTH) drilldownStack = drilldownStack + next
                     },
+                    branches = method.branches,
                 )
             }
         }

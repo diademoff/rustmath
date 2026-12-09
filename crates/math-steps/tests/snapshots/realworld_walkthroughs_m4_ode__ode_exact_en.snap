@@ -11,4 +11,4 @@ step 0 [Transform]: Integrate the exact differential | x^2*d/dx(y) + 2x*y = 0 ->
   text: Integrate the exact differential
 step 1 [Conclusion]: Integrate the exact differential | y*x^2 = C1 -> y*x^2 = C1
   text: Integrate the exact differential
-  summary: Differential equation solution: implicit solution; y*x^2 = C1; sound only; constants C1
+  summary: implicit solution: Eq(y*x^2,C1) (sound only)

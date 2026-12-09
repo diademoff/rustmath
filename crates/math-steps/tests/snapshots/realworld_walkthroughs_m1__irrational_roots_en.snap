@@ -9,13 +9,13 @@ domain: real
 status: Symbolically proved
 step 0 [Conclusion]: Identify the coefficients a, b and c | x^2 - 6x + 1 = 0 -> x^2 - 6x + 1 = 0
   text: Identify the coefficients a, b and c
-  summary: a = 1, b = Neg(6), c = 1
+  summary: Eq(a,1), Eq(b,Neg(6)), Eq(c,1)
   calc: a = 1
   calc: b = Neg(6)
   calc: c = 1
 step 1 [Conclusion]: Compute the discriminant | x^2 - 6x + 1 = 0 -> x^2 - 6x + 1 = 0
   text: Compute the discriminant
-  summary: D = 32 > 0 (2 real roots)
+  summary: Gt(Eq(D,32),0) (2 real roots)
   calc: D = b^2+Neg(4*a*c) = (Neg(6))^2+Neg(4) = 36+Neg(4) = 32
 step 2 [Conclusion]: Apply the quadratic formula for two real roots | x^2 - 6x + 1 = 0 -> x^2 - 6x + 1 = 0
   text: Apply the quadratic formula for two real roots

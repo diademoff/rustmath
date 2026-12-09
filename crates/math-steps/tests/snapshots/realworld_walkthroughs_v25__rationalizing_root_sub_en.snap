@@ -9,4 +9,4 @@ domain: real; 2*sqrt(x) != 0; sqrt(x) + 1 != 0; sqrt(x) != 0; abs(sqrt(x) + 1) !
 status: Symbolically proved
 step 0 [Conclusion]: Apply the substitution rule | integral(1/(sqrt(x) + 1), x) -> 2*sqrt(x) - 2*ln(abs(sqrt(x) + 1))
   text: Apply the substitution rule
-  summary: 2*sqrt(x)+Neg(2*ln(|sqrt(x)+1|)) + C
+  summary: 2*sqrt(x)+Neg(2*ln(|sqrt(x)+1|))+C

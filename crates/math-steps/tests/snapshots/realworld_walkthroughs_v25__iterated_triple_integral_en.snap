@@ -9,10 +9,10 @@ domain: real
 status: Symbolically proved
 step 0 [Transform]: Rewrite with the fundamental theorem | integral((1/4)*z, z, 0, 1) -> evalbar((1/8)*z^2, z, 0, 1)
   text: Rewrite with the fundamental theorem
-  subproof: integral(z/4) dz | Integrate using the table | z^2/8 + C
+  subproof: integral(z/4) dz | Integrate using the table | z^2/8+C
     step 0 [Conclusion]: Use a table integral | integral((1/4)*z, z) -> (1/8)*z^2
       text: Use a table integral
-      summary: z^2/8 + C
+      summary: z^2/8+C
 step 1 [Conclusion]: Apply the fundamental theorem of calculus | evalbar((1/8)*z^2, z, 0, 1) -> 1/8
   text: Apply the fundamental theorem of calculus
   summary: 1/8

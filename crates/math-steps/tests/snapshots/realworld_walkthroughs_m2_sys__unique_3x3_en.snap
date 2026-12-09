@@ -95,7 +95,7 @@ step 0 [Transform]: Solve the system with Cramer's rule | system(x + 3z - 2y = 7
   calc: Delta_3 = [1 Neg(2) 7; 2 1 4; Neg(3) 2 Neg(10)] = (Neg(10)+Neg(2*4))+2*(3*4+Neg(2*10))+7*(3+2*2) = (Neg(10)+Neg(8))+2*(3*4+Neg(2*10))+7*(3+2*2) = (Neg(10)+Neg(8))+2*(3*4+Neg(20))+7*(3+2*2) = (Neg(10)+Neg(8))+2*(12+Neg(20))+7*(3+2*2) = (Neg(10)+Neg(8))+2*(12+Neg(20))+7*(4+3) = 2*(12+Neg(20))+7*(4+3)+Neg(18) = 7*(4+3)+Neg(18)+Neg(2*8) = 7*(4+3)+Neg(18)+Neg(16) = 7*7+Neg(18)+Neg(16) = 49+Neg(18)+Neg(16) = 15
 step 1 [Conclusion]: Solve the system with Cramer's rule | system(x = 2, y = -1, z = 1) -> system(x = 2, y = -1, z = 1)
   text: Solve the system with Cramer's rule
-  summary: x = 2, y = Neg(1), z = 1
+  summary: Eq(x,2), Eq(y,Neg(1)), Eq(z,1)
   calc: x = 30/15 = 2
   calc: y = Neg(15/15) = Neg(1)
   calc: z = 15/15 = 1

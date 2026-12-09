@@ -3,7 +3,8 @@
 use std::collections::BTreeMap;
 
 use math_core::display_ast::{
-    AtomKind, DisplayNode, DisplayOpts, EndpointDto, expr_to_display, expr_to_display_with_opts,
+    AtomKind, DisplayNode, DisplayNodeKind, DisplayOpts, EndpointDto, UnaryOp, expr_to_display,
+    expr_to_display_with_opts,
 };
 use math_core::rules::RuleRegistry;
 use math_core::{
@@ -22,7 +23,7 @@ use crate::card_detail::{
 };
 use crate::catalog::Catalog;
 use crate::render::render_step_cards_with;
-use crate::render_detail::{method_label, render_domain};
+use crate::render_detail::{method_label, render_domain, render_domain_spans};
 use crate::render_spans::{localized, render_answer_spans, render_confidence};
 
 pub(crate) fn render_detail(
@@ -119,6 +120,12 @@ fn calc_line_card(line: &math_core::CalcLine, locale: Locale) -> CalcLineCard {
             } => Some(indeterminate_label(form, locale)),
             _ => None,
         },
+        indeterminate_display: match line.kind {
+            CalcKind::Limit {
+                indeterminate: Some(form),
+            } => indeterminate_display(form),
+            _ => None,
+        },
         confidence: line.confidence,
         confidence_label: render_confidence(line.confidence, locale),
     }
@@ -137,6 +144,47 @@ fn indeterminate_label(form: IndeterminateForm, locale: Locale) -> String {
     };
     text.to_owned()
 }
+fn indeterminate_display(form: IndeterminateForm) -> Option<DisplayNode> {
+    let zero = || Box::new(DisplayNode::atom(AtomKind::Number, "0"));
+    let one = || Box::new(DisplayNode::atom(AtomKind::Number, "1"));
+    let inf = || Box::new(DisplayNode::atom(AtomKind::Const, "∞"));
+    Some(match form {
+        IndeterminateForm::ZeroOverZero => DisplayNode::new(DisplayNodeKind::Frac {
+            num: zero(),
+            den: zero(),
+        }),
+        IndeterminateForm::InfinityOverInfinity => DisplayNode::new(DisplayNodeKind::Frac {
+            num: inf(),
+            den: inf(),
+        }),
+        IndeterminateForm::ZeroTimesInfinity => DisplayNode::new(DisplayNodeKind::Mul {
+            factors: vec![*zero(), *inf()],
+        }),
+        IndeterminateForm::InfinityMinusInfinity => DisplayNode::new(DisplayNodeKind::Add {
+            terms: vec![
+                *inf(),
+                DisplayNode::new(DisplayNodeKind::Unary {
+                    op: UnaryOp::Neg,
+                    arg: inf(),
+                }),
+            ],
+        }),
+        IndeterminateForm::OneToInfinity => DisplayNode::new(DisplayNodeKind::Pow {
+            base: one(),
+            exp: inf(),
+        }),
+        IndeterminateForm::ZeroToZero => DisplayNode::new(DisplayNodeKind::Pow {
+            base: zero(),
+            exp: zero(),
+        }),
+        IndeterminateForm::InfinityToZero => DisplayNode::new(DisplayNodeKind::Pow {
+            base: inf(),
+            exp: zero(),
+        }),
+        _ => return None,
+    })
+}
+
 fn guard_item_card(item: &DomainGuardItem) -> DomainGuardItemCard {
     DomainGuardItemCard {
         constraint: constraint_display(&item.constraint),
@@ -239,6 +287,7 @@ fn subproof_card(
         )?,
         answer_spans: render_answer_spans(&proof.answer, catalog, locale, proof.confidence, false),
         domain: render_domain(&proof.domain, locale),
+        domain_spans: render_domain_spans(&proof.domain, locale),
         confidence: proof.confidence,
         confidence_label: render_confidence(proof.confidence, locale),
     })

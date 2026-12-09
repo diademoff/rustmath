@@ -14,4 +14,4 @@ step 0 [Conclusion]: Write the complex number in polar form | 1 + i -> sqrt(2)*(
   calc: pi/4
 step 1 [Conclusion]: Write the complex number in polar form | sqrt(2)*((1/2)*sqrt(2) + i*(1/2)*sqrt(2)) -> 1 + i
   text: Write the complex number in polar form
-  summary: Complex form: 1 + i (modulus sqrt(2), argument (1/4)*pi; polar sqrt(2)*((1/2)*sqrt(2) + i*(1/2)*sqrt(2)); exponential sqrt(2)*e^(i*(1/4)*pi))
+  summary: 1+i; modulus sqrt(2), argument pi/4

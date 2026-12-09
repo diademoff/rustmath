@@ -23,6 +23,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,7 +36,11 @@ import org.rustmath.state.ExampleItem
 import org.rustmath.state.HistoryEntry
 import org.rustmath.state.RustMathController
 import org.rustmath.ui.i18n.UiStrings
+import org.rustmath.ui.math.DisplayText
+import org.rustmath.ui.math.LocalMathFonts
 import org.rustmath.ui.math.MathFormulaView
+import org.rustmath.ui.math.TextSpansView
+import org.rustmath.ui.math.rememberMathFontSet
 import org.rustmath.ui.theme.ThemeMode
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -147,11 +152,31 @@ fun HistorySheet(
                                 Box(modifier = Modifier.horizontalScroll(rememberScrollState())) {
                                     MathFormulaView(root = entry.root, baseFontSize = 18.sp)
                                 }
-                                Text(
-                                    text = "= ${entry.answer}",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
+                                if (entry.answerSpans.isNotEmpty()) {
+                                    val mathFonts = rememberMathFontSet()
+                                    CompositionLocalProvider(LocalMathFonts provides mathFonts) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                                        ) {
+                                            DisplayText("=", 16.sp, MaterialTheme.colorScheme.primary)
+                                            TextSpansView(
+                                                spans = entry.answerSpans,
+                                                textStyle = MaterialTheme.typography.labelLarge,
+                                                mathFontSize = 16.sp,
+                                                textColor = MaterialTheme.colorScheme.primary,
+                                                showDiffHighlights = false,
+                                            )
+                                        }
+                                    }
+                                } else {
+                                    Text(
+                                        text = "= ${entry.answer}",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
                             }
                         }
                     }

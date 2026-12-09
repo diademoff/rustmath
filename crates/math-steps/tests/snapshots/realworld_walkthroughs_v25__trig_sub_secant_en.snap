@@ -9,4 +9,4 @@ domain: real; 2*sqrt(x^2 - 9) != 0; x + sqrt(x^2 - 9) != 0; sqrt(x^2 - 9) != 0; 
 status: Symbolically proved
 step 0 [Conclusion]: Apply the substitution rule | integral(1/sqrt(x^2 - 9), x) -> ln(abs(x + sqrt(x^2 - 9)))
   text: Apply the substitution rule
-  summary: ln(|x+sqrt(x^2+Neg(9))|) + C
+  summary: ln(|x+sqrt(x^2+Neg(9))|)+C

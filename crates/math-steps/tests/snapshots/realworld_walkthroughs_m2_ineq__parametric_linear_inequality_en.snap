@@ -9,7 +9,7 @@ domain: real
 status: Symbolically proved
 step 0 [Conclusion]: Split the parametric inequality into cases | 2a*x <= 6 -> 2a*x <= 6
   text: Split the parametric inequality into cases
-  summary: if a = 0: x ∈ (-inf, +inf); if a < 0: x ∈ [3/a, +inf); if a > 0: x ∈ (-inf, 3/a]
+  summary: if Eq(a,0): x ∈ (-inf, +inf); if Lt(a,0): x ∈ (3/a (in), +inf); if Gt(a,0): x ∈ (-inf, 3/a (in))
   case split:
     group: if Eq(a,0)
       conditional branch 0

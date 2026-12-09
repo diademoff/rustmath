@@ -14,6 +14,7 @@ pub use crate::theory_audit::audit_theory_cards;
 use crate::theory_audit::{duplicate_top_key, solve_conclusion};
 
 const CARDS_JSON: &str = include_str!("../data/theory_cards.json");
+const KERNEL_CARDS_JSON: &str = include_str!("../data/theory_cards_kernels.json");
 static BUILTIN_CARDS: OnceLock<TheoryCatalog> = OnceLock::new();
 
 /// Keyboard-protocol before/after micro-example attached to a theory card.
@@ -85,6 +86,10 @@ pub struct TheoryCard {
     pub text_en: String,
     pub text_ru: String,
     #[serde(default)]
+    pub text_spans_en: Vec<TextSpan>,
+    #[serde(default)]
+    pub text_spans_ru: Vec<TextSpan>,
+    #[serde(default)]
     pub formula_spans_en: Vec<TextSpan>,
     #[serde(default)]
     pub formula_spans_ru: Vec<TextSpan>,
@@ -145,59 +150,81 @@ struct RawCard {
     formula_spans_en: Option<Vec<RawSpan>>,
     #[serde(default)]
     formula_spans_ru: Option<Vec<RawSpan>>,
+    #[serde(default)]
+    text_spans_en: Option<Vec<RawSpan>>,
+    #[serde(default)]
+    text_spans_ru: Option<Vec<RawSpan>>,
+    #[serde(default)]
+    example_after_spans_en: Option<Vec<RawSpan>>,
+    #[serde(default)]
+    example_after_spans_ru: Option<Vec<RawSpan>>,
 }
 
 impl RawCard {
     fn into_card(self, id: &str) -> Result<TheoryCard, TheoryCardError> {
-        let RawCard {
-            formula,
-            text: RawText {
-                en: text_en,
-                ru: text_ru,
-            },
-            example:
-                RawExample {
-                    before,
-                    after,
-                    opts,
-                },
-            formula_spans_en,
-            formula_spans_ru,
-        } = self;
-        validate_prose(id, &formula, &text_en, &text_ru)?;
-        let before_expr = parse_expr(id, "before", &before)?;
+        validate_prose(id, &self.formula, &self.text.en, &self.text.ru)?;
+        let before_expr = parse_expr(id, "before", &self.example.before)?;
         let before_display = expr_to_display(&before_expr);
-        let parsed_opts = opts
+        let parsed_opts = self
+            .example
+            .opts
             .clone()
             .unwrap_or_default()
             .to_opts()
             .map_err(|detail| {
                 TheoryCardError::new(format!("theory card '{id}': bad example options: {detail}"))
             })?;
-        let (example_after, after_display, after_en, after_ru) = match after {
-            Some(proto) => {
-                let after_expr = parse_expr(id, "after", &proto)?;
-                let display = expr_to_display(&after_expr);
-                let span = TextSpan::math(display.clone());
-                (proto, Some(display), vec![span.clone()], vec![span])
-            }
-            None => solve_conclusion(id, &before_expr, &parsed_opts)?,
-        };
+        let (example_after, after_display, default_en, default_ru) =
+            resolve_example_after(id, self.example.after, &before_expr, &parsed_opts)?;
+        let after_en = resolve_optional_spans(id, self.example_after_spans_en, default_en)?;
+        let after_ru = resolve_optional_spans(id, self.example_after_spans_ru, default_ru)?;
         Ok(TheoryCard {
             rule_id: id.to_owned(),
-            formula_spans_en: parse_spans(id, formula_spans_en, &formula)?,
-            formula_spans_ru: parse_spans(id, formula_spans_ru, &formula)?,
-            formula,
-            text_en,
-            text_ru,
-            example_before: before,
+            text_spans_en: parse_spans(id, self.text_spans_en, &self.text.en)?,
+            text_spans_ru: parse_spans(id, self.text_spans_ru, &self.text.ru)?,
+            formula_spans_en: parse_spans(id, self.formula_spans_en, &self.formula)?,
+            formula_spans_ru: parse_spans(id, self.formula_spans_ru, &self.formula)?,
+            formula: self.formula,
+            text_en: self.text.en,
+            text_ru: self.text.ru,
+            example_before: self.example.before,
             example_after,
             example_before_display: Some(before_display),
             example_after_display: after_display,
             example_after_spans_en: after_en,
             example_after_spans_ru: after_ru,
-            example_opts: opts,
+            example_opts: self.example.opts,
         })
+    }
+}
+
+type ExampleAfter = (String, Option<DisplayNode>, Vec<TextSpan>, Vec<TextSpan>);
+
+fn resolve_example_after(
+    id: &str,
+    after: Option<String>,
+    before_expr: &Expr,
+    parsed_opts: &Opts,
+) -> Result<ExampleAfter, TheoryCardError> {
+    match after {
+        Some(proto) => {
+            let after_expr = parse_expr(id, "after", &proto)?;
+            let display = expr_to_display(&after_expr);
+            let span = TextSpan::math(display.clone());
+            Ok((proto, Some(display), vec![span.clone()], vec![span]))
+        }
+        None => solve_conclusion(id, before_expr, parsed_opts),
+    }
+}
+
+fn resolve_optional_spans(
+    id: &str,
+    raw: Option<Vec<RawSpan>>,
+    fallback: Vec<TextSpan>,
+) -> Result<Vec<TextSpan>, TheoryCardError> {
+    match raw {
+        Some(spans) => parse_spans(id, Some(spans), ""),
+        None => Ok(fallback),
     }
 }
 
@@ -272,7 +299,27 @@ impl TheoryCatalog {
     /// Returns the embedded built-in theory-card catalog.
     #[must_use]
     pub fn builtin() -> &'static TheoryCatalog {
-        BUILTIN_CARDS.get_or_init(|| Self::from_json(CARDS_JSON).unwrap_or_default())
+        BUILTIN_CARDS.get_or_init(|| {
+            Self::from_json_sources(&[CARDS_JSON, KERNEL_CARDS_JSON]).unwrap_or_default()
+        })
+    }
+
+    /// Parses and merges multiple JSON theory-card objects, rejecting duplicate keys.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`TheoryCardError`] on duplicate keys, malformed JSON, or invalid cards.
+    pub fn from_json_sources(sources: &[&str]) -> Result<Self, TheoryCardError> {
+        let mut cards = BTreeMap::new();
+        for raw in sources {
+            let chunk = Self::from_json(raw)?;
+            for (id, card) in chunk.cards {
+                if cards.insert(id.clone(), card).is_some() {
+                    return Err(TheoryCardError::new(format!("duplicate card '{id}'")));
+                }
+            }
+        }
+        Ok(Self { cards })
     }
 
     /// Parses and validates a theory-card JSON object.

@@ -19,4 +19,4 @@ step 0 [Transform]: Solve the constant-coefficient equation | d^2/dx^2(y) + y = 
       summary: i, Neg(i)
 step 1 [Conclusion]: Solve the constant-coefficient equation | y = C1*cos(x) + C2*sin(x) -> y = C1*cos(x) + C2*sin(x)
   text: Solve the constant-coefficient equation
-  summary: Differential equation solution: explicit solution; y = C1*cos(x) + C2*sin(x); complete; constants C1, C2
+  summary: explicit solution: Eq(y,C1*cos(x)+C2*sin(x)) (complete)

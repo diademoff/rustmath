@@ -9,4 +9,4 @@ domain: real
 status: Symbolically proved
 step 0 [Conclusion]: Reduce to the basic trigonometric equation and add the period | sin(x) = 1/2 -> sin(x) = 1/2
   text: Reduce to the basic trigonometric equation and add the period
-  summary: x = k*2*pi+pi/6 or x = k*2*pi+5*pi/6, k ∈ ℤ
+  summary: Eq(x,2*pi*k+pi/6) or Eq(x,2*pi*k+5*pi/6), k ∈ ℤ

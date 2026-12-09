@@ -12,19 +12,19 @@ step 0 [Transform]: Solve the constant-coefficient equation | d^2/dx^2(y) + 2*d/
   subproof: Eq(r^2+2*r+1,0) | Quadratic formula | Neg(1) (multiplicity 2)
     step 0 [Conclusion]: Identify the coefficients a, b and c | r^2 + 2r + 1 = 0 -> r^2 + 2r + 1 = 0
       text: Identify the coefficients a, b and c
-      summary: a = 1, b = 2, c = 1
+      summary: Eq(a,1), Eq(b,2), Eq(c,1)
   calc: a = 1
   calc: b = 2
   calc: c = 1
     step 1 [Conclusion]: Compute the discriminant | r^2 + 2r + 1 = 0 -> r^2 + 2r + 1 = 0
       text: Compute the discriminant
-      summary: D = 0 (1 repeated root)
+      summary: Eq(D,0) (1 repeated root)
   calc: D = b^2+Neg(4*a*c) = 2^2+Neg(4) = 4+Neg(4) = 0
     step 2 [Conclusion]: Apply the quadratic formula for the double root | r^2 + 2r + 1 = 0 -> r^2 + 2r + 1 = 0
       text: Apply the quadratic formula for the double root
       summary: Neg(1) (multiplicity 2)
   calc: D = 0
-  calc: r_1 = Neg(b)/2*a = Neg(2)/2 = Neg(2/2) = Neg(1)
+  calc: r_1 = Neg(b/2*a) = Neg(2/2) = Neg(1)
 step 1 [Conclusion]: Solve the constant-coefficient equation | y = e^(-x)*(C2*x + C1) -> y = e^(-x)*(C2*x + C1)
   text: Solve the constant-coefficient equation
-  summary: Differential equation solution: explicit solution; y = e^(-x)*(C2*x + C1); complete; constants C1, C2
+  summary: explicit solution: Eq(y,e^Neg(x)*(C2*x+C1)) (complete)

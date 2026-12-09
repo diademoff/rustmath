@@ -9,7 +9,7 @@ domain: действительные числа
 status: Символически доказано
 step 0 [Conclusion]: Разобьём систему с параметром на случаи | system(a*x + y = 1, x + y = 2) -> system(a*x + y = 1, x + y = 2)
   text: Разобьём систему с параметром на случаи
-  summary: если a - 1 = 0: Действительных корней нет; если a - 1 != 0: x = -1/(a - 1), y = (2a - 1)/(a - 1)
+  summary: если Eq(a+Neg(1),0): Действительных корней нет; если Neq(a+Neg(1),0): Eq(x,Neg(1/a+Neg(1))), Eq(y,2*a+Neg(1)/a+Neg(1))
   case split:
     group: если Eq(a+Neg(1),0)
       conditional branch 0

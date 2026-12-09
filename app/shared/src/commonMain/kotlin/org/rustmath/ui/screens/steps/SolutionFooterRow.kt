@@ -62,6 +62,8 @@ internal fun SolutionFooterRow(
     onClick: () -> Unit,
     onDismissSpotlight: () -> Unit,
     modifier: Modifier = Modifier,
+    alternativeFormSpans: List<List<TextSpanDto>> = emptyList(),
+    domainSpans: List<TextSpanDto> = emptyList(),
 ) {
     val scheme = MaterialTheme.colorScheme
     val elevation by animateDpAsState(
@@ -167,22 +169,46 @@ internal fun SolutionFooterRow(
                         )
                     }
 
-                    if (alternativeForms.isNotEmpty()) {
+                    if (alternativeFormSpans.isNotEmpty() || alternativeForms.isNotEmpty()) {
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
                                 text = strings.alternateForms,
                                 style = MaterialTheme.typography.labelMedium,
                                 color = scheme.primary,
                             )
-                            Text(
-                                text = alternativeForms.joinToString("  ·  "),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = scheme.onSurface,
-                            )
+                            if (alternativeFormSpans.isNotEmpty()) {
+                                val joined = buildList {
+                                    alternativeFormSpans.forEachIndexed { idx, form ->
+                                        if (idx > 0) add(TextSpanDto.Text("  ·  "))
+                                        addAll(form)
+                                    }
+                                }
+                                TextSpansView(
+                                    spans = joined,
+                                    textStyle = MaterialTheme.typography.bodyLarge,
+                                    mathFontSize = 18.sp,
+                                    textColor = scheme.onSurface,
+                                    showDiffHighlights = false,
+                                )
+                            } else {
+                                Text(
+                                    text = alternativeForms.joinToString("  ·  "),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = scheme.onSurface,
+                                )
+                            }
                         }
                     }
 
-                    if (domain.isNotBlank()) {
+                    if (domainSpans.isNotEmpty()) {
+                        TextSpansView(
+                            spans = listOf(TextSpanDto.Text("${strings.domainLabel}: ")) + domainSpans,
+                            textStyle = MaterialTheme.typography.bodyMedium,
+                            mathFontSize = 15.sp,
+                            textColor = scheme.onSurfaceVariant,
+                            showDiffHighlights = false,
+                        )
+                    } else if (domain.isNotBlank()) {
                         Text(
                             text = "${strings.domainLabel}: $domain",
                             style = MaterialTheme.typography.bodyMedium,

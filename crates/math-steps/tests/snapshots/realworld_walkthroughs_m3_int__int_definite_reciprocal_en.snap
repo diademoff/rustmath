@@ -9,10 +9,10 @@ domain: real
 status: Numerically checked
 step 0 [Transform]: Rewrite with the fundamental theorem | integral(2/x, x, 1, 4) -> evalbar(2*ln(abs(x)), x, 1, 4)
   text: Rewrite with the fundamental theorem
-  subproof: integral(2/x) dx | Integrate using the table | 2*ln(|x|) + C
+  subproof: integral(2/x) dx | Integrate using the table | 2*ln(|x|)+C
     step 0 [Conclusion]: Use a table integral | integral(2/x, x) -> 2*ln(abs(x))
       text: Use a table integral
-      summary: 2*ln(|x|) + C
+      summary: 2*ln(|x|)+C
 step 1 [Conclusion]: Apply the fundamental theorem of calculus | evalbar(2*ln(abs(x)), x, 1, 4) -> 2*ln(4)
   text: Apply the fundamental theorem of calculus
   summary: 2*ln(4)

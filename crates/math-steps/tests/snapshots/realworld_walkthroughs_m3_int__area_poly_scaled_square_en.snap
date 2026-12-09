@@ -10,10 +10,10 @@ status: Symbolically proved
 step 0 [Conclusion]: Find the antiderivative and interior zeros | integral(3*x^2 - 3, x, -2, 2) -> integral(3*x^2 - 3, x, -2, 2)
   text: Find the antiderivative and interior zeros
   summary: integral[Neg(2), 2](3*x^2+Neg(3)) dx
-  subproof: integral(3*x^2+Neg(3)) dx | Integrate using the table | x^3+Neg(3*x) + C
+  subproof: integral(3*x^2+Neg(3)) dx | Integrate using the table | x^3+Neg(3*x)+C
     step 0 [Conclusion]: Use a table integral | integral(3*x^2 - 3, x) -> x^3 - 3x
       text: Use a table integral
-      summary: x^3+Neg(3*x) + C
+      summary: x^3+Neg(3*x)+C
 step 1 [Conclusion]: Split the area integral at real zeros | integral(3*x^2 - 3, x, -2, 2) -> 12
   text: Split the area integral at real zeros
   summary: 12

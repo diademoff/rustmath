@@ -66,6 +66,13 @@ impl Catalog {
         TheoryCatalog::builtin().get(rule_id)
     }
 
+    /// Resolves the most specific theory card for `(rule_id, explain_key)`.
+    #[must_use]
+    pub fn theory_card_for(&self, rule_id: &str, explain_key: &str) -> Option<&TheoryCard> {
+        let builtin = TheoryCatalog::builtin();
+        builtin.get(rule_id).or_else(|| builtin.get(explain_key))
+    }
+
     /// Returns the arity and raw template for one key and locale.
     ///
     /// # Errors
@@ -108,7 +115,7 @@ impl Entry {
             Locale::En => &self.templates.default,
             Locale::Ru => &self.templates.ru,
         };
-        let mut text = template.clone();
+        let mut text = strip_inline_math_markers(template);
         for index in (1..=self.arity).rev() {
             if let Some(value) = args.get(index - 1) {
                 text = text.replace(&format!("ARG{index}"), &value.to_string());
@@ -116,6 +123,32 @@ impl Entry {
         }
         text
     }
+}
+
+/// Replaces inline `[[proto]]` math blocks with human-readable expression text.
+fn strip_inline_math_markers(template: &str) -> String {
+    if !template.contains("[[") {
+        return template.to_owned();
+    }
+    let mut out = String::with_capacity(template.len());
+    let mut rest = template;
+    while let Some(start) = rest.find("[[") {
+        out.push_str(&rest[..start]);
+        let after = &rest[start + 2..];
+        let Some(end) = after.find("]]") else {
+            out.push_str(&rest[start..]);
+            return out;
+        };
+        let proto = &after[..end];
+        let rendered = math_core::parse_protocol(proto)
+            .ok()
+            .and_then(|node| math_core::to_expr(&node).ok())
+            .map_or_else(|| proto.to_owned(), |expr| expr.to_string());
+        out.push_str(&rendered);
+        rest = &after[end + 2..];
+    }
+    out.push_str(rest);
+    out
 }
 
 /// Orders step arguments to match the rule's declared explanation arguments.

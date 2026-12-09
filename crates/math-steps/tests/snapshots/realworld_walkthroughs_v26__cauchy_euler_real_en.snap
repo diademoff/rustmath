@@ -9,4 +9,4 @@ domain: real
 status: Symbolically proved
 step 0 [Conclusion]: Solve the equidimensional equation | x^2*d^2/dx^2(y) - 2x*d/dx(y) + 2y = 0 -> y = C1*x^2 + C2*x
   text: Solve the equidimensional equation
-  summary: Differential equation solution: explicit solution; y = C1*x^2 + C2*x; sound only; constants C1, C2
+  summary: explicit solution: Eq(y,C1*x^2+C2*x) (sound only)

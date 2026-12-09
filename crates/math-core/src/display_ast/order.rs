@@ -16,8 +16,12 @@ struct TermKey {
 
 /// Returns summands in textbook presentation order.
 pub(crate) fn ordered_add_terms(terms: &[Expr]) -> Vec<&Expr> {
-    let mut keyed: Vec<(TermKey, &Expr)> =
-        terms.iter().map(|term| (term_key(term), term)).collect();
+    let mut flat = Vec::with_capacity(terms.len());
+    collect_add_terms(terms, &mut flat);
+    let mut keyed: Vec<(TermKey, &Expr)> = flat
+        .into_iter()
+        .map(|term| (term_key(term), term))
+        .collect();
     keyed.sort_by(|(left_key, left), (right_key, right)| {
         key_cmp(left_key, right_key).then_with(|| {
             if left_key.bucket == 1 && right_key.bucket == 1 {
@@ -28,6 +32,16 @@ pub(crate) fn ordered_add_terms(terms: &[Expr]) -> Vec<&Expr> {
         })
     });
     keyed.into_iter().map(|(_, term)| term).collect()
+}
+
+fn collect_add_terms<'a>(terms: &'a [Expr], out: &mut Vec<&'a Expr>) {
+    for term in terms {
+        if let Expr::Add(inner) = term {
+            collect_add_terms(inner, out);
+        } else {
+            out.push(term);
+        }
+    }
 }
 
 /// Sorts product factors into coefficients, constants, symbols, then compounds.
@@ -190,25 +204,43 @@ pub(crate) fn split_product(factors: &[Expr]) -> (bool, Vec<Expr>, Vec<Expr>) {
     let mut negative = false;
     let mut numerator = Vec::new();
     let mut denominator = Vec::new();
+    collect_product_factors(factors, &mut negative, &mut numerator, &mut denominator);
+    (negative, numerator, denominator)
+}
+
+fn is_fraction_product(factors: &[Expr]) -> bool {
+    factors.iter().any(|item| {
+        matches!(item, Expr::Rat(_))
+            || matches!(item, Expr::Pow(_, exp) if matches!(exp.as_ref(), Expr::Int(v) if v.is_negative())
+                || matches!(exp.as_ref(), Expr::Rat(v) if v.is_negative()))
+    })
+}
+
+fn collect_product_factors(
+    factors: &[Expr],
+    negative: &mut bool,
+    numerator: &mut Vec<Expr>,
+    denominator: &mut Vec<Expr>,
+) {
     for factor in factors {
         match factor {
+            Expr::Mul(inner) if !is_fraction_product(inner) => {
+                collect_product_factors(inner, negative, numerator, denominator);
+            }
             Expr::Int(value) if value.is_negative() => {
-                negative = !negative;
+                *negative = !*negative;
                 numerator.push(Expr::Int(value.abs()));
             }
             Expr::Int(_) => numerator.push(factor.clone()),
             Expr::Rat(value) if value.is_negative() => {
-                negative = !negative;
-                push_rat(&value.abs(), &mut numerator, &mut denominator);
+                *negative = !*negative;
+                push_rat(&value.abs(), numerator, denominator);
             }
-            Expr::Rat(value) => push_rat(value, &mut numerator, &mut denominator),
-            Expr::Pow(base, exponent) => {
-                split_pow(base, exponent, &mut numerator, &mut denominator)
-            }
+            Expr::Rat(value) => push_rat(value, numerator, denominator),
+            Expr::Pow(base, exponent) => split_pow(base, exponent, numerator, denominator),
             _ => numerator.push(factor.clone()),
         }
     }
-    (negative, numerator, denominator)
 }
 
 fn push_rat(value: &crate::num::Rat, numerator: &mut Vec<Expr>, denominator: &mut Vec<Expr>) {

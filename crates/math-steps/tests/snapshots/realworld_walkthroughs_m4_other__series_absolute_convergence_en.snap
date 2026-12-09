@@ -19,4 +19,4 @@ step 0 [Conclusion]: Test the series for convergence | sum(1/n^2, n, 1, inf) -> 
       summary: 1
 step 1 [Conclusion]: Test the series for convergence | sum(1/n^2, n, 1, inf) -> sum(1/n^2, n, 1, inf)
   text: Test the series for convergence
-  summary: Series result: converges absolutely; limit comparison
+  summary: converges absolutely; limit comparison

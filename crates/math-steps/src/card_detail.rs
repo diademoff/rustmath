@@ -47,6 +47,8 @@ pub struct CalcLineCard {
     pub chain: Vec<DisplayNode>,
     /// Localized indeterminate-form label.
     pub indeterminate: Option<String>,
+    /// Presentation display tree for the indeterminate form, when applicable.
+    pub indeterminate_display: Option<DisplayNode>,
     /// Verification confidence of the line.
     pub confidence: Confidence,
     /// Localized verification status label.
@@ -133,6 +135,8 @@ pub struct SubProofCard {
     pub answer_spans: Vec<crate::TextSpan>,
     /// Active domain description.
     pub domain: String,
+    /// Structured TeX domain fragments.
+    pub domain_spans: Vec<crate::TextSpan>,
     /// Verification confidence.
     pub confidence: Confidence,
     /// Localized verification status label.

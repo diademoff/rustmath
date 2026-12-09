@@ -9,7 +9,7 @@ domain: real
 status: Symbolically proved
 step 0 [Conclusion]: Substitute the common exponential | 4^x - 3*2^x + 2 = 0 -> 4^x - 3*2^x + 2 = 0
   text: Substitute the common exponential
-  summary: t = 2
+  summary: Eq(t,2)
   calc: t = 2
 step 1 [Conclusion]: Rewrite the exponential equation with a common base | 4^x - 3*2^x + 2 = 0 -> 4^x - 3*2^x + 2 = 0
   text: Rewrite the exponential equation with a common base

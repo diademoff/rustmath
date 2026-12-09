@@ -7,10 +7,10 @@ method: Проинтегрируем подстановкой
 answer: sin(x^2 + 1) + C
 domain: действительные числа
 status: Символически доказано
-step 0 [Transform]: Подставим u = g(x) и du = g'(x) dx | integral(2x*cos(x^2 + 1), x) -> integral(cos(u), u)
-  text: Подставим u = g(x) и du = g'(x) dx
+step 0 [Transform]: Подставим Eq(u,g(x)) и Eq(u',g(x)') | integral(2x*cos(x^2 + 1), x) -> integral(cos(u), u)
+  text: Подставим u = g(x) и d(u) = d(g(x))
 step 1 [Transform]: Используем табличный интеграл | integral(cos(u), u) -> sin(u)
   text: Используем табличный интеграл
 step 2 [Conclusion]: Применим правило подстановки | sin(u) -> sin(x^2 + 1)
   text: Применим правило подстановки
-  summary: sin(x^2+1) + C
+  summary: sin(x^2+1)+C

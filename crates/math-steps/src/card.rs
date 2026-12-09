@@ -83,6 +83,8 @@ pub struct ConditionalBranchCard {
     pub answer_spans: Vec<TextSpan>,
     /// Active domain of the branch.
     pub domain: String,
+    /// Structured TeX domain fragments.
+    pub domain_spans: Vec<TextSpan>,
     /// Verification confidence carried by the branch.
     pub confidence: Confidence,
     /// Localized verification status label.
@@ -147,6 +149,8 @@ pub struct AlternativeCard {
     pub answer_spans: Vec<TextSpan>,
     /// Active domain description.
     pub domain: String,
+    /// Structured TeX domain fragments.
+    pub domain_spans: Vec<TextSpan>,
     /// Whether the alternative passed its verification report.
     pub verified: bool,
     /// Verification confidence carried by the alternative.
@@ -183,6 +187,8 @@ pub struct DidacticSolution {
     pub alternatives: Vec<AlternativeCard>,
     /// Active domain description.
     pub domain: String,
+    /// Structured TeX domain fragments.
+    pub domain_spans: Vec<TextSpan>,
     /// Whether the whole solution passed its verification report.
     pub verified: bool,
     /// Overall verification confidence of the solution.

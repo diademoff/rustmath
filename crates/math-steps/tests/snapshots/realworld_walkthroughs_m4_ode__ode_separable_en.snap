@@ -15,4 +15,4 @@ step 2 [Transform]: Separate the variables and integrate | (1/3)*ln(3y) = C1 + x
   text: Separate the variables and integrate
 step 3 [Conclusion]: Separate the variables and integrate | y = C1*e^(3x) -> y = C1*e^(3x)
   text: Separate the variables and integrate
-  summary: Differential equation solution: explicit solution; y = C1*e^(3x); sound only; constants C1; singular solutions 0; excluded values 0
+  summary: explicit solution: Eq(y,C1*e^3*x) (sound only); singular: 0; excluded: 0

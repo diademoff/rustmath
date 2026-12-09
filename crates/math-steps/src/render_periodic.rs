@@ -2,8 +2,10 @@
 
 #![forbid(unsafe_code)]
 
-use math_core::display_ast::expr_to_display;
-use math_core::{Expr, PeriodicFamily, PeriodicInterval, SymbolId};
+use math_core::display_ast::{
+    AtomKind, DisplayNode, DisplayNodeKind, EndpointDto, IntervalItemDto, expr_to_display,
+};
+use math_core::{Expr, PeriodicFamily, PeriodicInterval, RelOp, SymbolId};
 
 use crate::card::{Locale, TextSpan};
 use crate::render_spans::localized;
@@ -27,12 +29,18 @@ pub(crate) fn family_spans(
             let separator = localized(locale, " or ", " или ");
             spans.push(TextSpan::text(separator));
         }
-        spans.push(TextSpan::text(format!("{var} = ")));
         let value = point(&family.base, &family.period, &family.param);
-        spans.push(TextSpan::math(expr_to_display(&value)));
+        let eq = Expr::rel(RelOp::Eq, Expr::Symbol(var.clone()), value);
+        spans.push(TextSpan::math(expr_to_display(&eq)));
     }
     if let Some(family) = families.first() {
-        spans.push(TextSpan::text(format!(", {} ∈ ℤ", family.param)));
+        spans.push(TextSpan::text(", "));
+        spans.push(TextSpan::math(DisplayNode::atom(
+            AtomKind::Symbol,
+            family.param.as_str(),
+        )));
+        spans.push(TextSpan::text(" ∈ "));
+        spans.push(TextSpan::math(DisplayNode::atom(AtomKind::Const, "ℤ")));
     }
     spans
 }
@@ -56,23 +64,39 @@ pub(crate) fn family_text(var: &SymbolId, families: &[PeriodicFamily], locale: L
 
 /// Renders a periodic inequality set as display spans.
 pub(crate) fn interval_spans(var: &SymbolId, intervals: &[PeriodicInterval]) -> Vec<TextSpan> {
-    let mut spans = Vec::new();
-    for (index, interval) in intervals.iter().enumerate() {
-        if index > 0 {
-            spans.push(TextSpan::text(" ∪ "));
-        }
-        let left = if interval.lower_closed { "[" } else { "(" };
-        let right = if interval.upper_closed { "]" } else { ")" };
-        spans.push(TextSpan::text(format!("{var} ∈ {left}")));
-        let lower = point(&interval.lower, &interval.period, &interval.param);
-        let upper = point(&interval.upper, &interval.period, &interval.param);
-        spans.push(TextSpan::math(expr_to_display(&lower)));
-        spans.push(TextSpan::text(", "));
-        spans.push(TextSpan::math(expr_to_display(&upper)));
-        spans.push(TextSpan::text(right));
+    if intervals.is_empty() {
+        return Vec::new();
     }
+    let items = intervals
+        .iter()
+        .map(|interval| {
+            let lower = point(&interval.lower, &interval.period, &interval.param);
+            let upper = point(&interval.upper, &interval.period, &interval.param);
+            IntervalItemDto {
+                lower: EndpointDto::Finite {
+                    value: expr_to_display(&lower),
+                    inclusive: interval.lower_closed,
+                },
+                upper: EndpointDto::Finite {
+                    value: expr_to_display(&upper),
+                    inclusive: interval.upper_closed,
+                },
+            }
+        })
+        .collect();
+    let mut spans = vec![
+        TextSpan::math(DisplayNode::atom(AtomKind::Symbol, var.as_str())),
+        TextSpan::text(" ∈ "),
+        TextSpan::math(DisplayNode::new(DisplayNodeKind::IntervalSet { items })),
+    ];
     if let Some(interval) = intervals.first() {
-        spans.push(TextSpan::text(format!(", {} ∈ ℤ", interval.param)));
+        spans.push(TextSpan::text(", "));
+        spans.push(TextSpan::math(DisplayNode::atom(
+            AtomKind::Symbol,
+            interval.param.as_str(),
+        )));
+        spans.push(TextSpan::text(" ∈ "));
+        spans.push(TextSpan::math(DisplayNode::atom(AtomKind::Const, "ℤ")));
     }
     spans
 }

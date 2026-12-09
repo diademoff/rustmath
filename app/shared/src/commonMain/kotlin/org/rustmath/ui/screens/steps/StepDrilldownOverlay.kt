@@ -39,9 +39,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.rustmath.model.BranchConnectorDto
 import org.rustmath.model.CaseItemDto
+import org.rustmath.model.ConditionalBranchDto
 import org.rustmath.model.StepCardDto
 import org.rustmath.model.StepDetailDto
 import org.rustmath.model.SubProofDto
+import org.rustmath.model.TextSpanDto
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
 import org.rustmath.ui.math.DisplayFormulaView
@@ -65,6 +67,7 @@ internal fun StepDrilldownOverlay(
     onOpenWhy: (StepCardDto) -> Unit,
     onPushDrilldown: (StepDrilldownTarget) -> Unit,
     modifier: Modifier = Modifier,
+    branches: List<ConditionalBranchDto> = emptyList(),
 ) {
     val scheme = MaterialTheme.colorScheme
     val pushIfAllowed: (StepDrilldownTarget) -> Unit = { next ->
@@ -121,6 +124,7 @@ internal fun StepDrilldownOverlay(
                 )
                 is StepDrilldownTarget.CaseSplitTarget -> CaseSplitDrilldownContent(
                     detail = target.detail,
+                    branches = branches,
                     strings = strings,
                     onOpenWhy = onOpenWhy,
                     onPushDrilldown = pushIfAllowed,
@@ -207,6 +211,7 @@ private fun GuidedNestedStepsList(
                         answerSpans = proofHeader.answerSpans,
                         alternativeForms = emptyList(),
                         domain = proofHeader.domain,
+                        domainSpans = proofHeader.domainSpans,
                         verified = proofHeader.confidence.isNotBlank(),
                         confidence = proofHeader.confidence,
                         confidenceLabel = proofHeader.confidenceLabel,
@@ -234,6 +239,7 @@ private fun GuidedNestedStepsList(
 @Composable
 private fun CaseSplitDrilldownContent(
     detail: StepDetailDto.CaseSplit,
+    branches: List<ConditionalBranchDto>,
     strings: UiStrings,
     onOpenWhy: (StepCardDto) -> Unit,
     onPushDrilldown: (StepDrilldownTarget) -> Unit,
@@ -251,7 +257,7 @@ private fun CaseSplitDrilldownContent(
                 }
             }
             item(key = "case_$idx") {
-                CaseItemBlock(item, 0, strings, onOpenWhy, onPushDrilldown)
+                CaseItemBlock(item, branches, 0, false, strings, onOpenWhy, onPushDrilldown)
             }
         }
         item { Spacer(Modifier.height(24.dp)) }
@@ -261,7 +267,9 @@ private fun CaseSplitDrilldownContent(
 @Composable
 private fun CaseItemBlock(
     item: CaseItemDto,
+    branches: List<ConditionalBranchDto>,
     depth: Int,
+    suppressLeafCondition: Boolean,
     strings: UiStrings,
     onOpenWhy: (StepCardDto) -> Unit,
     onPushDrilldown: (StepDrilldownTarget) -> Unit,
@@ -279,24 +287,7 @@ private fun CaseItemBlock(
                         DisplayFormulaView(guard, 16.sp, scheme.primary)
                     }
                 }
-                val subRows = remember(item.subproof.steps) { StepSpineMapper.buildRows(item.subproof.steps) }
-                subRows.forEach { row ->
-                    VerticalStepRow(
-                        row = row,
-                        isExpanded = true,
-                        isDimmed = false,
-                        activeSlideIndex = 0,
-                        hasNextMainStep = false,
-                        showCloseButton = false,
-                        strings = strings,
-                        onExpand = {},
-                        onCollapse = {},
-                        onSelectSlide = {},
-                        onAdvancePastLastSlide = {},
-                        onOpenWhy = onOpenWhy,
-                        onOpenDrilldown = onPushDrilldown,
-                    )
-                }
+                CaseStepsColumn(item.subproof.steps, strings, onOpenWhy, onPushDrilldown)
                 if (item.subproof.answerSpans.isNotEmpty()) {
                     TextSpansView(
                         spans = item.subproof.answerSpans,
@@ -310,18 +301,92 @@ private fun CaseItemBlock(
         }
 
         is CaseItemDto.Group -> Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            if (item.guard.isNotEmpty()) {
+            val hasGuard = item.guard.isNotEmpty()
+            if (hasGuard) {
                 TextSpansView(item.guard, MaterialTheme.typography.labelLarge, 16.sp, scheme.primary)
             }
             if (depth < MAX_DRILLDOWN_DEPTH) {
-                item.children.forEach { CaseItemBlock(it, depth + 1, strings, onOpenWhy, onPushDrilldown) }
+                item.children.forEach { CaseItemBlock(it, branches, depth + 1, hasGuard, strings, onOpenWhy, onPushDrilldown) }
             }
         }
 
-        is CaseItemDto.ConditionalLeaf -> Text(
-            text = "#${item.branchIndex + 1}",
-            style = MaterialTheme.typography.labelMedium,
-            color = scheme.onSurfaceVariant,
+        is CaseItemDto.ConditionalLeaf -> {
+            val branch = branches.getOrNull(item.branchIndex)
+            if (branch != null) {
+                ConditionalLeafCard(branch, suppressLeafCondition, strings, onOpenWhy, onPushDrilldown)
+            } else {
+                Text("#${item.branchIndex + 1}", style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ConditionalLeafCard(
+    branch: ConditionalBranchDto,
+    suppressCondition: Boolean,
+    strings: UiStrings,
+    onOpenWhy: (StepCardDto) -> Unit,
+    onPushDrilldown: (StepDrilldownTarget) -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = scheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(14.dp)) {
+            if (!suppressCondition && branch.conditionSpans.isNotEmpty()) {
+                TextSpansView(branch.conditionSpans, MaterialTheme.typography.labelLarge, 16.sp, scheme.primary)
+            }
+            CaseStepsColumn(branch.steps, strings, onOpenWhy, onPushDrilldown)
+            if (branch.answerSpans.isNotEmpty()) {
+                TextSpansView(
+                    spans = branch.answerSpans,
+                    textStyle = MaterialTheme.typography.titleMedium,
+                    mathFontSize = 18.sp,
+                    textColor = scheme.primary,
+                    mathFontWeight = FontWeight.Bold,
+                )
+            }
+            if (branch.domainSpans.isNotEmpty()) {
+                TextSpansView(
+                    spans = listOf(TextSpanDto.Text("${strings.domainLabel}: ")) + branch.domainSpans,
+                    textStyle = MaterialTheme.typography.bodySmall,
+                    mathFontSize = 14.sp,
+                    textColor = scheme.onSurfaceVariant,
+                    showDiffHighlights = false,
+                )
+            } else if (branch.domain.isNotBlank()) {
+                Text("${strings.domainLabel}: ${branch.domain}", style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun CaseStepsColumn(
+    steps: List<StepCardDto>,
+    strings: UiStrings,
+    onOpenWhy: (StepCardDto) -> Unit,
+    onPushDrilldown: (StepDrilldownTarget) -> Unit,
+) {
+    val subRows = remember(steps) { StepSpineMapper.buildRows(steps) }
+    subRows.forEach { row ->
+        VerticalStepRow(
+            row = row,
+            isExpanded = true,
+            isDimmed = false,
+            activeSlideIndex = 0,
+            hasNextMainStep = false,
+            showCloseButton = false,
+            strings = strings,
+            onExpand = {},
+            onCollapse = {},
+            onSelectSlide = {},
+            onAdvancePastLastSlide = {},
+            onOpenWhy = onOpenWhy,
+            onOpenDrilldown = onPushDrilldown,
         )
     }
 }

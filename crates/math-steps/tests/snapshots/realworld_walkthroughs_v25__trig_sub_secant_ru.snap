@@ -9,4 +9,4 @@ domain: действительные числа; 2*sqrt(x^2 - 9) != 0; x + sqrt(
 status: Символически доказано
 step 0 [Conclusion]: Применим правило подстановки | integral(1/sqrt(x^2 - 9), x) -> ln(abs(x + sqrt(x^2 - 9)))
   text: Применим правило подстановки
-  summary: ln(|x+sqrt(x^2+Neg(9))|) + C
+  summary: ln(|x+sqrt(x^2+Neg(9))|)+C
