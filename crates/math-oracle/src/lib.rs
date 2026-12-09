@@ -10,6 +10,7 @@ use std::path::PathBuf;
 mod compare;
 mod encode;
 mod encode_m4;
+pub mod gap_external;
 pub mod gap_gen;
 pub mod gap_report;
 pub mod gap_runner;

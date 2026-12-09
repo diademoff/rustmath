@@ -4,10 +4,12 @@
 
 use std::env;
 use std::fs;
+use std::path::Path;
 use std::process::ExitCode;
 
+use math_oracle::gap_external::load_external_jsonl;
 use math_oracle::gap_gen::generate_cases;
-use math_oracle::gap_runner::{GapVerdict, render_markdown, run_gap_batch};
+use math_oracle::gap_runner::{GapVerdict, render_markdown, run_gap_batch_chunked};
 
 struct CliArgs {
     tier: Option<u8>,
@@ -17,6 +19,9 @@ struct CliArgs {
     seed_to: Option<u64>,
     timeout_sec: u64,
     max_examples: usize,
+    external_path: Option<String>,
+    limit: Option<usize>,
+    chunk_size: usize,
     json_out: Option<String>,
     markdown_out: Option<String>,
 }
@@ -31,6 +36,9 @@ impl Default for CliArgs {
             seed_to: None,
             timeout_sec: 2,
             max_examples: 3,
+            external_path: None,
+            limit: None,
+            chunk_size: 0,
             json_out: None,
             markdown_out: None,
         }
@@ -57,6 +65,16 @@ fn parse_tier(val: &str) -> Result<Option<u8>, String> {
     Ok(Some(parsed))
 }
 
+fn parse_num<T: std::str::FromStr>(
+    args: &[String],
+    idx: &mut usize,
+    flag: &str,
+) -> Result<T, String> {
+    let val = next_val(args, idx, flag)?;
+    val.parse::<T>()
+        .map_err(|_| format!("invalid {flag} '{val}'"))
+}
+
 fn parse_args(args: &[String]) -> Result<CliArgs, String> {
     let mut cfg = CliArgs::default();
     let mut idx = 0;
@@ -64,42 +82,23 @@ fn parse_args(args: &[String]) -> Result<CliArgs, String> {
         match args[idx].as_str() {
             "--tier" => cfg.tier = parse_tier(next_val(args, &mut idx, "--tier")?)?,
             "--topic" => cfg.topic = Some(next_val(args, &mut idx, "--topic")?.to_owned()),
-            "--per-topic" => {
-                let val = next_val(args, &mut idx, "--per-topic")?;
-                cfg.per_topic = val
-                    .parse()
-                    .map_err(|_| format!("invalid --per-topic '{val}'"))?;
+            "--per-topic" => cfg.per_topic = parse_num(args, &mut idx, "--per-topic")?,
+            "--seed" => cfg.seed = parse_num(args, &mut idx, "--seed")?,
+            "--seed-to" => cfg.seed_to = Some(parse_num(args, &mut idx, "--seed-to")?),
+            "--timeout" => cfg.timeout_sec = parse_num(args, &mut idx, "--timeout")?,
+            "--max-examples" => cfg.max_examples = parse_num(args, &mut idx, "--max-examples")?,
+            "--external" => {
+                cfg.external_path = Some(next_val(args, &mut idx, "--external")?.to_owned());
             }
-            "--seed" => {
-                let val = next_val(args, &mut idx, "--seed")?;
-                cfg.seed = val.parse().map_err(|_| format!("invalid --seed '{val}'"))?;
-            }
-            "--seed-to" => {
-                let val = next_val(args, &mut idx, "--seed-to")?;
-                let end = val
-                    .parse()
-                    .map_err(|_| format!("invalid --seed-to '{val}'"))?;
-                cfg.seed_to = Some(end);
-            }
-            "--timeout" => {
-                let val = next_val(args, &mut idx, "--timeout")?;
-                cfg.timeout_sec = val
-                    .parse()
-                    .map_err(|_| format!("invalid --timeout '{val}'"))?;
-            }
-            "--max-examples" => {
-                let val = next_val(args, &mut idx, "--max-examples")?;
-                cfg.max_examples = val
-                    .parse()
-                    .map_err(|_| format!("invalid --max-examples '{val}'"))?;
-            }
+            "--limit" => cfg.limit = Some(parse_num(args, &mut idx, "--limit")?),
+            "--chunk-size" => cfg.chunk_size = parse_num(args, &mut idx, "--chunk-size")?,
             "--json" => cfg.json_out = Some(next_val(args, &mut idx, "--json")?.to_owned()),
             "--markdown" => {
                 cfg.markdown_out = Some(next_val(args, &mut idx, "--markdown")?.to_owned());
             }
             "--help" | "-h" => {
                 return Err(
-                    "usage: gap_finder [--tier 1|2|3|4|all] [--topic NAME] [--per-topic N] [--seed U64] [--timeout SEC] [--max-examples N] [--json PATH] [--markdown PATH]"
+                    "usage: gap_finder [--external PATH.jsonl] [--tier 1|2|3|4|all] [--topic NAME] [--per-topic N] [--seed U64] [--seed-to U64] [--limit N] [--chunk-size N] [--timeout SEC] [--max-examples N] [--json PATH] [--markdown PATH]"
                         .to_owned(),
                 );
             }
@@ -107,10 +106,16 @@ fn parse_args(args: &[String]) -> Result<CliArgs, String> {
         }
         idx += 1;
     }
+    if cfg.external_path.is_some() && cfg.chunk_size == 0 {
+        cfg.chunk_size = 250;
+    }
     Ok(cfg)
 }
 
-fn collect_cases(cfg: &CliArgs) -> Vec<math_oracle::gap_gen::GeneratedGapCase> {
+fn collect_cases(cfg: &CliArgs) -> Result<Vec<math_oracle::gap_gen::GeneratedGapCase>, String> {
+    if let Some(path) = &cfg.external_path {
+        return load_external_jsonl(Path::new(path), cfg.tier, cfg.topic.as_deref(), cfg.limit);
+    }
     let seed_end = cfg.seed_to.unwrap_or(cfg.seed).max(cfg.seed);
     let mut cases = Vec::new();
     for seed in cfg.seed..=seed_end {
@@ -122,7 +127,10 @@ fn collect_cases(cfg: &CliArgs) -> Vec<math_oracle::gap_gen::GeneratedGapCase> {
         }
         cases.extend(batch);
     }
-    cases
+    if let Some(cap) = cfg.limit {
+        cases.truncate(cap);
+    }
+    Ok(cases)
 }
 
 fn main() -> ExitCode {
@@ -134,12 +142,18 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
-    let cases = collect_cases(&cfg);
+    let cases = match collect_cases(&cfg) {
+        Ok(cases) => cases,
+        Err(msg) => {
+            eprintln!("error: {msg}");
+            return ExitCode::from(2);
+        }
+    };
     if cases.is_empty() {
         eprintln!("no cases matched the requested filters");
         return ExitCode::from(2);
     }
-    let report = match run_gap_batch(&cases, cfg.timeout_sec) {
+    let report = match run_gap_batch_chunked(&cases, cfg.timeout_sec, cfg.chunk_size) {
         Ok(report) => report,
         Err(err) => {
             eprintln!("gap_finder error: {err}");

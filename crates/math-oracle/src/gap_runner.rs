@@ -13,6 +13,36 @@ pub use crate::gap_report::{
 };
 use crate::{OracleError, encode, sympy_bridge};
 
+/// Runs cases through `math-core` and SymPy in bounded chunks to keep Python memory flat.
+///
+/// # Errors
+///
+/// Returns [`OracleError`] if any chunk fails bridge execution or JSON decoding.
+pub fn run_gap_batch_chunked(
+    cases: &[GeneratedGapCase],
+    timeout_sec: u64,
+    chunk_size: usize,
+) -> Result<GapReport, OracleError> {
+    if chunk_size == 0 || cases.len() <= chunk_size {
+        return run_gap_batch(cases, timeout_sec);
+    }
+    let mut sympy_version = "unused".to_owned();
+    let mut all_outcomes = Vec::with_capacity(cases.len());
+    for chunk in cases.chunks(chunk_size) {
+        let part = run_gap_batch(chunk, timeout_sec)?;
+        if part.sympy_version != "unused" {
+            sympy_version = part.sympy_version;
+        }
+        all_outcomes.extend(part.cases);
+    }
+    let topics = aggregate_topics(&all_outcomes);
+    Ok(GapReport {
+        sympy_version,
+        topics,
+        cases: all_outcomes,
+    })
+}
+
 /// Runs all generated cases through `math-core` and batches them to `gap_oracle.py`.
 ///
 /// # Errors
@@ -80,9 +110,9 @@ fn base_outcome(
     GapCaseOutcome {
         id: case.id.clone(),
         tier: case.tier,
-        topic: case.topic.to_owned(),
-        subtopic: case.subtopic.to_owned(),
-        pattern: case.pattern.to_owned(),
+        topic: case.topic.as_ref().to_owned(),
+        subtopic: case.subtopic.as_ref().to_owned(),
+        pattern: case.pattern.as_ref().to_owned(),
         input: case.input.clone(),
         verdict,
         rust_detail,

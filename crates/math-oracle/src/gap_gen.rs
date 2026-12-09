@@ -4,6 +4,8 @@
 //! through intermediate algebra/inequalities/systems (Tier 2), trigonometry
 //! and calculus (Tier 3), to ODEs, series, matrices, and complex numbers (Tier 4).
 
+use std::borrow::Cow;
+
 use crate::{gap_tier1, gap_tier2, gap_tier3, gap_tier4};
 
 /// One generated problem ready for differential evaluation against SymPy.
@@ -14,11 +16,11 @@ pub struct GeneratedGapCase {
     /// Difficulty tier (`1..=4`).
     pub tier: u8,
     /// Broad topic bucket (`arith`, `linear`, `ode`, ...).
-    pub topic: &'static str,
+    pub topic: Cow<'static, str>,
     /// Corresponding subtopic in `docs/TOPIC-COVERAGE.md`.
-    pub subtopic: &'static str,
+    pub subtopic: Cow<'static, str>,
     /// Structural shape label used to cluster discovered gaps.
-    pub pattern: &'static str,
+    pub pattern: Cow<'static, str>,
     /// Keyboard-protocol input string.
     pub input: String,
     /// Optional explicit target variable.
@@ -122,9 +124,9 @@ pub fn make_case(
     GeneratedGapCase {
         id: format!("t{tier}_{topic}_{idx:04}"),
         tier,
-        topic,
-        subtopic,
-        pattern,
+        topic: Cow::Borrowed(topic),
+        subtopic: Cow::Borrowed(subtopic),
+        pattern: Cow::Borrowed(pattern),
         input,
         target_var: None,
         system_vars: None,
