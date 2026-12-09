@@ -10757,6 +10757,14 @@
       "status": "active",
       "input": "{log10({x+4})+log10({x+7})=2}",
       "description": "Base-10 logarithm sum with quadratic surd root"
+    },
+    {
+      "id": "rw24_m2_abs_diff_const_01",
+      "subtopic_id": "m2.eq.abs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({x-3})-abs({x+2})=4}",
+      "description": "Difference of two linear absolute values equal to constant"
     }
   ]
 }

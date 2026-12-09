@@ -82,14 +82,38 @@ fn solve_pair(
     partition(problem, var, pair_roots(first, second, var)?)
 }
 
-fn two_abs(expr: &Expr) -> Option<(&Expr, &Expr)> {
+type ScaledAbs<'a> = (Rat, &'a Expr);
+
+fn scaled_abs(expr: &Expr) -> Option<ScaledAbs<'_>> {
+    if let Some(inner) = abs_arg(expr) {
+        return Some((Rat::one(), inner));
+    }
+    let Expr::Mul(items) = expr else {
+        return None;
+    };
+    let mut coeff = Rat::one();
+    let mut found = None;
+    for item in items {
+        if let Some(value) = const_rational(item) {
+            coeff = coeff.checked_mul(&value).ok()?;
+        } else if found.is_none() {
+            found = Some(abs_arg(item)?);
+        } else {
+            return None;
+        }
+    }
+    let inner = found?;
+    (!coeff.is_zero()).then_some((coeff, inner))
+}
+
+fn two_abs(expr: &Expr) -> Option<(ScaledAbs<'_>, ScaledAbs<'_>)> {
     let Expr::Add(items) = expr else {
         return None;
     };
     let [first, second] = items.as_slice() else {
         return None;
     };
-    Some((abs_arg(first)?, abs_arg(second)?))
+    Some((scaled_abs(first)?, scaled_abs(second)?))
 }
 
 fn linear(expr: &Expr, var: &SymbolId) -> Result<Option<(Rat, Rat)>, Unsupported> {
@@ -117,29 +141,30 @@ enum CellSolution {
 }
 
 fn cell_solution(
-    first: (&Rat, &Rat),
-    second: (&Rat, &Rat),
+    first: (&Rat, &Rat, &Rat),
+    second: (&Rat, &Rat, &Rat),
     constant: &Rat,
     sample: &Rat,
 ) -> Result<CellSolution, Unsupported> {
-    let sign = |(a, b): (&Rat, &Rat)| -> Result<Rat, Unsupported> {
-        Ok(if linear_value(a, b, sample)?.is_positive() {
+    let weight = |(c, a, b): (&Rat, &Rat, &Rat)| -> Result<Rat, Unsupported> {
+        let sign = if linear_value(a, b, sample)?.is_positive() {
             Rat::one()
         } else {
             Rat::from_i64(-1)
-        })
+        };
+        c.checked_mul(&sign).map_err(num_error)
     };
-    let s1 = sign(first)?;
-    let s2 = sign(second)?;
-    let slope = s1
-        .checked_mul(first.0)
-        .map_err(num_error)?
-        .checked_add(&s2.checked_mul(second.0).map_err(num_error)?)
-        .map_err(num_error)?;
-    let intercept = s1
+    let w1 = weight(first)?;
+    let w2 = weight(second)?;
+    let slope = w1
         .checked_mul(first.1)
         .map_err(num_error)?
-        .checked_add(&s2.checked_mul(second.1).map_err(num_error)?)
+        .checked_add(&w2.checked_mul(second.1).map_err(num_error)?)
+        .map_err(num_error)?;
+    let intercept = w1
+        .checked_mul(first.2)
+        .map_err(num_error)?
+        .checked_add(&w2.checked_mul(second.2).map_err(num_error)?)
         .map_err(num_error)?;
     if slope.is_zero() {
         return Ok(if &intercept == constant {
@@ -163,15 +188,15 @@ fn cell_interval(low: Option<&Rat>, high: Option<&Rat>) -> Result<Interval, Unsu
 #[allow(clippy::too_many_lines)]
 fn piecewise(
     problem: &Expr,
-    first: &Expr,
-    second: &Expr,
+    first: (&Rat, &Expr),
+    second: (&Rat, &Expr),
     constant: &Rat,
     var: &SymbolId,
 ) -> Result<Option<TransSolution>, Unsupported> {
-    let Some((a1, b1)) = linear(first, var)? else {
+    let Some((a1, b1)) = linear(first.1, var)? else {
         return Ok(None);
     };
-    let Some((a2, b2)) = linear(second, var)? else {
+    let Some((a2, b2)) = linear(second.1, var)? else {
         return Ok(None);
     };
     if a1.is_zero() || a2.is_zero() {
@@ -194,8 +219,8 @@ fn piecewise(
     }
     cells.push((Some(&high), None, above));
     let mut raw = Vec::new();
-    let first_coeffs = (&a1, &b1);
-    let second_coeffs = (&a2, &b2);
+    let first_coeffs = (first.0, &a1, &b1);
+    let second_coeffs = (second.0, &a2, &b2);
     for (lower, upper, sample) in cells {
         match cell_solution(first_coeffs, second_coeffs, constant, &sample)? {
             CellSolution::None => {}
@@ -254,7 +279,7 @@ fn solve_sum(problem: &Expr, var: &SymbolId) -> Result<Option<TransSolution>, Un
     let Some((left, right)) = equation_parts(problem) else {
         return Ok(None);
     };
-    let (first, second, constant) = if let Some((first, second)) = two_abs(left) {
+    let ((c1, first), (c2, second), constant) = if let Some((first, second)) = two_abs(left) {
         let Some(constant) = const_rational(right) else {
             return Ok(None);
         };
@@ -267,10 +292,10 @@ fn solve_sum(problem: &Expr, var: &SymbolId) -> Result<Option<TransSolution>, Un
     } else {
         return Ok(None);
     };
-    if constant.is_negative() {
+    if c1.is_positive() && c2.is_positive() && constant.is_negative() {
         return Ok(Some(TransSolution::NoSolution));
     }
-    piecewise(problem, first, second, &constant, var)
+    piecewise(problem, (&c1, first), (&c2, second), &constant, var)
 }
 
 fn solve_single(problem: &Expr, var: &SymbolId) -> Result<Option<TransSolution>, Unsupported> {
