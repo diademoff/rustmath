@@ -199,6 +199,12 @@ pub(crate) fn structural_guards(expr: &Expr, guards: &mut Vec<Constraint>) {
             if is_negative(exponent) {
                 guards.push(Constraint::non_zero(base.as_ref().clone()));
             }
+            if !base.free_symbols().is_empty()
+                && crate::canon::eval::as_rat(exponent)
+                    .is_some_and(|r| r.denom().to_i64().is_some_and(|d| d % 2 == 0))
+            {
+                guards.push(Constraint::non_negative(base.as_ref().clone()));
+            }
             structural_guards(base, guards);
             structural_guards(exponent, guards);
         }

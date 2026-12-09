@@ -144,6 +144,19 @@ fn convert(expr: &Expr, depth: usize) -> Option<Frac> {
         Expr::Func(FuncKind::Mixed, args) if args.len() == 3 => {
             convert(&Expr::mixed_to_sum(args)?, next)
         }
+        Expr::Func(FuncKind::Sqrt, args) if args.len() == 1 => {
+            Some(simple(MultiPoly::var(atom("\u{1}root2", &args[0]))))
+        }
+        Expr::Func(FuncKind::Root, args) if args.len() == 2 => {
+            if let Some(deg) = integer(&args[0]).filter(|&d| d >= 2) {
+                Some(simple(MultiPoly::var(atom(
+                    &format!("\u{1}root{deg}"),
+                    &args[1],
+                ))))
+            } else {
+                Some(simple(MultiPoly::var(atom("\u{1}o", expr))))
+            }
+        }
         Expr::Func(kind, args) => match args.as_slice() {
             [argument] => trig_frac(*kind, argument, expr, next),
             _ => Some(simple(MultiPoly::var(atom("\u{1}o", expr)))),
@@ -199,8 +212,22 @@ fn convert_pow(base: &Expr, exponent: &Expr, expr: &Expr, depth: usize) -> Optio
     }
     match integer(exponent) {
         Some(value) => frac_pow(convert(base, depth)?, value),
-        None => Some(simple(MultiPoly::var(atom("\u{1}p", expr)))),
+        None => {
+            if let Some(r) = rational_exponent(exponent)
+                && let Some(den) = r.denom().to_i64().filter(|&d| d >= 2)
+                && let Some(num) = r.numer().to_i64()
+            {
+                let root = simple(MultiPoly::var(atom(&format!("\u{1}root{den}"), base)));
+                return frac_pow(root, num);
+            }
+            Some(simple(MultiPoly::var(atom("\u{1}p", expr))))
+        }
     }
+}
+
+fn rational_exponent(expr: &Expr) -> Option<Rat> {
+    let value = eval::constant_value(expr)?;
+    value.b().is_zero().then(|| value.a().clone())
 }
 
 fn trig_frac_direct(kind: FuncKind, argument: &Expr, expr: &Expr, depth: usize) -> Option<Frac> {

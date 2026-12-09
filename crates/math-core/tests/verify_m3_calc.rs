@@ -109,7 +109,8 @@ cases! {
     a_sin: i_problem(func(FuncKind::Sin, x())), anti(neg(func(FuncKind::Cos, x()))), AntiderivativeCheck, neg(func(FuncKind::Cos, x())), Vec::new(), Proved;
     a_poly: i_problem(sq(x())), anti(div(pow(x(), i(3)), i(3))), AntiderivativeCheck, div(pow(x(), i(3)), i(3)), Vec::new(), Proved;
     a_exp: i_problem(pow(e(), x())), anti(pow(e(), x())), AntiderivativeCheck, pow(e(), x()), Vec::new(), Proved;
-    a_numeric_sqrt: i_problem(sqrt(x())), anti(mul(vec![Expr::rat(2, 3), pow(x(), Expr::rat(3, 2))])), AntiderivativeCheck, mul(vec![Expr::rat(2, 3), pow(x(), Expr::rat(3, 2))]), Vec::new(), Numeric;
+    a_numeric_sqrt: i_problem(sqrt(x())), anti(mul(vec![Expr::rat(2, 3), pow(x(), Expr::rat(3, 2))])), AntiderivativeCheck, mul(vec![Expr::rat(2, 3), pow(x(), Expr::rat(3, 2))]), Vec::new(), Proved;
+    a_numeric_double_angle: i_problem(func(FuncKind::Sin, mul(vec![i(2), x()]))), anti(sq(func(FuncKind::Sin, x()))), AntiderivativeCheck, sq(func(FuncKind::Sin, x())), Vec::new(), Numeric;
     l_direct: lim_problem(add(vec![x(), i(1)]), i(2), LimitDir::Both), expr_answer(i(3)), LimitCheck, i(3), Vec::new(), Proved;
     l_lhopital: lim_problem(div(add(vec![sq(x()), i(-1)]), add(vec![x(), i(-1)])), i(1), LimitDir::Both), expr_answer(i(2)), LimitCheck, i(2), Vec::new(), Proved;
     l_sin_over_x: lim_problem(div(func(FuncKind::Sin, x()), x()), i(0), LimitDir::Both), expr_answer(i(1)), LimitCheck, i(1), Vec::new(), Proved;
@@ -131,7 +132,7 @@ cases! {
     area_x2_proved: def_problem(sq(x()), i(-1), i(1)), expr_answer(Expr::rat(2, 3)), AreaCheck, Expr::rat(2, 3), vec![div(pow(x(), i(3)), i(3))], Proved;
 }
 rejects! {
-    a_false_proved_sqrt: i_problem(sqrt(x())), anti(mul(vec![Expr::rat(2, 3), pow(x(), Expr::rat(3, 2))])), AntiderivativeCheck, mul(vec![Expr::rat(2, 3), pow(x(), Expr::rat(3, 2))]), Vec::new(), VerifyFailure::FalseProvedDowngrade;
+    a_false_proved_double_angle: i_problem(func(FuncKind::Sin, mul(vec![i(2), x()]))), anti(sq(func(FuncKind::Sin, x()))), AntiderivativeCheck, sq(func(FuncKind::Sin, x())), Vec::new(), VerifyFailure::FalseProvedDowngrade;
     a_wrong_sign: i_problem(func(FuncKind::Sin, x())), anti(func(FuncKind::Cos, x())), AntiderivativeCheck, func(FuncKind::Cos, x()), Vec::new(), VerifyFailure::AntiderivativeMismatch;
     a_missing_chain: i_problem(func(FuncKind::Sin, mul(vec![i(2), x()]))), anti(neg(func(FuncKind::Cos, x()))), AntiderivativeCheck, neg(func(FuncKind::Cos, x())), Vec::new(), VerifyFailure::AntiderivativeMismatch;
     a_wrong_power: i_problem(pow(x(), i(3))), anti(div(sq(x()), i(2))), AntiderivativeCheck, div(sq(x()), i(2)), Vec::new(), VerifyFailure::AntiderivativeMismatch;

@@ -265,3 +265,16 @@ fn multivariable_integral_without_target_needs_assumption() {
         Err(Unsupported::NeedsAssumption { .. })
     ));
 }
+
+#[test]
+fn usub_radical_integrals_are_proved_symbolically() {
+    for input in [
+        "{integral({x*root2({x^2+5})},{x})}",
+        "{integral({x*root({3},{x^2+1})},{x})}",
+        "{integral({x^2*root2({x^3+2})},{x})}",
+    ] {
+        let sol = solution(input);
+        assert_eq!(sol.method, MethodId::IntegralSubstitution, "{input}");
+        assert_eq!(sol.confidence, Confidence::Proved, "{input}");
+    }
+}

@@ -3141,6 +3141,57 @@
       }
     },
     {
+      "id": "rw_m3_int_usub_10",
+      "subtopic_id": "m3.int.usub",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({x*root2({x^2+5})},{x})}",
+      "description": "Substitution integral of x times sqrt(x^2 + 5)",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step:forward",
+          "antiderivative_back_subst"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_int_usub_11",
+      "subtopic_id": "m3.int.usub",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({x*root({3},{x^2+1})},{x})}",
+      "description": "Substitution integral of x times cube root of x^2 + 1",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step:forward",
+          "antiderivative_back_subst"
+        ]
+      }
+    },
+    {
+      "id": "rw_m3_int_usub_12",
+      "subtopic_id": "m3.int.usub",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{integral({x^2*root2({x^3+2})},{x})}",
+      "description": "Substitution integral of x^2 times sqrt(x^3 + 2) with non-negative domain guard",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "integral_step:forward",
+          "antiderivative_back_subst"
+        ]
+      }
+    },
+    {
       "id": "rw_m3_int_parts_01",
       "subtopic_id": "m3.int.parts",
       "target_stage": "v1.6.0",
