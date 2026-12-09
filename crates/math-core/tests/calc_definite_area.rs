@@ -353,6 +353,10 @@ fn endpoint_radical_weierstrass_and_product_definite_integrals_prove() {
         "{frac({\\pi},{4})}",
     );
     assert_answer(
+        "{integral_def({0},{1},{x^3*\\e^(x^2)},{x})}",
+        "{frac({1},{2})}",
+    );
+    assert_answer(
         "{integral_def({0},{1},{frac({1},{root2({x*(1-x)})})},{x})}",
         "{\\pi}",
     );

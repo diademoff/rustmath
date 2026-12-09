@@ -2,7 +2,6 @@
 
 use crate::ast::{Answer, Expr, MAX_EXPR_NODES, MethodId, SymbolId, Unsupported};
 use crate::canon::canon;
-use crate::canon::eval::as_rat;
 use crate::num::Rat;
 use crate::poly::unipoly::UniPoly;
 
@@ -66,7 +65,10 @@ pub(crate) fn solve(
         MethodId::IntegralTable => integrate_table::table(body, var)?,
         MethodId::IntegralSubstitution => match substitution(body, var, depth)? {
             Some(expr) => Some(expr),
-            None => special_substitution(body, var)?,
+            None => match special_substitution(body, var)? {
+                Some(expr) => Some(expr),
+                None => subst_sum(body, var, depth)?,
+            },
         },
         MethodId::IntegralByParts => match integrate_parts::integrate(body, var, depth)? {
             Some(expr) => Some(expr),
@@ -165,20 +167,32 @@ pub(crate) fn substitution_trace(
     if depth >= MAX_INTEGRATION_DEPTH || expr.node_count() > MAX_EXPR_NODES {
         return Ok(None);
     }
-    for candidate in candidates(expr, var) {
+    let prepared = super::integrate_usub::prepare_body(expr, var)?;
+    for candidate in candidates(&prepared, var) {
         let (derivative, _) = deriv_rules::differentiate(&candidate, var)?;
-        let derivative = canon(&flatten_negative_powers(&canon(&derivative)?))?;
-        if !derivative.free_symbols().contains(var) {
+        let derivative = canon(&super::integrate_usub::flatten_negative_powers(&canon(
+            &derivative,
+        )?))?;
+        let linear_shift = !derivative.free_symbols().contains(var)
+            && super::integrate_usub::wants_linear_shift(&prepared, &candidate, var);
+        if !derivative.free_symbols().contains(var) && !linear_shift {
             continue;
         }
-        let Some(quotient) = divide_by_derivative(expr, &derivative, var) else {
+        let Some(quotient) =
+            super::integrate_usub::divide_by_derivative(&prepared, &derivative, var)
+        else {
             continue;
         };
         let u = fresh(var, &[expr, &candidate, &quotient]);
         let symbol = Expr::Symbol(u.clone());
-        let reduced = canon(&replace(&quotient, &candidate, &symbol))?;
+        let mut reduced = canon(&replace(&quotient, &candidate, &symbol))?;
         if reduced.free_symbols().contains(var) {
-            continue;
+            let Some(back) =
+                super::integrate_usub::replace_affine_power(&reduced, &candidate, var, &symbol)
+            else {
+                continue;
+            };
+            reduced = back;
         }
         let Some(primitive) = basic(&reduced, &u, depth + 1)? else {
             continue;
@@ -197,34 +211,30 @@ pub(crate) fn substitution_trace(
     Ok(None)
 }
 
-fn divide_by_derivative(body: &Expr, derivative: &Expr, var: &SymbolId) -> Option<Expr> {
-    let mut remaining = factors(body);
-    let mut core = None;
-    let mut divisor = Vec::new();
-    for factor in factors(derivative) {
-        if factor.free_symbols().contains(var) {
-            if core.is_some() {
-                return None;
-            }
-            core = Some(factor);
-        } else {
-            divisor.push(factor);
+fn subst_sum(expr: &Expr, var: &SymbolId, depth: usize) -> Result<Option<Expr>, Unsupported> {
+    let Expr::Add(items) = expr else {
+        return Ok(None);
+    };
+    let mut genuine = false;
+    for item in items {
+        if substitution(item, var, depth + 1)?.is_some()
+            || special_substitution(item, var)?.is_some()
+        {
+            genuine = true;
+            break;
         }
     }
-    let core = core?;
-    let position = remaining.iter().position(|factor| *factor == core)?;
-    remaining.remove(position);
-    for factor in divisor {
-        remaining.push(Expr::pow(factor, Expr::int(-1)));
+    if !genuine {
+        return Ok(None);
     }
-    Some(Expr::mul(remaining))
-}
-
-fn factors(expr: &Expr) -> Vec<Expr> {
-    match expr {
-        Expr::Mul(items) => items.clone(),
-        other => vec![other.clone()],
+    let mut terms = Vec::with_capacity(items.len());
+    for item in items {
+        let Some(term) = basic(item, var, depth + 1)? else {
+            return Ok(None);
+        };
+        terms.push(term);
     }
+    Ok(Some(canon(&Expr::add(terms))?))
 }
 
 fn candidates(expr: &Expr, var: &SymbolId) -> Vec<Expr> {
@@ -267,32 +277,6 @@ fn collect_candidates(expr: &Expr, var: &SymbolId, out: &mut Vec<Expr>) {
             }
         }
         _ => {}
-    }
-}
-
-/// Rewrites `(a*b)^(-n)` into `a^(-n)*b^(-n)` so factor division can see the pieces.
-fn flatten_negative_powers(expr: &Expr) -> Expr {
-    match expr {
-        Expr::Pow(base, exponent) => {
-            let exponent = flatten_negative_powers(exponent);
-            if let Expr::Mul(items) = base.as_ref()
-                && as_rat(&exponent).is_some_and(|value| value.is_integer() && value.is_negative())
-            {
-                return Expr::mul(
-                    items
-                        .iter()
-                        .map(|item| Expr::pow(flatten_negative_powers(item), exponent.clone()))
-                        .collect(),
-                );
-            }
-            Expr::pow(flatten_negative_powers(base), exponent)
-        }
-        Expr::Mul(items) => Expr::mul(items.iter().map(flatten_negative_powers).collect()),
-        Expr::Add(items) => Expr::add(items.iter().map(flatten_negative_powers).collect()),
-        Expr::Func(kind, args) => {
-            Expr::func(*kind, args.iter().map(flatten_negative_powers).collect())
-        }
-        other => other.clone(),
     }
 }
 

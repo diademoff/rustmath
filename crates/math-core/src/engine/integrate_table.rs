@@ -151,6 +151,9 @@ fn power_atom(base: &Expr, exponent: &Expr, var: &SymbolId) -> Result<Option<Exp
                 let target = Expr::pow(inner.as_ref().clone(), rat_to_expr(&inner_power.neg_val()));
                 return direct_atom(&target, var);
             }
+            if let Some(target) = root_power_rewrite(base, &power, var) {
+                return direct_atom(&target, var);
+            }
             if let Some(value) = reciprocal_quadratic(base, var)? {
                 return Ok(Some(value));
             }
@@ -318,6 +321,24 @@ fn radical_quadratic(base: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsupp
     let x = Expr::Symbol(var.clone());
     let argument = Expr::mul(vec![x, Expr::pow(a, Expr::int(-1))]);
     Ok(Some(canon(&Expr::func(kind, vec![argument]))?))
+}
+
+fn root_power_rewrite(base: &Expr, outer_power: &Rat, var: &SymbolId) -> Option<Expr> {
+    let Expr::Func(FuncKind::Root, args) = base else {
+        return None;
+    };
+    let [deg_expr, radicand] = args.as_slice() else {
+        return None;
+    };
+    if radicand != &Expr::Symbol(var.clone()) {
+        return None;
+    }
+    let deg = as_rat(deg_expr)?;
+    if deg.is_zero() {
+        return None;
+    }
+    let total = outer_power.checked_div(&deg).ok()?;
+    Some(Expr::pow(radicand.clone(), rat_to_expr(&total)))
 }
 
 fn sqrt_radicand(expr: &Expr) -> Option<Expr> {

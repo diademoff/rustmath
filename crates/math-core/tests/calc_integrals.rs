@@ -358,3 +358,21 @@ fn degree_4_to_6_partial_fractions_expanded_and_higher_parts_prove() {
         assert_eq!(sol.confidence, Confidence::Proved, "{input}");
     }
 }
+
+#[test]
+fn extended_usub_proportional_power_factored_and_mixed_sums_prove() {
+    for input in [
+        "{integral({frac({(x+1)},{(x^2+2*x+2)^3})},{x})}",
+        "{integral({x^3*\\e^(x^2)},{x})}",
+        "{integral({x^5*cos({x^3})},{x})}",
+        "{integral({x*root2({x+1})},{x})}",
+        "{integral({frac({1},{x*(1-ln({x}))})},{x})}",
+        "{integral({frac({1},{x*ln({x})+2*x})},{x})}",
+        "{integral({frac({\\e^(x+1)},{(\\e^x+1)})},{x})}",
+        "{integral({frac({(1+frac({1},{x}))},{(x+ln({x}))^(frac({3},{2}))})+frac({1},{x})},{x})}",
+        "{integral({frac({(sin({x})+cos({x}))},{root({3},{sin({x})-cos({x})})})},{x})}",
+    ] {
+        let sol = solution(input);
+        assert_eq!(sol.confidence, Confidence::Proved, "{input}");
+    }
+}

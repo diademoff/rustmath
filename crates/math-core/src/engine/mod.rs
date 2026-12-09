@@ -46,6 +46,7 @@ mod integrate_table;
 mod integrate_trig;
 mod integrate_trig_ext;
 mod integrate_trig_sub;
+mod integrate_usub;
 mod integrate_weierstrass;
 mod kernels;
 mod kernels_named;
