@@ -42,7 +42,6 @@ _UNARY_FUNCS: dict[type, str] = {
     sp.asech: "asech",
     sp.acsch: "acsch",
     sp.Abs: "abs",
-    sp.floor: "floor",
     sp.factorial: "factorial",
 }
 

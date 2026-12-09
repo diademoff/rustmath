@@ -345,3 +345,33 @@ fn improper_trig_definite_integral_does_not_overflow() {
     );
     assert!(res.is_err());
 }
+
+#[test]
+fn endpoint_radical_weierstrass_and_product_definite_integrals_prove() {
+    assert_answer(
+        "{integral_def({0},{1},{root2({1-x^2})},{x})}",
+        "{frac({\\pi},{4})}",
+    );
+    assert_answer(
+        "{integral_def({0},{1},{frac({1},{root2({x*(1-x)})})},{x})}",
+        "{\\pi}",
+    );
+    assert_answer(
+        "{integral_def({0},{frac({\\pi},{2})},{frac({1},{sin({x})+1})},{x})}",
+        "{1}",
+    );
+    assert_answer(
+        "{integral_def({0},{1},{frac({root2({x})},{(x+1)})},{x})}",
+        "{2-frac({\\pi},{2})}",
+    );
+    assert_answer(
+        "{integral_def({-frac({\\pi},{2})},{frac({\\pi},{2})},{cos({20*x})*sin({25*x})},{x})}",
+        "{0}",
+    );
+    // Discontinuous Weierstrass primitive across x = pi must not return a false FTC value.
+    let res = solve(
+        &expr("{integral_def({0},{frac({5*\\pi},{2})},{frac({1},{cos({x})+2})},{x})}"),
+        &Opts::new(),
+    );
+    assert!(matches!(res, Err(Unsupported::OutOfScope(_))));
+}

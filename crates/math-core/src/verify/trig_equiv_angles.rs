@@ -18,6 +18,12 @@ pub(super) fn special_value(kind: FuncKind, argument: &Expr) -> Option<Expr> {
             _ => None,
         };
     }
+    if matches!(
+        kind,
+        FuncKind::Asin | FuncKind::Acos | FuncKind::Atan | FuncKind::Acot
+    ) {
+        return inverse_trig_value(kind, argument);
+    }
     if !matches!(kind, FuncKind::Sin | FuncKind::Cos) {
         return None;
     }
@@ -258,4 +264,189 @@ pub(super) fn doubled(argument: &Expr) -> Option<Expr> {
         .cloned()
         .collect();
     (rest.len() + 1 == items.len() && rest.len() == 1).then(|| rest.remove(0))
+}
+
+const MAX_ANGLE_MULT: u32 = 6;
+
+pub(super) fn extract_int_multiple(argument: &Expr) -> Option<(u32, Expr)> {
+    let Expr::Mul(items) = argument else {
+        return None;
+    };
+    let mut mult: Option<i64> = None;
+    let mut rest = Vec::with_capacity(items.len());
+    for item in items {
+        if mult.is_none()
+            && let Some(k) = integer(item)
+            && (2..=i64::from(MAX_ANGLE_MULT)).contains(&k)
+        {
+            mult = Some(k);
+        } else {
+            rest.push(item.clone());
+        }
+    }
+    let k = u32::try_from(mult?).ok()?;
+    let base = match rest.len() {
+        0 => return None,
+        1 => rest.remove(0),
+        _ => mul_expr(rest),
+    };
+    (!base.free_symbols().is_empty()).then_some((k, base))
+}
+
+pub(super) fn expand_multiple_angle(
+    kind: FuncKind,
+    k: u32,
+    base: &Expr,
+) -> Option<super::trig_equiv_ext::Frac> {
+    use super::trig_equiv_ext::bounded;
+    use crate::poly::multivar::MultiPoly;
+
+    let hyperbolic = matches!(kind, FuncKind::Sinh | FuncKind::Cosh);
+    let (s_tag, c_tag) = if hyperbolic {
+        ("\u{1}sinh", "\u{1}cosh")
+    } else {
+        ("\u{1}sin", "\u{1}cos")
+    };
+    let s1 = MultiPoly::var(atom(s_tag, base));
+    let c1 = MultiPoly::var(atom(c_tag, base));
+    let (mut sk, mut ck) = (s1.clone(), c1.clone());
+    for _ in 1..k {
+        let next_s = bounded(
+            bounded(sk.checked_mul(&c1).ok()?)?
+                .checked_add(&bounded(ck.checked_mul(&s1).ok()?)?)
+                .ok()?,
+        )?;
+        let prod_cc = bounded(ck.checked_mul(&c1).ok()?)?;
+        let prod_ss = bounded(sk.checked_mul(&s1).ok()?)?;
+        let next_c = bounded(if hyperbolic {
+            prod_cc.checked_add(&prod_ss).ok()?
+        } else {
+            prod_cc.checked_sub(&prod_ss).ok()?
+        })?;
+        sk = next_s;
+        ck = next_c;
+    }
+    let poly = if matches!(kind, FuncKind::Sin | FuncKind::Sinh) {
+        sk
+    } else {
+        ck
+    };
+    Some((poly, MultiPoly::one()))
+}
+
+fn inverse_trig_value(kind: FuncKind, argument: &Expr) -> Option<Expr> {
+    let val = eval::constant_value(argument)?;
+    let (num, den) = match kind {
+        FuncKind::Asin => asin_angle(&val)?,
+        FuncKind::Acos => acos_angle(&val)?,
+        FuncKind::Atan => atan_angle(&val)?,
+        FuncKind::Acot => acot_angle(&val)?,
+        _ => return None,
+    };
+    Some(pi_frac(num, den))
+}
+
+fn pi_frac(num: i64, den: i64) -> Expr {
+    if num == 0 {
+        Expr::int(0)
+    } else if den == 1 {
+        if num == 1 {
+            Expr::Const(MathConst::Pi)
+        } else {
+            Expr::mul(vec![Expr::int(num), Expr::Const(MathConst::Pi)])
+        }
+    } else {
+        Expr::mul(vec![Expr::rat(num, den), Expr::Const(MathConst::Pi)])
+    }
+}
+
+fn is_rat_surd(val: &crate::canon::surd::QuadSurd, n: i64, d: i64) -> bool {
+    val.b().is_zero() && ratio(n, d).is_some_and(|r| *val.a() == r)
+}
+
+fn is_pure_surd(val: &crate::canon::surd::QuadSurd, n: i64, d: i64, rad: i64) -> bool {
+    val.a().is_zero()
+        && *val.d() == Int::from_i64(rad)
+        && ratio(n, d).is_some_and(|r| *val.b() == r)
+}
+
+fn asin_angle(val: &crate::canon::surd::QuadSurd) -> Option<(i64, i64)> {
+    if is_rat_surd(val, 0, 1) {
+        Some((0, 1))
+    } else if is_rat_surd(val, 1, 2) {
+        Some((1, 6))
+    } else if is_rat_surd(val, -1, 2) {
+        Some((-1, 6))
+    } else if is_pure_surd(val, 1, 2, 2) {
+        Some((1, 4))
+    } else if is_pure_surd(val, -1, 2, 2) {
+        Some((-1, 4))
+    } else if is_pure_surd(val, 1, 2, 3) {
+        Some((1, 3))
+    } else if is_pure_surd(val, -1, 2, 3) {
+        Some((-1, 3))
+    } else if is_rat_surd(val, 1, 1) {
+        Some((1, 2))
+    } else if is_rat_surd(val, -1, 1) {
+        Some((-1, 2))
+    } else {
+        None
+    }
+}
+
+fn acos_angle(val: &crate::canon::surd::QuadSurd) -> Option<(i64, i64)> {
+    let (n, d) = asin_angle(val)?;
+    // acos(x) = pi/2 - asin(x) = (d - 2*n) / (2*d) * pi.
+    let num = d - 2 * n;
+    let den = 2 * d;
+    let g = num.unsigned_abs().gcd_u64(den.unsigned_abs()) as i64;
+    Some((num / g, den / g))
+}
+
+trait GcdU64 {
+    fn gcd_u64(self, other: Self) -> Self;
+}
+impl GcdU64 for u64 {
+    fn gcd_u64(mut self, mut other: Self) -> Self {
+        while other != 0 {
+            let r = self % other;
+            self = other;
+            other = r;
+        }
+        self
+    }
+}
+
+fn atan_angle(val: &crate::canon::surd::QuadSurd) -> Option<(i64, i64)> {
+    if is_rat_surd(val, 0, 1) {
+        Some((0, 1))
+    } else if is_pure_surd(val, 1, 3, 3) {
+        Some((1, 6))
+    } else if is_pure_surd(val, -1, 3, 3) {
+        Some((-1, 6))
+    } else if is_rat_surd(val, 1, 1) {
+        Some((1, 4))
+    } else if is_rat_surd(val, -1, 1) {
+        Some((-1, 4))
+    } else if is_pure_surd(val, 1, 1, 3) {
+        Some((1, 3))
+    } else if is_pure_surd(val, -1, 1, 3) {
+        Some((-1, 3))
+    } else {
+        None
+    }
+}
+
+fn acot_angle(val: &crate::canon::surd::QuadSurd) -> Option<(i64, i64)> {
+    if is_pure_surd(val, 1, 1, 3) {
+        Some((1, 6))
+    } else if is_rat_surd(val, 1, 1) {
+        Some((1, 4))
+    } else if is_pure_surd(val, 1, 3, 3) {
+        Some((1, 3))
+    } else if is_rat_surd(val, 0, 1) {
+        Some((1, 2))
+    } else {
+        None
+    }
 }

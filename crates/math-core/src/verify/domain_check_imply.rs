@@ -68,6 +68,9 @@ fn implies_nonzero(active: &Domain, expr: &Expr, depth: usize) -> bool {
         let Constraint::NonZero(present) = constraint else {
             continue;
         };
+        if super::trig_equiv::equivalent(present, expr) {
+            return true;
+        }
         if let Some(factors) = product_factors(present)
             && factors.iter().any(|factor| eval::equivalent(factor, expr))
         {

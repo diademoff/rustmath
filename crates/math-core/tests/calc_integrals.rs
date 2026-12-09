@@ -303,3 +303,22 @@ fn high_degree_linear_power_integrals_prove_without_expanding() {
         assert_eq!(sol.confidence, Confidence::Proved, "{input}");
     }
 }
+
+#[test]
+fn radical_parts_usub_guards_and_nested_log_integrals_prove() {
+    for input in [
+        "{integral({frac({x},{(x^2+4)^(frac({5},{2}))})},{x})}",
+        "{integral({frac({cos({x})},{((sin({x}))^2+sin({x}))})},{x})}",
+        "{integral({root2({x})*ln({x})},{x})}",
+        "{integral({(sec({x}))^2*(tan({x}))^4},{x})}",
+        "{integral({\\e^(-1)*\\e^(-x)},{x})}",
+        "{integral({frac({x^2},{root2({-x^2+4*x})})},{x})}",
+        "{integral({frac({1},{root2({-3*x^2-5*x-2})})},{x})}",
+        "{integral({frac({ln({ln({x})+1})},{x})},{x})}",
+        "{integral({frac({x*atan({x})},{root2({x^2+1})})},{x})}",
+        "{integral({frac({(x^2+1)*atan({x})},{x^5})},{x})}",
+    ] {
+        let sol = solution(input);
+        assert_eq!(sol.confidence, Confidence::Proved, "{input}");
+    }
+}

@@ -66,7 +66,8 @@ pub(crate) fn check_antiderivative_back_subst(
     let base_set = ctx.active_domain.base_set;
     reject_unsatisfiable_const(&step.before, base_set)?;
     let substituted = normalize_ln_abs(ctx, &substitute(&step.before, var, expr, 0));
-    if !check_equiv(ctx, &substituted, &step.after) {
+    let normalized_after = normalize_ln_abs(ctx, &step.after);
+    if !check_equiv(ctx, &substituted, &normalized_after) {
         return Err(VerifyFailure::AntiderivativeMismatch);
     }
     let (integrand, x_var) =
@@ -122,7 +123,8 @@ fn ftc_integral_to_bar(ctx: &Ctx<'_>, step: &Step) -> StepResult {
     }
     if is_finite(lower)
         && is_finite(upper)
-        && numeric::has_interior_discontinuity_for(body, &x_var, lower, upper)
+        && (numeric::has_interior_discontinuity_for(body, &x_var, lower, upper)
+            || numeric::has_interior_discontinuity_for(primitive, &x_var, lower, upper))
     {
         return Err(VerifyFailure::DefiniteIntegralDiscontinuity);
     }

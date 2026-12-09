@@ -194,6 +194,9 @@ pub(crate) fn proper_step(
         return Err(Unsupported::OutOfScope("interior_singularity"));
     }
     let (primitive, method) = integrate::find_antiderivative(&body, &var)?;
+    if interior_singularity(&primitive, &var, &lower, &upper)? {
+        return Err(Unsupported::OutOfScope("antiderivative_discontinuity"));
+    }
     let value = antiderivative_difference(&primitive, &var, &lower, &upper)?;
     let chain = super::m3_def_area_steps::Chain {
         var: &var,
@@ -228,6 +231,9 @@ pub(crate) fn improper_step(
         return Ok(None);
     }
     let (primitive, method) = integrate::find_antiderivative(&body, &var)?;
+    if interior_singularity(&primitive, &var, &lower, &upper)? {
+        return Err(Unsupported::OutOfScope("antiderivative_discontinuity"));
+    }
     // The constant shift only conditions endpoint limits; it never reaches steps.
     let shifted = canon(&Expr::add(vec![primitive.clone(), Expr::int(1)]))?;
     let high = endpoint_limit(&shifted, &var, &upper, endpoint_dir(&upper, false))?;

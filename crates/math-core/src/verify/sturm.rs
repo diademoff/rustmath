@@ -35,7 +35,15 @@ pub(crate) fn real_root_count_in(p: &UniPoly, low: &Rat, high: &Rat) -> Result<u
     if low >= high {
         return Ok(0);
     }
-    let chain = sturm_chain(p)?;
+    let mut stripped = square_free_part(p)?;
+    for endpoint in [low, high] {
+        if stripped.degree().is_some_and(|d| d > 0) && stripped.eval_rat(endpoint)?.is_zero() {
+            let linear = UniPoly::from_coeffs(vec![endpoint.neg_val(), Rat::one()])?;
+            let (quotient, _) = stripped.checked_div_rem(&linear)?;
+            stripped = quotient;
+        }
+    }
+    let chain = sturm_chain(&stripped)?;
     let at_low = variations(&chain, |poly| sign_at_rat(poly, low))?;
     let at_high = variations(&chain, |poly| sign_at_rat(poly, high))?;
     Ok(at_low.saturating_sub(at_high))

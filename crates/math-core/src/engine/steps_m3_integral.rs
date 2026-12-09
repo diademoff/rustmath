@@ -102,12 +102,17 @@ fn split_constant(expr: &Expr, var: &SymbolId) -> Option<(Expr, Expr)> {
     if dependent.is_empty() {
         return None;
     }
-    let constant = if constants.is_empty() {
-        Expr::int(1)
-    } else {
-        Expr::mul(constants)
+    let constant = match constants.len() {
+        0 => Expr::int(1),
+        1 => constants.remove(0),
+        _ => Expr::mul(constants),
     };
-    Some((constant, Expr::mul(dependent)))
+    let core = if dependent.len() == 1 {
+        dependent.remove(0)
+    } else {
+        Expr::mul(dependent)
+    };
+    Some((constant, core))
 }
 
 /// Forward `u := g(x)` rewrite, `u`-integral and back-substitution steps.

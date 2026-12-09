@@ -184,6 +184,15 @@ fn function_rule(
     {
         return Err(Unsupported::OutOfScope("root_variable_degree"));
     }
+    if kind == FuncKind::Ln
+        && let [Expr::Func(FuncKind::Abs, inner)] = args
+        && let [inner_arg] = inner.as_slice()
+    {
+        let du = diff(inner_arg, var, depth, guards, budget)?;
+        spend(budget, 4)?;
+        guards.push(Constraint::non_zero(inner_arg.clone()));
+        return Ok(div(du, inner_arg.clone()));
+    }
     let argument = match kind {
         FuncKind::Root => args.get(1),
         _ => args.first(),

@@ -82,19 +82,22 @@ fn finish(
     KernelOutcome {
         step,
         answer: Some(answer.clone()),
-        guards: structural_guards(&answer, var),
+        guards: structural_guards(body, &answer, var),
         extra_steps: steps.into_iter().map(|item| (None, item)).collect(),
     }
 }
 
-/// Non-zero guards required by the derivative of the final antiderivative.
-fn structural_guards(answer: &Answer, var: &SymbolId) -> Vec<Constraint> {
+/// Non-zero guards required by the integrand and the derivative of the final antiderivative.
+fn structural_guards(body: &Expr, answer: &Answer, var: &SymbolId) -> Vec<Constraint> {
+    let mut guards = Vec::new();
+    super::deriv::structural_guards(body, &mut guards);
     let Answer::Antiderivative { expr, .. } = answer else {
-        return Vec::new();
+        return guards;
     };
-    let Ok((derivative, mut guards)) = super::deriv_rules::differentiate(expr, var) else {
-        return Vec::new();
+    let Ok((derivative, deriv_guards)) = super::deriv_rules::differentiate(expr, var) else {
+        return guards;
     };
+    guards.extend(deriv_guards);
     super::deriv::structural_guards(&derivative, &mut guards);
     guards
 }

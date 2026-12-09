@@ -254,7 +254,20 @@ fn closed_form(form: &Form, var: &SymbolId) -> Result<Option<Expr>, Unsupported>
         logarithm,
         log_abs,
     };
-    Ok(Some(value_for(&c, shape, &pieces)))
+    let base = value_for(&c, shape, &pieces);
+    if shape == Shape::NumeratorSquare && !c.shift.is_zero() {
+        // x = u + shift => x^2 / sqrt(q) = u^2/sqrt(q) + (2*shift*u)/sqrt(q) + shift^2/sqrt(q).
+        let linear_coeff = Rat::from_i64(2)
+            .checked_mul(&c.shift)
+            .map_err(num)?
+            .checked_div(&c.alpha)
+            .map_err(num)?;
+        let linear_term = scale(pieces.sqrt_q.clone(), &linear_coeff);
+        let shift_sq = c.shift.checked_mul(&c.shift).map_err(num)?;
+        let const_term = scale(value_for(&c, Shape::InverseRoot, &pieces), &shift_sq);
+        return Ok(Some(add(vec![base, linear_term, const_term])));
+    }
+    Ok(Some(base))
 }
 
 #[allow(clippy::too_many_lines)]

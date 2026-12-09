@@ -270,7 +270,7 @@ impl MultiPoly {
         }
         Self::from_terms(terms)
     }
-    fn from_terms(terms: BTreeMap<Monomial, Rat>) -> Result<Self, Unsupported> {
+    pub(crate) fn from_terms(terms: BTreeMap<Monomial, Rat>) -> Result<Self, Unsupported> {
         let terms = terms
             .into_iter()
             .filter(|(_, coeff)| !coeff.is_zero())

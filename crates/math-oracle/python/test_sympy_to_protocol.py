@@ -71,6 +71,8 @@ class SympyToProtocolTests(unittest.TestCase):
             to_protocol(sp.Symbol("alpha") + 1)
         with self.assertRaises(UnsupportedProtocolExpr):
             to_protocol(sp.erf(x))
+        with self.assertRaises(UnsupportedProtocolExpr):
+            to_protocol(sp.floor(x))
 
 
 if __name__ == "__main__":
