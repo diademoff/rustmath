@@ -660,7 +660,7 @@ def _compare_periodic(case: dict[str, Any], relation: sp.Rel) -> tuple[bool, str
         return _verify_periodic_window_numeric(residual, variable, families)
     rust_union = sp.Union(*rust_sets)
     expected = sp.solveset(relation, variable, domain=sp.S.Reals)
-    if isinstance(expected, sp.ConditionSet):
+    if isinstance(expected, sp.ConditionSet) or expected.has(sp.I):
         return _verify_periodic_window_numeric(residual, variable, families)
     window = sp.Interval(-2 * sp.pi, 2 * sp.pi)
     exp_win = sp.Intersection(expected, window)
