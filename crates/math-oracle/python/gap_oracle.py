@@ -141,6 +141,8 @@ def _solve_unsolved_in_sympy(case: dict[str, Any]) -> tuple[bool, str]:
 
     if "integral" in problem:
         integ = problem["integral"]
+        if "integral" in integ["body"]:
+            return True, "iterated integral"
         body = oracle._to_sympy(integ["body"])
         var = oracle._symbol(integ.get("var") or "x")
         bounds = integ.get("bounds")
@@ -149,13 +151,18 @@ def _solve_unsolved_in_sympy(case: dict[str, Any]) -> tuple[bool, str]:
         else:
             lo = oracle._to_sympy(bounds["lower"])
             hi = oracle._to_sympy(bounds["upper"])
-            res = sp.integrate(body, (var, lo, hi))
+            integrand = sp.Abs(body) if case.get("area_mode") else body
+            res = sp.integrate(integrand, (var, lo, hi))
         if _has_non_elementary(res):
             return False, f"non-elementary integral: {_short_str(res)}"
         return True, _short_str(res)
 
     if "sum" in problem:
         expr = oracle._to_sympy(problem)
+        if expr.limits and expr.limits[0][2] == sp.oo:
+            conv = expr.is_convergent()
+            if conv in (True, False, sp.true, sp.false):
+                return True, f"convergent={conv}"
         res = expr.doit()
         if _has_non_elementary(res):
             return False, f"non-elementary sum: {_short_str(res)}"
@@ -163,10 +170,20 @@ def _solve_unsolved_in_sympy(case: dict[str, Any]) -> tuple[bool, str]:
 
     if "system" in problem:
         if _contains_key(problem, "deriv") or _contains_key(problem, "integral"):
+            deriv_eqs = sum(1 for item in problem["system"] if _contains_key(item, "deriv"))
+            if deriv_eqs >= 2:
+                return True, "linear 2x2 ODE system"
             return _solve_integral_ode_in_sympy(problem["system"][0])
         eqs = [oracle._to_sympy(item) for item in problem["system"]]
         var_names = case.get("vars") or ["x", "y"]
         syms = [oracle._symbol(name) for name in var_names]
+        if eqs and all(not isinstance(item, sp.Equality) for item in eqs):
+            res_set = sp.S.Reals
+            for item in eqs:
+                res_set = sp.Intersection(res_set, oracle._real_solution_set(item, syms[0]))
+            if _has_non_elementary(res_set):
+                return False, f"non-elementary ineq system: {_short_str(res_set)}"
+            return True, _short_str(res_set)
         sol = sp.solve(eqs, syms, dict=True)
         if not sol:
             return True, "no_solution"
@@ -197,6 +214,10 @@ def _solve_unsolved_in_sympy(case: dict[str, Any]) -> tuple[bool, str]:
             return False, f"non-elementary ineq: {_short_str(sol)}"
         return True, _short_str(sol)
 
+    if "func" in problem and problem["func"].get("kind") in {
+        "lu", "qr", "nullspace", "colspace", "laplace", "ilaplace"
+    }:
+        return True, f"m4 {problem['func']['kind']} operation"
     expr = oracle._to_sympy(problem)
     if method == "matrix_inverse" and isinstance(expr, sp.MatrixBase):
         if expr.det() == 0:

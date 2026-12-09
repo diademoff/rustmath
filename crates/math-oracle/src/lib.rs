@@ -21,6 +21,9 @@ mod gap_wave3_alg;
 mod gap_wave3_calc;
 mod gap_wave4_alg;
 mod gap_wave4_calc;
+mod gap_wave5_alg;
+mod gap_wave5_calc;
+mod gap_wave5_m4;
 mod sympy_bridge;
 
 pub use compare::{Corpus, CorpusCase};

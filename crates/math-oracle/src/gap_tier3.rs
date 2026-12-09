@@ -33,7 +33,7 @@ fn build_trig(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let rhs = *rng
         .pick(&["0", "frac({1},{2})", "-frac({1},{2})", "1", "-1"])
         .unwrap_or(&"0");
-    let (pat, body) = match idx % 16 {
+    let (pat, body) = match idx % 19 {
         0 => ("trig_sin_basic", format!("sin({{{k}*x}})={rhs}")),
         1 => (
             "trig_cos_shifted",
@@ -84,7 +84,7 @@ fn build_limits(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
         rng.range_i64(1, 5),
         rng.nonzero_i64(-5, 5),
     );
-    let (sub, pat, body) = match idx % 17 {
+    let (sub, pat, body) = match idx % 20 {
         0 => (
             "m3.lim.algebraic",
             "lim_0_over_0_poly",
@@ -194,7 +194,7 @@ fn build_deriv(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
         rng.nonzero_i64(-5, 5),
         rng.range_i64(2, 4),
     );
-    let (sub, pat, body) = match idx % 17 {
+    let (sub, pat, body) = match idx % 20 {
         0 => (
             "m3.deriv.product_quotient",
             "deriv_poly_times_exp",
@@ -261,7 +261,7 @@ fn deriv_ext(slot: usize, a: i64) -> (&'static str, &'static str, String) {
 
 fn build_integrals(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let (a, b) = (rng.range_i64(1, 5), rng.range_i64(1, 5));
-    let (sub, pat, body) = match idx % 21 {
+    let (sub, pat, body) = match idx % 26 {
         0 => (
             "m3.int.basic",
             "int_sum_poly_exp_trig",
@@ -312,7 +312,9 @@ fn build_integrals(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
         ),
         slot => crate::gap_wave3_calc::t3_integrals(rng, slot),
     };
-    make_case(3, "integrals", sub, pat, idx, wrap(&body))
+    let mut item = make_case(3, "integrals", sub, pat, idx, wrap(&body));
+    item.area_mode = pat == "int_area_poly_or_trig";
+    item
 }
 
 fn int_usub(rng: &mut GapRng, a: i64) -> String {
