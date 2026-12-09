@@ -5,7 +5,7 @@ expression: rendered
 problem: integral(3*x^2 - 3, x, -2, 2)
 method: Find the area with splits at real zeros
 answer: 12
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Find the antiderivative and interior zeros | integral(3*x^2 - 3, x, -2, 2) -> integral(3*x^2 - 3, x, -2, 2)
   text: Find the antiderivative and interior zeros

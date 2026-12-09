@@ -5,7 +5,7 @@ expression: rendered
 problem: csc(pi/6)
 method: Точное вычисление тригонометрии
 answer: 2
-domain: действительные числа
+domain: ℝ
 status: Символически доказано
 step 0 [Transform]: Вычислим тригонометрическое выражение | csc(pi/6) -> 2
   text: Вычислим тригонометрическое выражение

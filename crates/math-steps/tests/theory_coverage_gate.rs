@@ -58,6 +58,9 @@ const FORBIDDEN_PLAIN_TOKENS: &[&str] = &[
     "ARG",
     "x-intercepts",
     "graph samples",
+    "действительные числа",
+    "комплексные числа",
+    "целые числа",
 ];
 
 fn check_spans(ctx: &str, spans: &[TextSpan], report: &mut AuditReport) {

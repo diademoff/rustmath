@@ -5,7 +5,7 @@ expression: rendered
 problem: mat({mat_row({2},{0})},{mat_row({0},{3})})
 method: Matrix eigenvalues
 answer: Eigenvalues and eigenvectors: char_poly (-lambda + 2)(-lambda + 3); eigenvalue 2 (multiplicity 1; vectors [1, 0]); eigenvalue 3 (multiplicity 1; vectors [0, 1])
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Form the characteristic equation Eq(det(Neg(I*a*a*b*d*l*m)+A),0) | [2 0; 0 3] -> [2 0; 0 3]
   text: Form the characteristic equation det(-l*a*m*b*d*a*I + A) = 0

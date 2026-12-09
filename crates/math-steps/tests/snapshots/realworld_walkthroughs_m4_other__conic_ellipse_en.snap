@@ -5,7 +5,7 @@ expression: rendered
 problem: x^2/4 + y^2/9 = 1
 method: Classify the conic section
 answer: Conic section: ellipse; (1/4)*x^2 + (1/9)*y^2 - 1 = 0; center (0, 0); foci (0, -sqrt(5)), (0, sqrt(5)); vertices (-2, 0), (0, -3), (0, 3), (2, 0); eccentricity (1/3)*sqrt(5); directrices y - (9/5)*sqrt(5) = 0, y + (9/5)*sqrt(5) = 0
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Classify the conic and complete the square | x^2/4 + y^2/9 = 1 -> x^2/4 + y^2/9 = 1
   text: Classify the conic and complete the square

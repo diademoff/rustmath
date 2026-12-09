@@ -4,12 +4,12 @@ use std::cmp::Ordering;
 use std::collections::BTreeMap;
 
 use math_core::display_ast::{
-    AtomKind, DisplayNode, DisplayNodeKind, DisplayOpts, RelOpDto, expr_to_display,
+    AtomKind, DisplayNode, DisplayNodeKind, DisplayOpts, RelOpDto, UnaryOp, expr_to_display,
     expr_to_display_with_opts, interval_set_to_display, sort_roots_for_display,
 };
 use math_core::{
-    Answer, Condition, ConditionalBranch, Confidence, Constraint, Expr, RelOp, Root, RootCheckItem,
-    RootVerdict, Step, StepDetail, StepKind, SymbolId,
+    Answer, Condition, ConditionalBranch, Confidence, Constraint, DivergenceKind, Endpoint, Expr,
+    Interval, RelOp, Root, RootCheckItem, RootVerdict, Step, StepDetail, StepKind, SymbolId,
 };
 
 use crate::StepsError;
@@ -124,27 +124,15 @@ pub(crate) fn render_answer_spans(
     match answer {
         Answer::Expr(expr) => vec![TextSpan::math(answer_expr_display(expr, mixed))],
         Answer::RootSet { roots, .. } => root_spans(roots, locale, mixed),
-        Answer::NoSolution { .. } => vec![TextSpan::text(localized(
-            locale,
-            "No real solution",
-            "Действительных корней нет",
-        ))],
+        Answer::NoSolution { .. } => vec![TextSpan::math(DisplayNode::atom(AtomKind::Const, "∅"))],
         Answer::PeriodicSet { var, families, .. } => {
             crate::render_periodic::family_spans(var, families, locale)
         }
         Answer::PeriodicIntervalSet { var, intervals } => {
             crate::render_periodic::interval_spans(var, intervals)
         }
-        Answer::Identity(_) => vec![TextSpan::text(localized(
-            locale,
-            "True for every value in the domain",
-            "Верно при всех значениях из области определения",
-        ))],
-        Answer::IntervalSet { var, intervals } => vec![
-            TextSpan::math(DisplayNode::atom(AtomKind::Symbol, var.as_str())),
-            TextSpan::text(" ∈ "),
-            TextSpan::math(interval_set_to_display(intervals)),
-        ],
+        Answer::Identity(domain) => crate::render_detail::render_domain_spans(domain, locale),
+        Answer::IntervalSet { var, intervals } => interval_answer_spans(var, intervals),
         Answer::SystemSolution {
             assignments,
             free_vars,
@@ -164,7 +152,7 @@ pub(crate) fn render_answer_spans(
                 ],
             }))]
         }
-        Answer::Diverges { kind } => vec![TextSpan::text(render_divergence(*kind, locale))],
+        Answer::Diverges { kind } => divergence_spans(*kind, locale),
         other => crate::render_m4_spans::render_answer_m4_spans(other, catalog, locale, confidence)
             .unwrap_or_else(|| {
                 vec![TextSpan::text(localized(
@@ -291,7 +279,7 @@ fn derived_summary(step: &Step, locale: Locale) -> Option<Vec<TextSpan>> {
     match step.detail.as_ref()? {
         StepDetail::Calculations(lines) => Some(calculation_summary(step, lines, locale)),
         StepDetail::DomainGuards(items) => Some(domain_guard_summary(items)),
-        StepDetail::RootChecks(checks) => Some(root_check_summary(checks, locale)),
+        StepDetail::RootChecks(checks) => Some(root_check_summary(checks)),
         _ => None,
     }
 }
@@ -341,9 +329,11 @@ fn discriminant_summary(value: &Expr, locale: Locale) -> Option<Vec<TextSpan>> {
             })));
             spans.push(TextSpan::text(localized(
                 locale,
-                " (2 real roots)",
-                " (2 действительных корня)",
+                " (2 roots in ",
+                " (2 корня в ",
             )));
+            spans.push(TextSpan::math(DisplayNode::atom(AtomKind::Const, "ℝ")));
+            spans.push(TextSpan::text(")"));
         }
         Ordering::Equal => {
             spans.push(TextSpan::math(d_eq));
@@ -361,9 +351,11 @@ fn discriminant_summary(value: &Expr, locale: Locale) -> Option<Vec<TextSpan>> {
             })));
             spans.push(TextSpan::text(localized(
                 locale,
-                " (no real roots)",
-                " (нет действительных корней)",
+                " (no roots in ",
+                " (нет корней в ",
             )));
+            spans.push(TextSpan::math(DisplayNode::atom(AtomKind::Const, "ℝ")));
+            spans.push(TextSpan::text(")"));
         }
     }
     Some(spans)
@@ -419,7 +411,7 @@ fn append_condition(spans: &mut Vec<TextSpan>, condition: &Expr) {
     spans.push(TextSpan::math(expr_to_display(condition)));
 }
 
-fn root_check_summary(checks: &[RootCheckItem], locale: Locale) -> Vec<TextSpan> {
+fn root_check_summary(checks: &[RootCheckItem]) -> Vec<TextSpan> {
     let mut spans = Vec::new();
     for check in checks {
         if check.verdict != RootVerdict::Valid {
@@ -431,13 +423,42 @@ fn root_check_summary(checks: &[RootCheckItem], locale: Locale) -> Vec<TextSpan>
         spans.push(TextSpan::math(expr_to_display(&check.candidate)));
     }
     if spans.is_empty() {
-        spans.push(TextSpan::text(localized(
-            locale,
-            "no valid roots",
-            "подходящих корней нет",
-        )));
+        spans.push(TextSpan::math(DisplayNode::atom(AtomKind::Const, "∅")));
     }
     spans
+}
+
+fn interval_answer_spans(var: &SymbolId, intervals: &[Interval]) -> Vec<TextSpan> {
+    let rhs = match intervals {
+        [only]
+            if matches!(only.lower().endpoint(), Endpoint::NegInf)
+                && matches!(only.upper().endpoint(), Endpoint::PosInf) =>
+        {
+            DisplayNode::atom(AtomKind::Const, "ℝ")
+        }
+        [] => DisplayNode::atom(AtomKind::Const, "∅"),
+        _ => interval_set_to_display(intervals),
+    };
+    vec![
+        TextSpan::math(DisplayNode::atom(AtomKind::Symbol, var.as_str())),
+        TextSpan::math(DisplayNode::atom(AtomKind::Const, "∈")),
+        TextSpan::math(rhs),
+    ]
+}
+
+fn divergence_spans(kind: DivergenceKind, locale: Locale) -> Vec<TextSpan> {
+    match kind {
+        DivergenceKind::PosInfinity => {
+            vec![TextSpan::math(DisplayNode::atom(AtomKind::Const, "+∞"))]
+        }
+        DivergenceKind::NegInfinity => {
+            vec![TextSpan::math(DisplayNode::new(DisplayNodeKind::Unary {
+                op: UnaryOp::Neg,
+                arg: Box::new(DisplayNode::atom(AtomKind::Const, "∞")),
+            }))]
+        }
+        _ => vec![TextSpan::text(render_divergence(kind, locale))],
+    }
 }
 
 fn answer_expr_display(expr: &Expr, mixed: bool) -> DisplayNode {

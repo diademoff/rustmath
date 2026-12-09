@@ -5,9 +5,9 @@ expression: rendered
 problem: (x - 2)^2 <= 0
 method: Solve the inequality with a sign chart
 answer: x ∈ [2, 2]
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Solve the polynomial inequality with a sign chart | (x - 2)^2 <= 0 -> (x - 2)^2 <= 0
   text: Solve the polynomial inequality with a sign chart
-  summary: x ∈ (2 (in), 2 (in))
+  summary: x∈(2 (in), 2 (in))
   sign_chart(x): points=[2 (root, mult 2, included)], intervals=[(-inf, 2 (out)) + test=1, (2 (out), +inf) + test=3]

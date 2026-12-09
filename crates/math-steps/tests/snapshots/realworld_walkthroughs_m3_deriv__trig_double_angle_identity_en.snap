@@ -5,7 +5,7 @@ expression: rendered
 problem: cos(x)^2 - sin(x)^2
 method: Exact trigonometric evaluation
 answer: cos(2x)
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Evaluate the trigonometric expression | cos(x)^2 - sin(x)^2 -> cos(2x)
   text: Evaluate the trigonometric expression

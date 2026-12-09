@@ -5,7 +5,7 @@ expression: rendered
 problem: d/dx(x^3 + 2x)
 method: Differentiate the expression
 answer: 3*x^2 + 2
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Apply the power rule | d/dx(x^3 + 2x) -> d/dx(x^3) + d/dx(2x)
   text: Apply the power rule

@@ -5,7 +5,7 @@ expression: rendered
 problem: system(x - y = 6, -2x + 2y = 1)
 method: Solve the linear system by Gaussian elimination
 answer: No real solution
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Write the system as an augmented matrix | system(x - y = 6, 2y - 2x = 1) -> mat({mat_row({1},{-1},{6})},{mat_row({-2},{2},{1})})
   text: Write the system as an augmented matrix
@@ -13,4 +13,4 @@ step 1 [Transform]: Reduce the system with Gaussian elimination | mat({mat_row({
   text: Reduce the system with Gaussian elimination
 step 2 [Conclusion]: The inconsistent row proves there is no solution | mat({mat_row({1},{-1},{6})},{mat_row({0},{0},{13})}) -> system(x - y = 6, 0 = 13)
   text: The inconsistent row proves there is no solution
-  summary: No real solution
+  summary: ∅

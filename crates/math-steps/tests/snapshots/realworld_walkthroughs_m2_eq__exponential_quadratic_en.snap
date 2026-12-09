@@ -5,7 +5,7 @@ expression: rendered
 problem: 4^x - 3*2^x + 2 = 0
 method: Solve the exponential equation
 answer: 0, 1
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Substitute the common exponential | 4^x - 3*2^x + 2 = 0 -> 4^x - 3*2^x + 2 = 0
   text: Substitute the common exponential

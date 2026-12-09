@@ -5,7 +5,7 @@ expression: rendered
 problem: sum(1/n^2, n, 1, inf)
 method: Test series convergence
 answer: Series result: converges absolutely; limit comparison
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Test the series for convergence | sum(1/n^2, n, 1, inf) -> sum(1/n^2, n, 1, inf)
   text: Test the series for convergence

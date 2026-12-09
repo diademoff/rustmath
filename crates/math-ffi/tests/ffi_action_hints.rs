@@ -41,17 +41,30 @@ fn ids(response: &SolveResponse) -> Vec<&str> {
 }
 
 /// Applies a hint exactly like the UI does: copy the patch into a new request.
-fn apply(protocol: &str, hint: &ActionHintDto) -> SolveResponse {
-    let mut request = request(protocol);
-    request.method = hint.patch.method.clone();
+fn apply_on(mut request: SolveRequest, hint: &ActionHintDto) -> SolveResponse {
+    if hint.patch.clear_method {
+        request.method = None;
+    }
+    if let Some(method) = &hint.patch.method {
+        request.method = Some(method.clone());
+    }
     request.allow_complex = hint.patch.allow_complex.unwrap_or(request.allow_complex);
-    request.analysis_mode = hint.patch.analysis_mode.clone();
+    if hint.patch.clear_analysis_mode {
+        request.analysis_mode = None;
+    }
+    if let Some(mode) = &hint.patch.analysis_mode {
+        request.analysis_mode = Some(mode.clone());
+    }
     request.area_mode = hint.patch.area_mode.unwrap_or(request.area_mode);
     request.deriv_order = hint.patch.deriv_order.or(request.deriv_order);
     if hint.patch.clear_target_var {
         request.target_var = None;
     }
     ffi_solve(&request)
+}
+
+fn apply(protocol: &str, hint: &ActionHintDto) -> SolveResponse {
+    apply_on(request(protocol), hint)
 }
 
 fn assert_ok(response: &SolveResponse) {
@@ -113,7 +126,7 @@ fn negative_discriminant_quadratic_offers_solve_over_c() {
     let response = solve(NEGATIVE_DISCRIMINANT);
     assert_ok(&response);
     let hint = action(&response, "allow_complex");
-    assert_eq!(hint.label, "Solve over C");
+    assert_eq!(hint.label, "Solve over ℂ");
     assert_eq!(hint.patch.allow_complex, Some(true));
     assert_ok(&apply(NEGATIVE_DISCRIMINANT, hint));
 }
@@ -173,4 +186,40 @@ fn editor_protocol_echoes_request_input() {
     assert_eq!(response.editor_protocol, BINOMIAL);
     let failed = solve("not a protocol");
     assert_eq!(failed.editor_protocol, "not a protocol");
+}
+
+#[test]
+fn active_function_mode_stays_toggleable_even_when_solve_fails() {
+    // Non-differentiable `abs(x)` fails function analysis, yet the active chip must remain
+    // on the error response so the UI can toggle back to default evaluation.
+    let proto = "{abs({x})}";
+    let mut req = request(proto);
+    req.analysis_mode = Some("function".to_owned());
+    let failed = ffi_solve(&req);
+    assert!(!failed.ok, "expected function analysis error for {proto}");
+    let fn_hint = action(&failed, "function");
+    assert!(fn_hint.active);
+    assert!(fn_hint.patch.clear_analysis_mode);
+    assert!(fn_hint.patch.analysis_mode.is_none());
+
+    let restored = apply_on(req, fn_hint);
+    assert_ok(&restored);
+    assert!(!action(&restored, "function").active);
+}
+
+#[test]
+fn active_analysis_and_method_chips_emit_clear_flags() {
+    let applied = apply(FUNCTION_EQ, action(&solve(FUNCTION_EQ), "function"));
+    assert_ok(&applied);
+    let active_fn = action(&applied, "function");
+    assert!(active_fn.active);
+    assert!(active_fn.patch.clear_analysis_mode);
+    assert!(active_fn.patch.analysis_mode.is_none());
+
+    let matrix_det = apply(MATRIX, action(&solve(MATRIX), "matrix_det"));
+    assert_ok(&matrix_det);
+    let active_det = action(&matrix_det, "matrix_det");
+    assert!(active_det.active);
+    assert!(active_det.patch.clear_method);
+    assert!(active_det.patch.method.is_none());
 }

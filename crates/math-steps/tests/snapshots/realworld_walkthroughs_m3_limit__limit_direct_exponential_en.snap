@@ -5,7 +5,7 @@ expression: rendered
 problem: lim(e^x + 2, x->0)
 method: Evaluate the limit directly
 answer: 3
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Substitute the limit point | lim(e^x + 2, x->0) -> 3
   text: Substitute the limit point

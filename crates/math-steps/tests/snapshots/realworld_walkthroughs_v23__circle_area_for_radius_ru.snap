@@ -5,13 +5,13 @@ expression: rendered
 problem: A = pi*r^2
 method: Решим уравнение с параметром
 answer: если 4*pi*A = 0: 0 (кратность 2); если 4*pi*A < 0: Действительных корней нет; если 4*pi*A > 0: -sqrt(4*pi*A)/(-2*pi), sqrt(4*pi*A)/(-2*pi)
-domain: действительные числа
+domain: ℝ
 status: Символически доказано
 step 0 [Transform]: Запишем уравнение в стандартном виде | A = pi*r^2 -> -pi*r^2 + A = 0
   text: Запишем уравнение в стандартном виде
 step 1 [Conclusion]: Освободимся от буквенных знаменателей и выразим переменную | -pi*r^2 + A = 0 -> A = pi*r^2
   text: Освободимся от буквенных знаменателей и выразим переменную
-  summary: если Eq(4*pi*A,0): 0 (кратность 2); если Lt(4*pi*A,0): Действительных корней нет; если Gt(4*pi*A,0): Neg(sqrt(4*pi*A)/Neg(2*pi)), sqrt(4*pi*A)/Neg(2*pi)
+  summary: если Eq(4*pi*A,0): 0 (кратность 2); если Lt(4*pi*A,0): ∅; если Gt(4*pi*A,0): Neg(sqrt(4*pi*A)/Neg(2*pi)), sqrt(4*pi*A)/Neg(2*pi)
   case split:
     group: если Eq(4*pi*A,0)
       conditional branch 0
@@ -27,10 +27,10 @@ step 0 [Conclusion]: Разобьём уравнение с параметром
   summary: 0 (кратность 2)
 
 branch: if если Lt(4*pi*A,0)
-answer: Действительных корней нет
+answer: ∅
 step 0 [Conclusion]: Разобьём уравнение с параметром на случаи | A = pi*r^2 -> A = pi*r^2
   text: Разобьём уравнение с параметром на случаи
-  summary: Действительных корней нет
+  summary: ∅
 
 branch: if если Gt(4*pi*A,0)
 answer: Neg(sqrt(4*pi*A)/Neg(2*pi)), sqrt(4*pi*A)/Neg(2*pi)

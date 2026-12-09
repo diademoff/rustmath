@@ -112,7 +112,7 @@ fn conic_sections(props: &ConicProperties, locale: Locale) -> Vec<PropertySectio
 
 fn function_sections(analysis: &FunctionAnalysis, locale: Locale) -> Vec<PropertySection> {
     let zeros_spans = if analysis.x_intercepts.is_empty() {
-        vec![TextSpan::text(localized(locale, "none", "нет"))]
+        vec![TextSpan::math(DisplayNode::atom(AtomKind::Const, "∅"))]
     } else {
         math_list_spans(&analysis.x_intercepts)
     };

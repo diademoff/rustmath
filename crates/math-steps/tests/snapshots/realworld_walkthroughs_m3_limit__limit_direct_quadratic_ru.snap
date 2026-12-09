@@ -5,7 +5,7 @@ expression: rendered
 problem: lim(x^2 + 1, x->2)
 method: Вычислим предел напрямую
 answer: 5
-domain: действительные числа
+domain: ℝ
 status: Символически доказано
 step 0 [Conclusion]: Подставим точку предела | lim(x^2 + 1, x->2) -> 5
   text: Подставим точку предела

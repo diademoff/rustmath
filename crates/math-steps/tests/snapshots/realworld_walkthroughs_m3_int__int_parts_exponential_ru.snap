@@ -5,7 +5,7 @@ expression: rendered
 problem: integral(x*e^x, x)
 method: Проинтегрируем по частям
 answer: x*e^x - e^x + C
-domain: действительные числа
+domain: ℝ
 status: Символически доказано
 step 0 [Transform]: Применим интегрирование по частям | integral(x*e^x, x) -> x*e^x - integral(e^x, x)
   text: Применим интегрирование по частям

@@ -5,7 +5,7 @@ expression: rendered
 problem: 25%*80
 method: Standard arithmetic
 answer: 20
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Rewrite the percentage as a fraction over one hundred | 25%*80 -> 25*80/100
   text: Rewrite the percentage as a fraction over one hundred

@@ -5,7 +5,7 @@ expression: rendered
 problem: lim(e^x/x^2, x->inf)
 method: Evaluate the limit with L'Hopital's rule
 answer: +∞
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Apply L'Hopital's rule | lim(e^x/x^2, x->inf) -> lim(e^x/(2x), x->inf)
   text: Apply L'Hopital's rule

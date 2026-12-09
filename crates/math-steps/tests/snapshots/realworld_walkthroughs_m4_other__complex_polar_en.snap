@@ -5,7 +5,7 @@ expression: rendered
 problem: 1 + i
 method: Complex polar form
 answer: Complex form: 1 + i (modulus sqrt(2), argument (1/4)*pi; polar sqrt(2)*((1/2)*sqrt(2) + i*(1/2)*sqrt(2)); exponential sqrt(2)*e^(i*(1/4)*pi))
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Write the complex number in polar form | 1 + i -> sqrt(2)*((1/2)*sqrt(2) + i*(1/2)*sqrt(2))
   text: Write the complex number in polar form

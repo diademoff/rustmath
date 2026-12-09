@@ -5,7 +5,7 @@ expression: rendered
 problem: (3 + 4*i)/(1 - 2*i)
 method: Complex arithmetic
 answer: 2*i - 1
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Evaluate the complex expression in rectangular form | (3 + 4*i)/(1 - 2*i) -> (3 + 4*i)*conj(1 - 2*i)/((1 - 2*i)*conj(1 - 2*i))
   text: Evaluate the complex expression in rectangular form

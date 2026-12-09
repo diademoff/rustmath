@@ -26,38 +26,18 @@ pub(crate) fn available_actions(
     if is_equation(expr) && (no_real_solution(solution) || opts.allow_complex()) {
         let mut patch = empty_patch();
         patch.allow_complex = Some(!opts.allow_complex());
-        let label = localized(locale, "Solve over C", "Решить в C");
+        let label = localized(locale, "Solve over ℂ", "Решить в ℂ");
         actions.push(hint("allow_complex", label, opts.allow_complex(), patch));
     }
-    if !is_relation(expr) && contains_imaginary(expr) {
-        let active = opts.analysis_mode() == Some(AnalysisMode::ComplexPolar);
-        let mut patch = empty_patch();
-        if !active {
-            patch.analysis_mode = Some("polar".to_owned());
-        }
-        let label = localized(locale, "Polar form", "Полярная форма");
-        actions.push(hint("polar", label, active, patch));
-    }
-    if is_conic_candidate(expr) {
-        let active = opts.analysis_mode() == Some(AnalysisMode::ConicSection);
-        let mut patch = empty_patch();
-        patch.analysis_mode = Some("conic".to_owned());
-        patch.clear_target_var = true;
-        let label = localized(locale, "Classify conic", "Классифицировать конику");
-        actions.push(hint("conic", label, active, patch));
-    }
-    if is_function_candidate(expr) {
-        let active = opts.analysis_mode() == Some(AnalysisMode::FunctionProperties);
-        let mut patch = empty_patch();
-        patch.analysis_mode = Some("function".to_owned());
-        patch.clear_target_var = true;
-        let label = localized(locale, "Analyze function", "Исследовать функцию");
-        actions.push(hint("function", label, active, patch));
-    }
-    if is_binomial_candidate(expr) {
+    push_analysis_actions(&mut actions, expr, opts, locale);
+    if is_binomial_candidate(expr) || opts.method() == Some(MethodId::BinomialExpansion) {
         let active = opts.method() == Some(MethodId::BinomialExpansion);
         let mut patch = empty_patch();
-        patch.method = Some("binomial_expansion".to_owned());
+        if active {
+            patch.clear_method = true;
+        } else {
+            patch.method = Some("binomial_expansion".to_owned());
+        }
         let label = localized(locale, "Expand binomial", "Разложить бином");
         actions.push(hint("binomial", label, active, patch));
     }
@@ -65,6 +45,69 @@ pub(crate) fn available_actions(
         push_matrix_actions(&mut actions, opts, locale);
     }
     actions
+}
+
+fn push_analysis_actions(
+    actions: &mut Vec<ActionHintDto>,
+    expr: &Expr,
+    opts: &Opts,
+    locale: LocaleDto,
+) {
+    if (!is_relation(expr) && contains_imaginary(expr))
+        || opts.analysis_mode() == Some(AnalysisMode::ComplexPolar)
+    {
+        let label = localized(locale, "Polar form", "Полярная форма");
+        push_analysis_hint(
+            actions,
+            opts,
+            AnalysisMode::ComplexPolar,
+            "polar",
+            label,
+            false,
+        );
+    }
+    if is_conic_candidate(expr) || opts.analysis_mode() == Some(AnalysisMode::ConicSection) {
+        let label = localized(locale, "Classify conic", "Классифицировать конику");
+        push_analysis_hint(
+            actions,
+            opts,
+            AnalysisMode::ConicSection,
+            "conic",
+            label,
+            true,
+        );
+    }
+    if is_function_candidate(expr) || opts.analysis_mode() == Some(AnalysisMode::FunctionProperties)
+    {
+        let label = localized(locale, "Analyze function", "Исследовать функцию");
+        push_analysis_hint(
+            actions,
+            opts,
+            AnalysisMode::FunctionProperties,
+            "function",
+            label,
+            true,
+        );
+    }
+}
+
+fn push_analysis_hint(
+    actions: &mut Vec<ActionHintDto>,
+    opts: &Opts,
+    mode: AnalysisMode,
+    id: &str,
+    label: String,
+    clear_target_var: bool,
+) {
+    let active = opts.analysis_mode() == Some(mode);
+    let mut patch = empty_patch();
+    if active {
+        patch.clear_analysis_mode = true;
+    } else {
+        patch.analysis_mode = Some(id.to_owned());
+        patch.clear_target_var = clear_target_var;
+    }
+    actions.push(hint(id, label, active, patch));
 }
 
 fn push_matrix_actions(actions: &mut Vec<ActionHintDto>, opts: &Opts, locale: LocaleDto) {
@@ -90,10 +133,15 @@ fn push_matrix_actions(actions: &mut Vec<ActionHintDto>, opts: &Opts, locale: Lo
         ),
     ];
     for (id, method, en, ru) in candidates {
+        let active = opts.method() == Some(method);
         let mut patch = empty_patch();
-        patch.method = Some(method.as_str().to_owned());
+        if active {
+            patch.clear_method = true;
+        } else {
+            patch.method = Some(method.as_str().to_owned());
+        }
         let label = localized(locale, en, ru);
-        actions.push(hint(id, label, opts.method() == Some(method), patch));
+        actions.push(hint(id, label, active, patch));
     }
 }
 
@@ -105,6 +153,8 @@ fn empty_patch() -> SolveModePatchDto {
         area_mode: None,
         deriv_order: None,
         clear_target_var: false,
+        clear_analysis_mode: false,
+        clear_method: false,
     }
 }
 

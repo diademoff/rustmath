@@ -5,7 +5,7 @@ expression: rendered
 problem: factorial(5)
 method: Вычислим комбинаторное выражение
 answer: 120
-domain: действительные числа
+domain: ℝ
 status: Символически доказано
 step 0 [Conclusion]: Вычислим факториал | factorial(5) -> 2*3*4*5
   text: Вычислим факториал

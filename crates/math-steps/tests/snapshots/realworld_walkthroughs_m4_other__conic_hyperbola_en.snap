@@ -5,7 +5,7 @@ expression: rendered
 problem: x^2 - y^2 - 1 = 0
 method: Classify the conic section
 answer: Conic section: hyperbola; x^2 - y^2 - 1 = 0; center (0, 0); foci (-sqrt(2), 0), (sqrt(2), 0); vertices (-1, 0), (1, 0); eccentricity sqrt(2); asymptotes x + y = 0, y - x = 0; directrices x - (1/2)*sqrt(2) = 0, x + (1/2)*sqrt(2) = 0
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Classify the conic and complete the square | x^2 - y^2 - 1 = 0 -> x^2 - y^2 - 1 = 0
   text: Classify the conic and complete the square

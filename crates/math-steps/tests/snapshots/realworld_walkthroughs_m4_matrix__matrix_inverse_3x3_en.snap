@@ -5,7 +5,7 @@ expression: rendered
 problem: mat({mat_row({2},{1},{0})},{mat_row({1},{2},{1})},{mat_row({0},{1},{2})})
 method: Matrix inverse
 answer: [[3/4, -1/2, 1/4], [-1/2, 1, -1/2], [1/4, -1/2, 3/4]]
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Adjoin the identity matrix I to A | [2 1 0; 1 2 1; 0 1 2] -> [2 1 0 | 1 0 0; 1 2 1 | 0 1 0; 0 1 2 | 0 0 1]
   text: Adjoin the identity matrix I to A

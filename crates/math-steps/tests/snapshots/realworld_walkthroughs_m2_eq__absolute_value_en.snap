@@ -5,7 +5,7 @@ expression: rendered
 problem: abs(2x - 4) = 10
 method: Solve the absolute-value equation by cases
 answer: -3, 7
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Split into cases | abs(2x - 4) = 10 -> (2x - 4 - 10)(2x + 10 - 4) = 0
   text: Split into cases

@@ -186,7 +186,7 @@ internal fun MethodPickerSheet(
                                 color = if (selected) scheme.onPrimaryContainer else scheme.onSurface,
                             )
                             Text(
-                                text = strings.verifiedStepsCount(option.steps.size),
+                                text = strings.stepsCount(option.steps.size),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = if (selected) scheme.onPrimaryContainer.copy(alpha = 0.8f) else scheme.onSurfaceVariant,
                             )

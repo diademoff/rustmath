@@ -5,7 +5,7 @@ expression: rendered
 problem: system(d^2/dx^2(y) + y = 0, y(0) = 1, y'(0) = 0)
 method: Solve the second-order ODE
 answer: Differential equation solution: particular solution; y = cos(x); complete
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Solve the constant-coefficient equation | system(d^2/dx^2(y) + y = 0, y(0) = 1, y'(0) = 0) -> system(y = C1*cos(x) + C2*sin(x), y(0) = 1, y'(0) = 0)
   text: Solve the constant-coefficient equation

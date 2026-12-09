@@ -5,7 +5,7 @@ expression: rendered
 problem: y = x^2 - 4
 method: Analyze the function
 answer: Function analysis: function of x; even parity; x-intercepts [-2, 2]; y-intercept -4; critical points 0; local minimum at x = 0 (y = -4); graph samples 81
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Analyze the domain, parity, asymptotes and extrema | y = x^2 - 4 -> y = x^2 - 4
   text: Analyze the domain, parity, asymptotes and extrema

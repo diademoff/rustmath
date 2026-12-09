@@ -5,7 +5,7 @@ expression: rendered
 problem: integral(3*x^2 - 3, x, -2, 2)
 method: Найдём площадь с разбиением в действительных нулях
 answer: 12
-domain: действительные числа
+domain: ℝ
 status: Символически доказано
 step 0 [Conclusion]: Найдём первообразную и внутренние нули | integral(3*x^2 - 3, x, -2, 2) -> integral(3*x^2 - 3, x, -2, 2)
   text: Найдём первообразную и внутренние нули

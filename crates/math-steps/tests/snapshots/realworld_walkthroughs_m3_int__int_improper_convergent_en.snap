@@ -5,7 +5,7 @@ expression: rendered
 problem: integral(1/x^2, x, 1, inf)
 method: Evaluate the improper integral
 answer: 1
-domain: real
+domain: ℝ
 status: Numerically checked
 step 0 [Transform]: Rewrite with the fundamental theorem | integral(1/x^2, x, 1, inf) -> evalbar(-1/x, x, 1, inf)
   text: Rewrite with the fundamental theorem

@@ -5,7 +5,7 @@ expression: rendered
 problem: lim(sin(3x)/x, x->0)
 method: Evaluate the limit with L'Hopital's rule
 answer: 3
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Apply L'Hopital's rule | lim(sin(3x)/x, x->0) -> lim(3*cos(3x), x->0)
   text: Apply L'Hopital's rule

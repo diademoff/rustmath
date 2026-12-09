@@ -5,7 +5,7 @@ expression: rendered
 problem: lim((2/x + 1)^(3x), x->inf)
 method: Вычислим предел с помощью ряда Тейлора
 answer: e^6
-domain: действительные числа
+domain: ℝ
 status: Проверено численно
 step 0 [Transform]: Сведём степень к экспоненте и логарифму | lim((2/x + 1)^(3x), x->inf) -> e^lim(3x*ln(2/x + 1), x->inf)
   text: Сведём степень к экспоненте и логарифму

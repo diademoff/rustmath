@@ -5,7 +5,7 @@ expression: rendered
 problem: integral(-x^2 + 2, x, -3, 3)
 method: Find the area with splits at real zeros
 answer: (8/3)*sqrt(2) - 2(-3 - (4/3)*sqrt(2))
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Find the antiderivative and interior zeros | integral(-x^2 + 2, x, -3, 3) -> integral(-x^2 + 2, x, -3, 3)
   text: Find the antiderivative and interior zeros

@@ -5,7 +5,7 @@ expression: rendered
 problem: log(x,2) + log(x,4) = 3
 method: Solve the logarithmic equation
 answer: 4
-domain: real; x > 0
+domain: ℝ; x > 0
 status: Symbolically proved
 step 0 [Conclusion]: Collect the domain restrictions | log(x,2) + log(x,4) = 3 -> log(x,2) + log(x,4) = 3
   text: Collect the domain restrictions

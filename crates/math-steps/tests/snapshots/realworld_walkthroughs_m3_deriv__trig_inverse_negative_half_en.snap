@@ -5,7 +5,7 @@ expression: rendered
 problem: asin(-1/2)
 method: Exact trigonometric evaluation
 answer: -1/6*pi
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Evaluate the trigonometric expression | asin(-1/2) -> -1/6*pi
   text: Evaluate the trigonometric expression

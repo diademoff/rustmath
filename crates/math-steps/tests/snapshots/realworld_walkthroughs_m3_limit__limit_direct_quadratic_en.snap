@@ -5,7 +5,7 @@ expression: rendered
 problem: lim(x^2 + 1, x->2)
 method: Evaluate the limit directly
 answer: 5
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Substitute the limit point | lim(x^2 + 1, x->2) -> 5
   text: Substitute the limit point

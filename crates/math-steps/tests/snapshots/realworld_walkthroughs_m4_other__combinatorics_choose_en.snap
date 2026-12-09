@@ -5,7 +5,7 @@ expression: rendered
 problem: choose(5,2)
 method: Evaluate the combinatorial expression
 answer: 10
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Evaluate the binomial coefficient or permutation | choose(5,2) -> 2*5
   text: Evaluate the binomial coefficient or permutation

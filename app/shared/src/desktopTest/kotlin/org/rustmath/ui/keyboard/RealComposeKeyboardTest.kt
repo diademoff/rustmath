@@ -32,6 +32,7 @@ import org.rustmath.model.SolveRequest
 import org.rustmath.ui.i18n.uiStringsFor
 import org.rustmath.ui.theme.RustMathTheme
 import org.rustmath.ui.theme.ThemeMode
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -87,7 +88,15 @@ class RealComposeKeyboardTest {
             }
         }
         try {
-            scene.render(nanoTime = 0L)
+            val image = scene.render(nanoTime = 0L)
+            if (widthPx == 780 && !hasSelection && tab == KeyboardTab.FUNCTIONS) {
+                (System.getProperty("rustmath.gallery.outDir") ?: System.getenv("RUSTMATH_GALLERY_OUT_DIR"))
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { File(it).apply { mkdirs() } }
+                    ?.let { dir ->
+                        image.encodeToData()?.bytes?.let { File(dir, "keyboard_functions_ru.png").writeBytes(it) }
+                    }
+            }
         } finally {
             scene.close()
         }
@@ -146,8 +155,18 @@ class RealComposeKeyboardTest {
             val r7 = assertNotNull(keyBounds["DIGIT_7"], "Missing DIGIT_7 bounds")
             val r8 = assertNotNull(keyBounds["DIGIT_8"], "Missing DIGIT_8 bounds")
             val rSq = assertNotNull(keyBounds["SQUARE"], "Missing SQUARE bounds")
+            val rPow = assertNotNull(keyBounds["POWER"], "Missing POWER bounds")
+            val rFrac = assertNotNull(keyBounds["FRACTION"], "Missing FRACTION bounds")
             val rX = assertNotNull(keyBounds["VAR_X"], "Missing VAR_X bounds")
             assertTrue(r8.left > r7.right, "Expected real visual gap between 7 and 8")
+
+            val galleryDir = (System.getProperty("rustmath.gallery.outDir")
+                ?: System.getenv("RUSTMATH_GALLERY_OUT_DIR"))
+                ?.takeIf { it.isNotBlank() }
+                ?.let { File(it).apply { mkdirs() } }
+            galleryDir?.let { dir ->
+                scene.render(nanoTime = 1_000_000L).encodeToData()?.bytes?.let { File(dir, "keyboard_main_en.png").writeBytes(it) }
+            }
 
             // 1. Tap strictly inside the visual gap between `7` and `8` -> zero dead zones!
             val gapPoint = Offset((r7.right + r8.left) * 0.5f, r7.center.y)
@@ -166,15 +185,53 @@ class RealComposeKeyboardTest {
             assertEquals(listOf<EditorCommand>(EditorCommand.InsertCube), commands)
             commands.clear()
 
-            // 3. Hold real center of `x`, wait for slide popup, slide right to `z` (index 1), release -> InsertVariable("z")!
-            scene.sendPointerEvent(PointerEventType.Press, position = rX.center, type = PointerType.Touch, timeMillis = 400L)
+            // 2b. Long-press `□²` -> popup with `□³` -> InsertCube!
+            scene.sendPointerEvent(PointerEventType.Press, position = rSq.center, type = PointerType.Touch, timeMillis = 300L)
             scheduler.advanceTimeBy(340L)
             scheduler.runCurrent()
-            scene.render(nanoTime = 750_000_000L)
+            val sqPopupImg = scene.render(nanoTime = 640_000_000L)
+            galleryDir?.let { dir ->
+                sqPopupImg.encodeToData()?.bytes?.let { File(dir, "keyboard_square_popup.png").writeBytes(it) }
+            }
+            scene.sendPointerEvent(PointerEventType.Release, position = rSq.center, type = PointerType.Touch, timeMillis = 660L)
+            scene.render(nanoTime = 680_000_000L)
+            assertEquals(listOf<EditorCommand>(EditorCommand.InsertCube), commands)
+            commands.clear()
+
+            // 2c. Long-press `□ⁿ` -> popup with `□⁻¹` -> InsertReciprocal!
+            scene.sendPointerEvent(PointerEventType.Press, position = rPow.center, type = PointerType.Touch, timeMillis = 700L)
+            scheduler.advanceTimeBy(340L)
+            scheduler.runCurrent()
+            scene.render(nanoTime = 1_040_000_000L)
+            scene.sendPointerEvent(PointerEventType.Release, position = rPow.center, type = PointerType.Touch, timeMillis = 1_060L)
+            scene.render(nanoTime = 1_080_000_000L)
+            assertEquals(listOf<EditorCommand>(EditorCommand.InsertReciprocal), commands)
+            commands.clear()
+
+            // 2d. Long-press fraction key -> vertical mixed fraction icon popup -> InsertMixedFraction!
+            scene.sendPointerEvent(PointerEventType.Press, position = rFrac.center, type = PointerType.Touch, timeMillis = 1_100L)
+            scheduler.advanceTimeBy(340L)
+            scheduler.runCurrent()
+            val fracPopupImg = scene.render(nanoTime = 1_440_000_000L)
+            galleryDir?.let { dir ->
+                fracPopupImg.encodeToData()?.bytes?.let { File(dir, "keyboard_frac_popup.png").writeBytes(it) }
+            }
+            val mixedPos = Offset(rFrac.left - 36f, rFrac.center.y)
+            scene.sendPointerEvent(PointerEventType.Move, position = mixedPos, type = PointerType.Touch, timeMillis = 1_460L)
+            scene.sendPointerEvent(PointerEventType.Release, position = mixedPos, type = PointerType.Touch, timeMillis = 1_480L)
+            scene.render(nanoTime = 1_500_000_000L)
+            assertEquals(listOf<EditorCommand>(EditorCommand.InsertMixedFraction), commands)
+            commands.clear()
+
+            // 3. Hold real center of `x`, wait for slide popup, slide right to `z` (index 1), release -> InsertVariable("z")!
+            scene.sendPointerEvent(PointerEventType.Press, position = rX.center, type = PointerType.Touch, timeMillis = 1_600L)
+            scheduler.advanceTimeBy(340L)
+            scheduler.runCurrent()
+            scene.render(nanoTime = 1_950_000_000L)
             val slidePos = Offset(rX.left + 148f, rX.center.y)
-            scene.sendPointerEvent(PointerEventType.Move, position = slidePos, type = PointerType.Touch, timeMillis = 780L)
-            scene.sendPointerEvent(PointerEventType.Release, position = slidePos, type = PointerType.Touch, timeMillis = 800L)
-            scene.render(nanoTime = 820_000_000L)
+            scene.sendPointerEvent(PointerEventType.Move, position = slidePos, type = PointerType.Touch, timeMillis = 1_980L)
+            scene.sendPointerEvent(PointerEventType.Release, position = slidePos, type = PointerType.Touch, timeMillis = 2_000L)
+            scene.render(nanoTime = 2_020_000_000L)
             assertEquals(listOf<EditorCommand>(EditorCommand.InsertVariable("z")), commands)
         } finally {
             scene.close()

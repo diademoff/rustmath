@@ -5,7 +5,7 @@ expression: rendered
 problem: d/dx(x^2 + y^2 = 25)
 method: Differentiate the relation implicitly
 answer: -2x/(2y)
-domain: real; 2y != 0
+domain: ℝ; 2y != 0
 status: Symbolically proved
 step 0 [Conclusion]: Differentiate both sides implicitly and solve for the slope | d/dx(x^2 + y^2 = 25) -> -2x/(2y)
   text: Differentiate both sides implicitly and solve for the slope

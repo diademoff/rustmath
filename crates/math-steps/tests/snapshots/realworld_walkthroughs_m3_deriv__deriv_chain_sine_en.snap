@@ -5,7 +5,7 @@ expression: rendered
 problem: d/dx(sin(2x))
 method: Differentiate the expression
 answer: 2*cos(2x)
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Apply the chain rule | d/dx(sin(2x)) -> cos(2x)*d/dx(2x)
   text: Apply the chain rule

@@ -5,9 +5,9 @@ expression: rendered
 problem: 2*cos(x)^2 - cos(x) - 1 = 0
 method: Solve the trigonometric equation and write the periodic solution
 answer: x = 2*pi*k + 0 or x = 2*pi*k + (2/3)*pi or x = 2*pi*k + (4/3)*pi, k ∈ ℤ
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Substitute t for the trigonometric function and solve the quadratic | 2*cos(x)^2 - cos(x) - 1 = 0 -> 2*cos(x)^2 - cos(x) - 1 = 0
   text: Substitute t for the trigonometric function and solve the quadratic
-  summary: Eq(x,2*pi*k+0) or Eq(x,2*pi*k+2*pi/3) or Eq(x,2*pi*k+4*pi/3), k ∈ ℤ
+  summary: Eq(x,2*pi*k+0) or Eq(x,2*pi*k+2*pi/3) or Eq(x,2*pi*k+4*pi/3), k∈ℤ
   calc: t = x

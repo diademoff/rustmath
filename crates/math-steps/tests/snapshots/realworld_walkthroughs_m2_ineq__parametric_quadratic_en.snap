@@ -5,11 +5,11 @@ expression: rendered
 problem: a*x^2 - 2x + 1 = 0
 method: Solve the equation with a parameter
 answer: if a = 0: 1/2; if a - 1 = 0 and a != 0: 2/(2) (multiplicity 2); if a != 0 and a - 1 < 0: (-sqrt(-4a + 4) + 2)/(2a), (sqrt(-4a + 4) + 2)/(2a); if a != 0 and a - 1 > 0: No real solution
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Split the parametric equation into cases | a*x^2 - 2x + 1 = 0 -> a*x^2 - 2x + 1 = 0
   text: Split the parametric equation into cases
-  summary: if Eq(a,0): 1/2; if Eq(a+Neg(1),0) and Neq(a,0): 2/2 (multiplicity 2); if Neq(a,0) and Lt(a+Neg(1),0): Neg(sqrt(Neg(4*a)+4))+2/2*a, sqrt(Neg(4*a)+4)+2/2*a; if Neq(a,0) and Gt(a+Neg(1),0): No real solution
+  summary: if Eq(a,0): 1/2; if Eq(a+Neg(1),0) and Neq(a,0): 2/2 (multiplicity 2); if Neq(a,0) and Lt(a+Neg(1),0): Neg(sqrt(Neg(4*a)+4))+2/2*a, sqrt(Neg(4*a)+4)+2/2*a; if Neq(a,0) and Gt(a+Neg(1),0): ∅
   case split:
     group: if Eq(a,0)
       conditional branch 0
@@ -42,8 +42,8 @@ step 0 [Conclusion]: Split the parametric equation into cases | a*x^2 - 2x + 1 =
   calc: Neg(4*a)+4
 
 branch: if if Neq(a,0) and Gt(a+Neg(1),0)
-answer: No real solution
+answer: ∅
 step 0 [Conclusion]: Split the parametric equation into cases | a*x^2 - 2x + 1 = 0 -> a*x^2 - 2x + 1 = 0
   text: Split the parametric equation into cases
-  summary: No real solution
+  summary: ∅
   calc: Neg(4*a)+4

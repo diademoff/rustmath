@@ -5,7 +5,7 @@ expression: rendered
 problem: d/dx(ln(x^2 + 3))
 method: Продифференцируем выражение
 answer: 2x/(x^2 + 3)
-domain: действительные числа; x^2 + 3 != 0; x^2 + 3 != 0; x^2 + 3 > 0
+domain: ℝ; x^2 + 3 != 0; x^2 + 3 != 0; x^2 + 3 > 0
 status: Символически доказано
 step 0 [Transform]: Применим цепное правило | d/dx(ln(x^2 + 3)) -> d/dx(x^2 + 3)/(x^2 + 3)
   text: Применим цепное правило

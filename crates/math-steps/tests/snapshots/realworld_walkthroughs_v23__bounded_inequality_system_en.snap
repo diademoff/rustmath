@@ -5,19 +5,19 @@ expression: rendered
 problem: system(x > 1, x < 5)
 method: Solve the system of inequalities
 answer: x ∈ (1, 5)
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Intersect the solution intervals of all members | system(x > 1, x < 5) -> system(x > 1, x < 5)
   text: Intersect the solution intervals of all members
-  summary: x ∈ (1 (out), 5 (out))
+  summary: x∈(1 (out), 5 (out))
   case split:
-    branch: Gt(x,1) | Solve the linear inequality | x ∈ (1 (out), +inf)
+    branch: Gt(x,1) | Solve the linear inequality | x∈(1 (out), +inf)
       step 0 [Conclusion]: Build the sign chart | x > 1 -> x > 1
         text: Build the sign chart
-        summary: x ∈ (1 (out), +inf)
+        summary: x∈(1 (out), +inf)
   sign_chart(x): points=[1 (root, mult 1, excluded)], intervals=[(-inf, 1 (out)) - test=0, (1 (out), +inf) + selected test=2]
-    branch: Lt(x,5) | Solve the linear inequality | x ∈ (-inf, 5 (out))
+    branch: Lt(x,5) | Solve the linear inequality | x∈(-inf, 5 (out))
       step 0 [Conclusion]: Build the sign chart | x < 5 -> x < 5
         text: Build the sign chart
-        summary: x ∈ (-inf, 5 (out))
+        summary: x∈(-inf, 5 (out))
   sign_chart(x): points=[5 (root, mult 1, excluded)], intervals=[(-inf, 5 (out)) - selected test=4, (5 (out), +inf) + test=6]

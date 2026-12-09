@@ -5,14 +5,14 @@ expression: rendered
 problem: lim(2/(x - 3), x->-3)
 method: Вычислим предел напрямую
 answer: -∞
-domain: действительные числа
+domain: ℝ
 status: Проверено численно
 step 0 [Conclusion]: Подставим точку предела | lim(2/(x - 3), x->-3) -> -inf
   text: Подставим точку предела
-  summary: -∞
+  summary: Neg(∞)
 
 alternative: Вычислим предел с помощью ряда Тейлора
 answer: -∞
 step 0 [Conclusion]: Разложим в усечённый ряд Тейлора | lim(2/(x - 3), x->-3) -> -inf
   text: Разложим в усечённый ряд Тейлора
-  summary: -∞
+  summary: Neg(∞)

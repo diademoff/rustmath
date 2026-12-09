@@ -5,7 +5,7 @@ expression: rendered
 problem: d/dx(y) + 2y = 6
 method: Solve the first-order ODE
 answer: Differential equation solution: explicit solution; y = C1*e^(-2x) + 3; complete; constants C1
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Apply the integrating factor | d/dx(y) + 2y = 6 -> e^(2x)*(d/dx(y) + 2y - 6) = 0
   text: Apply the integrating factor

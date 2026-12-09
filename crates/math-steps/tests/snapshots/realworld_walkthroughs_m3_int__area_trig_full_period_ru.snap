@@ -5,7 +5,7 @@ expression: rendered
 problem: integral(sin(x), x, 0, 2*pi)
 method: Найдём площадь с разбиением в действительных нулях
 answer: 4
-domain: действительные числа
+domain: ℝ
 status: Проверено численно
 step 0 [Conclusion]: Найдём первообразную и внутренние нули | integral(sin(x), x, 0, 2*pi) -> integral(sin(x), x, 0, 2*pi)
   text: Найдём первообразную и внутренние нули

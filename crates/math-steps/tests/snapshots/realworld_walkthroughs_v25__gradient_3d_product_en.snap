@@ -5,7 +5,7 @@ expression: rendered
 problem: grad(x*y*z,x,y,z)
 method: Differentiate the expression
 answer: [[y*z], [x*z], [x*y]]
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Differentiate the expression in every listed variable to form the gradient | grad(x*y*z,x,y,z) -> mat({mat_row({y*z})},{mat_row({x*z})},{mat_row({x*y})})
   text: Differentiate the expression in every listed variable to form the gradient

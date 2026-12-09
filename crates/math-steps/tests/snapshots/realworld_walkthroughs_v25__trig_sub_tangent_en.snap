@@ -5,7 +5,7 @@ expression: rendered
 problem: integral(1/sqrt(x^2 + 9), x)
 method: Integrate by substitution
 answer: ln(x + sqrt(x^2 + 9)) + C
-domain: real; 2*sqrt(x^2 + 9) != 0; x + sqrt(x^2 + 9) != 0; sqrt(x^2 + 9) != 0; x^2 + 9 >= 0; x^2 + 9 > 0; x + sqrt(x^2 + 9) > 0
+domain: ℝ; 2*sqrt(x^2 + 9) != 0; x + sqrt(x^2 + 9) != 0; sqrt(x^2 + 9) != 0; x^2 + 9 >= 0; x^2 + 9 > 0; x + sqrt(x^2 + 9) > 0
 status: Symbolically proved
 step 0 [Conclusion]: Apply the substitution rule | integral(1/sqrt(x^2 + 9), x) -> ln(x + sqrt(x^2 + 9))
   text: Apply the substitution rule

@@ -5,7 +5,7 @@ expression: rendered
 problem: lim((sqrt(x + 9) - 3)/x, x->0)
 method: Evaluate the limit by algebraic simplification
 answer: 1/6
-domain: real
+domain: ℝ
 status: Numerically checked
 step 0 [Transform]: Multiply by the conjugate | lim((sqrt(x + 9) - 3)/x, x->0) -> lim(1/(sqrt(x + 9) + 3), x->0)
   text: Multiply by the conjugate

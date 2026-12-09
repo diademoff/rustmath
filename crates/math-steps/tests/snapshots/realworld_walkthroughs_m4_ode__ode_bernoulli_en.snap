@@ -5,7 +5,7 @@ expression: rendered
 problem: d/dx(y) + y = x*y^2
 method: Solve the first-order ODE
 answer: Differential equation solution: explicit solution; y = 1/(C1*e^x + x + 1); sound only; constants C1; singular solutions 0
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Linearize the Bernoulli equation | d/dx(y) + y = x*y^2 -> e^(-x)*(-1)*(d/dx(y) - x*y^2 + y)/y^2 = 0
   text: Linearize the Bernoulli equation

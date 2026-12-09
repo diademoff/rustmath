@@ -5,7 +5,7 @@ expression: rendered
 problem: system(3x - y = 7, 2x + 3y = 1)
 method: Solve the linear system by Gaussian elimination
 answer: x = 2, y = -1
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Write the system as an augmented matrix | system(3x - y = 7, 2x + 3y = 1) -> mat({mat_row({3},{-1},{7})},{mat_row({2},{3},{1})})
   text: Write the system as an augmented matrix

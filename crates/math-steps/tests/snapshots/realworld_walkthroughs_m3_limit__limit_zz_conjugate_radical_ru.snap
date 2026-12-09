@@ -5,7 +5,7 @@ expression: rendered
 problem: lim((sqrt(x + 9) - 3)/x, x->0)
 method: Вычислим предел алгебраическим упрощением
 answer: 1/6
-domain: действительные числа
+domain: ℝ
 status: Проверено численно
 step 0 [Transform]: Умножим на сопряжённое выражение | lim((sqrt(x + 9) - 3)/x, x->0) -> lim(1/(sqrt(x + 9) + 3), x->0)
   text: Умножим на сопряжённое выражение

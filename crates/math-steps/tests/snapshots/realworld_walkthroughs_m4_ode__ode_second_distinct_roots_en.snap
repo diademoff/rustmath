@@ -5,7 +5,7 @@ expression: rendered
 problem: d^2/dx^2(y) - y = 0
 method: Solve the second-order ODE
 answer: Differential equation solution: explicit solution; y = C1*e^x + C2*e^(-x); complete; constants C1, C2
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Solve the constant-coefficient equation | d^2/dx^2(y) - y = 0 -> y = C1*e^x + C2*e^(-x)
   text: Solve the constant-coefficient equation
@@ -18,7 +18,7 @@ step 0 [Transform]: Solve the constant-coefficient equation | d^2/dx^2(y) - y = 
   calc: c = Neg(1)
     step 1 [Conclusion]: Compute the discriminant | r^2 - 1 = 0 -> r^2 - 1 = 0
       text: Compute the discriminant
-      summary: Gt(Eq(D,4),0) (2 real roots)
+      summary: Gt(Eq(D,4),0) (2 roots in ℝ)
   calc: D = b^2+Neg(4*a*c) = 4+0^2 = 0+4 = 4
     step 2 [Conclusion]: Apply the quadratic formula for two real roots | r^2 - 1 = 0 -> r^2 - 1 = 0
       text: Apply the quadratic formula for two real roots

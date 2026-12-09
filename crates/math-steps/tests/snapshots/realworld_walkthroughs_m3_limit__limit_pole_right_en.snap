@@ -5,7 +5,7 @@ expression: rendered
 problem: lim(2/(x - 3), x->+3)
 method: Evaluate the limit directly
 answer: +∞
-domain: real
+domain: ℝ
 status: Numerically checked
 step 0 [Conclusion]: Substitute the limit point | lim(2/(x - 3), x->+3) -> inf
   text: Substitute the limit point

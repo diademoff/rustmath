@@ -5,7 +5,7 @@ expression: rendered
 problem: ilaplace((s + 3)/((s + 1)(s + 2)),s,t)
 method: Применим обратное преобразование Лапласа
 answer: 2*e^(-t) - e^(-2t)
-domain: действительные числа
+domain: ℝ
 status: Символически доказано
 step 0 [Conclusion]: Обратим преобразование Лапласа | ilaplace((s + 3)/((s + 1)(s + 2)),s,t) -> 2*e^(-t) - e^(-2t)
   text: Обратим преобразование Лапласа

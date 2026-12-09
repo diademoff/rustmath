@@ -5,7 +5,7 @@ expression: rendered
 problem: 3(2x - 5) + 4 = 2(x + 1) - 7
 method: Standard linear method
 answer: 3/2
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Expand the parentheses with factor 3 | 3(2x - 5) + 4 = 2(x + 1) - 7 -> 6x + 4 - 15 = 2(x + 1) - 7
   text: Expand the parentheses with factor 3

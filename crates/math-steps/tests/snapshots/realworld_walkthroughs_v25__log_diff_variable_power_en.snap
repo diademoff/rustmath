@@ -5,7 +5,7 @@ expression: rendered
 problem: d/dx(x^x)
 method: Differentiate the expression
 answer: x^x*(x/x + ln(x))
-domain: real; x != 0; x > 0
+domain: ℝ; x != 0; x > 0
 status: Symbolically proved
 step 0 [Conclusion]: Apply the chain rule | d/dx(x^x) -> x^x*(x/x + ln(x))
   text: Apply the chain rule

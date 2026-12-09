@@ -5,7 +5,7 @@ expression: rendered
 problem: laplace(e^(2t)*sin(t),t,s)
 method: Apply the Laplace transform
 answer: 1/((s - 2)^2 + 1)
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Apply the Laplace transform table | laplace(e^(2t)*sin(t),t,s) -> 1/((s - 2)^2 + 1)
   text: Apply the Laplace transform table

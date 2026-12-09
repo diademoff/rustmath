@@ -5,11 +5,11 @@ expression: rendered
 problem: system(a*x + y = 1, x + y = 2)
 method: Solve the linear system with a parameter
 answer: if a - 1 = 0: No real solution; if a - 1 != 0: x = -1/(a - 1), y = (2a - 1)/(a - 1)
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Split the parametric system into cases | system(a*x + y = 1, x + y = 2) -> system(a*x + y = 1, x + y = 2)
   text: Split the parametric system into cases
-  summary: if Eq(a+Neg(1),0): No real solution; if Neq(a+Neg(1),0): Eq(x,Neg(1/a+Neg(1))), Eq(y,2*a+Neg(1)/a+Neg(1))
+  summary: if Eq(a+Neg(1),0): ∅; if Neq(a+Neg(1),0): Eq(x,Neg(1/a+Neg(1))), Eq(y,2*a+Neg(1)/a+Neg(1))
   case split:
     group: if Eq(a+Neg(1),0)
       conditional branch 0
@@ -17,10 +17,10 @@ step 0 [Conclusion]: Split the parametric system into cases | system(a*x + y = 1
       conditional branch 1
 
 branch: if if Eq(a+Neg(1),0)
-answer: No real solution
+answer: ∅
 step 0 [Conclusion]: Split the parametric system into cases | system(x + y = 1, x + y = 2) -> system(x + y = 1, x + y = 2)
   text: Split the parametric system into cases
-  summary: No real solution
+  summary: ∅
 
 branch: if if Neq(a+Neg(1),0)
 answer: Eq(x,Neg(1/a+Neg(1))), Eq(y,2*a+Neg(1)/a+Neg(1))

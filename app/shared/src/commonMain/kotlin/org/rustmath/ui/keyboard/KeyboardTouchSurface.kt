@@ -139,7 +139,7 @@ internal fun KeyboardTouchSurface(
             }
 
             activePress?.let { press ->
-                if (press.popupOpen && press.hitBox.spec.variants.isNotEmpty()) {
+                if (press.popupOpen && press.hitBox.spec.longPressVariants().isNotEmpty()) {
                     VariantSlidePopup(press = press)
                 } else {
                     KeyPreviewBubble(press = press, surfaceWidthPx = surfaceRef.widthPx)
@@ -243,7 +243,7 @@ private fun commitActivePress(
 ) {
     setActive(null)
     val chosen = when {
-        press.popupOpen -> press.hitBox.spec.variants.getOrNull(press.popupSelectedIndex)
+        press.popupOpen -> press.hitBox.spec.longPressVariants().getOrNull(press.popupSelectedIndex)
         press.flickActive -> press.hitBox.spec.flickUp
         else -> null
     }
@@ -262,18 +262,19 @@ private fun scheduleVariantPopup(
     setActive: (ActiveKeyPress?) -> Unit,
     onHaptic: (HapticFeedbackType) -> Unit,
 ): Job? {
-    if (hit.spec.variants.isEmpty()) return null
+    val popupVariants = hit.spec.longPressVariants()
+    if (popupVariants.isEmpty()) return null
     return scope.launch {
         delay(POPUP_HOLD_DELAY_MS)
         val cur = getActive() ?: return@launch
         if (cur.pointerId == pointerId && !cur.flickActive) {
-            val popupWidth = hit.spec.variants.size * cfg.popupItemWidthPx + cfg.popupPaddingPx * 2f
+            val popupWidth = popupVariants.size * cfg.popupItemWidthPx + cfg.popupPaddingPx * 2f
             val popupLeft = KeyboardGeometry.computePopupLeftPx(hit.rect.center.x, popupWidth, surfaceRef.widthPx, 4f)
             val idx = KeyboardGeometry.selectPopupVariantIndex(
                 fingerX = downPos.x,
                 popupLeftPx = popupLeft + cfg.popupPaddingPx,
                 itemWidthPx = cfg.popupItemWidthPx,
-                count = hit.spec.variants.size,
+                count = popupVariants.size,
             )
             onHaptic(HapticFeedbackType.LongPress)
             setActive(cur.copy(popupOpen = true, popupLeftPx = popupLeft, popupSelectedIndex = idx))
@@ -293,7 +294,7 @@ private fun updateActiveDrag(
             fingerX = pos.x,
             popupLeftPx = cur.popupLeftPx + cfg.popupPaddingPx,
             itemWidthPx = cfg.popupItemWidthPx,
-            count = cur.hitBox.spec.variants.size,
+            count = cur.hitBox.spec.longPressVariants().size,
         )
         if (nextIdx != cur.popupSelectedIndex) setActive(cur.copy(popupSelectedIndex = nextIdx))
         return

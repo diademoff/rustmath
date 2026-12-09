@@ -5,9 +5,9 @@ expression: rendered
 problem: (x + 1)*(x - 3)^2 > 0
 method: Solve the inequality with a sign chart
 answer: x ∈ (-1, 3) ∪ (3, +inf)
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Solve the polynomial inequality with a sign chart | (x + 1)*(x - 3)^2 > 0 -> (x + 1)*(x - 3)^2 > 0
   text: Solve the polynomial inequality with a sign chart
-  summary: x ∈ (Neg(1) (out), 3 (out)) U (3 (out), +inf)
+  summary: x∈(Neg(1) (out), 3 (out)) U (3 (out), +inf)
   sign_chart(x): points=[Neg(1) (root, mult 1, excluded), 3 (root, mult 2, excluded)], intervals=[(-inf, Neg(1) (out)) - test=Neg(2), (Neg(1) (out), 3 (out)) + selected test=1, (3 (out), +inf) + selected test=4]

@@ -5,7 +5,7 @@ expression: rendered
 problem: integral(2x*e^(x^2), x)
 method: Integrate by substitution
 answer: e^(x^2) + C
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Substitute Eq(u,g(x)) and Eq(u',g(x)') | integral(2x*e^(x^2), x) -> integral(e^u, u)
   text: Substitute u = g(x) and d(u) = d(g(x))

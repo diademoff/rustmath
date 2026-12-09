@@ -5,7 +5,7 @@ expression: rendered
 problem: prime_factor(72)
 method: Стандартная арифметика
 answer: 2^3*3^2
-domain: действительные числа
+domain: ℝ
 status: Символически доказано
 step 0 [Conclusion]: Разложим число на простые множители перебором делителей | prime_factor(72) -> 2^3*3^2
   text: Разложим число на простые множители перебором делителей

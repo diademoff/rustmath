@@ -5,7 +5,7 @@ expression: rendered
 problem: system(d/dt(x) = x + y, d/dt(y) = 4x + y)
 method: Solve the linear ODE system
 answer: x = C1*e^(3t) + C2*e^(-t), y = 2C1*e^(3t) - 2C2*e^(-t) (free: C1, C2)
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Solve the linear system by eigenvalues | system(d/dt(x) = x + y, d/dt(y) = 4x + y) -> system(x = C1*e^(3t) + C2*e^(-t), y = 2C1*e^(3t) - 2C2*e^(-t))
   text: Solve the linear system by eigenvalues

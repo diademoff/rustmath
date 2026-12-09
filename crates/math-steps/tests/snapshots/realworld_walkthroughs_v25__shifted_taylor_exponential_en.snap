@@ -5,7 +5,7 @@ expression: rendered
 problem: taylor(e^(2x),x,1,3)
 method: Expand the function into a Taylor polynomial
 answer: 2*e^2*(x - 1)^2 + 2*e^2*(x - 1) + (4/3)*e^2*(x - 1)^3 + e^2
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Expand the function into its Taylor polynomial at the center | taylor(e^(2x),x,1,3) -> 2*e^2*(x - 1)^2 + 2*e^2*(x - 1) + (4/3)*e^2*(x - 1)^3 + e^2
   text: Expand the function into its Taylor polynomial at the center

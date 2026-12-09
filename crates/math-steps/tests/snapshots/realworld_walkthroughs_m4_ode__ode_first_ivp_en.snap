@@ -5,7 +5,7 @@ expression: rendered
 problem: system(d/dx(y) + 2y = 6, y(0) = 1)
 method: Solve the first-order ODE
 answer: Differential equation solution: particular solution; y = -2*e^(-2x) + 3; complete
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Apply the integrating factor | system(d/dx(y) + 2y = 6, y(0) = 1) -> system(e^(2x)*(d/dx(y) + 2y - 6) = 0, y(0) = 1)
   text: Apply the integrating factor

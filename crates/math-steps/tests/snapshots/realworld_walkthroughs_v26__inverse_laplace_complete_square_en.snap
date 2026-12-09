@@ -5,7 +5,7 @@ expression: rendered
 problem: ilaplace((s + 1)/(s^2 + 2s + 5),s,t)
 method: Apply the inverse Laplace transform
 answer: e^(-t)*cos(2t)
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Invert the Laplace transform | ilaplace((s + 1)/(s^2 + 2s + 5),s,t) -> e^(-t)*cos(2t)
   text: Invert the Laplace transform

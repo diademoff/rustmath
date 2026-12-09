@@ -5,7 +5,7 @@ expression: rendered
 problem: sqrt(2x - 1) - sqrt(x - 4) = 2
 method: Solve the radical equation by isolating and squaring
 answer: 5, 13
-domain: real; x - 4 >= 0; 2x - 1 >= 0
+domain: ℝ; x - 4 >= 0; 2x - 1 >= 0
 status: Symbolically proved
 step 0 [Conclusion]: Collect the domain restrictions | sqrt(2x - 1) - sqrt(x - 4) = 2 -> sqrt(2x - 1) - sqrt(x - 4) = 2
   text: Collect the domain restrictions

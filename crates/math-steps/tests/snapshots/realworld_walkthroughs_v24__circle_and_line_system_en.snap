@@ -5,7 +5,7 @@ expression: rendered
 problem: system(x^2 + y^2 = 25, x + y = 7)
 method: Nonlinear system by substitution and elimination
 answer: (x = 3, y = 4), (x = 4, y = 3)
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Isolate one unknown from a linear equation and substitute it into the other equation | system(x^2 + y^2 = 25, x + y = 7) -> 2*y^2 - 14y + 24 = 0
   text: Isolate one unknown from a linear equation and substitute it into the other equation

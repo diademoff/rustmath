@@ -5,9 +5,9 @@ expression: rendered
 problem: log(x,1/2) > 1
 method: Решим трансцендентное неравенство
 answer: x ∈ (0, 1/2)
-domain: действительные числа; x > 0
+domain: ℝ; x > 0
 status: Символически доказано
 step 0 [Conclusion]: Построим знаковую диаграмму | log(x,1/2) > 1 -> log(x,1/2) > 1
   text: Построим знаковую диаграмму
-  summary: x ∈ (0 (out), 1/2 (out))
+  summary: x∈(0 (out), 1/2 (out))
   sign_chart(x): points=[0 (root, mult 1, excluded), 1/2 (root, mult 1, excluded)], intervals=[(-inf, 0 (out)) undefined test=Neg(1), (0 (out), 1/2 (out)) + selected test=1/4, (1/2 (out), +inf) - test=3/2]

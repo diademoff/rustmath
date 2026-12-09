@@ -5,7 +5,7 @@ expression: rendered
 problem: system(x^2 + y^2 = 13, x*y = 6)
 method: Nonlinear system by substitution and elimination
 answer: (x = -3, y = -2), (x = -2, y = -3), (x = 2, y = 3), (x = 3, y = 2)
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Reduce the symmetric system to a quadratic through Vieta's formulas | system(x^2 + y^2 = 13, x*y = 6) -> x^2 - 5x + 6 = 0
   text: Reduce the symmetric system to a quadratic through Vieta's formulas

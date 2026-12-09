@@ -5,7 +5,7 @@ expression: rendered
 problem: sum(i, i, 1, 5)
 method: Вычислим конечную сумму
 answer: 15
-domain: действительные числа
+domain: ℝ
 status: Символически доказано
 step 0 [Transform]: Вычислим конечную сумму в замкнутом виде | sum(i, i, 1, 5) -> (1/2)*5(1 + 5)
   text: Вычислим конечную сумму в замкнутом виде

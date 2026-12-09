@@ -5,7 +5,7 @@ expression: rendered
 problem: lim((-3x + e^(3x) - 1)/x^2, x->0)
 method: Evaluate the limit with L'Hopital's rule
 answer: 9/2
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Apply L'Hopital's rule | lim((-3x + e^(3x) - 1)/x^2, x->0) -> lim((3*e^(3x) - 3)/(2x), x->0)
   text: Apply L'Hopital's rule

@@ -50,13 +50,16 @@ internal class SolverModeController {
 
     fun selectTarget(varName: String) {
         selectedTargetVar = varName
+        analysisMode = null
         selectedMethodIndex = 0
     }
 
     fun applyPatch(patch: SolveModePatchDto) {
-        patch.method?.let { selectedMethod = it }
+        if (patch.clearMethod) selectedMethod = null
+        patch.method?.let { selectedMethod = it.ifBlank { null } }
         patch.allowComplex?.let { allowComplex = it }
-        patch.analysisMode?.let { analysisMode = it }
+        if (patch.clearAnalysisMode) analysisMode = null
+        patch.analysisMode?.let { analysisMode = it.ifBlank { null } }
         patch.areaMode?.let { areaMode = it }
         patch.derivOrder?.let { derivOrder = it }
         if (patch.clearTargetVar) selectedTargetVar = null

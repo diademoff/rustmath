@@ -5,7 +5,7 @@ expression: rendered
 problem: system(y = x^2, y = x + 2)
 method: Nonlinear system by substitution and elimination
 answer: (x = -1, y = 1), (x = 2, y = 4)
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Isolate one unknown from a linear equation and substitute it into the other equation | system(y = x^2, y = x + 2) -> x^2 - x - 2 = 0
   text: Isolate one unknown from a linear equation and substitute it into the other equation

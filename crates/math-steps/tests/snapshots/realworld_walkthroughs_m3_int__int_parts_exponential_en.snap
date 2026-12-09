@@ -5,7 +5,7 @@ expression: rendered
 problem: integral(x*e^x, x)
 method: Integrate by parts
 answer: x*e^x - e^x + C
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Apply integration by parts | integral(x*e^x, x) -> x*e^x - integral(e^x, x)
   text: Apply integration by parts

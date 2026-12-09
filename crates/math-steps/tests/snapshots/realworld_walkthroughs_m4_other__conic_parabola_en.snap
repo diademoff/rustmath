@@ -5,7 +5,7 @@ expression: rendered
 problem: y^2 - 2x = 0
 method: Classify the conic section
 answer: Conic section: parabola; -2x + (y - 0)^2 = 0; foci (1/2, 0); vertices (0, 0); eccentricity 1; directrices x + 1/2 = 0
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Classify the conic and complete the square | y^2 - 2x = 0 -> y^2 - 2x = 0
   text: Classify the conic and complete the square

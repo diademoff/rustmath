@@ -120,9 +120,16 @@ fn solve_failure(
     opts: &Opts,
     error: &Unsupported,
 ) -> SolveResponse {
-    let actions = match error {
-        Unsupported::NeedsAssumption { .. } => available_actions(expr, opts, request.locale, None),
-        _ => Vec::new(),
+    // Keep mode toggle chips visible when a user-selected mode fails so the UI can switch back.
+    let keep_actions = matches!(error, Unsupported::NeedsAssumption { .. })
+        || opts.analysis_mode().is_some()
+        || opts.method().is_some()
+        || opts.allow_complex()
+        || opts.area_mode();
+    let actions = if keep_actions {
+        available_actions(expr, opts, request.locale, None)
+    } else {
+        Vec::new()
     };
     error_from(request, unsupported_error(error, request.locale), actions)
 }

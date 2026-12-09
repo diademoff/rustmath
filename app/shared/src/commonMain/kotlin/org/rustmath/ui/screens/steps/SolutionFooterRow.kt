@@ -38,7 +38,7 @@ import org.rustmath.model.TextSpanDto
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
 import org.rustmath.ui.math.TextSpansView
-import org.rustmath.ui.screens.VerificationBadge
+import org.rustmath.ui.screens.VerificationTooltipIcon
 
 /**
  * Bottom Solution block anchored at the end of the vertical derivation spine.
@@ -116,25 +116,17 @@ internal fun SolutionFooterRow(
                             fontWeight = FontWeight.SemiBold,
                             color = scheme.primary,
                         )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            if (confidence.isNotBlank()) {
-                                VerificationBadge(confidence = confidence, strings = strings)
-                            }
-                            if (isSpotlighted) {
-                                IconButton(
-                                    onClick = onDismissSpotlight,
-                                    modifier = Modifier.size(40.dp),
-                                ) {
-                                    Icon(
-                                        imageVector = RustMathIcons.Close,
-                                        contentDescription = strings.closeStepLabel,
-                                        tint = scheme.onSurfaceVariant,
-                                        modifier = Modifier.size(18.dp),
-                                    )
-                                }
+                        if (isSpotlighted) {
+                            IconButton(
+                                onClick = onDismissSpotlight,
+                                modifier = Modifier.size(40.dp),
+                            ) {
+                                Icon(
+                                    imageVector = RustMathIcons.Close,
+                                    contentDescription = strings.closeStepLabel,
+                                    tint = scheme.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp),
+                                )
                             }
                         }
                     }
@@ -200,33 +192,39 @@ internal fun SolutionFooterRow(
                         }
                     }
 
-                    if (domainSpans.isNotEmpty()) {
-                        TextSpansView(
-                            spans = listOf(TextSpanDto.Text("${strings.domainLabel}: ")) + domainSpans,
-                            textStyle = MaterialTheme.typography.bodyMedium,
-                            mathFontSize = 15.sp,
-                            textColor = scheme.onSurfaceVariant,
-                            showDiffHighlights = false,
-                        )
-                    } else if (domain.isNotBlank()) {
-                        Text(
-                            text = "${strings.domainLabel}: $domain",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = scheme.onSurfaceVariant,
-                        )
-                    }
-
-                    if (verified || verifiedStepCount > 0) {
-                        val meta = buildList {
-                            if (verified) add(confidenceLabel.ifBlank { strings.verifiedProved })
-                            if (verifiedStepCount > 0) add(strings.verifiedStepsCount(verifiedStepCount))
-                        }.joinToString("  ·  ")
-                        if (meta.isNotBlank()) {
-                            Text(
-                                text = meta,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = scheme.onSurfaceVariant,
-                            )
+                    val hasDomain = domainSpans.isNotEmpty() || domain.isNotBlank()
+                    val showVerifiedIcon = verified && (confidence.isNotBlank() || confidenceLabel.isNotBlank() || verifiedStepCount > 0)
+                    if (hasDomain || showVerifiedIcon) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Box(modifier = Modifier.weight(1f)) {
+                                if (domainSpans.isNotEmpty()) {
+                                    TextSpansView(
+                                        spans = listOf(TextSpanDto.Text("${strings.domainLabel}: ")) + domainSpans,
+                                        textStyle = MaterialTheme.typography.bodyMedium,
+                                        mathFontSize = 15.sp,
+                                        textColor = scheme.onSurfaceVariant,
+                                        showDiffHighlights = false,
+                                    )
+                                } else if (domain.isNotBlank()) {
+                                    Text(
+                                        text = "${strings.domainLabel}: $domain",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = scheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                            if (showVerifiedIcon) {
+                                VerificationTooltipIcon(
+                                    confidence = confidence,
+                                    confidenceLabel = confidenceLabel,
+                                    verifiedStepCount = verifiedStepCount,
+                                    strings = strings,
+                                )
+                            }
                         }
                     }
                 }

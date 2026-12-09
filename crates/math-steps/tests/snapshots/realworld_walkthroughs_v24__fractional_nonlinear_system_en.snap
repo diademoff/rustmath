@@ -5,7 +5,7 @@ expression: rendered
 problem: system(x + y = 4, 1/x + 1/y = 1)
 method: Nonlinear system by substitution and elimination
 answer: (x = 2, y = 2)
-domain: real; y != 0; -y + 4 != 0; y^2 - 4y != 0
+domain: ℝ; y != 0; -y + 4 != 0; y^2 - 4y != 0
 status: Symbolically proved
 step 0 [Transform]: Isolate one unknown from a linear equation and substitute it into the other equation | system(x + y = 4, 1/x + 1/y = 1) -> -y^2 + 4y - 4 = 0
   text: Isolate one unknown from a linear equation and substitute it into the other equation

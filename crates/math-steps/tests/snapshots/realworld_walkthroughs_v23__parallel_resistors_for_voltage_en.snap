@@ -5,7 +5,7 @@ expression: rendered
 problem: 1/f = 1/u + 1/v
 method: Solve the equation with a parameter
 answer: f*u/(u - f)
-domain: real; f != 0; u != 0; v != 0; f*u*v != 0; u - f != 0
+domain: ℝ; f != 0; u != 0; v != 0; f*u*v != 0; u - f != 0
 status: Symbolically proved
 step 0 [Conclusion]: Collect the domain restrictions | 1/f = 1/u + 1/v -> 1/f = 1/u + 1/v
   text: Collect the domain restrictions

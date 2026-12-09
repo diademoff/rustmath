@@ -5,7 +5,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,7 +21,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -88,7 +86,6 @@ internal fun WhySheetContent(
                 TheoryExampleCard(theory = theory, strings = strings)
             }
         }
-        VerificationFooter(step = step, strings = strings)
         Spacer(Modifier.height(20.dp))
     }
 }
@@ -315,22 +312,6 @@ private fun hasRenderableExample(theory: TheoryCardDto): Boolean =
         (theory.exampleBefore.isNotBlank() &&
             theory.exampleAfter.isNotBlank() &&
             theory.exampleBefore != theory.exampleAfter)
-
-@Composable
-private fun VerificationFooter(step: StepCardDto, strings: UiStrings) {
-    if (!step.verified) return
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Text(
-            text = whyVerificationText(step, strings),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
-        )
-    }
-}
 
 internal fun resolveTheory(step: StepCardDto, theoryCards: Map<String, TheoryCardDto>): TheoryCardDto? =
     step.whyId?.let { theoryCards[it] } ?: step.why

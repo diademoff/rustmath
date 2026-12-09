@@ -5,7 +5,7 @@ expression: rendered
 problem: (x^2 - 1)/(x - 1)
 method: Simplify the rational expression
 answer: x + 1
-domain: real; x - 1 != 0
+domain: ℝ; x - 1 != 0
 status: Symbolically proved
 step 0 [Conclusion]: Collect the domain restrictions | (x^2 - 1)/(x - 1) -> (x^2 - 1)/(x - 1)
   text: Collect the domain restrictions

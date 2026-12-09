@@ -5,13 +5,13 @@ expression: rendered
 problem: A = pi*r^2
 method: Solve the equation with a parameter
 answer: if 4*pi*A = 0: 0 (multiplicity 2); if 4*pi*A < 0: No real solution; if 4*pi*A > 0: -sqrt(4*pi*A)/(-2*pi), sqrt(4*pi*A)/(-2*pi)
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Write the equation in standard form | A = pi*r^2 -> -pi*r^2 + A = 0
   text: Write the equation in standard form
 step 1 [Conclusion]: Clear the symbolic denominators and solve for the variable | -pi*r^2 + A = 0 -> A = pi*r^2
   text: Clear the symbolic denominators and solve for the variable
-  summary: if Eq(4*pi*A,0): 0 (multiplicity 2); if Lt(4*pi*A,0): No real solution; if Gt(4*pi*A,0): Neg(sqrt(4*pi*A)/Neg(2*pi)), sqrt(4*pi*A)/Neg(2*pi)
+  summary: if Eq(4*pi*A,0): 0 (multiplicity 2); if Lt(4*pi*A,0): ∅; if Gt(4*pi*A,0): Neg(sqrt(4*pi*A)/Neg(2*pi)), sqrt(4*pi*A)/Neg(2*pi)
   case split:
     group: if Eq(4*pi*A,0)
       conditional branch 0
@@ -27,10 +27,10 @@ step 0 [Conclusion]: Split the parametric equation into cases | A = pi*r^2 -> A 
   summary: 0 (multiplicity 2)
 
 branch: if if Lt(4*pi*A,0)
-answer: No real solution
+answer: ∅
 step 0 [Conclusion]: Split the parametric equation into cases | A = pi*r^2 -> A = pi*r^2
   text: Split the parametric equation into cases
-  summary: No real solution
+  summary: ∅
 
 branch: if if Gt(4*pi*A,0)
 answer: Neg(sqrt(4*pi*A)/Neg(2*pi)), sqrt(4*pi*A)/Neg(2*pi)

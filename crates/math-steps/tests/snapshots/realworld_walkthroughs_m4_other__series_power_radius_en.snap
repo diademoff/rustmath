@@ -5,7 +5,7 @@ expression: rendered
 problem: sum(x^n, n, 0, inf)
 method: Find the radius of convergence
 answer: Series result: converges absolutely; ratio test; radius 1; (-1, 1)
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Find the radius and interval of convergence | sum(x^n, n, 0, inf) -> sum(x^n, n, 0, inf)
   text: Find the radius and interval of convergence

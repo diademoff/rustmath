@@ -39,7 +39,7 @@ pub(crate) fn family_spans(
             AtomKind::Symbol,
             family.param.as_str(),
         )));
-        spans.push(TextSpan::text(" ∈ "));
+        spans.push(TextSpan::math(DisplayNode::atom(AtomKind::Const, "∈")));
         spans.push(TextSpan::math(DisplayNode::atom(AtomKind::Const, "ℤ")));
     }
     spans
@@ -86,7 +86,7 @@ pub(crate) fn interval_spans(var: &SymbolId, intervals: &[PeriodicInterval]) -> 
         .collect();
     let mut spans = vec![
         TextSpan::math(DisplayNode::atom(AtomKind::Symbol, var.as_str())),
-        TextSpan::text(" ∈ "),
+        TextSpan::math(DisplayNode::atom(AtomKind::Const, "∈")),
         TextSpan::math(DisplayNode::new(DisplayNodeKind::IntervalSet { items })),
     ];
     if let Some(interval) = intervals.first() {
@@ -95,7 +95,7 @@ pub(crate) fn interval_spans(var: &SymbolId, intervals: &[PeriodicInterval]) -> 
             AtomKind::Symbol,
             interval.param.as_str(),
         )));
-        spans.push(TextSpan::text(" ∈ "));
+        spans.push(TextSpan::math(DisplayNode::atom(AtomKind::Const, "∈")));
         spans.push(TextSpan::math(DisplayNode::atom(AtomKind::Const, "ℤ")));
     }
     spans

@@ -180,6 +180,8 @@ data class SolveModePatchDto(
     @SerialName("area_mode") val areaMode: Boolean? = null,
     @SerialName("deriv_order") val derivOrder: Int? = null,
     @SerialName("clear_target_var") val clearTargetVar: Boolean = false,
+    @SerialName("clear_analysis_mode") val clearAnalysisMode: Boolean = false,
+    @SerialName("clear_method") val clearMethod: Boolean = false,
 )
 
 @Serializable

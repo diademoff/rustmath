@@ -5,7 +5,7 @@ expression: rendered
 problem: nullspace(mat({mat_row({1},{2})},{mat_row({2},{4})}))
 method: Подпространства матрицы
 answer: system(v1 = [[-2], [1]])
-domain: действительные числа
+domain: ℝ
 status: Символически доказано
 step 0 [Conclusion]: Найдём базис ядра матрицы | nullspace(mat({mat_row({1},{2})},{mat_row({2},{4})})) -> system(v1 = mat({mat_row({-2})},{mat_row({1})}))
   text: Найдём базис ядра матрицы

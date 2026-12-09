@@ -5,7 +5,7 @@ expression: rendered
 problem: ln(x) + ln(x - 1) = ln(6)
 method: Решим логарифмическое уравнение
 answer: 3
-domain: действительные числа; x > 0; x - 1 > 0
+domain: ℝ; x > 0; x - 1 > 0
 status: Символически доказано
 step 0 [Conclusion]: Соберём ограничения области определения | ln(x) + ln(x - 1) = ln(6) -> ln(x) + ln(x - 1) = ln(6)
   text: Соберём ограничения области определения

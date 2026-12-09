@@ -5,7 +5,7 @@ expression: rendered
 problem: lim((e^(2x) - 1)/x, x->0)
 method: Вычислим предел по правилу Лопиталя
 answer: 2
-domain: действительные числа
+domain: ℝ
 status: Символически доказано
 step 0 [Transform]: Применим правило Лопиталя | lim((e^(2x) - 1)/x, x->0) -> lim(2*e^(2x), x->0)
   text: Применим правило Лопиталя

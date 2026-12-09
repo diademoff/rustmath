@@ -71,6 +71,10 @@ data class KeySpec(
     val autoReturnSheet: Boolean = true,
 ) {
     fun primaryCommand(): EditorCommand = customCommand ?: KeyCommands.commandFor(keyId)
+
+    /** Variants exposed on long-press: explicit [variants] when present, else [flickUp]. */
+    fun longPressVariants(): List<KeyVariant> =
+        if (variants.isNotEmpty()) variants else listOfNotNull(flickUp)
 }
 
 /**

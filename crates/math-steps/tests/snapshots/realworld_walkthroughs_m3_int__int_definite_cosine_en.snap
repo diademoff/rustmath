@@ -5,7 +5,7 @@ expression: rendered
 problem: integral(2*cos(x), x, 0, pi)
 method: Evaluate the definite integral
 answer: 0
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Rewrite with the fundamental theorem | integral(2*cos(x), x, 0, pi) -> evalbar(2*sin(x), x, 0, pi)
   text: Rewrite with the fundamental theorem

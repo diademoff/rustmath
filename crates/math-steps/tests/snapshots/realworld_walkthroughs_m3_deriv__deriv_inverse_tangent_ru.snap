@@ -5,7 +5,7 @@ expression: rendered
 problem: d/dx(atan(3x))
 method: Продифференцируем выражение
 answer: 3/((3x)^2 + 1)
-domain: действительные числа; (3x)^2 + 1 != 0
+domain: ℝ; (3x)^2 + 1 != 0
 status: Символически доказано
 step 0 [Transform]: Применим цепное правило | d/dx(atan(3x)) -> d/dx(3x)/((3x)^2 + 1)
   text: Применим цепное правило

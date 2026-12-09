@@ -5,11 +5,11 @@ expression: rendered
 problem: 2a*x <= 6
 method: Solve the inequality with a parameter
 answer: if a = 0: x ∈ (-inf, +inf); if a < 0: x ∈ [3/a, +inf); if a > 0: x ∈ (-inf, 3/a]
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Split the parametric inequality into cases | 2a*x <= 6 -> 2a*x <= 6
   text: Split the parametric inequality into cases
-  summary: if Eq(a,0): x ∈ (-inf, +inf); if Lt(a,0): x ∈ (3/a (in), +inf); if Gt(a,0): x ∈ (-inf, 3/a (in))
+  summary: if Eq(a,0): x∈ℝ; if Lt(a,0): x∈(3/a (in), +inf); if Gt(a,0): x∈(-inf, 3/a (in))
   case split:
     group: if Eq(a,0)
       conditional branch 0
@@ -19,17 +19,17 @@ step 0 [Conclusion]: Split the parametric inequality into cases | 2a*x <= 6 -> 2
       conditional branch 2
 
 branch: if if Eq(a,0)
-answer: x ∈ (-inf, +inf)
+answer: x∈ℝ
 step 0 [Conclusion]: Split the parametric inequality into cases | 2*0*x <= 6 -> 2*0*x <= 6
   text: Split the parametric inequality into cases
-  summary: x ∈ (-inf, +inf)
+  summary: x∈ℝ
 
 branch: if if Lt(a,0)
-answer: x ∈ (3/a (in), +inf)
+answer: x∈(3/a (in), +inf)
 step 0 [Transform]: Split the parametric inequality into cases | 2a*x <= 6 -> x >= 3/a
   text: Split the parametric inequality into cases
 
 branch: if if Gt(a,0)
-answer: x ∈ (-inf, 3/a (in))
+answer: x∈(-inf, 3/a (in))
 step 0 [Transform]: Split the parametric inequality into cases | 2a*x <= 6 -> x <= 3/a
   text: Split the parametric inequality into cases

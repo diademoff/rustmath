@@ -5,7 +5,7 @@ expression: rendered
 problem: system(x + y + z = 3, x - y = 1, x^2 + y^2 + z^2 = 5)
 method: Nonlinear system by substitution and elimination
 answer: (x = 1, y = 0, z = 2), (x = 2, y = 1, z = 0)
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Isolate one unknown from a linear equation and substitute it into the other equation | system(x + y + z = 3, x - y = 1, x^2 + y^2 + z^2 = 5) -> (3/2)*z^2 - 3z = 0
   text: Isolate one unknown from a linear equation and substitute it into the other equation

@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use math_core::display_ast::expr_to_display;
+use math_core::display_ast::{AtomKind, DisplayNode, expr_to_display};
 use math_core::rules::RuleRegistry;
 use math_core::{
     AlternativeReport, AlternativeSolution, Answer, BaseSet, BranchReport, ConditionalBranch,
@@ -14,38 +14,41 @@ use crate::catalog::Catalog;
 use crate::render::render_step_cards;
 pub(crate) use crate::render_sections::render_structured_sections;
 use crate::render_spans::{
-    condition_spans, localized, render_answer_spans, render_answer_text, render_confidence,
+    condition_spans, render_answer_spans, render_answer_text, render_confidence,
 };
 use crate::render_step_detail::substep_count;
 use crate::{StepsError, TheoryCard};
 
-/// Renders the active domain in the requested locale as plain text.
-pub(crate) fn render_domain(domain: &Domain, locale: Locale) -> String {
-    let base = domain_base_label(domain.base_set, locale);
+/// Renders the active domain as compact mathematical notation (`ℝ`, `ℤ`, `ℂ`).
+pub(crate) fn render_domain(domain: &Domain, _locale: Locale) -> String {
+    let base = domain_base_symbol(domain.base_set);
     let constraints: Vec<_> = domain.constraints.iter().map(render_constraint).collect();
     if constraints.is_empty() {
-        return base;
+        return base.to_owned();
     }
     format!("{base}; {}", constraints.join("; "))
 }
 
-/// Renders the active domain as localized prose plus 2D TeX constraint spans.
-pub(crate) fn render_domain_spans(domain: &Domain, locale: Locale) -> Vec<TextSpan> {
-    let mut spans = vec![TextSpan::text(domain_base_label(domain.base_set, locale))];
+/// Renders the active domain as 2D TeX set symbols (`ℝ`, `ℤ`, `ℂ`) plus constraints.
+pub(crate) fn render_domain_spans(domain: &Domain, _locale: Locale) -> Vec<TextSpan> {
+    let mut spans = vec![TextSpan::math(DisplayNode::atom(
+        AtomKind::Const,
+        domain_base_symbol(domain.base_set),
+    ))];
     for constraint in &domain.constraints {
         if let Some(rel) = constraint_expr(constraint) {
-            spans.push(TextSpan::text("; "));
+            spans.push(TextSpan::text(", "));
             spans.push(TextSpan::math(expr_to_display(&rel)));
         }
     }
     spans
 }
 
-fn domain_base_label(base_set: BaseSet, locale: Locale) -> String {
+fn domain_base_symbol(base_set: BaseSet) -> &'static str {
     match base_set {
-        BaseSet::Real => localized(locale, "real", "действительные числа"),
-        BaseSet::Integer => localized(locale, "integer", "целые числа"),
-        _ => localized(locale, "complex", "комплексные числа"),
+        BaseSet::Real => "ℝ",
+        BaseSet::Integer => "ℤ",
+        _ => "ℂ",
     }
 }
 

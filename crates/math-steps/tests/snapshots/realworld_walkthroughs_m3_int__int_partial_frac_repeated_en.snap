@@ -5,7 +5,7 @@ expression: rendered
 problem: integral(2/(x*(x + 2)^2), x)
 method: Integrate by partial fractions
 answer: 1/(x + 2) + (1/2)*ln(abs(x)) - (1/2)*ln(abs(x + 2)) + C
-domain: real; x != 0; x + 2 != 0; abs(x) != 0; abs(x + 2) != 0; abs(x) > 0; abs(x + 2) > 0
+domain: ℝ; x != 0; x + 2 != 0; abs(x) != 0; abs(x + 2) != 0; abs(x) > 0; abs(x + 2) > 0
 status: Symbolically proved
 step 0 [Transform]: Decompose into partial fractions | integral(2/(x*(x + 2)^2), x) -> integral((1/2)/x - 1/(x + 2)^2 - (1/2)/(x + 2), x)
   text: Decompose into partial fractions

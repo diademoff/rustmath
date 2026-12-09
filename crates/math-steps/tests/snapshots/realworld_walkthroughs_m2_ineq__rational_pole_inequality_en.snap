@@ -5,7 +5,7 @@ expression: rendered
 problem: (x^2 - 4)/(x - 1) >= 0
 method: Solve the inequality with a sign chart
 answer: x ∈ [-2, 1) ∪ [2, +inf)
-domain: real; x - 1 != 0
+domain: ℝ; x - 1 != 0
 status: Symbolically proved
 step 0 [Conclusion]: Collect the domain restrictions | (x^2 - 4)/(x - 1) >= 0 -> (x^2 - 4)/(x - 1) >= 0
   text: Collect the domain restrictions
@@ -13,5 +13,5 @@ step 0 [Conclusion]: Collect the domain restrictions | (x^2 - 4)/(x - 1) >= 0 ->
   guard: Neq(x+Neg(1),0)
 step 1 [Conclusion]: Solve the rational inequality with a sign chart | (x^2 - 4)/(x - 1) >= 0 -> (x^2 - 4)/(x - 1) >= 0
   text: Solve the rational inequality with a sign chart
-  summary: x ∈ (Neg(2) (in), 1 (out)) U (2 (in), +inf)
+  summary: x∈(Neg(2) (in), 1 (out)) U (2 (in), +inf)
   sign_chart(x): points=[Neg(2) (root, mult 1, included), 1 (pole, mult 1, excluded), 2 (root, mult 1, included)], intervals=[(-inf, Neg(2) (out)) - test=Neg(3), (Neg(2) (out), 1 (out)) + selected test=Neg(1/2), (1 (out), 2 (out)) - test=3/2, (2 (out), +inf) + selected test=3]

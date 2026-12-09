@@ -114,6 +114,26 @@ class ActionPickerRenderTest {
         assertChipApplies(needsAssumptionResponse())
     }
 
+    @Test
+    fun activeChipRendersAndEmitsClearOnVerificationFailureResponse() {
+        val activeClearHint = ActionHintDto(
+            id = "function",
+            label = "Analyze function",
+            active = true,
+            patch = SolveModePatchDto(clearAnalysisMode = true),
+        )
+        val failedResponse = SolveResponse(
+            ok = false,
+            problem = "|x|",
+            error = SolveErrorDto(
+                code = ErrorCodeDto.VERIFICATION_FAILED,
+                message = "The result could not be verified",
+            ),
+            availableActions = listOf(activeClearHint),
+        )
+        assertChipApplies(failedResponse)
+    }
+
     private fun sections() = listOf(
         PropertySectionDto(
             id = "properties",

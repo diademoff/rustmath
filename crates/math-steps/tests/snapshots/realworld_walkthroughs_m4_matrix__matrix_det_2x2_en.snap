@@ -5,7 +5,7 @@ expression: rendered
 problem: det(mat({mat_row({1},{2})},{mat_row({3},{4})}))
 method: Matrix determinant
 answer: -2
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Expand the determinant by cofactors | [1 2; 3 4] -> 4+Neg(2*3)
   text: Expand the determinant by cofactors

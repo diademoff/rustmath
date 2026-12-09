@@ -5,7 +5,7 @@ expression: rendered
 problem: ln(x) + ln(x - 1) = ln(6)
 method: Solve the logarithmic equation
 answer: 3
-domain: real; x > 0; x - 1 > 0
+domain: ℝ; x > 0; x - 1 > 0
 status: Symbolically proved
 step 0 [Conclusion]: Collect the domain restrictions | ln(x) + ln(x - 1) = ln(6) -> ln(x) + ln(x - 1) = ln(6)
   text: Collect the domain restrictions

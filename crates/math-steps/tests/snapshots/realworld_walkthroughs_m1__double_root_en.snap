@@ -5,7 +5,7 @@ expression: rendered
 problem: 9*x^2 - 24x + 16 = 0
 method: Factoring
 answer: 4/3 (multiplicity 2)
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Factor the quadratic into linear factors | 9*x^2 - 24x + 16 = 0 -> (3x - 4)^2 = 0
   text: Factor the quadratic into linear factors

@@ -5,7 +5,7 @@ expression: rendered
 problem: abs(mat({mat_row({3},{4})}))
 method: Vector operations
 answer: 5
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Expand the norm as the square root of the dot product | |[3 4]| -> sqrt(3*3+4*4)
   text: Expand the norm as the square root of the dot product

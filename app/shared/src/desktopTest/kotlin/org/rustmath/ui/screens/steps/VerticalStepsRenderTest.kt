@@ -298,6 +298,12 @@ class VerticalStepsRenderTest {
         renderPng("live_frac_altforms_tex_ru_light", height = 900, theme = ThemeMode.LIGHT) {
             LiveResultCard(fracAdd, null, false, uiStringsFor(LocaleDto.RU), {})
         }
+        val noReal = NativeSolverClient.solve(SolveRequest("{x^2+1=0}", locale = LocaleDto.RU))
+        assertTrue(noReal.ok && noReal.answerSpans.any { it is TextSpanDto.Math }, "No real roots must render TeX empty set")
+        assertTrue(noReal.domainSpans.any { it is TextSpanDto.Math }, "Real domain must render TeX R symbol")
+        renderPng("live_noreal_tex_ru_light", height = 600, theme = ThemeMode.LIGHT) {
+            LiveResultCard(noReal, null, false, uiStringsFor(LocaleDto.RU), {}, onApplyActionHint = {})
+        }
         val histEntry = HistoryEntry(
             protocol = "{frac({2},{3})+frac({5},{6})}",
             answer = fracAdd.answer,

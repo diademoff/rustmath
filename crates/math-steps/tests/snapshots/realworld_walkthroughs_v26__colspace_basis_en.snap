@@ -5,7 +5,7 @@ expression: rendered
 problem: colspace(mat({mat_row({1},{2},{3})},{mat_row({4},{5},{6})}))
 method: Matrix subspaces
 answer: system(c1 = [[1], [4]], c2 = [[2], [5]])
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Find a basis of the column space | colspace(mat({mat_row({1},{2},{3})},{mat_row({4},{5},{6})})) -> system(c1 = mat({mat_row({1})},{mat_row({4})}), c2 = mat({mat_row({2})},{mat_row({5})}))
   text: Find a basis of the column space

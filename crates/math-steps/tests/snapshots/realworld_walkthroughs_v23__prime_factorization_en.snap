@@ -5,7 +5,7 @@ expression: rendered
 problem: prime_factor(72)
 method: Standard arithmetic
 answer: 2^3*3^2
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Factor the number into prime powers by trial division | prime_factor(72) -> 2^3*3^2
   text: Factor the number into prime powers by trial division

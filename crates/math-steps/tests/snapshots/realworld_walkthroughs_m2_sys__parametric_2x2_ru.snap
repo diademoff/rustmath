@@ -5,11 +5,11 @@ expression: rendered
 problem: system(a*x + y = 1, x + y = 2)
 method: Решим систему линейных уравнений с параметром
 answer: если a - 1 = 0: Действительных корней нет; если a - 1 != 0: x = -1/(a - 1), y = (2a - 1)/(a - 1)
-domain: действительные числа
+domain: ℝ
 status: Символически доказано
 step 0 [Conclusion]: Разобьём систему с параметром на случаи | system(a*x + y = 1, x + y = 2) -> system(a*x + y = 1, x + y = 2)
   text: Разобьём систему с параметром на случаи
-  summary: если Eq(a+Neg(1),0): Действительных корней нет; если Neq(a+Neg(1),0): Eq(x,Neg(1/a+Neg(1))), Eq(y,2*a+Neg(1)/a+Neg(1))
+  summary: если Eq(a+Neg(1),0): ∅; если Neq(a+Neg(1),0): Eq(x,Neg(1/a+Neg(1))), Eq(y,2*a+Neg(1)/a+Neg(1))
   case split:
     group: если Eq(a+Neg(1),0)
       conditional branch 0
@@ -17,10 +17,10 @@ step 0 [Conclusion]: Разобьём систему с параметром н�
       conditional branch 1
 
 branch: if если Eq(a+Neg(1),0)
-answer: Действительных корней нет
+answer: ∅
 step 0 [Conclusion]: Разобьём систему с параметром на случаи | system(x + y = 1, x + y = 2) -> system(x + y = 1, x + y = 2)
   text: Разобьём систему с параметром на случаи
-  summary: Действительных корней нет
+  summary: ∅
 
 branch: if если Neq(a+Neg(1),0)
 answer: Eq(x,Neg(1/a+Neg(1))), Eq(y,2*a+Neg(1)/a+Neg(1))

@@ -5,7 +5,7 @@ expression: rendered
 problem: 2*x^2 + 6x + 7 = 0
 method: Quadratic formula
 answer: No real solution
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Identify the coefficients a, b and c | 2*x^2 + 6x + 7 = 0 -> 2*x^2 + 6x + 7 = 0
   text: Identify the coefficients a, b and c
@@ -15,11 +15,11 @@ step 0 [Conclusion]: Identify the coefficients a, b and c | 2*x^2 + 6x + 7 = 0 -
   calc: c = 7
 step 1 [Conclusion]: Compute the discriminant | 2*x^2 + 6x + 7 = 0 -> 2*x^2 + 6x + 7 = 0
   text: Compute the discriminant
-  summary: Lt(Eq(D,Neg(20)),0) (no real roots)
+  summary: Lt(Eq(D,Neg(20)),0) (no roots in ℝ)
   calc: D = b^2+Neg(4*a*c) = 6^2+Neg(2*4*7) = 36+Neg(2*4*7) = 36+Neg(56) = Neg(20)
 step 2 [Conclusion]: The discriminant is negative, so there are no real roots | 2*x^2 + 6x + 7 = 0 -> 2*x^2 + 6x + 7 = 0
   text: The discriminant is negative, so there are no real roots
-  summary: No real solution
+  summary: ∅
 
 alternative: Completing the square
 answer: No real solution
@@ -37,4 +37,4 @@ step 1 [Transform]: Complete the square in the monic quadratic | x^2 + 3x + 7/2 
     text: Complete the square in the monic quadratic
 step 2 [Conclusion]: The completed square is negative, so there are no real roots | (x + 3/2)^2 = -5/4 -> (x + 3/2)^2 = -5/4
   text: The completed square is negative, so there are no real roots
-  summary: No real solution
+  summary: ∅

@@ -5,7 +5,7 @@ expression: rendered
 problem: system(3x - y = 7, 2x + 3y = 1)
 method: Решим систему линейных уравнений методом Гаусса
 answer: x = 2, y = -1
-domain: действительные числа
+domain: ℝ
 status: Символически доказано
 step 0 [Transform]: Запишем систему расширенной матрицей | system(3x - y = 7, 2x + 3y = 1) -> mat({mat_row({3},{-1},{7})},{mat_row({2},{3},{1})})
   text: Запишем систему расширенной матрицей

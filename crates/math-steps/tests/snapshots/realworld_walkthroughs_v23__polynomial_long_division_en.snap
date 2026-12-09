@@ -5,7 +5,7 @@ expression: rendered
 problem: polydiv(x^3 - 1,x - 1)
 method: Simplify the rational expression
 answer: x^2 + x + 1
-domain: real; x - 1 != 0
+domain: ℝ; x - 1 != 0
 status: Symbolically proved
 step 0 [Transform]: Divide the polynomials with a remainder | polydiv(x^3 - 1,x - 1) -> x^2 + x + 1
   text: Divide the polynomials with a remainder

@@ -5,7 +5,7 @@ expression: rendered
 problem: sum(k^2, k, 1, 4)
 method: Evaluate the finite sum
 answer: 30
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Evaluate the finite sum in closed form | sum(k^2, k, 1, 4) -> (1/6)*4(1 + 4)(1 + 2*4)
   text: Evaluate the finite sum in closed form

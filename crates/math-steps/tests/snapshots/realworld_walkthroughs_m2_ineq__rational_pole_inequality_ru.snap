@@ -5,7 +5,7 @@ expression: rendered
 problem: (x^2 - 4)/(x - 1) >= 0
 method: Решим неравенство методом интервалов
 answer: x ∈ [-2, 1) ∪ [2, +inf)
-domain: действительные числа; x - 1 != 0
+domain: ℝ; x - 1 != 0
 status: Символически доказано
 step 0 [Conclusion]: Соберём ограничения области определения | (x^2 - 4)/(x - 1) >= 0 -> (x^2 - 4)/(x - 1) >= 0
   text: Соберём ограничения области определения
@@ -13,5 +13,5 @@ step 0 [Conclusion]: Соберём ограничения области опр
   guard: Neq(x+Neg(1),0)
 step 1 [Conclusion]: Решим рациональное неравенство методом интервалов | (x^2 - 4)/(x - 1) >= 0 -> (x^2 - 4)/(x - 1) >= 0
   text: Решим рациональное неравенство методом интервалов
-  summary: x ∈ (Neg(2) (in), 1 (out)) U (2 (in), +inf)
+  summary: x∈(Neg(2) (in), 1 (out)) U (2 (in), +inf)
   sign_chart(x): points=[Neg(2) (root, mult 1, included), 1 (pole, mult 1, excluded), 2 (root, mult 1, included)], intervals=[(-inf, Neg(2) (out)) - test=Neg(3), (Neg(2) (out), 1 (out)) + selected test=Neg(1/2), (1 (out), 2 (out)) - test=3/2, (2 (out), +inf) + selected test=3]

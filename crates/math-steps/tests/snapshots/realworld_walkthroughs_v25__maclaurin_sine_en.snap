@@ -5,7 +5,7 @@ expression: rendered
 problem: taylor(sin(x),x,0,5)
 method: Expand the function into a Taylor polynomial
 answer: (1/120)*x^5 - (1/6)*x^3 + x
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Expand the function into its Taylor polynomial at the center | taylor(sin(x),x,0,5) -> (1/120)*x^5 - (1/6)*x^3 + x
   text: Expand the function into its Taylor polynomial at the center

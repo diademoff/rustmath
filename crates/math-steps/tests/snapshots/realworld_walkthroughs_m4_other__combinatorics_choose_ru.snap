@@ -5,7 +5,7 @@ expression: rendered
 problem: choose(5,2)
 method: Вычислим комбинаторное выражение
 answer: 10
-domain: действительные числа
+domain: ℝ
 status: Символически доказано
 step 0 [Conclusion]: Вычислим число сочетаний или размещений | choose(5,2) -> 2*5
   text: Вычислим число сочетаний или размещений

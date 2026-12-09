@@ -5,7 +5,7 @@ expression: rendered
 problem: system(x + 3z - 2y = 7, 2x + y + z = 4, -3x + 2y - 2z = -10)
 method: Solve the linear system by Gaussian elimination
 answer: x = 2, y = -1, z = 1
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Write the system as an augmented matrix | system(x + 3z - 2y = 7, 2x + y + z = 4, 2y - 3x - 2z = -10) -> mat({mat_row({1},{-2},{3},{7})},{mat_row({2},{1},{1},{4})},{mat_row({-3},{2},{-2},{-10})})
   text: Write the system as an augmented matrix

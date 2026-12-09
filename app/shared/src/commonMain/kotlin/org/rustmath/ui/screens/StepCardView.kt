@@ -248,7 +248,7 @@ private fun CalculationLines(lines: List<CalcLineDto>) {
                 } else {
                     line.indeterminate?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 }
-                if (line.confidenceLabel.isNotBlank()) {
+                if (line.confidence == "numeric" && line.confidenceLabel.isNotBlank()) {
                     Text(line.confidenceLabel, style = MaterialTheme.typography.labelSmall)
                 }
             }
@@ -303,9 +303,6 @@ private fun SubProofBody(
         )
     } else if (proof.domain.isNotBlank()) {
         Text("${strings.domainLabel}: ${proof.domain}", style = MaterialTheme.typography.bodySmall)
-    }
-    if (proof.confidenceLabel.isNotBlank()) {
-        Text(proof.confidenceLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
     }
 }
 

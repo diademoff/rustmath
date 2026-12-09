@@ -121,6 +121,16 @@ class KeyboardGeometryAndLayoutsTest {
         val ruFrac = assertNotNull(MathKeyboardLayouts.rowsFor(KeyboardTab.MAIN, LocaleDto.RU).flatMap { it.keys }.firstOrNull { it.keyId == KeyId.FRACTION })
         assertEquals(":", ruFrac.flickUp?.label)
         assertEquals(EditorCommand.InsertOperator("÷"), ruFrac.flickUp?.command())
+
+        // Verify `|□|` carries no misleading `∞` flick hint, while `□²`/`□ⁿ` expose `□³`/`□⁻¹` on long-press.
+        val mainKeys = MathKeyboardLayouts.rowsFor(KeyboardTab.MAIN, LocaleDto.RU).flatMap { it.keys }
+        val absKey = assertNotNull(mainKeys.firstOrNull { it.keyId == KeyId.ABS })
+        assertEquals(null, absKey.flickUp)
+        assertTrue(absKey.variants.isEmpty())
+        val sqKey = assertNotNull(mainKeys.firstOrNull { it.keyId == KeyId.SQUARE })
+        assertEquals(listOf(KeyId.CUBE), sqKey.longPressVariants().map { it.keyId })
+        val powKey = assertNotNull(mainKeys.firstOrNull { it.keyId == KeyId.POWER })
+        assertEquals(listOf(KeyId.RECIPROCAL), powKey.longPressVariants().map { it.keyId })
     }
 
     @Test

@@ -5,8 +5,8 @@ expression: rendered
 problem: sin(x) > 1/2
 method: Решим тригонометрическое неравенство на одном периоде
 answer: x ∈ (2*pi*k + (1/6)*pi, 2*pi*k + (5/6)*pi), k ∈ ℤ
-domain: действительные числа
+domain: ℝ
 status: Проверено численно
 step 0 [Conclusion]: Выпишем промежуток решения на главном периоде | sin(x) > 1/2 -> sin(x) > 1/2
   text: Выпишем промежуток решения на главном периоде
-  summary: x ∈ (2*pi*k+pi/6 (out), 2*pi*k+5*pi/6 (out)), k ∈ ℤ
+  summary: x∈(2*pi*k+pi/6 (out), 2*pi*k+5*pi/6 (out)), k∈ℤ

@@ -5,7 +5,7 @@ expression: rendered
 problem: sqrt(x + 1) = x - 1
 method: Solve the radical equation by isolating and squaring
 answer: 3
-domain: real; x + 1 >= 0
+domain: ℝ; x + 1 >= 0
 status: Symbolically proved
 step 0 [Conclusion]: Collect the domain restrictions | sqrt(x + 1) = x - 1 -> sqrt(x + 1) = x - 1
   text: Collect the domain restrictions

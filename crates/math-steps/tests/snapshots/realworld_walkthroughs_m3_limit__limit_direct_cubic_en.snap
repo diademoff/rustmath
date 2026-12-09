@@ -5,7 +5,7 @@ expression: rendered
 problem: lim(3*x^3 - x + 2, x->-1)
 method: Evaluate the limit directly
 answer: 0
-domain: real
+domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Substitute the limit point | lim(3*x^3 - x + 2, x->-1) -> 0
   text: Substitute the limit point

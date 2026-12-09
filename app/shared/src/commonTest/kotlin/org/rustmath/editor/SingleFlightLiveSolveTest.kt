@@ -307,6 +307,58 @@ class SingleFlightLiveSolveTest {
     }
 
     @Test
+    fun applyActionHintCanClearFailedAnalysisModeAndMethod() = runTest {
+        val requests = mutableListOf<SolveRequest>()
+        val controller = controllerWith { request ->
+            requests.add(request)
+            if (request.analysisMode == "function") {
+                parseOk() to SolveResponse(
+                    ok = false,
+                    error = org.rustmath.model.SolveErrorDto(
+                        code = org.rustmath.model.ErrorCodeDto.VERIFICATION_FAILED,
+                        message = "Verification failed",
+                    ),
+                    availableActions = listOf(
+                        ActionHintDto(
+                            id = "function",
+                            label = "Analyze function",
+                            active = true,
+                            patch = SolveModePatchDto(clearAnalysisMode = true),
+                        ),
+                    ),
+                )
+            } else {
+                parseOk() to solvedFull("default_ok")
+            }
+        }
+
+        controller.dispatch(EditorCommand.InsertVariable("x"))
+        advanceUntilIdle()
+        assertEquals("default_ok", controller.liveSolve?.answer)
+
+        controller.applyActionHint(
+            ActionHintDto(
+                id = "function",
+                label = "Analyze function",
+                active = false,
+                patch = SolveModePatchDto(analysisMode = "function", clearTargetVar = true),
+            ),
+        )
+        advanceUntilIdle()
+        assertEquals("function", controller.analysisMode)
+        assertFalse(controller.liveSolve?.ok == true)
+        val activeHint = controller.liveSolve?.availableActions?.firstOrNull { it.id == "function" }
+        assertTrue(activeHint != null && activeHint.active)
+
+        controller.applyActionHint(activeHint)
+        advanceUntilIdle()
+        assertNull(controller.analysisMode)
+        assertTrue(controller.liveSolve?.ok == true)
+        assertEquals("default_ok", controller.liveSolve?.answer)
+        assertNull(requests.last().analysisMode)
+    }
+
+    @Test
     fun rootEditResetsSolverModesAndOpeningFlag() = runTest {
         val controller = controllerWith { parseOk() to solvedFull("ok") }
 

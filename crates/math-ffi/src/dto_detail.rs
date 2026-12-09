@@ -206,6 +206,10 @@ pub struct SolveModePatchDto {
     pub deriv_order: Option<u8>,
     #[serde(default)]
     pub clear_target_var: bool,
+    #[serde(default)]
+    pub clear_analysis_mode: bool,
+    #[serde(default)]
+    pub clear_method: bool,
 }
 
 /// One server-driven action the caller may take next.

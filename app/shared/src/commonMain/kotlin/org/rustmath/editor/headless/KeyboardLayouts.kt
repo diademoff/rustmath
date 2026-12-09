@@ -104,7 +104,7 @@ object MathKeyboardLayouts {
                     ),
                     contentDescription = "Pi",
                 ),
-                KeySpec(KeyId.ABS, "|□|", flickUp = KeyVariant("∞", KeyId.CONST_INF), contentDescription = "Absolute value"),
+                KeySpec(KeyId.ABS, "|□|", contentDescription = "Absolute value"),
                 KeySpec(KeyId.DIGIT_0, "0", style = KeyStyle.DIGIT),
                 KeySpec(KeyId.DECIMAL, ".", flickUp = KeyVariant(",", KeyId.COMMA), style = KeyStyle.DIGIT, contentDescription = "Decimal point"),
                 KeySpec(KeyId.EQ, "=", flickUp = KeyVariant("≤", KeyId.LE), variants = relationVariants(), style = KeyStyle.OPERATOR, contentDescription = "Equals"),

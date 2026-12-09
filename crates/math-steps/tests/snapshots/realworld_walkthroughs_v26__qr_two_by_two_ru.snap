@@ -5,7 +5,7 @@ expression: rendered
 problem: qr(mat({mat_row({1},{1})},{mat_row({1},{0})}))
 method: QR-разложение
 answer: system(Q = [[(1/2)*sqrt(2), (1/2)*sqrt(2)], [(1/2)*sqrt(2), -1/2*sqrt(2)]], R = [[sqrt(2), (1/2)*sqrt(2)], [0, (1/2)*sqrt(2)]])
-domain: действительные числа
+domain: ℝ
 status: Символически доказано
 step 0 [Conclusion]: Ортогонализуем столбцы и получим Eq(Q*R,A) | qr(mat({mat_row({1},{1})},{mat_row({1},{0})})) -> system(Q = mat({mat_row({(1/2)*sqrt(2)},{(1/2)*sqrt(2)})},{mat_row({(1/2)*sqrt(2)},{-1/2*sqrt(2)})}), R = mat({mat_row({sqrt(2)},{(1/2)*sqrt(2)})},{mat_row({0},{(1/2)*sqrt(2)})}))
   text: Ортогонализуем столбцы и получим Q*R = A

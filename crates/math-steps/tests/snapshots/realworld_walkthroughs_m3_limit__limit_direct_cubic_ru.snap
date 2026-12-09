@@ -5,7 +5,7 @@ expression: rendered
 problem: lim(3*x^3 - x + 2, x->-1)
 method: Вычислим предел напрямую
 answer: 0
-domain: действительные числа
+domain: ℝ
 status: Символически доказано
 step 0 [Conclusion]: Подставим точку предела | lim(3*x^3 - x + 2, x->-1) -> 0
   text: Подставим точку предела
