@@ -34,7 +34,7 @@ fn build_arith(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let c = rng.nonzero_i64(-9, 9);
     let d = rng.range_i64(2, 9);
     let e = rng.range_i64(1, 6);
-    let (sub, pat, body) = match idx % 7 {
+    let (sub, pat, body) = match idx % 10 {
         0 => (
             "m1.arith.fractions",
             "frac_add_mul",
@@ -78,7 +78,7 @@ fn build_arith(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
                 rng.range_i64(1, 25)
             ),
         ),
-        _ => {
+        6 => {
             let k = rng.range_i64(2, 6);
             (
                 "m1.arith.powers_roots",
@@ -86,8 +86,54 @@ fn build_arith(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
                 format!("frac({{1}},{{root2({{{k}}})+1}})+frac({{1}},{{root2({{{k}}})-1}})"),
             )
         }
+        slot => arith_ext(rng, slot, b, c, d, e),
     };
     make_case(1, "arith", sub, pat, idx, wrap(&body))
+}
+
+fn arith_ext(
+    rng: &mut GapRng,
+    slot: usize,
+    b: i64,
+    c: i64,
+    d: i64,
+    e: i64,
+) -> (&'static str, &'static str, String) {
+    match slot {
+        7 => {
+            let r = *rng.pick(&[2, 3, 5, 7]).unwrap_or(&3);
+            (
+                "m1.arith.powers_roots",
+                "squared_radical_frac_sum",
+                format!(
+                    "({})^2+{}",
+                    frac(&e.to_string(), &format!("root2({{{r}}})")),
+                    frac(&c.to_string(), &d.to_string())
+                ),
+            )
+        }
+        8 => {
+            let r = *rng.pick(&[2, 3, 5]).unwrap_or(&2);
+            (
+                "m1.arith.powers_roots",
+                "neg_pow_radical_frac",
+                format!(
+                    "({})^(-2)-{}",
+                    frac(&format!("root2({{{r}}})"), &b.to_string()),
+                    frac(&e.to_string(), &d.to_string())
+                ),
+            )
+        }
+        _ => (
+            "m1.arith.fractions",
+            "neg_frac_powers",
+            format!(
+                "(-{})^3+(-{})^2",
+                frac(&e.to_string(), &b.to_string()),
+                frac(&d.to_string(), &(b + 1).to_string())
+            ),
+        ),
+    }
 }
 
 fn arith_frac_sum(a: i64, b: i64, c: i64, d: i64, e: i64) -> String {
@@ -121,7 +167,7 @@ fn build_linear(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let (a, b) = (rng.nonzero_i64(-7, 7), rng.nonzero_i64(-9, 9));
     let (c, d) = (rng.nonzero_i64(-7, 7), rng.nonzero_i64(-9, 9));
     let (p, q) = (rng.range_i64(2, 7), rng.range_i64(2, 7));
-    let (sub, pat, body) = match idx % 6 {
+    let (sub, pat, body) = match idx % 10 {
         0 => (
             "m1.linear.both_sides",
             "linear_both_sides",
@@ -163,7 +209,7 @@ fn build_linear(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
                 )
             ),
         ),
-        _ => (
+        5 => (
             "m1.linear.distributive",
             "linear_decimal_coeffs",
             format!(
@@ -173,8 +219,69 @@ fn build_linear(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
                 rng.range_i64(-4, 4)
             ),
         ),
+        slot => linear_ext(rng, slot, a, b, c, d, p, q),
     };
     make_case(1, "linear", sub, pat, idx, wrap(&body))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn linear_ext(
+    rng: &mut GapRng,
+    slot: usize,
+    a: i64,
+    b: i64,
+    c: i64,
+    d: i64,
+    p: i64,
+    q: i64,
+) -> (&'static str, &'static str, String) {
+    match slot {
+        6 => {
+            let r = *rng.pick(&[2, 3, 5, 7]).unwrap_or(&3);
+            let num = rng.range_i64(2, 7);
+            (
+                "m1.linear.fractional",
+                "linear_frac_eq_sq_rad_frac",
+                format!(
+                    "{}=({})^2",
+                    frac(&fmt_linear(1, b, "x"), &p.to_string()),
+                    frac(&num.to_string(), &format!("root2({{{r}}})"))
+                ),
+            )
+        }
+        7 => (
+            "m1.linear.fractional",
+            "linear_mixed_frac_coeffs",
+            format!(
+                "mfrac({{1}},{{1}},{{{p}}})*x-{}=mfrac({{2}},{{1}},{{{p}}})",
+                frac("1", &q.to_string())
+            ),
+        ),
+        8 => {
+            let r = *rng.pick(&[2, 3, 5]).unwrap_or(&2);
+            (
+                "m1.linear.both_sides",
+                "linear_with_surd_consts",
+                format!(
+                    "{a}*x+root2({{{r}}})={}*x+{}*root2({{{r}}})",
+                    if c == a { a + 1 } else { c },
+                    rng.range_i64(2, 5)
+                ),
+            )
+        }
+        _ => (
+            "m1.linear.fractional",
+            "linear_nested_frac",
+            format!(
+                "{}={}",
+                frac(
+                    &format!("{}+({d})", frac(&fmt_linear(1, b, "x"), &p.to_string())),
+                    &q.to_string()
+                ),
+                rng.nonzero_i64(-4, 4)
+            ),
+        ),
+    }
 }
 
 fn linear_nested(rng: &mut GapRng, a: i64, b: i64, c: i64, d: i64) -> String {
@@ -203,7 +310,7 @@ fn build_quadratic(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
         rng.range_i64(-8, 8),
     );
     let (d, e) = (rng.nonzero_i64(-5, 5), rng.range_i64(-7, 7));
-    let (sub, pat, body) = match idx % 6 {
+    let (sub, pat, body) = match idx % 8 {
         0 => (
             "m1.quad.irrational",
             "quad_standard",
@@ -246,19 +353,52 @@ fn build_quadratic(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
                 format!("({u})^2-{k}*({u})+({c})=0"),
             )
         }
-        _ => (
+        5 => (
             "m1.quad.unnormalized",
             "quad_both_sides",
             format!("{}={}", fmt_quad(a, b, c, "x"), fmt_quad(d, e, -c, "x")),
         ),
+        slot => quad_ext(rng, slot, b, c, d),
     };
     make_case(1, "quadratic", sub, pat, idx, wrap(&body))
+}
+
+fn quad_ext(
+    rng: &mut GapRng,
+    slot: usize,
+    b: i64,
+    c: i64,
+    d: i64,
+) -> (&'static str, &'static str, String) {
+    if slot == 6 {
+        let r = *rng.pick(&[2, 3, 5]).unwrap_or(&3);
+        let num = rng.range_i64(2, 6);
+        (
+            "m1.quad.unnormalized",
+            "quad_sq_eq_rad_frac_sq",
+            format!(
+                "({})^2=({})^2",
+                fmt_linear(1, b, "x"),
+                frac(&num.to_string(), &format!("root2({{{r}}})"))
+            ),
+        )
+    } else {
+        (
+            "m1.quad.rational",
+            "quad_frac_proportion",
+            format!(
+                "{}={}",
+                frac(&fmt_quad(1, b, 0, "x"), &rng.range_i64(2, 5).to_string()),
+                frac(&fmt_linear(d, c, "x"), &rng.range_i64(2, 5).to_string())
+            ),
+        )
+    }
 }
 
 fn build_poly_expr(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let (a, b) = (rng.nonzero_i64(-5, 5), rng.nonzero_i64(-6, 6));
     let (c, d) = (rng.nonzero_i64(-5, 5), rng.nonzero_i64(-6, 6));
-    let (sub, pat, body) = match idx % 5 {
+    let (sub, pat, body) = match idx % 7 {
         0 => (
             "m2.expr.poly_expand",
             "poly_expand_sub_sq",
@@ -299,7 +439,7 @@ fn build_poly_expr(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
                 fmt_linear(1, a + b, "x")
             ),
         ),
-        _ => (
+        4 => (
             "m2.expr.powers_logs",
             "log_combine_powers",
             format!(
@@ -308,6 +448,32 @@ fn build_poly_expr(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
                 rng.range_i64(2, 4)
             ),
         ),
+        slot => poly_ext(rng, slot, a),
     };
     make_case(1, "poly_expr", sub, pat, idx, wrap(&body))
+}
+
+fn poly_ext(rng: &mut GapRng, slot: usize, a: i64) -> (&'static str, &'static str, String) {
+    if slot == 5 {
+        (
+            "m2.expr.poly_expand",
+            "poly_cube_diff",
+            format!(
+                "({})^3-({})^3",
+                fmt_linear(1, a, "x"),
+                fmt_linear(1, -a, "x")
+            ),
+        )
+    } else {
+        let k = rng.range_i64(1, 5);
+        let m = rng.range_i64(1, 5);
+        (
+            "m2.expr.rational_simplify",
+            "rational_compound_quotient",
+            frac(
+                &frac(&format!("x^2-{}", k * k), &format!("x+{m}")),
+                &frac(&format!("x-{k}"), &format!("x^2-{}", m * m)),
+            ),
+        )
+    }
 }

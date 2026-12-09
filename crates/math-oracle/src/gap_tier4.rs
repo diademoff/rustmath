@@ -28,7 +28,7 @@ pub const TOPICS: &[GapTopicSpec] = &[
 
 fn build_ode(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let (a, b) = (rng.range_i64(1, 4), rng.range_i64(1, 4));
-    let (sub, pat, body) = match idx % 8 {
+    let (sub, pat, body) = match idx % 11 {
         0 => (
             "m4.ode.first_classes",
             "ode_separated_integral_1_over_y",
@@ -66,13 +66,34 @@ fn build_ode(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
             ),
         ),
         6 => ("m4.ode.second_homog", "ode_second_homog", ode_second(a, b)),
-        _ => (
+        slot => ode_ext(slot, a, b),
+    };
+    make_case(4, "ode", sub, pat, idx, wrap(&body))
+}
+
+fn ode_ext(slot: usize, a: i64, b: i64) -> (&'static str, &'static str, String) {
+    match slot {
+        7 => (
             "m4.ode.second_homog",
             "ode_second_forced",
             format!("nderivation_diff({{x}},{{2}},{{y}})-y=\\e^({a}*x)"),
         ),
-    };
-    make_case(4, "ode", sub, pat, idx, wrap(&body))
+        8 => (
+            "m4.ode.first_classes",
+            "ode_first_linear_trig",
+            format!("derivation_diff({{x}},{{y}})+{a}*y=sin({{{b}*x}})"),
+        ),
+        9 => (
+            "m4.ode.first_classes",
+            "ode_first_exact",
+            format!("(2*x*y+{a})+(x^2+{b}*y)*derivation_diff({{x}},{{y}})=0"),
+        ),
+        _ => (
+            "m4.ode.second_homog",
+            "ode_second_forced_trig",
+            format!("nderivation_diff({{x}},{{2}},{{y}})+{}*y=cos({{x}})", a + 2),
+        ),
+    }
 }
 
 fn ode_sep_int(a: i64, b: i64) -> String {
@@ -120,7 +141,7 @@ fn ode_second(a: i64, b: i64) -> String {
 
 fn build_series(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let (n, a) = (rng.range_i64(4, 10), rng.range_i64(1, 5));
-    let (sub, pat, body) = match idx % 4 {
+    let (sub, pat, body) = match idx % 6 {
         0 => (
             "m4.series.finite",
             "sum_finite_poly",
@@ -139,12 +160,28 @@ fn build_series(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
                 frac("1", "k*(k+1)")
             ),
         ),
-        _ => (
+        3 => (
             "m4.series.converge",
             "series_p_test",
             format!(
                 "sigma_def({{k}},{{1}},{{\\infty}},{{{}}})",
                 frac("1", &format!("k^{}", a + 1))
+            ),
+        ),
+        4 => (
+            "m4.series.converge",
+            "series_inf_geom",
+            format!(
+                "sigma_def({{k}},{{0}},{{\\infty}},{{({})^k}})",
+                frac("1", &(a + 1).to_string())
+            ),
+        ),
+        _ => (
+            "m4.series.converge",
+            "series_inf_telescoping",
+            format!(
+                "sigma_def({{k}},{{1}},{{\\infty}},{{{}}})",
+                frac("1", "k*(k+1)")
             ),
         ),
     };
@@ -193,7 +230,7 @@ fn build_matrices(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
 fn build_complex(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let (a, b) = (rng.nonzero_i64(-6, 6), rng.nonzero_i64(-6, 6));
     let (c, d) = (rng.nonzero_i64(-6, 6), rng.nonzero_i64(-6, 6));
-    let (sub, pat, body) = match idx % 3 {
+    let (sub, pat, body) = match idx % 5 {
         0 => (
             "m4.complex.muldiv",
             "complex_mul",
@@ -204,7 +241,7 @@ fn build_complex(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
             "complex_div",
             frac(&format!("{a}+({b})*\\i"), &format!("{c}+({d})*\\i")),
         ),
-        _ => {
+        2 => {
             let (p, q) = (rng.range_i64(1, 5), rng.range_i64(1, 5));
             (
                 "m4.complex.roots_quad",
@@ -212,6 +249,16 @@ fn build_complex(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
                 format!("x^2+{}*x+{}=0", 2 * p, p * p + q * q),
             )
         }
+        3 => (
+            "m4.complex.muldiv",
+            "complex_pow",
+            format!("({a}+({b})*\\i)^{}", rng.range_i64(2, 4)),
+        ),
+        _ => (
+            "m4.complex.muldiv",
+            "complex_abs",
+            format!("abs({{{a}+({b})*\\i}})"),
+        ),
     };
     let mut item = make_case(4, "complex", sub, pat, idx, wrap(&body));
     item.allow_complex = true;

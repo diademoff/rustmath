@@ -31,7 +31,7 @@ pub const TOPICS: &[GapTopicSpec] = &[
 fn build_alg_eq(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let (a, b) = (rng.nonzero_i64(-5, 5), rng.nonzero_i64(-6, 6));
     let (c, d) = (rng.nonzero_i64(-5, 5), rng.nonzero_i64(-6, 6));
-    let (sub, pat, body) = match idx % 8 {
+    let (sub, pat, body) = match idx % 11 {
         0 => alg_cubic(rng),
         1 => (
             "m2.eq.higher_poly",
@@ -78,7 +78,21 @@ fn build_alg_eq(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
             ),
         ),
         6 => ("m2.eq.abs", "abs_linear_or_sum", alg_abs(rng, a, b, c, d)),
-        _ => (
+        slot => alg_eq_ext(rng, slot, a, b, c, d),
+    };
+    make_case(2, "alg_eq", sub, pat, idx, wrap(&body))
+}
+
+fn alg_eq_ext(
+    rng: &mut GapRng,
+    slot: usize,
+    a: i64,
+    b: i64,
+    c: i64,
+    d: i64,
+) -> (&'static str, &'static str, String) {
+    match slot {
+        7 => (
             "m2.eq.radical",
             "cube_root_linear",
             format!(
@@ -87,8 +101,37 @@ fn build_alg_eq(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
                 rng.nonzero_i64(-4, 4)
             ),
         ),
-    };
-    make_case(2, "alg_eq", sub, pat, idx, wrap(&body))
+        8 => (
+            "m2.eq.abs",
+            "abs_eq_abs",
+            format!(
+                "abs({{{}}})=abs({{{}}})",
+                fmt_linear(a, b, "x"),
+                fmt_linear(c, d, "x")
+            ),
+        ),
+        9 => (
+            "m2.eq.radical",
+            "two_sqrts_diff",
+            format!(
+                "root2({{{}}})-root2({{{}}})={}",
+                fmt_linear(2, b.abs(), "x"),
+                fmt_linear(1, d.abs(), "x"),
+                rng.range_i64(1, 4)
+            ),
+        ),
+        _ => (
+            "m2.eq.radical",
+            "scaled_sqrt_plus_const",
+            format!(
+                "{}*root2({{{}}})+({})={}",
+                rng.range_i64(2, 4),
+                fmt_linear(1, b.abs(), "x"),
+                c,
+                fmt_linear(1, d, "x")
+            ),
+        ),
+    }
 }
 
 fn alg_cubic(rng: &mut GapRng) -> (&'static str, &'static str, String) {
@@ -129,7 +172,7 @@ fn alg_abs(rng: &mut GapRng, a: i64, b: i64, c: i64, d: i64) -> String {
 fn build_exp_log_eq(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let (a, b) = (rng.range_i64(2, 5), rng.nonzero_i64(-5, 5));
     let (c, d) = (rng.range_i64(1, 9), rng.nonzero_i64(-4, 4));
-    let (sub, pat, body) = match idx % 7 {
+    let (sub, pat, body) = match idx % 10 {
         0 => (
             "m2.eq.exp_log",
             "exp_single_linear",
@@ -178,20 +221,55 @@ fn build_exp_log_eq(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
             "ln_quad_domain_filter",
             format!("ln({{x^2-{}}})=ln({{{}}})", a * a, fmt_linear(1, a, "x")),
         ),
-        _ => (
+        slot => exp_log_ext(rng, slot, a, b, c),
+    };
+    make_case(2, "exp_log_eq", sub, pat, idx, wrap(&body))
+}
+
+fn exp_log_ext(
+    rng: &mut GapRng,
+    slot: usize,
+    a: i64,
+    b: i64,
+    c: i64,
+) -> (&'static str, &'static str, String) {
+    match slot {
+        6 => (
             "m2.eq.exp_ext",
             "exp_base_a_quadratic",
             format!("{a}^(2*x)-{}*{a}^(x)+{c}=0", c + 1),
         ),
-    };
-    make_case(2, "exp_log_eq", sub, pat, idx, wrap(&body))
+        7 => (
+            "m2.eq.exp_ext",
+            "exp_shifted_sum",
+            format!("{a}^(x+1)+{a}^(x)={}", (a + 1) * c),
+        ),
+        8 => (
+            "m2.eq.log_ext",
+            "ln_diff_const",
+            format!(
+                "ln({{{}}})-ln({{{}}})={}",
+                fmt_linear(2, b.abs(), "x"),
+                fmt_linear(1, c, "x"),
+                rng.range_i64(1, 3)
+            ),
+        ),
+        _ => {
+            let (r1, r2) = (rng.range_i64(-2, 3), rng.range_i64(-2, 3));
+            (
+                "m2.eq.log_ext",
+                "ln_quadratic",
+                format!("ln({{x}})^2+({})*ln({{x}})+({})=0", -(r1 + r2), r1 * r2),
+            )
+        }
+    }
 }
 
 fn build_ineq(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let op = *rng.pick(&["<", "<=", ">", ">="]).unwrap_or(&"<");
     let (a, b) = (rng.nonzero_i64(-5, 5), rng.nonzero_i64(-7, 7));
     let (c, d) = (rng.nonzero_i64(-5, 5), rng.nonzero_i64(-7, 7));
-    let (sub, pat, body) = match idx % 7 {
+    let (sub, pat, body) = match idx % 10 {
         0 => (
             "m2.ineq.linear",
             "ineq_linear",
@@ -234,7 +312,21 @@ fn build_ineq(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
                 rng.range_i64(1, 5)
             ),
         ),
-        _ => (
+        slot => ineq_ext(rng, slot, op, a, b, d),
+    };
+    make_case(2, "ineq", sub, pat, idx, wrap(&body))
+}
+
+fn ineq_ext(
+    rng: &mut GapRng,
+    slot: usize,
+    op: &str,
+    a: i64,
+    b: i64,
+    d: i64,
+) -> (&'static str, &'static str, String) {
+    match slot {
+        6 => (
             "m2.ineq.radical_log",
             "ineq_ln_linear",
             format!(
@@ -243,8 +335,36 @@ fn build_ineq(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
                 rng.range_i64(-2, 3)
             ),
         ),
-    };
-    make_case(2, "ineq", sub, pat, idx, wrap(&body))
+        7 => (
+            "m2.ineq.abs_trans",
+            "ineq_exp_linear",
+            format!(
+                "2^({}){op}{}",
+                fmt_linear(a, b, "x"),
+                1i64 << rng.range_i64(1, 4)
+            ),
+        ),
+        8 => (
+            "m2.ineq.rational",
+            "ineq_rational_quad_den",
+            format!(
+                "{}{op}0",
+                frac(
+                    &fmt_linear(1, b, "x"),
+                    &format!("x^2-{}", rng.range_i64(1, 4).pow(2))
+                )
+            ),
+        ),
+        _ => (
+            "m2.ineq.abs_trans",
+            "ineq_abs_linear_rhs",
+            format!(
+                "abs({{{}}}){op}{}",
+                fmt_linear(a, b, "x"),
+                fmt_linear(1, d, "x")
+            ),
+        ),
+    }
 }
 
 fn ineq_cubic(rng: &mut GapRng, op: &str) -> String {
@@ -260,7 +380,7 @@ fn build_systems(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let (a, b) = (rng.nonzero_i64(-5, 5), rng.nonzero_i64(-5, 5));
     let (c, d) = (rng.nonzero_i64(-5, 5), rng.nonzero_i64(-5, 5));
     let (e, f) = (rng.range_i64(-8, 8), rng.range_i64(-8, 8));
-    let (sub, pat, body, vars) = match idx % 4 {
+    let (sub, pat, body, vars) = match idx % 6 {
         0 => (
             "m2.sys.2x2_unique",
             "sys_2x2_linear",
@@ -287,7 +407,7 @@ fn build_systems(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
                 vec!["x", "y"],
             )
         }
-        _ => (
+        3 => (
             "m2.sys.general",
             "sys_product_sum",
             format!(
@@ -297,8 +417,41 @@ fn build_systems(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
             ),
             vec!["x", "y"],
         ),
+        slot => sys_ext(slot, a, b, c, d),
     };
     let mut item = make_case(2, "systems", sub, pat, idx, wrap(&body));
     item.system_vars = Some(vars.into_iter().map(str::to_owned).collect());
     item
+}
+
+fn sys_ext(
+    slot: usize,
+    a: i64,
+    b: i64,
+    c: i64,
+    d: i64,
+) -> (&'static str, &'static str, String, Vec<&'static str>) {
+    if slot == 4 {
+        (
+            "m2.sys.general",
+            "sys_parabola_line",
+            format!(
+                "system({{=({{y}},{{{}}})}},{{=({{y}},{{{}}})}})",
+                fmt_quad(1, a, b, "x"),
+                fmt_linear(c, d, "x")
+            ),
+            vec!["x", "y"],
+        )
+    } else {
+        (
+            "m2.sys.general",
+            "sys_diff_squares_linear",
+            format!(
+                "system({{=({{x^2-y^2}},{{{}}})}},{{=({{x-y}},{{{}}})}})",
+                a.abs() * (b.abs() + 2),
+                a.abs()
+            ),
+            vec!["x", "y"],
+        )
+    }
 }

@@ -33,7 +33,7 @@ fn build_trig(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let rhs = *rng
         .pick(&["0", "frac({1},{2})", "-frac({1},{2})", "1", "-1"])
         .unwrap_or(&"0");
-    let (pat, body) = match idx % 6 {
+    let (pat, body) = match idx % 9 {
         0 => ("trig_sin_basic", format!("sin({{{k}*x}})={rhs}")),
         1 => (
             "trig_cos_shifted",
@@ -63,7 +63,16 @@ fn build_trig(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
                 "sin({2*x})=cos({x})".to_owned()
             },
         ),
-        _ => ("trig_tan_linear", format!("tan({{{k}*x}})=1")),
+        5 => ("trig_tan_linear", format!("tan({{{k}*x}})=1")),
+        6 => (
+            "trig_homogeneous_deg2",
+            "sin({x})^2-3*sin({x})*cos({x})+2*cos({x})^2=0".to_owned(),
+        ),
+        7 => (
+            "trig_equal_funcs",
+            format!("sin({{{}*x}})=sin({{x}})", rng.range_i64(2, 4)),
+        ),
+        _ => ("trig_sin_eq_cos", format!("sin({{{k}*x}})=cos({{x}})")),
     };
     make_case(3, "trig", "m3.trig.equations", pat, idx, wrap(&body))
 }
@@ -74,7 +83,7 @@ fn build_limits(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
         rng.range_i64(1, 5),
         rng.nonzero_i64(-5, 5),
     );
-    let (sub, pat, body) = match idx % 7 {
+    let (sub, pat, body) = match idx % 10 {
         0 => (
             "m3.lim.algebraic",
             "lim_0_over_0_poly",
@@ -116,13 +125,37 @@ fn build_limits(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
             "lim_exp_log_0_over_0",
             lim_exp_log(rng, a, b),
         ),
-        _ => (
+        slot => limits_ext(slot, a, b),
+    };
+    make_case(3, "limits", sub, pat, idx, wrap(&body))
+}
+
+fn limits_ext(slot: usize, a: i64, b: i64) -> (&'static str, &'static str, String) {
+    match slot {
+        6 => (
             "m3.lim.infinity",
             "lim_inf_minus_inf_sqrt",
             format!("lim({{x}},{{\\infty}},{{root2({{x^2+{a}*x}})-x}})"),
         ),
-    };
-    make_case(3, "limits", sub, pat, idx, wrap(&body))
+        7 => (
+            "m3.lim.infinity",
+            "lim_neg_inf_sqrt_plus_x",
+            format!("lim({{x}},{{-\\infty}},{{root2({{x^2+{a}*x}})+x}})"),
+        ),
+        8 => (
+            "m3.lim.infinity",
+            "lim_inf_two_sqrts",
+            format!("lim({{x}},{{\\infty}},{{root2({{x^2+{a}*x}})-root2({{x^2+{b}*x}})}})"),
+        ),
+        _ => (
+            "m3.lim.trig",
+            "lim_tan_over_x",
+            format!(
+                "lim({{x}},{{0}},{{{}}})",
+                frac(&format!("tan({{{a}*x}})"), &format!("{b}*x"))
+            ),
+        ),
+    }
 }
 
 fn lim_trig(rng: &mut GapRng, a: i64, b: i64) -> String {
@@ -159,7 +192,7 @@ fn build_deriv(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
         rng.nonzero_i64(-5, 5),
         rng.range_i64(2, 4),
     );
-    let (sub, pat, body) = match idx % 7 {
+    let (sub, pat, body) = match idx % 10 {
         0 => (
             "m3.deriv.product_quotient",
             "deriv_poly_times_exp",
@@ -193,18 +226,39 @@ fn build_deriv(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
             "deriv_second_order_prod",
             format!("nderivation_diff({{x}},{{2}},{{x*sin({{{a}*x}})}})"),
         ),
-        _ => (
+        6 => (
             "m3.deriv.chain",
             "deriv_sqrt_times_ln",
             format!("derivation_diff({{x}},{{root2({{x^2+{a}}})*ln({{x}})}})"),
         ),
+        slot => deriv_ext(slot, a),
     };
     make_case(3, "deriv", sub, pat, idx, wrap(&body))
 }
 
+fn deriv_ext(slot: usize, a: i64) -> (&'static str, &'static str, String) {
+    match slot {
+        7 => (
+            "m3.deriv.inv_hyp",
+            "deriv_asin_chain",
+            format!("derivation_diff({{x}},{{asin({{{a}*x}})}})"),
+        ),
+        8 => (
+            "m3.deriv.inv_hyp",
+            "deriv_cosh_quad",
+            format!("derivation_diff({{x}},{{cosh({{{a}*x^2+1}})}})"),
+        ),
+        _ => (
+            "m3.deriv.chain",
+            "deriv_poly_to_x",
+            format!("derivation_diff({{x}},{{(x^2+{a})^x}})"),
+        ),
+    }
+}
+
 fn build_integrals(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let (a, b) = (rng.range_i64(1, 5), rng.range_i64(1, 5));
-    let (sub, pat, body) = match idx % 9 {
+    let (sub, pat, body) = match idx % 13 {
         0 => (
             "m3.int.basic",
             "int_sum_poly_exp_trig",
@@ -228,10 +282,30 @@ fn build_integrals(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
             "int_parts_exp_sin_cyclic",
             format!("integral({{\\e^({a}*x)*sin({{{b}*x}})}},{{x}})"),
         ),
-        _ => (
+        8 => (
             "m3.int.definite",
             "int_def_poly",
             format!("integral_def({{0}},{{{b}}},{{x^2+{a}*x+1}},{{x}})"),
+        ),
+        9 => (
+            "m3.int.usub",
+            "int_usub_trig_sin_cos",
+            "integral({sin({x})^2*cos({x})},{x})".to_owned(),
+        ),
+        10 => (
+            "m3.int.parts",
+            "int_parts_x2_exp",
+            format!("integral({{x^2*\\e^({a}*x)}},{{x}})"),
+        ),
+        11 => (
+            "m3.int.usub",
+            "int_usub_x_sqrt",
+            format!("integral({{x*root2({{x^2+{a}}})}},{{x}})"),
+        ),
+        _ => (
+            "m3.int.definite",
+            "int_def_trig_pi",
+            format!("integral_def({{0}},{{frac({{\\pi}},{{2}})}},{{sin({{{a}*x}})}},{{x}})"),
         ),
     };
     make_case(3, "integrals", sub, pat, idx, wrap(&body))
