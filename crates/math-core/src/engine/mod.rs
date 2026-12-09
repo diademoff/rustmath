@@ -139,6 +139,7 @@ mod series;
 mod series_conv;
 mod series_geo;
 mod series_power;
+mod series_telescope;
 mod steps_m1_arith;
 mod steps_m1_m2;
 mod steps_m2_sys;

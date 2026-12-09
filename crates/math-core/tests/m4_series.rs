@@ -145,6 +145,9 @@ finite_cases! {
     sum_const_sym: int(3), 1, sym("n"), Expr::mul(vec![int(3), sym("n")]);
     sum_k_2_n: sym("k"), 2, sym("n"), Expr::add(vec![Expr::mul(vec![sym("n"), Expr::add(vec![sym("n"), int(1)]), inv(int(2))]), int(-1)]);
     sum_k_0_n: sym("k"), 0, sym("n"), Expr::mul(vec![sym("n"), Expr::add(vec![sym("n"), int(1)]), inv(int(2))]);
+    sum_tele_rational_1000: inv(Expr::add(vec![sym("k"), Expr::pow(sym("k"), int(2))])), 1, int(1000), Expr::rat(1000, 1001);
+    sum_tele_radical_99: Expr::mul(vec![int(2), inv(Expr::add(vec![Expr::func(FuncKind::Sqrt, vec![sym("k")]), Expr::func(FuncKind::Sqrt, vec![Expr::add(vec![sym("k"), int(2)])])]))]), 1, int(99), Expr::add(vec![int(9), Expr::func(FuncKind::Sqrt, vec![int(101)]), neg(Expr::func(FuncKind::Sqrt, vec![int(2)]))]);
+    sum_direct_depth_90: sym("k"), 1, int(90), int(4095);
 }
 
 reject_cases! {

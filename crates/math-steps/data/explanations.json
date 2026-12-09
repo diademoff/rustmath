@@ -937,6 +937,27 @@
       "ru": "Просуммируем в замкнутом виде"
     }
   },
+  "kernel_sum_telescope_cancel": {
+    "arity": 0,
+    "templates": {
+      "default": "Cancel the intermediate terms of the telescoping sum",
+      "ru": "Сократим промежуточные слагаемые телескопической суммы"
+    }
+  },
+  "kernel_sum_telescope_conjugate": {
+    "arity": 0,
+    "templates": {
+      "default": "Rationalize the denominator to write the summand as a telescoping difference",
+      "ru": "Избавимся от иррациональности в знаменателе, получив телескопическую разность"
+    }
+  },
+  "kernel_sum_telescope_partial_fractions": {
+    "arity": 0,
+    "templates": {
+      "default": "Split the fraction into a telescoping difference",
+      "ru": "Разложим дробь в телескопическую разность"
+    }
+  },
   "kernel_trig_evaluate": {
     "arity": 0,
     "templates": {

@@ -166,7 +166,7 @@ fn theory_catalog_has_all_cards() {
     let kernels = include_str!("../data/theory_cards_kernels.json");
     TheoryCatalog::from_json(CARDS).expect("theory_cards.json must parse");
     TheoryCatalog::from_json(kernels).expect("theory_cards_kernels.json must parse");
-    assert_eq!(TheoryCatalog::builtin().len(), 218);
+    assert_eq!(TheoryCatalog::builtin().len(), 221);
 }
 
 #[test]

@@ -2501,6 +2501,75 @@
       "ru": "Применение формул суммирования в замкнутом виде позволяет точно вычислить сумму без почленного сложения всех слагаемых."
     }
   },
+  "kernel_sum_telescope_cancel": {
+    "example": {
+      "after": "{1-frac({1},{5})}",
+      "before": "{sigma_def({k},{1},{4},{frac({1},{k})-frac({1},{k+1})})}"
+    },
+    "formula": "sum_{k=m}^{n} (f(k + 1) - f(k)) = f(n + 1) - f(m)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{sigma_def({k},{m},{n},{function({f},{k+1})-function({f},{k})})=function({f},{n+1})-function({f},{m})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{sigma_def({k},{m},{n},{function({f},{k+1})-function({f},{k})})=function({f},{n+1})-function({f},{m})}"
+      }
+    ],
+    "text": {
+      "en": "In a telescoping sum each term cancels with a later term, leaving only the boundary terms at the lower and upper limits.",
+      "ru": "В телескопической сумме промежуточные слагаемые взаимно уничтожаются, и остаются только крайние члены на нижней и верхней границах."
+    }
+  },
+  "kernel_sum_telescope_conjugate": {
+    "example": {
+      "after": "{sigma_def({n},{1},{5},{root2({n+1})-root2({n})})}",
+      "before": "{sigma_def({n},{1},{5},{frac({1},{root2({n})+root2({n+1})})})}"
+    },
+    "formula": "1/(sqrt(a) + sqrt(b)) = (sqrt(b) - sqrt(a))/(b - a)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{frac({1},{root2({a})+root2({b})})=frac({root2({b})-root2({a})},{b-a})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{frac({1},{root2({a})+root2({b})})=frac({root2({b})-root2({a})},{b-a})}"
+      }
+    ],
+    "text": {
+      "en": "Multiplying numerator and denominator by the conjugate removes the radicals from the denominator and turns the summand into a telescoping difference.",
+      "ru": "Домножение числителя и знаменателя на сопряжённое выражение убирает корни из знаменателя и превращает слагаемое в телескопическую разность."
+    }
+  },
+  "kernel_sum_telescope_partial_fractions": {
+    "example": {
+      "after": "{sigma_def({k},{1},{4},{frac({1},{k})-frac({1},{k+1})})}",
+      "before": "{sigma_def({k},{1},{4},{frac({1},{k*(k+1)})})}"
+    },
+    "formula": "1/(k(k + 1)) = 1/k - 1/(k + 1)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{frac({1},{k*(k+1)})=frac({1},{k})-frac({1},{k+1})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{frac({1},{k*(k+1)})=frac({1},{k})-frac({1},{k+1})}"
+      }
+    ],
+    "text": {
+      "en": "Decomposing a rational summand into partial fractions expresses it as a difference of shifted terms that cancel across consecutive indices.",
+      "ru": "Разложение дробного слагаемого на простейшие дроби представляет его как разность сдвинутых членов, которые сокращаются при суммировании."
+    }
+  },
   "kernel_trig_evaluate": {
     "example": {
       "after": "{1}",

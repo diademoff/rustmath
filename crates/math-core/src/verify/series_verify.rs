@@ -102,10 +102,11 @@ fn finite_direct(ctx: &super::obligations::VerificationContext<'_>, step: &Step)
     if span > MAX_FINITE_SUM_DIRECT {
         return Err(VerifyFailure::BudgetExceeded("finite_sum_direct"));
     }
-    let total = (lower..=upper)
+    let terms: Vec<Expr> = (lower..=upper)
         .map(|k| substitute_expr(&parts.body, &parts.var, &Expr::int(k)))
-        .fold(Expr::int(0), |sum, term| Expr::add(vec![sum, term]));
-    if same(&total, &claimed(ctx, step, None)) {
+        .collect();
+    let total = super::sum_step::add_terms_flat(terms).unwrap_or_else(|| Expr::int(0));
+    if super::series_sums::same_with_const_sqrts(&total, &claimed(ctx, step, None)) {
         Ok(Confidence::Proved)
     } else {
         Err(VerifyFailure::SeriesMismatch)
@@ -115,6 +116,16 @@ fn finite_direct(ctx: &super::obligations::VerificationContext<'_>, step: &Step)
 fn telescoping(ctx: &super::obligations::VerificationContext<'_>, step: &Step) -> Check {
     let parts = sum_parts(ctx, step).ok_or(VerifyFailure::SeriesMismatch)?;
     let closed = claimed(ctx, step, None);
+    if let (Some(lower), Some(upper)) = (int_value(&parts.lower), int_value(&parts.upper)) {
+        let expected =
+            super::series_sums::concrete_telescope_boundary(&parts.body, &parts.var, lower, upper)
+                .ok_or(VerifyFailure::SeriesMismatch)?;
+        return if super::series_sums::same_with_const_sqrts(&expected, &closed) {
+            Ok(Confidence::Proved)
+        } else {
+            Err(VerifyFailure::SeriesMismatch)
+        };
+    }
     let index = match &parts.upper {
         Expr::Symbol(name) => name.clone(),
         _ => parts.var.clone(),

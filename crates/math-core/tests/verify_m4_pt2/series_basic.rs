@@ -264,3 +264,32 @@ fn finite_direct_huge_span_rejected() {
         )
     );
 }
+
+#[test]
+fn concrete_telescoping_wrong_sum_rejected() {
+    let body = div(
+        i(2),
+        add(vec![
+            Expr::func(FuncKind::Sqrt, vec![sym("k")]),
+            Expr::func(FuncKind::Sqrt, vec![add(vec![sym("k"), i(2)])]),
+        ]),
+    );
+    let p = sum(body, i(1), i(99));
+    let wrong = add(vec![
+        i(10),
+        Expr::func(FuncKind::Sqrt, vec![i(101)]),
+        neg(Expr::func(FuncKind::Sqrt, vec![i(2)])),
+    ]);
+    let a = fixtures::expression_answer(wrong.clone());
+    assert_eq!(
+        Some(VerifyFailure::SeriesMismatch),
+        check(
+            &p,
+            &a,
+            series_step(SeriesCheckKind::Telescoping),
+            wrong,
+            vec![],
+            Confidence::Proved
+        )
+    );
+}

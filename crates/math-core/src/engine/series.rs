@@ -180,6 +180,9 @@ fn concrete_finite(
     if upper < lower {
         return Err(out_of_scope("sum_empty_bounds"));
     }
+    if let Some(outcome) = super::series_telescope::concrete_telescoping(body, var, lower, upper)? {
+        return Ok(Some(outcome));
+    }
     let span = upper
         .checked_sub(lower)
         .ok_or_else(|| out_of_scope("sum_direct_budget"))?;

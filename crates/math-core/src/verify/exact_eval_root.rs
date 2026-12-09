@@ -1,7 +1,45 @@
 //! Exact integer roots of constant radicands.
 
-use crate::ast::Expr;
+use crate::ast::{Expr, FuncKind};
 use crate::canon::surd::QuadSurd;
+use crate::num::Rat;
+
+/// Simplifies constant non-negative `sqrt(q)` subexpressions into canonical
+/// `a * sqrt(d)` surds while leaving symbolic and negative radicands untouched.
+pub(crate) fn normalize_const_sqrts(expr: &Expr) -> Expr {
+    match expr {
+        Expr::Func(FuncKind::Sqrt, args) if args.len() == 1 => {
+            if let Some(value) = const_nonneg_rat(&args[0])
+                && let Ok(surd) = QuadSurd::from_sqrt_rat(&value)
+            {
+                return surd.to_expr();
+            }
+            Expr::func(FuncKind::Sqrt, vec![normalize_const_sqrts(&args[0])])
+        }
+        Expr::Add(items) => Expr::add(items.iter().map(normalize_const_sqrts).collect()),
+        Expr::Mul(items) => Expr::mul(items.iter().map(normalize_const_sqrts).collect()),
+        Expr::Pow(base, exp) => Expr::pow(normalize_const_sqrts(base), normalize_const_sqrts(exp)),
+        Expr::Func(kind, args) => {
+            Expr::func(*kind, args.iter().map(normalize_const_sqrts).collect())
+        }
+        other => other.clone(),
+    }
+}
+
+fn const_nonneg_rat(expr: &Expr) -> Option<Rat> {
+    let val = match expr {
+        Expr::Int(v) => Rat::from_int(v.clone()),
+        Expr::Rat(v) => v.clone(),
+        _ => {
+            let surd = QuadSurd::try_from_expr(expr).ok().flatten()?;
+            if !surd.b().is_zero() {
+                return None;
+            }
+            surd.a().clone()
+        }
+    };
+    (!val.is_negative()).then_some(val)
+}
 
 /// Reduces `root(degree, radicand)` when the radicand has an exact integer root.
 pub(crate) fn root_reduction(args: &[Expr]) -> Option<Expr> {

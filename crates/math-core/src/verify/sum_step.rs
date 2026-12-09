@@ -23,6 +23,9 @@ fn sum_step(step: &Step) -> Check {
     if !contains_sum(&step.before) && !contains_sum(&step.after) {
         return Err(VerifyFailure::SeriesMismatch);
     }
+    if let Some(result) = concrete_telescope_step(&step.before, &step.after) {
+        return result;
+    }
     if let (Some(before), Some(after)) = (
         expand_finite(&step.before, 0),
         expand_finite(&step.after, 0),
@@ -34,6 +37,45 @@ fn sum_step(step: &Step) -> Check {
         };
     }
     symbolic(&step.before, &step.after)
+}
+
+fn concrete_telescope_step(before: &Expr, after: &Expr) -> Option<Check> {
+    let Expr::Sum {
+        body: b_body,
+        var: b_var,
+        lower: b_lo,
+        upper: b_hi,
+    } = before
+    else {
+        return None;
+    };
+    let (Some(lo), Some(hi)) = (int_value(b_lo), int_value(b_hi)) else {
+        return None;
+    };
+    if hi < lo {
+        return None;
+    }
+    if let Expr::Sum {
+        body: a_body,
+        var: a_var,
+        lower: a_lo,
+        upper: a_hi,
+    } = after
+        && b_var == a_var
+        && int_value(a_lo) == Some(lo)
+        && int_value(a_hi) == Some(hi)
+        && super::series_sums::summands_equivalent_on_range(b_body, a_body, b_var, lo, hi)
+    {
+        return Some(Ok(Confidence::Proved));
+    }
+    if !contains_sum(after)
+        && let Some(boundary) =
+            super::series_sums::concrete_telescope_boundary(b_body, b_var, lo, hi)
+        && super::series_sums::same_with_const_sqrts(&boundary, after)
+    {
+        return Some(Ok(Confidence::Proved));
+    }
+    None
 }
 
 fn symbolic(before: &Expr, after: &Expr) -> Check {
@@ -265,6 +307,10 @@ fn expand_finite(expr: &Expr, depth: usize) -> Option<Expr> {
         other if !contains_sum(other) => Some(other.clone()),
         _ => None,
     }
+}
+
+pub(super) fn add_terms_flat(terms: Vec<Expr>) -> Option<Expr> {
+    add_terms(terms)
 }
 
 fn add_terms(terms: Vec<Expr>) -> Option<Expr> {
