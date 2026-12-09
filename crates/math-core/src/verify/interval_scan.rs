@@ -36,7 +36,11 @@ pub(crate) fn in_domain(ctx: &VerificationContext<'_>, var: &SymbolId, point: &Q
 
 /// Checks only the problem's intrinsic domain constraints (ignoring untrusted `solution.domain`)
 /// so a forged constraint cannot shrink the domain to certify a false `NoSolution`.
-fn in_intrinsic_domain(ctx: &VerificationContext<'_>, var: &SymbolId, point: &QuadSurd) -> bool {
+pub(super) fn in_intrinsic_domain(
+    ctx: &VerificationContext<'_>,
+    var: &SymbolId,
+    point: &QuadSurd,
+) -> bool {
     let intrinsic = crate::ast::Domain {
         base_set: ctx.active_domain.base_set,
         constraints: std::collections::BTreeSet::new(),
@@ -434,6 +438,7 @@ fn empty_inequality(ctx: &VerificationContext<'_>, op: RelOp, left: &Expr, right
     if empty_shape_pair(op, left, right)
         || empty_shape_pair(flip_rel(op), right, left)
         || super::ineq_trans_verify::empty_abs_inequality(ctx, op, left, right)
+        || super::ineq_trans_verify::empty_shape_inequality(ctx, op)
     {
         return true;
     }

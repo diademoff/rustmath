@@ -205,6 +205,30 @@ pub(super) fn empty_abs_inequality(
         .all(|point| !holds_at(ctx.original_problem, &var, point, op))
 }
 
+/// Proves any non-rational inequality covered by `ineq_shapes` has an empty real
+/// solution set by Sturm-complete critical-point and cell-sample sign inspection.
+pub(super) fn empty_shape_inequality(ctx: &VerificationContext<'_>, op: RelOp) -> bool {
+    let Some(var) = super::obligations::target_symbol(ctx, ctx.original_problem) else {
+        return false;
+    };
+    let mut critical = Vec::new();
+    super::ineq_shapes::shape_boundaries(ctx.original_problem, &var, &mut critical);
+    super::ineq_verify::derived_boundaries(ctx.original_problem, &var, &mut critical);
+    let Some(critical) = sorted_critical(critical) else {
+        return false;
+    };
+    if !super::ineq_shapes::root_complete(ctx.original_problem, &var, &critical) {
+        return false;
+    }
+    let Some(samples) = cell_samples(&critical) else {
+        return false;
+    };
+    critical.iter().chain(samples.iter()).all(|point| {
+        !(super::interval_scan::in_intrinsic_domain(ctx, &var, point)
+            && holds_at(ctx.original_problem, &var, point, op))
+    })
+}
+
 fn abs_pair<'a>(left: &'a Expr, right: &'a Expr) -> Option<(&'a Expr, &'a Expr)> {
     match (left, right) {
         (Expr::Func(FuncKind::Abs, args), other) if args.len() == 1 => Some((&args[0], other)),

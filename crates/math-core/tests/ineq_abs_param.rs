@@ -184,4 +184,31 @@ mod transcendental_cases {
             );
         }
     }
+
+    #[test]
+    fn radical_irrational_endpoints_and_two_sided_exp_log_inequalities_verify() {
+        for input in [
+            "{root2({x+5})>x-3}",
+            "{root2({x+6})>=x-3}",
+            "{2^(2*x-4)<=4^(x+5)}",
+            "{2^(3*x+4)>4^(x-5)}",
+            "{ln({5*x+6})<=ln({x+5})}",
+            "{ln({4*x+5})>ln({x+7})}",
+        ] {
+            let sol = solve_ok(input);
+            assert!(math_core::verify(&sol).passed(), "failed to verify {input}");
+        }
+        for empty in [
+            "{2^(2*x-5)>=4^(x+1)}",
+            "{ln({x+1})>ln({x+2})}",
+            "{root2({x+1})>x+3}",
+        ] {
+            let sol = solve_ok(empty);
+            assert!(
+                matches!(sol.answer, math_core::ast::Answer::NoSolution { .. }),
+                "expected NoSolution for {empty}"
+            );
+            assert!(math_core::verify(&sol).passed(), "failed to verify {empty}");
+        }
+    }
 }

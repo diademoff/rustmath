@@ -33,7 +33,7 @@ fn log_parts(expr: &Expr) -> Option<(&Expr, Expr)> {
 fn const_surd(expr: &Expr) -> Option<QuadSurd> {
     QuadSurd::try_from_expr(&canon(expr).ok()?).ok().flatten()
 }
-fn base_order(base: &Expr) -> Result<Option<Ordering>, Unsupported> {
+pub(super) fn base_order(base: &Expr) -> Result<Option<Ordering>, Unsupported> {
     if matches!(base, Expr::Const(MathConst::E)) {
         return Ok(Some(Ordering::Greater));
     }
@@ -52,10 +52,21 @@ enum Form {
         radicand: Expr,
         other: Expr,
     },
+    ExpPowerBases {
+        base_l: Expr,
+        exp_l: Expr,
+        base_r: Expr,
+        exp_r: Expr,
+    },
     Exponential {
         base: Expr,
         exponent: Expr,
         constant: Expr,
+    },
+    SameBaseLog {
+        left_arg: Expr,
+        right_arg: Expr,
+        base: Expr,
     },
     Logarithmic {
         argument: Expr,
@@ -77,6 +88,19 @@ fn left_form(left: &Expr, right: &Expr, var: &SymbolId) -> Option<Form> {
             other: right.clone(),
         });
     }
+    if let (Expr::Pow(bl, el), Expr::Pow(br, er)) = (left, right)
+        && is_valid_base(bl)
+        && is_valid_base(br)
+        && (el.free_symbols().contains(var) || er.free_symbols().contains(var))
+        && super::ineq_trans_cmp::common_gt_one_exponents(bl, br).is_some()
+    {
+        return Some(Form::ExpPowerBases {
+            base_l: bl.as_ref().clone(),
+            exp_l: el.as_ref().clone(),
+            base_r: br.as_ref().clone(),
+            exp_r: er.as_ref().clone(),
+        });
+    }
     if let Expr::Pow(base, exponent) = left
         && is_valid_base(base)
         && exponent.free_symbols().contains(var)
@@ -86,6 +110,16 @@ fn left_form(left: &Expr, right: &Expr, var: &SymbolId) -> Option<Form> {
             base: base.as_ref().clone(),
             exponent: exponent.as_ref().clone(),
             constant: right.clone(),
+        });
+    }
+    if let (Some((arg_l, base_l)), Some((arg_r, base_r))) = (log_parts(left), log_parts(right))
+        && is_valid_base(&base_l)
+        && canon(&base_l).ok() == canon(&base_r).ok()
+    {
+        return Some(Form::SameBaseLog {
+            left_arg: arg_l.clone(),
+            right_arg: arg_r.clone(),
+            base: base_l,
         });
     }
     log_parts(left).map(|(argument, base)| Form::Logarithmic {
@@ -410,11 +444,26 @@ pub(crate) fn transcendental_solve(
         Form::Radical { radicand, other } => {
             radical(current, problem, op, original_op, &radicand, &other, var)
         }
+        Form::ExpPowerBases {
+            base_l,
+            exp_l,
+            base_r,
+            exp_r,
+        } => super::ineq_trans_cmp::exp_power_bases(
+            current, op, &base_l, &exp_l, &base_r, &exp_r, var,
+        ),
         Form::Exponential {
             base,
             exponent,
             constant,
         } => exponential(current, op, &base, &exponent, &constant, var),
+        Form::SameBaseLog {
+            left_arg,
+            right_arg,
+            base,
+        } => super::ineq_trans_cmp::same_base_log(
+            current, problem, op, &left_arg, &right_arg, &base, var,
+        ),
         Form::Logarithmic {
             argument,
             base,

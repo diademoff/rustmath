@@ -10487,6 +10487,22 @@
       "description": "Radical inequality with a linear right-hand side"
     },
     {
+      "id": "rw24_m2_ineq_radical_linear_rhs_22",
+      "subtopic_id": "m2.ineq.radical_linear_rhs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{root2({x+5})>x-3}",
+      "description": "Strict radical inequality with an irrational quadratic endpoint"
+    },
+    {
+      "id": "rw24_m2_ineq_radical_linear_rhs_23",
+      "subtopic_id": "m2.ineq.radical_linear_rhs",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{root2({x+6})>=x-3}",
+      "description": "Non-strict radical inequality with an irrational quadratic endpoint"
+    },
+    {
       "id": "rw24_m2_ineq_log_exp_fractional_base_01",
       "subtopic_id": "m2.ineq.log_exp_fractional_base",
       "target_stage": "v2.4.0",
@@ -10653,6 +10669,30 @@
       "status": "active",
       "input": "{frac({1},{2})^(x+1)<8}",
       "description": "Exponential inequality with a base in (0, 1)"
+    },
+    {
+      "id": "rw24_m2_ineq_log_exp_fractional_base_22",
+      "subtopic_id": "m2.ineq.log_exp_fractional_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{2^(3*x+4)>4^(x-5)}",
+      "description": "Exponential inequality with power-related bases"
+    },
+    {
+      "id": "rw24_m2_ineq_log_exp_fractional_base_23",
+      "subtopic_id": "m2.ineq.log_exp_fractional_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{2^(2*x-5)>=4^(x+1)}",
+      "description": "Contradictory exponential inequality with power-related bases"
+    },
+    {
+      "id": "rw24_m2_ineq_log_exp_fractional_base_24",
+      "subtopic_id": "m2.ineq.log_exp_fractional_base",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{ln({5*x+6})<=ln({x+5})}",
+      "description": "Same-base natural logarithm inequality with two linear arguments"
     }
   ]
 }

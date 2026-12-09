@@ -34,6 +34,7 @@ mod ineq_param;
 mod ineq_param_quad;
 mod ineq_roots;
 mod ineq_trans;
+mod ineq_trans_cmp;
 mod inequality;
 mod integrate;
 mod integrate_frac;

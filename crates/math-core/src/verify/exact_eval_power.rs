@@ -75,6 +75,56 @@ pub(crate) fn common_base_exponents(left: &Expr, right: &Expr) -> Option<(i64, i
     None
 }
 
+/// Returns `(p, q)` when `left = g^p` and `right = g^q` for a real base `g > 1`.
+pub(crate) fn common_gt_one_exponents(left: &Expr, right: &Expr) -> Option<(i64, i64)> {
+    if matches!(left, Expr::Const(MathConst::E)) && matches!(right, Expr::Const(MathConst::E)) {
+        return Some((1, 1));
+    }
+    let rl = constant_rational_of(left)?;
+    let rr = constant_rational_of(right)?;
+    if !rl.is_positive() || rl.is_one() || !rr.is_positive() || rr.is_one() {
+        return None;
+    }
+    let (a, sl) = if rl > Rat::one() {
+        (rl, 1_i64)
+    } else {
+        (Rat::one().checked_div(&rl).ok()?, -1_i64)
+    };
+    let (b, sr) = if rr > Rat::one() {
+        (rr, 1_i64)
+    } else {
+        (Rat::one().checked_div(&rr).ok()?, -1_i64)
+    };
+    if a == b {
+        return Some((sl, sr));
+    }
+    if let Some(k) = rat_power_exact(&a, &b) {
+        return Some((sl * k, sr));
+    }
+    if let Some(k) = rat_power_exact(&b, &a) {
+        return Some((sl, sr * k));
+    }
+    let ai = a.is_integer().then(|| a.numer().to_i64()).flatten()?;
+    let bi = b.is_integer().then(|| b.numer().to_i64()).flatten()?;
+    for g in 2..=32_i64 {
+        if let (Some(p), Some(q)) = (int_log_exact(ai, g), int_log_exact(bi, g)) {
+            return Some((sl * p, sr * q));
+        }
+    }
+    None
+}
+
+fn rat_power_exact(target: &Rat, base: &Rat) -> Option<i64> {
+    let mut acc = base.clone();
+    for k in 2..=12_i64 {
+        acc = acc.checked_mul(base).ok()?;
+        if acc == *target {
+            return Some(k);
+        }
+    }
+    None
+}
+
 fn int_log_exact(value: i64, base: i64) -> Option<i64> {
     let mut acc = 1i64;
     for k in 1..=12 {

@@ -251,7 +251,7 @@ fn endpoints(intervals: &[Interval]) -> Vec<QuadSurd> {
     }
     values
 }
-fn derived_boundaries(expr: &Expr, var: &SymbolId, out: &mut Vec<QuadSurd>) {
+pub(super) fn derived_boundaries(expr: &Expr, var: &SymbolId, out: &mut Vec<QuadSurd>) {
     match expr {
         Expr::Rel(_, left, right) => {
             derived_boundaries(left, var, out);
