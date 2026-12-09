@@ -81,7 +81,9 @@ fun StepsScreen(
     val methods = remember(response) { buildMethodOptions(response) }
     val safeIdx = selectedMethodIndex.coerceIn(0, methods.lastIndex.coerceAtLeast(0))
     val method = methods[safeIdx]
-    val rows = remember(method) { StepSpineMapper.buildRows(method.steps) }
+    val rows = remember(method, response.theoryCards) {
+        StepSpineMapper.buildRows(method.steps, response.theoryCards)
+    }
     val expandAll = expandAllSubstepsByDefault || stepDetailLevel == StepDetailLevel.DETAILED
 
     var walkState by remember(safeIdx, rows, expandAll) {
@@ -254,7 +256,12 @@ fun StepsScreen(
                         item(key = "conditional_branches") {
                             val branchAlpha = if (!expandAll && walkState.hasSpotlight()) 0.38f else 1f
                             Box(modifier = Modifier.alpha(branchAlpha).padding(horizontal = 12.dp, vertical = 8.dp)) {
-                                ConditionalBranchesView(method.branches, strings, expandAll) { whyStep = it }
+                                ConditionalBranchesView(
+                                    branches = method.branches,
+                                    strings = strings,
+                                    expandAllByDefault = expandAll,
+                                    theoryCards = response.theoryCards,
+                                ) { whyStep = it }
                             }
                         }
                     }
@@ -318,6 +325,7 @@ fun StepsScreen(
                         if (drilldownStack.size < MAX_DRILLDOWN_DEPTH) drilldownStack = drilldownStack + next
                     },
                     branches = method.branches,
+                    theoryCards = response.theoryCards,
                 )
             }
         }
@@ -335,5 +343,6 @@ fun StepsScreen(
             onDismiss = { showPicker = false },
         )
     }
-    whyStep?.let { WhySheet(it, response.theoryCards, strings) { whyStep = null } }
+    whyStep?.takeIf { hasSubstantiveWhy(it, response.theoryCards) }
+        ?.let { WhySheet(it, response.theoryCards, strings) { whyStep = null } }
 }

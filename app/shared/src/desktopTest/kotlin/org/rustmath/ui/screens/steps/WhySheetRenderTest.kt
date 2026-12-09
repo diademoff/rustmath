@@ -20,8 +20,10 @@ import org.rustmath.model.LocaleDto
 import org.rustmath.model.SolveRequest
 import org.rustmath.model.StepCardDto
 import org.rustmath.model.TextSpanDto
+import org.rustmath.model.TheoryCardDto
 import org.rustmath.ui.i18n.uiStringsFor
 import org.rustmath.ui.screens.WhySheetContent
+import org.rustmath.ui.screens.hasSubstantiveWhy
 import org.rustmath.ui.screens.resolveTheory
 import org.rustmath.ui.theme.RustMathTheme
 import org.rustmath.ui.theme.ThemeMode
@@ -104,8 +106,31 @@ class WhySheetRenderTest {
             assertTrue(response.ok, "Native solve failed for $name: ${response.error}")
             assertTrue(response.steps.isNotEmpty(), "Expected at least one step for $name")
 
+            val trivialNoWhy = setOf(
+                "quad_identify_coeffs",
+                "kernel_identify_coeffs",
+                "kernel_unsupported",
+                "kernel_final_canonical",
+                "kernel_eval_exact_arith",
+                "add",
+                "sub",
+                "mul",
+                "div",
+                "kernel_normalize_expr",
+                "kernel_normalize_sides",
+                "kernel_verify_answer",
+                "system_augment",
+                "system_extract",
+            )
             val allSteps = collectSteps(response.steps)
+            val rows = StepSpineMapper.buildRows(response.steps, response.theoryCards)
             for (step in allSteps) {
+                val isTrivial = step.ruleId in trivialNoWhy || step.explainKey in trivialNoWhy
+                if (isTrivial) {
+                    assertNull(step.whyId, "Trivial step ${step.ruleId} for $name must not emit whyId")
+                    assertFalse(hasSubstantiveWhy(step, response.theoryCards), "Trivial step ${step.ruleId} must hide Why")
+                    continue
+                }
                 val theory = resolveTheory(step, response.theoryCards)
                 assertNotNull(theory, "Missing theory card for $name step rule=${step.ruleId} explain=${step.explainKey}")
                 assertTrue(
@@ -117,11 +142,15 @@ class WhySheetRenderTest {
                     "Theory card ${theory.ruleId} for $name must have explanation prose",
                 )
             }
+            if (name in setOf("why_quad_formula_ru", "why_quad_vieta_ru")) {
+                val identifyRow = rows.first { it.step.ruleId == "quad_identify_coeffs" }
+                assertNull(identifyRow.slides.first().whyStep, "quad_identify_coeffs must hide the Why button")
+            }
 
-            // Pick a rich representative step (prefer discriminant, trig, or first step).
+            // Pick a rich substantive step (prefer discriminant, zero product, or first step with theory).
             val targetStep = allSteps.firstOrNull {
                 it.ruleId in setOf("quad_discriminant", "quad_zero_product", "divide_leading_coeff")
-            } ?: allSteps.first()
+            } ?: allSteps.first { hasSubstantiveWhy(it, response.theoryCards) }
             val strings = uiStringsFor(request.locale)
             val light = renderSheetPng("${name}_light", theme = ThemeMode.LIGHT) {
                 WhySheetContent(targetStep, response.theoryCards, strings)
@@ -150,6 +179,23 @@ class WhySheetRenderTest {
         val rows = StepSpineMapper.buildRows(listOf(parent))
         assertNull(rows[0].slides[0].whyStep, "Different ruleId substep must NOT inherit unrelated parent whyStep")
         assertNotNull(rows[0].slides[1].whyStep, "Same ruleId substep may inherit parent whyStep")
+    }
+
+    @Test
+    fun whyButtonHiddenWhenTheoryMissingOrExplanationBlank() {
+        val steps = listOf(
+            StepCardDto(index = 0, ruleId = "dangling", whyId = "dangling", text = "Missing card"),
+            StepCardDto(index = 1, ruleId = "empty_expl", whyId = "empty_expl", text = "Blank card"),
+            StepCardDto(index = 2, ruleId = "valid_rule", whyId = "valid_rule", text = "Real rule"),
+        )
+        val cards = mapOf(
+            "empty_expl" to TheoryCardDto(ruleId = "empty_expl", formula = "x = x", explanation = "   "),
+            "valid_rule" to TheoryCardDto(ruleId = "valid_rule", formula = "D = b^2 - 4ac", explanation = "Discriminant rule"),
+        )
+        val rows = StepSpineMapper.buildRows(steps, cards)
+        assertNull(rows[0].slides[0].whyStep, "Step with dangling whyId must hide Why button")
+        assertNull(rows[1].slides[0].whyStep, "Step with blank theory explanation must hide Why button")
+        assertNotNull(rows[2].slides[0].whyStep, "Step with substantive theory explanation must show Why button")
     }
 
     private fun collectSteps(steps: List<StepCardDto>): List<StepCardDto> =

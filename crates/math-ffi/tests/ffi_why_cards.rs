@@ -263,18 +263,35 @@ fn kernel_rules_and_additive_tex_spans_populate() {
     let frac = solve("{frac({2},{3})+frac({5},{6})}", LocaleDto::Ru);
     assert_ok(&frac);
     assert!(!frac.steps.is_empty());
+    let mut substantive_cards = 0usize;
     for step in &frac.steps {
-        let id = step
-            .why_id
-            .as_deref()
-            .expect("kernel step must have why_id");
-        let card = frac.theory_cards.get(id).expect("theory card in map");
-        assert!(!card.explanation_spans.is_empty());
-        assert!(!card.formula_spans.is_empty());
+        if let Some(id) = step.why_id.as_deref() {
+            let card = frac.theory_cards.get(id).expect("theory card in map");
+            assert!(!card.explanation_spans.is_empty());
+            assert!(!card.formula_spans.is_empty());
+            substantive_cards += 1;
+        }
     }
+    assert!(
+        substantive_cards >= 2,
+        "expected substantive fraction kernel theory cards"
+    );
     assert!(
         !frac.alternative_form_spans.is_empty(),
         "3/2 must emit TeX alternative_form_spans"
+    );
+
+    let quad = solve(QUADRATIC, LocaleDto::Ru);
+    assert_ok(&quad);
+    let identify_step = quad
+        .alternatives
+        .iter()
+        .flat_map(|alt| &alt.steps)
+        .find(|step| step.rule_id == "quad_identify_coeffs")
+        .expect("quad_identify_coeffs step");
+    assert!(
+        identify_step.why_id.is_none() && identify_step.why.is_none(),
+        "trivial quad_identify_coeffs step must not emit a Why card"
     );
 
     let rational = solve("{frac({1},{x-1})=2}", LocaleDto::En);

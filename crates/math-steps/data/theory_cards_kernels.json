@@ -54,29 +54,6 @@
       "ru": "Модуль равен неотрицательному числу, когда выражение внутри равно этому числу или противоположному ему. Решение каждой ветви по отдельности даёт всех кандидатов в корни."
     }
   },
-  "add": {
-    "example": {
-      "after": "{12}",
-      "before": "{7+5}"
-    },
-    "formula": "a + b = c",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{a+b=c}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{a+b=c}"
-      }
-    ],
-    "text": {
-      "en": "Addition combines two numeric quantities into their exact sum without changing the value of the expression.",
-      "ru": "Сложение объединяет два числа в их точную сумму, не меняя значения всего выражения."
-    }
-  },
   "area_find_zeros": {
     "example": {
       "after": "{x=1}",
@@ -166,45 +143,6 @@
     "text": {
       "en": "A continuous function can change sign only at its zeros. Finding all interior zeros splits the interval so each sub-integral keeps a constant sign for geometric area.",
       "ru": "Непрерывная функция может менять знак только в своих нулях. Нахождение внутренних нулей разбивает отрезок на части постоянного знака для вычисления геометрической площади."
-    }
-  },
-  "div": {
-    "example": {
-      "after": "{6}",
-      "before": "{frac({2*9},{3})}"
-    },
-    "formula": "a / b = q (b != 0)",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{frac({a},{b})=q}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{neq({b},{0})}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{frac({a},{b})=q}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{neq({b},{0})}"
-      }
-    ],
-    "text": {
-      "en": "Division computes how many times a nonzero divisor fits into the dividend, producing an exact rational or integer quotient.",
-      "ru": "Деление находит точное частное делимого и ненулевого делителя в виде целого числа или сокращённой дроби."
     }
   },
   "factor_branch_root": {
@@ -1375,45 +1313,6 @@
       "ru": "Прибавление одного уравнения, умноженного на число, к другому исключает одну переменную и не меняет множество решений системы."
     }
   },
-  "kernel_eval_exact_arith": {
-    "example": {
-      "after": "{14}",
-      "before": "{2+3*4}"
-    },
-    "formula": "exact rational and integer evaluation",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{a+b=c}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{a*b=p}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{a+b=c}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{a*b=p}"
-      }
-    ],
-    "text": {
-      "en": "Evaluating numeric operations directly simplifies constants into their exact reduced integer or rational value with zero rounding error.",
-      "ru": "Выполнение числовых операций заменяет арифметические выражения их точным целым или дробным значением без погрешности округления."
-    }
-  },
   "kernel_factor_polynomial": {
     "example": {
       "after": "{x*(x-1)*(x+1)}",
@@ -1559,29 +1458,6 @@
       "ru": "Возведение в степень или домножение на знаменатель может породить посторонние корни. Проверка каждого кандидата по ОДЗ и исходному уравнению отсеивает лишние значения."
     }
   },
-  "kernel_final_canonical": {
-    "example": {
-      "after": "{1}",
-      "before": "{frac({root({3},{frac({16},{2})})},{2})}"
-    },
-    "formula": "canonical simplified form",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{frac({2*x},{2})=x}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{frac({2*x},{2})=x}"
-      }
-    ],
-    "text": {
-      "en": "Writing the final result in canonical simplified form reduces fractions, combines constants, and orders terms so the answer is unambiguous and easy to read.",
-      "ru": "Приведение результата к каноническому виду сокращает дроби, упрощает константы и упорядочивает слагаемые, делая ответ окончательным и наглядным."
-    }
-  },
   "kernel_func_study_property": {
     "example": {
       "after": "{neq({x},{1})}",
@@ -1619,73 +1495,6 @@
     "text": {
       "en": "Studying domain, symmetry, zeros, derivatives, and limits builds a complete mathematical profile of the function's behavior and graph.",
       "ru": "Исследование области определения, чётности, нулей, производных и пределов даёт полную картину поведения функции и её графика."
-    }
-  },
-  "kernel_identify_coeffs": {
-    "example": {
-      "after": "{a=1}",
-      "before": "{x^2-5*x+6=0}"
-    },
-    "example_after_spans_en": [
-      {
-        "k": "math",
-        "proto": "{a=1}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{b=-5}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{c=6}"
-      }
-    ],
-    "example_after_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{a=1}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{b=-5}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{c=6}"
-      }
-    ],
-    "formula": "a*x^2 + b*x + c = 0 => (a, b, c)",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{a*x^2+b*x+c=0}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{a*x^2+b*x+c=0}"
-      }
-    ],
-    "text": {
-      "en": "Reading the numerical coefficients of each power of the variable prepares the exact inputs needed by formulas such as the discriminant or Vieta's relations.",
-      "ru": "Выделение числовых коэффициентов при степенях переменной задаёт точные значения для подстановки в формулы дискриминанта, корней или теоремы Виета."
     }
   },
   "kernel_integrate_back_sub": {
@@ -2191,100 +2000,6 @@
     "text": {
       "en": "Subtracting the same variable term from both sides preserves equivalence and gathers all terms with the unknown on one side.",
       "ru": "Вычитание одного и того же члена с переменной из обеих частей сохраняет равносильность и собирает все слагаемые с неизвестной в левой части."
-    }
-  },
-  "kernel_normalize_expr": {
-    "example": {
-      "after": "{x+5}",
-      "before": "{x+2+3}"
-    },
-    "formula": "equivalent canonical rewriting",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{a+0=a}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{1*a=a}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{a+0=a}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{1*a=a}"
-      }
-    ],
-    "text": {
-      "en": "Rewriting an expression into canonical form applies exact algebraic identities (commutativity, associativity, and combining constants) without changing its value.",
-      "ru": "Приведение выражения к нормальному виду применяет точные алгебраические тождества (группировку, порядок слагаемых и упрощение констант), не меняя его значения."
-    }
-  },
-  "kernel_normalize_sides": {
-    "example": {
-      "after": "{6*(frac({2},{3})*x+frac({1},{6}))=5}",
-      "before": "{frac({2},{3})*x+frac({1},{6})=frac({5},{6})}"
-    },
-    "formula": "simplify LHS and RHS equivalently",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{A=B}"
-      },
-      {
-        "k": "text",
-        "text": " ⇔ "
-      },
-      {
-        "k": "math",
-        "proto": "{k*A=k*B}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{neq({k},{0})}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{A=B}"
-      },
-      {
-        "k": "text",
-        "text": " ⇔ "
-      },
-      {
-        "k": "math",
-        "proto": "{k*A=k*B}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{neq({k},{0})}"
-      }
-    ],
-    "text": {
-      "en": "Simplifying both sides (such as clearing numeric denominators or expanding products) produces an equivalent equation that is simpler to solve.",
-      "ru": "Приведение обеих частей уравнения к удобному виду (например, избавление от числовых знаменателей или раскрытие скобок) сохраняет все корни и упрощает дальнейшие шаги."
     }
   },
   "kernel_normalize_standard_form": {
@@ -2825,29 +2540,6 @@
       "ru": "Для табличных углов на единичной окружности значения синуса, косинуса и тангенса известны точно в радикалах, что позволяет упростить выражение без приближений."
     }
   },
-  "kernel_unsupported": {
-    "example": {
-      "after": "{2*x}",
-      "before": "{x+x}"
-    },
-    "formula": "verified equivalence-preserving transformation",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{A=B}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{A=B}"
-      }
-    ],
-    "text": {
-      "en": "This transformation is mathematically verified to preserve exact equivalence between the previous expression and the next one.",
-      "ru": "Это преобразование математически проверено и сохраняет точное равенство или равносильность между предыдущим и следующим выражением."
-    }
-  },
   "kernel_vector_compute": {
     "example": {
       "after": "{26}",
@@ -2869,29 +2561,6 @@
     "text": {
       "en": "Vector operations combine corresponding coordinates independently according to the definitions of dot product, cross product, and Euclidean norm.",
       "ru": "Операции над векторами выполняются покомпонентно в соответствии с определениями скалярного произведения, векторного произведения и евклидовой нормы."
-    }
-  },
-  "kernel_verify_answer": {
-    "example": {
-      "after": "{7=7}",
-      "before": "{2*2+3=7}"
-    },
-    "formula": "substitute solution back into original problem",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{function({L},{x_0})=function({R},{x_0})}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{function({L},{x_0})=function({R},{x_0})}"
-      }
-    ],
-    "text": {
-      "en": "Substituting the obtained solution back into the original equation or constraints confirms that every requirement is satisfied and no extraneous root remains.",
-      "ru": "Подстановка полученного ответа обратно в исходное уравнение и область определения подтверждает, что все условия выполнены и посторонних решений нет."
     }
   },
   "kernel_zero_product_split": {
@@ -3393,29 +3062,6 @@
       "ru": "Элементарные преобразования строк обратимы, поэтому они сохраняют ранг матрицы, её строчное пространство и множество решений системы."
     }
   },
-  "mul": {
-    "example": {
-      "after": "{42}",
-      "before": "{6*7}"
-    },
-    "formula": "a * b = p",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{a*b=p}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{a*b=p}"
-      }
-    ],
-    "text": {
-      "en": "Multiplication evaluates the exact product of numeric factors without altering the value of the surrounding expression.",
-      "ru": "Умножение вычисляет точное произведение числовых множителей, не меняя значения всего выражения."
-    }
-  },
   "pow": {
     "example": {
       "after": "{32}",
@@ -3478,165 +3124,6 @@
       "ru": "Законы степеней, корней и логарифмов сокращают взаимно обратные операции и объединяют одинаковые основания в точный упрощённый вид."
     }
   },
-  "quad_identify_coeffs": {
-    "example": {
-      "after": "{a=1}",
-      "before": "{x^2-5*x+6=0}"
-    },
-    "example_after_spans_en": [
-      {
-        "k": "math",
-        "proto": "{a=1}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{b=-5}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{c=6}"
-      }
-    ],
-    "example_after_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{a=1}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{b=-5}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{c=6}"
-      }
-    ],
-    "formula": "a*x^2 + b*x + c = 0",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{a*x^2+b*x+c=0}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{neq({a},{0})}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{a*x^2+b*x+c=0}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{neq({a},{0})}"
-      }
-    ],
-    "text": {
-      "en": "Matching the quadratic against standard form reads off the leading, linear, and constant coefficients a, b, and c used in the discriminant, quadratic formula, and Vieta's formulas.",
-      "ru": "Сопоставление со стандартным видом выделяет коэффициенты a, b и c, необходимые для формулы дискриминанта, формулы корней и теоремы Виета."
-    },
-    "text_spans_en": [
-      {
-        "k": "text",
-        "text": "Matching the quadratic against "
-      },
-      {
-        "k": "math",
-        "proto": "{a*x^2+b*x+c=0}"
-      },
-      {
-        "k": "text",
-        "text": " reads off "
-      },
-      {
-        "k": "math",
-        "proto": "{a}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{b}"
-      },
-      {
-        "k": "text",
-        "text": ", and "
-      },
-      {
-        "k": "math",
-        "proto": "{c}"
-      },
-      {
-        "k": "text",
-        "text": " for the discriminant, quadratic formula, and Vieta's relations."
-      }
-    ],
-    "text_spans_ru": [
-      {
-        "k": "text",
-        "text": "Сопоставление уравнения со стандартным видом "
-      },
-      {
-        "k": "math",
-        "proto": "{a*x^2+b*x+c=0}"
-      },
-      {
-        "k": "text",
-        "text": " выделяет коэффициенты "
-      },
-      {
-        "k": "math",
-        "proto": "{a}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{b}"
-      },
-      {
-        "k": "text",
-        "text": " и "
-      },
-      {
-        "k": "math",
-        "proto": "{c}"
-      },
-      {
-        "k": "text",
-        "text": " для формул дискриминанта, корней и теоремы Виета."
-      }
-    ]
-  },
   "rational_together": {
     "example": {
       "after": "{frac({2*x+1},{x*(x+1)})}",
@@ -3658,107 +3145,6 @@
     "text": {
       "en": "Combining rational terms over one common denominator reveals common factors between numerator and denominator and prepares equations for clearing denominators.",
       "ru": "Приведение рациональных дробей к единому знаменателю выявляет общие множители в числителе и знаменателе и подготавливает уравнение к решению."
-    }
-  },
-  "sub": {
-    "example": {
-      "after": "{6}",
-      "before": "{15-9}"
-    },
-    "formula": "a - b = d",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{a-b=d}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{a-b=d}"
-      }
-    ],
-    "text": {
-      "en": "Subtraction computes the exact difference between two numbers while keeping the rest of the expression unchanged.",
-      "ru": "Вычитание находит точную разность двух чисел, оставляя остальную часть выражения неизменной."
-    }
-  },
-  "system_augment": {
-    "example": {
-      "after": "{mat({mat_row({1},{1},{3})},{mat_row({1},{-1},{1})})}",
-      "before": "{system({=({x+y},{3})},{=({x-y},{1})})}"
-    },
-    "formula": "A*x = b -> [A | b]",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{A*x=b}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{A*x=b}"
-      }
-    ],
-    "text": {
-      "en": "Writing a linear system as an augmented matrix stores all variable coefficients and right-hand constants in a compact table so row operations stay systematic.",
-      "ru": "Запись линейной системы в виде расширенной матрицы собирает коэффициенты при неизвестных и свободные члены в единую таблицу для системного метода Гаусса."
-    }
-  },
-  "system_extract": {
-    "example": {
-      "after": "{system({=({x},{2})},{=({y},{1})})}",
-      "before": "{mat({mat_row({1},{0},{2})},{mat_row({0},{1},{1})})}"
-    },
-    "formula": "[I | x_0] -> x = x_0",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{mat({mat_row({1},{0},{a})},{mat_row({0},{1},{b})})}"
-      },
-      {
-        "k": "text",
-        "text": " ⇒ "
-      },
-      {
-        "k": "math",
-        "proto": "{x=a}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{y=b}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{mat({mat_row({1},{0},{a})},{mat_row({0},{1},{b})})}"
-      },
-      {
-        "k": "text",
-        "text": " ⇒ "
-      },
-      {
-        "k": "math",
-        "proto": "{x=a}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{y=b}"
-      }
-    ],
-    "text": {
-      "en": "In reduced row echelon form, each pivot row has a single 1 in one variable's column, so the value of every unknown can be read directly from the right-hand column.",
-      "ru": "В приведённом ступенчатом виде каждая ведущая строка содержит ровно одну единицу, поэтому значения неизвестных читаются прямо из правого столбца."
     }
   },
   "system_no_solution": {

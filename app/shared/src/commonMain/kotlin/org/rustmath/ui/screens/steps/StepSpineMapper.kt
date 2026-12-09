@@ -9,6 +9,8 @@ import org.rustmath.model.StepCardDto
 import org.rustmath.model.StepDetailDto
 import org.rustmath.model.SubProofDto
 import org.rustmath.model.TextSpanDto
+import org.rustmath.model.TheoryCardDto
+import org.rustmath.ui.screens.hasSubstantiveWhy
 
 /** Maximum inline calculation lines rendered directly inside an expanded transition band. */
 private const val MAX_INLINE_CALC_LINES = 2
@@ -195,14 +197,21 @@ internal data class SpineWalkState(
 
 /** Projects verified [StepCardDto] items into flat vertical derivation spine rows. */
 internal object StepSpineMapper {
-    fun buildRows(steps: List<StepCardDto>): List<VerticalStepRowModel> =
-        steps.mapIndexed { idx, step -> mapStepRow(idx, step) }
+    fun buildRows(
+        steps: List<StepCardDto>,
+        theoryCards: Map<String, TheoryCardDto>? = null,
+    ): List<VerticalStepRowModel> =
+        steps.mapIndexed { idx, step -> mapStepRow(idx, step, theoryCards) }
 
-    private fun mapStepRow(index: Int, step: StepCardDto): VerticalStepRowModel {
+    private fun mapStepRow(
+        index: Int,
+        step: StepCardDto,
+        theoryCards: Map<String, TheoryCardDto>?,
+    ): VerticalStepRowModel {
         val isConclusion = step.kind == "conclusion"
         val collapsedDisplay = step.beforeDisplay ?: step.afterDisplay
         val collapsedText = step.before.ifBlank { step.after }
-        val slides = buildSlides(step)
+        val slides = buildSlides(step, theoryCards)
         return VerticalStepRowModel(
             index = index,
             step = step,
@@ -216,15 +225,18 @@ internal object StepSpineMapper {
         )
     }
 
-    private fun buildSlides(step: StepCardDto): List<StepSlide> {
+    private fun buildSlides(
+        step: StepCardDto,
+        theoryCards: Map<String, TheoryCardDto>?,
+    ): List<StepSlide> {
         if (step.substeps.isEmpty()) {
-            return listOf(slideFromStep(step, parentFallback = null))
+            return listOf(slideFromStep(step, parentFallback = null, theoryCards = theoryCards))
         }
         val parentDetail = step.detail
         val parentFigure = inlineFigureFor(parentDetail)
         val parentDrilldown = drilldownFor(step.titleSpans, step.text, parentDetail, emptyList())
         return step.substeps.mapIndexed { subIdx, sub ->
-            val base = slideFromStep(sub, parentFallback = step)
+            val base = slideFromStep(sub, parentFallback = step, theoryCards = theoryCards)
             if (subIdx == 0) {
                 base.copy(
                     inlineFigure = base.inlineFigure ?: parentFigure,
@@ -236,11 +248,16 @@ internal object StepSpineMapper {
         }
     }
 
-    private fun slideFromStep(step: StepCardDto, parentFallback: StepCardDto?): StepSlide {
-        val ownWhy = step.takeIf { it.whyId != null || it.why != null }
-        val fallbackWhy = parentFallback?.takeIf {
-            it.ruleId == step.ruleId && (it.whyId != null || it.why != null)
-        }
+    private fun slideFromStep(
+        step: StepCardDto,
+        parentFallback: StepCardDto?,
+        theoryCards: Map<String, TheoryCardDto>?,
+    ): StepSlide {
+        fun eligibleWhy(candidate: StepCardDto): Boolean =
+            if (theoryCards != null) hasSubstantiveWhy(candidate, theoryCards) else (candidate.whyId != null || candidate.why != null)
+
+        val ownWhy = step.takeIf(::eligibleWhy)
+        val fallbackWhy = parentFallback?.takeIf { it.ruleId == step.ruleId && eligibleWhy(it) }
         val inlineFigure = inlineFigureFor(step.detail)
         val drilldown = drilldownFor(step.titleSpans, step.text, step.detail, step.substeps)
         return StepSlide(

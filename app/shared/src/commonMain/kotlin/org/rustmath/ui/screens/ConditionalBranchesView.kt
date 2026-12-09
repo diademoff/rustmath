@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.sp
 import org.rustmath.model.ConditionalBranchDto
 import org.rustmath.model.StepCardDto
 import org.rustmath.model.TextSpanDto
+import org.rustmath.model.TheoryCardDto
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.math.TextSpansView
 
@@ -26,11 +27,12 @@ internal fun ConditionalBranchesView(
     branches: List<ConditionalBranchDto>,
     strings: UiStrings,
     expandAllByDefault: Boolean = false,
+    theoryCards: Map<String, TheoryCardDto>? = null,
     onOpenWhy: (StepCardDto) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         branches.forEachIndexed { index, branch ->
-            BranchCard(index, branch, strings, expandAllByDefault, onOpenWhy)
+            BranchCard(index, branch, strings, expandAllByDefault, theoryCards, onOpenWhy)
         }
     }
 }
@@ -41,6 +43,7 @@ private fun BranchCard(
     branch: ConditionalBranchDto,
     strings: UiStrings,
     expandAllByDefault: Boolean,
+    theoryCards: Map<String, TheoryCardDto>?,
     onOpenWhy: (StepCardDto) -> Unit,
 ) {
     Surface(
@@ -58,7 +61,7 @@ private fun BranchCard(
                 TextSpansView(branch.conditionSpans, MaterialTheme.typography.labelLarge, 16.sp, MaterialTheme.colorScheme.primary)
             }
             branch.steps.forEach { step ->
-                StepCardView(step, strings, expandAllByDefault, depth = 1, onOpenWhy = onOpenWhy)
+                StepCardView(step, strings, expandAllByDefault, depth = 1, theoryCards = theoryCards, onOpenWhy = onOpenWhy)
             }
             if (branch.answerSpans.isNotEmpty()) {
                 TextSpansView(branch.answerSpans, MaterialTheme.typography.bodyLarge, 18.sp, MaterialTheme.colorScheme.onSurface)

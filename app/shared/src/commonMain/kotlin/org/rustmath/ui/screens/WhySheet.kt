@@ -43,6 +43,7 @@ fun WhySheet(
     strings: UiStrings,
     onDismiss: () -> Unit,
 ) {
+    if (!hasSubstantiveWhy(step, theoryCards)) return
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -333,6 +334,17 @@ private fun VerificationFooter(step: StepCardDto, strings: UiStrings) {
 
 internal fun resolveTheory(step: StepCardDto, theoryCards: Map<String, TheoryCardDto>): TheoryCardDto? =
     step.whyId?.let { theoryCards[it] } ?: step.why
+
+internal fun TheoryCardDto.hasSubstantiveExplanation(): Boolean =
+    explanationSpans.any { span ->
+        when (span) {
+            is TextSpanDto.Text -> span.text.isNotBlank()
+            is TextSpanDto.Math -> true
+        }
+    } || explanation.isNotBlank()
+
+internal fun hasSubstantiveWhy(step: StepCardDto, theoryCards: Map<String, TheoryCardDto>): Boolean =
+    resolveTheory(step, theoryCards)?.hasSubstantiveExplanation() == true
 
 internal fun whyVerificationText(step: StepCardDto, strings: UiStrings): String =
     step.confidenceLabel.ifBlank {

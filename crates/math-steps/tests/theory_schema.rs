@@ -31,7 +31,7 @@ fn has(errors: &[String], part: &str) -> bool {
 
 #[test]
 fn builtin_has_all_rule_cards() {
-    assert_eq!(TheoryCatalog::builtin().len(), 232);
+    assert_eq!(TheoryCatalog::builtin().len(), 218);
 }
 
 #[test]

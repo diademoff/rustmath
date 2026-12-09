@@ -42,6 +42,7 @@ import org.rustmath.model.StepCardDto
 import org.rustmath.model.StepDetailDto
 import org.rustmath.model.SubProofDto
 import org.rustmath.model.TextSpanDto
+import org.rustmath.model.TheoryCardDto
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
 import org.rustmath.ui.math.DisplayFormulaView
@@ -62,6 +63,7 @@ internal fun StepCardView(
     showDetails: Boolean = true,
     depth: Int = 0,
     showBefore: Boolean = false,
+    theoryCards: Map<String, TheoryCardDto>? = null,
     onOpenWhy: (StepCardDto) -> Unit,
 ) {
     ElevatedCard(
@@ -76,16 +78,21 @@ internal fun StepCardView(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.padding(16.dp),
         ) {
-            StepHeader(step, strings, onOpenWhy)
+            StepHeader(step, strings, theoryCards, onOpenWhy)
             StepBody(step, strings, showBefore)
             if (showDetails && (step.detail != null || step.substeps.isNotEmpty())) {
-                CalculationAccordion(step, strings, expandAllByDefault, depth, onOpenWhy)
+                CalculationAccordion(step, strings, expandAllByDefault, depth, theoryCards, onOpenWhy)
             }
         }
     }
 }
 @Composable
-private fun StepHeader(step: StepCardDto, strings: UiStrings, onOpenWhy: (StepCardDto) -> Unit) {
+private fun StepHeader(
+    step: StepCardDto,
+    strings: UiStrings,
+    theoryCards: Map<String, TheoryCardDto>?,
+    onOpenWhy: (StepCardDto) -> Unit,
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -110,7 +117,8 @@ private fun StepHeader(step: StepCardDto, strings: UiStrings, onOpenWhy: (StepCa
                     .padding(horizontal = 8.dp, vertical = 3.dp),
             )
         }
-        if (step.whyId != null || step.why != null) {
+        val showWhy = if (theoryCards != null) hasSubstantiveWhy(step, theoryCards) else (step.whyId != null || step.why != null)
+        if (showWhy) {
             OutlinedButton(
                 onClick = { onOpenWhy(step) },
                 shape = RoundedCornerShape(20.dp),
@@ -164,6 +172,7 @@ private fun CalculationAccordion(
     strings: UiStrings,
     expandAllByDefault: Boolean,
     depth: Int,
+    theoryCards: Map<String, TheoryCardDto>?,
     onOpenWhy: (StepCardDto) -> Unit,
 ) {
     var expanded by remember(step, depth, expandAllByDefault) { mutableStateOf(expandAllByDefault) }
@@ -178,10 +187,10 @@ private fun CalculationAccordion(
         )
     }
     if (!expanded) return
-    step.detail?.let { StepDetailView(it, strings, expandAllByDefault, depth, onOpenWhy) }
+    step.detail?.let { StepDetailView(it, strings, expandAllByDefault, depth, theoryCards, onOpenWhy) }
     if (depth < MAX_DETAIL_DEPTH) {
         step.substeps.forEach {
-            StepCardView(it, strings, expandAllByDefault, depth = depth + 1, onOpenWhy = onOpenWhy)
+            StepCardView(it, strings, expandAllByDefault, depth = depth + 1, theoryCards = theoryCards, onOpenWhy = onOpenWhy)
         }
     }
 }
@@ -191,13 +200,14 @@ private fun StepDetailView(
     strings: UiStrings,
     expandAllByDefault: Boolean,
     depth: Int,
+    theoryCards: Map<String, TheoryCardDto>?,
     onOpenWhy: (StepCardDto) -> Unit,
 ) {
     when (detail) {
         is StepDetailDto.Calculations -> CalculationLines(detail.lines)
         is StepDetailDto.DomainGuards -> DomainGuardLines(detail.items, strings)
-        is StepDetailDto.SubProof -> SubProofBody(detail.proof, strings, expandAllByDefault, depth, onOpenWhy)
-        is StepDetailDto.CaseSplit -> CaseSplitBody(detail, strings, expandAllByDefault, depth, onOpenWhy)
+        is StepDetailDto.SubProof -> SubProofBody(detail.proof, strings, expandAllByDefault, depth, theoryCards, onOpenWhy)
+        is StepDetailDto.CaseSplit -> CaseSplitBody(detail, strings, expandAllByDefault, depth, theoryCards, onOpenWhy)
         is StepDetailDto.RootChecks -> RootCheckView(detail.checks, strings)
         is StepDetailDto.SignChart -> NumberLineSignChartView(detail.chart, strings)
     }
@@ -266,6 +276,7 @@ private fun SubProofBody(
     strings: UiStrings,
     expandAllByDefault: Boolean,
     depth: Int,
+    theoryCards: Map<String, TheoryCardDto>?,
     onOpenWhy: (StepCardDto) -> Unit,
 ) {
     Box(Modifier.horizontalScroll(rememberScrollState())) {
@@ -275,7 +286,9 @@ private fun SubProofBody(
         Text(proof.methodLabel, style = MaterialTheme.typography.labelMedium)
     }
     if (depth < MAX_DETAIL_DEPTH) {
-        proof.steps.forEach { StepCardView(it, strings, expandAllByDefault, depth = depth + 1, onOpenWhy = onOpenWhy) }
+        proof.steps.forEach {
+            StepCardView(it, strings, expandAllByDefault, depth = depth + 1, theoryCards = theoryCards, onOpenWhy = onOpenWhy)
+        }
     }
     if (proof.answerSpans.isNotEmpty()) {
         TextSpansView(proof.answerSpans, MaterialTheme.typography.bodyLarge, 18.sp, MaterialTheme.colorScheme.primary)
@@ -302,12 +315,13 @@ private fun CaseSplitBody(
     strings: UiStrings,
     expandAllByDefault: Boolean,
     depth: Int,
+    theoryCards: Map<String, TheoryCardDto>?,
     onOpenWhy: (StepCardDto) -> Unit,
 ) {
     val connector = if (detail.connector == BranchConnectorDto.OR) "∨" else "∧"
     detail.items.forEachIndexed { index, item ->
         if (index > 0) Text(connector, style = MaterialTheme.typography.bodyMedium)
-        CaseItemView(item, strings, expandAllByDefault, depth, onOpenWhy)
+        CaseItemView(item, strings, expandAllByDefault, depth, theoryCards, onOpenWhy)
     }
 }
 
@@ -317,19 +331,20 @@ private fun CaseItemView(
     strings: UiStrings,
     expandAllByDefault: Boolean,
     depth: Int,
+    theoryCards: Map<String, TheoryCardDto>?,
     onOpenWhy: (StepCardDto) -> Unit,
 ) {
     when (item) {
         is CaseItemDto.Branch -> {
             item.guard?.let { Box(Modifier.horizontalScroll(rememberScrollState())) { DisplayFormulaView(it, 15.sp, MaterialTheme.colorScheme.onSurfaceVariant) } }
-            SubProofBody(item.subproof, strings, expandAllByDefault, depth + 1, onOpenWhy)
+            SubProofBody(item.subproof, strings, expandAllByDefault, depth + 1, theoryCards, onOpenWhy)
         }
         is CaseItemDto.Group -> {
             if (item.guard.isNotEmpty()) {
                 TextSpansView(item.guard, MaterialTheme.typography.bodyMedium, 15.sp, MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (depth < MAX_DETAIL_DEPTH) {
-                item.children.forEach { CaseItemView(it, strings, expandAllByDefault, depth + 1, onOpenWhy) }
+                item.children.forEach { CaseItemView(it, strings, expandAllByDefault, depth + 1, theoryCards, onOpenWhy) }
             }
         }
         is CaseItemDto.ConditionalLeaf -> Text("#${item.branchIndex + 1}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

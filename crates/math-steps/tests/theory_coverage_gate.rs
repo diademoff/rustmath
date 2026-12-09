@@ -74,25 +74,56 @@ fn check_spans(ctx: &str, spans: &[TextSpan], report: &mut AuditReport) {
     }
 }
 
+const TRIVIAL_NO_WHY_RULES: &[&str] = &[
+    "quad_identify_coeffs",
+    "kernel_identify_coeffs",
+    "kernel_unsupported",
+    "kernel_final_canonical",
+    "kernel_eval_exact_arith",
+    "add",
+    "sub",
+    "mul",
+    "div",
+    "kernel_normalize_expr",
+    "kernel_normalize_sides",
+    "kernel_verify_answer",
+    "system_augment",
+    "system_extract",
+];
+
+fn is_trivial_no_why(step: &StepCard) -> bool {
+    TRIVIAL_NO_WHY_RULES.contains(&step.rule_id.as_str())
+        || TRIVIAL_NO_WHY_RULES.contains(&step.explain_key.as_str())
+}
+
 fn audit_step(
     ctx: &str,
     step: &StepCard,
     theory_cards: &BTreeMap<String, TheoryCard>,
     report: &mut AuditReport,
 ) {
-    match &step.why_id {
-        Some(id) if theory_cards.contains_key(id) => {}
-        Some(id) => {
+    if is_trivial_no_why(step) {
+        if let Some(id) = &step.why_id {
             report.missing_why.insert(format!(
-                "{ctx} rule={} explain={} missing_map_id={id}",
+                "{ctx} trivial rule={} explain={} unexpectedly emitted why_id={id}",
                 step.rule_id, step.explain_key
             ));
         }
-        None => {
-            report.missing_why.insert(format!(
-                "{ctx} rule={} explain={} why_id=None",
-                step.rule_id, step.explain_key
-            ));
+    } else {
+        match &step.why_id {
+            Some(id) if theory_cards.contains_key(id) => {}
+            Some(id) => {
+                report.missing_why.insert(format!(
+                    "{ctx} rule={} explain={} missing_map_id={id}",
+                    step.rule_id, step.explain_key
+                ));
+            }
+            None => {
+                report.missing_why.insert(format!(
+                    "{ctx} rule={} explain={} why_id=None",
+                    step.rule_id, step.explain_key
+                ));
+            }
         }
     }
     check_spans(&format!("{ctx}.title"), &step.title_spans, report);
