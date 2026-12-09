@@ -132,6 +132,8 @@ diverges! {
     (shifted_pole_left, "{lim_left({1},{frac({1},{x-1})})}", NegInfinity),
     (scaled_square_pole, "{lim({0},{frac({2},{x^2})})}", PosInfinity),
     (log_at_zero_right, "{lim_right({0},{ln({x})})}", NegInfinity),
+    (log_shifted_right, "{lim_right({x},{1},{ln({x-1})})}", NegInfinity),
+    (log_shifted_left_neg, "{lim_left({x},{2},{ln({2-x})})}", NegInfinity),
     (log_at_infinity, "{lim({inf},{ln({x})})}", PosInfinity),
     (exp_at_infinity, "{lim({inf},{\\e^x})}", PosInfinity),
     (sine_at_infinity, "{lim({inf},{sin({x})})}", DoesNotExist),
@@ -154,6 +156,7 @@ fn numeric_limit_is_reported_honestly() {
 #[test]
 fn logarithm_left_of_zero_is_out_of_scope() {
     assert!(solve(&expr("{lim_left({0},{ln({x})})}"), &Opts::new()).is_err());
+    assert!(solve(&expr("{lim_left({x},{1},{ln({x-1})})}"), &Opts::new()).is_err());
 }
 
 #[test]

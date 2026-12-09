@@ -106,17 +106,32 @@ fn direct(data: &LimitData) -> Result<Option<LimitValue>, Unsupported> {
         return Ok(Some(value));
     }
     if let Expr::Func(FuncKind::Ln, args) = &data.body
-        && args.first() == Some(&Expr::Symbol(data.var.clone()))
-        && x0.is_zero()
+        && let Some(arg) = args.first()
+        && let Some(slope) = linear_zero_slope(arg, &data.var, &x0)
     {
-        return match data.dir {
-            crate::ast::LimitDir::Right => Ok(Some(LimitValue::NegInfinity)),
-            crate::ast::LimitDir::Left | crate::ast::LimitDir::Both => {
-                Err(Unsupported::OutOfScope("log_outside_real_domain"))
-            }
+        let valid_dir = if slope.is_positive() {
+            crate::ast::LimitDir::Right
+        } else {
+            crate::ast::LimitDir::Left
+        };
+        return if data.dir == valid_dir {
+            Ok(Some(LimitValue::NegInfinity))
+        } else {
+            Err(Unsupported::OutOfScope("log_outside_real_domain"))
         };
     }
     Ok(None)
+}
+
+fn linear_zero_slope(expr: &Expr, var: &SymbolId, x0: &Rat) -> Option<Rat> {
+    let poly = crate::poly::UniPoly::from_expr(expr, var).ok()??;
+    if poly.degree() != Some(1) {
+        return None;
+    }
+    let a = poly.coeff(1);
+    let b = poly.coeff(0);
+    let at_x0 = a.checked_mul(x0).ok()?.checked_add(&b).ok()?;
+    (at_x0.is_zero() && !a.is_zero()).then_some(a)
 }
 
 fn is_defined_real_const(expr: &Expr) -> bool {

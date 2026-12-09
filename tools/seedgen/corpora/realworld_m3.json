@@ -12000,6 +12000,19 @@
         "min_steps": 1,
         "max_steps": 64
       }
+    },
+    {
+      "id": "rw25_lim_right_shifted_ln_01",
+      "subtopic_id": "m3.limit.inf_pole",
+      "target_stage": "v2.5.0",
+      "status": "active",
+      "input": "{lim_right({x},{1},{ln({x-1})})}",
+      "description": "Right-hand logarithmic pole at shifted boundary",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 16
+      }
     }
   ]
 }
