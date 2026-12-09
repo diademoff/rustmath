@@ -15,7 +15,12 @@ use super::{domain_check, eval, exact_eval, rational_eval::univariate, root_chec
 
 /// Exact algebraic identity of two residuals after canonical reduction.
 fn identity_holds(left: &Expr, right: &Expr) -> bool {
-    chain_equiv(left, right)
+    if chain_equiv(left, right) {
+        return true;
+    }
+    let exp_left = super::domain_filter_log_ext::expand_shifted_powers(left);
+    let exp_right = super::domain_filter_log_ext::expand_shifted_powers(right);
+    (exp_left != *left || exp_right != *right) && chain_equiv(&exp_left, &exp_right)
 }
 
 /// Exact constant identity for nested radicals that the polynomial evaluator

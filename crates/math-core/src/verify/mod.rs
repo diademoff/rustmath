@@ -26,6 +26,7 @@ mod domain_check_imply;
 mod domain_check_m3;
 mod domain_filter;
 mod domain_filter_log;
+mod domain_filter_log_ext;
 mod domain_filter_sym;
 mod eval;
 mod exact_eval;

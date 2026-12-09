@@ -64,6 +64,9 @@ pub(crate) fn power_reduction(base: &Expr, exponent: &Expr) -> Option<Expr> {
     if let Some(reduced) = super::exact_eval_power::scaled_log_power_reduction(base, exponent) {
         return Some(reduced);
     }
+    if let Some(split) = super::domain_filter_log_ext::split_shifted_power(base, exponent) {
+        return Some(split);
+    }
     if matches!(base, Expr::Const(MathConst::E)) && as_int(exponent).is_some_and(Int::is_zero) {
         return Some(Expr::int(1));
     }
@@ -228,6 +231,9 @@ pub(crate) fn is_provably_positive_const(expr: &Expr) -> bool {
     }
     if !expr.free_symbols().is_empty() {
         return false;
+    }
+    if super::domain_filter_log_ext::is_interval_positive(expr) {
+        return true;
     }
     let Some((constant, terms)) = collect_affine(expr, 0) else {
         return false;

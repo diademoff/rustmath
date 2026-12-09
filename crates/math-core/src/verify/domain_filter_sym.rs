@@ -25,45 +25,67 @@ fn exp_same_base(step: &crate::ast::Step) -> Option<VerifyFailure> {
     let (RelOp::Eq, left, right) = rel_parts(&step.before)? else {
         return Some(VerifyFailure::NonZeroResidual);
     };
-    let Expr::Pow(base, first) = left else {
+    let Some((coefficient, base, first)) = scaled_power(left) else {
         return Some(VerifyFailure::NonZeroResidual);
     };
     if !exact_eval::valid_exp_base(base) {
-        return Some(VerifyFailure::FactorNotProvablyNonZero(
-            base.as_ref().clone(),
-        ));
+        return Some(VerifyFailure::FactorNotProvablyNonZero(base.clone()));
     }
-    if let Expr::Pow(other, second) = right {
-        if !exact_eval::valid_exp_base(other) {
-            return Some(VerifyFailure::NonZeroResidual);
-        }
-        if eval::equivalent(base, other) {
-            return require(after_is(&step.after, first, second));
-        }
-        let (Some(first_value), Some(second_value)) = (
-            exact_eval::constant_expr_value(base),
-            exact_eval::constant_expr_value(other),
-        ) else {
-            return Some(VerifyFailure::NonZeroResidual);
-        };
-        let Some(log) = exact_eval::log_value(&second_value, &first_value) else {
-            return Some(VerifyFailure::NonZeroResidual);
-        };
-        let expected = Expr::mul(vec![log.to_expr(), (**second).clone()]);
-        return require(after_is(&step.after, first, &expected));
+    if coefficient == eval::one_surd()
+        && let Expr::Pow(other, second) = right
+    {
+        return exp_both_powers(base, first, other, second, &step.after);
     }
-    if matches!(base.as_ref(), Expr::Const(crate::ast::MathConst::E)) {
-        let expected = if exact_eval::constant_expr_value(right) == Some(eval::one_surd()) {
+    let rhs = if coefficient == eval::one_surd() {
+        right.clone()
+    } else {
+        Expr::mul(vec![
+            right.clone(),
+            Expr::pow(coefficient.to_expr(), Expr::int(-1)),
+        ])
+    };
+    exp_power_const(base, first, &rhs, &step.after)
+}
+
+fn exp_both_powers(
+    base: &Expr,
+    first: &Expr,
+    other: &Expr,
+    second: &Expr,
+    after: &Expr,
+) -> Option<VerifyFailure> {
+    if !exact_eval::valid_exp_base(other) {
+        return Some(VerifyFailure::NonZeroResidual);
+    }
+    if eval::equivalent(base, other) {
+        return require(after_is(after, first, second));
+    }
+    let (Some(first_value), Some(second_value)) = (
+        exact_eval::constant_expr_value(base),
+        exact_eval::constant_expr_value(other),
+    ) else {
+        return Some(VerifyFailure::NonZeroResidual);
+    };
+    let Some(log) = exact_eval::log_value(&second_value, &first_value) else {
+        return Some(VerifyFailure::NonZeroResidual);
+    };
+    let expected = Expr::mul(vec![log.to_expr(), second.clone()]);
+    require(after_is(after, first, &expected))
+}
+
+fn exp_power_const(base: &Expr, first: &Expr, rhs: &Expr, after: &Expr) -> Option<VerifyFailure> {
+    if matches!(base, Expr::Const(crate::ast::MathConst::E)) {
+        let expected = if exact_eval::constant_expr_value(rhs) == Some(eval::one_surd()) {
             Expr::int(0)
-        } else if right == &Expr::Const(crate::ast::MathConst::E) {
+        } else if rhs == &Expr::Const(crate::ast::MathConst::E) {
             Expr::int(1)
         } else {
             return Some(VerifyFailure::NonZeroResidual);
         };
-        return require(after_is(&step.after, first, &expected));
+        return require(after_is(after, first, &expected));
     }
     let (Some(value), Some(base_value)) = (
-        exact_eval::constant_expr_value(right),
+        exact_eval::constant_expr_value(rhs),
         exact_eval::constant_expr_value(base),
     ) else {
         return Some(VerifyFailure::NonZeroResidual);
@@ -71,7 +93,7 @@ fn exp_same_base(step: &crate::ast::Step) -> Option<VerifyFailure> {
     let Some(log) = exact_eval::log_value(&value, &base_value) else {
         return Some(VerifyFailure::NonZeroResidual);
     };
-    require(after_is(&step.after, first, &log.to_expr()))
+    require(after_is(after, first, &log.to_expr()))
 }
 
 fn exp_take_log(ctx: &VerificationContext<'_>, step: &crate::ast::Step) -> Option<VerifyFailure> {

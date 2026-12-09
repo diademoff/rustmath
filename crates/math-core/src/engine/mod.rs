@@ -49,6 +49,7 @@ mod limits;
 mod limits_asym;
 mod limits_helpers;
 mod log_eq;
+mod log_eq_ext;
 mod m1_kernels;
 mod m1_linear;
 mod m1_linear_core;

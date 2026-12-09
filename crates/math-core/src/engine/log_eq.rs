@@ -430,6 +430,12 @@ pub(crate) fn log_solution(problem: &Expr, var: &SymbolId) -> Result<TransSoluti
     if let Some(solution) = combined_single_log_symbolic(problem, var)? {
         return Ok(solution);
     }
+    if let Some(solution) = super::log_eq_ext::diff_linear_log_solution(problem, var)? {
+        return Ok(solution);
+    }
+    if let Some(solution) = super::log_eq_ext::quadratic_log_solution(problem, var)? {
+        return Ok(solution);
+    }
     let Some(residual) = log_residual(problem)? else {
         return Err(Unsupported::OutOfScope("mixed_transcendental_equation"));
     };

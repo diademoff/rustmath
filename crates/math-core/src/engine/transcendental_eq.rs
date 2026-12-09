@@ -111,26 +111,65 @@ fn split_scaled(term: &Expr) -> Option<(Rat, Expr, Expr)> {
     }
 }
 
-/// Parses `c * b^(exponent) + d = 0` into `(c, b, exponent, -d/c)`.
+/// Parses `sum c_i * b^(a*x + d_i) + d = 0` into `(C, b, a*x, -d/C)`.
 pub(crate) fn scaled_single_exp(problem: &Expr) -> Option<(Rat, Expr, Expr, Expr)> {
     let residual = poly_extract::equation_residual(problem)?;
     let items = flatten_add(&residual);
-    let mut power = None;
+    let mut terms = Vec::new();
     let mut constant = Rat::zero();
     for item in &items {
         if let Some((coefficient, base, exponent)) = split_scaled(item) {
-            if power.is_some() || exponent.free_symbols().is_empty() {
+            if exponent.free_symbols().is_empty() {
                 return None;
             }
-            power = Some((coefficient, base, exponent));
+            terms.push((coefficient, base, exponent));
         } else {
             let value = const_surd(item).filter(|value| value.b().is_zero())?;
             constant = constant.checked_add(value.a()).ok()?;
         }
     }
-    let (coefficient, base, exponent) = power?;
-    let value = constant.neg_val().checked_div(&coefficient).ok()?;
-    Some((coefficient, base, exponent, rat_expr(&value)))
+    if terms.len() == 1 {
+        let (coefficient, base, exponent) = terms.remove(0);
+        let value = constant.neg_val().checked_div(&coefficient).ok()?;
+        return Some((coefficient, base, exponent, rat_expr(&value)));
+    }
+    combine_shifted_exp_terms(terms, &constant)
+}
+
+fn combine_shifted_exp_terms(
+    terms: Vec<(Rat, Expr, Expr)>,
+    constant: &Rat,
+) -> Option<(Rat, Expr, Expr, Expr)> {
+    let (_, base, first_exp) = terms.first()?;
+    let base_rat = const_rational(base)?;
+    let var = first_exp.free_symbols().into_iter().next()?;
+    if first_exp.free_symbols().len() != 1 {
+        return None;
+    }
+    let (slope, _) = affine_coefficients(first_exp, &var).ok()??;
+    let mut total = Rat::zero();
+    for (coeff, item_base, exponent) in &terms {
+        if item_base != base {
+            return None;
+        }
+        let (item_slope, shift) = affine_coefficients(exponent, &var).ok()??;
+        if item_slope != slope {
+            return None;
+        }
+        let scale = rat_power(&base_rat, &shift)?;
+        let weighted = coeff.checked_mul(&scale).ok()?;
+        total = total.checked_add(&weighted).ok()?;
+    }
+    if total.is_zero() {
+        return None;
+    }
+    let base_exponent = if slope.is_one() {
+        Expr::Symbol(var)
+    } else {
+        Expr::mul(vec![rat_expr(&slope), Expr::Symbol(var)])
+    };
+    let value = constant.neg_val().checked_div(&total).ok()?;
+    Some((total, base.clone(), base_exponent, rat_expr(&value)))
 }
 
 fn flatten_add(expr: &Expr) -> Vec<Expr> {

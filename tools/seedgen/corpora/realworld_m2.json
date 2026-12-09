@@ -719,6 +719,54 @@
       }
     },
     {
+      "id": "rw_m2_log_ext_12",
+      "subtopic_id": "m2.eq.log_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{ln({2*x+10})-ln({x+1})=1}",
+      "description": "Linear natural-log difference with valid positive transcendental root",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_log_ext_13",
+      "subtopic_id": "m2.eq.log_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{ln({2*x+2})-ln({x+8})=3}",
+      "description": "Linear natural-log difference proved empty on its real log domain",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "no_solution_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_log_ext_14",
+      "subtopic_id": "m2.eq.log_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{ln({x})^2-5*ln({x})+6=0}",
+      "description": "Quadratic equation in ln(x) yielding exponential roots",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
       "id": "rw_m2_abs_01",
       "subtopic_id": "m2.eq.abs",
       "target_stage": "v1.5.0",
@@ -1201,6 +1249,38 @@
         "max_steps": 30,
         "required_obligations": [
           "no_solution_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_exp_ext_13",
+      "subtopic_id": "m2.eq.exp_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{2^(x+1)+2^(x)=12}",
+      "description": "Sum of shifted same-base exponentials factoring out 2^x",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_exp_ext_14",
+      "subtopic_id": "m2.eq.exp_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{5^(x+1)+5^(x)=24}",
+      "description": "Sum of shifted same-base exponentials with irrational log root",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "domain_filter"
         ]
       }
     },
