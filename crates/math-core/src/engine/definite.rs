@@ -391,5 +391,6 @@ fn antiderivative_difference(
 ) -> Result<Expr, Unsupported> {
     let high = canon(&limits_helpers::substitute(primitive, var, upper))?;
     let low = canon(&limits_helpers::substitute(primitive, var, lower))?;
-    canon(&Expr::add(vec![high, Expr::mul(vec![Expr::int(-1), low])]))
+    let diff = Expr::add(vec![high, Expr::mul(vec![Expr::int(-1), low])]);
+    crate::canon::canon_expand(&diff).or_else(|_| canon(&diff))
 }

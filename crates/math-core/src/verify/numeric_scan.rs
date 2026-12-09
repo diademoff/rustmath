@@ -115,10 +115,41 @@ fn endpoint_rat(expr: &Expr, value: f64, low: bool) -> Option<Rat> {
 }
 
 fn scan(integrand: &Expr, var: &SymbolId, bounds: Bounds) -> bool {
-    if bounds.low_rat >= bounds.high_rat {
+    if bounds.low_rat >= bounds.high_rat || is_entire(integrand, 0) {
         return false;
     }
     walk(integrand, var, Some(&bounds), 0) || blowup_scan(integrand, var, bounds.low, bounds.high)
+}
+
+/// True when `expr` is structurally guaranteed to be entire (smooth everywhere on R).
+fn is_entire(expr: &Expr, depth: usize) -> bool {
+    if depth > MAX_WALK_DEPTH {
+        return false;
+    }
+    let next = depth + 1;
+    match expr {
+        Expr::Int(_)
+        | Expr::Rat(_)
+        | Expr::Const(crate::ast::MathConst::Pi | crate::ast::MathConst::E)
+        | Expr::Symbol(_) => true,
+        Expr::Add(items) | Expr::Mul(items) => items.iter().all(|i| is_entire(i, next)),
+        Expr::Pow(base, exp) => {
+            if matches!(base.as_ref(), Expr::Const(crate::ast::MathConst::E)) {
+                return is_entire(exp, next);
+            }
+            matches!(exp.as_ref(), Expr::Int(v) if v.is_positive()) && is_entire(base, next)
+        }
+        Expr::Func(
+            FuncKind::Sin
+            | FuncKind::Cos
+            | FuncKind::Sinh
+            | FuncKind::Cosh
+            | FuncKind::Atan
+            | FuncKind::Asinh,
+            args,
+        ) => args.len() == 1 && is_entire(&args[0], next),
+        _ => false,
+    }
 }
 
 fn blowup_scan(integrand: &Expr, var: &SymbolId, low: f64, high: f64) -> bool {

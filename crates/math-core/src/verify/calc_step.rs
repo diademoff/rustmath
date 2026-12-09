@@ -20,7 +20,7 @@ use super::calc_step_support::{
 use super::calc_support::{Ctx, resolve_var};
 use super::domain_check;
 use super::domain_check_imply::{covers_set, reject_unsatisfiable_const};
-use super::{diff, numeric_interval as numeric, trig_equiv};
+use super::{diff, numeric_interval as numeric};
 
 type StepResult = Result<Confidence, VerifyFailure>;
 
@@ -74,7 +74,7 @@ pub(crate) fn check_antiderivative_back_subst(
         original_integrand(ctx).ok_or(VerifyFailure::AntiderivativeMismatch)?;
     let derivative = diff::differentiate(&step.after, &x_var)
         .map_err(|_| VerifyFailure::AntiderivativeMismatch)?;
-    if !trig_equiv::equivalent(&derivative, &integrand) {
+    if !check_equiv(ctx, &derivative, &integrand) {
         return Err(VerifyFailure::AntiderivativeMismatch);
     }
     let mut required = BTreeSet::new();
@@ -130,7 +130,7 @@ fn ftc_integral_to_bar(ctx: &Ctx<'_>, step: &Step) -> StepResult {
     }
     let derivative = diff::differentiate(primitive, &x_var)
         .map_err(|_| VerifyFailure::DefiniteIntegralMismatch)?;
-    if trig_equiv::equivalent(&derivative, body) {
+    if check_equiv(ctx, &derivative, body) {
         Ok(Confidence::Proved)
     } else {
         Err(VerifyFailure::DefiniteIntegralMismatch)

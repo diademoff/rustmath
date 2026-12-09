@@ -42,6 +42,7 @@ pub(crate) fn expand_for_integration(
 
 fn has_expandable_structure(expr: &Expr, var: &SymbolId) -> bool {
     match expr {
+        Expr::Add(items) => items.iter().any(|item| has_expandable_structure(item, var)),
         Expr::Mul(items) => {
             items.len() >= 2
                 && items.iter().any(|item| contains_var_sum_or_pow(item, var))

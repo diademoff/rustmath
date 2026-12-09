@@ -142,23 +142,120 @@ pub(super) fn reduce_exps(
     Some(total)
 }
 
-/// Linearizes binary circular trig products (`sin(A)*cos(B)`, `cos(A)*cos(B)`,
-/// `sin(A)*sin(B)`) into exact sums so high-frequency identities verify in O(1).
+const MAX_LIN_PASSES: usize = 4;
+const MAX_LIN_TERMS: usize = 64;
+
+/// Linearizes circular trig powers (`sin^n`/`cos^n` for `2 <= n <= 4`) and
+/// products (`sin*cos`, `cos*cos`, `sin*sin`) into exact sums so high-frequency
+/// and multi-factor trig identities verify in O(1).
 pub(super) fn linearize_trig_products(expr: &Expr) -> Expr {
+    let mut current = expr.clone();
+    for _ in 0..MAX_LIN_PASSES {
+        let next = linearize_pass(&current);
+        if next == current || term_count(&next) > MAX_LIN_TERMS {
+            break;
+        }
+        current = next;
+    }
+    current
+}
+
+fn term_count(expr: &Expr) -> usize {
     match expr {
-        Expr::Add(items) => Expr::add(items.iter().map(linearize_trig_products).collect()),
+        Expr::Add(items) => items.iter().map(term_count).sum(),
+        _ => 1,
+    }
+}
+
+fn linearize_pass(expr: &Expr) -> Expr {
+    match expr {
+        Expr::Add(items) => Expr::add(items.iter().map(linearize_pass).collect()),
         Expr::Mul(items) => {
-            let rewritten: Vec<Expr> = items.iter().map(linearize_trig_products).collect();
+            let rewritten: Vec<Expr> = items.iter().map(linearize_pass).collect();
             linearize_mul(rewritten)
         }
         Expr::Pow(base, exp) => {
-            Expr::pow(linearize_trig_products(base), linearize_trig_products(exp))
+            let base = linearize_pass(base);
+            let exp = linearize_pass(exp);
+            if let Some(reduced) = lower_trig_power(&base, &exp) {
+                return reduced;
+            }
+            Expr::pow(base, exp)
         }
-        Expr::Func(kind, args) => {
-            Expr::func(*kind, args.iter().map(linearize_trig_products).collect())
-        }
+        Expr::Func(kind, args) => Expr::func(*kind, args.iter().map(linearize_pass).collect()),
         other => other.clone(),
     }
+}
+
+fn lower_trig_power(base: &Expr, exp: &Expr) -> Option<Expr> {
+    let Expr::Func(kind @ (FuncKind::Sin | FuncKind::Cos), args) = base else {
+        return None;
+    };
+    let [u] = args.as_slice() else {
+        return None;
+    };
+    let n = trig_equiv_angles::integer(exp)?;
+    let two_u = scale_angle(u, 2);
+    let three_u = scale_angle(u, 3);
+    let four_u = scale_angle(u, 4);
+    let sin_fn = |a| Expr::func(FuncKind::Sin, vec![a]);
+    let cos_fn = |a| Expr::func(FuncKind::Cos, vec![a]);
+    let neg = |e| Expr::mul(vec![Expr::int(-1), e]);
+    match (*kind, n) {
+        (FuncKind::Cos, 2) => Some(Expr::mul(vec![
+            Expr::rat(1, 2),
+            Expr::add(vec![Expr::int(1), cos_fn(two_u)]),
+        ])),
+        (FuncKind::Sin, 2) => Some(Expr::mul(vec![
+            Expr::rat(1, 2),
+            Expr::add(vec![Expr::int(1), neg(cos_fn(two_u))]),
+        ])),
+        (FuncKind::Cos, 3) => Some(Expr::mul(vec![
+            Expr::rat(1, 4),
+            Expr::add(vec![
+                Expr::mul(vec![Expr::int(3), cos_fn(u.clone())]),
+                cos_fn(three_u),
+            ]),
+        ])),
+        (FuncKind::Sin, 3) => Some(Expr::mul(vec![
+            Expr::rat(1, 4),
+            Expr::add(vec![
+                Expr::mul(vec![Expr::int(3), sin_fn(u.clone())]),
+                neg(sin_fn(three_u)),
+            ]),
+        ])),
+        (FuncKind::Cos, 4) => Some(Expr::mul(vec![
+            Expr::rat(1, 8),
+            Expr::add(vec![
+                Expr::int(3),
+                Expr::mul(vec![Expr::int(4), cos_fn(two_u)]),
+                cos_fn(four_u),
+            ]),
+        ])),
+        (FuncKind::Sin, 4) => Some(Expr::mul(vec![
+            Expr::rat(1, 8),
+            Expr::add(vec![
+                Expr::int(3),
+                Expr::mul(vec![Expr::int(-4), cos_fn(two_u)]),
+                cos_fn(four_u),
+            ]),
+        ])),
+        _ => None,
+    }
+}
+
+fn scale_angle(u: &Expr, k: i64) -> Expr {
+    if let Ok(Some(poly)) = MultiPoly::from_expr(u)
+        && let Ok(scaled) = poly.checked_scale(&crate::num::Rat::from_i64(k))
+    {
+        return scaled.to_expr();
+    }
+    mul_expr(vec![Expr::int(k), u.clone()])
+}
+
+fn has_circular_trig(expr: &Expr) -> bool {
+    matches!(expr, Expr::Func(FuncKind::Sin | FuncKind::Cos, args) if args.len() == 1)
+        || expr.any_child(has_circular_trig)
 }
 
 fn linearize_mul(mut items: Vec<Expr>) -> Expr {
@@ -169,6 +266,22 @@ fn linearize_mul(mut items: Vec<Expr>) -> Expr {
         } else {
             flat.push(item);
         }
+    }
+    if let Some(add_pos) = flat.iter().position(|f| matches!(f, Expr::Add(_)))
+        && flat.iter().any(has_circular_trig)
+        && let Expr::Add(terms) = &flat[add_pos]
+        && terms.len() <= 12
+    {
+        let Expr::Add(terms) = flat.remove(add_pos) else {
+            return Expr::mul(flat);
+        };
+        let mut expanded = Vec::with_capacity(terms.len());
+        for term in terms {
+            let mut factors = flat.clone();
+            factors.push(term);
+            expanded.push(linearize_mul(factors));
+        }
+        return Expr::add(expanded);
     }
     let mut trig_indices = Vec::new();
     for (idx, item) in flat.iter().enumerate() {

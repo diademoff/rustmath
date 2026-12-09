@@ -140,34 +140,7 @@ fn div_monomial(poly: &MultiPoly, divisor: &Monomial) -> Option<MultiPoly> {
 /// Factors a strictly positive rational content `c > 0` out of a polynomial radicand
 /// `expr = c * primitive` so `sqrt(expr) = sqrt(c) * sqrt(primitive)` identically on R.
 pub(super) fn normalize_poly_radicand(expr: &Expr) -> Option<(Rat, Expr)> {
-    if expr.free_symbols().is_empty() {
-        return None;
-    }
-    let poly = MultiPoly::from_expr(expr).ok()??;
-    if poly.is_zero() || poly.as_constant().is_some() {
-        return None;
-    }
-    let mut g_num = Int::zero();
-    let mut l_den = Int::one();
-    for coeff in poly.terms().values() {
-        let abs_n = coeff.numer().abs();
-        g_num = if g_num.is_zero() {
-            abs_n
-        } else {
-            g_num.gcd(&abs_n)
-        };
-        let d = coeff.denom();
-        let g = l_den.gcd(&d);
-        let q = d.checked_div_exact(&g).ok()??;
-        l_den = l_den.checked_mul(&q).ok()?;
-    }
-    let content = Rat::new(g_num, l_den).ok()?;
-    if !content.is_positive() {
-        return None;
-    }
-    let inv = content.checked_recip().ok()?;
-    let primitive = poly.checked_scale(&inv).ok()?;
-    Some((content, primitive.to_expr()))
+    super::trig_equiv_norm::normalize_general_radicand(expr)
 }
 
 /// Collects `(root2_atom, normalized_radicand)` pairs appearing on both sides.
@@ -300,27 +273,10 @@ pub(super) fn collect_half_angle_targets(expr: &Expr, out: &mut BTreeSet<SymbolI
 
 /// Given an argument like `(1/2)*x` or `x/2`, returns `2 * argument` (`x`) as a polynomial.
 fn double_half_arg(arg: &Expr) -> Option<Expr> {
-    if arg.free_symbols().is_empty() {
-        return None;
-    }
-    let poly = MultiPoly::from_expr(arg).ok()??;
-    if !poly.terms().values().any(|c| c.denom() == Int::from_i64(2)) {
-        return None;
-    }
-    let doubled = poly.checked_scale(&Rat::from_i64(2)).ok()?;
-    Some(doubled.to_expr())
+    super::trig_equiv_norm::double_general_half_arg(arg)
 }
 
 /// Returns `argument / 2` as a canonical polynomial when `argument` matches a half-angle target.
 pub(super) fn match_half_angle(argument: &Expr, targets: &BTreeSet<SymbolId>) -> Option<Expr> {
-    if targets.is_empty() || argument.free_symbols().is_empty() {
-        return None;
-    }
-    let poly = MultiPoly::from_expr(argument).ok()??;
-    let key = atom("\u{1}half", &poly.to_expr());
-    if !targets.contains(&key) {
-        return None;
-    }
-    let half = Rat::new(Int::from_i64(1), Int::from_i64(2)).ok()?;
-    Some(poly.checked_scale(&half).ok()?.to_expr())
+    super::trig_equiv_norm::match_general_half_angle(argument, targets)
 }

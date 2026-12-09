@@ -372,6 +372,21 @@ fn extended_usub_proportional_power_factored_and_mixed_sums_prove() {
         "{integral({frac({(1+frac({1},{x}))},{(x+ln({x}))^(frac({3},{2}))})+frac({1},{x})},{x})}",
         "{integral({frac({(sin({x})+cos({x}))},{root({3},{sin({x})-cos({x})})})},{x})}",
         "{integral({frac({1},{\\e^x+1})},{x})}",
+        "{integral({frac({root2({x})},{(x+1)})},{x})}",
+        "{integral({frac({1},{root2({x})*(2*x-1)})},{x})}",
+        "{integral({frac({1},{(x-2)*root2({x+2})})},{x})}",
+        "{integral({frac({x},{(x^2+1)*(x^2+2)*(x^2+3)*(x^2+4)})},{x})}",
+        "{integral({(-3*x^(frac({3},{5}))+x^(frac({3},{2})))^2*(-frac({x^(frac({2},{3}))},{3})+4*x^(frac({3},{2})))},{x})}",
+        "{integral({(cos({2*x}))^4*(sin({2*x}))^2},{x})}",
+        "{integral({cos({x})*cos({3*x})*cos({5*x})},{x})}",
+        "{integral({(-sin({2019*x})+cos({3*x}))*sin({2*x})+cos({3*x})},{x})}",
+        "{integral({(cos({2026*x}))^2*cos({1013*x})},{x})}",
+        "{integral({x^2*cos({7*x^3})*\\e^(4*x^3)},{x})}",
+        "{integral({frac({1},{x*root2({4-9*(ln({x}))^2})})},{x})}",
+        "{integral({frac({1},{x*(ln({7*x}))^2+x*ln({7*x})+x})},{x})}",
+        "{integral({frac({1},{x*(sin({ln({x})})+1)})},{x})}",
+        "{integral({(cos({6*x}))^3*sin({x})},{x})}",
+        "{integral({x^2*cos({4*x^3})*cos({5*x^3})},{x})}",
     ] {
         let sol = solution(input);
         assert_eq!(sol.confidence, Confidence::Proved, "{input}");

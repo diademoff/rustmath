@@ -326,6 +326,8 @@ fn trig_frac_direct(
     depth: usize,
     mode: &Mode<'_>,
 ) -> Option<Frac> {
+    let norm = trig_equiv_angles::normalize_key_expr(argument);
+    let argument = &norm;
     if let Some(positive) = negated(argument) {
         let value = trig_frac(kind, &positive, expr, depth, mode)?;
         if matches!(kind, FuncKind::Sin | FuncKind::Sinh) {

@@ -40,7 +40,8 @@ fn antiderivative(ctx: &Ctx<'_>, step: &Step) -> Option<Confidence> {
     let (integrand, var) = integrand_parts(ctx, step)?;
     let candidate = &step.after;
     if let Ok(derivative) = diff::differentiate(candidate, &var)
-        && trig_equiv::equivalent(&derivative, &integrand)
+        && (trig_equiv::equivalent(&derivative, &integrand)
+            || super::trig_equiv_norm::puiseux_equiv(&derivative, &integrand))
     {
         return Some(Confidence::Proved);
     }
@@ -233,19 +234,18 @@ fn proper(
     let IntegralClaim::Value(claimed) = claim else {
         return None;
     };
+    if let Some((f, Confidence::Proved)) = primitive(parts, step)
+        && !numeric::has_interior_discontinuity_for(&f, &parts.var, &parts.lower, &parts.upper)
+        && ftc_finite(&f, parts, claimed)
+    {
+        return Some(Confidence::Proved);
+    }
     let value = numeric_value(claimed)?;
     let quadrature = numeric::quadrature_gauss_legendre(&parts.body, &parts.var, a, b)?;
     if (quadrature - value).abs() > 1e-5 * (1.0 + value.abs()) {
         return None;
     }
-    let proved = primitive(parts, step).is_some_and(|(f, confidence)| {
-        confidence == Confidence::Proved && ftc_finite(&f, parts, claimed)
-    });
-    Some(if proved {
-        Confidence::Proved
-    } else {
-        Confidence::Numeric
-    })
+    Some(Confidence::Numeric)
 }
 
 fn ftc_finite(f: &Expr, parts: &IntegralParts, claimed: &Expr) -> bool {

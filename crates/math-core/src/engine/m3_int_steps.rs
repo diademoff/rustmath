@@ -82,15 +82,26 @@ fn finish(
     KernelOutcome {
         step,
         answer: Some(answer.clone()),
-        guards: structural_guards(body, &answer, var),
+        guards: structural_guards(method, body, &answer, var),
         extra_steps: steps.into_iter().map(|item| (None, item)).collect(),
     }
 }
 
-/// Non-zero guards required by the integrand and the derivative of the final antiderivative.
-fn structural_guards(body: &Expr, answer: &Answer, var: &SymbolId) -> Vec<Constraint> {
+/// Non-zero guards required by the integrand, its factored substitution form, and the derivative.
+fn structural_guards(
+    method: MethodId,
+    body: &Expr,
+    answer: &Answer,
+    var: &SymbolId,
+) -> Vec<Constraint> {
     let mut guards = Vec::new();
     super::deriv::structural_guards(body, &mut guards);
+    if method == MethodId::IntegralSubstitution
+        && let Ok(prepared) = super::integrate_usub::prepare_body(body, var)
+        && prepared != *body
+    {
+        super::deriv::structural_guards(&prepared, &mut guards);
+    }
     let Answer::Antiderivative { expr, .. } = answer else {
         return guards;
     };
@@ -125,11 +136,12 @@ pub(crate) fn parts_sum(
     depth: usize,
 ) -> Result<Option<Expr>, Unsupported> {
     let expanded_storage;
-    let target = if matches!(expr, Expr::Add(_)) {
-        expr
-    } else if let Some(expanded) = super::integrate_expand::expand_for_integration(expr, var)? {
+    let target = if let Some(expanded) = super::integrate_expand::expand_for_integration(expr, var)?
+    {
         expanded_storage = expanded;
         &expanded_storage
+    } else if matches!(expr, Expr::Add(_)) {
+        expr
     } else {
         return Ok(None);
     };

@@ -9,7 +9,7 @@ use super::domain_check;
 use super::domain_check_imply::covers_set;
 use super::{diff, eval, trig_equiv, trig_equiv_radicals};
 
-/// Proves equivalence, allowing sound even-radical reduction.
+/// Proves equivalence, allowing sound even-radical and Puiseux-power reduction.
 pub(crate) fn check_equiv(ctx: &Ctx<'_>, a: &Expr, b: &Expr) -> bool {
     trig_equiv::equivalent(a, b)
         || trig_equiv_radicals::equivalent_with_radicals(
@@ -18,6 +18,7 @@ pub(crate) fn check_equiv(ctx: &Ctx<'_>, a: &Expr, b: &Expr) -> bool {
             ctx.active_domain,
             ctx.active_domain.base_set,
         )
+        || super::trig_equiv_norm::puiseux_equiv(a, b)
 }
 
 pub(crate) fn is_zero(expr: &Expr) -> bool {
@@ -240,7 +241,15 @@ pub(crate) fn normalize_ln_abs(ctx: &Ctx<'_>, expr: &Expr) -> Expr {
 fn provably_positive(ctx: &Ctx<'_>, expr: &Expr) -> bool {
     let mut required = BTreeSet::new();
     required.insert(Constraint::Positive(expr.clone()));
-    covers_set(ctx.active_domain, &required).is_ok()
+    if covers_set(ctx.active_domain, &required).is_ok() {
+        return true;
+    }
+    if let Ok(Some(poly)) = crate::poly::multivar::MultiPoly::from_expr(expr) {
+        let mut normalized = BTreeSet::new();
+        normalized.insert(Constraint::Positive(poly.to_expr()));
+        return covers_set(ctx.active_domain, &normalized).is_ok();
+    }
+    false
 }
 
 /// Collects symbols that occur outside every integral body.

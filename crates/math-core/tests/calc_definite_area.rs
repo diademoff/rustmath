@@ -372,6 +372,22 @@ fn endpoint_radical_weierstrass_and_product_definite_integrals_prove() {
         "{integral_def({-frac({\\pi},{2})},{frac({\\pi},{2})},{cos({20*x})*sin({25*x})},{x})}",
         "{0}",
     );
+    assert_answer(
+        "{integral_def({-2*\\pi},{2*\\pi},{(-sin({2019*x})+cos({3*x}))*(sin({2*x})+cos({3*x}))},{x})}",
+        "{2*\\pi}",
+    );
+    assert_answer(
+        "{integral_def({0},{\\pi},{cos({x})*cos({3*x})*cos({5*x})},{x})}",
+        "{0}",
+    );
+    assert_answer(
+        "{integral_def({0},{1},{-frac({x},{2})+frac({root2({-3*x^2+4})},{2})},{x})}",
+        "{frac({\\pi*root2({3})},{9})}",
+    );
+    let sol_358 = solution("{integral_def({0},{2*\\pi},{(sinh({x})+cosh({x}))^11},{x})}");
+    assert_eq!(sol_358.confidence, math_core::ast::Confidence::Proved);
+    let _sol_536 =
+        solution("{integral_def({0},{2},{100*root2({8*x-4*x^2+16})-100*root2({-2*x-x^2+9})},{x})}");
     // Discontinuous Weierstrass primitive across x = pi must not return a false FTC value.
     let res = solve(
         &expr("{integral_def({0},{frac({5*\\pi},{2})},{frac({1},{cos({x})+2})},{x})}"),

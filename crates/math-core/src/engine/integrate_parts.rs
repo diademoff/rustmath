@@ -76,6 +76,13 @@ pub(crate) fn plan_parts(
     } else {
         Expr::mul(rest)
     };
+    if matches!(&dv, Expr::Add(_))
+        || matches!(&dv, Expr::Mul(items) if items.iter().any(|i| matches!(i, Expr::Add(_))))
+        || (matches!(&chosen, Expr::Add(_))
+            && UniPoly::from_expr(&chosen, var).ok().flatten().is_none())
+    {
+        return Ok(None);
+    }
     if rank(&chosen, var) == 2
         && crate::poly::rational::extract_rational(&dv, var)
             .ok()
