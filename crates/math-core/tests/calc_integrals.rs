@@ -317,6 +317,7 @@ fn radical_parts_usub_guards_and_nested_log_integrals_prove() {
         "{integral({frac({ln({ln({x})+1})},{x})},{x})}",
         "{integral({frac({x*atan({x})},{root2({x^2+1})})},{x})}",
         "{integral({frac({(x^2+1)*atan({x})},{x^5})},{x})}",
+        "{integral({frac({acoth({x})},{(1-x^2)})},{x})}",
     ] {
         let sol = solution(input);
         assert_eq!(sol.confidence, Confidence::Proved, "{input}");

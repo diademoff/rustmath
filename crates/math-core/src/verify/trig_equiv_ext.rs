@@ -8,12 +8,36 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::ast::{Expr, FuncKind, SymbolId};
+use crate::ast::{Expr, FuncKind, MathConst, SymbolId};
 use crate::num::{Int, Rat};
 use crate::poly::multivar::{Monomial, MultiPoly};
 
 use super::eval;
-use super::trig_equiv_angles::{add_expr, atom, mul_expr};
+use super::trig_equiv_angles::{self, atom};
+
+/// True when `expr` contains `Infinity`, `i`, or an exact closed trig/hyperbolic pole.
+pub(super) fn contains_invalid(expr: &Expr) -> bool {
+    match expr {
+        Expr::Const(MathConst::Infinity | MathConst::I) => true,
+        Expr::Func(kind, args)
+            if args.len() == 1 && trig_equiv_angles::is_closed_pole(*kind, &args[0]) =>
+        {
+            true
+        }
+        other => other.any_child(contains_invalid),
+    }
+}
+
+/// Flattens nested `Expr::Mul` nodes without allocating owned clones.
+pub(super) fn flatten_mul_items<'a>(items: &'a [Expr], out: &mut Vec<&'a Expr>) {
+    for item in items {
+        if let Expr::Mul(inner) = item {
+            flatten_mul_items(inner, out);
+        } else {
+            out.push(item);
+        }
+    }
+}
 
 /// Maximum polynomial terms allowed in intermediate rational combinations.
 const MAX_POLY_TERMS: usize = 512;
@@ -188,6 +212,11 @@ pub(super) fn collect_root2_atoms(expr: &Expr, out: &mut BTreeMap<SymbolId, Expr
                 collect_root2_atoms(arg, out);
             }
         }
+        Expr::Rel(_, left, right) => {
+            collect_root2_atoms(left, out);
+            collect_root2_atoms(right, out);
+        }
+        Expr::Deriv { body, .. } => collect_root2_atoms(body, out),
         _ => {}
     }
 }
@@ -294,111 +323,4 @@ pub(super) fn match_half_angle(argument: &Expr, targets: &BTreeSet<SymbolId>) ->
     }
     let half = Rat::new(Int::from_i64(1), Int::from_i64(2)).ok()?;
     Some(poly.checked_scale(&half).ok()?.to_expr())
-}
-
-/// Linearizes binary circular trig products (`sin(A)*cos(B)`, `cos(A)*cos(B)`,
-/// `sin(A)*sin(B)`) into exact sums so high-frequency identities verify in O(1).
-pub(super) fn linearize_trig_products(expr: &Expr) -> Expr {
-    match expr {
-        Expr::Add(items) => Expr::add(items.iter().map(linearize_trig_products).collect()),
-        Expr::Mul(items) => {
-            let rewritten: Vec<Expr> = items.iter().map(linearize_trig_products).collect();
-            linearize_mul(rewritten)
-        }
-        Expr::Pow(base, exp) => {
-            Expr::pow(linearize_trig_products(base), linearize_trig_products(exp))
-        }
-        Expr::Func(kind, args) => {
-            Expr::func(*kind, args.iter().map(linearize_trig_products).collect())
-        }
-        other => other.clone(),
-    }
-}
-
-fn linearize_mul(mut items: Vec<Expr>) -> Expr {
-    let mut flat = Vec::with_capacity(items.len());
-    for item in items.drain(..) {
-        if let Expr::Mul(inner) = item {
-            flat.extend(inner);
-        } else {
-            flat.push(item);
-        }
-    }
-    let mut trig_indices = Vec::new();
-    for (idx, item) in flat.iter().enumerate() {
-        if matches!(item, Expr::Func(FuncKind::Sin | FuncKind::Cos, args) if args.len() == 1) {
-            trig_indices.push(idx);
-            if trig_indices.len() == 2 {
-                break;
-            }
-        }
-    }
-    if trig_indices.len() < 2 {
-        return if flat.len() == 1 {
-            flat.remove(0)
-        } else {
-            Expr::mul(flat)
-        };
-    }
-    let (i, j) = (trig_indices[0], trig_indices[1]);
-    let second = flat.remove(j);
-    let first = flat.remove(i);
-    let expanded =
-        product_to_sum(&first, &second).unwrap_or_else(|| Expr::mul(vec![first, second]));
-    if flat.is_empty() {
-        expanded
-    } else {
-        flat.push(expanded);
-        Expr::mul(flat)
-    }
-}
-
-fn product_to_sum(left: &Expr, right: &Expr) -> Option<Expr> {
-    let (Expr::Func(k1, a1), Expr::Func(k2, a2)) = (left, right) else {
-        return None;
-    };
-    let ([u], [v]) = (a1.as_slice(), a2.as_slice()) else {
-        return None;
-    };
-    let sum = combine_linear(u, v, true);
-    let diff = combine_linear(u, v, false);
-    let half = Expr::rat(1, 2);
-    let body = match (*k1, *k2) {
-        (FuncKind::Sin, FuncKind::Cos) => Expr::add(vec![
-            Expr::func(FuncKind::Sin, vec![sum]),
-            Expr::func(FuncKind::Sin, vec![diff]),
-        ]),
-        (FuncKind::Cos, FuncKind::Sin) => Expr::add(vec![
-            Expr::func(FuncKind::Sin, vec![sum]),
-            Expr::mul(vec![Expr::int(-1), Expr::func(FuncKind::Sin, vec![diff])]),
-        ]),
-        (FuncKind::Cos, FuncKind::Cos) => Expr::add(vec![
-            Expr::func(FuncKind::Cos, vec![diff]),
-            Expr::func(FuncKind::Cos, vec![sum]),
-        ]),
-        (FuncKind::Sin, FuncKind::Sin) => Expr::add(vec![
-            Expr::func(FuncKind::Cos, vec![diff]),
-            Expr::mul(vec![Expr::int(-1), Expr::func(FuncKind::Cos, vec![sum])]),
-        ]),
-        _ => return None,
-    };
-    Some(Expr::mul(vec![half, body]))
-}
-
-fn combine_linear(u: &Expr, v: &Expr, plus: bool) -> Expr {
-    if let (Ok(Some(pu)), Ok(Some(pv))) = (MultiPoly::from_expr(u), MultiPoly::from_expr(v)) {
-        let combined = if plus {
-            pu.checked_add(&pv)
-        } else {
-            pu.checked_sub(&pv)
-        };
-        if let Ok(poly) = combined {
-            return poly.to_expr();
-        }
-    }
-    if plus {
-        add_expr(vec![u.clone(), v.clone()])
-    } else {
-        add_expr(vec![u.clone(), mul_expr(vec![Expr::int(-1), v.clone()])])
-    }
 }

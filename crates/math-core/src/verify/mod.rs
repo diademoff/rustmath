@@ -90,6 +90,8 @@ mod trig_eq_verify;
 mod trig_eq_verify_poles;
 mod trig_equiv;
 mod trig_equiv_angles;
+mod trig_equiv_exp;
+mod trig_equiv_ext;
 mod trig_equiv_identities;
 mod trig_equiv_radicals;
 pub(crate) use chain_equiv::is_no_op;

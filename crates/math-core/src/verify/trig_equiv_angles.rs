@@ -195,16 +195,6 @@ pub(super) fn is_zero_const(expr: &Expr) -> bool {
     is_zero(expr)
 }
 
-pub(super) fn e_argument(expr: &Expr) -> Option<Expr> {
-    match expr {
-        Expr::Const(MathConst::E) => Some(Expr::int(1)),
-        Expr::Pow(base, exponent) if matches!(**base, Expr::Const(MathConst::E)) => {
-            Some((**exponent).clone())
-        }
-        _ => None,
-    }
-}
-
 pub(super) fn negated(expr: &Expr) -> Option<Expr> {
     let Expr::Mul(items) = expr else {
         return None;

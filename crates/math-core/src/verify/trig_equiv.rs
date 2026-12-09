@@ -17,13 +17,16 @@ use crate::poly::multivar::MultiPoly;
 
 use super::eval;
 use super::trig_equiv_angles::{
-    self, add_expr, atom, e_argument, expand_multiple_angle, extract_int_multiple, integer,
-    is_zero_const as is_zero, mul_expr, negated,
+    self, atom, expand_multiple_angle, extract_int_multiple, integer, is_zero_const as is_zero,
+    mul_expr, negated,
+};
+use super::trig_equiv_exp::{
+    collect_exp_atoms, linearize_trig_products, normalize_exp_sum, reduce_exps,
 };
 use super::trig_equiv_ext::{
-    Frac, bounded, collect_half_angle_targets, frac_add_reduced, frac_mul_reduced,
-    linearize_trig_products, match_half_angle, normalize_poly_radicand, reduce_shared_roots,
-    shared_root2_map,
+    Frac, bounded, collect_half_angle_targets, contains_invalid, flatten_mul_items,
+    frac_add_reduced, frac_mul_reduced, match_half_angle, normalize_poly_radicand,
+    reduce_shared_roots, shared_root2_map,
 };
 
 /// Maximum exponent reduced by Pythagorean expansion to prevent binomial DoS.
@@ -39,13 +42,23 @@ struct Mode<'a> {
 /// `eval::eval_diff_is_zero` is an exact rational/surd symbolic checker (never
 /// floating-point sampling).
 pub(crate) fn equivalent(a: &Expr, b: &Expr) -> bool {
+    equivalent_with_shared(a, b, &shared_root2_map(a, b))
+}
+
+/// Proves `a == b` using `root2` atoms whose domain `u >= 0` is witnessed by `witness`.
+pub(crate) fn equivalent_with_roots(a: &Expr, b: &Expr, witness: &Expr) -> bool {
+    let mut shared = shared_root2_map(a, b);
+    super::trig_equiv_ext::collect_root2_atoms(witness, &mut shared);
+    equivalent_with_shared(a, b, &shared)
+}
+
+fn equivalent_with_shared(a: &Expr, b: &Expr, shared: &BTreeMap<SymbolId, Expr>) -> bool {
     if contains_invalid(a) || contains_invalid(b) {
         return false;
     }
     if eval::eval_diff_is_zero(a, b) {
         return true;
     }
-    let shared = shared_root2_map(a, b);
     let empty = BTreeSet::new();
     let direct = Mode {
         expand_multiples: false,
@@ -55,7 +68,7 @@ pub(crate) fn equivalent(a: &Expr, b: &Expr) -> bool {
         expand_multiples: true,
         half_targets: &empty,
     };
-    if equivalent_mode(a, b, &direct, &shared) || equivalent_mode(a, b, &mult, &shared) {
+    if equivalent_mode(a, b, &direct, shared) || equivalent_mode(a, b, &mult, shared) {
         return true;
     }
     let mut half_targets = BTreeSet::new();
@@ -66,12 +79,12 @@ pub(crate) fn equivalent(a: &Expr, b: &Expr) -> bool {
             expand_multiples: false,
             half_targets: &half_targets,
         };
-        if equivalent_mode(a, b, &half, &shared) {
+        if equivalent_mode(a, b, &half, shared) {
             return true;
         }
     }
     let (lin_a, lin_b) = (linearize_trig_products(a), linearize_trig_products(b));
-    (lin_a != *a || lin_b != *b) && equivalent_mode(&lin_a, &lin_b, &direct, &shared)
+    (lin_a != *a || lin_b != *b) && equivalent_mode(&lin_a, &lin_b, &direct, shared)
 }
 
 fn equivalent_mode(
@@ -91,12 +104,17 @@ fn equivalent_mode(
             shared_polys.insert(sym.clone(), num);
         }
     }
+    let mut exp_map = BTreeMap::new();
+    collect_exp_atoms(a, &mut exp_map);
+    collect_exp_atoms(b, &mut exp_map);
     let reduce_all = |poly: &MultiPoly| -> Option<MultiPoly> {
         let first = reduce(poly)?;
-        if shared_polys.is_empty() {
-            return Some(first);
-        }
-        reduce(&reduce_shared_roots(&first, &shared_polys)?)
+        let with_roots = if shared_polys.is_empty() {
+            first
+        } else {
+            reduce(&reduce_shared_roots(&first, &shared_polys)?)?
+        };
+        reduce_exps(&with_roots, &exp_map)
     };
     let (Some(lhs_den), Some(rhs_den)) = (reduce_all(&lhs.1), reduce_all(&rhs.1)) else {
         return false;
@@ -115,18 +133,6 @@ fn equivalent_mode(
         .ok()
         .and_then(|residual| reduce_all(&residual))
         .is_some_and(|poly| poly.is_zero())
-}
-
-fn contains_invalid(expr: &Expr) -> bool {
-    match expr {
-        Expr::Const(MathConst::Infinity | MathConst::I) => true,
-        Expr::Func(kind, args)
-            if args.len() == 1 && trig_equiv_angles::is_closed_pole(*kind, &args[0]) =>
-        {
-            true
-        }
-        other => other.any_child(contains_invalid),
-    }
 }
 
 // ---- Conversion to rational forms over trig atoms ----------------------
@@ -221,33 +227,10 @@ fn convert_mul(items: &[Expr], depth: usize, mode: &Mode<'_>) -> Option<Frac> {
     let mut flat = Vec::with_capacity(items.len());
     flatten_mul_items(items, &mut flat);
     let mut total = simple(MultiPoly::constant(Rat::one()));
-    let mut exponents = Vec::new();
     for item in flat {
-        match e_argument(item) {
-            Some(argument) => exponents.push(argument),
-            None => total = frac_mul(total, convert(item, depth, mode)?)?,
-        }
-    }
-    if !exponents.is_empty() {
-        let sum = add_expr(exponents);
-        let factor = if is_zero(&sum) {
-            simple(MultiPoly::one())
-        } else {
-            simple(MultiPoly::var(atom("\u{1}exp", &sum)))
-        };
-        total = frac_mul(total, factor)?;
+        total = frac_mul(total, convert(item, depth, mode)?)?;
     }
     Some(total)
-}
-
-fn flatten_mul_items<'a>(items: &'a [Expr], out: &mut Vec<&'a Expr>) {
-    for item in items {
-        if let Expr::Mul(inner) = item {
-            flatten_mul_items(inner, out);
-        } else {
-            out.push(item);
-        }
-    }
 }
 
 fn convert_pow(
@@ -258,10 +241,11 @@ fn convert_pow(
     mode: &Mode<'_>,
 ) -> Option<Frac> {
     if matches!(base, Expr::Const(MathConst::E)) {
-        return if is_zero(exponent) {
+        let norm = normalize_exp_sum(vec![exponent.clone()]);
+        return if is_zero(&norm) {
             Some(simple(MultiPoly::one()))
         } else {
-            Some(simple(MultiPoly::var(atom("\u{1}exp", exponent))))
+            Some(simple(MultiPoly::var(atom("\u{1}exp", &norm))))
         };
     }
     if let Expr::Pow(inner, power) = base

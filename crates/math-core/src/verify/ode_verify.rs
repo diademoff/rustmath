@@ -135,7 +135,7 @@ fn check_explicit(
     let residual = substitute_ode(&relation_residual(equation), dependent, &values)
         .ok_or(VerifyFailure::OdeMismatch)?;
     let residual = super::ode_step_support::merge_fractional_powers(&residual);
-    if !trig_equiv::equivalent(&residual, &Expr::int(0)) {
+    if !trig_equiv::equivalent_with_roots(&residual, &Expr::int(0), equation) {
         if !numeric_zero(&residual, independent) {
             return Err(VerifyFailure::OdeMismatch);
         }
@@ -295,7 +295,7 @@ fn check_implicit(
     let values = [Expr::Symbol(dependent.clone()), derivative, Expr::int(0)];
     let residual = substitute_ode(&relation_residual(equation), dependent, &values)
         .ok_or(VerifyFailure::OdeMismatch)?;
-    if trig_equiv::equivalent(&residual, &Expr::int(0)) {
+    if trig_equiv::equivalent_with_roots(&residual, &Expr::int(0), equation) {
         Ok(())
     } else {
         Err(VerifyFailure::OdeMismatch)

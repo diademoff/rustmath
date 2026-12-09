@@ -167,7 +167,10 @@ pub(crate) fn push_function_guards(kind: FuncKind, args: &[Expr], guards: &mut V
             return;
         }
         FuncKind::Asin | FuncKind::Acos | FuncKind::Atanh => Constraint::positive(one_minus_square),
-        FuncKind::Acoth => Constraint::non_zero(one_minus_square),
+        FuncKind::Acoth => {
+            guards.push(Constraint::non_zero(one_minus_square));
+            Constraint::positive(Expr::add(vec![square, Expr::int(-1)]))
+        }
         FuncKind::Acosh => Constraint::positive(Expr::add(vec![u, Expr::int(-1)])),
         FuncKind::Asech => {
             guards.push(Constraint::positive(u.clone()));
@@ -222,7 +225,14 @@ pub(crate) fn structural_guards(expr: &Expr, guards: &mut Vec<Constraint>) {
                 structural_guards(argument, guards);
             }
         }
-        Expr::Func(_, args) => {
+        Expr::Func(kind, args) => {
+            if matches!(
+                kind,
+                FuncKind::Acoth | FuncKind::Atanh | FuncKind::Acosh | FuncKind::Asech
+            ) && args.first().is_some_and(|a| !a.free_symbols().is_empty())
+            {
+                push_function_guards(*kind, args, guards);
+            }
             for argument in args {
                 structural_guards(argument, guards);
             }
