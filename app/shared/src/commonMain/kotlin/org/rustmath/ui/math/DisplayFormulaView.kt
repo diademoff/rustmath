@@ -14,6 +14,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -30,12 +31,14 @@ internal fun TextUnit.displayLineHeight(): TextUnit = (value * 1.18f).sp
 
 internal fun TextUnit.displayScriptSize(): TextUnit = (value * 0.70f).coerceAtLeast(9f).sp
 
-/** Font, color, depth, and locale threaded through the read-only renderer. */
+/** Font, color, depth, weight, diff mode, and locale threaded through the read-only renderer. */
 internal data class DisplayStyle(
     val fontSize: TextUnit,
     val textColor: Color,
     val locale: LocaleDto,
     val depth: Int = 0,
+    val fontWeight: FontWeight = FontWeight.Normal,
+    val showDiffHighlights: Boolean = true,
 ) {
     /** Script-sized style for sub/superscripts and limits. */
     val script: DisplayStyle get() = copy(fontSize = fontSize.displayScriptSize(), depth = depth + 1)
@@ -56,6 +59,7 @@ internal fun DisplayText(
     color: Color,
     modifier: Modifier = Modifier,
     italic: Boolean = false,
+    fontWeight: FontWeight = FontWeight.Normal,
 ) {
     val fonts = LocalMathFonts.current
     val normalized = MathTypography.normalizeOperatorGlyph(text)
@@ -67,6 +71,7 @@ internal fun DisplayText(
         modifier = modifier,
         fontFamily = if (italic) fonts.mathItalic else fonts.roman,
         fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
+        fontWeight = fontWeight,
     )
 }
 
@@ -77,12 +82,12 @@ internal fun DisplayText(
     modifier: Modifier = Modifier,
     italic: Boolean = false,
 ) {
-    DisplayText(text, style.fontSize, style.textColor, modifier, italic)
+    DisplayText(text, style.fontSize, style.textColor, modifier, italic, style.fontWeight)
 }
 
 /**
- * Read-only renderer for a [DisplayNodeDto] tree. Applies the optional [DiffRoleDto] tint and
- * dispatches every node kind; calculus and aggregate constructs live in `DisplayFormulaCompoundView`.
+ * Read-only renderer for a [DisplayNodeDto] tree. Applies the optional [DiffRoleDto] semantic
+ * Material 3 ink/wash styling when [showDiffHighlights] is enabled.
  */
 @Composable
 fun DisplayFormulaView(
@@ -91,36 +96,52 @@ fun DisplayFormulaView(
     textColor: Color,
     modifier: Modifier = Modifier,
     locale: LocaleDto = LocalFormulaLocale.current,
+    fontWeight: FontWeight = FontWeight.Normal,
+    showDiffHighlights: Boolean = true,
 ) {
     val mathFonts = rememberMathFontSet()
     CompositionLocalProvider(LocalMathFonts provides mathFonts) {
         Box(modifier = modifier) {
-            DisplayNodeView(node, DisplayStyle(fontSize, textColor, locale))
+            DisplayNodeView(
+                node,
+                DisplayStyle(
+                    fontSize = fontSize,
+                    textColor = textColor,
+                    locale = locale,
+                    fontWeight = fontWeight,
+                    showDiffHighlights = showDiffHighlights,
+                ),
+            )
         }
     }
 }
 
+private data class DiffVisualStyle(
+    val inkColor: Color,
+    val washColor: Color,
+    val struck: Boolean = false,
+)
+
 @Composable
 internal fun DisplayNodeView(node: DisplayNodeDto, style: DisplayStyle) {
-    val tint = node.diff.tintColor()
-    if (tint == null) {
+    val visual = if (style.showDiffHighlights) node.diff.semanticVisual() else null
+    if (visual == null) {
         DisplayNodeKindView(node.node, style)
         return
     }
-    val cancelled = node.diff == DiffRoleDto.CANCELLED
-    val strikeColor = if (cancelled) MaterialTheme.colorScheme.error else Color.Unspecified
+    val tintedStyle = style.copy(textColor = visual.inkColor)
     Box(
         modifier = Modifier.drawWithContent {
             drawRoundRect(
-                color = tint.copy(alpha = 0.45f),
+                color = visual.washColor,
                 topLeft = Offset(-2.dp.toPx(), 0f),
                 size = Size(size.width + 4.dp.toPx(), size.height),
-                cornerRadius = CornerRadius(4.dp.toPx()),
+                cornerRadius = CornerRadius(5.dp.toPx()),
             )
             drawContent()
-            if (cancelled) {
+            if (visual.struck) {
                 drawLine(
-                    color = strikeColor,
+                    color = visual.inkColor,
                     start = Offset(0f, size.height),
                     end = Offset(size.width, 0f),
                     strokeWidth = 1.6.dp.toPx(),
@@ -128,7 +149,7 @@ internal fun DisplayNodeView(node: DisplayNodeDto, style: DisplayStyle) {
             }
         },
     ) {
-        DisplayNodeKindView(node.node, style)
+        DisplayNodeKindView(node.node, tintedStyle)
     }
 }
 
@@ -320,11 +341,14 @@ private fun RelOpDto.symbol(): String = when (this) {
 }
 
 @Composable
-private fun DiffRoleDto?.tintColor(): Color? = when (this) {
-    DiffRoleDto.ADDED -> MaterialTheme.colorScheme.primaryContainer
-    DiffRoleDto.REMOVED -> MaterialTheme.colorScheme.errorContainer
-    DiffRoleDto.CHANGED -> MaterialTheme.colorScheme.secondaryContainer
-    DiffRoleDto.SUBSTITUTED -> MaterialTheme.colorScheme.tertiaryContainer
-    DiffRoleDto.CANCELLED -> MaterialTheme.colorScheme.errorContainer
-    DiffRoleDto.CONTEXT, null -> null
+private fun DiffRoleDto?.semanticVisual(): DiffVisualStyle? {
+    val scheme = MaterialTheme.colorScheme
+    return when (this) {
+        DiffRoleDto.ADDED -> DiffVisualStyle(scheme.primary, scheme.primaryContainer.copy(alpha = 0.24f))
+        DiffRoleDto.CHANGED -> DiffVisualStyle(scheme.primary, scheme.secondaryContainer.copy(alpha = 0.30f))
+        DiffRoleDto.SUBSTITUTED -> DiffVisualStyle(scheme.tertiary, scheme.tertiaryContainer.copy(alpha = 0.28f))
+        DiffRoleDto.REMOVED -> DiffVisualStyle(scheme.error, scheme.errorContainer.copy(alpha = 0.26f))
+        DiffRoleDto.CANCELLED -> DiffVisualStyle(scheme.error, scheme.errorContainer.copy(alpha = 0.26f), struck = true)
+        DiffRoleDto.CONTEXT, null -> null
+    }
 }

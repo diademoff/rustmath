@@ -291,6 +291,103 @@ object RustMathIcons {
         }
     }
 
+    val ChevronDown: ImageVector by lazy {
+        strokeIcon("ChevronDown") {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(6f, 9f)
+                lineTo(12f, 15f)
+                lineTo(18f, 9f)
+            }
+        }
+    }
+
+    val ChevronLeft: ImageVector by lazy {
+        strokeIcon("ChevronLeft") {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(15f, 6f)
+                lineTo(9f, 12f)
+                lineTo(15f, 18f)
+            }
+        }
+    }
+
+    val ChevronRight: ImageVector by lazy {
+        strokeIcon("ChevronRight") {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(9f, 6f)
+                lineTo(15f, 12f)
+                lineTo(9f, 18f)
+            }
+        }
+    }
+
+    val QuestionMark: ImageVector by lazy {
+        strokeIcon("QuestionMark") {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(9.1f, 9f)
+                curveTo(9.4f, 7.2f, 10.6f, 6f, 12.2f, 6f)
+                curveTo(13.9f, 6f, 15.1f, 7.1f, 15.1f, 8.7f)
+                curveTo(15.1f, 10.3f, 13.7f, 11.1f, 12.5f, 11.9f)
+                curveTo(12.1f, 12.2f, 12f, 12.7f, 12f, 13.5f)
+                moveTo(12f, 17.5f)
+                lineTo(12f, 17.6f)
+            }
+        }
+    }
+
+    val Check: ImageVector by lazy {
+        strokeIcon("Check") {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2.2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(5f, 12.5f)
+                lineTo(9.5f, 17f)
+                lineTo(19f, 7.5f)
+            }
+        }
+    }
+
+    val Graph: ImageVector by lazy {
+        strokeIcon("Graph") {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.9f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(4f, 19f)
+                lineTo(20f, 19f)
+                moveTo(5f, 5f)
+                lineTo(5f, 19f)
+                moveTo(7f, 15.5f)
+                curveTo(9.5f, 8.5f, 13.5f, 14.5f, 18.5f, 7f)
+            }
+        }
+    }
+
     val RustMathLogo: ImageVector by lazy {
         ImageVector.Builder(
             name = "RustMathLogo",

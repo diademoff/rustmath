@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import org.rustmath.model.TextSpanDto
@@ -26,6 +27,8 @@ fun TextSpansView(
     mathFontSize: TextUnit,
     textColor: Color,
     modifier: Modifier = Modifier,
+    mathFontWeight: FontWeight = FontWeight.Normal,
+    showDiffHighlights: Boolean = true,
 ) {
     FlowRow(
         modifier = modifier,
@@ -45,6 +48,8 @@ fun TextSpansView(
                     node = span.display,
                     fontSize = mathFontSize,
                     textColor = textColor,
+                    fontWeight = mathFontWeight,
+                    showDiffHighlights = showDiffHighlights,
                     modifier = Modifier.padding(horizontal = 2.dp),
                 )
             }

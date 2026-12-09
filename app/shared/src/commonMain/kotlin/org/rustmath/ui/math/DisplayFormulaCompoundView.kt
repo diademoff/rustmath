@@ -112,7 +112,7 @@ internal fun DisplayPrimeView(kind: DisplayNodeKindDto.Prime, style: DisplayStyl
 
 @Composable
 internal fun DisplayLimitView(kind: DisplayNodeKindDto.Limit, style: DisplayStyle) {
-    val limStyle = DisplayStyle((style.fontSize.value * 0.92f).coerceAtLeast(12f).sp, style.textColor, style.locale, style.depth)
+    val limStyle = style.copy(fontSize = (style.fontSize.value * 0.92f).coerceAtLeast(12f).sp)
     val dirStyle = style.script.script
     MathAxisRowLayout {
         OperatorWithLimitsLayout(

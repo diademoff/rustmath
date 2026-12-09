@@ -1,0 +1,220 @@
+package org.rustmath.ui.screens.steps
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import org.rustmath.model.TextSpanDto
+import org.rustmath.ui.i18n.UiStrings
+import org.rustmath.ui.icons.RustMathIcons
+import org.rustmath.ui.math.TextSpansView
+import org.rustmath.ui.screens.VerificationBadge
+
+/**
+ * Bottom Solution block anchored at the end of the vertical derivation spine.
+ *
+ * Uses the same Material 3 surface (`14.dp`, `surfaceContainerLow`) and `4.dp` primary left
+ * accent bar as `LiveResultCard` for organic visual continuity across screens.
+ */
+@Composable
+internal fun SolutionFooterRow(
+    answer: String,
+    answerSpans: List<TextSpanDto>,
+    alternativeForms: List<String>,
+    domain: String,
+    verified: Boolean,
+    confidence: String,
+    confidenceLabel: String,
+    verifiedStepCount: Int,
+    isSpotlighted: Boolean,
+    isDimmed: Boolean,
+    strings: UiStrings,
+    onClick: () -> Unit,
+    onDismissSpotlight: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val elevation by animateDpAsState(
+        targetValue = if (isSpotlighted) 4.dp else 0.dp,
+        animationSpec = tween(240, easing = M3EmphasizedEasing),
+        label = "solution_elevation",
+    )
+    val scrimColor by animateColorAsState(
+        targetValue = if (isDimmed) scheme.background.copy(alpha = 0.62f) else Color.Transparent,
+        animationSpec = tween(240),
+        label = "solution_scrim",
+    )
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+    ) {
+        Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = scheme.surfaceContainerLow,
+            shadowElevation = elevation,
+            border = if (isSpotlighted) BorderStroke(1.dp, scheme.primary.copy(alpha = 0.45f)) else null,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .clickable(enabled = !isSpotlighted, onClick = onClick),
+        ) {
+            Row(modifier = Modifier.height(IntrinsicSize.Min)) {
+                Box(
+                    modifier = Modifier
+                        .width(4.dp)
+                        .fillMaxHeight()
+                        .background(scheme.primary),
+                )
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = if (isSpotlighted) 6.dp else 16.dp, top = 14.dp, bottom = 16.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(
+                            text = strings.solutionLabel,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = scheme.primary,
+                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            if (confidence.isNotBlank()) {
+                                VerificationBadge(confidence = confidence, strings = strings)
+                            }
+                            if (isSpotlighted) {
+                                IconButton(
+                                    onClick = onDismissSpotlight,
+                                    modifier = Modifier.size(40.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = RustMathIcons.Close,
+                                        contentDescription = strings.closeStepLabel,
+                                        tint = scheme.onSurfaceVariant,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    val hasMathAnswer = answerSpans.any { it is TextSpanDto.Math }
+                    val isLongProse = !hasMathAnswer && (
+                        answer.length > 24 ||
+                            answerSpans.filterIsInstance<TextSpanDto.Text>().sumOf { it.text.length } > 24
+                        )
+                    when {
+                        hasMathAnswer -> Box(Modifier.horizontalScroll(rememberScrollState())) {
+                            TextSpansView(
+                                spans = answerSpans,
+                                textStyle = MaterialTheme.typography.headlineMedium,
+                                mathFontSize = 26.sp,
+                                textColor = scheme.onSurface,
+                                mathFontWeight = FontWeight.Bold,
+                            )
+                        }
+                        answerSpans.isNotEmpty() -> TextSpansView(
+                            spans = answerSpans,
+                            textStyle = if (isLongProse) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
+                            mathFontSize = if (isLongProse) 20.sp else 26.sp,
+                            textColor = scheme.onSurface,
+                            mathFontWeight = FontWeight.Bold,
+                        )
+                        else -> Text(
+                            text = answer,
+                            style = if (isLongProse) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = scheme.onSurface,
+                        )
+                    }
+
+                    if (alternativeForms.isNotEmpty()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = strings.alternateForms,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = scheme.primary,
+                            )
+                            Text(
+                                text = alternativeForms.joinToString("  ·  "),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = scheme.onSurface,
+                            )
+                        }
+                    }
+
+                    if (domain.isNotBlank()) {
+                        Text(
+                            text = "${strings.domainLabel}: $domain",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = scheme.onSurfaceVariant,
+                        )
+                    }
+
+                    if (verified || verifiedStepCount > 0) {
+                        val meta = buildList {
+                            if (verified) add(confidenceLabel.ifBlank { strings.verifiedProved })
+                            if (verifiedStepCount > 0) add(strings.verifiedStepsCount(verifiedStepCount))
+                        }.joinToString("  ·  ")
+                        if (meta.isNotBlank()) {
+                            Text(
+                                text = meta,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = scheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        if (isDimmed) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(scrimColor)
+                    .clickable(onClick = onClick),
+            )
+        }
+    }
+}

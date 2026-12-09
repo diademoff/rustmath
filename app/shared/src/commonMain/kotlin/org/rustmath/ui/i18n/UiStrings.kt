@@ -93,6 +93,17 @@ data class UiStrings(
     val plotZoomIn: String,
     val plotZoomOut: String,
     val plotReset: String,
+    val explainSteps: String,
+    val nextStepGuide: String,
+    val previousStep: String,
+    val explainHow: String,
+    val solutionLabel: String,
+    val whyShortLabel: String,
+    val closeStepLabel: String,
+    val expandStepLabel: String,
+    val substepOf: (Int, Int) -> String,
+    val stepDetailsTitle: String,
+    val jumpToGraph: String,
 )
 
 fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
@@ -195,6 +206,17 @@ fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
         plotZoomIn = "Приблизить",
         plotZoomOut = "Отдалить",
         plotReset = "Сброс",
+        explainSteps = "Объяснить шаги",
+        nextStepGuide = "Следующий шаг",
+        previousStep = "Предыдущий шаг",
+        explainHow = "Показать как",
+        solutionLabel = "Решение",
+        whyShortLabel = "Почему",
+        closeStepLabel = "Свернуть шаг",
+        expandStepLabel = "Раскрыть шаг",
+        substepOf = { cur, total -> "Подшаг $cur из $total" },
+        stepDetailsTitle = "Разбор шага",
+        jumpToGraph = "График",
     )
 
     LocaleDto.EN -> UiStrings(
@@ -296,5 +318,16 @@ fun uiStringsFor(locale: LocaleDto): UiStrings = when (locale) {
         plotZoomIn = "Zoom in",
         plotZoomOut = "Zoom out",
         plotReset = "Reset",
+        explainSteps = "Explain steps",
+        nextStepGuide = "Next step",
+        previousStep = "Previous step",
+        explainHow = "Explain how",
+        solutionLabel = "Solution",
+        whyShortLabel = "Why",
+        closeStepLabel = "Collapse step",
+        expandStepLabel = "Expand step",
+        substepOf = { cur, total -> "Substep $cur of $total" },
+        stepDetailsTitle = "Step breakdown",
+        jumpToGraph = "Graph",
     )
 }

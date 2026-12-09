@@ -1,0 +1,327 @@
+package org.rustmath.ui.screens.steps
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import org.rustmath.model.BranchConnectorDto
+import org.rustmath.model.CaseItemDto
+import org.rustmath.model.StepCardDto
+import org.rustmath.model.StepDetailDto
+import org.rustmath.model.SubProofDto
+import org.rustmath.ui.i18n.UiStrings
+import org.rustmath.ui.icons.RustMathIcons
+import org.rustmath.ui.math.DisplayFormulaView
+import org.rustmath.ui.math.TextSpansView
+
+/** Guards nested drill-down recursion depth. */
+internal const val MAX_DRILLDOWN_DEPTH = 4
+
+/**
+ * Full-width Material 3 slide-over overlay displaying a third-level derivation breakdown
+ * ("Explain how ->"): sub-proofs, case splits, multi-line calculations, or deeper substeps.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun StepDrilldownOverlay(
+    target: StepDrilldownTarget,
+    depth: Int,
+    strings: UiStrings,
+    onPop: () -> Unit,
+    onCloseAll: () -> Unit,
+    onOpenWhy: (StepCardDto) -> Unit,
+    onPushDrilldown: (StepDrilldownTarget) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val pushIfAllowed: (StepDrilldownTarget) -> Unit = { next ->
+        if (depth < MAX_DRILLDOWN_DEPTH) onPushDrilldown(next)
+    }
+
+    Scaffold(
+        modifier = modifier.fillMaxSize().statusBarsPadding(),
+        containerColor = scheme.background,
+        topBar = {
+            Column {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = scheme.background),
+                    navigationIcon = {
+                        IconButton(onClick = onPop, modifier = Modifier.size(48.dp)) {
+                            Icon(RustMathIcons.ArrowBack, contentDescription = strings.previousStep)
+                        }
+                    },
+                    title = {
+                        Text(
+                            text = target.fallbackTitle.ifBlank { strings.stepDetailsTitle },
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                    actions = {
+                        if (depth > 1) {
+                            IconButton(onClick = onCloseAll, modifier = Modifier.size(48.dp)) {
+                                Icon(RustMathIcons.Close, contentDescription = strings.closeStepLabel)
+                            }
+                        }
+                    },
+                )
+                HorizontalDivider(color = scheme.outlineVariant.copy(alpha = 0.5f))
+            }
+        },
+    ) { padding ->
+        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+            when (target) {
+                is StepDrilldownTarget.SubProofTarget -> GuidedNestedStepsList(
+                    steps = target.proof.steps,
+                    proofHeader = target.proof,
+                    strings = strings,
+                    onOpenWhy = onOpenWhy,
+                    onPushDrilldown = pushIfAllowed,
+                )
+                is StepDrilldownTarget.NestedStepsTarget -> GuidedNestedStepsList(
+                    steps = target.steps,
+                    proofHeader = null,
+                    strings = strings,
+                    onOpenWhy = onOpenWhy,
+                    onPushDrilldown = pushIfAllowed,
+                )
+                is StepDrilldownTarget.CaseSplitTarget -> CaseSplitDrilldownContent(
+                    detail = target.detail,
+                    strings = strings,
+                    onOpenWhy = onOpenWhy,
+                    onPushDrilldown = pushIfAllowed,
+                )
+                is StepDrilldownTarget.CalculationsTarget -> LazyColumn(
+                    contentPadding = PaddingValues(16.dp),
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    item { CalculationLinesBlock(target.lines) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GuidedNestedStepsList(
+    steps: List<StepCardDto>,
+    proofHeader: SubProofDto?,
+    strings: UiStrings,
+    onOpenWhy: (StepCardDto) -> Unit,
+    onPushDrilldown: (StepDrilldownTarget) -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val rows = remember(steps) { StepSpineMapper.buildRows(steps) }
+    var walk by remember(steps, proofHeader) { mutableStateOf(SpineWalkState.initial(rows, expandAll = false)) }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(
+            contentPadding = PaddingValues(top = 8.dp, bottom = 96.dp),
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            if (proofHeader != null) {
+                item(key = "subproof_header") {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                    ) {
+                        if (proofHeader.methodLabel.isNotBlank()) {
+                            Text(proofHeader.methodLabel, style = MaterialTheme.typography.labelLarge, color = scheme.primary)
+                        }
+                        Box(Modifier.horizontalScroll(rememberScrollState())) {
+                            DisplayFormulaView(
+                                node = proofHeader.problemDisplay,
+                                fontSize = 22.sp,
+                                textColor = scheme.onSurface,
+                                fontWeight = FontWeight.Bold,
+                                showDiffHighlights = false,
+                            )
+                        }
+                    }
+                    if (rows.isEmpty() || !walk.isStepExpanded(0)) {
+                        HorizontalDivider(
+                            color = scheme.outlineVariant.copy(alpha = 0.45f),
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
+                }
+            }
+
+            items(rows, key = { "nested_${it.index}" }) { row ->
+                val expanded = walk.isStepExpanded(row.index)
+                VerticalStepRow(
+                    row = row,
+                    isExpanded = expanded,
+                    isDimmed = walk.hasSpotlight() && !expanded,
+                    activeSlideIndex = walk.activeSubstepFor(row.index, row.slides.size),
+                    hasNextMainStep = row.index < rows.lastIndex,
+                    showCloseButton = true,
+                    strings = strings,
+                    onExpand = { walk = walk.openStep(row.index, rows) },
+                    onCollapse = { walk = walk.collapse() },
+                    onSelectSlide = { sub -> walk = walk.selectSubstep(row.index, sub, rows) },
+                    onAdvancePastLastSlide = { walk = walk.advance(rows) },
+                    onOpenWhy = onOpenWhy,
+                    onOpenDrilldown = onPushDrilldown,
+                )
+            }
+
+            if (proofHeader != null && proofHeader.answerSpans.isNotEmpty()) {
+                item(key = "subproof_footer") {
+                    SolutionFooterRow(
+                        answer = "",
+                        answerSpans = proofHeader.answerSpans,
+                        alternativeForms = emptyList(),
+                        domain = proofHeader.domain,
+                        verified = proofHeader.confidence.isNotBlank(),
+                        confidence = proofHeader.confidence,
+                        confidenceLabel = proofHeader.confidenceLabel,
+                        verifiedStepCount = rows.size,
+                        isSpotlighted = walk.isSolutionFocused(),
+                        isDimmed = walk.hasSpotlight() && !walk.isSolutionFocused(),
+                        strings = strings,
+                        onClick = { walk = SpineWalkState(ActiveSpineTarget.Solution, 0) },
+                        onDismissSpotlight = { walk = walk.collapse() },
+                    )
+                }
+            }
+        }
+
+        StepGuideControls(
+            mode = walk.guideMode(rows, expandAll = false),
+            strings = strings,
+            onPrevious = { walk = walk.retreat(rows) },
+            onNext = { walk = walk.advance(rows) },
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
+    }
+}
+
+@Composable
+private fun CaseSplitDrilldownContent(
+    detail: StepDetailDto.CaseSplit,
+    strings: UiStrings,
+    onOpenWhy: (StepCardDto) -> Unit,
+    onPushDrilldown: (StepDrilldownTarget) -> Unit,
+) {
+    val connector = if (detail.connector == BranchConnectorDto.OR) "∨" else "∧"
+    LazyColumn(
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        detail.items.forEachIndexed { idx, item ->
+            if (idx > 0) {
+                item(key = "conn_$idx") {
+                    Text(connector, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                }
+            }
+            item(key = "case_$idx") {
+                CaseItemBlock(item, 0, strings, onOpenWhy, onPushDrilldown)
+            }
+        }
+        item { Spacer(Modifier.height(24.dp)) }
+    }
+}
+
+@Composable
+private fun CaseItemBlock(
+    item: CaseItemDto,
+    depth: Int,
+    strings: UiStrings,
+    onOpenWhy: (StepCardDto) -> Unit,
+    onPushDrilldown: (StepDrilldownTarget) -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    when (item) {
+        is CaseItemDto.Branch -> Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = scheme.surfaceContainerLow,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(14.dp)) {
+                item.guard?.let { guard ->
+                    Box(Modifier.horizontalScroll(rememberScrollState())) {
+                        DisplayFormulaView(guard, 16.sp, scheme.primary)
+                    }
+                }
+                val subRows = remember(item.subproof.steps) { StepSpineMapper.buildRows(item.subproof.steps) }
+                subRows.forEach { row ->
+                    VerticalStepRow(
+                        row = row,
+                        isExpanded = true,
+                        isDimmed = false,
+                        activeSlideIndex = 0,
+                        hasNextMainStep = false,
+                        showCloseButton = false,
+                        strings = strings,
+                        onExpand = {},
+                        onCollapse = {},
+                        onSelectSlide = {},
+                        onAdvancePastLastSlide = {},
+                        onOpenWhy = onOpenWhy,
+                        onOpenDrilldown = onPushDrilldown,
+                    )
+                }
+                if (item.subproof.answerSpans.isNotEmpty()) {
+                    TextSpansView(
+                        spans = item.subproof.answerSpans,
+                        textStyle = MaterialTheme.typography.titleMedium,
+                        mathFontSize = 18.sp,
+                        textColor = scheme.primary,
+                        mathFontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+        }
+
+        is CaseItemDto.Group -> Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            if (item.guard.isNotEmpty()) {
+                TextSpansView(item.guard, MaterialTheme.typography.labelLarge, 16.sp, scheme.primary)
+            }
+            if (depth < MAX_DRILLDOWN_DEPTH) {
+                item.children.forEach { CaseItemBlock(it, depth + 1, strings, onOpenWhy, onPushDrilldown) }
+            }
+        }
+
+        is CaseItemDto.ConditionalLeaf -> Text(
+            text = "#${item.branchIndex + 1}",
+            style = MaterialTheme.typography.labelMedium,
+            color = scheme.onSurfaceVariant,
+        )
+    }
+}
