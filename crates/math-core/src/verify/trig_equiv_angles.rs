@@ -18,6 +18,9 @@ pub(super) fn special_value(kind: FuncKind, argument: &Expr) -> Option<Expr> {
             _ => None,
         };
     }
+    if matches!(kind, FuncKind::Ln | FuncKind::Log10) && is_one(argument) {
+        return Some(Expr::int(0));
+    }
     if matches!(
         kind,
         FuncKind::Asin | FuncKind::Acos | FuncKind::Atan | FuncKind::Acot

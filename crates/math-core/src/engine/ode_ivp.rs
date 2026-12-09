@@ -63,13 +63,56 @@ pub(super) fn normalize_product(expr: &Expr) -> Expr {
                         .collect(),
                 );
             }
-            let product = Expr::mul(flat);
-            super::integrate_parts::merge_powers(&product)
-                .and_then(|merged| canon(&merged))
+            let product = cancel_inverse_pairs(flatten_negative_powers(&Expr::mul(flat)));
+            let base = canon(&product)
                 .and_then(|value| canon(&merge_exponentials(&value)))
-                .unwrap_or(product)
+                .unwrap_or(product);
+            let base_factors = mul_factor_count(&base);
+            if let Ok(merged) = super::integrate_parts::merge_powers(&base).and_then(|m| canon(&m))
+                && mul_factor_count(&merged) < base_factors
+            {
+                return merged;
+            }
+            base
         }
         other => other.clone(),
+    }
+}
+
+fn cancel_inverse_pairs(expr: Expr) -> Expr {
+    let Expr::Mul(mut items) = expr else {
+        return expr;
+    };
+    let mut i = 0;
+    while i < items.len() {
+        let mut removed = false;
+        if let Expr::Pow(base, exp) = &items[i]
+            && as_rat(exp).is_some_and(|r| r == Rat::from_i64(-1))
+            && let Some(pos) = items
+                .iter()
+                .enumerate()
+                .position(|(j, other)| j != i && other == base.as_ref())
+        {
+            let (hi, lo) = if i > pos { (i, pos) } else { (pos, i) };
+            items.remove(hi);
+            items.remove(lo);
+            removed = true;
+        }
+        if !removed {
+            i += 1;
+        }
+    }
+    match items.len() {
+        0 => Expr::int(1),
+        1 => items.remove(0),
+        _ => Expr::mul(items),
+    }
+}
+
+fn mul_factor_count(expr: &Expr) -> usize {
+    match expr {
+        Expr::Mul(items) => items.len(),
+        _ => 1,
     }
 }
 

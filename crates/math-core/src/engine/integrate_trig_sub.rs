@@ -44,11 +44,16 @@ fn parse(body: &Expr, var: &SymbolId) -> Option<Form> {
                 continue;
             }
             if let Some((radicand, exponent)) = q_power(&item, var) {
-                if power.is_some() {
-                    return None;
+                match (&q, &power) {
+                    (None, None) => {
+                        q = Some(radicand);
+                        power = Some(exponent);
+                    }
+                    (Some(prev_q), Some(prev_p)) if *prev_q == radicand => {
+                        power = Some(prev_p.checked_add(&exponent).ok()?);
+                    }
+                    _ => return None,
                 }
-                q = Some(radicand);
-                power = Some(exponent);
                 continue;
             }
             return None;

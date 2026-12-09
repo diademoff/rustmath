@@ -135,7 +135,8 @@ fn check_explicit(
     let residual = substitute_ode(&relation_residual(equation), dependent, &values)
         .ok_or(VerifyFailure::OdeMismatch)?;
     let residual = super::ode_step_support::merge_fractional_powers(&residual);
-    if !trig_equiv::equivalent_with_roots(&residual, &Expr::int(0), equation) {
+    let witness = Expr::add(vec![equation.clone(), solution.relation.clone()]);
+    if !trig_equiv::equivalent_with_roots(&residual, &Expr::int(0), &witness) {
         if !numeric_zero(&residual, independent) {
             return Err(VerifyFailure::OdeMismatch);
         }

@@ -248,6 +248,11 @@ fn canon_pow(base: &Expr, exponent: &Expr, depth: usize) -> Result<Expr, Unsuppo
     if matches!(&base, Expr::Int(value) if value.is_one()) && is_finite_real_const(exponent, 0) {
         return Ok(Expr::int(1));
     }
+    if matches!(&base, Expr::Int(value) if value.is_zero())
+        && is_positive_const_literal(exponent, 0)
+    {
+        return Ok(Expr::int(0));
+    }
     let exponent = canon_at(exponent, depth)?;
     if let Some(result) = super::normalize_m3::canon_pow_infinity(&base, &exponent)? {
         return Ok(result);

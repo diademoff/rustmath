@@ -71,12 +71,8 @@ pub(super) fn integrating_factor_pair(
     let mut inverse = Vec::with_capacity(terms.len());
     for term in terms {
         if let Some((coeff, arg)) = scaled_ln(term, var) {
-            forward.push(if coeff.is_one() {
-                arg.clone()
-            } else {
-                Expr::pow(arg.clone(), ode::number(&coeff))
-            });
-            inverse.push(Expr::pow(arg, ode::number(&coeff.neg_val())));
+            forward.push(signed_power(arg.clone(), &coeff));
+            inverse.push(signed_power(arg, &coeff.neg_val()));
         } else {
             forward.push(Expr::pow(e.clone(), term.clone()));
             inverse.push(Expr::pow(
@@ -88,6 +84,21 @@ pub(super) fn integrating_factor_pair(
     let mu = canon(&mul_or_one(forward))?;
     let mu_inv = canon(&mul_or_one(inverse))?;
     Ok((mu, mu_inv))
+}
+
+fn signed_power(arg: Expr, exp: &Rat) -> Expr {
+    if exp.is_one() {
+        return arg;
+    }
+    if let Ok(half) = Rat::new(crate::num::Int::from_i64(1), crate::num::Int::from_i64(2)) {
+        if *exp == half {
+            return Expr::func(FuncKind::Sqrt, vec![arg]);
+        }
+        if *exp == half.neg_val() {
+            return Expr::pow(Expr::func(FuncKind::Sqrt, vec![arg]), Expr::int(-1));
+        }
+    }
+    Expr::pow(arg, ode::number(exp))
 }
 
 fn strip_const_scale(expr: &Expr, var: &SymbolId) -> Expr {

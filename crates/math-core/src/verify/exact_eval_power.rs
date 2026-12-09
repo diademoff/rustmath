@@ -6,12 +6,18 @@ use crate::num::Rat;
 
 use super::exact_eval::{as_rat, constant_expr_value};
 
-/// Reduces `1^e -> 1` when `e` is a structurally finite real constant expression,
-/// avoiding integer bit-budget exhaustion on huge exponents like `1^(2^235423523)`.
+/// Reduces `1^e -> 1` for finite real constant `e`, and `0^e -> 0` for strictly
+/// positive finite real constant `e`, avoiding integer bit-budget exhaustion on
+/// huge exponents like `1^(2^235423523)` or `0^(5^6431564)`.
 pub(crate) fn unit_base_power_reduction(base: &Expr, exponent: &Expr) -> Option<Expr> {
     let base_is_one =
         matches!(base, Expr::Int(v) if v.is_one()) || matches!(base, Expr::Rat(v) if v.is_one());
-    (base_is_one && is_finite_real_const(exponent, 0)).then(|| Expr::int(1))
+    if base_is_one && is_finite_real_const(exponent, 0) {
+        return Some(Expr::int(1));
+    }
+    let base_is_zero =
+        matches!(base, Expr::Int(v) if v.is_zero()) || matches!(base, Expr::Rat(v) if v.is_zero());
+    (base_is_zero && is_positive_const(exponent, 0)).then(|| Expr::int(0))
 }
 
 fn is_finite_real_const(expr: &Expr, depth: usize) -> bool {

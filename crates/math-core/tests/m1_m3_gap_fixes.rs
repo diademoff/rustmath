@@ -219,3 +219,17 @@ fn forged_eval_bar_step_cannot_bypass_integral_discontinuity() -> TestResult {
     );
     Ok(())
 }
+
+#[test]
+fn zero_base_huge_positive_exponent_short_circuits_soundly() -> TestResult {
+    let sol = solve_verified("{0^(5^6431564)}", &Opts::new())?;
+    assert_eq!(sol.answer, Answer::Expr(Expr::int(0)));
+    assert_eq!(sol.confidence, Confidence::Proved);
+    let zero_zero = to_expr(&parse_protocol("{0^0}").map_err(|e| format!("{e:?}"))?)
+        .map_err(|e| format!("{e:?}"))?;
+    assert!(solve(&zero_zero, &Opts::new()).is_err());
+    let zero_neg = to_expr(&parse_protocol("{0^(-5)}").map_err(|e| format!("{e:?}"))?)
+        .map_err(|e| format!("{e:?}"))?;
+    assert!(solve(&zero_neg, &Opts::new()).is_err());
+    Ok(())
+}

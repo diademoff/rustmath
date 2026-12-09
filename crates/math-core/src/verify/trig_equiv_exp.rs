@@ -9,13 +9,54 @@ use crate::poly::multivar::{Monomial, MultiPoly};
 use super::trig_equiv_angles::{self, add_expr, atom, mul_expr};
 use super::trig_equiv_ext::bounded;
 
-/// Normalizes a sum of exponential arguments (e.g. `x + x -> 2*x`, `x - x -> 0`).
+/// Normalizes a sum of exponential arguments (e.g. `x + x -> 2*x`, `sin(x) - sin(x) -> 0`).
 pub(super) fn normalize_exp_sum(exponents: Vec<Expr>) -> Expr {
     let sum = add_expr(exponents);
     if let Ok(Some(poly)) = MultiPoly::from_expr(&sum) {
         return poly.to_expr();
     }
+    let mut atom_table = BTreeMap::new();
+    let abstracted = abstract_non_poly(&sum, &mut atom_table);
+    if let Ok(Some(poly)) = MultiPoly::from_expr(&abstracted) {
+        return restore_atoms(&poly.to_expr(), &atom_table);
+    }
     sum
+}
+
+fn abstract_non_poly(expr: &Expr, table: &mut BTreeMap<SymbolId, Expr>) -> Expr {
+    match expr {
+        Expr::Int(_) | Expr::Rat(_) | Expr::Symbol(_) => expr.clone(),
+        Expr::Add(items) => Expr::add(
+            items
+                .iter()
+                .map(|item| abstract_non_poly(item, table))
+                .collect(),
+        ),
+        Expr::Mul(items) => Expr::mul(
+            items
+                .iter()
+                .map(|item| abstract_non_poly(item, table))
+                .collect(),
+        ),
+        Expr::Pow(base, exp) if trig_equiv_angles::integer(exp).is_some_and(|n| n >= 0) => {
+            Expr::pow(abstract_non_poly(base, table), exp.as_ref().clone())
+        }
+        other => {
+            let key = atom("\u{1}eatom", other);
+            table.entry(key.clone()).or_insert_with(|| other.clone());
+            Expr::Symbol(key)
+        }
+    }
+}
+
+fn restore_atoms(expr: &Expr, table: &BTreeMap<SymbolId, Expr>) -> Expr {
+    match expr {
+        Expr::Symbol(name) => table.get(name).cloned().unwrap_or_else(|| expr.clone()),
+        Expr::Add(items) => Expr::add(items.iter().map(|i| restore_atoms(i, table)).collect()),
+        Expr::Mul(items) => Expr::mul(items.iter().map(|i| restore_atoms(i, table)).collect()),
+        Expr::Pow(base, exp) => Expr::pow(restore_atoms(base, table), restore_atoms(exp, table)),
+        other => other.clone(),
+    }
 }
 
 /// Collects `(exp_atom, normalized_exponent)` pairs for every `e` / `e^u` node.

@@ -180,8 +180,11 @@ fn solves_constant(equation: &Expr, root: &Expr, dependent: &SymbolId) -> bool {
         return false;
     };
     let values = [root.clone(), zero(), zero()];
-    super::ode_verify::substitute_ode(&residual, dependent, &values)
-        .is_some_and(|value| is_zero(&value))
+    super::ode_verify::substitute_ode(&residual, dependent, &values).is_some_and(|value| {
+        super::domain_check_imply::reject_unsatisfiable_const(&value, crate::ast::BaseSet::Real)
+            .is_ok()
+            && is_zero(&value)
+    })
 }
 
 /// Rational roots of a one-variable polynomial, reciprocal, or exponential divisor.
@@ -213,6 +216,22 @@ fn constant_roots(divisor: &Expr, variable: &SymbolId) -> Option<Vec<Expr>> {
             }
         }
         return Some(out);
+    }
+    if let Expr::Func(crate::ast::FuncKind::Sqrt, args) = divisor
+        && let [arg] = args.as_slice()
+    {
+        return constant_roots(arg, variable);
+    }
+    if let Expr::Func(crate::ast::FuncKind::Root, args) = divisor
+        && let [_, arg] = args.as_slice()
+    {
+        return constant_roots(arg, variable);
+    }
+    if let Expr::Func(crate::ast::FuncKind::Ln, args) = divisor
+        && let [arg] = args.as_slice()
+    {
+        let shifted = Expr::add(vec![arg.clone(), Expr::int(-1)]);
+        return constant_roots(&shifted, variable);
     }
     if let Some(roots) = linear_exp_constant_roots(divisor, variable) {
         return Some(roots);

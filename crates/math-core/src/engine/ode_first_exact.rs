@@ -1,13 +1,16 @@
 //! First-order exact and Bernoulli solvers (implicit-potential methods).
 
-use crate::ast::{Completeness, Expr, MathConst, OdeForm, OdeSolution, SymbolId, Unsupported};
+use crate::ast::{
+    Completeness, Expr, FuncKind, MathConst, OdeForm, OdeSolution, SymbolId, Unsupported,
+};
 use crate::canon::canon;
 use crate::num::Rat;
+use crate::poly::unipoly::UniPoly;
 
 use super::deriv_rules;
 use super::integrate;
 use super::ode::{self, OdeProblem};
-use super::ode_first::linear_rhs;
+use super::ode_first::linear_parts;
 use super::ode_ivp;
 
 pub(super) fn bernoulli_form(
@@ -72,7 +75,8 @@ pub(super) fn bernoulli(
     if ode::contains_symbol(&q_linear, y) {
         return Ok(None);
     }
-    let Some(v) = linear_rhs(&p_linear, &q_linear, &problem.independent)? else {
+    let Some((mu, inverse, integral)) = linear_parts(&p_linear, &q_linear, &problem.independent)?
+    else {
         return Ok(None);
     };
     let exponent = factor.checked_recip().map_err(num_error)?;
@@ -82,24 +86,32 @@ pub(super) fn bernoulli(
         (vec![Expr::int(0)], Vec::new())
     };
     if exponent.is_integer() {
-        let value = Expr::pow(v, ode::number(&exponent));
+        let value = bernoulli_explicit_value(integral, inverse, &exponent)?;
         return Ok(Some(ode_ivp::make_solution(
             problem,
             OdeForm::Explicit,
-            ode_ivp::explicit(problem, canon(&value)?),
+            ode_ivp::explicit(problem, value),
             vec![ode_ivp::constant()],
             singular,
             excluded,
             Completeness::SoundOnly,
         )));
     }
+    // Keep the arbitrary constant isolated on the RHS so implicit differentiation eliminates C1.
+    let lhs = Expr::add(vec![
+        Expr::mul(vec![
+            mu,
+            Expr::pow(
+                Expr::Symbol(problem.dependent.clone()),
+                ode::number(&factor),
+            ),
+        ]),
+        Expr::mul(vec![Expr::int(-1), integral]),
+    ]);
     let relation = Expr::rel(
         crate::ast::RelOp::Eq,
-        Expr::pow(
-            Expr::Symbol(problem.dependent.clone()),
-            ode::number(&factor),
-        ),
-        v,
+        lhs,
+        Expr::Symbol(ode_ivp::constant()),
     );
     Ok(Some(ode_ivp::make_solution(
         problem,
@@ -110,6 +122,18 @@ pub(super) fn bernoulli(
         excluded,
         Completeness::SoundOnly,
     )))
+}
+
+fn bernoulli_explicit_value(
+    integral: Expr,
+    inverse: Expr,
+    exponent: &Rat,
+) -> Result<Expr, Unsupported> {
+    let particular = ode_ivp::normalize_product(&Expr::mul(vec![integral, inverse.clone()]));
+    let family =
+        ode_ivp::normalize_product(&Expr::mul(vec![Expr::Symbol(ode_ivp::constant()), inverse]));
+    let v = canon(&Expr::add(vec![particular, family]))?;
+    canon(&Expr::pow(v, ode::number(exponent)))
 }
 
 pub(super) fn exact_natural(
@@ -228,6 +252,123 @@ fn implicit_solution(
         Vec::new(),
         Completeness::SoundOnly,
     )))
+}
+
+pub(super) fn singular_roots(expr: &Expr, var: &SymbolId) -> Vec<Expr> {
+    let mut out = Vec::new();
+    collect_singular_roots(expr, var, &mut out);
+    out
+}
+
+fn collect_singular_roots(expr: &Expr, var: &SymbolId, out: &mut Vec<Expr>) {
+    if !ode::contains_symbol(expr, var) {
+        return;
+    }
+    if let Some(root) = ode_ivp::linear_exp_root(expr, var) {
+        if !out.contains(&root) {
+            out.push(root);
+        }
+        return;
+    }
+    match expr {
+        Expr::Mul(factors) => {
+            for factor in factors {
+                collect_singular_roots(factor, var, out);
+            }
+        }
+        Expr::Pow(base, exp) => {
+            if ode::rat(exp).is_some_and(|p| p.is_positive()) {
+                collect_singular_roots(base, var, out);
+            }
+        }
+        Expr::Func(FuncKind::Sqrt, args) if args.len() == 1 => {
+            collect_singular_roots(&args[0], var, out);
+        }
+        Expr::Func(FuncKind::Root, args) if args.len() == 2 => {
+            collect_singular_roots(&args[1], var, out);
+        }
+        Expr::Func(FuncKind::Ln, args) if args.len() == 1 => {
+            let shifted = Expr::add(vec![args[0].clone(), Expr::int(-1)]);
+            collect_singular_roots(&shifted, var, out);
+        }
+        _ => {
+            if let Ok(Some(poly)) = UniPoly::from_expr(expr, var) {
+                for root in poly_rational_roots(&poly) {
+                    if !out.contains(&root) {
+                        out.push(root);
+                    }
+                }
+            } else if let Some(root) = ode::solve_for_symbol(expr, var)
+                && !ode::contains_symbol(&root, var)
+                && !out.contains(&root)
+            {
+                out.push(root);
+            }
+        }
+    }
+}
+
+fn poly_rational_roots(poly: &UniPoly) -> Vec<Expr> {
+    let Ok((_, coeffs)) = poly.primitive_int_coeffs() else {
+        return Vec::new();
+    };
+    let Some(mut ints) = coeffs
+        .iter()
+        .map(|c| c.to_i64())
+        .collect::<Option<Vec<_>>>()
+    else {
+        return Vec::new();
+    };
+    let mut roots = Vec::new();
+    while ints.first() == Some(&0) {
+        if !roots.contains(&Expr::int(0)) {
+            roots.push(Expr::int(0));
+        }
+        ints.remove(0);
+    }
+    let (Some(&c0), Some(&cn)) = (ints.first(), ints.last()) else {
+        return roots;
+    };
+    if ints.len() < 2 || cn == 0 {
+        return roots;
+    }
+    for p in int_divisors(c0.abs()) {
+        for q in int_divisors(cn.abs()) {
+            for sign in [1_i64, -1_i64] {
+                let Ok(val) = Rat::new(
+                    crate::num::Int::from_i64(sign * p),
+                    crate::num::Int::from_i64(q),
+                ) else {
+                    continue;
+                };
+                if poly.eval_rat(&val).is_ok_and(|r| r.is_zero()) {
+                    let node = ode::number(&val);
+                    if !roots.contains(&node) {
+                        roots.push(node);
+                    }
+                }
+            }
+        }
+    }
+    roots
+}
+
+fn int_divisors(n: i64) -> Vec<i64> {
+    if n <= 0 {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    let mut d = 1_i64;
+    while d.saturating_mul(d) <= n {
+        if n % d == 0 {
+            out.push(d);
+            if d != n / d {
+                out.push(n / d);
+            }
+        }
+        d += 1;
+    }
+    out
 }
 
 fn num_error(error: crate::num::NumError) -> Unsupported {
