@@ -204,15 +204,61 @@ fn is_minus_one(expr: &Expr) -> bool {
 }
 
 fn constant_nonzero(expr: &Expr) -> bool {
-    exact_eval::constant_expr_value(expr).is_some_and(|value| value != eval::zero_surd())
+    if exact_eval::constant_expr_value(expr).is_some_and(|value| value != eval::zero_surd()) {
+        return true;
+    }
+    constant_positive_power_minus_one(expr)
+}
+
+/// Proves `r^q - 1 != 0` when `r > 0`, `r != 1`, and rational `q != 0` (including `root(n, r)`).
+fn constant_positive_power_minus_one(expr: &Expr) -> bool {
+    let Expr::Add(items) = expr else {
+        return false;
+    };
+    let [first, second] = items.as_slice() else {
+        return false;
+    };
+    let candidate = if is_minus_one(first) {
+        second
+    } else if is_minus_one(second) {
+        first
+    } else {
+        return false;
+    };
+    match candidate {
+        Expr::Pow(base, exponent) => {
+            exact_eval::constant_positive_non_one(base)
+                && exact_eval::constant_rational(exponent).is_some_and(|q| !q.is_zero())
+        }
+        Expr::Func(FuncKind::Root, args) if args.len() == 2 => {
+            exact_eval::constant_rational(&args[0])
+                .is_some_and(|d| d.is_integer() && d.numer().to_i64().is_some_and(|n| n >= 2))
+                && exact_eval::constant_positive_non_one(&args[1])
+        }
+        _ => false,
+    }
 }
 
 fn constant_positive(expr: &Expr) -> bool {
     if matches!(expr, Expr::Const(MathConst::E | MathConst::Pi)) {
         return true;
     }
-    exact_eval::constant_expr_value(expr)
+    if exact_eval::constant_expr_value(expr)
         .is_some_and(|value| value.sign_real().ok() == Some(Ordering::Greater))
+    {
+        return true;
+    }
+    match expr {
+        Expr::Pow(base, exponent) => {
+            constant_positive(base) && exact_eval::constant_rational(exponent).is_some()
+        }
+        Expr::Func(FuncKind::Root, args) if args.len() == 2 => {
+            exact_eval::constant_rational(&args[0])
+                .is_some_and(|d| d.is_integer() && d.numer().to_i64().is_some_and(|n| n >= 2))
+                && constant_positive(&args[1])
+        }
+        _ => false,
+    }
 }
 
 fn constant_nonnegative(expr: &Expr) -> bool {

@@ -361,3 +361,14 @@ fn irrational_root_is_normalized() {
     );
     assert!(verify(&solution).passed());
 }
+
+#[test]
+fn nested_abs_and_fractional_power_log_base_verify() {
+    let abs_sol = solve(&expr("{abs({1+abs({-1-abs({-1+1})})})}"), &Opts::default()).unwrap();
+    assert_eq!(abs_sol.answer, Answer::Expr(Expr::int(2)));
+    assert!(verify(&abs_sol).passed());
+
+    let log_sol = solve(&expr("{log({125},{5^(frac({1},{3}))})}"), &Opts::default()).unwrap();
+    assert_eq!(log_sol.answer, Answer::Expr(Expr::int(9)));
+    assert!(verify(&log_sol).passed());
+}

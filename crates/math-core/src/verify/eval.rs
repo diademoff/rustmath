@@ -55,8 +55,7 @@ pub(crate) fn equation_residual(problem: &Expr) -> Result<Option<Polynomial>, Un
 /// True when the two expressions are algebraically equal, including after
 /// clearing rational denominators.
 pub(crate) fn eval_diff_is_zero(left: &Expr, right: &Expr) -> bool {
-    if (contains_log(left) || contains_log(right))
-        && left.free_symbols().is_empty()
+    if left.free_symbols().is_empty()
         && right.free_symbols().is_empty()
         && let (Some(a), Some(b)) = (
             exact_eval::constant_expr_value(left),
@@ -364,12 +363,5 @@ fn as_int(expr: &Expr) -> Option<&Int> {
     match expr {
         Expr::Int(value) => Some(value),
         _ => None,
-    }
-}
-
-fn contains_log(expr: &Expr) -> bool {
-    match expr {
-        Expr::Func(FuncKind::Ln | FuncKind::Log10 | FuncKind::Log, _) => true,
-        other => other.any_child(contains_log),
     }
 }

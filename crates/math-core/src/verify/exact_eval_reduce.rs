@@ -317,6 +317,54 @@ fn log10_reduction(args: &[Expr]) -> Option<Expr> {
         .flatten()
 }
 
+fn exact_rat_power_parts(expr: &Expr) -> Option<(Rat, Rat)> {
+    if let Some(val) = super::exact_eval::constant_rational(expr) {
+        return val.is_positive().then_some((val, Rat::one()));
+    }
+    match expr {
+        Expr::Pow(base, exponent) => {
+            let b = super::exact_eval::constant_rational(base).filter(Rat::is_positive)?;
+            let e = super::exact_eval::constant_rational(exponent)?;
+            Some((b, e))
+        }
+        Expr::Func(FuncKind::Sqrt, args) if args.len() == 1 => {
+            let b = super::exact_eval::constant_rational(&args[0]).filter(Rat::is_positive)?;
+            Some((b, Rat::new(Int::from_i64(1), Int::from_i64(2)).ok()?))
+        }
+        Expr::Func(FuncKind::Root, args) if args.len() == 2 => {
+            let deg = as_int(&args[0])?.to_i64().filter(|&d| d >= 2)?;
+            let b = super::exact_eval::constant_rational(&args[1]).filter(Rat::is_positive)?;
+            Some((b, Rat::new(Int::from_i64(1), Int::from_i64(deg)).ok()?))
+        }
+        _ => None,
+    }
+}
+
+fn log_power_ratio(argument: &Expr, base: &Expr) -> Option<Expr> {
+    let (base_val, base_exp) = exact_rat_power_parts(base)?;
+    if base_val.is_one() || base_exp.is_zero() {
+        return None;
+    }
+    let (arg_val, arg_exp) = exact_rat_power_parts(argument)?;
+    if arg_val.is_one() || arg_exp.is_zero() {
+        return Some(Expr::int(0));
+    }
+    let k = log_value(
+        &QuadSurd::from_rat(&arg_val),
+        &QuadSurd::from_rat(&base_val),
+    )?;
+    if !k.b().is_zero() {
+        return None;
+    }
+    let ratio = k
+        .a()
+        .checked_mul(&arg_exp)
+        .ok()?
+        .checked_div(&base_exp)
+        .ok()?;
+    Some(rat_to_expr(&ratio))
+}
+
 fn log_reduction(args: &[Expr]) -> Option<Expr> {
     let [argument, base] = args else {
         return None;
@@ -326,6 +374,9 @@ fn log_reduction(args: &[Expr]) -> Option<Expr> {
     }
     if let Some(simplified) = simplify_arg(base) {
         return Some(Expr::log(argument.clone(), simplified));
+    }
+    if let Some(ratio) = log_power_ratio(argument, base) {
+        return Some(ratio);
     }
     if !valid_exp_base(base) {
         return None;

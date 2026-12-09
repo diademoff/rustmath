@@ -280,34 +280,68 @@ fn canon_log(args: &[Expr]) -> Result<Option<Expr>, Unsupported> {
     fold_based_log(arg, base)
 }
 
+fn extract_rat_power(expr: &Expr) -> Option<(Rat, Rat)> {
+    if let Some(value) = as_rat(expr) {
+        return value.is_positive().then_some((value, Rat::one()));
+    }
+    match expr {
+        Expr::Pow(base, exponent) => {
+            let b = as_rat(base).filter(Rat::is_positive)?;
+            let e = as_rat(exponent)?;
+            Some((b, e))
+        }
+        Expr::Func(FuncKind::Sqrt, args) if args.len() == 1 => {
+            let b = as_rat(&args[0]).filter(Rat::is_positive)?;
+            let half = Rat::new(Int::from_i64(1), Int::from_i64(2)).ok()?;
+            Some((b, half))
+        }
+        Expr::Func(FuncKind::Root, args) if args.len() == 2 => {
+            let deg = as_int(&args[0])
+                .and_then(small_positive)
+                .filter(|&d| d >= 2)?;
+            let b = as_rat(&args[1]).filter(Rat::is_positive)?;
+            let exp = Rat::new(Int::from_i64(1), Int::from_u64(u64::from(deg))).ok()?;
+            Some((b, exp))
+        }
+        _ => None,
+    }
+}
+
 fn fold_based_log(arg: &Expr, base: &Expr) -> Result<Option<Expr>, Unsupported> {
-    let Some(base_value) = as_rat(base) else {
+    if let Some(base_value) = as_rat(base) {
+        if !base_value.is_positive() || base_value.is_one() {
+            return Ok(None);
+        }
+        if as_rat(arg).is_some_and(|value| value.is_one()) {
+            return Ok(Some(Expr::int(0)));
+        }
+        if arg == base {
+            return Ok(Some(Expr::int(1)));
+        }
+        if let Expr::Pow(inner, exponent) = arg
+            && inner.as_ref() == base
+        {
+            return Ok(Some((**exponent).clone()));
+        }
+    }
+    let Some((base_val, base_exp)) = extract_rat_power(base) else {
         return Ok(None);
     };
-    if !base_value.is_positive() || base_value.is_one() {
+    if base_val.is_one() || base_exp.is_zero() {
         return Ok(None);
     }
-    if as_rat(arg).is_some_and(|value| value.is_one()) {
+    let Some((arg_val, arg_exp)) = extract_rat_power(arg) else {
+        return Ok(None);
+    };
+    if arg_val.is_one() || arg_exp.is_zero() {
         return Ok(Some(Expr::int(0)));
     }
-    if arg == base {
-        return Ok(Some(Expr::int(1)));
-    }
-    if let Expr::Pow(inner, exponent) = arg
-        && inner.as_ref() == base
-    {
-        return Ok(Some((**exponent).clone()));
-    }
-    let Some(arg_value) = as_rat(arg) else {
+    let Some(k) = exact_log(&base_val, &arg_val)? else {
         return Ok(None);
     };
-    if !arg_value.is_positive() {
-        return Ok(None);
-    }
-    match exact_log(&base_value, &arg_value)? {
-        Some(value) => Ok(Some(rat_to_expr(&value))),
-        None => Ok(None),
-    }
+    let numer = k.checked_mul(&arg_exp).map_err(to_unsupported)?;
+    let ratio = numer.checked_div(&base_exp).map_err(to_unsupported)?;
+    Ok(Some(rat_to_expr(&ratio)))
 }
 
 fn canon_abs(args: &[Expr]) -> Result<Option<Expr>, Unsupported> {
