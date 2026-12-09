@@ -636,6 +636,25 @@
       }
     },
     {
+      "id": "rw_m2_log_ext_09",
+      "subtopic_id": "m2.eq.log_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{ln({x+2})+ln({x+8})=ln({12})}",
+      "description": "Sum of natural logs with quadratic surd root and extraneous branch filtered",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards"
+        ],
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
       "id": "rw_m2_abs_01",
       "subtopic_id": "m2.eq.abs",
       "target_stage": "v1.5.0",
@@ -760,6 +779,22 @@
       "status": "active",
       "input": "{abs({2*x-3})=-5}",
       "description": "Absolute value with a negative right side",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "no_solution_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_abs_09",
+      "subtopic_id": "m2.eq.abs",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{abs({-5*x+1})=-3*x-4}",
+      "description": "Absolute value equal to linear RHS with both branch candidates rejected",
       "oracle_check": true,
       "rubric": {
         "min_steps": 1,
@@ -1007,6 +1042,70 @@
       "rubric": {
         "min_steps": 1,
         "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m2_exp_ext_09",
+      "subtopic_id": "m2.eq.exp_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{\\e^(2*x)-7*\\e^(x)+12=0}",
+      "description": "Quadratic equation in e^x with two verified logarithmic roots",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_exp_ext_10",
+      "subtopic_id": "m2.eq.exp_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{5^(2*x)-8*5^(x)+7=0}",
+      "description": "Quadratic equation in 5^x with base-5 logarithm root",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_exp_ext_11",
+      "subtopic_id": "m2.eq.exp_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{2^(x-4)=3^(2*x+2)}",
+      "description": "Different-base exponential equation verified via prime-log factorization",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_exp_ext_12",
+      "subtopic_id": "m2.eq.exp_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{4^(x-3)=2^(2*x-2)}",
+      "description": "Shared-base exponential contradiction with no real solution",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "no_solution_proof"
+        ]
       }
     },
     {

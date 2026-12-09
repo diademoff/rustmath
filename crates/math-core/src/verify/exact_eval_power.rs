@@ -1,10 +1,93 @@
 //! Exact logarithm-product and power normal forms used by `verify`.
 
-use crate::ast::{Expr, FuncKind};
+use crate::ast::{Expr, FuncKind, MathConst};
 use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 
 use super::exact_eval::{as_rat, constant_expr_value};
+
+/// Reduces `b^(k * log_b(a)) -> a^k` (and `e^(k*ln(a))`, `10^(k*log10(a))`,
+/// `(b^p)^(k*log_b(a)) -> a^(p*k)`) for positive `a` and small integer `k`.
+pub(crate) fn scaled_log_power_reduction(base: &Expr, exponent: &Expr) -> Option<Expr> {
+    let Expr::Mul(items) = exponent else {
+        return None;
+    };
+    let [first, second] = items.as_slice() else {
+        return None;
+    };
+    let (coeff, log_term) = match (small_int(first), small_int(second)) {
+        (Some(k), None) => (k, second),
+        (None, Some(k)) => (k, first),
+        _ => return None,
+    };
+    let (argument, multiplier) = match log_term {
+        Expr::Func(FuncKind::Ln, args) if args.len() == 1 && base == &Expr::Const(MathConst::E) => {
+            (&args[0], 1i64)
+        }
+        Expr::Func(FuncKind::Log10, args)
+            if args.len() == 1 && matches!(small_int(base), Some(10)) =>
+        {
+            (&args[0], 1i64)
+        }
+        Expr::Func(FuncKind::Log, args) if args.len() == 2 => {
+            if &args[1] == base {
+                (&args[0], 1i64)
+            } else {
+                (&args[0], exact_base_power(base, &args[1])?)
+            }
+        }
+        _ => return None,
+    };
+    let arg_val = constant_expr_value(argument)?;
+    if arg_val.sign_real().ok() != Some(core::cmp::Ordering::Greater) {
+        return None;
+    }
+    let total_exp = coeff.checked_mul(multiplier)?;
+    (total_exp.abs() <= 16).then(|| Expr::pow(argument.clone(), Expr::int(total_exp)))
+}
+
+fn small_int(expr: &Expr) -> Option<i64> {
+    let q = constant_rational_of(expr)?;
+    q.is_integer()
+        .then(|| q.numer().to_i64())
+        .flatten()
+        .filter(|v| v.abs() <= 16)
+}
+
+/// Returns `(p, q)` when positive integers `a = g^p` and `b = g^q` share a base `g >= 2`.
+pub(crate) fn common_base_exponents(left: &Expr, right: &Expr) -> Option<(i64, i64)> {
+    if left == right && super::exact_eval::valid_exp_base(left) {
+        return Some((1, 1));
+    }
+    if let Some(p) = exact_base_power(left, right) {
+        return Some((p, 1));
+    }
+    if let Some(q) = exact_base_power(right, left) {
+        return Some((1, q));
+    }
+    let a = positive_integer_gt_one(left)?;
+    let b = positive_integer_gt_one(right)?;
+    for g in 2..=32_i64 {
+        if let (Some(p), Some(q)) = (int_log_exact(a, g), int_log_exact(b, g)) {
+            return Some((p, q));
+        }
+    }
+    None
+}
+
+fn int_log_exact(value: i64, base: i64) -> Option<i64> {
+    let mut acc = 1i64;
+    for k in 1..=12 {
+        acc = acc.checked_mul(base)?;
+        if acc == value {
+            return Some(k);
+        }
+        if acc > value {
+            return None;
+        }
+    }
+    None
+}
 
 /// Combines `log(u, b) + log(v, b)` into `log(u*v, b)` for positive constants.
 pub(crate) fn log_sum_reduction(items: &[Expr]) -> Option<Expr> {

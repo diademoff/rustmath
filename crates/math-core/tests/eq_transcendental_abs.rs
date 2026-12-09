@@ -299,3 +299,27 @@ fn regression_soundness_and_symbolic_cases() {
         Unsupported::OutOfScope("transcendental_identity")
     );
 }
+
+#[test]
+fn t2_verified_exp_log_and_abs_soundness() {
+    for valid in [
+        "{\\e^(2*x)-7*\\e^(x)+12=0}",
+        "{5^(2*x)-8*5^(x)+7=0}",
+        "{4^(2*x)-9*4^(x)+8=0}",
+        "{2^(x-4)=3^(2*x+2)}",
+        "{ln({x+2})+ln({x+8})=ln({12})}",
+    ] {
+        let sol = solve(&expr(valid), &Opts::new()).unwrap();
+        assert!(math_core::verify::verify(&sol).passed(), "failed: {valid}");
+        let mut forged = sol.clone();
+        if let Answer::RootSet { roots, .. } = &mut forged.answer {
+            roots[0].expr = Expr::add(vec![roots[0].expr.clone(), num(1)]);
+        }
+        assert!(
+            !math_core::verify::verify(&forged).passed(),
+            "forged accepted: {valid}"
+        );
+    }
+    assert_no_solution("{abs({-5*x+1})=-3*x-4}");
+    assert_no_solution("{4^(x-3)=2^(2*x-2)}");
+}

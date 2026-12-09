@@ -214,10 +214,71 @@ fn signed_sqrt_arg(expr: &Expr) -> Option<&Expr> {
     None
 }
 
+fn abs_equation_empty(ctx: &VerificationContext<'_>, left: &Expr, right: &Expr) -> bool {
+    let (inner, other) = match (abs_argument(left), abs_argument(right)) {
+        (Some(a), None) => (a, right),
+        (None, Some(a)) => (a, left),
+        _ => return false,
+    };
+    let Some(var) = super::obligations::target_symbol(ctx, ctx.original_problem) else {
+        return false;
+    };
+    let lhs_sq = Expr::pow(inner.clone(), Expr::int(2));
+    let rhs_sq = Expr::pow(other.clone(), Expr::int(2));
+    let Some((numer, _)) = rational_eval::univariate_fraction(&lhs_sq, &rhs_sq, &var) else {
+        return false;
+    };
+    if numer.is_zero() {
+        return false;
+    }
+    if sturm::real_root_count(&numer) == Ok(0) {
+        return true;
+    }
+    let Some(roots) = roots_of(&numer) else {
+        return false;
+    };
+    if sturm::real_root_count(&numer) != Ok(roots.len()) {
+        return false;
+    }
+    roots.iter().all(|root| {
+        !in_intrinsic_domain(ctx, &var, root)
+            || super::exact_eval::eval_at_point(other, &var, root)
+                .and_then(|value| value.sign_real().ok())
+                == Some(Ordering::Less)
+    })
+}
+
+fn abs_argument(expr: &Expr) -> Option<&Expr> {
+    match expr {
+        Expr::Func(FuncKind::Abs, args) if args.len() == 1 => args.first(),
+        _ => None,
+    }
+}
+
+fn same_base_exp_empty(ctx: &VerificationContext<'_>, left: &Expr, right: &Expr) -> bool {
+    let (Expr::Pow(bl, el), Expr::Pow(br, er)) = (left, right) else {
+        return false;
+    };
+    let Some((p, q)) = super::exact_eval_power::common_base_exponents(bl, br) else {
+        return false;
+    };
+    let Some(var) = super::obligations::target_symbol(ctx, ctx.original_problem) else {
+        return false;
+    };
+    let scaled_l = Expr::mul(vec![Expr::int(p), el.as_ref().clone()]);
+    let scaled_r = Expr::mul(vec![Expr::int(q), er.as_ref().clone()]);
+    let Some((numer, _)) = rational_eval::univariate_fraction(&scaled_l, &scaled_r, &var) else {
+        return false;
+    };
+    !numer.is_zero() && sturm::real_root_count(&numer) == Ok(0)
+}
+
 fn empty_equation(ctx: &VerificationContext<'_>, left: &Expr, right: &Expr) -> bool {
     if same_base_log_empty(ctx, left, right)
         || sqrt_equation_empty(ctx, left, right)
         || two_sqrt_equation_empty(ctx, left, right)
+        || abs_equation_empty(ctx, left, right)
+        || same_base_exp_empty(ctx, left, right)
     {
         return true;
     }
