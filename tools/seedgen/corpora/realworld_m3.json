@@ -5536,6 +5536,22 @@
       "description": "Homogeneous or auxiliary-angle trigonometric equation"
     },
     {
+      "id": "rw23_m3_trig_eq_homogeneous_aux_23",
+      "subtopic_id": "m3.trig.eq_homogeneous_aux",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{root2({3})*sin({x})+cos({x})=1}",
+      "description": "Auxiliary-angle trigonometric equation with a quadratic-surd sine coefficient"
+    },
+    {
+      "id": "rw23_m3_trig_eq_homogeneous_aux_24",
+      "subtopic_id": "m3.trig.eq_homogeneous_aux",
+      "target_stage": "v2.3.0",
+      "status": "active",
+      "input": "{sin({x})+root2({3})*cos({x})=1}",
+      "description": "Auxiliary-angle trigonometric equation with a quadratic-surd cosine coefficient"
+    },
+    {
       "id": "rw23_m3_trig_ineq_basic_01",
       "subtopic_id": "m3.trig.ineq_basic",
       "target_stage": "v2.3.0",

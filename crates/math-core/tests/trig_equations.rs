@@ -314,3 +314,18 @@ fn equal_trig_and_cofunction_equations_solve_and_prune_subsets() {
     }
     assert!(!verify(&forged).passed());
 }
+
+#[test]
+fn surd_auxiliary_angle_equations_are_proved() {
+    let sol = solved("{root2({3})*sin({x})+cos({x})=1}");
+    assert_eq!(sol.confidence, Confidence::Proved);
+    assert_families(
+        "{root2({3})*sin({x})+cos({x})=1}",
+        &[("0", "2*pi"), ("2*pi/3", "2*pi")],
+    );
+    let sol2 = solved("{sin({x})+root2({3})*cos({x})=1}");
+    assert_eq!(sol2.confidence, Confidence::Proved);
+    let empty = solved("{root2({3})*sin({x})+cos({x})=3}");
+    assert_eq!(empty.confidence, Confidence::Proved);
+    assert!(matches!(empty.answer, Answer::NoSolution { .. }));
+}

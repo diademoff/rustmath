@@ -218,12 +218,8 @@ fn families(func: FuncKind, value: &QuadSurd) -> Option<m3_trig_eq_values::Famil
     }
 }
 
-fn homogeneous_families(a: &Rat, cosine: &Rat) -> Option<m3_trig_eq_values::Families> {
-    let value = zero()
-        .checked_sub(&QuadSurd::from_rat(cosine))
-        .ok()?
-        .checked_div(&QuadSurd::from_rat(a))
-        .ok()?;
+fn homogeneous_families(a: &QuadSurd, cosine: &QuadSurd) -> Option<m3_trig_eq_values::Families> {
+    let value = zero().checked_sub(cosine).ok()?.checked_div(a).ok()?;
     families(FuncKind::Tan, &value)
 }
 
@@ -276,24 +272,41 @@ fn quadratic_families(
 }
 
 fn auxiliary_families(
-    a: &Rat,
-    cosine: &Rat,
-    constant: &Rat,
+    a: &QuadSurd,
+    cosine: &QuadSurd,
+    constant: &QuadSurd,
 ) -> Option<m3_trig_eq_values::Families> {
-    let (a, b, c) = if a.is_negative() {
-        (a.neg_val(), cosine.neg_val(), constant.clone())
+    let (a, b, c) = if a.sign_real().ok()? == core::cmp::Ordering::Less {
+        (
+            zero().checked_sub(a).ok()?,
+            zero().checked_sub(cosine).ok()?,
+            constant.clone(),
+        )
     } else {
-        (a.clone(), cosine.clone(), constant.neg_val())
+        (
+            a.clone(),
+            cosine.clone(),
+            zero().checked_sub(constant).ok()?,
+        )
     };
     let radius_squared = a
         .checked_mul(&a)
         .ok()?
         .checked_add(&b.checked_mul(&b).ok()?)
         .ok()?;
-    let radius = Expr::func(FuncKind::Sqrt, vec![rat_expr(&radius_squared)]);
-    let value_expr = Expr::mul(vec![rat_expr(&c), Expr::pow(radius, Expr::int(-1))]);
+    let radius = canon(&Expr::func(FuncKind::Sqrt, vec![radius_squared.to_expr()])).ok()?;
+    let value_expr = Expr::mul(vec![c.to_expr(), Expr::pow(radius, Expr::int(-1))]);
     let families = m3_trig_eq_values::solve_expr(FuncKind::Sin, &canon(&value_expr).ok()?)?;
-    let phi = Expr::func(FuncKind::Atan, vec![rat_expr(&b.checked_div(&a).ok()?)]);
+    let ratio_expr = match b.checked_div(&a) {
+        Ok(surd) => surd.to_expr(),
+        Err(_) => canon(&Expr::mul(vec![
+            b.to_expr(),
+            Expr::pow(a.to_expr(), Expr::int(-1)),
+        ]))
+        .ok()?,
+    };
+    let phi_raw = Expr::func(FuncKind::Atan, vec![ratio_expr]);
+    let phi = canon(&phi_raw).unwrap_or(phi_raw);
     Some(
         families
             .into_iter()

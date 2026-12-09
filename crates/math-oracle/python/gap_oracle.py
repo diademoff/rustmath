@@ -28,7 +28,7 @@ _NON_ELEMENTARY_NAMES = frozenset({
 })
 
 
-class _CaseTimeout(Exception):
+class _CaseTimeout(BaseException):
     """Per-case SymPy evaluation timeout."""
 
 

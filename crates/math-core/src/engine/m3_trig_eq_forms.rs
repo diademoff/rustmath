@@ -43,15 +43,15 @@ pub(crate) enum TrigEqForm {
     Homogeneous {
         k: Rat,
         b: Expr,
-        a: Rat,
-        cosine: Rat,
+        a: QuadSurd,
+        cosine: QuadSurd,
     },
     Auxiliary {
         k: Rat,
         b: Expr,
-        a: Rat,
-        cosine: Rat,
-        constant: Rat,
+        a: QuadSurd,
+        cosine: QuadSurd,
+        constant: QuadSurd,
     },
     FactoredProduct {
         k: Rat,
@@ -131,32 +131,32 @@ pub(super) fn from_expanded(expanded: &Expr, var: &SymbolId) -> Option<TrigEqFor
     }
     let (sine, cosine, constant, argument) = sin_cos_poly(expanded)?;
     let (k, b) = linear_argument(&argument, var)?;
-    let (a, bcoef, c) = (rational(&sine)?, rational(&cosine)?, rational(&constant)?);
-    if a.is_zero() || bcoef.is_zero() {
+    if sine.is_zero() || cosine.is_zero() {
         return None;
     }
-    if c.is_zero() {
+    if constant.is_zero() {
         return Some(TrigEqForm::Homogeneous {
             k,
             b,
-            a,
-            cosine: bcoef,
+            a: sine,
+            cosine,
         });
     }
-    let radius = a
-        .checked_mul(&a)
+    let radius = sine
+        .checked_mul(&sine)
         .ok()?
-        .checked_add(&bcoef.checked_mul(&bcoef).ok()?)
+        .checked_add(&cosine.checked_mul(&cosine).ok()?)
         .ok()?;
-    if c.checked_mul(&c).ok()? > radius {
+    let c_sq = constant.checked_mul(&constant).ok()?;
+    if c_sq.cmp_real(&radius).ok()? == core::cmp::Ordering::Greater {
         return Some(TrigEqForm::NoSolution);
     }
     Some(TrigEqForm::Auxiliary {
         k,
         b,
-        a,
-        cosine: bcoef,
-        constant: c,
+        a: sine,
+        cosine,
+        constant,
     })
 }
 

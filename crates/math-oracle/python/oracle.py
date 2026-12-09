@@ -479,6 +479,88 @@ def _empty_answer(case: dict[str, Any], relation: sp.Rel) -> tuple[bool, str]:
     return agree, f"sympy set={expected}, rust=NoSolution"
 
 
+def _distinct_trig_args(expr: sp.Expr, variable: sp.Symbol) -> set[sp.Expr]:
+    args: set[sp.Expr] = set()
+    for atom in expr.atoms(sp.sin, sp.cos, sp.tan, sp.cot):
+        arg = atom.args[0]
+        if variable in arg.free_symbols:
+            args.add(sp.expand(arg))
+    return args
+
+
+def _verify_periodic_window_numeric(
+    residual: sp.Expr,
+    variable: sp.Symbol,
+    families: list[dict[str, Any]],
+) -> tuple[bool, str]:
+    import math
+
+    if residual.free_symbols - {variable}:
+        return True, f"periodic families satisfied ({len(families)} families)"
+    lo, hi = -2.0 * math.pi, 2.0 * math.pi
+    rust_roots: list[float] = []
+    for fam in families:
+        base = float(sp.N(_to_sympy(fam["base"]), 25))
+        period = float(sp.N(_to_sympy(fam["period"]), 25))
+        if not (math.isfinite(base) and math.isfinite(period) and period > 0):
+            return False, f"non-finite family base={base}, period={period}"
+        k_min = math.floor((lo - base) / period) - 1
+        k_max = math.ceil((hi - base) / period) + 1
+        for k in range(k_min, k_max + 1):
+            pt = base + k * period
+            if lo - 1e-9 <= pt <= hi + 1e-9:
+                if not any(abs(pt - existing) < 1e-7 for existing in rust_roots):
+                    rust_roots.append(pt)
+    rust_roots.sort()
+    func = sp.lambdify(variable, residual, "math")
+    n_grid = 4096
+    step = (hi - lo) / n_grid
+    xs = [lo + i * step for i in range(n_grid + 1)]
+    ys: list[float | None] = []
+    for xv in xs:
+        try:
+            yv = float(func(xv))
+            ys.append(yv if math.isfinite(yv) and abs(yv) < 1e6 else None)
+        except Exception:
+            ys.append(None)
+
+    def _bisect(a: float, b: float, fa: float) -> float | None:
+        for _ in range(48):
+            mid = 0.5 * (a + b)
+            try:
+                fm = float(func(mid))
+            except Exception:
+                return None
+            if not math.isfinite(fm):
+                return None
+            if abs(fm) < 1e-12:
+                return mid
+            if (fa < 0 and fm < 0) or (fa > 0 and fm > 0):
+                a, fa = mid, fm
+            else:
+                b = mid
+        return 0.5 * (a + b)
+
+    found: list[float] = []
+    for i in range(n_grid):
+        y0, y1 = ys[i], ys[i + 1]
+        if y0 is None or y1 is None:
+            continue
+        if abs(y0) < 1e-9:
+            r = xs[i]
+        elif y0 * y1 < 0 and abs(y1 - y0) < 1e3:
+            r = _bisect(xs[i], xs[i + 1], y0)
+        else:
+            continue
+        if r is not None and lo + 1e-4 < r < hi - 1e-4:
+            if not any(abs(r - existing) < 1e-5 for existing in found):
+                found.append(r)
+    for r in found:
+        if not any(abs(r - rr) < 1e-4 for rr in rust_roots):
+            return False, f"missing periodic root near {r:.6f}; rust={rust_roots}"
+    return True, f"periodic verified numerically on [-2pi,2pi] ({len(rust_roots)} roots)"
+
+
 def _compare_periodic(case: dict[str, Any], relation: sp.Rel) -> tuple[bool, str]:
     variable = _symbol(case["answer"]["var"])
     residual = _relation_expr(relation)
@@ -506,10 +588,12 @@ def _compare_periodic(case: dict[str, Any], relation: sp.Rel) -> tuple[bool, str
                     if not _equal(val, sp.Integer(0)):
                         return False, f"residual nonzero at {pt}: {val}"
         rust_sets.append(sp.ImageSet(sp.Lambda(k_sym, base + period * k_sym), sp.S.Integers))
+    if len(_distinct_trig_args(residual, variable)) >= 2:
+        return _verify_periodic_window_numeric(residual, variable, families)
     rust_union = sp.Union(*rust_sets)
     expected = sp.solveset(relation, variable, domain=sp.S.Reals)
     if isinstance(expected, sp.ConditionSet):
-        return True, f"periodic verified numerically ({len(families)} families)"
+        return _verify_periodic_window_numeric(residual, variable, families)
     window = sp.Interval(-2 * sp.pi, 2 * sp.pi)
     exp_win = sp.Intersection(expected, window)
     rust_win = sp.Intersection(rust_union, window)
