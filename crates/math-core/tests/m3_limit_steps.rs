@@ -256,3 +256,53 @@ fn non_indeterminate_and_preview_stop_early() {
     assert_eq!(preview.method, full.method);
     assert_eq!(preview.answer, full.answer);
 }
+
+#[test]
+fn radical_conjugate_infinity_limits_are_proved_with_steps() {
+    for (input, expected) in [
+        ("{lim({x},{inf},{root2({x^2+5*x})-x})}", "{frac({5},{2})}"),
+        (
+            "{lim({x},{inf},{root2({4*x^2+6*x+1})-2*x+3})}",
+            "{frac({9},{2})}",
+        ),
+        ("{lim({x},{-inf},{root2({x^2+5*x})+x})}", "{frac({-5},{2})}"),
+        ("{lim({x},{inf},{root2({x^2+5*x})-root2({x^2+x})})}", "{2}"),
+        (
+            "{lim({x},{inf},{root2({2*x^2+3*x})-root2({2*x^2-x})})}",
+            "{root2({2})}",
+        ),
+    ] {
+        let solution = solved(input, &Opts::new());
+        assert_eq!(solution.method, MethodId::LimitAlgebraic);
+        assert_eq!(solution.confidence, Confidence::Proved);
+        assert_eq!(solution.steps.len(), 2);
+        assert_eq!(solution.steps[0].rule.as_str(), "limit_conjugate");
+        assert_form(&solution.steps[0], IndeterminateForm::InfinityMinusInfinity);
+        assert_value(&solution, expected);
+    }
+
+    let diverging = solved("{lim({x},{inf},{root2({x^2+5*x})+x})}", &Opts::new());
+    assert_eq!(diverging.confidence, Confidence::Proved);
+    assert_eq!(
+        diverging.answer,
+        Answer::Diverges {
+            kind: DivergenceKind::PosInfinity
+        }
+    );
+}
+
+#[test]
+fn radical_conjugate_infinity_rejects_forged_answer_and_zero_denominator() {
+    let mut forged = solved("{lim({x},{inf},{root2({x^2+5*x})-x})}", &Opts::new());
+    forged.answer = Answer::Expr(Expr::int(3));
+    forged.steps.last_mut().unwrap().after = Expr::int(3);
+    assert!(!verify(&forged).passed());
+
+    let mut zero_den = solved("{lim({x},{inf},{root2({x^2+5*x})-x})}", &Opts::new());
+    let bad_before = expr("{lim({x},{inf},{root2({x^2})+x})}");
+    let bad_after = expr("{lim({x},{inf},{frac({0},{root2({x^2})-x})})}");
+    zero_den.problem = bad_before.clone();
+    zero_den.steps[0].before = bad_before;
+    zero_den.steps[0].after = bad_after;
+    assert!(!verify(&zero_den).passed());
+}

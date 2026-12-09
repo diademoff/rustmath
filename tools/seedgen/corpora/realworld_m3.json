@@ -2688,6 +2688,45 @@
       }
     },
     {
+      "id": "rw_m3_limit_inf_pole_10",
+      "subtopic_id": "m3.limit.inf_pole",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{inf},{root2({x^2+5*x})-x})}",
+      "description": "Infinity minus infinity radical conjugate limit",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m3_limit_inf_pole_11",
+      "subtopic_id": "m3.limit.inf_pole",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{-inf},{root2({x^2+5*x})+x})}",
+      "description": "Negative infinity radical conjugate limit with opposite sign",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
+      "id": "rw_m3_limit_inf_pole_12",
+      "subtopic_id": "m3.limit.inf_pole",
+      "target_stage": "v1.6.0",
+      "status": "active",
+      "input": "{lim({x},{inf},{root2({x^2+5*x})-root2({x^2+x})})}",
+      "description": "Difference of two quadratic square roots at infinity",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30
+      }
+    },
+    {
       "id": "rw_m3_int_poly_01",
       "subtopic_id": "m3.int.poly",
       "target_stage": "v1.6.0",

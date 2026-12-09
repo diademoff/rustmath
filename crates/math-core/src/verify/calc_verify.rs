@@ -65,7 +65,13 @@ fn limit(ctx: &Ctx<'_>, step: &Step) -> Option<Confidence> {
         return Some(Confidence::Proved);
     }
     if let Answer::Diverges { kind } = &claimed
-        && super::limit_infinity::exponential_divergence(&parts, *kind)
+        && (super::limit_infinity::exponential_divergence(&parts, *kind)
+            || super::limit_infinity::radical_conjugate_divergence(
+                &parts.body,
+                &parts.var,
+                &parts.point,
+                *kind,
+            ))
     {
         return Some(Confidence::Proved);
     }
@@ -82,6 +88,12 @@ fn symbolic_limit(parts: &LimitParts, claimed: &Expr) -> bool {
         return rational_limit(&parts.body, &parts.var)
             .is_some_and(|v| trig_equiv::equivalent(&v, claimed))
             || super::limit_infinity::value_matches(
+                &parts.body,
+                &parts.var,
+                &parts.point,
+                claimed,
+            )
+            || super::limit_infinity::radical_conjugate_matches(
                 &parts.body,
                 &parts.var,
                 &parts.point,

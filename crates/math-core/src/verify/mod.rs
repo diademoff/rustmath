@@ -45,6 +45,7 @@ mod laplace_table;
 mod laplace_verify;
 mod limit_infinity;
 mod limit_infinity_class;
+mod limit_infinity_radical;
 mod matrix_step;
 mod matrix_verify;
 mod matrix_verify_core;

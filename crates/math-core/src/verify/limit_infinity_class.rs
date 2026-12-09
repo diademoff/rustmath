@@ -43,19 +43,21 @@ pub(crate) fn classify_at_infinity(
     point: &Expr,
 ) -> Option<InfinityClass> {
     let positive = signed_infinity(point)?;
-    let term = asym(expr, var, positive, 0)?;
-    if term.coeff.is_zero() {
-        return Some(InfinityClass::Zero);
+    if let Some(term) = asym(expr, var, positive, 0) {
+        if term.coeff.is_zero() {
+            return Some(InfinityClass::Zero);
+        }
+        return match term.order().cmp(&(Rat::zero(), Rat::zero(), Rat::zero())) {
+            Ordering::Less => Some(InfinityClass::Zero),
+            Ordering::Equal => None,
+            Ordering::Greater => Some(if term.coeff.is_positive() {
+                InfinityClass::Positive
+            } else {
+                InfinityClass::Negative
+            }),
+        };
     }
-    match term.order().cmp(&(Rat::zero(), Rat::zero(), Rat::zero())) {
-        Ordering::Less => Some(InfinityClass::Zero),
-        Ordering::Equal => None,
-        Ordering::Greater => Some(if term.coeff.is_positive() {
-            InfinityClass::Positive
-        } else {
-            InfinityClass::Negative
-        }),
-    }
+    unsigned_radical_divergence(expr, var, point, 0)
 }
 
 /// Returns true when `expr` strictly grows in magnitude (`|expr| -> +inf`) at `±inf`.
@@ -143,6 +145,7 @@ fn asym(expr: &Expr, var: &SymbolId, positive: bool, depth: usize) -> Option<Asy
                 acc.mul(&asym(item, var, positive, next)?)
             }),
         Expr::Pow(base, exponent) => power_asym(base, exponent, var, positive, next),
+        Expr::Func(FuncKind::Sqrt, args) => sqrt_asym(args, var, positive, next),
         Expr::Func(FuncKind::Ln, args) => log_asym(args, var, positive, next),
         _ => None,
     }
@@ -186,6 +189,9 @@ fn power_asym(
         return exp_asym(exponent, var, positive, depth);
     }
     let power = exact_eval::constant_rational(exponent)?;
+    if power.numer().to_i64() == Some(1) && power.denom().to_i64() == Some(2) {
+        return sqrt_asym(std::slice::from_ref(base), var, positive, depth);
+    }
     if !power.is_integer() {
         return None;
     }
@@ -253,4 +259,91 @@ fn log_asym(args: &[Expr], var: &SymbolId, positive: bool, depth: usize) -> Opti
         });
     }
     None
+}
+
+fn sqrt_asym(args: &[Expr], var: &SymbolId, positive: bool, depth: usize) -> Option<Asym> {
+    let [argument] = args else {
+        return None;
+    };
+    let inner = asym(argument, var, positive, depth)?;
+    if !inner.exp.is_zero() || !inner.log.is_zero() || !inner.poly.is_integer() {
+        return None;
+    }
+    let degree = inner.poly.numer().to_i64()?;
+    if degree % 2 != 0 || !inner.coeff.is_positive() {
+        return None;
+    }
+    let root = inner.coeff.checked_exact_sqrt().ok().flatten()?;
+    Some(Asym {
+        coeff: root,
+        exp: Rat::zero(),
+        poly: Rat::from_i64(degree / 2),
+        log: Rat::zero(),
+    })
+}
+
+/// Classifies sums/multiples of `sqrt(positive -> +inf)` terms with no opposing signs.
+fn unsigned_radical_divergence(
+    expr: &Expr,
+    var: &SymbolId,
+    point: &Expr,
+    depth: usize,
+) -> Option<InfinityClass> {
+    if depth > 16 {
+        return None;
+    }
+    match expr {
+        Expr::Func(FuncKind::Sqrt, args) if args.len() == 1 => {
+            (classify_at_infinity(&args[0], var, point) == Some(InfinityClass::Positive))
+                .then_some(InfinityClass::Positive)
+        }
+        Expr::Mul(items) => {
+            let mut sign = 1i8;
+            let mut growing = false;
+            for item in items {
+                if let Some(val) = exact_eval::constant_rational(item) {
+                    if val.is_zero() {
+                        return Some(InfinityClass::Zero);
+                    }
+                    if val.is_negative() {
+                        sign = -sign;
+                    }
+                } else {
+                    let class = unsigned_radical_divergence(item, var, point, depth + 1)
+                        .or_else(|| classify_at_infinity(item, var, point))?;
+                    match class {
+                        InfinityClass::Positive => growing = true,
+                        InfinityClass::Negative => {
+                            growing = true;
+                            sign = -sign;
+                        }
+                        InfinityClass::Zero => return None,
+                    }
+                }
+            }
+            growing.then_some(if sign > 0 {
+                InfinityClass::Positive
+            } else {
+                InfinityClass::Negative
+            })
+        }
+        Expr::Add(items) => {
+            let mut class: Option<InfinityClass> = None;
+            for item in items {
+                if exact_eval::constant_rational(item).is_some() {
+                    continue;
+                }
+                let term = unsigned_radical_divergence(item, var, point, depth + 1)
+                    .or_else(|| classify_at_infinity(item, var, point))?;
+                match (class, term) {
+                    (_, InfinityClass::Zero) => {}
+                    (None, dir) => class = Some(dir),
+                    (Some(prev), dir) if prev == dir => {}
+                    _ => return None,
+                }
+            }
+            class
+        }
+        _ => None,
+    }
 }

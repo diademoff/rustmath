@@ -10,6 +10,9 @@ use super::{diff, eval};
 pub(crate) use super::limit_infinity_class::{
     classify_at_infinity, finite_rational_at_infinity, grows_at_infinity,
 };
+pub(crate) use super::limit_infinity_radical::{
+    radical_conjugate_divergence, radical_conjugate_matches,
+};
 
 /// Maximum L'Hôpital depth at infinity.
 const MAX_INF_DEPTH: usize = 4;
@@ -39,6 +42,9 @@ pub(crate) fn eval_at_infinity(body: &Expr, var: &SymbolId, point: &Expr) -> Opt
 
 /// Certifies `body -> claimed` at a signed infinity.
 pub(crate) fn value_matches(body: &Expr, var: &SymbolId, point: &Expr, claimed: &Expr) -> bool {
+    if let Some(value) = finite_rational_at_infinity(body, var, point) {
+        return eval::eval_diff_is_zero(claimed, &super::limit_infinity_radical::rat_expr(&value));
+    }
     let Some(value) = eval_at_infinity(body, var, point) else {
         return false;
     };

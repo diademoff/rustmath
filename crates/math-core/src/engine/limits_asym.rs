@@ -16,6 +16,7 @@ struct Asym {
     exp: Rat,
     poly: Rat,
     log: Rat,
+    exact: bool,
 }
 
 pub(crate) fn infinity_limit(body: &Expr, var: &SymbolId, positive: bool) -> Option<LimitValue> {
@@ -60,6 +61,9 @@ pub(crate) fn infinity_limit(body: &Expr, var: &SymbolId, positive: bool) -> Opt
     {
         return Some(LimitValue::Finite(folded));
     }
+    if let Some(value) = super::m3_limit_conjugate::conjugate_infinity_limit(body, var, positive) {
+        return Some(value);
+    }
     let leading = asym(body, var, positive)?;
     render(&leading, positive)
 }
@@ -93,18 +97,21 @@ fn asym(expr: &Expr, var: &SymbolId, positive: bool) -> Option<Asym> {
             exp: zero.clone(),
             poly: zero.clone(),
             log: zero,
+            exact: true,
         }),
         Expr::Rat(value) => Some(Asym {
             coeff: value.clone(),
             exp: zero.clone(),
             poly: zero.clone(),
             log: zero,
+            exact: true,
         }),
         Expr::Symbol(name) if name == var => Some(Asym {
             coeff: Rat::one(),
             exp: zero.clone(),
             poly: Rat::one(),
             log: zero,
+            exact: true,
         }),
         Expr::Add(items) => sum_asym(items, var, positive),
         Expr::Mul(items) => items.iter().try_fold(
@@ -113,10 +120,12 @@ fn asym(expr: &Expr, var: &SymbolId, positive: bool) -> Option<Asym> {
                 exp: zero.clone(),
                 poly: zero.clone(),
                 log: zero.clone(),
+                exact: true,
             },
             |product, item| product.mul(&asym(item, var, positive)?),
         ),
         Expr::Pow(base, exponent) => power_asym(base, exponent, var, positive),
+        Expr::Func(FuncKind::Sqrt, args) => sqrt_asym(args.first()?, var, positive),
         Expr::Func(FuncKind::Ln, args) => {
             if !positive {
                 return None;
@@ -134,6 +143,7 @@ fn asym(expr: &Expr, var: &SymbolId, positive: bool) -> Option<Asym> {
                 exp: zero.clone(),
                 poly: zero.clone(),
                 log: Rat::one(),
+                exact: false,
             })
         }
         _ => None,
@@ -147,28 +157,72 @@ impl Asym {
             exp: self.exp.checked_add(&other.exp).ok()?,
             poly: self.poly.checked_add(&other.poly).ok()?,
             log: self.log.checked_add(&other.log).ok()?,
+            exact: self.exact && other.exact,
         })
     }
 }
 
 fn sum_asym(items: &[Expr], var: &SymbolId, positive: bool) -> Option<Asym> {
-    let mut terms: BTreeMap<(Rat, Rat, Rat), Rat> = BTreeMap::new();
+    let mut terms: BTreeMap<(Rat, Rat, Rat), (Rat, bool)> = BTreeMap::new();
     for item in items {
         let current = asym(item, var, positive)?;
         let key = (current.exp, current.poly, current.log);
-        let slot = terms.entry(key).or_insert_with(Rat::zero);
-        *slot = slot.checked_add(&current.coeff).ok()?;
+        let slot = terms.entry(key).or_insert_with(|| (Rat::zero(), true));
+        slot.0 = slot.0.checked_add(&current.coeff).ok()?;
+        slot.1 &= current.exact;
     }
-    terms
-        .into_iter()
-        .rev()
-        .find(|(_, coeff)| !coeff.is_zero())
-        .map(|((exp, poly, log), coeff)| Asym {
-            coeff,
-            exp,
-            poly,
-            log,
-        })
+    let mut non_zero_keys = 0usize;
+    let mut winner = None;
+    for ((exp, poly, log), (coeff, exact)) in terms.into_iter().rev() {
+        if coeff.is_zero() {
+            if !exact {
+                // Inexact terms dropped subleading contributions, so cancellation is unknown.
+                return None;
+            }
+            continue;
+        }
+        non_zero_keys += 1;
+        if winner.is_none() {
+            winner = Some(Asym {
+                coeff,
+                exp,
+                poly,
+                log,
+                exact,
+            });
+        }
+    }
+    winner.map(|mut leading| {
+        if non_zero_keys > 1 {
+            leading.exact = false;
+        }
+        leading
+    })
+}
+
+fn sqrt_asym(radicand: &Expr, var: &SymbolId, positive: bool) -> Option<Asym> {
+    let inner = asym(radicand, var, positive)?;
+    if !inner.exp.is_zero() || !inner.log.is_zero() || !inner.poly.is_integer() {
+        return None;
+    }
+    let degree = inner.poly.numer().to_i64()?;
+    if degree % 2 != 0 || !inner.coeff.is_positive() {
+        return None;
+    }
+    let root = inner.coeff.checked_exact_sqrt().ok().flatten()?;
+    let half = degree / 2;
+    let coeff = if !positive && half.rem_euclid(2) == 1 {
+        root.neg_val()
+    } else {
+        root
+    };
+    Some(Asym {
+        coeff,
+        exp: Rat::zero(),
+        poly: Rat::from_i64(half),
+        log: Rat::zero(),
+        exact: false,
+    })
 }
 
 fn power_asym(base: &Expr, exponent: &Expr, var: &SymbolId, positive: bool) -> Option<Asym> {
@@ -184,6 +238,7 @@ fn power_asym(base: &Expr, exponent: &Expr, var: &SymbolId, positive: bool) -> O
                 exp: zero.clone(),
                 poly: zero.clone(),
                 log: zero,
+                exact: inner.exact,
             });
         }
         let growth = if positive {
@@ -196,9 +251,13 @@ fn power_asym(base: &Expr, exponent: &Expr, var: &SymbolId, positive: bool) -> O
             exp: growth,
             poly: zero.clone(),
             log: zero,
+            exact: false,
         });
     }
     let power = as_rat(exponent)?;
+    if power.numer().to_i64() == Some(1) && power.denom().to_i64() == Some(2) {
+        return sqrt_asym(base, var, positive);
+    }
     if !power.is_integer() {
         return None;
     }
@@ -212,6 +271,7 @@ fn power_asym(base: &Expr, exponent: &Expr, var: &SymbolId, positive: bool) -> O
         exp: leading.exp.checked_mul(&Rat::from_i64(degree)).ok()?,
         poly: leading.poly.checked_mul(&Rat::from_i64(degree)).ok()?,
         log: leading.log.checked_mul(&Rat::from_i64(degree)).ok()?,
+        exact: leading.exact,
     })
 }
 

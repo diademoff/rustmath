@@ -36,21 +36,24 @@ pub(crate) fn limit_algebraic(ctx: &Ctx<'_>, step: &Step) -> Result<Confidence, 
     if check_equiv(ctx, &before_body, &after_body) {
         return Ok(Confidence::Proved);
     }
-    if !before_point.is_pos_infinity() && !before_point.is_neg_infinity() {
-        let local = local_positive_radicands(
-            ctx.active_domain,
-            &[&before_body, &after_body],
-            &before_var,
-            &before_point,
-        );
-        if trig_equiv_radicals::equivalent_with_radicals(
+    let is_inf = before_point.is_pos_infinity() || before_point.is_neg_infinity();
+    let local = local_positive_radicands(
+        ctx.active_domain,
+        &[&before_body, &after_body],
+        &before_var,
+        &before_point,
+    );
+    if (!is_inf
+        || (denominators_nonzero_at_infinity(&before_body, &before_var, &before_point)
+            && denominators_nonzero_at_infinity(&after_body, &before_var, &before_point)))
+        && trig_equiv_radicals::equivalent_with_radicals(
             &before_body,
             &after_body,
             &local,
             local.base_set,
-        ) {
-            return Ok(Confidence::Proved);
-        }
+        )
+    {
+        return Ok(Confidence::Proved);
     }
     Err(VerifyFailure::LimitMismatch)
 }
@@ -190,10 +193,17 @@ fn collect_positive_radicands(expr: &Expr, var: &SymbolId, point: &Expr, out: &m
     if let Expr::Func(FuncKind::Sqrt, args) = expr
         && let [radicand] = args.as_slice()
     {
-        let at_point = domain_check::substitute_expr(radicand, var, point);
-        if exact_eval::constant_expr_value(&at_point)
-            .is_some_and(|surd| surd.sign_real().ok() == Some(Ordering::Greater))
-        {
+        let positive = if point.is_pos_infinity() || point.is_neg_infinity() {
+            limit_infinity::classify_at_infinity(radicand, var, point)
+                == Some(super::limit_infinity_class::InfinityClass::Positive)
+                || limit_infinity::finite_rational_at_infinity(radicand, var, point)
+                    .is_some_and(|value| value.is_positive())
+        } else {
+            let at_point = domain_check::substitute_expr(radicand, var, point);
+            exact_eval::constant_expr_value(&at_point)
+                .is_some_and(|surd| surd.sign_real().ok() == Some(Ordering::Greater))
+        };
+        if positive {
             out.insert(Constraint::NonNegative(radicand.clone()));
         }
     }
@@ -201,6 +211,26 @@ fn collect_positive_radicands(expr: &Expr, var: &SymbolId, point: &Expr, out: &m
         collect_positive_radicands(child, var, point, out);
         false
     });
+}
+
+/// Ensures no negative-power denominator factor vanishes asymptotically near `±inf`.
+fn denominators_nonzero_at_infinity(expr: &Expr, var: &SymbolId, point: &Expr) -> bool {
+    if let Expr::Pow(base, exponent) = expr
+        && exact_eval::constant_rational(exponent).is_some_and(|val| val.is_negative())
+    {
+        let nonzero = matches!(
+            limit_infinity::classify_at_infinity(base, var, point),
+            Some(
+                super::limit_infinity_class::InfinityClass::Positive
+                    | super::limit_infinity_class::InfinityClass::Negative
+            )
+        ) || limit_infinity::finite_rational_at_infinity(base, var, point)
+            .is_some_and(|val| !val.is_zero());
+        if !nonzero {
+            return false;
+        }
+    }
+    !expr.any_child(|child| !denominators_nonzero_at_infinity(child, var, point))
 }
 
 fn limit_fields(

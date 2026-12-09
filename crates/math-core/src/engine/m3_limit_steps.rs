@@ -13,6 +13,7 @@ use super::eval_chain;
 use super::kernels::{KernelOutcome, KernelStep};
 use super::limits::{MAX_LHOPITAL_STEPS, differentiate_ratio, value_parts};
 use super::limits_helpers::{LimitData, LimitValue};
+use super::m3_limit_conjugate::conjugate_infinity_body;
 use super::m3_limit_forms::{
     conjugate_body, divide_by_power, factored_ratio, indeterminate, ratio, same_visible,
 };
@@ -89,6 +90,22 @@ fn infinity_rewrite(
     shown: &Expr,
     transforms: &mut Vec<KernelStep>,
 ) -> Result<(), Unsupported> {
+    if let Some(rewritten) =
+        conjugate_infinity_body(&data.body, &data.var, data.point.is_pos_infinity())?
+        && !same_visible(&rewritten, shown)
+    {
+        transforms.push(transform(
+            limit_expr(rewritten, data),
+            LimitStepKind::Algebraic,
+            "limit_conjugate",
+            Some(form_detail(
+                IndeterminateForm::InfinityMinusInfinity,
+                current,
+                &data.var,
+            )),
+        ));
+        return Ok(());
+    }
     let Some((numer, denom)) = divide_by_power(&data.body, &data.var)? else {
         return Ok(());
     };
