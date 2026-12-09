@@ -33,7 +33,7 @@ fn build_trig(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let rhs = *rng
         .pick(&["0", "frac({1},{2})", "-frac({1},{2})", "1", "-1"])
         .unwrap_or(&"0");
-    let (pat, body) = match idx % 9 {
+    let (pat, body) = match idx % 13 {
         0 => ("trig_sin_basic", format!("sin({{{k}*x}})={rhs}")),
         1 => (
             "trig_cos_shifted",
@@ -72,7 +72,8 @@ fn build_trig(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
             "trig_equal_funcs",
             format!("sin({{{}*x}})=sin({{x}})", rng.range_i64(2, 4)),
         ),
-        _ => ("trig_sin_eq_cos", format!("sin({{{k}*x}})=cos({{x}})")),
+        8 => ("trig_sin_eq_cos", format!("sin({{{k}*x}})=cos({{x}})")),
+        slot => crate::gap_wave3_calc::t3_trig(rng, slot),
     };
     make_case(3, "trig", "m3.trig.equations", pat, idx, wrap(&body))
 }
@@ -83,7 +84,7 @@ fn build_limits(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
         rng.range_i64(1, 5),
         rng.nonzero_i64(-5, 5),
     );
-    let (sub, pat, body) = match idx % 10 {
+    let (sub, pat, body) = match idx % 14 {
         0 => (
             "m3.lim.algebraic",
             "lim_0_over_0_poly",
@@ -125,6 +126,7 @@ fn build_limits(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
             "lim_exp_log_0_over_0",
             lim_exp_log(rng, a, b),
         ),
+        slot if slot >= 10 => crate::gap_wave3_calc::t3_limits(rng, slot),
         slot => limits_ext(slot, a, b),
     };
     make_case(3, "limits", sub, pat, idx, wrap(&body))
@@ -192,7 +194,7 @@ fn build_deriv(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
         rng.nonzero_i64(-5, 5),
         rng.range_i64(2, 4),
     );
-    let (sub, pat, body) = match idx % 10 {
+    let (sub, pat, body) = match idx % 14 {
         0 => (
             "m3.deriv.product_quotient",
             "deriv_poly_times_exp",
@@ -231,6 +233,7 @@ fn build_deriv(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
             "deriv_sqrt_times_ln",
             format!("derivation_diff({{x}},{{root2({{x^2+{a}}})*ln({{x}})}})"),
         ),
+        slot if slot >= 10 => crate::gap_wave3_calc::t3_deriv(rng, slot),
         slot => deriv_ext(slot, a),
     };
     make_case(3, "deriv", sub, pat, idx, wrap(&body))
@@ -258,7 +261,7 @@ fn deriv_ext(slot: usize, a: i64) -> (&'static str, &'static str, String) {
 
 fn build_integrals(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let (a, b) = (rng.range_i64(1, 5), rng.range_i64(1, 5));
-    let (sub, pat, body) = match idx % 13 {
+    let (sub, pat, body) = match idx % 18 {
         0 => (
             "m3.int.basic",
             "int_sum_poly_exp_trig",
@@ -302,11 +305,12 @@ fn build_integrals(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
             "int_usub_x_sqrt",
             format!("integral({{x*root2({{x^2+{a}}})}},{{x}})"),
         ),
-        _ => (
+        12 => (
             "m3.int.definite",
             "int_def_trig_pi",
             format!("integral_def({{0}},{{frac({{\\pi}},{{2}})}},{{sin({{{a}*x}})}},{{x}})"),
         ),
+        slot => crate::gap_wave3_calc::t3_integrals(rng, slot),
     };
     make_case(3, "integrals", sub, pat, idx, wrap(&body))
 }

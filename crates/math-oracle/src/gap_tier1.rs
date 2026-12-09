@@ -34,7 +34,7 @@ fn build_arith(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let c = rng.nonzero_i64(-9, 9);
     let d = rng.range_i64(2, 9);
     let e = rng.range_i64(1, 6);
-    let (sub, pat, body) = match idx % 10 {
+    let (sub, pat, body) = match idx % 12 {
         0 => (
             "m1.arith.fractions",
             "frac_add_mul",
@@ -99,6 +99,9 @@ fn arith_ext(
     d: i64,
     e: i64,
 ) -> (&'static str, &'static str, String) {
+    if slot >= 10 {
+        return crate::gap_wave3_alg::t1_arith(rng, slot);
+    }
     match slot {
         7 => {
             let r = *rng.pick(&[2, 3, 5, 7]).unwrap_or(&3);
@@ -167,7 +170,7 @@ fn build_linear(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let (a, b) = (rng.nonzero_i64(-7, 7), rng.nonzero_i64(-9, 9));
     let (c, d) = (rng.nonzero_i64(-7, 7), rng.nonzero_i64(-9, 9));
     let (p, q) = (rng.range_i64(2, 7), rng.range_i64(2, 7));
-    let (sub, pat, body) = match idx % 10 {
+    let (sub, pat, body) = match idx % 12 {
         0 => (
             "m1.linear.both_sides",
             "linear_both_sides",
@@ -219,6 +222,7 @@ fn build_linear(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
                 rng.range_i64(-4, 4)
             ),
         ),
+        slot if slot >= 10 => crate::gap_wave3_alg::t1_linear(rng, slot),
         slot => linear_ext(rng, slot, a, b, c, d, p, q),
     };
     make_case(1, "linear", sub, pat, idx, wrap(&body))
@@ -310,7 +314,7 @@ fn build_quadratic(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
         rng.range_i64(-8, 8),
     );
     let (d, e) = (rng.nonzero_i64(-5, 5), rng.range_i64(-7, 7));
-    let (sub, pat, body) = match idx % 8 {
+    let (sub, pat, body) = match idx % 10 {
         0 => (
             "m1.quad.irrational",
             "quad_standard",
@@ -358,6 +362,7 @@ fn build_quadratic(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
             "quad_both_sides",
             format!("{}={}", fmt_quad(a, b, c, "x"), fmt_quad(d, e, -c, "x")),
         ),
+        slot if slot >= 8 => crate::gap_wave3_alg::t1_quadratic(rng, slot),
         slot => quad_ext(rng, slot, b, c, d),
     };
     make_case(1, "quadratic", sub, pat, idx, wrap(&body))
@@ -398,7 +403,7 @@ fn quad_ext(
 fn build_poly_expr(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let (a, b) = (rng.nonzero_i64(-5, 5), rng.nonzero_i64(-6, 6));
     let (c, d) = (rng.nonzero_i64(-5, 5), rng.nonzero_i64(-6, 6));
-    let (sub, pat, body) = match idx % 7 {
+    let (sub, pat, body) = match idx % 9 {
         0 => (
             "m2.expr.poly_expand",
             "poly_expand_sub_sq",
@@ -448,6 +453,7 @@ fn build_poly_expr(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
                 rng.range_i64(2, 4)
             ),
         ),
+        slot if slot >= 7 => crate::gap_wave3_alg::t1_poly_expr(rng, slot),
         slot => poly_ext(rng, slot, a),
     };
     make_case(1, "poly_expr", sub, pat, idx, wrap(&body))

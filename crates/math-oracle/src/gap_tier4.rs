@@ -28,7 +28,7 @@ pub const TOPICS: &[GapTopicSpec] = &[
 
 fn build_ode(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let (a, b) = (rng.range_i64(1, 4), rng.range_i64(1, 4));
-    let (sub, pat, body) = match idx % 11 {
+    let (sub, pat, body) = match idx % 15 {
         0 => (
             "m4.ode.first_classes",
             "ode_separated_integral_1_over_y",
@@ -66,6 +66,7 @@ fn build_ode(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
             ),
         ),
         6 => ("m4.ode.second_homog", "ode_second_homog", ode_second(a, b)),
+        slot if slot >= 11 => crate::gap_wave3_calc::t4_ode(rng, slot),
         slot => ode_ext(slot, a, b),
     };
     make_case(4, "ode", sub, pat, idx, wrap(&body))
@@ -141,7 +142,7 @@ fn ode_second(a: i64, b: i64) -> String {
 
 fn build_series(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let (n, a) = (rng.range_i64(4, 10), rng.range_i64(1, 5));
-    let (sub, pat, body) = match idx % 6 {
+    let (sub, pat, body) = match idx % 9 {
         0 => (
             "m4.series.finite",
             "sum_finite_poly",
@@ -176,7 +177,7 @@ fn build_series(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
                 frac("1", &(a + 1).to_string())
             ),
         ),
-        _ => (
+        5 => (
             "m4.series.converge",
             "series_inf_telescoping",
             format!(
@@ -184,6 +185,7 @@ fn build_series(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
                 frac("1", "k*(k+1)")
             ),
         ),
+        slot => crate::gap_wave3_calc::t4_series(rng, slot),
     };
     make_case(4, "series", sub, pat, idx, wrap(&body))
 }
@@ -192,7 +194,7 @@ fn build_matrices(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let (a, b) = (rng.nonzero_i64(-5, 5), rng.range_i64(-5, 5));
     let (c, d) = (rng.range_i64(-5, 5), rng.nonzero_i64(-5, 5));
     let m = format!("mat({{mat_row({{{a}}},{{{b}}})}},{{mat_row({{{c}}},{{{d}}})}})");
-    match idx % 3 {
+    match idx % 6 {
         0 => make_case(
             4,
             "matrices",
@@ -212,7 +214,7 @@ fn build_matrices(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
                 wrap(&format!("{m}*{m2}")),
             )
         }
-        _ => {
+        2 => {
             let mut item = make_case(
                 4,
                 "matrices",
@@ -224,13 +226,19 @@ fn build_matrices(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
             item.method = Some("matrix_inverse".to_owned());
             item
         }
+        slot => {
+            let (sub, pat, body, method) = crate::gap_wave3_calc::t4_matrices(rng, slot);
+            let mut item = make_case(4, "matrices", sub, pat, idx, wrap(&body));
+            item.method = method.map(str::to_owned);
+            item
+        }
     }
 }
 
 fn build_complex(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let (a, b) = (rng.nonzero_i64(-6, 6), rng.nonzero_i64(-6, 6));
     let (c, d) = (rng.nonzero_i64(-6, 6), rng.nonzero_i64(-6, 6));
-    let (sub, pat, body) = match idx % 5 {
+    let (sub, pat, body) = match idx % 7 {
         0 => (
             "m4.complex.muldiv",
             "complex_mul",
@@ -254,11 +262,12 @@ fn build_complex(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
             "complex_pow",
             format!("({a}+({b})*\\i)^{}", rng.range_i64(2, 4)),
         ),
-        _ => (
+        4 => (
             "m4.complex.muldiv",
             "complex_abs",
             format!("abs({{{a}+({b})*\\i}})"),
         ),
+        slot => crate::gap_wave3_calc::t4_complex(rng, slot),
     };
     let mut item = make_case(4, "complex", sub, pat, idx, wrap(&body));
     item.allow_complex = true;

@@ -14,6 +14,7 @@ struct CliArgs {
     topic: Option<String>,
     per_topic: usize,
     seed: u64,
+    seed_to: Option<u64>,
     timeout_sec: u64,
     max_examples: usize,
     json_out: Option<String>,
@@ -27,6 +28,7 @@ impl Default for CliArgs {
             topic: None,
             per_topic: 25,
             seed: 1,
+            seed_to: None,
             timeout_sec: 2,
             max_examples: 3,
             json_out: None,
@@ -72,6 +74,13 @@ fn parse_args(args: &[String]) -> Result<CliArgs, String> {
                 let val = next_val(args, &mut idx, "--seed")?;
                 cfg.seed = val.parse().map_err(|_| format!("invalid --seed '{val}'"))?;
             }
+            "--seed-to" => {
+                let val = next_val(args, &mut idx, "--seed-to")?;
+                let end = val
+                    .parse()
+                    .map_err(|_| format!("invalid --seed-to '{val}'"))?;
+                cfg.seed_to = Some(end);
+            }
             "--timeout" => {
                 let val = next_val(args, &mut idx, "--timeout")?;
                 cfg.timeout_sec = val
@@ -101,6 +110,21 @@ fn parse_args(args: &[String]) -> Result<CliArgs, String> {
     Ok(cfg)
 }
 
+fn collect_cases(cfg: &CliArgs) -> Vec<math_oracle::gap_gen::GeneratedGapCase> {
+    let seed_end = cfg.seed_to.unwrap_or(cfg.seed).max(cfg.seed);
+    let mut cases = Vec::new();
+    for seed in cfg.seed..=seed_end {
+        let mut batch = generate_cases(seed, cfg.tier, cfg.topic.as_deref(), cfg.per_topic);
+        if seed_end > cfg.seed {
+            for item in &mut batch {
+                item.id = format!("s{seed}_{}", item.id);
+            }
+        }
+        cases.extend(batch);
+    }
+    cases
+}
+
 fn main() -> ExitCode {
     let raw: Vec<String> = env::args().skip(1).collect();
     let cfg = match parse_args(&raw) {
@@ -110,7 +134,7 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
-    let cases = generate_cases(cfg.seed, cfg.tier, cfg.topic.as_deref(), cfg.per_topic);
+    let cases = collect_cases(&cfg);
     if cases.is_empty() {
         eprintln!("no cases matched the requested filters");
         return ExitCode::from(2);

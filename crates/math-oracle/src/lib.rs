@@ -17,6 +17,8 @@ mod gap_tier1;
 mod gap_tier2;
 mod gap_tier3;
 mod gap_tier4;
+mod gap_wave3_alg;
+mod gap_wave3_calc;
 mod sympy_bridge;
 
 pub use compare::{Corpus, CorpusCase};

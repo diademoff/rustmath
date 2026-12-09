@@ -31,7 +31,7 @@ pub const TOPICS: &[GapTopicSpec] = &[
 fn build_alg_eq(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let (a, b) = (rng.nonzero_i64(-5, 5), rng.nonzero_i64(-6, 6));
     let (c, d) = (rng.nonzero_i64(-5, 5), rng.nonzero_i64(-6, 6));
-    let (sub, pat, body) = match idx % 11 {
+    let (sub, pat, body) = match idx % 15 {
         0 => alg_cubic(rng),
         1 => (
             "m2.eq.higher_poly",
@@ -78,6 +78,7 @@ fn build_alg_eq(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
             ),
         ),
         6 => ("m2.eq.abs", "abs_linear_or_sum", alg_abs(rng, a, b, c, d)),
+        slot if slot >= 11 => crate::gap_wave3_alg::t2_alg_eq(rng, slot),
         slot => alg_eq_ext(rng, slot, a, b, c, d),
     };
     make_case(2, "alg_eq", sub, pat, idx, wrap(&body))
@@ -172,7 +173,7 @@ fn alg_abs(rng: &mut GapRng, a: i64, b: i64, c: i64, d: i64) -> String {
 fn build_exp_log_eq(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let (a, b) = (rng.range_i64(2, 5), rng.nonzero_i64(-5, 5));
     let (c, d) = (rng.range_i64(1, 9), rng.nonzero_i64(-4, 4));
-    let (sub, pat, body) = match idx % 10 {
+    let (sub, pat, body) = match idx % 14 {
         0 => (
             "m2.eq.exp_log",
             "exp_single_linear",
@@ -221,6 +222,7 @@ fn build_exp_log_eq(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
             "ln_quad_domain_filter",
             format!("ln({{x^2-{}}})=ln({{{}}})", a * a, fmt_linear(1, a, "x")),
         ),
+        slot if slot >= 10 => crate::gap_wave3_alg::t2_exp_log(rng, slot),
         slot => exp_log_ext(rng, slot, a, b, c),
     };
     make_case(2, "exp_log_eq", sub, pat, idx, wrap(&body))
@@ -269,7 +271,7 @@ fn build_ineq(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let op = *rng.pick(&["<", "<=", ">", ">="]).unwrap_or(&"<");
     let (a, b) = (rng.nonzero_i64(-5, 5), rng.nonzero_i64(-7, 7));
     let (c, d) = (rng.nonzero_i64(-5, 5), rng.nonzero_i64(-7, 7));
-    let (sub, pat, body) = match idx % 10 {
+    let (sub, pat, body) = match idx % 14 {
         0 => (
             "m2.ineq.linear",
             "ineq_linear",
@@ -312,6 +314,7 @@ fn build_ineq(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
                 rng.range_i64(1, 5)
             ),
         ),
+        slot if slot >= 10 => crate::gap_wave3_alg::t2_ineq(rng, slot, op),
         slot => ineq_ext(rng, slot, op, a, b, d),
     };
     make_case(2, "ineq", sub, pat, idx, wrap(&body))
@@ -380,7 +383,7 @@ fn build_systems(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
     let (a, b) = (rng.nonzero_i64(-5, 5), rng.nonzero_i64(-5, 5));
     let (c, d) = (rng.nonzero_i64(-5, 5), rng.nonzero_i64(-5, 5));
     let (e, f) = (rng.range_i64(-8, 8), rng.range_i64(-8, 8));
-    let (sub, pat, body, vars) = match idx % 6 {
+    let (sub, pat, body, vars) = match idx % 9 {
         0 => (
             "m2.sys.2x2_unique",
             "sys_2x2_linear",
@@ -417,6 +420,7 @@ fn build_systems(rng: &mut GapRng, idx: usize) -> GeneratedGapCase {
             ),
             vec!["x", "y"],
         ),
+        slot if slot >= 6 => crate::gap_wave3_alg::t2_systems(rng, slot),
         slot => sys_ext(slot, a, b, c, d),
     };
     let mut item = make_case(2, "systems", sub, pat, idx, wrap(&body));
