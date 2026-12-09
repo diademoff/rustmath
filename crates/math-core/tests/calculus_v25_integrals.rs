@@ -40,7 +40,7 @@ fn sqrt_difference_of_squares_verifies() {
 fn inverse_sqrt_sum_of_squares_verifies() {
     assert_answer(
         "{integral({frac({1},{root2({x^2+9})})},{x})}",
-        "{ln({x+root2({x^2+9})})}",
+        "{asinh({frac({x},{3})})}",
     );
 }
 

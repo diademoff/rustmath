@@ -16,7 +16,10 @@ pub(crate) fn expand_for_integration(
     expr: &Expr,
     var: &SymbolId,
 ) -> Result<Option<Expr>, Unsupported> {
-    if expr.node_count() > MAX_EXPAND_NODES || !has_expandable_structure(expr, var) {
+    if expr.node_count() > MAX_EXPAND_NODES
+        || !has_expandable_structure(expr, var)
+        || has_direct_power_usub(expr, var)
+    {
         return Ok(None);
     }
     let Some(terms) = expand_terms(expr, 0)? else {
@@ -38,6 +41,25 @@ pub(crate) fn expand_for_integration(
         return Ok(None);
     }
     Ok(Some(expanded))
+}
+
+fn has_direct_power_usub(expr: &Expr, var: &SymbolId) -> bool {
+    let Expr::Mul(items) = expr else {
+        return false;
+    };
+    for item in items {
+        if let Expr::Pow(base, exp) = item
+            && matches!(base.as_ref(), Expr::Add(_))
+            && small_expand_power(exp).is_some()
+            && let Ok((deriv, _)) = super::deriv_rules::differentiate(base, var)
+            && deriv.free_symbols().contains(var)
+            && let Ok(d_canon) = canon(&deriv)
+            && super::integrate_usub::divide_by_derivative(expr, &d_canon, var).is_some()
+        {
+            return true;
+        }
+    }
+    false
 }
 
 fn has_expandable_structure(expr: &Expr, var: &SymbolId) -> bool {
