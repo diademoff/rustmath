@@ -90,7 +90,29 @@ fn implies_nonzero(active: &Domain, expr: &Expr, depth: usize) -> bool {
     {
         return implies(active, &Constraint::NonZero(argument.clone()), depth);
     }
+    if rational_fraction_nonzero(active, expr, depth) {
+        return true;
+    }
     constant_nonzero(expr)
+}
+
+fn rational_fraction_nonzero(active: &Domain, expr: &Expr, depth: usize) -> bool {
+    let symbols = expr.free_symbols();
+    if symbols.len() != 1 {
+        return false;
+    }
+    let Some(var) = symbols.into_iter().next() else {
+        return false;
+    };
+    let Some((numer, denom)) = super::rational_eval::univariate_fraction(expr, &Expr::int(0), &var)
+    else {
+        return false;
+    };
+    if !denom.degree().is_some_and(|degree| degree >= 1) || numer.is_zero() {
+        return false;
+    }
+    implies(active, &Constraint::NonZero(numer.to_expr(&var)), depth)
+        && implies(active, &Constraint::NonZero(denom.to_expr(&var)), depth)
 }
 
 fn implies_positive(active: &Domain, expr: &Expr, depth: usize) -> bool {

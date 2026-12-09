@@ -221,3 +221,10 @@ case!(extract_zero_pow_zero_rejected, {
         Err(Unsupported::OutOfScope("indeterminate_zero_pow_zero"))
     ));
 });
+
+case!(complex_fraction_with_rational_denominator_verifies, {
+    let node = math_core::parse_protocol("{frac({1+frac({1},{x})},{1-frac({1},{x^2})})}").unwrap();
+    let expr = math_core::to_expr(&node).unwrap();
+    let sol = math_core::solve(&expr, &math_core::ast::Opts::new()).unwrap();
+    assert!(math_core::verify(&sol).passed());
+});
