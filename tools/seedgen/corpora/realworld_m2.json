@@ -4176,6 +4176,32 @@
       }
     },
     {
+      "id": "rw_m2_sys_2x2_unique_09",
+      "subtopic_id": "m2.sys.2x2_unique",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "system({=({frac({x},{2})+frac({y},{3})},{-3})},{=({frac({x},{3})-frac({y},{2})},{1})})",
+      "description": "Two-variable linear system with fractional coefficients",
+      "oracle_check": true,
+      "system_vars": [
+        "x",
+        "y"
+      ],
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30
+      },
+      "primary_methods": [
+        "system_gaussian"
+      ],
+      "required_alternatives": [
+        "system_substitution",
+        "system_elimination",
+        "system_cramer",
+        "system_matrix_inverse"
+      ]
+    },
+    {
       "id": "rw_m2_sys_2x2_edge_01",
       "subtopic_id": "m2.sys.2x2_edge",
       "target_stage": "v1.5.0",
@@ -8435,6 +8461,14 @@
       "status": "active",
       "input": "system({=({x+y},{-2})},{=({x*y},{2})})",
       "description": "Nonlinear system with no real solution"
+    },
+    {
+      "id": "rw24_m2_sys_nonlinear_3x3_and_nosol_22",
+      "subtopic_id": "m2.sys.nonlinear_3x3_and_nosol",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "system({=({y},{x^2+2*x+4})},{=({y},{-x^2-3*x})})",
+      "description": "Two parabolas with no real intersection"
     },
     {
       "id": "rw24_m2_eq_biquadratic_rational_01",

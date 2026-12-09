@@ -217,3 +217,13 @@ fn forced_gaussian_degenerate() {
 fn forced_gaussian_inconsistent() {
     assert_no_solution(&solve_forced(INCONSISTENT_2X2, MethodId::SystemGaussian));
 }
+
+#[test]
+fn fractional_2x2_solves_with_all_methods() {
+    let input =
+        "{system({=({frac({x},{2})+frac({y},{3})},{-3})},{=({frac({x},{3})-frac({y},{2})},{1})})}";
+    let solution = solve_ok(input);
+    assert_eq!(value(&solution, "x"), Expr::rat(-42, 13));
+    assert_eq!(value(&solution, "y"), Expr::rat(-54, 13));
+    assert_eq!(solution.alternatives.len(), 4);
+}

@@ -179,6 +179,10 @@ fn check_no_solution(
         first.clone(),
         Expr::mul(vec![Expr::int(-1), second.clone()]),
     ]);
+    let sum = Expr::add(vec![first.clone(), second.clone()]);
+    if univariate_empty(&difference, vars) || univariate_empty(&sum, vars) {
+        return Ok(Confidence::Proved);
+    }
     let choice = if linear(&difference, vars) {
         Some((difference, first))
     } else if linear(&first, vars) {
@@ -210,6 +214,19 @@ fn check_no_solution(
 }
 
 /// Independent exact no-real-root certificate for the reduced polynomial.
+fn univariate_empty(expr: &Expr, vars: &[SymbolId]) -> bool {
+    let Ok(Some(simplified)) = MultiPoly::from_expr(expr) else {
+        return false;
+    };
+    let reduced = simplified.to_expr();
+    vars.iter().any(|var| {
+        UniPoly::from_expr(&reduced, var)
+            .ok()
+            .flatten()
+            .is_some_and(|poly| !poly.is_zero() && no_real_roots(&poly) == Some(true))
+    })
+}
+
 fn no_real_roots(poly: &UniPoly) -> Option<bool> {
     match poly.degree() {
         None | Some(0) => Some(true),

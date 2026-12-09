@@ -289,13 +289,28 @@ fn parse_expr(expr: &Expr) -> Result<Option<MultiPoly>, Unsupported> {
         Expr::Add(items) => fold(items, MultiPoly::zero(), MultiPoly::checked_add),
         Expr::Mul(items) => fold(items, MultiPoly::one(), MultiPoly::checked_mul),
         Expr::Pow(base, exponent) => {
-            let Some(power) = as_int(exponent)
-                .and_then(|value| value.to_i64())
-                .and_then(|value| u32::try_from(value).ok())
-            else {
+            let Some(power_i64) = as_int(exponent).and_then(|value| value.to_i64()) else {
                 return Ok(None);
             };
             let Some(base) = parse_expr(base)? else {
+                return Ok(None);
+            };
+            if power_i64 < 0 {
+                let Some(constant) = base.as_constant() else {
+                    return Ok(None);
+                };
+                if constant.is_zero()
+                    || power_i64.unsigned_abs() > crate::poly::MAX_POLY_DEGREE as u64
+                {
+                    return Ok(None);
+                }
+                let Ok(exp) = i32::try_from(power_i64) else {
+                    return Ok(None);
+                };
+                let value = constant.checked_pow(exp).map_err(to_unsupported)?;
+                return Ok(Some(MultiPoly::constant(value)));
+            }
+            let Ok(power) = u32::try_from(power_i64) else {
                 return Ok(None);
             };
             base.checked_pow(power).map(Some)

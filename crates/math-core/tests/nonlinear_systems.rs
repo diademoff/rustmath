@@ -189,3 +189,15 @@ fn verifier_rejects_forged_no_solution_on_solvable_quadratic_system() {
     };
     assert!(!verify(&solution).passed());
 }
+
+#[test]
+fn disjoint_parabolas_prove_no_real_solution() {
+    let solution = solve_ok("{system({=({y},{x^2+2*x+4})},{=({y},{-x^2-3*x})})}");
+    assert_eq!(
+        solution.answer,
+        Answer::NoSolution {
+            base_set: math_core::ast::BaseSet::Real,
+        }
+    );
+    assert!(verify(&solution).passed());
+}
