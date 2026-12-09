@@ -1,0 +1,16 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v30.rs
+expression: rendered
+---
+problem: integral((x^2 + 1)*sqrt(x), x)
+method: Проинтегрируем по таблице
+answer: (2/7)*x^(7/2) + (2/3)*x^(3/2) + C
+domain: ℝ; sqrt(x) != 0; x >= 0
+status: Символически доказано
+step 0 [Transform]: Разобьём интеграл по линейности | integral((x^2 + 1)*sqrt(x), x) -> integral(x^(1/2) + x^(5/2), x)
+  text: Разобьём интеграл по линейности
+step 1 [Transform]: Разобьём интеграл по линейности | integral(x^(1/2) + x^(5/2), x) -> integral(x^(1/2), x) + integral(x^(5/2), x)
+  text: Разобьём интеграл по линейности
+step 2 [Conclusion]: Используем табличный интеграл | integral(x^(1/2), x) + integral(x^(5/2), x) -> (2/7)*x^(7/2) + (2/3)*x^(3/2)
+  text: Используем табличный интеграл
+  summary: 2*x^7/2/7+2*x^3/2/3+C

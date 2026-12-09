@@ -1,0 +1,16 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v30.rs
+expression: rendered
+---
+problem: d/dx(y) + e^x - e^(x - y) = 0
+method: Solve the first-order ODE
+answer: Differential equation solution: implicit solution; y + e^x + ln(abs(-e^(-y) + 1)) = C1; sound only; constants C1; singular solutions 0; excluded values 0
+domain: ℝ; -e^(-y) + 1 != 0
+status: Symbolically proved
+step 0 [Transform]: Separate the variables and integrate | d/dx(y) + e^x - e^(x - y) = 0 -> d/dx(y)/(-e^(-y) + 1) + e^x = 0
+  text: Separate the variables and integrate
+step 1 [Transform]: Separate the variables and integrate | d/dx(y)/(-e^(-y) + 1) + e^x = 0 -> y + ln(-e^(-y) + 1) = C1 - e^x
+  text: Separate the variables and integrate
+step 2 [Conclusion]: Separate the variables and integrate | y + ln(-e^(-y) + 1) = C1 - e^x -> y + e^x + ln(abs(-e^(-y) + 1)) = C1
+  text: Separate the variables and integrate
+  summary: implicit solution: Eq(y+e^x+ln(|Neg(e^Neg(y))+1|),C1) (sound only); singular: 0; excluded: 0

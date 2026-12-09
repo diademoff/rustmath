@@ -1,0 +1,15 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v30.rs
+expression: rendered
+---
+problem: sec(x)/sin(x) - sin(x)/cos(x)
+method: Exact trigonometric evaluation
+answer: cot(x)
+domain: ℝ; sin(x) != 0; cos(x) != 0
+status: Symbolically proved
+step 0 [Transform]: Rewrite trigonometric functions in terms of sine and cosine | sec(x)/sin(x) - sin(x)/cos(x) -> 1/(sin(x)*cos(x)) - sin(x)/cos(x)
+  text: Rewrite trigonometric functions in terms of sine and cosine
+step 1 [Transform]: Combine over a common denominator, apply the Pythagorean identity, and cancel common factors | 1/(sin(x)*cos(x)) - sin(x)/cos(x) -> cos(x)/sin(x)
+  text: Combine over a common denominator, apply the Pythagorean identity, and cancel common factors
+step 2 [Transform]: Evaluate trigonometric values | cos(x)/sin(x) -> cot(x)
+  text: Evaluate trigonometric values

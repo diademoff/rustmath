@@ -34,7 +34,7 @@ fn build_outcome(
     rule: &'static str,
     intermediate: Expr,
 ) -> Result<Option<KernelOutcome>, Unsupported> {
-    let simplified = canon(&intermediate)?;
+    let simplified = crate::canon::canon_expand(&intermediate)?;
     if simplified == *current {
         return Ok(None);
     }

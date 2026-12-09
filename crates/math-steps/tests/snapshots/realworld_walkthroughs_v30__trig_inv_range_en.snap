@@ -1,0 +1,13 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v30.rs
+expression: rendered
+---
+problem: acos(sin(2))
+method: Exact trigonometric evaluation
+answer: 2 - (1/2)*pi
+domain: ℝ
+status: Symbolically proved
+step 0 [Transform]: Reduce the angle into the principal range of the inverse trigonometric function | acos(sin(2)) -> (1/2)*pi - (pi - 2)
+  text: Reduce the angle into the principal range of the inverse trigonometric function
+step 1 [Transform]: Evaluate trigonometric values | (1/2)*pi - (pi - 2) -> 2 - (1/2)*pi
+  text: Evaluate trigonometric values

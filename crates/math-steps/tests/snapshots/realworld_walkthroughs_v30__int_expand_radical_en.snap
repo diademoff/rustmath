@@ -1,0 +1,16 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v30.rs
+expression: rendered
+---
+problem: integral((x^2 + 1)*sqrt(x), x)
+method: Integrate using the table
+answer: (2/7)*x^(7/2) + (2/3)*x^(3/2) + C
+domain: ℝ; sqrt(x) != 0; x >= 0
+status: Symbolically proved
+step 0 [Transform]: Split the integral by linearity | integral((x^2 + 1)*sqrt(x), x) -> integral(x^(1/2) + x^(5/2), x)
+  text: Split the integral by linearity
+step 1 [Transform]: Split the integral by linearity | integral(x^(1/2) + x^(5/2), x) -> integral(x^(1/2), x) + integral(x^(5/2), x)
+  text: Split the integral by linearity
+step 2 [Conclusion]: Use a table integral | integral(x^(1/2), x) + integral(x^(5/2), x) -> (2/7)*x^(7/2) + (2/3)*x^(3/2)
+  text: Use a table integral
+  summary: 2*x^7/2/7+2*x^3/2/3+C

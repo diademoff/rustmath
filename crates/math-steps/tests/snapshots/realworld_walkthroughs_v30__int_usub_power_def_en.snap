@@ -1,0 +1,18 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v30.rs
+expression: rendered
+---
+problem: integral(e^(x^2)*x^3, x, 0, 1)
+method: Evaluate the definite integral
+answer: 1/2
+domain: ℝ
+status: Symbolically proved
+step 0 [Transform]: Rewrite with the fundamental theorem | integral(e^(x^2)*x^3, x, 0, 1) -> evalbar((1/2)*(e^(x^2)*x^2 - e^(x^2)), x, 0, 1)
+  text: Rewrite with the fundamental theorem
+  subproof: integral(x^3*e^x^2) dx | Integrate by substitution | x^2*e^x^2+Neg(e^x^2)/2+C
+    step 0 [Conclusion]: Apply the substitution rule | integral(e^(x^2)*x^3, x) -> (1/2)*(e^(x^2)*x^2 - e^(x^2))
+      text: Apply the substitution rule
+      summary: x^2*e^x^2+Neg(e^x^2)/2+C
+step 1 [Conclusion]: Apply the fundamental theorem of calculus | evalbar((1/2)*(e^(x^2)*x^2 - e^(x^2)), x, 0, 1) -> 1/2
+  text: Apply the fundamental theorem of calculus
+  summary: 1/2

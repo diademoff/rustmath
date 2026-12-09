@@ -1,0 +1,13 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v30.rs
+expression: rendered
+---
+problem: acos(sin(2))
+method: Точное вычисление тригонометрии
+answer: 2 - (1/2)*pi
+domain: ℝ
+status: Символически доказано
+step 0 [Transform]: Приведём угол к главной области значений обратной тригонометрической функции | acos(sin(2)) -> (1/2)*pi - (pi - 2)
+  text: Приведём угол к главной области значений обратной тригонометрической функции
+step 1 [Transform]: Вычислим тригонометрические значения | (1/2)*pi - (pi - 2) -> 2 - (1/2)*pi
+  text: Вычислим тригонометрические значения

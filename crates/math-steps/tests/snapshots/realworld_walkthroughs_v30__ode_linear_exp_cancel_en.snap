@@ -1,0 +1,16 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v30.rs
+expression: rendered
+---
+problem: d/dx(y) + 2x*y - x*e^(-x^2) = 0
+method: Solve the first-order ODE
+answer: Differential equation solution: explicit solution; y = (1/2)*e^(-x^2)*x^2 + C1*e^(-x^2); complete; constants C1
+domain: ℝ
+status: Symbolically proved
+step 0 [Transform]: Apply the integrating factor | d/dx(y) + 2x*y - x*e^(-x^2) = 0 -> e^(x^2)*(d/dx(y) + 2x*y - x*e^(-x^2)) = 0
+  text: Apply the integrating factor
+step 1 [Transform]: Apply the integrating factor | e^(x^2)*(d/dx(y) + 2x*y - x*e^(-x^2)) = 0 -> e^(x^2)*y - ((1/2)*x^2 + C1) = 0
+  text: Apply the integrating factor
+step 2 [Conclusion]: Apply the integrating factor | e^(x^2)*y - ((1/2)*x^2 + C1) = 0 -> y = (1/2)*e^(-x^2)*x^2 + C1*e^(-x^2)
+  text: Apply the integrating factor
+  summary: explicit solution: Eq(y,x^2*e^Neg(x^2)/2+C1*e^Neg(x^2)) (complete)

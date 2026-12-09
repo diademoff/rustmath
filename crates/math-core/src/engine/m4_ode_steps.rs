@@ -66,8 +66,12 @@ pub(super) fn first_trace(
         }
         FirstClass::Linear => linear_steps(problem, &a, &b, normalized, rule, &mut steps)?,
         FirstClass::Bernoulli => {
-            let b_norm = canon(&Expr::mul(vec![Expr::int(-1), slope.clone()]))?;
-            bernoulli_steps(problem, &b_norm, normalized, rule, &mut steps)?
+            if a == Expr::int(1) {
+                bernoulli_steps(problem, &b, raw, rule, &mut steps)?
+            } else {
+                let b_norm = canon(&Expr::mul(vec![Expr::int(-1), slope.clone()]))?;
+                bernoulli_steps(problem, &b_norm, normalized, rule, &mut steps)?
+            }
         }
         FirstClass::Homogeneous => {
             homogeneous_steps(problem, &slope, normalized, solution, rule, &mut steps)?;
@@ -258,11 +262,13 @@ fn bernoulli_steps(
             ode::number(&factor),
         ),
     ]);
-    let forcing = Expr::mul(vec![Expr::int(-1), mu, ode::number(&factor), q]);
-    let right = Expr::add(vec![
-        Expr::integral(forcing, Some(problem.independent.clone()), None),
-        Expr::Symbol(ode_ivp::constant()),
-    ]);
+    let forcing =
+        ode_ivp::normalize_product(&Expr::mul(vec![Expr::int(-1), mu, ode::number(&factor), q]));
+    let rhs_core = match integrate::basic(&forcing, &problem.independent, 0)? {
+        Some(eval) => log_without_abs(&eval, &problem.independent),
+        None => Expr::integral(forcing, Some(problem.independent.clone()), None),
+    };
+    let right = Expr::add(vec![rhs_core, Expr::Symbol(ode_ivp::constant())]);
     Ok((left, right))
 }
 

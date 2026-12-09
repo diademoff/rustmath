@@ -1,0 +1,18 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v30.rs
+expression: rendered
+---
+problem: integral(x^3*cos(x), x)
+method: Integrate by parts
+answer: x^3*sin(x) - 3(-x^2*cos(x) + 2(x*sin(x) + cos(x))) + C
+domain: ℝ
+status: Symbolically proved
+step 0 [Transform]: Apply integration by parts | integral(x^3*cos(x), x) -> x^3*sin(x) - integral(x^2*sin(x)*3, x)
+  text: Apply integration by parts
+  subproof: integral(3*x^2*sin(x)) dx | Integrate by parts | 3*(Neg(x^2*cos(x))+2*(x*sin(x)+cos(x)))+C
+    step 0 [Conclusion]: Apply integration by parts | integral(x^2*sin(x)*3, x) -> 3(-x^2*cos(x) + 2(x*sin(x) + cos(x)))
+      text: Apply integration by parts
+      summary: 3*(Neg(x^2*cos(x))+2*(x*sin(x)+cos(x)))+C
+step 1 [Conclusion]: Apply integration by parts | x^3*sin(x) - integral(x^2*sin(x)*3, x) -> x^3*sin(x) - 3(-x^2*cos(x) + 2(x*sin(x) + cos(x)))
+  text: Apply integration by parts
+  summary: x^3*sin(x)+Neg(3*(Neg(x^2*cos(x))+2*(x*sin(x)+cos(x))))+C

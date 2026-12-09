@@ -1,0 +1,13 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v30.rs
+expression: rendered
+---
+problem: abs(x + 2) + abs(x - 1) < 5
+method: Решим неравенство с модулем разбором случаев
+answer: x ∈ (-3, 2)
+domain: ℝ
+status: Символически доказано
+step 0 [Conclusion]: Решим неравенство с модулем разбором случаев | abs(x - 1) + abs(x + 2) < 5 -> abs(x - 1) + abs(x + 2) < 5
+  text: Решим неравенство с модулем разбором случаев
+  summary: x∈(Neg(3) (out), 2 (out))
+  sign_chart(x): points=[Neg(3) (root, mult 1, excluded), Neg(2) (root, mult 1, included), 1 (root, mult 1, included), 2 (root, mult 1, excluded)], intervals=[(-inf, Neg(3) (out)) + test=Neg(4), (Neg(3) (out), Neg(2) (out)) - selected test=Neg(5/2), (Neg(2) (out), 1 (out)) - selected test=Neg(1/2), (1 (out), 2 (out)) - selected test=3/2, (2 (out), +inf) + test=3]

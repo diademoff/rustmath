@@ -1,0 +1,13 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v30.rs
+expression: rendered
+---
+problem: abs(x + 2) + abs(x - 1) < 5
+method: Solve the absolute-value inequality by cases
+answer: x ∈ (-3, 2)
+domain: ℝ
+status: Symbolically proved
+step 0 [Conclusion]: Solve the absolute-value inequality by cases | abs(x - 1) + abs(x + 2) < 5 -> abs(x - 1) + abs(x + 2) < 5
+  text: Solve the absolute-value inequality by cases
+  summary: x∈(Neg(3) (out), 2 (out))
+  sign_chart(x): points=[Neg(3) (root, mult 1, excluded), Neg(2) (root, mult 1, included), 1 (root, mult 1, included), 2 (root, mult 1, excluded)], intervals=[(-inf, Neg(3) (out)) + test=Neg(4), (Neg(3) (out), Neg(2) (out)) - selected test=Neg(5/2), (Neg(2) (out), 1 (out)) - selected test=Neg(1/2), (1 (out), 2 (out)) - selected test=3/2, (2 (out), +inf) + test=3]

@@ -1,0 +1,13 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v30.rs
+expression: rendered
+---
+problem: cos(asin(2/3))
+method: Exact trigonometric evaluation
+answer: (1/3)*sqrt(5)
+domain: ℝ
+status: Symbolically proved
+step 0 [Transform]: Apply the right-triangle identity for an inverse trigonometric composition | cos(asin(2/3)) -> sqrt(1 - (2/3)^2)
+  text: Apply the right-triangle identity for an inverse trigonometric composition
+step 1 [Transform]: Evaluate trigonometric values | sqrt(1 - (2/3)^2) -> (1/3)*sqrt(5)
+  text: Evaluate trigonometric values

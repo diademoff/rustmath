@@ -76,6 +76,14 @@ pub(crate) fn plan_parts(
     } else {
         Expr::mul(rest)
     };
+    if rank(&chosen, var) == 2
+        && crate::poly::rational::extract_rational(&dv, var)
+            .ok()
+            .flatten()
+            .is_some()
+    {
+        return Ok(None);
+    }
     let Some(v) = super::integrate::basic(&dv, var, depth + 1)? else {
         return Ok(None);
     };
