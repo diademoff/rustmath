@@ -29,6 +29,7 @@ mod functions_asym;
 mod functions_domain;
 mod functions_extrema;
 mod graph_sample;
+mod ineq_abs_piecewise;
 mod ineq_extra;
 mod ineq_param;
 mod ineq_param_quad;

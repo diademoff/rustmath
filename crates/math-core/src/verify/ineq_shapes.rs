@@ -18,6 +18,7 @@ pub(crate) fn shape_boundaries(problem: &Expr, var: &SymbolId, out: &mut Vec<Qua
     if !shape_boundaries_pair(left, right, var, out) {
         let _ = shape_boundaries_pair(right, left, var, out);
     }
+    super::ineq_shapes_abs::add_boundaries(left, right, var, out);
 }
 
 fn shape_boundaries_pair(
@@ -200,6 +201,7 @@ fn shape_complete(problem: &Expr, var: &SymbolId, critical: &[QuadSurd]) -> bool
     };
     shape_complete_pair(left, right, var, critical)
         || shape_complete_pair(right, left, var, critical)
+        || super::ineq_shapes_abs::is_complete(left, right, var, critical)
 }
 
 fn shape_complete_pair(left: &Expr, right: &Expr, var: &SymbolId, critical: &[QuadSurd]) -> bool {

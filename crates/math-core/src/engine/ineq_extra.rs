@@ -316,7 +316,7 @@ pub(crate) fn abs_solve(
     } else if let Some(argument) = abs_argument(right) {
         (flip_op(original_op), argument, left)
     } else {
-        return Ok(None);
+        return super::ineq_abs_piecewise::solve(current, problem, var);
     };
     if UniPoly::from_expr(argument, var)?.is_none()
         && let Some(intervals) = nested_abs_intervals(problem, var)?
@@ -331,7 +331,7 @@ pub(crate) fn abs_solve(
         None => (other, false),
     };
     let Some(second) = UniPoly::from_expr(second_expr, var)? else {
-        return Ok(None);
+        return super::ineq_abs_piecewise::solve(current, problem, var);
     };
     let mut critical = roots_of(&first)?;
     critical.extend(roots_of(&second)?);

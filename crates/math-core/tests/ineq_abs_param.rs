@@ -215,4 +215,43 @@ mod transcendental_cases {
             assert!(math_core::verify(&sol).passed(), "failed to verify {empty}");
         }
     }
+
+    #[test]
+    fn piecewise_linear_sum_of_abs_inequalities_solve_and_verify() {
+        let sol = solve_ok("{abs({x-1})+abs({x+2})<5}");
+        assert!(math_core::verify(&sol).passed());
+        assert_eq!(sol.confidence, math_core::Confidence::Proved);
+        let math_core::ast::Answer::IntervalSet { intervals, .. } = &sol.answer else {
+            panic!("expected IntervalSet, got {:?}", sol.answer);
+        };
+        assert_eq!(intervals.len(), 1);
+        assert_eq!(
+            intervals[0],
+            math_core::ast::Interval::new(
+                math_core::ast::Bound::open(math_core::ast::Expr::int(-3)),
+                math_core::ast::Bound::open(math_core::ast::Expr::int(2)),
+            )
+            .unwrap()
+        );
+        for input in [
+            "{abs({x-1})<5-abs({x+2})}",
+            "{2*abs({x-3})-abs({x+1})>=4}",
+            "{abs({x-1})+abs({x+2})+abs({x-4})<=10}",
+            "{abs({x-1})+abs({x+2})<2}",
+        ] {
+            let s = solve_ok(input);
+            assert!(math_core::verify(&s).passed(), "failed to verify {input}");
+            assert_eq!(s.confidence, math_core::Confidence::Proved, "{input}");
+        }
+        // Tampered endpoint on piecewise-linear abs sum must be rejected by verifier.
+        let mut forged = sol;
+        if let math_core::ast::Answer::IntervalSet { intervals, .. } = &mut forged.answer {
+            intervals[0] = math_core::ast::Interval::new(
+                math_core::ast::Bound::open(math_core::ast::Expr::int(-2)),
+                math_core::ast::Bound::open(math_core::ast::Expr::int(2)),
+            )
+            .unwrap();
+        }
+        assert!(!math_core::verify(&forged).passed());
+    }
 }
