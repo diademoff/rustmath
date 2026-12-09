@@ -100,6 +100,115 @@ pub(super) fn quadratic_log_solution(
     }))
 }
 
+/// Solves `a*x^2 + b*x + c = b^k` when `b^k` is a symbolic positive constant (e.g. `e^k`).
+pub(super) fn quad_target_roots(
+    arg: &Expr,
+    target: &Expr,
+    base: &Expr,
+    rhs: &Expr,
+    var: &SymbolId,
+) -> Result<Option<TransSolution>, Unsupported> {
+    let Some((a, b, c)) = quad_rat(arg, var)? else {
+        return Ok(None);
+    };
+    let Some(k_rat) = const_rational(&canon(rhs)?) else {
+        return Ok(None);
+    };
+    let Some((t_lo, t_hi)) = exp_rat_bounds(base, &k_rat) else {
+        return Ok(None);
+    };
+    let (four_a, disc_const, d_lo, d_hi) = quad_disc_bounds(&a, &b, &c, &t_lo, &t_hi)?;
+    if d_hi.is_negative() {
+        return Ok(Some(TransSolution::NoSolution));
+    }
+    if !d_lo.is_positive() {
+        return Ok(None);
+    }
+    let disc = canon(&Expr::add(vec![
+        rat_expr(&disc_const),
+        Expr::mul(vec![rat_expr(&four_a), target.clone()]),
+    ]))?;
+    let two_a = Rat::from_i64(2)
+        .checked_mul(&a)
+        .map_err(poly_extract::num_error)?;
+    let inv_2a = Rat::one()
+        .checked_div(&two_a)
+        .map_err(poly_extract::num_error)?;
+    let neg_b = b.neg_val();
+    let sqrt_d = Expr::func(FuncKind::Sqrt, vec![disc]);
+    let r1 = canon(&Expr::mul(vec![
+        rat_expr(&inv_2a),
+        Expr::add(vec![
+            rat_expr(&neg_b),
+            Expr::mul(vec![Expr::int(-1), sqrt_d.clone()]),
+        ]),
+    ]))?;
+    let r2 = canon(&Expr::mul(vec![
+        rat_expr(&inv_2a),
+        Expr::add(vec![rat_expr(&neg_b), sqrt_d]),
+    ]))?;
+    Ok(Some(TransSolution::Roots {
+        kept: vec![
+            Root {
+                expr: r1,
+                multiplicity: 1,
+            },
+            Root {
+                expr: r2,
+                multiplicity: 1,
+            },
+        ],
+        discarded: Vec::new(),
+    }))
+}
+
+fn quad_disc_bounds(
+    a: &Rat,
+    b: &Rat,
+    c: &Rat,
+    t_lo: &Rat,
+    t_hi: &Rat,
+) -> Result<(Rat, Rat, Rat, Rat), Unsupported> {
+    let four_a = Rat::from_i64(4)
+        .checked_mul(a)
+        .map_err(poly_extract::num_error)?;
+    let disc_const = b
+        .checked_mul(b)
+        .and_then(|b2| four_a.checked_mul(c).and_then(|fac| b2.checked_sub(&fac)))
+        .map_err(poly_extract::num_error)?;
+    let (prod_lo, prod_hi) = if four_a.is_negative() {
+        (
+            four_a.checked_mul(t_hi).map_err(poly_extract::num_error)?,
+            four_a.checked_mul(t_lo).map_err(poly_extract::num_error)?,
+        )
+    } else {
+        (
+            four_a.checked_mul(t_lo).map_err(poly_extract::num_error)?,
+            four_a.checked_mul(t_hi).map_err(poly_extract::num_error)?,
+        )
+    };
+    let d_lo = disc_const
+        .checked_add(&prod_lo)
+        .map_err(poly_extract::num_error)?;
+    let d_hi = disc_const
+        .checked_add(&prod_hi)
+        .map_err(poly_extract::num_error)?;
+    Ok((four_a, disc_const, d_lo, d_hi))
+}
+
+fn quad_rat(expr: &Expr, var: &SymbolId) -> Result<Option<(Rat, Rat, Rat)>, Unsupported> {
+    let Some(coeffs) = poly_extract::expression_coefficients(expr, var)? else {
+        return Ok(None);
+    };
+    if coeffs.keys().copied().max() != Some(2) {
+        return Ok(None);
+    }
+    let a = coeffs.get(&2).cloned().unwrap_or_else(Rat::zero);
+    let b = coeffs.get(&1).cloned().unwrap_or_else(Rat::zero);
+    let c = coeffs.get(&0).cloned().unwrap_or_else(Rat::zero);
+    Ok((!a.is_zero()).then_some((a, b, c)))
+}
+
 fn parse_quadratic_log(problem: &Expr) -> Result<Option<QuadLogForm>, Unsupported> {
     let Some(residual) = poly_extract::equation_residual(problem) else {
         return Ok(None);

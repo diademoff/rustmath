@@ -103,6 +103,11 @@ pub(crate) fn diff_linear_log_empty(
     if same_base_power_log_empty(ctx, left, right) || equal_sqrt_empty(ctx, left, right) {
         return true;
     }
+    if let Some(var) = super::obligations::target_symbol(ctx, ctx.original_problem)
+        && super::domain_filter_log_quad::single_log_quad_empty(left, right, &var)
+    {
+        return true;
+    }
     let eq = Expr::rel(RelOp::Eq, left.clone(), right.clone());
     let Some((base, arg1, arg2, k_rat)) = parse_diff_log(&eq) else {
         return false;

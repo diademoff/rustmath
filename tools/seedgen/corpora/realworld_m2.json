@@ -10765,6 +10765,14 @@
       "status": "active",
       "input": "{abs({x-3})-abs({x+2})=4}",
       "description": "Difference of two linear absolute values equal to constant"
+    },
+    {
+      "id": "rw24_m2_ln_quad_const_01",
+      "subtopic_id": "m2.eq.log_ext",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{ln({x^2+4*x-5})=1}",
+      "description": "Natural log of quadratic equal to constant yielding exponential-radical roots"
     }
   ]
 }

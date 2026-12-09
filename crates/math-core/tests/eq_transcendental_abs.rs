@@ -314,6 +314,8 @@ fn t2_verified_exp_log_and_abs_soundness() {
         "{log10({x+4})+log10({x+7})=2}",
         "{abs({x-3})-abs({x+2})=4}",
         "{abs({x-1})-abs({x+3})=3}",
+        "{ln({x^2+4*x-5})=1}",
+        "{ln({x^2+3*x-3})=2}",
     ] {
         let sol = solve(&expr(valid), &Opts::new()).unwrap();
         assert!(math_core::verify::verify(&sol).passed(), "failed: {valid}");

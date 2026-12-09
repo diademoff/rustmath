@@ -366,17 +366,17 @@ fn single_log_symbolic(
     } else {
         return Ok(None);
     };
-    let target = crate::canon::canon(&Expr::pow(base, rhs.clone()))?;
-    let Some(root) = linear_target_root(arg, &target, var)? else {
-        return Ok(None);
-    };
-    Ok(Some(TransSolution::Roots {
-        kept: vec![Root {
-            expr: root,
-            multiplicity: 1,
-        }],
-        discarded: Vec::new(),
-    }))
+    let target = crate::canon::canon(&Expr::pow(base.clone(), rhs.clone()))?;
+    if let Some(root) = linear_target_root(arg, &target, var)? {
+        return Ok(Some(TransSolution::Roots {
+            kept: vec![Root {
+                expr: root,
+                multiplicity: 1,
+            }],
+            discarded: Vec::new(),
+        }));
+    }
+    super::log_eq_ext::quad_target_roots(arg, &target, &base, rhs, var)
 }
 
 fn combined_single_log_symbolic(
