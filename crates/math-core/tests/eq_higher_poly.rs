@@ -195,3 +195,19 @@ fn non_monic_binomial_extracts_exact_root() {
         math_core::canon::canon(&Expr::root(Expr::int(3), expr("{frac({3},{2})}"))).unwrap();
     assert_roots("{2*x^3-3=0}", &[expected]);
 }
+
+#[test]
+fn biquadratic_nested_radical_roots_verify_and_reject_tamper() {
+    for (input, expected_count) in [("{x^4+5*x^2-3=0}", 2usize), ("{x^4-4*x^2+2=0}", 4usize)] {
+        let sol = solve_ok(input);
+        match &sol.answer {
+            Answer::RootSet { roots, .. } => assert_eq!(roots.len(), expected_count),
+            other => panic!("expected roots for {input}, got {other:?}"),
+        }
+        let mut forged = sol.clone();
+        if let Answer::RootSet { roots, .. } = &mut forged.answer {
+            roots[0].expr = Expr::add(vec![roots[0].expr.clone(), num(1)]);
+        }
+        assert!(!math_core::verify(&forged).passed());
+    }
+}

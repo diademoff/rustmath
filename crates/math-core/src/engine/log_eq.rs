@@ -379,7 +379,57 @@ fn single_log_symbolic(
     }))
 }
 
+fn combined_single_log_symbolic(
+    problem: &Expr,
+    var: &SymbolId,
+) -> Result<Option<TransSolution>, Unsupported> {
+    let Some((left, right)) = equation_parts(problem) else {
+        return Ok(None);
+    };
+    let Some(base) = first_log_base(problem) else {
+        return Ok(None);
+    };
+    if !is_valid_base(&base) {
+        return Ok(None);
+    }
+    let (terms, rhs) = match (side(left, &base), side(right, &base)) {
+        (Some(Side::Log(terms)), Some(Side::Constant(rhs)))
+        | (Some(Side::Constant(rhs)), Some(Side::Log(terms))) => (terms, rhs),
+        _ => return Ok(None),
+    };
+    let merged = combine_terms(Vec::new(), &terms);
+    let [(neg_coeff, arg)] = merged.as_slice() else {
+        return Ok(None);
+    };
+    let coeff = neg_coeff.neg_val();
+    if coeff.is_zero() {
+        return Ok(None);
+    }
+    let exponent = canon(&Expr::mul(vec![
+        rhs,
+        rat_expr(
+            &Rat::one()
+                .checked_div(&coeff)
+                .map_err(super::poly_extract::num_error)?,
+        ),
+    ]))?;
+    let target = canon(&Expr::pow(base, exponent))?;
+    let Some(root) = linear_target_root(arg, &target, var)? else {
+        return Ok(None);
+    };
+    Ok(Some(TransSolution::Roots {
+        kept: vec![Root {
+            expr: root,
+            multiplicity: 1,
+        }],
+        discarded: Vec::new(),
+    }))
+}
+
 pub(crate) fn log_solution(problem: &Expr, var: &SymbolId) -> Result<TransSolution, Unsupported> {
+    if let Some(solution) = combined_single_log_symbolic(problem, var)? {
+        return Ok(solution);
+    }
     let Some(residual) = log_residual(problem)? else {
         return Err(Unsupported::OutOfScope("mixed_transcendental_equation"));
     };

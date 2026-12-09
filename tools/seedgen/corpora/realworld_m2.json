@@ -655,6 +655,38 @@
       }
     },
     {
+      "id": "rw_m2_log_ext_10",
+      "subtopic_id": "m2.eq.log_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{log({x+1},{2})+log({x+1},{4})=1}",
+      "description": "Mixed-base logarithmic sum resolving to a fractional power root",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_log_ext_11",
+      "subtopic_id": "m2.eq.log_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{log({x+1},{2})+log({x+1},{4})=5}",
+      "description": "Mixed-base logarithmic sum resolving to a scaled cube-root expression",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
       "id": "rw_m2_abs_01",
       "subtopic_id": "m2.eq.abs",
       "target_stage": "v1.5.0",
@@ -937,6 +969,38 @@
         "required_details": [
           "case_split:zero_product",
           "sub_proof:factor_branch"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_higher_poly_09",
+      "subtopic_id": "m2.eq.higher_poly",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^4+5*x^2-3=0}",
+      "description": "Biquadratic equation with nested quadratic-surd real roots",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_higher_poly_10",
+      "subtopic_id": "m2.eq.higher_poly",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{x^4-4*x^2+2=0}",
+      "description": "Biquadratic equation with four nested real radical roots",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_obligations": [
+          "domain_filter"
         ]
       }
     },

@@ -33,12 +33,19 @@ pub(super) fn substituted_log_residual_is_zero(
         || exact_exp_equality_holds(&left, &right)
 }
 
-/// Proves `sum_i c_i * log_b(u_i) == 0` by exact `QuadSurd` product `prod u_i^c_i == 1`.
+/// Proves `sum_i c_i * log_b(u_i) == 0` by exact `QuadSurd` product `prod u_i^c_i == 1`,
+/// or `const + sum_i c_i * log_{b_i}(u_i) == 0` via exact prime-log ratios for power arguments.
 fn exact_log_residual_zero(expr: &Expr) -> bool {
     let Some((constant, atoms)) = flatten_log_sum(expr, Rat::one(), 0) else {
         return false;
     };
-    if !constant.is_zero() || atoms.is_empty() {
+    if atoms.is_empty() {
+        return false;
+    }
+    if exact_prime_log_sum_zero(&constant, &atoms) {
+        return true;
+    }
+    if !constant.is_zero() {
         return false;
     }
     let mut groups: BTreeMap<LogBase, Vec<(Rat, QuadSurd)>> = BTreeMap::new();
@@ -49,6 +56,129 @@ fn exact_log_residual_zero(expr: &Expr) -> bool {
         groups.entry(base).or_default().push((coeff, argument));
     }
     groups.values().all(|terms| log_product_is_one(terms))
+}
+
+fn exact_prime_log_sum_zero(constant: &Rat, atoms: &[(Rat, Expr)]) -> bool {
+    let mut total = constant.clone();
+    for (coeff, atom) in atoms {
+        let Some((base_poly, arg_poly)) = atom_prime_log_polys(atom) else {
+            return false;
+        };
+        let Some(ratio) = poly_rational_ratio(&arg_poly, &base_poly) else {
+            return false;
+        };
+        let Ok(scaled) = coeff.checked_mul(&ratio) else {
+            return false;
+        };
+        let Ok(next) = total.checked_add(&scaled) else {
+            return false;
+        };
+        total = next;
+    }
+    total.is_zero()
+}
+
+fn atom_prime_log_polys(atom: &Expr) -> Option<(MultiPoly, MultiPoly)> {
+    match atom {
+        Expr::Func(FuncKind::Log, args) if args.len() == 2 => {
+            let base = positive_rat(&args[1])?;
+            if base.is_one() {
+                return None;
+            }
+            Some((prime_log_poly(&base)?, expr_prime_log_poly(&args[0], 0)?))
+        }
+        Expr::Func(FuncKind::Log10, args) if args.len() == 1 => Some((
+            prime_log_poly(&Rat::from_i64(10))?,
+            expr_prime_log_poly(&args[0], 0)?,
+        )),
+        _ => None,
+    }
+}
+
+/// Evaluates `ln(expr)` as a linear combination of `#ln_prime` for positive rational power products.
+fn expr_prime_log_poly(expr: &Expr, depth: usize) -> Option<MultiPoly> {
+    if depth > 32 {
+        return None;
+    }
+    if let Some(q) = positive_rat(expr) {
+        return prime_log_poly(&q);
+    }
+    match expr {
+        Expr::Add(items) => {
+            // Handle `(-1 + 2^(2/3)) + 1` where rational terms cancel to 0, leaving one power product.
+            let mut sum = Rat::zero();
+            let mut non_rat = Vec::new();
+            for item in items {
+                if let Some(q) = exact_eval::constant_rational(item) {
+                    sum = sum.checked_add(&q).ok()?;
+                } else if let Expr::Add(inner) = item {
+                    for sub in inner {
+                        if let Some(q) = exact_eval::constant_rational(sub) {
+                            sum = sum.checked_add(&q).ok()?;
+                        } else {
+                            non_rat.push(sub.clone());
+                        }
+                    }
+                } else {
+                    non_rat.push(item.clone());
+                }
+            }
+            if !sum.is_zero() || non_rat.len() != 1 {
+                return None;
+            }
+            expr_prime_log_poly(&non_rat[0], depth + 1)
+        }
+        Expr::Mul(items) => {
+            let mut acc = MultiPoly::zero();
+            for item in items {
+                let part = expr_prime_log_poly(item, depth + 1)?;
+                acc = acc.checked_add(&part).ok()?;
+            }
+            Some(acc)
+        }
+        Expr::Pow(base, exp) => {
+            let e = exact_eval::constant_rational(exp)?;
+            let inner = expr_prime_log_poly(base, depth + 1)?;
+            inner.checked_mul(&MultiPoly::constant(e)).ok()
+        }
+        Expr::Func(FuncKind::Sqrt, args) if args.len() == 1 => {
+            let inner = expr_prime_log_poly(&args[0], depth + 1)?;
+            let half = Rat::new(Int::one(), Int::from_u64(2)).ok()?;
+            inner.checked_mul(&MultiPoly::constant(half)).ok()
+        }
+        Expr::Func(FuncKind::Root, args) if args.len() == 2 => {
+            let deg = exact_eval::constant_rational(&args[0])?;
+            if !deg.is_integer() || !deg.is_positive() {
+                return None;
+            }
+            let inv = Rat::one().checked_div(&deg).ok()?;
+            let inner = expr_prime_log_poly(&args[1], depth + 1)?;
+            inner.checked_mul(&MultiPoly::constant(inv)).ok()
+        }
+        _ => None,
+    }
+}
+
+/// Returns `q` when `numer == q * denom` identically for nonzero `denom`.
+fn poly_rational_ratio(numer: &MultiPoly, denom: &MultiPoly) -> Option<Rat> {
+    let (lead_mon, lead_den) = denom.terms().iter().next()?;
+    if lead_den.is_zero() {
+        return None;
+    }
+    let lead_num = numer
+        .terms()
+        .get(lead_mon)
+        .cloned()
+        .unwrap_or_else(Rat::zero);
+    let ratio = lead_num.checked_div(lead_den).ok()?;
+    let scaled = denom
+        .checked_mul(&MultiPoly::constant(ratio.clone()))
+        .ok()?;
+    numer
+        .checked_sub(&scaled)
+        .ok()
+        .is_some_and(|diff| diff.is_zero())
+        .then_some(ratio)
 }
 
 /// Proves `a^p == b^q` for positive rational bases and affine log exponents via

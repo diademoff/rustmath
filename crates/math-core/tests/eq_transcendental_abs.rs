@@ -308,6 +308,8 @@ fn t2_verified_exp_log_and_abs_soundness() {
         "{4^(2*x)-9*4^(x)+8=0}",
         "{2^(x-4)=3^(2*x+2)}",
         "{ln({x+2})+ln({x+8})=ln({12})}",
+        "{log({x+1},{2})+log({x+1},{4})=1}",
+        "{log({x+1},{2})+log({x+1},{4})=5}",
     ] {
         let sol = solve(&expr(valid), &Opts::new()).unwrap();
         assert!(math_core::verify::verify(&sol).passed(), "failed: {valid}");

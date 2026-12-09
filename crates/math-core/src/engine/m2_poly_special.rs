@@ -5,7 +5,7 @@
 
 use core::cmp::Ordering;
 
-use crate::ast::{Expr, Unsupported};
+use crate::ast::{Expr, FuncKind, Unsupported};
 use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 use crate::poly::unipoly::UniPoly;
@@ -49,11 +49,15 @@ fn biquadratic(a: &Rat, c: &Rat, e: &Rat) -> Result<Option<Vec<(Expr, u8)>>, Uns
             Ordering::Less => {}
             Ordering::Equal => roots.push((Expr::int(0), inner.saturating_mul(2))),
             Ordering::Greater => {
-                let Some(value) = rational_sqrt(&t) else {
-                    return Ok(None);
-                };
-                roots.push((negated(&value), inner));
-                roots.push((value.to_expr(), inner));
+                if let Some(value) = rational_sqrt(&t) {
+                    roots.push((negated(&value), inner));
+                    roots.push((value.to_expr(), inner));
+                } else {
+                    let pos = Expr::func(FuncKind::Sqrt, vec![t.to_expr()]);
+                    let neg = Expr::mul(vec![Expr::int(-1), pos.clone()]);
+                    roots.push((neg, inner));
+                    roots.push((pos, inner));
+                }
             }
         }
     }

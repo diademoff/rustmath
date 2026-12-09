@@ -68,6 +68,10 @@ pub(crate) fn power_reduction(base: &Expr, exponent: &Expr) -> Option<Expr> {
         return Some(Expr::int(1));
     }
     let power = as_int(exponent).and_then(Int::to_i64)?;
+    int_power_reduction(base, power)
+}
+
+fn int_power_reduction(base: &Expr, power: i64) -> Option<Expr> {
     if power == 1 {
         return Some(base.clone());
     }
@@ -84,6 +88,19 @@ pub(crate) fn power_reduction(base: &Expr, exponent: &Expr) -> Option<Expr> {
                 return Some(args[0].clone());
             }
             (power > 0 && power % 2 == 0).then(|| Expr::pow(args[0].clone(), Expr::int(power / 2)))
+        }
+        Expr::Mul(items)
+            if (2..=8).contains(&power)
+                && items
+                    .iter()
+                    .any(|item| matches!(item, Expr::Func(FuncKind::Sqrt | FuncKind::Root, _))) =>
+        {
+            Some(Expr::mul(
+                items
+                    .iter()
+                    .map(|item| Expr::pow(item.clone(), Expr::int(power)))
+                    .collect(),
+            ))
         }
         _ => None,
     }

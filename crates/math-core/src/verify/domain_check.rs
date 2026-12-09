@@ -261,7 +261,11 @@ pub(crate) fn substituted_residual_is_zero(
     };
     let left = substitute(left, var, root, 0);
     let right = substitute(right, var, root, 0);
-    eval::eval_diff_is_zero(&left, &right)
+    if eval::eval_diff_is_zero(&left, &right) {
+        return true;
+    }
+    let residual = Expr::add(vec![left, Expr::mul(vec![Expr::int(-1), right])]);
+    exact_eval::constant_expr_value(&residual) == Some(eval::zero_surd())
 }
 /// Substitutes `root` for `var` throughout `expr`.
 pub(crate) fn substitute_expr(expr: &Expr, var: &crate::ast::SymbolId, root: &Expr) -> Expr {
