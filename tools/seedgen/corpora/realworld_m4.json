@@ -9394,6 +9394,19 @@
         "min_steps": 1,
         "max_steps": 128
       }
+    },
+    {
+      "id": "rw26_ode_vop_scaled_sec_01",
+      "subtopic_id": "m4.ode.variation_of_parameters",
+      "target_stage": "v2.6.0",
+      "status": "active",
+      "input": "{nderivation_diff({x},{2},{y})+9*y=sec({3*x})}",
+      "description": "Variation of parameters with scaled harmonic frequency sec(3x)",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 64
+      }
     }
   ]
 }

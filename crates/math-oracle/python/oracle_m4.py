@@ -870,7 +870,7 @@ def _compare_ode(case: dict[str, Any], core: Any) -> tuple[bool, str]:
         return True, "implicit ODE residual is zero"
     if sp.simplify(left - core._symbol(dependent)) != 0:
         return False, f"explicit solution does not define {dependent}"
-    y_value = sp.expand(right)
+    y_value = sp.expand(_strip_log_abs(right))
     derivs: list[sp.Expr | None] = [y_value]
     for k in range(1, 5):
         derivs.append(sp.simplify(sp.diff(derivs[-1], x)))

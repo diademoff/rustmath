@@ -363,3 +363,28 @@ fn forced_second_order_ode_with_irrational_frequency_is_proved() {
         assert!(solution.steps.len() >= 2);
     }
 }
+
+#[test]
+fn variation_of_parameters_supports_scaled_harmonic_frequency() {
+    let cases = [
+        eq(
+            add(vec![dx(2), mul(vec![i(9), y()])]),
+            Expr::func(math_core::ast::FuncKind::Sec, vec![mul(vec![i(3), x()])]),
+        ),
+        eq(
+            add(vec![dx(2), mul(vec![i(4), y()])]),
+            Expr::func(math_core::ast::FuncKind::Tan, vec![mul(vec![i(2), x()])]),
+        ),
+        eq(
+            add(vec![dx(2), mul(vec![i(4), y()])]),
+            Expr::func(math_core::ast::FuncKind::Csc, vec![mul(vec![i(2), x()])]),
+        ),
+    ];
+    for (idx, problem) in cases.iter().enumerate() {
+        let solution = solve(problem, &Opts::new())
+            .unwrap_or_else(|e| panic!("case {idx} ({problem}) failed: {e:?}"));
+        assert!(verify(&solution).passed(), "case {idx} verify failed");
+        let value = ode(&solution);
+        assert_eq!(value.form, OdeForm::Explicit);
+    }
+}

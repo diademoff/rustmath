@@ -169,40 +169,119 @@ fn integrate_ratio(
 
 /// Closed antiderivatives used by the standard variation-of-parameters drills.
 fn special_integral(expr: &Expr, var: &SymbolId) -> Option<Expr> {
-    let x = Expr::Symbol(var.clone());
-    let sec = Expr::func(FuncKind::Sec, vec![x.clone()]);
-    let tan = Expr::func(FuncKind::Tan, vec![x.clone()]);
-    let cos = Expr::func(FuncKind::Cos, vec![x.clone()]);
-    let sin = Expr::func(FuncKind::Sin, vec![x.clone()]);
+    let (scale, core) = peel_const_factor(expr, var);
+    let freq = trig_linear_freq(&core, var)?;
+    let u = canon(&Expr::mul(vec![freq.clone(), Expr::Symbol(var.clone())])).ok()?;
+    let base = harmonic_antiderivative(&core, &u)?;
+    canon(&Expr::mul(vec![
+        scale,
+        Expr::pow(freq, Expr::int(-1)),
+        base,
+    ]))
+    .ok()
+}
+
+fn ln_abs(expr: Expr) -> Expr {
+    Expr::func(FuncKind::Ln, vec![Expr::func(FuncKind::Abs, vec![expr])])
+}
+
+fn harmonic_antiderivative(core: &Expr, u: &Expr) -> Option<Expr> {
+    let sec = Expr::func(FuncKind::Sec, vec![u.clone()]);
+    let tan = Expr::func(FuncKind::Tan, vec![u.clone()]);
+    let csc = Expr::func(FuncKind::Csc, vec![u.clone()]);
+    let cot = Expr::func(FuncKind::Cot, vec![u.clone()]);
+    let cos = Expr::func(FuncKind::Cos, vec![u.clone()]);
+    let sin = Expr::func(FuncKind::Sin, vec![u.clone()]);
     let candidates = [
         (
             Expr::mul(vec![sin.clone(), sec.clone()]),
-            Expr::mul(vec![
-                Expr::int(-1),
-                Expr::func(FuncKind::Ln, vec![cos.clone()]),
-            ]),
+            Expr::mul(vec![Expr::int(-1), ln_abs(cos.clone())]),
         ),
-        (
-            Expr::mul(vec![cos.clone(), sec.clone()]),
-            Expr::Symbol(var.clone()),
-        ),
+        (Expr::mul(vec![cos.clone(), sec.clone()]), u.clone()),
         (
             Expr::mul(vec![sin.clone(), tan.clone()]),
             Expr::add(vec![
-                Expr::func(FuncKind::Ln, vec![Expr::add(vec![sec, tan.clone()])]),
-                Expr::mul(vec![Expr::int(-1), sin]),
+                ln_abs(Expr::add(vec![sec, tan.clone()])),
+                Expr::mul(vec![Expr::int(-1), sin.clone()]),
             ]),
         ),
         (
             Expr::mul(vec![cos.clone(), tan]),
-            Expr::mul(vec![Expr::int(-1), cos]),
+            Expr::mul(vec![Expr::int(-1), cos.clone()]),
         ),
+        (
+            Expr::mul(vec![cos.clone(), csc.clone()]),
+            ln_abs(sin.clone()),
+        ),
+        (Expr::mul(vec![sin.clone(), csc.clone()]), u.clone()),
+        (
+            Expr::mul(vec![cos.clone(), cot.clone()]),
+            Expr::add(vec![
+                Expr::mul(vec![
+                    Expr::int(-1),
+                    ln_abs(Expr::add(vec![csc, cot.clone()])),
+                ]),
+                cos,
+            ]),
+        ),
+        (Expr::mul(vec![sin.clone(), cot]), sin),
     ];
-    if let Some((_, value)) = candidates
-        .iter()
-        .find(|(target, _)| same_product(target, expr))
-    {
-        return Some(value.clone());
+    candidates
+        .into_iter()
+        .find(|(target, _)| same_product(target, core))
+        .map(|(_, value)| value)
+}
+
+fn peel_const_factor(expr: &Expr, var: &SymbolId) -> (Expr, Expr) {
+    let Expr::Mul(items) = expr else {
+        return (Expr::int(1), expr.clone());
+    };
+    let mut consts = Vec::new();
+    let mut vars = Vec::new();
+    for item in items {
+        if item.free_symbols().contains(var) {
+            vars.push(item.clone());
+        } else {
+            consts.push(item.clone());
+        }
+    }
+    let scale = match consts.len() {
+        0 => Expr::int(1),
+        1 => consts.remove(0),
+        _ => Expr::mul(consts),
+    };
+    let core = match vars.len() {
+        0 => Expr::int(1),
+        1 => vars.remove(0),
+        _ => Expr::mul(vars),
+    };
+    (scale, core)
+}
+
+fn trig_linear_freq(expr: &Expr, var: &SymbolId) -> Option<Expr> {
+    let items: &[Expr] = match expr {
+        Expr::Mul(items) => items,
+        other => core::slice::from_ref(other),
+    };
+    let x = Expr::Symbol(var.clone());
+    for item in items {
+        if let Expr::Func(
+            FuncKind::Sin
+            | FuncKind::Cos
+            | FuncKind::Tan
+            | FuncKind::Cot
+            | FuncKind::Sec
+            | FuncKind::Csc,
+            args,
+        ) = item
+            && let [arg] = args.as_slice()
+            && let Some((freq, rest)) = ode::split_linear(arg, &x)
+            && !ode::contains_symbol(&freq, var)
+            && canon(&rest).is_ok_and(|value| value == Expr::int(0))
+            && canon(&freq).is_ok_and(|value| value != Expr::int(0))
+        {
+            return Some(freq);
+        }
     }
     None
 }
