@@ -74,7 +74,20 @@ impl Complex {
         re.checked_add(&im).ok()
     }
 
+    fn is_unit_axis(&self) -> bool {
+        let one_val = one();
+        let neg_one = zero().checked_sub(&one_val).ok();
+        let re_unit = self.re == one_val || neg_one.as_ref() == Some(&self.re);
+        let im_unit = self.im == one_val || neg_one.as_ref() == Some(&self.im);
+        (self.im.is_zero() && re_unit) || (self.re.is_zero() && im_unit)
+    }
+
     fn pow(&self, exponent: i64) -> Option<Self> {
+        let exponent = if self.is_unit_axis() {
+            exponent.rem_euclid(4)
+        } else {
+            exponent
+        };
         let magnitude = exponent.unsigned_abs();
         let mut result = Complex::real(one());
         let mut base = self.clone();

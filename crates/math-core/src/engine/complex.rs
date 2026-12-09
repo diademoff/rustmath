@@ -58,7 +58,20 @@ impl CVal {
         ))
     }
 
+    fn is_unit_axis(&self) -> bool {
+        let one_val = one();
+        let neg_one = neg(&one_val).ok();
+        let re_unit = self.re == one_val || neg_one.as_ref() == Some(&self.re);
+        let im_unit = self.im == one_val || neg_one.as_ref() == Some(&self.im);
+        (self.im.is_zero() && re_unit) || (self.re.is_zero() && im_unit)
+    }
+
     fn pow_int(&self, exponent: i64) -> Result<Self, Unsupported> {
+        let exponent = if self.is_unit_axis() {
+            exponent.rem_euclid(4)
+        } else {
+            exponent
+        };
         if exponent.unsigned_abs() > MAX_POWER as u64 {
             return Err(Unsupported::OutOfScope("complex_power_budget"));
         }

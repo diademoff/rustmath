@@ -132,6 +132,17 @@ fn split(expr: &Expr, depth: usize) -> Option<(Expr, Expr)> {
                 Expr::Int(value) => value.to_i64()?,
                 _ => return None,
             };
+            if matches!(base.as_ref(), Expr::Const(MathConst::I)) {
+                return Some(match power.rem_euclid(4) {
+                    0 => (Expr::int(1), zero()),
+                    1 => (zero(), Expr::int(1)),
+                    2 => (Expr::int(-1), zero()),
+                    _ => (zero(), Expr::int(-1)),
+                });
+            }
+            if power.unsigned_abs() > 8 {
+                return None;
+            }
             let base = split(base, next)?;
             Some(power_parts(&base, power))
         }

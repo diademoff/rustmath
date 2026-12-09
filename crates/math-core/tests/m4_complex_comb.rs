@@ -312,3 +312,13 @@ fn binom_unit_folds() {
     let solution = solve(&expr("{(x+1)^1}"), &Opts::new()).unwrap();
     assert_eq!(solution.method, MethodId::ArithmeticStandard);
 }
+#[test]
+fn large_powers_of_i_reduce_mod_four() {
+    let sum_small = solved(&expr("{(\\i)^22+(\\i)^222}"), &cplx_opts());
+    assert_eq!(sum_small.answer, Answer::Expr(Expr::int(-2)));
+    let sum_large = solved(
+        &expr("{(\\i)^14765+(\\i)^14764+(\\i)^14762+(\\i)^14763}"),
+        &cplx_opts(),
+    );
+    assert_eq!(sum_large.answer, Answer::Expr(Expr::int(0)));
+}
