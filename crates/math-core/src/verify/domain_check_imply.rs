@@ -54,6 +54,11 @@ fn implies_nonzero(active: &Domain, expr: &Expr, depth: usize) -> bool {
             .iter()
             .all(|item| implies(active, &Constraint::NonZero(item.clone()), depth));
     }
+    if let Expr::Pow(base, exponent) = expr
+        && exact_eval::constant_rational(exponent).is_some_and(|value| value.is_integer())
+    {
+        return implies(active, &Constraint::NonZero(base.as_ref().clone()), depth);
+    }
     if let Some(inner) = negated(expr)
         && implies(active, &Constraint::NonZero(inner.clone()), depth)
     {

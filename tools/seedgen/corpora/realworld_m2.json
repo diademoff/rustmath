@@ -1848,6 +1848,22 @@
       }
     },
     {
+      "id": "rw_m2_rational_simplify_09",
+      "subtopic_id": "m2.expr.rational_simplify",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{frac({frac({x^2-1},{x+2})},{frac({x-1},{x^2-4})})}",
+      "description": "Simplify compound rational quotient with nested denominator guards",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 1,
+        "max_steps": 30,
+        "required_details": [
+          "domain_guards"
+        ]
+      }
+    },
+    {
       "id": "rw_m2_ineq_linear_01",
       "subtopic_id": "m2.ineq.linear",
       "target_stage": "v1.5.0",

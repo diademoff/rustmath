@@ -478,6 +478,24 @@
       "target_var": "x"
     },
     {
+      "id": "rw_m1_lin_both_08",
+      "subtopic_id": "m1.linear.both_sides",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{2*x+root2({5})=-3*x+4*root2({5})}",
+      "description": "Linear equation with quadratic-surd constants on both sides",
+      "target_var": "x"
+    },
+    {
+      "id": "rw_m1_lin_both_09",
+      "subtopic_id": "m1.linear.both_sides",
+      "target_stage": "v1.4.0",
+      "status": "active",
+      "input": "{root2({2})*x+1=3}",
+      "description": "Linear equation with quadratic-surd leading coefficient",
+      "target_var": "x"
+    },
+    {
       "id": "rw_m1_lin_dist_01",
       "subtopic_id": "m1.linear.distributive",
       "target_stage": "v1.4.0",

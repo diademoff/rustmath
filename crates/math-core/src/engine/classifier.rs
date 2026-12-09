@@ -309,8 +309,11 @@ fn classify_equation(
 ///
 /// Returns [`Unsupported`] when the residual is not a supported polynomial.
 pub(crate) fn equation_degree(problem: &Expr, var: &SymbolId) -> Result<u8, Unsupported> {
-    let Some(coefficients) = poly_extract::polynomial_coefficients(problem, var)? else {
-        return Err(Unsupported::OutOfScope("equation_degree_or_form: M2"));
-    };
-    Ok(degree_of(&coefficients))
+    if let Some(coefficients) = poly_extract::polynomial_coefficients(problem, var)? {
+        return Ok(degree_of(&coefficients));
+    }
+    if let Some(degree) = super::m1_linear::surd_linear_degree(problem, var)? {
+        return Ok(degree);
+    }
+    Err(Unsupported::OutOfScope("equation_degree_or_form: M2"))
 }

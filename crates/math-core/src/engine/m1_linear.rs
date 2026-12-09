@@ -2,6 +2,7 @@
 
 use crate::ast::{Expr, Obligation, PhaseId, RelOp, StepKind, SymbolId, Unsupported};
 use crate::canon::canon;
+use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 
 use super::kernels::{KernelOutcome, KernelStep};
@@ -9,9 +10,12 @@ use super::m1_linear_core::{
     coefficient_expr, conclusion, constant_case, denominator_lcm, expand_node, linear_side,
     root_answer, root_answer_from_expr, scale, sides, single, step, subtract, verify_constant,
 };
+use super::m1_linear_terminal::{
+    surd_coeff_expr, surd_equation_coeffs, surd_linear_side, surd_side_coeffs,
+};
 use super::poly_extract::{self, coefficient, rat_expr};
 
-pub(crate) use super::m1_linear_terminal::linear_final;
+pub(crate) use super::m1_linear_terminal::{linear_final, surd_linear_degree};
 
 pub(crate) fn phase(
     phase: PhaseId,
@@ -100,13 +104,19 @@ fn move_vars_left(current: &Expr, var: &SymbolId) -> Result<Option<KernelOutcome
     let Some((left, right)) = sides(current) else {
         return Ok(None);
     };
-    let Some((value, _)) = side_coeffs(right, var)? else {
+    let term = if let Some((value, _)) = side_coeffs(right, var)? {
+        if value.is_zero() {
+            return Ok(None);
+        }
+        coefficient_expr(&value, var)
+    } else if let Some((value, _)) = surd_side_coeffs(right, var)? {
+        if value.is_zero() {
+            return Ok(None);
+        }
+        surd_coeff_expr(&value, var)?
+    } else {
         return Ok(None);
     };
-    if value.is_zero() {
-        return Ok(None);
-    }
-    let term = coefficient_expr(&value, var);
     let after = Expr::rel(
         RelOp::Eq,
         canon(&subtract(left, &term))?,
@@ -131,13 +141,19 @@ fn move_consts_right(current: &Expr, var: &SymbolId) -> Result<Option<KernelOutc
     let Some((left, right)) = sides(current) else {
         return Ok(None);
     };
-    let Some((value, constant)) = side_coeffs(left, var)? else {
+    let term = if let Some((value, constant)) = side_coeffs(left, var)? {
+        if value.is_zero() || constant.is_zero() {
+            return Ok(None);
+        }
+        rat_expr(&constant)
+    } else if let Some((value, constant)) = surd_side_coeffs(left, var)? {
+        if value.is_zero() || constant.is_zero() {
+            return Ok(None);
+        }
+        canon(&constant.to_expr())?
+    } else {
         return Ok(None);
     };
-    if value.is_zero() || constant.is_zero() {
-        return Ok(None);
-    }
-    let term = rat_expr(&constant);
     let after = Expr::rel(
         RelOp::Eq,
         canon(&subtract(left, &term))?,
@@ -165,16 +181,27 @@ fn combine_like_terms(
     let Some((left, right)) = sides(current) else {
         return Ok(None);
     };
-    let (Some((left_value, left_const)), Some((right_value, right_const))) =
+    let (after, args) = if let (Some((lv, lc)), Some((rv, rc))) =
         (side_coeffs(left, var)?, side_coeffs(right, var)?)
-    else {
+    {
+        let after = Expr::rel(
+            RelOp::Eq,
+            canon(&linear_side(&lv, &lc, var))?,
+            canon(&linear_side(&rv, &rc, var))?,
+        );
+        (after, vec![rat_expr(&lv), rat_expr(&lc)])
+    } else if let (Some((lv, lc)), Some((rv, rc))) =
+        (surd_side_coeffs(left, var)?, surd_side_coeffs(right, var)?)
+    {
+        let after = Expr::rel(
+            RelOp::Eq,
+            surd_linear_side(&lv, &lc, var)?,
+            surd_linear_side(&rv, &rc, var)?,
+        );
+        (after, vec![canon(&lv.to_expr())?, canon(&lc.to_expr())?])
+    } else {
         return Ok(None);
     };
-    let after = Expr::rel(
-        RelOp::Eq,
-        canon(&linear_side(&left_value, &left_const, var))?,
-        canon(&linear_side(&right_value, &right_const, var))?,
-    );
     if after == *current {
         return Ok(None);
     }
@@ -183,7 +210,7 @@ fn combine_like_terms(
             "combine_linear_terms",
             after,
             Obligation::EqAddSub,
-            vec![rat_expr(&left_value), rat_expr(&left_const)],
+            args,
             StepKind::Transform,
         ),
         None,
@@ -201,7 +228,7 @@ fn divide_leading_coeff(
         return Ok(None);
     }
     let Some(coefficients) = poly_extract::polynomial_coefficients(current, var)? else {
-        return Ok(None);
+        return divide_surd_leading(current, var);
     };
     if coefficients.keys().any(|degree| *degree > 1) {
         return Ok(None);
@@ -230,6 +257,39 @@ fn divide_leading_coeff(
     ))
 }
 
+fn divide_surd_leading(
+    current: &Expr,
+    var: &SymbolId,
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    let Some((a, b)) = surd_equation_coeffs(current, var)? else {
+        return Ok(None);
+    };
+    if a.is_zero() {
+        return Ok(None);
+    }
+    let Ok(neg_b) = QuadSurd::from_rat(&Rat::zero()).checked_sub(&b) else {
+        return Ok(None);
+    };
+    let Ok(root_surd) = neg_b.checked_div(&a) else {
+        return Ok(None);
+    };
+    let root = canon(&root_surd.to_expr())?;
+    let after = Expr::rel(RelOp::Eq, Expr::Symbol(var.clone()), root.clone());
+    if after == *current {
+        return Ok(None);
+    }
+    Ok(single(
+        step(
+            "divide_leading_coeff",
+            after,
+            Obligation::RootIsolation { degree: 1 },
+            vec![canon(&a.to_expr())?],
+            StepKind::Conclusion,
+        ),
+        Some(root_answer_from_expr(&root)),
+    ))
+}
+
 fn isolated_root(left: &Expr, right: &Expr, var: &SymbolId) -> Option<Expr> {
     if matches!(left, Expr::Symbol(name) if name == var) && !right.free_symbols().contains(var) {
         return Some(right.clone());
@@ -244,20 +304,22 @@ fn verify_answer(current: &Expr, var: &SymbolId) -> Result<Option<KernelOutcome>
     let Some((left, right)) = sides(current) else {
         return Ok(None);
     };
-    let (Some((left_value, left_const)), Some((right_value, right_const))) =
+    if let (Some((left_value, left_const)), Some((right_value, right_const))) =
         (side_coeffs(left, var)?, side_coeffs(right, var)?)
-    else {
+    {
+        if left_value.is_zero() && right_value.is_zero() {
+            return Ok(constant_case(&left_const, &right_const));
+        }
+    } else if let Some((a, _)) = surd_equation_coeffs(current, var)? {
+        if a.is_zero() {
+            return verify_constant(current);
+        }
+    } else {
         return Ok(None);
-    };
-    if left_value.is_zero() && right_value.is_zero() {
-        return Ok(constant_case(&left_const, &right_const));
     }
     let root = if let Some(root) = isolated_root(left, right, var) {
         root
-    } else {
-        let Some(coefficients) = poly_extract::polynomial_coefficients(current, var)? else {
-            return Ok(None);
-        };
+    } else if let Some(coefficients) = poly_extract::polynomial_coefficients(current, var)? {
         if coefficients.keys().any(|degree| *degree > 1) {
             return Ok(None);
         }
@@ -270,6 +332,20 @@ fn verify_answer(current: &Expr, var: &SymbolId) -> Result<Option<KernelOutcome>
             .checked_div(&value)
             .map_err(poly_extract::num_error)?;
         rat_expr(&root)
+    } else {
+        let Some((a, b)) = surd_equation_coeffs(current, var)? else {
+            return Ok(None);
+        };
+        if a.is_zero() {
+            return Ok(None);
+        }
+        let Ok(neg_b) = QuadSurd::from_rat(&Rat::zero()).checked_sub(&b) else {
+            return Ok(None);
+        };
+        let Ok(root_surd) = neg_b.checked_div(&a) else {
+            return Ok(None);
+        };
+        canon(&root_surd.to_expr())?
     };
     Ok(single(
         conclusion(&root, var),

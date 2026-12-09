@@ -296,3 +296,23 @@ fn zero_equals_constant_uses_the_kernel_no_solution_proof() {
 fn zero_equals_zero_uses_the_kernel_identity_proof() {
     assert_eq!(solve(&expr("{0=0}"), &Opts::default()).unwrap().steps[0].obligation, Obligation::IdentityProof);
 }
+
+#[test]
+fn surd_linear_equations_and_compound_rational_quotients_are_proved() {
+    for input in [
+        "{2*x+root2({5})=-3*x+4*root2({5})}",
+        "{root2({2})*x+1=3}",
+        "{4*x+root2({5})=2*x+3*root2({5})}",
+    ] {
+        let solution = solve(&expr(input), &Opts::default()).unwrap();
+        assert_eq!(solution.confidence, Confidence::Proved, "{input}");
+        assert!(verify(&solution).passed(), "{input}");
+    }
+    let compound = solve(
+        &expr("{frac({frac({x^2-1},{x+2})},{frac({x-1},{x^2-4})})}"),
+        &Opts::default(),
+    )
+    .unwrap();
+    assert_eq!(compound.confidence, Confidence::Proved);
+    assert!(verify(&compound).passed());
+}

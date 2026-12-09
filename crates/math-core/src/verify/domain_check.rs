@@ -44,12 +44,7 @@ pub(crate) fn check_domain(
     let mut required = BTreeSet::new();
     collect_required(before, active.base_set, &mut required);
     collect_required(after, active.base_set, &mut required);
-    for constraint in required {
-        if !covers(active, &constraint) {
-            return Err(VerifyFailure::MissingDomainGuard(constraint));
-        }
-    }
-    Ok(())
+    super::domain_check_imply::covers_set(active, &required)
 }
 /// Collects every domain guard required by `expr`.
 pub(crate) fn collect_required(expr: &Expr, base_set: BaseSet, out: &mut BTreeSet<Constraint>) {
