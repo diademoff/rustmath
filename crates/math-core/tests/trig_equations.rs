@@ -329,3 +329,12 @@ fn surd_auxiliary_angle_equations_are_proved() {
     assert_eq!(empty.confidence, Confidence::Proved);
     assert!(matches!(empty.answer, Answer::NoSolution { .. }));
 }
+
+#[test]
+fn equal_tangent_equations_filter_poles_and_prove() {
+    let t3 = solved("{tan({3*x})=tan({x})}");
+    assert_eq!(t3.confidence, Confidence::Proved);
+    assert_families("{tan({3*x})=tan({x})}", &[("0", "pi")]);
+    assert_families("{tan({2*x})=tan({x})}", &[("0", "pi")]);
+    assert_families("{tan({4*x})=tan({x})}", &[("0", "pi/3")]);
+}

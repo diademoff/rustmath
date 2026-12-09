@@ -616,6 +616,11 @@ def _verify_periodic_window_numeric(
         else:
             continue
         if r is not None and lo + 1e-4 < r < hi - 1e-4:
+            try:
+                if abs(float(func(r))) >= 1e-4:
+                    continue
+            except Exception:
+                continue
             if not any(abs(r - existing) < 1e-5 for existing in found):
                 found.append(r)
     for r in found:
