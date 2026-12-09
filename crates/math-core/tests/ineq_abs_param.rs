@@ -194,6 +194,9 @@ mod transcendental_cases {
             "{2^(3*x+4)>4^(x-5)}",
             "{ln({5*x+6})<=ln({x+5})}",
             "{ln({4*x+5})>ln({x+7})}",
+            "{abs({x-6})<=x-6}",
+            "{abs({x-6})>=x-6}",
+            "{abs({x-6})<=6-x}",
         ] {
             let sol = solve_ok(input);
             assert!(math_core::verify(&sol).passed(), "failed to verify {input}");
@@ -202,6 +205,7 @@ mod transcendental_cases {
             "{2^(2*x-5)>=4^(x+1)}",
             "{ln({x+1})>ln({x+2})}",
             "{root2({x+1})>x+3}",
+            "{abs({x-6})<x-6}",
         ] {
             let sol = solve_ok(empty);
             assert!(

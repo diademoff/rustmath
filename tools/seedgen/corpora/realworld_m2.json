@@ -10773,6 +10773,14 @@
       "status": "active",
       "input": "{ln({x^2+4*x-5})=1}",
       "description": "Natural log of quadratic equal to constant yielding exponential-radical roots"
+    },
+    {
+      "id": "rw24_m2_ineq_abs_self_01",
+      "subtopic_id": "m2.ineq.abs_trans",
+      "target_stage": "v2.4.0",
+      "status": "active",
+      "input": "{abs({x-6})<=x-6}",
+      "description": "Absolute value inequality whose right-hand side equals the inner expression"
     }
   ]
 }

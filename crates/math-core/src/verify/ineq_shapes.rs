@@ -260,8 +260,8 @@ fn abs_complete(argument: &Expr, right: &Expr, var: &SymbolId, critical: &[QuadS
         _ => right,
     };
     covered_expr(argument, var, critical)
-        && covered_expr(&difference_expr(argument, other), var, critical)
-        && covered_expr(
+        && covered_or_identically_zero(&difference_expr(argument, other), var, critical)
+        && covered_or_identically_zero(
             &Expr::add(vec![argument.clone(), other.clone()]),
             var,
             critical,
