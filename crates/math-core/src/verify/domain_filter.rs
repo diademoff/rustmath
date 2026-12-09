@@ -103,6 +103,11 @@ fn implication_inequality(
 }
 fn sqrt_reduction(sqrt_side: &Expr, other: &Expr, target: &Expr) -> bool {
     if let Some(argument) = sqrt_argument(sqrt_side) {
+        if let Some(other_arg) = sqrt_argument(other)
+            && matches_expected(target, &difference_expr(argument, other_arg))
+        {
+            return true;
+        }
         let expected = difference_expr(argument, &Expr::pow(other.clone(), Expr::int(2)));
         if matches_expected(target, &expected) {
             return true;

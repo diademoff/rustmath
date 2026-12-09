@@ -161,7 +161,7 @@ fn isolate_terms(items: &[Expr], right: &Expr) -> Option<Form> {
     }
 }
 
-fn scaled_sqrt(expr: &Expr) -> Option<(Rat, &Expr)> {
+pub(super) fn scaled_sqrt(expr: &Expr) -> Option<(Rat, &Expr)> {
     if let Expr::Func(FuncKind::Sqrt, args) = expr
         && args.len() == 1
     {
@@ -207,10 +207,23 @@ fn int_of(expr: &Expr) -> Option<i64> {
 /// Returns the polynomial whose roots are the candidates after raising.
 fn target_polynomial(form: &Form) -> Result<Option<Expr>, Unsupported> {
     match form {
-        Form::SingleSqrt { radicand, other } => Ok(Some(difference(
-            radicand,
-            &Expr::pow(other.clone(), Expr::int(2)),
-        ))),
+        Form::SingleSqrt { radicand, other } => {
+            if let Some((coeff, rhs_rad)) = scaled_sqrt(other) {
+                let sq = coeff
+                    .checked_mul(&coeff)
+                    .map_err(super::poly_extract::num_error)?;
+                let rhs = if sq.is_one() {
+                    rhs_rad.clone()
+                } else {
+                    Expr::mul(vec![super::poly_extract::rat_expr(&sq), rhs_rad.clone()])
+                };
+                return Ok(Some(difference(radicand, &rhs)));
+            }
+            Ok(Some(difference(
+                radicand,
+                &Expr::pow(other.clone(), Expr::int(2)),
+            )))
+        }
         Form::TwoSqrt {
             first,
             second,

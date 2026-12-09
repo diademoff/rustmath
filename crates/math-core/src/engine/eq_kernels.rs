@@ -213,19 +213,22 @@ fn root_check(
     let zero = alg_eq::residual_is_zero(problem, var, candidate)
         .ok()
         .unwrap_or(false);
-    let verdict = match (&violated, zero) {
-        (Some(_), _) => RootVerdict::DomainViolation,
-        (None, true) => RootVerdict::Valid,
-        (None, false) => RootVerdict::ExtraneousMismatch,
-    };
     let (lhs, rhs) = alg_eq::equation_parts(problem)?;
-    let (lhs_eval, rhs_eval) = if verdict == RootVerdict::DomainViolation {
+    let (lhs_eval, rhs_eval) = if violated.is_some() {
         (None, None)
     } else {
         (
             crate::verify::eval_at_point(lhs, var, &point).map(|value| value.to_expr()),
             crate::verify::eval_at_point(rhs, var, &point).map(|value| value.to_expr()),
         )
+    };
+    let verdict = match (&violated, zero) {
+        (Some(_), _) => RootVerdict::DomainViolation,
+        (None, true) => RootVerdict::Valid,
+        (None, false) if lhs_eval.is_some() && rhs_eval.is_some() => {
+            RootVerdict::ExtraneousMismatch
+        }
+        (None, false) => return None,
     };
     Some(RootCheckItem {
         candidate: candidate.clone(),

@@ -44,16 +44,38 @@ fn is_non_negative(value: &QuadSurd) -> Result<bool, Unsupported> {
     Ok(value.sign_real()? != Ordering::Less)
 }
 
+fn satisfies_single_sqrt(
+    radicand: &Expr,
+    other: &Expr,
+    var: &SymbolId,
+    point: &QuadSurd,
+) -> Result<bool, Unsupported> {
+    let rad = eval_poly_surd(radicand, var, point)?;
+    if let Some((coeff, rhs_rad)) = super::radical_eq::scaled_sqrt(other) {
+        let rhs = eval_poly_surd(rhs_rad, var, point)?;
+        if !is_non_negative(&rad)? || !is_non_negative(&rhs)? {
+            return Ok(false);
+        }
+        if coeff.is_negative() {
+            return Ok(rad.is_zero() && rhs.is_zero());
+        }
+        let sq = QuadSurd::from_rat(
+            &coeff
+                .checked_mul(&coeff)
+                .map_err(super::poly_extract::num_error)?,
+        );
+        return Ok(rad == sq.checked_mul(&rhs)?);
+    }
+    let rhs = eval_poly_surd(other, var, point)?;
+    if !is_non_negative(&rad)? || !is_non_negative(&rhs)? {
+        return Ok(false);
+    }
+    Ok(rad == rhs.checked_pow(2)?)
+}
+
 fn satisfies_surd(form: &Form, var: &SymbolId, point: &QuadSurd) -> Result<bool, Unsupported> {
     match form {
-        Form::SingleSqrt { radicand, other } => {
-            let rad = eval_poly_surd(radicand, var, point)?;
-            let rhs = eval_poly_surd(other, var, point)?;
-            if !is_non_negative(&rad)? || !is_non_negative(&rhs)? {
-                return Ok(false);
-            }
-            Ok(rad == rhs.checked_pow(2)?)
-        }
+        Form::SingleSqrt { radicand, other } => satisfies_single_sqrt(radicand, other, var, point),
         Form::TwoSqrt {
             first,
             second,

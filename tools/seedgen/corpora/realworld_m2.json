@@ -511,6 +511,22 @@
       }
     },
     {
+      "id": "rw_m2_radical_11",
+      "subtopic_id": "m2.eq.radical",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{root2({4*x+4})=root2({x+4})}",
+      "description": "Equality of two square-root expressions with domain check",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
       "id": "rw_m2_log_ext_01",
       "subtopic_id": "m2.eq.log_ext",
       "target_stage": "v1.5.0",
@@ -757,6 +773,38 @@
       "status": "active",
       "input": "{ln({x})^2-5*ln({x})+6=0}",
       "description": "Quadratic equation in ln(x) yielding exponential roots",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "domain_filter"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_log_ext_15",
+      "subtopic_id": "m2.eq.log_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{2*ln({x+4})=ln({4*x+7})}",
+      "description": "Scaled natural-log equality reducing to an empty real quadratic",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 2,
+        "max_steps": 30,
+        "required_obligations": [
+          "no_solution_proof"
+        ]
+      }
+    },
+    {
+      "id": "rw_m2_log_ext_16",
+      "subtopic_id": "m2.eq.log_ext",
+      "target_stage": "v1.5.0",
+      "status": "active",
+      "input": "{log({3*x+9},{2})-log({x+6},{2})=1}",
+      "description": "Difference of base-2 linear logarithms yielding a rational root",
       "oracle_check": true,
       "rubric": {
         "min_steps": 2,

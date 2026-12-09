@@ -94,12 +94,15 @@ pub(crate) fn diff_linear_log_zero(problem: &Expr, var: &SymbolId, root: &Expr) 
     trig_equiv::equivalent(&sub1, &Expr::mul(vec![target, sub2]))
 }
 
-/// Proves `log_b(p1*x + q1) - log_b(p2*x + q2) = k` has no real solution in its log domain.
+/// Proves extended logarithmic or equal-radical equations have no real solution.
 pub(crate) fn diff_linear_log_empty(
     ctx: &VerificationContext<'_>,
     left: &Expr,
     right: &Expr,
 ) -> bool {
+    if same_base_power_log_empty(ctx, left, right) || equal_sqrt_empty(ctx, left, right) {
+        return true;
+    }
     let eq = Expr::rel(RelOp::Eq, left.clone(), right.clone());
     let Some((base, arg1, arg2, k_rat)) = parse_diff_log(&eq) else {
         return false;
@@ -138,6 +141,97 @@ pub(crate) fn diff_linear_log_empty(
         return !det.is_zero();
     }
     det.is_zero() || (det.is_positive() != (denom_ord == Ordering::Greater))
+}
+
+/// Proves `c1 * log_b(u1) = c2 * log_b(u2)` has no real solution in its positivity domain.
+fn same_base_power_log_empty(ctx: &VerificationContext<'_>, left: &Expr, right: &Expr) -> bool {
+    let (Some((c1, b1, u1)), Some((c2, b2, u2))) = (pos_int_log(left), pos_int_log(right)) else {
+        return false;
+    };
+    if b1 != b2 || !exact_eval::valid_exp_base(&b1) {
+        return false;
+    }
+    let Some(var) = super::obligations::target_symbol(ctx, ctx.original_problem) else {
+        return false;
+    };
+    let lhs = Expr::pow(u1, Expr::int(c1));
+    let rhs = Expr::pow(u2, Expr::int(c2));
+    let Some((numer, _)) = rational_eval::univariate_fraction(&lhs, &rhs, &var) else {
+        return false;
+    };
+    if numer.is_zero() {
+        return false;
+    }
+    if super::sturm::real_root_count(&numer) == Ok(0) {
+        return true;
+    }
+    let Some(roots) = super::interval_scan::roots_of(&numer) else {
+        return false;
+    };
+    super::sturm::real_root_count(&numer) == Ok(roots.len())
+        && roots.iter().all(|root| {
+            domain_check::violated_constraint(ctx.active_domain, ctx.original_problem, &var, root)
+                .is_some()
+        })
+}
+
+fn pos_int_log(expr: &Expr) -> Option<(i64, Expr, Expr)> {
+    if let Some((b, a)) = log_parts(expr) {
+        return Some((1, b, a));
+    }
+    let Expr::Mul(items) = expr else {
+        return None;
+    };
+    let mut coeff = Rat::one();
+    let mut found = None;
+    for item in items {
+        if let Some(val) = exact_eval::constant_rational(item) {
+            coeff = coeff.checked_mul(&val).ok()?;
+        } else if let Some((b, a)) = log_parts(item) {
+            if found.is_some() {
+                return None;
+            }
+            found = Some((b, a));
+        } else {
+            return None;
+        }
+    }
+    let (b, a) = found?;
+    let n = coeff
+        .is_integer()
+        .then(|| coeff.numer().to_i64())
+        .flatten()?;
+    (1..=4).contains(&n).then_some((n, b, a))
+}
+
+/// Proves `sqrt(A) = sqrt(B)` has no real solution when `A = B` has no valid roots.
+fn equal_sqrt_empty(ctx: &VerificationContext<'_>, left: &Expr, right: &Expr) -> bool {
+    let (Expr::Func(FuncKind::Sqrt, la), Expr::Func(FuncKind::Sqrt, ra)) = (left, right) else {
+        return false;
+    };
+    let ([a], [b]) = (la.as_slice(), ra.as_slice()) else {
+        return false;
+    };
+    let Some(var) = super::obligations::target_symbol(ctx, ctx.original_problem) else {
+        return false;
+    };
+    let Some((numer, _)) = rational_eval::univariate_fraction(a, b, &var) else {
+        return false;
+    };
+    if numer.is_zero() {
+        return false;
+    }
+    if super::sturm::real_root_count(&numer) == Ok(0) {
+        return true;
+    }
+    let Some(roots) = super::interval_scan::roots_of(&numer) else {
+        return false;
+    };
+    super::sturm::real_root_count(&numer) == Ok(roots.len())
+        && roots.iter().all(|root| {
+            domain_check::violated_constraint(ctx.active_domain, ctx.original_problem, &var, root)
+                .is_some()
+        })
 }
 
 fn parse_diff_log(problem: &Expr) -> Option<(Expr, Expr, Expr, Rat)> {
