@@ -19,6 +19,8 @@ pub(crate) type Monomial = BTreeMap<SymbolId, i32>;
 pub(crate) type Polynomial = BTreeMap<Monomial, QuadSurd>;
 
 const MAX_EVAL_DEPTH: usize = 256;
+const MAX_POLY_TERMS: usize = 256;
+const MAX_BINOMIAL_POW: u32 = 32;
 
 pub(crate) fn zero_surd() -> QuadSurd {
     QuadSurd::from_rat(&Rat::zero())
@@ -286,6 +288,9 @@ pub(crate) fn sub_poly(left: &Polynomial, right: &Polynomial) -> Result<Polynomi
 }
 
 pub(crate) fn mul_poly(left: &Polynomial, right: &Polynomial) -> Result<Polynomial, Unsupported> {
+    if left.len().saturating_mul(right.len()) > MAX_POLY_TERMS * 4 {
+        return Err(Unsupported::OutOfScope("verify_poly_budget"));
+    }
     let mut out = Polynomial::new();
     for (left_monomial, left_coefficient) in left {
         for (right_monomial, right_coefficient) in right {
@@ -295,6 +300,9 @@ pub(crate) fn mul_poly(left: &Polynomial, right: &Polynomial) -> Result<Polynomi
             let coefficient = left_coefficient.checked_mul(right_coefficient)?;
             let term = constant_poly_with(monomial, coefficient);
             out = add_poly(&out, &term)?;
+            if out.len() > MAX_POLY_TERMS {
+                return Err(Unsupported::OutOfScope("verify_poly_budget"));
+            }
         }
     }
     Ok(out)
@@ -345,6 +353,9 @@ fn reciprocal_poly(poly: &Polynomial) -> Result<Option<Polynomial>, Unsupported>
 }
 
 pub(crate) fn pow_poly(base: &Polynomial, mut exponent: u32) -> Result<Polynomial, Unsupported> {
+    if base.len() > 1 && exponent > MAX_BINOMIAL_POW {
+        return Err(Unsupported::OutOfScope("verify_poly_budget"));
+    }
     let mut result = constant_poly(one_surd());
     let mut square = base.clone();
     while exponent > 0 {

@@ -291,3 +291,15 @@ fn parts_with_trig_power_double_and_triple_angles_are_proved() {
         assert_eq!(sol.confidence, Confidence::Proved, "{input}");
     }
 }
+
+#[test]
+fn high_degree_linear_power_integrals_prove_without_expanding() {
+    for input in [
+        "{integral({x*(1-x)^99},{x})}",
+        "{integral({x*(1-x)^2014},{x})}",
+        "{integral({x*(1-x)^2020},{x})}",
+    ] {
+        let sol = solution(input);
+        assert_eq!(sol.confidence, Confidence::Proved, "{input}");
+    }
+}

@@ -223,6 +223,12 @@ fn convert_pow(
         return convert_pow(inner, &combined, expr, depth, expand_multiples);
     }
     match integer(exponent) {
+        Some(value) if value > i64::from(MAX_PYTHAG_EXP) && !base.free_symbols().is_empty() => {
+            Some(simple(MultiPoly::var(atom(
+                &format!("\u{1}bigpow\u{1}{value}"),
+                base,
+            ))))
+        }
         Some(value) => frac_pow(convert(base, depth, expand_multiples)?, value),
         None => {
             if let Some(r) = rational_exponent(exponent)
