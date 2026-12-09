@@ -107,25 +107,24 @@ pub(super) fn linear_rhs(p: &Expr, q: &Expr, var: &SymbolId) -> Result<Option<Ex
     let Some(integral_p) = integrate::basic(p, var, 0)? else {
         return Ok(None);
     };
-    let e = Expr::constant(crate::ast::MathConst::E);
-    let mu = canon(&Expr::pow(e.clone(), integral_p.clone()))?;
+    let (mu, inverse) = super::m4_ode_support::integrating_factor_pair(&integral_p, var)?;
     let integrand = match canon(q)? {
         Expr::Add(terms) => {
             let mut parts = Vec::with_capacity(terms.len());
             for term in terms {
-                parts.push(ode_ivp::normalize_product(&canon(&Expr::mul(vec![
-                    mu.clone(),
-                    term,
-                ]))?));
+                parts.push(ode_ivp::normalize_product(&crate::canon::canon_expand(
+                    &Expr::mul(vec![mu.clone(), term]),
+                )?));
             }
             canon(&Expr::add(parts))?
         }
-        other => ode_ivp::normalize_product(&canon(&Expr::mul(vec![mu, other]))?),
+        other => {
+            ode_ivp::normalize_product(&crate::canon::canon_expand(&Expr::mul(vec![mu, other]))?)
+        }
     };
     let Some(integral) = integrate::basic(&integrand, var, 0)? else {
         return Ok(None);
     };
-    let inverse = Expr::pow(e, Expr::mul(vec![Expr::int(-1), integral_p]));
     let particular = ode_ivp::normalize_product(&Expr::mul(vec![integral, inverse.clone()]));
     let family =
         ode_ivp::normalize_product(&Expr::mul(vec![Expr::Symbol(ode_ivp::constant()), inverse]));

@@ -35,7 +35,7 @@ fn completeness_licensed(equation: &Expr, dependent: &SymbolId, independent: &Sy
         return false;
     };
     let Some(poly) = MultiPoly::from_expr(&replaced).ok().flatten() else {
-        return linear_constant_fallback(&replaced, independent);
+        return linear_constant_fallback(&replaced, independent, order == 2);
     };
     if !linear_in_dependents(&poly, independent, order == 2) {
         return false;
@@ -115,16 +115,26 @@ pub(super) fn refers_to(expr: &Expr, dependent: &SymbolId) -> bool {
     }
 }
 
-fn linear_constant_fallback(expr: &Expr, independent: &SymbolId) -> bool {
+fn linear_constant_fallback(expr: &Expr, independent: &SymbolId, second_order: bool) -> bool {
     let markers = [
         SymbolId::new("#y0"),
         SymbolId::new("#y1"),
         SymbolId::new("#y2"),
     ];
+    if !second_order && contains_symbol(expr, &markers[2]) {
+        return false;
+    }
     if contains_marker(expr, &markers) {
-        return linear_term(expr, &markers, independent);
+        return linear_term(expr, &markers, independent, second_order);
     }
     true
+}
+
+fn contains_symbol(expr: &Expr, target: &SymbolId) -> bool {
+    match expr {
+        Expr::Symbol(name) => name == target,
+        other => other.any_child(|child| contains_symbol(child, target)),
+    }
 }
 
 fn contains_marker(expr: &Expr, markers: &[SymbolId; 3]) -> bool {
@@ -134,11 +144,16 @@ fn contains_marker(expr: &Expr, markers: &[SymbolId; 3]) -> bool {
     }
 }
 
-fn linear_term(expr: &Expr, markers: &[SymbolId; 3], independent: &SymbolId) -> bool {
+fn linear_term(
+    expr: &Expr,
+    markers: &[SymbolId; 3],
+    independent: &SymbolId,
+    second_order: bool,
+) -> bool {
     match expr {
         Expr::Add(items) => items
             .iter()
-            .all(|item| linear_term(item, markers, independent)),
+            .all(|item| linear_term(item, markers, independent, second_order)),
         Expr::Mul(items) => {
             let dependent = items
                 .iter()
@@ -150,9 +165,9 @@ fn linear_term(expr: &Expr, markers: &[SymbolId; 3], independent: &SymbolId) -> 
             dependent == 1
                 && items.iter().all(|item| {
                     if contains_marker(item, markers) {
-                        linear_term(item, markers, independent)
+                        linear_term(item, markers, independent, second_order)
                     } else {
-                        !item.free_symbols().contains(independent)
+                        !second_order || !item.free_symbols().contains(independent)
                     }
                 })
         }
@@ -161,7 +176,7 @@ fn linear_term(expr: &Expr, markers: &[SymbolId; 3], independent: &SymbolId) -> 
                 return true;
             }
             matches!(exponent.as_ref(), Expr::Int(value) if value.to_i64() == Some(1))
-                && linear_term(base, markers, independent)
+                && linear_term(base, markers, independent, second_order)
         }
         Expr::Func(_, args) => !args.iter().any(|arg| contains_marker(arg, markers)),
         Expr::Symbol(name) => markers.contains(name),

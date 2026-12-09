@@ -320,3 +320,26 @@ fn separated_integral_implicit_trig_verifies() {
     assert_eq!(value.constants, vec![sid("C1")]);
     assert!(value.excluded_values.is_empty());
 }
+
+#[test]
+fn linear_ode_with_logarithmic_integrating_factor_verifies() {
+    let cases = [
+        eq(add(vec![dx(1), mul(vec![div(i(1), x()), y()])]), x()),
+        eq(add(vec![dx(1), mul(vec![div(i(2), x()), y()])]), x()),
+        eq(
+            add(vec![dx(1), neg(mul(vec![div(i(1), x()), y()]))]),
+            pow(x(), i(2)),
+        ),
+        eq(
+            add(vec![dx(1), mul(vec![div(i(1), add(vec![x(), i(1)])), y()])]),
+            i(1),
+        ),
+    ];
+    for problem in cases {
+        let solution = solve_ok(&problem);
+        let value = ode(&solution);
+        assert_eq!(value.form, OdeForm::Explicit);
+        assert_eq!(value.completeness, Completeness::Complete);
+        assert!(solution.steps.len() >= 3);
+    }
+}

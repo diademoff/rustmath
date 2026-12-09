@@ -1,10 +1,13 @@
 //! Shared building blocks for compositional ODE step traces.
 
 use crate::ast::{
-    Answer, Confidence, Constraint, Domain, Expr, FuncKind, Obligation, OdeSolution, OdeStepKind,
-    RelOp, RuleId, Step, StepDetail, StepKind, SubProof, SubProofRole, SymbolId, Unsupported,
+    Answer, Confidence, Constraint, Domain, Expr, FuncKind, MathConst, Obligation, OdeSolution,
+    OdeStepKind, RelOp, RuleId, Step, StepDetail, StepKind, SubProof, SubProofRole, SymbolId,
+    Unsupported,
 };
 use crate::canon::canon;
+use crate::canon::eval::as_rat;
+use crate::num::Rat;
 
 use super::kernels::KernelStep;
 use super::ode::{self, OdeProblem};
@@ -51,6 +54,76 @@ pub(super) fn wrap(problem: &OdeProblem, relation: Expr) -> Expr {
     let mut items = vec![relation];
     items.extend(problem.conditions.iter().cloned());
     Expr::system(items)
+}
+
+/// Computes `(mu, mu^-1)` for `exp(integral_p)`, reducing `e^(k*ln|u|) -> u^k`.
+pub(super) fn integrating_factor_pair(
+    integral_p: &Expr,
+    var: &SymbolId,
+) -> Result<(Expr, Expr), Unsupported> {
+    let clean = canon(&log_without_abs(integral_p, var))?;
+    let terms = match &clean {
+        Expr::Add(items) => items.as_slice(),
+        other => std::slice::from_ref(other),
+    };
+    let e = Expr::constant(MathConst::E);
+    let mut forward = Vec::with_capacity(terms.len());
+    let mut inverse = Vec::with_capacity(terms.len());
+    for term in terms {
+        if let Some((coeff, arg)) = scaled_ln(term) {
+            forward.push(if coeff.is_one() {
+                arg.clone()
+            } else {
+                Expr::pow(arg.clone(), ode::number(&coeff))
+            });
+            inverse.push(Expr::pow(arg, ode::number(&coeff.neg_val())));
+        } else {
+            forward.push(Expr::pow(e.clone(), term.clone()));
+            inverse.push(Expr::pow(
+                e.clone(),
+                Expr::mul(vec![Expr::int(-1), term.clone()]),
+            ));
+        }
+    }
+    let mu = canon(&mul_or_one(forward))?;
+    let mu_inv = canon(&mul_or_one(inverse))?;
+    Ok((mu, mu_inv))
+}
+
+fn scaled_ln(term: &Expr) -> Option<(Rat, Expr)> {
+    if let Expr::Func(FuncKind::Ln, args) = term
+        && let [arg] = args.as_slice()
+    {
+        return Some((Rat::one(), arg.clone()));
+    }
+    let Expr::Mul(items) = term else {
+        return None;
+    };
+    let mut coeff = Rat::one();
+    let mut arg = None;
+    for item in items {
+        if let Some(val) = as_rat(item) {
+            coeff = coeff.checked_mul(&val).ok()?;
+        } else if let Expr::Func(FuncKind::Ln, args) = item
+            && let [inner] = args.as_slice()
+        {
+            if arg.is_some() {
+                return None;
+            }
+            arg = Some(inner.clone());
+        } else {
+            return None;
+        }
+    }
+    (!coeff.is_zero()).then_some((coeff, arg?))
+}
+
+fn mul_or_one(mut items: Vec<Expr>) -> Expr {
+    match items.len() {
+        0 => Expr::int(1),
+        1 => items.remove(0),
+        _ => Expr::mul(items),
+    }
 }
 
 /// Replaces `ln|u|` by `ln(u)`, whose total derivative the verifier supports.

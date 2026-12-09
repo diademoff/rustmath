@@ -2846,6 +2846,40 @@
       }
     },
     {
+      "id": "rw_ode_first_classes_11",
+      "subtopic_id": "m4.ode.first_classes",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{y})+frac({1},{x})*y=x}",
+      "description": "First-order linear ODE with logarithmic integrating factor mu = x",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 3,
+        "max_steps": 30,
+        "required_obligations": [
+          "ode_step:integrating_factor",
+          "ode_step:integrate_both_sides"
+        ]
+      }
+    },
+    {
+      "id": "rw_ode_first_classes_12",
+      "subtopic_id": "m4.ode.first_classes",
+      "target_stage": "v1.7.0",
+      "status": "active",
+      "input": "{derivation_diff({x},{y})+frac({2},{x})*y=x}",
+      "description": "First-order linear ODE with quadratic integrating factor mu = x^2",
+      "oracle_check": true,
+      "rubric": {
+        "min_steps": 3,
+        "max_steps": 30,
+        "required_obligations": [
+          "ode_step:integrating_factor",
+          "ode_step:integrate_both_sides"
+        ]
+      }
+    },
+    {
       "id": "rw_ode_second_homog_01",
       "subtopic_id": "m4.ode.second_homog",
       "target_stage": "v1.7.0",

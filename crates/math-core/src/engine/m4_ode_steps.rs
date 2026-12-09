@@ -4,8 +4,7 @@
 //! returns only steps whose obligations the compositional verifier can replay.
 
 use crate::ast::{
-    Expr, FuncKind, MathConst, Obligation, OdeForm, OdeSolution, OdeStepKind, RelOp, SymbolId,
-    Unsupported,
+    Expr, FuncKind, Obligation, OdeForm, OdeSolution, OdeStepKind, RelOp, SymbolId, Unsupported,
 };
 use crate::canon::canon;
 use crate::num::Rat;
@@ -13,8 +12,8 @@ use crate::num::Rat;
 use super::integrate;
 use super::kernels::KernelStep;
 use super::m4_ode_support::{
-    derivative, equation, homogeneous_difference, kernel, linear_parameters, log_without_abs,
-    push_normalize, wrap,
+    derivative, equation, homogeneous_difference, integrating_factor_pair, kernel,
+    linear_parameters, log_without_abs, push_normalize, wrap,
 };
 use super::ode::{self, OdeProblem};
 use super::ode_first::{self, FirstClass};
@@ -167,7 +166,7 @@ fn linear_steps(
     let Some(integral_p) = integrate::basic(&p, &problem.independent, 0)? else {
         return Err(crate::ast::Unsupported::OutOfScope("ode_step_trace"));
     };
-    let mu = Expr::pow(Expr::constant(MathConst::E), integral_p);
+    let (mu, _) = integrating_factor_pair(&integral_p, &problem.independent)?;
     steps.push(kernel(
         rule,
         wrap(problem, equation(Expr::mul(vec![mu.clone(), normalized]))),
@@ -178,13 +177,23 @@ fn linear_steps(
         },
     ));
     let left = Expr::mul(vec![mu.clone(), Expr::Symbol(problem.dependent.clone())]);
-    let integrand = Expr::mul(vec![mu, q]);
+    let raw_integrand = Expr::mul(vec![mu.clone(), q]);
+    let integrand = if contains_exp(&mu) {
+        raw_integrand
+    } else {
+        crate::canon::canon_expand(&raw_integrand)?
+    };
     let rhs_core = match integrate::basic(&integrand, &problem.independent, 0)? {
         Some(eval) => log_without_abs(&eval, &problem.independent),
         None => Expr::integral(integrand, Some(problem.independent.clone()), None),
     };
     let right = Expr::add(vec![rhs_core, Expr::Symbol(ode_ivp::constant())]);
     Ok((left, right))
+}
+
+fn contains_exp(expr: &Expr) -> bool {
+    matches!(expr, Expr::Pow(base, _) if matches!(base.as_ref(), Expr::Const(crate::ast::MathConst::E)))
+        || expr.any_child(contains_exp)
 }
 
 fn bernoulli_steps(
@@ -207,7 +216,7 @@ fn bernoulli_steps(
     let Some(integral) = integrate::basic(&p_linear, &problem.independent, 0)? else {
         return Err(crate::ast::Unsupported::OutOfScope("ode_step_trace"));
     };
-    let mu = Expr::pow(Expr::constant(MathConst::E), integral);
+    let (mu, _) = integrating_factor_pair(&integral, &problem.independent)?;
     let scale = Expr::mul(vec![
         mu.clone(),
         ode::number(&factor),
