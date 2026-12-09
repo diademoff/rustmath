@@ -134,11 +134,16 @@ fn cubic_equation_is_out_of_scope() {
 
 #[test]
 fn non_polynomial_equation_is_out_of_scope() {
-    let problem = eq(sqrt(2), Expr::sym("x"));
+    let problem = eq(
+        Expr::func(FuncKind::Root, vec![Expr::int(3), Expr::int(2)]),
+        Expr::sym("x"),
+    );
     assert_eq!(
         solve(&problem, &Opts::new()).unwrap_err(),
         Unsupported::OutOfScope("equation_degree_or_form: M2")
     );
+    let surd_linear = solve(&eq(sqrt(2), Expr::sym("x")), &Opts::new()).unwrap();
+    assert!(passes(&surd_linear));
 }
 
 #[test]
