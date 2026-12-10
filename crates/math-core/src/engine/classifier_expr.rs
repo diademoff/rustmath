@@ -1,9 +1,45 @@
 //! Expression-family classification for the M1/M2 solver.
 
+use std::collections::BTreeSet;
+
 use crate::ast::{Expr, FuncKind, SymbolId, Unsupported};
 
 use super::classifier::{Classification, ProblemKind};
 use super::classify_helpers::{contains_powers_logs, expression_degree, is_rational};
+use super::multivar_rat;
+
+/// Classifies a bare multi-variable algebraic, rational, or powers/logs expression.
+pub(super) fn classify_multivar_expression(
+    input: &Expr,
+    symbols: &BTreeSet<SymbolId>,
+) -> Result<Option<Classification>, Unsupported> {
+    let Some(first) = symbols.iter().next().cloned() else {
+        return Ok(None);
+    };
+    let all_vars: Vec<SymbolId> = symbols.iter().cloned().collect();
+    if contains_powers_logs(input) {
+        return Ok(Some(Classification {
+            problem: input.clone(),
+            kind: ProblemKind::PowersLogsExpr,
+            target_vars: all_vars,
+            target: Some(first),
+        }));
+    }
+    if multivar_rat::is_pure_algebraic_expr(input) {
+        let kind = if multivar_rat::has_symbolic_denom(input) {
+            ProblemKind::RationalExpr { var: first.clone() }
+        } else {
+            ProblemKind::PolynomialExpr { var: first.clone() }
+        };
+        return Ok(Some(Classification {
+            problem: input.clone(),
+            kind,
+            target_vars: all_vars,
+            target: Some(first),
+        }));
+    }
+    Ok(None)
+}
 
 pub(super) fn classify_expression(
     input: &Expr,
@@ -47,7 +83,16 @@ pub(super) fn classify_expression(
             target: Some(var),
         });
     }
-    if is_rational(input, &var)? {
+    let rational = match is_rational(input, &var) {
+        Ok(value) => value,
+        Err(Unsupported::OutOfScope("polynomial_degree_exceeded"))
+            if multivar_rat::is_pure_algebraic_expr(input) =>
+        {
+            multivar_rat::has_symbolic_denom(input)
+        }
+        Err(err) => return Err(err),
+    };
+    if rational {
         return Ok(Classification {
             problem: input.clone(),
             kind: ProblemKind::RationalExpr { var: var.clone() },
@@ -55,10 +100,21 @@ pub(super) fn classify_expression(
             target: Some(var),
         });
     }
-    let degree = expression_degree(input, &var)?;
-    let kind = match degree {
-        Some(2..=8) => ProblemKind::PolynomialExpr { var: var.clone() },
-        _ => ProblemKind::Arithmetic,
+    let kind = match expression_degree(input, &var) {
+        Ok(Some(2..=8)) => ProblemKind::PolynomialExpr { var: var.clone() },
+        Ok(_)
+            if multivar_rat::is_pure_algebraic_expr(input)
+                && multivar_rat::needs_algebraic_expand(input) =>
+        {
+            ProblemKind::PolynomialExpr { var: var.clone() }
+        }
+        Ok(_) => ProblemKind::Arithmetic,
+        Err(Unsupported::OutOfScope("polynomial_degree_exceeded"))
+            if multivar_rat::is_pure_algebraic_expr(input) =>
+        {
+            ProblemKind::PolynomialExpr { var: var.clone() }
+        }
+        Err(err) => return Err(err),
     };
     Ok(Classification {
         problem: input.clone(),

@@ -88,6 +88,39 @@ impl MultiPoly {
         }
         Self::from_terms(terms)
     }
+    /// Returns the leading `(monomial, coeff)` under graded-lex monomial order.
+    pub fn graded_leading_term(&self) -> Option<(&Monomial, &Rat)> {
+        self.terms
+            .iter()
+            .max_by(|(l, _), (r, _)| cmp_monomial_graded(l, r))
+    }
+    /// Exact multivariate polynomial division via graded-lex leading-term elimination.
+    pub fn exact_div(&self, divisor: &Self) -> Result<Option<Self>, Unsupported> {
+        if divisor.is_zero() || self.is_zero() {
+            return Ok(self.is_zero().then_some(Self::zero()));
+        }
+        let Some((d_mon, d_coeff)) = divisor.graded_leading_term() else {
+            return Ok(None);
+        };
+        let mut rem = self.clone();
+        let mut quot = Self::zero();
+        for _ in 0..MAX_EXPR_NODES {
+            let Some((r_mon, r_coeff)) = rem.graded_leading_term() else {
+                return Ok((quot.checked_mul(divisor)? == *self).then_some(quot));
+            };
+            let Some(q_mon) = divide_monomials(r_mon, d_mon) else {
+                return Ok(None);
+            };
+            let q_coeff = r_coeff.checked_div(d_coeff).map_err(to_unsupported)?;
+            let term = Self::from_terms(BTreeMap::from([(q_mon, q_coeff)]))?;
+            quot = quot.checked_add(&term)?;
+            rem = rem.checked_sub(&term.checked_mul(divisor)?)?;
+            if rem.terms.len() > MAX_EXPR_NODES {
+                return Ok(None);
+            }
+        }
+        Ok(None)
+    }
     /// Raises the polynomial to a non-negative integer power.
     pub fn checked_pow(&self, exponent: u32) -> Result<Self, Unsupported> {
         let mut result = Self::one();
@@ -358,6 +391,32 @@ fn divide_monomials(lead: &Monomial, divisor: &Monomial) -> Option<Monomial> {
     }
     Some(quotient)
 }
+fn cmp_monomial_graded(a: &Monomial, b: &Monomial) -> core::cmp::Ordering {
+    let deg_a: u32 = a.values().copied().sum();
+    let deg_b: u32 = b.values().copied().sum();
+    deg_a.cmp(&deg_b).then_with(|| {
+        let (mut ia, mut ib) = (a.iter().peekable(), b.iter().peekable());
+        loop {
+            match (ia.peek(), ib.peek()) {
+                (None, None) => return core::cmp::Ordering::Equal,
+                (Some(_), None) => return core::cmp::Ordering::Greater,
+                (None, Some(_)) => return core::cmp::Ordering::Less,
+                (Some(&(ka, va)), Some(&(kb, vb))) => match ka.cmp(kb) {
+                    core::cmp::Ordering::Less => return core::cmp::Ordering::Greater,
+                    core::cmp::Ordering::Greater => return core::cmp::Ordering::Less,
+                    core::cmp::Ordering::Equal => {
+                        if va != vb {
+                            return va.cmp(vb);
+                        }
+                        ia.next();
+                        ib.next();
+                    }
+                },
+            }
+        }
+    })
+}
+
 fn leading_term(poly: &MultiPoly) -> Option<(Monomial, Rat)> {
     poly.terms
         .last_key_value()

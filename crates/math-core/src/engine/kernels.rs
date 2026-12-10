@@ -49,7 +49,27 @@ pub(crate) fn apply(
     }
     match phase {
         PhaseId::NormalizeExpr => expression_step(current, canon(current)?),
-        PhaseId::EvalExactArith => expression_step(current, canon_expand(current)?),
+        PhaseId::EvalExactArith => {
+            if method == MethodId::PolyStandard
+                && super::multivar_rat::is_pure_algebraic_expr(current)
+                && super::multivar_rat::needs_algebraic_expand(current)
+                && let Some((after, guards)) = super::multivar_rat::simplify(current)?
+                && let Some(mut step) = expression_step(current, after)?
+            {
+                step.guards = guards;
+                Ok(Some(step))
+            } else if let Some(step) = expression_step(current, canon_expand(current)?)? {
+                Ok(Some(step))
+            } else if method == MethodId::PolyStandard
+                && let Some((after, guards)) = super::multivar_rat::simplify(current)?
+                && let Some(mut step) = expression_step(current, after)?
+            {
+                step.guards = guards;
+                Ok(Some(step))
+            } else {
+                Ok(None)
+            }
+        }
         PhaseId::ReduceFractions => expression_step(current, canon(current)?),
         PhaseId::VerifyAnswer => terminal(method, problem, current, target),
         PhaseId::IntegrateStep => integrate_kernel::step(method, current, target),
@@ -298,22 +318,33 @@ pub(super) fn combine_fractions(
     let Some(var) = target else {
         return Ok(None);
     };
-    if let Some(outcome) = super::m2_poly_div::rewrite_outcome(current, target)? {
-        return Ok(Some(outcome));
+    match super::m2_poly_div::rewrite_outcome(current, target) {
+        Ok(Some(outcome)) => return Ok(Some(outcome)),
+        Ok(None) | Err(Unsupported::OutOfScope("polynomial_degree_exceeded")) => {}
+        Err(err) => return Err(err),
     }
-    let Some(rewrite) = poly_extract::rational_rewrite(current, var)? else {
+    let rewrite = match poly_extract::rational_rewrite(current, var) {
+        Ok(value) => value,
+        Err(Unsupported::OutOfScope("polynomial_degree_exceeded")) => None,
+        Err(err) => return Err(err),
+    };
+    let (after, guards) = if let Some(rewrite) = rewrite {
+        (rewrite.after, rewrite.guards)
+    } else if let Some(pair) = super::multivar_rat::simplify(current)? {
+        pair
+    } else {
         return Ok(None);
     };
-    if rewrite.after == *current {
+    if after == *current || crate::verify::is_no_op(current, &after) {
         return Ok(None);
     }
     let mut result = outcome(
-        rewrite.after,
+        after,
         super::m2_domain::relation_obligation(current),
         None,
         Vec::new(),
     );
-    result.guards = rewrite.guards;
+    result.guards = guards;
     Ok(Some(result))
 }
 pub(super) fn factor_polynomial(

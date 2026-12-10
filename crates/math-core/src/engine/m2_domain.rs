@@ -67,11 +67,22 @@ fn domain_guards(
 ) -> Result<Vec<Constraint>, Unsupported> {
     Ok(match method {
         MethodId::RationalStandard => {
-            let mut guards = poly_extract::rational_rewrite(problem, var)?
-                .map(|rewrite| rewrite.guards)
-                .unwrap_or_default();
-            if let Some(rewrite) = poly_extract::rational_rewrite(current, var)? {
-                extend_guards(&mut guards, rewrite.guards);
+            let mut guards = match poly_extract::rational_rewrite(problem, var) {
+                Ok(Some(rewrite)) => rewrite.guards,
+                Ok(None) | Err(Unsupported::OutOfScope("polynomial_degree_exceeded")) => {
+                    super::multivar_rat::collect_denom_guards(problem)
+                }
+                Err(err) => return Err(err),
+            };
+            match poly_extract::rational_rewrite(current, var) {
+                Ok(Some(rewrite)) => extend_guards(&mut guards, rewrite.guards),
+                Ok(None) | Err(Unsupported::OutOfScope("polynomial_degree_exceeded")) => {
+                    extend_guards(
+                        &mut guards,
+                        super::multivar_rat::collect_denom_guards(current),
+                    );
+                }
+                Err(err) => return Err(err),
             }
             guards
         }
@@ -82,9 +93,15 @@ fn domain_guards(
         MethodId::RadicalEqIsolateSquare => radical_eq::radical_guards(problem, var),
         MethodId::LogarithmicEqStandard => log_eq::log_guards(problem, var),
         MethodId::PowersLogsStandard => {
-            let mut guards = log_eq::powers_logs_guards(problem, current, var);
-            collect_pow_guards(problem, var, &mut guards);
-            collect_pow_guards(current, var, &mut guards);
+            let mut guards = Vec::new();
+            for sym in problem.free_symbols().union(&current.free_symbols()) {
+                extend_guards(
+                    &mut guards,
+                    log_eq::powers_logs_guards(problem, current, sym),
+                );
+            }
+            collect_pow_guards(problem, &mut guards);
+            collect_pow_guards(current, &mut guards);
             guards
         }
         MethodId::InequalitySignChart => inequality_guards(current, problem, var)?,
@@ -94,10 +111,10 @@ fn domain_guards(
     })
 }
 
-fn collect_pow_guards(expr: &Expr, var: &SymbolId, out: &mut Vec<Constraint>) {
+fn collect_pow_guards(expr: &Expr, out: &mut Vec<Constraint>) {
     match expr {
         Expr::Pow(base, exp) => {
-            if base.free_symbols().contains(var) {
+            if !base.free_symbols().is_empty() {
                 let exp_rat = match exp.as_ref() {
                     Expr::Int(v) => Some(crate::num::Rat::from_int(v.clone())),
                     Expr::Rat(r) => Some(r.clone()),
@@ -112,17 +129,17 @@ fn collect_pow_guards(expr: &Expr, var: &SymbolId, out: &mut Vec<Constraint>) {
                     }
                 }
             }
-            collect_pow_guards(base, var, out);
-            collect_pow_guards(exp, var, out);
+            collect_pow_guards(base, out);
+            collect_pow_guards(exp, out);
         }
         Expr::Add(items) | Expr::Mul(items) | Expr::System(items) | Expr::Func(_, items) => {
             for item in items {
-                collect_pow_guards(item, var, out);
+                collect_pow_guards(item, out);
             }
         }
         Expr::Rel(_, left, right) => {
-            collect_pow_guards(left, var, out);
-            collect_pow_guards(right, var, out);
+            collect_pow_guards(left, out);
+            collect_pow_guards(right, out);
         }
         _ => {}
     }

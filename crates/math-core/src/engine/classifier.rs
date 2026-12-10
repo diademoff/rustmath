@@ -146,6 +146,11 @@ pub(crate) fn classify(input: &Expr, opts: &Opts) -> Result<Classification, Unsu
         (None, 0) => None,
         (None, 1) => symbols.into_iter().next(),
         (None, _) => {
+            if let Some(classified) =
+                super::classifier_expr::classify_multivar_expression(input, &symbols)?
+            {
+                return Ok(classified);
+            }
             return Err(Unsupported::NeedsAssumption {
                 reason: "multiple_variables_specify_target",
                 symbols: symbols.into_iter().collect(),

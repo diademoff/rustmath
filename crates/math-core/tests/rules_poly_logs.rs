@@ -318,3 +318,54 @@ fn expression_steps_chain_contiguously() {
         }
     }
 }
+
+#[test]
+fn multivariate_poly_rational_and_high_degree_monomials_verify() {
+    for (input, expected) in [
+        ("{a-b-(a+b)}", "{-2*b}"),
+        ("{frac({(x^2-y^2)},{(x-y)})}", "{x+y}"),
+        ("{frac({a},{(a-b)})+frac({b},{(-a+b)})-5}", "{-4}"),
+        (
+            "{frac({2*x},{(x^2-9*y^2)})-frac({1},{x-3*y})}",
+            "{frac({1},{x+3*y})}",
+        ),
+        (
+            "{-frac({(x-3*y)},{(x^2-y^2)})+frac({2},{(x+y)})}",
+            "{frac({1},{x-y})}",
+        ),
+        (
+            "{frac({1},{frac({1},{x})+frac({1},{y})})}",
+            "{frac({x*y},{x+y})}",
+        ),
+        (
+            "{-frac({2*a},{(a^2-b^2)})+frac({(5*a+3*b)},{(a^2-b^2)})}",
+            "{frac({3},{a-b})}",
+        ),
+        (
+            "{frac({(frac({1},{a^4})-frac({1},{b^4}))},{(frac({1},{a^2})-frac({1},{b^2}))})}",
+            "{frac({a^2+b^2},{a^2*b^2})}",
+        ),
+        ("{(a^5)^3}", "{a^15}"),
+        ("{frac({x^10},{x^5})}", "{x^5}"),
+        (
+            "{frac({24*t^3},{15*t^4})*frac({5*t^8},{3*t^6})}",
+            "{frac({8*t},{3})}",
+        ),
+        ("{frac({(-a)^2*(-a^5)^4},{a^12})*-2*a^4}", "{-2*a^14}"),
+        (
+            "{-frac({10*a^10},{5})*a^2+(-2*a^4)^2+a^3*a^5+(a^2)^4}",
+            "{-2*a^12+6*a^8}",
+        ),
+        (
+            "{(frac({(x+1)^2*(-x+x^2+1)^2},{(x^3+1)^2}))^2*(frac({(x-1)^2*(x+x^2+1)^2},{(x^3-1)^2}))^2}",
+            "{1}",
+        ),
+    ] {
+        let sol = solve_ok(input);
+        assert_eq!(
+            sol.answer,
+            Answer::Expr(math_core::canon::canon(&expr(expected)).unwrap()),
+            "{input}"
+        );
+    }
+}

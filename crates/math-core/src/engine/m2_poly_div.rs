@@ -35,8 +35,12 @@ pub(crate) fn rewrite_outcome(
             (numer, denom)
         }
         _ => {
-            let Some(form) = extract_rational(current, var)? else {
-                return Ok(None);
+            let form = match extract_rational(current, var) {
+                Ok(Some(form)) => form,
+                Ok(None) | Err(Unsupported::OutOfScope("polynomial_degree_exceeded")) => {
+                    return Ok(None);
+                }
+                Err(err) => return Err(err),
             };
             (form.numer, form.denom)
         }

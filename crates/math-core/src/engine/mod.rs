@@ -116,6 +116,7 @@ mod m4_series_conic_steps;
 mod matrix;
 mod matrix_eigen;
 mod matrix_ops;
+mod multivar_rat;
 mod ode;
 mod ode_cauchy_euler;
 mod ode_classify;

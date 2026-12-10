@@ -93,7 +93,10 @@ fn implies_nonzero(active: &Domain, expr: &Expr, depth: usize) -> bool {
     {
         return implies(active, &Constraint::NonZero(argument.clone()), depth);
     }
-    if rational_fraction_nonzero(active, expr, depth) || poly_divisibility_nonzero(active, expr) {
+    if rational_fraction_nonzero(active, expr, depth)
+        || poly_divisibility_nonzero(active, expr)
+        || multivar_divisibility_nonzero(active, expr)
+    {
         return true;
     }
     constant_nonzero(expr)
@@ -152,6 +155,131 @@ fn poly_divisibility_nonzero(active: &Domain, expr: &Expr) -> bool {
         }
     }
     rem_poly.degree() == Some(0) && !rem_poly.is_zero()
+}
+
+/// Proves multivariate `P != 0` from guarded rational/polynomial `G != 0` via exact
+/// graded-lex division (`P | num(G) => P != 0`, and `G1 != 0 && G2 != 0 => G1*G2 != 0`).
+fn multivar_divisibility_nonzero(active: &Domain, expr: &Expr) -> bool {
+    let Some((target, den)) = super::rational_eval::fraction(expr) else {
+        return false;
+    };
+    if target.is_empty() || eval::constant_of(&den).is_none() {
+        return false;
+    }
+    let mut guards = Vec::new();
+    for constraint in &active.constraints {
+        if let Constraint::NonZero(present) = constraint
+            && let Some((g_num, _)) = super::rational_eval::fraction(present)
+            && !g_num.is_empty()
+        {
+            if poly_divides(&g_num, &target) {
+                return true;
+            }
+            if eval::constant_of(&g_num).is_none() {
+                guards.push(g_num);
+            }
+        }
+    }
+    let mut rem = target;
+    for _ in 0..8 {
+        if eval::constant_of(&rem).is_some() {
+            return !rem.is_empty();
+        }
+        let mut divided = false;
+        for g in &guards {
+            if let Some(q) = exact_div_surd_poly(&rem, g) {
+                rem = q;
+                divided = true;
+                break;
+            }
+        }
+        if !divided {
+            break;
+        }
+    }
+    eval::constant_of(&rem).is_some() && !rem.is_empty()
+}
+
+fn poly_divides(dividend: &eval::Polynomial, divisor: &eval::Polynomial) -> bool {
+    exact_div_surd_poly(dividend, divisor).is_some()
+}
+
+fn exact_div_surd_poly(
+    dividend: &eval::Polynomial,
+    divisor: &eval::Polynomial,
+) -> Option<eval::Polynomial> {
+    if divisor.is_empty() || dividend.is_empty() {
+        return None;
+    }
+    let (d_mon, d_coeff) = lead_surd_term(divisor)?;
+    let mut rem = dividend.clone();
+    let mut quot = eval::Polynomial::new();
+    for _ in 0..64 {
+        let Some((r_mon, r_coeff)) = lead_surd_term(&rem) else {
+            let check = eval::mul_poly(&quot, divisor).ok()?;
+            return (check == *dividend).then_some(quot);
+        };
+        let q_mon = sub_monomial_i32(r_mon, d_mon)?;
+        let q_coeff = r_coeff.checked_div(d_coeff).ok()?;
+        let mut term = eval::Polynomial::new();
+        term.insert(q_mon, q_coeff);
+        quot = eval::add_poly(&quot, &term).ok()?;
+        let prod = eval::mul_poly(&term, divisor).ok()?;
+        rem = eval::sub_poly(&rem, &prod).ok()?;
+        if rem.len() > 64 {
+            return None;
+        }
+    }
+    None
+}
+
+fn lead_surd_term(
+    poly: &eval::Polynomial,
+) -> Option<(&eval::Monomial, &crate::canon::surd::QuadSurd)> {
+    poly.iter().max_by(|(l, _), (r, _)| cmp_monomial_i32(l, r))
+}
+
+fn cmp_monomial_i32(a: &eval::Monomial, b: &eval::Monomial) -> core::cmp::Ordering {
+    let deg_a: i64 = a.values().map(|&v| i64::from(v)).sum();
+    let deg_b: i64 = b.values().map(|&v| i64::from(v)).sum();
+    deg_a.cmp(&deg_b).then_with(|| {
+        let (mut ia, mut ib) = (a.iter().peekable(), b.iter().peekable());
+        loop {
+            match (ia.peek(), ib.peek()) {
+                (None, None) => return core::cmp::Ordering::Equal,
+                (Some(_), None) => return core::cmp::Ordering::Greater,
+                (None, Some(_)) => return core::cmp::Ordering::Less,
+                (Some(&(ka, va)), Some(&(kb, vb))) => match ka.cmp(kb) {
+                    core::cmp::Ordering::Less => return core::cmp::Ordering::Greater,
+                    core::cmp::Ordering::Greater => return core::cmp::Ordering::Less,
+                    core::cmp::Ordering::Equal => {
+                        if va != vb {
+                            return va.cmp(vb);
+                        }
+                        ia.next();
+                        ib.next();
+                    }
+                },
+            }
+        }
+    })
+}
+
+fn sub_monomial_i32(a: &eval::Monomial, b: &eval::Monomial) -> Option<eval::Monomial> {
+    let mut out = a.clone();
+    for (var, &exp) in b {
+        let have = out.get(var).copied().unwrap_or(0);
+        if exp < 0 || have < exp {
+            return None;
+        }
+        let rem = have - exp;
+        if rem == 0 {
+            out.remove(var);
+        } else {
+            out.insert(var.clone(), rem);
+        }
+    }
+    Some(out)
 }
 
 fn rational_fraction_nonzero(active: &Domain, expr: &Expr, depth: usize) -> bool {

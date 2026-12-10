@@ -171,7 +171,7 @@ pub(super) fn candidate_methods(
         ProblemKind::ParametricIneq { .. } => vec![MethodId::InequalityParametric],
         ProblemKind::IneqSystem { .. } => vec![MethodId::InequalitySystem],
         ProblemKind::PolynomialExpr { var } => {
-            if poly_extract::has_nontrivial_factorization(problem, var)? {
+            if poly_extract::has_nontrivial_factorization(problem, var).unwrap_or(false) {
                 vec![MethodId::PolyStandard, MethodId::PolyFactoring]
             } else {
                 vec![MethodId::PolyStandard]
