@@ -7,11 +7,12 @@ use crate::ast::{
     Unsupported,
 };
 use crate::canon::canon;
-use crate::num::Int;
+use crate::num::{Int, Rat};
 
 use super::eval_chain;
 use super::kernels::{KernelOutcome, KernelStep};
 use super::m4_complex_steps::{assemble, calculation_chain, calculations, distinct};
+use super::poly_extract::rat_expr;
 
 const BUDGET: &str = "combinatorics_budget";
 const MAX_DEPTH: usize = 64;
@@ -71,42 +72,66 @@ fn func_int(kind: FuncKind, args: &[Expr]) -> Result<Int, Unsupported> {
     }
 }
 
-/// Evaluates a closed combinatorial expression to an exact integer.
-fn eval_int(expr: &Expr, depth: usize) -> Result<Int, Unsupported> {
+/// Evaluates a closed combinatorial expression to an exact rational number.
+fn eval_rat(expr: &Expr, depth: usize) -> Result<Rat, Unsupported> {
     if depth > MAX_DEPTH {
         return Err(Unsupported::OutOfScope("expr_depth_exceeded"));
     }
     let next = depth + 1;
     match expr {
-        Expr::Int(value) => Ok(value.clone()),
-        Expr::Rat(value) if value.is_integer() => Ok(value.numer()),
+        Expr::Int(value) => Ok(Rat::from_int(value.clone())),
+        Expr::Rat(value) => Ok(value.clone()),
         Expr::Add(items) => {
-            let mut total = Int::zero();
+            let mut total = Rat::zero();
             for item in items {
                 total = total
-                    .checked_add(&eval_int(item, next)?)
+                    .checked_add(&eval_rat(item, next)?)
                     .map_err(|_| budget())?;
             }
             Ok(total)
         }
         Expr::Mul(items) => {
-            let mut total = Int::one();
+            let mut total = Rat::one();
             for item in items {
                 total = total
-                    .checked_mul(&eval_int(item, next)?)
+                    .checked_mul(&eval_rat(item, next)?)
                     .map_err(|_| budget())?;
             }
             Ok(total)
         }
         Expr::Pow(base, exponent) => {
-            let power = as_u32(exponent)?;
-            eval_int(base, next)?
-                .checked_pow(power)
-                .map_err(|_| budget())
+            let power = as_i32(exponent)?;
+            let value = eval_rat(base, next)?;
+            if value.is_zero() && power <= 0 {
+                return Err(Unsupported::OutOfScope("division_by_zero"));
+            }
+            value.checked_pow(power).map_err(|_| budget())
         }
-        Expr::Func(kind, args) => func_int(*kind, args),
+        Expr::Func(FuncKind::Sqrt, args) if args.len() == 1 => {
+            let value = eval_rat(&args[0], next)?;
+            value
+                .checked_exact_sqrt()
+                .map_err(|_| budget())?
+                .ok_or_else(budget)
+        }
+        Expr::Func(kind, args) => Ok(Rat::from_int(func_int(*kind, args)?)),
         _ => Err(budget()),
     }
+}
+
+fn as_i32(expr: &Expr) -> Result<i32, Unsupported> {
+    let value = match expr {
+        Expr::Int(number) => number.to_i64().ok_or_else(budget)?,
+        Expr::Rat(number) if number.is_integer() => number.numer().to_i64().ok_or_else(budget)?,
+        _ => return Err(budget()),
+    };
+    i32::try_from(value).map_err(|_| budget())
+}
+
+/// Evaluates a closed combinatorial expression to an exact integer.
+fn eval_int(expr: &Expr, depth: usize) -> Result<Int, Unsupported> {
+    let value = eval_rat(expr, depth)?;
+    value.is_integer().then(|| value.numer()).ok_or_else(budget)
 }
 
 fn step(after: Expr, detail: Option<StepDetail>, rule: &'static str) -> KernelStep {
@@ -194,7 +219,43 @@ fn factorial_ratio(n: u32, denominator: &[u32]) -> Expr {
     Expr::mul(factors)
 }
 
-/// Emits the expansion of a bare factorial.
+/// Expanded product `k+1 * ... * n` for a pure factorial ratio `n! / k!`.
+fn factorial_ratio_product(problem: &Expr) -> Result<Option<Expr>, Unsupported> {
+    let Expr::Mul(items) = problem else {
+        return Ok(None);
+    };
+    if items.len() != 2 {
+        return Ok(None);
+    }
+    let extract_num = |e: &Expr| match e {
+        Expr::Func(FuncKind::Factorial, args) if args.len() == 1 => as_u32(&args[0]).ok(),
+        _ => None,
+    };
+    let extract_den = |e: &Expr| match e {
+        Expr::Pow(base, exp) if matches!(exp.as_ref(), Expr::Int(v) if v.to_i64() == Some(-1)) => {
+            extract_num(base)
+        }
+        _ => None,
+    };
+    let pair = match (
+        extract_num(&items[0]),
+        extract_den(&items[1]),
+        extract_den(&items[0]),
+        extract_num(&items[1]),
+    ) {
+        (Some(n), Some(k), _, _) | (_, _, Some(k), Some(n)) if n > k && n - k <= 12 => Some((n, k)),
+        _ => None,
+    };
+    let Some((n, k)) = pair else {
+        return Ok(None);
+    };
+    let values: Vec<Int> = ((k + 1)..=n)
+        .map(|factor| Int::from_u64(u64::from(factor)))
+        .collect();
+    Ok(product(&values))
+}
+
+/// Emits the expansion of a bare factorial or rational factorial expression.
 pub(crate) fn factorial_kernel(
     problem: &Expr,
     current: &Expr,
@@ -202,10 +263,14 @@ pub(crate) fn factorial_kernel(
     if !contains_comb(problem) || has_choose_perm(problem) {
         return Ok(None);
     }
-    let after = Expr::Int(eval_int(current, 0)?);
+    let after = rat_expr(&eval_rat(current, 0)?);
     let mut steps = Vec::new();
     let mut detail = None;
-    if let Some(expanded) = factorial_product(problem)?
+    let intermediate = match factorial_product(problem)? {
+        Some(expr) => Some(expr),
+        None => factorial_ratio_product(problem)?,
+    };
+    if let Some(expanded) = intermediate
         && distinct(&expanded, &after)
     {
         detail = Some(calculation_chain(eval_chain::arith_eval_chain(

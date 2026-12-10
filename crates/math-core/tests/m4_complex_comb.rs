@@ -322,3 +322,27 @@ fn large_powers_of_i_reduce_mod_four() {
     );
     assert_eq!(sum_large.answer, Answer::Expr(Expr::int(0)));
 }
+#[test]
+fn factorial_ratios_and_sums_simplify() {
+    let ratio = solved(
+        &expr("{frac({factorial({42})},{factorial({40})})}"),
+        &Opts::new(),
+    );
+    assert_eq!(ratio.answer, Answer::Expr(Expr::int(1722)));
+    assert!(ratio.steps.len() >= 2);
+    let sum_ratio = solved(
+        &expr("{frac({(factorial({6})+factorial({7}))},{factorial({5})})}"),
+        &Opts::new(),
+    );
+    assert_eq!(sum_ratio.answer, Answer::Expr(Expr::int(48)));
+    let frac_ratio = solved(
+        &expr("{frac({(factorial({7})+factorial({8}))},{(factorial({6})+factorial({7}))})}"),
+        &Opts::new(),
+    );
+    assert_eq!(frac_ratio.answer, Answer::Expr(Expr::rat(63, 8)));
+    let sqrt_sq = solved(
+        &expr("{(root2({factorial({4})*factorial({3})}))^2}"),
+        &Opts::new(),
+    );
+    assert_eq!(sqrt_sq.answer, Answer::Expr(Expr::int(144)));
+}

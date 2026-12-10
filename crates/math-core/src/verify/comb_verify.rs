@@ -5,7 +5,7 @@
 use crate::ast::{
     Confidence, Expr, FuncKind, MAX_BINOMIAL_EXP, MAX_FACTORIAL_N, Step, VerifyFailure,
 };
-use crate::num::Int;
+use crate::num::{Int, Rat};
 
 use super::eval;
 use super::obligations::VerificationContext;
@@ -100,31 +100,39 @@ fn power(base: &Expr, exponent: u32) -> Option<Expr> {
     }
 }
 
-fn exact_value(expr: &Expr) -> Result<Option<Int>, VerifyFailure> {
+fn exact_value(expr: &Expr) -> Result<Option<Rat>, VerifyFailure> {
     let mut depth = 0usize;
     exact_value_depth(expr, &mut depth)
 }
 
-fn exact_value_depth(expr: &Expr, depth: &mut usize) -> Result<Option<Int>, VerifyFailure> {
+fn exact_value_depth(expr: &Expr, depth: &mut usize) -> Result<Option<Rat>, VerifyFailure> {
     if *depth > 64 {
         return Ok(None);
     }
     *depth += 1;
     let value = match expr {
-        Expr::Int(value) => Ok(Some(value.clone())),
-        Expr::Rat(value) if value.is_integer() => Ok(Some(value.numer())),
+        Expr::Int(value) => Ok(Some(Rat::from_int(value.clone()))),
+        Expr::Rat(value) => Ok(Some(value.clone())),
         Expr::Add(items) => fold_sum(items, depth),
         Expr::Mul(items) => fold_product(items, depth),
         Expr::Pow(base, exponent) => fold_power(base, exponent, depth),
-        Expr::Func(kind, args) => fold_func(*kind, args),
+        Expr::Func(FuncKind::Sqrt, args) if args.len() == 1 => {
+            match exact_value_depth(&args[0], depth)? {
+                Some(v) => v
+                    .checked_exact_sqrt()
+                    .map_err(|_| VerifyFailure::BudgetExceeded(BUDGET_REASON)),
+                None => Ok(None),
+            }
+        }
+        Expr::Func(kind, args) => Ok(fold_func(*kind, args)?.map(|v| Rat::from_int(v))),
         _ => Ok(None),
     };
     *depth -= 1;
     value
 }
 
-fn fold_sum(items: &[Expr], depth: &mut usize) -> Result<Option<Int>, VerifyFailure> {
-    let mut total = Int::zero();
+fn fold_sum(items: &[Expr], depth: &mut usize) -> Result<Option<Rat>, VerifyFailure> {
+    let mut total = Rat::zero();
     for item in items {
         let Some(value) = exact_value_depth(item, depth)? else {
             return Ok(None);
@@ -136,8 +144,8 @@ fn fold_sum(items: &[Expr], depth: &mut usize) -> Result<Option<Int>, VerifyFail
     Ok(Some(total))
 }
 
-fn fold_product(items: &[Expr], depth: &mut usize) -> Result<Option<Int>, VerifyFailure> {
-    let mut total = Int::one();
+fn fold_product(items: &[Expr], depth: &mut usize) -> Result<Option<Rat>, VerifyFailure> {
+    let mut total = Rat::one();
     for item in items {
         let Some(value) = exact_value_depth(item, depth)? else {
             return Ok(None);
@@ -153,17 +161,28 @@ fn fold_power(
     base: &Expr,
     exponent: &Expr,
     depth: &mut usize,
-) -> Result<Option<Int>, VerifyFailure> {
-    let Some(power) = int_u32(exponent) else {
+) -> Result<Option<Rat>, VerifyFailure> {
+    let Some(power) = int_i32(exponent) else {
         return Ok(None);
     };
     let Some(value) = exact_value_depth(base, depth)? else {
         return Ok(None);
     };
+    if value.is_zero() && power <= 0 {
+        return Ok(None);
+    }
     value
         .checked_pow(power)
         .map(Some)
         .map_err(|_| VerifyFailure::BudgetExceeded(BUDGET_REASON))
+}
+
+fn int_i32(expr: &Expr) -> Option<i32> {
+    match expr {
+        Expr::Int(value) => i32::try_from(value.to_i64()?).ok(),
+        Expr::Rat(value) if value.is_integer() => i32::try_from(value.numer().to_i64()?).ok(),
+        _ => None,
+    }
 }
 
 fn fold_func(kind: FuncKind, args: &[Expr]) -> Result<Option<Int>, VerifyFailure> {
