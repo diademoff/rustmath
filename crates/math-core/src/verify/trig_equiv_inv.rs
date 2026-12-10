@@ -206,3 +206,83 @@ fn half_pi_minus(expr: Expr) -> Expr {
 fn div_expr(num: Expr, den: Expr) -> Expr {
     Expr::mul(vec![num, Expr::pow(den, Expr::int(-1))])
 }
+
+/// Clears `tan(u) = sin(u)/cos(u)` denominators across a sum of products so
+/// `trig_equiv`'s product-to-sum linearizer can prove tangent sum identities.
+pub(super) fn clear_tan_for_linearize(left: &Expr, right: &Expr) -> Option<(Expr, Expr)> {
+    let mut args = Vec::new();
+    collect_tan_args(left, &mut args);
+    collect_tan_args(right, &mut args);
+    if args.is_empty() || args.len() > 3 {
+        return None;
+    }
+    if args
+        .iter()
+        .any(|arg| super::trig_equiv_angles::is_closed_pole(FuncKind::Tan, arg))
+    {
+        return None;
+    }
+    Some((
+        multiply_out_tans(left, &args)?,
+        multiply_out_tans(right, &args)?,
+    ))
+}
+
+fn collect_tan_args(expr: &Expr, out: &mut Vec<Expr>) {
+    match expr {
+        Expr::Func(FuncKind::Tan, args) if args.len() == 1 => {
+            if !out.contains(&args[0]) {
+                out.push(args[0].clone());
+            }
+        }
+        Expr::Add(items) | Expr::Mul(items) => {
+            for item in items {
+                collect_tan_args(item, out);
+            }
+        }
+        _ => {}
+    }
+}
+
+fn multiply_out_tans(expr: &Expr, all_args: &[Expr]) -> Option<Expr> {
+    let terms = match expr {
+        Expr::Add(items) => items.as_slice(),
+        other => core::slice::from_ref(other),
+    };
+    let mut out_terms = Vec::with_capacity(terms.len());
+    for term in terms {
+        let factors = match term {
+            Expr::Mul(items) => items.as_slice(),
+            other => core::slice::from_ref(other),
+        };
+        let mut used = vec![false; all_args.len()];
+        let mut new_factors = Vec::new();
+        for factor in factors {
+            if let Expr::Func(FuncKind::Tan, args) = factor
+                && args.len() == 1
+                && let Some(pos) = all_args.iter().position(|a| a == &args[0])
+                && !used[pos]
+            {
+                used[pos] = true;
+                new_factors.push(Expr::func(FuncKind::Sin, vec![args[0].clone()]));
+            } else {
+                new_factors.push(factor.clone());
+            }
+        }
+        for (idx, arg) in all_args.iter().enumerate() {
+            if !used[idx] {
+                new_factors.push(Expr::func(FuncKind::Cos, vec![arg.clone()]));
+            }
+        }
+        out_terms.push(if new_factors.len() == 1 {
+            new_factors.remove(0)
+        } else {
+            Expr::mul(new_factors)
+        });
+    }
+    Some(if out_terms.len() == 1 {
+        out_terms.remove(0)
+    } else {
+        Expr::add(out_terms)
+    })
+}

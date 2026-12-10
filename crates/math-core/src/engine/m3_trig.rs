@@ -26,6 +26,9 @@ fn exact(current: &Expr, canonical: Expr) -> Result<Option<KernelOutcome>, Unsup
         if let Some(outcome) = super::m3_trig_inv::evaluate_exact(current)? {
             return Ok(Some(outcome));
         }
+        if let Some(outcome) = super::m3_trig_identities::evaluate_exact(current)? {
+            return Ok(Some(outcome));
+        }
         return Err(Unsupported::OutOfScope("trig_not_exact"));
     }
     let answer = Answer::Expr(canonical.clone());
@@ -108,6 +111,7 @@ fn rewrite_node(expr: &Expr) -> Option<Expr> {
         .or_else(|| cofunction(expr))
         .or_else(|| sum_identity(expr))
         .or_else(|| product_identity(expr))
+        .or_else(|| super::m3_trig_identities::symbolic_rewrite(expr))
 }
 
 fn parity(expr: &Expr) -> Option<Expr> {

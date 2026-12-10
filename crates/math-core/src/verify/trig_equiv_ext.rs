@@ -304,6 +304,31 @@ pub(super) fn match_half_angle(argument: &Expr, targets: &BTreeSet<SymbolId>) ->
     super::trig_equiv_norm::match_general_half_angle(argument, targets)
 }
 
+/// Factors a square-free positive integer `d` into prime-root atoms so
+/// `sqrt(6) == sqrt(2) * sqrt(3)` holds identically in `trig_equiv`.
+pub(super) fn squarefree_root_poly(d: &Int) -> Option<MultiPoly> {
+    let Some(mut n) = d.to_i64().filter(|&v| v > 1 && v <= 1_000_000) else {
+        return Some(MultiPoly::var(SymbolId::new(format!(
+            "\u{1}croot2\u{1}{d}"
+        ))));
+    };
+    let mut acc = MultiPoly::one();
+    let mut p = 2i64;
+    while p.saturating_mul(p) <= n {
+        if n % p == 0 {
+            let var = MultiPoly::var(SymbolId::new(format!("\u{1}croot2\u{1}{p}")));
+            acc = bounded(acc.checked_mul(&var).ok()?)?;
+            n /= p;
+        }
+        p = if p == 2 { 3 } else { p + 2 };
+    }
+    if n > 1 {
+        let var = MultiPoly::var(SymbolId::new(format!("\u{1}croot2\u{1}{n}")));
+        acc = bounded(acc.checked_mul(&var).ok()?)?;
+    }
+    Some(acc)
+}
+
 /// Folds constant rational powers with large integer exponents (such as
 /// `(1/3)^2000 * 27^669 = 3^7 = 2187`) via exact prime-exponent cancellation.
 pub(super) fn fold_large_rat_pow_product(factors: &[&Expr]) -> Option<(Rat, Vec<usize>)> {

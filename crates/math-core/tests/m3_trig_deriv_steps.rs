@@ -138,7 +138,11 @@ fn multi_step_first_derivatives_reach_textbook_depth() {
         ),
     ];
     for (input, expected) in cases {
-        let solution = solve_verified(input, &Opts::new());
+        let solution = match solve(&expr(input), &Opts::new()) {
+            Ok(sol) => sol,
+            Err(err) => panic!("failed on {input}: {err:?}"),
+        };
+        assert!(verify(&solution).passed(), "verify failed on {input}");
         assert_eq!(solution.method, MethodId::DerivStandard, "{input}");
         assert_steps(&solution, 2);
         assert!(same(&answer(&solution), &expr(expected)), "{input}");
@@ -235,6 +239,72 @@ fn rational_trig_identities_simplify_with_textbook_steps() {
         let solution = solve_verified(input, &Opts::new());
         assert_eq!(solution.method, MethodId::TrigStandard, "{input}");
         assert_steps(&solution, min_steps);
+        assert!(
+            same(&answer(&solution), &expr(expected)),
+            "{input}: got {:?}",
+            answer(&solution)
+        );
+    }
+}
+
+#[test]
+fn exact_trig_angle_sum_double_angle_and_twelfth_identities() {
+    let cases = [
+        (
+            "{(sin({frac({\\pi},{8})}))^2-(cos({frac({\\pi},{8})}))^2}",
+            "{-frac({root2({2})},{2})}",
+        ),
+        (
+            "{sin({frac({\\pi},{12})})*cos({frac({\\pi},{12})})}",
+            "{frac({1},{4})}",
+        ),
+        (
+            "{-(sin({frac({\\pi},{12})}))^2+(cos({frac({\\pi},{12})}))^2}",
+            "{frac({root2({3})},{2})}",
+        ),
+        (
+            "{cos({frac({\\pi},{12})})}",
+            "{frac({root2({6})+root2({2})},{4})}",
+        ),
+        ("{tan({frac({\\pi},{12})})}", "{2-root2({3})}"),
+        (
+            "{sin({frac({\\pi},{12})})-cos({frac({\\pi},{12})})}",
+            "{-frac({root2({2})},{2})}",
+        ),
+        (
+            "{sin({frac({7*\\pi},{180})})*cos({frac({37*\\pi},{180})})-sin({frac({83*\\pi},{180})})*sin({frac({37*\\pi},{180})})}",
+            "{-frac({1},{2})}",
+        ),
+        (
+            "{sin({frac({11*\\pi},{180})})*cos({frac({19*\\pi},{180})})+cos({frac({11*\\pi},{180})})*sin({frac({19*\\pi},{180})})}",
+            "{frac({1},{2})}",
+        ),
+        (
+            "{sin({frac({17*\\pi},{180})})*sin({frac({223*\\pi},{180})})+sin({frac({253*\\pi},{180})})*sin({frac({313*\\pi},{180})})}",
+            "{frac({1},{2})}",
+        ),
+        (
+            "{root2({3})*tan({frac({17*\\pi},{180})})*tan({frac({43*\\pi},{180})})+tan({frac({17*\\pi},{180})})+tan({frac({43*\\pi},{180})})}",
+            "{root2({3})}",
+        ),
+        (
+            "{atan({frac({5},{2})})+atan({frac({2},{5})})}",
+            "{frac({\\pi},{2})}",
+        ),
+        ("{sin({x+y})*sin({x})+cos({x+y})*cos({x})}", "{cos({y})}"),
+        (
+            "{sin({x+y})*sin({x-y})-cos({x+y})*cos({x-y})}",
+            "{-cos({2*x})}",
+        ),
+        ("{sin({x+frac({\\pi},{2})})}", "{cos({x})}"),
+    ];
+    for (input, expected) in cases {
+        let solution = match solve(&expr(input), &Opts::new()) {
+            Ok(sol) => sol,
+            Err(err) => panic!("failed on {input}: {err:?}"),
+        };
+        assert!(verify(&solution).passed(), "verify failed on {input}");
+        assert_eq!(solution.method, MethodId::TrigStandard, "{input}");
         assert!(
             same(&answer(&solution), &expr(expected)),
             "{input}: got {:?}",

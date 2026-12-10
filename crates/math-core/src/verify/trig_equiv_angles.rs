@@ -79,6 +79,9 @@ fn first_quadrant_value(kind: FuncKind, angle: &Rat) -> Option<Expr> {
     if angle.is_zero() {
         return Some(Expr::int(if sine { 0 } else { 1 }));
     }
+    if eq(1, 12) {
+        return Some(twelfth_value(sine, false));
+    }
     if eq(1, 6) {
         return Some(if sine { Expr::rat(1, 2) } else { sqrt_over(3) });
     }
@@ -88,7 +91,32 @@ fn first_quadrant_value(kind: FuncKind, angle: &Rat) -> Option<Expr> {
     if eq(1, 3) {
         return Some(if sine { sqrt_over(3) } else { Expr::rat(1, 2) });
     }
+    if eq(5, 12) {
+        return Some(twelfth_value(sine, true));
+    }
     eq(1, 2).then(|| Expr::int(if sine { 1 } else { 0 }))
+}
+
+fn twelfth_value(sine: bool, five_twelfths: bool) -> Expr {
+    let s2 = Expr::func(FuncKind::Sqrt, vec![Expr::int(2)]);
+    let s3 = Expr::func(FuncKind::Sqrt, vec![Expr::int(3)]);
+    let s6 = Expr::mul(vec![s2.clone(), s3]);
+    let plus = sine == five_twelfths;
+    let numer = if plus {
+        Expr::add(vec![s6, s2])
+    } else {
+        Expr::add(vec![s6, Expr::mul(vec![Expr::int(-1), s2])])
+    };
+    Expr::mul(vec![Expr::rat(1, 4), numer])
+}
+
+/// Reduces `r*pi` modulo `2*pi` and folds into `[0, pi/2]` with sign.
+pub(super) fn fold_pi_quadrant(kind: FuncKind, argument: &Expr) -> Option<(Rat, i8)> {
+    if !matches!(kind, FuncKind::Sin | FuncKind::Cos) {
+        return None;
+    }
+    let reduced = reduce_mod_two(&pi_multiple(argument)?)?;
+    fold_to_first_quadrant(kind, &reduced)
 }
 
 fn pi_multiple(expr: &Expr) -> Option<Rat> {

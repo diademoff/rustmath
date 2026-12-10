@@ -311,7 +311,7 @@ fn root_frac(deg: i64, radicand: &Expr) -> Option<Frac> {
         if d.is_one() {
             return Some(simple(MultiPoly::constant(scale)));
         }
-        let atom_var = MultiPoly::var(SymbolId::new(format!("\u{1}croot2\u{1}{d}")));
+        let atom_var = super::trig_equiv_ext::squarefree_root_poly(&d)?;
         let poly = bounded(atom_var.checked_mul(&MultiPoly::constant(scale)).ok()?)?;
         return Some(simple(poly));
     }
