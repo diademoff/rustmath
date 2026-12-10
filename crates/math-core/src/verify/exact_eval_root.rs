@@ -59,6 +59,29 @@ pub(crate) fn root_reduction(args: &[Expr]) -> Option<Expr> {
     exact_i64_root(value, degree).map(Expr::int)
 }
 
+/// Reduces `(u^n)^(1/n)` to `u` (odd `n`) or `|u|` (even `n`), and `u^0 -> 1`
+/// when `u` is a provably nonzero real constant.
+pub(crate) fn power_root_or_zero_reduction(base: &Expr, exponent: &Expr) -> Option<Expr> {
+    if let Some(exp_rat) = super::exact_eval::constant_rational(exponent) {
+        if exp_rat.is_zero() && super::domain_filter_log_ext::is_interval_nonzero(base) {
+            return Some(Expr::int(1));
+        }
+        if exp_rat.numer().is_one()
+            && let Some(deg) = exp_rat.denom().to_i64().filter(|&d| d >= 2)
+            && let Expr::Pow(inner, inner_exp) = base
+            && as_i64(inner_exp) == Some(deg)
+            && !contains_imaginary(inner)
+        {
+            return Some(if deg % 2 == 0 {
+                Expr::func(FuncKind::Abs, vec![inner.as_ref().clone()])
+            } else {
+                inner.as_ref().clone()
+            });
+        }
+    }
+    None
+}
+
 fn contains_imaginary(expr: &Expr) -> bool {
     matches!(expr, Expr::Const(crate::ast::MathConst::I)) || expr.any_child(contains_imaginary)
 }

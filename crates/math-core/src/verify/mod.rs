@@ -70,6 +70,7 @@ mod ode_system_verify;
 mod ode_verify;
 mod param_partition;
 mod param_verify;
+mod rat_interval;
 mod rational_eval;
 mod root_check;
 mod series_conv_tests;

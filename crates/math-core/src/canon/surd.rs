@@ -126,8 +126,13 @@ impl QuadSurd {
         let b = self.b.checked_sub(&other.b).map_err(to_unsupported)?;
         Self::new(a, b, d)
     }
-    /// Multiplies two elements with the same radicand.
+    /// Multiplies two elements with the same radicand, or two pure surds.
     pub fn checked_mul(&self, other: &Self) -> Result<Self, Unsupported> {
+        if self.a.is_zero() && other.a.is_zero() && !self.b.is_zero() && !other.b.is_zero() {
+            let coeff = self.b.checked_mul(&other.b).map_err(to_unsupported)?;
+            let rad = self.d.checked_mul(&other.d).map_err(to_unsupported)?;
+            return Self::new(Rat::zero(), coeff, rad);
+        }
         let d = self.common_d(other)?;
         let radicand = Rat::from_int(d.clone());
         let cross = self
@@ -156,6 +161,15 @@ impl QuadSurd {
             let a = self.a.checked_div(&other.a).map_err(to_unsupported)?;
             let b = self.b.checked_div(&other.a).map_err(to_unsupported)?;
             return Self::new(a, b, self.d.clone());
+        }
+        if self.a.is_zero() && other.a.is_zero() && !self.b.is_zero() {
+            let denom = other
+                .b
+                .checked_mul(&Rat::from_int(other.d.clone()))
+                .map_err(to_unsupported)?;
+            let coeff = self.b.checked_div(&denom).map_err(to_unsupported)?;
+            let rad = self.d.checked_mul(&other.d).map_err(to_unsupported)?;
+            return Self::new(Rat::zero(), coeff, rad);
         }
         let d = self.common_d(other)?;
         let radicand = Rat::from_int(d.clone());
@@ -280,7 +294,9 @@ fn from_expr(expr: &Expr, depth: usize) -> Result<Option<QuadSurd>, Unsupported>
         Expr::Add(items) => fold_sum(items, next),
         Expr::Mul(items) => fold_product(items, next),
         Expr::Pow(base, exponent) => fold_power(base, exponent, next),
-        Expr::Func(kind, args) if kind == &FuncKind::Sqrt && args.len() == 1 => sqrt_expr(&args[0]),
+        Expr::Func(kind, args) if kind == &FuncKind::Sqrt && args.len() == 1 => {
+            sqrt_expr(&args[0], next)
+        }
         _ => Ok(None),
     }
 }
@@ -316,7 +332,7 @@ fn fold_power(base: &Expr, exponent: &Expr, depth: usize) -> Result<Option<QuadS
     if as_rat(exponent)
         .is_some_and(|value| value.numer().is_one() && value.denom() == Int::from_i64(2))
     {
-        return sqrt_expr(base);
+        return sqrt_expr(base, depth);
     }
     let Some(power) = as_int(exponent) else {
         return Ok(None);
@@ -334,10 +350,19 @@ fn fold_power(base: &Expr, exponent: &Expr, depth: usize) -> Result<Option<QuadS
     };
     Ok(Some(result))
 }
-fn sqrt_expr(argument: &Expr) -> Result<Option<QuadSurd>, Unsupported> {
+fn sqrt_expr(argument: &Expr, depth: usize) -> Result<Option<QuadSurd>, Unsupported> {
     match argument {
         Expr::Int(value) if !value.is_negative() => Ok(Some(QuadSurd::from_sqrt_int(value)?)),
         Expr::Rat(value) if !value.is_negative() => Ok(Some(QuadSurd::from_sqrt_rat(value)?)),
-        _ => Ok(None),
+        _ => {
+            let Some(value) = from_expr(argument, depth)? else {
+                return Ok(None);
+            };
+            if value.b().is_zero() && !value.a().is_negative() {
+                Ok(Some(QuadSurd::from_sqrt_rat(value.a())?))
+            } else {
+                Ok(None)
+            }
+        }
     }
 }

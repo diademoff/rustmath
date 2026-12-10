@@ -93,10 +93,65 @@ fn implies_nonzero(active: &Domain, expr: &Expr, depth: usize) -> bool {
     {
         return implies(active, &Constraint::NonZero(argument.clone()), depth);
     }
-    if rational_fraction_nonzero(active, expr, depth) {
+    if rational_fraction_nonzero(active, expr, depth) || poly_divisibility_nonzero(active, expr) {
         return true;
     }
     constant_nonzero(expr)
+}
+
+/// Proves `P(x) != 0` when `P` divides a guarded polynomial (`A*B != 0 => A != 0`)
+/// or factors completely into guarded polynomials (`A != 0 && B != 0 => A*B != 0`).
+fn poly_divisibility_nonzero(active: &Domain, expr: &Expr) -> bool {
+    let symbols = expr.free_symbols();
+    if symbols.len() != 1 {
+        return false;
+    }
+    let Some(var) = symbols.into_iter().next() else {
+        return false;
+    };
+    let Some((target, den)) = super::rational_eval::univariate_fraction(expr, &Expr::int(0), &var)
+    else {
+        return false;
+    };
+    if target.is_zero() || den.degree() != Some(0) {
+        return false;
+    }
+    let mut guards = Vec::new();
+    for constraint in &active.constraints {
+        if let Constraint::NonZero(present) = constraint
+            && let Some((g, g_den)) =
+                super::rational_eval::univariate_fraction(present, &Expr::int(0), &var)
+            && g_den.degree() == Some(0)
+            && g.degree().is_some_and(|d| d >= 1)
+        {
+            if let Ok((_, rem)) = g.checked_div_rem(&target)
+                && rem.is_zero()
+            {
+                return true;
+            }
+            guards.push(g);
+        }
+    }
+    let mut rem_poly = target;
+    for _ in 0..8 {
+        if rem_poly.degree() == Some(0) {
+            return !rem_poly.is_zero();
+        }
+        let mut divided = false;
+        for g in &guards {
+            if let Ok((q, r)) = rem_poly.checked_div_rem(g)
+                && r.is_zero()
+            {
+                rem_poly = q;
+                divided = true;
+                break;
+            }
+        }
+        if !divided {
+            break;
+        }
+    }
+    rem_poly.degree() == Some(0) && !rem_poly.is_zero()
 }
 
 fn rational_fraction_nonzero(active: &Domain, expr: &Expr, depth: usize) -> bool {
@@ -244,6 +299,9 @@ fn constant_positive_power_minus_one(expr: &Expr) -> bool {
 
 fn constant_positive(expr: &Expr) -> bool {
     if matches!(expr, Expr::Const(MathConst::E | MathConst::Pi)) {
+        return true;
+    }
+    if exact_eval::is_provably_positive_const(expr) {
         return true;
     }
     if exact_eval::constant_expr_value(expr)

@@ -198,6 +198,15 @@ fn convert(expr: &Expr, depth: usize, mode: &Mode<'_>) -> Option<Frac> {
             convert(&Expr::mixed_to_sum(args)?, next, mode)
         }
         Expr::Func(FuncKind::Sqrt, args) if args.len() == 1 => root_frac(2, &args[0]),
+        Expr::Func(FuncKind::Abs, _) => {
+            if let Some(reduced) = super::exact_eval::reduction(expr)
+                && &reduced != expr
+            {
+                convert(&reduced, next, mode)
+            } else {
+                Some(simple(MultiPoly::var(atom("\u{1}o", expr))))
+            }
+        }
         Expr::Func(FuncKind::Root, args) if args.len() == 2 => {
             if let Some(deg) = integer(&args[0]).filter(|&d| d >= 2) {
                 root_frac(deg, &args[1])
@@ -226,8 +235,15 @@ fn convert(expr: &Expr, depth: usize, mode: &Mode<'_>) -> Option<Frac> {
 fn convert_mul(items: &[Expr], depth: usize, mode: &Mode<'_>) -> Option<Frac> {
     let mut flat = Vec::with_capacity(items.len());
     flatten_mul_items(items, &mut flat);
-    let mut total = simple(MultiPoly::constant(Rat::one()));
-    for item in flat {
+    let folded = super::trig_equiv_ext::fold_large_rat_pow_product(&flat);
+    let (mut total, skip) = match folded {
+        Some((coeff, indices)) => (simple(MultiPoly::constant(coeff)), indices),
+        None => (simple(MultiPoly::constant(Rat::one())), Vec::new()),
+    };
+    for (idx, item) in flat.into_iter().enumerate() {
+        if skip.contains(&idx) {
+            continue;
+        }
         total = frac_mul(total, convert(item, depth, mode)?)?;
     }
     Some(total)
@@ -307,6 +323,14 @@ fn root_frac(deg: i64, radicand: &Expr) -> Option<Frac> {
             return Some(root_atom);
         }
         return frac_mul(root_frac(2, &Expr::Rat(content))?, root_atom);
+    }
+    if deg >= 3
+        && let Ok(d) = u32::try_from(deg)
+        && let Some(val) = super::exact_eval::constant_expr_value(radicand)
+        && let Some(root) = super::rational_eval::nth_root_value(&val, d)
+        && root.b().is_zero()
+    {
+        return Some(simple(MultiPoly::constant(root.a().clone())));
     }
     Some(simple(MultiPoly::var(atom(
         &format!("\u{1}root{deg}"),

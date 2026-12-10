@@ -33,7 +33,9 @@ pub(super) fn verifier_constant_shape(expr: &Expr) -> bool {
             verifier_constant_shape(base) && verifier_constant_shape(exponent)
         }
         Expr::Mul(items) | Expr::Add(items) => items.iter().all(verifier_constant_shape),
-        Expr::Func(crate::ast::FuncKind::Sqrt, args) => args.len() == 1 && literal_number(&args[0]),
+        Expr::Func(crate::ast::FuncKind::Sqrt, args) => {
+            args.len() == 1 && verifier_constant_shape(&args[0])
+        }
         Expr::Func(crate::ast::FuncKind::Root, args) => {
             args.len() == 2 && literal_number(&args[1]) && literal_number(&args[0])
         }

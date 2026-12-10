@@ -303,3 +303,79 @@ fn double_half_arg(arg: &Expr) -> Option<Expr> {
 pub(super) fn match_half_angle(argument: &Expr, targets: &BTreeSet<SymbolId>) -> Option<Expr> {
     super::trig_equiv_norm::match_general_half_angle(argument, targets)
 }
+
+/// Folds constant rational powers with large integer exponents (such as
+/// `(1/3)^2000 * 27^669 = 3^7 = 2187`) via exact prime-exponent cancellation.
+pub(super) fn fold_large_rat_pow_product(factors: &[&Expr]) -> Option<(Rat, Vec<usize>)> {
+    let mut indices = Vec::new();
+    let mut sign = 1i8;
+    let mut exponents: BTreeMap<i64, i64> = BTreeMap::new();
+    for (idx, factor) in factors.iter().enumerate() {
+        let Expr::Pow(base, exp) = factor else {
+            continue;
+        };
+        let Some(k) = super::trig_equiv_angles::integer(exp) else {
+            continue;
+        };
+        if k.unsigned_abs() <= 16 {
+            continue;
+        }
+        let Some(base_rat) = super::exact_eval::constant_rational(base) else {
+            continue;
+        };
+        if base_rat.is_zero() {
+            return None;
+        }
+        if base_rat.is_negative() && k % 2 != 0 {
+            sign = -sign;
+        }
+        add_prime_exponents(base_rat.numer().abs().to_i64()?, k, &mut exponents)?;
+        add_prime_exponents(base_rat.denom().to_i64()?, -k, &mut exponents)?;
+        indices.push(idx);
+    }
+    if indices.is_empty() {
+        return None;
+    }
+    let mut result = if sign < 0 {
+        Rat::from_i64(-1)
+    } else {
+        Rat::one()
+    };
+    for (prime, total_exp) in exponents {
+        if total_exp == 0 {
+            continue;
+        }
+        if total_exp.unsigned_abs() > 32 {
+            return None;
+        }
+        let p = Rat::from_i64(prime);
+        let term = p.checked_pow(i32::try_from(total_exp).ok()?).ok()?;
+        result = result.checked_mul(&term).ok()?;
+    }
+    Some((result, indices))
+}
+
+fn add_prime_exponents(mut n: i64, mult: i64, out: &mut BTreeMap<i64, i64>) -> Option<()> {
+    if n <= 0 || n > 1_000_000 {
+        return None;
+    }
+    let mut p = 2i64;
+    while p.saturating_mul(p) <= n {
+        let mut count = 0i64;
+        while n % p == 0 {
+            count += 1;
+            n /= p;
+        }
+        if count > 0 {
+            let delta = count.checked_mul(mult)?;
+            let entry = out.entry(p).or_insert(0);
+            *entry = entry.checked_add(delta)?;
+        }
+        p = if p == 2 { 3 } else { p + 2 };
+    }
+    if n > 1 {
+        let entry = out.entry(n).or_insert(0);
+        *entry = entry.checked_add(mult)?;
+    }
+    Some(())
+}

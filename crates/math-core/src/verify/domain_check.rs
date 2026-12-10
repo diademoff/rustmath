@@ -180,7 +180,10 @@ fn known_positive(expr: &Expr) -> bool {
         Expr::Int(v) => v.is_positive(),
         Expr::Rat(v) => v.is_positive(),
         Expr::Const(MathConst::E | MathConst::Pi) => true,
-        _ => eval::constant_value(expr).is_some_and(|v| surd_sign(&v) == Some(Ordering::Greater)),
+        _ => {
+            eval::constant_value(expr).is_some_and(|v| surd_sign(&v) == Some(Ordering::Greater))
+                || exact_eval::is_provably_positive_const(expr)
+        }
     }
 }
 pub(crate) fn constraint_kind_implies(

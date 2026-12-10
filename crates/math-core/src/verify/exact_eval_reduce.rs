@@ -39,6 +39,9 @@ pub(crate) fn power_reduction(base: &Expr, exponent: &Expr) -> Option<Expr> {
     if let Some(one) = super::exact_eval_power::unit_base_power_reduction(base, exponent) {
         return Some(one);
     }
+    if let Some(reduced) = super::exact_eval_root::power_root_or_zero_reduction(base, exponent) {
+        return Some(reduced);
+    }
     if let Some(simplified) = simplify_arg(exponent) {
         return Some(Expr::pow(base.clone(), simplified));
     }
@@ -372,6 +375,12 @@ fn log_reduction(args: &[Expr]) -> Option<Expr> {
     let [argument, base] = args else {
         return None;
     };
+    if matches!(base, Expr::Const(MathConst::E)) {
+        return Some(Expr::ln(argument.clone()));
+    }
+    if super::exact_eval::constant_rational(base) == Some(Rat::from_i64(10)) {
+        return Some(Expr::log10(argument.clone()));
+    }
     if let Some(simplified) = simplify_arg(argument) {
         return Some(Expr::log(simplified, base.clone()));
     }
@@ -468,11 +477,20 @@ fn abs_reduction(args: &[Expr]) -> Option<Expr> {
     {
         return Some(argument.clone());
     }
-    let value = QuadSurd::try_from_expr(argument).ok().flatten()?;
-    let sign = value.sign_real().ok()?;
-    if sign == core::cmp::Ordering::Less {
-        Some(value.checked_mul(&minus_one()).ok()?.to_expr())
-    } else {
-        Some(value.to_expr())
+    if let Some(value) = constant_expr_value(argument)
+        && let Some(sign) = value.sign_real().ok()
+    {
+        return if sign == core::cmp::Ordering::Less {
+            Some(value.checked_mul(&minus_one()).ok()?.to_expr())
+        } else {
+            Some(value.to_expr())
+        };
     }
+    if super::domain_filter_log_ext::is_interval_positive(argument) {
+        return Some(argument.clone());
+    }
+    if super::domain_filter_log_ext::is_interval_negative(argument) {
+        return Some(Expr::mul(vec![Expr::int(-1), argument.clone()]));
+    }
+    None
 }

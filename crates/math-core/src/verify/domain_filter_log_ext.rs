@@ -3,9 +3,12 @@
 use core::cmp::Ordering;
 
 use crate::ast::{Expr, FuncKind, MathConst, RelOp, SymbolId};
-use crate::num::{Int, Rat};
+use crate::num::Rat;
 
 use super::obligations::VerificationContext;
+pub(crate) use super::rat_interval::{
+    is_interval_negative, is_interval_nonzero, is_interval_positive, rat_interval,
+};
 use super::{domain_check, exact_eval, rational_eval, trig_equiv};
 
 /// Splits `b^(u + c)` into `b^u * b^c` for a valid positive rational base and small integer `c`.
@@ -65,11 +68,6 @@ pub(crate) fn expand_shifted_powers(expr: &Expr) -> Expr {
         ),
         other => other.clone(),
     }
-}
-
-/// Proves `expr > 0` via certified exact `Rat` interval arithmetic with `e ∈ (2.718281828, 2.718281829)`.
-pub(crate) fn is_interval_positive(expr: &Expr) -> bool {
-    expr.free_symbols().is_empty() && rat_interval(expr, 0).is_some_and(|(lo, _)| lo.is_positive())
 }
 
 /// Proves `log_b(u1) - log_b(u2) = k` at `var = root` via `u1 > 0, u2 > 0, u1 == b^k * u2`.
@@ -338,85 +336,6 @@ fn linear_rat(expr: &Expr, var: &SymbolId) -> Option<(Rat, Rat)> {
         }
     }
     (!p.is_zero()).then_some((p, q))
-}
-
-fn rat_interval(expr: &Expr, depth: usize) -> Option<(Rat, Rat)> {
-    if depth > 32 {
-        return None;
-    }
-    match expr {
-        Expr::Int(v) => {
-            let r = Rat::from_int(v.clone());
-            Some((r.clone(), r))
-        }
-        Expr::Rat(r) => Some((r.clone(), r.clone())),
-        Expr::Const(MathConst::E) => Some((
-            Rat::new(Int::from_i64(2_718_281_828), Int::from_i64(1_000_000_000)).ok()?,
-            Rat::new(Int::from_i64(2_718_281_829), Int::from_i64(1_000_000_000)).ok()?,
-        )),
-        Expr::Add(items) => {
-            let (mut lo, mut hi) = (Rat::zero(), Rat::zero());
-            for item in items {
-                let (a, b) = rat_interval(item, depth + 1)?;
-                lo = lo.checked_add(&a).ok()?;
-                hi = hi.checked_add(&b).ok()?;
-            }
-            Some((lo, hi))
-        }
-        Expr::Mul(items) => {
-            let (mut lo, mut hi) = (Rat::one(), Rat::one());
-            for item in items {
-                let (a, b) = rat_interval(item, depth + 1)?;
-                let products = [
-                    lo.checked_mul(&a).ok()?,
-                    lo.checked_mul(&b).ok()?,
-                    hi.checked_mul(&a).ok()?,
-                    hi.checked_mul(&b).ok()?,
-                ];
-                lo = products.iter().min()?.clone();
-                hi = products.iter().max()?.clone();
-            }
-            Some((lo, hi))
-        }
-        Expr::Pow(base, exp) => {
-            let k = exact_eval::constant_rational(exp)?;
-            let n = k.is_integer().then(|| k.numer().to_i64()).flatten()?;
-            if n.unsigned_abs() > 16 {
-                return None;
-            }
-            let (a, b) = rat_interval(base, depth + 1)?;
-            interval_pow(&a, &b, i32::try_from(n).ok()?)
-        }
-        _ => None,
-    }
-}
-
-fn interval_pow(lo: &Rat, hi: &Rat, n: i32) -> Option<(Rat, Rat)> {
-    if n == 0 {
-        return (!lo.is_negative() || hi.is_negative()).then_some((Rat::one(), Rat::one()));
-    }
-    if n < 0 {
-        if !lo.is_positive() && !hi.is_negative() {
-            return None;
-        }
-        let (p_lo, p_hi) = interval_pow(lo, hi, -n)?;
-        if !p_lo.is_positive() && !p_hi.is_negative() {
-            return None;
-        }
-        return Some((
-            Rat::one().checked_div(&p_hi).ok()?,
-            Rat::one().checked_div(&p_lo).ok()?,
-        ));
-    }
-    let a = lo.checked_pow(n).ok()?;
-    let b = hi.checked_pow(n).ok()?;
-    if n % 2 == 0 && lo.is_negative() && hi.is_positive() {
-        Some((Rat::zero(), a.max(b)))
-    } else if a <= b {
-        Some((a, b))
-    } else {
-        Some((b, a))
-    }
 }
 
 fn rat_expr(value: &Rat) -> Expr {

@@ -176,6 +176,13 @@ fn fold_power(
         return build(&simplified, depth);
     }
     let Some(power) = as_int(exponent) else {
+        if base.free_symbols().is_empty()
+            && exponent.free_symbols().is_empty()
+            && let Some(value) =
+                exact_eval::constant_expr_value(&Expr::pow(base.clone(), exponent.clone()))
+        {
+            return Ok(Some(constant_poly(value)));
+        }
         return Ok(None);
     };
     let Some(power) = power.to_i64().and_then(|n| i32::try_from(n).ok()) else {
@@ -217,8 +224,12 @@ fn sqrt_poly(expr: &Expr, args: &[Expr]) -> Result<Option<Polynomial>, Unsupport
     if args.len() != 1 || !args[0].free_symbols().is_empty() {
         return Ok(None);
     }
-    let Some(value) = QuadSurd::try_from_expr(expr)? else {
-        return Ok(None);
+    let value = match QuadSurd::try_from_expr(expr)? {
+        Some(value) => value,
+        None => match exact_eval::constant_expr_value(expr) {
+            Some(value) => value,
+            None => return Ok(None),
+        },
     };
     Ok(Some(constant_poly(value)))
 }

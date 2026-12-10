@@ -188,7 +188,7 @@ fn int_log_exact(value: i64, base: i64) -> Option<i64> {
     None
 }
 
-/// Combines `log(u, b) + log(v, b)` into `log(u*v, b)` for positive constants.
+/// Combines `log(u, b) + log(v, b)` (including `ln` and `log10`) into a single log for positive constants.
 pub(crate) fn log_sum_reduction(items: &[Expr]) -> Option<Expr> {
     if items.len() < 2 {
         return None;
@@ -197,16 +197,11 @@ pub(crate) fn log_sum_reduction(items: &[Expr]) -> Option<Expr> {
     let mut product = QuadSurd::from_rat(&Rat::one());
     for item in items {
         let (sign, term) = log_factor(item)?;
-        let Expr::Func(FuncKind::Log, args) = term else {
-            return None;
-        };
-        let [argument, item_base] = args.as_slice() else {
-            return None;
-        };
+        let (argument, item_base) = log_arg_and_base(term)?;
         match &base {
-            Some(existing) if existing != item_base => return None,
+            Some(existing) if existing != &item_base => return None,
             Some(_) => {}
-            None => base = Some(item_base.clone()),
+            None => base = Some(item_base),
         }
         let value = constant_expr_value(argument)?;
         if value.sign_real().ok() != Some(core::cmp::Ordering::Greater) {
@@ -219,11 +214,29 @@ pub(crate) fn log_sum_reduction(items: &[Expr]) -> Option<Expr> {
         };
         product = product.checked_mul(&powered).ok()?;
     }
-    Some(Expr::log(product.to_expr(), base?))
+    let base = base?;
+    if base == Expr::Const(MathConst::E) {
+        Some(Expr::ln(product.to_expr()))
+    } else if matches!(&base, Expr::Int(v) if v.to_i64() == Some(10)) {
+        Some(Expr::log10(product.to_expr()))
+    } else {
+        Some(Expr::log(product.to_expr(), base))
+    }
+}
+
+fn log_arg_and_base(term: &Expr) -> Option<(&Expr, Expr)> {
+    match term {
+        Expr::Func(FuncKind::Ln, args) if args.len() == 1 => {
+            Some((&args[0], Expr::Const(MathConst::E)))
+        }
+        Expr::Func(FuncKind::Log10, args) if args.len() == 1 => Some((&args[0], Expr::int(10))),
+        Expr::Func(FuncKind::Log, args) if args.len() == 2 => Some((&args[0], args[1].clone())),
+        _ => None,
+    }
 }
 
 fn log_factor(item: &Expr) -> Option<(i64, &Expr)> {
-    if matches!(item, Expr::Func(FuncKind::Log, _)) {
+    if log_arg_and_base(item).is_some() {
         return Some((1, item));
     }
     let Expr::Mul(items) = item else {

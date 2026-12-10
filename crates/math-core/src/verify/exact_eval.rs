@@ -115,18 +115,28 @@ fn fold_product(items: &[Expr], values: &Values, depth: usize) -> Option<QuadSur
     Some(total)
 }
 fn eval_power(base: &Expr, exponent: &Expr, values: &Values, depth: usize) -> Option<QuadSurd> {
-    let value = eval_depth(base, values, depth)?;
     let power = match as_rat(exponent) {
         Some(power) => power,
         None => rational_value(&eval_depth(exponent, values, depth)?)?,
     };
+    if power.is_zero() {
+        let nonzero = eval_depth(base, values, depth)
+            .map(|value| !value.is_zero())
+            .unwrap_or_else(|| {
+                values.is_empty() && super::domain_filter_log_ext::is_interval_nonzero(base)
+            });
+        return nonzero.then(|| QuadSurd::from_rat(&Rat::one()));
+    }
+    let value = eval_depth(base, values, depth)?;
     if power.is_integer() {
         return integer_power(&value, i32::try_from(power.numer().to_i64()?).ok()?);
     }
-    if power.denom() != Int::from_i64(2) {
-        return None;
-    }
-    let root = rational_eval::sqrt_value(&value)?;
+    let denom = u32::try_from(power.denom().to_i64()?).ok()?;
+    let root = if denom == 2 {
+        rational_eval::sqrt_value(&value)?
+    } else {
+        rational_eval::nth_root_value(&value, denom)?
+    };
     let numerator = power.numer().to_i64()?;
     integer_power(&root, i32::try_from(numerator).ok()?)
 }
