@@ -390,6 +390,14 @@ fn extended_usub_proportional_power_factored_and_mixed_sums_prove() {
         "{integral({(3*x+2)^6*((3*x+2)^14+(3*x+2)^7+1)^2},{x})}",
         "{integral({root2({1-(tan({x}))^2})*(sec({x}))^2},{x})}",
         "{integral({root2({(tanh({x}))^2+1})*(sech({x}))^2},{x})}",
+        "{integral({frac({(3*x^2+-2*x^3+x^4)},{x^2})},{x})}",
+        "{integral({frac({1},{(sin({3}))^2*x})},{x})}",
+        "{integral({frac({(sin({x}))^3},{(cos({x}))^5})},{x})}",
+        "{integral({frac({(sin({x})-cos({x}))},{(sin({x})+cos({x}))^5})},{x})}",
+        "{integral({frac({(3*x+3*x^2+2*x^3+2)},{(x+x^2+1)*(x^2+1)})},{x})}",
+        "{integral({frac({(6*x+4*x^2+3*x^3)},{(x^2+2)*(2*x+x^2+2)})},{x})}",
+        "{integral({frac({(12*x+7*x^2+3*x^3+6)},{(x+x^2+3)*(2*x+x^2+3)})},{x})}",
+        "{integral({frac({(3*x+4*x^2+4)},{(x^2+1)*(x+x^2+1)})},{x})}",
     ] {
         let sol = solution(input);
         assert_eq!(sol.confidence, Confidence::Proved, "{input}");

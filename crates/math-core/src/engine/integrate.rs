@@ -187,9 +187,14 @@ pub(crate) fn substitution_trace(
         let symbol = Expr::Symbol(u.clone());
         let mut reduced = canon(&replace(&quotient, &candidate, &symbol))?;
         if reduced.free_symbols().contains(var) {
-            let Some(back) =
+            let back =
                 super::integrate_usub::replace_affine_power(&reduced, &candidate, var, &symbol)
-            else {
+                    .or_else(|| {
+                        super::integrate_trig_ext::replace_pythagorean(
+                            &reduced, &candidate, var, &symbol,
+                        )
+                    });
+            let Some(back) = back else {
                 continue;
             };
             reduced = back;
@@ -310,6 +315,31 @@ fn replace(expr: &Expr, target: &Expr, replacement: &Expr) -> Expr {
         ),
         other => other.clone(),
     }
+}
+
+/// Extracts the rational slope of `a*x + c` where `c` may be any expression free of `var`.
+pub(crate) fn linear_slope_const(expr: &Expr, var: &SymbolId) -> Option<Rat> {
+    if let Some((slope, _)) = linear_slope(expr, var) {
+        return Some(slope);
+    }
+    let Expr::Add(items) = expr else {
+        return None;
+    };
+    let mut var_terms = Vec::new();
+    for item in items {
+        if item.free_symbols().contains(var) {
+            var_terms.push(item.clone());
+        }
+    }
+    if var_terms.is_empty() {
+        return None;
+    }
+    let var_part = if var_terms.len() == 1 {
+        var_terms.remove(0)
+    } else {
+        Expr::add(var_terms)
+    };
+    linear_slope(&var_part, var).map(|(slope, _)| slope)
 }
 
 /// Extracts the slope and intercept of a linear polynomial in `var`.

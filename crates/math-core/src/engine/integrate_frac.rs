@@ -43,7 +43,7 @@ pub(crate) fn trace(body: &Expr, var: &SymbolId) -> Result<Option<FracTrace>, Un
         integrand_terms.push(quotient.to_expr(var));
     }
     if !remainder.is_zero() {
-        let fraction = fraction_part(&remainder, &form.denom, var)?;
+        let fraction = fraction_part(body, &remainder, &form.denom, var)?;
         result_terms.push(fraction.integrated);
         integrand_terms.push(fraction.integrand);
         system = Some(fraction.system);
@@ -60,6 +60,7 @@ struct Fraction {
     system: (Expr, Answer),
 }
 fn fraction_part(
+    body: &Expr,
     remainder: &UniPoly,
     denom: &UniPoly,
     var: &SymbolId,
@@ -67,28 +68,28 @@ fn fraction_part(
     let Some(degree) = denom.degree() else {
         return Err(Unsupported::OutOfScope("division_by_zero"));
     };
-    let factorization = factor_unipoly(denom)?;
+    let factors = factor_denom_with_hints(body, denom, var)?;
     let mut linears = Vec::new();
     let mut quadratics = Vec::new();
-    for factor in &factorization.factors {
-        match factor.poly.degree() {
+    for (poly, multiplicity) in &factors {
+        match poly.degree() {
             Some(1) => {
                 // Linear integration assumes monic factors from factor_unipoly.
-                if !factor.poly.coeff(1).is_one() {
+                if !poly.coeff(1).is_one() {
                     return Err(Unsupported::OutOfScope("non_monic_factor"));
                 }
-                for power in 1..=factor.multiplicity {
-                    linears.push((factor.poly.clone(), power));
+                for power in 1..=*multiplicity {
+                    linears.push((poly.clone(), power));
                 }
             }
             Some(2) => {
-                if !factor.poly.coeff(2).is_one() {
+                if !poly.coeff(2).is_one() {
                     return Err(Unsupported::OutOfScope("non_monic_factor"));
                 }
-                if factor.multiplicity > 1 {
+                if *multiplicity > 1 {
                     return Err(Unsupported::OutOfScope("repeated_irreducible_quadratic"));
                 }
-                quadratics.push(factor.poly.clone());
+                quadratics.push(poly.clone());
             }
             Some(other) if other >= 3 => {
                 return Err(Unsupported::OutOfScope(
@@ -344,6 +345,96 @@ fn sqrt_expr(value: &Rat) -> Expr {
         None => Expr::func(FuncKind::Sqrt, vec![rat_to_expr(value)]),
     }
 }
+fn factor_denom_with_hints(
+    body: &Expr,
+    denom: &UniPoly,
+    var: &SymbolId,
+) -> Result<Vec<(UniPoly, u32)>, Unsupported> {
+    let direct = factor_unipoly(denom)?;
+    if direct.factors.iter().all(|f| f.poly.degree() <= Some(2)) {
+        return Ok(direct
+            .factors
+            .into_iter()
+            .map(|f| (f.poly, f.multiplicity))
+            .collect());
+    }
+    let mut hints = Vec::new();
+    collect_denom_factors(body, var, &mut hints);
+    if hints.len() < 2 {
+        return Ok(direct
+            .factors
+            .into_iter()
+            .map(|f| (f.poly, f.multiplicity))
+            .collect());
+    }
+    let mut merged: Vec<(UniPoly, u32)> = Vec::new();
+    let mut prod = UniPoly::one();
+    for (poly, mult) in hints {
+        let fz = factor_unipoly(&poly)?;
+        for factor in fz.factors {
+            let count = factor.multiplicity.saturating_mul(mult);
+            for _ in 0..count {
+                prod = prod.checked_mul(&factor.poly)?;
+            }
+            if let Some(existing) = merged.iter_mut().find(|(p, _)| *p == factor.poly) {
+                existing.1 = existing.1.saturating_add(count);
+            } else {
+                merged.push((factor.poly, count));
+            }
+        }
+    }
+    let Some(lead) = denom.leading_coeff().cloned() else {
+        return Ok(direct
+            .factors
+            .into_iter()
+            .map(|f| (f.poly, f.multiplicity))
+            .collect());
+    };
+    if prod.checked_scale(&lead)? == *denom {
+        return Ok(merged);
+    }
+    Ok(direct
+        .factors
+        .into_iter()
+        .map(|f| (f.poly, f.multiplicity))
+        .collect())
+}
+
+fn collect_denom_factors(expr: &Expr, var: &SymbolId, out: &mut Vec<(UniPoly, u32)>) {
+    match expr {
+        Expr::Mul(items) => {
+            for item in items {
+                collect_denom_factors(item, var, out);
+            }
+        }
+        Expr::Pow(base, exp) => {
+            let Some(k) = (match exp.as_ref() {
+                Expr::Int(v) => v.to_i64().filter(|&n| n < 0),
+                _ => None,
+            }) else {
+                return;
+            };
+            let mult = u32::try_from(k.unsigned_abs()).unwrap_or(1);
+            if let Expr::Mul(factors) = base.as_ref() {
+                for factor in factors {
+                    collect_denom_factors(
+                        &Expr::pow(factor.clone(), Expr::int(-i64::from(mult))),
+                        var,
+                        out,
+                    );
+                }
+                return;
+            }
+            if let Ok(Some(poly)) = UniPoly::from_expr(base, var)
+                && poly.degree().is_some_and(|d| d >= 1)
+            {
+                out.push((poly, mult));
+            }
+        }
+        _ => {}
+    }
+}
+
 fn num(error: NumError) -> Unsupported {
     crate::canon::eval::to_unsupported(error)
 }

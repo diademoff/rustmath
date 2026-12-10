@@ -91,6 +91,58 @@ pub(crate) fn area_outcome(
     wrap(first, Answer::Expr(value), last)
 }
 
+/// Piecewise definite integral of `rest(x) + c * |p(x)|` split at zeros of `p`.
+pub(crate) fn definite_abs_outcome(
+    current: &Expr,
+    var: &SymbolId,
+    abs_expr: &Expr,
+    abs_primitive: &Expr,
+    zeros: &[Expr],
+    piece_values: Vec<Expr>,
+    value: Expr,
+) -> KernelOutcome {
+    let detail = StepDetail::SubProof(Box::new(primitive_proof(
+        abs_expr,
+        var,
+        abs_primitive,
+        MethodId::IntegralTable,
+    )));
+    let first = KernelStep {
+        after: current.clone(),
+        obligation: Obligation::ExprIdentity,
+        args: zeros.to_vec(),
+        kind: crate::ast::StepKind::Conclusion,
+        rule: Some("area_find_zeros"),
+        detail: Some(detail),
+        substeps: Vec::new(),
+    };
+    let sum_detail = (piece_values.len() >= 2).then(|| {
+        let sum_expr = Expr::add(piece_values.clone());
+        let mut chain = vec![sum_expr.clone()];
+        if sum_expr != value {
+            chain.push(value.clone());
+        }
+        StepDetail::Calculations(vec![CalcLine {
+            kind: CalcKind::ExprChain,
+            lhs: None,
+            var: Some(var.clone()),
+            formula: None,
+            chain,
+            confidence: Confidence::Proved,
+        }])
+    });
+    let last = KernelStep {
+        after: value.clone(),
+        obligation: Obligation::DefiniteIntegralCheck,
+        args: vec![abs_primitive.clone()],
+        kind: Step::default_kind_for(&Obligation::DefiniteIntegralCheck),
+        rule: Some("integrate_definite"),
+        detail: sum_detail,
+        substeps: Vec::new(),
+    };
+    wrap(first, Answer::Expr(value), last)
+}
+
 fn wrap(first: KernelStep, answer: Answer, last: KernelStep) -> KernelOutcome {
     KernelOutcome {
         step: first,

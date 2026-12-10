@@ -193,6 +193,9 @@ pub(crate) fn proper_step(
     if interior_singularity(&body, &var, &lower, &upper)? {
         return Err(Unsupported::OutOfScope("interior_singularity"));
     }
+    if let Some(outcome) = area::definite_abs_step(node, &body, &var, &lower, &upper)? {
+        return Ok(Some(outcome));
+    }
     let (primitive, method) = integrate::find_antiderivative(&body, &var)?;
     if interior_singularity(&primitive, &var, &lower, &upper)? {
         return Err(Unsupported::OutOfScope("antiderivative_discontinuity"));

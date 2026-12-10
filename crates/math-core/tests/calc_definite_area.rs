@@ -395,3 +395,37 @@ fn endpoint_radical_weierstrass_and_product_definite_integrals_prove() {
     );
     assert!(matches!(res, Err(Unsupported::OutOfScope(_))));
 }
+
+#[test]
+fn piecewise_abs_and_shifted_trig_definite_integrals_prove() {
+    assert_answer("{integral_def({0},{2},{abs({x-1})},{x})}", "{1}");
+    assert_answer("{integral_def({-2},{2},{abs({-2*x+x^2})},{x})}", "{8}");
+    assert_answer(
+        "{integral_def({-2},{1},{abs({x^2-2})},{x})}",
+        "{frac({1},{3})+frac({8*root2({2})},{3})}",
+    );
+    assert_answer(
+        "{integral_def({0},{1},{abs({x-1})},{x})}",
+        "{frac({1},{2})}",
+    );
+    assert_answer("{integral_def({0},{2},{(-abs({-x+1})+2)},{x})}", "{3}");
+    assert_answer("{integral_def({0},{4},{abs({x-2})},{x})}", "{4}");
+    assert_answer("{integral_def({-1},{2},{abs({x})},{x})}", "{frac({5},{2})}");
+    assert_answer("{integral_def({2},{0},{abs({x-1})},{x})}", "{-1}");
+    assert_answer(
+        "{integral_def({0},{frac({\\pi},{2})},{root2({2})*sin({x+frac({\\pi},{4})})},{x})}",
+        "{2}",
+    );
+    assert_answer(
+        "{integral_def({0},{\\pi},{16*(cos({x}))^8},{x})}",
+        "{frac({35*\\pi},{8})}",
+    );
+    let sol = solution("{integral_def({0},{2},{abs({x-1})},{x})}");
+    assert_eq!(sol.confidence, math_core::ast::Confidence::Proved);
+    let mut forged = sol.clone();
+    forged.answer = Answer::Expr(Expr::int(2));
+    if let Some(last) = forged.steps.last_mut() {
+        last.after = Expr::int(2);
+    }
+    assert!(!math_core::verify::verify(&forged).passed());
+}

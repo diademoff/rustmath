@@ -218,9 +218,64 @@ fn constant_ratio(factor: &Expr, core: &Expr, var: &SymbolId) -> Option<Rat> {
     ) {
         return unipoly_ratio(&pf, &pc);
     }
-    let pf = MultiPoly::from_expr(factor).ok()??;
-    let pc = MultiPoly::from_expr(core).ok()??;
-    multipoly_ratio(&pf, &pc)
+    if let (Ok(Some(pf)), Ok(Some(pc))) = (MultiPoly::from_expr(factor), MultiPoly::from_expr(core))
+    {
+        return multipoly_ratio(&pf, &pc);
+    }
+    linear_expr_ratio(factor, core)
+}
+
+fn linear_expr_ratio(factor: &Expr, core: &Expr) -> Option<Rat> {
+    let mut a = split_scaled_terms(factor);
+    let mut b = split_scaled_terms(core);
+    if a.is_empty() || a.len() != b.len() {
+        return None;
+    }
+    a.sort_by(|l, r| l.1.cmp(&r.1));
+    b.sort_by(|l, r| l.1.cmp(&r.1));
+    let mut ratio: Option<Rat> = None;
+    for ((ca, ta), (cb, tb)) in a.iter().zip(&b) {
+        if ta != tb || cb.is_zero() {
+            return None;
+        }
+        let r = ca.checked_div(cb).ok()?;
+        if r.is_zero() {
+            return None;
+        }
+        match &ratio {
+            None => ratio = Some(r),
+            Some(prev) if *prev != r => return None,
+            _ => {}
+        }
+    }
+    ratio
+}
+
+fn split_scaled_terms(expr: &Expr) -> Vec<(Rat, Expr)> {
+    let items = match expr {
+        Expr::Add(items) => items.as_slice(),
+        other => core::slice::from_ref(other),
+    };
+    items
+        .iter()
+        .map(|term| {
+            let mut coeff = Rat::one();
+            let mut rest = Vec::new();
+            for f in flat_factors(term) {
+                if let Some(r) = as_rat(&f) {
+                    coeff = coeff.checked_mul(&r).unwrap_or(coeff);
+                } else {
+                    rest.push(f);
+                }
+            }
+            let atom = match rest.len() {
+                0 => Expr::int(1),
+                1 => rest.remove(0),
+                _ => Expr::mul(rest),
+            };
+            (coeff, atom)
+        })
+        .collect()
 }
 
 fn unipoly_ratio(a: &UniPoly, b: &UniPoly) -> Option<Rat> {

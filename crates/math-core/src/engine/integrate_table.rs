@@ -6,7 +6,7 @@ use crate::canon::eval::{as_rat, rat_to_expr};
 use crate::num::{Int, NumError, Rat};
 use crate::poly::unipoly::UniPoly;
 
-use super::integrate::linear_slope;
+use super::integrate::linear_slope_const;
 use super::integrate_parts::merge_powers;
 
 /// Integrates a sum of table terms with constant multipliers.
@@ -78,7 +78,7 @@ fn trig_pair_atom(
     if u != v {
         return Ok(None);
     }
-    let Some((slope, _)) = linear_slope(u, var) else {
+    let Some(slope) = linear_slope_const(u, var) else {
         return Ok(None);
     };
     let pair = (*k1, *k2);
@@ -229,7 +229,7 @@ fn linear_outer(expr: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsupported
                 [argument] => (argument, Vec::new()),
                 _ => return Ok(None),
             };
-            let Some((slope, _)) = linear_slope(argument, var) else {
+            let Some(slope) = linear_slope_const(argument, var) else {
                 return Ok(None);
             };
             if *argument == x {
@@ -247,7 +247,7 @@ fn linear_outer(expr: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsupported
             let base = base.as_ref();
             let exponent = exponent.as_ref();
             if !exponent.free_symbols().contains(var)
-                && let Some((slope, _)) = linear_slope(base, var)
+                && let Some(slope) = linear_slope_const(base, var)
                 && base != &x
             {
                 let u = super::integrate::fresh(var, &[expr]);
@@ -257,7 +257,7 @@ fn linear_outer(expr: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsupported
                 }
             }
             if !base.free_symbols().contains(var)
-                && let Some((slope, _)) = linear_slope(exponent, var)
+                && let Some(slope) = linear_slope_const(exponent, var)
                 && exponent != &x
             {
                 let u = super::integrate::fresh(var, &[expr]);
@@ -323,7 +323,7 @@ fn reciprocal_linear_exp(base: &Expr, var: &SymbolId) -> Result<Option<Expr>, Un
 fn exp_linear_slope(expr: &Expr, var: &SymbolId) -> Option<Rat> {
     match expr {
         Expr::Pow(base, exp) if matches!(base.as_ref(), Expr::Const(MathConst::E)) => {
-            linear_slope(exp, var).map(|(k, _)| k)
+            linear_slope_const(exp, var)
         }
         Expr::Mul(items) => {
             let mut found = None;
@@ -443,7 +443,7 @@ fn trig_reciprocal_square(
     let [arg] = args.as_slice() else {
         return Ok(None);
     };
-    let Some((slope, _)) = linear_slope(arg, var) else {
+    let Some(slope) = linear_slope_const(arg, var) else {
         return Ok(None);
     };
     let power = match exponent {

@@ -24,6 +24,8 @@ pub(super) fn extended_power(
         (FuncKind::Cos, 4) => quartic(arg, slope, &x, false)?,
         (FuncKind::Sin, 5) => quintic(arg, &inv_a, true)?,
         (FuncKind::Cos, 5) => quintic(arg, &inv_a, false)?,
+        (FuncKind::Sin, n @ 6..=10) => reduced_trig_power(arg, slope, &x, n, true)?,
+        (FuncKind::Cos, n @ 6..=10) => reduced_trig_power(arg, slope, &x, n, false)?,
         (FuncKind::Tan, 2) => Expr::add(vec![
             scaled(Expr::func(FuncKind::Tan, vec![arg.clone()]), &inv_a),
             neg(x),
@@ -325,4 +327,130 @@ fn ln_abs(value: Expr) -> Expr {
 
 fn num(error: NumError) -> Unsupported {
     crate::canon::eval::to_unsupported(error)
+}
+
+/// Exact reduction formula for `∫ sin^n(a*x+b) dx` and `∫ cos^n(a*x+b) dx` (`6 <= n <= 10`).
+fn reduced_trig_power(
+    arg: &Expr,
+    slope: &Rat,
+    x: &Expr,
+    power: i64,
+    sine: bool,
+) -> Result<Expr, Unsupported> {
+    let inv_a = slope.checked_recip().map_err(num)?;
+    let main_fn = if sine { FuncKind::Sin } else { FuncKind::Cos };
+    let co_fn = if sine { FuncKind::Cos } else { FuncKind::Sin };
+    let sign = Rat::from_i64(if sine { -1 } else { 1 });
+    let mut terms = Vec::new();
+    let mut scale = Rat::one();
+    let mut k = power;
+    while k >= 2 {
+        let k_rat = Rat::from_i64(k);
+        let lead = scale
+            .checked_mul(&sign)
+            .map_err(num)?
+            .checked_div(&k_rat)
+            .map_err(num)?
+            .checked_mul(&inv_a)
+            .map_err(num)?;
+        let main_pow = Expr::pow(Expr::func(main_fn, vec![arg.clone()]), Expr::int(k - 1));
+        let co_expr = Expr::func(co_fn, vec![arg.clone()]);
+        terms.push(Expr::mul(vec![rat_to_expr(&lead), main_pow, co_expr]));
+        scale = scale
+            .checked_mul(&Rat::from_i64(k - 1))
+            .map_err(num)?
+            .checked_div(&k_rat)
+            .map_err(num)?;
+        k -= 2;
+    }
+    if k == 0 {
+        terms.push(Expr::mul(vec![rat_to_expr(&scale), x.clone()]));
+    } else {
+        let coeff = scale
+            .checked_mul(&sign)
+            .map_err(num)?
+            .checked_mul(&inv_a)
+            .map_err(num)?;
+        terms.push(Expr::mul(vec![
+            rat_to_expr(&coeff),
+            Expr::func(co_fn, vec![arg.clone()]),
+        ]));
+    }
+    Ok(Expr::add(terms))
+}
+
+/// Substitutes even powers of `cos(arg)` when `u = sin(arg)` (or vice versa) via `1 - u^2`.
+pub(super) fn replace_pythagorean(
+    expr: &Expr,
+    candidate: &Expr,
+    var: &SymbolId,
+    u_sym: &Expr,
+) -> Option<Expr> {
+    let Expr::Func(kind @ (FuncKind::Sin | FuncKind::Cos), args) = candidate else {
+        return None;
+    };
+    let [arg] = args.as_slice() else {
+        return None;
+    };
+    let co = Expr::func(
+        if *kind == FuncKind::Sin {
+            FuncKind::Cos
+        } else {
+            FuncKind::Sin
+        },
+        vec![arg.clone()],
+    );
+    let one_minus_u2 = Expr::add(vec![
+        Expr::int(1),
+        Expr::mul(vec![Expr::int(-1), Expr::pow(u_sym.clone(), Expr::int(2))]),
+    ]);
+    let replaced = subst_even_power(expr, &co, &one_minus_u2)?;
+    let simplified = canon(&replaced).ok()?;
+    (!simplified.free_symbols().contains(var)).then_some(simplified)
+}
+
+fn subst_even_power(expr: &Expr, target: &Expr, sq_repl: &Expr) -> Option<Expr> {
+    if expr == target {
+        return None;
+    }
+    match expr {
+        Expr::Pow(base, exp) if base.as_ref() == target => {
+            let n = match exp.as_ref() {
+                Expr::Int(v) => v.to_i64()?,
+                _ => return None,
+            };
+            if n <= 0 || n % 2 != 0 || n > 6 {
+                return None;
+            }
+            let half = n / 2;
+            Some(if half == 1 {
+                sq_repl.clone()
+            } else {
+                Expr::pow(sq_repl.clone(), Expr::int(half))
+            })
+        }
+        Expr::Add(items) => Some(Expr::add(
+            items
+                .iter()
+                .map(|i| subst_even_power(i, target, sq_repl))
+                .collect::<Option<Vec<_>>>()?,
+        )),
+        Expr::Mul(items) => Some(Expr::mul(
+            items
+                .iter()
+                .map(|i| subst_even_power(i, target, sq_repl))
+                .collect::<Option<Vec<_>>>()?,
+        )),
+        Expr::Pow(b, e) => Some(Expr::pow(
+            subst_even_power(b, target, sq_repl)?,
+            subst_even_power(e, target, sq_repl)?,
+        )),
+        Expr::Func(k, args) => Some(Expr::func(
+            *k,
+            args.iter()
+                .map(|a| subst_even_power(a, target, sq_repl))
+                .collect::<Option<Vec<_>>>()?,
+        )),
+        other => Some(other.clone()),
+    }
 }

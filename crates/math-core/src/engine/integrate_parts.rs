@@ -250,13 +250,17 @@ pub(crate) fn cyclic(expr: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsupp
 }
 /// Merges integer powers of identical bases so `x^2 * x^(-1)` becomes `x`.
 pub(crate) fn merge_powers(expr: &Expr) -> Result<Expr, Unsupported> {
-    let Expr::Mul(items) = expr else {
+    let expandable_pow = matches!(
+        expr,
+        Expr::Pow(base, exp)
+            if matches!(base.as_ref(), Expr::Mul(_))
+                && matches!(exp.as_ref(), Expr::Int(v) if v.is_negative())
+    );
+    if !matches!(expr, Expr::Mul(_)) && !expandable_pow {
         return Ok(expr.clone());
-    };
-    let mut flat = Vec::with_capacity(items.len());
-    for item in items {
-        flatten_factors(item, &mut flat);
     }
+    let mut flat = Vec::new();
+    flatten_factors(expr, &mut flat);
     let mut acc = Accum::new();
     for item in &flat {
         acc.add(item)?;
@@ -377,6 +381,12 @@ fn flatten_factors(expr: &Expr, out: &mut Vec<Expr>) {
                 for item in items {
                     flatten_factors(&Expr::pow(item.clone(), exponent.as_ref().clone()), out);
                 }
+            } else if let Expr::Pow(inner, inner_exp) = base.as_ref()
+                && let (Expr::Int(e1), Expr::Int(e2)) = (inner_exp.as_ref(), exponent.as_ref())
+                && let (Some(a), Some(b)) = (e1.to_i64(), e2.to_i64())
+                && let Some(prod) = a.checked_mul(b)
+            {
+                out.push(Expr::pow(inner.as_ref().clone(), Expr::int(prod)));
             } else {
                 out.push(expr.clone());
             }

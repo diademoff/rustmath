@@ -240,6 +240,9 @@ fn proper(
     {
         return Some(Confidence::Proved);
     }
+    if super::solution_area::exact_abs_definite(parts, claimed).unwrap_or(false) {
+        return Some(Confidence::Proved);
+    }
     let value = numeric_value(claimed)?;
     let quadrature = numeric::quadrature_gauss_legendre(&parts.body, &parts.var, a, b)?;
     if (quadrature - value).abs() > 1e-5 * (1.0 + value.abs()) {
