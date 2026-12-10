@@ -87,10 +87,34 @@ pub(super) fn leibniz_verdict(
         return Ok((true, false, Confidence::Numeric));
     }
     if !leibniz_monotone(&base, &parts.var, start) {
+        if rational_eval::fraction(&base).is_none()
+            && numeric_positive_decreasing(&base, &parts.var, start)
+        {
+            return Ok((true, false, Confidence::Numeric));
+        }
         return Err(VerifyFailure::SeriesMismatch);
     }
     let absolute = super::series_sums::absolute_base_converges(&base, &parts.var, start);
     Ok((true, absolute, confidence))
+}
+
+fn numeric_positive_decreasing(base: &Expr, var: &SymbolId, start: i64) -> bool {
+    let base_k = start.max(1);
+    let points = [0_i64, 1, 2, 5, 10, 50, 100, 1000];
+    let mut prev: Option<f64> = None;
+    for offset in points {
+        let Ok(sample) = i32::try_from(base_k.saturating_add(offset)) else {
+            return false;
+        };
+        let Some(value) = super::numeric_eval::eval_at(base, var, f64::from(sample)) else {
+            return false;
+        };
+        if !value.is_finite() || value <= 0.0 || prev.is_some_and(|p| value >= p) {
+            return false;
+        }
+        prev = Some(value);
+    }
+    true
 }
 
 fn leibniz_monotone(base: &Expr, var: &SymbolId, start: i64) -> bool {
