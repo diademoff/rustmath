@@ -148,11 +148,14 @@ finite_cases! {
     sum_tele_rational_1000: inv(Expr::add(vec![sym("k"), Expr::pow(sym("k"), int(2))])), 1, int(1000), Expr::rat(1000, 1001);
     sum_tele_radical_99: Expr::mul(vec![int(2), inv(Expr::add(vec![Expr::func(FuncKind::Sqrt, vec![sym("k")]), Expr::func(FuncKind::Sqrt, vec![Expr::add(vec![sym("k"), int(2)])])]))]), 1, int(99), Expr::add(vec![int(9), Expr::func(FuncKind::Sqrt, vec![int(101)]), neg(Expr::func(FuncKind::Sqrt, vec![int(2)]))]);
     sum_direct_depth_90: sym("k"), 1, int(90), int(4095);
+    sum_faulhaber_linear_300: sym("k"), 1, int(300), int(45150);
+    sum_faulhaber_square_500: Expr::pow(sym("k"), int(2)), 1, int(500), int(41_791_750);
+    sum_faulhaber_cube_2001: Expr::pow(sym("k"), int(3)), 1, int(2001), int(4_012_013_006_001);
 }
 
 reject_cases! {
-    budget_big_poly: Expr::pow(sym("k"), int(2)), 1, int(500), "sum_direct_budget";
-    budget_big_linear: sym("k"), 1, int(300), "sum_direct_budget";
+    budget_big_poly: Expr::pow(sym("k"), int(5)), 1, int(500), "sum_direct_budget";
+    budget_big_harmonic: inv(sym("k")), 1, int(300), "sum_direct_budget";
     no_closed_geo_sym: Expr::pow(int(2), sym("k")), 1, sym("n"), "sum_no_closed_form";
     no_closed_harm_sym: inv(sym("k")), 1, sym("n"), "sum_no_closed_form";
     empty_bounds: sym("k"), 5, int(3), "sum_empty_bounds";

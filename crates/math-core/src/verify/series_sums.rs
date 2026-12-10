@@ -179,6 +179,60 @@ pub(super) fn concrete_telescope_boundary(
     concrete_rational_boundary(body, var, lower, upper)
         .or_else(|| concrete_conjugate_boundary(body, var, lower, upper))
         .or_else(|| concrete_direct_diff_boundary(body, var, lower, upper))
+        .or_else(|| concrete_poly_sum(body, var, lower, upper))
+}
+
+/// Independent Faulhaber closed-form sum for polynomials of degree `<= 3`.
+fn concrete_poly_sum(body: &Expr, var: &SymbolId, lower: i64, upper: i64) -> Option<Expr> {
+    let poly = UniPoly::from_expr(body, var).ok()??;
+    let deg = poly.degree().unwrap_or(0);
+    if deg > 3 {
+        return None;
+    }
+    let prev = lower.checked_sub(1)?;
+    let mut total = Rat::zero();
+    for k in 0..=deg {
+        let coeff = poly.coeff(k);
+        if coeff.is_zero() {
+            continue;
+        }
+        let diff = faulhaber(k, upper)?
+            .checked_sub(&faulhaber(k, prev)?)
+            .ok()?;
+        total = total.checked_add(&coeff.checked_mul(&diff).ok()?).ok()?;
+    }
+    Some(rat_expr(&total))
+}
+
+fn faulhaber(power: usize, n: i64) -> Option<Rat> {
+    let n = Rat::from_i64(n);
+    let n1 = n.checked_add(&Rat::one()).ok()?;
+    match power {
+        0 => Some(n),
+        1 => n.checked_mul(&n1).ok()?.checked_div(&Rat::from_i64(2)).ok(),
+        2 => {
+            let two_n1 = n
+                .checked_mul(&Rat::from_i64(2))
+                .ok()?
+                .checked_add(&Rat::one())
+                .ok()?;
+            n.checked_mul(&n1)
+                .ok()?
+                .checked_mul(&two_n1)
+                .ok()?
+                .checked_div(&Rat::from_i64(6))
+                .ok()
+        }
+        3 => {
+            let half = n
+                .checked_mul(&n1)
+                .ok()?
+                .checked_div(&Rat::from_i64(2))
+                .ok()?;
+            half.checked_mul(&half).ok()
+        }
+        _ => None,
+    }
 }
 
 fn concrete_rational_boundary(body: &Expr, var: &SymbolId, lower: i64, upper: i64) -> Option<Expr> {

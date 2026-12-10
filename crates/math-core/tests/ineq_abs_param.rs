@@ -255,3 +255,21 @@ mod transcendental_cases {
         assert!(!math_core::verify(&forged).passed());
     }
 }
+
+#[test]
+fn affine_log_abs_log_quad_exp_and_reciprocal_pi_inequalities_verify() {
+    for input in [
+        "{-ln({x})+2>=0}",
+        "{log({abs({-x+1})},{2})<0}",
+        "{log({abs({x-1})},{2})<0}",
+        "{2^(x+2)+4^x-12>0}",
+        "{-6*2^x+4^x+8<0}",
+        "{-20*2^x+4^x+64<0}",
+        "{-2^(x+2)+4^x+3>=0}",
+        "{-2^(x+2)+4^x>0}",
+        "{6*10^(-7*x+1)+10^(7*x-1)-5<=0}",
+        "{(frac({\\pi},{2}))^((x-1)^2)<=(frac({2},{\\pi}))^(-5*x+x^2-5)}",
+    ] {
+        let _ = solve_ok(input);
+    }
+}

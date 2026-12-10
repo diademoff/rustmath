@@ -19,6 +19,9 @@ pub(super) fn check_linear_log(
     var: &SymbolId,
     claimed: &[Interval],
 ) -> Option<Option<VerifyFailure>> {
+    if let Some(verdict) = super::ineq_quad_exp_verify::check_quad_exp(ctx, var, claimed) {
+        return Some(verdict);
+    }
     let (op, argument, base, constant) = parse_linear_log(ctx.original_problem)?;
     if exact_eval::constant_expr_value(&Expr::pow(base.clone(), constant.clone())).is_some() {
         return None;
@@ -69,7 +72,73 @@ fn parse_linear_log(problem: &Expr) -> Option<(RelOp, Expr, Expr, Expr)> {
     {
         return Some((flip_op(op), arg.clone(), base, left.clone()));
     }
-    None
+    parse_affine_log(op, left, right)
+}
+
+fn parse_affine_log(op: RelOp, left: &Expr, right: &Expr) -> Option<(RelOp, Expr, Expr, Expr)> {
+    let mut terms = Vec::new();
+    flatten_signed(left, 1, &mut terms);
+    flatten_signed(right, -1, &mut terms);
+    let mut found: Option<(Rat, Expr, Expr)> = None;
+    let mut const_sum = Rat::zero();
+    for (sign, term) in terms {
+        if term.free_symbols().is_empty() {
+            let val = exact_eval::constant_rational(term)?;
+            let signed = if sign < 0 { val.neg_val() } else { val };
+            const_sum = const_sum.checked_add(&signed).ok()?;
+            continue;
+        }
+        let (coeff, arg, base) = scaled_log(term)?;
+        let eff = if sign < 0 { coeff.neg_val() } else { coeff };
+        match &mut found {
+            None => found = Some((eff, arg, base)),
+            Some((ec, ea, eb)) if *ea == arg && *eb == base => {
+                *ec = ec.checked_add(&eff).ok()?;
+            }
+            _ => return None,
+        }
+    }
+    let (coeff, arg, base) = found?;
+    if coeff.is_zero() {
+        return None;
+    }
+    let rhs = const_sum.neg_val().checked_div(&coeff).ok()?;
+    let eff_op = if coeff.is_negative() { flip_op(op) } else { op };
+    Some((eff_op, arg, base, rat_expr(&rhs)))
+}
+
+fn scaled_log(expr: &Expr) -> Option<(Rat, Expr, Expr)> {
+    if let Some((arg, base)) = log_parts(expr) {
+        return Some((Rat::one(), arg.clone(), base));
+    }
+    let Expr::Mul(items) = expr else {
+        return None;
+    };
+    let (mut coeff, mut found) = (Rat::one(), None);
+    for item in items {
+        if let Some(val) = exact_eval::constant_rational(item) {
+            coeff = coeff.checked_mul(&val).ok()?;
+        } else if found.is_none()
+            && let Some((a, b)) = log_parts(item)
+        {
+            found = Some((a.clone(), b));
+        } else {
+            return None;
+        }
+    }
+    let (arg, base) = found?;
+    Some((coeff, arg, base))
+}
+
+fn flatten_signed<'a>(expr: &'a Expr, sign: i8, out: &mut Vec<(i8, &'a Expr)>) {
+    match expr {
+        Expr::Add(items) => {
+            for item in items {
+                flatten_signed(item, sign, out);
+            }
+        }
+        other => out.push((sign, other)),
+    }
 }
 
 fn log_parts(expr: &Expr) -> Option<(&Expr, Expr)> {

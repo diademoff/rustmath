@@ -36,7 +36,7 @@ fn is_trig(kind: FuncKind) -> bool {
     matches!(kind, FuncKind::Sin | FuncKind::Cos | FuncKind::Tan)
 }
 
-/// Recognizes `f(k*x + b) op a` or `a op f(k*x + b)`.
+/// Recognizes `a * f(k*x + b) + c op d` (including bare `f(k*x + b) op d`).
 pub(crate) fn classify(problem: &Expr, var: &SymbolId) -> Option<TrigIneq> {
     let Expr::Rel(op, left, right) = problem else {
         return None;
@@ -44,35 +44,109 @@ pub(crate) fn classify(problem: &Expr, var: &SymbolId) -> Option<TrigIneq> {
     if *op == RelOp::Eq {
         return None;
     }
-    let (func, argument, constant, op) = match (left.as_ref(), right.as_ref()) {
-        (Expr::Func(kind, args), other) if is_trig(*kind) => {
-            let [argument] = args.as_slice() else {
-                return None;
-            };
-            (*kind, argument.clone(), other, *op)
-        }
-        (other, Expr::Func(kind, args)) if is_trig(*kind) => {
-            let [argument] = args.as_slice() else {
-                return None;
-            };
-            (*kind, argument.clone(), other, flip(*op))
-        }
-        _ => return None,
-    };
-    if !constant.free_symbols().is_empty() {
-        return None;
-    }
-    let value = QuadSurd::try_from_expr(&canon(constant).ok()?)
-        .ok()
-        .flatten()?;
+    let (func, argument, value, eff_op) = extract_affine_trig(*op, left, right)?;
     let (k, b) = linear_argument(&argument, var)?;
     Some(TrigIneq {
         func,
         k,
         b,
-        op,
+        op: eff_op,
         value,
     })
+}
+
+fn extract_affine_trig(
+    op: RelOp,
+    left: &Expr,
+    right: &Expr,
+) -> Option<(FuncKind, Expr, QuadSurd, RelOp)> {
+    let mut terms = Vec::new();
+    flatten_add_signed(left, 1, &mut terms);
+    flatten_add_signed(right, -1, &mut terms);
+    let mut trig: Option<(FuncKind, Expr, QuadSurd)> = None;
+    let mut const_sum = QuadSurd::from_rat(&Rat::zero());
+    for (sign, term) in terms {
+        if term.free_symbols().is_empty() {
+            let val = QuadSurd::try_from_expr(&canon(term).ok()?).ok()??;
+            let signed = if sign < 0 {
+                val.checked_mul(&neg_one()).ok()?
+            } else {
+                val
+            };
+            const_sum = const_sum.checked_add(&signed).ok()?;
+            continue;
+        }
+        let (coeff, kind, arg) = scaled_trig(term)?;
+        let eff_coeff = if sign < 0 {
+            coeff.checked_mul(&neg_one()).ok()?
+        } else {
+            coeff
+        };
+        match &mut trig {
+            None => trig = Some((kind, arg, eff_coeff)),
+            Some((ek, ea, ec)) if *ek == kind && *ea == arg => {
+                *ec = ec.checked_add(&eff_coeff).ok()?;
+            }
+            _ => return None,
+        }
+    }
+    let (func, arg, coeff) = trig?;
+    let sign = coeff.sign_real().ok()?;
+    if sign == core::cmp::Ordering::Equal {
+        return None;
+    }
+    let rhs = const_sum
+        .checked_mul(&neg_one())
+        .ok()?
+        .checked_div(&coeff)
+        .ok()?;
+    let eff_op = if sign == core::cmp::Ordering::Less {
+        flip(op)
+    } else {
+        op
+    };
+    Some((func, arg, rhs, eff_op))
+}
+
+fn scaled_trig(expr: &Expr) -> Option<(QuadSurd, FuncKind, Expr)> {
+    if let Expr::Func(kind, args) = expr
+        && is_trig(*kind)
+        && let [arg] = args.as_slice()
+    {
+        return Some((QuadSurd::from_rat(&Rat::one()), *kind, arg.clone()));
+    }
+    let Expr::Mul(items) = expr else {
+        return None;
+    };
+    let mut coeff = QuadSurd::from_rat(&Rat::one());
+    let mut found = None;
+    for item in items {
+        if item.free_symbols().is_empty() {
+            let val = QuadSurd::try_from_expr(&canon(item).ok()?).ok()??;
+            coeff = coeff.checked_mul(&val).ok()?;
+        } else if let Expr::Func(kind, args) = item
+            && is_trig(*kind)
+            && let [arg] = args.as_slice()
+            && found.is_none()
+        {
+            found = Some((*kind, arg.clone()));
+        } else {
+            return None;
+        }
+    }
+    let (kind, arg) = found?;
+    Some((coeff, kind, arg))
+}
+
+fn flatten_add_signed<'a>(expr: &'a Expr, sign: i8, out: &mut Vec<(i8, &'a Expr)>) {
+    match expr {
+        Expr::Add(items) => {
+            for item in items {
+                flatten_add_signed(item, sign, out);
+            }
+        }
+        other => out.push((sign, other)),
+    }
 }
 
 fn flip(op: RelOp) -> RelOp {

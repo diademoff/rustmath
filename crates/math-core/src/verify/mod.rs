@@ -37,6 +37,7 @@ mod exact_eval_root;
 mod filter_cert;
 mod func_verify;
 mod func_verify_samples;
+mod ineq_quad_exp_verify;
 mod ineq_shapes;
 mod ineq_shapes_abs;
 mod ineq_sys_verify;

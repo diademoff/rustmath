@@ -212,6 +212,14 @@ fn classify_inequality_input(
     let Some(var) = target else {
         return Err(Unsupported::OutOfScope("constant_inequality"));
     };
+    if contains_log(input, &var) {
+        return Ok(Classification {
+            problem: input.clone(),
+            kind: ProblemKind::TranscendentalIneq { var: var.clone() },
+            target_vars: vec![var.clone()],
+            target: Some(var),
+        });
+    }
     if contains_abs(input, &var) {
         return Ok(Classification {
             problem: input.clone(),

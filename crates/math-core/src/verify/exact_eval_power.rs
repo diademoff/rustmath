@@ -129,6 +129,16 @@ pub(crate) fn common_gt_one_exponents(left: &Expr, right: &Expr) -> Option<(i64,
     if matches!(left, Expr::Const(MathConst::E)) && matches!(right, Expr::Const(MathConst::E)) {
         return Some((1, 1));
     }
+    if super::eval::eval_diff_is_zero(&Expr::mul(vec![left.clone(), right.clone()]), &Expr::int(1))
+        && let Some((lo, hi)) = super::rat_interval::rat_interval(left, 0)
+    {
+        if lo > Rat::one() {
+            return Some((1, -1));
+        }
+        if lo.is_positive() && hi < Rat::one() {
+            return Some((-1, 1));
+        }
+    }
     let rl = constant_rational_of(left)?;
     let rr = constant_rational_of(right)?;
     if !rl.is_positive() || rl.is_one() || !rr.is_positive() || rr.is_one() {

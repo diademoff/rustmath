@@ -81,7 +81,15 @@ fn shape_boundaries_pair(
     if let Some((argument, base)) = log_form(left)
         && let Some(value) = exact_eval::constant_expr_value(&Expr::pow(base, right.clone()))
     {
-        add_roots(&difference_expr(argument, &value.to_expr()), var, out);
+        if let Expr::Func(FuncKind::Abs, args) = argument
+            && let [inner] = args.as_slice()
+        {
+            add_roots(inner, var, out);
+            add_roots(&difference_expr(inner, &value.to_expr()), var, out);
+            add_roots(&Expr::add(vec![inner.clone(), value.to_expr()]), var, out);
+        } else {
+            add_roots(&difference_expr(argument, &value.to_expr()), var, out);
+        }
         return true;
     }
     false
@@ -148,10 +156,8 @@ fn rat_to_expr(value: &Rat) -> Expr {
 
 fn log_form(expr: &Expr) -> Option<(&Expr, Expr)> {
     match expr {
-        Expr::Func(FuncKind::Ln, args) => args
-            .first()
-            .map(|argument| (argument, Expr::Const(MathConst::E))),
-        Expr::Func(FuncKind::Log10, args) => args.first().map(|argument| (argument, Expr::int(10))),
+        Expr::Func(FuncKind::Ln, args) => args.first().map(|a| (a, Expr::Const(MathConst::E))),
+        Expr::Func(FuncKind::Log10, args) => args.first().map(|a| (a, Expr::int(10))),
         Expr::Func(FuncKind::Log, args) if args.len() == 2 => Some((&args[0], args[1].clone())),
         _ => None,
     }
@@ -310,22 +316,33 @@ fn log_complete(
     else {
         return false;
     };
+    if let Expr::Func(FuncKind::Abs, args) = argument
+        && let [inner] = args.as_slice()
+    {
+        return covered_expr(inner, var, critical)
+            && covered_expr(&difference_expr(inner, &value.to_expr()), var, critical)
+            && covered_expr(
+                &Expr::add(vec![inner.clone(), value.to_expr()]),
+                var,
+                critical,
+            );
+    }
     covered_expr(argument, var, critical)
         && covered_expr(&difference_expr(argument, &value.to_expr()), var, critical)
 }
 
 fn covered_expr(expr: &Expr, var: &SymbolId, critical: &[QuadSurd]) -> bool {
-    let Ok(Some(poly)) = UniPoly::from_expr(expr, var) else {
-        return false;
-    };
-    poly_roots_covered(&poly, critical)
+    UniPoly::from_expr(expr, var)
+        .ok()
+        .flatten()
+        .is_some_and(|poly| poly_roots_covered(&poly, critical))
 }
 
 fn covered_or_identically_zero(expr: &Expr, var: &SymbolId, critical: &[QuadSurd]) -> bool {
-    let Ok(Some(poly)) = UniPoly::from_expr(expr, var) else {
-        return false;
-    };
-    poly.is_zero() || poly_roots_covered(&poly, critical)
+    UniPoly::from_expr(expr, var)
+        .ok()
+        .flatten()
+        .is_some_and(|poly| poly.is_zero() || poly_roots_covered(&poly, critical))
 }
 
 fn scaled_exp_diff(p: i64, exp_l: &Expr, q: i64, exp_r: &Expr) -> Expr {
@@ -341,13 +358,9 @@ fn poly_roots_covered(poly: &UniPoly, critical: &[QuadSurd]) -> bool {
     };
     let matched = critical
         .iter()
-        .filter(|point| poly_zero_at(poly, point))
+        .filter(|pt| poly.eval_surd(pt).is_ok_and(|v| v.is_zero()))
         .count();
     count == matched
-}
-
-fn poly_zero_at(poly: &UniPoly, point: &QuadSurd) -> bool {
-    poly.eval_surd(point).is_ok_and(|value| value.is_zero())
 }
 
 /// Exact sign of `left - right` at `point` for exponential and log shapes.

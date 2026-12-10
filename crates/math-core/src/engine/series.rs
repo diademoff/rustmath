@@ -192,6 +192,9 @@ fn concrete_finite(
             .or_else(|| super::m4_series_conic_steps::expanded_terms(body, var, lower, upper));
         return closed(value, SeriesCheckKind::FiniteDirect, formula);
     }
+    if let Some((formula, value)) = poly_closed_concrete(body, var, lower, upper)? {
+        return closed(value, SeriesCheckKind::Telescoping, Some(formula));
+    }
     let parts = geometric_parts(body, var).ok_or_else(|| out_of_scope("sum_direct_budget"))?;
     if matches!(rat_value(&parts.ratio), Some(one) if one.is_one()) {
         return Err(out_of_scope("sum_direct_budget"));
@@ -248,6 +251,46 @@ fn prefix_sum(power: usize, point: Expr) -> Option<Expr> {
         _ => None,
     }
 }
+fn poly_closed_concrete(
+    body: &Expr,
+    var: &SymbolId,
+    lower: i64,
+    upper: i64,
+) -> Result<Option<(Expr, Expr)>, Unsupported> {
+    let Some(poly) = UniPoly::from_expr(body, var)? else {
+        return Ok(None);
+    };
+    let deg = poly.degree().unwrap_or(0);
+    if deg > 3 {
+        return Ok(None);
+    }
+    let Some(prev) = lower.checked_sub(1) else {
+        return Ok(None);
+    };
+    let mut terms = Vec::new();
+    for index in 0..=deg {
+        let coeff = poly.coeff(index);
+        if coeff.is_zero() {
+            continue;
+        }
+        let (Some(hi), Some(lo)) = (
+            prefix_sum(index, Expr::int(upper)),
+            prefix_sum(index, Expr::int(prev)),
+        ) else {
+            return Ok(None);
+        };
+        let diff = Expr::add(vec![hi, Expr::mul(vec![Expr::int(-1), lo])]);
+        terms.push(Expr::mul(vec![rat_expr(&coeff), diff]));
+    }
+    let formula = if terms.is_empty() {
+        Expr::int(0)
+    } else {
+        Expr::add(terms)
+    };
+    let value = canon(&formula)?;
+    Ok(Some((formula, value)))
+}
+
 pub(crate) fn poly_closed(
     body: &Expr,
     var: &SymbolId,

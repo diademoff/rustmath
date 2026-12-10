@@ -351,3 +351,9 @@ fn equal_tangent_equations_filter_poles_and_prove() {
     forged.problem = expr("{cot({3*x})=cot({x})}");
     assert!(!verify(&forged).passed());
 }
+
+#[test]
+fn affine_trig_inequalities_solve_and_verify() {
+    assert_interval("{cos({x})+frac({1},{2})<=0}", "2*pi/3", "4*pi/3", "2*pi");
+    assert_interval("{root2({3})*tan({x})+1>=0}", "-pi/6", "pi/2", "pi");
+}

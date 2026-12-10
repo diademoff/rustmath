@@ -79,7 +79,19 @@ fn parse_form(problem: &Expr, var: &SymbolId) -> Option<(RelOp, Form)> {
     if let Some(form) = left_form(left, right, var) {
         return Some((op, form));
     }
-    left_form(right, left, var).map(|form| (super::ineq_extra::flip_op(op), form))
+    if let Some(form) = left_form(right, left, var) {
+        return Some((super::ineq_extra::flip_op(op), form));
+    }
+    super::ineq_trans_cmp::affine_single_log(op, left, right).map(|(eff_op, arg, base, rhs)| {
+        (
+            eff_op,
+            Form::Logarithmic {
+                argument: arg,
+                base,
+                constant: rhs,
+            },
+        )
+    })
 }
 fn left_form(left: &Expr, right: &Expr, var: &SymbolId) -> Option<Form> {
     if let Some(radicand) = sqrt_argument(left) {
@@ -89,8 +101,6 @@ fn left_form(left: &Expr, right: &Expr, var: &SymbolId) -> Option<Form> {
         });
     }
     if let (Expr::Pow(bl, el), Expr::Pow(br, er)) = (left, right)
-        && is_valid_base(bl)
-        && is_valid_base(br)
         && (el.free_symbols().contains(var) || er.free_symbols().contains(var))
         && super::ineq_trans_cmp::common_gt_one_exponents(bl, br).is_some()
     {
@@ -290,6 +300,20 @@ fn logarithmic(
     if !is_valid_base(base) {
         return Ok(None);
     }
+    if let Expr::Func(FuncKind::Abs, args) = argument
+        && let [inner] = args.as_slice()
+    {
+        return super::ineq_trans_cmp::abs_log_ineq(
+            current,
+            problem,
+            op,
+            original_op,
+            inner,
+            base,
+            constant,
+            var,
+        );
+    }
     let Some(poly) = UniPoly::from_expr(argument, var)? else {
         return Ok(None);
     };
@@ -435,7 +459,7 @@ pub(crate) fn transcendental_solve(
         return Ok(None);
     };
     let Some((op, form)) = parse_form(problem, var) else {
-        return Ok(None);
+        return super::ineq_trans_quad::quad_exp_ineq(current, problem, var);
     };
     let Some((original_op, _, _)) = relation(problem) else {
         return Ok(None);
