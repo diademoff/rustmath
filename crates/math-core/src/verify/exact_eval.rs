@@ -109,8 +109,25 @@ fn fold_sum(items: &[Expr], values: &Values, depth: usize) -> Option<QuadSurd> {
 
 fn fold_product(items: &[Expr], values: &Values, depth: usize) -> Option<QuadSurd> {
     let mut total = QuadSurd::from_rat(&Rat::one());
+    let mut combined_rad: Option<QuadSurd> = None;
     for item in items {
+        if let Expr::Func(FuncKind::Sqrt, args) = item
+            && let [rad] = args.as_slice()
+        {
+            let val = eval_depth(rad, values, depth)?;
+            if val.sign_real().ok() == Some(core::cmp::Ordering::Less) {
+                return None;
+            }
+            combined_rad = Some(match combined_rad {
+                None => val,
+                Some(prev) => prev.checked_mul(&val).ok()?,
+            });
+            continue;
+        }
         total = total.checked_mul(&eval_depth(item, values, depth)?).ok()?;
+    }
+    if let Some(rad) = combined_rad {
+        total = total.checked_mul(&rational_eval::sqrt_value(&rad)?).ok()?;
     }
     Some(total)
 }

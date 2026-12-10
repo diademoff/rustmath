@@ -56,8 +56,17 @@ fn implication_equation(l1: &Expr, r1: &Expr, l2: &Expr, r2: &Expr) -> bool {
     if sqrt_reduction(l1, r1, &target) || sqrt_reduction(r1, l1, &target) {
         return true;
     }
-    if let Some((first, second)) = interval_scan::sqrt_sum(l1) {
-        return matches_expected(&target, &interval_scan::sqrt_sum_square(first, second, r1));
+    if let Some((first, second)) = signed_scaled_sqrt_sum(l1) {
+        return matches_expected(
+            &target,
+            &interval_scan::sqrt_sum_square(&first, &second, r1),
+        );
+    }
+    if let Some((first, second)) = signed_scaled_sqrt_sum(r1) {
+        return matches_expected(
+            &target,
+            &interval_scan::sqrt_sum_square(&first, &second, l1),
+        );
     }
     if let Some(expected) = isolated_sqrt_sum(l1, r1)
         && matches_expected(&target, &expected)
@@ -145,6 +154,51 @@ fn sqrt_argument(expr: &Expr) -> Option<&Expr> {
         Expr::Func(FuncKind::Sqrt, args) => args.first(),
         _ => None,
     }
+}
+
+/// Extracts effective squared radicands `(A, B)` for `±c1*sqrt(p) ± c2*sqrt(q)` or `sqrt(c)*sqrt(p) ± sqrt(q)`.
+fn signed_scaled_sqrt_sum(expr: &Expr) -> Option<(Expr, Expr)> {
+    let Expr::Add(items) = expr else {
+        return None;
+    };
+    let [first, second] = items.as_slice() else {
+        return None;
+    };
+    Some((
+        signed_scaled_sqrt_radicand(first)?,
+        signed_scaled_sqrt_radicand(second)?,
+    ))
+}
+
+fn signed_scaled_sqrt_radicand(expr: &Expr) -> Option<Expr> {
+    if let Some(arg) = sqrt_argument(expr) {
+        return Some(arg.clone());
+    }
+    let Expr::Mul(items) = expr else {
+        return None;
+    };
+    let mut factors = Vec::new();
+    let mut saw_sqrt = false;
+    for item in items {
+        if let Some(arg) = sqrt_argument(item) {
+            saw_sqrt = true;
+            factors.push(arg.clone());
+        } else {
+            let val = exact_eval::constant_rational(item)?;
+            let sq = val.checked_mul(&val).ok()?;
+            if !sq.is_one() {
+                factors.push(Expr::Rat(sq));
+            }
+        }
+    }
+    if !saw_sqrt || factors.is_empty() {
+        return None;
+    }
+    Some(if factors.len() == 1 {
+        factors.remove(0)
+    } else {
+        Expr::mul(factors)
+    })
 }
 
 pub(crate) fn check_domain_filter(

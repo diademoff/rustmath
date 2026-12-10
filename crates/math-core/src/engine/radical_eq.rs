@@ -112,7 +112,7 @@ fn parse(problem: &Expr) -> Option<Form> {
 fn parse_side(left: &Expr, right: &Expr) -> Option<Form> {
     if let Some((coeff, radicand)) = scaled_sqrt(left) {
         return Some(Form::SingleSqrt {
-            radicand: radicand.clone(),
+            radicand,
             other: scale_by_inv(right.clone(), &coeff)?,
         });
     }
@@ -157,36 +157,65 @@ fn isolate_terms(items: &[Expr], right: &Expr) -> Option<Form> {
                 minus: c2.is_negative(),
             })
         }
+        [(c1, first), (c2, second)] if c1.neg_val().is_one() && c2.is_one() => {
+            Some(Form::TwoSqrt {
+                first: second.clone(),
+                second: first.clone(),
+                other,
+                minus: true,
+            })
+        }
         _ => None,
     }
 }
 
-pub(super) fn scaled_sqrt(expr: &Expr) -> Option<(Rat, &Expr)> {
+pub(super) fn scaled_sqrt(expr: &Expr) -> Option<(Rat, Expr)> {
     if let Expr::Func(FuncKind::Sqrt, args) = expr
         && args.len() == 1
     {
-        return Some((Rat::one(), &args[0]));
+        return Some((Rat::one(), args[0].clone()));
     }
     let Expr::Mul(items) = expr else {
         return None;
     };
     let mut coeff = Rat::one();
-    let mut radicand = None;
+    let mut const_rad_scale = Rat::one();
+    let mut radicand: Option<&Expr> = None;
     for item in items {
         if let Some(val) = as_rat(item) {
             coeff = coeff.checked_mul(&val).ok()?;
         } else if let Expr::Func(FuncKind::Sqrt, args) = item
             && args.len() == 1
         {
-            if radicand.is_some() {
-                return None;
+            if args[0].free_symbols().is_empty()
+                && let Some(val) = as_rat(&args[0])
+                && val.is_positive()
+            {
+                const_rad_scale = const_rad_scale.checked_mul(&val).ok()?;
+            } else {
+                if radicand.is_some() {
+                    return None;
+                }
+                radicand = Some(&args[0]);
             }
-            radicand = Some(&args[0]);
         } else {
             return None;
         }
     }
-    (!coeff.is_zero()).then_some((coeff, radicand?))
+    let rad = radicand?;
+    if coeff.is_zero() {
+        return None;
+    }
+    let combined = if const_rad_scale.is_one() {
+        rad.clone()
+    } else {
+        canon(&Expr::mul(vec![
+            super::poly_extract::rat_expr(&const_rad_scale),
+            rad.clone(),
+        ]))
+        .ok()?
+    };
+    Some((coeff, combined))
 }
 
 fn scale_by_inv(expr: Expr, coeff: &Rat) -> Option<Expr> {
@@ -213,9 +242,9 @@ fn target_polynomial(form: &Form) -> Result<Option<Expr>, Unsupported> {
                     .checked_mul(&coeff)
                     .map_err(super::poly_extract::num_error)?;
                 let rhs = if sq.is_one() {
-                    rhs_rad.clone()
+                    rhs_rad
                 } else {
-                    Expr::mul(vec![super::poly_extract::rat_expr(&sq), rhs_rad.clone()])
+                    Expr::mul(vec![super::poly_extract::rat_expr(&sq), rhs_rad])
                 };
                 return Ok(Some(difference(radicand, &rhs)));
             }

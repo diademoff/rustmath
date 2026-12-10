@@ -187,6 +187,10 @@ fn collect_expr(
         return Ok(true);
     }
     if let Some((coeff, inner)) = scaled_abs(expr)? {
+        if is_non_negative_abs_sum(inner)? {
+            let total = scale.checked_mul(&coeff).map_err(num_error)?;
+            return collect_expr(inner, &total, var, out);
+        }
         let Some(poly) = UniPoly::from_expr(inner, var)? else {
             return Ok(false);
         };
@@ -244,6 +248,26 @@ fn scaled_abs(expr: &Expr) -> Result<Option<(Rat, &Expr)>, Unsupported> {
         }
     }
     Ok(found.map(|inner| (coeff, inner)))
+}
+
+fn is_non_negative_abs_sum(expr: &Expr) -> Result<bool, Unsupported> {
+    let Expr::Add(items) = expr else {
+        return Ok(false);
+    };
+    let mut saw_abs = false;
+    for item in items {
+        if let Some((coeff, _)) = scaled_abs(item)?
+            && !coeff.is_negative()
+        {
+            saw_abs = true;
+        } else if let Some(val) = rat_const(item)?
+            && !val.is_negative()
+        {
+        } else {
+            return Ok(false);
+        }
+    }
+    Ok(saw_abs)
 }
 
 fn rat_const(expr: &Expr) -> Result<Option<Rat>, Unsupported> {

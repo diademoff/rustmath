@@ -461,15 +461,6 @@ pub(crate) fn sqrt_argument(expr: &Expr) -> Option<&Expr> {
         _ => None,
     }
 }
-pub(crate) fn sqrt_sum(expr: &Expr) -> Option<(&Expr, &Expr)> {
-    let Expr::Add(items) = expr else {
-        return None;
-    };
-    let [first, second] = items.as_slice() else {
-        return None;
-    };
-    Some((sqrt_argument(first)?, sqrt_argument(second)?))
-}
 pub(crate) fn sqrt_sum_square(first: &Expr, second: &Expr, other: &Expr) -> Expr {
     let square = Expr::pow(other.clone(), Expr::int(2));
     let inside = Expr::add(vec![

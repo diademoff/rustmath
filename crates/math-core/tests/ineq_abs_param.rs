@@ -238,6 +238,7 @@ mod transcendental_cases {
             "{2*abs({x-3})-abs({x+1})>=4}",
             "{abs({x-1})+abs({x+2})+abs({x-4})<=10}",
             "{abs({x-1})+abs({x+2})<2}",
+            "{abs({abs({x-2})+abs({x+3})})<=9}",
         ] {
             let s = solve_ok(input);
             assert!(math_core::verify(&s).passed(), "failed to verify {input}");

@@ -133,6 +133,12 @@ fn collect_expr(expr: &Expr, scale: &Rat, var: &SymbolId, out: &mut LinearAbsSum
         return items.iter().all(|item| collect_expr(item, scale, var, out));
     }
     if let Some((coeff, inner)) = scaled_abs(expr) {
+        if is_non_negative_abs_sum(inner) {
+            let Ok(total) = scale.checked_mul(&coeff) else {
+                return false;
+            };
+            return collect_expr(inner, &total, var, out);
+        }
         let Some(poly) = UniPoly::from_expr(inner, var).ok().flatten() else {
             return false;
         };
@@ -167,6 +173,24 @@ fn collect_expr(expr: &Expr, scale: &Rat, var: &SymbolId, out: &mut LinearAbsSum
     out.slope = ns;
     out.constant = nc;
     true
+}
+
+fn is_non_negative_abs_sum(expr: &Expr) -> bool {
+    let Expr::Add(items) = expr else {
+        return false;
+    };
+    let mut saw_abs = false;
+    for item in items {
+        if let Some((coeff, _)) = scaled_abs(item)
+            && !coeff.is_negative()
+        {
+            saw_abs = true;
+        } else if exact_eval::constant_rational(item).is_some_and(|v| !v.is_negative()) {
+        } else {
+            return false;
+        }
+    }
+    saw_abs
 }
 
 fn scaled_abs(expr: &Expr) -> Option<(Rat, &Expr)> {

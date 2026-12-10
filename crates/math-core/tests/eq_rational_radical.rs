@@ -303,3 +303,17 @@ fn huge_degree_rational_equation_is_rejected_without_oom() {
     );
     assert!(solve(&huge, &Opts::new()).is_err());
 }
+
+#[test]
+fn scaled_and_reordered_two_sqrt_equations_solve_and_verify() {
+    assert_roots(
+        "{-root2({5*x+3*x^2+1})+root2({5*x+3*x^2+8})=1}",
+        &[num(1), Expr::rat(-8, 3)],
+    );
+
+    let scaled_pos = solve_ok("{root2({3})*root2({x})+root2({2*x-1})=9}");
+    assert_eq!(roots(&scaled_pos).len(), 1);
+
+    let scaled_neg = solve_ok("{root2({5})*root2({-x})+root2({-14*x-14})=8}");
+    assert_eq!(roots(&scaled_neg).len(), 1);
+}

@@ -52,7 +52,7 @@ fn satisfies_single_sqrt(
 ) -> Result<bool, Unsupported> {
     let rad = eval_poly_surd(radicand, var, point)?;
     if let Some((coeff, rhs_rad)) = super::radical_eq::scaled_sqrt(other) {
-        let rhs = eval_poly_surd(rhs_rad, var, point)?;
+        let rhs = eval_poly_surd(&rhs_rad, var, point)?;
         if !is_non_negative(&rad)? || !is_non_negative(&rhs)? {
             return Ok(false);
         }
