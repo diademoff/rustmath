@@ -215,10 +215,13 @@ fn const_sign(expr: &Expr) -> Option<core::cmp::Ordering> {
     if matches!(expr, Expr::Const(MathConst::E)) {
         return Some(core::cmp::Ordering::Greater);
     }
-    if let Expr::Pow(base, _) = expr
-        && matches!(base.as_ref(), Expr::Const(MathConst::E))
-    {
-        return Some(core::cmp::Ordering::Greater);
+    if let Expr::Pow(base, exp) = expr {
+        if matches!(base.as_ref(), Expr::Const(MathConst::E)) {
+            return Some(core::cmp::Ordering::Greater);
+        }
+        if const_rational(base).is_some_and(|b| b.is_positive()) && const_rational(exp).is_some() {
+            return Some(core::cmp::Ordering::Greater);
+        }
     }
     const_surd(expr)?.sign_real().ok()
 }

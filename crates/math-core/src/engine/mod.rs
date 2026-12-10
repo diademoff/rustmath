@@ -136,6 +136,7 @@ mod plan_m2;
 mod plan_m3;
 mod plan_obligations;
 mod poly_extract;
+mod powers_logs_eval;
 mod radical_eq;
 mod rational_eq;
 mod runner;

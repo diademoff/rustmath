@@ -72,7 +72,13 @@ pub(crate) fn lcm(left: i64, right: i64) -> i64 {
     i64::try_from(prod).unwrap_or(0)
 }
 
-pub(crate) fn answer_last(steps: &mut [ChainStep]) {
+pub(crate) fn answer_last(steps: &mut Vec<ChainStep>) {
+    if let Some(last) = steps.last() {
+        let value = canon(&last.after).unwrap_or_else(|_| last.after.clone());
+        if value != last.after && !crate::verify::is_no_op(&last.after, &value) {
+            steps.push(chain("kernel_eval_exact_arith", value.clone(), Vec::new()));
+        }
+    }
     if let Some(last) = steps.last_mut() {
         let value = canon(&last.after).unwrap_or_else(|_| last.after.clone());
         last.answer = Some(Answer::Expr(value));
@@ -139,6 +145,9 @@ pub(crate) fn one_eval_step(expr: &Expr) -> Option<Expr> {
     match expr {
         Expr::Add(items) | Expr::Mul(items) => eval_children(items, expr),
         Expr::Pow(base, exponent) => {
+            if let Some(reduced) = super::powers_logs_eval::one_const_power_abs_step(expr) {
+                return Some(reduced);
+            }
             if !leaf_number(base)
                 && let Some(next) = one_eval_step(base)
             {
@@ -150,6 +159,9 @@ pub(crate) fn one_eval_step(expr: &Expr) -> Option<Expr> {
                 return Some(Expr::pow(base.as_ref().clone(), next));
             }
             pow_int(base, exponent)
+        }
+        Expr::Func(FuncKind::Abs, args) if args.len() == 1 => {
+            super::powers_logs_eval::one_const_power_abs_step(expr)
         }
         Expr::Func(FuncKind::Sqrt, args) if args.len() == 1 => {
             if !leaf_number(&args[0])

@@ -169,8 +169,18 @@ fn equation_kernel(
         PhaseId::SimplifyRadicals if method == MethodId::QuadraticFormula => {
             m1_kernels::simplify_radicals(problem, current, target)
         }
-        PhaseId::SimplifyRadicals => simplify_radicals(current),
-        PhaseId::ApplyLogRules => canon(current).and_then(|after| expression_step(current, after)),
+        PhaseId::SimplifyRadicals => {
+            super::powers_logs_eval::powers_roots_step(current).and_then(|res| match res {
+                Some(outcome) => Ok(Some(outcome)),
+                None => simplify_radicals(current),
+            })
+        }
+        PhaseId::ApplyLogRules => {
+            super::powers_logs_eval::log_rules_step(current).and_then(|res| match res {
+                Some(outcome) => Ok(Some(outcome)),
+                None => canon(current).and_then(|after| expression_step(current, after)),
+            })
+        }
         PhaseId::FinalCanonical => steps_m1_m2::arithmetic_final(current),
         PhaseId::NormalizeSides => {
             normalize_equation(current).and_then(|after| expression_step(current, after))

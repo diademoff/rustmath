@@ -201,7 +201,7 @@ pub(crate) fn run_method(
         .insert((state.current.clone(), state.domain.clone()));
     commit_chain(&mut state, chain)?;
     run_phases(&mut state, registry, method)?;
-    if method == MethodId::ArithmeticStandard && state.answer.is_none() {
+    if method == MethodId::ArithmeticStandard && state.answer.is_none() && !state.steps.is_empty() {
         let value = canon(&state.current).unwrap_or_else(|_| state.current.clone());
         state.answer = Some(Answer::Expr(value));
     }

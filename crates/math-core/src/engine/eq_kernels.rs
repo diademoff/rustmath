@@ -222,6 +222,7 @@ fn root_check(
             crate::verify::eval_at_point(rhs, var, &point).map(|value| value.to_expr()),
         )
     };
+    let zero = zero || (lhs_eval.is_some() && lhs_eval == rhs_eval);
     let verdict = match (&violated, zero) {
         (Some(_), _) => RootVerdict::DomainViolation,
         (None, true) => RootVerdict::Valid,

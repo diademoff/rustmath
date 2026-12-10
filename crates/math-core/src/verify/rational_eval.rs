@@ -106,6 +106,11 @@ fn exact_root_int(value: &Int, degree: u32) -> Option<Int> {
 
 /// Splits an expression into `(numerator, denominator)` polynomials.
 pub(crate) fn fraction(expr: &Expr) -> Option<(Polynomial, Polynomial)> {
+    if let Expr::Func(FuncKind::Ln | FuncKind::Log10 | FuncKind::Log, args) = expr
+        && let Some(pair) = const_log_fraction(expr, args)
+    {
+        return Some(pair);
+    }
     if let Some(simplified) = super::exact_eval::reduction(expr)
         && &simplified != expr
     {
@@ -261,4 +266,90 @@ pub(crate) fn univariate(
         out.insert(power, coefficient.clone());
     }
     Some(out)
+}
+
+/// Expands constant rational logarithms into rational functions of `ln(prime)`
+/// atoms (`ln(prod p_i^e_i) = sum e_i * ln(p_i)`, `log_b(a) = ln(a) / ln(b)`).
+fn const_log_fraction(expr: &Expr, args: &[Expr]) -> Option<(Polynomial, Polynomial)> {
+    match expr {
+        Expr::Func(FuncKind::Ln, _) if args.len() == 1 => {
+            Some((prime_ln_poly(&args[0])?, one_poly()))
+        }
+        Expr::Func(FuncKind::Log10, _) if args.len() == 1 => {
+            let num = prime_ln_poly(&args[0])?;
+            let den = prime_ln_poly(&Expr::int(10))?;
+            (!den.is_empty()).then_some((num, den))
+        }
+        Expr::Func(FuncKind::Log, _) if args.len() == 2 => {
+            let num = prime_ln_poly(&args[0])?;
+            let den = prime_ln_poly(&args[1])?;
+            (!den.is_empty()).then_some((num, den))
+        }
+        _ => None,
+    }
+}
+
+fn prime_ln_poly(expr: &Expr) -> Option<Polynomial> {
+    let (base_rat, exp_rat) = exact_pos_rat_power(expr)?;
+    let factors = prime_rat_factors(&base_rat)?;
+    let mut poly = Polynomial::new();
+    for (prime, power) in factors {
+        let coeff = Rat::from_i64(power).checked_mul(&exp_rat).ok()?;
+        if coeff.is_zero() {
+            continue;
+        }
+        let mut mono = BTreeMap::new();
+        mono.insert(SymbolId::new(format!("\u{1}lnp\u{1}{prime}")), 1);
+        poly.insert(mono, QuadSurd::from_rat(&coeff));
+    }
+    Some(poly)
+}
+
+fn exact_pos_rat_power(expr: &Expr) -> Option<(Rat, Rat)> {
+    if let Some(val) = super::exact_eval::constant_rational(expr) {
+        return val.is_positive().then_some((val, Rat::one()));
+    }
+    match expr {
+        Expr::Pow(base, exp) => {
+            let b = super::exact_eval::constant_rational(base).filter(Rat::is_positive)?;
+            let e = super::exact_eval::constant_rational(exp)?;
+            Some((b, e))
+        }
+        Expr::Func(FuncKind::Sqrt, args) if args.len() == 1 => {
+            let b = super::exact_eval::constant_rational(&args[0]).filter(Rat::is_positive)?;
+            Some((b, Rat::new(Int::from_i64(1), Int::from_i64(2)).ok()?))
+        }
+        Expr::Func(FuncKind::Root, args) if args.len() == 2 => {
+            let deg = as_int(&args[0])?.to_i64().filter(|&d| d >= 2)?;
+            let b = super::exact_eval::constant_rational(&args[1]).filter(Rat::is_positive)?;
+            Some((b, Rat::new(Int::from_i64(1), Int::from_i64(deg)).ok()?))
+        }
+        _ => None,
+    }
+}
+
+fn prime_rat_factors(value: &Rat) -> Option<BTreeMap<i64, i64>> {
+    let mut out = BTreeMap::new();
+    factor_into(value.numer().to_i64()?, 1, &mut out)?;
+    factor_into(value.denom().to_i64()?, -1, &mut out)?;
+    out.retain(|_, exp| *exp != 0);
+    Some(out)
+}
+
+fn factor_into(mut n: i64, sign: i64, out: &mut BTreeMap<i64, i64>) -> Option<()> {
+    if n <= 0 || n > 1_000_000_000 {
+        return None;
+    }
+    let mut p = 2i64;
+    while p.saturating_mul(p) <= n {
+        while n % p == 0 {
+            *out.entry(p).or_insert(0) += sign;
+            n /= p;
+        }
+        p = if p == 2 { 3 } else { p + 2 };
+    }
+    if n > 1 {
+        *out.entry(n).or_insert(0) += sign;
+    }
+    Some(())
 }

@@ -79,10 +79,21 @@ pub(crate) fn eval_diff_is_zero(left: &Expr, right: &Expr) -> bool {
         return true;
     }
     match difference(&left, &right) {
-        Ok(Some(poly)) => poly.is_empty(),
+        Ok(Some(poly)) if poly.is_empty() => true,
+        Ok(Some(_)) => {
+            (contains_log_call(&left) || contains_log_call(&right))
+                && rational_eval::rational_diff_is_zero(&left, &right)
+        }
         Ok(None) => rational_eval::rational_diff_is_zero(&left, &right),
         Err(_) => false,
     }
+}
+
+fn contains_log_call(expr: &Expr) -> bool {
+    matches!(
+        expr,
+        Expr::Func(FuncKind::Ln | FuncKind::Log10 | FuncKind::Log, _)
+    ) || expr.any_child(contains_log_call)
 }
 
 /// Structural or algebraic equality, treating equations by their residual.

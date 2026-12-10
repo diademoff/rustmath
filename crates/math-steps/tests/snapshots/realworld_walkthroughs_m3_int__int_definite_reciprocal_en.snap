@@ -6,7 +6,7 @@ problem: integral(2/x, x, 1, 4)
 method: Evaluate the definite integral
 answer: 2*ln(4)
 domain: ℝ
-status: Numerically checked
+status: Symbolically proved
 step 0 [Transform]: Rewrite with the fundamental theorem | integral(2/x, x, 1, 4) -> evalbar(2*ln(abs(x)), x, 1, 4)
   text: Rewrite with the fundamental theorem
   subproof: integral(2/x) dx | Integrate using the table | 2*ln(|x|)+C

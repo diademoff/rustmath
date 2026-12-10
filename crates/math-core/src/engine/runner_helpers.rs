@@ -56,6 +56,7 @@ pub(super) fn kernel_rule(phase: PhaseId) -> &'static str {
         PhaseId::ComputeDiscriminant => "kernel_compute_discriminant",
         PhaseId::ApplyQuadraticFormula => "kernel_apply_quadratic_formula",
         PhaseId::SimplifyRadicals => "kernel_simplify_radicals",
+        PhaseId::ApplyLogRules => "kernel_apply_log_rules",
         PhaseId::ZeroProductSplit => "kernel_zero_product_split",
         PhaseId::SolveLinearFactors => "kernel_solve_linear_factors",
         PhaseId::ClearDenominators => "kernel_clear_denominators",

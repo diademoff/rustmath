@@ -66,21 +66,66 @@ fn domain_guards(
     var: &SymbolId,
 ) -> Result<Vec<Constraint>, Unsupported> {
     Ok(match method {
-        MethodId::RationalStandard => poly_extract::rational_rewrite(current, var)?
-            .map(|rewrite| rewrite.guards)
-            .unwrap_or_default(),
+        MethodId::RationalStandard => {
+            let mut guards = poly_extract::rational_rewrite(problem, var)?
+                .map(|rewrite| rewrite.guards)
+                .unwrap_or_default();
+            if let Some(rewrite) = poly_extract::rational_rewrite(current, var)? {
+                extend_guards(&mut guards, rewrite.guards);
+            }
+            guards
+        }
         MethodId::RationalEqStandard => rational_eq::rational_guards(problem, var)?
             .into_iter()
             .map(Constraint::non_zero)
             .collect(),
         MethodId::RadicalEqIsolateSquare => radical_eq::radical_guards(problem, var),
         MethodId::LogarithmicEqStandard => log_eq::log_guards(problem, var),
-        MethodId::PowersLogsStandard => log_eq::powers_logs_guards(problem, current, var),
+        MethodId::PowersLogsStandard => {
+            let mut guards = log_eq::powers_logs_guards(problem, current, var);
+            collect_pow_guards(problem, var, &mut guards);
+            collect_pow_guards(current, var, &mut guards);
+            guards
+        }
         MethodId::InequalitySignChart => inequality_guards(current, problem, var)?,
         MethodId::ExponentialEqStandard => exp_guards(current, problem, var)?,
         MethodId::ParametricStandard => super::m2_literal::guards(problem, var)?,
         _ => return Ok(Vec::new()),
     })
+}
+
+fn collect_pow_guards(expr: &Expr, var: &SymbolId, out: &mut Vec<Constraint>) {
+    match expr {
+        Expr::Pow(base, exp) => {
+            if base.free_symbols().contains(var) {
+                let exp_rat = match exp.as_ref() {
+                    Expr::Int(v) => Some(crate::num::Rat::from_int(v.clone())),
+                    Expr::Rat(r) => Some(r.clone()),
+                    _ => None,
+                };
+                if let Some(r) = exp_rat {
+                    if r.is_negative() {
+                        extend_guards(out, [Constraint::non_zero(base.as_ref().clone())]);
+                    }
+                    if r.denom().to_i64().is_some_and(|d| d % 2 == 0) {
+                        extend_guards(out, [Constraint::non_negative(base.as_ref().clone())]);
+                    }
+                }
+            }
+            collect_pow_guards(base, var, out);
+            collect_pow_guards(exp, var, out);
+        }
+        Expr::Add(items) | Expr::Mul(items) | Expr::System(items) | Expr::Func(_, items) => {
+            for item in items {
+                collect_pow_guards(item, var, out);
+            }
+        }
+        Expr::Rel(_, left, right) => {
+            collect_pow_guards(left, var, out);
+            collect_pow_guards(right, var, out);
+        }
+        _ => {}
+    }
 }
 
 fn inequality_guards(
