@@ -15,7 +15,7 @@ use super::transcendental_eq::{PolyRoots, TransSolution, roots_of_expression};
 
 fn abs_arg(expr: &Expr) -> Option<&Expr> {
     match expr {
-        Expr::Func(FuncKind::Abs, args) => args.first(),
+        Expr::Func(FuncKind::Abs, args) => args.first().filter(|a| !a.free_symbols().is_empty()),
         _ => None,
     }
 }
@@ -84,7 +84,7 @@ fn solve_pair(
 
 type ScaledAbs<'a> = (Rat, &'a Expr);
 
-fn scaled_abs(expr: &Expr) -> Option<ScaledAbs<'_>> {
+pub(super) fn scaled_abs(expr: &Expr) -> Option<ScaledAbs<'_>> {
     if let Some(inner) = abs_arg(expr) {
         return Some((Rat::one(), inner));
     }
@@ -303,34 +303,36 @@ fn solve_single(problem: &Expr, var: &SymbolId) -> Result<Option<TransSolution>,
         return Ok(None);
     };
     let (argument, other) = if let Some(argument) = abs_arg(left) {
-        (argument, right)
+        (argument.clone(), right.clone())
     } else if let Some(argument) = abs_arg(right) {
-        (argument, left)
+        (argument.clone(), left.clone())
+    } else if let Some(pair) = super::eq_kernels_trans::isolate_single_abs(left, right, var)? {
+        pair
     } else {
         return Ok(None);
     };
-    if let Some(second) = abs_arg(other) {
-        return Ok(Some(solve_pair(problem, argument, second, var)?));
+    if let Some(second) = abs_arg(&other) {
+        return Ok(Some(solve_pair(problem, &argument, second, var)?));
     }
-    if let Some(constant) = const_rational(other) {
+    if let Some(constant) = const_rational(&other) {
         if constant.is_negative() {
             return Ok(Some(TransSolution::NoSolution));
         }
-        if let Some(nested) = solve_nested_abs(problem, argument, &constant, var)? {
+        if let Some(nested) = solve_nested_abs(problem, &argument, &constant, var)? {
             return Ok(Some(nested));
         }
         if constant.is_zero() {
-            let roots = pair_roots(argument, &Expr::int(0), var)?;
+            let roots = pair_roots(&argument, &Expr::int(0), var)?;
             return Ok(Some(partition(problem, var, roots)?));
         }
-    } else if QuadSurd::try_from_expr(other)
+    } else if QuadSurd::try_from_expr(&other)
         .ok()
         .flatten()
         .is_some_and(|value| value.sign_real().ok() == Some(core::cmp::Ordering::Less))
     {
         return Ok(Some(TransSolution::NoSolution));
     }
-    Ok(Some(solve_pair(problem, argument, other, var)?))
+    Ok(Some(solve_pair(problem, &argument, &other, var)?))
 }
 
 fn abs_offset(expr: &Expr) -> Option<(&Expr, Rat)> {

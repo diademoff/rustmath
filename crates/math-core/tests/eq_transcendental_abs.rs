@@ -331,3 +331,29 @@ fn t2_verified_exp_log_and_abs_soundness() {
     assert_no_solution("{abs({-5*x+1})=-3*x-4}");
     assert_no_solution("{4^(x-3)=2^(2*x-2)}");
 }
+
+#[test]
+fn shifted_exp_negative_degree_and_mixed_log_equations() {
+    assert_roots("{8^x=32}", &[Expr::rat(5, 3)]);
+    assert_roots("{2^(x+1)+4^x-3=0}", &[num(0)]);
+    assert_roots("{4^x=2^(x+1)-1}", &[num(0)]);
+    assert_roots("{-2^(x+1)+4^x=0}", &[num(1)]);
+    assert_roots("{-3^(-x+2)+3^(x+2)=80}", &[num(2)]);
+    assert_roots("{3^(-x)=3^(x+1)+2}", &[num(-1)]);
+    assert_roots("{-3*2^(x+1)+4^x+8=0}", &[num(1), num(2)]);
+    assert_roots("{-3*2^(-3*x+5)+5*2^(3*x-3)+7=0}", &[num(1)]);
+    assert_roots("{frac({(3^(-x)+1)},{(3^x+1)})=3}", &[num(-1)]);
+    assert_roots("{9^(x+2)=9^x+240}", &[Expr::rat(1, 2)]);
+    assert_roots("{log({x},{4})+log({x},{16})+log({x},{2})=7}", &[num(16)]);
+    assert_roots("{log({3*x+2},{2})=log({x+2},{2})+1}", &[num(2)]);
+    assert_roots("{abs({x})-2-abs({-1})=2}", &[num(-5), num(5)]);
+    for symbolic in ["{-2^(x+2)+4^x-12=0}", "{ln({x})+1=ln({x+1})}"] {
+        let sol =
+            solve(&expr(symbolic), &Opts::new()).unwrap_or_else(|e| panic!("{symbolic}: {e:?}"));
+        assert!(
+            math_core::verify::verify(&sol).passed(),
+            "verify: {symbolic}"
+        );
+        assert_eq!(roots(&sol).len(), 1, "{symbolic}");
+    }
+}

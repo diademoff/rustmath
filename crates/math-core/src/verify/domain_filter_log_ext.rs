@@ -241,26 +241,29 @@ fn parse_diff_log(problem: &Expr) -> Option<(Expr, Expr, Expr, Rat)> {
     let Expr::Rel(RelOp::Eq, left, right) = problem else {
         return None;
     };
-    let (log_side, const_side, flipped) = if right.free_symbols().is_empty() {
-        (left.as_ref(), right.as_ref(), false)
-    } else if left.free_symbols().is_empty() {
-        (right.as_ref(), left.as_ref(), true)
-    } else {
-        return None;
-    };
-    let k_rat = exact_eval::constant_rational(const_side)?;
-    let mut terms = Vec::new();
-    flatten_add(log_side, &mut terms);
-    if terms.len() != 2 {
-        return None;
-    }
+    let mut left_terms = Vec::new();
+    let mut right_terms = Vec::new();
+    flatten_add(left, &mut left_terms);
+    flatten_add(right, &mut right_terms);
     let (mut pos, mut neg) = (None, None);
-    for term in terms {
-        let (sign, base, arg) = signed_log_term(term)?;
-        if sign == 1 && pos.is_none() {
-            pos = Some((base, arg));
-        } else if sign == -1 && neg.is_none() {
-            neg = Some((base, arg));
+    let mut k_rat = Rat::zero();
+    for (term, side_sign) in left_terms
+        .into_iter()
+        .map(|t| (t, 1i8))
+        .chain(right_terms.into_iter().map(|t| (t, -1i8)))
+    {
+        if let Some(c) = exact_eval::constant_rational(term) {
+            let delta = if side_sign == -1 { c } else { c.neg_val() };
+            k_rat = k_rat.checked_add(&delta).ok()?;
+        } else if let Some((s, base, arg)) = signed_log_term(term) {
+            let eff = s * side_sign;
+            if eff == 1 && pos.is_none() {
+                pos = Some((base, arg));
+            } else if eff == -1 && neg.is_none() {
+                neg = Some((base, arg));
+            } else {
+                return None;
+            }
         } else {
             return None;
         }
@@ -269,8 +272,7 @@ fn parse_diff_log(problem: &Expr) -> Option<(Expr, Expr, Expr, Rat)> {
     if b1 != b2 || !exact_eval::valid_exp_base(&b1) {
         return None;
     }
-    let k = if flipped { k_rat.neg_val() } else { k_rat };
-    Some((b1, arg1, arg2, k))
+    Some((b1, arg1, arg2, k_rat))
 }
 
 fn signed_log_term(expr: &Expr) -> Option<(i8, Expr, Expr)> {

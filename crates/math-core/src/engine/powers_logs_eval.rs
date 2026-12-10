@@ -297,7 +297,7 @@ fn simplify_const_log_expr(expr: &Expr) -> Result<Option<Expr>, Unsupported> {
     }))
 }
 
-fn eval_prime_log_rational(expr: &Expr) -> Option<Rat> {
+pub(crate) fn eval_prime_log_rational(expr: &Expr) -> Option<Rat> {
     let (num, den) = log_frac(expr, 0)?;
     if den.is_zero() {
         return None;

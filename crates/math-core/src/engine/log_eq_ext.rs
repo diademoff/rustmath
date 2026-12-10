@@ -248,37 +248,51 @@ fn parse_quadratic_log(problem: &Expr) -> Result<Option<QuadLogForm>, Unsupporte
     Ok((!a.is_zero()).then_some(QuadLogForm { base, arg, a, b, c }))
 }
 
+pub(super) fn merge_const_rhs(l_consts: Vec<Expr>, r_consts: Vec<Expr>) -> Expr {
+    let mut terms = r_consts;
+    for item in l_consts {
+        terms.push(Expr::mul(vec![Expr::int(-1), item]));
+    }
+    match terms.len() {
+        0 => Expr::int(0),
+        1 => terms.remove(0),
+        _ => Expr::add(terms),
+    }
+}
+
 fn parse_diff_log(problem: &Expr) -> Result<Option<(Expr, Expr, Expr, Rat)>, Unsupported> {
     let Some((left, right)) = equation_parts(problem) else {
         return Ok(None);
     };
-    let (log_side, const_side, flipped) = if right.free_symbols().is_empty() {
-        (left, right, false)
-    } else if left.free_symbols().is_empty() {
-        (right, left, true)
-    } else {
-        return Ok(None);
-    };
-    let Some(k_rat) = const_rational(&canon(const_side)?) else {
-        return Ok(None);
-    };
-    let mut terms = Vec::new();
-    flatten_add(log_side, &mut terms);
-    if terms.len() != 2 {
-        return Ok(None);
-    }
+    let (mut l_terms, mut r_terms) = (Vec::new(), Vec::new());
+    flatten_add(left, &mut l_terms);
+    flatten_add(right, &mut r_terms);
     let mut pos: Option<(Expr, Expr)> = None;
     let mut neg: Option<(Expr, Expr)> = None;
-    for term in terms {
+    let mut k_rat = Rat::zero();
+    for (term, sign) in l_terms
+        .into_iter()
+        .map(|t| (t, 1i64))
+        .chain(r_terms.into_iter().map(|t| (t, -1i64)))
+    {
+        if term.free_symbols().is_empty() {
+            let Some(val) = const_rational(&canon(term)?) else {
+                return Ok(None);
+            };
+            let delta = if sign > 0 { val.neg_val() } else { val };
+            k_rat = k_rat.checked_add(&delta).map_err(poly_extract::num_error)?;
+            continue;
+        }
         let Some((coeff, 1, base, arg)) = log_power_term(term)? else {
             return Ok(None);
         };
         if !is_valid_base(&base) {
             return Ok(None);
         }
-        if coeff.is_one() && pos.is_none() {
+        let eff = if sign > 0 { coeff } else { coeff.neg_val() };
+        if eff.is_one() && pos.is_none() {
             pos = Some((base, arg));
-        } else if coeff.neg_val().is_one() && neg.is_none() {
+        } else if eff.neg_val().is_one() && neg.is_none() {
             neg = Some((base, arg));
         } else {
             return Ok(None);
@@ -290,8 +304,7 @@ fn parse_diff_log(problem: &Expr) -> Result<Option<(Expr, Expr, Expr, Rat)>, Uns
     if b1 != b2 {
         return Ok(None);
     }
-    let k = if flipped { k_rat.neg_val() } else { k_rat };
-    Ok(Some((b1, arg1, arg2, k)))
+    Ok(Some((b1, arg1, arg2, k_rat)))
 }
 
 fn log_power_term(expr: &Expr) -> Result<Option<(Rat, u8, Expr, Expr)>, Unsupported> {
@@ -398,7 +411,7 @@ fn rat_expr(value: &Rat) -> Expr {
     }
 }
 
-fn flatten_add<'a>(expr: &'a Expr, out: &mut Vec<&'a Expr>) {
+pub(super) fn flatten_add<'a>(expr: &'a Expr, out: &mut Vec<&'a Expr>) {
     match expr {
         Expr::Add(items) => {
             for item in items {

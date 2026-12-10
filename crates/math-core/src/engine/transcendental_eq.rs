@@ -113,7 +113,8 @@ fn split_scaled(term: &Expr) -> Option<(Rat, Expr, Expr)> {
 
 /// Parses `sum c_i * b^(a*x + d_i) + d = 0` into `(C, b, a*x, -d/C)`.
 pub(crate) fn scaled_single_exp(problem: &Expr) -> Option<(Rat, Expr, Expr, Expr)> {
-    let residual = poly_extract::equation_residual(problem)?;
+    let raw = poly_extract::equation_residual(problem)?;
+    let residual = crate::canon::canon_expand(&raw).ok().unwrap_or(raw);
     let items = flatten_add(&residual);
     let mut terms = Vec::new();
     let mut constant = Rat::zero();

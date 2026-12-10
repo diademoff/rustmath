@@ -1,6 +1,7 @@
 //! Logarithmic equation solving for the M2 engine.
 
 use super::alg_eq::{self, equation_parts};
+use super::poly_extract::rat_expr;
 use super::transcendental_eq::{
     PolyRoots, TransSolution, const_rational, is_valid_base, linear_target_root, log_target,
     roots_of_expression,
@@ -126,8 +127,11 @@ fn log_term(term: &Expr, common: &Expr) -> Option<(Rat, Expr)> {
     if base == *common {
         return Some((Rat::one(), argument.clone()));
     }
-    let ratio = canon(&log_target(&base, common)).ok()?;
-    let power = const_rational(&ratio)?;
+    let target = log_target(&base, common);
+    let power = canon(&target)
+        .ok()
+        .and_then(|r| const_rational(&r))
+        .or_else(|| super::powers_logs_eval::eval_prime_log_rational(&target))?;
     if power.is_zero() {
         return None;
     }
@@ -135,50 +139,51 @@ fn log_term(term: &Expr, common: &Expr) -> Option<(Rat, Expr)> {
     Some((coefficient, argument.clone()))
 }
 
-enum Side {
-    Log(Vec<(Rat, Expr)>),
-    Constant(Expr),
-}
-
-fn side(expr: &Expr, base: &Expr) -> Option<Side> {
-    if let Some(term) = signed_log(expr, base) {
-        return Some(Side::Log(vec![term]));
-    }
-    if expr.free_symbols().is_empty() {
-        return Some(Side::Constant(expr.clone()));
-    }
-    let Expr::Add(items) = expr else {
-        return None;
-    };
-    let mut terms = Vec::with_capacity(items.len());
+fn split_log_side(expr: &Expr, base: &Expr) -> Option<(Vec<(Rat, Expr)>, Vec<Expr>)> {
+    let mut logs = Vec::new();
+    let mut consts = Vec::new();
+    let mut items = Vec::new();
+    super::log_eq_ext::flatten_add(expr, &mut items);
     for item in items {
-        terms.push(signed_log(item, base)?);
-    }
-    Some(Side::Log(terms))
-}
-
-fn combine_terms(mut left: Vec<(Rat, Expr)>, right: &[(Rat, Expr)]) -> Vec<(Rat, Expr)> {
-    for (coefficient, argument) in right {
-        let negated = Rat::zero()
-            .checked_sub(coefficient)
-            .unwrap_or_else(|_| Rat::zero());
-        match left.iter().position(|(_, existing)| existing == argument) {
-            Some(index) => {
-                let sum = left[index]
-                    .0
-                    .checked_add(&negated)
-                    .unwrap_or_else(|_| Rat::zero());
-                if sum.is_zero() {
-                    left.remove(index);
-                } else {
-                    left[index].0 = sum;
-                }
-            }
-            None if !negated.is_zero() => left.push((negated, argument.clone())),
-            None => {}
+        if let Some(term) = signed_log(item, base) {
+            logs.push(term);
+        } else if item.free_symbols().is_empty() {
+            consts.push(item.clone());
+        } else {
+            return None;
         }
     }
-    left
+    Some((logs, consts))
+}
+
+fn combine_terms(left: Vec<(Rat, Expr)>, right: &[(Rat, Expr)]) -> Vec<(Rat, Expr)> {
+    let mut merged: Vec<(Rat, Expr)> = Vec::new();
+    let mut add = |coeff: Rat, arg: Expr| {
+        if coeff.is_zero() {
+            return;
+        }
+        match merged.iter().position(|(_, existing)| existing == &arg) {
+            Some(index) => {
+                let sum = merged[index]
+                    .0
+                    .checked_add(&coeff)
+                    .unwrap_or_else(|_| Rat::zero());
+                if sum.is_zero() {
+                    merged.remove(index);
+                } else {
+                    merged[index].0 = sum;
+                }
+            }
+            None => merged.push((coeff, arg)),
+        }
+    };
+    for (c, a) in left {
+        add(c, a);
+    }
+    for (c, a) in right {
+        add(c.neg_val(), a.clone());
+    }
+    merged
 }
 
 fn common_denominator(terms: &[(Rat, Expr)]) -> Int {
@@ -217,6 +222,25 @@ fn power_product(terms: &[(Rat, Expr)], positive: bool) -> Option<Expr> {
 }
 
 fn product_residual(terms: &[(Rat, Expr)], constant: Option<&Expr>, base: &Expr) -> Option<Expr> {
+    if let [(coeff, arg)] = terms
+        && !coeff.is_zero()
+    {
+        let rhs = match constant {
+            Some(value) => {
+                let exp = canon(&Expr::mul(vec![
+                    value.clone(),
+                    Expr::pow(rat_expr(coeff), Expr::int(-1)),
+                ]))
+                .ok()?;
+                Expr::pow(base.clone(), exp)
+            }
+            None => Expr::int(1),
+        };
+        return Some(Expr::add(vec![
+            arg.clone(),
+            Expr::mul(vec![Expr::int(-1), rhs]),
+        ]));
+    }
     let denominator = common_denominator(terms);
     let scale = Rat::from_int(denominator);
     let mut scaled = Vec::with_capacity(terms.len());
@@ -242,14 +266,6 @@ fn product_residual(terms: &[(Rat, Expr)], constant: Option<&Expr>, base: &Expr)
     ]))
 }
 
-fn rat_expr(value: &Rat) -> Expr {
-    if value.is_integer() {
-        Expr::Int(value.numer())
-    } else {
-        Expr::Rat(value.clone())
-    }
-}
-
 fn log_residual(problem: &Expr) -> Result<Option<Expr>, Unsupported> {
     let Some((left, right)) = equation_parts(problem) else {
         return Ok(None);
@@ -260,19 +276,23 @@ fn log_residual(problem: &Expr) -> Result<Option<Expr>, Unsupported> {
     if !is_valid_base(&base) {
         return Ok(None);
     }
-    let (Some(left), Some(right)) = (side(left, &base), side(right, &base)) else {
+    let (Some((l_logs, l_consts)), Some((r_logs, r_consts))) =
+        (split_log_side(left, &base), split_log_side(right, &base))
+    else {
         return Ok(None);
     };
-    Ok(match (left, right) {
-        (Side::Log(left), Side::Log(right)) => {
-            let terms = combine_terms(left, &right);
-            product_residual(&terms, None, &base)
-        }
-        (Side::Log(terms), Side::Constant(value)) | (Side::Constant(value), Side::Log(terms)) => {
-            product_residual(&terms, Some(&value), &base)
-        }
-        (Side::Constant(_), Side::Constant(_)) => None,
-    })
+    let terms = combine_terms(l_logs, &r_logs);
+    if terms.is_empty() {
+        return Ok(None);
+    }
+    let rhs_expr = super::log_eq_ext::merge_const_rhs(l_consts, r_consts);
+    let constant = if matches!(rhs_expr, Expr::Int(ref v) if v.is_zero()) {
+        None
+    } else {
+        let sum = canon(&rhs_expr)?;
+        (!matches!(sum, Expr::Int(ref v) if v.is_zero())).then_some(sum)
+    };
+    Ok(product_residual(&terms, constant.as_ref(), &base))
 }
 
 fn log_apply(problem: &Expr) -> Option<LogStep> {
@@ -392,19 +412,23 @@ fn combined_single_log_symbolic(
     if !is_valid_base(&base) {
         return Ok(None);
     }
-    let (terms, rhs) = match (side(left, &base), side(right, &base)) {
-        (Some(Side::Log(terms)), Some(Side::Constant(rhs)))
-        | (Some(Side::Constant(rhs)), Some(Side::Log(terms))) => (terms, rhs),
-        _ => return Ok(None),
-    };
-    let merged = combine_terms(Vec::new(), &terms);
-    let [(neg_coeff, arg)] = merged.as_slice() else {
+    let (Some((l_logs, l_consts)), Some((r_logs, r_consts))) =
+        (split_log_side(left, &base), split_log_side(right, &base))
+    else {
         return Ok(None);
     };
-    let coeff = neg_coeff.neg_val();
-    if coeff.is_zero() {
+    let merged = combine_terms(l_logs, &r_logs);
+    let [(coeff, arg)] = merged.as_slice() else {
+        return Ok(None);
+    };
+    if coeff.is_zero()
+        || !log_guards(problem, var)
+            .iter()
+            .all(|g| matches!(g, Constraint::Positive(a) if a == arg))
+    {
         return Ok(None);
     }
+    let rhs = super::log_eq_ext::merge_const_rhs(l_consts, r_consts);
     let exponent = canon(&Expr::mul(vec![
         rhs,
         rat_expr(
