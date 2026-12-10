@@ -59,7 +59,13 @@ pub(crate) fn phase(
     vars: &[SymbolId],
 ) -> Result<Option<KernelOutcome>, Unsupported> {
     match (phase, method) {
-        (PhaseId::NormalizeSides, MethodId::SystemGaussian) => Ok(None),
+        (PhaseId::NormalizeSides, MethodId::SystemGaussian) => {
+            if has_surd_equation(current, vars)? {
+                systems_methods::standard_form(current, vars)
+            } else {
+                Ok(None)
+            }
+        }
         (PhaseId::NormalizeSides, _) => systems_methods::standard_form(current, vars),
         (PhaseId::EliminateVariable, MethodId::SystemGaussian) => {
             systems_methods::gaussian_eliminate(current, problem, vars)
@@ -141,6 +147,18 @@ pub(crate) fn extract(problem: &Expr, vars: &[SymbolId]) -> Result<Option<Dense>
     }))
 }
 
+fn has_surd_equation(problem: &Expr, vars: &[SymbolId]) -> Result<bool, Unsupported> {
+    let Expr::System(equations) = problem else {
+        return Ok(false);
+    };
+    for equation in equations {
+        if let Some((_, Some(_))) = super::surd_scale::scaled_linear_row(equation, vars)? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
 fn equation_row(equation: &Expr, vars: &[SymbolId]) -> Result<Option<Vec<Rat>>, Unsupported> {
     let Expr::Rel(RelOp::Eq, left, right) = equation else {
         return Ok(None);
@@ -150,7 +168,7 @@ fn equation_row(equation: &Expr, vars: &[SymbolId]) -> Result<Option<Vec<Rat>>, 
         Expr::mul(vec![Expr::int(-1), right.as_ref().clone()]),
     ]);
     let Some(poly) = MultiPoly::from_expr(&residual)? else {
-        return Ok(None);
+        return Ok(super::surd_scale::scaled_linear_row(equation, vars)?.map(|(row, _)| row));
     };
     let mut row = vec![Rat::zero(); vars.len() + 1];
     for (monomial, coefficient) in poly.terms() {

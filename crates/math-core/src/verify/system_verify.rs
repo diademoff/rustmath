@@ -240,7 +240,9 @@ fn equation_row(equation: &Expr, vars: &[SymbolId]) -> Option<(Vec<MultiPoly>, M
         left.as_ref().clone(),
         Expr::mul(vec![Expr::int(-1), right.as_ref().clone()]),
     ]);
-    let poly = MultiPoly::from_expr(&diff).ok().flatten()?;
+    let Some(poly) = MultiPoly::from_expr(&diff).ok().flatten() else {
+        return surd_equation_row(&diff, vars);
+    };
     let mut coeffs = vec![MultiPoly::zero(); vars.len()];
     let mut constant = MultiPoly::zero();
     for (monomial, coefficient) in poly.terms() {
@@ -263,6 +265,37 @@ fn equation_row(equation: &Expr, vars: &[SymbolId]) -> Option<(Vec<MultiPoly>, M
         }
     }
     Some((coeffs, constant.checked_neg().ok()?))
+}
+/// Factors out a common nonzero constant `QuadSurd` from a numeric linear row.
+fn surd_equation_row(diff: &Expr, vars: &[SymbolId]) -> Option<(Vec<MultiPoly>, MultiPoly)> {
+    let poly = super::super::eval::polynomial(diff).ok().flatten()?;
+    let zero = super::super::eval::zero_surd();
+    let mut surds = vec![zero; vars.len() + 1];
+    for (monomial, coeff) in &poly {
+        let mut selected = None;
+        for (var, exponent) in monomial {
+            let index = vars.iter().position(|candidate| candidate == var)?;
+            if *exponent != 1 || selected.replace(index).is_some() {
+                return None;
+            }
+        }
+        let slot = selected.unwrap_or(vars.len());
+        surds[slot] = surds[slot].checked_add(coeff).ok()?;
+    }
+    let scale = surds.iter().find(|value| !value.is_zero())?.clone();
+    let mut coeffs = Vec::with_capacity(vars.len());
+    for value in &surds[..vars.len()] {
+        let ratio = value.checked_div(&scale).ok()?;
+        if !ratio.b().is_zero() {
+            return None;
+        }
+        coeffs.push(MultiPoly::constant(ratio.a().clone()));
+    }
+    let rhs_ratio = surds[vars.len()].checked_div(&scale).ok()?;
+    if !rhs_ratio.b().is_zero() {
+        return None;
+    }
+    Some((coeffs, MultiPoly::constant(rhs_ratio.a().neg_val())))
 }
 fn numeric_parts(system: &System) -> Option<(Vec<Vec<Rat>>, Vec<Rat>)> {
     let mut a = Vec::with_capacity(system.rows.len());

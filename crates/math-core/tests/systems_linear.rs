@@ -227,3 +227,12 @@ fn fractional_2x2_solves_with_all_methods() {
     assert_eq!(value(&solution, "y"), Expr::rat(-54, 13));
     assert_eq!(solution.alternatives.len(), 4);
 }
+
+#[test]
+fn common_radical_factor_2x2_solves_with_all_methods() {
+    let input = "system({=({frac({15*x},{root2({2})})+frac({7*y},{root2({2})})-frac({11},{root2({2})})},{0})},{=({frac({15*x},{root2({2})})-frac({3*y},{root2({2})})-frac({31},{root2({2})})},{0})})";
+    let solution = solve_ok(input);
+    assert_eq!(value(&solution, "x"), Expr::rat(5, 3));
+    assert_eq!(value(&solution, "y"), Expr::int(-2));
+    assert_eq!(solution.alternatives.len(), 4);
+}

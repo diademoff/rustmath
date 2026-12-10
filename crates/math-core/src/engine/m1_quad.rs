@@ -176,12 +176,18 @@ fn normalize(
     let standard = Expr::rel(RelOp::Eq, standard_form(var, a, b, c), Expr::int(0));
     let display = crate::display_ast::expr_to_display;
     let mut steps = Vec::new();
+    let surd_factor =
+        super::surd_scale::scaled_equation_coeffs(current, var)?.and_then(|(_, factor)| factor);
     if display(current) != display(&standard) {
+        let (rule, obligation) = match surd_factor {
+            Some(factor) => ("kernel_clear_denominators", Obligation::EqScale { factor }),
+            None => ("quad_standard_form", Obligation::EqAddSub),
+        };
         steps.push(step(
-            "quad_standard_form",
+            rule,
             standard.clone(),
             StepKind::Transform,
-            Obligation::EqAddSub,
+            obligation,
             Vec::new(),
             None,
         ));

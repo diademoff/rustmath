@@ -152,34 +152,30 @@ fn negative_quadratic_discriminant(poly: &eval::Polynomial, var: &SymbolId) -> b
     if coefficients.keys().any(|degree| *degree > 2) {
         return false;
     }
-    let Some(a) = rational(&coefficient(&coefficients, 2)) else {
-        return false;
-    };
+    let a = coefficient(&coefficients, 2);
     if a.is_zero() {
         return false;
     }
-    let Some(b) = rational(&coefficient(&coefficients, 1)) else {
-        return false;
-    };
-    let Some(c) = rational(&coefficient(&coefficients, 0)) else {
-        return false;
-    };
+    let b = coefficient(&coefficients, 1);
+    let c = coefficient(&coefficients, 0);
     if let (Some(ai), Some(bi), Some(ci)) = (
-        a.is_integer().then(|| a.numer().to_i64()).flatten(),
-        b.is_integer().then(|| b.numer().to_i64()).flatten(),
-        c.is_integer().then(|| c.numer().to_i64()).flatten(),
+        rational(&a).and_then(|r| r.is_integer().then(|| r.numer().to_i64()).flatten()),
+        rational(&b).and_then(|r| r.is_integer().then(|| r.numer().to_i64()).flatten()),
+        rational(&c).and_then(|r| r.is_integer().then(|| r.numer().to_i64()).flatten()),
     ) {
         return quadratic_discriminant_negative_i64(ai, bi, ci);
     }
-    let (Some(b_squared), Some(product)) = (b.checked_mul(&b).ok(), a.checked_mul(&c).ok()) else {
+    let (Ok(b_squared), Ok(product)) = (b.checked_mul(&b), a.checked_mul(&c)) else {
         return false;
     };
-    let Some(four_ac) = Rat::from_i64(4).checked_mul(&product).ok() else {
+    let Ok(four_ac) = QuadSurd::from_rat(&Rat::from_i64(4)).checked_mul(&product) else {
         return false;
     };
     b_squared
         .checked_sub(&four_ac)
-        .is_ok_and(|discriminant| discriminant.is_negative())
+        .ok()
+        .and_then(|discriminant| discriminant.sign_real().ok())
+        == Some(core::cmp::Ordering::Less)
 }
 
 /// Symbolic identity check reducing every coefficient modulo `Zero` guards.

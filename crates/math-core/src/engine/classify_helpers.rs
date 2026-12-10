@@ -257,7 +257,10 @@ fn linear_in_unknowns(equation: &Expr, unknowns: &[SymbolId]) -> bool {
         return false;
     };
     let Ok(Some(poly)) = crate::poly::multivar::MultiPoly::from_expr(&residual) else {
-        return false;
+        return super::surd_scale::scaled_linear_row(equation, unknowns)
+            .ok()
+            .flatten()
+            .is_some();
     };
     poly.terms().keys().all(|monomial| {
         let mut seen = 0_usize;

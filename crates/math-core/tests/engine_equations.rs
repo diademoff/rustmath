@@ -230,3 +230,31 @@ fn every_accepted_m1_example_passes_whole_solution_verify() {
         assert!(passes(&solution), "{input}");
     }
 }
+
+#[test]
+fn common_radical_factor_quadratic_and_abs_verify() {
+    let quad =
+        run("{-frac({13*x},{root2({3})})-frac({7*x^2},{root2({3})})-frac({2},{root2({3})})=0}")
+            .unwrap();
+    assert!(passes(&quad));
+    assert!(matches!(quad.answer, Answer::RootSet { ref roots, .. } if roots.len() == 2));
+
+    let empty =
+        run("{frac({7*x},{root2({3})})-frac({10*x^2},{root2({3})})-frac({23},{root2({3})})=0}")
+            .unwrap();
+    assert!(passes(&empty));
+    assert!(matches!(empty.answer, Answer::NoSolution { .. }));
+
+    let abs_eq =
+        run("{abs({frac({x},{root2({3})})-frac({13},{root2({3})})})=frac({1},{root2({3})})}")
+            .unwrap();
+    assert!(passes(&abs_eq));
+    match &abs_eq.answer {
+        Answer::RootSet { roots, .. } => {
+            assert_eq!(roots.len(), 2);
+            assert_eq!(roots[0].expr, Expr::int(12));
+            assert_eq!(roots[1].expr, Expr::int(14));
+        }
+        other => panic!("unexpected answer: {other:?}"),
+    }
+}

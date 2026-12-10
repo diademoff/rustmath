@@ -26,15 +26,16 @@ pub(super) fn check_roots(
             }
             continue;
         }
-        let Some(value) = eval::residual_at(ctx.original_problem, var, &root.expr) else {
-            return Some(VerifyFailure::InvalidRoot(root.expr.clone()));
-        };
-        if !value.is_zero() {
-            return Some(VerifyFailure::InvalidRoot(root.expr.clone()));
-        }
         let Some(root_val) = eval::constant_value(&root.expr) else {
             return Some(VerifyFailure::InvalidRoot(root.expr.clone()));
         };
+        let zero = match eval::residual_at(ctx.original_problem, var, &root.expr) {
+            Some(value) => value.is_zero(),
+            None => scaled_poly_zero(ctx.original_problem, var, &root_val),
+        };
+        if !zero {
+            return Some(VerifyFailure::InvalidRoot(root.expr.clone()));
+        }
         if let Some(constraint) = domain_check::violated_constraint(
             ctx.active_domain,
             ctx.original_problem,
@@ -45,6 +46,47 @@ pub(super) fn check_roots(
         }
     }
     None
+}
+
+/// Checks `P(r) == 0` when `P(x) = s * Q(x)` for a nonzero constant `s` in
+/// `Q(sqrt(d))` and `Q(x)` in `Q[x]`, avoiding cross-surd field conflicts.
+fn scaled_poly_zero(
+    problem: &crate::ast::Expr,
+    var: &SymbolId,
+    root_val: &crate::canon::surd::QuadSurd,
+) -> bool {
+    let Ok(Some(poly)) = eval::equation_residual(problem) else {
+        return false;
+    };
+    let Some(coeffs) = univariate(&poly, var) else {
+        return false;
+    };
+    let Some((&max_deg, lead)) = coeffs.iter().next_back() else {
+        return true;
+    };
+    if lead.is_zero() || lead.b().is_zero() {
+        return false;
+    }
+    let Ok(degree) = usize::try_from(max_deg) else {
+        return false;
+    };
+    let mut dense = vec![crate::num::Rat::zero(); degree + 1];
+    for (deg, coeff) in &coeffs {
+        let Ok(ratio) = coeff.checked_div(lead) else {
+            return false;
+        };
+        if !ratio.b().is_zero() {
+            return false;
+        }
+        let Ok(slot) = usize::try_from(*deg) else {
+            return false;
+        };
+        dense[slot] = ratio.a().clone();
+    }
+    crate::poly::unipoly::UniPoly::from_coeffs(dense)
+        .ok()
+        .and_then(|q| q.eval_surd(root_val).ok())
+        .is_some_and(|val| val.is_zero())
 }
 
 pub(super) fn complex_root_isolation(

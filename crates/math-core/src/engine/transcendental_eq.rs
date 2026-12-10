@@ -394,7 +394,7 @@ pub(crate) fn roots_of_expression(
     residual: &Expr,
     var: &SymbolId,
 ) -> Result<PolyRoots, Unsupported> {
-    let Some(poly) = alg_eq::expression_unipoly(residual, var)? else {
+    let Some(poly) = alg_eq::expression_root_unipoly(residual, var)? else {
         return Ok(PolyRoots::NonPoly);
     };
     if poly.is_zero() {

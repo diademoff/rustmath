@@ -239,8 +239,12 @@ pub(crate) fn quadratic_coefficients(
     problem: &Expr,
     var: &SymbolId,
 ) -> Result<Option<(Rat, Rat, Rat)>, Unsupported> {
-    let Some(coefficients) = poly_extract::polynomial_coefficients(problem, var)? else {
-        return Ok(None);
+    let coefficients = match poly_extract::polynomial_coefficients(problem, var)? {
+        Some(map) => map,
+        None => match super::surd_scale::scaled_equation_coeffs(problem, var)? {
+            Some((map, _)) => map,
+            None => return Ok(None),
+        },
     };
     if coefficients.keys().any(|degree| *degree > 2) {
         return Ok(None);

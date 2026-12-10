@@ -304,5 +304,8 @@ pub(crate) fn equation_degree(problem: &Expr, var: &SymbolId) -> Result<u8, Unsu
     if let Some(degree) = super::m1_linear::surd_linear_degree(problem, var)? {
         return Ok(degree);
     }
+    if let Some((coefficients, _)) = super::surd_scale::scaled_equation_coeffs(problem, var)? {
+        return Ok(degree_of(&coefficients));
+    }
     Err(Unsupported::OutOfScope("equation_degree_or_form: M2"))
 }

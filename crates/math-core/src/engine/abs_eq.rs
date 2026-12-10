@@ -420,7 +420,7 @@ pub(crate) fn split_items(problem: &Expr, var: &SymbolId) -> Option<Vec<CaseItem
 
 fn split_branch(inner: &Expr, target: &Expr, var: &SymbolId) -> Option<CaseItem> {
     let residual = difference(inner, target);
-    let poly = alg_eq::expression_unipoly(&residual, var).ok()??;
+    let poly = alg_eq::expression_root_unipoly(&residual, var).ok()??;
     if poly.is_zero() {
         return None;
     }

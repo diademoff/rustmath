@@ -161,6 +161,7 @@ mod steps_m3_integral;
 mod steps_m4;
 mod steps_m4_alg;
 mod steps_m4_series;
+mod surd_scale;
 mod systems;
 mod systems_methods;
 mod systems_param;

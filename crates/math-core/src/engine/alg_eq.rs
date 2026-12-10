@@ -76,6 +76,18 @@ pub(crate) fn expression_unipoly(
     unipoly_from_map(&coefficients).map(Some)
 }
 
+/// Expands an expression into a univariate polynomial for root finding,
+/// clearing any common nonzero constant `QuadSurd` factor.
+pub(crate) fn expression_root_unipoly(
+    expr: &Expr,
+    var: &SymbolId,
+) -> Result<Option<UniPoly>, Unsupported> {
+    let Some((coefficients, _)) = super::surd_scale::scaled_univariate_coeffs(expr, var)? else {
+        return Ok(None);
+    };
+    unipoly_from_map(&coefficients).map(Some)
+}
+
 /// Extracts every real root of `poly` that fits the supported exact forms.
 ///
 /// # Errors
