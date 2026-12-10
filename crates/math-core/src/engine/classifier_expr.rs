@@ -75,15 +75,20 @@ pub(super) fn classify_expression(
             target: None,
         });
     };
+    let kind = symbolic_expr_kind(input, &var)?;
+    Ok(Classification {
+        problem: input.clone(),
+        kind,
+        target_vars: vec![var.clone()],
+        target: Some(var),
+    })
+}
+
+fn symbolic_expr_kind(input: &Expr, var: &SymbolId) -> Result<ProblemKind, Unsupported> {
     if matches!(input, Expr::Func(FuncKind::PolyDiv, args) if args.len() == 2) {
-        return Ok(Classification {
-            problem: input.clone(),
-            kind: ProblemKind::RationalExpr { var: var.clone() },
-            target_vars: vec![var.clone()],
-            target: Some(var),
-        });
+        return Ok(ProblemKind::RationalExpr { var: var.clone() });
     }
-    let rational = match is_rational(input, &var) {
+    let rational = match is_rational(input, var) {
         Ok(value) => value,
         Err(Unsupported::OutOfScope("polynomial_degree_exceeded"))
             if multivar_rat::is_pure_algebraic_expr(input) =>
@@ -93,33 +98,22 @@ pub(super) fn classify_expression(
         Err(err) => return Err(err),
     };
     if rational {
-        return Ok(Classification {
-            problem: input.clone(),
-            kind: ProblemKind::RationalExpr { var: var.clone() },
-            target_vars: vec![var.clone()],
-            target: Some(var),
-        });
+        return Ok(ProblemKind::RationalExpr { var: var.clone() });
     }
-    let kind = match expression_degree(input, &var) {
-        Ok(Some(2..=8)) => ProblemKind::PolynomialExpr { var: var.clone() },
+    match expression_degree(input, var) {
+        Ok(Some(2..=8)) => Ok(ProblemKind::PolynomialExpr { var: var.clone() }),
         Ok(_)
             if multivar_rat::is_pure_algebraic_expr(input)
                 && multivar_rat::needs_algebraic_expand(input) =>
         {
-            ProblemKind::PolynomialExpr { var: var.clone() }
+            Ok(ProblemKind::PolynomialExpr { var: var.clone() })
         }
-        Ok(_) => ProblemKind::Arithmetic,
+        Ok(_) => Ok(ProblemKind::Arithmetic),
         Err(Unsupported::OutOfScope("polynomial_degree_exceeded"))
             if multivar_rat::is_pure_algebraic_expr(input) =>
         {
-            ProblemKind::PolynomialExpr { var: var.clone() }
+            Ok(ProblemKind::PolynomialExpr { var: var.clone() })
         }
-        Err(err) => return Err(err),
-    };
-    Ok(Classification {
-        problem: input.clone(),
-        kind,
-        target_vars: vec![var.clone()],
-        target: Some(var),
-    })
+        Err(err) => Err(err),
+    }
 }

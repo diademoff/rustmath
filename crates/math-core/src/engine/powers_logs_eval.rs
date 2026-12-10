@@ -264,18 +264,26 @@ fn exact_int_root(value: &Int, degree: u32) -> Option<Int> {
 }
 
 fn const_rat(expr: &Expr) -> Option<Rat> {
+    const_rat_depth(expr, 0)
+}
+
+fn const_rat_depth(expr: &Expr, depth: usize) -> Option<Rat> {
+    if depth > 16 {
+        return None;
+    }
+    let next = depth + 1;
     match expr {
         Expr::Int(v) => Some(Rat::from_int(v.clone())),
         Expr::Rat(r) => Some(r.clone()),
         Expr::Mul(items) => items.iter().try_fold(Rat::one(), |acc, item| {
-            acc.checked_mul(&const_rat(item)?).ok()
+            acc.checked_mul(&const_rat_depth(item, next)?).ok()
         }),
         Expr::Add(items) => items.iter().try_fold(Rat::zero(), |acc, item| {
-            acc.checked_add(&const_rat(item)?).ok()
+            acc.checked_add(&const_rat_depth(item, next)?).ok()
         }),
         Expr::Pow(base, exp) => {
-            let b = const_rat(base)?;
-            let e = const_rat(exp)?;
+            let b = const_rat_depth(base, next)?;
+            let e = const_rat_depth(exp, next)?;
             let n = e.is_integer().then(|| e.numer().to_i64()).flatten()?;
             let n = i32::try_from(n).ok()?;
             if b.is_zero() && n <= 0 {
@@ -360,32 +368,8 @@ fn log_frac(expr: &Expr, depth: usize) -> Option<(MultiPoly, MultiPoly)> {
             MultiPoly::one(),
         )),
         Expr::Rat(r) => Some((MultiPoly::constant(r.clone()), MultiPoly::one())),
-        Expr::Add(items) => {
-            let (mut num, mut den) = (MultiPoly::zero(), MultiPoly::one());
-            for item in items {
-                let (n, d) = log_frac(item, next)?;
-                let left = num.checked_mul(&d).ok()?;
-                let right = n.checked_mul(&den).ok()?;
-                num = left.checked_add(&right).ok()?;
-                den = den.checked_mul(&d).ok()?;
-                if num.terms().len() > 256 || den.terms().len() > 256 {
-                    return None;
-                }
-            }
-            Some((num, den))
-        }
-        Expr::Mul(items) => {
-            let (mut num, mut den) = (MultiPoly::one(), MultiPoly::one());
-            for item in items {
-                let (n, d) = log_frac(item, next)?;
-                num = num.checked_mul(&n).ok()?;
-                den = den.checked_mul(&d).ok()?;
-                if num.terms().len() > 256 || den.terms().len() > 256 {
-                    return None;
-                }
-            }
-            Some((num, den))
-        }
+        Expr::Add(items) => log_frac_add(items, next),
+        Expr::Mul(items) => log_frac_mul(items, next),
         Expr::Pow(base, exp) => {
             let n = as_i64(exp)?;
             if n.unsigned_abs() > 8 {
@@ -414,6 +398,36 @@ fn log_frac(expr: &Expr, depth: usize) -> Option<(MultiPoly, MultiPoly)> {
         }
         _ => None,
     }
+}
+
+fn log_frac_add(items: &[Expr], depth: usize) -> Option<(MultiPoly, MultiPoly)> {
+    let (mut num, mut den) = (MultiPoly::zero(), MultiPoly::one());
+    for item in items {
+        let (n, d) = log_frac(item, depth)?;
+        num = num
+            .checked_mul(&d)
+            .ok()?
+            .checked_add(&n.checked_mul(&den).ok()?)
+            .ok()?;
+        den = den.checked_mul(&d).ok()?;
+        if num.terms().len() > 256 || den.terms().len() > 256 {
+            return None;
+        }
+    }
+    Some((num, den))
+}
+
+fn log_frac_mul(items: &[Expr], depth: usize) -> Option<(MultiPoly, MultiPoly)> {
+    let (mut num, mut den) = (MultiPoly::one(), MultiPoly::one());
+    for item in items {
+        let (n, d) = log_frac(item, depth)?;
+        num = num.checked_mul(&n).ok()?;
+        den = den.checked_mul(&d).ok()?;
+        if num.terms().len() > 256 || den.terms().len() > 256 {
+            return None;
+        }
+    }
+    Some((num, den))
 }
 
 fn prime_ln_mpoly(expr: &Expr) -> Option<MultiPoly> {

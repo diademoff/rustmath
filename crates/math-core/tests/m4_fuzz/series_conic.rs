@@ -126,7 +126,7 @@ fn power_series(rng: &mut Rng) -> Expr {
 
 fn series_budget(rng: &mut Rng) -> Expr {
     match rng.below(4) {
-        0 => ksum(pow(sym("k"), int(2)), 1, int(500)),
+        0 => ksum(pow(sym("k"), int(5)), 1, int(500)),
         1 => ksum(frac(int(1), sym("k")), 1, sym("n")),
         2 => Expr::sum(
             mul(vec![

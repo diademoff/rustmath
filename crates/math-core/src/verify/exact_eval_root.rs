@@ -62,7 +62,7 @@ pub(crate) fn root_reduction(args: &[Expr]) -> Option<Expr> {
 /// Reduces `(u^n)^(1/n)` to `u` (odd `n`) or `|u|` (even `n`), and `u^0 -> 1`
 /// when `u` is a provably nonzero real constant.
 pub(crate) fn power_root_or_zero_reduction(base: &Expr, exponent: &Expr) -> Option<Expr> {
-    if let Some(exp_rat) = super::exact_eval::constant_rational(exponent) {
+    if let Some(exp_rat) = literal_rat(exponent) {
         if exp_rat.is_zero() && super::domain_filter_log_ext::is_interval_nonzero(base) {
             return Some(Expr::int(1));
         }
@@ -80,6 +80,25 @@ pub(crate) fn power_root_or_zero_reduction(base: &Expr, exponent: &Expr) -> Opti
         }
     }
     None
+}
+
+fn literal_rat(expr: &Expr) -> Option<crate::num::Rat> {
+    match expr {
+        Expr::Int(v) => Some(crate::num::Rat::from_int(v.clone())),
+        Expr::Rat(r) => Some(r.clone()),
+        Expr::Pow(base, exp) if as_i64(exp) == Some(-1) => match base.as_ref() {
+            Expr::Int(d) if !d.is_zero() => {
+                crate::num::Rat::new(crate::num::Int::one(), d.clone()).ok()
+            }
+            _ => None,
+        },
+        Expr::Mul(items) if items.len() == 2 => {
+            let a = literal_rat(&items[0])?;
+            let b = literal_rat(&items[1])?;
+            a.checked_mul(&b).ok()
+        }
+        _ => None,
+    }
 }
 
 fn contains_imaginary(expr: &Expr) -> bool {

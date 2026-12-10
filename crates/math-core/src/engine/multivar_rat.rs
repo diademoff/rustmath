@@ -384,10 +384,9 @@ fn collect_poly_hints(expr: &Expr, out: &mut Vec<MultiPoly>) {
                 && d == MultiPoly::one()
                 && n.terms().len() >= 2
                 && let Ok(p) = primitive_poly(&n)
+                && !out.contains(&p)
             {
-                if !out.contains(&p) {
-                    out.push(p);
-                }
+                out.push(p);
             }
         }
         Expr::Mul(items) => {

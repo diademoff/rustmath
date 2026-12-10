@@ -130,7 +130,8 @@ fn phase_shift(expr: &Expr) -> Option<Expr> {
     let mut rest: Vec<Expr> = items
         .iter()
         .enumerate()
-        .filter_map(|(i, e)| (i != half_pi_idx).then(|| e.clone()))
+        .filter(|&(i, _)| i != half_pi_idx)
+        .map(|(_, e)| e.clone())
         .collect();
     let u = match rest.len() {
         0 => return None,

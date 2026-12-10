@@ -239,11 +239,10 @@ fn exact_tan_sum(expr: &Expr) -> Result<Option<(Expr, Expr)>, Unsupported> {
     }
     let same = (tans[0] == singles[0] && tans[1] == singles[1])
         || (tans[0] == singles[1] && tans[1] == singles[0]);
-    if !same {
-        return Ok(None);
-    }
-    let sum_angle = singles[0].checked_add(&singles[1]).ok();
-    let Some(sum_r) = sum_angle else {
+    let Some(sum_r) = same
+        .then(|| singles[0].checked_add(&singles[1]).ok())
+        .flatten()
+    else {
         return Ok(None);
     };
     let coeff_expr = if coeff_factors.len() == 1 {

@@ -266,11 +266,36 @@ fn solve_rational_abs(
     let mut abs_args = Vec::new();
     collect_abs_args(left, var, &mut abs_args);
     collect_abs_args(right, var, &mut abs_args);
-    if abs_args.is_empty() || abs_args.len() > 3 || abs_args.iter().any(|a| has_any_abs(a)) {
+    if abs_args.is_empty() || abs_args.len() > 3 || abs_args.iter().any(has_any_abs) {
         return Ok(None);
     }
+    let residual = Expr::add(vec![
+        left.clone(),
+        Expr::mul(vec![Expr::int(-1), right.clone()]),
+    ]);
+    let Some(critical) = rational_abs_critical(&residual, &abs_args, var)? else {
+        return Ok(None);
+    };
+    let guards = super::multivar_rat::collect_denom_guards(problem);
+    let check = |point: &QuadSurd| -> Result<bool, Unsupported> {
+        let Some(val) = eval_surd_expr(&residual, var, point)? else {
+            return Ok(false);
+        };
+        Ok(holds(op, val.sign_real()?))
+    };
+    let intervals = intervals_from_checks(&critical, check, check)?;
+    let chart_points = super::m2_sign_chart::points_of(critical);
+    let result = finish(current, var, intervals, guards.clone())?;
+    super::m2_sign_chart::attach(result, problem, var, op, chart_points, &guards)
+}
+
+fn rational_abs_critical(
+    residual: &Expr,
+    abs_args: &[Expr],
+    var: &SymbolId,
+) -> Result<Option<Vec<QuadSurd>>, Unsupported> {
     let mut breakpoints = Vec::new();
-    for arg in &abs_args {
+    for arg in abs_args {
         let Some(form) = extract_rational(arg, var)? else {
             return Ok(None);
         };
@@ -278,31 +303,10 @@ fn solve_rational_abs(
         breakpoints.extend(roots_of(&form.denom)?);
     }
     let breakpoints = sorted_roots(breakpoints)?;
-    let residual = Expr::add(vec![
-        left.clone(),
-        Expr::mul(vec![Expr::int(-1), right.clone()]),
-    ]);
     let mut critical = breakpoints.clone();
-    let one = QuadSurd::from_rat(&Rat::one());
-    let mut cell_list: Vec<(Option<QuadSurd>, Option<QuadSurd>, QuadSurd)> = Vec::new();
-    if let Some(first) = breakpoints.first() {
-        cell_list.push((None, Some(first.clone()), first.checked_sub(&one)?));
-        for pair in breakpoints.windows(2) {
-            cell_list.push((
-                Some(pair[0].clone()),
-                Some(pair[1].clone()),
-                sample_between(&pair[0], &pair[1])?,
-            ));
-        }
-        if let Some(last) = breakpoints.last() {
-            cell_list.push((Some(last.clone()), None, last.checked_add(&one)?));
-        }
-    } else {
-        cell_list.push((None, None, QuadSurd::from_rat(&Rat::zero())));
-    }
-    for (lo, hi, sample) in cell_list {
+    for (lo, hi, sample) in breakpoint_cells(&breakpoints)? {
         let mut signs = Vec::with_capacity(abs_args.len());
-        for arg in &abs_args {
+        for arg in abs_args {
             let Some(val) = eval_surd_expr(arg, var, &sample)? else {
                 return Ok(None);
             };
@@ -313,8 +317,7 @@ fn solve_rational_abs(
             };
             signs.push((arg.clone(), s));
         }
-        let replaced = replace_abs_signs(&residual, &signs);
-        let Some(form) = extract_rational(&replaced, var)? else {
+        let Some(form) = extract_rational(&replace_abs_signs(residual, &signs), var)? else {
             return Ok(None);
         };
         for root in roots_of(&form.numer)? {
@@ -330,18 +333,30 @@ fn solve_rational_abs(
         }
         critical.extend(roots_of(&form.denom)?);
     }
-    let critical = sorted_roots(critical)?;
-    let guards = super::multivar_rat::collect_denom_guards(problem);
-    let check = |point: &QuadSurd| -> Result<bool, Unsupported> {
-        let Some(val) = eval_surd_expr(&residual, var, point)? else {
-            return Ok(false);
-        };
-        Ok(holds(op, val.sign_real()?))
-    };
-    let intervals = intervals_from_checks(&critical, check, check)?;
-    let chart_points = super::m2_sign_chart::points_of(critical);
-    let result = finish(current, var, intervals, guards.clone())?;
-    super::m2_sign_chart::attach(result, problem, var, op, chart_points, &guards)
+    Ok(Some(sorted_roots(critical)?))
+}
+
+type BreakCell = (Option<QuadSurd>, Option<QuadSurd>, QuadSurd);
+
+fn breakpoint_cells(breakpoints: &[QuadSurd]) -> Result<Vec<BreakCell>, Unsupported> {
+    let one = QuadSurd::from_rat(&Rat::one());
+    let mut cells = Vec::new();
+    if let Some(first) = breakpoints.first() {
+        cells.push((None, Some(first.clone()), first.checked_sub(&one)?));
+        for pair in breakpoints.windows(2) {
+            cells.push((
+                Some(pair[0].clone()),
+                Some(pair[1].clone()),
+                sample_between(&pair[0], &pair[1])?,
+            ));
+        }
+        if let Some(last) = breakpoints.last() {
+            cells.push((Some(last.clone()), None, last.checked_add(&one)?));
+        }
+    } else {
+        cells.push((None, None, QuadSurd::from_rat(&Rat::zero())));
+    }
+    Ok(cells)
 }
 
 fn collect_abs_args(expr: &Expr, var: &SymbolId, out: &mut Vec<Expr>) {

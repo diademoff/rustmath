@@ -213,6 +213,16 @@ impl QuadSurd {
     }
     /// Raises to a non-negative integer power by repeated squaring.
     pub fn checked_pow(&self, exponent: u32) -> Result<Self, Unsupported> {
+        if self.b.is_zero() {
+            let exp = i32::try_from(exponent)
+                .map_err(|_| Unsupported::OutOfScope("bit_budget_exceeded"))?;
+            return Ok(Self::from_rat(
+                &self.a.checked_pow(exp).map_err(to_unsupported)?,
+            ));
+        }
+        if exponent > 2048 {
+            return Err(Unsupported::OutOfScope("bit_budget_exceeded"));
+        }
         let mut result = Self::from_rat(&Rat::one());
         let mut base = self.clone();
         let mut power = exponent;

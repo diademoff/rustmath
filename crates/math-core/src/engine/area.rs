@@ -332,7 +332,31 @@ pub(crate) fn definite_abs_step(
     let mut points = vec![start];
     points.extend(zeros.iter().cloned());
     points.push(end);
+    let (piece_vals, total) = eval_abs_pieces(&points, &rest_poly, &coeff, &abs_poly, flip)?;
+    let abs_expr = abs_poly.to_expr(var);
+    let abs_prim = poly_antiderivative(&abs_poly)?.to_expr(var);
+    let zero_exprs: Vec<Expr> = zeros.into_iter().map(|z| z.to_expr()).collect();
+    let value = canon(&total.to_expr())?;
+    Ok(Some(super::m3_def_area_steps::definite_abs_outcome(
+        current,
+        var,
+        &abs_expr,
+        &abs_prim,
+        &zero_exprs,
+        piece_vals,
+        value,
+    )))
+}
+
+fn eval_abs_pieces(
+    points: &[QuadSurd],
+    rest_poly: &UniPoly,
+    coeff: &Rat,
+    abs_poly: &UniPoly,
+    flip: bool,
+) -> Result<(Vec<Expr>, QuadSurd), Unsupported> {
     let half = QuadSurd::from_rat(&Rat::new(Int::from_i64(1), Int::from_i64(2)).map_err(num)?);
+    let neg_one = QuadSurd::from_rat(&Rat::from_i64(-1));
     let mut piece_vals = Vec::new();
     let mut total = QuadSurd::from_rat(&Rat::zero());
     for pair in points.windows(2) {
@@ -351,26 +375,14 @@ pub(crate) fn definite_abs_step(
             .eval_surd(&pair[1])?
             .checked_sub(&prim.eval_surd(&pair[0])?)?;
         let signed_val = if flip {
-            val.checked_mul(&QuadSurd::from_rat(&Rat::from_i64(-1)))?
+            val.checked_mul(&neg_one)?
         } else {
             val
         };
         total = total.checked_add(&signed_val)?;
         piece_vals.push(canon(&signed_val.to_expr())?);
     }
-    let abs_expr = abs_poly.to_expr(var);
-    let abs_prim = poly_antiderivative(&abs_poly)?.to_expr(var);
-    let zero_exprs: Vec<Expr> = zeros.into_iter().map(|z| z.to_expr()).collect();
-    let value = canon(&total.to_expr())?;
-    Ok(Some(super::m3_def_area_steps::definite_abs_outcome(
-        current,
-        var,
-        &abs_expr,
-        &abs_prim,
-        &zero_exprs,
-        piece_vals,
-        value,
-    )))
+    Ok((piece_vals, total))
 }
 
 fn split_abs_poly(

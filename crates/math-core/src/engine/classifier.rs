@@ -212,48 +212,24 @@ fn classify_inequality_input(
     let Some(var) = target else {
         return Err(Unsupported::OutOfScope("constant_inequality"));
     };
-    if contains_log(input, &var) {
-        return Ok(Classification {
-            problem: input.clone(),
-            kind: ProblemKind::TranscendentalIneq { var: var.clone() },
-            target_vars: vec![var.clone()],
-            target: Some(var),
-        });
-    }
-    if contains_abs(input, &var) {
-        return Ok(Classification {
-            problem: input.clone(),
-            kind: ProblemKind::AbsIneq { var: var.clone() },
-            target_vars: vec![var.clone()],
-            target: Some(var),
-        });
-    }
-    if contains_radical(input, &var) || contains_log(input, &var) || contains_exp(input, &var) {
-        return Ok(Classification {
-            problem: input.clone(),
-            kind: ProblemKind::TranscendentalIneq { var: var.clone() },
-            target_vars: vec![var.clone()],
-            target: Some(var),
-        });
-    }
-    if contains_powers_logs(input) {
+    let kind = if contains_log(input, &var) {
+        ProblemKind::TranscendentalIneq { var: var.clone() }
+    } else if contains_abs(input, &var) {
+        ProblemKind::AbsIneq { var: var.clone() }
+    } else if contains_radical(input, &var) || contains_exp(input, &var) {
+        ProblemKind::TranscendentalIneq { var: var.clone() }
+    } else if contains_powers_logs(input) {
         return Err(Unsupported::OutOfScope("inequality_form_not_supported"));
-    }
-    if inequality_is_rational(input, &var)? {
-        return Ok(Classification {
-            problem: input.clone(),
-            kind: ProblemKind::RationalIneq { var: var.clone() },
-            target_vars: vec![var.clone()],
-            target: Some(var),
-        });
-    }
-    let degree = inequality_degree(input, &var)?;
-    let kind = match degree {
-        0 | 1 => ProblemKind::LinearIneq {
-            var: Some(var.clone()),
-        },
-        2..=8 => ProblemKind::PolyIneq { var: var.clone() },
-        _ => return Err(Unsupported::OutOfScope("inequality_degree_or_form: M2")),
+    } else if inequality_is_rational(input, &var)? {
+        ProblemKind::RationalIneq { var: var.clone() }
+    } else {
+        match inequality_degree(input, &var)? {
+            0 | 1 => ProblemKind::LinearIneq {
+                var: Some(var.clone()),
+            },
+            2..=8 => ProblemKind::PolyIneq { var: var.clone() },
+            _ => return Err(Unsupported::OutOfScope("inequality_degree_or_form: M2")),
+        }
     };
     Ok(Classification {
         problem: input.clone(),

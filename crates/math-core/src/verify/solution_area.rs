@@ -200,7 +200,7 @@ fn scaled_abs_term(expr: &Expr) -> Option<(Rat, &Expr)> {
     let mut coeff = Rat::one();
     let mut inner = None;
     for item in items {
-        if let Some(r) = crate::canon::eval::as_rat(item) {
+        if let Some(r) = super::exact_eval::constant_rational(item) {
             coeff = coeff.checked_mul(&r).ok()?;
         } else if let Expr::Func(FuncKind::Abs, args) = item
             && args.len() == 1

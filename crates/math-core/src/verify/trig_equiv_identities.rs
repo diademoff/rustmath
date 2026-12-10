@@ -213,44 +213,8 @@ fn rewrite_cofunctions(expr: &Expr, depth: usize) -> Expr {
             {
                 return Expr::func(co, vec![u]);
             }
-            if let Some((quad, sign)) = trig_equiv_angles::fold_pi_quadrant(*kind, &arg) {
-                let half = crate::num::Rat::new(
-                    crate::num::Int::from_i64(1),
-                    crate::num::Int::from_i64(2),
-                )
-                .ok();
-                let quarter = crate::num::Rat::new(
-                    crate::num::Int::from_i64(1),
-                    crate::num::Int::from_i64(4),
-                )
-                .ok();
-                if let (Some(half), Some(quarter)) = (half, quarter) {
-                    let (fk, fa) = if quad > quarter {
-                        (
-                            if *kind == FuncKind::Sin {
-                                FuncKind::Cos
-                            } else {
-                                FuncKind::Sin
-                            },
-                            half.checked_sub(&quad).ok().unwrap_or(quad),
-                        )
-                    } else {
-                        (*kind, quad)
-                    };
-                    let fa_expr = if fa.is_zero() {
-                        Expr::int(0)
-                    } else if fa.is_one() {
-                        Expr::constant(MathConst::Pi)
-                    } else {
-                        Expr::mul(vec![Expr::Rat(fa), Expr::constant(MathConst::Pi)])
-                    };
-                    let call = Expr::func(fk, vec![fa_expr]);
-                    return if sign < 0 {
-                        Expr::mul(vec![Expr::int(-1), call])
-                    } else {
-                        call
-                    };
-                }
+            if let Some(folded) = fold_quadrant_call(*kind, &arg) {
+                return folded;
             }
             Expr::func(*kind, vec![arg])
         }
@@ -271,6 +235,39 @@ fn rewrite_cofunctions(expr: &Expr, depth: usize) -> Expr {
         ),
         other => other.clone(),
     }
+}
+
+fn fold_quadrant_call(kind: FuncKind, arg: &Expr) -> Option<Expr> {
+    let (quad, sign) = trig_equiv_angles::fold_pi_quadrant(kind, arg)?;
+    let half =
+        crate::num::Rat::new(crate::num::Int::from_i64(1), crate::num::Int::from_i64(2)).ok()?;
+    let quarter =
+        crate::num::Rat::new(crate::num::Int::from_i64(1), crate::num::Int::from_i64(4)).ok()?;
+    let (fk, fa) = if quad > quarter {
+        (
+            if kind == FuncKind::Sin {
+                FuncKind::Cos
+            } else {
+                FuncKind::Sin
+            },
+            half.checked_sub(&quad).ok().unwrap_or(quad),
+        )
+    } else {
+        (kind, quad)
+    };
+    let fa_expr = if fa.is_zero() {
+        Expr::int(0)
+    } else if fa.is_one() {
+        Expr::constant(MathConst::Pi)
+    } else {
+        Expr::mul(vec![Expr::Rat(fa), Expr::constant(MathConst::Pi)])
+    };
+    let call = Expr::func(fk, vec![fa_expr]);
+    Some(if sign < 0 {
+        Expr::mul(vec![Expr::int(-1), call])
+    } else {
+        call
+    })
 }
 
 fn cofunction(kind: FuncKind) -> Option<FuncKind> {

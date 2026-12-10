@@ -157,13 +157,7 @@ pub(crate) fn quadratic_exp_solution(
         Expr::Add(items) => items.clone(),
         other => vec![other.clone()],
     };
-    let mut candidates = vec![
-        Expr::int(2),
-        Expr::int(3),
-        Expr::int(5),
-        Expr::int(7),
-        Expr::int(10),
-    ];
+    let mut candidates = [2, 3, 5, 7, 10].map(Expr::int).to_vec();
     collect_quad_bases(&residual, &mut candidates);
     for candidate in candidates {
         let Some((coefficients, slope)) = quad_coefficients(&terms, &candidate, var)? else {
@@ -180,25 +174,23 @@ pub(crate) fn quadratic_exp_solution(
         }
         let mut roots = Vec::new();
         for (root, _) in extraction.roots {
-            let Some(value) = transcendental_eq::const_surd(&root) else {
-                continue;
-            };
-            if value.sign_real().ok() != Some(core::cmp::Ordering::Greater) {
-                continue;
+            if let Some(value) = transcendental_eq::const_surd(&root)
+                && value.sign_real().ok() == Some(core::cmp::Ordering::Greater)
+            {
+                let raw_log = log_target(&root, &candidate);
+                let expr = if slope.is_one() {
+                    canon(&raw_log)?
+                } else {
+                    canon(&Expr::mul(vec![
+                        raw_log,
+                        Expr::pow(rat_expr(&slope), Expr::int(-1)),
+                    ]))?
+                };
+                roots.push(Root {
+                    expr,
+                    multiplicity: 1,
+                });
             }
-            let raw_log = log_target(&root, &candidate);
-            let root_expr = if slope.is_one() {
-                canon(&raw_log)?
-            } else {
-                canon(&Expr::mul(vec![
-                    raw_log,
-                    Expr::pow(rat_expr(&slope), Expr::int(-1)),
-                ]))?
-            };
-            roots.push(Root {
-                expr: root_expr,
-                multiplicity: 1,
-            });
         }
         return Ok(Some(if roots.is_empty() {
             TransSolution::NoSolution

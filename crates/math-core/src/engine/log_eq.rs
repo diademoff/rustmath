@@ -139,7 +139,9 @@ fn log_term(term: &Expr, common: &Expr) -> Option<(Rat, Expr)> {
     Some((coefficient, argument.clone()))
 }
 
-fn split_log_side(expr: &Expr, base: &Expr) -> Option<(Vec<(Rat, Expr)>, Vec<Expr>)> {
+type LogSide = (Vec<(Rat, Expr)>, Vec<Expr>);
+
+fn split_log_side(expr: &Expr, base: &Expr) -> Option<LogSide> {
     let mut logs = Vec::new();
     let mut consts = Vec::new();
     let mut items = Vec::new();
@@ -433,7 +435,7 @@ fn combined_single_log_symbolic(
         rhs,
         rat_expr(
             &Rat::one()
-                .checked_div(&coeff)
+                .checked_div(coeff)
                 .map_err(super::poly_extract::num_error)?,
         ),
     ]))?;

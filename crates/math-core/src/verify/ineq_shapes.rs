@@ -45,15 +45,12 @@ fn shape_boundaries_pair(
     if let Expr::Func(FuncKind::Abs, args) = left
         && let [argument] = args.as_slice()
     {
-        if let Expr::Func(FuncKind::Abs, inner) = right
-            && let [other] = inner.as_slice()
-        {
-            add_roots(&difference_expr(argument, other), var, out);
-            add_roots(&Expr::add(vec![argument.clone(), other.clone()]), var, out);
-        } else {
-            add_roots(&difference_expr(argument, right), var, out);
-            add_roots(&Expr::add(vec![argument.clone(), right.clone()]), var, out);
-        }
+        let rhs = match right {
+            Expr::Func(FuncKind::Abs, inner) if inner.len() == 1 => &inner[0],
+            other => other,
+        };
+        add_roots(&difference_expr(argument, rhs), var, out);
+        add_roots(&Expr::add(vec![argument.clone(), rhs.clone()]), var, out);
         return true;
     }
     if let (Expr::Pow(bl, el), Expr::Pow(br, er)) = (left, right)
@@ -81,18 +78,22 @@ fn shape_boundaries_pair(
     if let Some((argument, base)) = log_form(left)
         && let Some(value) = exact_eval::constant_expr_value(&Expr::pow(base, right.clone()))
     {
-        if let Expr::Func(FuncKind::Abs, args) = argument
-            && let [inner] = args.as_slice()
-        {
-            add_roots(inner, var, out);
-            add_roots(&difference_expr(inner, &value.to_expr()), var, out);
-            add_roots(&Expr::add(vec![inner.clone(), value.to_expr()]), var, out);
-        } else {
-            add_roots(&difference_expr(argument, &value.to_expr()), var, out);
-        }
+        add_log_bound_roots(argument, &value.to_expr(), var, out);
         return true;
     }
     false
+}
+
+fn add_log_bound_roots(argument: &Expr, val: &Expr, var: &SymbolId, out: &mut Vec<QuadSurd>) {
+    if let Expr::Func(FuncKind::Abs, args) = argument
+        && let [inner] = args.as_slice()
+    {
+        add_roots(inner, var, out);
+        add_roots(&difference_expr(inner, val), var, out);
+        add_roots(&Expr::add(vec![inner.clone(), val.clone()]), var, out);
+    } else {
+        add_roots(&difference_expr(argument, val), var, out);
+    }
 }
 
 fn nested_abs_exprs(left: &Expr, right: &Expr, var: &SymbolId) -> Option<Vec<Expr>> {

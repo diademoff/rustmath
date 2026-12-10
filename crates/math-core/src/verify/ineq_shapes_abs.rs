@@ -205,22 +205,14 @@ fn rational_abs_critical_points(
     let mut abs_args = Vec::new();
     collect_abs_args(left, var, &mut abs_args);
     collect_abs_args(right, var, &mut abs_args);
-    if abs_args.is_empty() || abs_args.len() > 3 || abs_args.iter().any(|a| has_any_abs(a)) {
+    if abs_args.is_empty() || abs_args.len() > 3 || abs_args.iter().any(has_any_abs) {
         return None;
     }
     let mut breakpoints = Vec::new();
     for arg in &abs_args {
         let (num, den) = rational_eval::univariate_fraction(arg, &Expr::int(0), var)?;
-        for poly in [&num, &den] {
-            if poly.is_zero() {
-                continue;
-            }
-            let r = interval_scan::roots_of(poly)?;
-            if sturm::real_root_count(poly) != Ok(r.len()) {
-                return None;
-            }
-            breakpoints.extend(r);
-        }
+        breakpoints.extend(complete_poly_roots(&num)?);
+        breakpoints.extend(complete_poly_roots(&den)?);
     }
     let breakpoints = interval_scan::sorted_critical(breakpoints)?;
     let samples = interval_scan::cell_samples(&breakpoints)?;
@@ -241,29 +233,24 @@ fn rational_abs_critical_points(
         let l_c = replace_abs_signs(left, &signs);
         let r_c = replace_abs_signs(right, &signs);
         let (num, den) = rational_eval::univariate_fraction(&l_c, &r_c, var)?;
-        if !num.is_zero() {
-            let roots = interval_scan::roots_of(&num)?;
-            if sturm::real_root_count(&num) != Ok(roots.len()) {
-                return None;
-            }
-            for root in roots {
-                let inside = lo
-                    .is_none_or(|l| root.cmp_real(l).ok() == Some(core::cmp::Ordering::Greater))
-                    && hi.is_none_or(|h| root.cmp_real(h).ok() == Some(core::cmp::Ordering::Less));
-                if inside {
-                    out.push(root);
-                }
+        for root in complete_poly_roots(&num)? {
+            if lo.is_none_or(|l| root.cmp_real(l).ok() == Some(core::cmp::Ordering::Greater))
+                && hi.is_none_or(|h| root.cmp_real(h).ok() == Some(core::cmp::Ordering::Less))
+            {
+                out.push(root);
             }
         }
-        if !den.is_zero() {
-            let poles = interval_scan::roots_of(&den)?;
-            if sturm::real_root_count(&den) != Ok(poles.len()) {
-                return None;
-            }
-            out.extend(poles);
-        }
+        out.extend(complete_poly_roots(&den)?);
     }
     Some(out)
+}
+
+fn complete_poly_roots(poly: &crate::poly::unipoly::UniPoly) -> Option<Vec<QuadSurd>> {
+    if poly.is_zero() {
+        return Some(Vec::new());
+    }
+    let roots = interval_scan::roots_of(poly)?;
+    (sturm::real_root_count(poly) == Ok(roots.len())).then_some(roots)
 }
 
 fn collect_abs_args(expr: &Expr, var: &SymbolId, out: &mut Vec<Expr>) {

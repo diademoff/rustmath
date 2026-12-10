@@ -124,7 +124,7 @@ fn exact_value_depth(expr: &Expr, depth: &mut usize) -> Result<Option<Rat>, Veri
                 None => Ok(None),
             }
         }
-        Expr::Func(kind, args) => Ok(fold_func(*kind, args)?.map(|v| Rat::from_int(v))),
+        Expr::Func(kind, args) => Ok(fold_func(*kind, args)?.map(Rat::from_int)),
         _ => Ok(None),
     };
     *depth -= 1;

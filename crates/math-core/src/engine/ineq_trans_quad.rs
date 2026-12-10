@@ -97,11 +97,13 @@ fn bound_from<F: Fn(&QuadSurd) -> Result<Expr, Unsupported>>(
     }
 }
 
+type TSpan = (Option<QuadSurd>, bool, Option<QuadSurd>, bool);
+
 fn positive_t_intervals(
     poly: &UniPoly,
     op: RelOp,
     pos_roots: &[QuadSurd],
-) -> Result<Vec<(Option<QuadSurd>, bool, Option<QuadSurd>, bool)>, Unsupported> {
+) -> Result<Vec<TSpan>, Unsupported> {
     let one = QuadSurd::from_rat(&Rat::one());
     let two = QuadSurd::from_rat(&Rat::from_i64(2));
     let mut cells: Vec<(Option<QuadSurd>, Option<QuadSurd>, QuadSurd)> = Vec::new();

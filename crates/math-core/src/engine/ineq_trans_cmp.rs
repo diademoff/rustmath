@@ -389,3 +389,44 @@ pub(super) fn abs_log_ineq(
     let result = finish(current, var, intervals, guards.clone())?;
     super::m2_sign_chart::attach(result, problem, var, original_op, chart_points, &guards)
 }
+
+/// Finishes `log_b(p(x)) op k` after reducing the RHS to an exact rational `bound`.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn finish_log_poly(
+    current: &Expr,
+    problem: &Expr,
+    original_op: RelOp,
+    effective: RelOp,
+    argument: &Expr,
+    poly: &UniPoly,
+    bound: &QuadSurd,
+    var: &SymbolId,
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    let shifted_expr = Expr::add(vec![
+        argument.clone(),
+        Expr::mul(vec![Expr::int(-1), bound.to_expr()]),
+    ]);
+    let Some(shifted) = UniPoly::from_expr(&shifted_expr, var)? else {
+        return Ok(None);
+    };
+    let mut critical = roots_of(poly)?;
+    critical.extend(roots_of(&shifted)?);
+    let critical = sorted_roots(critical)?;
+    let check = |point: &QuadSurd| -> Result<bool, Unsupported> {
+        let value = poly.eval_surd(point)?;
+        Ok(value.sign_real()? == Ordering::Greater
+            && holds(effective, value.checked_sub(bound)?.sign_real()?))
+    };
+    let intervals = intervals_from_checks(&critical, check, check)?;
+    let chart_points = super::m2_sign_chart::points_of(critical);
+    let chart_guards = vec![Constraint::positive(argument.clone())];
+    let result = finish(current, var, intervals, chart_guards.clone())?;
+    super::m2_sign_chart::attach(
+        result,
+        problem,
+        var,
+        original_op,
+        chart_points,
+        &chart_guards,
+    )
+}

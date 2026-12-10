@@ -320,45 +320,29 @@ fn logarithmic(
     let Some(bound) = const_surd(&canon(&Expr::pow(base.clone(), constant.clone()))?) else {
         return linear_symbolic_log(current, op, argument, base, constant, var);
     };
-    if !bound.b().is_zero() {
-        return Ok(None);
-    }
-    let Some(order) = base_order(base)? else {
-        return Ok(None);
-    };
-    let shifted = Expr::add(vec![
-        argument.clone(),
-        Expr::mul(vec![Expr::int(-1), bound.to_expr()]),
-    ]);
-    let Some(shifted) = UniPoly::from_expr(&shifted, var)? else {
+    let Some(order) = bound
+        .b()
+        .is_zero()
+        .then(|| base_order(base))
+        .transpose()?
+        .flatten()
+    else {
         return Ok(None);
     };
-    let mut critical = roots_of(&poly)?;
-    critical.extend(roots_of(&shifted)?);
-    let critical = sorted_roots(critical)?;
     let effective = if order == Ordering::Greater {
         op
     } else {
         super::ineq_extra::flip_op(op)
     };
-    let check = |point: &QuadSurd| -> Result<bool, Unsupported> {
-        let value = poly.eval_surd(point)?;
-        if value.sign_real()? != Ordering::Greater {
-            return Ok(false);
-        }
-        Ok(holds(effective, value.checked_sub(&bound)?.sign_real()?))
-    };
-    let intervals = intervals_from_checks(&critical, check, check)?;
-    let chart_points = super::m2_sign_chart::points_of(critical.iter().cloned());
-    let chart_guards = vec![Constraint::positive(argument.clone())];
-    let result = finish(current, var, intervals, chart_guards.clone())?;
-    super::m2_sign_chart::attach(
-        result,
+    super::ineq_trans_cmp::finish_log_poly(
+        current,
         problem,
-        var,
         original_op,
-        chart_points,
-        &chart_guards,
+        effective,
+        argument,
+        &poly,
+        &bound,
+        var,
     )
 }
 

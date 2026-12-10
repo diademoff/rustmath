@@ -189,18 +189,8 @@ fn equation_kernel(
         PhaseId::SimplifyRadicals if method == MethodId::QuadraticFormula => {
             m1_kernels::simplify_radicals(problem, current, target)
         }
-        PhaseId::SimplifyRadicals => {
-            super::powers_logs_eval::powers_roots_step(current).and_then(|res| match res {
-                Some(outcome) => Ok(Some(outcome)),
-                None => simplify_radicals(current),
-            })
-        }
-        PhaseId::ApplyLogRules => {
-            super::powers_logs_eval::log_rules_step(current).and_then(|res| match res {
-                Some(outcome) => Ok(Some(outcome)),
-                None => canon(current).and_then(|after| expression_step(current, after)),
-            })
-        }
+        PhaseId::SimplifyRadicals => powers_or_radicals(current),
+        PhaseId::ApplyLogRules => logs_or_canon(current),
         PhaseId::FinalCanonical => steps_m1_m2::arithmetic_final(current),
         PhaseId::NormalizeSides => {
             normalize_equation(current).and_then(|after| expression_step(current, after))
@@ -233,6 +223,20 @@ fn equation_kernel(
         _ => return None,
     };
     Some(result)
+}
+
+fn powers_or_radicals(current: &Expr) -> Result<Option<KernelOutcome>, Unsupported> {
+    if let Some(outcome) = super::powers_logs_eval::powers_roots_step(current)? {
+        return Ok(Some(outcome));
+    }
+    simplify_radicals(current)
+}
+
+fn logs_or_canon(current: &Expr) -> Result<Option<KernelOutcome>, Unsupported> {
+    if let Some(outcome) = super::powers_logs_eval::log_rules_step(current)? {
+        return Ok(Some(outcome));
+    }
+    canon(current).and_then(|after| expression_step(current, after))
 }
 fn parametric_kernel(
     method: MethodId,
