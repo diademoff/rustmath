@@ -129,21 +129,26 @@ fn sqrt_reduction(sqrt_side: &Expr, other: &Expr, target: &Expr) -> bool {
     matches_expected(target, &expected)
 }
 
-/// Squared target for an isolated form `sqrt(A) = C + sqrt(B)`.
+/// Squared target for an isolated form `sqrt(A) = C +- c*sqrt(B)`.
 fn isolated_sqrt_sum(sqrt_side: &Expr, other: &Expr) -> Option<Expr> {
-    let argument = sqrt_argument(sqrt_side)?;
+    let argument = signed_scaled_sqrt_radicand(sqrt_side)?;
     let Expr::Add(items) = other else {
         return None;
     };
     let [first, second] = items.as_slice() else {
         return None;
     };
-    let (radicand, constant) = match (sqrt_argument(first), sqrt_argument(second)) {
+    let (radicand, constant) = match (
+        signed_scaled_sqrt_radicand(first),
+        signed_scaled_sqrt_radicand(second),
+    ) {
         (Some(radicand), None) if second.free_symbols().is_empty() => (radicand, second),
         (None, Some(radicand)) if first.free_symbols().is_empty() => (radicand, first),
         _ => return None,
     };
-    Some(interval_scan::sqrt_sum_square(argument, radicand, constant))
+    Some(interval_scan::sqrt_sum_square(
+        &argument, &radicand, constant,
+    ))
 }
 
 pub(super) fn require(condition: bool) -> Option<VerifyFailure> {

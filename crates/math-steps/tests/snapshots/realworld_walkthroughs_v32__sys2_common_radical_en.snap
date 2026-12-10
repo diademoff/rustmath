@@ -1,0 +1,94 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v32.rs
+expression: rendered
+---
+problem: system(15x/sqrt(2) + 7y/sqrt(2) - 11/sqrt(2) = 0, 15x/sqrt(2) - 3y/sqrt(2) - 31/sqrt(2) = 0)
+method: Solve the linear system by Gaussian elimination
+answer: x = 5/3, y = -2
+domain: ℝ
+status: Symbolically proved
+step 0 [Transform]: Normalize both sides of the equation | system(15x/sqrt(2) + 7y/sqrt(2) - 11/sqrt(2) = 0, 15x/sqrt(2) - 3y/sqrt(2) - 31/sqrt(2) = 0) -> system(15x + 7y = 11, 15x - 3y = 31)
+  text: Normalize both sides of the equation
+step 1 [Transform]: Write the system as an augmented matrix | system(15x + 7y = 11, 15x - 3y = 31) -> mat({mat_row({15},{7},{11})},{mat_row({15},{-3},{31})})
+  text: Write the system as an augmented matrix
+step 2 [Transform]: Reduce the system with Gaussian elimination | mat({mat_row({15},{7},{11})},{mat_row({15},{-3},{31})}) -> mat({mat_row({1},{7/15},{11/15})},{mat_row({15},{-3},{31})})
+  text: Reduce the system with Gaussian elimination
+step 3 [Transform]: Reduce the system with Gaussian elimination | mat({mat_row({1},{7/15},{11/15})},{mat_row({15},{-3},{31})}) -> mat({mat_row({1},{7/15},{11/15})},{mat_row({0},{-10},{20})})
+  text: Reduce the system with Gaussian elimination
+step 4 [Transform]: Reduce the system with Gaussian elimination | mat({mat_row({1},{7/15},{11/15})},{mat_row({0},{-10},{20})}) -> mat({mat_row({1},{7/15},{11/15})},{mat_row({0},{1},{-2})})
+  text: Reduce the system with Gaussian elimination
+step 5 [Transform]: Reduce the system with Gaussian elimination | mat({mat_row({1},{7/15},{11/15})},{mat_row({0},{1},{-2})}) -> mat({mat_row({1},{0},{5/3})},{mat_row({0},{1},{-2})})
+  text: Reduce the system with Gaussian elimination
+step 6 [Transform]: Read the solution off the reduced matrix | mat({mat_row({1},{0},{5/3})},{mat_row({0},{1},{-2})}) -> system(x = 5/3, y = -2)
+  text: Read the solution off the reduced matrix
+step 7 [Conclusion]: Verify the answer | system(x = 5/3, y = -2) -> system(x = 5/3, y = -2)
+  text: Verify the answer
+  summary: Eq(x,5/3), Eq(y,Neg(2))
+
+alternative: Solve the linear system by substitution
+answer: x = 5/3, y = -2
+step 0 [Transform]: Normalize both sides of the equation | system(15x/sqrt(2) + 7y/sqrt(2) - 11/sqrt(2) = 0, 15x/sqrt(2) - 3y/sqrt(2) - 31/sqrt(2) = 0) -> system(15x + 7y = 11, 15x - 3y = 31)
+  text: Normalize both sides of the equation
+step 1 [Transform]: Solve the system by substitution | system(15x + 7y = 11, 15x - 3y = 31) -> system(x = -(7/15)*y + 11/15, 15x - 3y = 31)
+  text: Solve the system by substitution
+step 2 [Transform]: Solve the system by substitution | system(x = -(7/15)*y + 11/15, 15x - 3y = 31) -> system(x = -(7/15)*y + 11/15, -10y = 20)
+  text: Solve the system by substitution
+  subproof: Eq(Neg(10*y),20) | Solve the linear system by substitution | Neg(2)
+    step 0 [Transform]: Verify the answer | -10y = 20 -> y = -2
+      text: Verify the answer
+step 3 [Transform]: Back-substitute to finish the solution | system(x = -(7/15)*y + 11/15, -10y = 20) -> system(x = 5/3, y = -2)
+  text: Back-substitute to finish the solution
+step 4 [Conclusion]: Verify the answer | system(x = 5/3, y = -2) -> system(x = 5/3, y = -2)
+  text: Verify the answer
+  summary: Eq(x,5/3), Eq(y,Neg(2))
+
+alternative: Solve the linear system by elimination
+answer: x = 5/3, y = -2
+step 0 [Transform]: Normalize both sides of the equation | system(15x/sqrt(2) + 7y/sqrt(2) - 11/sqrt(2) = 0, 15x/sqrt(2) - 3y/sqrt(2) - 31/sqrt(2) = 0) -> system(15x + 7y = 11, 15x - 3y = 31)
+  text: Normalize both sides of the equation
+step 1 [Transform]: Solve the system by elimination | system(15x + 7y = 11, 15x - 3y = 31) -> system(15x + 7y = 11, -10y = 20)
+  text: Solve the system by elimination
+  subproof: Eq(Neg(10*y),20) | Solve the linear system by elimination | Neg(2)
+    step 0 [Transform]: Verify the answer | -10y = 20 -> y = -2
+      text: Verify the answer
+step 2 [Transform]: Back-substitute to finish the solution | system(15x + 7y = 11, -10y = 20) -> system(x = 5/3, y = -2)
+  text: Back-substitute to finish the solution
+step 3 [Conclusion]: Verify the answer | system(x = 5/3, y = -2) -> system(x = 5/3, y = -2)
+  text: Verify the answer
+  summary: Eq(x,5/3), Eq(y,Neg(2))
+
+alternative: Solve the linear system by Cramer's rule
+answer: x = 5/3, y = -2
+step 0 [Transform]: Normalize both sides of the equation | system(15x/sqrt(2) + 7y/sqrt(2) - 11/sqrt(2) = 0, 15x/sqrt(2) - 3y/sqrt(2) - 31/sqrt(2) = 0) -> system(15x + 7y = 11, 15x - 3y = 31)
+  text: Normalize both sides of the equation
+step 1 [Transform]: Solve the system with Cramer's rule | system(15x + 7y = 11, 15x - 3y = 31) -> system(x = 5/3, y = -2)
+  text: Solve the system with Cramer's rule
+  calc: Delta = [15 7; 15 Neg(3)] = Neg(3*15)+Neg(7*15) = Neg(45)+Neg(7*15) = Neg(45)+Neg(105) = Neg(150)
+  calc: Delta_1 = [11 7; 31 Neg(3)] = Neg(3*11)+Neg(7*31) = Neg(33)+Neg(7*31) = Neg(33)+Neg(217) = Neg(250)
+  calc: Delta_2 = [15 11; 15 31] = 15*31+Neg(11*15) = 465+Neg(11*15) = 465+Neg(165) = 300
+step 2 [Conclusion]: Solve the system with Cramer's rule | system(x = 5/3, y = -2) -> system(x = 5/3, y = -2)
+  text: Solve the system with Cramer's rule
+  summary: Eq(x,5/3), Eq(y,Neg(2))
+  calc: x = Neg(250/Neg(150)) = 5/3
+  calc: y = 300/Neg(150) = Neg(2)
+step 3 [Conclusion]: Verify the answer | system(x = 5/3, y = -2) -> system(x = 5/3, y = -2)
+  text: Verify the answer
+  summary: Eq(x,5/3), Eq(y,Neg(2))
+
+alternative: Solve the linear system using the inverse matrix
+answer: x = 5/3, y = -2
+step 0 [Transform]: Normalize both sides of the equation | system(15x/sqrt(2) + 7y/sqrt(2) - 11/sqrt(2) = 0, 15x/sqrt(2) - 3y/sqrt(2) - 31/sqrt(2) = 0) -> system(15x + 7y = 11, 15x - 3y = 31)
+  text: Normalize both sides of the equation
+step 1 [Transform]: Solve the system with the inverse matrix | system(15x + 7y = 11, 15x - 3y = 31) -> system(x = 5/3, y = -2)
+  text: Solve the system with the inverse matrix
+  subproof: [15 7; 15 Neg(3)] | Solve the linear system using the inverse matrix | [1/50 7/150; 1/10 Neg(1/10)]
+    step 0 [Transform]: Write the system as an augmented matrix | mat({mat_row({15},{7})},{mat_row({15},{-3})}) -> mat({mat_row({15},{7},{1},{0})},{mat_row({15},{-3},{0},{1})})
+      text: Write the system as an augmented matrix
+    step 1 [Transform]: Apply an elementary row operation | mat({mat_row({15},{7},{1},{0})},{mat_row({15},{-3},{0},{1})}) -> mat({mat_row({1},{0},{1/50},{7/150})},{mat_row({0},{1},{1/10},{-1/10})})
+      text: Apply an elementary row operation
+    step 2 [Conclusion]: Invert the matrix | mat({mat_row({1},{0},{1/50},{7/150})},{mat_row({0},{1},{1/10},{-1/10})}) -> mat({mat_row({1/50},{7/150})},{mat_row({1/10},{-1/10})})
+      text: Invert the matrix
+      summary: [1/50 7/150; 1/10 Neg(1/10)]
+step 2 [Conclusion]: Verify the answer | system(x = 5/3, y = -2) -> system(x = 5/3, y = -2)
+  text: Verify the answer
+  summary: Eq(x,5/3), Eq(y,Neg(2))

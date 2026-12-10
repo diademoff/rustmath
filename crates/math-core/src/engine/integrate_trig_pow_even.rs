@@ -166,5 +166,5 @@ fn integrate_nonneg_even(
         };
         terms.push(scaled(part, &c));
     }
-    Ok(Expr::add(terms))
+    crate::canon::canon_expand(&Expr::add(terms))
 }

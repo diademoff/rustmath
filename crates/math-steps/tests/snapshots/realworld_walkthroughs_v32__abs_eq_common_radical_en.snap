@@ -1,0 +1,25 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v32.rs
+expression: rendered
+---
+problem: abs(x/sqrt(3) - 13/sqrt(3)) = 1/sqrt(3)
+method: Solve the absolute-value equation by cases
+answer: 12, 14
+domain: ℝ
+status: Symbolically proved
+step 0 [Transform]: Split into cases | abs(x/sqrt(3) - 13/sqrt(3)) = 1/sqrt(3) -> (x/sqrt(3) - 13/sqrt(3) - 1/sqrt(3))(x/sqrt(3) + 1/sqrt(3) - 13/sqrt(3)) = 0
+  text: Split into cases
+  case split:
+    branch: Eq(x/sqrt(3)+Neg(13/sqrt(3)),sqrt(3)/3) | Solve the absolute-value equation by cases | 14
+      step 0 [Conclusion]: Solve one branch of the absolute-value split | x/sqrt(3) - 13/sqrt(3) = (1/3)*sqrt(3) -> x/sqrt(3) - 13/sqrt(3) = (1/3)*sqrt(3)
+        text: Solve one branch of the absolute-value split
+        summary: 14
+    branch: Eq(x/sqrt(3)+Neg(13/sqrt(3)),Neg(sqrt(3)/3)) | Solve the absolute-value equation by cases | 12
+      step 0 [Conclusion]: Solve one branch of the absolute-value split | x/sqrt(3) - 13/sqrt(3) = -1/3*sqrt(3) -> x/sqrt(3) - 13/sqrt(3) = -1/3*sqrt(3)
+        text: Solve one branch of the absolute-value split
+        summary: 12
+step 1 [Conclusion]: Split the absolute-value equation into cases | (x/sqrt(3) - 13/sqrt(3) - 1/sqrt(3))(x/sqrt(3) + 1/sqrt(3) - 13/sqrt(3)) = 0 -> (x/sqrt(3) - 13/sqrt(3) - 1/sqrt(3))(x/sqrt(3) + 1/sqrt(3) - 13/sqrt(3)) = 0
+  text: Split the absolute-value equation into cases
+  summary: 12, 14
+  check: 12 -> Valid [lhs=sqrt(3)/3 / rhs=sqrt(3)/3]
+  check: 14 -> Valid [lhs=sqrt(3)/3 / rhs=sqrt(3)/3]

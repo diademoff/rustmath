@@ -1,0 +1,12 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v32.rs
+expression: rendered
+---
+problem: integral(-2*(x^2 + 4)^(1/2)/x^4, x)
+method: Проинтегрируем подстановкой
+answer: (1/6)*(x^2 + 4)*sqrt(x^2 + 4)/x^3 + C
+domain: ℝ; x != 0; x^4 != 0; 2*sqrt(x^2 + 4) != 0; sqrt(x^2 + 4) != 0; x^2 + 4 >= 0; x^2 + 4 > 0
+status: Символически доказано
+step 0 [Conclusion]: Применим правило подстановки | integral(-2*(x^2 + 4)^(1/2)/x^4, x) -> (1/6)*(x^2 + 4)*sqrt(x^2 + 4)/x^3
+  text: Применим правило подстановки
+  summary: (x^2+4)*sqrt(x^2+4)/6*x^3+C

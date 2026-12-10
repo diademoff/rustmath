@@ -1,0 +1,15 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v32.rs
+expression: rendered
+---
+problem: lim((sin(2x)/(2x))^(1/(4*x^2)), x->0)
+method: Вычислим предел с помощью ряда Тейлора
+answer: e^(-1/6)
+domain: ℝ
+status: Символически доказано
+step 0 [Transform]: Сведём степень к экспоненте и логарифму | lim((sin(2x)/(2x))^(1/(4*x^2)), x->0) -> e^lim(ln(sin(2x)/(2x))/(4*x^2), x->0)
+  text: Сведём степень к экспоненте и логарифму
+  calc: lim_{x->0}((sin(2*x)/2*x)^1/4*x^2)
+step 1 [Conclusion]: Разложим в усечённый ряд Тейлора | e^lim(ln(sin(2x)/(2x))/(4*x^2), x->0) -> e^(-1/6)
+  text: Разложим в усечённый ряд Тейлора
+  summary: e^Neg(1/6)

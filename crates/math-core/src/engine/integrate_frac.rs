@@ -343,7 +343,7 @@ fn quadratic_sq_term(
         };
         terms.push(scaled(part, &rem));
     }
-    Ok(Some(canon(&Expr::add(terms))?))
+    Ok(Some(crate::canon::canon_expand(&Expr::add(terms))?))
 }
 fn quadratic_residual(
     numerator: &Rat,

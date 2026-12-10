@@ -1,0 +1,28 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v32.rs
+expression: rendered
+---
+problem: integral(1/(sin(x)^7*cos(x)), x)
+method: Проинтегрируем подстановкой
+answer: ln(abs(sin(x))) - (1/2)/sin(x)^2 - (1/2)*ln(abs(-sin(x)^2 + 1)) - (1/4)/sin(x)^4 - (1/6)/sin(x)^6 + C
+domain: ℝ; sin(x)^7 != 0; sin(x)^7*cos(x) != 0; -sin(x)^2 + 1 != 0; sin(x) != 0; cos(x) != 0
+status: Символически доказано
+step 0 [Transform]: Подставим Eq(u,g(x)) и Eq(u',g(x)') | integral(1/(sin(x)^7*cos(x)), x) -> integral(1/(u^7*(-u^2 + 1)), u)
+  text: Подставим u = g(x) и d(u) = d(g(x))
+step 1 [Transform]: Используем табличный интеграл | integral(1/(u^7*(-u^2 + 1)), u) -> -(1/2)/u^2 - (1/4)/u^4 - (1/6)/u^6 + ln(abs(u)) - (1/2)*ln(abs(-u^2 + 1))
+  text: Используем табличный интеграл
+step 2 [Conclusion]: Применим правило подстановки | -(1/2)/u^2 - (1/4)/u^4 - (1/6)/u^6 + ln(abs(u)) - (1/2)*ln(abs(-u^2 + 1)) -> ln(abs(sin(x))) - (1/2)/sin(x)^2 - (1/2)*ln(abs(-sin(x)^2 + 1)) - (1/4)/sin(x)^4 - (1/6)/sin(x)^6
+  text: Применим правило подстановки
+  summary: ln(|sin(x)|)+Neg(1/2*sin^2(x))+Neg(ln(|Neg(sin^2(x))+1|)/2)+Neg(1/4*sin^4(x))+Neg(1/6*sin^6(x))+C
+
+alternative: Проинтегрируем по частям
+answer: (1/2)*(ln(abs(sin(x) + 1)) - ln(abs(-sin(x) + 1)))/sin(x)^7 - ((7/2)*(-((1/7)*ln(abs(sin(x))) - (1/7)/sin(x) - (1/7)*ln(abs(sin(x) - 1)) - (1/14)/sin(x)^2 - (1/21)/sin(x)^3 - (1/28)/sin(x)^4 - (1/35)/sin(x)^5 - (1/42)/sin(x)^6) - (1/7)*ln(abs(-sin(x) + 1))/sin(x)^7) - (7/2)*(-((1/42)/sin(x)^6 + (1/28)/sin(x)^4 + (1/14)/sin(x)^2 + (1/7)*ln(abs(sin(x) + 1)) - (1/7)/sin(x) - (1/7)*ln(abs(sin(x))) - (1/21)/sin(x)^3 - (1/35)/sin(x)^5) - (1/7)*ln(abs(sin(x) + 1))/sin(x)^7)) + C
+step 0 [Transform]: Применим интегрирование по частям | integral(1/(sin(x)^7*cos(x)), x) -> (1/2)*(ln(abs(sin(x) + 1)) - ln(abs(-sin(x) + 1)))/sin(x)^7 - integral((ln(abs(sin(x) + 1)) - ln(abs(-sin(x) + 1)))*cos(x)*(-7/2)/sin(x)^8, x)
+  text: Применим интегрирование по частям
+  subproof: integral(Neg(7*(ln(|sin(x)+1|)+Neg(ln(|Neg(sin(x))+1|)))*cos(x)/2*sin^8(x))) dx | Проинтегрируем по частям | 7*(Neg((ln(|sin(x)|)/7+Neg(1/7*sin(x))+Neg(ln(|sin(x)+Neg(1)|)/7)+Neg(1/14*sin^2(x))+Neg(1/21*sin^3(x))+Neg(1/28*sin^4(x))+Neg(1/35*sin^5(x))+Neg(1/42*sin^6(x))))+Neg(ln(|Neg(sin(x))+1|)/7*sin^7(x)))/2+Neg(7*(Neg((1/42*sin^6(x)+1/28*sin^4(x)+1/14*sin^2(x)+ln(|sin(x)+1|)/7+Neg(1/7*sin(x))+Neg(ln(|sin(x)|)/7)+Neg(1/21*sin^3(x))+Neg(1/35*sin^5(x))))+Neg(ln(|sin(x)+1|)/7*sin^7(x)))/2)+C
+    step 0 [Conclusion]: Применим интегрирование по частям | integral((ln(abs(sin(x) + 1)) - ln(abs(-sin(x) + 1)))*cos(x)*(-7/2)/sin(x)^8, x) -> (7/2)*(-((1/7)*ln(abs(sin(x))) - (1/7)/sin(x) - (1/7)*ln(abs(sin(x) - 1)) - (1/14)/sin(x)^2 - (1/21)/sin(x)^3 - (1/28)/sin(x)^4 - (1/35)/sin(x)^5 - (1/42)/sin(x)^6) - (1/7)*ln(abs(-sin(x) + 1))/sin(x)^7) - (7/2)*(-((1/42)/sin(x)^6 + (1/28)/sin(x)^4 + (1/14)/sin(x)^2 + (1/7)*ln(abs(sin(x) + 1)) - (1/7)/sin(x) - (1/7)*ln(abs(sin(x))) - (1/21)/sin(x)^3 - (1/35)/sin(x)^5) - (1/7)*ln(abs(sin(x) + 1))/sin(x)^7)
+      text: Применим интегрирование по частям
+      summary: 7*(Neg((ln(|sin(x)|)/7+Neg(1/7*sin(x))+Neg(ln(|sin(x)+Neg(1)|)/7)+Neg(1/14*sin^2(x))+Neg(1/21*sin^3(x))+Neg(1/28*sin^4(x))+Neg(1/35*sin^5(x))+Neg(1/42*sin^6(x))))+Neg(ln(|Neg(sin(x))+1|)/7*sin^7(x)))/2+Neg(7*(Neg((1/42*sin^6(x)+1/28*sin^4(x)+1/14*sin^2(x)+ln(|sin(x)+1|)/7+Neg(1/7*sin(x))+Neg(ln(|sin(x)|)/7)+Neg(1/21*sin^3(x))+Neg(1/35*sin^5(x))))+Neg(ln(|sin(x)+1|)/7*sin^7(x)))/2)+C
+step 1 [Conclusion]: Применим интегрирование по частям | (1/2)*(ln(abs(sin(x) + 1)) - ln(abs(-sin(x) + 1)))/sin(x)^7 - integral((ln(abs(sin(x) + 1)) - ln(abs(-sin(x) + 1)))*cos(x)*(-7/2)/sin(x)^8, x) -> (1/2)*(ln(abs(sin(x) + 1)) - ln(abs(-sin(x) + 1)))/sin(x)^7 - ((7/2)*(-((1/7)*ln(abs(sin(x))) - (1/7)/sin(x) - (1/7)*ln(abs(sin(x) - 1)) - (1/14)/sin(x)^2 - (1/21)/sin(x)^3 - (1/28)/sin(x)^4 - (1/35)/sin(x)^5 - (1/42)/sin(x)^6) - (1/7)*ln(abs(-sin(x) + 1))/sin(x)^7) - (7/2)*(-((1/42)/sin(x)^6 + (1/28)/sin(x)^4 + (1/14)/sin(x)^2 + (1/7)*ln(abs(sin(x) + 1)) - (1/7)/sin(x) - (1/7)*ln(abs(sin(x))) - (1/21)/sin(x)^3 - (1/35)/sin(x)^5) - (1/7)*ln(abs(sin(x) + 1))/sin(x)^7))
+  text: Применим интегрирование по частям
+  summary: ln(|sin(x)+1|)+Neg(ln(|Neg(sin(x))+1|))/2*sin^7(x)+Neg((7*(Neg((ln(|sin(x)|)/7+Neg(1/7*sin(x))+Neg(ln(|sin(x)+Neg(1)|)/7)+Neg(1/14*sin^2(x))+Neg(1/21*sin^3(x))+Neg(1/28*sin^4(x))+Neg(1/35*sin^5(x))+Neg(1/42*sin^6(x))))+Neg(ln(|Neg(sin(x))+1|)/7*sin^7(x)))/2+Neg(7*(Neg((1/42*sin^6(x)+1/28*sin^4(x)+1/14*sin^2(x)+ln(|sin(x)+1|)/7+Neg(1/7*sin(x))+Neg(ln(|sin(x)|)/7)+Neg(1/21*sin^3(x))+Neg(1/35*sin^5(x))))+Neg(ln(|sin(x)+1|)/7*sin^7(x)))/2)))+C

@@ -1,0 +1,14 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v32.rs
+expression: rendered
+---
+problem: 3^(x/14) = 1/10
+method: Решим показательное уравнение
+answer: 14*log(1/10,3)
+domain: ℝ
+status: Символически доказано
+step 0 [Transform]: Применим инъективную функцию | 3^(x/14) = 1/10 -> x/14 = log(1/10,3)
+  text: Применим инъективную функцию
+step 1 [Conclusion]: Перепишем показательное уравнение с общим основанием | x/14 = log(1/10,3) -> x/14 = log(1/10,3)
+  text: Перепишем показательное уравнение с общим основанием
+  summary: 14*log_3(1/10)

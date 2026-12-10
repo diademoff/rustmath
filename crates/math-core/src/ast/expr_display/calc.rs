@@ -46,10 +46,14 @@ fn write_limit(
     point: &Expr,
     dir: LimitDir,
 ) -> fmt::Result {
-    let arrow = match dir {
-        LimitDir::Both => "->",
-        LimitDir::Left => "->-",
-        LimitDir::Right => "->+",
+    let arrow = if point.is_pos_infinity() || point.is_neg_infinity() {
+        "->"
+    } else {
+        match dir {
+            LimitDir::Both => "->",
+            LimitDir::Left => "->-",
+            LimitDir::Right => "->+",
+        }
     };
     match var {
         Some(name) => write!(f, "lim({body}, {name}{arrow}{point})"),

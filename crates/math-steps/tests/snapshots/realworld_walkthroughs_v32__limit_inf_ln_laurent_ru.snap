@@ -1,0 +1,12 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v32.rs
+expression: rendered
+---
+problem: lim(-x^2*ln(1/x + 1) + x, x->inf)
+method: Вычислим предел с помощью ряда Тейлора
+answer: 1/2
+domain: ℝ
+status: Символически доказано
+step 0 [Conclusion]: Разложим в усечённый ряд Тейлора | lim(-x^2*ln(1/x + 1) + x, x->inf) -> 1/2
+  text: Разложим в усечённый ряд Тейлора
+  summary: 1/2

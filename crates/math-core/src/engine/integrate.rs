@@ -174,52 +174,78 @@ pub(crate) fn substitution_trace(
         return Ok(None);
     }
     let prepared = super::integrate_usub::prepare_body(expr, var)?;
+    let mut fallback: Option<SubstTrace> = None;
     for candidate in candidates(&prepared, var) {
-        let (derivative, _) = deriv_rules::differentiate(&candidate, var)?;
-        let derivative = canon(&super::integrate_usub::flatten_negative_powers(&canon(
-            &derivative,
-        )?))?;
-        let linear_shift = !derivative.free_symbols().contains(var)
-            && super::integrate_usub::wants_linear_shift(&prepared, &candidate, var);
-        if !derivative.free_symbols().contains(var) && !linear_shift {
-            continue;
-        }
-        let Some(quotient) =
-            super::integrate_usub::divide_by_derivative(&prepared, &derivative, var)
+        let Some((trace, used_back)) =
+            try_candidate_trace(expr, &prepared, candidate, var, depth, fallback.is_none())?
         else {
             continue;
         };
-        let u = fresh(var, &[expr, &candidate, &quotient]);
-        let symbol = Expr::Symbol(u.clone());
-        let mut reduced = canon(&replace(&quotient, &candidate, &symbol))?;
-        if reduced.free_symbols().contains(var) {
-            let back =
-                super::integrate_usub::replace_affine_power(&reduced, &candidate, var, &symbol)
-                    .or_else(|| {
-                        super::integrate_trig_ext::replace_pythagorean(
-                            &reduced, &candidate, var, &symbol,
-                        )
-                    });
-            let Some(back) = back else {
-                continue;
-            };
-            reduced = back;
+        if !used_back {
+            return Ok(Some(trace));
         }
-        let Some(primitive) = basic(&reduced, &u, depth + 1)? else {
-            continue;
+        fallback = Some(trace);
+    }
+    if let Some(trace) = fallback {
+        return Ok(Some(trace));
+    }
+    super::integrate_trig_pow::subst_trace(expr, var)
+}
+
+fn try_candidate_trace(
+    expr: &Expr,
+    prepared: &Expr,
+    candidate: Expr,
+    var: &SymbolId,
+    depth: usize,
+    allow_back: bool,
+) -> Result<Option<(SubstTrace, bool)>, Unsupported> {
+    let (derivative, _) = deriv_rules::differentiate(&candidate, var)?;
+    let derivative = canon(&super::integrate_usub::flatten_negative_powers(&canon(
+        &derivative,
+    )?))?;
+    let linear_shift = !derivative.free_symbols().contains(var)
+        && super::integrate_usub::wants_linear_shift(prepared, &candidate, var);
+    if !derivative.free_symbols().contains(var) && !linear_shift {
+        return Ok(None);
+    }
+    let Some(quotient) = super::integrate_usub::divide_by_derivative(prepared, &derivative, var)
+    else {
+        return Ok(None);
+    };
+    let u = fresh(var, &[expr, &candidate, &quotient]);
+    let symbol = Expr::Symbol(u.clone());
+    let mut reduced = canon(&replace(&quotient, &candidate, &symbol))?;
+    let used_back = reduced.free_symbols().contains(var);
+    if used_back {
+        if !allow_back {
+            return Ok(None);
+        }
+        let back = super::integrate_usub::replace_affine_power(&reduced, &candidate, var, &symbol)
+            .or_else(|| {
+                super::integrate_trig_ext::replace_pythagorean(&reduced, &candidate, var, &symbol)
+            });
+        let Some(back) = back else {
+            return Ok(None);
         };
-        let back = replace(&primitive, &symbol, &candidate);
-        let result = canon(&super::integrate_kernel::drop_positive_abs(&back, var))?;
-        return Ok(Some(SubstTrace {
+        reduced = back;
+    }
+    let Some(primitive) = basic(&reduced, &u, depth + 1)? else {
+        return Ok(None);
+    };
+    let back = replace(&primitive, &symbol, &candidate);
+    let result = canon(&super::integrate_kernel::drop_positive_abs(&back, var))?;
+    Ok(Some((
+        SubstTrace {
             var: u,
             inner: candidate,
             differential: derivative,
             reduced,
             primitive,
             result,
-        }));
-    }
-    super::integrate_trig_pow::subst_trace(expr, var)
+        },
+        used_back,
+    )))
 }
 
 fn subst_sum(expr: &Expr, var: &SymbolId, depth: usize) -> Result<Option<Expr>, Unsupported> {

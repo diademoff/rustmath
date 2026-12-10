@@ -1,0 +1,12 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v32.rs
+expression: rendered
+---
+problem: integral((3x + 4)/(x^2 + x + 7)^2, x)
+method: Integrate by partial fractions
+answer: (5/4)*x/((27/4)*x^2 + (27/4)*x + 189/4) + (10/243)*sqrt(3)*atan((2/9)*x*sqrt(3) + (1/9)*sqrt(3)) + (5/8)/((27/4)*x^2 + (27/4)*x + 189/4) - (3/2)/(x^2 + x + 7) + C
+domain: ℝ; (x^2 + x + 7)^2 != 0; 2*sqrt(3) != 0; ((2/9)*x*sqrt(3) + (1/9)*sqrt(3))^2 + 1 != 0; x^2 + x + 7 != 0; (27/4)*x^2 + (27/4)*x + 189/4 != 0; 3 > 0
+status: Symbolically proved
+step 0 [Conclusion]: Decompose into partial fractions | integral((3x + 4)/(x^2 + x + 7)^2, x) -> (5/4)*x/((27/4)*x^2 + (27/4)*x + 189/4) + (10/243)*sqrt(3)*atan((2/9)*x*sqrt(3) + (1/9)*sqrt(3)) + (5/8)/((27/4)*x^2 + (27/4)*x + 189/4) - (3/2)/(x^2 + x + 7)
+  text: Decompose into partial fractions
+  summary: 5*x/4*(27*x^2/4+27*x/4+189/4)+10*sqrt(3)*atan(2*x*sqrt(3)/9+sqrt(3)/9)/243+5/8*(27*x^2/4+27*x/4+189/4)+Neg(3/2*(x^2+x+7))+C

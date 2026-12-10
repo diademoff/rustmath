@@ -371,6 +371,9 @@ fn taylor_method(data: &LimitData) -> Result<Option<LimitValue>, Unsupported> {
         {
             return Ok(Some(value));
         }
+        if rational::extract_rational(&data.body, &data.var)?.is_some() {
+            return Ok(None);
+        }
         return Ok(super::m3_limit_laurent::laurent_limit(
             &data.body,
             &data.var,

@@ -1,0 +1,12 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v32.rs
+expression: rendered
+---
+problem: integral(3/(sin(2x) + cos(2x) + 3), x)
+method: Integrate by substitution
+answer: (3/7)*sqrt(7)*atan((1/7)*(2*tan(x) + 1)*sqrt(7)) + C
+domain: ℝ; 2*sqrt(7) != 0; ((1/7)*(2*tan(x) + 1)*sqrt(7))^2 + 1 != 0; sin(2x) + cos(2x) + 3 != 0; cos(x) != 0; 7 > 0
+status: Symbolically proved
+step 0 [Conclusion]: Apply the substitution rule | integral(3/(sin(2x) + cos(2x) + 3), x) -> (3/7)*sqrt(7)*atan((1/7)*(2*tan(x) + 1)*sqrt(7))
+  text: Apply the substitution rule
+  summary: 3*sqrt(7)*atan((2*tan(x)+1)*sqrt(7)/7)/7+C

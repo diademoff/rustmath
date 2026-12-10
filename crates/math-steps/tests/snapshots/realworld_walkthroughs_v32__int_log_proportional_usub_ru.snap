@@ -1,0 +1,16 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v32.rs
+expression: rendered
+---
+problem: integral(21*x^2/((7*x^3 + 2)*ln(-(7/2)*x^3 - 1)), x)
+method: Проинтегрируем подстановкой
+answer: ln(abs(ln(-(7/2)*x^3 - 1))) + C
+domain: ℝ; (7*x^3 + 2)*ln(-(7/2)*x^3 - 1) != 0; -(7/2)*x^3 - 1 != 0; 7*x^3 + 2 != 0; ln(-(7/2)*x^3 - 1) != 0; -(7/2)*x^3 - 1 > 0
+status: Символически доказано
+step 0 [Transform]: Подставим Eq(u,g(x)) и Eq(u',g(x)') | integral(21*x^2/((7*x^3 + 2)*ln(-(7/2)*x^3 - 1)), x) -> integral(1/u, u)
+  text: Подставим u = g(x) и d(u) = d(g(x))
+step 1 [Transform]: Используем табличный интеграл | integral(1/u, u) -> ln(abs(u))
+  text: Используем табличный интеграл
+step 2 [Conclusion]: Применим правило подстановки | ln(abs(u)) -> ln(abs(ln(-(7/2)*x^3 - 1)))
+  text: Применим правило подстановки
+  summary: ln(|ln(Neg(7*x^3/2)+Neg(1))|)+C

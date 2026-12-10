@@ -1,0 +1,57 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v32.rs
+expression: rendered
+---
+problem: sqrt(3*x^2 + 5x + 8) - sqrt(3*x^2 + 5x + 1) = 1
+method: Solve the radical equation by isolating and squaring
+answer: -8/3, 1
+domain: ℝ; 3*x^2 + 5x + 1 >= 0; 3*x^2 + 5x + 8 >= 0
+status: Symbolically proved
+step 0 [Conclusion]: Collect the domain restrictions | sqrt(3*x^2 + 5x + 8) - sqrt(3*x^2 + 5x + 1) = 1 -> sqrt(3*x^2 + 5x + 8) - sqrt(3*x^2 + 5x + 1) = 1
+  text: Collect the domain restrictions
+  summary: Ge(3*x^2+5*x+1,0), Ge(3*x^2+5*x+8,0)
+  guard: Ge(3*x^2+5*x+1,0)
+  guard: Ge(3*x^2+5*x+8,0)
+step 1 [Transform]: Isolate the radical | sqrt(3*x^2 + 5x + 8) - sqrt(3*x^2 + 5x + 1) = 1 -> sqrt(3*x^2 + 5x + 8) = sqrt(3*x^2 + 5x + 1) + 1
+  text: Isolate the radical
+step 2 [Transform]: Raise both sides to a power | sqrt(3*x^2 + 5x + 8) = sqrt(3*x^2 + 5x + 1) + 1 -> -12*x^2 - 20x + 32 = 0
+  text: Raise both sides to a power
+  step 0 [Transform]: Isolate the radical and square both sides | sqrt(3*x^2 + 5x + 8) = sqrt(3*x^2 + 5x + 1) + 1 -> 6^2 = 12*x^2 + 20x + 4
+    text: Isolate the radical and square both sides
+  step 1 [Transform]: Expand the polynomial | 6^2 = 12*x^2 + 20x + 4 -> 36 = 12*x^2 + 20x + 4
+    text: Expand the polynomial
+  step 2 [Transform]: Move all terms to the left side | 36 = 12*x^2 + 20x + 4 -> -12*x^2 - 20x + 32 = 0
+    text: Move all terms to the left side
+step 3 [Conclusion]: Isolate the radical and square both sides | -12*x^2 - 20x + 32 = 0 -> -12*x^2 - 20x + 32 = 0
+  text: Isolate the radical and square both sides
+  summary: Eq(Neg(12*x^2)+Neg(20*x)+32,0)
+  subproof: Eq(Neg(12*x^2)+Neg(20*x)+32,0) | Factoring | Neg(8/3), 1
+    step 0 [Transform]: Factor the quadratic into linear factors | -12*x^2 - 20x + 32 = 0 -> -4(3x + 8)(x - 1) = 0
+      text: Factor the quadratic into linear factors
+      step 0 [Transform]: Factor the quadratic into linear factors | -12*x^2 - 20x + 32 = 0 -> -12*x^2 + 12x - 32x + 32 = 0
+        text: Factor the quadratic into linear factors
+  calc: 12+Neg(32) = Neg(20)
+  calc: Neg(12*32) = Neg(384)
+      step 1 [Transform]: Factor the quadratic into linear factors | -12*x^2 + 12x - 32x + 32 = 0 -> -4x*(3x + 8) + 4(3x + 8) = 0
+        text: Factor the quadratic into linear factors
+      step 2 [Transform]: Factor the quadratic into linear factors | -4x*(3x + 8) + 4(3x + 8) = 0 -> -4(3x + 8)(x - 1) = 0
+        text: Factor the quadratic into linear factors
+    step 1 [Conclusion]: Set each factor equal to zero | -4(3x + 8)(x - 1) = 0 -> -4(3x + 8)(x - 1) = 0
+      text: Set each factor equal to zero
+      summary: Neg(8/3), 1
+  case split:
+    branch: Eq(3*x+8,0) | Standard linear method | Neg(8/3)
+      step 0 [Transform]: Move 8 to the right side, changing its sign | 3x + 8 = 0 -> 3x = -8
+        text: Move 8 to the right side, changing its sign
+      step 1 [Conclusion]: Solve the linear factor: root is Neg(8/3) | 3x = -8 -> x = -8/3
+        text: Solve the linear factor: root is -8/3
+        summary: Neg(8/3)
+    branch: Eq(x+Neg(1),0) | Standard linear method | 1
+      step 0 [Conclusion]: Solve the linear factor: root is 1 | x - 1 = 0 -> x = 1
+        text: Solve the linear factor: root is 1
+        summary: 1
+step 4 [Conclusion]: Isolate the radical and square both sides | -12*x^2 - 20x + 32 = 0 -> -12*x^2 - 20x + 32 = 0
+  text: Isolate the radical and square both sides
+  summary: Neg(8/3), 1
+  check: 1 -> Valid [lhs=1 / rhs=1]
+  check: Neg(8/3) -> Valid [lhs=1 / rhs=1]
