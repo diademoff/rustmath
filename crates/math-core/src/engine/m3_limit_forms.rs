@@ -151,3 +151,34 @@ fn sqrt_arg(expr: &Expr) -> Option<Expr> {
     };
     Some(arg.clone())
 }
+
+/// Rewrites `cot`, `sec`, `csc` into `sin`/`cos` quotients for display steps.
+pub(super) fn rewrite_recip_trig(expr: &Expr) -> Option<Expr> {
+    let rewritten = rewrite_recip_inner(expr);
+    (rewritten != *expr).then_some(rewritten)
+}
+
+fn rewrite_recip_inner(expr: &Expr) -> Expr {
+    match expr {
+        Expr::Func(FuncKind::Cot, args) if args.len() == 1 => {
+            let a = rewrite_recip_inner(&args[0]);
+            Expr::mul(vec![
+                Expr::func(FuncKind::Cos, vec![a.clone()]),
+                Expr::pow(Expr::func(FuncKind::Sin, vec![a]), Expr::int(-1)),
+            ])
+        }
+        Expr::Func(FuncKind::Sec, args) if args.len() == 1 => {
+            let a = rewrite_recip_inner(&args[0]);
+            Expr::pow(Expr::func(FuncKind::Cos, vec![a]), Expr::int(-1))
+        }
+        Expr::Func(FuncKind::Csc, args) if args.len() == 1 => {
+            let a = rewrite_recip_inner(&args[0]);
+            Expr::pow(Expr::func(FuncKind::Sin, vec![a]), Expr::int(-1))
+        }
+        Expr::Add(items) => Expr::add(items.iter().map(rewrite_recip_inner).collect()),
+        Expr::Mul(items) => Expr::mul(items.iter().map(rewrite_recip_inner).collect()),
+        Expr::Pow(b, e) => Expr::pow(rewrite_recip_inner(b), rewrite_recip_inner(e)),
+        Expr::Func(k, args) => Expr::func(*k, args.iter().map(rewrite_recip_inner).collect()),
+        other => other.clone(),
+    }
+}

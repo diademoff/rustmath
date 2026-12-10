@@ -215,21 +215,29 @@ fn taylor(
     let mut transforms = Vec::new();
     if data.point.is_pos_infinity() || data.point.is_neg_infinity() {
         if let Expr::Pow(base, exponent) = &data.body {
-            let inner = Expr::mul(vec![
-                exponent.as_ref().clone(),
-                Expr::ln(base.as_ref().clone()),
-            ]);
-            let lifted = Expr::pow(Expr::constant(MathConst::E), limit_expr(inner, data));
-            let detail = base_tends_to_one(base, data)
-                .then(|| form_detail(IndeterminateForm::OneToInfinity, current, &data.var));
-            transforms.push(transform(
-                lifted,
-                LimitStepKind::ExpLogLift,
-                "limit_exp_log_lift",
-                detail,
+            transforms.push(exp_log_lift_step(
+                current,
+                data,
+                base,
+                exponent,
+                base_tends_to_one(base, data),
             ));
         }
+    } else if let Expr::Pow(base, exponent) = &data.body
+        && super::m3_limit_laurent::base_tends_to_one_finite(base, &data.var, &data.point)
+    {
+        transforms.push(exp_log_lift_step(current, data, base, exponent, true));
     } else {
+        if let Some(rewritten) = super::m3_limit_forms::rewrite_recip_trig(&data.body)
+            && !same_visible(&rewritten, &data.body)
+        {
+            transforms.push(transform(
+                limit_expr(rewritten, data),
+                LimitStepKind::Algebraic,
+                "limit_algebraic",
+                None,
+            ));
+        }
         let (numer, denom) = taylor_series::fraction(&data.body);
         if indeterminate(&numer, &denom, data) {
             transforms.push(step(
@@ -254,6 +262,25 @@ fn taylor(
         answer,
         &args,
     ))
+}
+
+fn exp_log_lift_step(
+    current: &Expr,
+    data: &LimitData,
+    base: &Expr,
+    exponent: &Expr,
+    one_to_inf: bool,
+) -> KernelStep {
+    let inner = Expr::mul(vec![exponent.clone(), Expr::ln(base.clone())]);
+    let lifted = Expr::pow(Expr::constant(MathConst::E), limit_expr(inner, data));
+    let detail =
+        one_to_inf.then(|| form_detail(IndeterminateForm::OneToInfinity, current, &data.var));
+    transform(
+        lifted,
+        LimitStepKind::ExpLogLift,
+        "limit_exp_log_lift",
+        detail,
+    )
 }
 
 fn finish(

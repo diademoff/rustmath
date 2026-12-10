@@ -355,15 +355,27 @@ pub(super) fn diverges(value: &Option<LimitValue>) -> bool {
 
 fn taylor_method(data: &LimitData) -> Result<Option<LimitValue>, Unsupported> {
     if let Some(x0) = point_rat(&data.point) {
-        return Ok(
-            taylor_series::limit_at_finite(&data.body, &data.var, &x0, data.dir).map(series_value),
-        );
-    }
-    if data.point.is_pos_infinity() || data.point.is_neg_infinity() {
-        return Ok(limits_helpers::power_infinity(
+        if let Some(value) = taylor_series::limit_at_finite(&data.body, &data.var, &x0, data.dir) {
+            return Ok(Some(series_value(value)));
+        }
+        return Ok(super::m3_limit_laurent::laurent_limit(
             &data.body,
             &data.var,
-            data.point.is_pos_infinity(),
+            &data.point,
+            data.dir,
+        ));
+    }
+    if data.point.is_pos_infinity() || data.point.is_neg_infinity() {
+        if let Some(value) =
+            limits_helpers::power_infinity(&data.body, &data.var, data.point.is_pos_infinity())
+        {
+            return Ok(Some(value));
+        }
+        return Ok(super::m3_limit_laurent::laurent_limit(
+            &data.body,
+            &data.var,
+            &data.point,
+            data.dir,
         ));
     }
     Ok(None)

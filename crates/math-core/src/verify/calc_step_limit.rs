@@ -171,6 +171,7 @@ fn base_positive_near_point(ctx: &Ctx<'_>, base: &Expr, var: &SymbolId, point: &
     let value = domain_check::substitute_expr(base, var, point);
     exact_eval::constant_expr_value(&value)
         .is_some_and(|surd| surd.sign_real().ok() == Some(Ordering::Greater))
+        || super::limit_taylor::laurent_limit_matches(base, var, point, &Expr::int(1))
 }
 
 fn local_positive_radicands(

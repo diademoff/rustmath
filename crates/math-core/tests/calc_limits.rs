@@ -245,3 +245,36 @@ fn scaled_radical_conjugate_and_general_exp_lhopital_limits_are_proved() {
     );
     assert!(verify(&exp).passed());
 }
+
+#[test]
+fn laurent_cot_finite_one_to_inf_and_infinity_limits_are_proved() {
+    let cot = solve(
+        &expr("{lim({x},{0},{frac({1},{x^2})-(cot({x}))^2})}"),
+        &Opts::new(),
+    )
+    .unwrap();
+    assert_eq!(cot.confidence, Confidence::Proved);
+    assert_eq!(cot.answer, Answer::Expr(Expr::rat(2, 3)));
+    assert!(verify(&cot).passed());
+
+    let pow = solve(
+        &expr("{lim({x},{0},{(frac({sin({2*x})},{2*x}))^(frac({1},{4*x^2}))})}"),
+        &Opts::new(),
+    )
+    .unwrap();
+    assert_eq!(pow.confidence, Confidence::Proved);
+    assert_eq!(
+        pow.answer,
+        Answer::Expr(canon(&expr("{\\e^(-frac({1},{6}))}")).unwrap())
+    );
+    assert!(verify(&pow).passed());
+
+    let inf = solve(
+        &expr("{lim_left({x},{\\infty},{x-x^2*ln({frac({1},{x})+1})})}"),
+        &Opts::new(),
+    )
+    .unwrap();
+    assert_eq!(inf.confidence, Confidence::Proved);
+    assert_eq!(inf.answer, Answer::Expr(Expr::rat(1, 2)));
+    assert!(verify(&inf).passed());
+}

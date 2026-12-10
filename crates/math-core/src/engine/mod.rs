@@ -89,6 +89,7 @@ mod m3_deriv_implicit;
 mod m3_int_steps;
 mod m3_limit_conjugate;
 mod m3_limit_forms;
+mod m3_limit_laurent;
 mod m3_limit_steps;
 mod m3_taylor_cmd;
 mod m3_trig;
