@@ -96,11 +96,16 @@ fn structural_guards(
 ) -> Vec<Constraint> {
     let mut guards = Vec::new();
     super::deriv::structural_guards(body, &mut guards);
-    if method == MethodId::IntegralSubstitution
-        && let Ok(prepared) = super::integrate_usub::prepare_body(body, var)
-        && prepared != *body
-    {
-        super::deriv::structural_guards(&prepared, &mut guards);
+    if method == MethodId::IntegralSubstitution {
+        if let Ok(prepared) = super::integrate_usub::prepare_body(body, var)
+            && prepared != *body
+        {
+            super::deriv::structural_guards(&prepared, &mut guards);
+        }
+        if let Ok(Some(trace)) = integrate::substitution_trace(body, var, 0) {
+            let back = integrate::replace(&trace.reduced, &Expr::Symbol(trace.var), &trace.inner);
+            super::deriv::structural_guards(&back, &mut guards);
+        }
     }
     let Answer::Antiderivative { expr, .. } = answer else {
         return guards;

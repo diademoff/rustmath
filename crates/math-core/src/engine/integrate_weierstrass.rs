@@ -20,15 +20,12 @@ pub(crate) fn integrate(body: &Expr, var: &SymbolId) -> Result<Option<Expr>, Uns
     rationalizing(body, var)
 }
 
-/// Matches `1 / (a + b*sin(u) + c*cos(u))` with `u = p*x + q`.
+/// Matches `c / (a + b*sin(u) + d*cos(u))` with `u = p*x + q`.
 fn weierstrass(body: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsupported> {
-    let Expr::Pow(base, exponent) = body else {
+    let Some((scale, base)) = split_scaled_recip(body, var)? else {
         return Ok(None);
     };
-    if as_rat(exponent) != Some(Rat::from_i64(-1)) {
-        return Ok(None);
-    }
-    let Some((constant, sine, cosine)) = trig_decomposition(base, var)? else {
+    let Some((constant, sine, cosine)) = trig_decomposition(&base, var)? else {
         return Ok(None);
     };
     let Some((slope, shift)) = sine
@@ -56,7 +53,7 @@ fn weierstrass(body: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsupported>
         ]),
     ]);
     let reduced = Expr::mul(vec![
-        rat_to_expr(&Rat::from_i64(2)),
+        rat_to_expr(&scale.checked_mul(&Rat::from_i64(2)).map_err(num)?),
         Expr::pow(quadratic, Expr::int(-1)),
         Expr::pow(rat_to_expr(&slope), Expr::int(-1)),
     ]);
@@ -75,6 +72,35 @@ fn weierstrass(body: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsupported>
     let tangent = Expr::func(FuncKind::Tan, vec![half_argument]);
     let value = limits_helpers::substitute(&primitive, &t, &tangent);
     Ok(Some(canon(&value)?))
+}
+
+fn split_scaled_recip(body: &Expr, var: &SymbolId) -> Result<Option<(Rat, Expr)>, Unsupported> {
+    if let Expr::Pow(base, exp) = body {
+        return Ok(
+            (as_rat(exp) == Some(Rat::from_i64(-1))).then(|| (Rat::one(), base.as_ref().clone()))
+        );
+    }
+    let Expr::Mul(items) = body else {
+        return Ok(None);
+    };
+    let mut scale = Rat::one();
+    let mut denom = None;
+    for item in items {
+        if !item.free_symbols().contains(var) {
+            let Some(r) = as_rat(item) else {
+                return Ok(None);
+            };
+            scale = scale.checked_mul(&r).map_err(num)?;
+        } else if let Expr::Pow(base, exp) = item
+            && as_rat(exp) == Some(Rat::from_i64(-1))
+            && denom.is_none()
+        {
+            denom = Some(base.as_ref().clone());
+        } else {
+            return Ok(None);
+        }
+    }
+    Ok(denom.map(|base| (scale, base)))
 }
 
 type TrigCoeff = Option<(Rat, Expr)>;

@@ -403,3 +403,29 @@ fn extended_usub_proportional_power_factored_and_mixed_sums_prove() {
         assert_eq!(sol.confidence, Confidence::Proved, "{input}");
     }
 }
+
+#[test]
+fn trig_power_ostrogradsky_chebyshev_weierstrass_and_repeated_quad_prove() {
+    for input in [
+        "{integral({frac({1},{(sin({x}))^7*cos({x})})},{x})}",
+        "{integral({(sin({x}))^4*(cos({x}))^6},{x})}",
+        "{integral({frac({3*(cos({2*x}))^4},{sin({2*x})})},{x})}",
+        "{integral({frac({6},{(sin({3*x}))^6})},{x})}",
+        "{integral({3*(cot({-7*x}))^6},{x})}",
+        "{integral({2*(tan({-10*x}))^4},{x})}",
+        "{integral({8*(cot({-4*x}))^5*(csc({4*x}))^4},{x})}",
+        "{integral({frac({1},{(cos({5*x}))^3})},{x})}",
+        "{integral({frac({1},{(sin({x}))^5})},{x})}",
+        "{integral({frac({x^3},{root2({x+x^2+1})})},{x})}",
+        "{integral({frac({(x+2)},{root2({25*x^2+10*x+6})})},{x})}",
+        "{integral({frac({root2({x^2+25})},{5*x})},{x})}",
+        "{integral({-frac({2*(x^2+4)^(frac({1},{2}))},{x^4})},{x})}",
+        "{integral({frac({(x^2+1)^(frac({1},{2}))},{x^6})},{x})}",
+        "{integral({frac({3},{(sin({2*x})+3+cos({2*x}))})},{x})}",
+        "{integral({frac({(3*x+4)},{(x+x^2+7)^2})},{x})}",
+        "{integral({frac({21*x^2},{(7*x^3+2)*ln({-frac({7*x^3},{2})-1})})},{x})}",
+    ] {
+        let sol = solution(input);
+        assert_eq!(sol.confidence, Confidence::Proved, "{input}");
+    }
+}

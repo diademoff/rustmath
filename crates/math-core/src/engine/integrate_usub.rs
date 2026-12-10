@@ -212,6 +212,13 @@ fn normalize_trig_factor(expr: &Expr) -> Expr {
 
 /// Returns `c` when `factor == c * core` for a nonzero rational constant `c`.
 fn constant_ratio(factor: &Expr, core: &Expr, var: &SymbolId) -> Option<Rat> {
+    if let (Expr::Pow(bf, ef), Expr::Pow(bc, ec)) = (factor, core)
+        && ef == ec
+        && as_rat(ef) == Some(Rat::from_i64(-1))
+        && let Some(base_ratio) = constant_ratio(bf, bc, var)
+    {
+        return base_ratio.checked_recip().ok();
+    }
     if let (Ok(Some(pf)), Ok(Some(pc))) = (
         UniPoly::from_expr(factor, var),
         UniPoly::from_expr(core, var),

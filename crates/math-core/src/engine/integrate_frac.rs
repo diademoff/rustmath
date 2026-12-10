@@ -86,10 +86,12 @@ fn fraction_part(
                 if !poly.coeff(2).is_one() {
                     return Err(Unsupported::OutOfScope("non_monic_factor"));
                 }
-                if *multiplicity > 1 {
+                if *multiplicity > 2 {
                     return Err(Unsupported::OutOfScope("repeated_irreducible_quadratic"));
                 }
-                quadratics.push(poly.clone());
+                for power in 1..=*multiplicity {
+                    quadratics.push((poly.clone(), power));
+                }
             }
             Some(other) if other >= 3 => {
                 return Err(Unsupported::OutOfScope(
@@ -120,7 +122,7 @@ fn fraction_part(
 fn basis_columns(
     denom: &UniPoly,
     linears: &[(UniPoly, u32)],
-    quadratics: &[UniPoly],
+    quadratics: &[(UniPoly, u32)],
 ) -> Result<Vec<UniPoly>, Unsupported> {
     let mut columns = Vec::new();
     for (linear, power) in linears {
@@ -132,8 +134,12 @@ fn basis_columns(
         columns.push(basis);
     }
     let x = UniPoly::from_coeffs(vec![Rat::zero(), Rat::one()])?;
-    for quadratic in quadratics {
-        let (shared, _) = denom.checked_div_rem(quadratic)?;
+    for (quadratic, power) in quadratics {
+        let mut divisor = UniPoly::one();
+        for _ in 0..*power {
+            divisor = divisor.checked_mul(quadratic)?;
+        }
+        let (shared, _) = denom.checked_div_rem(&divisor)?;
         columns.push(shared.checked_mul(&x)?);
         columns.push(shared);
     }
@@ -163,7 +169,7 @@ fn solve_system(
 }
 fn render_decomposition(
     linears: &[(UniPoly, u32)],
-    quadratics: &[UniPoly],
+    quadratics: &[(UniPoly, u32)],
     solution: &[Rat],
     var: &SymbolId,
 ) -> Result<(Expr, Expr), Unsupported> {
@@ -191,11 +197,16 @@ fn render_decomposition(
         let denominator = Expr::pow(base, Expr::int(-i64::from(*power)));
         integrand.push(Expr::mul(vec![rat_to_expr(&coefficient), denominator]));
     }
-    for quadratic in quadratics {
+    for (quadratic, power) in quadratics {
         let b = solution[index].clone();
         let c = solution[index + 1].clone();
         index += 2;
-        if let Some(term) = quadratic_term(&b, &c, quadratic, var)? {
+        let term = if *power == 1 {
+            quadratic_term(&b, &c, quadratic, var)?
+        } else {
+            quadratic_sq_term(&b, &c, quadratic, var)?
+        };
+        if let Some(term) = term {
             integrated.push(term);
         }
         if !(b.is_zero() && c.is_zero()) {
@@ -205,7 +216,7 @@ fn render_decomposition(
             ]);
             integrand.push(Expr::mul(vec![
                 numerator,
-                Expr::pow(quadratic.to_expr(var), Expr::int(-1)),
+                Expr::pow(quadratic.to_expr(var), Expr::int(-i64::from(*power))),
             ]));
         }
     }
@@ -296,6 +307,41 @@ fn quadratic_term(
     }
     if terms.is_empty() {
         return Ok(None);
+    }
+    Ok(Some(canon(&Expr::add(terms))?))
+}
+
+/// Integrates `(b*x + c) / (x^2 + p*x + q)^2` by splitting `(b/2)*(2x + p) + (c - b*p/2)`.
+fn quadratic_sq_term(
+    b: &Rat,
+    c: &Rat,
+    quadratic: &UniPoly,
+    var: &SymbolId,
+) -> Result<Option<Expr>, Unsupported> {
+    if b.is_zero() && c.is_zero() {
+        return Ok(None);
+    }
+    let p = quadratic.coeff(1);
+    let base = quadratic.to_expr(var);
+    let mut terms = Vec::new();
+    if !b.is_zero() {
+        let neg_half = b.neg_val().checked_div(&Rat::from_i64(2)).map_err(num)?;
+        terms.push(scaled(Expr::pow(base.clone(), Expr::int(-1)), &neg_half));
+    }
+    let rem = c
+        .checked_sub(
+            &b.checked_mul(&p)
+                .map_err(num)?
+                .checked_div(&Rat::from_i64(2))
+                .map_err(num)?,
+        )
+        .map_err(num)?;
+    if !rem.is_zero() {
+        let inv_sq = Expr::pow(base, Expr::int(-2));
+        let Some(part) = super::integrate_trig_sub::integrate(&inv_sq, var)? else {
+            return Err(Unsupported::OutOfScope("repeated_irreducible_quadratic"));
+        };
+        terms.push(scaled(part, &rem));
     }
     Ok(Some(canon(&Expr::add(terms))?))
 }

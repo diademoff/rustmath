@@ -329,8 +329,8 @@ fn num(error: NumError) -> Unsupported {
     crate::canon::eval::to_unsupported(error)
 }
 
-/// Exact reduction formula for `∫ sin^n(a*x+b) dx` and `∫ cos^n(a*x+b) dx` (`6 <= n <= 10`).
-fn reduced_trig_power(
+/// Exact reduction formula for `∫ sin^n(a*x+b) dx` and `∫ cos^n(a*x+b) dx`.
+pub(super) fn reduced_trig_power(
     arg: &Expr,
     slope: &Rat,
     x: &Expr,

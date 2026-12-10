@@ -150,8 +150,14 @@ fn substitution(expr: &Expr, var: &SymbolId, depth: usize) -> Result<Option<Expr
     Ok(substitution_trace(expr, var, depth)?.map(|trace| trace.result))
 }
 
-/// Trigonometric, tangent-half-angle and rationalizing-root substitutions.
+/// Trigonometric, quadratic-radical, tangent-half-angle and rationalizing-root substitutions.
 fn special_substitution(expr: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsupported> {
+    if let Some(value) = super::integrate_trig_pow::integrate(expr, var)? {
+        return Ok(Some(value));
+    }
+    if let Some(value) = super::integrate_quad_rad::integrate(expr, var)? {
+        return Ok(Some(value));
+    }
     if let Some(value) = integrate_trig_sub::integrate(expr, var)? {
         return Ok(Some(value));
     }
@@ -213,7 +219,7 @@ pub(crate) fn substitution_trace(
             result,
         }));
     }
-    Ok(None)
+    super::integrate_trig_pow::subst_trace(expr, var)
 }
 
 fn subst_sum(expr: &Expr, var: &SymbolId, depth: usize) -> Result<Option<Expr>, Unsupported> {
@@ -286,7 +292,7 @@ fn collect_candidates(expr: &Expr, var: &SymbolId, out: &mut Vec<Expr>) {
 }
 
 /// Replaces an exact subexpression, unlike symbol-only substitution helpers.
-fn replace(expr: &Expr, target: &Expr, replacement: &Expr) -> Expr {
+pub(super) fn replace(expr: &Expr, target: &Expr, replacement: &Expr) -> Expr {
     if expr == target {
         return replacement.clone();
     }
