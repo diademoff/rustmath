@@ -55,7 +55,17 @@ def _to_sympy(node: dict[str, Any]) -> sp.Expr:
     if "symbol" in node:
         return _symbol(node["symbol"])
     if "pow" in node:
-        return _to_sympy(node["pow"]["base"]) ** _to_sympy(node["pow"]["exp"])
+        base = _to_sympy(node["pow"]["base"])
+        exp = _to_sympy(node["pow"]["exp"])
+        if (
+            isinstance(exp, sp.Rational)
+            and exp.q > 1
+            and exp.q % 2 == 1
+            and base.is_real is True
+            and base.is_negative is True
+        ):
+            return sp.real_root(base, exp.q) ** exp.p
+        return base ** exp
     if "mul" in node:
         return sp.Mul(*[_to_sympy(item) for item in node["mul"]])
     if "add" in node:
@@ -168,6 +178,17 @@ def _equal(left: sp.Expr, right: sp.Expr) -> bool:
     simplified = sp.simplify(difference)
     if simplified == 0 or _piecewise_is_zero(simplified):
         return True
+    if difference.has(sp.log) and not difference.free_symbols:
+        expanded = sp.expand_log(difference, force=True)
+        expanded = expanded.replace(
+            lambda e: isinstance(e, sp.log) and e.args[0].is_Integer and int(e.args[0]) > 1,
+            lambda e: sp.Add(*[
+                sp.Integer(exp) * sp.log(sp.Integer(p))
+                for p, exp in sp.factorint(int(e.args[0])).items()
+            ]),
+        )
+        if sp.simplify(expanded) == 0:
+            return True
     # `equals` returns a tri-state; only an explicit True counts as agreement.
     return _is_true(left.equals(right))
 

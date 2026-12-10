@@ -166,7 +166,11 @@ def _expected_verdict(core: Any, body: sp.Expr, var: sp.Symbol, lower: sp.Expr) 
     converges = series.is_convergent()
     if not core._is_true(converges):
         return "diverges" if converges is sp.false else None
-    absolute = sp.Sum(sp.Abs(body), (var, lower, sp.oo)).is_convergent()
+    try:
+        absolute = sp.Sum(sp.Abs(body), (var, lower, sp.oo)).is_convergent()
+    except NotImplementedError:
+        tail_sign = sp.limit(sp.sign(body), var, sp.oo)
+        absolute = sp.true if tail_sign in (sp.Integer(1), sp.Integer(-1)) else None
     if core._is_true(absolute):
         return "converges_absolutely"
     if absolute is sp.false:
