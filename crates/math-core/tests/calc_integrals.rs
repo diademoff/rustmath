@@ -429,3 +429,19 @@ fn trig_power_ostrogradsky_chebyshev_weierstrass_and_repeated_quad_prove() {
         assert_eq!(sol.confidence, Confidence::Proved, "{input}");
     }
 }
+
+#[test]
+fn trig_pole_usub_integrals_emit_domain_guards_and_prove() {
+    for input in [
+        "{integral({frac({1},{tan({x})})},{x})}",
+        "{integral({csc({x})^3},{x})}",
+        "{integral({sec({x})^5},{x})}",
+        "{integral({csc({x})*sec({x})},{x})}",
+        "{integral({cot({x})^2*csc({x})^3},{x})}",
+        "{integral({sec({\\e^x-1})^3*\\e^x},{x})}",
+        "{integral({frac({csc({root2({x})})^3},{root2({x})})},{x})}",
+    ] {
+        let sol = solution(input);
+        assert_eq!(sol.confidence, Confidence::Proved, "{input}");
+    }
+}

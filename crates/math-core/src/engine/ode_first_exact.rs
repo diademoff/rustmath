@@ -254,56 +254,67 @@ fn implicit_solution(
     )))
 }
 
-pub(super) fn singular_roots(expr: &Expr, var: &SymbolId) -> Vec<Expr> {
+/// Enumerates all exact constant roots of a separation divisor, or `None` when not finitely enumerable.
+pub(super) fn singular_roots(expr: &Expr, var: &SymbolId) -> Option<Vec<Expr>> {
     let mut out = Vec::new();
-    collect_singular_roots(expr, var, &mut out);
-    out
+    collect_singular_roots(expr, var, &mut out)?;
+    Some(out)
 }
 
-fn collect_singular_roots(expr: &Expr, var: &SymbolId, out: &mut Vec<Expr>) {
+fn collect_singular_roots(expr: &Expr, var: &SymbolId, out: &mut Vec<Expr>) -> Option<()> {
     if !ode::contains_symbol(expr, var) {
-        return;
+        return (!ode::is_zero(expr)).then_some(());
     }
-    if let Some(root) = ode_ivp::linear_exp_root(expr, var) {
-        if !out.contains(&root) {
-            out.push(root);
+    if let Some(roots) = ode_ivp::linear_exp_root(expr, var) {
+        for root in roots {
+            if !out.contains(&root) {
+                out.push(root);
+            }
         }
-        return;
+        return Some(());
     }
     match expr {
         Expr::Mul(factors) => {
             for factor in factors {
-                collect_singular_roots(factor, var, out);
+                collect_singular_roots(factor, var, out)?;
             }
+            Some(())
         }
         Expr::Pow(base, exp) => {
-            if ode::rat(exp).is_some_and(|p| p.is_positive()) {
-                collect_singular_roots(base, var, out);
+            if matches!(base.as_ref(), Expr::Const(MathConst::E)) {
+                return Some(());
+            }
+            let power = ode::rat(exp)?;
+            if power.is_negative() {
+                Some(())
+            } else if power.is_positive() {
+                collect_singular_roots(base, var, out)
+            } else {
+                None
             }
         }
         Expr::Func(FuncKind::Sqrt, args) if args.len() == 1 => {
-            collect_singular_roots(&args[0], var, out);
+            collect_singular_roots(&args[0], var, out)
         }
         Expr::Func(FuncKind::Root, args) if args.len() == 2 => {
-            collect_singular_roots(&args[1], var, out);
+            collect_singular_roots(&args[1], var, out)
         }
         Expr::Func(FuncKind::Ln, args) if args.len() == 1 => {
             let shifted = Expr::add(vec![args[0].clone(), Expr::int(-1)]);
-            collect_singular_roots(&shifted, var, out);
+            collect_singular_roots(&shifted, var, out)
         }
         _ => {
-            if let Ok(Some(poly)) = UniPoly::from_expr(expr, var) {
-                for root in poly_rational_roots(&poly) {
-                    if !out.contains(&root) {
-                        out.push(root);
-                    }
-                }
-            } else if let Some(root) = ode::solve_for_symbol(expr, var)
-                && !ode::contains_symbol(&root, var)
-                && !out.contains(&root)
-            {
-                out.push(root);
+            let poly = UniPoly::from_expr(expr, var).ok()??;
+            let roots = poly_rational_roots(&poly);
+            if crate::verify::sturm_real_root_count(&poly).ok()? > roots.len() {
+                return None;
             }
+            for root in roots {
+                if !out.contains(&root) {
+                    out.push(root);
+                }
+            }
+            Some(())
         }
     }
 }

@@ -255,7 +255,10 @@ fn separable(slope: &Expr, problem: &OdeProblem) -> Result<Option<OdeSolution>, 
         Expr::add(vec![left, Expr::mul(vec![Expr::int(-1), right])]),
         Expr::Symbol(ode_ivp::constant()),
     );
-    let singular: Vec<Expr> = singular_roots(&ode_ivp::flatten_negative_powers(&g), y)
+    let Some(raw_singular) = singular_roots(&ode_ivp::flatten_negative_powers(&g), y) else {
+        return Ok(None);
+    };
+    let singular: Vec<Expr> = raw_singular
         .into_iter()
         .filter(|root| canon(&ode::substitute(&g, y, root)).is_ok_and(|val| val == Expr::int(0)))
         .collect();

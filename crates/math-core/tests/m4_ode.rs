@@ -437,3 +437,20 @@ fn linear_ode_rejects_dependent_var_in_derivative_coeff() {
         );
     }
 }
+
+#[test]
+fn separable_ode_with_non_enumerable_singular_divisor_is_out_of_scope() {
+    for input in [
+        "{derivation_diff({x},{y})*sin({2*x})+sin({2*y})=0}",
+        "{derivation_diff({x},{y})-sin({y})=0}",
+        "{derivation_diff({x},{y})-y^2+2=0}",
+    ] {
+        let node = math_core::parse_protocol(input).unwrap();
+        let problem = math_core::to_expr_for_solve(&node).unwrap();
+        let err = solve(&problem, &Opts::new()).unwrap_err();
+        assert!(
+            matches!(err, Unsupported::OutOfScope(_)),
+            "expected clean Unsupported on non-enumerable singular divisor {input}, got {err:?}"
+        );
+    }
+}

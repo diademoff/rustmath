@@ -6,8 +6,8 @@
 #![forbid(unsafe_code)]
 
 use crate::ast::{
-    Answer, Confidence, Constraint, Domain, Expr, MethodId, Obligation, RuleId, Step, StepDetail,
-    SubProof, SubProofRole, SymbolId, Unsupported,
+    Answer, Confidence, Constraint, Domain, Expr, FuncKind, MethodId, Obligation, RuleId, Step,
+    StepDetail, SubProof, SubProofRole, SymbolId, Unsupported,
 };
 
 use crate::canon::canon;
@@ -97,14 +97,17 @@ fn structural_guards(
     let mut guards = Vec::new();
     super::deriv::structural_guards(body, &mut guards);
     if method == MethodId::IntegralSubstitution {
+        collect_trig_pole_guards(body, &mut guards);
         if let Ok(prepared) = super::integrate_usub::prepare_body(body, var)
             && prepared != *body
         {
             super::deriv::structural_guards(&prepared, &mut guards);
+            collect_trig_pole_guards(&prepared, &mut guards);
         }
         if let Ok(Some(trace)) = integrate::substitution_trace(body, var, 0) {
             let back = integrate::replace(&trace.reduced, &Expr::Symbol(trace.var), &trace.inner);
             super::deriv::structural_guards(&back, &mut guards);
+            collect_trig_pole_guards(&back, &mut guards);
         }
     }
     let Answer::Antiderivative { expr, .. } = answer else {
@@ -116,6 +119,40 @@ fn structural_guards(
     guards.extend(deriv_guards);
     super::deriv::structural_guards(&derivative, &mut guards);
     guards
+}
+
+/// Adds pole guards (`cos(u) != 0`, `sin(u) != 0`, `sinh(u) != 0`) needed by `u`-sub rewriting.
+fn collect_trig_pole_guards(expr: &Expr, guards: &mut Vec<Constraint>) {
+    match expr {
+        Expr::Func(kind, args) => {
+            if let Some(u) = args.first()
+                && !u.free_symbols().is_empty()
+            {
+                let pole = match kind {
+                    FuncKind::Tan | FuncKind::Sec => Some(FuncKind::Cos),
+                    FuncKind::Cot | FuncKind::Csc => Some(FuncKind::Sin),
+                    FuncKind::Coth | FuncKind::Csch => Some(FuncKind::Sinh),
+                    _ => None,
+                };
+                if let Some(func) = pole {
+                    guards.push(Constraint::non_zero(Expr::func(func, vec![u.clone()])));
+                }
+            }
+            for arg in args {
+                collect_trig_pole_guards(arg, guards);
+            }
+        }
+        Expr::Pow(base, exp) => {
+            collect_trig_pole_guards(base, guards);
+            collect_trig_pole_guards(exp, guards);
+        }
+        Expr::Add(items) | Expr::Mul(items) => {
+            for item in items {
+                collect_trig_pole_guards(item, guards);
+            }
+        }
+        _ => {}
+    }
 }
 
 fn answer_expr(answer: &Answer) -> Option<Expr> {

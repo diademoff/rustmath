@@ -216,8 +216,8 @@ pub(super) fn separate_add(items: &[Expr], x: &SymbolId, y: &SymbolId) -> Option
     None
 }
 
-/// Returns the exact real root of `a*e^(k*var + c) + b = 0`, if any.
-pub(super) fn linear_exp_root(expr: &Expr, var: &SymbolId) -> Option<Expr> {
+/// Returns all exact real roots of `a*e^(k*var + c) + b = 0` (`Some(vec![])` if none).
+pub(super) fn linear_exp_root(expr: &Expr, var: &SymbolId) -> Option<Vec<Expr>> {
     let Expr::Add(terms) = expr else {
         return None;
     };
@@ -238,7 +238,7 @@ pub(super) fn linear_exp_root(expr: &Expr, var: &SymbolId) -> Option<Expr> {
     }
     let rhs = b.neg_val().checked_div(&a).ok()?;
     if !rhs.is_positive() {
-        return None;
+        return Some(Vec::new());
     }
     let ln_rhs = if rhs.is_one() {
         Expr::int(0)
@@ -247,7 +247,9 @@ pub(super) fn linear_exp_root(expr: &Expr, var: &SymbolId) -> Option<Expr> {
     };
     let inv_k = k.checked_recip().ok()?;
     let shifted = Expr::add(vec![ln_rhs, ode::number(&c.neg_val())]);
-    canon(&Expr::mul(vec![ode::number(&inv_k), shifted])).ok()
+    Some(vec![
+        canon(&Expr::mul(vec![ode::number(&inv_k), shifted])).ok()?,
+    ])
 }
 
 fn linear_exp_parts(expr: &Expr, var: &SymbolId) -> Option<(Rat, Rat, Rat)> {

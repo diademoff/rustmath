@@ -26,7 +26,7 @@ use super::trig_equiv_exp::{
 use super::trig_equiv_ext::{
     Frac, bounded, collect_half_angle_targets, contains_invalid, flatten_mul_items,
     frac_add_reduced, frac_mul_reduced, match_half_angle, normalize_poly_radicand,
-    reduce_shared_roots, shared_root2_map,
+    reduce_shared_roots, shared_root2_map, simplify_frac,
 };
 
 /// Maximum exponent reduced by Pythagorean expansion to prevent binomial DoS.
@@ -140,36 +140,33 @@ fn simple(num: MultiPoly) -> Frac {
     (num, MultiPoly::one())
 }
 
+fn reduce_frac((num, den): Frac) -> Option<Frac> {
+    let (n, d) = (reduce(&num)?, reduce(&den)?);
+    (!d.is_zero()).then(|| simplify_frac(n, d)).flatten()
+}
 fn frac_add(left: Frac, right: Frac) -> Option<Frac> {
-    frac_add_reduced(left, right)
+    frac_add_reduced(left, right).and_then(reduce_frac)
 }
-
 fn frac_mul(left: Frac, right: Frac) -> Option<Frac> {
-    frac_mul_reduced(left, right)
+    frac_mul_reduced(left, right).and_then(reduce_frac)
 }
-
 fn frac_div(left: Frac, right: Frac) -> Option<Frac> {
-    let right_num = reduce(&right.0)?;
-    if right_num.is_zero() {
-        return None;
-    }
-    frac_mul(left, (right.1, right.0))
+    (!reduce(&right.0)?.is_zero())
+        .then(|| frac_mul(left, (right.1, right.0)))
+        .flatten()
 }
-
 fn frac_pow(value: Frac, exponent: i64) -> Option<Frac> {
-    if exponent.unsigned_abs() > 32 {
-        return None;
-    }
-    let power = u32::try_from(exponent.unsigned_abs()).ok()?;
+    let power = u32::try_from(exponent.unsigned_abs())
+        .ok()
+        .filter(|&p| p <= 32)?;
     let num = bounded(value.0.checked_pow(power).ok()?)?;
     let den = bounded(value.1.checked_pow(power).ok()?)?;
     if exponent < 0 {
-        if reduce(&num)?.is_zero() {
-            return None;
-        }
-        Some((den, num))
+        (!reduce(&num)?.is_zero())
+            .then(|| reduce_frac((den, num)))
+            .flatten()
     } else {
-        Some((num, den))
+        reduce_frac((num, den))
     }
 }
 
