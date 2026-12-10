@@ -5,9 +5,12 @@ use core::cmp::Ordering;
 use crate::ast::{Expr, FuncKind, SymbolId, Unsupported};
 use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
+use crate::poly::rational::extract_rational;
 use crate::poly::unipoly::UniPoly;
 
-use super::ineq_extra::{finish, holds, intervals_from_checks, relation, sorted_roots};
+use super::ineq_extra::{
+    finish, holds, intervals_from_checks, relation, roots_of, sample_between, sorted_roots,
+};
 use super::kernels::KernelOutcome;
 use super::poly_extract::num_error;
 
@@ -35,7 +38,7 @@ pub(crate) fn solve(
         return Ok(None);
     };
     let Some(form) = extract_sum(left, right, var)? else {
-        return Ok(None);
+        return solve_rational_abs(current, problem, var);
     };
     let mut breakpoints = Vec::new();
     for term in &form.terms {
@@ -247,6 +250,208 @@ fn rat_const(expr: &Expr) -> Result<Option<Rat>, Unsupported> {
     match expr {
         Expr::Int(v) => Ok(Some(Rat::from_int(v.clone()))),
         Expr::Rat(v) => Ok(Some(v.clone())),
+        _ => Ok(None),
+    }
+}
+
+/// Solves general piecewise-rational absolute-value inequalities (`1..=3` non-nested `|u_i(x)|`).
+fn solve_rational_abs(
+    current: &Expr,
+    problem: &Expr,
+    var: &SymbolId,
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    let Some((op, left, right)) = relation(problem) else {
+        return Ok(None);
+    };
+    let mut abs_args = Vec::new();
+    collect_abs_args(left, var, &mut abs_args);
+    collect_abs_args(right, var, &mut abs_args);
+    if abs_args.is_empty() || abs_args.len() > 3 || abs_args.iter().any(|a| has_any_abs(a)) {
+        return Ok(None);
+    }
+    let mut breakpoints = Vec::new();
+    for arg in &abs_args {
+        let Some(form) = extract_rational(arg, var)? else {
+            return Ok(None);
+        };
+        breakpoints.extend(roots_of(&form.numer)?);
+        breakpoints.extend(roots_of(&form.denom)?);
+    }
+    let breakpoints = sorted_roots(breakpoints)?;
+    let residual = Expr::add(vec![
+        left.clone(),
+        Expr::mul(vec![Expr::int(-1), right.clone()]),
+    ]);
+    let mut critical = breakpoints.clone();
+    let one = QuadSurd::from_rat(&Rat::one());
+    let mut cell_list: Vec<(Option<QuadSurd>, Option<QuadSurd>, QuadSurd)> = Vec::new();
+    if let Some(first) = breakpoints.first() {
+        cell_list.push((None, Some(first.clone()), first.checked_sub(&one)?));
+        for pair in breakpoints.windows(2) {
+            cell_list.push((
+                Some(pair[0].clone()),
+                Some(pair[1].clone()),
+                sample_between(&pair[0], &pair[1])?,
+            ));
+        }
+        if let Some(last) = breakpoints.last() {
+            cell_list.push((Some(last.clone()), None, last.checked_add(&one)?));
+        }
+    } else {
+        cell_list.push((None, None, QuadSurd::from_rat(&Rat::zero())));
+    }
+    for (lo, hi, sample) in cell_list {
+        let mut signs = Vec::with_capacity(abs_args.len());
+        for arg in &abs_args {
+            let Some(val) = eval_surd_expr(arg, var, &sample)? else {
+                return Ok(None);
+            };
+            let s = if val.sign_real()? == Ordering::Less {
+                -1
+            } else {
+                1
+            };
+            signs.push((arg.clone(), s));
+        }
+        let replaced = replace_abs_signs(&residual, &signs);
+        let Some(form) = extract_rational(&replaced, var)? else {
+            return Ok(None);
+        };
+        for root in roots_of(&form.numer)? {
+            let inside = lo
+                .as_ref()
+                .is_none_or(|l| root.cmp_real(l).ok() == Some(Ordering::Greater))
+                && hi
+                    .as_ref()
+                    .is_none_or(|h| root.cmp_real(h).ok() == Some(Ordering::Less));
+            if inside {
+                critical.push(root);
+            }
+        }
+        critical.extend(roots_of(&form.denom)?);
+    }
+    let critical = sorted_roots(critical)?;
+    let guards = super::multivar_rat::collect_denom_guards(problem);
+    let check = |point: &QuadSurd| -> Result<bool, Unsupported> {
+        let Some(val) = eval_surd_expr(&residual, var, point)? else {
+            return Ok(false);
+        };
+        Ok(holds(op, val.sign_real()?))
+    };
+    let intervals = intervals_from_checks(&critical, check, check)?;
+    let chart_points = super::m2_sign_chart::points_of(critical);
+    let result = finish(current, var, intervals, guards.clone())?;
+    super::m2_sign_chart::attach(result, problem, var, op, chart_points, &guards)
+}
+
+fn collect_abs_args(expr: &Expr, var: &SymbolId, out: &mut Vec<Expr>) {
+    match expr {
+        Expr::Func(FuncKind::Abs, args) if args.len() == 1 => {
+            if args[0].free_symbols().contains(var) && !out.contains(&args[0]) {
+                out.push(args[0].clone());
+            }
+        }
+        Expr::Add(items) | Expr::Mul(items) | Expr::Func(_, items) => {
+            items.iter().for_each(|i| collect_abs_args(i, var, out));
+        }
+        Expr::Pow(b, e) => {
+            collect_abs_args(b, var, out);
+            collect_abs_args(e, var, out);
+        }
+        _ => {}
+    }
+}
+
+fn has_any_abs(expr: &Expr) -> bool {
+    matches!(expr, Expr::Func(FuncKind::Abs, _)) || expr.any_child(has_any_abs)
+}
+
+fn replace_abs_signs(expr: &Expr, signs: &[(Expr, i64)]) -> Expr {
+    match expr {
+        Expr::Func(FuncKind::Abs, args) if args.len() == 1 => {
+            if let Some((_, s)) = signs.iter().find(|(a, _)| a == &args[0]) {
+                return if *s < 0 {
+                    Expr::mul(vec![Expr::int(-1), args[0].clone()])
+                } else {
+                    args[0].clone()
+                };
+            }
+            expr.clone()
+        }
+        Expr::Add(items) => Expr::add(items.iter().map(|i| replace_abs_signs(i, signs)).collect()),
+        Expr::Mul(items) => Expr::mul(items.iter().map(|i| replace_abs_signs(i, signs)).collect()),
+        Expr::Pow(b, e) => Expr::pow(replace_abs_signs(b, signs), replace_abs_signs(e, signs)),
+        Expr::Func(k, args) => Expr::func(
+            *k,
+            args.iter().map(|a| replace_abs_signs(a, signs)).collect(),
+        ),
+        other => other.clone(),
+    }
+}
+
+fn eval_surd_expr(
+    expr: &Expr,
+    var: &SymbolId,
+    pt: &QuadSurd,
+) -> Result<Option<QuadSurd>, Unsupported> {
+    match expr {
+        Expr::Int(v) => Ok(Some(QuadSurd::from_rat(&Rat::from_int(v.clone())))),
+        Expr::Rat(r) => Ok(Some(QuadSurd::from_rat(r))),
+        Expr::Symbol(s) if s == var => Ok(Some(pt.clone())),
+        Expr::Add(items) => {
+            let mut acc = QuadSurd::from_rat(&Rat::zero());
+            for item in items {
+                let Some(v) = eval_surd_expr(item, var, pt)? else {
+                    return Ok(None);
+                };
+                acc = acc.checked_add(&v)?;
+            }
+            Ok(Some(acc))
+        }
+        Expr::Mul(items) => {
+            let mut acc = QuadSurd::from_rat(&Rat::one());
+            for item in items {
+                let Some(v) = eval_surd_expr(item, var, pt)? else {
+                    return Ok(None);
+                };
+                acc = acc.checked_mul(&v)?;
+            }
+            Ok(Some(acc))
+        }
+        Expr::Pow(b, e) => {
+            let Some(base) = eval_surd_expr(b, var, pt)? else {
+                return Ok(None);
+            };
+            let Some(n) = (match e.as_ref() {
+                Expr::Int(v) => v.to_i64(),
+                _ => None,
+            }) else {
+                return Ok(None);
+            };
+            let abs = u32::try_from(n.unsigned_abs()).ok().filter(|&k| k <= 12);
+            let Some(abs) = abs else { return Ok(None) };
+            if n < 0 {
+                if base.is_zero() {
+                    return Ok(None);
+                }
+                let p = base.checked_pow(abs)?;
+                Ok(Some(QuadSurd::from_rat(&Rat::one()).checked_div(&p)?))
+            } else {
+                Ok(Some(base.checked_pow(abs)?))
+            }
+        }
+        Expr::Func(FuncKind::Abs, args) if args.len() == 1 => {
+            let Some(v) = eval_surd_expr(&args[0], var, pt)? else {
+                return Ok(None);
+            };
+            if v.sign_real()? == Ordering::Less {
+                Ok(Some(
+                    v.checked_mul(&QuadSurd::from_rat(&Rat::from_i64(-1)))?,
+                ))
+            } else {
+                Ok(Some(v))
+            }
+        }
         _ => Ok(None),
     }
 }

@@ -324,7 +324,7 @@ pub(crate) fn abs_solve(
         return finish(current, var, intervals, Vec::new());
     }
     let Some(first) = UniPoly::from_expr(argument, var)? else {
-        return Ok(None);
+        return super::ineq_abs_piecewise::solve(current, problem, var);
     };
     let (second_expr, second_is_abs) = match abs_argument(other) {
         Some(inner) => (inner, true),

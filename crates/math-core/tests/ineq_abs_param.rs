@@ -273,3 +273,28 @@ fn affine_log_abs_log_quad_exp_and_reciprocal_pi_inequalities_verify() {
         let _ = solve_ok(input);
     }
 }
+
+#[test]
+fn piecewise_rational_and_quadratic_abs_inequalities_prove() {
+    for (input, expected) in [
+        ("{x^2-abs({x})-2<0}", vec!["(-2, 2)"]),
+        ("{x^2-abs({x})>0}", vec!["(-inf, -1)", "(1, +inf)"]),
+        ("{-x^2-abs({x})+6>0}", vec!["(-2, 2)"]),
+        ("{(abs({x})-2)*(x-1)>=0}", vec!["[-2, 1]", "[2, +inf)"]),
+        ("{abs({x})*(-2*x+1)>0}", vec!["(-inf, 0)", "(0, 1/2)"]),
+        ("{x^2-abs({x-1})-1<=0}", vec!["[-2, 1]"]),
+        (
+            "{abs({x+3})-abs({2*x-1})<frac({x},{2})+1}",
+            vec!["(-inf, -2/5)", "(2, +inf)"],
+        ),
+        ("{abs({frac({x^2},{2})+x+1})<1}", vec!["(-2, 0)"]),
+        ("{frac({abs({x-13})},{(-9*x+x^2-52)})<=0}", vec!["(-4, 13)"]),
+        (
+            "{abs({frac({(2*x-1)},{(x-1)})})>2}",
+            vec!["(3/4, 1)", "(1, +inf)"],
+        ),
+    ] {
+        let sol = solve_ok(input);
+        assert_eq!(display_intervals(&sol), expected, "{input}");
+    }
+}
