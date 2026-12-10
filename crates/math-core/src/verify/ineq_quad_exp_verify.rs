@@ -32,10 +32,11 @@ pub(super) fn check_quad_exp(
         .filter(|r| r.sign_real().ok() == Some(core::cmp::Ordering::Greater))
         .collect();
     pos_roots = sorted_critical(pos_roots)?;
-    let expected = build_expected(&poly, op, &pos_roots, &base, &slope, monotone_inc)?;
+    let expected = build_expected(&poly, op, &pos_roots, monotone_inc)?;
     let matched = expected.len() == claimed.len()
         && expected.iter().zip(claimed).all(|(exp, got)| {
-            bounds_match(&exp.0, got.lower()) && bounds_match(&exp.1, got.upper())
+            bound_matches(exp.0.as_ref(), exp.1, true, &base, &slope, got.lower())
+                && bound_matches(exp.2.as_ref(), exp.3, false, &base, &slope, got.upper())
         });
     Some((!matched).then_some(VerifyFailure::IntervalSignMismatch))
 }
@@ -48,25 +49,79 @@ fn base_increasing(base: &Expr) -> Option<bool> {
     (value.is_positive() && !value.is_one()).then(|| value > Rat::one())
 }
 
-fn bounds_match(expected: &Bound, got: &Bound) -> bool {
-    if expected.is_inclusive() != got.is_inclusive() {
+fn bound_matches(
+    expected_t: Option<&QuadSurd>,
+    inclusive: bool,
+    is_lower: bool,
+    base: &Expr,
+    slope: &Rat,
+    got: &Bound,
+) -> bool {
+    if inclusive != got.is_inclusive() {
         return false;
     }
-    match (expected.endpoint(), got.endpoint()) {
-        (Endpoint::NegInf, Endpoint::NegInf) | (Endpoint::PosInf, Endpoint::PosInf) => true,
-        (Endpoint::Finite(a), Endpoint::Finite(b)) => trig_equiv::equivalent(a, b),
+    match (expected_t, got.endpoint()) {
+        (None, Endpoint::NegInf) if is_lower => true,
+        (None, Endpoint::PosInf) if !is_lower => true,
+        (Some(t), Endpoint::Finite(got_expr)) => finite_bound_matches(t, base, slope, got_expr),
         _ => false,
     }
 }
+
+fn finite_bound_matches(t: &QuadSurd, base: &Expr, slope: &Rat, got_expr: &Expr) -> bool {
+    if let Ok(inv_m) = Rat::one().checked_div(slope) {
+        let log_e = match base {
+            Expr::Const(MathConst::E) => Expr::ln(t.to_expr()),
+            Expr::Int(v) if v.to_i64() == Some(10) => Expr::log10(t.to_expr()),
+            _ => Expr::log(t.to_expr(), base.clone()),
+        };
+        let mapped = Expr::mul(vec![rat_expr(&inv_m), log_e]);
+        if trig_equiv::equivalent(&mapped, got_expr) {
+            return true;
+        }
+    }
+    let Some(x_rat) = exact_eval::constant_rational(got_expr) else {
+        return false;
+    };
+    let Ok(exp) = slope.checked_mul(&x_rat) else {
+        return false;
+    };
+    if matches!(base, Expr::Const(MathConst::E)) {
+        return exp.is_zero() && *t == QuadSurd::from_rat(&Rat::one());
+    }
+    let Some(base_rat) = exact_eval::constant_rational(base) else {
+        return false;
+    };
+    let Some(p) = exp.numer().to_i64().and_then(|v| i32::try_from(v).ok()) else {
+        return false;
+    };
+    let Some(q) = exp.denom().to_i64() else {
+        return false;
+    };
+    if p.unsigned_abs() > 64 || !(1..=2).contains(&q) {
+        return false;
+    }
+    let Ok(lhs) = base_rat.checked_pow(p) else {
+        return false;
+    };
+    let rhs = if q == 1 {
+        t.clone()
+    } else if let Ok(sq) = t.checked_mul(t) {
+        sq
+    } else {
+        return false;
+    };
+    rhs == QuadSurd::from_rat(&lhs)
+}
+
+type ExpectedSpan = (Option<QuadSurd>, bool, Option<QuadSurd>, bool);
 
 fn build_expected(
     poly: &UniPoly,
     op: RelOp,
     pos_roots: &[QuadSurd],
-    base: &Expr,
-    slope: &Rat,
     monotone_inc: bool,
-) -> Option<Vec<(Bound, Bound)>> {
+) -> Option<Vec<ExpectedSpan>> {
     let one = QuadSurd::from_rat(&Rat::one());
     let two = QuadSurd::from_rat(&Rat::from_i64(2));
     let mut cells: Vec<(Option<QuadSurd>, Option<QuadSurd>, QuadSurd)> = Vec::new();
@@ -83,7 +138,7 @@ fn build_expected(
         cells.push((None, None, one));
     }
     let eq_holds = matches!(op, RelOp::Le | RelOp::Ge);
-    let mut t_spans: Vec<(Option<QuadSurd>, bool, Option<QuadSurd>, bool)> = Vec::new();
+    let mut t_spans: Vec<ExpectedSpan> = Vec::new();
     for (lo, hi, sample) in cells {
         let sign = poly.eval_surd(&sample).ok()?.sign_real().ok()?;
         if super::ineq_verify::holds(op, sign) {
@@ -99,39 +154,17 @@ fn build_expected(
             }
         }
     }
-    let inv_m = Rat::one().checked_div(slope).ok()?;
-    let map_t = |t: &QuadSurd| -> Expr {
-        let log_e = match base {
-            Expr::Const(MathConst::E) => Expr::ln(t.to_expr()),
-            Expr::Int(v) if v.to_i64() == Some(10) => Expr::log10(t.to_expr()),
-            _ => Expr::log(t.to_expr(), base.clone()),
-        };
-        Expr::mul(vec![rat_expr(&inv_m), log_e])
-    };
-    let to_bound = |v: Option<&QuadSurd>, closed: bool, lower: bool| match v {
-        None if lower => Bound::neg_inf(),
-        None => Bound::pos_inf(),
-        Some(t) if closed => Bound::closed(map_t(t)),
-        Some(t) => Bound::open(map_t(t)),
-    };
-    let mut out = Vec::new();
-    for (lo, lo_c, hi, hi_c) in t_spans {
-        if monotone_inc {
-            out.push((
-                to_bound(lo.as_ref(), lo_c, true),
-                to_bound(hi.as_ref(), hi_c, false),
-            ));
-        } else {
-            out.push((
-                to_bound(hi.as_ref(), hi_c, true),
-                to_bound(lo.as_ref(), lo_c, false),
-            ));
-        }
+    if monotone_inc {
+        Some(t_spans)
+    } else {
+        Some(
+            t_spans
+                .into_iter()
+                .rev()
+                .map(|(lo, lo_c, hi, hi_c)| (hi, hi_c, lo, lo_c))
+                .collect(),
+        )
     }
-    if !monotone_inc {
-        out.reverse();
-    }
-    Some(out)
 }
 
 fn extract_quad_exp(left: &Expr, right: &Expr, var: &SymbolId) -> Option<(Expr, Rat, UniPoly)> {

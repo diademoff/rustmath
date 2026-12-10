@@ -269,9 +269,14 @@ fn affine_log_abs_log_quad_exp_and_reciprocal_pi_inequalities_verify() {
         "{-2^(x+2)+4^x>0}",
         "{6*10^(-7*x+1)+10^(7*x-1)-5<=0}",
         "{(frac({\\pi},{2}))^((x-1)^2)<=(frac({2},{\\pi}))^(-5*x+x^2-5)}",
+        "{(frac({1},{2}))^(x-5)<=2^x}",
     ] {
         let _ = solve_ok(input);
     }
+    assert_eq!(
+        display_intervals(&solve_ok("{(frac({1},{2}))^(x-5)<=2^x}")),
+        vec!["[5/2, +inf)"]
+    );
 }
 
 #[test]
