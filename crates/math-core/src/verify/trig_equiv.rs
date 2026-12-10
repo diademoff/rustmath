@@ -157,7 +157,7 @@ fn frac_div(left: Frac, right: Frac) -> Option<Frac> {
 }
 
 fn frac_pow(value: Frac, exponent: i64) -> Option<Frac> {
-    if exponent.unsigned_abs() > u64::from(MAX_PYTHAG_EXP) {
+    if exponent.unsigned_abs() > 32 {
         return None;
     }
     let power = u32::try_from(exponent.unsigned_abs()).ok()?;
@@ -452,7 +452,7 @@ fn reduce(poly: &MultiPoly) -> Option<MultiPoly> {
 }
 
 fn factor(var: &SymbolId, exponent: u32) -> Option<MultiPoly> {
-    if exponent > MAX_PYTHAG_EXP {
+    if exponent > 128 {
         return None;
     }
     let text = var.as_str();
@@ -476,13 +476,13 @@ fn factor(var: &SymbolId, exponent: u32) -> Option<MultiPoly> {
     ]
     .into_iter()
     .enumerate()
-    .find_map(|(index, (tag, partner))| {
-        text.strip_prefix(tag)
-            .map(|argument| (partner, argument, index == 1))
-    });
+    .find_map(|(i, (tag, p))| text.strip_prefix(tag).map(|arg| (p, arg, i == 1)));
     let Some((partner, argument, hyperbolic)) = pair else {
         return bounded(base.checked_pow(exponent).ok()?);
     };
+    if exponent > MAX_PYTHAG_EXP {
+        return None;
+    }
     let partner = MultiPoly::var(SymbolId::new(format!("{partner}{argument}")));
     let square = partner.checked_pow(2).ok()?;
     let replacement = if hyperbolic {

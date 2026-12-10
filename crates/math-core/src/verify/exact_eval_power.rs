@@ -58,17 +58,28 @@ fn is_positive_const(expr: &Expr, depth: usize) -> bool {
 /// Reduces `b^(k * log_b(a)) -> a^k` (and `e^(k*ln(a))`, `10^(k*log10(a))`,
 /// `(b^p)^(k*log_b(a)) -> a^(p*k)`) for positive `a` and small integer `k`.
 pub(crate) fn scaled_log_power_reduction(base: &Expr, exponent: &Expr) -> Option<Expr> {
-    let Expr::Mul(items) = exponent else {
+    let Expr::Mul(_) = exponent else {
         return None;
     };
-    let [first, second] = items.as_slice() else {
-        return None;
-    };
-    let (coeff, log_term) = match (small_int(first), small_int(second)) {
-        (Some(k), None) => (k, second),
-        (None, Some(k)) => (k, first),
-        _ => return None,
-    };
+    let mut flat = Vec::new();
+    flatten_mul_refs(exponent, &mut flat);
+    let mut coeff_rat = Rat::one();
+    let mut log_term: Option<&Expr> = None;
+    for item in flat {
+        if let Some(q) = constant_rational_of(item) {
+            coeff_rat = coeff_rat.checked_mul(&q).ok()?;
+        } else if log_term.is_none() {
+            log_term = Some(item);
+        } else {
+            return None;
+        }
+    }
+    let log_term = log_term?;
+    let coeff = coeff_rat
+        .is_integer()
+        .then(|| coeff_rat.numer().to_i64())
+        .flatten()
+        .filter(|v| v.abs() <= 16)?;
     let (argument, multiplier) = match log_term {
         Expr::Func(FuncKind::Ln, args) if args.len() == 1 && base == &Expr::Const(MathConst::E) => {
             (&args[0], 1i64)
@@ -93,6 +104,13 @@ pub(crate) fn scaled_log_power_reduction(base: &Expr, exponent: &Expr) -> Option
     }
     let total_exp = coeff.checked_mul(multiplier)?;
     (total_exp.abs() <= 16).then(|| Expr::pow(argument.clone(), Expr::int(total_exp)))
+}
+
+fn flatten_mul_refs<'a>(expr: &'a Expr, out: &mut Vec<&'a Expr>) {
+    match expr {
+        Expr::Mul(items) => items.iter().for_each(|i| flatten_mul_refs(i, out)),
+        other => out.push(other),
+    }
 }
 
 fn small_int(expr: &Expr) -> Option<i64> {

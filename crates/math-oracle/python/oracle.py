@@ -178,6 +178,9 @@ def _equal(left: sp.Expr, right: sp.Expr) -> bool:
     simplified = sp.simplify(difference)
     if simplified == 0 or _piecewise_is_zero(simplified):
         return True
+    if difference.has(sp.tan, sp.cot, sp.sec, sp.csc, sp.tanh, sp.coth, sp.sech, sp.csch):
+        if sp.simplify(difference.rewrite(sp.sin)) == 0:
+            return True
     if difference.has(sp.log) and not difference.free_symbols:
         expanded = sp.expand_log(difference, force=True)
         expanded = expanded.replace(

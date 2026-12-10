@@ -105,9 +105,21 @@ fn symbolic_limit(parts: &LimitParts, claimed: &Expr) -> bool {
                 &parts.var,
                 &parts.point,
                 claimed,
+            )
+            || super::limit_taylor::laurent_limit_matches(
+                &parts.body,
+                &parts.var,
+                &parts.point,
+                claimed,
             );
     }
     lhopital(&parts.body, &parts.var, &parts.point, claimed, 0)
+        || super::limit_taylor::laurent_limit_matches(
+            &parts.body,
+            &parts.var,
+            &parts.point,
+            claimed,
+        )
 }
 
 fn rational_limit(body: &Expr, var: &SymbolId) -> Option<Expr> {
