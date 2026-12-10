@@ -158,6 +158,9 @@ pub(super) fn linear_rhs(p: &Expr, q: &Expr, var: &SymbolId) -> Result<Option<Ex
 }
 
 fn linear(a: &Expr, b: &Expr, problem: &OdeProblem) -> Result<Option<OdeSolution>, Unsupported> {
+    if ode::contains_symbol(a, &problem.dependent) || ode::is_zero(a) {
+        return Ok(None);
+    }
     let symbol = Expr::Symbol(problem.dependent.clone());
     let Some((p, q)) = ode::split_linear(b, &symbol) else {
         return Ok(None);

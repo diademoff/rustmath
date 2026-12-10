@@ -421,3 +421,19 @@ fn separable_multi_root_and_fractional_integrating_factor_verify() {
         assert!(verify(&solution).passed(), "ODE {input} failed verify");
     }
 }
+
+#[test]
+fn linear_ode_rejects_dependent_var_in_derivative_coeff() {
+    for input in [
+        "{2*x+(x+y-1)*derivation_diff({x},{y})-y+3=0}",
+        "{-x+(x+2*y+1)*derivation_diff({x},{y})-2*y+1=0}",
+    ] {
+        let node = math_core::parse_protocol(input).unwrap();
+        let problem = math_core::to_expr_for_solve(&node).unwrap();
+        let err = solve(&problem, &Opts::new()).unwrap_err();
+        assert!(
+            matches!(err, Unsupported::OutOfScope(_)),
+            "expected clean Unsupported on non-linear ODE {input}, got {err:?}"
+        );
+    }
+}
