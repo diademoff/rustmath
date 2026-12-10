@@ -10,7 +10,7 @@ use crate::canon::canon;
 use crate::num::{Int, Rat};
 use crate::poly::multivar::MultiPoly;
 
-use super::kernels::{KernelOutcome, expression_step};
+use super::kernels::{KernelOutcome, KernelStep, expression_step};
 use super::poly_extract::rat_expr;
 
 /// Applies one textbook power/root/zero-exp/abs simplification to a constant node.
@@ -24,11 +24,36 @@ pub(crate) fn one_const_power_abs_step(expr: &Expr) -> Option<Expr> {
 
 /// Simplifies all constant rational roots, `(u^n)^(1/n)`, `u^0`, and `|const|` subterms.
 pub(crate) fn powers_roots_step(current: &Expr) -> Result<Option<KernelOutcome>, Unsupported> {
-    let rewritten = rewrite_powers_roots(current, 0);
+    let mid_raw = rewrite_powers_roots(current, 0, false);
+    let rewritten = rewrite_powers_roots(current, 0, true);
     if rewritten == *current {
         return Ok(None);
     }
     let after = canon(&rewritten)?;
+    if mid_raw != *current && mid_raw != rewritten {
+        let mid = canon(&mid_raw)?;
+        if mid != *current
+            && mid != after
+            && !crate::verify::is_no_op(current, &mid)
+            && !crate::verify::is_no_op(&mid, &after)
+            && let Some(mut first) = expression_step(current, mid.clone())?
+            && let Some(second) = expression_step(&mid, after.clone())?
+        {
+            first.extra_steps.push((
+                None,
+                KernelStep {
+                    after: second.step.after,
+                    obligation: second.step.obligation,
+                    args: second.step.args,
+                    kind: second.step.kind,
+                    rule: None,
+                    detail: None,
+                    substeps: Vec::new(),
+                },
+            ));
+            return Ok(Some(first));
+        }
+    }
     expression_step(current, after)
 }
 
@@ -54,37 +79,49 @@ fn has_log(expr: &Expr) -> bool {
     ) || expr.any_child(has_log)
 }
 
-fn rewrite_powers_roots(expr: &Expr, depth: usize) -> Expr {
+fn rewrite_powers_roots(expr: &Expr, depth: usize, eval_abs: bool) -> Expr {
     if depth > 64 {
         return expr.clone();
     }
-    if let Some(reduced) = one_const_power_abs_step(expr) {
-        return rewrite_powers_roots(&reduced, depth + 1);
+    let step_fn = |node: &Expr| -> Option<Expr> {
+        if eval_abs {
+            one_const_power_abs_step(node)
+        } else if let Expr::Pow(base, exp) = node {
+            reduce_const_pow(base, exp)
+        } else {
+            None
+        }
+    };
+    if let Some(reduced) = step_fn(expr) {
+        return rewrite_powers_roots(&reduced, depth + 1, eval_abs);
     }
     let next = depth + 1;
     match expr {
         Expr::Add(items) => Expr::add(
             items
                 .iter()
-                .map(|i| rewrite_powers_roots(i, next))
+                .map(|i| rewrite_powers_roots(i, next, eval_abs))
                 .collect(),
         ),
         Expr::Mul(items) => Expr::mul(
             items
                 .iter()
-                .map(|i| rewrite_powers_roots(i, next))
+                .map(|i| rewrite_powers_roots(i, next, eval_abs))
                 .collect(),
         ),
         Expr::Pow(base, exp) => {
-            let b = rewrite_powers_roots(base, next);
-            let e = rewrite_powers_roots(exp, next);
+            let b = rewrite_powers_roots(base, next, eval_abs);
+            let e = rewrite_powers_roots(exp, next, eval_abs);
             let candidate = Expr::pow(b, e);
-            one_const_power_abs_step(&candidate).unwrap_or(candidate)
+            step_fn(&candidate).unwrap_or(candidate)
         }
         Expr::Func(kind, args) => {
-            let new_args: Vec<_> = args.iter().map(|a| rewrite_powers_roots(a, next)).collect();
+            let new_args: Vec<_> = args
+                .iter()
+                .map(|a| rewrite_powers_roots(a, next, eval_abs))
+                .collect();
             let candidate = Expr::func(*kind, new_args);
-            one_const_power_abs_step(&candidate).unwrap_or(candidate)
+            step_fn(&candidate).unwrap_or(candidate)
         }
         other => other.clone(),
     }

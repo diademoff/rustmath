@@ -31,6 +31,13 @@ fn class(input: &Expr, method: MethodId) -> Classification {
     }
 }
 
+fn conflict(opts: &Opts) -> Option<Unsupported> {
+    if opts.area_mode() {
+        return Some(out_of_scope("area_m4_conflict"));
+    }
+    opts.deriv_order()
+        .map(|_| out_of_scope("deriv_order_m4_conflict"))
+}
 /// Routes series inputs to their methods or defers to the pending gate.
 pub(crate) fn classify(input: &Expr, opts: &Opts) -> Option<Result<Classification, Unsupported>> {
     if let Some(method) = opts.method() {
@@ -45,11 +52,8 @@ pub(crate) fn classify(input: &Expr, opts: &Opts) -> Option<Result<Classificatio
     else {
         return None;
     };
-    if opts.area_mode() {
-        return Some(Err(out_of_scope("area_m4_conflict")));
-    }
-    if opts.deriv_order().is_some() {
-        return Some(Err(out_of_scope("deriv_order_m4_conflict")));
+    if let Some(err) = conflict(opts) {
+        return Some(Err(err));
     }
     auto_detect(input, body, var, lower, upper)
 }
@@ -64,17 +68,14 @@ fn forced_method(
     ) {
         return None;
     }
-    if opts.area_mode() {
-        return Some(Err(out_of_scope("area_m4_conflict")));
+    if let Some(err) = conflict(opts) {
+        return Some(Err(err));
     }
-    if opts.deriv_order().is_some() {
-        return Some(Err(out_of_scope("deriv_order_m4_conflict")));
-    }
-    if matches!(input, Expr::Sum { .. }) {
-        Some(Ok(class(input, method)))
+    Some(if matches!(input, Expr::Sum { .. }) {
+        Ok(class(input, method))
     } else {
-        Some(Err(out_of_scope("method_problem_mismatch")))
-    }
+        Err(out_of_scope("method_problem_mismatch"))
+    })
 }
 fn auto_detect(
     input: &Expr,
@@ -163,12 +164,12 @@ pub(crate) fn finite_kernel(
     if let Some(upper) = int_value(upper) {
         return concrete_finite(body, var, lower, upper);
     }
-    if matches!(upper.as_ref(), Expr::Symbol(name) if name == var) {
-        return Err(out_of_scope("sum_finite_bounds"));
-    }
     let Expr::Symbol(name) = upper.as_ref() else {
         return Err(out_of_scope("sum_finite_bounds"));
     };
+    if name == var {
+        return Err(out_of_scope("sum_finite_bounds"));
+    }
     symbolic_finite(body, var, lower, name)
 }
 fn concrete_finite(
@@ -201,9 +202,7 @@ fn concrete_finite(
     }
     let formula = geo_finite(&parts, body, var, lower, upper)
         .ok_or_else(|| out_of_scope("sum_direct_budget"))?;
-    let after = canon(&formula)?;
-    let step = (span <= MAX_FINITE_SUM_DIRECT).then_some(formula);
-    closed(after, SeriesCheckKind::GeometricSum, step)
+    closed(canon(&formula)?, SeriesCheckKind::GeometricSum, None)
 }
 
 fn symbolic_finite(
@@ -232,7 +231,7 @@ fn direct_sum(body: &Expr, var: &SymbolId, lower: i64, upper: i64) -> Result<Exp
     }
     Ok(total)
 }
-fn prefix_sum(power: usize, point: Expr) -> Option<Expr> {
+fn prefix_sum(power: usize, point: Expr, compact: bool) -> Option<Expr> {
     let shifted = Expr::add(vec![point.clone(), Expr::int(1)]);
     match power {
         0 => Some(point),
@@ -246,7 +245,11 @@ fn prefix_sum(power: usize, point: Expr) -> Option<Expr> {
         }
         3 => {
             let half = Expr::mul(vec![point, shifted, Expr::rat(1, 2)]);
-            Some(Expr::mul(vec![half.clone(), half]))
+            Some(if compact {
+                Expr::pow(half, Expr::int(2))
+            } else {
+                Expr::mul(vec![half.clone(), half])
+            })
         }
         _ => None,
     }
@@ -261,10 +264,7 @@ fn poly_closed_concrete(
         return Ok(None);
     };
     let deg = poly.degree().unwrap_or(0);
-    if deg > 3 {
-        return Ok(None);
-    }
-    let Some(prev) = lower.checked_sub(1) else {
+    let Some(prev) = (deg <= 3).then(|| lower.checked_sub(1)).flatten() else {
         return Ok(None);
     };
     let mut terms = Vec::new();
@@ -273,22 +273,29 @@ fn poly_closed_concrete(
         if coeff.is_zero() {
             continue;
         }
-        let (Some(hi), Some(lo)) = (
-            prefix_sum(index, Expr::int(upper)),
-            prefix_sum(index, Expr::int(prev)),
-        ) else {
+        let Some(hi) = prefix_sum(index, Expr::int(upper), true) else {
             return Ok(None);
         };
-        let diff = Expr::add(vec![hi, Expr::mul(vec![Expr::int(-1), lo])]);
-        terms.push(Expr::mul(vec![rat_expr(&coeff), diff]));
+        let diff = if prev == 0 {
+            hi
+        } else {
+            let Some(lo) = prefix_sum(index, Expr::int(prev), true) else {
+                return Ok(None);
+            };
+            Expr::add(vec![hi, Expr::mul(vec![Expr::int(-1), lo])])
+        };
+        terms.push(if coeff.is_one() {
+            diff
+        } else {
+            Expr::mul(vec![rat_expr(&coeff), diff])
+        });
     }
-    let formula = if terms.is_empty() {
-        Expr::int(0)
-    } else {
-        Expr::add(terms)
+    let formula = match terms.len() {
+        0 => Expr::int(0),
+        1 => terms.remove(0),
+        _ => Expr::add(terms),
     };
-    let value = canon(&formula)?;
-    Ok(Some((formula, value)))
+    Ok(Some((formula.clone(), canon(&formula)?)))
 }
 
 pub(crate) fn poly_closed(
@@ -298,22 +305,21 @@ pub(crate) fn poly_closed(
     lower: i64,
 ) -> Option<Expr> {
     let poly = UniPoly::from_expr(body, var).ok()??;
-    if poly.degree().unwrap_or(0) > 3 {
+    let deg = poly.degree().unwrap_or(0);
+    if deg > 3 {
         return None;
     }
     let point = Expr::Symbol(upper.clone());
     let mut terms = Vec::new();
-    for index in 0..=poly.degree().unwrap_or(0) {
+    for index in 0..=deg {
         let coeff = poly.coeff(index);
         if coeff.is_zero() {
             continue;
         }
+        let lo = prefix_sum(index, Expr::int(lower.checked_sub(1)?), false)?;
         let diff = Expr::add(vec![
-            prefix_sum(index, point.clone())?,
-            Expr::mul(vec![
-                Expr::int(-1),
-                prefix_sum(index, Expr::int(lower.checked_sub(1)?))?,
-            ]),
+            prefix_sum(index, point.clone(), false)?,
+            Expr::mul(vec![Expr::int(-1), lo]),
         ]);
         terms.push(Expr::mul(vec![rat_expr(&coeff), diff]));
     }
@@ -479,17 +485,10 @@ fn geo_finite(
 ) -> Option<Expr> {
     let first = canon(&substitute(body, var, &Expr::int(lower))).ok()?;
     let count = upper.checked_sub(lower)?.checked_add(1)?;
-    if matches!(rat_value(&parts.ratio), Some(one) if one.is_one()) {
-        return canon(&Expr::mul(vec![Expr::int(count), first])).ok();
-    }
     let ratio = parts.ratio.clone();
     let growth = Expr::pow(ratio.clone(), Expr::int(count));
     let rest = Expr::add(vec![Expr::int(1), Expr::mul(vec![Expr::int(-1), growth])]);
     let denom = Expr::add(vec![Expr::int(1), Expr::mul(vec![Expr::int(-1), ratio])]);
-    canon(&Expr::mul(vec![
-        first,
-        rest,
-        Expr::pow(denom, Expr::int(-1)),
-    ]))
-    .ok()
+    let expr = Expr::mul(vec![first, rest, Expr::pow(denom, Expr::int(-1))]);
+    canon(&expr).ok()
 }

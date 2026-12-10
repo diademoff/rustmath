@@ -1,0 +1,19 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v31.rs
+expression: rendered
+---
+problem: 2x/(x^2 - 9*y^2) - 1/(x - 3y)
+method: Упростим рациональное выражение
+answer: 1/(x + 3y)
+domain: ℝ; x - 3y != 0; x^2 - 9*y^2 != 0
+status: Символически доказано
+step 0 [Conclusion]: Соберём ограничения области определения | 2x/(x^2 - 9*y^2) - 1/(x - 3y) -> 2x/(x^2 - 9*y^2) - 1/(x - 3y)
+  text: Соберём ограничения области определения
+  summary: Neq(x^2+Neg(9*y^2),0), Neq(x+Neg(3*y),0)
+  guard: Neq(x^2+Neg(9*y^2),0)
+  guard: Neq(x+Neg(3*y),0)
+step 1 [Transform]: Приведём рациональное выражение к общему знаменателю | 2x/(x^2 - 9*y^2) - 1/(x - 3y) -> 1/(x + 3y)
+  text: Приведём рациональное выражение к общему знаменателю
+step 2 [Conclusion]: Запишем окончательный канонический вид | 1/(x + 3y) -> 1/(x + 3y)
+  text: Запишем окончательный канонический вид
+  summary: 1/x+3*y

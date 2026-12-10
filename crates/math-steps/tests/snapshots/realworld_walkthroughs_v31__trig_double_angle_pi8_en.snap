@@ -1,0 +1,13 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v31.rs
+expression: rendered
+---
+problem: sin(pi/8)^2 - cos(pi/8)^2
+method: Exact trigonometric evaluation
+answer: -1/2*sqrt(2)
+domain: ℝ
+status: Symbolically proved
+step 0 [Transform]: Evaluate trigonometric values | sin(pi/8)^2 - cos(pi/8)^2 -> -cos((1/4)*pi)
+  text: Evaluate trigonometric values
+step 1 [Transform]: Evaluate trigonometric values | -cos((1/4)*pi) -> -1/2*sqrt(2)
+  text: Evaluate trigonometric values

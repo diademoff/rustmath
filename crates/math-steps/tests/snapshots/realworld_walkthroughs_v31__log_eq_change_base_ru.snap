@@ -1,0 +1,17 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v31.rs
+expression: rendered
+---
+problem: log(x,2) + log(x,4) + log(x,16) = 7
+method: Решим логарифмическое уравнение
+answer: 16
+domain: ℝ; x > 0
+status: Символически доказано
+step 0 [Conclusion]: Соберём ограничения области определения | log(x,2) + log(x,4) + log(x,16) = 7 -> log(x,2) + log(x,4) + log(x,16) = 7
+  text: Соберём ограничения области определения
+  summary: Gt(x,0)
+  guard: Gt(x,0)
+step 1 [Conclusion]: Потенцируем логарифмическое уравнение | log(x,2) + log(x,4) + log(x,16) = 7 -> log(x,2) + log(x,4) + log(x,16) = 7
+  text: Потенцируем логарифмическое уравнение
+  summary: 16
+  check: 16 -> Valid [lhs=7 / rhs=7]

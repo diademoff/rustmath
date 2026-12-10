@@ -1,0 +1,14 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v31.rs
+expression: rendered
+---
+problem: log(80,2)/log(2,40) - log(160,2)/log(2,20)
+method: Упростим степени, корни и логарифмы
+answer: 2
+domain: ℝ
+status: Символически доказано
+step 0 [Transform]: Применим свойства логарифмов | log(80,2)/log(2,40) - log(160,2)/log(2,20) -> 2
+  text: Применим свойства логарифмов
+step 1 [Conclusion]: Запишем окончательный канонический вид | 2 -> 2
+  text: Запишем окончательный канонический вид
+  summary: 2

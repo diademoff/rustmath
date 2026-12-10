@@ -1,0 +1,17 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v31.rs
+expression: rendered
+---
+problem: log(x,2) + log(x,4) + log(x,16) = 7
+method: Solve the logarithmic equation
+answer: 16
+domain: ℝ; x > 0
+status: Symbolically proved
+step 0 [Conclusion]: Collect the domain restrictions | log(x,2) + log(x,4) + log(x,16) = 7 -> log(x,2) + log(x,4) + log(x,16) = 7
+  text: Collect the domain restrictions
+  summary: Gt(x,0)
+  guard: Gt(x,0)
+step 1 [Conclusion]: Exponentiate the logarithmic equation | log(x,2) + log(x,4) + log(x,16) = 7 -> log(x,2) + log(x,4) + log(x,16) = 7
+  text: Exponentiate the logarithmic equation
+  summary: 16
+  check: 16 -> Valid [lhs=7 / rhs=7]

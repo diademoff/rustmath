@@ -1,0 +1,13 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v31.rs
+expression: rendered
+---
+problem: x^2 - abs(x) - 2 < 0
+method: Решим неравенство с модулем разбором случаев
+answer: x ∈ (-2, 2)
+domain: ℝ
+status: Символически доказано
+step 0 [Conclusion]: Решим неравенство с модулем разбором случаев | x^2 - abs(x) - 2 < 0 -> x^2 - abs(x) - 2 < 0
+  text: Решим неравенство с модулем разбором случаев
+  summary: x∈(Neg(2) (out), 2 (out))
+  sign_chart(x): points=[Neg(2) (root, mult 1, excluded), 0 (root, mult 1, included), 2 (root, mult 1, excluded)], intervals=[(-inf, Neg(2) (out)) + test=Neg(3), (Neg(2) (out), 0 (out)) - selected test=Neg(1), (0 (out), 2 (out)) - selected test=1, (2 (out), +inf) + test=3]

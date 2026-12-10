@@ -1,0 +1,20 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v31.rs
+expression: rendered
+---
+problem: integral(abs(x - 1), x, 0, 2)
+method: Evaluate the definite integral
+answer: 1
+domain: ℝ
+status: Symbolically proved
+step 0 [Conclusion]: Find the antiderivative and interior zeros | integral(abs(x - 1), x, 0, 2) -> integral(abs(x - 1), x, 0, 2)
+  text: Find the antiderivative and interior zeros
+  summary: integral[0, 2](|x+Neg(1)|) dx
+  subproof: integral(x+Neg(1)) dx | Integrate using the table | x^2/2+Neg(x)+C
+    step 0 [Conclusion]: Use a table integral | integral(x - 1, x) -> (1/2)*x^2 - x
+      text: Use a table integral
+      summary: x^2/2+Neg(x)+C
+step 1 [Conclusion]: Apply the fundamental theorem of calculus | integral(abs(x - 1), x, 0, 2) -> 1
+  text: Apply the fundamental theorem of calculus
+  summary: 1
+  calc: 1/2+1/2 = 1

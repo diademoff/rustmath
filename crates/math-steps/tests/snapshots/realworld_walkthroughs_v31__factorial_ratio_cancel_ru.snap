@@ -1,0 +1,16 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v31.rs
+expression: rendered
+---
+problem: factorial(42)/factorial(40)
+method: Вычислим комбинаторное выражение
+answer: 1722
+domain: ℝ
+status: Символически доказано
+step 0 [Conclusion]: Вычислим факториал | factorial(42)/factorial(40) -> 41*42
+  text: Вычислим факториал
+  summary: 41*42
+step 1 [Conclusion]: Вычислим факториал | 41*42 -> 1722
+  text: Вычислим факториал
+  summary: 1722
+  calc: 41*42 = 1722

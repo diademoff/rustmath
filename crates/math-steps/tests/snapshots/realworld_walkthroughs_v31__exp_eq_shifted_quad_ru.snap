@@ -1,0 +1,17 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v31.rs
+expression: rendered
+---
+problem: 2^(x + 1) + 4^x - 3 = 0
+method: Решим показательное уравнение
+answer: 0
+domain: ℝ
+status: Символически доказано
+step 0 [Conclusion]: Сделаем замену показательной функции | 2^(x + 1) + 4^x - 3 = 0 -> 2^(x + 1) + 4^x - 3 = 0
+  text: Сделаем замену показательной функции
+  summary: Eq(t,2)
+  calc: t = 2
+step 1 [Conclusion]: Перепишем показательное уравнение с общим основанием | 2^(x + 1) + 4^x - 3 = 0 -> 2^(x + 1) + 4^x - 3 = 0
+  text: Перепишем показательное уравнение с общим основанием
+  summary: 0
+  check: 0 -> Valid [lhs=0 / rhs=0]

@@ -76,7 +76,8 @@ fn collect_denoms(expr: &Expr, out: &mut Vec<Constraint>) {
     match expr {
         Expr::Pow(base, exp) => {
             if !base.free_symbols().is_empty() && as_rat(exp).is_some_and(|r| r.is_negative()) {
-                let guard = Constraint::non_zero(base.as_ref().clone());
+                let norm = canon(base).unwrap_or_else(|_| base.as_ref().clone());
+                let guard = Constraint::non_zero(norm);
                 if !out.contains(&guard) {
                     out.push(guard);
                 }

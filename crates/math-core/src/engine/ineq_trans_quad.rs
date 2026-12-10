@@ -62,7 +62,25 @@ pub(super) fn quad_exp_ineq(
     if !monotone_inc {
         x_intervals.reverse();
     }
-    finish(current, var, x_intervals, Vec::new())
+    let result = finish(current, var, x_intervals, Vec::new())?;
+    let mut surd_roots = Vec::with_capacity(pos_roots.len());
+    let mut all_surds = true;
+    for root in &pos_roots {
+        let log_t = canon(&log_target(&root.to_expr(), &base))?;
+        let inv_m = Rat::one().checked_div(&slope).map_err(num_error)?;
+        let x_expr = canon(&Expr::mul(vec![rat_expr(&inv_m), log_t]))?;
+        if let Some(surd) = QuadSurd::try_from_expr(&x_expr)? {
+            surd_roots.push(surd);
+        } else {
+            all_surds = false;
+            break;
+        }
+    }
+    if all_surds {
+        let points = super::m2_sign_chart::points_of(surd_roots);
+        return super::m2_sign_chart::attach(result, problem, var, op, points, &[]);
+    }
+    Ok(result)
 }
 
 fn bound_from<F: Fn(&QuadSurd) -> Result<Expr, Unsupported>>(

@@ -1,0 +1,16 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v31.rs
+expression: rendered
+---
+problem: ((3 - pi)^8)^(1/8)
+method: Упростим степени, корни и логарифмы
+answer: pi - 3
+domain: ℝ
+status: Символически доказано
+step 0 [Transform]: Упростим радикалы | ((3 - pi)^8)^(1/8) -> abs(3 - pi)
+  text: Упростим радикалы
+step 1 [Transform]: Упростим радикалы | abs(3 - pi) -> pi - 3
+  text: Упростим радикалы
+step 2 [Conclusion]: Запишем окончательный канонический вид | pi - 3 -> pi - 3
+  text: Запишем окончательный канонический вид
+  summary: pi+Neg(3)

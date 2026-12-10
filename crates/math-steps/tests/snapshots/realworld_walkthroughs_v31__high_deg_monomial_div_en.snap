@@ -1,0 +1,18 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v31.rs
+expression: rendered
+---
+problem: (-a)^2*(-a^5)^4*(-1)*2*a^4/a^12
+method: Simplify the rational expression
+answer: -2*a^14
+domain: ℝ; a^12 != 0
+status: Symbolically proved
+step 0 [Conclusion]: Collect the domain restrictions | -2*a^4*(-a)^2*(-a^5)^4/a^12 -> -2*a^4*(-a)^2*(-a^5)^4/a^12
+  text: Collect the domain restrictions
+  summary: Neq(a^12,0)
+  guard: Neq(a^12,0)
+step 1 [Transform]: Combine the rational expression over one denominator | -2*a^4*(-a)^2*(-a^5)^4/a^12 -> -2*a^14
+  text: Combine the rational expression over one denominator
+step 2 [Conclusion]: Write the final canonical form | -2*a^14 -> -2*a^14
+  text: Write the final canonical form
+  summary: Neg(2*a^14)

@@ -1,0 +1,16 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v31.rs
+expression: rendered
+---
+problem: factorial(42)/factorial(40)
+method: Evaluate the combinatorial expression
+answer: 1722
+domain: ℝ
+status: Symbolically proved
+step 0 [Conclusion]: Evaluate the factorial | factorial(42)/factorial(40) -> 41*42
+  text: Evaluate the factorial
+  summary: 41*42
+step 1 [Conclusion]: Evaluate the factorial | 41*42 -> 1722
+  text: Evaluate the factorial
+  summary: 1722
+  calc: 41*42 = 1722

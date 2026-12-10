@@ -1,0 +1,18 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v31.rs
+expression: rendered
+---
+problem: integral((2*x^3 + 3*x^2 + 3x + 2)/((x^2 + x + 1)(x^2 + 1)), x)
+method: Integrate by partial fractions
+answer: (1/3)*sqrt(3)*atan((1/3)*(2x + 1)*sqrt(3)) + (1/2)*ln(x^2 + x + 1) + (1/2)*ln(x^2 + 1) + atan(x) + C
+domain: ℝ; 2*sqrt(3) != 0; (x^2 + x + 1)(x^2 + 1) != 0; x^2 + x + 1 != 0; x^2 + 1 != 0; ((1/3)*(2x + 1)*sqrt(3))^2 + 1 != 0; 3 > 0; x^2 + x + 1 > 0; x^2 + 1 > 0
+status: Symbolically proved
+step 0 [Transform]: Decompose into partial fractions | integral((2*x^3 + 3*x^2 + 3x + 2)/((x^2 + x + 1)(x^2 + 1)), x) -> integral((x + 1)/(x^2 + x + 1) + (x + 1)/(x^2 + 1), x)
+  text: Decompose into partial fractions
+  subproof: {Eq(B+D,2); Eq(A+C+D,3); Eq(B+C+D,3); Eq(A+C,2)} | Integrate by partial fractions | Eq(A,1), Eq(B,1), Eq(C,1), Eq(D,1)
+    step 0 [Conclusion]: Decompose into partial fractions | system(B + D = 2, A + C + D = 3, B + C + D = 3, A + C = 2) -> system(B + D = 2, A + C + D = 3, B + C + D = 3, A + C = 2)
+      text: Decompose into partial fractions
+      summary: Eq(A,1), Eq(B,1), Eq(C,1), Eq(D,1)
+step 1 [Conclusion]: Decompose into partial fractions | integral((x + 1)/(x^2 + x + 1) + (x + 1)/(x^2 + 1), x) -> (1/3)*sqrt(3)*atan((1/3)*(2x + 1)*sqrt(3)) + (1/2)*ln(x^2 + x + 1) + (1/2)*ln(x^2 + 1) + atan(x)
+  text: Decompose into partial fractions
+  summary: sqrt(3)*atan((2*x+1)*sqrt(3)/3)/3+ln(x^2+x+1)/2+ln(x^2+1)/2+atan(x)+C

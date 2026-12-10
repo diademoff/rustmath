@@ -25,8 +25,8 @@ pub(crate) fn evaluate_exact(current: &Expr) -> Result<Option<KernelOutcome>, Un
     if let Some((mid, final_expr)) = exact_tan_sum(current)? {
         return make_outcome(current, Some(mid), final_expr);
     }
-    if let Some(final_expr) = exact_pi_linear_combination(current)? {
-        return make_outcome(current, None, final_expr);
+    if let Some((mid, final_expr)) = exact_pi_linear_combination(current)? {
+        return make_outcome(current, mid, final_expr);
     }
     if let Some(final_expr) = exact_twelfth_tan_cot(current)? {
         return make_outcome(current, None, final_expr);
@@ -58,13 +58,13 @@ fn make_outcome(
         substeps: Vec::new(),
     };
     if let Some(mid_expr) = mid {
-        let mid_canon = canon(&mid_expr)?;
-        if mid_canon != *current
-            && mid_canon != after
-            && !crate::verify::is_no_op(current, &mid_canon)
-            && !crate::verify::is_no_op(&mid_canon, &after)
+        // Keep the intermediate trig form un-canonicalized so `canon` does not fold it away.
+        if mid_expr != *current
+            && mid_expr != after
+            && !crate::verify::is_no_op(current, &mid_expr)
+            && !crate::verify::is_no_op(&mid_expr, &after)
         {
-            let first = make_step(mid_canon);
+            let first = make_step(mid_expr);
             let second = make_step(after.clone());
             return Ok(Some(KernelOutcome {
                 step: first,
@@ -135,10 +135,8 @@ fn exact_double_angle(expr: &Expr) -> Result<Option<(Expr, Expr)>, Unsupported> 
                 && let Some(val) = special_sin_cos_val(FuncKind::Sin, &d)
             {
                 let half = coeff.checked_div(&Rat::from_i64(2)).ok().unwrap_or(coeff);
-                let mid = Expr::mul(vec![
-                    rat_expr(&half),
-                    Expr::func(FuncKind::Sin, vec![pi_expr(&d)]),
-                ]);
+                let sin_2u = Expr::func(FuncKind::Sin, vec![pi_expr(&d)]);
+                let mid = scaled_trig(&half, sin_2u);
                 let out = Expr::mul(vec![rat_expr(&half), val]);
                 return Ok(Some((mid, out)));
             }
@@ -264,7 +262,7 @@ fn exact_tan_sum(expr: &Expr) -> Result<Option<(Expr, Expr)>, Unsupported> {
 }
 
 /// Evaluates linear combinations of `sin(r*pi)`, `cos(r*pi)`, and pairwise products via product-to-sum.
-fn exact_pi_linear_combination(expr: &Expr) -> Result<Option<Expr>, Unsupported> {
+fn exact_pi_linear_combination(expr: &Expr) -> Result<Option<(Option<Expr>, Expr)>, Unsupported> {
     let terms = match expr {
         Expr::Add(items) => items.as_slice(),
         other => core::slice::from_ref(other),
@@ -277,8 +275,10 @@ fn exact_pi_linear_combination(expr: &Expr) -> Result<Option<Expr>, Unsupported>
         }
     }
     let mut out_terms = Vec::new();
+    let mut mid_terms = Vec::new();
     if !const_sum.is_zero() {
         out_terms.push(rat_expr(&const_sum));
+        mid_terms.push(rat_expr(&const_sum));
     }
     for ((kind, angle), coeff) in acc {
         if coeff.is_zero() {
@@ -288,13 +288,29 @@ fn exact_pi_linear_combination(expr: &Expr) -> Result<Option<Expr>, Unsupported>
             return Ok(None);
         };
         out_terms.push(Expr::mul(vec![rat_expr(&coeff), val]));
+        mid_terms.push(scaled_trig(&coeff, Expr::func(kind, vec![pi_expr(&angle)])));
     }
     let combined = match out_terms.len() {
         0 => Expr::int(0),
         1 => out_terms.remove(0),
         _ => Expr::add(out_terms),
     };
-    Ok(Some(combined))
+    let mid = if mid_terms.len() == 1 && terms.len() >= 2 {
+        Some(mid_terms.remove(0))
+    } else {
+        None
+    };
+    Ok(Some((mid, combined)))
+}
+
+fn scaled_trig(coeff: &Rat, trig: Expr) -> Expr {
+    if coeff.is_one() {
+        trig
+    } else if *coeff == Rat::from_i64(-1) {
+        neg(trig)
+    } else {
+        Expr::mul(vec![rat_expr(coeff), trig])
+    }
 }
 
 fn accumulate_pi_term(

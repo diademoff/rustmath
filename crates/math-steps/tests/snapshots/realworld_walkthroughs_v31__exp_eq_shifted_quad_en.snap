@@ -1,0 +1,17 @@
+---
+source: crates/math-steps/tests/realworld_walkthroughs_v31.rs
+expression: rendered
+---
+problem: 2^(x + 1) + 4^x - 3 = 0
+method: Solve the exponential equation
+answer: 0
+domain: ℝ
+status: Symbolically proved
+step 0 [Conclusion]: Substitute the common exponential | 2^(x + 1) + 4^x - 3 = 0 -> 2^(x + 1) + 4^x - 3 = 0
+  text: Substitute the common exponential
+  summary: Eq(t,2)
+  calc: t = 2
+step 1 [Conclusion]: Rewrite the exponential equation with a common base | 2^(x + 1) + 4^x - 3 = 0 -> 2^(x + 1) + 4^x - 3 = 0
+  text: Rewrite the exponential equation with a common base
+  summary: 0
+  check: 0 -> Valid [lhs=0 / rhs=0]
