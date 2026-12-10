@@ -74,6 +74,24 @@ class SympyToProtocolTests(unittest.TestCase):
         with self.assertRaises(UnsupportedProtocolExpr):
             to_protocol(sp.floor(x))
 
+    def test_import_external_tight_binding_latex(self) -> None:
+        from import_external import _parse_latex_expr
+
+        expr = _parse_latex_expr(r"\lg 4 + \lg 25")
+        self.assertIsNotNone(expr)
+        self.assertEqual(to_protocol(expr), "{log({4},{10})+log({25},{10})}")
+
+        chain = _parse_latex_expr(r"\log_{3} 5 \cdot \log_{5} 6 \cdot \log_{6} 9")
+        self.assertIsNotNone(chain)
+        self.assertEqual(
+            to_protocol(chain),
+            "{log({5},{3})*log({6},{5})*log({9},{6})}",
+        )
+
+        trig = _parse_latex_expr(r"\sqrt{3}\tan 30^{\circ} + \sqrt{8}")
+        self.assertIsNotNone(trig)
+        self.assertIn("tan({frac({30*\\pi},{180})})", to_protocol(trig))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -15,7 +15,9 @@ import argparse
 import importlib.util
 import json
 import re
+import signal
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -82,12 +84,15 @@ _PROSE_REJECT = re.compile(
     r"triangle|circle|square|rectangle|polygon|angle|area|volume|perimeter|radius|"
     r"probability|ways|choose|arrange|cards?|dice|coins?|students?|dollars?|hours?|miles?|"
     r"graph|asymptote|domain|range|inverse|coefficient|degree|constant term|leading|"
-    r"complex|imaginary|ordered pair|distinct|real solutions? exist|number of)\b",
+    r"complex|imaginary|ordered pair|distinct|real solutions? exist|number of|"
+    r"approaches|derivative|antiderivative|then evaluate|first,\s*then|where|given)\b",
     re.IGNORECASE,
 )
 
 _SOLVE_PREFIX = re.compile(
-    r"^(?:solve(?:\s+for\s+\$?[a-z]\$?)?|"
+    r"^(?:solve(?:\s+(?:the\s+)?(?:equation|inequality))?(?:\s+for\s+\$?[a-z]\$?)?|"
+    r"find\s+(?:the\s+)?solution(?:\s+set)?\s+(?:of|for|to)\s+(?:the\s+)?(?:equation|inequality)?|"
+    r"the\s+solution(?:\s+set)?\s+(?:of|to)\s+(?:the\s+)?(?:equation|inequality)?|"
     r"find\s+(?:the\s+value\s+of\s+)?\$?[a-z]\$?\s+(?:if|when|such\s+that|in|given)|"
     r"what\s+is\s+(?:the\s+value\s+of\s+)?\$?[a-z]\$?\s+(?:if|when|such\s+that|in)|"
     r"find\s+all(?:\s+real)?\s+(?:values\s+of|solutions?\s+(?:for|of))\s+\$?[a-z]\$?\s+(?:such\s+that|satisfying|for\s+which|if))\s*:?\s*",
@@ -95,13 +100,26 @@ _SOLVE_PREFIX = re.compile(
 )
 
 _EVAL_PREFIX = re.compile(
-    r"^(?:evaluate|compute|simplify|calculate|express|what\s+is(?:\s+the\s+value\s+of)?|find(?:\s+the\s+value\s+of)?)\s*:?\s*",
+    r"^(?:evaluate(?:\s+the\s+(?:definite\s+|indefinite\s+)?(?:integral|limit|expression|sum))?|"
+    r"compute(?:\s+the\s+(?:value|limit|integral|sum)\s+of)?|"
+    r"simplify(?:\s+the\s+expression)?|"
+    r"calculate(?:\s+the\s+(?:value|result|limit|integral|sum)\s+of)?|"
+    r"determine\s+the\s+(?:value|limit)\s+of|"
+    r"express|"
+    r"what\s+is(?:\s+the\s+(?:value|limit)\s+of)?|"
+    r"find(?:\s+the\s+(?:value|limit|integral|sum)\s+of)?)\s*:?\s*",
     re.IGNORECASE,
 )
 
-_FACTOR_PREFIX = re.compile(r"^factor(?:\s+completely)?\s*:?\s*", re.IGNORECASE)
+_FACTOR_PREFIX = re.compile(
+    r"^(?:factor(?:ize|isation|ization)?(?:\s+completely)?)\s*:?\s*",
+    re.IGNORECASE,
+)
 
-_MATH_BLOCKS = re.compile(r"\$\$(.+?)\$\$|\\\[(.+?)\\\]|\$(.+?)\$", re.DOTALL)
+_MATH_BLOCKS = re.compile(
+    r"\$\$(.+?)\$\$|\\\[(.+?)\\\]|\\\((.+?)\\\)|\$(.+?)\$",
+    re.DOTALL,
+)
 
 
 def _has_non_elem_text(text: str | None) -> bool:
@@ -243,27 +261,101 @@ def _import_kamke(script_path: Path, limit: int | None) -> Iterator[dict[str, An
                 return
 
 
+_TRAILING_BLANK = re.compile(r"=\s*(?:\\?_|\?|\s|\.)+$")
+_DEGREE_NUM = re.compile(r"(\d+(?:\.\d+)?)\s*(?:\^\s*\{?\s*\\circ\s*\}?|°)")
+_IMPLICIT_MUL = re.compile(r"(?<![\\_a-zA-Z0-9])(\d+(?:\.\d+)?)\s*([a-zA-Z])(?![a-zA-Z])")
+_ADJ_CLOSE_OPEN = re.compile(r"(\)|\})\s*(\(|\\(?:sin|cos|tan|cot|sec|csc|ln|log|sqrt|frac))")
+
+
+class _ParseTimeout(BaseException):
+    """Per-expression LaTeX parse guard."""
+
+
+def _parse_alarm(_signum: int, _frame: Any) -> None:
+    raise _ParseTimeout()
+
+
 def _clean_latex(raw: str) -> str:
     s = raw.strip().rstrip(".,;:")
+    s = _TRAILING_BLANK.sub("", s).strip()
     s = s.replace("\\dfrac", "\\frac").replace("\\tfrac", "\\frac")
+    s = s.replace("\\leqslant", "\\leq").replace("\\geqslant", "\\geq")
+    s = s.replace("\\lg", "\\log_{10}")
+    s = s.replace("∫", "\\int ").replace("÷", "/").replace("×", "*")
     s = s.replace("\\left", "").replace("\\right", "")
     s = s.replace("\\!", "").replace("\\,", " ").replace("\\;", " ").replace("\\:", " ")
     s = s.replace("\\cdot", "*").replace("\\times", "*")
+    s = _DEGREE_NUM.sub(r"(\1*\\pi/180)", s)
+    s = _IMPLICIT_MUL.sub(r"\1*\2", s)
+    s = _ADJ_CLOSE_OPEN.sub(r"\1*\2", s)
     return s.strip()
+
+
+_FUNC_TYPES = (sp.sin, sp.cos, sp.tan, sp.cot, sp.sec, sp.csc, sp.log)
+
+
+def _func_arg_penalty(expr: sp.Basic) -> tuple[int, int]:
+    arg_nodes = 0
+    nested_funcs = 0
+    for node in sp.preorder_traversal(expr):
+        if isinstance(node, _FUNC_TYPES):
+            arg = node.args[0]
+            arg_nodes += sum(1 for _ in sp.preorder_traversal(arg))
+            if any(isinstance(sub, _FUNC_TYPES) for sub in sp.preorder_traversal(arg)):
+                nested_funcs += 1
+    return (nested_funcs, arg_nodes)
+
+
+def _unwrap_ambig(node: Any) -> sp.Basic | None:
+    if isinstance(node, sp.Basic):
+        return node
+    children = getattr(node, "children", None)
+    if not children:
+        return None
+    flat: list[sp.Basic] = []
+    for child in children:
+        resolved = _unwrap_ambig(child)
+        if resolved is not None:
+            flat.append(resolved)
+    if not flat:
+        return None
+    # Prefer tight-binding function calls (e.g. log(4)+log(25) over log(4+log(25))).
+    flat.sort(key=lambda c: (_func_arg_penalty(c), len(str(c))))
+    return flat[0]
 
 
 def _parse_latex_expr(raw: str) -> sp.Basic | None:
     from sympy.parsing.latex import parse_latex
 
     cleaned = _clean_latex(raw)
-    if not cleaned or any(bad in cleaned for bad in ("\\begin", "\\text", "\\mbox", "\\ldots", "\\cdots", "\\dots", "\\neq", "\\pm", "\\equiv", "\\pmod", "\\binom", "\\lfloor", "\\lceil")):
+    if not cleaned or any(bad in cleaned for bad in ("\\begin", "\\text", "\\mbox", "\\ldots", "\\cdots", "\\dots", "\\neq", "\\pm", "\\equiv", "\\pmod", "\\binom", "\\lfloor", "\\lceil", "\\circ", "____")):
         return None
+    pi_sym: str | None = None
+    if "\\pi" in cleaned:
+        for cand in ("theta", "omega", "varphi"):
+            if f"\\{cand}" not in cleaned:
+                pi_sym = cand
+                cleaned = cleaned.replace("\\pi", f"\\{cand}")
+                break
+        if pi_sym is None:
+            return None
+    prev_handler = signal.signal(signal.SIGALRM, _parse_alarm)
+    signal.alarm(2)
     try:
         with sp.evaluate(False):
             parsed = parse_latex(cleaned, backend="lark")
-    except Exception:
+    except (_ParseTimeout, Exception):
         return None
-    return parsed if isinstance(parsed, sp.Basic) else None
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, prev_handler)
+    resolved = _unwrap_ambig(parsed)
+    if resolved is None:
+        return None
+    if pi_sym is not None:
+        with sp.evaluate(False):
+            resolved = resolved.xreplace({sp.Symbol(pi_sym): sp.pi})
+    return resolved if isinstance(resolved, sp.Basic) else None
 
 
 def _extract_symbolic_prompt(
@@ -272,6 +364,11 @@ def _extract_symbolic_prompt(
 ) -> tuple[str, str, str, int, bool, str | None] | None:
     text = " ".join(problem.strip().split())
     if len(text) > 260 or _PROSE_REJECT.search(text):
+        return None
+    is_factor = bool(_FACTOR_PREFIX.match(text))
+    is_solve = bool(_SOLVE_PREFIX.match(text))
+    is_eval = bool(_EVAL_PREFIX.match(text))
+    if not (is_factor or is_solve or is_eval):
         return None
     blocks = [
         next(g for g in m.groups() if g is not None).strip()
@@ -298,15 +395,29 @@ def _extract_symbolic_prompt(
             expr = expr.xreplace({i_sym: sp.I})
         allow_complex = True
 
+    e_sym = sp.Symbol("e")
+    if e_sym in expr.free_symbols and any(
+        isinstance(p, sp.Pow) and p.base == e_sym for p in sp.preorder_traversal(expr)
+    ):
+        with sp.evaluate(False):
+            expr = expr.xreplace({e_sym: sp.E})
+
     is_rel = isinstance(expr, (sp.Eq, sp.Lt, sp.Le, sp.Gt, sp.Ge))
-    if _FACTOR_PREFIX.match(text) and not is_rel and len(expr.free_symbols) == 1:
+    low_prose = without_math.lower()
+    if "limit" in low_prose and not isinstance(expr, sp.Limit):
+        return None
+    if "integral" in low_prose and not isinstance(expr, sp.Integral):
+        return None
+    if "sum" in low_prose and not isinstance(expr, sp.Sum):
+        return None
+    if is_factor and not is_rel and len(expr.free_symbols) == 1:
         try:
             proto = to_protocol(expr)
             return proto, "poly_expr", "m1.poly.factor", 1, False, "poly_factoring"
         except UnsupportedProtocolExpr:
             return None
 
-    if is_rel and _SOLVE_PREFIX.match(text):
+    if is_rel and is_solve:
         syms = expr.free_symbols
         if len(syms) != 1:
             return None
@@ -320,7 +431,7 @@ def _extract_symbolic_prompt(
             return proto, topic, f"ext.{subject.lower().replace(' ', '_')}.eq", tier, allow_complex, None
         return proto, "ineq", f"ext.{subject.lower().replace(' ', '_')}.ineq", 2, False, None
 
-    if not is_rel and _EVAL_PREFIX.match(text):
+    if not is_rel and is_eval:
         if len(expr.free_symbols) > 0 and not isinstance(expr, (sp.Integral, sp.Derivative, sp.Limit, sp.Sum)):
             # Pure algebraic simplification of single/two-var expression.
             if len(expr.free_symbols) > 2:
@@ -345,10 +456,34 @@ def _extract_symbolic_prompt(
     return None
 
 
+def _extract_worker(args: tuple[int, str, str, str]) -> dict[str, Any] | None:
+    idx, prob, short_subj, source_kind = args
+    extracted = _extract_symbolic_prompt(prob, short_subj)
+    if extracted is None:
+        return None
+    proto, topic, subtopic, tier, allow_complex, method = extracted
+    if len(proto) > 220:
+        return None
+    row: dict[str, Any] = {
+        "id": f"{source_kind}_{idx:06d}",
+        "tier": tier,
+        "topic": topic,
+        "subtopic": subtopic,
+        "pattern": f"{source_kind}:{short_subj.lower().replace(' ', '_')}",
+        "input": proto,
+    }
+    if allow_complex:
+        row["allow_complex"] = True
+    if method is not None:
+        row["method"] = method
+    return row
+
+
 def _import_parquet_math(
     parquet_path: Path,
     source_kind: str,
     limit: int | None,
+    workers: int = 1,
 ) -> Iterator[dict[str, Any]]:
     import pyarrow.parquet as pq
 
@@ -365,37 +500,52 @@ def _import_parquet_math(
         if "domain" in cols
         else ["general"] * len(problems)
     )
-    skip_subjects = {"Geometry", "Counting & Probability"}
+    skip_substrings = ("Geometry", "Counting", "Probability", "Word Problems", "Statistics")
+
+    candidates: list[tuple[int, str, str, str]] = []
+    for idx, (prob, subj) in enumerate(zip(problems, subjects)):
+        subj_s = str(subj)
+        if not isinstance(prob, str) or any(tok in subj_s for tok in skip_substrings):
+            continue
+        text = " ".join(prob.strip().split())
+        if len(text) > 260 or _PROSE_REJECT.search(text):
+            continue
+        if not (_FACTOR_PREFIX.match(text) or _SOLVE_PREFIX.match(text) or _EVAL_PREFIX.match(text)):
+            continue
+        if len(_MATH_BLOCKS.findall(text)) != 1:
+            continue
+        short_subj = subj_s.split("->")[-1].strip()
+        candidates.append((idx, prob, short_subj, source_kind))
 
     seen: set[str] = set()
     emitted = 0
-    for idx, (prob, subj) in enumerate(zip(problems, subjects)):
-        if not isinstance(prob, str) or subj in skip_subjects:
-            continue
-        extracted = _extract_symbolic_prompt(prob, str(subj))
-        if extracted is None:
-            continue
-        proto, topic, subtopic, tier, allow_complex, method = extracted
-        key = f"{method or ''}:{proto}"
-        if len(proto) > 220 or key in seen:
-            continue
-        seen.add(key)
-        row: dict[str, Any] = {
-            "id": f"{source_kind}_{idx:06d}",
-            "tier": tier,
-            "topic": topic,
-            "subtopic": subtopic,
-            "pattern": f"{source_kind}:{str(subj).lower().replace(' ', '_')}",
-            "input": proto,
-        }
-        if allow_complex:
-            row["allow_complex"] = True
-        if method is not None:
-            row["method"] = method
-        yield row
-        emitted += 1
-        if limit is not None and emitted >= limit:
-            return
+    if workers > 1 and len(candidates) > 64:
+        with ProcessPoolExecutor(max_workers=workers) as ex:
+            results = ex.map(_extract_worker, candidates, chunksize=32)
+            for row in results:
+                if row is None:
+                    continue
+                key = f"{row.get('method', '')}:{row['input']}"
+                if key in seen:
+                    continue
+                seen.add(key)
+                yield row
+                emitted += 1
+                if limit is not None and emitted >= limit:
+                    return
+    else:
+        for item in candidates:
+            row = _extract_worker(item)
+            if row is None:
+                continue
+            key = f"{row.get('method', '')}:{row['input']}"
+            if key in seen:
+                continue
+            seen.add(key)
+            yield row
+            emitted += 1
+            if limit is not None and emitted >= limit:
+                return
 
 
 def main(argv: list[str]) -> int:
@@ -409,6 +559,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--output", required=True, help="Output JSONL file path.")
     parser.add_argument("--suite", default="all", help="Suite filter for integration_suites.")
     parser.add_argument("--limit", type=int, default=None, help="Optional maximum cases to emit.")
+    parser.add_argument("--workers", type=int, default=1, help="Parallel worker processes for parquet import.")
     args = parser.parse_args(argv)
 
     in_path = Path(args.input)
@@ -420,7 +571,7 @@ def main(argv: list[str]) -> int:
     elif args.source == "kamke":
         rows = _import_kamke(in_path, args.limit)
     else:
-        rows = _import_parquet_math(in_path, args.source, args.limit)
+        rows = _import_parquet_math(in_path, args.source, args.limit, workers=max(1, args.workers))
 
     count = 0
     with out_path.open("w", encoding="utf-8") as fh:
