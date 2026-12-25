@@ -232,7 +232,7 @@ internal object ProtocolHeadSerializer {
             val argParts = splitTopLevelCommas(argSlice).map { part ->
                 ProtocolSerializer.serializeRow(RowNode(part), boundVars, odeFuncs)
             }
-            val call = if (head.name == "eval_at" || head.name == "compare_real" || head.name == "union_ineq") {
+            val call = if (head.name in setOf("eval_at", "compare_real", "union_ineq", "poly_deg", "poly_rem", "chain_eq", "set_eq")) {
                 call("function", leaf("symbol", head.name), *argParts.toTypedArray())
             } else call(head.name, *argParts.toTypedArray())
             return applyHeadSupIfPresent(call, supRow, boundVars, odeFuncs)

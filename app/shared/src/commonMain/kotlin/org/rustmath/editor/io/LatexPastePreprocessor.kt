@@ -8,6 +8,7 @@ internal object LatexPastePreprocessor {
     fun preprocess(raw: String): String {
         var s = stripMathDelimiters(raw.trim())
         if (s.isEmpty()) return s
+        s = LatexAlgebraNormalizer.normalizeBeforeCommands(s)
         s = stripLayoutMacros(s)
         s = LatexAssumptionsNormalizer.normalizeBeforeCommands(s)
         s = LatexNumericNormalizer.normalizeBracedSubscripts(s)
@@ -24,6 +25,7 @@ internal object LatexPastePreprocessor {
         s = normalizeLatexCommands(s)
         s = normalizeRegionalSeparators(s)
         s = LatexAssumptionsNormalizer.normalizeTrailingAssumptions(s)
+        s = LatexAlgebraNormalizer.normalizeAfterCommands(s)
         s = LatexNumericNormalizer.normalizeInfixMod(s)
         s = normalizeMixedFractions(s)
         return s.trim()
@@ -479,5 +481,6 @@ internal object LatexPastePreprocessor {
         "system", "mat", "mat_row", "dot", "cross", "frac", "mfrac", "root",
         "lim", "lim_left", "lim_right", "integral", "integral_def",
         "sigma_def", "derivation_diff", "nderivation_diff", "eval_at", "compare_real", "union_ineq",
+        "poly_deg", "poly_rem", "chain_eq", "set_eq",
     )
 }

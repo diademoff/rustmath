@@ -7,9 +7,8 @@ internal object LatexBoundaries {
     private val pointDeriv = Regex(
         """^(?:\\left\.\s*)?\\frac\s*\{d(?:\s*\^\s*(?:\{(\d+)}|(\d+)))?}\s*\{d([a-zA-Z])(?:\s*\^\s*(?:\{\d+}|\d+))?}\s*(?:\\left)?\(([\s\S]+?)(?:\\right)?\)\s*(?:\\right)?\\?\|\s*_\s*\{\s*([a-zA-Z])\s*=\s*([^{}]+(?:\{[^{}]*}[^{}]*)*)\s*}$""",
     )
-    private val pointExpr = Regex(
-        """^\\left\.\s*([\s\S]+?)\s*\\right\\?\|\s*_\s*\{\s*([a-zA-Z])\s*=\s*([^{}]+(?:\{[^{}]*}[^{}]*)*)\s*}$""",
-    )
+    private val evalBinding = Regex("""^([a-zA-Z](?:_\d+)?)\s*=\s*([\s\S]+)$""")
+    private val evalBarMarker = Regex("""(?:\\right\s*)?\\?\|\s*_\s*\{""")
     private val namedBar = Regex("""(?:\\(?:left|right)\s*)?\\([lr])vert\b""")
     private val prime = Regex("""\\(sin|cos|tan|cot|sec|csc)\s*\^\s*(\d+|\{\d+})\s+([a-zA-Z])\s+([a-zA-Z]['′])""")
     private val declared = Regex("""\\i\b""")
@@ -20,17 +19,19 @@ internal object LatexBoundaries {
         joined.containsMatchIn(input) && !declared.containsMatchIn(input)
 
     private val denominator = Regex(
-        """(?:[/÷]|\\div\b)\s*[+−-]?\s*(\d+(?:\.\d+)?|\([^()]*\)|\p{L}+(?:_\d+)?)(?:\^\d+)?\s*""",
+        """[/÷]\s*[+−-]?\s*(\d+(?:\.\d+)?|\([^()]*\)|\p{L}+(?:_\d+)?)(?:\^\d+)?\s*""",
     )
+    private val ambiguousLatexDiv = Regex("""\\div\b\s*[+−-]?\s*\d+(?:\.\d+)?\s*\(""")
 
     private val implicitFactor = Regex("""[\p{L}\d(]|\\(?:pi|sqrt|i|e)\b""")
-    private fun ambiguousDivision(input: String) = denominator.findAll(input).any {
-        val atom = it.groupValues[1]
-        if (atom in AstCallBuilders.KNOWN_FUNCS) return@any false
-        val joined = atom.length > 1 && atom.all(Char::isLetter) && atom != "pi" &&
-            !(atom.length == 2 && atom.startsWith('d'))
-        joined || implicitFactor.matchesAt(input, it.range.last + 1)
-    }
+    private fun ambiguousDivision(input: String) = ambiguousLatexDiv.containsMatchIn(input) ||
+        denominator.findAll(input).any {
+            val atom = it.groupValues[1]
+            if (atom in AstCallBuilders.KNOWN_FUNCS) return@any false
+            val joined = atom.length > 1 && atom.all(Char::isLetter) && atom != "pi" &&
+                !(atom.length == 2 && atom.startsWith('d'))
+            joined || implicitFactor.matchesAt(input, it.range.last + 1)
+        }
 
     private fun unbalanced(input: String): Boolean {
         var depth = 0
@@ -99,12 +100,8 @@ internal object LatexBoundaries {
                 }
                 s = "eval_at($diffCall, $v, {$value})"
             } else {
-                val me = pointExpr.matchEntire(trimmed) ?: return ""
-                val body = me.groupValues[1].trim()
-                val v = me.groupValues[2]
-                val value = me.groupValues[3].trim()
-                if (Regex("""\b[fgh]\s*\(""").containsMatchIn(body) || unbalanced(body)) return ""
-                s = "eval_at({$body}, $v, {$value})"
+                if (Regex("""^(?:\\left\.\s*)?\\frac\s*\{d""").containsMatchIn(trimmed)) return ""
+                s = parseMultiPointExpr(trimmed) ?: return ""
             }
         }
         if (s.count { it == '|' } % 2 != 0) return ""
@@ -117,5 +114,38 @@ internal object LatexBoundaries {
             val (f, power, arg, derivative) = m.destructured
             "$f($arg)^$power*$derivative"
         }
+    }
+
+    private fun parseMultiPointExpr(trimmed: String): String? {
+        val bar = evalBarMarker.findAll(trimmed).lastOrNull() ?: return null
+        val braceOpen = bar.range.last
+        var depth = 0
+        var braceClose = -1
+        for (i in braceOpen until trimmed.length) {
+            when (trimmed[i]) {
+                '{' -> depth++
+                '}' -> if (--depth == 0) {
+                    braceClose = i
+                    break
+                }
+            }
+        }
+        if (braceClose != trimmed.lastIndex) return null
+        var body = trimmed.substring(0, bar.range.first).trim()
+        if (body.startsWith("\\left.")) body = body.removePrefix("\\left.").trim()
+        if (body.isEmpty() || Regex("""\b[fgh]\s*\(""").containsMatchIn(body) || unbalanced(body)) {
+            return null
+        }
+        val sub = trimmed.substring(braceOpen + 1, braceClose).trim()
+        val clauses = LatexAlgebraNormalizer.splitTopLevelCommas(sub)
+        if (clauses.isEmpty()) return null
+        val pairs = clauses.map { clause ->
+            val m = evalBinding.matchEntire(clause) ?: return null
+            val v = m.groupValues[1].trim()
+            val value = m.groupValues[2].trim()
+            if (value.isEmpty() || value.contains('=')) return null
+            "$v, {$value}"
+        }
+        return "eval_at({$body}, ${pairs.joinToString(", ")})"
     }
 }

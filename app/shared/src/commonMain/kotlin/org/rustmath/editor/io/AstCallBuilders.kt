@@ -42,10 +42,11 @@ internal object AstCallBuilders {
         "lu", "qr", "gram_schmidt", "nullspace", "colspace",
         "dot", "cross",
         "floor", "ceil", "eval_at", "compare_real", "union_ineq",
+        "poly_deg", "poly_rem", "chain_eq", "set_eq",
     )
 
     val MULTI_ARG_FUNCS = setOf(
-        "eval_at", "compare_real", "union_ineq",
+        "eval_at", "compare_real", "union_ineq", "poly_deg", "poly_rem", "chain_eq", "set_eq",
         "gcd", "lcm", "mod", "polydiv", "grad", "taylor", "maclaurin", "laplace", "ilaplace",
         "dot", "cross",
     )
@@ -64,7 +65,7 @@ internal object AstCallBuilders {
 
     fun maxArgs(raw: String): Int = when (canonicalFuncName(raw)) {
         "frac", "root", "log", "choose", "permutation", "function", "integral", "derivation_diff", "compare_real" -> 2
-        "mfrac", "lim", "lim_left", "lim_right", "nderivation_diff", "eval_expr", "evaluate_expr", "eval_at" -> 3
+        "mfrac", "lim", "lim_left", "lim_right", "nderivation_diff", "eval_expr", "evaluate_expr" -> 3
         "sigma_def", "integral_def" -> 4
         "system", "mat", "mat_row", in MULTI_ARG_FUNCS -> 4096
         else -> 1
