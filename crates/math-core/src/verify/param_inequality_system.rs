@@ -54,20 +54,72 @@ fn matches_bound(b: &Bound, closed: bool, value: &P) -> Option<bool> {
     )
 }
 
-fn prove_same_direction(
+fn check_param_guard(domain: &crate::ast::Domain, row: &Expr, x: &SymbolId) -> Option<bool> {
+    if row.free_symbols().contains(x) {
+        return None;
+    }
+    let Expr::Rel(op, l, r) = row else {
+        return None;
+    };
+    let diff = P::from_expr(l)
+        .ok()??
+        .checked_sub(&P::from_expr(r).ok()??)
+        .ok()?;
+    let sign = sign_of(domain, &diff)?;
+    match (op, sign) {
+        (RelOp::Lt, Sign::Negative)
+        | (RelOp::Gt, Sign::Positive)
+        | (RelOp::Le, Sign::Negative | Sign::Zero)
+        | (RelOp::Ge, Sign::Positive | Sign::Zero)
+        | (RelOp::Eq, Sign::Zero)
+        | (RelOp::Neq, Sign::Positive | Sign::Negative) => Some(true),
+        (RelOp::Lt, Sign::Positive | Sign::Zero)
+        | (RelOp::Gt, Sign::Negative | Sign::Zero)
+        | (RelOp::Le, Sign::Positive)
+        | (RelOp::Ge, Sign::Negative)
+        | (RelOp::Eq, Sign::Positive | Sign::Negative)
+        | (RelOp::Neq, Sign::Zero) => Some(false),
+        _ => None,
+    }
+}
+
+fn tighten_same_dir(domain: &crate::ast::Domain, a: Ray, b: Ray) -> Option<Ray> {
+    let diff = a.value.checked_sub(&b.value).ok()?;
+    match (a.lower, sign_of(domain, &diff)?) {
+        (true, Sign::Positive) | (false, Sign::Negative) => Some(a),
+        (true, Sign::Negative) | (false, Sign::Positive) => Some(b),
+        (_, Sign::Zero) => Some(Ray {
+            lower: a.lower,
+            closed: a.closed && b.closed,
+            value: a.value,
+        }),
+        _ => None,
+    }
+}
+
+fn tighten_all(domain: &crate::ast::Domain, rays: Vec<Ray>) -> Option<Option<Ray>> {
+    if rays.is_empty() {
+        return Some(None);
+    }
+    let (consts, mut params): (Vec<Ray>, Vec<Ray>) = rays
+        .into_iter()
+        .partition(|r| r.value.as_constant().is_some());
+    let mut best: Option<Ray> = None;
+    for r in consts.into_iter().chain(params.drain(..)) {
+        best = Some(match best {
+            None => r,
+            Some(prev) => tighten_same_dir(domain, prev, r)?,
+        });
+    }
+    Some(best)
+}
+
+fn check_single_ray(
     ctx: &VerificationContext<'_>,
     step: &crate::ast::Step,
-    a: &Ray,
-    b: &Ray,
+    r: &Ray,
     x: &SymbolId,
 ) -> Option<bool> {
-    let diff = a.value.checked_sub(&b.value).ok()?;
-    let (win_val, win_closed) = match (a.lower, sign_of(ctx.active_domain, &diff)?) {
-        (true, Sign::Positive) | (false, Sign::Negative) => (&a.value, a.closed),
-        (true, Sign::Negative) | (false, Sign::Positive) => (&b.value, b.closed),
-        (_, Sign::Zero) => (&a.value, a.closed && b.closed),
-        _ => return None,
-    };
     let (Obligation::IntervalSignProof, Answer::IntervalSet { var, intervals }) =
         (&step.obligation, ctx.answer?)
     else {
@@ -79,50 +131,26 @@ fn prove_same_direction(
     let [iv] = intervals.as_slice() else {
         return Some(false);
     };
-    if a.lower {
+    if r.lower {
         Some(
-            matches_bound(iv.lower(), win_closed, win_val)?
+            matches_bound(iv.lower(), r.closed, &r.value)?
                 && matches!(iv.upper().endpoint(), Endpoint::PosInf),
         )
     } else {
         Some(
             matches!(iv.lower().endpoint(), Endpoint::NegInf)
-                && matches_bound(iv.upper(), win_closed, win_val)?,
+                && matches_bound(iv.upper(), r.closed, &r.value)?,
         )
     }
 }
 
-fn prove(ctx: &VerificationContext<'_>, branch: &ConditionalBranch) -> Option<StepReport> {
-    let [x] = ctx.target_vars else { return None };
-    let [step] = branch.steps.as_slice() else {
-        return None;
-    };
-    let Expr::System(rows) = ctx.original_problem else {
-        return None;
-    };
-    let [a, b] = rows.as_slice() else { return None };
-    if ctx.active_domain.base_set != BaseSet::Real
-        || step.before != *ctx.original_problem
-        || step.before != step.after
-        || step.kind != StepKind::Conclusion
-        || step.detail.is_some()
-        || !step.substeps.is_empty()
-        || !step.args.is_empty()
-        || step.confidence != Confidence::Proved
-        || branch
-            .condition
-            .guards()
-            .iter()
-            .any(|g| g.lhs().free_symbols().contains(x))
-    {
-        return None;
-    }
-    let (a, b) = (ray(a, x)?, ray(b, x)?);
-    if a.lower == b.lower {
-        let valid = prove_same_direction(ctx, step, &a, &b, x)?;
-        return valid.then(|| StepReport::new(0, step.rule.clone(), Some(Confidence::Proved)));
-    }
-    let (lo, hi) = if a.lower { (a, b) } else { (b, a) };
+fn check_bounded_rays(
+    ctx: &VerificationContext<'_>,
+    step: &crate::ast::Step,
+    lo: &Ray,
+    hi: &Ray,
+    x: &SymbolId,
+) -> Option<bool> {
     let width = hi.value.checked_sub(&lo.value).ok()?;
     let exists = match sign_of(ctx.active_domain, &width)? {
         Sign::Positive => true,
@@ -130,7 +158,7 @@ fn prove(ctx: &VerificationContext<'_>, branch: &ConditionalBranch) -> Option<St
         Sign::Zero => lo.closed && hi.closed,
         _ => return None,
     };
-    let valid = match (&step.obligation, ctx.answer?) {
+    Some(match (&step.obligation, ctx.answer?) {
         (
             Obligation::NoSolutionProof,
             Answer::NoSolution {
@@ -147,6 +175,66 @@ fn prove(ctx: &VerificationContext<'_>, branch: &ConditionalBranch) -> Option<St
                 && matches_bound(iv.upper(), hi.closed, &hi.value)?
         }
         _ => false,
+    })
+}
+
+fn prove(ctx: &VerificationContext<'_>, branch: &ConditionalBranch) -> Option<StepReport> {
+    let [x] = ctx.target_vars else { return None };
+    let [step] = branch.steps.as_slice() else {
+        return None;
+    };
+    let Expr::System(rows) = ctx.original_problem else {
+        return None;
+    };
+    if !(2..=3).contains(&rows.len())
+        || ctx.active_domain.base_set != BaseSet::Real
+        || step.before != *ctx.original_problem
+        || step.before != step.after
+        || step.kind != StepKind::Conclusion
+        || step.detail.is_some()
+        || !step.substeps.is_empty()
+        || !step.args.is_empty()
+        || step.confidence != Confidence::Proved
+        || branch
+            .condition
+            .guards()
+            .iter()
+            .any(|g| g.lhs().free_symbols().contains(x))
+    {
+        return None;
+    }
+    let mut lo_rays = Vec::new();
+    let mut hi_rays = Vec::new();
+    for row in rows {
+        if let Some(holds) = check_param_guard(ctx.active_domain, row, x) {
+            if !holds {
+                let valid = matches!(
+                    (&step.obligation, ctx.answer?),
+                    (
+                        Obligation::NoSolutionProof,
+                        Answer::NoSolution {
+                            base_set: BaseSet::Real
+                        }
+                    )
+                );
+                return valid
+                    .then(|| StepReport::new(0, step.rule.clone(), Some(Confidence::Proved)));
+            }
+            continue;
+        }
+        let r = ray(row, x)?;
+        if r.lower {
+            lo_rays.push(r);
+        } else {
+            hi_rays.push(r);
+        }
+    }
+    let lo = tighten_all(ctx.active_domain, lo_rays)?;
+    let hi = tighten_all(ctx.active_domain, hi_rays)?;
+    let valid = match (lo, hi) {
+        (Some(l), Some(h)) => check_bounded_rays(ctx, step, &l, &h, x)?,
+        (Some(r), None) | (None, Some(r)) => check_single_ray(ctx, step, &r, x)?,
+        (None, None) => return None,
     };
     valid.then(|| StepReport::new(0, step.rule.clone(), Some(Confidence::Proved)))
 }

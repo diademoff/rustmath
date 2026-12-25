@@ -389,7 +389,7 @@ sealed interface MathNode {
     @Serializable
     @SerialName("system")
     data class SystemNode(
-        val rows: List<RowNode> = listOf(RowNode(), RowNode()),
+        val rows: List<RowNode> = listOf(RowNode(), RowNode()), val isUnion: Boolean = false,
     ) : MathNode {
         override val slotCount: Int get() = rows.size
         override val primarySlotIndex: Int get() = 0

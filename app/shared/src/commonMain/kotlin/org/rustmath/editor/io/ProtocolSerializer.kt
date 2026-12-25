@@ -193,7 +193,8 @@ object ProtocolSerializer {
         is MathNode.SystemNode -> {
             val sysOdeFuncs = OdeScopeResolver.collectOdeDependentVars(node)
             val eqs = node.rows.map { r -> serializeSystemEquation(r, boundVars, sysOdeFuncs) }
-            WireItem(call("system", *eqs.toTypedArray()), isAtomicForPower = false)
+            val w = if (node.isUnion) call("function", leaf("symbol", "union_ineq"), *eqs.toTypedArray()) else call("system", *eqs.toTypedArray())
+            WireItem(w, isAtomicForPower = false)
         }
 
         is MathNode.IntegralNode -> {

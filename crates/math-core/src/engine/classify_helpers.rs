@@ -203,7 +203,7 @@ pub(crate) fn classify_system(
         })
     {
         if symbols.len() == 2
-            && equations.len() == 2
+            && (2..=3).contains(&equations.len())
             && let Some(var) = opts.target_var()
             && symbols.contains(var)
         {

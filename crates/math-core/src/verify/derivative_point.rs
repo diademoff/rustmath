@@ -167,6 +167,9 @@ fn smooth(e: &Expr) -> Option<bool> {
             })
         }
         Expr::Func(FuncKind::Ln, v) => matches!(v.as_slice(), [a] if smooth(a)? && exact_pos(a)),
+        Expr::Func(FuncKind::Abs, v) => {
+            matches!(v.as_slice(), [a] if smooth(a)? && exact_nonzero(a))
+        }
         _ => false,
     })
 }
@@ -203,10 +206,45 @@ fn check_bare_eval(ctx: &Ctx<'_>, step: &Step, body: &Expr, v: &Expr, a: &Expr) 
     Some(values_match(&expected, &step.after))
 }
 
-pub(super) fn check(ctx: &Ctx<'_>, step: &Step) -> Option<bool> {
-    let Expr::FuncCall { args, order: 0, .. } = ctx.original_problem else {
+fn check_deriv_reduction(
+    body: &Expr,
+    x: &crate::ast::SymbolId,
+    order: u8,
+    afirst: &Expr,
+) -> Option<bool> {
+    let (target_body, expected_order) = match afirst {
+        Expr::Deriv {
+            body: ab,
+            var: Some(ax),
+            order: ao,
+        } if ax == x && *ao + 1 == order => (ab.as_ref(), 1u8),
+        other if order == 1 => (other, 1u8),
+        other => (other, order),
+    };
+    let d = if expected_order == 1 {
+        diff::differentiate(body, x).ok()?
+    } else {
+        diff::differentiate_n(body, x, expected_order).ok()?
+    };
+    Some(
+        trig_equiv::equivalent(&d, target_body)
+            || super::super::eval::eval_diff_is_zero(&d, target_body)
+            || calc_deriv_equiv::equivalent_in_domain(&d, target_body, &Domain::real()),
+    )
+}
+
+fn check_eval_step(before: &Expr, after: &Expr) -> Option<bool> {
+    let Expr::FuncCall {
+        name,
+        order: 0,
+        args,
+    } = before
+    else {
         return None;
     };
+    if name.as_str() != "eval_at" {
+        return None;
+    }
     let [first, v, a] = args.as_slice() else {
         return None;
     };
@@ -216,42 +254,54 @@ pub(super) fn check(ctx: &Ctx<'_>, step: &Step) -> Option<bool> {
         order,
     } = first
     else {
-        return check_bare_eval(ctx, step, first, v, a);
+        let Expr::Symbol(sym_x) = v else {
+            return None;
+        };
+        return Some(values_match(&substitute_expr(first, sym_x, a), after));
     };
-    if *order == 0
-        || *order > MAX_DERIV_ORDER
-        || ctx.active_domain.base_set != BaseSet::Real
-        || *v != Expr::Symbol(x.clone())
-        || !smooth(&substitute_expr(body, x, a))?
-    {
+    if *order == 0 || *order > MAX_DERIV_ORDER || *v != Expr::Symbol(x.clone()) {
         return None;
+    }
+    if !smooth(&substitute_expr(body, x, a))? {
+        return None;
+    }
+    if let Expr::FuncCall {
+        name: aname,
+        order: 0,
+        args: aargs,
+    } = after
+        && aname.as_str() == "eval_at"
+        && let [afirst, av, aa] = aargs.as_slice()
+        && av == v
+        && aa == a
+    {
+        return check_deriv_reduction(body, x, *order, afirst);
     }
     let d = diff::differentiate_n(body, x, *order).ok()?;
     let expected_expr = substitute_expr(&d, x, a);
     let expected_val = value(a).and_then(|pt| eval_at_point(&d, x, &pt));
-    if let Expr::FuncCall {
-        name,
-        order: 0,
-        args,
-    } = &step.after
-    {
-        let [f, z, b] = args.as_slice() else {
-            return None;
-        };
-        let deriv_eq = trig_equiv::equivalent(&d, f)
-            || super::super::eval::eval_diff_is_zero(&d, f)
-            || calc_deriv_equiv::equivalent_in_domain(&d, f, &Domain::real());
-        let at_eq = match (
-            &expected_val,
-            value(a).and_then(|pt| eval_at_point(f, x, &pt)),
-        ) {
-            (Some(ev), Some(fv)) => ev == &fv,
-            _ => values_match(&expected_expr, &substitute_expr(f, x, a)),
-        };
-        return Some(name.as_str() == "eval_at" && z == v && b == a && deriv_eq && at_eq);
-    }
-    Some(match (&expected_val, value(&step.after)) {
+    Some(match (&expected_val, value(after)) {
         (Some(ev), Some(av)) => ev == &av,
-        _ => values_match(&expected_expr, &step.after),
+        _ => values_match(&expected_expr, after),
     })
+}
+
+pub(super) fn check(ctx: &Ctx<'_>, step: &Step) -> Option<bool> {
+    let Expr::FuncCall { args, order: 0, .. } = ctx.original_problem else {
+        return None;
+    };
+    let [first, v, a] = args.as_slice() else {
+        return None;
+    };
+    if ctx.active_domain.base_set != BaseSet::Real {
+        return None;
+    }
+    if !matches!(first, Expr::Deriv { .. }) {
+        return check_bare_eval(ctx, step, first, v, a);
+    }
+    if let Some(res) = check_eval_step(&step.before, &step.after) {
+        return Some(res);
+    }
+    // Final simplification step after substitution: step.before == step.after value.
+    Some(values_match(&step.before, &step.after))
 }

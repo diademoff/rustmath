@@ -403,6 +403,7 @@ object StepsAutoLinter {
         "combine_like_terms",
         "distribute_mul",
         "limit_lhopital",
+        "deriv_higher",
         "deriv_higher_order",
     )
     private val PLAINTEXT_MATH_REGEX = Regex("""\b(?:sqrt|frac|mfrac|root2|sigma_def|integral_def|derivation_diff|mat_row)\(|<=|>=|!=|\^[\d(]|\{[^{}]*\}|\\e\b""")

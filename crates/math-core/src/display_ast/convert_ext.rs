@@ -181,40 +181,47 @@ pub(super) fn structured_kind(expr: &Expr, opts: DisplayOpts) -> DisplayNodeKind
                 named_func("det", std::slice::from_ref(inner), opts)
             }
         }
-        Expr::FuncCall {
-            name,
-            order: 0,
-            args,
-        } if name.as_str() == "eval_at" && args.len() == 3 => named_func(
+        Expr::FuncCall { name, order, args } => func_call_kind(name.as_str(), *order, args, opts),
+        Expr::Opaque(node) => opaque_kind(node, opts),
+        _ => DisplayNodeKind::Atom {
+            kind: AtomKind::Symbol,
+            text: expr.to_string(),
+        },
+    }
+}
+
+fn func_call_kind(name: &str, order: u8, args: &[Expr], opts: DisplayOpts) -> DisplayNodeKind {
+    if order == 0 && name == "eval_at" && args.len() == 3 {
+        return named_func(
             "eval",
             &[
                 args[0].clone(),
                 Expr::rel(crate::ast::RelOp::Eq, args[1].clone(), args[2].clone()),
             ],
             opts,
-        ),
-        Expr::FuncCall {
-            name,
-            order: 0,
-            args,
-        } if matches!(name.as_str(), "compare" | "compare_real") && args.len() == 2 => {
-            named_func("compare", args, opts)
-        }
-        Expr::FuncCall { name, order, args } => DisplayNodeKind::Func {
-            name: name.as_str().to_owned(),
-            order: *order,
-            base: None,
-            exp: None,
-            args: args
+        );
+    }
+    if order == 0 && matches!(name, "compare" | "compare_real") && args.len() == 2 {
+        return named_func("compare", args, opts);
+    }
+    if order == 0 && name == "union_ineq" && args.len() >= 2 {
+        return DisplayNodeKind::Stack {
+            delim: crate::display_ast::StackDelim::Bracket,
+            rows: args
                 .iter()
-                .map(|arg| expr_to_display_with_opts(arg, opts))
+                .map(|item| expr_to_display_with_opts(item, opts))
                 .collect(),
-        },
-        Expr::Opaque(node) => opaque_kind(node, opts),
-        _ => DisplayNodeKind::Atom {
-            kind: AtomKind::Symbol,
-            text: expr.to_string(),
-        },
+        };
+    }
+    DisplayNodeKind::Func {
+        name: name.to_owned(),
+        order,
+        base: None,
+        exp: None,
+        args: args
+            .iter()
+            .map(|arg| expr_to_display_with_opts(arg, opts))
+            .collect(),
     }
 }
 

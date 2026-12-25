@@ -17,11 +17,7 @@ pub(super) fn classify_multivar_expression(
         return Ok(None);
     };
     let all_vars: Vec<SymbolId> = symbols.iter().cloned().collect();
-    if contains_powers_logs(input)
-        || (has_symbolic_power_exp(input)
-            && !has_symbolic_root_deg(input)
-            && !has_ellipsis_artifact(input))
-    {
+    if !has_ellipsis_artifact(input) && contains_powers_logs(input) {
         return Ok(Some(Classification {
             problem: input.clone(),
             kind: ProblemKind::PowersLogsExpr,
@@ -136,29 +132,11 @@ fn symbolic_expr_kind(input: &Expr, var: &SymbolId) -> Result<ProblemKind, Unsup
     }
 }
 
-fn has_symbolic_power_exp(expr: &Expr) -> bool {
-    match expr {
-        Expr::Pow(_, exp) if !exp.free_symbols().is_empty() => true,
-        other => other.any_child(has_symbolic_power_exp),
-    }
-}
-
-fn has_symbolic_root_deg(expr: &Expr) -> bool {
-    match expr {
-        Expr::Func(FuncKind::Root, args)
-            if args
-                .first()
-                .is_some_and(|deg| !deg.free_symbols().is_empty()) =>
-        {
-            true
-        }
-        other => other.any_child(has_symbolic_root_deg),
-    }
-}
-
 fn has_ellipsis_artifact(expr: &Expr) -> bool {
     let syms = expr.free_symbols();
     let has = |name: &str| syms.iter().any(|s| s.as_str() == name);
-    (has("c") && has("d") && has("o") && has("t") && has("s"))
+    has("cdots")
+        || has("ldots")
+        || (has("c") && has("d") && has("o") && has("t") && has("s"))
         || (has("l") && has("d") && has("o") && has("t") && has("s"))
 }

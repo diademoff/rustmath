@@ -57,9 +57,49 @@ pub(crate) fn differentiate(
     }
     Ok(Some(super::m3_deriv::build(body, var, *order)?))
 }
+fn build_higher_point_steps(
+    body: &Expr,
+    x: &crate::ast::SymbolId,
+    v: &Expr,
+    a: &Expr,
+    order: u8,
+) -> Result<(Vec<super::kernels::KernelStep>, Expr), Unsupported> {
+    use super::m4_ode_support::kernel;
+    use crate::ast::{Obligation, SymbolId};
+    let rule = if order > 1 {
+        "deriv_higher"
+    } else {
+        "deriv_table"
+    };
+    let mut steps = Vec::new();
+    let mut d = body.clone();
+    let stepwise = order >= 3;
+    for remaining in (1..=order).rev() {
+        d = canon(&super::deriv_rules::differentiate(&d, x)?.0)?;
+        if stepwise || remaining == 1 {
+            let next_inner = if remaining > 1 {
+                Expr::Deriv {
+                    body: Box::new(d.clone()),
+                    var: Some(x.clone()),
+                    order: remaining - 1,
+                }
+            } else {
+                d.clone()
+            };
+            let at = Expr::func_call(
+                SymbolId::new("eval_at"),
+                0,
+                vec![next_inner, v.clone(), a.clone()],
+            );
+            steps.push(kernel(rule, at, Obligation::DerivativeCheck));
+        }
+    }
+    Ok((steps, d))
+}
+
 fn point(args: &[Expr]) -> Result<Option<KernelOutcome>, Unsupported> {
     use super::{limits_helpers::substitute, m4_complex_steps::assemble, m4_ode_support::kernel};
-    use crate::ast::{Answer, MAX_DERIV_ORDER, Obligation, SymbolId};
+    use crate::ast::{Answer, MAX_DERIV_ORDER, Obligation};
     let [first, v, a] = args else {
         return Ok(None);
     };
@@ -88,24 +128,10 @@ fn point(args: &[Expr]) -> Result<Option<KernelOutcome>, Unsupported> {
     {
         return Err(Unsupported::OutOfScope("derivative_not_regular_at_point"));
     }
-    let mut d = body.as_ref().clone();
-    for _ in 0..*order {
-        d = canon(&super::deriv_rules::differentiate(&d, x)?.0)?;
-    }
-    let at = Expr::func_call(
-        SymbolId::new("eval_at"),
-        0,
-        vec![d.clone(), v.clone(), a.clone()],
-    );
+    let step = |rule, e| kernel(rule, e, Obligation::DerivativeCheck);
+    let (mut steps, d) = build_higher_point_steps(body, x, v, a, *order)?;
     let raw = substitute(&d, x, a);
     let value = canon(&raw)?;
-    let step = |rule, e| kernel(rule, e, Obligation::DerivativeCheck);
-    let rule = if *order > 1 {
-        "deriv_higher"
-    } else {
-        "deriv_table"
-    };
-    let mut steps = vec![step(rule, at)];
     if raw != value {
         steps.push(step("deriv_eval_terms", raw))
     }

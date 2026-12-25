@@ -41,11 +41,11 @@ internal object AstCallBuilders {
         "grad", "taylor", "maclaurin", "laplace", "ilaplace",
         "lu", "qr", "gram_schmidt", "nullspace", "colspace",
         "dot", "cross",
-        "floor", "ceil", "eval_at", "compare_real",
+        "floor", "ceil", "eval_at", "compare_real", "union_ineq",
     )
 
     val MULTI_ARG_FUNCS = setOf(
-        "eval_at", "compare_real",
+        "eval_at", "compare_real", "union_ineq",
         "gcd", "lcm", "mod", "polydiv", "grad", "taylor", "maclaurin", "laplace", "ilaplace",
         "dot", "cross",
     )
@@ -106,6 +106,13 @@ internal object AstCallBuilders {
                 kind = BinomKind.PERMUTATION,
                 n = args.getOrElse(0) { RowNode() },
                 k = args.getOrElse(1) { RowNode() },
+            ),
+        )
+
+        "union_ineq" -> listOf(
+            MathNode.SystemNode(
+                rows = args.ifEmpty { listOf(RowNode()) },
+                isUnion = true,
             ),
         )
 

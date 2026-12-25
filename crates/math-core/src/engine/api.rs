@@ -38,6 +38,9 @@ pub fn solve_with_report(input: &Expr, opts: &Opts) -> Result<(Solution, Report)
     if super::compare::is_compare(input) {
         return super::compare::solve_compare(input, opts);
     }
+    if super::ineq_union::is_union_ineq(input) {
+        return super::ineq_union::solve_union_ineq(input, opts);
+    }
     if super::system_assumptions::is_assumption_system(input) {
         return super::system_assumptions::solve_assumption_system(input, opts);
     }
@@ -55,6 +58,9 @@ pub fn solve_with_report(input: &Expr, opts: &Opts) -> Result<(Solution, Report)
                     return Ok(res);
                 }
                 if let Ok(Some(res)) = super::exp_log_ext::try_solve(input, opts) {
+                    return Ok(res);
+                }
+                if let Ok(Some(res)) = super::quad_surd_eq::try_solve(input, opts) {
                     return Ok(res);
                 }
             }

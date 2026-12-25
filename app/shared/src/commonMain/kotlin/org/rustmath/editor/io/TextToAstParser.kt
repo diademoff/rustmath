@@ -30,6 +30,7 @@ object TextToAstParser {
             unwrapped
                 .replace("function({eval_at},", "eval_at(")
                 .replace("function({compare_real},", "compare_real(")
+                .replace("function({union_ineq},", "union_ineq(")
         } else SmartPasteNormalizer.normalizePlaintext(unwrapped)
         val row = Parser(normalized, preserveInlineDivision = isProtocol).parseRow(stopChars = emptySet())
         val result = if (isProtocol) row else SmartPasteNormalizer.expandInequalityChain(row)

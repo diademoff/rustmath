@@ -472,6 +472,6 @@ internal object LatexPastePreprocessor {
         "taylor", "maclaurin", "grad", "laplace", "ilaplace",
         "system", "mat", "mat_row", "dot", "cross", "frac", "mfrac", "root",
         "lim", "lim_left", "lim_right", "integral", "integral_def",
-        "sigma_def", "derivation_diff", "nderivation_diff", "eval_at", "compare_real",
+        "sigma_def", "derivation_diff", "nderivation_diff", "eval_at", "compare_real", "union_ineq",
     )
 }

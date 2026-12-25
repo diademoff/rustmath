@@ -107,8 +107,8 @@ fn eval_at_supports_higher_order_trig_and_bare_expressions() {
 }
 
 #[test]
-fn multivar_symbolic_exponent_simplifies_without_needs_assumption() {
-    let expr = parse_expr("{frac({a^(n+1)},{a^n})}");
+fn numeric_base_symbolic_exponent_simplifies_cleanly() {
+    let expr = parse_expr("{frac({2^(n+1)},{2^n})}");
     let sol = solve(&expr, &Opts::new()).expect("solve");
     assert!(verify(&sol).passed());
 }

@@ -46,4 +46,11 @@ class LatexAssumptionsNormalizerTest {
         val bare = toProto("""\left.(a-\sqrt{a}+1)(\sqrt{a}+1)\right|_{a=5}""")
         assertTrue(bare.startsWith("{function({eval_at},"), bare)
     }
+
+    @Test
+    fun normalizesBracketArrayDisjunctionToUnionIneq() {
+        val union = toProto("""\left[\begin{array}{l} x < 3 \\ x > 2 \end{array}\right.""")
+        assertTrue(union.startsWith("{function({union_ineq},"), union)
+        assertTrue(union.contains("<({x},{3})") && union.contains(">({x},{2})"), union)
+    }
 }

@@ -91,6 +91,7 @@ mod ineq_shapes_rad;
 mod ineq_surd_verify;
 mod ineq_sys_verify;
 mod ineq_trans_verify;
+pub(crate) mod ineq_union_verify;
 mod ineq_varbase_verify;
 mod ineq_verify;
 mod interval_roots;

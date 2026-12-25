@@ -8,6 +8,7 @@ package org.rustmath.editor.io
  */
 internal object LatexAssumptionsNormalizer {
     private val COMPARE_SEP = Regex("""\s*(?:\\mathrel\s*\{\s*\?\s*}|\\text\s*\{\s*или\s*}|\s+или\s+)\s*""")
+    private val UNION_ARRAY = Regex("""^\\left\[\s*\\begin\{array}\{[^}]*}([\s\S]+?)\\end\{array}\s*(?:\\right\.?)?$""")
     private val IF_COND_SEP = Regex("""^([\s\S]+?)\s*\\text\s*\{\s*(?:if|при|если)\s*}\s*([\s\S]+)$""")
     private val IMPLIES_SEP = Regex("""^([\s\S]+?)\s*\\Rightarrow\s*([\s\S]+)$""")
     private val INTERVAL_MEM = Regex("""^([A-Za-zα-ωΑ-Ω](?:_\d+)?)\s*\\in\s*([(\[])\s*([^,\]]+)\s*,\s*([^)\]]+)\s*([)\]])$""")
@@ -18,6 +19,16 @@ internal object LatexAssumptionsNormalizer {
     fun normalizeBeforeCommands(input: String): String {
         val s = input.trim()
         if (s.isEmpty()) return s
+        val ua = UNION_ARRAY.matchEntire(s)
+        if (ua != null) {
+            val rows = ua.groupValues[1]
+                .split("\\\\")
+                .map { it.replace("&", " ").trim().trimEnd(',', ';').trim() }
+                .filter { it.isNotEmpty() }
+            if (rows.size >= 2) {
+                return "union_ineq(${rows.joinToString(", ") { "{$it}" }})"
+            }
+        }
         if (COMPARE_SEP.containsMatchIn(s) && !s.contains("\\begin{")) {
             val parts = COMPARE_SEP.split(s).map { it.trim() }.filter { it.isNotEmpty() }
             if (parts.size == 2) {

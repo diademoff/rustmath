@@ -298,10 +298,6 @@ fn fold_pow_rat(base: &Expr, exponent: &Rat) -> Result<Option<Expr>, Unsupported
             Err(Unsupported::OutOfScope("division_by_zero"))
         };
     }
-    if exponent.denom() != Int::from_i64(2) {
-        return Ok(None);
-    }
-    let root = QuadSurd::from_sqrt_rat(&value)?;
     let Some(power) = exponent
         .numer()
         .to_i64()
@@ -309,12 +305,40 @@ fn fold_pow_rat(base: &Expr, exponent: &Rat) -> Result<Option<Expr>, Unsupported
     else {
         return Ok(None);
     };
-    let result = if power >= 0 {
-        root.checked_pow(power.unsigned_abs())?
-    } else {
-        QuadSurd::from_rat(&Rat::one()).checked_div(&root.checked_pow(power.unsigned_abs())?)?
+    if exponent.denom() == Int::from_i64(2) {
+        let root = QuadSurd::from_sqrt_rat(&value)?;
+        let result = if power >= 0 {
+            root.checked_pow(power.unsigned_abs())?
+        } else {
+            QuadSurd::from_rat(&Rat::one()).checked_div(&root.checked_pow(power.unsigned_abs())?)?
+        };
+        return Ok(Some(result.to_expr()));
+    }
+    let Some(degree) = exponent
+        .denom()
+        .to_i64()
+        .and_then(|d| u32::try_from(d).ok())
+        .filter(|&d| (3..=16).contains(&d))
+    else {
+        return Ok(None);
     };
-    Ok(Some(result.to_expr()))
+    let Some(root) = exact_nth_root_rat(&value, degree)? else {
+        return Ok(None);
+    };
+    let mag = power.unsigned_abs();
+    if mag > 32 {
+        return Ok(None);
+    }
+    let mut acc = Rat::one();
+    for _ in 0..mag {
+        acc = acc.checked_mul(&root).map_err(to_unsupported)?;
+    }
+    let final_rat = if power >= 0 {
+        acc
+    } else {
+        acc.checked_recip().map_err(to_unsupported)?
+    };
+    Ok(Some(rat_to_expr(&final_rat)))
 }
 
 fn bounded_u32(value: Int) -> Option<u32> {
