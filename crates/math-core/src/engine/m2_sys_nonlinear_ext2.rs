@@ -34,13 +34,22 @@ pub(super) fn solve(problem: &Expr, vars: &[SymbolId]) -> Option<KernelOutcome> 
     if let Some(out) = solve_surd_linear(problem, rows, vars) {
         return Some(out);
     }
+    if let Some(out) = super::m2_sys_abs_linear::solve(problem, rows, vars) {
+        return Some(out);
+    }
     if let Some(out) = solve_isolated_subst(rows, vars) {
         return Some(out);
     }
     if let Some(out) = super::m2_sys_trans::solve(problem, vars) {
         return Some(out);
     }
-    solve_two_atom(problem, rows, vars)
+    if let Some(out) = solve_two_atom(problem, rows, vars) {
+        return Some(out);
+    }
+    if let Some(out) = super::m2_sys_homog::solve(rows, vars) {
+        return Some(out);
+    }
+    super::m2_sys_resultant::solve(rows, vars)
 }
 
 /// Solves a 2x2 linear system with irrational `QuadSurd` coefficients via exact Cramer's rule.

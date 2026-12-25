@@ -220,7 +220,7 @@ fn extract_alg_combo_roots(alg: &Expr, vars: &[SymbolId; 2], r_ratio: &Rat) -> O
     eq_equiv(alg, &rebuilt).then_some(out)
 }
 
-fn small_rational_roots(p: &UniPoly) -> Option<Vec<(Rat, u32)>> {
+pub(super) fn small_rational_roots(p: &UniPoly) -> Option<Vec<(Rat, u32)>> {
     let deg = p.degree()?;
     let scale = Rat::from_i64(poly_denom_lcm(p)?);
     let mut rem = p.clone();
@@ -232,7 +232,7 @@ fn small_rational_roots(p: &UniPoly) -> Option<Vec<(Rat, u32)>> {
     let Some(rd) = rem.degree() else {
         return Some(out);
     };
-    if rd == 0 || deg > 3 {
+    if rd == 0 || deg > 4 {
         return Some(out);
     }
     let c0 = scaled_abs_numer(&rem.coeff(0), &scale)?;

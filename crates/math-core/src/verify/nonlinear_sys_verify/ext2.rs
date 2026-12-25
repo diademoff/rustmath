@@ -32,13 +32,16 @@ pub(super) fn check(ctx: &VerificationContext<'_>, step: &Step) -> Option<()> {
         return None;
     }
     if step.after == *ctx.original_problem {
-        return check_surd_linear(ctx, step, rows, vars);
+        return check_surd_linear(ctx, step, rows, vars)
+            .or_else(|| super::abs_linear::check(ctx, step, rows, vars));
     }
     if let Expr::System(uv_rows) = &step.after {
         return check_two_atom(ctx, step, rows, uv_rows, vars)
             .or_else(|| super::trans::check_trans(ctx, step, rows, uv_rows, vars));
     }
     check_isolated_subst(ctx, step, rows, vars)
+        .or_else(|| super::homog::check(ctx, step, rows, vars))
+        .or_else(|| super::resultant::check(ctx, step, rows, vars))
 }
 
 fn check_surd_linear(

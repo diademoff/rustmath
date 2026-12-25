@@ -62,27 +62,43 @@ pub fn solve_with_report(input: &Expr, opts: &Opts) -> Result<(Solution, Report)
     }
     match solve_inner(input, opts) {
         Ok(res) => Ok(res),
-        Err(err) => {
-            if matches!(err, Unsupported::OutOfScope(_)) {
-                if let Ok(Some(res)) = super::log_eq_reduce::try_solve(input, opts) {
-                    return Ok(res);
-                }
-                if let Ok(Some(res)) = super::exp_subst_eq::try_solve(input, opts) {
-                    return Ok(res);
-                }
-                if let Ok(Some(res)) = super::log_power_eq::try_solve(input, opts) {
-                    return Ok(res);
-                }
-                if let Ok(Some(res)) = super::exp_log_ext::try_solve(input, opts) {
-                    return Ok(res);
-                }
-                if let Ok(Some(res)) = super::quad_surd_eq::try_solve(input, opts) {
-                    return Ok(res);
-                }
-            }
-            Err(err)
+        Err(err) => fallback_solve(input, opts, err),
+    }
+}
+
+fn fallback_solve(
+    input: &Expr,
+    opts: &Opts,
+    err: Unsupported,
+) -> Result<(Solution, Report), Unsupported> {
+    if matches!(err, Unsupported::OutOfScope(_)) {
+        if let Ok(Some(res)) = super::log_eq_reduce::try_solve(input, opts) {
+            return Ok(res);
+        }
+        if let Ok(Some(res)) = super::exp_subst_eq::try_solve(input, opts) {
+            return Ok(res);
+        }
+        if let Ok(Some(res)) = super::log_power_eq::try_solve(input, opts) {
+            return Ok(res);
+        }
+        if let Ok(Some(res)) = super::exp_log_ext::try_solve(input, opts) {
+            return Ok(res);
+        }
+        if let Ok(Some(res)) = super::quad_surd_eq::try_solve(input, opts) {
+            return Ok(res);
+        }
+        if let Ok(Some(res)) = super::monotone_eq::try_solve(input, opts) {
+            return Ok(res);
         }
     }
+    if matches!(
+        err,
+        Unsupported::NeedsAssumption { .. } | Unsupported::OutOfScope(_)
+    ) && let Ok(Some(res)) = super::sos_quad_eq::try_solve(input, opts)
+    {
+        return Ok(res);
+    }
+    Err(err)
 }
 
 pub(super) fn solve_inner(input: &Expr, opts: &Opts) -> Result<(Solution, Report), Unsupported> {

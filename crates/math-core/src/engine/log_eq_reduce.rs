@@ -174,6 +174,22 @@ fn build_solution(
     }
 }
 
+fn solve_reduced(reduced: &Expr, opts: &Opts) -> Result<Option<Solution>, Unsupported> {
+    if let Ok((sol, _)) = super::api::solve_inner(reduced, opts) {
+        return Ok(Some(sol));
+    }
+    if let Some((sol, _)) = super::exp_subst_eq::try_solve(reduced, opts)? {
+        return Ok(Some(sol));
+    }
+    if let Some((sol, _)) = super::log_power_eq::try_solve(reduced, opts)? {
+        return Ok(Some(sol));
+    }
+    if let Some((sol, _)) = super::exp_log_ext::try_solve(reduced, opts)? {
+        return Ok(Some(sol));
+    }
+    Ok(super::quad_surd_eq::try_solve(reduced, opts)?.map(|(s, _)| s))
+}
+
 /// Fallback solver for general same-base / quotient logarithmic equations whose
 /// exponentiated form requires rational, radical, abs, or higher-degree solving.
 pub(crate) fn try_solve(
@@ -198,12 +214,8 @@ pub(crate) fn try_solve(
     let Some((reduced, guards)) = reduce_log_equation(input, &var) else {
         return Ok(None);
     };
-    let inner = match super::api::solve_inner(&reduced, opts) {
-        Ok((sol, _)) => sol,
-        Err(_) => match super::log_power_eq::try_solve(&reduced, opts)? {
-            Some((sol, _)) => sol,
-            None => return Ok(None),
-        },
+    let Some(inner) = solve_reduced(&reduced, opts)? else {
+        return Ok(None);
     };
     let (candidates, inner_discarded, inner_comp) = match &inner.answer {
         Answer::RootSet {

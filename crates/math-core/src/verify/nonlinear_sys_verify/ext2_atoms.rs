@@ -316,6 +316,11 @@ fn invert_one(
             Some(vec![(one.checked_div(uv).ok()?, one.checked_div(vv).ok()?)])
         }
         MapKind::Power(k, m) => {
+            if (k.is_multiple_of(2) && uv.sign_real().ok()?.is_lt())
+                || (m.is_multiple_of(2) && vv.sign_real().ok()?.is_lt())
+            {
+                return Some(Vec::new());
+            }
             let xs = nth_roots(uv, *k)?;
             let ys = nth_roots(vv, *m)?;
             let mut res = Vec::new();

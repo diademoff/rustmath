@@ -6,10 +6,14 @@
 
 #![forbid(unsafe_code)]
 
+mod abs_linear;
 mod certificate;
 mod ext2;
 mod ext2_atoms;
+mod homog;
 mod projection;
+mod resultant;
+mod resultant_surd;
 mod substitution;
 mod symmetric;
 mod trans;

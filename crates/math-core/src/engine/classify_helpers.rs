@@ -275,6 +275,28 @@ pub(crate) fn classify_system(
                 .collect::<Vec<_>>();
             (unknowns, params)
         }
+        None if opts.target_var().is_some_and(|tv| symbols.contains(tv)) => {
+            let Some(tv) = opts.target_var() else {
+                return Err(Unsupported::OutOfScope("invalid_system"));
+            };
+            let others: Vec<SymbolId> = symbols.iter().filter(|s| *s != tv).cloned().collect();
+            if others.len() == equations.len()
+                && equations.iter().all(|e| linear_in_unknowns(e, &others))
+            {
+                (others, vec![tv.clone()])
+            } else if equations.len() == 2
+                && equations
+                    .iter()
+                    .all(|e| linear_in_unknowns(e, core::slice::from_ref(tv)))
+            {
+                (vec![tv.clone()], others)
+            } else {
+                return Err(Unsupported::NeedsAssumption {
+                    reason: "parametric_system_specify_unknowns",
+                    symbols: symbols.into_iter().collect(),
+                });
+            }
+        }
         None => {
             return Err(Unsupported::NeedsAssumption {
                 reason: "parametric_system_specify_unknowns",
