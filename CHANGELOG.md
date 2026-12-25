@@ -5,6 +5,89 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+Broad solver, independent TCB verification, and LaTeX/editor parser expansions
+across algebra, trigonometry, single-variable calculus, linear algebra, ODEs,
+power series, and Laplace transforms (no premature `v4.3.0` tag; `ROADMAP.md`
+release criteria remain unchanged).
+
+### Added
+- **Foundations, Exact Real Comparison & Domain Assumptions (`math-core`, `math-cert`, `app/shared`)**:
+  - Added exact real comparison `compare_real(a, b)` with independent TCB
+    verification (`verify/compare_verify.rs`, exact quadratic surds, root-power
+    lifting, sign-preserving radical squaring) and `math-cert` closed-interval
+    conformance tests (`compare_conformance.rs`).
+  - Added system-carried domain assumptions (`system(expr, a >= 0, b <= 0, ...)`)
+    with independent TCB sign-fact replay (`verify/system_assumptions_verify.rs`)
+    and trailing-assumption parsing in `LatexAssumptionsNormalizer.kt`.
+  - Extended `eval_at` to higher-order derivatives, trigonometric/pi points,
+    and bare expressions (`verify/derivative_point.rs`).
+- **Algebra, Inequalities, Nonlinear Systems & Trigonometry (`math-core`, `app/shared`)**:
+  - Added surd-coefficient quadratics, inequality unions (`union_ineq`),
+    3-row parametric inequality systems, general parametric quadratic and
+    parametric absolute-value inequalities, linear-elimination inequality
+    systems, different-base and extended exponential/logarithmic inequalities,
+    multi-absolute-value equations, algebraic-logarithmic reductions, power-log
+    surd roots, strictly monotone equations, and sum-of-squares quadratic
+    equations — each paired with an independent TCB verifier.
+  - Added 2×2 nonlinear resultant, homogeneous, absolute-linear, and
+    transcendental/exponential-logarithmic system solvers and verifiers.
+  - Added projective `(sin(u), cos(u))` univariate polynomial (`trig_sc_poly`),
+    quarter-pi square, and affine-shifted trigonometric equation solvers and
+    TCB verifiers; auto-analyzed non-conic `y = f(x)` definitions while keeping
+    degree `<= 2` polynomials on `NeedsAssumption` for FFI action hints.
+- **Calculus, Linear Algebra, ODEs, Series & Laplace (`math-core`, `app/shared`)**:
+  - Added ExpLog, one-sided, reciprocal-substitution L'Hôpital, and
+    dominant-asymptotic limit solvers with fail-closed TCB verifiers
+    (`verify/limit_log_pow.rs`, `verify/limit_log_pow_inf.rs`,
+    `verify/limit_asym_dom_conj.rs`), 2nd-order implicit differentiation,
+    point inverse-trig/hyperbolic derivatives, and extended table/substitution
+    and embedded definite integral rules.
+  - Lifted 1-parameter linear systems to 4×4 (including fraction-free `UniPoly`
+    RREF for identically singular systems with independent minor-rank & Farkas
+    inconsistency certification), auto-detected 2×2 trig-coefficient linear
+    systems, extended `XA = AX` matrix equations to 4×4, and upgraded QR
+    Gram-Schmidt to exact rational orthogonalization with canonical basis
+    completion.
+  - Flattened nested `Mul` trees in direct and convolution Laplace solvers and
+    TCB verifiers (including zero-slope `e^(0*t)` shifts), collapsed nested
+    prime derivatives to orders 3–4, defaulted autonomous `x(t)` ODEs to
+    independent variable `t`, upgraded ODE order-reduction quadrature to full
+    antiderivatives, extended power series to multi-linear/Bertrand endpoints,
+    stride-2 `QuadSurd` radii, and rational-base Cauchy root limits, and added
+    plain Greek identifier support in `TextToAstParser.kt`.
+
+### Fixed
+- **Display & Parser Hardening**:
+  - Fixed `Expr::Display` denominator parenthesization for `a / (1/x)` and
+    implicit function argument parenthesization in `HeadGroupAnalyzer.kt`.
+  - Rejected unparsed LaTeX floor/ceiling/ellipsis macro symbols (`lfloor`,
+    `rfloor`, `lceil`, `rceil`, `ldots`) in `api::solve_with_report` so they
+    are never treated as symbolic variables.
+- **TCB & Regression Hardening**:
+  - Fixed `limits_asym.rs` `e^{c/x}` asymptotic exponent bug and restored
+    iterated-integral `SubProof` domain parity with `calc_verify_iterated*`.
+  - Scoped `verify::trig_homogeneous::requires_product` to degree `<= 4`
+    `tan(x)` polynomials, recognized `OdeStepKind::Separate` divisors in
+    `verify::detail::domain::guard_required`, required `Conclusion` +
+    `before == after` + `multiplicity == 1` in `verify::monotone_eq_verify`,
+    scoped `verify::system_assumptions_verify::check_under_assumptions`
+    strictly to non-`Integral`/non-`Rel` `System` problems, guarded fallback
+    solvers against explicit `deriv_order`/`area`/`method`/`analysis_mode`
+    options, and preferred exponent `u`-substitution over whole exponentials.
+
+### Verified Gates
+- `make ci` (`fmt`, `clippy --workspace --all-targets -- -D warnings`,
+  `check_modularity.sh`, full workspace tests including `math-cert` v1
+  conformance & live Lean 4.24.0 equivalence, `seedgen`, `matrix-check`): **PASS**.
+- `make oracle` (offline SymPy 1.14.0 differential oracle): **12,991 / 12,991**
+  (**100%**, `0` disagreements).
+- Desktop / Kotlin: `:shared:checkKotlinModularity :shared:desktopTest`: **PASS**.
+- Eight-language Desktop replay (`check_bilingual.py --all-locales`):
+  **1,408 / 1,408** (`176 / 176` across `en, ru, es, fr, de, ar, zh-Hans, pt-BR`,
+  `0` lints).
+
 ## [4.2.0] - 2026-12-20
 
 Micro-TCB & Lean 4 formal verification milestone, expanded interactive 2D
