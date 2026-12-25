@@ -230,6 +230,16 @@ fn product_to_sum(a: &Expr, b: &Expr) -> Option<Expr> {
     Some(Expr::mul(vec![half, Expr::add(terms)]))
 }
 
+fn flatten_mul_conv(expr: &Expr, out: &mut Vec<Expr>) {
+    if let Expr::Mul(xs) = expr {
+        for x in xs {
+            flatten_mul_conv(x, out);
+        }
+    } else {
+        out.push(expr.clone());
+    }
+}
+
 /// Verifies convolution `L[integral_0^t f(t - tau) * g(tau) dtau] = F(s) * G(s)`.
 pub(super) fn convolution_table(
     body: &Expr,
@@ -238,13 +248,11 @@ pub(super) fn convolution_table(
     s: &SymbolId,
 ) -> Option<Expr> {
     let u_sym = SymbolId::new("#conv_u");
-    let factors: &[Expr] = match body {
-        Expr::Mul(xs) => xs,
-        other => core::slice::from_ref(other),
-    };
+    let mut factors = Vec::new();
+    flatten_mul_conv(body, &mut factors);
     let mut f_factors = Vec::new();
     let mut g_factors = Vec::new();
-    for fac in factors {
+    for fac in &factors {
         if !fac.free_symbols().contains(t) {
             g_factors.push(fac.clone());
         } else {

@@ -245,6 +245,16 @@ pub(super) fn solve_integral(
     solve_div_var_integral(body, tau, t, s)
 }
 
+fn flatten_mul_ext(expr: &Expr, out: &mut Vec<Expr>) {
+    if let Expr::Mul(xs) = expr {
+        for x in xs {
+            flatten_mul_ext(x, out);
+        }
+    } else {
+        out.push(expr.clone());
+    }
+}
+
 fn solve_convolution(
     body: &Expr,
     tau: &SymbolId,
@@ -253,14 +263,12 @@ fn solve_convolution(
     depth: usize,
 ) -> Result<Option<Expr>, Unsupported> {
     let u_sym = SymbolId::new("#conv_u");
-    let factors: &[Expr] = match body {
-        Expr::Mul(xs) => xs,
-        other => core::slice::from_ref(other),
-    };
+    let mut factors = Vec::new();
+    flatten_mul_ext(body, &mut factors);
     let mut f_facs = Vec::new();
     let mut g_facs = Vec::new();
     let repl = Expr::add(vec![Expr::Symbol(u_sym.clone()), Expr::Symbol(tau.clone())]);
-    for fac in factors {
+    for fac in &factors {
         if !fac.free_symbols().contains(t) {
             g_facs.push(fac.clone());
         } else {

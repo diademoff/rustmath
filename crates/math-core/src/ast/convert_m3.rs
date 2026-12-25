@@ -26,13 +26,13 @@ pub(super) fn convert(node: &CoreNode, depth: usize) -> Result<Option<Expr>, Par
             if node.children.len() != 1 {
                 return Err(arity(node, "1"));
             }
-            Some(Expr::deriv(child(node, 0, depth)?, None, 1))
+            Some(collapse_prime_deriv(child(node, 0, depth)?, 1))
         }
         CoreNodeType::Derivation2Prime => {
             if node.children.len() != 1 {
                 return Err(arity(node, "1"));
             }
-            Some(Expr::deriv(child(node, 0, depth)?, None, 2))
+            Some(collapse_prime_deriv(child(node, 0, depth)?, 2))
         }
         CoreNodeType::Derivation1Diff => Some(convert_deriv_diff(node, depth)?),
         CoreNodeType::Derivation => Some(convert_deriv(node, depth)?),
@@ -46,6 +46,19 @@ pub(super) fn convert(node: &CoreNode, depth: usize) -> Result<Option<Expr>, Par
         _ => None,
     };
     Ok(expr)
+}
+
+fn collapse_prime_deriv(inner: Expr, add: u8) -> Expr {
+    match inner {
+        Expr::Deriv {
+            body,
+            var: None,
+            order,
+        } if order.checked_add(add).is_some_and(|total| total <= 6) => {
+            Expr::deriv(*body, None, order + add)
+        }
+        other => Expr::deriv(other, None, add),
+    }
 }
 
 fn convert_deriv_diff(node: &CoreNode, depth: usize) -> Result<Expr, ParseError> {

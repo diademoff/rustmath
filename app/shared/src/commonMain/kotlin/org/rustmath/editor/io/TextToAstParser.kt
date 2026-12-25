@@ -348,6 +348,10 @@ object TextToAstParser {
             return when (ident) {
                 "pi" -> listOf(MathNode.Token(TokenKind.CONSTANT, "π"))
                 "inf", "infty" -> listOf(MathNode.Token(TokenKind.CONSTANT, "∞"))
+                "phi", "varphi" -> listOf(MathNode.Token(TokenKind.VARIABLE, "φ"))
+                "theta", "vartheta" -> listOf(MathNode.Token(TokenKind.VARIABLE, "θ"))
+                "alpha" -> listOf(MathNode.Token(TokenKind.VARIABLE, "α"))
+                "beta" -> listOf(MathNode.Token(TokenKind.VARIABLE, "β"))
                 else -> splitIdentifierTokens(ident)
             }
         }

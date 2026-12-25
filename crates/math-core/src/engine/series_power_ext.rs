@@ -9,6 +9,7 @@ use crate::ast::{
     Bound, ConvergenceVerdict, Expr, FuncKind, Interval, SeriesCheckKind, SeriesConvergence,
     SeriesTestKind, SymbolId, Unsupported,
 };
+use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 use crate::poly::unipoly::UniPoly;
 
@@ -17,7 +18,7 @@ use super::limits_helpers::{rat_expr, substitute};
 use super::m4_series_conic_steps::{radius_detail, two_step_series};
 use super::series_power_end::{
     combine_mul, const_rat, endpoint_converges, flatten_mul, linear_int_exp, peel_int_pow,
-    peel_rat_pow,
+    peel_rat_pow, rational_base_ratio,
 };
 
 #[derive(Debug, Clone)]
@@ -95,26 +96,45 @@ fn build_radius_interval(
             Some((Expr::int(0), iv))
         }
         Radius::Finite(ru) => {
-            let root = exact_nth_root_rat(&ru, parts.stride)?;
-            let r_x = root.checked_div(&parts.scale.abs()).ok()?;
-            let lo = parts.center.checked_sub(&r_x).ok()?;
-            let hi = parts.center.checked_add(&r_x).ok()?;
-            let lo_term = substitute(body, x_var, &rat_expr(&lo));
-            let hi_term = substitute(body, x_var, &rat_expr(&hi));
-            let left_conv = endpoint_converges(&lo_term, var, lower)?;
-            let right_conv = endpoint_converges(&hi_term, var, lower)?;
-            let lo_b = if left_conv {
-                Bound::closed(rat_expr(&lo))
-            } else {
-                Bound::open(rat_expr(&lo))
-            };
-            let hi_b = if right_conv {
-                Bound::closed(rat_expr(&hi))
-            } else {
-                Bound::open(rat_expr(&hi))
-            };
-            Some((rat_expr(&r_x), Interval::new(lo_b, hi_b).ok()?))
+            if let Some(root) = exact_nth_root_rat(&ru, parts.stride) {
+                let r_x = root.checked_div(&parts.scale.abs()).ok()?;
+                let lo = parts.center.checked_sub(&r_x).ok()?;
+                let hi = parts.center.checked_add(&r_x).ok()?;
+                let lo_term = substitute(body, x_var, &rat_expr(&lo));
+                let hi_term = substitute(body, x_var, &rat_expr(&hi));
+                let left_conv = endpoint_converges(&lo_term, var, lower)?;
+                let right_conv = endpoint_converges(&hi_term, var, lower)?;
+                let lo_b = bound_from(rat_expr(&lo), left_conv);
+                let hi_b = bound_from(rat_expr(&hi), right_conv);
+                return Some((rat_expr(&r_x), Interval::new(lo_b, hi_b).ok()?));
+            }
+            if parts.stride == 2 && ru.is_positive() {
+                let r_surd = QuadSurd::from_sqrt_rat(&ru)
+                    .ok()?
+                    .checked_div(&QuadSurd::from_rat(&parts.scale.abs()))
+                    .ok()?;
+                let c_surd = QuadSurd::from_rat(&parts.center);
+                let lo_e = c_surd.checked_sub(&r_surd).ok()?.to_expr();
+                let hi_e = c_surd.checked_add(&r_surd).ok()?.to_expr();
+                let end_term = Expr::mul(vec![
+                    parts.coeff.clone(),
+                    Expr::pow(rat_expr(&ru), Expr::Symbol(var.clone())),
+                ]);
+                let end_conv = endpoint_converges(&end_term, var, lower)?;
+                let iv =
+                    Interval::new(bound_from(lo_e, end_conv), bound_from(hi_e, end_conv)).ok()?;
+                return Some((r_surd.to_expr(), iv));
+            }
+            None
         }
+    }
+}
+
+fn bound_from(value: Expr, closed: bool) -> Bound {
+    if closed {
+        Bound::closed(value)
+    } else {
+        Bound::open(value)
     }
 }
 
@@ -297,10 +317,13 @@ pub(super) fn ratio_limit_parts(
                 continue;
             }
             if let Expr::Pow(b, e) = base
-                && !b.free_symbols().contains(var)
                 && let Some((slope, _)) = linear_int_exp(e, var)
             {
-                let bv = const_rat(b)?;
+                let bv = if !b.free_symbols().contains(var) {
+                    const_rat(b)?
+                } else {
+                    rational_base_ratio(b, var, lower)?
+                };
                 if bv.is_zero() {
                     return None;
                 }

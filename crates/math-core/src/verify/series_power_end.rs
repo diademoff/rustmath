@@ -12,7 +12,7 @@ use super::series_conv_tests::leibniz_monotone;
 use super::series_power_ext::ratio_limit_parts;
 
 pub(super) fn endpoint_converges(term: &Expr, var: &SymbolId, lower: i64) -> Option<bool> {
-    let (is_alt, exp_base, has_fact, rest) = strip_sign_and_exp(term, var)?;
+    let (is_alt, exp_base, has_fact, rest) = strip_sign_and_exp(term, var, lower)?;
     if has_fact {
         return factorial_endpoint_diverges(term, var, lower).then_some(false);
     }
@@ -29,7 +29,31 @@ pub(super) fn endpoint_converges(term: &Expr, var: &SymbolId, lower: i64) -> Opt
     log_endpoint(&body, var, lower, is_alt)
 }
 
-fn strip_sign_and_exp(term: &Expr, var: &SymbolId) -> Option<(bool, Rat, bool, Vec<Expr>)> {
+pub(super) fn rational_base_ratio(base: &Expr, var: &SymbolId, lower: i64) -> Option<Rat> {
+    let (num, den) = rational_eval::univariate_fraction(base, &Expr::int(0), var)?;
+    let (nd, dd) = (num.degree()?, den.degree()?);
+    if nd == 0 || nd != dd {
+        return None;
+    }
+    let den_ok = poly_pos_from(&den, lower)
+        || den
+            .checked_neg()
+            .is_ok_and(|neg| poly_pos_from(&neg, lower));
+    if !den_ok {
+        return None;
+    }
+    let ratio = num
+        .leading_coeff()?
+        .checked_div(den.leading_coeff()?)
+        .ok()?;
+    (!ratio.is_zero()).then_some(ratio)
+}
+
+fn strip_sign_and_exp(
+    term: &Expr,
+    var: &SymbolId,
+    lower: i64,
+) -> Option<(bool, Rat, bool, Vec<Expr>)> {
     let mut factors = Vec::new();
     flatten_mul(term, &mut factors);
     let (mut alt_parity, mut exp_base, mut has_fact) = (0i64, Rat::one(), false);
@@ -43,22 +67,27 @@ fn strip_sign_and_exp(term: &Expr, var: &SymbolId) -> Option<(bool, Rat, bool, V
         }
         if let Some((base, p)) = peel_int_pow(f)
             && let Expr::Pow(b, e) = base
-            && !b.free_symbols().contains(var)
             && let Some((slope, _)) = linear_int_exp(e, var)
         {
-            let bv = constant_rational(b)?;
-            if bv.is_zero() {
-                return None;
+            let bv_opt = if !b.free_symbols().contains(var) {
+                constant_rational(b)
+            } else {
+                rational_base_ratio(b, var, lower)
+            };
+            if let Some(bv) = bv_opt {
+                if bv.is_zero() {
+                    return None;
+                }
+                let eff = slope.checked_mul(p)?;
+                if bv.is_negative() && eff % 2 != 0 {
+                    alt_parity += 1;
+                }
+                let eff_i32 = i32::try_from(eff).ok()?;
+                exp_base = exp_base
+                    .checked_mul(&bv.abs().checked_pow(eff_i32).ok()?)
+                    .ok()?;
+                continue;
             }
-            let eff = slope.checked_mul(p)?;
-            if bv.is_negative() && eff % 2 != 0 {
-                alt_parity += 1;
-            }
-            let eff_i32 = i32::try_from(eff).ok()?;
-            exp_base = exp_base
-                .checked_mul(&bv.abs().checked_pow(eff_i32).ok()?)
-                .ok()?;
-            continue;
         }
         if contains_factorial(f) {
             has_fact = true;
@@ -113,7 +142,7 @@ fn fractional_power_endpoint(
 ) -> Option<bool> {
     let mut factors = Vec::new();
     flatten_mul(body, &mut factors);
-    let mut found: Option<Rat> = None;
+    let (mut total_exp, mut count, mut all_neg) = (Rat::zero(), 0usize, true);
     for f in &factors {
         if !f.free_symbols().contains(var) {
             continue;
@@ -125,47 +154,66 @@ fn fractional_power_endpoint(
             || !poly
                 .eval_rat(&Rat::from_i64(lower))
                 .is_ok_and(|v| v.is_positive())
-            || found.is_some()
         {
             return None;
         }
-        found = Some(exp);
+        if !exp.is_negative() {
+            all_neg = false;
+        }
+        total_exp = total_exp.checked_add(&exp).ok()?;
+        count += 1;
     }
-    let p = found?.neg_val();
+    if count == 0 {
+        return None;
+    }
+    let p = total_exp.neg_val();
     if !p.is_positive() {
         Some(false)
     } else if p > Rat::one() {
         Some(true)
+    } else if !is_alt {
+        Some(false)
+    } else if all_neg {
+        Some(true)
     } else {
-        Some(is_alt)
+        None
     }
 }
 
 fn log_endpoint(body: &Expr, var: &SymbolId, lower: i64, is_alt: bool) -> Option<bool> {
     let mut factors = Vec::new();
     flatten_mul(body, &mut factors);
-    let (mut n_pow, mut ln_pow, mut ln_ok) = (0i64, 0i64, false);
+    let (mut n_pow, mut ln_pow, mut ln_ok, mut all_neg) = (Rat::zero(), Rat::zero(), false, true);
     for f in &factors {
         if !f.free_symbols().contains(var) {
             continue;
         }
-        let (base, p) = peel_int_pow(f)?;
-        if matches!(base, Expr::Symbol(s) if s == var) {
-            n_pow = n_pow.checked_add(p)?;
+        let (base, exp) = peel_rat_pow(f)?;
+        if !exp.is_negative() {
+            all_neg = false;
+        }
+        if let Ok(Some(poly)) = UniPoly::from_expr(base, var)
+            && poly.degree() == Some(1)
+            && poly.coeff(1).is_positive()
+            && poly
+                .eval_rat(&Rat::from_i64(lower))
+                .is_ok_and(|v| v.is_positive())
+        {
+            n_pow = n_pow.checked_add(&exp).ok()?;
         } else if let Expr::Func(FuncKind::Ln, args) = base
             && args.len() == 1
             && let Ok(Some(poly)) = UniPoly::from_expr(&args[0], var)
             && poly.degree() == Some(1)
             && poly.coeff(1).is_positive()
             && poly.eval_rat(&Rat::from_i64(lower)).is_ok_and(|v| {
-                if p > 0 {
+                if exp.is_positive() {
                     v >= Rat::one()
                 } else {
                     v > Rat::one()
                 }
             })
         {
-            ln_pow = ln_pow.checked_add(p)?;
+            ln_pow = ln_pow.checked_add(&exp).ok()?;
             ln_ok = true;
         } else {
             return None;
@@ -174,12 +222,29 @@ fn log_endpoint(body: &Expr, var: &SymbolId, lower: i64, is_alt: bool) -> Option
     if !ln_ok {
         return None;
     }
-    match (n_pow, ln_pow) {
-        (0, -1) => Some(is_alt),
-        (-1, 1) if lower >= 1 => Some(is_alt),
-        (-1, -2) if lower >= 2 => Some(true),
-        _ => None,
+    bertrand_verdict(&n_pow.neg_val(), &ln_pow.neg_val(), is_alt, all_neg, lower)
+}
+
+fn bertrand_verdict(p: &Rat, q: &Rat, is_alt: bool, all_neg: bool, lower: i64) -> Option<bool> {
+    if *p > Rat::one() || (*p == Rat::one() && *q > Rat::one()) {
+        return Some(true);
     }
+    if p.is_negative() || (p.is_zero() && !q.is_positive()) {
+        return Some(false);
+    }
+    if *p == Rat::one() && *q == Rat::from_i64(-1) && lower >= 1 {
+        return Some(is_alt);
+    }
+    if !q.is_negative() {
+        return if !is_alt {
+            Some(false)
+        } else if all_neg {
+            Some(true)
+        } else {
+            None
+        };
+    }
+    None
 }
 
 fn poly_nonneg_from(poly: &UniPoly, start: i64) -> bool {

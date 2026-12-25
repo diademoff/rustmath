@@ -122,7 +122,13 @@ fn derivative_summary(equation: &Expr) -> Result<Option<(SymbolId, SymbolId, u8)
             symbols.remove(&dependent);
             (symbols.len() == 1).then(|| symbols.pop_first()).flatten()
         })
-        .unwrap_or_else(|| SymbolId::new("x"));
+        .unwrap_or_else(|| {
+            if dependent.as_str() == "x" {
+                SymbolId::new("t")
+            } else {
+                SymbolId::new("x")
+            }
+        });
     Ok(Some((dependent, independent, order)))
 }
 

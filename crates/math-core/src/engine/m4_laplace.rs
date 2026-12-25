@@ -183,17 +183,31 @@ fn exp_transform(w: &Expr, phi: &Expr, s_expr: Expr) -> Result<Expr, Unsupported
     }
 }
 
+fn flatten_mul_into(expr: &Expr, out: &mut Vec<Expr>) {
+    if let Expr::Mul(xs) = expr {
+        for x in xs {
+            flatten_mul_into(x, out);
+        }
+    } else {
+        out.push(expr.clone());
+    }
+}
+
 fn direct_product(
     items: &[Expr],
     t: &SymbolId,
     s: &SymbolId,
     depth: usize,
 ) -> Result<Expr, Unsupported> {
+    let mut flat = Vec::new();
+    for item in items {
+        flatten_mul_into(item, &mut flat);
+    }
     let mut constant = Vec::new();
     let mut shifts: Vec<Expr> = Vec::new();
     let mut power = 0u32;
     let mut core = Vec::new();
-    for item in items {
+    for item in &flat {
         if !item.free_symbols().contains(t) {
             constant.push(item.clone());
         } else if let Some((w, phi)) = exponential_linear(item, t) {
@@ -207,7 +221,7 @@ fn direct_product(
             core.push(item.clone());
         }
     }
-    if core.len() == items.len() {
+    if core.len() == flat.len() {
         return Err(Unsupported::OutOfScope("laplace_direct_form"));
     }
     let base = if core.is_empty() {

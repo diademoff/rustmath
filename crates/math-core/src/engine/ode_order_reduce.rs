@@ -59,7 +59,7 @@ fn solve_direct_quadrature(problem: &OdeProblem) -> Result<Option<OdeSolution>, 
     };
     let x = &problem.independent;
     for _ in 0..problem.order {
-        let Some(next) = integrate::basic(&cur, x, 0)? else {
+        let Some(next) = integrate_ode_step(&cur, x)? else {
             return Ok(None);
         };
         cur = canon(&next)?;
@@ -151,7 +151,7 @@ fn solve_missing_y(problem: &OdeProblem) -> Result<Option<OdeSolution>, Unsuppor
     let mut constants = sub_sol.constants;
     let start_idx = constants.len() as u8 + 1;
     for next_idx in (start_idx..).take(usize::from(min_order)) {
-        let Some(integrated) = integrate::basic(&cur, x, 0)? else {
+        let Some(integrated) = integrate_ode_step(&cur, x)? else {
             return Ok(None);
         };
         let c = SymbolId::new(format!("C{next_idx}"));
@@ -168,6 +168,34 @@ fn solve_missing_y(problem: &OdeProblem) -> Result<Option<OdeSolution>, Unsuppor
         excluded_values: Vec::new(),
         completeness: Completeness::SoundOnly,
     }))
+}
+
+fn integrate_ode_step(expr: &Expr, x: &SymbolId) -> Result<Option<Expr>, Unsupported> {
+    if let Some(val) = integrate::basic(expr, x, 0)? {
+        return Ok(Some(strip_ln_abs(&val)));
+    }
+    if let Ok((val, _)) = integrate::find_antiderivative(expr, x) {
+        return Ok(Some(strip_ln_abs(&val)));
+    }
+    Ok(None)
+}
+
+fn strip_ln_abs(expr: &Expr) -> Expr {
+    match expr {
+        Expr::Func(crate::ast::FuncKind::Ln, args) if args.len() == 1 => {
+            if let Expr::Func(crate::ast::FuncKind::Abs, inner) = &args[0]
+                && inner.len() == 1
+            {
+                return Expr::ln(strip_ln_abs(&inner[0]));
+            }
+            Expr::ln(strip_ln_abs(&args[0]))
+        }
+        Expr::Add(xs) => Expr::add(xs.iter().map(strip_ln_abs).collect()),
+        Expr::Mul(xs) => Expr::mul(xs.iter().map(strip_ln_abs).collect()),
+        Expr::Pow(b, e) => Expr::pow(strip_ln_abs(b), strip_ln_abs(e)),
+        Expr::Func(k, args) => Expr::func(*k, args.iter().map(strip_ln_abs).collect()),
+        other => other.clone(),
+    }
 }
 
 /// True if `expr` contains `dep` (order 0) or any derivative of `dep` of order `< min_order`.

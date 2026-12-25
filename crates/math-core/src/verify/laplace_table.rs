@@ -73,12 +73,26 @@ pub(super) fn direct_table_with_depth(
     direct_table_linearized(time, t, s, depth)
 }
 
+fn flatten_mul_tcb(expr: &Expr, out: &mut Vec<Expr>) {
+    if let Expr::Mul(xs) = expr {
+        for x in xs {
+            flatten_mul_tcb(x, out);
+        }
+    } else {
+        out.push(expr.clone());
+    }
+}
+
 fn product(items: &[Expr], t: &SymbolId, s: &SymbolId, depth: usize) -> Option<Expr> {
+    let mut flat = Vec::new();
+    for item in items {
+        flatten_mul_tcb(item, &mut flat);
+    }
     let mut constants = Vec::new();
     let mut rates: Vec<Expr> = Vec::new();
     let mut power_value: u32 = 0;
     let mut core = Vec::new();
-    for item in items {
+    for item in &flat {
         if !item.free_symbols().contains(t) {
             constants.push(item.clone());
         } else if let Expr::Pow(base, exponent) = item
