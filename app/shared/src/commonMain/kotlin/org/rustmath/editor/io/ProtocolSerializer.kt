@@ -245,7 +245,7 @@ object ProtocolSerializer {
     }
 
     private fun serializeSystemEquation(row: RowNode, boundVars: Set<String>, odeFuncs: Set<String>): EditorWire {
-        val relIdx = row.children.indexOfFirst { it is MathNode.Token && it.kind == TokenKind.RELATION }
+        val relIdx = findTopLevelRelationIndex(row.children)
         if (relIdx in 1 until row.children.lastIndex) {
             val op = serializeToken(row.children[relIdx] as MathNode.Token, boundVars, inBoundVarSlot = false)
             val lhs = serializeRow(RowNode(row.children.subList(0, relIdx).toList()), boundVars, odeFuncs)
@@ -253,6 +253,18 @@ object ProtocolSerializer {
             return EditorWire.row(listOf(lhs, leaf("sign", op), rhs)).spelled("$op({$lhs},{$rhs})")
         }
         return serializeRow(row, boundVars, odeFuncs)
+    }
+
+    private fun findTopLevelRelationIndex(children: List<MathNode>): Int {
+        var depth = 0
+        for ((idx, node) in children.withIndex()) {
+            when {
+                node.isLParen() -> depth++
+                node.isRParen() -> if (depth > 0) depth--
+                depth == 0 && node is MathNode.Token && node.kind == TokenKind.RELATION -> return idx
+            }
+        }
+        return -1
     }
 
     private fun serializeToken(

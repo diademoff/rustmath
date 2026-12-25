@@ -43,13 +43,13 @@ internal object AstCallBuilders {
         "dot", "cross",
         "floor", "ceil", "eval_at", "compare_real", "union_ineq",
         "poly_deg", "poly_rem", "chain_eq", "set_eq",
-    )
+    ) + LatexCompetitionNormalizer.WIRE_CALLS
 
     val MULTI_ARG_FUNCS = setOf(
         "eval_at", "compare_real", "union_ineq", "poly_deg", "poly_rem", "chain_eq", "set_eq",
         "gcd", "lcm", "mod", "polydiv", "grad", "taylor", "maclaurin", "laplace", "ilaplace",
         "dot", "cross",
-    )
+    ) + LatexCompetitionNormalizer.WIRE_CALLS
 
     val KNOWN_FUNCS = PREFIX_FUNC_NAMES + RU_FUNC_ALIASES.keys + setOf(
         "sqrt", "root2", "root", "abs",

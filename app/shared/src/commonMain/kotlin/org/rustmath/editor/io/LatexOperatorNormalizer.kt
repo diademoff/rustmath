@@ -194,7 +194,8 @@ internal object LatexOperatorNormalizer {
                 val (arg, afterArg) = readLogArgument(s, skipWs(s, afterScripts), 0)
                 if (arg.isNotEmpty()) {
                     val innerArg = if (arg.contains("log")) normalizeBinomAndLogBase(arg, depth + 1) else arg
-                    val call = "log($innerArg, $base)"
+                    val innerBase = if (base.contains("log")) normalizeBinomAndLogBase(base, depth + 1) else base
+                    val call = "log($innerArg, $innerBase)"
                     appendSpaced(sb, if (exp != null) "($call)^($exp)" else call)
                     i = afterArg
                     continue

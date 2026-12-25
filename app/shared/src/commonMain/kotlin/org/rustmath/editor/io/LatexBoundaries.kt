@@ -58,14 +58,17 @@ internal object LatexBoundaries {
         return s
     }
 
-    fun pasteHint(input: String): EditorText? = when {
-        input.length > 65_536 -> EditorText.TOO_LONG
-        unbalanced(input) -> EditorText.PARENTHESES
-        ambiguous(input) -> EditorText.IMAGINARY
-        ambiguousDivision(input) -> EditorText.DENOMINATOR
-        input.count { it == '|' } % 2 != 0 && !input.contains(Regex("""\|\s*_\s*\{""")) ->
-            EditorText.CLOSE_ABS
-        else -> null
+    fun pasteHint(input: String): EditorText? {
+        val checked = LatexSetLogicHelpers.rewriteIntervals(input.replace("\\middle|", "\\mid"))
+        return when {
+            input.length > 65_536 -> EditorText.TOO_LONG
+            unbalanced(checked) -> EditorText.PARENTHESES
+            ambiguous(input) -> EditorText.IMAGINARY
+            ambiguousDivision(input) -> EditorText.DENOMINATOR
+            checked.count { it == '|' } % 2 != 0 && !checked.contains(Regex("""\|\s*_\s*\{""")) ->
+                EditorText.CLOSE_ABS
+            else -> null
+        }
     }
 
     fun normalize(input: String): String {

@@ -183,7 +183,10 @@ object RowAnalyzer {
             when {
                 node.isLParen() -> {
                     parenDepth++
-                    if (i > 0 && children[i - 1] is MathNode.DerivHead) {
+                    val prev = if (i > 0) children[i - 1] else null
+                    val isProtectedCall = prev is MathNode.DerivHead ||
+                        (prev is MathNode.FuncHead && prev.name in org.rustmath.editor.io.LatexAlgebraNormalizer.ALL_SPECIAL_WIRE_CALLS)
+                    if (isProtectedCall) {
                         derivOpenIndices.addLast(i)
                     }
                 }

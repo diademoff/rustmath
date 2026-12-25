@@ -147,7 +147,7 @@ internal object ProtocolHeadSerializer {
         boundVars: Set<String>,
         odeFuncs: Set<String>,
     ) {
-        val subStr = ProtocolSerializer.serializeRow(sub.sub, boundVars, odeFuncs)
+        val subStr = ProtocolSerializer.serializeRow(sub.sub, boundVars, odeFuncs, inBoundVarSlot = true)
         val prev = items.removeLastOrNull()
         if (prev == null || prev.isOperator) {
             if (prev != null) items.add(prev)
@@ -232,7 +232,7 @@ internal object ProtocolHeadSerializer {
             val argParts = splitTopLevelCommas(argSlice).map { part ->
                 ProtocolSerializer.serializeRow(RowNode(part), boundVars, odeFuncs)
             }
-            val call = if (head.name in setOf("eval_at", "compare_real", "union_ineq", "poly_deg", "poly_rem", "chain_eq", "set_eq")) {
+            val call = if (head.name in LatexAlgebraNormalizer.ALL_SPECIAL_WIRE_CALLS) {
                 call("function", leaf("symbol", head.name), *argParts.toTypedArray())
             } else call(head.name, *argParts.toTypedArray())
             return applyHeadSupIfPresent(call, supRow, boundVars, odeFuncs)

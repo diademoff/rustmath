@@ -17,7 +17,7 @@ internal object LatexNumericNormalizer {
             val start = m.range.first
             var cmdStart = start
             while (cmdStart > 0 && input[cmdStart - 1].isLetter()) cmdStart--
-            if (cmdStart > 0 && input[cmdStart - 1] == '\\') m.value
+            if (cmdStart > 0 && input[cmdStart - 1] == '\\' && !(cmdStart >= 2 && input[cmdStart - 2] == '\\')) m.value
             else "${m.groupValues[1]}_${m.groupValues[2]}"
         }
     }

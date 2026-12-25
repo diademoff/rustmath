@@ -15,13 +15,13 @@ internal object LatexAlgebraNormalizer {
     private val UNBRACED_VAR_POW = Regex("""(?<=[A-Za-z0-9})\]]\^)(?!(?:pi|inf|infty|sin|cos|tan|cot|sec|csc|ln|log|exp|sqrt|abs|alpha|beta|theta|phi|varphi|vartheta)\b)([A-Za-z])(?=[A-Za-z](?!\s*\())""")
     private val DIV_CMD = Regex("""\\div(?![A-Za-z])""")
     private val ASSIGN_CLAUSE = Regex("""^([A-Za-z](?:_\d+)?)\s*=\s*([^=<>≤≥≠]+)$""")
-    private val SPECIAL_WIRE_CALLS = listOf(
+    val ALL_SPECIAL_WIRE_CALLS = setOf(
         "eval_at", "compare_real", "union_ineq", "poly_deg", "poly_rem", "chain_eq", "set_eq",
-    )
+    ) + LatexCompetitionNormalizer.WIRE_CALLS
 
     fun unwrapProtocolCalls(protocol: String): String {
         var s = protocol
-        for (name in SPECIAL_WIRE_CALLS) {
+        for (name in ALL_SPECIAL_WIRE_CALLS) {
             s = s.replace("function({$name},", "$name(")
         }
         return s
@@ -50,7 +50,7 @@ internal object LatexAlgebraNormalizer {
     /** Runs after command normalization and trailing assumptions normalization. */
     fun normalizeAfterCommands(input: String): String {
         val s = input.trim()
-        if (s.isEmpty() || s.contains("system(") || s.contains("eval_at(") || s.contains("set_eq(")) {
+        if (s.isEmpty() || s.contains("system(") || ALL_SPECIAL_WIRE_CALLS.any { s.contains("$it(") }) {
             return s
         }
         normalizeTrailingBindings(s)?.let { return it }

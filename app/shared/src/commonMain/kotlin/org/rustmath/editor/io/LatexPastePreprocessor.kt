@@ -9,6 +9,7 @@ internal object LatexPastePreprocessor {
         var s = stripMathDelimiters(raw.trim())
         if (s.isEmpty()) return s
         s = LatexAlgebraNormalizer.normalizeBeforeCommands(s)
+        s = LatexCompetitionNormalizer.normalize(s)
         s = stripLayoutMacros(s)
         s = LatexAssumptionsNormalizer.normalizeBeforeCommands(s)
         s = LatexNumericNormalizer.normalizeBracedSubscripts(s)
@@ -91,7 +92,7 @@ internal object LatexPastePreprocessor {
 
     private fun convertCasesEnv(body: String, env: String): String {
         val rows = body.split("\\\\")
-            .map { it.replace("&", " ").trim().trimEnd(',', ';').trim() }
+            .flatMap(LatexSetLogicHelpers::splitRelationRowCommas)
             .filter { it.isNotEmpty() }
         if (rows.isEmpty()) return ""
         if (rows.size == 1 && !env.endsWith("cases")) return rows.single()
@@ -122,20 +123,25 @@ internal object LatexPastePreprocessor {
         s = DELIMITER_MACRO_REGEX.replace(s, "")
         val out = StringBuilder(s.length + 8)
         var absDepth = 0
+        var lastBarOpened = true
         for (i in s.indices) {
             val ch = s[i]
             if (ch == '|') {
                 val prev = (i - 1 downTo 0).firstOrNull { !s[it].isWhitespace() }?.let { s[it] }
-                val shouldOpen = absDepth == 0 ||
-                    prev == null ||
-                    prev in "([{+-*/=<>≤≥≠|·−^,;:"
+                val shouldOpen = when {
+                    absDepth == 0 -> true
+                    prev == '|' -> lastBarOpened
+                    else -> prev == null || prev in "([{+-*/=<>≤≥≠·−^,;:"
+                }
                 if (shouldOpen) {
                     if (out.isNotEmpty() && out.last().isLetterOrDigit()) out.append(' ')
                     out.append("abs(")
                     absDepth++
+                    lastBarOpened = true
                 } else {
                     out.append(')')
                     absDepth--
+                    lastBarOpened = false
                 }
             } else {
                 out.append(ch)
@@ -482,5 +488,5 @@ internal object LatexPastePreprocessor {
         "lim", "lim_left", "lim_right", "integral", "integral_def",
         "sigma_def", "derivation_diff", "nderivation_diff", "eval_at", "compare_real", "union_ineq",
         "poly_deg", "poly_rem", "chain_eq", "set_eq",
-    )
+    ) + LatexCompetitionNormalizer.WIRE_CALLS
 }

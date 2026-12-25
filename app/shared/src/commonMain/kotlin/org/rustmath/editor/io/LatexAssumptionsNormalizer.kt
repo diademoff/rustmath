@@ -39,7 +39,7 @@ internal object LatexAssumptionsNormalizer {
         val suffix = "\\end{cases}"
         if (!input.startsWith(prefix) || !input.endsWith(suffix)) return input
         val body = input.substring(prefix.length, input.length - suffix.length)
-        val rows = body.split("\\\\").map { it.trim() }.filter { it.isNotEmpty() }
+        val rows = body.split("\\\\").flatMap(LatexSetLogicHelpers::splitRelationRowCommas).filter { it.isNotEmpty() }
         if (rows.size == 1 && rows[0].startsWith("union_ineq(")) return rows[0]
         val expanded = rows.flatMap { row ->
             if (row.startsWith("union_ineq(")) {
