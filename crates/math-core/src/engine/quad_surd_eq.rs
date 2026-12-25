@@ -10,8 +10,9 @@ use core::cmp::Ordering;
 use std::collections::BTreeMap;
 
 use crate::ast::{
-    Answer, BaseSet, Completeness, Confidence, Domain, Expr, MethodId, Obligation, Opts, RelOp,
-    Report, Root, RuleId, Solution, Step, SymbolId, Unsupported,
+    Answer, BaseSet, CalcKind, CalcLine, Completeness, Confidence, Domain, Expr, MethodId,
+    Obligation, Opts, RelOp, Report, Root, RuleId, Solution, Step, StepDetail, SymbolId,
+    Unsupported,
 };
 use crate::canon::canon;
 use crate::canon::surd::QuadSurd;
@@ -74,7 +75,10 @@ fn solve_surd_quadratic(
     let std_eq = build_standard_eq(var, a, b, c)?;
     let mut steps = Vec::new();
     let mut cur = input.clone();
-    if std_eq != cur && !crate::verify::is_no_op(&cur, &std_eq) {
+    if std_eq != cur
+        && !crate::verify::is_no_op(&cur, &std_eq)
+        && crate::display_ast::expr_to_display(&cur) != crate::display_ast::expr_to_display(&std_eq)
+    {
         steps.push(Step::transform(
             RuleId::new("quad_standard_form"),
             cur,
@@ -89,7 +93,9 @@ fn solve_surd_quadratic(
     else {
         return Ok(None);
     };
-    steps.push(final_quad_step(&answer, obligation, cur, final_expr));
+    steps.push(final_quad_step(
+        var, &disc, &answer, obligation, cur, final_expr,
+    ));
     let solution = Solution {
         problem: input.clone(),
         method: MethodId::QuadraticFormula,
@@ -180,7 +186,14 @@ fn build_quad_outcome(
     }
 }
 
-fn final_quad_step(answer: &Answer, obligation: Obligation, cur: Expr, final_expr: Expr) -> Step {
+fn final_quad_step(
+    var: &SymbolId,
+    disc: &QuadSurd,
+    answer: &Answer,
+    obligation: Obligation,
+    cur: Expr,
+    final_expr: Expr,
+) -> Step {
     if matches!(answer, Answer::NoSolution { .. }) {
         Step::conclusion(
             RuleId::new("quad_no_real_roots"),
@@ -190,25 +203,67 @@ fn final_quad_step(answer: &Answer, obligation: Obligation, cur: Expr, final_exp
             Confidence::Proved,
             Vec::new(),
         )
-    } else if matches!(obligation, Obligation::RootIsolation { .. }) && final_expr != cur {
-        Step::transform(
-            RuleId::new("quad_formula_roots"),
-            cur,
-            final_expr,
-            obligation,
-            Confidence::Proved,
-            Vec::new(),
-        )
     } else {
-        Step::conclusion(
-            RuleId::new("quad_formula_roots"),
-            cur,
-            final_expr,
-            obligation,
-            Confidence::Proved,
-            Vec::new(),
-        )
+        let rule_name = match answer {
+            Answer::RootSet { roots, .. } if roots.len() == 1 => "quad_formula_double_root",
+            _ => "quad_formula_two_real",
+        };
+        let detail = quad_calc_detail(var, disc, answer);
+        let step = if matches!(obligation, Obligation::RootIsolation { .. }) && final_expr != cur {
+            Step::transform(
+                RuleId::new(rule_name),
+                cur,
+                final_expr,
+                obligation,
+                Confidence::Proved,
+                Vec::new(),
+            )
+        } else {
+            Step::conclusion(
+                RuleId::new(rule_name),
+                cur,
+                final_expr,
+                obligation,
+                Confidence::Proved,
+                Vec::new(),
+            )
+        };
+        step.with_detail(detail)
     }
+}
+
+fn quad_calc_detail(var: &SymbolId, disc: &QuadSurd, answer: &Answer) -> StepDetail {
+    let d_sym = if var.as_str() == "D" {
+        SymbolId::new("Delta")
+    } else {
+        SymbolId::new("D")
+    };
+    let mut lines = vec![CalcLine {
+        kind: CalcKind::ExprChain,
+        lhs: Some(Expr::Symbol(d_sym)),
+        formula: None,
+        var: None,
+        chain: vec![disc.to_expr()],
+        confidence: Confidence::Proved,
+    }];
+    if let Answer::RootSet { roots, .. } = answer {
+        for (i, rt) in roots.iter().enumerate() {
+            let name = if roots.len() == 1 {
+                format!("{}_0", var.as_str())
+            } else {
+                format!("{}_{}", var.as_str(), i + 1)
+            };
+            lines.push(CalcLine {
+                kind: CalcKind::ExprChain,
+                lhs: Some(Expr::Symbol(SymbolId::new(name))),
+                formula: None,
+                var: None,
+                chain: vec![rt.expr.clone()],
+                confidence: Confidence::Proved,
+            });
+        }
+    }
+    StepDetail::Calculations(lines)
 }
 
 fn build_standard_eq(

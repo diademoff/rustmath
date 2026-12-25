@@ -35,7 +35,8 @@ pub(super) fn check(ctx: &VerificationContext<'_>, step: &Step) -> Option<()> {
         return check_surd_linear(ctx, step, rows, vars);
     }
     if let Expr::System(uv_rows) = &step.after {
-        return check_two_atom(ctx, step, rows, uv_rows, vars);
+        return check_two_atom(ctx, step, rows, uv_rows, vars)
+            .or_else(|| super::trans::check_trans(ctx, step, rows, uv_rows, vars));
     }
     check_isolated_subst(ctx, step, rows, vars)
 }

@@ -319,6 +319,9 @@ fn check_no_solution(ctx: &VerificationContext<'_>, step: &Step) -> Option<Verif
     if super::ineq_union_verify::is_union(ctx.original_problem) {
         return super::ineq_union_verify::check(ctx, step);
     }
+    if super::lin_elim_ineq_verify::is_lin_elim_system(ctx.original_problem) {
+        return super::lin_elim_ineq_verify::check(ctx, step);
+    }
     if super::ineq_sys_verify::is_system(ctx.original_problem) {
         if !super::ineq_sys_verify::bound_members(ctx, step) {
             return Some(VerifyFailure::NoSolutionUnproved);
@@ -363,6 +366,11 @@ fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailur
         Obligation::Substitution => check_substitution(ctx, step),
         Obligation::RootIsolation { degree } => check_root_isolation(ctx, step, *degree),
         Obligation::NoSolutionProof => check_no_solution(ctx, step),
+        Obligation::IdentityProof
+            if super::lin_elim_ineq_verify::is_lin_elim_system(ctx.original_problem) =>
+        {
+            super::lin_elim_ineq_verify::check(ctx, step)
+        }
         Obligation::IdentityProof => super::solution::check_identity(ctx),
         Obligation::InequalityPreserved { scale, flipped } => {
             ineq_verify::check_inequality_preserved(ctx, step, scale.as_ref(), *flipped)
@@ -379,6 +387,11 @@ fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailur
             if super::ineq_union_verify::is_union(ctx.original_problem) =>
         {
             super::ineq_union_verify::check(ctx, step)
+        }
+        Obligation::IntervalSignProof
+            if super::lin_elim_ineq_verify::is_lin_elim_system(ctx.original_problem) =>
+        {
+            super::lin_elim_ineq_verify::check(ctx, step)
         }
         Obligation::IntervalSignProof
             if super::ineq_sys_verify::is_system(ctx.original_problem) =>

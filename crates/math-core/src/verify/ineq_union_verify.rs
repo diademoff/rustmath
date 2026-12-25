@@ -128,6 +128,9 @@ fn build_probes(points: &[QuadSurd]) -> Vec<QuadSurd> {
 }
 
 fn satisfies_rel(rel: &Expr, var: &SymbolId, pt: &QuadSurd) -> bool {
+    if let Expr::System(rows) = rel {
+        return !rows.is_empty() && rows.iter().all(|r| satisfies_rel(r, var, pt));
+    }
     let Expr::Rel(op, l, r) = rel else {
         return false;
     };

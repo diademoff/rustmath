@@ -181,6 +181,9 @@ pub(super) fn is_supported_quadratic(
     coefficients: &std::collections::BTreeMap<u32, MultiPoly>,
     var: &SymbolId,
 ) -> bool {
+    if super::ineq_param_quad_gen::supports_general_quadratic(coefficients, var) {
+        return true;
+    }
     let Some(a_poly) = coefficients.get(&2) else {
         return false;
     };
@@ -287,7 +290,11 @@ pub(super) fn factored_quadratic_branches(
     Ok(out)
 }
 
-fn double_root_answer(op: RelOp, root: Expr, var: &SymbolId) -> Result<Answer, Unsupported> {
+pub(super) fn double_root_answer(
+    op: RelOp,
+    root: Expr,
+    var: &SymbolId,
+) -> Result<Answer, Unsupported> {
     Ok(match op {
         RelOp::Gt | RelOp::Neq => rays(var, root)?,
         RelOp::Ge => all_reals(var),
@@ -296,7 +303,7 @@ fn double_root_answer(op: RelOp, root: Expr, var: &SymbolId) -> Result<Answer, U
     })
 }
 
-fn distinct_roots_answer(
+pub(super) fn distinct_roots_answer(
     op: RelOp,
     lo: Expr,
     hi: Expr,

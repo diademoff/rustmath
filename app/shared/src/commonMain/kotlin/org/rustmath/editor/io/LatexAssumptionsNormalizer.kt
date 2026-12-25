@@ -10,9 +10,13 @@ internal object LatexAssumptionsNormalizer {
     private val COMPARE_SEP = Regex("""\s*(?:\\mathrel\s*\{\s*\?\s*}|\\text\s*\{\s*или\s*}|\s+или\s+)\s*""")
     private val UNION_ARRAY_FULL = Regex("""^\\left\[\s*\\begin\{array}\{[^}]*}([\s\S]+?)\\end\{array}\s*(?:\\right\.?)?$""")
     private val UNION_ARRAY_INLINE = Regex("""\\left\[\s*\\begin\{array}\{[^}]*}([\s\S]+?)\\end\{array}\s*(?:\\right\.?)?""")
+    private val MIN_MAX_INEQ = Regex("""^\\(min|max)\s*\(([\s\S]+)\)\s*(\\le|\\ge|\\leqslant|\\geqslant|≤|≥|<|>)\s*([\s\S]+)$""")
+    private val CASES_TRAILING_COND = Regex("""^([\s\S]+?),\s*(?:\\quad|\\qquad|\\,|\\;|\s)*([A-Za-zα-ωΑ-Ω](?:_\d+)?\s*(?:\\le|\\ge|\\leqslant|\\geqslant|\\ne|≤|≥|≠|<|>)\s*[^,]+)$""")
     private val TRAILING_PAREN_ASSUMP = Regex("""^([\s\S]+?)(?:\\quad|\\qquad|\\,|\\;|\s+)\(\s*([^()]+)\s*\)$""")
     private val IF_COND_SEP = Regex("""^([\s\S]+?)\s*\\text\s*\{\s*(?:if|при|если)\s*}\s*([\s\S]+)$""")
     private val IMPLIES_SEP = Regex("""^([\s\S]+?)\s*\\Rightarrow\s*([\s\S]+)$""")
+    private val LAND_SEP = Regex("""\s*\\land\s*""")
+    private val LOR_SEP = Regex("""\s*\\lor\s*""")
     private val INTERVAL_MEM = Regex("""^([A-Za-zα-ωΑ-Ω](?:_\d+)?)\s*\\in\s*([(\[])\s*([^,\]]+)\s*,\s*([^)\]]+)\s*([)\]])$""")
     private val REL_OPS = listOf("≤", "≥", "≠", "<", ">")
     private val EQ_OR_REL = listOf("≤", "≥", "≠", "<", ">", "=")
@@ -22,7 +26,12 @@ internal object LatexAssumptionsNormalizer {
             .split("\\\\")
             .map { it.replace("&", " ").trim().trimEnd(',', ';').trim() }
             .filter { it.isNotEmpty() }
-        return if (rows.size >= 2) "union_ineq(${rows.joinToString(", ") { "{$it}" }})" else null
+        if (rows.size < 2) return null
+        val rendered = rows.map { row ->
+            val parts = expandLatexChainedIneq(row)
+            if (parts.size == 2) "system({${parts[0]}}, {${parts[1]}})" else "{$row}"
+        }
+        return "union_ineq(${rendered.joinToString(", ")})"
     }
 
     private fun expandChainedInCases(input: String): String {
@@ -31,10 +40,31 @@ internal object LatexAssumptionsNormalizer {
         if (!input.startsWith(prefix) || !input.endsWith(suffix)) return input
         val body = input.substring(prefix.length, input.length - suffix.length)
         val rows = body.split("\\\\").map { it.trim() }.filter { it.isNotEmpty() }
+        if (rows.size == 1 && rows[0].startsWith("union_ineq(")) return rows[0]
         val expanded = rows.flatMap { row ->
-            if (row.startsWith("union_ineq(")) listOf(row) else expandLatexChainedIneq(row)
+            if (row.startsWith("union_ineq(")) {
+                listOf(row)
+            } else {
+                val tc = CASES_TRAILING_COND.matchEntire(row)
+                val baseRows = if (tc != null) listOf(tc.groupValues[1].trim(), tc.groupValues[2].trim()) else listOf(row)
+                baseRows.flatMap(::expandLatexChainedIneq)
+            }
         }
         return if (expanded == rows) input else "$prefix ${expanded.joinToString(" \\\\ ")} $suffix"
+    }
+
+    private fun normalizeMinMaxIneq(s: String): String? {
+        val m = MIN_MAX_INEQ.matchEntire(s) ?: return null
+        val kind = m.groupValues[1]
+        val args = splitTopLevelCommas(m.groupValues[2])
+        val op = m.groupValues[3]
+        val rhs = m.groupValues[4].trim()
+        if (args.size != 2 || rhs.isEmpty()) return null
+        val isGe = op == "\\ge" || op == "\\geqslant" || op == "≥" || op == ">"
+        val isAnd = (kind == "min" && isGe) || (kind == "max" && !isGe)
+        val r1 = "${args[0]} $op $rhs"
+        val r2 = "${args[1]} $op $rhs"
+        return if (isAnd) "\\begin{cases} $r1 \\\\ $r2 \\end{cases}" else "union_ineq({$r1}, {$r2})"
     }
 
     private val LATEX_INEQ_OPS = listOf("\\le", "\\ge", "\\leqslant", "\\geqslant", "≤", "≥", "<", ">")
@@ -82,6 +112,15 @@ internal object LatexAssumptionsNormalizer {
         val ua = UNION_ARRAY_FULL.matchEntire(s)
         if (ua != null) {
             renderUnionRows(ua.groupValues[1])?.let { return it }
+        }
+        normalizeMinMaxIneq(s)?.let { return it }
+        if (LAND_SEP.containsMatchIn(s) && !s.contains("\\begin{") && !s.contains("\\lor")) {
+            val parts = LAND_SEP.split(s).map { it.trim() }.filter { it.isNotEmpty() }
+            if (parts.size >= 2) return "\\begin{cases} ${parts.joinToString(" \\\\ ")} \\end{cases}"
+        }
+        if (LOR_SEP.containsMatchIn(s) && !s.contains("\\begin{") && !s.contains("\\land")) {
+            val parts = LOR_SEP.split(s).map { it.trim() }.filter { it.isNotEmpty() }
+            if (parts.size >= 2) return "union_ineq(${parts.joinToString(", ") { "{$it}" }})"
         }
         if (UNION_ARRAY_INLINE.containsMatchIn(s) && s.contains("\\begin{cases}")) {
             val replaced = UNION_ARRAY_INLINE.replace(s) { m -> renderUnionRows(m.groupValues[1]) ?: m.value }

@@ -408,16 +408,18 @@ pub(super) fn check_exp_log_ext_ineq(
         return Some((!ok).then_some(VerifyFailure::IntervalSignMismatch));
     }
     let mut req_pos = Vec::new();
-    let expected = expected_peeled(op, left, right, var, &mut req_pos)?;
-    if req_pos.iter().any(|p| !has_pos_guard(ctx, p)) {
-        return Some(Some(VerifyFailure::IntervalSignMismatch));
+    if let Some(expected) = expected_peeled(op, left, right, var, &mut req_pos) {
+        if req_pos.iter().any(|p| !has_pos_guard(ctx, p)) {
+            return Some(Some(VerifyFailure::IntervalSignMismatch));
+        }
+        let ok = expected.len() == claimed.len()
+            && expected
+                .iter()
+                .zip(claimed)
+                .all(|(e, g)| intervals_match(e, g));
+        return Some((!ok).then_some(VerifyFailure::IntervalSignMismatch));
     }
-    let ok = expected.len() == claimed.len()
-        && expected
-            .iter()
-            .zip(claimed)
-            .all(|(e, g)| intervals_match(e, g));
-    Some((!ok).then_some(VerifyFailure::IntervalSignMismatch))
+    super::ineq_diff_base_verify::check_diff_base(ctx, op, left, right, var, claimed)
 }
 
 /// Independently certifies that a nested log/exp or `P(log_B(x))` inequality has no solutions.
@@ -433,4 +435,5 @@ pub(crate) fn check_exp_log_ext_no_solution(problem: &Expr, var: &SymbolId) -> b
     }
     let mut req_pos = Vec::new();
     expected_peeled(op, left, right, var, &mut req_pos).is_some_and(|iv| iv.is_empty())
+        || super::ineq_diff_base_verify::check_diff_base_no_solution(op, left, right, var)
 }

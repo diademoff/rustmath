@@ -37,6 +37,9 @@ pub(super) fn solve(problem: &Expr, vars: &[SymbolId]) -> Option<KernelOutcome> 
     if let Some(out) = solve_isolated_subst(rows, vars) {
         return Some(out);
     }
+    if let Some(out) = super::m2_sys_trans::solve(problem, vars) {
+        return Some(out);
+    }
     solve_two_atom(problem, rows, vars)
 }
 

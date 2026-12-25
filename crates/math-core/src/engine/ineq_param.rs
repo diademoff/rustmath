@@ -17,9 +17,9 @@ use super::kernels::{KernelOutcome, KernelStep};
 use super::parametric_helpers::{case_split_detail, substitute_parameters};
 
 pub(super) struct Branch {
-    condition: Condition,
+    pub(super) condition: Condition,
     answer: Answer,
-    domain: Domain,
+    pub(super) domain: Domain,
     obligation: Obligation,
     after: Option<Expr>,
 }
@@ -97,7 +97,7 @@ pub(super) fn obligation_for(answer: &Answer) -> Obligation {
     }
 }
 
-fn ratio(numerator: &MultiPoly, denominator: &MultiPoly) -> Result<Expr, Unsupported> {
+pub(super) fn ratio(numerator: &MultiPoly, denominator: &MultiPoly) -> Result<Expr, Unsupported> {
     if let Some(quotient) = numerator.exact_div_by(denominator)? {
         return Ok(quotient.to_expr());
     }
@@ -173,7 +173,16 @@ fn zero_branches(
     ])
 }
 
-fn linear_branches(
+pub(super) fn zero_branches_pub(
+    op: RelOp,
+    constant: &MultiPoly,
+    zero: Guard,
+    var: &SymbolId,
+) -> Result<Vec<Branch>, Unsupported> {
+    zero_branches(op, constant, zero, var)
+}
+
+pub(super) fn linear_branches(
     op: RelOp,
     coefficient: &MultiPoly,
     constant: &MultiPoly,
@@ -304,6 +313,27 @@ fn finish(
 
 #[path = "ineq_param_system.rs"]
 mod system;
+
+fn solve_quadratic_branches(
+    op: RelOp,
+    a: &MultiPoly,
+    b_opt: Option<&MultiPoly>,
+    c: &MultiPoly,
+    var: &SymbolId,
+) -> Result<Vec<Branch>, Unsupported> {
+    if let Some(linear) = b_opt.filter(|v| !v.is_zero()) {
+        let factored = factored_quadratic_branches(op, a, linear, c, var)?;
+        if !factored.is_empty() {
+            return Ok(factored);
+        }
+        return super::ineq_param_quad_gen::general_quadratic_branches(op, a, linear, c, var);
+    }
+    let pure = quadratic_branches(op, a, c, var)?;
+    if !pure.is_empty() {
+        return Ok(pure);
+    }
+    super::ineq_param_quad_gen::general_quadratic_branches(op, a, &MultiPoly::zero(), c, var)
+}
 /// Solves the supported single-parameter inequality templates.
 pub(crate) fn solve(
     current: &Expr,
@@ -344,11 +374,7 @@ pub(crate) fn solve(
             let Some(coefficient) = coefficients.get(&2) else {
                 return Ok(None);
             };
-            if let Some(linear) = coefficients.get(&1).filter(|value| !value.is_zero()) {
-                factored_quadratic_branches(op, coefficient, linear, &constant, var)?
-            } else {
-                quadratic_branches(op, coefficient, &constant, var)?
-            }
+            solve_quadratic_branches(op, coefficient, coefficients.get(&1), &constant, var)?
         }
         _ => return Ok(None),
     };

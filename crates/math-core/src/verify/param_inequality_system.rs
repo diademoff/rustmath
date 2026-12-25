@@ -43,15 +43,19 @@ fn ray(row: &Expr, x: &SymbolId) -> Option<Ray> {
     })
 }
 
-fn matches_bound(b: &Bound, closed: bool, value: &P) -> Option<bool> {
+fn matches_bound(domain: &crate::ast::Domain, b: &Bound, closed: bool, value: &P) -> Option<bool> {
     let Endpoint::Finite(e) = b.endpoint() else {
         return None;
     };
-    Some(
-        b.is_inclusive() == closed
-            && crate::poly::unipoly::total_polynomial(e)
-            && P::from_expr(e).ok()?? == *value,
-    )
+    if b.is_inclusive() != closed || !crate::poly::unipoly::total_polynomial(e) {
+        return Some(false);
+    }
+    let p = P::from_expr(e).ok()??;
+    if p == *value {
+        return Some(true);
+    }
+    let diff = p.checked_sub(value).ok()?;
+    Some(sign_of(domain, &diff) == Some(Sign::Zero))
 }
 
 fn check_param_guard(domain: &crate::ast::Domain, row: &Expr, x: &SymbolId) -> Option<bool> {
@@ -133,13 +137,13 @@ fn check_single_ray(
     };
     if r.lower {
         Some(
-            matches_bound(iv.lower(), r.closed, &r.value)?
+            matches_bound(ctx.active_domain, iv.lower(), r.closed, &r.value)?
                 && matches!(iv.upper().endpoint(), Endpoint::PosInf),
         )
     } else {
         Some(
             matches!(iv.lower().endpoint(), Endpoint::NegInf)
-                && matches_bound(iv.upper(), r.closed, &r.value)?,
+                && matches_bound(ctx.active_domain, iv.upper(), r.closed, &r.value)?,
         )
     }
 }
@@ -171,8 +175,8 @@ fn check_bounded_rays(
             let [iv] = intervals.as_slice() else {
                 return None;
             };
-            matches_bound(iv.lower(), lo.closed, &lo.value)?
-                && matches_bound(iv.upper(), hi.closed, &hi.value)?
+            matches_bound(ctx.active_domain, iv.lower(), lo.closed, &lo.value)?
+                && matches_bound(ctx.active_domain, iv.upper(), hi.closed, &hi.value)?
         }
         _ => false,
     })

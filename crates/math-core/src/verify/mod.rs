@@ -73,6 +73,7 @@ mod func_verify_samples;
 mod harmonic;
 mod harmonic_affine;
 mod ineq_chart;
+mod ineq_diff_base_verify;
 mod ineq_exp_log_ext_verify;
 mod ineq_exp_subst_parse;
 mod ineq_exp_subst_verify;
@@ -111,6 +112,7 @@ mod limit_param_dom;
 mod limit_radical_domain;
 mod limit_squeeze;
 mod limit_taylor;
+pub(crate) mod lin_elim_ineq_verify;
 mod log_atom_verify;
 mod log_eq_reduce_verify;
 mod log_normal;
@@ -211,6 +213,9 @@ pub(crate) use domain_check::violated_constraint;
 pub(crate) use exact_eval::eval_at_point;
 pub(crate) fn exact_log_sum_sign(expr: &crate::ast::Expr) -> Option<core::cmp::Ordering> {
     use crate::ast::{Expr, FuncKind};
+    if let Some(r) = exact_eval::constant_rational(expr) {
+        return Some(r.cmp(&crate::num::Rat::zero()));
+    }
     if let Some(s) = log_eq_reduce_verify::exact_log_sum_sign(expr) {
         return Some(s);
     }
@@ -424,4 +429,29 @@ pub(crate) fn constant_expr_surd(expr: &crate::ast::Expr) -> Option<crate::canon
 
 pub(crate) fn exact_nth_root_rat(value: &crate::num::Rat, degree: u32) -> Option<crate::num::Rat> {
     exact_eval_root::exact_rat_root(value, degree)
+}
+
+pub(crate) fn trans_const_eq_holds(left: &crate::ast::Expr, right: &crate::ast::Expr) -> bool {
+    let mut diff_terms = Vec::new();
+    push_signed_terms(left, 1, &mut diff_terms);
+    push_signed_terms(right, -1, &mut diff_terms);
+    let diff = crate::ast::Expr::add(diff_terms);
+    eval::eval_diff_is_zero(left, right)
+        || exact_eval::constant_expr_value(left)
+            .zip(exact_eval::constant_expr_value(right))
+            .is_some_and(|(a, b)| a == b)
+        || exp_subst_eval::substituted_exp_sum_zero(left, right)
+        || log_power_verify::substituted_log_power_zero(left, right)
+        || exact_log_sum_sign(&diff) == Some(core::cmp::Ordering::Equal)
+}
+
+fn push_signed_terms(e: &crate::ast::Expr, sign: i64, out: &mut Vec<crate::ast::Expr>) {
+    match e {
+        crate::ast::Expr::Add(xs) => xs.iter().for_each(|x| push_signed_terms(x, sign, out)),
+        other => out.push(if sign == 1 {
+            other.clone()
+        } else {
+            crate::ast::Expr::mul(vec![crate::ast::Expr::int(-1), other.clone()])
+        }),
+    }
 }

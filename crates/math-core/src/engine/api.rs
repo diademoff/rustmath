@@ -41,8 +41,24 @@ pub fn solve_with_report(input: &Expr, opts: &Opts) -> Result<(Solution, Report)
     if super::ineq_union::is_union_ineq(input) {
         return super::ineq_union::solve_union_ineq(input, opts);
     }
+    if super::lin_elim_ineq::is_lin_elim_ineq(input, opts)
+        && let Ok(res) = super::lin_elim_ineq::solve(input, opts)
+    {
+        return Ok(res);
+    }
     if super::system_assumptions::is_assumption_system(input) {
-        return super::system_assumptions::solve_assumption_system(input, opts);
+        match super::system_assumptions::solve_assumption_system(input, opts) {
+            Ok(res) => return Ok(res),
+            Err(err) => {
+                let all_rels = matches!(
+                    input,
+                    Expr::System(items) if items.iter().all(|e| matches!(e, Expr::Rel(..)))
+                );
+                if !all_rels {
+                    return Err(err);
+                }
+            }
+        }
     }
     match solve_inner(input, opts) {
         Ok(res) => Ok(res),

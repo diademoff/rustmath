@@ -414,5 +414,8 @@ pub(super) fn solve_exp_log_ext(
     {
         return Ok(Some(out));
     }
-    solve_peeled_nested(current, problem, op, left, right, var)
+    if let Some(out) = solve_peeled_nested(current, problem, op, left, right, var)? {
+        return Ok(Some(out));
+    }
+    super::ineq_diff_base::solve_diff_base(current, op, left, right, var)
 }

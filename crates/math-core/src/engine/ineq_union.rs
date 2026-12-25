@@ -29,6 +29,12 @@ fn is_ineq(e: &Expr) -> bool {
     matches!(
         e,
         Expr::Rel(RelOp::Lt | RelOp::Le | RelOp::Gt | RelOp::Ge, _, _)
+    ) || matches!(
+        e,
+        Expr::System(rows) if !rows.is_empty() && rows.iter().all(|r| matches!(
+            r,
+            Expr::Rel(RelOp::Lt | RelOp::Le | RelOp::Gt | RelOp::Ge, _, _)
+        ))
     )
 }
 

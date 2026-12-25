@@ -119,21 +119,27 @@ internal object LatexPastePreprocessor {
         }
         s = DELIMITER_MACRO_REGEX.replace(s, "")
         val out = StringBuilder(s.length + 8)
-        var openAbs = false
-        for (ch in s) {
+        var absDepth = 0
+        for (i in s.indices) {
+            val ch = s[i]
             if (ch == '|') {
-                if (!openAbs) {
+                val prev = (i - 1 downTo 0).firstOrNull { !s[it].isWhitespace() }?.let { s[it] }
+                val shouldOpen = absDepth == 0 ||
+                    prev == null ||
+                    prev in "([{+-*/=<>≤≥≠|·−^,;:"
+                if (shouldOpen) {
                     if (out.isNotEmpty() && out.last().isLetterOrDigit()) out.append(' ')
                     out.append("abs(")
+                    absDepth++
                 } else {
                     out.append(')')
+                    absDepth--
                 }
-                openAbs = !openAbs
             } else {
                 out.append(ch)
             }
         }
-        return if (openAbs) s else out.toString()
+        return if (absDepth > 0) s else out.toString()
     }
 
     private fun normalizeMixedFractions(input: String): String =

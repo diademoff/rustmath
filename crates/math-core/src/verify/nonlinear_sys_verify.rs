@@ -12,6 +12,9 @@ mod ext2_atoms;
 mod projection;
 mod substitution;
 mod symmetric;
+mod trans;
+mod trans_combo;
+mod trans_rows;
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -181,10 +184,7 @@ fn satisfies(equation: &Expr, tuple: &BTreeMap<SymbolId, Expr>) -> bool {
     };
     let left = substitute(left, tuple);
     let right = substitute(right, tuple);
-    eval::eval_diff_is_zero(&left, &right)
-        || exact_eval::constant_expr_value(&left)
-            .zip(exact_eval::constant_expr_value(&right))
-            .is_some_and(|(a, b)| a == b)
+    crate::verify::trans_const_eq_holds(&left, &right)
 }
 
 fn check_guards(
