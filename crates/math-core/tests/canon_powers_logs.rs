@@ -309,8 +309,12 @@ fn combines_half_exponents_of_e() {
 #[test]
 fn combines_rational_exponents_of_positive_base() {
     check(
+        product(vec![power(i(2), rat(1, 3)), power(i(2), rat(1, 3))]),
+        power(i(2), rat(2, 3)),
+    );
+    check(
         product(vec![power(i(8), rat(1, 3)), power(i(8), rat(1, 3))]),
-        power(i(8), rat(2, 3)),
+        i(4),
     );
 }
 

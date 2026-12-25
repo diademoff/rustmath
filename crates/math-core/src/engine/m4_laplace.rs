@@ -285,7 +285,12 @@ fn exponential_linear(expr: &Expr, t: &SymbolId) -> Option<(Expr, Expr)> {
     if base.as_ref() != &Expr::constant(MathConst::E) {
         return None;
     }
-    linear_arg(exponent, t)
+    // Allow zero slope (e.g. e^(0*t) = 1) as a degenerate zero-shift exponential.
+    let (w, phi) = ode::split_linear(exponent, &Expr::Symbol(t.clone()))?;
+    if w.free_symbols().contains(t) || phi.free_symbols().contains(t) {
+        return None;
+    }
+    Some((canon(&w).ok()?, canon(&phi).ok()?))
 }
 
 /// Splits `expr = w * var + phi` with `w`, `phi` free of `var` and `w != 0`.

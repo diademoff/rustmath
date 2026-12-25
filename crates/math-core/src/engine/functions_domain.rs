@@ -447,7 +447,18 @@ pub(super) fn is_implicit_y_function(input: &Expr, opts: &crate::ast::Opts) -> b
         return false;
     }
     let syms = right.free_symbols();
-    syms.len() == 1 && !syms.contains(lhs_sym) && !has_abs_under_frac_pow(right)
+    let Some(x_sym) = syms.iter().next() else {
+        return false;
+    };
+    if syms.len() != 1 || x_sym == lhs_sym || has_abs_under_frac_pow(right) {
+        return false;
+    }
+    // Keep degree <= 2 polynomials `y = ax^2 + bx + c` on NeedsAssumption so FFI action hints
+    // still offer conic classification, function analysis, and solve-for-variable choices.
+    crate::poly::unipoly::UniPoly::from_expr(right, x_sym)
+        .ok()
+        .flatten()
+        .is_none_or(|p| p.degree().is_some_and(|d| d > 2))
 }
 
 fn has_abs_under_frac_pow(expr: &Expr) -> bool {

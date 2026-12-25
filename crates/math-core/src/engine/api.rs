@@ -29,6 +29,9 @@ pub fn solve(input: &Expr, opts: &Opts) -> Result<Solution, Unsupported> {
 /// Returns [`Unsupported`] for out-of-scope constructs, exhausted step
 /// budgets, or when every candidate method fails independent verification.
 pub fn solve_with_report(input: &Expr, opts: &Opts) -> Result<(Solution, Report), Unsupported> {
+    if has_unsupported_macro_symbol(input) {
+        return Err(Unsupported::OutOfScope("unsupported_operator"));
+    }
     if super::det_rel::is_det_relation(input) {
         return super::det_rel::solve_det_relation(input, opts);
     }
@@ -71,6 +74,13 @@ fn fallback_solve(
     opts: &Opts,
     err: Unsupported,
 ) -> Result<(Solution, Report), Unsupported> {
+    if opts.deriv_order().is_some()
+        || opts.area_mode()
+        || opts.method().is_some()
+        || opts.analysis_mode().is_some()
+    {
+        return Err(err);
+    }
     if matches!(err, Unsupported::OutOfScope(_)) {
         if let Ok(Some(res)) = super::log_eq_reduce::try_solve(input, opts) {
             return Ok(res);
@@ -326,6 +336,52 @@ fn first_branch_failure(
         }
     }
     None
+}
+
+fn has_unsupported_macro_symbol(input: &Expr) -> bool {
+    // Reject unparsed LaTeX floor/ceiling/ellipsis command names (single symbol or implicit-mul letter sequence).
+    if input.free_symbols().iter().any(|s| {
+        matches!(
+            s.as_str(),
+            "lfloor" | "rfloor" | "lceil" | "rceil" | "ldots"
+        )
+    }) {
+        return true;
+    }
+    has_split_macro_product(input)
+}
+
+fn has_split_macro_product(expr: &Expr) -> bool {
+    if matches!(expr, Expr::Mul(_)) {
+        let mut syms = Vec::new();
+        collect_mul_symbols(expr, &mut syms);
+        const MACROS: &[&[&str]] = &[
+            &["l", "f", "l", "o", "o", "r"],
+            &["r", "f", "l", "o", "o", "r"],
+            &["l", "c", "e", "i", "l"],
+            &["r", "c", "e", "i", "l"],
+            &["l", "d", "o", "t", "s"],
+        ];
+        if MACROS
+            .iter()
+            .any(|m| syms.windows(m.len()).any(|w| w == *m))
+        {
+            return true;
+        }
+    }
+    expr.any_child(has_split_macro_product)
+}
+
+fn collect_mul_symbols<'a>(expr: &'a Expr, out: &mut Vec<&'a str>) {
+    match expr {
+        Expr::Mul(items) => {
+            for item in items {
+                collect_mul_symbols(item, out);
+            }
+        }
+        Expr::Symbol(s) => out.push(s.as_str()),
+        _ => out.push(""),
+    }
 }
 
 fn run_rule(run: &MethodRun) -> RuleId {

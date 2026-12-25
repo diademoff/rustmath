@@ -1,7 +1,7 @@
 //! Independent TCB verification for strictly monotone 1-variable equations.
 #![forbid(unsafe_code)]
 
-use crate::ast::{Answer, BaseSet, Completeness, Expr, FuncKind, RelOp, Step, SymbolId};
+use crate::ast::{Answer, BaseSet, Completeness, Expr, FuncKind, RelOp, Step, StepKind, SymbolId};
 use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 use crate::poly::unipoly::UniPoly;
@@ -18,12 +18,15 @@ enum Mono {
 
 /// Independently verifies that `ctx.original_problem` is strictly monotone on its
 /// intrinsic domain and that the claimed single root is an exact zero in that domain.
-pub(crate) fn check(ctx: &VerificationContext<'_>, _step: &Step) -> bool {
-    verify_inner(ctx).is_some()
+pub(crate) fn check(ctx: &VerificationContext<'_>, step: &Step) -> bool {
+    verify_inner(ctx, step).is_some()
 }
 
-fn verify_inner(ctx: &VerificationContext<'_>) -> Option<()> {
-    if ctx.active_domain.base_set != BaseSet::Real {
+fn verify_inner(ctx: &VerificationContext<'_>, step: &Step) -> Option<()> {
+    if ctx.active_domain.base_set != BaseSet::Real
+        || step.kind != StepKind::Conclusion
+        || step.before != step.after
+    {
         return None;
     }
     let var = ctx.target_var?;
@@ -40,6 +43,9 @@ fn verify_inner(ctx: &VerificationContext<'_>) -> Option<()> {
     let [root] = roots.as_slice() else {
         return None;
     };
+    if root.multiplicity != 1 {
+        return None;
+    }
     let root_r = exact_eval::constant_rational(&root.expr)?;
     let (lo, hi) = intrinsic_interval(ctx.original_problem, var);
     if lo.as_ref().is_some_and(|l| &root_r < l) || hi.as_ref().is_some_and(|h| &root_r > h) {

@@ -346,9 +346,6 @@ fn collect_candidates(expr: &Expr, var: &SymbolId, out: &mut Vec<Expr>) {
             }
         }
         Expr::Pow(base, exponent) => {
-            if !base.free_symbols().contains(var) && exponent.free_symbols().contains(var) {
-                out.push(expr.clone());
-            }
             if matches!(base.as_ref(), Expr::Symbol(s) if s == var)
                 && let Expr::Int(v) = exponent.as_ref()
                 && let Some(p) = v.to_i64()
@@ -362,6 +359,10 @@ fn collect_candidates(expr: &Expr, var: &SymbolId, out: &mut Vec<Expr>) {
                 if part.free_symbols().contains(var) {
                     out.push(part.clone());
                 }
+            }
+            // Prefer exponent substitution (e.g. u = x^2 for 2x*e^(x^2)) before whole exponential u = b^e.
+            if !base.free_symbols().contains(var) && exponent.free_symbols().contains(var) {
+                out.push(expr.clone());
             }
         }
         Expr::Mul(items) | Expr::Add(items) => {

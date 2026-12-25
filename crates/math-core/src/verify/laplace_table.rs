@@ -51,7 +51,7 @@ pub(super) fn direct_table_with_depth(
     }
     if let Expr::Pow(base, exponent) = time
         && base.as_ref() == &Expr::constant(MathConst::E)
-        && let Some((w, phi)) = linear_arg(exponent, t)
+        && let Some((w, phi)) = linear_arg_parts(exponent, t)
     {
         let denominator = Expr::add(vec![
             Expr::Symbol(s.clone()),
@@ -98,7 +98,7 @@ fn product(items: &[Expr], t: &SymbolId, s: &SymbolId, depth: usize) -> Option<E
         } else if let Expr::Pow(base, exponent) = item
             && base.as_ref() == &Expr::constant(MathConst::E)
         {
-            let (w, phi) = linear_arg(exponent, t)?;
+            let (w, phi) = linear_arg_parts(exponent, t)?;
             rates.push(w);
             if !eval::equivalent(&phi, &Expr::int(0)) {
                 constants.push(Expr::pow(Expr::constant(MathConst::E), phi));

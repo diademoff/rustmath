@@ -156,7 +156,11 @@ pub(crate) fn domain_preserved(ctx: &VerificationContext<'_>, step: &Step) -> bo
 /// Verifies an `ExprIdentity` step where `ctx.active_domain` carries sign assumptions
 /// or where step 0 unwraps `system(expr, cond1, ...)` into `expr`.
 pub(crate) fn check_under_assumptions(ctx: &VerificationContext<'_>, step: &Step) -> bool {
-    if ctx.active_domain.base_set != BaseSet::Real {
+    if ctx.active_domain.base_set != BaseSet::Real
+        || !matches!(ctx.original_problem, Expr::System(_))
+        || matches!(step.before, Expr::Integral { .. } | Expr::Rel(..))
+        || matches!(step.after, Expr::Integral { .. } | Expr::Rel(..))
+    {
         return false;
     }
     // Step 0 unwrapping `system(expr, conds...) -> expr` when every cond is recorded in active_domain.

@@ -39,3 +39,26 @@ fn high_frequency_trig_sum_and_exp_separable_ode_prove() {
     let ode = solve_proved("{derivation_prime({y})=\\e^(x+y)}");
     assert!(matches!(ode, Answer::Ode(_)), "{ode:?}");
 }
+
+#[test]
+fn leaked_floor_ceiling_and_ellipsis_macros_are_rejected() {
+    for proto in [
+        "{lim({x},{-\\infty},{frac({lfloor 1},{x}) rfloor})}",
+        "{lim({x},{+\\infty},{frac({lfloor 1},{x}) rfloor})}",
+        "{lfloor root2({5}) rfloor}",
+        "{lceil root2({7}) rceil}",
+        "{0.010010001 ldots}",
+    ] {
+        let node = parse_protocol(proto).expect("parse protocol");
+        let expr = to_expr_for_solve(&node).expect("to_expr_for_solve");
+        let res = solve_with_report(&expr, &Opts::default());
+        assert!(
+            matches!(
+                res,
+                Err(math_core::Unsupported::OutOfScope("unsupported_operator"))
+            ),
+            "expected OutOfScope for leaked macro {proto}, got {res:?} (free_symbols={:?})",
+            expr.free_symbols()
+        );
+    }
+}

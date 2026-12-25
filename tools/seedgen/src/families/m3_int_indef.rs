@@ -50,7 +50,11 @@ pub const FAMILIES: &[FamilySpec] = &[
         tier: Tier::T6,
         topic: Topic::Integrals,
         difficulty_weight: 35,
-        expected_methods: &[MethodId::IntegralByParts, MethodId::IntegralSubstitution],
+        expected_methods: &[
+            MethodId::IntegralTable,
+            MethodId::IntegralByParts,
+            MethodId::IntegralSubstitution,
+        ],
         tags: &[],
         allowed_vars: VARS_SINGLE,
         build: build_trig_pow,
