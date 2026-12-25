@@ -316,4 +316,9 @@ pub enum Conclusion {
         /// Listed rational roots.
         roots: Vec<CertRat>,
     },
+    /// Certified canonical positive-leading-coefficient polynomial GCD or LCM over `Q[x]`.
+    PolyGcdLcmValue {
+        /// Canonical ascending coefficients of `gcd(A, B)` or `lcm(A, B)`.
+        coeffs: Vec<CertRat>,
+    },
 }

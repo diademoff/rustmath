@@ -41,6 +41,9 @@ pub fn solve_with_report(input: &Expr, opts: &Opts) -> Result<(Solution, Report)
     if super::compare::is_compare(input) {
         return super::compare::solve_compare(input, opts);
     }
+    if super::poly_gcd_lcm::is_poly_gcd_lcm(input, opts) {
+        return super::poly_gcd_lcm::solve_poly_gcd_lcm(input, opts);
+    }
     if super::ineq_union::is_union_ineq(input) {
         return super::ineq_union::solve_union_ineq(input, opts);
     }

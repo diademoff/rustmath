@@ -295,4 +295,15 @@ pub enum Witness {
         /// Parameter symbols covered by the partition.
         covered_params: Vec<String>,
     },
+    /// Cofactor + Bézout coprimality witness certifying polynomial GCD or LCM over `Q[x]`.
+    PolyGcdLcmQ {
+        /// Cofactor `A / G` (for GCD) or `L / A` (for LCM).
+        cofactor_a: Vec<CertRat>,
+        /// Cofactor `B / G` (for GCD) or `L / B` (for LCM).
+        cofactor_b: Vec<CertRat>,
+        /// Bézout multiplier `U` satisfying `U * cofactor_a + V * cofactor_b = 1`.
+        bezout_u: Vec<CertRat>,
+        /// Bézout multiplier `V` satisfying `U * cofactor_a + V * cofactor_b = 1`.
+        bezout_v: Vec<CertRat>,
+    },
 }

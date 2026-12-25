@@ -49,15 +49,82 @@ pub(crate) fn nested_power_reduction(base: &Expr, exponent: &Expr) -> Option<Exp
     Some(Expr::pow((**inner).clone(), Expr::mul(factors)))
 }
 
-/// Reduces `u^a * u^a -> u^(2a)` and `u^(1/2) * u^(1/2) -> u`.
+/// Reduces products of powers sharing bases (e.g. `x^(1/2) * x^(1/4) -> x^(3/4)`,
+/// `u^a * u^a -> u^(2a)`, `a^(-1/2)*b^(1/4)*a^(1/2)*b^(3/4) -> b`).
 pub(crate) fn power_product_reduction(items: &[Expr]) -> Option<Expr> {
     let mut flat = Vec::new();
     if !flatten_mul_refs_in(items, &mut flat, 0) {
         return None;
     }
+    if let Some(grouped) = combine_rational_exponents(&flat) {
+        return Some(grouped);
+    }
+    combine_identical_symbolic_exponents(&flat)
+}
+
+fn combine_rational_exponents(flat: &[&Expr]) -> Option<Expr> {
+    let mut groups: Vec<(&Expr, Rat, usize, bool, bool)> = Vec::new();
+    let mut other: Vec<Expr> = Vec::new();
+    for &item in flat {
+        if let Expr::Pow(b, e) = item
+            && let Some(r) = super::exact_eval::constant_rational(e)
+        {
+            let neg_or_zero = r.is_negative() || r.is_zero();
+            let even_den = is_even_denom(&r);
+            if let Some(slot) = groups.iter_mut().find(|g| g.0 == b.as_ref()) {
+                slot.1 = slot.1.checked_add(&r).ok()?;
+                slot.2 += 1;
+                slot.3 |= neg_or_zero;
+                slot.4 |= even_den;
+            } else {
+                groups.push((b.as_ref(), r, 1, neg_or_zero, even_den));
+            }
+        } else {
+            other.push(item.clone());
+        }
+    }
+    // Also fold bare base occurrences `b` (exponent 1) into existing groups with same base.
+    let mut kept_other = Vec::with_capacity(other.len());
+    for item in other {
+        if let Some(slot) = groups.iter_mut().find(|g| g.0 == &item) {
+            slot.1 = slot.1.checked_add(&Rat::one()).ok()?;
+            slot.2 += 1;
+        } else {
+            kept_other.push(item);
+        }
+    }
+    if !groups.iter().any(|g| g.2 >= 2) {
+        return None;
+    }
+    let mut out = kept_other;
+    for (base, total, count, had_nonpos, had_even) in groups {
+        if count >= 2 && base.free_symbols().is_empty() {
+            if had_nonpos && !const_is_provably_nonzero(base) {
+                return None;
+            }
+            if had_even && !is_nonneg_const(base) {
+                return None;
+            }
+        }
+        if total.is_zero() {
+            continue;
+        }
+        out.push(rat_power(base, &total));
+    }
+    match out.len() {
+        0 => Some(Expr::int(1)),
+        1 => out.into_iter().next(),
+        _ => {
+            out.sort();
+            Some(Expr::mul(out))
+        }
+    }
+}
+
+fn combine_identical_symbolic_exponents(flat: &[&Expr]) -> Option<Expr> {
     let mut base: Option<&Expr> = None;
     let mut exponents: Vec<&Expr> = Vec::new();
-    for item in flat {
+    for &item in flat {
         let Expr::Pow(item_base, item_exp) = item else {
             return None;
         };
@@ -76,19 +143,6 @@ pub(crate) fn power_product_reduction(items: &[Expr]) -> Option<Expr> {
         return None;
     }
     let base = base?;
-    if let Some(value) = super::exact_eval::constant_rational(first) {
-        if value.is_negative() && !base.free_symbols().is_empty() {
-            return None;
-        }
-        if is_even_denom(&value) && base.free_symbols().is_empty() && !is_nonneg_const(base) {
-            return None;
-        }
-        let mut total = Rat::zero();
-        for _ in &exponents {
-            total = total.checked_add(&value).ok()?;
-        }
-        return Some(rat_power(base, &total));
-    }
     if base.free_symbols().is_empty() && !super::exact_eval::is_provably_positive_const(base) {
         return None;
     }

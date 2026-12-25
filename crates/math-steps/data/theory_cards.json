@@ -950,18 +950,48 @@
     },
     "formula": "(a/b) / (c/d) = (a/b) * (d/c) = (a*d)/(b*c) for b*c*d != 0",
     "formula_spans_en": [
-      { "k": "math", "proto": "{frac({frac({a},{b})},{frac({c},{d})})=frac({a},{b})*frac({d},{c})}" },
-      { "k": "text", "text": " = " },
-      { "k": "math", "proto": "{frac({a*d},{b*c})}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{neq({b*c*d},{0})}" }
+      {
+        "k": "math",
+        "proto": "{frac({frac({a},{b})},{frac({c},{d})})=frac({a},{b})*frac({d},{c})}"
+      },
+      {
+        "k": "text",
+        "text": " = "
+      },
+      {
+        "k": "math",
+        "proto": "{frac({a*d},{b*c})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({b*c*d},{0})}"
+      }
     ],
     "formula_spans_ru": [
-      { "k": "math", "proto": "{frac({frac({a},{b})},{frac({c},{d})})=frac({a},{b})*frac({d},{c})}" },
-      { "k": "text", "text": " = " },
-      { "k": "math", "proto": "{frac({a*d},{b*c})}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{neq({b*c*d},{0})}" }
+      {
+        "k": "math",
+        "proto": "{frac({frac({a},{b})},{frac({c},{d})})=frac({a},{b})*frac({d},{c})}"
+      },
+      {
+        "k": "text",
+        "text": " = "
+      },
+      {
+        "k": "math",
+        "proto": "{frac({a*d},{b*c})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({b*c*d},{0})}"
+      }
     ],
     "text": {
       "en": "To divide by a fraction, multiply by its reciprocal. Both denominators and the numerator of the divisor must be nonzero.",
@@ -3438,6 +3468,29 @@
       "ru": "Теорема о рациональных корнях даёт список возможных корней. Если при подстановке получаем ноль, выделяем соответствующий линейный множитель и повторяем поиск для частного."
     }
   },
+  "poly_gcd_eval": {
+    "example": {
+      "after": "{x-2}",
+      "before": "{gcd({x^2-4},{x^3-8})}"
+    },
+    "formula": "gcd(P, Q) divides P and Q, with coprime cofactors",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{gcd({P},{Q})=G}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{gcd({P},{Q})=G}"
+      }
+    ],
+    "text": {
+      "en": "The greatest common divisor of polynomials over the integers is the highest-degree polynomial with largest positive integer content that divides every given polynomial so the resulting quotients share no nontrivial common factor.",
+      "ru": "Наибольший общий делитель многочленов с целыми коэффициентами — многочлен наибольшей степени с наибольшим положительным числовым коэффициентом, делящий каждый из данных многочленов так, что частные взаимно просты."
+    }
+  },
   "poly_higher_factor_roots": {
     "example": {
       "after": null,
@@ -3475,6 +3528,29 @@
     "text": {
       "en": "For degree three and higher, factor the polynomial and apply the zero-product rule to each factor. Every real root of every factor belongs to the complete solution set, including repeated roots.",
       "ru": "Для третьей и более высокой степени многочлен раскладывают и применяют правило нулевого произведения к каждому множителю. Все действительные корни всех множителей входят в полное множество решений, включая кратные."
+    }
+  },
+  "poly_lcm_eval": {
+    "example": {
+      "after": "{(x-1)^2 (x+1)}",
+      "before": "{lcm({x^2-1},{(x-1)^2})}"
+    },
+    "formula": "lcm(P, Q) = (P / gcd(P, Q)) * Q",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{lcm({P},{Q})=frac({P*Q},{gcd({P},{Q})})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{lcm({P},{Q})=frac({P*Q},{gcd({P},{Q})})}"
+      }
+    ],
+    "text": {
+      "en": "The least common multiple of polynomials over the integers is the lowest-degree common multiple whose cofactors share no nontrivial common divisor; for two polynomials it equals their product divided by their greatest common divisor.",
+      "ru": "Наименьшее общее кратное многочленов с целыми коэффициентами — общее кратное наименьшей степени, для которого частные от деления на исходные многочлены взаимно просты; для двух многочленов оно равно их произведению, делённому на их НОД."
     }
   },
   "poly_long_division": {
@@ -4760,14 +4836,32 @@
     },
     "formula": "subtracting equations with the same quadratic part leaves a linear equation",
     "formula_spans_en": [
-      { "k": "math", "proto": "{(x^2+y^2+2*x)-(x^2+y^2)=24-25}" },
-      { "k": "text", "text": " ⇒ " },
-      { "k": "math", "proto": "{2*x=-1}" }
+      {
+        "k": "math",
+        "proto": "{(x^2+y^2+2*x)-(x^2+y^2)=24-25}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{2*x=-1}"
+      }
     ],
     "formula_spans_ru": [
-      { "k": "math", "proto": "{(x^2+y^2+2*x)-(x^2+y^2)=24-25}" },
-      { "k": "text", "text": " ⇒ " },
-      { "k": "math", "proto": "{2*x=-1}" }
+      {
+        "k": "math",
+        "proto": "{(x^2+y^2+2*x)-(x^2+y^2)=24-25}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{2*x=-1}"
+      }
     ],
     "text": {
       "en": "When both equations contain the same quadratic part, their difference cancels it exactly. The resulting linear equation joins the original quadratic one, returning the system to the substitution family without losing any solution.",
@@ -4784,18 +4878,36 @@
         "k": "math",
         "proto": "{a*x^2+b*x+c=0}"
       },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{b^2-4*a*c<0}" },
-      { "k": "text", "text": " ⇒ ∅" }
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{b^2-4*a*c<0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ ∅"
+      }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
         "proto": "{a*x^2+b*x+c=0}"
       },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{b^2-4*a*c<0}" },
-      { "k": "text", "text": " ⇒ ∅" }
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{b^2-4*a*c<0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ ∅"
+      }
     ],
     "text": {
       "en": "After the exact substitution the system is equivalent to a single univariate equation. For a quadratic a negative discriminant excludes every real root, so every candidate tuple disappears and the whole system has no real solution.",
@@ -4854,9 +4966,18 @@
         "k": "text",
         "text": " and "
       },
-      { "k": "math", "proto": "{x*y=p}" },
-      { "k": "text", "text": " ⇒ " },
-      { "k": "math", "proto": "{t^2-s*t+p=0}" }
+      {
+        "k": "math",
+        "proto": "{x*y=p}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{t^2-s*t+p=0}"
+      }
     ],
     "formula_spans_ru": [
       {
@@ -4867,9 +4988,18 @@
         "k": "text",
         "text": " и "
       },
-      { "k": "math", "proto": "{x*y=p}" },
-      { "k": "text", "text": " ⇒ " },
-      { "k": "math", "proto": "{t^2-s*t+p=0}" }
+      {
+        "k": "math",
+        "proto": "{x*y=p}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{t^2-s*t+p=0}"
+      }
     ],
     "text": {
       "en": "Use the known sum and product to form a quadratic whose roots are the two unknowns. Distinct real roots give two ordered pairs by swapping the roots. A double root gives one pair.",
@@ -5247,9 +5377,18 @@
     },
     "formula": "sin(u) = a, |a| <= 1 implies u = (-1)^k asin(a) + pi k for integer k",
     "formula_spans_en": [
-      { "k": "math", "proto": "{sin({u})=a}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{abs({a})<=1}" },
+      {
+        "k": "math",
+        "proto": "{sin({u})=a}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{abs({a})<=1}"
+      },
       {
         "k": "text",
         "text": " ⇒ "
@@ -5272,9 +5411,18 @@
       }
     ],
     "formula_spans_ru": [
-      { "k": "math", "proto": "{sin({u})=a}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{abs({a})<=1}" },
+      {
+        "k": "math",
+        "proto": "{sin({u})=a}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{abs({a})<=1}"
+      },
       {
         "k": "text",
         "text": " ⇒ "
@@ -5345,18 +5493,48 @@
     },
     "formula": "-1 <= sin(u) <= 1 and -1 <= cos(u) <= 1",
     "formula_spans_en": [
-      { "k": "math", "proto": "{abs({a})>1}" },
-      { "k": "text", "text": " ⇒ " },
-      { "k": "math", "proto": "{neq({sin({u})},{a})}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{neq({cos({u})},{a})}" }
+      {
+        "k": "math",
+        "proto": "{abs({a})>1}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({sin({u})},{a})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({cos({u})},{a})}"
+      }
     ],
     "formula_spans_ru": [
-      { "k": "math", "proto": "{abs({a})>1}" },
-      { "k": "text", "text": " ⇒ " },
-      { "k": "math", "proto": "{neq({sin({u})},{a})}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{neq({cos({u})},{a})}" }
+      {
+        "k": "math",
+        "proto": "{abs({a})>1}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({sin({u})},{a})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({cos({u})},{a})}"
+      }
     ],
     "text": {
       "en": "Sine and cosine never leave the interval from minus one to one. A constant outside that interval therefore makes the equation impossible, and the same amplitude bound explains the empty auxiliary-angle case.",
@@ -5377,9 +5555,18 @@
         "k": "text",
         "text": ", "
       },
-      { "k": "math", "proto": "{t=sin({u})}" },
-      { "k": "text", "text": " ⇒ " },
-      { "k": "math", "proto": "{abs({t})<=1}" }
+      {
+        "k": "math",
+        "proto": "{t=sin({u})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{abs({t})<=1}"
+      }
     ],
     "formula_spans_ru": [
       {
@@ -5390,9 +5577,18 @@
         "k": "text",
         "text": ", "
       },
-      { "k": "math", "proto": "{t=sin({u})}" },
-      { "k": "text", "text": " ⇒ " },
-      { "k": "math", "proto": "{abs({t})<=1}" }
+      {
+        "k": "math",
+        "proto": "{t=sin({u})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{abs({t})<=1}"
+      }
     ],
     "text": {
       "en": "Keep the real roots in the range of the original function. For each one, use symmetry to find every corresponding angle in one period, then add all integer multiples of the period.",
@@ -5428,28 +5624,88 @@
     },
     "formula": "For |a| <= 1, sin(u) > a iff asin(a) + 2*pi*k < u < pi - asin(a) + 2*pi*k for some integer k",
     "formula_spans_en": [
-      { "k": "math", "proto": "{abs({a})<=1}" },
-      { "k": "text", "text": ": " },
-      { "k": "math", "proto": "{sin({u})>a}" },
-      { "k": "text", "text": " ⇔ " },
-      { "k": "math", "proto": "{asin({a})+2*\\pi*k<u}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{u<\\pi-asin({a})+2*\\pi*k}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{k}" },
-      { "k": "text", "text": " ∈ ℤ" }
+      {
+        "k": "math",
+        "proto": "{abs({a})<=1}"
+      },
+      {
+        "k": "text",
+        "text": ": "
+      },
+      {
+        "k": "math",
+        "proto": "{sin({u})>a}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{asin({a})+2*\\pi*k<u}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{u<\\pi-asin({a})+2*\\pi*k}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{k}"
+      },
+      {
+        "k": "text",
+        "text": " ∈ ℤ"
+      }
     ],
     "formula_spans_ru": [
-      { "k": "math", "proto": "{abs({a})<=1}" },
-      { "k": "text", "text": ": " },
-      { "k": "math", "proto": "{sin({u})>a}" },
-      { "k": "text", "text": " ⇔ " },
-      { "k": "math", "proto": "{asin({a})+2*\\pi*k<u}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{u<\\pi-asin({a})+2*\\pi*k}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{k}" },
-      { "k": "text", "text": " ∈ ℤ" }
+      {
+        "k": "math",
+        "proto": "{abs({a})<=1}"
+      },
+      {
+        "k": "text",
+        "text": ": "
+      },
+      {
+        "k": "math",
+        "proto": "{sin({u})>a}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{asin({a})+2*\\pi*k<u}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{u<\\pi-asin({a})+2*\\pi*k}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{k}"
+      },
+      {
+        "k": "text",
+        "text": " ∈ ℤ"
+      }
     ],
     "text": {
       "en": "Test a point on each arc between the boundaries. For example, sine is the height on the unit circle, so a strict lower bound selects the arc above that height, excluding the endpoints. Repeat the arc every period.",

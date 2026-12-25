@@ -23,6 +23,7 @@ mod comb_verify;
 pub(crate) mod compare_verify;
 mod complex_eq_verify;
 mod complex_mod_verify;
+mod complex_multisurd;
 mod complex_poly_equiv;
 mod complex_verify;
 mod complex_verify_core;
@@ -151,6 +152,7 @@ mod ode_verify;
 mod param_partition;
 mod param_partition_1d;
 mod param_verify;
+mod poly_gcd_verify;
 mod poly_sqrt_equiv;
 mod power_product;
 mod radical_empty;
@@ -446,6 +448,7 @@ pub(crate) fn trans_const_eq_holds(left: &crate::ast::Expr, right: &crate::ast::
     push_signed_terms(right, -1, &mut diff_terms);
     let diff = crate::ast::Expr::add(diff_terms);
     eval::eval_diff_is_zero(left, right)
+        || calc_deriv_equiv::equivalent_in_domain(left, right, &crate::ast::Domain::real())
         || exact_eval::constant_expr_value(left)
             .zip(exact_eval::constant_expr_value(right))
             .is_some_and(|(a, b)| a == b)

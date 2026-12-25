@@ -138,7 +138,7 @@ fn exact_start(method: MethodId, problem: &Expr) -> bool {
 fn flatten_start(method: MethodId, problem: &Expr) -> bool {
     if method == MethodId::PowersLogsStandard
         && (problem.free_symbols().is_empty()
-            || super::classify_helpers::contains_any_radical(problem))
+            || super::classify_helpers::contains_powers_logs(problem))
     {
         return true;
     }

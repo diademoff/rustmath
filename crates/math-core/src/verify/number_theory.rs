@@ -20,6 +20,11 @@ pub(super) fn check(step: &Step) -> Result<Confidence, VerifyFailure> {
     ) {
         return Err(VerifyFailure::NumberTheoryMismatch);
     }
+    if matches!(&step.before, Expr::Func(FuncKind::Gcd | FuncKind::Lcm, _))
+        && !step.before.free_symbols().is_empty()
+    {
+        return super::poly_gcd_verify::check_poly_gcd_lcm(step);
+    }
     let Some(expected) = closed_int(&step.before, 0) else {
         return Err(VerifyFailure::NumberTheoryMismatch);
     };

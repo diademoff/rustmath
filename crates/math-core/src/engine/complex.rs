@@ -2,8 +2,6 @@
 
 #![forbid(unsafe_code)]
 
-use std::cmp::Ordering;
-
 use crate::ast::{Answer, Expr, FuncKind, MathConst, Unsupported};
 use crate::canon::canon;
 use crate::canon::surd::QuadSurd;
@@ -174,12 +172,12 @@ fn sqrt_val(value: &CVal) -> Result<CVal, Unsupported> {
         return Err(Unsupported::OutOfScope("complex_unrepresentable"));
     }
     if value.re.b().is_zero() {
+        if value.re.a().is_negative() {
+            let magnitude = QuadSurd::from_sqrt_rat(&neg_rat(value.re.a()))?;
+            return Ok(CVal::new(zero(), magnitude));
+        }
         let root = QuadSurd::from_sqrt_rat(value.re.a())?;
         return Ok(CVal::real(root));
-    }
-    if value.re.sign_real()? == Ordering::Less {
-        let magnitude = QuadSurd::from_sqrt_rat(&neg_rat(value.re.a()))?;
-        return Ok(CVal::new(zero(), magnitude));
     }
     Err(Unsupported::OutOfScope("complex_unrepresentable"))
 }
@@ -278,6 +276,11 @@ pub(crate) fn contains_complex(expr: &Expr) -> bool {
     ) || expr.any_child(contains_complex)
 }
 
+/// True when any subterm is `i`, a complex function, or a negative even root.
+pub(crate) fn contains_complex_or_neg_root(expr: &Expr) -> bool {
+    contains_complex(expr) || super::complex_multisurd::contains_neg_even_root(expr)
+}
+
 /// Evaluates a closed complex expression to rectangular form.
 pub(crate) fn arith_kernel(
     problem: &Expr,
@@ -286,18 +289,25 @@ pub(crate) fn arith_kernel(
     if let Some(roots) = super::complex_demoivre::demoivre_kernel(problem)? {
         return Ok(Some(roots));
     }
-    if !contains_complex(problem) {
+    if !contains_complex_or_neg_root(problem) {
         return Ok(None);
     }
-    let value = eval(current, 0)?;
-    let rect = rect_expr(&value)?;
+    let (rect, re_im) = match eval(current, 0) {
+        Ok(value) => (
+            rect_expr(&value)?,
+            (!value.re.is_zero() && !value.im.is_zero()).then_some((value.re, value.im)),
+        ),
+        Err(_) => {
+            let ms = super::complex_multisurd::eval_expr(current)?;
+            (ms.to_expr()?, None)
+        }
+    };
     let mut steps = super::m4_complex_steps::arith_steps(problem, &rect);
     if let [step] = steps.as_mut_slice()
         && step.detail.is_none()
         && matches!(problem, Expr::Add(_) | Expr::Mul(_))
         && problem.node_count() <= 64
-        && !value.im.is_zero()
-        && !value.re.is_zero()
+        && let Some((re_val, im_val)) = re_im
     {
         let projection = |kind, part: &QuadSurd| crate::ast::CalcLine {
             kind: crate::ast::CalcKind::ExprChain,
@@ -308,8 +318,8 @@ pub(crate) fn arith_kernel(
             confidence: crate::ast::Confidence::Proved,
         };
         step.detail = Some(crate::ast::StepDetail::Calculations(vec![
-            projection(FuncKind::Re, &value.re),
-            projection(FuncKind::Im, &value.im),
+            projection(FuncKind::Re, &re_val),
+            projection(FuncKind::Im, &im_val),
         ]));
     }
     Ok(super::m4_complex_steps::assemble(

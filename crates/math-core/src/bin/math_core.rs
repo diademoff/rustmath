@@ -3,6 +3,7 @@
 //! The binary owns argument parsing, text rendering and exit codes. The
 //! `math-core` library exposes only the solving and verification API.
 
+mod batch;
 mod json_out;
 mod json_out_m2;
 mod json_out_m3;
@@ -30,6 +31,7 @@ methods: arithmetic_standard, linear_standard, quadratic_formula, quadratic_fact
 enum Command {
     Solve,
     Verify,
+    Batch,
 }
 
 #[derive(Debug)]
@@ -81,6 +83,7 @@ fn parse_args(args: &[String]) -> Result<Cli, String> {
     let command = match first.as_str() {
         "solve" => Command::Solve,
         "verify" => Command::Verify,
+        "batch" => Command::Batch,
         other => return Err(format!("unknown subcommand {other:?}")),
     };
     let mut cli = Cli {
@@ -103,7 +106,7 @@ fn parse_args(args: &[String]) -> Result<Cli, String> {
     while index < args.len() {
         index = parse_one(&mut cli, args, index, &mut has_input)?;
     }
-    if !has_input {
+    if !has_input && command != Command::Batch {
         return Err("missing protocol input".to_owned());
     }
     check_analysis_flags(&cli)?;
@@ -195,6 +198,7 @@ fn run(cli: &Cli) -> u8 {
     match cli.command {
         Command::Solve => run_solve(cli),
         Command::Verify => run_verify(cli),
+        Command::Batch => batch::run_batch(),
     }
 }
 

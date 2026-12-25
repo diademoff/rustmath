@@ -125,6 +125,13 @@
       "ru": "Разделим с остатком и оставим неотрицательный остаток"
     }
   },
+  "arith_negative_power": {
+    "arity": 0,
+    "templates": {
+      "default": "Take the reciprocal and change the sign of the exponent",
+      "ru": "Заменим основание обратным числом и сменим знак показателя"
+    }
+  },
   "arith_percent_to_frac": {
     "arity": 0,
     "templates": {
@@ -363,18 +370,18 @@
       "ru": "Применим правило частного"
     }
   },
-  "deriv_sum": {
-    "arity": 0,
-    "templates": {
-      "default": "Differentiate the sum term by term",
-      "ru": "Продифференцируем сумму почленно"
-    }
-  },
   "deriv_simplify": {
     "arity": 0,
     "templates": {
       "default": "Evaluate the elementary derivatives and simplify",
       "ru": "Вычислим элементарные производные и упростим результат"
+    }
+  },
+  "deriv_sum": {
+    "arity": 0,
+    "templates": {
+      "default": "Differentiate the sum term by term",
+      "ru": "Продифференцируем сумму почленно"
     }
   },
   "deriv_table": {
@@ -552,6 +559,13 @@
       "ru": "Найдём область определения и точки пересечения с осями"
     }
   },
+  "func_translated_sqrt": {
+    "arity": 0,
+    "templates": {
+      "default": "The function increases from zero and takes every nonnegative value. Differentiate inside the domain",
+      "ru": "Функция возрастает от нуля и принимает все неотрицательные значения. Найдём производную внутри области определения"
+    }
+  },
   "ineq_abs_split": {
     "arity": 0,
     "templates": {
@@ -587,13 +601,6 @@
       "ru": "Найдём критические точки неравенства"
     }
   },
-  "ineq_log_domain": {
-    "arity": 0,
-    "templates": {
-      "default": "State the domain of the logarithm",
-      "ru": "Запишем область определения логарифма"
-    }
-  },
   "ineq_linear_flip_negative": {
     "arity": 0,
     "templates": {
@@ -606,6 +613,13 @@
     "templates": {
       "default": "Isolate the variable in the inequality",
       "ru": "Выделим переменную в неравенстве"
+    }
+  },
+  "ineq_log_domain": {
+    "arity": 0,
+    "templates": {
+      "default": "State the domain of the logarithm",
+      "ru": "Запишем область определения логарифма"
     }
   },
   "ineq_param_case_split": {
@@ -629,6 +643,13 @@
       "ru": "Решим многочленное неравенство методом интервалов"
     }
   },
+  "ineq_radical_domain": {
+    "arity": 0,
+    "templates": {
+      "default": "State the domain of the radical",
+      "ru": "Запишем область определения корня"
+    }
+  },
   "ineq_rational_sign_chart": {
     "arity": 0,
     "templates": {
@@ -648,13 +669,6 @@
     "templates": {
       "default": "Intersect the solution intervals of all members",
       "ru": "Пересечём промежутки решений всех неравенств"
-    }
-  },
-  "ineq_radical_domain": {
-    "arity": 0,
-    "templates": {
-      "default": "State the domain of the radical",
-      "ru": "Запишем область определения корня"
     }
   },
   "ineq_test_intervals": {
@@ -1364,13 +1378,6 @@
       "ru": "Вычислим односторонний предел"
     }
   },
-  "func_translated_sqrt": {
-    "arity": 0,
-    "templates": {
-      "default": "The function increases from zero and takes every nonnegative value. Differentiate inside the domain",
-      "ru": "Функция возрастает от нуля и принимает все неотрицательные значения. Найдём производную внутри области определения"
-    }
-  },
   "limit_taylor": {
     "arity": 0,
     "templates": {
@@ -1411,20 +1418,6 @@
     "templates": {
       "default": "Add or multiply the matrices",
       "ru": "Сложим или перемножим матрицы"
-    }
-  },
-  "matrix_row_column": {
-    "arity": 0,
-    "templates": {
-      "default": "Multiply each row by each column",
-      "ru": "Умножим каждую строку на каждый столбец"
-    }
-  },
-  "ordered_selection": {
-    "arity": 0,
-    "templates": {
-      "default": "Count the ordered selections without repetition",
-      "ru": "Вычислим число размещений без повторений"
     }
   },
   "matrix_arith_expand": {
@@ -1509,6 +1502,13 @@
     "templates": {
       "default": "Find the rank of the matrix",
       "ru": "Найдём ранг матрицы"
+    }
+  },
+  "matrix_row_column": {
+    "arity": 0,
+    "templates": {
+      "default": "Multiply each row by each column",
+      "ru": "Умножим каждую строку на каждый столбец"
     }
   },
   "matrix_row_op": {
@@ -2078,20 +2078,6 @@
       "ru": "Применим интегрирующий множитель"
     }
   },
-  "ode_linear_integrating_factor": {
-    "arity": 0,
-    "templates": {
-      "default": "Multiply by the integrating factor to form a total derivative",
-      "ru": "Умножим уравнение на интегрирующий множитель и свернём левую часть в производную произведения"
-    }
-  },
-  "ode_normalize_standard_form": {
-    "arity": 0,
-    "templates": {
-      "default": "Divide by the leading coefficient to normalize the equation",
-      "ru": "Разделим уравнение на старший коэффициент, чтобы привести его к нормальному виду"
-    }
-  },
   "ode_first_separable": {
     "arity": 0,
     "templates": {
@@ -2104,6 +2090,20 @@
     "templates": {
       "default": "Solve the higher-order constant-coefficient equation",
       "ru": "Решим уравнение старшего порядка с постоянными коэффициентами"
+    }
+  },
+  "ode_linear_integrating_factor": {
+    "arity": 0,
+    "templates": {
+      "default": "Multiply by the integrating factor to form a total derivative",
+      "ru": "Умножим уравнение на интегрирующий множитель и свернём левую часть в производную произведения"
+    }
+  },
+  "ode_normalize_standard_form": {
+    "arity": 0,
+    "templates": {
+      "default": "Divide by the leading coefficient to normalize the equation",
+      "ru": "Разделим уравнение на старший коэффициент, чтобы привести его к нормальному виду"
     }
   },
   "ode_second_const_coeff": {
@@ -2120,6 +2120,13 @@
       "ru": "Запишем общее решение"
     }
   },
+  "ode_sep_exponential_family": {
+    "arity": 2,
+    "templates": {
+      "default": "Exponentiate and account for both signs of ARG2: K = ±exp(ARG1). Division excluded ARG2 ≡ 0, but substitution gives 0 = 0. Include K = 0 and write K as C₁ in the answer.",
+      "ru": "После потенцирования учитываем оба знака ARG2: K = ±exp(ARG1). При делении исключили ARG2 ≡ 0, но подстановка даёт 0 = 0. Включаем K = 0 и в ответе обозначаем K через C₁."
+    }
+  },
   "ode_sep_integrate": {
     "arity": 0,
     "templates": {
@@ -2134,13 +2141,6 @@
       "ru": "Разделим переменные"
     }
   },
-  "ode_sep_exponential_family": {
-    "arity": 2,
-    "templates": {
-      "default": "Exponentiate and account for both signs of ARG2: K = ±exp(ARG1). Division excluded ARG2 ≡ 0, but substitution gives 0 = 0. Include K = 0 and write K as C₁ in the answer.",
-      "ru": "После потенцирования учитываем оба знака ARG2: K = ±exp(ARG1). При делении исключили ARG2 ≡ 0, но подстановка даёт 0 = 0. Включаем K = 0 и в ответе обозначаем K через C₁."
-    }
-  },
   "ode_sep_solve_explicit": {
     "arity": 0,
     "templates": {
@@ -2153,6 +2153,13 @@
     "templates": {
       "default": "Solve the linear system by eigenvalues",
       "ru": "Решим линейную систему через собственные значения"
+    }
+  },
+  "ordered_selection": {
+    "arity": 0,
+    "templates": {
+      "default": "Count the ordered selections without repetition",
+      "ru": "Вычислим число размещений без повторений"
     }
   },
   "param_eq_case_split": {
@@ -2197,11 +2204,25 @@
       "ru": "Разложим по рациональным корням"
     }
   },
+  "poly_gcd_eval": {
+    "arity": 0,
+    "templates": {
+      "default": "Find the greatest common divisor of the polynomials",
+      "ru": "Найдём наибольший общий делитель многочленов"
+    }
+  },
   "poly_higher_factor_roots": {
     "arity": 0,
     "templates": {
       "default": "Find the roots of the higher-degree polynomial",
       "ru": "Найдём корни многочлена старшей степени"
+    }
+  },
+  "poly_lcm_eval": {
+    "arity": 0,
+    "templates": {
+      "default": "Find the least common multiple of the polynomials",
+      "ru": "Найдём наименьшее общее кратное многочленов"
     }
   },
   "poly_long_division": {
@@ -2216,13 +2237,6 @@
     "templates": {
       "default": "Multiply the polynomial factors",
       "ru": "Перемножим множители многочлена"
-    }
-  },
-  "arith_negative_power": {
-    "arity": 0,
-    "templates": {
-      "default": "Take the reciprocal and change the sign of the exponent",
-      "ru": "Заменим основание обратным числом и сменим знак показателя"
     }
   },
   "pow": {

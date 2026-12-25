@@ -7,6 +7,7 @@
 pub mod factor;
 mod factor_split;
 pub mod mfactor;
+pub mod mgcd;
 pub mod multivar;
 pub mod rational;
 pub mod unipoly;

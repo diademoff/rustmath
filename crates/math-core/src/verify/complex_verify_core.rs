@@ -172,7 +172,7 @@ pub(super) fn split(expr: &Expr) -> Option<Complex> {
 pub(super) fn equivalent(left: &Expr, right: &Expr) -> bool {
     match (split(left), split(right)) {
         (Some(a), Some(b)) => a == b,
-        _ => false,
+        _ => super::complex_multisurd::equivalent(left, right),
     }
 }
 
@@ -362,6 +362,7 @@ pub(super) fn vanishes_at(expr: &Expr, var: &SymbolId, point: &Expr) -> bool {
 /// Returns true when an expression denotes a provably non-zero constant.
 pub(super) fn is_provably_nonzero(expr: &Expr) -> bool {
     split(expr).is_some_and(|value| !value.is_zero())
+        || super::complex_multisurd::is_provably_nonzero(expr)
 }
 
 fn residual_is_zero(left: &Expr, right: &Expr, env: &BTreeMap<SymbolId, Complex>) -> bool {

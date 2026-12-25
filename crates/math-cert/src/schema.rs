@@ -317,6 +317,15 @@ pub enum CertExpr {
         /// Target or lower bound value.
         target: CertRat,
     },
+    /// Univariate polynomial GCD (`is_gcd = true`) or LCM (`is_gcd = false`) over `Q[x]`.
+    PolyGcdLcm {
+        /// `true` for GCD, `false` for LCM.
+        is_gcd: bool,
+        /// First nonzero polynomial ascending coefficients.
+        left: Vec<CertRat>,
+        /// Second nonzero polynomial ascending coefficients.
+        right: Vec<CertRat>,
+    },
 }
 
 /// Complete structured claim supplied independently by the caller and embedded in the envelope.

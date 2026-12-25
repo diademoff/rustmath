@@ -30,12 +30,14 @@ pub mod multivar_q;
 pub mod ode_poly_q;
 pub mod ode_sum_q;
 pub mod param_q;
+pub mod poly_gcd_q;
 pub mod poly_q;
 pub mod rat;
 pub mod rat_interval;
 mod routes_ext;
 mod routes_ext2;
 mod routes_ext3;
+mod routes_v43;
 pub mod row_limit_q;
 pub mod schema;
 pub mod schema_conclusion;
@@ -68,6 +70,7 @@ pub use multivar_q::{check_gradient_q, check_implicit_deriv_q, check_trig_circle
 pub use ode_poly_q::check_ode_poly_q;
 pub use ode_sum_q::{check_finite_sum_q, check_ode_system_q};
 pub use param_q::check_parametric_linear_q;
+pub use poly_gcd_q::check_poly_gcd_lcm_q;
 pub use poly_q::{
     check_poly_div_q, check_poly_identity_q, check_poly_root_set_q, check_rational_cancel_q,
     normalize_poly_q,

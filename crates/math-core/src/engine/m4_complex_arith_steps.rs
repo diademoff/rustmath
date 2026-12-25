@@ -27,10 +27,23 @@ fn transform_step(after: Expr, rule: &'static str, detail: Option<StepDetail>) -
 /// Emits distinct textbook steps for complex addition, products, quotients, and powers.
 pub(crate) fn arith_steps(problem: &Expr, rectangle: &Expr) -> Vec<KernelStep> {
     let mut steps = Vec::new();
-    let effective = if let Some(simplified) = simplify_power_factors(problem) {
+    let base_expr = if let Some(extracted) = super::complex_multisurd::rewrite_neg_sqrts(problem) {
         push_if_new(
             &mut steps,
             problem,
+            rectangle,
+            extracted.clone(),
+            "powers_logs_radicals",
+            None,
+        );
+        extracted
+    } else {
+        problem.clone()
+    };
+    let effective = if let Some(simplified) = simplify_power_factors(&base_expr) {
+        push_if_new(
+            &mut steps,
+            &base_expr,
             rectangle,
             simplified.clone(),
             "complex_power_split",
@@ -38,7 +51,7 @@ pub(crate) fn arith_steps(problem: &Expr, rectangle: &Expr) -> Vec<KernelStep> {
         );
         simplified
     } else {
-        problem.clone()
+        base_expr
     };
     if let Some(chain) = quotient_steps(&effective, rectangle) {
         steps.extend(chain);

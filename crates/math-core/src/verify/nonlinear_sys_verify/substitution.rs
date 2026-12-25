@@ -20,34 +20,19 @@ pub(super) fn check(ctx: &VerificationContext<'_>, step: &Step) -> Option<()> {
         return ext.check(ctx, step);
     }
     let free = step.after.free_symbols();
-    let pivots = ctx
+    let pivots: Vec<_> = ctx
         .target_vars
         .iter()
         .filter(|v| !free.contains(*v))
         .cloned()
-        .collect::<Vec<_>>();
-    let binding = rows
-        .iter()
-        .enumerate()
-        .filter_map(|(i, row)| isolate(&residual(row), &pivots).map(|(p, v)| (i, p, v)))
-        .min_by_key(|(i, _, _)| !super::linear(&residual(&rows[*i]), ctx.target_vars));
-    let (target, pivot, value) = if let Some((i, pivot, value)) = binding {
-        (1 - i, pivot, value)
-    } else {
-        let diff = Expr::add(vec![
-            residual(&rows[0]),
-            Expr::mul(vec![Expr::int(-1), residual(&rows[1])]),
-        ]);
-        if !super::linear(&diff, ctx.target_vars) {
-            return None;
-        }
-        let (pivot, value) = isolate(&diff, &pivots)?;
-        (0, pivot, value)
-    };
+        .collect();
+    let (target, pivot, value) = find_pivot_binding(rows, ctx.target_vars, &pivots)?;
     let var = ctx.target_vars.iter().find(|x| **x != pivot)?;
     let replaced = substitute_one(&rows[target], &pivot, &value);
     domain_check::check_domain(ctx.active_domain, &replaced, &step.after).ok()?;
-    let allowed = admissible_polynomial(&replaced, &step.after, var)?;
+    let Some(allowed) = admissible_polynomial(&replaced, &step.after, var) else {
+        return check_const_linear(ctx, step, &pivot, &value, &replaced, var);
+    };
     check_count(ctx, sturm::real_root_count(&allowed).ok()?)?;
     match rule {
         "sys_nonlinear_subst"
@@ -68,6 +53,30 @@ pub(super) fn check(ctx: &VerificationContext<'_>, step: &Step) -> Option<()> {
         }
         _ => None,
     }
+}
+
+fn find_pivot_binding(
+    rows: &[Expr],
+    target_vars: &[SymbolId],
+    pivots: &[SymbolId],
+) -> Option<(usize, SymbolId, Expr)> {
+    let binding = rows
+        .iter()
+        .enumerate()
+        .filter_map(|(i, row)| isolate(&residual(row), pivots).map(|(p, v)| (i, p, v)))
+        .min_by_key(|(i, _, _)| !super::linear(&residual(&rows[*i]), target_vars));
+    if let Some((i, pivot, value)) = binding {
+        return Some((1 - i, pivot, value));
+    }
+    let diff = Expr::add(vec![
+        residual(&rows[0]),
+        Expr::mul(vec![Expr::int(-1), residual(&rows[1])]),
+    ]);
+    if !super::linear(&diff, target_vars) {
+        return None;
+    }
+    let (pivot, value) = isolate(&diff, pivots)?;
+    Some((0, pivot, value))
 }
 
 pub(super) fn check_roots(step: &Step, var: &SymbolId, allowed: &UniPoly) -> Option<()> {
@@ -152,4 +161,146 @@ fn admissible_polynomial(replaced: &Expr, reduced: &Expr, var: &SymbolId) -> Opt
         allowed = allowed.checked_div_rem(&excluded).ok()?.0;
     }
     Some(allowed)
+}
+
+/// Handles triangular/linear reduced equations `var = const` whose RHS involves
+/// exact transcendental or surd constants (`pi`, `sqrt(3)`, degree constants).
+fn check_const_linear(
+    ctx: &VerificationContext<'_>,
+    step: &Step,
+    pivot: &SymbolId,
+    value: &Expr,
+    replaced: &Expr,
+    var: &SymbolId,
+) -> Option<()> {
+    let target_val = isolate_const_linear_eq(replaced, var)?;
+    let shown_val = isolate_const_linear_eq(&step.after, var)?;
+    if !crate::verify::trans_const_eq_holds(&target_val, &shown_val) {
+        return None;
+    }
+    let mut guards = std::collections::BTreeSet::new();
+    domain_check::collect_required(replaced, BaseSet::Real, &mut guards);
+    if !guards.is_empty() {
+        return None;
+    }
+    check_count(ctx, 1)?;
+    match step.rule.as_str() {
+        "sys_nonlinear_subst"
+        | "sys_nonlinear_no_solution"
+        | "sys_nonlinear_symmetric"
+        | "sys_nonlinear_elim"
+            if crate::verify::is_no_op(&step.before, ctx.original_problem)
+                && step.args.is_empty() =>
+        {
+            check_lines(step, pivot, value, replaced)
+        }
+        "system_nonlinear_solve_reduced" => {
+            let Some(StepDetail::SubProof(proof)) = &step.detail else {
+                return None;
+            };
+            if step.before != step.after
+                || step.args != [Expr::Symbol(var.clone())]
+                || proof.problem != step.after
+                || proof.role != SubProofRole::ReducedEquation
+                || proof.target_vars != std::slice::from_ref(var)
+                || proof.confidence != Confidence::Proved
+            {
+                return None;
+            }
+            match &proof.answer {
+                Answer::RootSet {
+                    roots,
+                    completeness: Completeness::Complete,
+                } if roots.len() == 1
+                    && crate::verify::trans_const_eq_holds(&roots[0].expr, &target_val) =>
+                {
+                    Some(())
+                }
+                _ => None,
+            }
+        }
+        "system_nonlinear_back_sub" if step.before == step.after && step.args.is_empty() => {
+            let Some(Answer::SolutionTuples { tuples, .. }) = ctx.answer else {
+                return None;
+            };
+            check_tuple_lines(step, tuples, Some((pivot, value)))
+        }
+        _ => None,
+    }
+}
+
+/// Extracts `val` when `eq` is `c * var + rest = 0` (or `lhs = rhs`) with nonzero
+/// rational `c` and `var`-free `rest`, returning `val = -rest / c`.
+fn isolate_const_linear_eq(eq: &Expr, var: &SymbolId) -> Option<Expr> {
+    let Expr::Rel(RelOp::Eq, lhs, rhs) = eq else {
+        return None;
+    };
+    let mut coeff = crate::num::Rat::zero();
+    let mut rest = Vec::new();
+    collect_linear_terms(lhs, var, 1, &mut coeff, &mut rest)?;
+    collect_linear_terms(rhs, var, -1, &mut coeff, &mut rest)?;
+    if coeff.is_zero() {
+        return None;
+    }
+    let neg_inv = crate::num::Rat::one().checked_div(&coeff).ok()?.neg_val();
+    let const_sum = match rest.len() {
+        0 => Expr::int(0),
+        1 => rest.remove(0),
+        _ => Expr::add(rest),
+    };
+    let factor = if neg_inv.is_integer() {
+        Expr::Int(neg_inv.numer())
+    } else {
+        Expr::Rat(neg_inv)
+    };
+    Some(Expr::mul(vec![factor, const_sum]))
+}
+
+fn collect_linear_terms(
+    expr: &Expr,
+    var: &SymbolId,
+    sign: i64,
+    coeff: &mut crate::num::Rat,
+    rest: &mut Vec<Expr>,
+) -> Option<()> {
+    match expr {
+        Expr::Add(items) => {
+            for item in items {
+                collect_linear_terms(item, var, sign, coeff, rest)?;
+            }
+            Some(())
+        }
+        Expr::Symbol(s) if s == var => {
+            *coeff = coeff.checked_add(&crate::num::Rat::from_i64(sign)).ok()?;
+            Some(())
+        }
+        Expr::Mul(items) if expr.free_symbols().contains(var) => {
+            let mut factor = crate::num::Rat::from_i64(sign);
+            let mut var_count = 0usize;
+            for item in items {
+                if matches!(item, Expr::Symbol(s) if s == var) {
+                    var_count += 1;
+                } else {
+                    let r = crate::verify::exact_eval::constant_rational(item)?;
+                    factor = factor.checked_mul(&r).ok()?;
+                }
+            }
+            if var_count != 1 {
+                return None;
+            }
+            *coeff = coeff.checked_add(&factor).ok()?;
+            Some(())
+        }
+        other => {
+            if !other.free_symbols().is_empty() {
+                return None;
+            }
+            rest.push(if sign == 1 {
+                other.clone()
+            } else {
+                Expr::mul(vec![Expr::int(-1), other.clone()])
+            });
+            Some(())
+        }
+    }
 }

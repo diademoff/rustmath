@@ -75,7 +75,7 @@ pub(crate) fn dispatch_ext3_route(
         (Conclusion::SubstRootsVerified { .. }, Witness::SubstCheckQ { .. }) => {
             Some(verify_subst_check_route(claim, witness, budget))
         }
-        _ => None,
+        _ => crate::routes_v43::dispatch_v43_route(claim, witness, budget),
     }
 }
 

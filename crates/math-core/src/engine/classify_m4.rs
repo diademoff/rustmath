@@ -232,7 +232,9 @@ pub(super) fn classify_complex_comb(
         && input.free_symbols().is_empty()
         && !contains_matrix_or_det(input, 0)
     {
-        if complex::contains_complex(input) {
+        if complex::contains_complex(input)
+            || (opts.allow_complex() && complex::contains_complex_or_neg_root(input))
+        {
             return Some(Ok(expression_kind(
                 input,
                 ProblemKind::M4Direct(MethodId::ComplexArith),
