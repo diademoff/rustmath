@@ -14,7 +14,7 @@ pub(crate) fn check(
     intervals: &[Interval],
 ) -> Option<VerifyFailure> {
     let Some((op, coeffs)) = sym_surd::inequality_coeffs(problem, var) else {
-        return Some(VerifyFailure::IntervalSignMismatch);
+        return super::branch_ineq_abs::check(problem, domain, var, intervals);
     };
     let Some(expected) = expected_cells(op, &coeffs, domain) else {
         return Some(VerifyFailure::IntervalSignMismatch);
@@ -41,7 +41,9 @@ pub(crate) fn check(
 
 /// Returns whether `problem` is unsatisfiable on `domain`.
 pub(crate) fn proves_empty(problem: &Expr, domain: &Domain, var: &SymbolId) -> Option<bool> {
-    let (op, coeffs) = sym_surd::inequality_coeffs(problem, var)?;
+    let Some((op, coeffs)) = sym_surd::inequality_coeffs(problem, var) else {
+        return super::branch_ineq_abs::proves_empty(problem, domain, var);
+    };
     Some(expected_cells(op, &coeffs, domain)? == Expected::Empty)
 }
 

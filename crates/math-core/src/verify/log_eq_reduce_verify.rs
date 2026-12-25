@@ -9,6 +9,7 @@ use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 
 use super::domain_filter::rel_parts;
+use super::log_eq_reduce_ext::{exact_rat_log, gcd_i64, lcm_i64};
 use super::{eval, exact_eval, rational_eval};
 
 const MAX_LCM: i64 = 12;
@@ -95,31 +96,6 @@ fn first_const_base(expr: &Expr) -> Option<Expr> {
         Expr::Pow(a, b) | Expr::Rel(_, a, b) => first_const_base(a).or_else(|| first_const_base(b)),
         _ => None,
     }
-}
-
-fn exact_rat_log(target: &Rat, base: &Rat) -> Option<Rat> {
-    if !target.is_positive() || !base.is_positive() || base.is_one() {
-        return None;
-    }
-    if target.is_one() {
-        return Some(Rat::zero());
-    }
-    for den in 1i32..=6 {
-        let t_pow = target.checked_pow(den).ok()?;
-        for num in -12i32..=12 {
-            if num == 0 {
-                continue;
-            }
-            if base.checked_pow(num).ok()? == t_pow {
-                return Rat::new(
-                    crate::num::Int::from_i64(i64::from(num)),
-                    crate::num::Int::from_i64(i64::from(den)),
-                )
-                .ok();
-            }
-        }
-    }
-    None
 }
 
 fn unwrap_root_log(coeff: Rat, arg: Expr) -> Option<(Rat, Expr)> {
@@ -254,14 +230,6 @@ fn collect_side(
             Some(())
         }
     }
-}
-
-fn lcm_i64(a: i64, b: i64) -> Option<i64> {
-    let (mut x, mut y) = (a.abs(), b.abs());
-    while y != 0 {
-        (x, y) = (y, x % y);
-    }
-    (x != 0).then(|| (a / x).checked_mul(b)).flatten()
 }
 
 fn pow_simplified(arg: &Expr, power: u32) -> Expr {
@@ -404,35 +372,43 @@ fn expected_exponentiated(
     base: Expr,
 ) -> Option<(Expr, Expr)> {
     let scale = Rat::from_i64(compute_lcm(&logs, const_rhs)?);
-    let (mut pos, mut neg) = (Vec::new(), Vec::new());
+    let mut scaled_logs = Vec::with_capacity(logs.len());
+    let mut g = 0i64;
     for (c, arg) in logs {
         let m = c.checked_mul(&scale).ok()?;
         let p = m.is_integer().then(|| m.numer().to_i64()).flatten()?;
-        let mag = u32::try_from(p.unsigned_abs()).ok()?;
+        if p == 0 {
+            return None;
+        }
+        g = gcd_i64(g, p);
+        scaled_logs.push((p, arg));
+    }
+    let exp_rhs = const_rhs.checked_mul(&scale).ok()?;
+    let rhs_i = exp_rhs
+        .is_integer()
+        .then(|| exp_rhs.numer().to_i64())
+        .flatten()?;
+    g = gcd_i64(g, rhs_i).max(1);
+    let (mut pos, mut neg) = (Vec::new(), Vec::new());
+    for (p, arg) in scaled_logs {
+        let q = p / g;
+        let mag = u32::try_from(q.unsigned_abs()).ok()?;
         if mag == 0 || mag > MAX_POWER {
             return None;
         }
-        if p > 0 {
+        if q > 0 {
             pos.push(pow_simplified(&arg, mag));
         } else {
             neg.push(pow_simplified(&arg, mag));
         }
     }
-    let exp_rhs = const_rhs.checked_mul(&scale).ok()?;
-    let b_pow = if exp_rhs.is_zero() {
-        Expr::int(1)
-    } else if exp_rhs.is_integer() {
-        let e = exp_rhs.numer().to_i64()?;
-        if !(-8..=8).contains(&e) {
-            return None;
-        }
-        Expr::pow(base, Expr::int(e))
-    } else {
+    let e = rhs_i / g;
+    if !(-8..=8).contains(&e) {
         return None;
-    };
+    }
     let mut rhs_factors = Vec::new();
-    if b_pow != Expr::int(1) {
-        rhs_factors.push(b_pow);
+    if e != 0 {
+        rhs_factors.push(Expr::pow(base, Expr::int(e)));
     }
     rhs_factors.extend(neg);
     Some((build_product(pos), build_product(rhs_factors)))
@@ -442,20 +418,22 @@ fn expected_exponentiated(
 pub(super) fn exponentiate_same_base_tcb(orig_l: &Expr, orig_r: &Expr) -> Option<(Expr, Expr)> {
     let (lhs, rhs) =
         clear_log_quotient(orig_l, orig_r).unwrap_or_else(|| (orig_l.clone(), orig_r.clone()));
-    let base = first_const_base(&lhs)
+    let raw_base = first_const_base(&lhs)
         .or_else(|| first_const_base(&rhs))
         .or_else(|| first_any_base(&lhs))
         .or_else(|| first_any_base(&rhs))?;
+    let base = unwrap_const_sqrt_base(&raw_base);
     let (mut logs, mut const_lhs) = (Vec::new(), Rat::zero());
     let valid_base = !base.free_symbols().is_empty() || exact_eval::valid_exp_base(&base);
-    if !valid_base
-        || collect_side(&lhs, &Rat::one(), &base, &mut logs, &mut const_lhs).is_none()
-        || collect_side(&rhs, &Rat::from_i64(-1), &base, &mut logs, &mut const_lhs).is_none()
-        || logs.is_empty()
+    if valid_base
+        && collect_side(&lhs, &Rat::one(), &base, &mut logs, &mut const_lhs).is_some()
+        && collect_side(&rhs, &Rat::from_i64(-1), &base, &mut logs, &mut const_lhs).is_some()
+        && !logs.is_empty()
+        && let Some(pair) = expected_exponentiated(logs, &const_lhs.neg_val(), base)
     {
-        return None;
+        return Some(pair);
     }
-    expected_exponentiated(logs, &const_lhs.neg_val(), base)
+    super::log_eq_reduce_ext::exponentiate_alg_tcb(&lhs, &rhs)
 }
 
 /// Independently verifies a same-base or log-quotient reduction step (`LogSameBase`).
@@ -469,13 +447,14 @@ pub(crate) fn check_log_reduce_step(step: &Step) -> Option<VerifyFailure> {
     let Some((exp_l, exp_r)) = exponentiate_same_base_tcb(orig_l, orig_r) else {
         return Some(VerifyFailure::NonZeroResidual);
     };
+    let side_eq = |a: &Expr, b: &Expr| {
+        eval::eval_diff_is_zero(a, b)
+            || super::chain_equiv::chain_equiv(a, b)
+            || super::exp_subst_common::opaque_diff_is_zero(a, b)
+    };
     let matched = rational_eval::numerators_equal((&exp_l, &exp_r), (after_l, after_r))
-        || (eval::eval_diff_is_zero(&exp_l, after_l) && eval::eval_diff_is_zero(&exp_r, after_r))
-        || (eval::eval_diff_is_zero(&exp_l, after_r) && eval::eval_diff_is_zero(&exp_r, after_l))
-        || (super::chain_equiv::chain_equiv(&exp_l, after_l)
-            && super::chain_equiv::chain_equiv(&exp_r, after_r))
-        || (super::chain_equiv::chain_equiv(&exp_l, after_r)
-            && super::chain_equiv::chain_equiv(&exp_r, after_l));
+        || (side_eq(&exp_l, after_l) && side_eq(&exp_r, after_r))
+        || (side_eq(&exp_l, after_r) && side_eq(&exp_r, after_l));
     (!matched).then_some(VerifyFailure::NonZeroResidual)
 }
 

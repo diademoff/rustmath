@@ -459,17 +459,17 @@ pub(crate) fn classify_parametric_inequality(
     target: &SymbolId,
 ) -> Result<Classification, Unsupported> {
     let residual = inequality_residual(input);
-    let Some(poly) = MultiPoly::from_expr(&residual)? else {
-        return Err(Unsupported::OutOfScope(
-            "parametric_ineq_form_not_supported",
-        ));
-    };
-    let coefficients = poly.coeffs_in(target);
-    let degree = coefficients.keys().next_back().copied().unwrap_or(0);
-    let supported = match degree {
-        1 => coefficients.get(&1).is_some_and(|value| !value.is_zero()),
-        2 => super::ineq_param_quad::is_supported_quadratic(&coefficients, target),
-        _ => false,
+    let supported = match MultiPoly::from_expr(&residual)? {
+        Some(poly) => {
+            let coefficients = poly.coeffs_in(target);
+            let degree = coefficients.keys().next_back().copied().unwrap_or(0);
+            match degree {
+                1 => coefficients.get(&1).is_some_and(|value| !value.is_zero()),
+                2 => super::ineq_param_quad::is_supported_quadratic(&coefficients, target),
+                _ => false,
+            }
+        }
+        None => super::ineq_param_abs::is_supported(input, target),
     };
     if !supported {
         return Err(Unsupported::OutOfScope(

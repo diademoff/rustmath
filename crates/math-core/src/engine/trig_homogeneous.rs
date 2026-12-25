@@ -8,7 +8,7 @@
 
 use super::trig_hom_proj::{
     Poles, RatSC, base_frequency, const_rat, homogenize_to_tan_poly, mark_poly_pole, neg_poly,
-    parse_angle, sin_cos_for,
+    parse_angle, parse_quarter_angle, sin_cos_for,
 };
 use super::{ineq_roots, kernels, m3_trig_eq, m3_trig_steps};
 use crate::ast::{Expr, FuncKind, MathConst, Obligation, RelOp, StepKind, SymbolId};
@@ -67,6 +67,39 @@ fn trig_atom_sc(
     }
 }
 
+fn pow_rat_sc(b: &Expr, k: &Expr, x: &SymbolId, freq: &Rat, poles: &mut Poles) -> Option<RatSC> {
+    let r = const_rat(k)?;
+    let p = r.is_integer().then(|| r.numer().to_i64()).flatten()?;
+    if !(-6..=6).contains(&p) || p == 0 {
+        return None;
+    }
+    let (mut base, exp_count) = if p % 2 == 0
+        && let Expr::Func(kind @ (FuncKind::Sin | FuncKind::Cos), args) = b
+        && args.len() == 1
+        && parse_angle(&args[0], x).is_none()
+        && let Some(sq) = quarter_pi_square(*kind, &args[0], x, freq)
+    {
+        (sq, p.unsigned_abs() / 2)
+    } else {
+        (to_rat_sc(b, x, freq, poles)?, p.unsigned_abs())
+    };
+    if p < 0 {
+        if base.num.is_zero() {
+            return None;
+        }
+        mark_poly_pole(&base.num, poles)?;
+        base = RatSC {
+            num: base.den,
+            den: base.num,
+        };
+    }
+    let mut acc = base.clone();
+    for _ in 1..exp_count {
+        acc = acc.mul(&base)?;
+    }
+    Some(acc)
+}
+
 pub(super) fn to_rat_sc(e: &Expr, x: &SymbolId, freq: &Rat, poles: &mut Poles) -> Option<RatSC> {
     if let Some(r) = const_rat(e) {
         return Some(RatSC::from_poly(MultiPoly::constant(r)));
@@ -87,34 +120,37 @@ pub(super) fn to_rat_sc(e: &Expr, x: &SymbolId, freq: &Rat, poles: &mut Poles) -
             }
             Some(acc)
         }
-        Expr::Pow(b, k) => {
-            let r = const_rat(k)?;
-            if !r.is_integer() {
-                return None;
-            }
-            let p = r.numer().to_i64()?;
-            if !(-6..=6).contains(&p) || p == 0 {
-                return None;
-            }
-            let mut base = to_rat_sc(b, x, freq, poles)?;
-            if p < 0 {
-                if base.num.is_zero() {
-                    return None;
-                }
-                mark_poly_pole(&base.num, poles)?;
-                base = RatSC {
-                    num: base.den,
-                    den: base.num,
-                };
-            }
-            let mut acc = base.clone();
-            for _ in 1..p.unsigned_abs() {
-                acc = acc.mul(&base)?;
-            }
-            Some(acc)
-        }
+        Expr::Pow(b, k) => pow_rat_sc(b, k, x, freq, poles),
         _ => None,
     }
+}
+
+fn quarter_pi_square(kind: FuncKind, arg: &Expr, x: &SymbolId, freq: &Rat) -> Option<RatSC> {
+    let (slope, q) = parse_quarter_angle(arg, x)?;
+    if q % 2 == 0 {
+        return None;
+    }
+    let ratio = slope
+        .checked_mul(&Rat::from_i64(2))
+        .ok()?
+        .checked_div(freq)
+        .ok()?;
+    let mult2 = ratio
+        .is_integer()
+        .then(|| ratio.numer().to_i64())
+        .flatten()?;
+    let (_, cos2) = sin_cos_for(mult2, q.rem_euclid(4))?;
+    let signed = if kind == FuncKind::Sin {
+        neg_poly(&cos2)?
+    } else {
+        cos2
+    };
+    let num = MultiPoly::one()
+        .checked_add(&signed)
+        .ok()?
+        .checked_scale(&Rat::new(crate::num::Int::one(), crate::num::Int::from_i64(2)).ok()?)
+        .ok()?;
+    Some(RatSC::from_poly(num))
 }
 
 fn project_at_freq(

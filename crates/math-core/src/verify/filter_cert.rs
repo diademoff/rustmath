@@ -257,6 +257,11 @@ fn completeness_numerator(
             {
                 return Some(numer);
             }
+            if let Some(numer) =
+                super::exp_subst_common::factored_log_branch_product(left, right, var)
+            {
+                return Some(numer);
+            }
         }
     }
     None

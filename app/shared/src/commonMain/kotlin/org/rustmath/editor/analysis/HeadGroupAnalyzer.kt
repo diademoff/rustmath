@@ -219,6 +219,7 @@ internal object HeadGroupAnalyzer {
             }
             if (!isCalculusHead && end > i && cur.isPrefixHead()) break
             if (cur.isLParen()) {
+                if (!isCalculusHead && end > i && hasImplicitArgAtom(children, i, end)) break
                 val close = openToClose[end]
                 end = if (close != null) close + 1 else segEnd
                 continue
@@ -229,6 +230,27 @@ internal object HeadGroupAnalyzer {
         while (end > start && isMulOp(children[end - 1])) end--
         return if (end > start) start to end else -1 to -1
     }
+
+    private fun hasImplicitArgAtom(children: List<MathNode>, start: Int, end: Int): Boolean {
+        for (idx in start until end) {
+            val node = children[idx]
+            when (node) {
+                is MathNode.Token -> if (node.kind == TokenKind.VARIABLE) return true
+                is MathNode.Fraction -> if (rowContainsVariable(node.num) || rowContainsVariable(node.den)) return true
+                is MathNode.Root, is MathNode.Abs -> return true
+                else -> Unit
+            }
+        }
+        return false
+    }
+
+    private fun rowContainsVariable(row: RowNode): Boolean =
+        row.children.any { child ->
+            when (child) {
+                is MathNode.Token -> child.kind == TokenKind.VARIABLE
+                else -> child.activeSlotIndices().any { rowContainsVariable(child.slotAt(it)) }
+            }
+        }
 
     private fun isMulOp(node: MathNode): Boolean =
         node is MathNode.Token && node.kind == TokenKind.OPERATOR &&

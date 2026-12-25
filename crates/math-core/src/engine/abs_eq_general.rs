@@ -9,38 +9,50 @@ use crate::poly::rational::extract_rational;
 use super::alg_eq::{self, difference, equation_parts};
 use super::transcendental_eq::TransSolution;
 
+/// Collects up to `max_count` distinct non-nested `Abs` arguments containing `var`.
+pub(crate) fn collect_abs_list(expr: &Expr, var: &SymbolId, max_count: usize) -> Option<Vec<Expr>> {
+    let mut found = Vec::new();
+    if !collect_abs_args_multi(expr, var, max_count, &mut found) || found.is_empty() {
+        return None;
+    }
+    if found.iter().any(contains_any_abs) {
+        return None;
+    }
+    Some(found)
+}
+
 /// Returns the unique `Abs(arg)` argument containing `var` when `expr` has
 /// exactly one distinct non-nested absolute value depending on `var`.
 pub(crate) fn single_abs_arg(expr: &Expr, var: &SymbolId) -> Option<Expr> {
-    let mut found: Option<Expr> = None;
-    if !collect_abs_args(expr, var, &mut found) {
-        return None;
-    }
-    let arg = found?;
-    if contains_any_abs(&arg) {
-        return None;
-    }
-    Some(arg)
+    let mut list = collect_abs_list(expr, var, 1)?;
+    (list.len() == 1).then(|| list.remove(0))
 }
 
-fn collect_abs_args(expr: &Expr, var: &SymbolId, found: &mut Option<Expr>) -> bool {
+fn collect_abs_args_multi(
+    expr: &Expr,
+    var: &SymbolId,
+    max_count: usize,
+    found: &mut Vec<Expr>,
+) -> bool {
     match expr {
         Expr::Func(FuncKind::Abs, args) if args.len() == 1 => {
             if !args[0].free_symbols().contains(var) {
                 return true;
             }
-            match found {
-                None => *found = Some(args[0].clone()),
-                Some(prev) if prev == &args[0] => {}
-                Some(_) => return false,
+            if !found.contains(&args[0]) {
+                if found.len() >= max_count {
+                    return false;
+                }
+                found.push(args[0].clone());
             }
             true
         }
-        Expr::Add(v) | Expr::Mul(v) | Expr::Func(_, v) | Expr::System(v) => {
-            v.iter().all(|c| collect_abs_args(c, var, found))
-        }
+        Expr::Add(v) | Expr::Mul(v) | Expr::Func(_, v) | Expr::System(v) => v
+            .iter()
+            .all(|c| collect_abs_args_multi(c, var, max_count, found)),
         Expr::Pow(a, b) | Expr::Rel(_, a, b) => {
-            collect_abs_args(a, var, found) && collect_abs_args(b, var, found)
+            collect_abs_args_multi(a, var, max_count, found)
+                && collect_abs_args_multi(b, var, max_count, found)
         }
         _ => true,
     }
@@ -85,46 +97,50 @@ pub(crate) fn replace_abs(expr: &Expr, target: &Expr, replacement: &Expr) -> Exp
     }
 }
 
-/// Solves a single-`Abs` equation where `|g(x)|` may appear inside products or quotients.
+/// Solves a 1- or 2-`Abs` equation where `|g(x)|` may appear inside products or quotients.
 pub(super) fn solve_general_single_abs(
     problem: &Expr,
     var: &SymbolId,
 ) -> Result<Option<TransSolution>, Unsupported> {
-    let Some(arg) = single_abs_arg(problem, var) else {
+    let Some(args) = collect_abs_list(problem, var, 2) else {
         return Ok(None);
     };
     let Some((left, right)) = equation_parts(problem) else {
         return Ok(None);
     };
     let residual = difference(left, right);
-    let pos_res = replace_abs(&residual, &arg, &arg);
-    let neg_arg = Expr::mul(vec![Expr::int(-1), arg.clone()]);
-    let neg_res = replace_abs(&residual, &arg, &neg_arg);
-    let (Some(pos_form), Some(neg_form)) = (
-        extract_rational(&pos_res, var)?,
-        extract_rational(&neg_res, var)?,
-    ) else {
-        return Ok(None);
-    };
-    if pos_form.numer.is_zero() || neg_form.numer.is_zero() {
-        return Err(Unsupported::OutOfScope("abs_interval_solution"));
-    }
+    let count = 1usize << args.len();
     let mut candidates = Vec::new();
-    for poly in [&pos_form.numer, &neg_form.numer] {
-        let extraction = alg_eq::real_roots(poly)?;
+    let mut guards = Vec::new();
+    for mask in 0..count {
+        let mut branch_res = residual.clone();
+        for (i, arg) in args.iter().enumerate() {
+            let rep = if (mask >> i) & 1 == 0 {
+                arg.clone()
+            } else {
+                Expr::mul(vec![Expr::int(-1), arg.clone()])
+            };
+            branch_res = replace_abs(&branch_res, arg, &rep);
+        }
+        let Some(form) = extract_rational(&branch_res, var)? else {
+            return Ok(None);
+        };
+        if form.numer.is_zero() {
+            return Err(Unsupported::OutOfScope("abs_interval_solution"));
+        }
+        let extraction = alg_eq::real_roots(&form.numer)?;
         if extraction.unresolved_real {
             return Err(Unsupported::OutOfScope("irreducible_high_degree_poly"));
         }
         candidates.extend(extraction.roots.into_iter().map(|(e, _)| e));
+        for g in form.guards {
+            if !guards.contains(&g) {
+                guards.push(g);
+            }
+        }
     }
     candidates.sort();
     candidates.dedup();
-    let mut guards = Vec::new();
-    for g in pos_form.guards.iter().chain(neg_form.guards.iter()) {
-        if !guards.contains(g) {
-            guards.push(g.clone());
-        }
-    }
     let mut kept = Vec::new();
     let mut discarded = Vec::new();
     for cand in candidates {

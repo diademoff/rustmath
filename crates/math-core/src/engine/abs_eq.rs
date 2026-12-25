@@ -313,6 +313,9 @@ fn solve_single(problem: &Expr, var: &SymbolId) -> Result<Option<TransSolution>,
     if let Some(second) = abs_arg(&other) {
         return Ok(Some(solve_pair(problem, &argument, second, var)?));
     }
+    if super::classify_helpers::contains_abs(&other, var) {
+        return Ok(None);
+    }
     if let Some(constant) = const_rational(&other) {
         if constant.is_negative() {
             return Ok(Some(TransSolution::NoSolution));

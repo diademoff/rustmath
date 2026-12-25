@@ -126,20 +126,30 @@ fn flatten_scaled_terms(expr: &Expr, scale: &Rat, out: &mut Vec<(Rat, Expr)>) ->
             .iter()
             .try_for_each(|item| flatten_scaled_terms(item, scale, out)),
         Expr::Mul(factors) => {
-            let (mut r, mut add, mut others) = (scale.clone(), None, 0usize);
+            let (mut r, mut add, mut rest) = (scale.clone(), None, Vec::new());
             for f in factors {
                 if let Some(c) = eval_const_rat(f) {
                     r = r.checked_mul(&c).ok()?;
                 } else if matches!(f, Expr::Add(_)) && add.is_none() {
                     add = Some(f);
                 } else {
-                    others += 1;
+                    rest.push(f.clone());
                 }
             }
-            if let Some(a) = add
-                && others == 0
-            {
-                return flatten_scaled_terms(a, &r, out);
+            if let Some(Expr::Add(items)) = add {
+                if rest.is_empty() {
+                    return items
+                        .iter()
+                        .try_for_each(|item| flatten_scaled_terms(item, &r, out));
+                }
+                if items.len() <= 6 {
+                    for item in items {
+                        let mut prod = rest.clone();
+                        prod.push(item.clone());
+                        flatten_scaled_terms(&Expr::mul(prod), &r, out)?;
+                    }
+                    return Some(());
+                }
             }
             out.push((scale.clone(), expr.clone()));
             Some(())

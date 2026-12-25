@@ -263,7 +263,7 @@ fn split_atom(term: &Expr, x: &SymbolId) -> Option<(Rat, bool)> {
     Some((coeff, kind?))
 }
 
-pub(super) fn parse_angle(arg: &Expr, x: &SymbolId) -> Option<(Rat, i64)> {
+pub(super) fn parse_quarter_angle(arg: &Expr, x: &SymbolId) -> Option<(Rat, i64)> {
     let (mut slope, mut pi_coeff, mut terms) = (Rat::zero(), Rat::zero(), Vec::new());
     collect_angle_terms(arg, &Rat::one(), &mut terms)?;
     for (scale, term) in terms {
@@ -284,12 +284,17 @@ pub(super) fn parse_angle(arg: &Expr, x: &SymbolId) -> Option<(Rat, i64)> {
     if slope.is_zero() {
         return None;
     }
-    let halves = pi_coeff.checked_mul(&Rat::from_i64(2)).ok()?;
-    halves
+    let quarters = pi_coeff.checked_mul(&Rat::from_i64(4)).ok()?;
+    quarters
         .is_integer()
-        .then(|| halves.numer().to_i64())
+        .then(|| quarters.numer().to_i64())
         .flatten()
-        .map(|h| (slope, h.rem_euclid(4)))
+        .map(|q| (slope, q.rem_euclid(8)))
+}
+
+pub(super) fn parse_angle(arg: &Expr, x: &SymbolId) -> Option<(Rat, i64)> {
+    let (slope, q) = parse_quarter_angle(arg, x)?;
+    (q % 2 == 0).then_some((slope, (q / 2).rem_euclid(4)))
 }
 
 fn collect_slopes(e: &Expr, x: &SymbolId, out: &mut Vec<Rat>) -> Option<()> {
@@ -303,7 +308,7 @@ fn collect_slopes(e: &Expr, x: &SymbolId, out: &mut Vec<Rat>) -> Option<()> {
             | FuncKind::Csc,
             args,
         ) if args.len() == 1 => {
-            let (slope, _) = parse_angle(&args[0], x)?;
+            let (slope, _) = parse_quarter_angle(&args[0], x)?;
             let pos = if slope.is_negative() {
                 slope.neg_val()
             } else {

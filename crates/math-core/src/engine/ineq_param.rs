@@ -334,6 +334,73 @@ fn solve_quadratic_branches(
     }
     super::ineq_param_quad_gen::general_quadratic_branches(op, a, &MultiPoly::zero(), c, var)
 }
+fn constant_lead_linear(
+    op: RelOp,
+    k: &crate::num::Rat,
+    coefficient: &MultiPoly,
+    constant: &MultiPoly,
+    var: &SymbolId,
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    if k.is_zero() {
+        return Ok(None);
+    }
+    let flipped = k.is_negative();
+    let eff = if flipped { flip(op) } else { op };
+    let root = ratio(&constant.checked_neg()?, coefficient)?;
+    let answer = ray(var, eff, root.clone())?;
+    let isolated = Expr::rel(eff, Expr::Symbol(var.clone()), root);
+    let scale = Some(coefficient.to_expr());
+    let first = KernelStep {
+        after: isolated.clone(),
+        obligation: Obligation::InequalityPreserved { scale, flipped },
+        args: Vec::new(),
+        kind: StepKind::Transform,
+        rule: None,
+        detail: None,
+        substeps: Vec::new(),
+    };
+    let final_step = KernelStep {
+        after: isolated,
+        obligation: Obligation::IntervalSignProof,
+        args: Vec::new(),
+        kind: StepKind::Conclusion,
+        rule: None,
+        detail: None,
+        substeps: Vec::new(),
+    };
+    Ok(Some(KernelOutcome {
+        step: first,
+        answer: Some(answer),
+        guards: Vec::new(),
+        extra_steps: vec![(None, final_step)],
+    }))
+}
+
+fn with_ineq_prefix(
+    current: &Expr,
+    problem: &Expr,
+    var: &SymbolId,
+    degree: u32,
+    coefficients: &std::collections::BTreeMap<u32, MultiPoly>,
+    mut result: KernelOutcome,
+) -> KernelOutcome {
+    let ordered = (0..=degree)
+        .map(|index| {
+            coefficients
+                .get(&index)
+                .cloned()
+                .unwrap_or_else(MultiPoly::zero)
+        })
+        .collect::<Vec<_>>();
+    if let Some(prefix) =
+        super::param_steps::inequality_prefix(current, problem, var, degree, &ordered)
+    {
+        let terminal = core::mem::replace(&mut result.step, prefix);
+        result.extra_steps.push((None, terminal));
+    }
+    result
+}
+
 /// Solves the supported single-parameter inequality templates.
 pub(crate) fn solve(
     current: &Expr,
@@ -355,7 +422,10 @@ pub(crate) fn solve(
         Expr::mul(vec![Expr::int(-1), right.clone()]),
     ]);
     let Some(poly) = MultiPoly::from_expr(&residual)? else {
-        return Ok(None);
+        let Some(abs_branches) = super::ineq_param_abs::branches(problem, var)? else {
+            return Ok(None);
+        };
+        return finish(current, problem, abs_branches);
     };
     let coefficients = poly.coeffs_in(var);
     let degree = coefficients.keys().next_back().copied().unwrap_or(0);
@@ -368,6 +438,9 @@ pub(crate) fn solve(
             let Some(coefficient) = coefficients.get(&1) else {
                 return Ok(None);
             };
+            if let Some(k) = coefficient.as_constant() {
+                return constant_lead_linear(op, k, coefficient, &constant, var);
+            }
             linear_branches(op, coefficient, &constant, var)?
         }
         2 => {
@@ -378,22 +451,15 @@ pub(crate) fn solve(
         }
         _ => return Ok(None),
     };
-    let Some(mut result) = finish(current, problem, branches)? else {
+    let Some(result) = finish(current, problem, branches)? else {
         return Ok(None);
     };
-    let ordered = (0..=degree)
-        .map(|index| {
-            coefficients
-                .get(&index)
-                .cloned()
-                .unwrap_or_else(MultiPoly::zero)
-        })
-        .collect::<Vec<_>>();
-    if let Some(prefix) =
-        super::param_steps::inequality_prefix(current, problem, var, degree, &ordered)
-    {
-        let terminal = core::mem::replace(&mut result.step, prefix);
-        result.extra_steps.push((None, terminal));
-    }
-    Ok(Some(result))
+    Ok(Some(with_ineq_prefix(
+        current,
+        problem,
+        var,
+        degree,
+        &coefficients,
+        result,
+    )))
 }

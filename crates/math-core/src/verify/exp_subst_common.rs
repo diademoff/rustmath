@@ -70,6 +70,78 @@ fn extract_sqrt_minus_nonneg(expr: &Expr) -> Option<(Expr, Rat)> {
     (!k.is_negative()).then_some((inner?, k))
 }
 
+/// Builds the exact polynomial numerator `prod_j (f(x) - b^{k_j})` for a factored
+/// logarithmic equation `prod_j (log_b(f(x)) - k_j) = 0` with rational base `b > 0, b != 1`.
+pub(crate) fn factored_log_branch_product(
+    left: &Expr,
+    right: &Expr,
+    var: &SymbolId,
+) -> Option<UniPoly> {
+    let prod = if matches!(right, Expr::Int(v) if v.is_zero()) {
+        left
+    } else if matches!(left, Expr::Int(v) if v.is_zero()) {
+        right
+    } else {
+        return None;
+    };
+    let Expr::Mul(factors) = prod else {
+        return None;
+    };
+    if factors.len() < 2 {
+        return None;
+    }
+    let mut poly_factors = Vec::with_capacity(factors.len());
+    for f in factors {
+        let (arg, base, k) = extract_log_minus_rat(f)?;
+        let e = i32::try_from(k.is_integer().then(|| k.numer().to_i64()).flatten()?).ok()?;
+        if !(-8..=8).contains(&e) {
+            return None;
+        }
+        let target = base.checked_pow(e).ok()?;
+        let (num, _) = rational_eval::univariate_fraction(&arg, &rat_expr(&target), var)?;
+        poly_factors.push(num);
+    }
+    poly_factors
+        .into_iter()
+        .try_fold(UniPoly::from_coeffs(vec![Rat::one()]).ok()?, |acc, p| {
+            acc.checked_mul(&p).ok()
+        })
+}
+
+fn extract_log_minus_rat(expr: &Expr) -> Option<(Expr, Rat, Rat)> {
+    let parse_log = |e: &Expr| -> Option<(Expr, Rat)> {
+        let Expr::Func(kind, args) = e else {
+            return None;
+        };
+        let (arg, base) = match (kind, args.as_slice()) {
+            (FuncKind::Log10, [a]) => (a.clone(), Rat::from_i64(10)),
+            (FuncKind::Log, [a, b]) => (a.clone(), exact_eval::constant_rational(b)?),
+            _ => return None,
+        };
+        (base.is_positive() && !base.is_one()).then_some((arg, base))
+    };
+    if let Some((arg, base)) = parse_log(expr) {
+        return Some((arg, base, Rat::zero()));
+    }
+    let Expr::Add(items) = expr else {
+        return None;
+    };
+    let (mut found, mut shift) = (None, Rat::zero());
+    for item in items {
+        if let Some(r) = exact_eval::constant_rational(item) {
+            shift = shift.checked_add(&r).ok()?;
+        } else if let Some(pair) = parse_log(item)
+            && found.is_none()
+        {
+            found = Some(pair);
+        } else {
+            return None;
+        }
+    }
+    let (arg, base) = found?;
+    Some((arg, base, shift.neg_val()))
+}
+
 fn decompose_exp_product(
     expr: &Expr,
     scale: &Expr,

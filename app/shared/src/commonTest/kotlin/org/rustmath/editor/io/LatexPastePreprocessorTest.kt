@@ -449,6 +449,14 @@ class LatexPastePreprocessorTest {
         assertTrue(ivp.startsWith("{system(") && ivp.contains("derivation2_prime"), ivp)
     }
 
+    @Test
+    fun stopsImplicitFunctionArgBeforeTrailingParentheses() {
+        assertEquals("{2 cos({x}) (cos({x})-1)}", toProto("""2\cos x(\cos x-1)"""))
+        assertEquals("{2 (cos({frac({x},{2})}))^2 (1-sin({x}))}", toProto("""2\cos^2\frac{x}{2}(1-\sin x)"""))
+        assertEquals("{sin({2(x+1)})}", toProto("""\sin 2(x+1)"""))
+        assertEquals("{n ln({n}) (ln({ln({n})}))^2}", toProto("""n\ln n(\ln\ln n)^2"""))
+    }
+
     private companion object {
         val MAT_CALL = Regex("""mat\(""")
     }

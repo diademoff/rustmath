@@ -4,8 +4,8 @@
 
 use super::obligations::VerificationContext;
 use super::trig_hom_proj::{
-    Poles, RatSC, base_frequency, homogenize_to_tan_poly, mark_poly_pole, neg_poly, parse_angle,
-    rat_of, sin_cos_for,
+    Poles, RatSC, base_frequency, formal_quarter_pi_square, homogenize_to_tan_poly, mark_poly_pole,
+    neg_poly, parse_angle, rat_of, sin_cos_for,
 };
 use crate::ast::{Answer, Completeness, Expr, FuncKind, RelOp, Step, StepKind, SymbolId};
 use crate::canon::surd::QuadSurd as Q;
@@ -61,6 +61,41 @@ fn formal_trig_atom(
     }
 }
 
+fn formal_pow_sc(b: &Expr, k: &Expr, x: &SymbolId, freq: &Rat, poles: &mut Poles) -> Option<RatSC> {
+    let p = rat_of(k)?
+        .is_integer()
+        .then(|| rat_of(k)?.numer().to_i64())
+        .flatten()?;
+    if !(-6..=6).contains(&p) || p == 0 {
+        return None;
+    }
+    let (mut base, exp_count) = if p % 2 == 0
+        && let Expr::Func(kind @ (FuncKind::Sin | FuncKind::Cos), args) = b
+        && args.len() == 1
+        && parse_angle(&args[0], x).is_none()
+        && let Some(sq) = formal_quarter_pi_square(*kind, &args[0], x, freq)
+    {
+        (sq, p.unsigned_abs() / 2)
+    } else {
+        (formal_sc(b, x, freq, poles)?, p.unsigned_abs())
+    };
+    if p < 0 {
+        if base.num.is_zero() {
+            return None;
+        }
+        mark_poly_pole(&base.num, poles)?;
+        base = RatSC {
+            num: base.den,
+            den: base.num,
+        };
+    }
+    let mut acc = base.clone();
+    for _ in 1..exp_count {
+        acc = acc.mul(&base)?;
+    }
+    Some(acc)
+}
+
 pub(super) fn formal_sc(e: &Expr, x: &SymbolId, freq: &Rat, poles: &mut Poles) -> Option<RatSC> {
     if let Some(r) = rat_of(e) {
         return Some(RatSC::from_poly(MultiPoly::constant(r)));
@@ -83,32 +118,7 @@ pub(super) fn formal_sc(e: &Expr, x: &SymbolId, freq: &Rat, poles: &mut Poles) -
             }
             Some(acc)
         }
-        Expr::Pow(b, k) => {
-            let r = rat_of(k)?;
-            if !r.is_integer() {
-                return None;
-            }
-            let p = r.numer().to_i64()?;
-            if !(-6..=6).contains(&p) || p == 0 {
-                return None;
-            }
-            let mut base = formal_sc(b, x, freq, poles)?;
-            if p < 0 {
-                if base.num.is_zero() {
-                    return None;
-                }
-                mark_poly_pole(&base.num, poles)?;
-                base = RatSC {
-                    num: base.den,
-                    den: base.num,
-                };
-            }
-            let mut acc = base.clone();
-            for _ in 1..p.unsigned_abs() {
-                acc = acc.mul(&base)?;
-            }
-            Some(acc)
-        }
+        Expr::Pow(b, k) => formal_pow_sc(b, k, x, freq, poles),
         _ => None,
     }
 }

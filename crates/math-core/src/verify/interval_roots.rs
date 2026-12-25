@@ -321,47 +321,8 @@ pub(super) fn single_abs_arg(
     expr: &crate::ast::Expr,
     var: Option<&crate::ast::SymbolId>,
 ) -> Option<crate::ast::Expr> {
-    let mut found = None;
-    if !collect_abs(expr, var, &mut found) {
-        return None;
-    }
-    let arg = found?;
-    if has_abs(&arg) {
-        return None;
-    }
-    Some(arg)
-}
-
-fn collect_abs(
-    expr: &crate::ast::Expr,
-    var: Option<&crate::ast::SymbolId>,
-    found: &mut Option<crate::ast::Expr>,
-) -> bool {
-    use crate::ast::{Expr, FuncKind};
-    match expr {
-        Expr::Func(FuncKind::Abs, args) if args.len() == 1 => {
-            if var.is_some_and(|v| !args[0].free_symbols().contains(v)) {
-                return true;
-            }
-            match found {
-                None => *found = Some(args[0].clone()),
-                Some(prev) if prev == &args[0] => {}
-                Some(_) => return false,
-            }
-            true
-        }
-        Expr::Add(v) | Expr::Mul(v) | Expr::Func(_, v) | Expr::System(v) => {
-            v.iter().all(|c| collect_abs(c, var, found))
-        }
-        Expr::Pow(a, b) | Expr::Rel(_, a, b) => {
-            collect_abs(a, var, found) && collect_abs(b, var, found)
-        }
-        _ => true,
-    }
-}
-
-fn has_abs(expr: &crate::ast::Expr) -> bool {
-    matches!(expr, crate::ast::Expr::Func(crate::ast::FuncKind::Abs, _)) || expr.any_child(has_abs)
+    let mut found = super::abs_branch_verify::collect_distinct_abs(expr, var, 1)?;
+    (found.len() == 1).then(|| found.remove(0))
 }
 
 pub(super) fn replace_abs(
@@ -369,38 +330,7 @@ pub(super) fn replace_abs(
     target: &crate::ast::Expr,
     replacement: &crate::ast::Expr,
 ) -> crate::ast::Expr {
-    use crate::ast::{Expr, FuncKind};
-    match expr {
-        Expr::Func(FuncKind::Abs, args) if args.len() == 1 && &args[0] == target => {
-            replacement.clone()
-        }
-        Expr::Add(v) => Expr::add(
-            v.iter()
-                .map(|c| replace_abs(c, target, replacement))
-                .collect(),
-        ),
-        Expr::Mul(v) => Expr::mul(
-            v.iter()
-                .map(|c| replace_abs(c, target, replacement))
-                .collect(),
-        ),
-        Expr::Pow(a, b) => Expr::pow(
-            replace_abs(a, target, replacement),
-            replace_abs(b, target, replacement),
-        ),
-        Expr::Rel(op, a, b) => Expr::rel(
-            *op,
-            replace_abs(a, target, replacement),
-            replace_abs(b, target, replacement),
-        ),
-        Expr::Func(k, v) => Expr::func(
-            *k,
-            v.iter()
-                .map(|c| replace_abs(c, target, replacement))
-                .collect(),
-        ),
-        other => other.clone(),
-    }
+    super::abs_branch_verify::replace_abs(expr, target, replacement)
 }
 
 pub(super) fn single_abs_branch_product(
@@ -408,24 +338,7 @@ pub(super) fn single_abs_branch_product(
     right: &crate::ast::Expr,
     var: &crate::ast::SymbolId,
 ) -> Option<UniPoly> {
-    use crate::ast::{Expr, RelOp};
-    let eq = Expr::rel(RelOp::Eq, left.clone(), right.clone());
-    let arg = single_abs_arg(&eq, Some(var))?;
-    let neg_arg = Expr::mul(vec![Expr::int(-1), arg.clone()]);
-    let (pl, pr) = (
-        replace_abs(left, &arg, &arg),
-        replace_abs(right, &arg, &arg),
-    );
-    let (nl, nr) = (
-        replace_abs(left, &arg, &neg_arg),
-        replace_abs(right, &arg, &neg_arg),
-    );
-    let (p_num, _) = super::rational_eval::univariate_fraction(&pl, &pr, var)?;
-    let (n_num, _) = super::rational_eval::univariate_fraction(&nl, &nr, var)?;
-    if p_num.is_zero() || n_num.is_zero() {
-        return None;
-    }
-    p_num.checked_mul(&n_num).ok()
+    super::abs_branch_verify::multi_abs_branch_product(left, right, var)
 }
 
 /// Finds one rational root by the rational-root theorem, if it is cheap.

@@ -407,13 +407,19 @@ pub(super) fn reduce_log_equation(input: &Expr, var: &SymbolId) -> Option<(Expr,
         .or_else(|| first_any_log_base(&lhs))
         .or_else(|| first_any_log_base(&rhs))?;
     let (mut logs, mut const_lhs) = (Vec::new(), Rat::zero());
-    collect_side(&lhs, &Rat::one(), &base, &mut logs, &mut const_lhs)?;
-    collect_side(&rhs, &Rat::from_i64(-1), &base, &mut logs, &mut const_lhs)?;
-    let has_var = base.free_symbols().contains(var)
-        || logs.iter().any(|(_, a)| a.free_symbols().contains(var));
-    if logs.is_empty() || !has_var {
-        return None;
+    if collect_side(&lhs, &Rat::one(), &base, &mut logs, &mut const_lhs).is_some()
+        && collect_side(&rhs, &Rat::from_i64(-1), &base, &mut logs, &mut const_lhs).is_some()
+        && !logs.is_empty()
+    {
+        let has_var = base.free_symbols().contains(var)
+            || logs.iter().any(|(_, a)| a.free_symbols().contains(var));
+        if has_var
+            && let Some(reduced) =
+                exponentiate_logs(logs, &const_lhs.neg_val(), base, log_depth(input))
+        {
+            return Some((reduced, guards));
+        }
     }
-    let reduced = exponentiate_logs(logs, &const_lhs.neg_val(), base, log_depth(input))?;
+    let reduced = super::log_eq_reduce_alg::reduce_alg_log_equation(&lhs, &rhs, var)?;
     Some((reduced, guards))
 }

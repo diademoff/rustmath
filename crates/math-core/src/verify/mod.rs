@@ -1,7 +1,9 @@
 //! Independent verification engine using only exact arithmetic.
+mod abs_branch_verify;
 mod algebraic_limits;
 mod angle_ratios;
 mod branch_ineq;
+mod branch_ineq_abs;
 mod branch_ineq_helpers;
 mod calc_deriv_equiv;
 mod calc_deriv_equiv_rad;
@@ -114,6 +116,7 @@ mod limit_squeeze;
 mod limit_taylor;
 pub(crate) mod lin_elim_ineq_verify;
 mod log_atom_verify;
+mod log_eq_reduce_ext;
 mod log_eq_reduce_verify;
 mod log_normal;
 mod log_power_verify;

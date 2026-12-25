@@ -10,8 +10,8 @@ use crate::poly::unipoly::UniPoly;
 
 use super::exp_subst_common::{eq_matches_zero, opaque_diff_is_zero, verify_common_base_nonpoly};
 use super::exp_subst_eval::{
-    add_scaled_vec, const_base_primes, eval_const_exp_rat, flatten_mul_expr, flatten_scaled,
-    rat_expr, rat_prime_vec, scale_vec, vec_ratio, vec_to_const_rat,
+    add_scaled_vec, const_base_primes, eval_const_exp_rat, flatten_mul_expr, rat_expr,
+    rat_prime_vec, scale_vec, vec_ratio, vec_to_const_rat,
 };
 use super::interval_roots;
 
@@ -185,10 +185,51 @@ fn parse_one_term(
     Some((coeff, u_vec))
 }
 
+fn flatten_dist_scaled(expr: &Expr, scale: &Rat, out: &mut Vec<(Rat, Expr)>) -> Option<()> {
+    match expr {
+        Expr::Add(xs) => xs
+            .iter()
+            .try_for_each(|item| flatten_dist_scaled(item, scale, out)),
+        Expr::Mul(factors) => {
+            let (mut r, mut add, mut rest) = (scale.clone(), None, Vec::new());
+            for f in factors {
+                if let Some(c) = eval_const_exp_rat(f, 0) {
+                    r = r.checked_mul(&c).ok()?;
+                } else if matches!(f, Expr::Add(_)) && add.is_none() {
+                    add = Some(f);
+                } else {
+                    rest.push(f.clone());
+                }
+            }
+            if let Some(Expr::Add(items)) = add {
+                if rest.is_empty() {
+                    return items
+                        .iter()
+                        .try_for_each(|item| flatten_dist_scaled(item, &r, out));
+                }
+                if items.len() <= 6 {
+                    for item in items {
+                        let mut prod = rest.clone();
+                        prod.push(item.clone());
+                        flatten_dist_scaled(&Expr::mul(prod), &r, out)?;
+                    }
+                    return Some(());
+                }
+            }
+            out.push((scale.clone(), expr.clone()));
+            Some(())
+        }
+        _ => {
+            out.push((scale.clone(), expr.clone()));
+            Some(())
+        }
+    }
+}
+
 fn parse_poly_terms(left: &Expr, right: &Expr, var: &SymbolId) -> Option<(Expr, TermList)> {
     let mut raw = Vec::new();
-    flatten_scaled(left, &Rat::one(), &mut raw)?;
-    flatten_scaled(right, &Rat::from_i64(-1), &mut raw)?;
+    flatten_dist_scaled(left, &Rat::one(), &mut raw)?;
+    flatten_dist_scaled(right, &Rat::from_i64(-1), &mut raw)?;
     let (mut shared_u, mut terms) = (None, Vec::new());
     for (scale, t) in raw {
         if !matches!(t, Expr::Int(ref v) if v.is_zero()) {
