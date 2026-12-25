@@ -457,6 +457,22 @@ class LatexPastePreprocessorTest {
         assertEquals("{n ln({n}) (ln({ln({n})}))^2}", toProto("""n\ln n(\ln\ln n)^2"""))
     }
 
+    @Test
+    fun normalizesImplicitDerivativeEquationsPowersAndGreekDiffVars() {
+        val imp = toProto("""\frac{d}{dx}(e^y - y - \ln x) = 0""")
+        assertTrue(imp.startsWith("{derivation_diff({x},") && imp.contains("=0"), imp)
+
+        val powDeriv = toProto("""\frac{d}{dx}\left(\frac{x^2-2}{2x^2+1}\right)^2""")
+        assertTrue(powDeriv.startsWith("{derivation_diff({x},") && powDeriv.endsWith(")^2})}"), powDeriv)
+
+        val greekDeriv = toProto("""\frac{d}{d\beta}\left(\sin\beta\right)""")
+        assertEquals("{derivation_diff({β},{sin({β})})}", greekDeriv)
+
+        val trigOde = toProto("""\tan x\,y'+y=\sec x""")
+        assertTrue(trigOde.contains("tan({x})") && trigOde.contains("derivation_prime({y})"), trigOde)
+        assertFalse(trigOde.contains("tan({x*derivation_prime"), trigOde)
+    }
+
     private companion object {
         val MAT_CALL = Regex("""mat\(""")
     }

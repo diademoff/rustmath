@@ -13,7 +13,10 @@ use super::{diff, domain_check, eval, trig_equiv};
 
 type Calc = Result<Confidence, VerifyFailure>;
 
-/// Independent implicit-derivative check: verifies `H_x + H_y * y' == 0` with `H_y != 0`.
+const IMPLICIT_PARAM_NAMES: &[&str] = &["a", "b", "c", "k", "m", "n", "p", "q", "r"];
+
+/// Independent implicit-derivative check: verifies `H_x + H_y * y' == 0` (order 1)
+/// or `H_y^3 * y'' + (H_xx * H_y^2 - 2 * H_xy * H_x * H_y + H_yy * H_x^2) == 0` (order 2).
 pub(crate) fn check_implicit_derivative(ctx: &Ctx<'_>, step: &Step) -> Calc {
     let node = match ctx.original_problem {
         Expr::Deriv { .. } => ctx.original_problem,
@@ -22,23 +25,41 @@ pub(crate) fn check_implicit_derivative(ctx: &Ctx<'_>, step: &Step) -> Calc {
     let Expr::Deriv { body, var, order } = node else {
         return Err(VerifyFailure::ImplicitDerivMismatch);
     };
-    if *order != 1 {
+    if *order != 1 && *order != 2 {
         return Err(VerifyFailure::ImplicitDerivMismatch);
     }
     let Some(var) = var else {
         return Err(VerifyFailure::ImplicitDerivMismatch);
     };
-    let (partial_x, partial_y) = match body.as_ref() {
+    let (dependent, partial_x, partial_y) = match body.as_ref() {
         Expr::Rel(RelOp::Eq, lhs, rhs) => implicit_partials(lhs, rhs, var)?,
         _ => return Err(VerifyFailure::ImplicitDerivMismatch),
     };
     if !implicit_deriv_hy_nonzero_ok(eval::equivalent(&partial_y, &Expr::int(0))) {
         return Err(VerifyFailure::ImplicitDerivMismatch);
     }
-    let residual = Expr::add(vec![
-        partial_x,
-        Expr::mul(vec![partial_y, step.after.clone()]),
-    ]);
+    let residual = if *order == 1 {
+        Expr::add(vec![
+            partial_x,
+            Expr::mul(vec![partial_y, step.after.clone()]),
+        ])
+    } else {
+        let hxx = diff::differentiate(&partial_x, var)
+            .map_err(|_| VerifyFailure::ImplicitDerivMismatch)?;
+        let hxy = diff::differentiate(&partial_x, &dependent)
+            .map_err(|_| VerifyFailure::ImplicitDerivMismatch)?;
+        let hyy = diff::differentiate(&partial_y, &dependent)
+            .map_err(|_| VerifyFailure::ImplicitDerivMismatch)?;
+        Expr::add(vec![
+            Expr::mul(vec![
+                Expr::pow(partial_y.clone(), Expr::int(3)),
+                step.after.clone(),
+            ]),
+            Expr::mul(vec![hxx, Expr::pow(partial_y.clone(), Expr::int(2))]),
+            Expr::mul(vec![Expr::int(-2), hxy, partial_x.clone(), partial_y]),
+            Expr::mul(vec![hyy, Expr::pow(partial_x, Expr::int(2))]),
+        ])
+    };
     if eval::equivalent(&residual, &Expr::int(0))
         || trig_equiv::equivalent(&residual, &Expr::int(0))
     {
@@ -52,7 +73,7 @@ fn implicit_partials(
     lhs: &Expr,
     rhs: &Expr,
     var: &SymbolId,
-) -> Result<(Expr, Expr), VerifyFailure> {
+) -> Result<(SymbolId, Expr, Expr), VerifyFailure> {
     let residual = Expr::add(vec![
         lhs.clone(),
         Expr::mul(vec![Expr::int(-1), rhs.clone()]),
@@ -62,15 +83,26 @@ fn implicit_partials(
         .into_iter()
         .filter(|symbol| symbol != var)
         .collect();
-    if others.len() != 1 {
-        return Err(VerifyFailure::ImplicitDerivMismatch);
-    }
-    let dependent = others.remove(0);
+    let dependent = if others.len() == 1 {
+        others.remove(0)
+    } else {
+        let y_sym = SymbolId::new("y");
+        if var != &y_sym
+            && others.contains(&y_sym)
+            && others
+                .iter()
+                .all(|s| s == &y_sym || IMPLICIT_PARAM_NAMES.contains(&s.as_str()))
+        {
+            y_sym
+        } else {
+            return Err(VerifyFailure::ImplicitDerivMismatch);
+        }
+    };
     let partial_x =
         diff::differentiate(&residual, var).map_err(|_| VerifyFailure::ImplicitDerivMismatch)?;
     let partial_y = diff::differentiate(&residual, &dependent)
         .map_err(|_| VerifyFailure::ImplicitDerivMismatch)?;
-    Ok((partial_x, partial_y))
+    Ok((dependent, partial_x, partial_y))
 }
 
 /// Componentwise gradient check delegating each cell to `DerivativeCheck`.

@@ -122,6 +122,7 @@ fn limit(ctx: &Ctx<'_>, step: &Step) -> Option<Confidence> {
     }
     if let Answer::Diverges { kind } = &claimed
         && (super::limit_fractional::diverges(&parts, *kind, &step.after, ctx.active_domain)
+            || super::limit_asym_dom::dominant_diverges(&parts, *kind, ctx.active_domain)
             || super::limit_infinity::exponential_divergence(&parts, *kind)
             || super::limit_laurent_ext::exp_pole_limit_diverges(&parts, *kind)
             || super::limit_infinity::radical_conjugate_divergence(
@@ -167,13 +168,15 @@ fn symbolic_limit(ctx: &Ctx<'_>, parts: &LimitParts, claimed: &Expr) -> bool {
             || super::limit_taylor::laurent_limit_matches(b, v, p, claimed)
             || super::limit_laurent_ext::finite_matches(parts, claimed)
             || super::limit_asym_dom::dominant_radical_or_exp_limit(b, v, p, claimed, d)
-            || super::limit_squeeze::certified_squeeze_zero(b, v, p, claimed, d);
+            || super::limit_squeeze::certified_squeeze_zero(b, v, p, claimed, d)
+            || super::limit_log_pow::matches(ctx, parts, claimed);
     }
     let (b, v, p) = (&parts.body, &parts.var, &parts.point);
     lhopital(b, v, p, claimed, 0)
         || super::limit_param::symbolic_lhopital(ctx, b, v, p, parts.dir, claimed)
         || super::limit_taylor::laurent_limit_matches(b, v, p, claimed)
         || super::limit_laurent_ext::finite_matches(parts, claimed)
+        || super::limit_log_pow::matches(ctx, parts, claimed)
 }
 
 fn rational_limit(body: &Expr, var: &SymbolId) -> Option<Expr> {

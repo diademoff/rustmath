@@ -19,6 +19,9 @@ pub(crate) fn table(expr: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsuppo
             Expr::Symbol(var.clone()),
         ]))?));
     }
+    if let Some(rewritten) = super::integrate_ext_rules::trig_angle_combine(expr)? {
+        return table(&rewritten, var);
+    }
     let direct = match expr {
         Expr::Add(items) => {
             let mut terms = Vec::with_capacity(items.len());
@@ -35,6 +38,9 @@ pub(crate) fn table(expr: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsuppo
     };
     if direct.is_some() {
         return Ok(direct);
+    }
+    if let Some(rewritten) = super::integrate_ext_rules::root_of_pow_rewrite(expr, var)? {
+        return table(&rewritten, var);
     }
     if let Some(expanded) = super::integrate_expand::expand_for_integration(expr, var)? {
         return table(&expanded, var);
@@ -169,7 +175,7 @@ fn power_atom(base: &Expr, exponent: &Expr, var: &SymbolId) -> Result<Option<Exp
         if power == negative_half()? {
             return radical_quadratic(base, var);
         }
-        match trig_reciprocal_square(base, exponent, var)? {
+        match super::integrate_ext_rules::trig_reciprocal_square(base, exponent, var)? {
             Some(value) => value,
             None => return Ok(None),
         }
@@ -457,42 +463,12 @@ fn negative_half() -> Result<Rat, Unsupported> {
     Rat::new(Int::from_i64(-1), Int::from_i64(2)).map_err(num)
 }
 
-fn trig_reciprocal_square(
-    base: &Expr,
-    exponent: &Expr,
-    var: &SymbolId,
-) -> Result<Option<Expr>, Unsupported> {
-    let Expr::Func(kind, args) = base else {
-        return Ok(None);
-    };
-    let ([arg], Expr::Int(value)) = (args.as_slice(), exponent) else {
-        return Ok(None);
-    };
-    let (Some(slope), Some(power)) = (linear_slope_expr(arg, var), value.to_i64()) else {
-        return Ok(None);
-    };
-    let raw = match (kind, power) {
-        (FuncKind::Sec, 2) | (FuncKind::Cos, -2) => Expr::func(FuncKind::Tan, vec![arg.clone()]),
-        (FuncKind::Csc, 2) | (FuncKind::Sin, -2) => {
-            neg(Expr::func(FuncKind::Cot, vec![arg.clone()]))
-        }
-        (FuncKind::Sech, 2) | (FuncKind::Cosh, -2) => Expr::func(FuncKind::Tanh, vec![arg.clone()]),
-        (FuncKind::Csch, 2) | (FuncKind::Sinh, -2) => {
-            neg(Expr::func(FuncKind::Coth, vec![arg.clone()]))
-        }
-        _ => return Ok(None),
-    };
-    Ok(Some(Expr::mul(vec![Expr::pow(slope, Expr::int(-1)), raw])))
-}
-
 fn neg(value: Expr) -> Expr {
     Expr::mul(vec![Expr::int(-1), value])
 }
-
 fn ln_abs(value: Expr) -> Expr {
     Expr::ln(Expr::func(FuncKind::Abs, vec![value]))
 }
-
 fn num(error: NumError) -> Unsupported {
     crate::canon::eval::to_unsupported(error)
 }

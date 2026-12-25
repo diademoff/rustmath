@@ -212,12 +212,18 @@ internal object HeadGroupAnalyzer {
             if (!isCalculusHead && isMulOp(cur)) {
                 val next = children.getOrNull(end + 1)
                 if (next == null || next.isPrefixHead() || next.isAdditiveOrRelationToken() ||
-                    next.isRParen() || first is MathNode.Fraction || next is MathNode.Fraction
+                    next.isRParen() || first is MathNode.Fraction || next is MathNode.Fraction ||
+                    isPrimeFollowed(children, end + 1, segEnd)
                 ) {
                     break
                 }
             }
             if (!isCalculusHead && end > i && cur.isPrefixHead()) break
+            if (!isCalculusHead && end > i && hasImplicitArgAtom(children, i, end) &&
+                isPrimeFollowed(children, end, segEnd)
+            ) {
+                break
+            }
             if (cur.isLParen()) {
                 if (!isCalculusHead && end > i && hasImplicitArgAtom(children, i, end)) break
                 val close = openToClose[end]
@@ -255,4 +261,10 @@ internal object HeadGroupAnalyzer {
     private fun isMulOp(node: MathNode): Boolean =
         node is MathNode.Token && node.kind == TokenKind.OPERATOR &&
             (node.text == "·" || node.text == "×" || node.text == "*")
+
+    private fun isPrimeFollowed(children: List<MathNode>, idx: Int, segEnd: Int): Boolean {
+        if (idx + 1 >= segEnd) return false
+        val next = children[idx + 1]
+        return next is MathNode.Token && (next.text == "′" || next.text == "″" || next.text == "'")
+    }
 }

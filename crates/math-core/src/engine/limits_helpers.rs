@@ -1,6 +1,6 @@
 //! Limit extraction, substitution and the `1^inf` exponential form.
 
-use crate::ast::{Expr, FuncKind, LimitDir, MathConst, SymbolId};
+use crate::ast::{Answer, Expr, FuncKind, LimitDir, MathConst, SymbolId};
 use crate::canon::canon;
 use crate::canon::eval::as_rat;
 use crate::num::Rat;
@@ -453,5 +453,35 @@ fn split_scaled_power<'a>(
             Some((consts, base, exponent))
         }
         _ => None,
+    }
+}
+
+/// Canonicalizes a possibly unnormalized literal limit point.
+pub(super) fn point_rat(point: &Expr) -> Option<Rat> {
+    as_rat(point).or_else(|| canon(point).ok().and_then(|point| as_rat(&point)))
+}
+
+/// Maps an exact limit value to the terminal step expression and answer.
+pub(super) fn value_parts(value: LimitValue, current: &Expr) -> (Expr, Answer) {
+    match value {
+        LimitValue::Finite(v) => (v.clone(), Answer::Expr(v)),
+        LimitValue::PosInfinity => (
+            Expr::infinity(),
+            Answer::Diverges {
+                kind: crate::ast::DivergenceKind::PosInfinity,
+            },
+        ),
+        LimitValue::NegInfinity => (
+            Expr::neg_infinity(),
+            Answer::Diverges {
+                kind: crate::ast::DivergenceKind::NegInfinity,
+            },
+        ),
+        LimitValue::DoesNotExist => (
+            current.clone(),
+            Answer::Diverges {
+                kind: crate::ast::DivergenceKind::DoesNotExist,
+            },
+        ),
     }
 }

@@ -307,7 +307,17 @@ fn multipoly_ratio(a: &MultiPoly, b: &MultiPoly) -> Option<Rat> {
 
 fn base_and_rat_exp(expr: &Expr) -> (Expr, Option<Rat>) {
     match expr {
-        Expr::Pow(base, exp) => (base.as_ref().clone(), as_rat(exp)),
+        Expr::Pow(base, exp) => {
+            if let Expr::Func(FuncKind::Sqrt, args) = base.as_ref()
+                && args.len() == 1
+                && let Some(p) = as_rat(exp)
+                && let Ok(half) = Rat::new(Int::from_i64(1), Int::from_i64(2))
+                && let Ok(prod) = p.checked_mul(&half)
+            {
+                return (args[0].clone(), Some(prod));
+            }
+            (base.as_ref().clone(), as_rat(exp))
+        }
         Expr::Func(FuncKind::Sqrt, args) if args.len() == 1 => (
             args[0].clone(),
             Rat::new(Int::from_i64(1), Int::from_i64(2)).ok(),

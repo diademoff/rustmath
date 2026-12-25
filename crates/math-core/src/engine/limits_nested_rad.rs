@@ -14,7 +14,7 @@ use crate::poly::rational::RationalForm;
 
 use super::kernels::{KernelOutcome, KernelStep};
 use super::limits::value_parts;
-use super::limits_asym_dom::{asym_dom, eval_dom_value};
+use super::limits_asym_dom::{asym_dom, eval_dom_limit};
 use super::limits_helpers::{self, LimitData, LimitValue};
 use super::m3_limit_forms::{ratio, split_quotient_factors};
 use super::steps_m3_calc;
@@ -72,10 +72,19 @@ pub(super) fn solve_infinity_ext(
     if let Some(out) = solve_conjugate_inf(current, data, positive)? {
         return Ok(Some(out));
     }
+    if let Some(out) = solve_recip_conjugate_inf(current, data, positive)? {
+        return Ok(Some(out));
+    }
     if positive && let Some(out) = solve_nested_sqrt_ratio(current, data)? {
         return Ok(Some(out));
     }
-    super::limits_seq_squeeze::solve_seq_or_squeeze(current, data, positive)
+    if let Some(out) = super::limits_seq_squeeze::solve_seq_or_squeeze(current, data, positive)? {
+        return Ok(Some(out));
+    }
+    if let Some(val) = eval_dom_limit(&data.body, &data.var, positive)? {
+        return Ok(Some(finish_outcome(Vec::new(), val, current, data)));
+    }
+    Ok(None)
 }
 
 fn solve_conjugate_inf(
@@ -92,8 +101,8 @@ fn solve_conjugate_inf(
     ) else {
         return Ok(None);
     };
-    if da.sign <= 0
-        || db.sign <= 0
+    if da.sign != 1
+        || db.sign != 1
         || (da.exp_base, da.poly) <= (Rat::one(), Rat::zero())
         || (db.exp_base, db.poly) <= (Rat::one(), Rat::zero())
     {
@@ -112,7 +121,7 @@ fn solve_conjugate_inf(
         Expr::func(FuncKind::Sqrt, vec![b]),
     ]))?;
     let conj = canon(&ratio(numer, denom))?;
-    let Some(val) = eval_dom_value(&conj, &data.var, positive)? else {
+    let Some(val) = eval_dom_limit(&conj, &data.var, positive)? else {
         return Ok(None);
     };
     let step1 = transform_step(
@@ -124,12 +133,50 @@ fn solve_conjugate_inf(
             &data.var,
         )),
     );
-    Ok(Some(finish_outcome(
-        vec![step1],
-        LimitValue::Finite(val),
+    Ok(Some(finish_outcome(vec![step1], val, current, data)))
+}
+
+fn solve_recip_conjugate_inf(
+    current: &Expr,
+    data: &LimitData,
+    positive: bool,
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    let Expr::Pow(den, exp) = &data.body else {
+        return Ok(None);
+    };
+    if as_rat(exp) != Some(Rat::from_i64(-1)) {
+        return Ok(None);
+    }
+    let Some((a, b_expr, b_sq, flip)) = super::limits_asym_dom::parse_recip_sqrt(den)? else {
+        return Ok(None);
+    };
+    let (Some(da), Some(db)) = (
+        asym_dom(&a, &data.var, positive, 0),
+        asym_dom(&b_expr, &data.var, positive, 0),
+    ) else {
+        return Ok(None);
+    };
+    if da.sign != 1 || db.sign != 1 || (da.exp_base, da.poly) <= (Rat::one(), Rat::zero()) {
+        return Ok(None);
+    }
+    let diff = exact_sub_addends(&a, &b_sq);
+    let sum = Expr::add(vec![Expr::func(FuncKind::Sqrt, vec![a]), b_expr]);
+    let numer = if flip {
+        Expr::mul(vec![Expr::int(-1), sum])
+    } else {
+        sum
+    };
+    let conj = canon(&ratio(numer, diff))?;
+    let Some(val) = eval_dom_limit(&conj, &data.var, positive)? else {
+        return Ok(None);
+    };
+    let detail = Some(form_detail(
+        IndeterminateForm::InfinityMinusInfinity,
         current,
-        data,
-    )))
+        &data.var,
+    ));
+    let step1 = transform_step(limit_expr(conj, data), "limit_conjugate", detail);
+    Ok(Some(finish_outcome(vec![step1], val, current, data)))
 }
 
 fn solve_nested_sqrt_ratio(
@@ -412,17 +459,14 @@ pub(super) fn flatten_mul<'a>(expr: &'a Expr, out: &mut Vec<&'a Expr>) {
 }
 
 fn flatten_mul_depth<'a>(expr: &'a Expr, out: &mut Vec<&'a Expr>, depth: usize) {
-    if depth > 48 {
+    if depth <= 48
+        && let Expr::Mul(items) = expr
+    {
+        items
+            .iter()
+            .for_each(|i| flatten_mul_depth(i, out, depth + 1));
+    } else {
         out.push(expr);
-        return;
-    }
-    match expr {
-        Expr::Mul(items) => {
-            for item in items {
-                flatten_mul_depth(item, out, depth + 1);
-            }
-        }
-        other => out.push(other),
     }
 }
 
@@ -431,16 +475,13 @@ pub(super) fn flatten_add<'a>(expr: &'a Expr, out: &mut Vec<&'a Expr>) {
 }
 
 fn flatten_add_depth<'a>(expr: &'a Expr, out: &mut Vec<&'a Expr>, depth: usize) {
-    if depth > 48 {
+    if depth <= 48
+        && let Expr::Add(items) = expr
+    {
+        items
+            .iter()
+            .for_each(|i| flatten_add_depth(i, out, depth + 1));
+    } else {
         out.push(expr);
-        return;
-    }
-    match expr {
-        Expr::Add(items) => {
-            for item in items {
-                flatten_add_depth(item, out, depth + 1);
-            }
-        }
-        other => out.push(other),
     }
 }

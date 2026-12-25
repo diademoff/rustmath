@@ -46,6 +46,14 @@ internal object LatexOperatorNormalizer {
             }
         }
         var s = odeDerivatives(input, explicitVariable = false)
+        val implicitEq = IMPLICIT_DIFF_EQ_ZERO_REGEX.matchEntire(s.trim())
+        if (implicitEq != null) {
+            val indep = implicitEq.groupValues[1].trim()
+            val body = implicitEq.groupValues[2].trim()
+            if (indep == "x" && body.contains('y') && !body.contains('=') && !body.contains("\\frac")) {
+                return "derivation_diff(x, {$body = 0})"
+            }
+        }
         s = rewritePrefixOperator(s, OP_DERIV_N_REGEX) { m, body ->
             "nderivation_diff(${m.groupValues[2].trim()}, ${m.groupValues[1].trim()}, $body)"
         }
@@ -245,14 +253,31 @@ internal object LatexOperatorNormalizer {
     private fun readCallOrAtom(text: String, start: Int): Pair<String, Int> {
         if (start >= text.length) return "" to start
         return when (text[start]) {
-            '(' -> readBalanced(text, start, '(', ')')
-            '[' -> readBalanced(text, start, '[', ']')
+            '(' -> readGroupedWithOptionalPower(text, start, '(', ')')
+            '[' -> readGroupedWithOptionalPower(text, start, '[', ']')
             '{' -> readBalanced(text, start, '{', '}')
             else -> {
                 val end = scanOperatorBodyEnd(text, start)
                 text.substring(start, end).trim() to end
             }
         }
+    }
+
+    private fun readGroupedWithOptionalPower(
+        text: String,
+        start: Int,
+        open: Char,
+        close: Char,
+    ): Pair<String, Int> {
+        val (inner, afterGroup) = readBalanced(text, start, open, close)
+        val ws = skipWs(text, afterGroup)
+        if (ws < text.length && text[ws] == '^') {
+            val expParsed = readArg(text, skipWs(text, ws + 1))
+            if (expParsed != null) {
+                return "($inner)^(${expParsed.first})" to expParsed.second
+            }
+        }
+        return inner to afterGroup
     }
 
     /** Reads a single `\log` argument (`x`, `2.5`, `x_\alpha`, `abs(x-1)`, `\sqrt[3]{x}`, `\sin x`, `\log_3 x`). */
@@ -388,8 +413,12 @@ internal object LatexOperatorNormalizer {
         """\\frac\{\s*d\s*([a-zA-Z])\s*\}\{\s*d\s*([a-zA-Z])\s*\}\s*[,;]+\s*(.+)""",
         RegexOption.DOT_MATCHES_ALL,
     )
+    private val IMPLICIT_DIFF_EQ_ZERO_REGEX = Regex(
+        """\\frac\{\s*d\s*\}\{\s*d\s*([a-zA-Z])\s*\}\s*\((.+)\)\s*=\s*0""",
+        RegexOption.DOT_MATCHES_ALL,
+    )
     private val ODE_DERIV2_REGEX = Regex("""\\frac\{\s*d\s*\^\s*\{?\s*2\s*\}?\s*([a-zA-Z])\s*\}\{\s*d\s*([a-zA-Z])\s*\^\s*\{?\s*2\s*\}?\s*\}""")
     private val ODE_DERIV1_REGEX = Regex("""\\frac\s*\{\s*d\s*([a-zA-Z])\s*\}\s*\{\s*d\s*([a-zA-Z])\s*\}""")
-    private val OP_DERIV_N_REGEX = Regex("""\\frac\{\s*d\s*\^\s*\{?\s*(\d+)\s*\}?\s*\}\{\s*d\s*([a-zA-Z])\s*\^\s*\{?\s*\d+\s*\}?\s*\}""")
-    private val OP_DERIV_1_REGEX = Regex("""\\frac\{\s*d\s*\}\{\s*d\s*([a-zA-Z])\s*\}""")
+    private val OP_DERIV_N_REGEX = Regex("""\\frac\{\s*d\s*\^\s*\{?\s*(\d+)\s*\}?\s*\}\{\s*d\s*([a-zA-Zα-ωΑ-Ω]|\\[a-zA-Z]+)\s*\^\s*\{?\s*\d+\s*\}?\s*\}""")
+    private val OP_DERIV_1_REGEX = Regex("""\\frac\{\s*d\s*\}\{\s*d\s*([a-zA-Zα-ωΑ-Ω]|\\[a-zA-Z]+)\s*\}""")
 }

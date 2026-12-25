@@ -128,6 +128,7 @@ pub(crate) fn limit_lhopital(ctx: &Ctx<'_>, step: &Step) -> Result<Confidence, V
     let (num, den) = limit_infinity::split_quotient(&body).ok_or(VerifyFailure::LimitMismatch)?;
     if !indeterminate(&num, &den, &var, &point)
         && !super::limit_param::step_indeterminate(&num, &den, &var, &point, ctx.active_domain)
+        && !super::limit_log_pow::one_sided_indeterminate(&num, &den, &var, &point)
     {
         return Err(VerifyFailure::LimitMismatch);
     }
@@ -138,10 +139,16 @@ pub(crate) fn limit_lhopital(ctx: &Ctx<'_>, step: &Step) -> Result<Confidence, V
     }
     let quotient = Expr::mul(vec![top, Expr::pow(bottom, Expr::int(-1))]);
     if check_equiv(ctx, &quotient, &after_body) {
-        Ok(Confidence::Proved)
-    } else {
-        Err(VerifyFailure::LimitMismatch)
+        return Ok(Confidence::Proved);
     }
+    if point.is_pos_infinity() || point.is_neg_infinity() {
+        let mut local = ctx.active_domain.clone();
+        local.insert(Constraint::non_zero(Expr::Symbol(var.clone())));
+        if super::calc_deriv_equiv::equivalent_in_domain(&quotient, &after_body, &local) {
+            return Ok(Confidence::Proved);
+        }
+    }
+    Err(VerifyFailure::LimitMismatch)
 }
 
 pub(crate) fn limit_subst(
@@ -152,7 +159,15 @@ pub(crate) fn limit_subst(
 ) -> Result<Confidence, VerifyFailure> {
     let (before_body, before_var, before_point, before_dir) = limit_fields(&step.before, ctx)?;
     let (after_body, after_var, after_point, after_dir) = limit_fields(&step.after, ctx)?;
-    if before_dir != after_dir || after_var != *var {
+    let recip_ok = super::limit_log_pow::is_pos_inf_reciprocal_subst(
+        &before_point,
+        before_dir,
+        &after_point,
+        after_dir,
+        g,
+        &before_var,
+    );
+    if (!recip_ok && before_dir != after_dir) || after_var != *var {
         return Err(VerifyFailure::LimitMismatch);
     }
     if !g.free_symbols().contains(&before_var)
@@ -195,7 +210,9 @@ pub(crate) fn limit_exp_log(ctx: &Ctx<'_>, step: &Step) -> Result<Confidence, Ve
     let Expr::Pow(f, g) = &before_body else {
         return Err(VerifyFailure::LimitMismatch);
     };
-    if !base_positive_near_point(ctx, f, &before_var, &before_point) {
+    if !base_positive_near_point(ctx, f, &before_var, &before_point)
+        && !super::limit_log_pow::base_positive_one_sided(f, &before_var, &before_point, before_dir)
+    {
         return Err(VerifyFailure::LimitMismatch);
     }
     let expected = Expr::mul(vec![g.as_ref().clone(), Expr::ln(f.as_ref().clone())]);

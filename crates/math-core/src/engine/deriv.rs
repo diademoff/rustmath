@@ -212,6 +212,18 @@ fn smooth(e: &Expr) -> bool {
             matches!(v.as_slice(), [a] if smooth(a) && !is_pole(FuncKind::Cot, a).unwrap_or(true))
         }
         Expr::Func(FuncKind::Ln, v) => matches!(v.as_slice(), [a] if smooth(a) && smooth_pos(a)),
+        Expr::Func(FuncKind::Asin | FuncKind::Acos | FuncKind::Atanh, v) => {
+            matches!(v.as_slice(), [a] if smooth(a) && smooth_pos(&Expr::add(vec![
+                Expr::int(1),
+                Expr::mul(vec![Expr::int(-1), Expr::pow(a.clone(), Expr::int(2))]),
+            ])))
+        }
+        Expr::Func(FuncKind::Acosh, v) => {
+            matches!(v.as_slice(), [a] if smooth(a) && smooth_pos(&Expr::add(vec![
+                a.clone(),
+                Expr::int(-1),
+            ])))
+        }
         _ => false,
     }
 }

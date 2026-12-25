@@ -62,7 +62,16 @@ pub(crate) fn solve_embedded(problem: &Expr) -> Result<Option<KernelOutcome>, Un
     super::m3_trig_fallback::collect_eval_guards(&current, &mut guards);
     let simplified = canon_expand(&current).or_else(|_| canon(&current))?;
     let is_noop = current == simplified || crate::verify::is_no_op(&current, &simplified);
-    if !is_noop || !matches!(problem, Expr::Mul(_)) {
+    let display_noop = crate::display_ast::expr_to_display(&current)
+        == crate::display_ast::expr_to_display(&simplified);
+    if !is_noop && display_noop {
+        if current.free_symbols().is_empty() {
+            current = simplified;
+            if let Some(last) = steps.last_mut() {
+                last.after = current.clone();
+            }
+        }
+    } else if !is_noop || !matches!(problem, Expr::Mul(_)) {
         if !is_noop {
             current = simplified;
         }

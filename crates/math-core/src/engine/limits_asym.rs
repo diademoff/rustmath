@@ -268,8 +268,17 @@ fn power_asym(base: &Expr, exponent: &Expr, var: &SymbolId, positive: bool) -> O
     let zero = Rat::zero();
     if matches!(base, Expr::Const(MathConst::E)) {
         let inner = asym(exponent, var, positive)?;
-        if !inner.exp.is_zero() || !inner.log.is_zero() || inner.poly > Rat::one() {
+        if !inner.exp.is_zero() || !inner.log.is_zero() {
             return None;
+        }
+        if inner.poly.is_negative() {
+            return Some(Asym {
+                coeff: Rat::one(),
+                exp: zero.clone(),
+                poly: zero.clone(),
+                log: zero,
+                exact: false,
+            });
         }
         if inner.poly.is_zero() {
             return inner.coeff.is_zero().then_some(Asym {
@@ -279,6 +288,9 @@ fn power_asym(base: &Expr, exponent: &Expr, var: &SymbolId, positive: bool) -> O
                 log: zero,
                 exact: inner.exact,
             });
+        }
+        if inner.poly != Rat::one() {
+            return None;
         }
         let growth = if positive {
             inner.coeff

@@ -81,7 +81,20 @@ pub(crate) fn solve(
             Some(expr) => Some(expr),
             None => match special_substitution(body, var)? {
                 Some(expr) => Some(expr),
-                None => subst_sum(body, var, depth)?,
+                None => match subst_sum(body, var, depth)? {
+                    Some(expr) => Some(expr),
+                    None if crate::poly::rational::extract_rational(body, var)
+                        .ok()
+                        .flatten()
+                        .is_none() =>
+                    {
+                        match super::integrate_expand::expand_for_integration(body, var)? {
+                            Some(expanded) => subst_sum(&expanded, var, depth)?,
+                            None => None,
+                        }
+                    }
+                    None => None,
+                },
             },
         },
         MethodId::IntegralByParts => match integrate_parts::integrate(body, var, depth)? {
@@ -333,6 +346,9 @@ fn collect_candidates(expr: &Expr, var: &SymbolId, out: &mut Vec<Expr>) {
             }
         }
         Expr::Pow(base, exponent) => {
+            if !base.free_symbols().contains(var) && exponent.free_symbols().contains(var) {
+                out.push(expr.clone());
+            }
             if matches!(base.as_ref(), Expr::Symbol(s) if s == var)
                 && let Expr::Int(v) = exponent.as_ref()
                 && let Some(p) = v.to_i64()
@@ -361,6 +377,9 @@ fn collect_candidates(expr: &Expr, var: &SymbolId, out: &mut Vec<Expr>) {
 pub(super) fn replace(expr: &Expr, target: &Expr, replacement: &Expr) -> Expr {
     if expr == target {
         return replacement.clone();
+    }
+    if let Some(mapped) = super::integrate_ext_rules::replace_exp_power(expr, target, replacement) {
+        return mapped;
     }
     match expr {
         Expr::Add(items) => Expr::add(
@@ -471,26 +490,7 @@ pub(crate) fn linear_slope(expr: &Expr, var: &SymbolId) -> Option<(Rat, Rat)> {
         return None;
     }
     let slope = poly.coeff(1);
-    if slope.is_zero() {
-        return None;
-    }
-    Some((slope, poly.coeff(0)))
+    (!slope.is_zero()).then(|| (slope, poly.coeff(0)))
 }
 
-/// Returns a symbol that is not `var` and does not occur in any expression.
-pub(crate) fn fresh(var: &SymbolId, expressions: &[&Expr]) -> SymbolId {
-    let mut name = String::from("u");
-    let mut suffix = 0u32;
-    loop {
-        let candidate = SymbolId::new(&name);
-        if candidate != *var
-            && expressions
-                .iter()
-                .all(|expr| !expr.free_symbols().contains(&candidate))
-        {
-            return candidate;
-        }
-        suffix = suffix.saturating_add(1);
-        name = format!("u{suffix}");
-    }
-}
+pub(crate) use super::integrate_ext_rules::fresh;

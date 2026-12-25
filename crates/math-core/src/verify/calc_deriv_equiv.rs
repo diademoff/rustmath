@@ -34,8 +34,8 @@ pub(crate) fn equivalent_in_domain(a: &Expr, b: &Expr, domain: &Domain) -> bool 
     if !matches!(domain.base_set, BaseSet::Real | BaseSet::Integer)
         || a.node_count() > 512
         || b.node_count() > 512
-        || contains_complex(a)
-        || contains_complex(b)
+        || contains_complex(a, 0)
+        || contains_complex(b, 0)
     {
         return false;
     }
@@ -49,16 +49,10 @@ pub(crate) fn equivalent_in_domain(a: &Expr, b: &Expr, domain: &Domain) -> bool 
         || super::odd_substitution::equivalent(a, b, domain) == Some(true)
 }
 
-fn contains_complex(expr: &Expr) -> bool {
-    contains_complex_depth(expr, 0)
-}
-
-fn contains_complex_depth(expr: &Expr, depth: usize) -> bool {
-    if depth > MAX_DEPTH {
-        return true;
-    }
-    matches!(expr, Expr::Const(MathConst::I | MathConst::Infinity))
-        || expr.any_child(|c| contains_complex_depth(c, depth + 1))
+fn contains_complex(expr: &Expr, depth: usize) -> bool {
+    depth > MAX_DEPTH
+        || matches!(expr, Expr::Const(MathConst::I | MathConst::Infinity))
+        || expr.any_child(|c| contains_complex(c, depth + 1))
 }
 
 fn normalize_expr(expr: &Expr, domain: Option<&Domain>, depth: usize) -> Expr {
@@ -139,17 +133,18 @@ fn push_add_term(term: Expr, flat: &mut Vec<Expr>, const_sum: &mut Rat) {
 fn normalize_func(kind: FuncKind, args: Vec<Expr>, domain: Option<&Domain>, depth: usize) -> Expr {
     match (kind, args.as_slice()) {
         (FuncKind::Sqrt, [u]) => {
-            if let Some(power) = guarded_power(u, 2, domain, true) {
-                return power;
+            if let Some(factors) = super::calc_deriv_terms::root_of_exp_factors(&Expr::int(2), u) {
+                return Expr::pow(
+                    Expr::constant(MathConst::E),
+                    normalize_mul(&factors, domain, depth + 1),
+                );
             }
-            if let Some(reduced) = super::calc_deriv_terms::eval_const_sqrt(u)
+            guarded_power(u, 2, domain, true)
+                .or_else(|| super::calc_deriv_terms::eval_const_sqrt(u))
                 .or_else(|| sqrt_even_power(u))
                 .or_else(|| super::exact_eval_root::sqrt_reduction(std::slice::from_ref(u)))
                 .or_else(|| sqrt_pull_sq_denom(u, false, domain))
-            {
-                return reduced;
-            }
-            Expr::func(FuncKind::Sqrt, args)
+                .unwrap_or_else(|| Expr::func(FuncKind::Sqrt, args))
         }
         (FuncKind::Root, [deg, u]) => normalize_root(deg, u, domain, depth),
         (FuncKind::Sin | FuncKind::Cos, [u]) => {

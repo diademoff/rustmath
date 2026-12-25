@@ -15,35 +15,7 @@ use super::kernels::KernelOutcome;
 use super::limits_helpers::{self, LimitData, LimitValue};
 use super::{limits_asym, taylor_series};
 
-/// Canonicalizes a possibly unnormalized literal limit point.
-pub(super) fn point_rat(point: &Expr) -> Option<Rat> {
-    as_rat(point).or_else(|| canon(point).ok().and_then(|point| as_rat(&point)))
-}
-
-/// Maps an exact limit value to the terminal step expression and answer.
-pub(super) fn value_parts(value: LimitValue, current: &Expr) -> (Expr, Answer) {
-    match value {
-        LimitValue::Finite(value) => (value.clone(), Answer::Expr(value)),
-        LimitValue::PosInfinity => (
-            Expr::infinity(),
-            Answer::Diverges {
-                kind: DivergenceKind::PosInfinity,
-            },
-        ),
-        LimitValue::NegInfinity => (
-            Expr::neg_infinity(),
-            Answer::Diverges {
-                kind: DivergenceKind::NegInfinity,
-            },
-        ),
-        LimitValue::DoesNotExist => (
-            current.clone(),
-            Answer::Diverges {
-                kind: DivergenceKind::DoesNotExist,
-            },
-        ),
-    }
-}
+pub(super) use limits_helpers::{point_rat, value_parts};
 
 /// Hard cap on L'Hopital derivative rounds.
 pub(super) const MAX_LHOPITAL_STEPS: usize = 4;
@@ -84,12 +56,18 @@ pub(crate) fn solve(
         if name != "limit_algebraic" {
             return Ok(None);
         }
-        return limits_helpers::solve_abs_limit(current, &data, evaluate);
+        if let Some(out) = limits_helpers::solve_abs_limit(current, &data, evaluate)? {
+            return Ok(Some(out));
+        }
+        return super::limits_nested_rad::solve_infinity_ext(current, &data);
     }
     let Some(value) = evaluate(name, &data)? else {
         return match name {
             "limit_algebraic" => super::limits_nested_rad::solve_infinity_ext(current, &data),
-            "limit_lhopital" => super::limits_param::solve_param_lhopital(current, &data),
+            "limit_lhopital" => match super::limits_param::solve_param_lhopital(current, &data)? {
+                Some(out) => Ok(Some(out)),
+                None => super::limits_log_pow::solve(&data),
+            },
             _ => Ok(None),
         };
     };

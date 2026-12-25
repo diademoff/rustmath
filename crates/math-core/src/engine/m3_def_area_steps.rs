@@ -362,12 +362,21 @@ pub(super) fn primitive_proof(
         Confidence::Proved,
         Vec::new(),
     );
+    let mut domain = Domain::real();
+    let mut guards = Vec::new();
+    super::deriv::structural_guards(body, &mut guards);
+    super::deriv::structural_guards(primitive, &mut guards);
+    super::m2_domain::collect_pow_guards(body, &mut guards);
+    super::m2_domain::collect_pow_guards(primitive, &mut guards);
+    for guard in guards {
+        domain.insert(guard);
+    }
     SubProof {
         role: SubProofRole::DefinitePrimitive,
         problem,
         method,
         target_vars: vec![var.clone()],
-        domain: Domain::real(),
+        domain,
         steps: vec![step],
         answer: integrate::antiderivative_answer(primitive.clone(), var.clone()),
         confidence: Confidence::Proved,

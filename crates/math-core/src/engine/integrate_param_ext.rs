@@ -45,7 +45,20 @@ pub(crate) fn integrate(expr: &Expr, var: &SymbolId) -> Result<Option<Expr>, Uns
 }
 
 fn core_forms(expr: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsupported> {
-    if let Some(p) = trig_hyp_abs_forms(expr, var)? {
+    let x = Expr::Symbol(var.clone());
+    if let Expr::Func(FuncKind::Abs, args) = expr
+        && args.as_slice() == [x.clone()]
+    {
+        return Ok(Some(canon(&Expr::mul(vec![
+            Expr::rat(1, 2),
+            x,
+            expr.clone(),
+        ]))?));
+    }
+    if let Some(p) = trig_sq_or_inv_forms(expr, var, &x)? {
+        return Ok(Some(p));
+    }
+    if let Some(p) = trig_product_forms(expr, var)? {
         return Ok(Some(p));
     }
     if let Some(p) = rational_param_forms(expr, var)? {
@@ -65,23 +78,6 @@ pub(super) fn inv(e: Expr) -> Expr {
 }
 pub(super) fn neg(e: Expr) -> Expr {
     Expr::mul(vec![Expr::int(-1), e])
-}
-
-fn trig_hyp_abs_forms(expr: &Expr, var: &SymbolId) -> Result<Option<Expr>, Unsupported> {
-    let x = Expr::Symbol(var.clone());
-    if let Expr::Func(FuncKind::Abs, args) = expr
-        && args.as_slice() == [x.clone()]
-    {
-        return Ok(Some(canon(&Expr::mul(vec![
-            Expr::rat(1, 2),
-            x,
-            expr.clone(),
-        ]))?));
-    }
-    if let Some(p) = trig_sq_or_inv_forms(expr, var, &x)? {
-        return Ok(Some(p));
-    }
-    trig_product_forms(expr, var)
 }
 
 fn trig_sq_or_inv_forms(
@@ -302,6 +298,14 @@ fn rational_param_forms(expr: &Expr, var: &SymbolId) -> Result<Option<Expr>, Uns
                     inv(b),
                     Expr::func(FuncKind::Atan, vec![ratio]),
                 ]))?));
+            }
+            if let Some(found) = super::integrate_ext_rules::try_diff_of_squares_inv(
+                &c2,
+                &c0,
+                &x,
+                exact_square_root,
+            )? {
+                return Ok(Some(found));
             }
         }
         if deg == 4 && !cs.contains_key(&3) && !cs.contains_key(&1) {

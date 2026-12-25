@@ -355,7 +355,7 @@ fn contains_opaque(expr: &Expr) -> bool {
 }
 
 fn expr_equiv(left: &Expr, right: &Expr) -> bool {
-    eval::equivalent(left, right)
+    if eval::equivalent(left, right)
         || super::super::trig_equiv::equivalent(left, right)
         || super::super::calc_deriv_equiv::equivalent_in_domain(
             left,
@@ -363,4 +363,12 @@ fn expr_equiv(left: &Expr, right: &Expr) -> bool {
             &crate::ast::Domain::real(),
         )
         || super::super::complex_verify_core::equivalent(left, right)
+    {
+        return true;
+    }
+    let l = super::super::trig_equiv_identities::exact_values(left, 0);
+    let r = super::super::trig_equiv_identities::exact_values(right, 0);
+    eval::equivalent(&l, &r)
+        || super::super::trig_equiv::equivalent(&l, &r)
+        || super::super::calc_deriv_equiv::equivalent_in_domain(&l, &r, &crate::ast::Domain::real())
 }

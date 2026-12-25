@@ -64,7 +64,9 @@ pub(super) fn classify(input: &Expr, opts: &Opts) -> Result<Option<Classificatio
         }
         let var = resolve_var(body, var.as_ref(), opts)?;
         check_order(body, &var, *order)?;
-        if *order == 1 && matches!(body.as_ref(), Expr::Rel(crate::ast::RelOp::Eq, _, _)) {
+        if (*order == 1 || *order == 2)
+            && matches!(body.as_ref(), Expr::Rel(crate::ast::RelOp::Eq, _, _))
+        {
             return implicit_derivative(input, body, &var);
         }
         let problem = Expr::deriv(body.as_ref().clone(), Some(var.clone()), *order);
@@ -179,17 +181,7 @@ fn implicit_derivative(
     body: &Expr,
     var: &SymbolId,
 ) -> Result<Option<Classification>, Unsupported> {
-    let mut others: Vec<SymbolId> = body
-        .free_symbols()
-        .into_iter()
-        .filter(|symbol| symbol != var)
-        .collect();
-    if others.len() != 1 {
-        return Err(Unsupported::OutOfScope(
-            "implicit_single_dependent_variable",
-        ));
-    }
-    let _dependent = others.remove(0);
+    let _dependent = super::m3_deriv_implicit::dependent_variable(body, var)?;
     Ok(Some(Classification {
         problem: input.clone(),
         kind: ProblemKind::ImplicitDerivative { var: var.clone() },

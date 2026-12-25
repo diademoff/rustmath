@@ -24,6 +24,7 @@ pub(crate) fn check_equiv(ctx: &Ctx<'_>, a: &Expr, b: &Expr) -> bool {
         || super::trig_equiv_norm::puiseux_equiv(a, b)
         || super::calc_deriv_terms::rational_puiseux_equiv(a, b, ctx.active_domain)
         || super::calc_deriv_equiv::equivalent_in_domain(a, b, ctx.active_domain)
+        || super::log_normal::identity_under(a, b, ctx.active_domain)
 }
 
 pub(crate) fn is_zero(expr: &Expr) -> bool {
