@@ -283,6 +283,15 @@ fn add_guard(condition: &Condition, op: RelOp, lhs: Expr) -> Result<Condition, U
 }
 
 fn is_definite_nonzero_poly(poly: &MultiPoly, constraints: &[Constraint]) -> bool {
+    let syms = poly.to_expr().free_symbols();
+    if syms.len() == 1
+        && let Some(sym) = syms.into_iter().next()
+        && let Ok(Some(uni)) = crate::poly::unipoly::UniPoly::from_expr(&poly.to_expr(), &sym)
+        && uni.degree().is_some_and(|d| d >= 2 && d % 2 == 0)
+        && crate::verify::sturm_real_root_count(&uni).ok() == Some(0)
+    {
+        return true;
+    }
     let (mut has_const, mut all_pos, mut all_neg) = (false, true, true);
     let mut even_vars = std::collections::BTreeSet::new();
     for (monomial, coeff) in poly.terms() {

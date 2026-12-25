@@ -9,8 +9,15 @@ use crate::num::Int;
 
 const MAX_PRIME_FACTOR_VALUE: i128 = 1_000_000_000_000;
 
-/// Verifies a GCD, LCM, mod or prime-factorization step.
+/// Verifies a GCD, LCM, mod, prime-factorization, or polynomial-operator step.
 pub(super) fn check(step: &Step) -> Result<Confidence, VerifyFailure> {
+    if matches!(
+        &step.before,
+        Expr::FuncCall { name, order: 0, .. }
+            if matches!(name.as_str(), "poly_deg" | "poly_rem" | "set_eq")
+    ) {
+        return super::poly_ops_verify::check(step);
+    }
     if let Expr::Func(FuncKind::PrimeFactor, args) = &step.before {
         return prime_factor_result(args, &step.after);
     }

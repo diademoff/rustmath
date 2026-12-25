@@ -84,6 +84,107 @@ pub(crate) fn solve_sym_exp(input: &Expr, opts: &Opts) -> Result<(Solution, Repo
     Ok((solution, report))
 }
 
+/// Fallback solver for symbolic monomial radical expressions (`sqrt`/`root`)
+/// when standard radical simplification returns `OutOfScope`.
+/// Adds explicit `Positive(var)` guards for every symbol appearing under a radical.
+pub(crate) fn try_solve_radical(
+    input: &Expr,
+    opts: &Opts,
+) -> Result<Option<(Solution, Report)>, Unsupported> {
+    if opts.deriv_order().is_some()
+        || opts.area_mode()
+        || opts.analysis_mode().is_some()
+        || opts.allow_complex()
+        || matches!(
+            input,
+            Expr::Rel(..)
+                | Expr::System(_)
+                | Expr::Deriv { .. }
+                | Expr::Limit { .. }
+                | Expr::Integral { .. }
+                | Expr::Sum { .. }
+                | Expr::Matrix(_)
+                | Expr::Det(_)
+                | Expr::FuncCall { .. }
+        )
+        || input.free_symbols().is_empty()
+        || !has_monomial_radical_only(input)
+    {
+        return Ok(None);
+    }
+    let Some(poly) = SymExpPoly::from_expr_radicals(input)? else {
+        return Ok(None);
+    };
+    let answer_expr = poly.to_expr();
+    let mut domain = build_sym_exp_domain(input, &answer_expr, &poly);
+    let mut rad_syms = std::collections::BTreeSet::new();
+    collect_radical_symbols(input, false, &mut rad_syms);
+    for s in rad_syms {
+        domain.insert(Constraint::Positive(Expr::Symbol(s)));
+    }
+    let step = build_sym_exp_step(input, &answer_expr, "powers_logs_simplify");
+    let solution = Solution {
+        problem: input.clone(),
+        method: MethodId::PowersLogsStandard,
+        target_vars: input.free_symbols().into_iter().collect(),
+        steps: vec![step],
+        answer: Answer::Expr(answer_expr),
+        domain,
+        confidence: Confidence::Proved,
+        alternatives: Vec::new(),
+        alternative_eligible_count: 1,
+    };
+    let report = verify(&solution);
+    Ok(report.passed().then_some((solution, report)))
+}
+
+fn has_monomial_radical_only(expr: &Expr) -> bool {
+    let mut saw_rad = false;
+    fn walk(e: &Expr, saw_rad: &mut bool) -> bool {
+        match e {
+            Expr::Func(crate::ast::FuncKind::Sqrt | crate::ast::FuncKind::Root, args) => {
+                *saw_rad = true;
+                args.iter().all(|a| walk(a, saw_rad))
+            }
+            Expr::Func(..)
+            | Expr::FuncCall { .. }
+            | Expr::Deriv { .. }
+            | Expr::Limit { .. }
+            | Expr::Integral { .. }
+            | Expr::Sum { .. }
+            | Expr::Matrix(_)
+            | Expr::Det(_) => false,
+            Expr::Add(xs) | Expr::Mul(xs) => xs.iter().all(|x| walk(x, saw_rad)),
+            Expr::Pow(b, p) => walk(b, saw_rad) && walk(p, saw_rad),
+            _ => true,
+        }
+    }
+    walk(expr, &mut saw_rad) && saw_rad
+}
+
+fn collect_radical_symbols(
+    expr: &Expr,
+    in_rad: bool,
+    out: &mut std::collections::BTreeSet<crate::ast::SymbolId>,
+) {
+    match expr {
+        Expr::Symbol(s) if in_rad => {
+            out.insert(s.clone());
+        }
+        Expr::Func(crate::ast::FuncKind::Sqrt | crate::ast::FuncKind::Root, args) => {
+            for a in args {
+                collect_radical_symbols(a, true, out);
+            }
+        }
+        _ => {
+            let _ = expr.any_child(|c| {
+                collect_radical_symbols(c, in_rad, out);
+                false
+            });
+        }
+    }
+}
+
 fn choose_sym_exp_target(
     poly: &SymExpPoly,
     opts: &Opts,
@@ -92,7 +193,7 @@ fn choose_sym_exp_target(
         if let Some((f1, f2)) = poly.factor_diff_squares()? {
             return Ok((
                 Expr::mul(vec![f1.to_expr(), f2.to_expr()]),
-                "poly_factor_diff_squares",
+                "kernel_factor_polynomial",
                 MethodId::PolyFactoring,
             ));
         }
@@ -123,16 +224,28 @@ fn build_sym_exp_domain(input: &Expr, answer: &Expr, poly: &SymExpPoly) -> Domai
 }
 
 fn build_sym_exp_step(input: &Expr, answer: &Expr, rule: &str) -> Step {
-    let calc = (input != answer).then(|| {
-        StepDetail::Calculations(vec![CalcLine {
+    let distinct = input != answer
+        && crate::display_ast::expr_to_display(input)
+            != crate::display_ast::expr_to_display(answer);
+    let calc = if distinct {
+        Some(StepDetail::Calculations(vec![CalcLine {
             kind: CalcKind::ExprChain,
             lhs: None,
             var: None,
             formula: None,
             chain: vec![input.clone(), answer.clone()],
             confidence: Confidence::Proved,
-        }])
-    });
+        }]))
+    } else {
+        Some(StepDetail::Calculations(vec![CalcLine {
+            kind: CalcKind::ExprChain,
+            lhs: Some(input.clone()),
+            var: None,
+            formula: None,
+            chain: vec![answer.clone()],
+            confidence: Confidence::Proved,
+        }]))
+    };
     Step {
         rule: RuleId::new(rule),
         before: input.clone(),
@@ -166,6 +279,26 @@ fn collect_expr_guards(expr: &Expr, domain: &mut Domain) {
             }
             collect_expr_guards(base, domain);
             collect_expr_guards(exp, domain);
+        }
+        Expr::Func(crate::ast::FuncKind::Sqrt, xs) if xs.len() == 1 => {
+            if !xs[0].free_symbols().is_empty() {
+                domain.insert(Constraint::NonNegative(xs[0].clone()));
+            }
+            collect_expr_guards(&xs[0], domain);
+        }
+        Expr::Func(crate::ast::FuncKind::Root, xs) if xs.len() == 2 => {
+            if !xs[1].free_symbols().is_empty()
+                && const_rat_eval(&xs[0], 0).is_some_and(|r| {
+                    r.is_integer()
+                        && r.numer()
+                            .checked_rem_euclid(&Int::from_i64(2))
+                            .is_ok_and(|rem| rem.is_zero())
+                })
+            {
+                domain.insert(Constraint::NonNegative(xs[1].clone()));
+            }
+            collect_expr_guards(&xs[0], domain);
+            collect_expr_guards(&xs[1], domain);
         }
         Expr::Add(xs) | Expr::Mul(xs) | Expr::Func(_, xs) => {
             for x in xs {

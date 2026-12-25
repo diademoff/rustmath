@@ -26,27 +26,28 @@ pub(super) fn classify(input: &Expr, opts: &Opts) -> Result<Option<Classificatio
     } = input
         && name.as_str() == "eval_at"
     {
-        let [first, Expr::Symbol(x), a] = args.as_slice() else {
-            return Err(Unsupported::OutOfScope("invalid_evaluation_point"));
-        };
-        if opts.deriv_order().is_some() {
+        if opts.deriv_order().is_some() || args.len() < 3 || args.len().is_multiple_of(2) {
             return Err(Unsupported::OutOfScope("invalid_evaluation_point"));
         }
+        let first = &args[0];
         if let Expr::Deriv {
             var: Some(v),
             order,
             ..
         } = first
         {
+            let [_, Expr::Symbol(x), a] = args.as_slice() else {
+                return Err(Unsupported::OutOfScope("invalid_evaluation_point"));
+            };
             if v != x || *order == 0 || *order > MAX_DERIV_ORDER || !a.free_symbols().is_empty() {
                 return Err(Unsupported::OutOfScope("invalid_evaluation_point"));
             }
             return Ok(Some(derivative(input.clone(), v.clone(), *order)));
         }
-        if !first.free_symbols().contains(x) {
+        let Some(first_var) = super::eval_point::validate_multi_eval_at(args) else {
             return Err(Unsupported::OutOfScope("invalid_evaluation_point"));
-        }
-        return Ok(Some(derivative(input.clone(), x.clone(), 1)));
+        };
+        return Ok(Some(derivative(input.clone(), first_var, 1)));
     }
     if let Expr::Func(FuncKind::Grad, args) = input {
         return gradient(input, args, opts);

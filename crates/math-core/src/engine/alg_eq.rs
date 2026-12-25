@@ -175,31 +175,73 @@ fn add_root(
     Ok(())
 }
 
-/// Returns the real roots of `x^degree + constant`, when that is the form.
+/// Returns the real roots of `a*(x + s)^degree + k`, when that is the form.
 fn binomial_roots(degree: u32, poly: &UniPoly) -> Result<Option<Vec<Expr>>, Unsupported> {
     if degree < 3 {
         return Ok(None);
     }
-    let degree_is_binomial = |(power, value): (usize, &Rat)| {
-        (power == 0 || power == usize::try_from(degree).unwrap_or(usize::MAX)) || value.is_zero()
-    };
-    if !poly.coeffs().iter().enumerate().all(degree_is_binomial) {
+    let deg_usize = usize::try_from(degree).unwrap_or(usize::MAX);
+    let lead = poly.coeff(deg_usize);
+    if lead.is_zero() {
         return Ok(None);
     }
-    let lead = poly.coeff(usize::try_from(degree).unwrap_or(usize::MAX));
-    let constant = poly.coeff(0);
-    if lead.is_zero() || constant.is_zero() {
+    let degree_is_binomial =
+        |(power, value): (usize, &Rat)| (power == 0 || power == deg_usize) || value.is_zero();
+    if poly.coeffs().iter().enumerate().all(degree_is_binomial) {
+        let constant = poly.coeff(0);
+        if constant.is_zero() {
+            return Ok(None);
+        }
+        return shifted_power_roots(degree, &Rat::zero(), &lead, &constant);
+    }
+    // Check shifted binomial `lead * (x + s)^degree + k` with `s = coeff(n-1) / (n * lead)`.
+    let n_rat = Rat::from_i64(i64::from(degree));
+    let shift = poly
+        .coeff(deg_usize - 1)
+        .checked_div(&lead.checked_mul(&n_rat).map_err(num_error)?)
+        .map_err(num_error)?;
+    if shift.is_zero() {
         return Ok(None);
     }
-    let target = constant.neg_val().checked_div(&lead).map_err(num_error)?;
+    let linear = UniPoly::from_coeffs(vec![shift.clone(), Rat::one()])?;
+    let mut pow = UniPoly::one();
+    for _ in 0..degree {
+        pow = pow.checked_mul(&linear)?;
+    }
+    let scaled = pow.checked_scale(&lead)?;
+    let rem = poly.checked_sub(&scaled)?;
+    if rem.degree().is_some_and(|d| d > 0) {
+        return Ok(None);
+    }
+    let k = rem.coeff(0);
+    if k.is_zero() {
+        return Ok(Some(vec![canon(&rat_expr(&shift.neg_val()))?]));
+    }
+    shifted_power_roots(degree, &shift, &lead, &k)
+}
+
+fn shifted_power_roots(
+    degree: u32,
+    shift: &Rat,
+    lead: &Rat,
+    constant: &Rat,
+) -> Result<Option<Vec<Expr>>, Unsupported> {
+    let target = constant.neg_val().checked_div(lead).map_err(num_error)?;
     let root = Expr::root(Expr::int(i64::from(degree)), rat_expr(&target));
+    let wrap = |r: Expr| -> Result<Expr, Unsupported> {
+        if shift.is_zero() {
+            canon(&r)
+        } else {
+            canon(&Expr::add(vec![rat_expr(&shift.neg_val()), r]))
+        }
+    };
     match degree % 2 {
         0 if !target.is_positive() => Ok(Some(Vec::new())),
         0 => Ok(Some(vec![
-            canon(&Expr::mul(vec![Expr::int(-1), root.clone()]))?,
-            canon(&root)?,
+            wrap(Expr::mul(vec![Expr::int(-1), root.clone()]))?,
+            wrap(root)?,
         ])),
-        _ => Ok(Some(vec![canon(&root)?])),
+        _ => Ok(Some(vec![wrap(root)?])),
     }
 }
 

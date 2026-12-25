@@ -8,7 +8,95 @@ use crate::ast::{Expr, FuncKind, MAX_EXPR_NODES, SymbolId, Unsupported};
 use crate::canon::eval::to_unsupported;
 use crate::num::Rat;
 
+use super::multivar::MultiPoly;
 use super::unipoly::UniPoly;
+
+/// Extracts a multivariate rational expression `expr` as `(numerator, denominator)`
+/// over `Q[x_1, ..., x_n]`, returning `Ok(None)` for non-rational nodes.
+pub fn extract_multivar_rational(
+    expr: &Expr,
+) -> Result<Option<(MultiPoly, MultiPoly)>, Unsupported> {
+    if expr.node_count() > MAX_EXPR_NODES {
+        return Err(Unsupported::OutOfScope("expr_node_budget_exceeded"));
+    }
+    let Some((n, d)) = collect_multi(expr, 0)? else {
+        return Ok(None);
+    };
+    if d.is_zero() {
+        return Err(Unsupported::OutOfScope("division_by_zero"));
+    }
+    Ok(Some((n, d)))
+}
+
+fn collect_multi(expr: &Expr, depth: usize) -> Result<Option<(MultiPoly, MultiPoly)>, Unsupported> {
+    if depth > 48 {
+        return Err(Unsupported::OutOfScope("expr_depth_exceeded"));
+    }
+    let next = depth + 1;
+    match expr {
+        Expr::Int(v) => Ok(Some((
+            MultiPoly::constant(Rat::from_int(v.clone())),
+            MultiPoly::one(),
+        ))),
+        Expr::Rat(v) => Ok(Some((MultiPoly::constant(v.clone()), MultiPoly::one()))),
+        Expr::Symbol(s) => Ok(Some((MultiPoly::var(s.clone()), MultiPoly::one()))),
+        Expr::Add(xs) => {
+            let mut num = MultiPoly::zero();
+            let mut den = MultiPoly::one();
+            for x in xs {
+                let Some((n, d)) = collect_multi(x, next)? else {
+                    return Ok(None);
+                };
+                if den == d {
+                    num = num.checked_add(&n)?;
+                } else {
+                    num = num.checked_mul(&d)?.checked_add(&n.checked_mul(&den)?)?;
+                    den = den.checked_mul(&d)?;
+                }
+            }
+            Ok(Some((num, den)))
+        }
+        Expr::Mul(xs) => {
+            let mut num = MultiPoly::one();
+            let mut den = MultiPoly::one();
+            for x in xs {
+                let Some((n, d)) = collect_multi(x, next)? else {
+                    return Ok(None);
+                };
+                num = num.checked_mul(&n)?;
+                den = den.checked_mul(&d)?;
+            }
+            Ok(Some((num, den)))
+        }
+        Expr::Pow(b, e) => collect_multi_pow(b, e, next),
+        _ => Ok(None),
+    }
+}
+
+fn collect_multi_pow(
+    b: &Expr,
+    e: &Expr,
+    next: usize,
+) -> Result<Option<(MultiPoly, MultiPoly)>, Unsupported> {
+    let Some((bn, bd)) = collect_multi(b, next)? else {
+        return Ok(None);
+    };
+    let Some(k) = crate::canon::eval::as_rat(e)
+        .filter(Rat::is_integer)
+        .and_then(|r| r.numer().to_i64())
+        .filter(|k| k.unsigned_abs() <= 16)
+    else {
+        return Ok(None);
+    };
+    let p = u32::try_from(k.unsigned_abs()).unwrap_or(0);
+    if k >= 0 {
+        Ok(Some((bn.checked_pow(p)?, bd.checked_pow(p)?)))
+    } else if bn.is_zero() {
+        Err(Unsupported::OutOfScope("division_by_zero"))
+    } else {
+        Ok(Some((bd.checked_pow(p)?, bn.checked_pow(p)?)))
+    }
+}
 
 /// A reduced rational expression with the domain guards it collected.
 #[derive(Clone, Debug, PartialEq, Eq)]

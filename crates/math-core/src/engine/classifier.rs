@@ -3,9 +3,9 @@
 use crate::ast::{Expr, MethodId, Opts, RelOp, SymbolId, Unsupported};
 
 use super::classify_helpers::{
-    check_relation, classify_parametric_equation, classify_parametric_inequality, classify_system,
-    contains_abs, contains_exp, contains_log, contains_powers_logs, contains_radical,
-    inequality_degree, inequality_is_rational, is_rational_equation, transcendental_kind,
+    classify_parametric_equation, classify_parametric_inequality, classify_system, contains_abs,
+    contains_exp, contains_log, contains_powers_logs, contains_radical, inequality_degree,
+    inequality_is_rational, is_rational_equation, transcendental_kind,
 };
 use super::poly_extract::{self, degree_of};
 
@@ -118,25 +118,15 @@ pub(crate) fn classify(input: &Expr, opts: &Opts) -> Result<Classification, Unsu
     }
     check_relation(input)?;
     let symbols = input.free_symbols();
-    let explicit = opts.target_var().cloned();
-    if let Some(target) = &explicit {
-        let extras = symbols
-            .iter()
-            .filter(|symbol| *symbol != target)
-            .cloned()
-            .collect::<Vec<_>>();
-        if !extras.is_empty() {
-            if !symbols.contains(target) {
-                return Err(Unsupported::OutOfScope("parametric_equations: M2"));
-            }
-            if extras.len() > 6 {
-                return Err(Unsupported::OutOfScope("parametric_form_not_supported"));
-            }
-            if matches!(input, Expr::Rel(RelOp::Eq, _, _)) {
-                return classify_parametric_equation(input, target);
-            }
-            return classify_parametric_inequality(input, target);
-        }
+    let explicit = opts.target_var().cloned().or_else(|| {
+        matches!(input, Expr::Rel(RelOp::Eq, _, _))
+            .then(|| SymbolId::new("square"))
+            .filter(|sq| symbols.contains(sq))
+    });
+    if let Some(target) = &explicit
+        && symbols.iter().any(|s| s != target)
+    {
+        return classify_parametric_relation(input, target, &symbols);
     }
     if matches!(input, Expr::Rel(RelOp::Eq, _, _)) {
         return classify_equation_input(input, explicit, symbols.len());
@@ -162,6 +152,32 @@ pub(crate) fn classify(input: &Expr, opts: &Opts) -> Result<Classification, Unsu
     };
     super::classifier_expr::classify_expression(input, target)
 }
+fn check_relation(input: &Expr) -> Result<(), Unsupported> {
+    match input {
+        Expr::Rel(_, _, _) => Ok(()),
+        Expr::System(_) => Err(Unsupported::OutOfScope("systems: M2")),
+        _ => Ok(()),
+    }
+}
+
+fn classify_parametric_relation(
+    input: &Expr,
+    target: &SymbolId,
+    symbols: &std::collections::BTreeSet<SymbolId>,
+) -> Result<Classification, Unsupported> {
+    if !symbols.contains(target) {
+        return Err(Unsupported::OutOfScope("parametric_equations: M2"));
+    }
+    if symbols.len().saturating_sub(1) > 6 {
+        return Err(Unsupported::OutOfScope("parametric_form_not_supported"));
+    }
+    if matches!(input, Expr::Rel(RelOp::Eq, _, _)) {
+        classify_parametric_equation(input, target)
+    } else {
+        classify_parametric_inequality(input, target)
+    }
+}
+
 fn classify_equation_input(
     input: &Expr,
     explicit: Option<SymbolId>,

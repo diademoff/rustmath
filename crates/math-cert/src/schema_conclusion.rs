@@ -328,4 +328,14 @@ pub enum Conclusion {
         /// Right-hand symbolic-exponent expression.
         rhs: crate::sym_exp_q::CertSymExpExpr,
     },
+    /// Certified univariate polynomial degree `deg(poly) = degree`.
+    PolyDegValue {
+        /// Nonnegative exact degree.
+        degree: u32,
+    },
+    /// Certified univariate polynomial Euclidean remainder `rem(A, B) = remainder`.
+    PolyRemValue {
+        /// Canonical ascending coefficients of remainder `R`.
+        remainder: Vec<CertRat>,
+    },
 }

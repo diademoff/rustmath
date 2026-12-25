@@ -349,11 +349,29 @@ pub(crate) fn validate_targets(
 ) -> Option<VerifyFailure> {
     let symbols = problem.free_symbols();
     for var in target_vars {
-        if !symbols.contains(var) {
+        if !symbols.contains(var) && !is_formula_rebound_const(problem, var.as_str()) {
             return Some(VerifyFailure::InvalidRoot(Expr::Symbol(var.clone())));
         }
     }
     None
+}
+
+fn is_formula_rebound_const(problem: &Expr, name: &str) -> bool {
+    let Expr::System(eqs) = problem else {
+        return false;
+    };
+    let target_const = match name {
+        "e" => crate::ast::MathConst::E,
+        "pi" => crate::ast::MathConst::Pi,
+        _ => return false,
+    };
+    eqs.iter().any(|eq| {
+        matches!(
+            eq,
+            Expr::Rel(RelOp::Eq, l, r)
+                if **l == Expr::Const(target_const) || **r == Expr::Const(target_const)
+        )
+    })
 }
 pub(crate) fn implication_closure(problem: &Expr, steps: &[Step]) -> Option<VerifyFailure> {
     let inequality = matches!(problem, Expr::Rel(op, _, _) if *op != crate::ast::RelOp::Eq);

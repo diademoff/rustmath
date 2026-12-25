@@ -60,6 +60,11 @@ pub(super) fn check_expr_identity(
                 && pure_radical_identity(&step.before, &step.after) == Some(true))
             || mixed_power_identity(&step.before, &step.after) == Some(true)
             || super::trig_equiv::equivalent(&step.before, &step.after)
+            || super::sym_exp_verify::equivalent_radicals_in_domain(
+                &step.before,
+                &step.after,
+                ctx.active_domain,
+            )
             || super::calc_deriv_equiv::equivalent_in_domain(
                 &step.before,
                 &step.after,

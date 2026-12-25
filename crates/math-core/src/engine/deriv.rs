@@ -100,26 +100,23 @@ fn build_higher_point_steps(
 fn point(args: &[Expr]) -> Result<Option<KernelOutcome>, Unsupported> {
     use super::{limits_helpers::substitute, m4_complex_steps::assemble, m4_ode_support::kernel};
     use crate::ast::{Answer, MAX_DERIV_ORDER, Obligation};
-    let [first, v, a] = args else {
+    if args.len() < 3 || args.len().is_multiple_of(2) {
         return Ok(None);
-    };
-    let Expr::Symbol(sym_x) = v else {
-        return Ok(None);
-    };
+    }
+    let first = &args[0];
     let Expr::Deriv {
         body,
         var: Some(x),
         order,
     } = first
     else {
-        let raw = substitute(first, sym_x, a);
-        let value = canon(&raw)?;
-        let step = |rule, e| kernel(rule, e, Obligation::DerivativeCheck);
-        let mut steps = vec![step("deriv_eval_terms", raw.clone())];
-        if raw != value && !crate::verify::is_no_op(&raw, &value) {
-            steps.push(step("deriv_simplify", value.clone()));
-        }
-        return Ok(assemble(steps, Some(Answer::Expr(value))));
+        return super::eval_point::eval_multi_point(args);
+    };
+    let [_, v, a] = args else {
+        return Ok(None);
+    };
+    let Expr::Symbol(_) = v else {
+        return Ok(None);
     };
     if *order == 0
         || *order > MAX_DERIV_ORDER

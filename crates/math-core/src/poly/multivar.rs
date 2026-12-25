@@ -415,6 +415,12 @@ fn parse_expr(expr: &Expr) -> Result<Option<MultiPoly>, Unsupported> {
             };
             base.checked_pow(power).map(Some)
         }
+        Expr::Func(crate::ast::FuncKind::Mixed, args) if args.len() == 3 => {
+            let Some(sum) = Expr::mixed_to_sum(args) else {
+                return Ok(None);
+            };
+            parse_expr(&sum)
+        }
         _ => Ok(None),
     }
 }

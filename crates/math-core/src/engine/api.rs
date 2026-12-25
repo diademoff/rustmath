@@ -44,6 +44,19 @@ pub fn solve_with_report(input: &Expr, opts: &Opts) -> Result<(Solution, Report)
     if super::poly_gcd_lcm::is_poly_gcd_lcm(input, opts) {
         return super::poly_gcd_lcm::solve_poly_gcd_lcm(input, opts);
     }
+    if super::poly_ops::is_poly_op(input) {
+        return super::poly_ops::solve_poly_op(input, opts);
+    }
+    if super::formula_sys::is_formula_system(input, opts)
+        && let Ok(res) = super::formula_sys::solve_formula_system(input, opts)
+    {
+        return Ok(res);
+    }
+    if super::alg_systems_v43::is_v43_system(input, opts)
+        && let Ok(res) = super::alg_systems_v43::solve_v43_system(input, opts)
+    {
+        return Ok(res);
+    }
     if super::sym_exp_solve::is_sym_exp_expr(input, opts)
         && let Ok(res) = super::sym_exp_solve::solve_sym_exp(input, opts)
     {
@@ -106,6 +119,12 @@ fn fallback_solve(
             return Ok(res);
         }
         if let Ok(Some(res)) = super::monotone_eq::try_solve(input, opts) {
+            return Ok(res);
+        }
+        if let Ok(Some(res)) = super::alg_eq_v43::try_solve(input, opts) {
+            return Ok(res);
+        }
+        if let Ok(Some(res)) = super::sym_exp_solve::try_solve_radical(input, opts) {
             return Ok(res);
         }
     }

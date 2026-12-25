@@ -173,6 +173,13 @@ pub(super) fn quadratic_branches(
     if a.as_constant().is_some() {
         return nonzero_quadratic(a, b, c, base);
     }
+    let a_guard = guard(RelOp::Neq, a)?;
+    if base
+        .iter()
+        .any(|g| matches!(g.op(), RelOp::Neq | RelOp::Gt | RelOp::Lt) && g.lhs() == a_guard.lhs())
+    {
+        return nonzero_quadratic(a, b, c, base);
+    }
     if let Some((q_a, _)) = super::parametric_guards::perfect_square_poly(a) {
         return split_leading_factor(a, b, c, &q_a, base);
     }

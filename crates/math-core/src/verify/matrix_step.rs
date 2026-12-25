@@ -377,7 +377,20 @@ fn system_rows(expr: &Expr, vars: &[SymbolId]) -> Option<Vec<(Vec<MultiPoly>, Mu
 
 /// Decomposes one linear equation into coefficients and the moved right side.
 fn equation_row(equation: &Expr, vars: &[SymbolId]) -> Option<(Vec<MultiPoly>, MultiPoly)> {
-    let poly = equation_poly(equation)?;
+    let poly = equation_poly(equation).or_else(|| {
+        let Expr::Rel(RelOp::Eq, left, right) = equation else {
+            return None;
+        };
+        let diff = Expr::add(vec![
+            left.as_ref().clone(),
+            Expr::mul(vec![Expr::int(-1), right.as_ref().clone()]),
+        ]);
+        let (num, den) = crate::poly::rational::extract_multivar_rational(&diff).ok()??;
+        den.terms()
+            .keys()
+            .all(|m| m.keys().all(|v| !vars.contains(v)))
+            .then_some(num)
+    })?;
     let mut coeffs = vec![MultiPoly::zero(); vars.len()];
     let mut constant = MultiPoly::zero();
     for (monomial, coefficient) in poly.terms() {

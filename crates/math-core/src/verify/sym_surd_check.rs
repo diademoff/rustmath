@@ -90,6 +90,8 @@ pub(crate) fn nonzero(domain: &Domain, poly: &MultiPoly) -> bool {
         sign_of(domain, poly),
         Some(Sign::Positive | Sign::Negative | Sign::NonZero)
     ) || super::zero_simplify::nonzero_under_linear_zeros(domain, poly)
+        || (domain.base_set == crate::ast::BaseSet::Real
+            && super::sturm::poly_has_no_real_roots(poly))
     {
         return true;
     }
@@ -158,8 +160,9 @@ pub(crate) fn equation_coeffs(problem: &Expr, var: &SymbolId) -> Option<BTreeMap
     if let Some(poly) = poly_of(&difference(left, right)) {
         return Some(poly.coeffs_in(var));
     }
-    let numerator = super::rational_eval::residual_numerator(left, right)?;
-    coeffs_from_numerator(&numerator, var)
+    super::sym_surd_higher::reduced_rational_coeffs(left, right, var).or_else(|| {
+        coeffs_from_numerator(&super::rational_eval::residual_numerator(left, right)?, var)
+    })
 }
 
 fn coeffs_from_numerator(
@@ -422,15 +425,10 @@ mod tests {
     fn root(expr: Expr, multiplicity: u8) -> Root {
         Root { expr, multiplicity }
     }
-    fn zero_domain(expr: Expr) -> Domain {
-        let mut domain = Domain::real();
-        domain.insert(crate::ast::Constraint::zero(expr));
-        domain
-    }
-    fn positive_domain(expr: Expr) -> Domain {
-        let mut domain = Domain::real();
-        domain.insert(crate::ast::Constraint::positive(expr));
-        domain
+    fn domain_with(c: crate::ast::Constraint) -> Domain {
+        let mut d = Domain::real();
+        d.insert(c);
+        d
     }
     fn sqrt(inner: Expr) -> Expr {
         Expr::func(FuncKind::Sqrt, vec![inner])
@@ -447,10 +445,10 @@ mod tests {
     #[test]
     fn rejects_root_set_for_negative_discriminant() {
         let p = Expr::sym("p");
-        let domain = zero_domain(Expr::add(vec![
+        let domain = domain_with(crate::ast::Constraint::zero(Expr::add(vec![
             Expr::pow(p.clone(), Expr::int(2)),
             Expr::int(1),
-        ]));
+        ])));
         let roots = [root(p, 1)];
         assert!(check_roots(&x_squared_plus_one(), &domain, &x(), &roots).is_some());
     }
@@ -480,7 +478,8 @@ mod tests {
             root(Expr::mul(vec![Expr::int(-1), sqrt(p.clone())]), 1),
             root(sqrt(p.clone()), 1),
         ];
-        assert!(check_roots(&problem, &positive_domain(p), &x(), &roots).is_none());
+        let dom = domain_with(crate::ast::Constraint::positive(p));
+        assert!(check_roots(&problem, &dom, &x(), &roots).is_none());
     }
 
     #[test]
@@ -492,9 +491,7 @@ mod tests {
     #[test]
     fn discriminant_reports_overflow_instead_of_zero() {
         let base = Expr::pow(Expr::sym("x"), Expr::int(3_000_000_000));
-        let Some(b) = MultiPoly::from_expr(&base).ok().flatten() else {
-            panic!("expected polynomial");
-        };
+        let b = MultiPoly::from_expr(&base).ok().flatten().unwrap();
         assert!(discriminant(&MultiPoly::one(), &b, &MultiPoly::zero()).is_err());
     }
 }

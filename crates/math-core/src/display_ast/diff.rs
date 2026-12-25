@@ -25,6 +25,65 @@ pub fn annotate_step_diff(
         DiffRole::Added
     };
     annotate_nodes(before, after, added);
+    if !has_any_diff(before) && !has_any_diff(after) {
+        let after_role = if added == DiffRole::Substituted {
+            DiffRole::Substituted
+        } else {
+            DiffRole::Changed
+        };
+        before.diff = Some(DiffRole::Changed);
+        after.diff = Some(after_role);
+    }
+}
+
+fn has_any_diff(node: &DisplayNode) -> bool {
+    if node.diff.is_some() {
+        return true;
+    }
+    match &node.node {
+        Atom { .. } | IntervalSet { .. } => false,
+        Unary { arg, .. } | Delimited { inner: arg, .. } | Prime { base: arg, .. } => {
+            has_any_diff(arg)
+        }
+        Add { terms: xs } | Mul { factors: xs } | Stack { rows: xs, .. } => {
+            xs.iter().any(has_any_diff)
+        }
+        Frac { num: a, den: b }
+        | Pow { base: a, exp: b }
+        | Sub { base: a, index: b }
+        | PlusMinus { left: a, right: b }
+        | Rel {
+            left: a, right: b, ..
+        }
+        | Binom { n: a, r: b, .. } => has_any_diff(a) || has_any_diff(b),
+        Mixed { whole, num, den } => has_any_diff(whole) || has_any_diff(num) || has_any_diff(den),
+        Root { degree, radicand } => {
+            degree.as_deref().is_some_and(has_any_diff) || has_any_diff(radicand)
+        }
+        Func {
+            base, exp, args, ..
+        } => {
+            base.as_deref().is_some_and(has_any_diff)
+                || exp.as_deref().is_some_and(has_any_diff)
+                || args.iter().any(has_any_diff)
+        }
+        Deriv { body, .. } => has_any_diff(body),
+        Limit { point, body, .. } => has_any_diff(point) || has_any_diff(body),
+        Integral {
+            lower, upper, body, ..
+        } => {
+            lower.as_deref().is_some_and(has_any_diff)
+                || upper.as_deref().is_some_and(has_any_diff)
+                || has_any_diff(body)
+        }
+        EvalBar {
+            body, lower, upper, ..
+        }
+        | Sigma {
+            lower, upper, body, ..
+        } => has_any_diff(body) || has_any_diff(lower) || has_any_diff(upper),
+        Matrix { rows, .. } => rows.iter().any(|r| r.iter().any(has_any_diff)),
+    }
 }
 
 /// True when `after` replaces a variable rather than adding a fresh term.
@@ -260,6 +319,16 @@ fn annotate_terms(before: &mut [DisplayNode], after: &mut [DisplayNode], added: 
         } else {
             node.diff = Some(DiffRole::Cancelled);
         }
+    }
+    let all_matched = matched_before.iter().all(|&m| m) && matched_after.iter().all(|&m| m);
+    if all_matched && before.len() == after.len() {
+        for (b, a) in before.iter_mut().zip(after.iter_mut()) {
+            if !same_node(b, a) {
+                b.diff.get_or_insert(DiffRole::Changed);
+                a.diff.get_or_insert(DiffRole::Changed);
+            }
+        }
+        return;
     }
     for (j, node) in after.iter_mut().enumerate() {
         if !matched_after[j] {

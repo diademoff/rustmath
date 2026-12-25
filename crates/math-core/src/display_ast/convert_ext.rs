@@ -191,15 +191,13 @@ pub(super) fn structured_kind(expr: &Expr, opts: DisplayOpts) -> DisplayNodeKind
 }
 
 fn func_call_kind(name: &str, order: u8, args: &[Expr], opts: DisplayOpts) -> DisplayNodeKind {
-    if order == 0 && name == "eval_at" && args.len() == 3 {
-        return named_func(
-            "eval",
-            &[
-                args[0].clone(),
-                Expr::rel(crate::ast::RelOp::Eq, args[1].clone(), args[2].clone()),
-            ],
-            opts,
-        );
+    if order == 0 && name == "eval_at" && args.len() >= 3 && !args.len().is_multiple_of(2) {
+        let mut out = Vec::with_capacity(1 + (args.len() - 1) / 2);
+        out.push(args[0].clone());
+        for [var, val] in args[1..].as_chunks::<2>().0 {
+            out.push(Expr::rel(crate::ast::RelOp::Eq, var.clone(), val.clone()));
+        }
+        return named_func("eval", &out, opts);
     }
     if order == 0 && matches!(name, "compare" | "compare_real") && args.len() == 2 {
         return named_func("compare", args, opts);

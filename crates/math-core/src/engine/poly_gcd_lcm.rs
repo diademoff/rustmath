@@ -137,7 +137,7 @@ fn build_calculations(
                 } else {
                     Expr::mul(vec![answer_expr.clone(), q_expr])
                 };
-                if arg != &prod {
+                if arg != &prod && !same_display(arg, &prod) {
                     lines.push(expr_line(vec![arg.clone(), prod]));
                 }
             }
@@ -148,12 +148,16 @@ fn build_calculations(
             } else {
                 Expr::mul(vec![arg.clone(), c_expr])
             };
-            if answer_expr != &prod {
+            if answer_expr != &prod && !same_display(answer_expr, &prod) {
                 lines.push(expr_line(vec![answer_expr.clone(), prod]));
             }
         }
     }
     lines
+}
+
+fn same_display(left: &Expr, right: &Expr) -> bool {
+    crate::display_ast::expr_to_display(left) == crate::display_ast::expr_to_display(right)
 }
 
 fn expr_line(chain: Vec<Expr>) -> CalcLine {

@@ -131,7 +131,14 @@ fn verify_expr_chain(
     known: &mut BTreeMap<SymbolId, Expr>,
     fresh: &mut BTreeMap<SymbolId, Expr>,
 ) -> Result<Confidence, VerifyFailure> {
-    if chain.windows(2).any(|pair| !expr_equiv(&pair[0], &pair[1])) {
+    if chain.windows(2).any(|pair| {
+        !expr_equiv(&pair[0], &pair[1])
+            && !super::super::sym_exp_verify::equivalent_radicals_in_domain(
+                &pair[0],
+                &pair[1],
+                ctx.active_domain,
+            )
+    }) {
         return Err(VerifyFailure::InvalidStepDetail("expr_chain_mismatch"));
     }
     if step.obligation == Obligation::ExprIdentity

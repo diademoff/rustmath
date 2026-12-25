@@ -98,7 +98,7 @@ pub(crate) fn solve(
     let a = coefficient(degree);
     let b = coefficient(1);
     let c = coefficient(0);
-    let (branches, guards) = build_branches(&prepared, degree, &a, &b, &c)?;
+    let (branches, guards) = build_branches(&prepared, var, degree, &a, &b, &c)?;
     let Some(branches) =
         super::m2_literal_poles::split_target_pole_branches(branches, var, &guards)?
     else {
@@ -123,12 +123,27 @@ pub(crate) fn solve(
 
 fn build_branches(
     prepared: &Prepared,
+    var: &SymbolId,
     degree: u32,
     a: &MultiPoly,
     b: &MultiPoly,
     c: &MultiPoly,
 ) -> Result<(Vec<super::parametric_helpers::Branch>, Vec<Constraint>), Unsupported> {
-    let (base, extra_branches) = rhs_nonneg_split(prepared.rhs_nonneg.as_ref())?;
+    let (mut base, extra_branches) = rhs_nonneg_split(prepared.rhs_nonneg.as_ref())?;
+    for guard in &prepared.guards {
+        if let Constraint::NonZero(expr) = guard
+            && !expr.free_symbols().is_empty()
+            && expr.free_symbols().iter().all(|s| s != var)
+            && let Ok(g) = crate::canon::interval::canonical_guard(
+                crate::ast::RelOp::Neq,
+                expr.clone(),
+                Expr::int(0),
+            )
+            && !base.contains(&g)
+        {
+            base.push(g);
+        }
+    }
     let mut branches = if degree == 1 {
         linear_branches(a, c, &base)?
     } else {
@@ -196,9 +211,22 @@ fn prepare(problem: &Expr, var: &SymbolId) -> Result<Option<Prepared>, Unsupport
         .drain(..)
         .map(|constraint| map_constraint(&constraint, &constants))
         .collect::<Vec<_>>();
-    let Some((numer, denom, denominator_guards)) = rational_parts(&residual)? else {
+    let Some((mut numer, mut denom, denominator_guards)) = rational_parts(&residual)? else {
         return Ok(None);
     };
+    if denom != MultiPoly::one()
+        && !numer.is_zero()
+        && let Ok((_, np)) = numer.primitive_canonical()
+        && let Ok((_, dp)) = denom.primitive_canonical()
+        && let Ok(g) = crate::poly::mgcd::poly_gcd_pair(&np, &dp)
+        && !g.is_zero()
+        && g.as_constant().is_none()
+        && let Ok(Some(nq)) = numer.exact_div_by(&g)
+        && let Ok(Some(dq)) = denom.exact_div_by(&g)
+    {
+        numer = nq;
+        denom = dq;
+    }
     mapped_guards.extend(
         denominator_guards
             .iter()

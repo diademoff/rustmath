@@ -308,7 +308,10 @@ fn compositional_result(
         } => super::ode_step::check_ode_step(ctx, step, dependent, independent, kind),
         Obligation::SumStep => super::sum_step::check_sum_step(ctx, step),
         Obligation::NonlinearSystemProof => {
-            if super::sos_quad_eq_verify::check(ctx, step) {
+            if super::sos_quad_eq_verify::check(ctx, step)
+                || super::formula_sys_verify::check(ctx, step).is_some()
+                || super::alg_systems_v43_verify::check(ctx, step).is_some()
+            {
                 Ok(Confidence::Proved)
             } else {
                 super::nonlinear_sys_verify::check(ctx, step)
@@ -334,7 +337,7 @@ fn check_no_solution(ctx: &VerificationContext<'_>, step: &Step) -> Option<Verif
         }
         return super::ineq_sys_verify::check_no_solution(ctx);
     }
-    if super::sos_quad_eq_verify::check(ctx, step) {
+    if super::sos_quad_eq_verify::check(ctx, step) || super::alg_eq_v43_verify::check(ctx, step) {
         return None;
     }
     match super::trig_eq_verify::check_no_solution(ctx) {
@@ -373,8 +376,13 @@ fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailur
         }
         Obligation::EqScale { factor } => check_eq_scale(ctx, step, factor),
         Obligation::Substitution => check_substitution(ctx, step),
-        Obligation::RootIsolation { degree } => check_root_isolation(ctx, step, *degree)
-            .and_then(|f| (!super::monotone_eq_verify::check(ctx, step)).then_some(f)),
+        Obligation::RootIsolation { degree } => {
+            check_root_isolation(ctx, step, *degree).and_then(|f| {
+                (!super::monotone_eq_verify::check(ctx, step)
+                    && !super::alg_eq_v43_verify::check(ctx, step))
+                .then_some(f)
+            })
+        }
         Obligation::NoSolutionProof => check_no_solution(ctx, step),
         Obligation::IdentityProof
             if super::lin_elim_ineq_verify::is_lin_elim_system(ctx.original_problem) =>

@@ -23,6 +23,7 @@ const MAX_DIV_STEPS: usize = 64;
 pub enum BaseAtom {
     Symbol(SymbolId),
     Const(MathConst),
+    Prime(u64),
 }
 
 impl BaseAtom {
@@ -32,6 +33,7 @@ impl BaseAtom {
         match self {
             Self::Symbol(s) => Expr::Symbol(s.clone()),
             Self::Const(c) => Expr::Const(*c),
+            Self::Prime(p) => Expr::int(i64::try_from(*p).unwrap_or(1)),
         }
     }
 }
@@ -166,8 +168,9 @@ impl SymExpPoly {
         let mut terms: BTreeMap<SymMonomial, Rat> = BTreeMap::new();
         for (m1, c1) in &self.terms {
             for (m2, c2) in &other.terms {
-                let m = mul_monomials(m1, m2)?;
-                let prod = c1.checked_mul(c2).map_err(to_unsupported)?;
+                let raw_m = mul_monomials(m1, m2)?;
+                let raw_c = c1.checked_mul(c2).map_err(to_unsupported)?;
+                let (m, prod) = normalize_prime_term(raw_m, raw_c)?;
                 let next = match terms.get(&m) {
                     Some(prev) => prev.checked_add(&prod).map_err(to_unsupported)?,
                     None => prod,
@@ -214,11 +217,20 @@ impl SymExpPoly {
         }
         if let Some((dm, dc)) = divisor.as_monomial() {
             let inv_c = Rat::one().checked_div(dc).map_err(to_unsupported)?;
-            let mut terms = BTreeMap::new();
+            let mut terms: BTreeMap<SymMonomial, Rat> = BTreeMap::new();
             for (m, c) in &self.terms {
-                let m_div = sub_monomials(m, dm)?;
-                let c_div = c.checked_mul(&inv_c).map_err(to_unsupported)?;
-                terms.insert(m_div, c_div);
+                let raw_m = sub_monomials(m, dm)?;
+                let raw_c = c.checked_mul(&inv_c).map_err(to_unsupported)?;
+                let (m_div, c_div) = normalize_prime_term(raw_m, raw_c)?;
+                let next = match terms.get(&m_div) {
+                    Some(prev) => prev.checked_add(&c_div).map_err(to_unsupported)?,
+                    None => c_div,
+                };
+                if next.is_zero() {
+                    terms.remove(&m_div);
+                } else {
+                    terms.insert(m_div, next);
+                }
             }
             return Ok(Some(Self { terms }));
         }
@@ -429,6 +441,45 @@ fn term_to_expr(mono: &SymMonomial, coeff: &Rat) -> Expr {
     } else {
         Expr::mul(vec![num, inv_den])
     }
+}
+
+pub(super) fn normalize_prime_term(
+    mono: SymMonomial,
+    mut coeff: Rat,
+) -> Result<(SymMonomial, Rat), Unsupported> {
+    let mut out = BTreeMap::new();
+    for (atom, exp) in mono.0 {
+        if let BaseAtom::Prime(p) = atom
+            && let Some(r) = exp.as_constant()
+        {
+            let q_int = r
+                .numer()
+                .checked_div_euclid(&r.denom())
+                .map_err(to_unsupported)?;
+            let q = q_int
+                .to_i64()
+                .and_then(|v| i32::try_from(v).ok())
+                .filter(|v| v.unsigned_abs() <= 64)
+                .ok_or(Unsupported::OutOfScope("sym_exp_pow_budget"))?;
+            let rem = r
+                .checked_sub(&Rat::from_int(q_int))
+                .map_err(to_unsupported)?;
+            if q != 0 {
+                let p_i64 =
+                    i64::try_from(p).map_err(|_| Unsupported::OutOfScope("sym_exp_pow_budget"))?;
+                let factor = Rat::from_i64(p_i64)
+                    .checked_pow(q)
+                    .map_err(to_unsupported)?;
+                coeff = coeff.checked_mul(&factor).map_err(to_unsupported)?;
+            }
+            if !rem.is_zero() {
+                out.insert(BaseAtom::Prime(p), MultiPoly::constant(rem));
+            }
+        } else if !exp.is_zero() {
+            out.insert(atom, exp);
+        }
+    }
+    Ok((SymMonomial(out), coeff))
 }
 
 pub use super::sym_exp_parse::const_rat_eval;

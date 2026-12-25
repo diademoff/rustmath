@@ -2190,6 +2190,13 @@
       "ru": "Приведём подобные члены многочлена"
     }
   },
+  "poly_deg_eval": {
+    "arity": 0,
+    "templates": {
+      "default": "Find the degree of the polynomial",
+      "ru": "Найдём степень многочлена"
+    }
+  },
   "poly_expand": {
     "arity": 0,
     "templates": {
@@ -2237,6 +2244,13 @@
     "templates": {
       "default": "Multiply the polynomial factors",
       "ru": "Перемножим множители многочлена"
+    }
+  },
+  "poly_rem_eval": {
+    "arity": 0,
+    "templates": {
+      "default": "Find the remainder of polynomial division",
+      "ru": "Найдём остаток от деления многочленов"
     }
   },
   "pow": {
@@ -2531,6 +2545,13 @@
     "templates": {
       "default": "Move ARG1 to the right side, changing its sign",
       "ru": "Перенесём ARG1 в правую часть с противоположным знаком"
+    }
+  },
+  "root_set_check": {
+    "arity": 0,
+    "templates": {
+      "default": "Compare the given set with the exact solution set of the equation",
+      "ru": "Сравним данное множество с точным множеством решений уравнения"
     }
   },
   "series_convergence_test": {

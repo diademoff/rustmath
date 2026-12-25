@@ -230,7 +230,9 @@ fn symbolic_nonzero(domain: &Domain, poly: &MultiPoly, depth: usize) -> bool {
     domain.constraints.iter().any(|constraint| {
         let Constraint::NonZero(expr) = constraint else { return false };
         let Some(known) = MultiPoly::from_expr(expr).ok().flatten() else { return false };
-        if known == *poly {
+        if known == *poly
+            || matches!(known.exact_div_by(poly), Ok(Some(q)) if !q.is_zero())
+        {
             return true;
         }
         matches!(poly.exact_div_by(&known), Ok(Some(quotient))
@@ -266,8 +268,23 @@ fn determinant(matrix: &[Vec<MultiPoly>]) -> Option<MultiPoly> {
     Some(total)
 }
 fn extract(problem: &Expr, vars: &[SymbolId]) -> Option<System> {
-    let Expr::System(equations) = problem else { return None };
-    if !(2..=8).contains(&equations.len()) || vars.is_empty() || vars.len() > 8 {
+    let owned_chain: Vec<Expr>;
+    let equations: &[Expr] = match problem {
+        Expr::System(eqs) => eqs.as_slice(),
+        Expr::FuncCall {
+            name,
+            order: 0,
+            args,
+        } if name.as_str() == "chain_eq" && args.len() >= 3 => {
+            owned_chain = args
+                .windows(2)
+                .map(|w| Expr::rel(RelOp::Eq, w[0].clone(), w[1].clone()))
+                .collect();
+            owned_chain.as_slice()
+        }
+        _ => return None,
+    };
+    if !(2..=12).contains(&equations.len()) || vars.is_empty() || vars.len() > 12 {
         return None;
     }
     let rows = equations
@@ -283,11 +300,17 @@ fn extract(problem: &Expr, vars: &[SymbolId]) -> Option<System> {
 }
 fn equation_row(equation: &Expr, vars: &[SymbolId]) -> Option<(Vec<MultiPoly>, MultiPoly)> {
     let Expr::Rel(RelOp::Eq, left, right) = equation else { return None };
-    let diff = Expr::add(vec![
+    let diff = desugar_mixed(&Expr::add(vec![
         left.as_ref().clone(),
         Expr::mul(vec![Expr::int(-1), right.as_ref().clone()]),
-    ]);
-    let Some(poly) = MultiPoly::from_expr(&diff).ok().flatten() else {
+    ]));
+    let poly = if let Some(p) = MultiPoly::from_expr(&diff).ok().flatten() {
+        p
+    } else if let Some((num, den)) = crate::poly::rational::extract_multivar_rational(&diff).ok().flatten()
+        && den.terms().keys().all(|m| m.keys().all(|v| !vars.contains(v)))
+    {
+        num
+    } else {
         return surd_equation_row(&diff, vars);
     };
     let mut coeffs = vec![MultiPoly::zero(); vars.len()];
@@ -312,6 +335,27 @@ fn equation_row(equation: &Expr, vars: &[SymbolId]) -> Option<(Vec<MultiPoly>, M
         }
     }
     Some((coeffs, constant.checked_neg().ok()?))
+}
+fn desugar_mixed(expr: &Expr) -> Expr {
+    match expr {
+        Expr::Func(crate::ast::FuncKind::Mixed, args) if args.len() == 3 => {
+            if let (Expr::Int(w), Expr::Int(n), Expr::Int(d)) = (&args[0], &args[1], &args[2])
+                && d.is_positive()
+                && !w.is_negative()
+                && !n.is_negative()
+                && let Ok(wn) = w.checked_mul(d)
+                && let Ok(num) = wn.checked_add(n)
+                && let Ok(r) = Rat::new(num, d.clone())
+            {
+                return Expr::Rat(r);
+            }
+            expr.clone()
+        }
+        Expr::Add(xs) => Expr::add(xs.iter().map(desugar_mixed).collect()),
+        Expr::Mul(xs) => Expr::mul(xs.iter().map(desugar_mixed).collect()),
+        Expr::Pow(b, e) => Expr::pow(desugar_mixed(b), desugar_mixed(e)),
+        _ => expr.clone(),
+    }
 }
 /// Factors out a common nonzero constant `QuadSurd` from a numeric linear row.
 fn surd_equation_row(diff: &Expr, vars: &[SymbolId]) -> Option<(Vec<MultiPoly>, MultiPoly)> {

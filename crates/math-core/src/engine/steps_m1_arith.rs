@@ -148,7 +148,7 @@ pub(crate) fn sqrt_perfect_square(value: &Expr) -> Option<Expr> {
 
 pub(crate) fn eval_exact_arith(expr: &Expr) -> Option<Expr> {
     let after = canon(expr).ok()?;
-    (after != *expr).then_some(after)
+    (after != *expr && !crate::verify::is_no_op(expr, &after)).then_some(after)
 }
 
 pub(crate) fn eval_children(items: &[Expr], whole: &Expr) -> Option<(Expr, &'static str)> {

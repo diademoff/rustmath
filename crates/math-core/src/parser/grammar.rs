@@ -289,6 +289,7 @@ impl Parser {
         if !keywords::is_identifier(&token.value)
             || token.value.chars().count() < 2
             || token.value.contains('_')
+            || token.value == "square"
         {
             return None;
         }

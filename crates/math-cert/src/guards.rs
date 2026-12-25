@@ -98,7 +98,9 @@ fn collect_denominators(expr: &CertExpr, out: &mut Vec<CertExpr>) {
         | CertExpr::PolyPair { .. }
         | CertExpr::TrigCosBound { .. }
         | CertExpr::PolyGcdLcm { .. }
-        | CertExpr::SymExpIdentityProblem { .. } => {}
+        | CertExpr::SymExpIdentityProblem { .. }
+        | CertExpr::PolyDegProblem { .. }
+        | CertExpr::PolyRemProblem { .. } => {}
     }
 }
 
@@ -136,7 +138,9 @@ fn expr_has_var(expr: &CertExpr) -> bool {
         | CertExpr::PolyPair { .. }
         | CertExpr::TrigCosBound { .. }
         | CertExpr::PolyGcdLcm { .. }
-        | CertExpr::SymExpIdentityProblem { .. } => false,
+        | CertExpr::SymExpIdentityProblem { .. }
+        | CertExpr::PolyDegProblem { .. }
+        | CertExpr::PolyRemProblem { .. } => false,
         CertExpr::Add { left, right }
         | CertExpr::Sub { left, right }
         | CertExpr::Mul { left, right } => expr_has_var(left) || expr_has_var(right),
@@ -201,38 +205,6 @@ fn collect_vars<'a>(expr: &'a CertExpr, out: &mut BTreeSet<&'a str>) {
         CertExpr::Var { name } => {
             out.insert(name.as_str());
         }
-        CertExpr::Rat { .. }
-        | CertExpr::Matrix { .. }
-        | CertExpr::GeoSeries { .. }
-        | CertExpr::ComplexArith { .. }
-        | CertExpr::Combinatorics { .. }
-        | CertExpr::GcdPair { .. }
-        | CertExpr::LcmPair { .. }
-        | CertExpr::ModInverse { .. }
-        | CertExpr::Conic { .. }
-        | CertExpr::OdeLinearConst { .. }
-        | CertExpr::TaylorPoly { .. }
-        | CertExpr::VectorPair { .. }
-        | CertExpr::LaplacePoly { .. }
-        | CertExpr::MultivarPoly { .. }
-        | CertExpr::ImplicitCurve { .. }
-        | CertExpr::TrigCircle { .. }
-        | CertExpr::OdeSystemConst { .. }
-        | CertExpr::FinitePolySum { .. }
-        | CertExpr::NonlinearPolySystem { .. }
-        | CertExpr::PolyArea { .. }
-        | CertExpr::MatrixRowOp { .. }
-        | CertExpr::PolyFunction { .. }
-        | CertExpr::RationalLimit { .. }
-        | CertExpr::PolyEqStep { .. }
-        | CertExpr::PolyIneqStep { .. }
-        | CertExpr::DomainFilterProblem { .. }
-        | CertExpr::InjectiveEval { .. }
-        | CertExpr::LinearSysRowOp { .. }
-        | CertExpr::PolyPair { .. }
-        | CertExpr::TrigCosBound { .. }
-        | CertExpr::PolyGcdLcm { .. }
-        | CertExpr::SymExpIdentityProblem { .. } => {}
         CertExpr::Add { left, right }
         | CertExpr::Sub { left, right }
         | CertExpr::Mul { left, right } => {
@@ -255,5 +227,6 @@ fn collect_vars<'a>(expr: &'a CertExpr, out: &mut BTreeSet<&'a str>) {
                 collect_vars(eq, out);
             }
         }
+        _ => {}
     }
 }

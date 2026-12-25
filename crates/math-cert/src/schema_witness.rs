@@ -311,4 +311,14 @@ pub enum Witness {
         /// Nonzero canonical terms matching both normalized sides.
         terms: Vec<crate::sym_exp_q::CertSymExpTerm>,
     },
+    /// Canonical degree witness certifying `deg(poly) = degree` over `Q[x]`.
+    PolyDegQ {
+        /// Leading nonzero coefficient at index `degree`.
+        leading_coeff: CertRat,
+    },
+    /// Explicit Euclidean quotient witness certifying `A = B * Q + R` over `Q[x]`.
+    PolyRemQ {
+        /// Canonical ascending coefficients of quotient `Q`.
+        quotient: Vec<CertRat>,
+    },
 }

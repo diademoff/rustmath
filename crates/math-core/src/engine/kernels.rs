@@ -49,39 +49,7 @@ pub(crate) fn apply(
     }
     match phase {
         PhaseId::NormalizeExpr => expression_step(current, canon(current)?),
-        PhaseId::EvalExactArith => {
-            if method == MethodId::PolyStandard
-                && let Some(step) = super::m2_higher_poly::poly_power_expand(current)?
-            {
-                Ok(Some(step))
-            } else if method == MethodId::PolyStandard
-                && super::multivar_rat::is_pure_algebraic_expr(current)
-                && super::multivar_rat::needs_algebraic_expand(current)
-                && let Some((after, guards)) = super::multivar_rat::simplify(current)?
-                && let Some(mut step) = expression_step(current, after)?
-            {
-                step.guards = guards;
-                Ok(Some(step))
-            } else if let Some(mut step) = expression_step(current, canon_expand(current)?)? {
-                let mut guards = super::multivar_rat::collect_denom_guards(current);
-                for g in super::multivar_rat::collect_denom_guards(&step.step.after) {
-                    if !guards.contains(&g) {
-                        guards.push(g);
-                    }
-                }
-                super::m2_domain::collect_pow_guards(current, &mut guards);
-                step.guards = guards;
-                Ok(Some(step))
-            } else if method == MethodId::PolyStandard
-                && let Some((after, guards)) = super::multivar_rat::simplify(current)?
-                && let Some(mut step) = expression_step(current, after)?
-            {
-                step.guards = guards;
-                Ok(Some(step))
-            } else {
-                Ok(None)
-            }
-        }
+        PhaseId::EvalExactArith => m2_higher_poly::eval_exact_arith(method, current),
         PhaseId::ReduceFractions => expression_step(current, canon(current)?),
         PhaseId::VerifyAnswer => terminal(method, problem, current, target),
         PhaseId::IntegrateStep => integrate_kernel::step(method, current, target),
@@ -472,10 +440,7 @@ fn standard_form(
     let Expr::Rel(RelOp::Eq, left, right) = current else {
         return Ok(None);
     };
-    let residual = Expr::add(vec![
-        left.as_ref().clone(),
-        Expr::mul(vec![Expr::int(-1), right.as_ref().clone()]),
-    ]);
+    let residual = super::alg_eq::difference(left, right);
     let expanded = canon_expand(&residual)?;
     expression_step(current, Expr::rel(RelOp::Eq, expanded, Expr::int(0)))
 }

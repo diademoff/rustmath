@@ -3357,6 +3357,29 @@
       "ru": "Параметр при неизвестной меняет природу уравнения: при ненулевом значении оно линейное, при нулевом может стать тождеством или противоречием. Каждая ветвь требует своего условия и своего ответа."
     }
   },
+  "poly_deg_eval": {
+    "example": {
+      "after": "{3}",
+      "before": "{function({poly_deg},{x^3+x^2+x})}"
+    },
+    "formula": "deg(P) equals the highest exponent sum among nonzero terms of P",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{function({poly_deg},{P})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{function({poly_deg},{P})}"
+      }
+    ],
+    "text": {
+      "en": "The total degree of a nonzero polynomial is the largest sum of variable exponents among its nonzero terms; the degree with respect to a chosen variable is its highest exponent in any nonzero term.",
+      "ru": "Абсолютная степень ненулевого многочлена равна наибольшей сумме показателей переменных среди его ненулевых членов, а степень относительно выбранной переменной — её наибольшему показателю."
+    }
+  },
   "poly_diff_squares": {
     "example": {
       "after": "{(x-y)*(x+y)}",
@@ -3574,6 +3597,29 @@
     "text": {
       "en": "Long division subtracts the leading quotient term times the divisor round by round until the remainder has lower degree. The divisor must stay nonzero, so the identity holds on its domain.",
       "ru": "Деление уголком на каждом шаге вычитает старший член частного, умноженный на делитель, пока степень остатка не станет меньше степени делителя. Делитель должен оставаться ненулевым, поэтому тождество верно на его области определения."
+    }
+  },
+  "poly_rem_eval": {
+    "example": {
+      "after": "{4}",
+      "before": "{function({poly_rem},{x^3-2*x+5},{x-1})}"
+    },
+    "formula": "A(x) = B(x)Q(x) + R(x) with R = 0 or deg(R) < deg(B)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{A=B*Q+R}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{A=B*Q+R}"
+      }
+    ],
+    "text": {
+      "en": "By Euclidean division of polynomials, dividing A(x) by a nonzero polynomial B(x) yields a unique quotient Q(x) and remainder R(x) satisfying A = BQ + R with R = 0 or deg(R) < deg(B).",
+      "ru": "По теореме о делении многочленов с остатком для A(x) и ненулевого B(x) существуют единственные частное Q(x) и остаток R(x) такие, что A = BQ + R и R = 0 или deg(R) < deg(B)."
     }
   },
   "pow_int": {
@@ -4649,6 +4695,29 @@
     "text": {
       "en": "An exact nth root reverses the nth power; odd roots keep the sign while even roots return the magnitude. Check that the radicand really is a perfect nth power before simplifying.",
       "ru": "Точный корень n-й степени отменяет возведение в n-ю степень: нечётный корень сохраняет знак, чётный возвращает модуль. Перед упрощением убеждаются, что подкоренное выражение действительно является точной n-й степенью."
+    }
+  },
+  "root_set_check": {
+    "example": {
+      "after": "{(-2)^2=4}",
+      "before": "{function({set_eq},{x},{x^2-4},{0},{-2},{2})}"
+    },
+    "formula": "Compare the listed values against the complete real root set of lhs(x) = rhs(x)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{L=R}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{L=R}"
+      }
+    ],
+    "text": {
+      "en": "Two finite sets are equal if and only if they contain the exact same elements. Solve the equation completely over the real numbers and verify whether the listed values match its root set.",
+      "ru": "Два конечных множества равны тогда и только тогда, когда они состоят из одних и тех же элементов. Найдём все действительные корни уравнения и сравним их с заданным множеством."
     }
   },
   "series_convergence_test": {

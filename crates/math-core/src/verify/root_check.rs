@@ -263,12 +263,13 @@ pub(super) fn valid_multiplicity(poly: &UniPoly, root: &Root) -> Option<bool> {
 }
 
 pub(super) fn radical_divisor(root: &Expr) -> Option<UniPoly> {
-    let (negative, r) = match root {
+    let (shift, rad_part) = split_shifted_radical(root)?;
+    let (negative, r) = match rad_part {
         Expr::Mul(items) => match items.as_slice() {
             [minus, r] if *minus == Expr::int(-1) => (true, r),
             _ => return None,
         },
-        _ => (false, root),
+        _ => (false, rad_part),
     };
     let Expr::Func(crate::ast::FuncKind::Root, args) = r else {
         return None;
@@ -284,8 +285,32 @@ pub(super) fn radical_divisor(root: &Expr) -> Option<UniPoly> {
     if negative && n % 2 == 1 {
         rad = rad.neg_val();
     }
-    let mut coeff = vec![crate::num::Rat::zero(); n + 1];
-    coeff[0] = rad.neg_val();
-    coeff[n] = crate::num::Rat::one();
-    UniPoly::from_coeffs(coeff).ok()
+    if shift.is_zero() {
+        let mut coeff = vec![crate::num::Rat::zero(); n + 1];
+        coeff[0] = rad.neg_val();
+        coeff[n] = crate::num::Rat::one();
+        return UniPoly::from_coeffs(coeff).ok();
+    }
+    // Minimal annihilator for `shift ± root(n, rad)` is `(X - shift)^n - rad`.
+    let linear = UniPoly::from_coeffs(vec![shift.neg_val(), crate::num::Rat::one()]).ok()?;
+    let mut pow = UniPoly::one();
+    for _ in 0..n {
+        pow = pow.checked_mul(&linear).ok()?;
+    }
+    pow.checked_sub(&UniPoly::constant(rad)).ok()
+}
+
+fn split_shifted_radical(root: &Expr) -> Option<(crate::num::Rat, &Expr)> {
+    if let Expr::Add(items) = root
+        && items.len() == 2
+    {
+        if let Some(c) = super::exact_eval::constant_rational(&items[0]) {
+            return Some((c, &items[1]));
+        }
+        if let Some(c) = super::exact_eval::constant_rational(&items[1]) {
+            return Some((c, &items[0]));
+        }
+        return None;
+    }
+    Some((crate::num::Rat::zero(), root))
 }

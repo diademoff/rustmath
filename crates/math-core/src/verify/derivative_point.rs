@@ -187,35 +187,31 @@ fn smooth(e: &Expr) -> Option<bool> {
 }
 
 fn values_match(expected_expr: &Expr, claimed: &Expr) -> bool {
-    let exp_red = eval_trig_reduced(expected_expr);
-    let clm_red = eval_trig_reduced(claimed);
+    let exp_red = eval_trig_reduced(&super::super::eval_point_verify::eval_exact_roots(
+        expected_expr,
+        0,
+    ));
+    let clm_red = eval_trig_reduced(&super::super::eval_point_verify::eval_exact_roots(
+        claimed, 0,
+    ));
     if let (Some(e), Some(c)) = (value(&exp_red), value(&clm_red)) {
         return e == c;
     }
-    trig_equiv::equivalent(expected_expr, claimed)
+    super::super::eval::eval_diff_is_zero(&exp_red, &clm_red)
+        || trig_equiv::equivalent(expected_expr, claimed)
         || trig_equiv::equivalent(&exp_red, &clm_red)
-        || calc_deriv_equiv::equivalent_in_domain(expected_expr, claimed, &Domain::real())
+        || calc_deriv_equiv::equivalent_in_domain(&exp_red, &clm_red, &Domain::real())
 }
 
-fn check_bare_eval(ctx: &Ctx<'_>, step: &Step, body: &Expr, v: &Expr, a: &Expr) -> Option<bool> {
-    let Expr::Symbol(x) = v else {
-        return None;
-    };
-    if ctx.active_domain.base_set != BaseSet::Real {
-        return None;
-    }
-    let expected = substitute_expr(body, x, a);
-    if !a.free_symbols().is_empty() {
-        // Allow symbolic substitution (e.g. a = b + 1) when polynomial/rational domain holds.
-        let ok = super::super::eval::eval_diff_is_zero(&expected, &step.after)
-            || trig_equiv::equivalent(&expected, &step.after)
-            || calc_deriv_equiv::equivalent_in_domain(&expected, &step.after, ctx.active_domain);
-        return Some(ok);
-    }
-    if smooth(&expected) != Some(true) && value(&expected).is_none() {
-        return None;
-    }
-    Some(values_match(&expected, &step.after))
+fn check_bare_eval(ctx: &Ctx<'_>, step: &Step, args: &[Expr]) -> Option<bool> {
+    super::super::eval_point_verify::check_bare_eval(
+        ctx,
+        step,
+        args,
+        smooth,
+        exact_nonzero,
+        values_match,
+    )
 }
 
 fn check_deriv_reduction(
@@ -302,14 +298,17 @@ pub(super) fn check(ctx: &Ctx<'_>, step: &Step) -> Option<bool> {
     let Expr::FuncCall { args, order: 0, .. } = ctx.original_problem else {
         return None;
     };
-    let [first, v, a] = args.as_slice() else {
+    if args.len() < 3 || args.len().is_multiple_of(2) {
         return None;
-    };
+    }
     if ctx.active_domain.base_set != BaseSet::Real {
         return None;
     }
-    if !matches!(first, Expr::Deriv { .. }) {
-        return check_bare_eval(ctx, step, first, v, a);
+    if !matches!(args[0], Expr::Deriv { .. }) {
+        return check_bare_eval(ctx, step, args);
+    }
+    if args.len() != 3 {
+        return None;
     }
     if let Some(res) = check_eval_step(&step.before, &step.after) {
         return Some(res);

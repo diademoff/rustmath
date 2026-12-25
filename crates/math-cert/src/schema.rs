@@ -333,6 +333,18 @@ pub enum CertExpr {
         /// Right-hand symbolic-exponent expression.
         rhs: crate::sym_exp_q::CertSymExpExpr,
     },
+    /// Univariate polynomial degree query `deg(poly)` over `Q[x]`.
+    PolyDegProblem {
+        /// Canonical ascending coefficients of nonzero `poly`.
+        poly: Vec<CertRat>,
+    },
+    /// Univariate polynomial Euclidean remainder query `rem(dividend, divisor)` over `Q[x]`.
+    PolyRemProblem {
+        /// Canonical ascending coefficients of dividend `A`.
+        dividend: Vec<CertRat>,
+        /// Canonical ascending coefficients of nonzero divisor `B`.
+        divisor: Vec<CertRat>,
+    },
 }
 
 /// Complete structured claim supplied independently by the caller and embedded in the envelope.

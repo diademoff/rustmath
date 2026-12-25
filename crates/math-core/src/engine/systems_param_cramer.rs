@@ -91,9 +91,83 @@ fn degree(e: &Expr, vars: &[SymbolId]) -> Option<usize> {
     }
 }
 
+/// True when `equation` is linear in `unknowns` after clearing parameter-only denominators.
+pub(super) fn param_rational_linear(equation: &Expr, unknowns: &[SymbolId]) -> bool {
+    let Some(residual) = super::poly_extract::equation_residual(equation) else {
+        return false;
+    };
+    let Ok(Some((num, den))) = crate::poly::rational::extract_multivar_rational(&residual) else {
+        return false;
+    };
+    let den_free_of_unknowns = den
+        .terms()
+        .keys()
+        .all(|m| m.keys().all(|v| !unknowns.contains(v)));
+    if !den_free_of_unknowns {
+        return false;
+    }
+    num.terms().keys().all(|m| {
+        let mut seen = 0_usize;
+        for (v, e) in m {
+            if unknowns.contains(v) {
+                if *e != 1 {
+                    return false;
+                }
+                seen += 1;
+            }
+        }
+        seen <= 1
+    })
+}
+
+/// Infers standard textbook unknowns `{x, y}` or `{x, y, z}` when a square system
+/// has at least 2 literal parameters from `{a, b, c, d, k, m, n, p, q}`.
+pub(super) fn multi_param_unknowns(
+    problem: &Expr,
+    symbols: &BTreeSet<SymbolId>,
+) -> Option<Vec<SymbolId>> {
+    let Expr::System(eqs) = problem else {
+        return None;
+    };
+    if symbols.len() < eqs.len() + 2 {
+        return None;
+    }
+    let candidates: &[&str] = match eqs.len() {
+        2 => &["x", "y"],
+        3 => &["x", "y", "z"],
+        _ => return None,
+    };
+    let unknowns: Vec<SymbolId> = candidates.iter().map(|s| SymbolId::new(*s)).collect();
+    if !unknowns.iter().all(|u| symbols.contains(u)) {
+        return None;
+    }
+    let allowed_params = ["a", "b", "c", "d", "k", "m", "n", "p", "q"];
+    let all_params_ok = symbols
+        .iter()
+        .filter(|s| !unknowns.contains(s))
+        .all(|s| allowed_params.contains(&s.as_str()));
+    if !all_params_ok {
+        return None;
+    }
+    eqs.iter()
+        .all(|eq| param_rational_linear(eq, &unknowns))
+        .then_some(unknowns)
+}
+
 /// Evaluate an affine residual at zero and the coordinate unit vectors.
 pub(super) fn row(e: &Expr, vars: &[SymbolId]) -> Result<(Vec<Expr>, Expr), Unsupported> {
-    let residual = super::poly_extract::equation_residual(e).ok_or(UNSUPPORTED)?;
+    let raw_res = super::poly_extract::equation_residual(e).ok_or(UNSUPPORTED)?;
+    let residual = match crate::poly::rational::extract_multivar_rational(&raw_res)? {
+        Some((num, den))
+            if den
+                .terms()
+                .keys()
+                .all(|m| m.keys().all(|v| !vars.contains(v))) =>
+        {
+            num.to_expr()
+        }
+        _ => raw_res,
+    };
     let mut point: BTreeMap<_, _> = vars.iter().cloned().map(|v| (v, Expr::int(0))).collect();
     let rhs = canon_expand(&Expr::mul(vec![
         Expr::int(-1),

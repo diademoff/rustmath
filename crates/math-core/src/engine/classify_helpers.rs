@@ -268,10 +268,12 @@ pub(crate) fn classify_system(
         }
         None if indexed_unknown_subset(&symbols)
             .or_else(|| super::systems_param_cramer::trig_linear_unknowns(input))
+            .or_else(|| super::systems_param_cramer::multi_param_unknowns(input, &symbols))
             .is_some() =>
         {
             let unknowns = indexed_unknown_subset(&symbols)
                 .or_else(|| super::systems_param_cramer::trig_linear_unknowns(input))
+                .or_else(|| super::systems_param_cramer::multi_param_unknowns(input, &symbols))
                 .unwrap_or_default();
             let params = symbols
                 .iter()
@@ -403,10 +405,11 @@ fn linear_in_unknowns(equation: &Expr, unknowns: &[SymbolId]) -> bool {
         return false;
     };
     let Ok(Some(poly)) = crate::poly::multivar::MultiPoly::from_expr(&residual) else {
-        return super::surd_scale::scaled_linear_row(equation, unknowns)
-            .ok()
-            .flatten()
-            .is_some();
+        return super::systems_param_cramer::param_rational_linear(equation, unknowns)
+            || super::surd_scale::scaled_linear_row(equation, unknowns)
+                .ok()
+                .flatten()
+                .is_some();
     };
     poly.terms().keys().all(|monomial| {
         let mut seen = 0_usize;
@@ -489,12 +492,4 @@ pub(crate) fn classify_parametric_inequality(
         target_vars: vec![target.clone()],
         target: Some(target.clone()),
     })
-}
-
-pub(crate) fn check_relation(input: &Expr) -> Result<(), Unsupported> {
-    match input {
-        Expr::Rel(_, _, _) => Ok(()),
-        Expr::System(_) => Err(Unsupported::OutOfScope("systems: M2")),
-        _ => Ok(()),
-    }
 }

@@ -54,13 +54,34 @@ fn assoc_equiv_depth(a: &Expr, b: &Expr, depth: usize, fold: bool) -> bool {
         (Expr::Pow(lb, le), Expr::Pow(rb, re)) => {
             assoc_equiv_depth(lb, rb, next, fold) && assoc_equiv_depth(le, re, next, fold)
         }
-        (Expr::Func(lk, la), Expr::Func(rk, ra)) => lk == rk && children_equiv(la, ra, next, fold),
+        (Expr::Func(lk, la), Expr::Func(rk, ra)) => {
+            (lk == rk && children_equiv(la, ra, next, fold))
+                || log10_alias_equiv(*lk, la, *rk, ra, next, fold)
+        }
         (Expr::Rel(lo, ll, lr), Expr::Rel(ro, rl, rr)) => {
             lo == ro
                 && assoc_equiv_depth(ll, rl, next, fold)
                 && assoc_equiv_depth(lr, rr, next, fold)
         }
         (Expr::System(left), Expr::System(right)) => children_equiv(left, right, next, fold),
+        _ => false,
+    }
+}
+
+fn log10_alias_equiv(
+    lk: crate::ast::FuncKind,
+    la: &[Expr],
+    rk: crate::ast::FuncKind,
+    ra: &[Expr],
+    next: usize,
+    fold: bool,
+) -> bool {
+    use crate::ast::FuncKind;
+    match (lk, la, rk, ra) {
+        (FuncKind::Log, [lx, lb], FuncKind::Log10, [rx])
+        | (FuncKind::Log10, [rx], FuncKind::Log, [lx, lb]) => {
+            *lb == Expr::int(10) && assoc_equiv_depth(lx, rx, next, fold)
+        }
         _ => false,
     }
 }

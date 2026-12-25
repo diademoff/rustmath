@@ -55,6 +55,7 @@ pub(crate) fn expand_mixed_step(expr: &Expr) -> Option<ChainStep> {
                 flipped: false,
             }
         }
+        Expr::System(_) => Obligation::SystemEquivStep,
         _ => Obligation::ExprIdentity,
     };
     Some(step)

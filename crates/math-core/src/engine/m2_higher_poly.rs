@@ -18,6 +18,47 @@ use super::kernels::{KernelOutcome, no_solution, outcome};
 use super::m1_quad_steps::calc_line;
 use super::poly_extract::{self, rat_expr};
 
+pub(super) fn poly_mul_expand_detail(current: &Expr) -> Option<StepDetail> {
+    if current.free_symbols().is_empty() || !super::multivar_rat::is_pure_algebraic_expr(current) {
+        return None;
+    }
+    let (lhs_terms, other) = match current {
+        Expr::Mul(items) if items.len() == 2 => match (&items[0], &items[1]) {
+            (Expr::Add(a), Expr::Add(b)) if a.len() >= 2 && b.len() >= 2 => {
+                if a.len() <= b.len() {
+                    (a.as_slice(), items[1].clone())
+                } else {
+                    (b.as_slice(), items[0].clone())
+                }
+            }
+            _ => return None,
+        },
+        Expr::Pow(base, exp)
+            if matches!(base.as_ref(), Expr::Add(a) if a.len() >= 3)
+                && crate::canon::eval::as_int(exp).and_then(crate::num::Int::to_i64) == Some(2) =>
+        {
+            let Expr::Add(a) = base.as_ref() else {
+                return None;
+            };
+            (a.as_slice(), base.as_ref().clone())
+        }
+        _ => return None,
+    };
+    if lhs_terms.len() > 8 {
+        return None;
+    }
+    let mut lines = Vec::with_capacity(lhs_terms.len());
+    for term in lhs_terms {
+        let prod = Expr::mul(vec![term.clone(), other.clone()]);
+        let expanded = canon_expand(&prod).ok()?;
+        if !calc_chain_equiv(&prod, &expanded) {
+            return None;
+        }
+        lines.push(calc_line(Some(prod), vec![expanded]));
+    }
+    Some(StepDetail::Calculations(lines))
+}
+
 pub(super) fn poly_power_expand(current: &Expr) -> Result<Option<KernelOutcome>, Unsupported> {
     let Expr::Pow(base, exp) = current else {
         return Ok(None);
@@ -327,6 +368,49 @@ fn branch(factor: &Factor, var: &SymbolId) -> Option<CaseItem> {
             confidence: Confidence::Proved,
         }),
     })
+}
+
+/// Runs exact arithmetic / polynomial expansion for `PhaseId::EvalExactArith`.
+pub(crate) fn eval_exact_arith(
+    method: MethodId,
+    current: &Expr,
+) -> Result<Option<KernelOutcome>, Unsupported> {
+    if method == MethodId::PolyStandard
+        && let Some(step) = poly_power_expand(current)?
+    {
+        return Ok(Some(step));
+    }
+    if method == MethodId::PolyStandard
+        && super::multivar_rat::is_pure_algebraic_expr(current)
+        && super::multivar_rat::needs_algebraic_expand(current)
+        && let Some((after, guards)) = super::multivar_rat::simplify(current)?
+        && let Some(mut step) = super::kernels::expression_step(current, after)?
+    {
+        step.guards = guards;
+        return Ok(Some(step));
+    }
+    if let Some(mut step) =
+        super::kernels::expression_step(current, crate::canon::canon_expand(current)?)?
+    {
+        let mut guards = super::multivar_rat::collect_denom_guards(current);
+        for g in super::multivar_rat::collect_denom_guards(&step.step.after) {
+            if !guards.contains(&g) {
+                guards.push(g);
+            }
+        }
+        super::m2_domain::collect_pow_guards(current, &mut guards);
+        step.guards = guards;
+        step.step.detail = step.step.detail.or_else(|| poly_mul_expand_detail(current));
+        return Ok(Some(step));
+    }
+    if method == MethodId::PolyStandard
+        && let Some((after, guards)) = super::multivar_rat::simplify(current)?
+        && let Some(mut step) = super::kernels::expression_step(current, after)?
+    {
+        step.guards = guards;
+        return Ok(Some(step));
+    }
+    Ok(None)
 }
 
 #[cfg(test)]

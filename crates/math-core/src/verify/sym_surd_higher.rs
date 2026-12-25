@@ -284,3 +284,29 @@ pub(super) fn product_sign(domain: &Domain, poly: &MultiPoly) -> Option<Sign> {
     }
     None
 }
+
+/// Returns pole-cancelled numerator coefficients in `var` for a rational equation `left = right`.
+/// Cancelling `gcd(N, D)` is sound on the intrinsic domain where `D != 0`.
+pub(super) fn reduced_rational_coeffs(
+    left: &Expr,
+    right: &Expr,
+    var: &SymbolId,
+) -> Option<std::collections::BTreeMap<u32, MultiPoly>> {
+    let diff = Expr::add(vec![
+        left.clone(),
+        Expr::mul(vec![Expr::int(-1), right.clone()]),
+    ]);
+    let (mut numer, denom) = crate::poly::rational::extract_multivar_rational(&diff).ok()??;
+    if denom != MultiPoly::one()
+        && !numer.is_zero()
+        && let Ok((_, np)) = numer.primitive_canonical()
+        && let Ok((_, dp)) = denom.primitive_canonical()
+        && let Ok(g) = crate::poly::mgcd::poly_gcd_pair(&np, &dp)
+        && !g.is_zero()
+        && g.as_constant().is_none()
+        && let Ok(Some(nq)) = numer.exact_div_by(&g)
+    {
+        numer = nq;
+    }
+    Some(numer.coeffs_in(var))
+}

@@ -2,7 +2,9 @@
 
 #![forbid(unsafe_code)]
 
-use crate::ast::{Expr, MathConst, Obligation, StepDetail, StepKind};
+use crate::ast::{
+    CalcKind, CalcLine, Confidence, Expr, MathConst, Obligation, StepDetail, StepKind,
+};
 
 use super::complex;
 use super::kernels::KernelStep;
@@ -33,7 +35,7 @@ pub(crate) fn arith_steps(problem: &Expr, rectangle: &Expr) -> Vec<KernelStep> {
             problem,
             rectangle,
             extracted.clone(),
-            "powers_logs_radicals",
+            "arith_simplify_radicals",
             None,
         );
         extracted
@@ -71,11 +73,27 @@ pub(crate) fn arith_steps(problem: &Expr, rectangle: &Expr) -> Vec<KernelStep> {
     }
     let mut last = complex_step(rectangle.clone(), false, "complex_arith_eval");
     last.kind = StepKind::Conclusion;
-    if steps.is_empty() && has_imaginary_square(problem) {
-        last.detail = Some(StepDetail::Calculations(vec![imaginary_square()]));
+    if steps.is_empty() {
+        last.detail = fallback_detail(problem, rectangle);
     }
     steps.push(last);
     steps
+}
+
+fn fallback_detail(problem: &Expr, rectangle: &Expr) -> Option<StepDetail> {
+    if has_imaginary_square(problem) {
+        return Some(StepDetail::Calculations(vec![imaginary_square()]));
+    }
+    (problem != rectangle).then(|| {
+        StepDetail::Calculations(vec![CalcLine {
+            kind: CalcKind::ExprChain,
+            lhs: None,
+            var: None,
+            formula: None,
+            chain: vec![problem.clone(), rectangle.clone()],
+            confidence: Confidence::Proved,
+        }])
+    })
 }
 
 /// Rewrites positive integer power factors inside a product to rectangular form.
