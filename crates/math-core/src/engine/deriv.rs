@@ -59,23 +59,39 @@ pub(crate) fn differentiate(
 }
 fn point(args: &[Expr]) -> Result<Option<KernelOutcome>, Unsupported> {
     use super::{limits_helpers::substitute, m4_complex_steps::assemble, m4_ode_support::kernel};
-    use crate::ast::{Answer, Obligation, SymbolId};
-    let [
-        Expr::Deriv {
-            body,
-            var: Some(x),
-            order: 1,
-        },
-        v,
-        a,
-    ] = args
-    else {
+    use crate::ast::{Answer, MAX_DERIV_ORDER, Obligation, SymbolId};
+    let [first, v, a] = args else {
         return Ok(None);
     };
-    if body.free_symbols().iter().any(|z| z != x) || !smooth(&substitute(body, x, a)) {
+    let Expr::Symbol(sym_x) = v else {
+        return Ok(None);
+    };
+    let Expr::Deriv {
+        body,
+        var: Some(x),
+        order,
+    } = first
+    else {
+        let raw = substitute(first, sym_x, a);
+        let value = canon(&raw)?;
+        let step = |rule, e| kernel(rule, e, Obligation::DerivativeCheck);
+        let mut steps = vec![step("deriv_eval_terms", raw.clone())];
+        if raw != value && !crate::verify::is_no_op(&raw, &value) {
+            steps.push(step("deriv_simplify", value.clone()));
+        }
+        return Ok(assemble(steps, Some(Answer::Expr(value))));
+    };
+    if *order == 0
+        || *order > MAX_DERIV_ORDER
+        || body.free_symbols().iter().any(|z| z != x)
+        || !smooth(&substitute(body, x, a))
+    {
         return Err(Unsupported::OutOfScope("derivative_not_regular_at_point"));
     }
-    let d = canon(&super::deriv_rules::differentiate(body, x)?.0)?;
+    let mut d = body.as_ref().clone();
+    for _ in 0..*order {
+        d = canon(&super::deriv_rules::differentiate(&d, x)?.0)?;
+    }
     let at = Expr::func_call(
         SymbolId::new("eval_at"),
         0,
@@ -84,42 +100,75 @@ fn point(args: &[Expr]) -> Result<Option<KernelOutcome>, Unsupported> {
     let raw = substitute(&d, x, a);
     let value = canon(&raw)?;
     let step = |rule, e| kernel(rule, e, Obligation::DerivativeCheck);
-    let mut steps = vec![step("deriv_table", at)];
+    let rule = if *order > 1 {
+        "deriv_higher"
+    } else {
+        "deriv_table"
+    };
+    let mut steps = vec![step(rule, at)];
     if raw != value {
         steps.push(step("deriv_eval_terms", raw))
     }
     steps.push(step("deriv_simplify", value.clone()));
     Ok(assemble(steps, Some(Answer::Expr(value))))
 }
-fn smooth(e: &Expr) -> bool {
+fn smooth_pos(e: &Expr) -> bool {
     use crate::canon::surd::QuadSurd;
-    let q = |a: &Expr| {
-        QuadSurd::try_from_expr(&canon(a).unwrap_or_else(|_| a.clone()))
-            .ok()
-            .flatten()
-    };
+    let c = canon(e).unwrap_or_else(|_| e.clone());
+    if QuadSurd::try_from_expr(&c)
+        .ok()
+        .flatten()
+        .and_then(|v| v.sign_real().ok())
+        .is_some_and(|s| s.is_gt())
+    {
+        return true;
+    }
+    match &c {
+        Expr::Const(MathConst::Pi | MathConst::E) => true,
+        Expr::Add(v) | Expr::Mul(v) => !v.is_empty() && v.iter().all(smooth_pos),
+        Expr::Pow(b, k) => {
+            smooth_pos(b)
+                || (smooth_nonzero(b)
+                    && matches!(k.as_ref(), Expr::Int(i) if i.to_i64().is_some_and(|n| n != 0 && n % 2 == 0)))
+        }
+        Expr::Func(FuncKind::Sqrt, v) => matches!(v.as_slice(), [a] if smooth_pos(a)),
+        Expr::Func(FuncKind::Cosh, v) => matches!(v.as_slice(), [a] if smooth(a)),
+        _ => false,
+    }
+}
+fn smooth_nonzero(e: &Expr) -> bool {
+    use crate::canon::surd::QuadSurd;
+    let c = canon(e).unwrap_or_else(|_| e.clone());
+    if QuadSurd::try_from_expr(&c)
+        .ok()
+        .flatten()
+        .is_some_and(|v| !v.is_zero())
+    {
+        return true;
+    }
+    match &c {
+        Expr::Const(MathConst::Pi | MathConst::E) => true,
+        Expr::Mul(v) => !v.is_empty() && v.iter().all(smooth_nonzero),
+        Expr::Pow(b, _) => smooth_nonzero(b),
+        _ => smooth_pos(&c),
+    }
+}
+fn smooth(e: &Expr) -> bool {
     match e {
         Expr::Int(_) | Expr::Rat(_) | Expr::Const(MathConst::Pi | MathConst::E) => true,
         Expr::Add(v) | Expr::Mul(v) => v.iter().all(smooth),
         Expr::Pow(b, k) => {
-            if matches!(b.as_ref(), Expr::Const(MathConst::E | MathConst::Pi))
-                || q(b)
-                    .and_then(|v| v.sign_real().ok())
-                    .is_some_and(|s| s.is_gt())
-            {
+            if matches!(b.as_ref(), Expr::Const(MathConst::E | MathConst::Pi)) || smooth_pos(b) {
                 return smooth(b) && smooth(k);
             }
-            matches!(k.as_ref(), Expr::Int(i) if i.is_positive() || q(b).is_some_and(|v| !v.is_zero()))
-                && smooth(b)
+            matches!(k.as_ref(), Expr::Int(i) if i.is_positive() || smooth_nonzero(b)) && smooth(b)
         }
-        Expr::Func(FuncKind::Sqrt, v) => {
-            matches!(v.as_slice(), [a] if smooth(a) && q(a).and_then(|v| v.sign_real().ok()).is_some_and(|s| s.is_gt()))
-        }
+        Expr::Func(FuncKind::Sqrt, v) => matches!(v.as_slice(), [a] if smooth(a) && smooth_pos(a)),
         Expr::Func(FuncKind::Root, v) => {
             matches!(v.as_slice(), [deg, a]
                 if matches!(deg, Expr::Int(d) if d.to_i64().is_some_and(|n| n >= 2))
                     && smooth(a)
-                    && q(a).and_then(|v| v.sign_real().ok()).is_some_and(|s| s.is_gt()))
+                    && smooth_pos(a))
         }
         Expr::Func(
             FuncKind::Sin
@@ -130,9 +179,13 @@ fn smooth(e: &Expr) -> bool {
             | FuncKind::Asinh,
             v,
         ) => matches!(v.as_slice(), [a] if smooth(a)),
-        Expr::Func(FuncKind::Ln, v) => {
-            matches!(v.as_slice(), [a] if smooth(a) && q(a).and_then(|v| v.sign_real().ok()).is_some_and(|s| s.is_gt()))
+        Expr::Func(FuncKind::Tan | FuncKind::Sec, v) => {
+            matches!(v.as_slice(), [a] if smooth(a) && !is_pole(FuncKind::Tan, a).unwrap_or(true))
         }
+        Expr::Func(FuncKind::Cot | FuncKind::Csc, v) => {
+            matches!(v.as_slice(), [a] if smooth(a) && !is_pole(FuncKind::Cot, a).unwrap_or(true))
+        }
+        Expr::Func(FuncKind::Ln, v) => matches!(v.as_slice(), [a] if smooth(a) && smooth_pos(a)),
         _ => false,
     }
 }

@@ -4,8 +4,11 @@ import org.rustmath.ui.i18n.EditorText
 
 /** Resolve paired delimiters before the ordinary absolute-value and operator scans. */
 internal object LatexBoundaries {
-    private val point = Regex(
-        """(?:\\left\.\s*)?\\frac\s*\{d}\s*\{d([a-zA-Z])}\s*\(([\s\S]+)\)\s*(?:\\right)?\|\s*_\s*\{\s*([a-zA-Z])\s*=\s*([+-]?\d+)\s*}""",
+    private val pointDeriv = Regex(
+        """^(?:\\left\.\s*)?\\frac\s*\{d(?:\s*\^\s*(?:\{(\d+)}|(\d+)))?}\s*\{d([a-zA-Z])(?:\s*\^\s*(?:\{\d+}|\d+))?}\s*(?:\\left)?\(([\s\S]+?)(?:\\right)?\)\s*(?:\\right)?\\?\|\s*_\s*\{\s*([a-zA-Z])\s*=\s*([^{}]+(?:\{[^{}]*}[^{}]*)*)\s*}$""",
+    )
+    private val pointExpr = Regex(
+        """^\\left\.\s*([\s\S]+?)\s*\\right\\?\|\s*_\s*\{\s*([a-zA-Z])\s*=\s*([^{}]+(?:\{[^{}]*}[^{}]*)*)\s*}$""",
     )
     private val namedBar = Regex("""(?:\\(?:left|right)\s*)?\\([lr])vert\b""")
     private val prime = Regex("""\\(sin|cos|tan|cot|sec|csc)\s*\^\s*(\d+|\{\d+})\s+([a-zA-Z])\s+([a-zA-Z]['′])""")
@@ -77,11 +80,32 @@ internal object LatexBoundaries {
             }
         }
         if (depth != 0 || unmatched) return ""
-        if (s.contains("\\left.") || Regex("""\|\s*_\s*\{""").containsMatchIn(s)) {
-            val (x, body, v, value) = point.matchEntire(s.trim())?.destructured ?: return ""
-            if (x != v || Regex("""\b[fgh]\s*\(""").containsMatchIn(body)) return ""
-            if (unbalanced(body)) return ""
-            s = "eval_at(derivation_diff($x, {$body}), $v, $value)"
+        if (s.contains("\\left.") || Regex("""\\?\|\s*_\s*\{""").containsMatchIn(s)) {
+            val trimmed = s.trim()
+            val md = pointDeriv.matchEntire(trimmed)
+            if (md != null) {
+                val ord = md.groupValues[1].ifEmpty { md.groupValues[2] }.toIntOrNull() ?: 1
+                val x = md.groupValues[3]
+                val body = md.groupValues[4].trim()
+                val v = md.groupValues[5]
+                val value = md.groupValues[6].trim()
+                if (x != v || ord !in 1..6 || Regex("""\b[fgh]\s*\(""").containsMatchIn(body) || unbalanced(body)) {
+                    return ""
+                }
+                val diffCall = if (ord == 1) {
+                    "derivation_diff($x, {$body})"
+                } else {
+                    "nderivation_diff($x, $ord, {$body})"
+                }
+                s = "eval_at($diffCall, $v, {$value})"
+            } else {
+                val me = pointExpr.matchEntire(trimmed) ?: return ""
+                val body = me.groupValues[1].trim()
+                val v = me.groupValues[2]
+                val value = me.groupValues[3].trim()
+                if (Regex("""\b[fgh]\s*\(""").containsMatchIn(body) || unbalanced(body)) return ""
+                s = "eval_at({$body}, $v, {$value})"
+            }
         }
         if (s.count { it == '|' } % 2 != 0) return ""
         if (s.contains("\\begin{cases}") && declared.containsMatchIn(s)) {

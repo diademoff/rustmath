@@ -35,6 +35,12 @@ pub fn solve_with_report(input: &Expr, opts: &Opts) -> Result<(Solution, Report)
     if super::deriv_rel::is_deriv_relation(input) {
         return super::deriv_rel::solve_deriv_relation(input, opts);
     }
+    if super::compare::is_compare(input) {
+        return super::compare::solve_compare(input, opts);
+    }
+    if super::system_assumptions::is_assumption_system(input) {
+        return super::system_assumptions::solve_assumption_system(input, opts);
+    }
     match solve_inner(input, opts) {
         Ok(res) => Ok(res),
         Err(err) => {

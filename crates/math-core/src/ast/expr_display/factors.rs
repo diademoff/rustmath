@@ -171,6 +171,10 @@ pub(super) fn needs_denominator_parens(expr: &Expr) -> bool {
     needs_factor_parens(expr)
         || matches!(expr, Expr::Mul(_))
         || matches!(expr, Expr::Rat(value) if !value.is_integer())
+        || matches!(
+            expr,
+            Expr::Pow(base, exp) if negative_exponent(exp).is_some() && !base.is_matrix_valued()
+        )
 }
 
 pub(super) fn needs_pow_base_parens(expr: &Expr) -> bool {

@@ -40,7 +40,7 @@ fn valid_call(name: &str, count: usize) -> bool {
         | "integral" | "dot" | "cross" | "mod" => count == 2,
         "mfrac" | "nderivation_diff" | "lim" | "lim_left" | "lim_right" | "eval_expr" => count == 3,
         "integral_def" | "sigma_def" => count == 4,
-        "function" => matches!(count, 2 | 4),
+        "function" => matches!(count, 2..=4),
         "system" | "mat" | "mat_row" | "grad" | "gcd" | "lcm" | "polydiv" | "taylor"
         | "maclaurin" | "laplace" | "ilaplace" => count > 0,
         _ => false,

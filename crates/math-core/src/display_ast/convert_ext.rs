@@ -193,6 +193,13 @@ pub(super) fn structured_kind(expr: &Expr, opts: DisplayOpts) -> DisplayNodeKind
             ],
             opts,
         ),
+        Expr::FuncCall {
+            name,
+            order: 0,
+            args,
+        } if matches!(name.as_str(), "compare" | "compare_real") && args.len() == 2 => {
+            named_func("compare", args, opts)
+        }
         Expr::FuncCall { name, order, args } => DisplayNodeKind::Func {
             name: name.as_str().to_owned(),
             order: *order,

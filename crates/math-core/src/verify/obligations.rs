@@ -332,10 +332,22 @@ fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailur
         return calc_gate(step, result);
     }
     match &step.obligation {
-        Obligation::ExprIdentity => check_expr_identity(ctx, step).and_then(|failure| {
-            (!super::log_normal::identity_under(&step.before, &step.after, ctx.active_domain))
-                .then_some(failure)
-        }),
+        Obligation::ExprIdentity => {
+            if let Some(res) = super::compare_verify::check(ctx, step) {
+                res.err()
+            } else if super::system_assumptions_verify::check_under_assumptions(ctx, step) {
+                None
+            } else {
+                check_expr_identity(ctx, step).and_then(|failure| {
+                    (!super::log_normal::identity_under(
+                        &step.before,
+                        &step.after,
+                        ctx.active_domain,
+                    ))
+                    .then_some(failure)
+                })
+            }
+        }
         Obligation::EqAddSub => {
             check_eq_add_sub(ctx, step).or_else(|| super::ineq_chart::critical_lines(ctx, step))
         }

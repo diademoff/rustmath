@@ -327,5 +327,10 @@ mod tests {
             vec![Expr::add(vec![Expr::sym("x"), Expr::int(1)])],
         );
         assert_eq!(radical.to_string(), "sqrt(x + 1)");
+        let nested_recip = Expr::mul(vec![
+            Expr::add(vec![Expr::pow(Expr::sym("x"), Expr::int(2)), Expr::int(1)]),
+            Expr::pow(Expr::pow(Expr::sym("x"), Expr::int(-1)), Expr::int(-1)),
+        ]);
+        assert_eq!(nested_recip.to_string(), "(x^2 + 1)/(1/x)");
     }
 }

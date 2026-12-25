@@ -258,6 +258,15 @@ pub(crate) fn classify_system(
         None if symbols.len() <= equations.len() || all_indexed_unknowns(&symbols) => {
             (symbols.iter().cloned().collect::<Vec<_>>(), Vec::new())
         }
+        None if indexed_unknown_subset(&symbols).is_some() => {
+            let unknowns = indexed_unknown_subset(&symbols).unwrap_or_default();
+            let params = symbols
+                .iter()
+                .filter(|symbol| !unknowns.contains(symbol))
+                .cloned()
+                .collect::<Vec<_>>();
+            (unknowns, params)
+        }
         None => {
             return Err(Unsupported::NeedsAssumption {
                 reason: "parametric_system_specify_unknowns",
@@ -330,6 +339,28 @@ fn all_indexed_unknowns(symbols: &std::collections::BTreeSet<SymbolId>) -> bool 
         }
     }
     shared_stem.is_some()
+}
+
+fn indexed_unknown_subset(symbols: &std::collections::BTreeSet<SymbolId>) -> Option<Vec<SymbolId>> {
+    let mut by_stem: std::collections::BTreeMap<&str, Vec<SymbolId>> =
+        std::collections::BTreeMap::new();
+    for sym in symbols {
+        if let Some((stem, idx)) = sym.as_str().split_once('_')
+            && matches!(stem, "x" | "y" | "z" | "u" | "v" | "w")
+            && !idx.is_empty()
+            && idx.bytes().all(|b| b.is_ascii_digit())
+        {
+            by_stem.entry(stem).or_default().push(sym.clone());
+        }
+    }
+    let mut candidates = by_stem
+        .into_values()
+        .filter(|group| (2..=5).contains(&group.len()));
+    let chosen = candidates.next()?;
+    if candidates.next().is_some() {
+        return None;
+    }
+    Some(chosen)
 }
 
 fn linear_in_unknowns(equation: &Expr, unknowns: &[SymbolId]) -> bool {

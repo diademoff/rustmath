@@ -9,6 +9,7 @@ internal object LatexPastePreprocessor {
         var s = stripMathDelimiters(raw.trim())
         if (s.isEmpty()) return s
         s = stripLayoutMacros(s)
+        s = LatexAssumptionsNormalizer.normalizeBeforeCommands(s)
         s = LatexNumericNormalizer.normalizeBracedSubscripts(s)
         s = LatexNumericNormalizer.normalizeRepeatingDecimals(s)
         s = LatexBoundaries.normalize(s)
@@ -22,6 +23,7 @@ internal object LatexPastePreprocessor {
         s = normalizeVectorProducts(s)
         s = normalizeLatexCommands(s)
         s = normalizeRegionalSeparators(s)
+        s = LatexAssumptionsNormalizer.normalizeTrailingAssumptions(s)
         s = LatexNumericNormalizer.normalizeInfixMod(s)
         s = normalizeMixedFractions(s)
         return s.trim()
@@ -470,6 +472,6 @@ internal object LatexPastePreprocessor {
         "taylor", "maclaurin", "grad", "laplace", "ilaplace",
         "system", "mat", "mat_row", "dot", "cross", "frac", "mfrac", "root",
         "lim", "lim_left", "lim_right", "integral", "integral_def",
-        "sigma_def", "derivation_diff", "nderivation_diff",
+        "sigma_def", "derivation_diff", "nderivation_diff", "eval_at", "compare_real",
     )
 }
