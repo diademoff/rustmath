@@ -2,6 +2,7 @@
 
 use crate::poly_gcd_q::check_poly_gcd_lcm_q;
 use crate::schema::{BaseSet, CertExpr, Claim, Conclusion, Witness};
+use crate::sym_exp_q::check_sym_exp_identity_q;
 use crate::{Budget, CertError, Verdict};
 
 pub(crate) fn dispatch_v43_route(
@@ -13,8 +14,39 @@ pub(crate) fn dispatch_v43_route(
         (Conclusion::PolyGcdLcmValue { .. }, Witness::PolyGcdLcmQ { .. }) => {
             Some(verify_poly_gcd_lcm_route(claim, witness, budget))
         }
+        (Conclusion::SymExpIdentity { .. }, Witness::SymExpIdentityQ { .. }) => {
+            Some(verify_sym_exp_route(claim, witness, budget))
+        }
         _ => None,
     }
+}
+
+fn verify_sym_exp_route(
+    claim: &Claim,
+    witness: &Witness,
+    budget: &Budget,
+) -> Result<Verdict, CertError> {
+    let (Conclusion::SymExpIdentity { lhs, rhs }, Witness::SymExpIdentityQ { terms }) =
+        (&claim.conclusion, witness)
+    else {
+        return Err(CertError::RouteMismatch);
+    };
+    if !matches!(claim.base_set, BaseSet::Reals) {
+        return Err(CertError::UnsupportedBaseSet);
+    }
+    crate::guards::require_closed_constant_claim(claim)?;
+    let CertExpr::SymExpIdentityProblem {
+        lhs: prob_lhs,
+        rhs: prob_rhs,
+    } = &claim.problem
+    else {
+        return Err(CertError::ProblemConclusionMismatch);
+    };
+    if prob_lhs != lhs || prob_rhs != rhs {
+        return Err(CertError::ProblemConclusionMismatch);
+    }
+    check_sym_exp_identity_q(lhs, rhs, terms, budget)?;
+    Ok(Verdict::Accepted)
 }
 
 fn verify_poly_gcd_lcm_route(

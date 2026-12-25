@@ -170,7 +170,7 @@ pub(crate) fn contains_powers_logs(expr: &Expr) -> bool {
         ) => true,
         Expr::Pow(base, exponent) => {
             matches!(base.as_ref(), Expr::Const(MathConst::E))
-                || matches!(exponent.as_ref(), Expr::Rat(r) if !r.is_integer())
+                || crate::canon::eval::as_rat(exponent).is_some_and(|r| !r.is_integer())
                 || contains_powers_logs(base)
                 || contains_powers_logs(exponent)
         }

@@ -321,4 +321,11 @@ pub enum Conclusion {
         /// Canonical ascending coefficients of `gcd(A, B)` or `lcm(A, B)`.
         coeffs: Vec<CertRat>,
     },
+    /// Certified symbolic-exponent identity `lhs = rhs` over positive real bases.
+    SymExpIdentity {
+        /// Left-hand symbolic-exponent expression.
+        lhs: crate::sym_exp_q::CertSymExpExpr,
+        /// Right-hand symbolic-exponent expression.
+        rhs: crate::sym_exp_q::CertSymExpExpr,
+    },
 }

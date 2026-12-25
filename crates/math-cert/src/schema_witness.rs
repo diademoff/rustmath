@@ -306,4 +306,9 @@ pub enum Witness {
         /// Bézout multiplier `V` satisfying `U * cofactor_a + V * cofactor_b = 1`.
         bezout_v: Vec<CertRat>,
     },
+    /// Canonical term-list witness certifying a symbolic-exponent identity over positive reals.
+    SymExpIdentityQ {
+        /// Nonzero canonical terms matching both normalized sides.
+        terms: Vec<crate::sym_exp_q::CertSymExpTerm>,
+    },
 }

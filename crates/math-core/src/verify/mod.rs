@@ -183,6 +183,7 @@ mod solution_sym;
 pub(crate) mod sos_quad_eq_verify;
 mod sturm;
 mod sum_step;
+mod sym_exp_verify;
 mod sym_surd;
 mod sym_surd_check;
 mod sym_surd_higher;

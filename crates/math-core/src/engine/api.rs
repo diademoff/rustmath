@@ -44,6 +44,11 @@ pub fn solve_with_report(input: &Expr, opts: &Opts) -> Result<(Solution, Report)
     if super::poly_gcd_lcm::is_poly_gcd_lcm(input, opts) {
         return super::poly_gcd_lcm::solve_poly_gcd_lcm(input, opts);
     }
+    if super::sym_exp_solve::is_sym_exp_expr(input, opts)
+        && let Ok(res) = super::sym_exp_solve::solve_sym_exp(input, opts)
+    {
+        return Ok(res);
+    }
     if super::ineq_union::is_union_ineq(input) {
         return super::ineq_union::solve_union_ineq(input, opts);
     }

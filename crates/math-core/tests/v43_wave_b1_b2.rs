@@ -2,6 +2,7 @@
 //! - Multi-surd complex arithmetic & principal negative even roots (`--complex`)
 //! - Fractional-exponent product simplification anchoring & verification
 //! - Multivariate polynomial and monomial GCD / LCM over `Z[x_1, ..., x_n]`
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use math_core::ast::{Answer, BaseSet, Confidence, Expr, Opts, Solution, VerifyFailure};
 use math_core::{parse_protocol, solve, to_expr_for_solve, verify};

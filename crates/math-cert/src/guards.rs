@@ -97,7 +97,8 @@ fn collect_denominators(expr: &CertExpr, out: &mut Vec<CertExpr>) {
         | CertExpr::LinearSysRowOp { .. }
         | CertExpr::PolyPair { .. }
         | CertExpr::TrigCosBound { .. }
-        | CertExpr::PolyGcdLcm { .. } => {}
+        | CertExpr::PolyGcdLcm { .. }
+        | CertExpr::SymExpIdentityProblem { .. } => {}
     }
 }
 
@@ -134,7 +135,8 @@ fn expr_has_var(expr: &CertExpr) -> bool {
         | CertExpr::LinearSysRowOp { .. }
         | CertExpr::PolyPair { .. }
         | CertExpr::TrigCosBound { .. }
-        | CertExpr::PolyGcdLcm { .. } => false,
+        | CertExpr::PolyGcdLcm { .. }
+        | CertExpr::SymExpIdentityProblem { .. } => false,
         CertExpr::Add { left, right }
         | CertExpr::Sub { left, right }
         | CertExpr::Mul { left, right } => expr_has_var(left) || expr_has_var(right),
@@ -229,7 +231,8 @@ fn collect_vars<'a>(expr: &'a CertExpr, out: &mut BTreeSet<&'a str>) {
         | CertExpr::LinearSysRowOp { .. }
         | CertExpr::PolyPair { .. }
         | CertExpr::TrigCosBound { .. }
-        | CertExpr::PolyGcdLcm { .. } => {}
+        | CertExpr::PolyGcdLcm { .. }
+        | CertExpr::SymExpIdentityProblem { .. } => {}
         CertExpr::Add { left, right }
         | CertExpr::Sub { left, right }
         | CertExpr::Mul { left, right } => {

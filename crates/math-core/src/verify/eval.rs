@@ -148,7 +148,10 @@ pub(crate) fn eval_diff_is_zero(left: &Expr, right: &Expr) -> bool {
             (contains_log_call(&left) || contains_log_call(&right))
                 && rational_eval::rational_diff_is_zero(&left, &right)
         }
-        Ok(None) => rational_eval::rational_diff_is_zero(&left, &right),
+        Ok(None) => {
+            rational_eval::rational_diff_is_zero(&left, &right)
+                || super::sym_exp_verify::equivalent(&left, &right)
+        }
         Err(_) => false,
     }
 }

@@ -326,6 +326,13 @@ pub enum CertExpr {
         /// Second nonzero polynomial ascending coefficients.
         right: Vec<CertRat>,
     },
+    /// Symbolic-exponent identity `lhs = rhs` over strictly positive real bases.
+    SymExpIdentityProblem {
+        /// Left-hand symbolic-exponent expression.
+        lhs: crate::sym_exp_q::CertSymExpExpr,
+        /// Right-hand symbolic-exponent expression.
+        rhs: crate::sym_exp_q::CertSymExpExpr,
+    },
 }
 
 /// Complete structured claim supplied independently by the caller and embedded in the envelope.

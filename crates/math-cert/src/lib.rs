@@ -48,6 +48,7 @@ pub mod series_q;
 pub mod step_alg_q;
 pub mod step_calc_q;
 pub mod step_ext_q;
+pub mod sym_exp_q;
 
 pub use analysis_q::{check_func_feature_q, check_nonlinear_system_q, check_poly_area_split_q};
 pub use calc_ext_q::{
@@ -97,6 +98,7 @@ pub use step_ext_q::{
     check_implication_step_q, check_limit_lhopital_step_q, check_subst_roots_q,
     check_trig_cos_eq_q, check_trig_cos_ge_q,
 };
+pub use sym_exp_q::{CertSymExpExpr, CertSymExpFactor, CertSymExpTerm, check_sym_exp_identity_q};
 
 /// Verification verdict returned only on full independent replay success.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

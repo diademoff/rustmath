@@ -70,6 +70,18 @@ pub struct ExactRat {
     den: Natural,
 }
 
+impl PartialOrd for ExactRat {
+    fn partial_cmp(&self, other: &Self) -> Option<core::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for ExactRat {
+    fn cmp(&self, other: &Self) -> core::cmp::Ordering {
+        self.cmp_exact(other)
+    }
+}
+
 impl ExactRat {
     /// Returns `0 / 1`.
     #[must_use]

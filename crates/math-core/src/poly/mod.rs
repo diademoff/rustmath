@@ -10,6 +10,8 @@ pub mod mfactor;
 pub mod mgcd;
 pub mod multivar;
 pub mod rational;
+pub mod sym_exp;
+mod sym_exp_parse;
 pub mod unipoly;
 
 pub use multivar::{Monomial, MultiPoly};

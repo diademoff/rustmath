@@ -31,7 +31,7 @@ fn poly_claim(
 }
 
 #[test]
-fn accepts_valid_poly_gcd_certificate() {
+fn accepts_valid_poly_gcd_certificate() -> Result<(), serde_json::Error> {
     // gcd(x^2 - 4, x^3 - 8) = x - 2
     // Q_a = x + 2, Q_b = x^2 + 2x + 4
     // (-1/4 * x) * (x + 2) + (1/4) * (x^2 + 2x + 4) = 1
@@ -51,11 +51,12 @@ fn accepts_valid_poly_gcd_certificate() {
             bezout_v: vec![r(1, 4)],
         },
     };
-    let json = serde_json::to_string(&env).expect("serialize");
+    let json = serde_json::to_string(&env)?;
     assert_eq!(
         verify_certificate_json(&json, &claim, &Budget::default()),
         Ok(Verdict::Accepted)
     );
+    Ok(())
 }
 
 #[test]
