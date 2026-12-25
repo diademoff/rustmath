@@ -369,6 +369,7 @@ fn symbolic_domain_holds(ctx: &VerificationContext<'_>, var: &SymbolId, root: &E
             crate::ast::Constraint::Positive(arg) => {
                 let substituted = domain_check::substitute_expr(arg, var, root);
                 exact_eval::is_provably_positive_const(&substituted)
+                    || super::exp_subst_eval::const_exp_product_positive(&substituted)
                     || super::domain_filter_log_quad::is_quad_sqrt_positive(arg, var, root)
             }
             crate::ast::Constraint::NonZero(arg) => {
@@ -377,6 +378,7 @@ fn symbolic_domain_holds(ctx: &VerificationContext<'_>, var: &SymbolId, root: &E
                     return false;
                 }
                 exact_eval::is_provably_positive_const(&substituted)
+                    || super::exp_subst_eval::const_exp_product_positive(&substituted)
                     || exact_eval::is_provably_positive_const(&Expr::mul(vec![
                         Expr::int(-1),
                         substituted.clone(),

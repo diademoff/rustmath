@@ -364,6 +364,18 @@ impl State<'_> {
                 }
             }
         }
+        if let Some(StepDetail::SubProof(proof)) = &step.detail
+            && proof.confidence == Confidence::Proved
+            && matches!(
+                proof.role,
+                crate::ast::SubProofRole::ReducedEquation
+                    | crate::ast::SubProofRole::SystemEliminated
+            )
+        {
+            bindings
+                .entry(SymbolId::new("__subproof_verified"))
+                .or_insert_with(|| proof.problem.clone());
+        }
         for substep in &step.substeps {
             Self::collect_bindings(substep, bindings);
         }

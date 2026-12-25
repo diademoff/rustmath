@@ -322,68 +322,35 @@ pub(super) fn base_frequency(problem: &Expr, x: &SymbolId) -> Option<(Rat, bool)
             .is_integer()
             .then(|| ratio.numer().to_i64())
             .flatten()?;
-        if !(1..=4).contains(&r) {
+        if !(1..=6).contains(&r) {
             return None;
         }
         max_ratio = max_ratio.max(r);
     }
-    Some((min, max_ratio <= 2))
+    Some((min, max_ratio <= 3))
 }
 
 fn sin_cos_mult(mult: i64) -> Option<(MultiPoly, MultiPoly)> {
+    if !(1..=6).contains(&mult) {
+        return None;
+    }
     let (s, c) = (s_poly(), c_poly());
-    let s2 = s.checked_mul(&s).ok()?;
-    let c2 = c.checked_mul(&c).ok()?;
-    let (s3, c3) = (
-        s.checked_mul(&c2)
+    let (mut sk, mut ck) = (s.clone(), c.clone());
+    for _ in 1..mult {
+        let next_s = sk
+            .checked_mul(&c)
             .ok()?
-            .checked_scale(&Rat::from_i64(3))
+            .checked_add(&ck.checked_mul(&s).ok()?)
+            .ok()?;
+        let next_c = ck
+            .checked_mul(&c)
             .ok()?
-            .checked_sub(&s2.checked_mul(&s).ok()?)
-            .ok()?,
-        c2.checked_mul(&c)
-            .ok()?
-            .checked_sub(
-                &s2.checked_mul(&c)
-                    .ok()?
-                    .checked_scale(&Rat::from_i64(3))
-                    .ok()?,
-            )
-            .ok()?,
-    );
-    Some(match mult {
-        1 => (s, c),
-        2 => (
-            s.checked_mul(&c)
-                .ok()?
-                .checked_scale(&Rat::from_i64(2))
-                .ok()?,
-            c2.checked_sub(&s2).ok()?,
-        ),
-        3 => (s3, c3),
-        4 => {
-            let sc = s.checked_mul(&c).ok()?;
-            let s4 = sc
-                .checked_mul(&c2.checked_sub(&s2).ok()?)
-                .ok()?
-                .checked_scale(&Rat::from_i64(4))
-                .ok()?;
-            let c4 = c2
-                .checked_mul(&c2)
-                .ok()?
-                .checked_sub(
-                    &s2.checked_mul(&c2)
-                        .ok()?
-                        .checked_scale(&Rat::from_i64(6))
-                        .ok()?,
-                )
-                .ok()?
-                .checked_add(&s2.checked_mul(&s2).ok()?)
-                .ok()?;
-            (s4, c4)
-        }
-        _ => return None,
-    })
+            .checked_sub(&sk.checked_mul(&s).ok()?)
+            .ok()?;
+        sk = next_s;
+        ck = next_c;
+    }
+    Some((sk, ck))
 }
 
 pub(super) fn sin_cos_for(mult: i64, q: i64) -> Option<(MultiPoly, MultiPoly)> {
@@ -462,7 +429,7 @@ pub(super) fn mark_poly_pole(p: &MultiPoly, poles: &mut Poles) -> Option<()> {
         poles.pm1 = true;
         return Some(());
     }
-    let (poly, has_cos_pole) = homogenize_to_tan_poly(p, 6)?;
+    let (poly, has_cos_pole) = homogenize_to_tan_poly(p, 10)?;
     if has_cos_pole {
         poles.cos = true;
     }

@@ -48,7 +48,7 @@ pub(crate) fn const_exp_product_positive(expr: &Expr) -> bool {
     surd_prime_exponents(expr, &QuadSurd::from_rat(&Rat::one()), &mut map)
 }
 
-fn substituted_exp_surd_equal(left: &Expr, right: &Expr) -> bool {
+pub(crate) fn substituted_exp_surd_equal(left: &Expr, right: &Expr) -> bool {
     let (mut ml, mut mr) = (BTreeMap::new(), BTreeMap::new());
     let one = QuadSurd::from_rat(&Rat::one());
     if !surd_prime_exponents(left, &one, &mut ml) || !surd_prime_exponents(right, &one, &mut mr) {
@@ -57,6 +57,133 @@ fn substituted_exp_surd_equal(left: &Expr, right: &Expr) -> bool {
     ml.retain(|_, v| !v.is_zero());
     mr.retain(|_, v| !v.is_zero());
     ml == mr
+}
+
+/// Evaluates a constant expression involving exact `QuadSurd` arithmetic and
+/// rational/surd-exponent logarithms (`log_B(B^t) = t`).
+pub(crate) fn eval_const_exp_surd(expr: &Expr, depth: usize) -> Option<QuadSurd> {
+    if depth > 48 {
+        return None;
+    }
+    if let Some(v) = exact_eval::constant_expr_value(expr) {
+        return Some(v);
+    }
+    if let Some(r) = eval_const_exp_rat(expr, depth) {
+        return Some(QuadSurd::from_rat(&r));
+    }
+    match expr {
+        Expr::Add(xs) => xs
+            .iter()
+            .try_fold(QuadSurd::from_rat(&Rat::zero()), |acc, x| {
+                acc.checked_add(&eval_const_exp_surd(x, depth + 1)?).ok()
+            }),
+        Expr::Mul(xs) => xs
+            .iter()
+            .try_fold(QuadSurd::from_rat(&Rat::one()), |acc, x| {
+                acc.checked_mul(&eval_const_exp_surd(x, depth + 1)?).ok()
+            }),
+        Expr::Pow(b, e) => {
+            let bv = eval_const_exp_surd(b, depth + 1)?;
+            let er = eval_const_exp_rat(e, depth + 1)?;
+            let ei = i32::try_from(er.is_integer().then(|| er.numer().to_i64()).flatten()?).ok()?;
+            if !(-8..=8).contains(&ei) {
+                return None;
+            }
+            if ei >= 0 {
+                bv.checked_pow(ei.unsigned_abs()).ok()
+            } else {
+                QuadSurd::from_rat(&Rat::one())
+                    .checked_div(&bv.checked_pow(ei.unsigned_abs()).ok()?)
+                    .ok()
+            }
+        }
+        Expr::Func(FuncKind::Log, args) if args.len() == 2 => surd_log_ratio(&args[0], &args[1]),
+        Expr::Func(FuncKind::Log10, args) if args.len() == 1 => {
+            surd_log_ratio(&args[0], &Expr::int(10))
+        }
+        _ => None,
+    }
+}
+
+fn surd_log_ratio(arg: &Expr, base: &Expr) -> Option<QuadSurd> {
+    let one = QuadSurd::from_rat(&Rat::one());
+    let zero = || QuadSurd::from_rat(&Rat::zero());
+    let (mut ma, mut mb) = (BTreeMap::new(), BTreeMap::new());
+    if !surd_prime_exponents(arg, &one, &mut ma) || !surd_prime_exponents(base, &one, &mut mb) {
+        return None;
+    }
+    ma.retain(|_, v| !v.is_zero());
+    mb.retain(|_, v| !v.is_zero());
+    let (&p0, b0) = mb.iter().next()?;
+    let a0 = ma.get(&p0).cloned().unwrap_or_else(zero);
+    let ratio = a0.checked_div(b0).ok()?;
+    for p in mb.keys().chain(ma.keys()) {
+        let bp = mb.get(p).cloned().unwrap_or_else(zero);
+        let ap = ma.get(p).cloned().unwrap_or_else(zero);
+        if bp.checked_mul(&ratio).ok()? != ap {
+            return None;
+        }
+    }
+    Some(ratio)
+}
+
+/// Maps a primitive prime base `unit` raised to `QuadSurd` exponent `t` into a
+/// canonical `QuadSurd` expression (when half-integer) or `B^t` power expression.
+pub(crate) fn prime_vec_pow_expr(unit: &BTreeMap<i64, Rat>, t: &QuadSurd) -> Option<Expr> {
+    if t.b().is_zero()
+        && let Some(scaled) = scale_vec(unit, t.a())
+        && let Some(surd) = prime_vec_to_surd_local(&scaled)
+    {
+        return Some(surd.to_expr());
+    }
+    let mut base = Rat::one();
+    for (&p, e) in unit {
+        if !e.is_integer() {
+            return None;
+        }
+        let ei = i32::try_from(e.numer().to_i64()?).ok()?;
+        if !(-8..=8).contains(&ei) {
+            return None;
+        }
+        base = base
+            .checked_mul(&Rat::from_i64(p).checked_pow(ei).ok()?)
+            .ok()?;
+    }
+    let b_expr = if base.is_integer() {
+        Expr::Int(base.numer())
+    } else {
+        Expr::Rat(base)
+    };
+    Some(Expr::pow(b_expr, t.to_expr()))
+}
+
+fn prime_vec_to_surd_local(vec: &BTreeMap<i64, Rat>) -> Option<QuadSurd> {
+    let (mut rat_part, mut rad) = (Rat::one(), 1i64);
+    for (&p, e) in vec {
+        let den = e.denom().to_i64()?;
+        if den != 1 && den != 2 {
+            return None;
+        }
+        let fi = i32::try_from(e.numer().checked_div_euclid(&e.denom()).ok()?.to_i64()?).ok()?;
+        if !(-10..=10).contains(&fi) {
+            return None;
+        }
+        if fi != 0 {
+            rat_part = rat_part
+                .checked_mul(&Rat::from_i64(p).checked_pow(fi).ok()?)
+                .ok()?;
+        }
+        if den == 2 {
+            rad = rad.checked_mul(p)?;
+        }
+    }
+    if rad == 1 {
+        Some(QuadSurd::from_rat(&rat_part))
+    } else {
+        QuadSurd::from_rat(&rat_part)
+            .checked_mul(&QuadSurd::from_sqrt_rat(&Rat::from_i64(rad)).ok()?)
+            .ok()
+    }
 }
 
 fn surd_prime_exponents(expr: &Expr, scale: &QuadSurd, out: &mut BTreeMap<i64, QuadSurd>) -> bool {
@@ -81,9 +208,7 @@ fn surd_prime_exponents(expr: &Expr, scale: &QuadSurd, out: &mut BTreeMap<i64, Q
     match expr {
         Expr::Mul(xs) => xs.iter().all(|x| surd_prime_exponents(x, scale, out)),
         Expr::Pow(b, e) => {
-            let Some(ev) = exact_eval::constant_expr_value(e)
-                .or_else(|| eval_const_exp_rat(e, 0).map(|r| QuadSurd::from_rat(&r)))
-            else {
+            let Some(ev) = eval_const_exp_surd(e, 0) else {
                 return false;
             };
             let Ok(next) = scale.checked_mul(&ev) else {

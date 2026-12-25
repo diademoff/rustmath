@@ -4,13 +4,16 @@
 
 use std::collections::BTreeMap;
 
-use crate::ast::{Expr, FuncKind, RelOp, SymbolId, VerifyFailure};
+use crate::ast::{Domain, Expr, FuncKind, RelOp, SymbolId, VerifyFailure};
+use crate::canon::surd::QuadSurd;
 use crate::num::{Int, Rat};
 use crate::poly::unipoly::UniPoly;
 
 use super::domain_filter::rel_parts;
-use super::exp_common_verify::{common_base_exp, factor_int, flatten_signed};
-use super::{exact_eval, rational_eval};
+use super::exp_common_verify::{
+    common_base_exp, common_base_single_prime, factor_int, flatten_signed,
+};
+use super::{calc_deriv_equiv, eval, exact_eval, rational_eval};
 
 /// Verifies an `ExpSameBase` reduction for common-base products or two-base homogeneous equations.
 pub(crate) fn check_exp_same_base(
@@ -48,11 +51,22 @@ pub(crate) fn check_exp_same_base(
             return None;
         }
     }
+    if let Some(raw_sum) = common_base_single_prime(&lhs, &rhs, &var) {
+        let after_diff = Expr::add(vec![
+            after_l.clone(),
+            Expr::mul(vec![Expr::int(-1), after_r.clone()]),
+        ]);
+        if eval::eval_diff_is_zero(&raw_sum, &after_diff)
+            || calc_deriv_equiv::equivalent_in_domain(&raw_sum, &after_diff, &Domain::real())
+        {
+            return None;
+        }
+    }
     super::exp_subst_verify::check_exp_subst_step(left, right, after_l, after_r, &var)
 }
 
 /// Proves substituted constant exponential product equality `left == right` (or `A - B == 0`)
-/// by comparing exact prime-exponent maps `BTreeMap<i64, Rat>`.
+/// by comparing exact prime-exponent maps `BTreeMap<i64, QuadSurd>`.
 pub(crate) fn substituted_exp_zero(left: &Expr, right: &Expr) -> bool {
     if prime_product_equal(left, right) {
         return true;
@@ -66,10 +80,9 @@ pub(crate) fn substituted_exp_zero(left: &Expr, right: &Expr) -> bool {
 }
 
 fn prime_product_equal(left: &Expr, right: &Expr) -> bool {
+    let one = QuadSurd::from_rat(&Rat::one());
     let (mut ml, mut mr) = (BTreeMap::new(), BTreeMap::new());
-    if !const_prime_exponents(left, &Rat::one(), &mut ml)
-        || !const_prime_exponents(right, &Rat::one(), &mut mr)
-    {
+    if !const_prime_exponents(left, &one, &mut ml) || !const_prime_exponents(right, &one, &mut mr) {
         return false;
     }
     ml.retain(|_, v| !v.is_zero());
@@ -77,14 +90,14 @@ fn prime_product_equal(left: &Expr, right: &Expr) -> bool {
     ml == mr
 }
 
-fn const_prime_exponents(expr: &Expr, scale: &Rat, out: &mut BTreeMap<i64, Rat>) -> bool {
+fn const_prime_exponents(expr: &Expr, scale: &QuadSurd, out: &mut BTreeMap<i64, QuadSurd>) -> bool {
     if let Some(r) = exact_eval::constant_rational(expr) {
         return r.is_positive() && add_const_primes(&r, scale, out);
     }
     match expr {
         Expr::Mul(items) => items.iter().all(|i| const_prime_exponents(i, scale, out)),
         Expr::Pow(base, exp) => {
-            let Some(e) = exact_eval::constant_rational(exp) else {
+            let Some(e) = exact_eval::constant_expr_value(exp) else {
                 return false;
             };
             let Ok(next) = scale.checked_mul(&e) else {
@@ -96,7 +109,7 @@ fn const_prime_exponents(expr: &Expr, scale: &Rat, out: &mut BTreeMap<i64, Rat>)
             let Ok(half) = Rat::new(Int::from_i64(1), Int::from_i64(2)) else {
                 return false;
             };
-            let Ok(next) = scale.checked_mul(&half) else {
+            let Ok(next) = scale.checked_mul(&QuadSurd::from_rat(&half)) else {
                 return false;
             };
             const_prime_exponents(&args[0], &next, out)
@@ -111,7 +124,7 @@ fn const_prime_exponents(expr: &Expr, scale: &Rat, out: &mut BTreeMap<i64, Rat>)
             let Ok(inv) = Rat::new(Int::from_i64(1), Int::from_i64(n)) else {
                 return false;
             };
-            let Ok(next) = scale.checked_mul(&inv) else {
+            let Ok(next) = scale.checked_mul(&QuadSurd::from_rat(&inv)) else {
                 return false;
             };
             const_prime_exponents(&args[1], &next, out)
@@ -120,7 +133,7 @@ fn const_prime_exponents(expr: &Expr, scale: &Rat, out: &mut BTreeMap<i64, Rat>)
     }
 }
 
-fn add_const_primes(r: &Rat, scale: &Rat, out: &mut BTreeMap<i64, Rat>) -> bool {
+fn add_const_primes(r: &Rat, scale: &QuadSurd, out: &mut BTreeMap<i64, QuadSurd>) -> bool {
     let (Some(n), Some(d)) = (r.numer().to_i64(), r.denom().to_i64()) else {
         return false;
     };
@@ -128,20 +141,24 @@ fn add_const_primes(r: &Rat, scale: &Rat, out: &mut BTreeMap<i64, Rat>) -> bool 
         return false;
     }
     for (p, e) in factor_int(n) {
-        let Ok(delta) = scale.checked_mul(&Rat::from_i64(e)) else {
+        let Ok(delta) = scale.checked_mul(&QuadSurd::from_rat(&Rat::from_i64(e))) else {
             return false;
         };
-        let cur = out.entry(p).or_insert_with(Rat::zero);
+        let cur = out
+            .entry(p)
+            .or_insert_with(|| QuadSurd::from_rat(&Rat::zero()));
         let Ok(next) = cur.checked_add(&delta) else {
             return false;
         };
         *cur = next;
     }
     for (p, e) in factor_int(d) {
-        let Ok(delta) = scale.checked_mul(&Rat::from_i64(-e)) else {
+        let Ok(delta) = scale.checked_mul(&QuadSurd::from_rat(&Rat::from_i64(-e))) else {
             return false;
         };
-        let cur = out.entry(p).or_insert_with(Rat::zero);
+        let cur = out
+            .entry(p)
+            .or_insert_with(|| QuadSurd::from_rat(&Rat::zero()));
         let Ok(next) = cur.checked_add(&delta) else {
             return false;
         };
@@ -283,22 +300,22 @@ fn strip_neg(expr: &Expr) -> Expr {
 
 fn exact_rat_log(target: &Rat, base: &Rat) -> Option<Rat> {
     let (mut tm, mut bm) = (BTreeMap::new(), BTreeMap::new());
-    if !add_const_primes(target, &Rat::one(), &mut tm)
-        || !add_const_primes(base, &Rat::one(), &mut bm)
-    {
+    let one = QuadSurd::from_rat(&Rat::one());
+    let zero = || QuadSurd::from_rat(&Rat::zero());
+    if !add_const_primes(target, &one, &mut tm) || !add_const_primes(base, &one, &mut bm) {
         return None;
     }
     tm.retain(|_, v| !v.is_zero());
     bm.retain(|_, v| !v.is_zero());
     let (&p0, b0) = bm.iter().next()?;
-    let t0 = tm.get(&p0).cloned().unwrap_or_else(Rat::zero);
+    let t0 = tm.get(&p0).cloned().unwrap_or_else(zero);
     let ratio = t0.checked_div(b0).ok()?;
     for p in bm.keys().chain(tm.keys()) {
-        let bp = bm.get(p).cloned().unwrap_or_else(Rat::zero);
-        let tp = tm.get(p).cloned().unwrap_or_else(Rat::zero);
+        let bp = bm.get(p).cloned().unwrap_or_else(zero);
+        let tp = tm.get(p).cloned().unwrap_or_else(zero);
         if bp.checked_mul(&ratio).ok()? != tp {
             return None;
         }
     }
-    Some(ratio)
+    ratio.b().is_zero().then(|| ratio.a().clone())
 }

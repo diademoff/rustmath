@@ -127,10 +127,10 @@ fn back_sub_step(reduction: &Reduction) -> KernelStep {
     step
 }
 
-/// One `x_k = value` line per coordinate across all solution tuples (capped at 6 tuples).
+/// One `x_k = value` line per coordinate across all solution tuples (capped at 8 tuples).
 pub(super) fn tuple_lines(tuples: &[std::collections::BTreeMap<SymbolId, Expr>]) -> Vec<CalcLine> {
     let mut lines = Vec::new();
-    for (index, tuple) in tuples.iter().take(6).enumerate() {
+    for (index, tuple) in tuples.iter().take(8).enumerate() {
         for (var, value) in tuple {
             lines.push(CalcLine {
                 kind: CalcKind::ExprChain,

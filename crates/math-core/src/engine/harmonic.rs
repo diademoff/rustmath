@@ -194,7 +194,212 @@ fn fourier(problem: &Expr, var: &SymbolId) -> Option<kernels::KernelOutcome> {
 }
 
 pub(super) fn solve(problem: &Expr, var: &SymbolId) -> Option<kernels::KernelOutcome> {
-    fourier(problem, var).or_else(|| super::trig_homogeneous::solve(problem, var))
+    fourier(problem, var)
+        .or_else(|| solve_affine_shifted(problem, var))
+        .or_else(|| super::trig_homogeneous::solve(problem, var))
+        .or_else(|| super::trig_sc_poly::solve(problem, var))
+}
+
+fn detect_common_shift(
+    problem: &Expr,
+    var: &SymbolId,
+) -> Option<(crate::num::Rat, crate::num::Rat)> {
+    let mut args = Vec::new();
+    collect_var_trig_args(problem, var, &mut args);
+    let mut base: Option<(crate::num::Rat, crate::num::Rat)> = None;
+    for arg in &args {
+        let poly = crate::poly::unipoly::UniPoly::from_expr(arg, var).ok()??;
+        if poly.degree() != Some(1) {
+            return None;
+        }
+        let (a, b) = (poly.coeff(1), poly.coeff(0));
+        if b.is_zero() {
+            return None;
+        }
+        match &base {
+            None => base = Some((a, b)),
+            Some((a0, b0)) => {
+                let ratio = a.checked_div(a0).ok()?;
+                if b0.checked_mul(&ratio).ok()? != b {
+                    return None;
+                }
+                if a.abs() < a0.abs() {
+                    base = Some((a, b));
+                }
+            }
+        }
+    }
+    base
+}
+
+fn shift_families_back(
+    u_roots: Vec<(Expr, Expr)>,
+    a: &crate::num::Rat,
+    b: &crate::num::Rat,
+) -> Option<Vec<(Expr, Expr)>> {
+    let (inv_a, neg_b) = (a.checked_recip().ok()?, b.neg_val());
+    let abs_inv_a = inv_a.abs();
+    u_roots
+        .into_iter()
+        .map(|(ub, up)| {
+            let xb = crate::canon::canon(&Expr::mul(vec![
+                crate::canon::eval::rat_to_expr(&inv_a),
+                Expr::add(vec![ub, crate::canon::eval::rat_to_expr(&neg_b)]),
+            ]))
+            .ok()?;
+            let xp = crate::canon::canon(&Expr::mul(vec![
+                crate::canon::eval::rat_to_expr(&abs_inv_a),
+                up,
+            ]))
+            .ok()?;
+            Some((xb, xp))
+        })
+        .collect()
+}
+
+/// Solves trig equations whose arguments all share a common non-zero rational shift `a*x + b`.
+fn solve_affine_shifted(problem: &Expr, var: &SymbolId) -> Option<kernels::KernelOutcome> {
+    let (a, b) = detect_common_shift(problem, var)?;
+    let u = SymbolId::new("__u");
+    let shifted = rewrite_affine_trig(problem, var, &u, &a, &b)?;
+    let scale = freq_scale(&shifted, &u)?;
+    let (p, poles, extra_denoms) = numerator_scaled_ext(&shifted, &u, scale)?;
+    let mut factors = vec![];
+    factor(&p, &mut factors, &mut 8192)?;
+    if factors.is_empty() {
+        return None;
+    }
+    let u_roots = families(&factors, &poles, &extra_denoms, scale)?;
+    if u_roots.is_empty() {
+        return None;
+    }
+    let x_roots = shift_families_back(u_roots, &a, &b)?;
+    let ax_b = crate::canon::canon(&Expr::add(vec![
+        Expr::mul(vec![
+            crate::canon::eval::rat_to_expr(&a),
+            Expr::Symbol(var.clone()),
+        ]),
+        crate::canon::eval::rat_to_expr(&b),
+    ]))
+    .ok()?;
+    let mut terms: Vec<_> = factors
+        .iter()
+        .map(|&f| subst_sym(&sine(f, &u, scale), &u, &ax_b))
+        .collect();
+    let lhs = if terms.len() == 1 {
+        terms.pop()?
+    } else {
+        Expr::mul(terms)
+    };
+    let reduced = Expr::rel(RelOp::Eq, lhs, Expr::int(0));
+    let mut out = kernels::outcome(
+        reduced.clone(),
+        Obligation::TrigEquationProof,
+        Some(m3_trig_eq::periodic_answer(problem, var, &x_roots)),
+        vec![],
+    );
+    out.guards = m3_trig_eq::trig_domain_guards(problem);
+    out.step.kind = StepKind::Transform;
+    out.step.rule = Some(if factors.len() == 1 {
+        "trig_eq_principal_angle"
+    } else {
+        "kernel_zero_product_split"
+    });
+    out.extra_steps.push((
+        Some("trig_eq_scale_period"),
+        m3_trig_steps::final_step(&reduced, Obligation::TrigEquationProof),
+    ));
+    Some(out)
+}
+
+fn collect_var_trig_args<'a>(e: &'a Expr, x: &SymbolId, out: &mut Vec<&'a Expr>) {
+    match e {
+        Expr::Func(
+            FuncKind::Sin
+            | FuncKind::Cos
+            | FuncKind::Tan
+            | FuncKind::Cot
+            | FuncKind::Sec
+            | FuncKind::Csc,
+            args,
+        ) if args.len() == 1 && args[0].free_symbols().contains(x) => out.push(&args[0]),
+        Expr::Add(v) | Expr::Mul(v) | Expr::Func(_, v) => {
+            v.iter().for_each(|c| collect_var_trig_args(c, x, out));
+        }
+        Expr::Pow(a, b) | Expr::Rel(_, a, b) => {
+            collect_var_trig_args(a, x, out);
+            collect_var_trig_args(b, x, out);
+        }
+        _ => {}
+    }
+}
+
+fn rewrite_affine_trig(
+    e: &Expr,
+    x: &SymbolId,
+    u: &SymbolId,
+    a: &crate::num::Rat,
+    b: &crate::num::Rat,
+) -> Option<Expr> {
+    match e {
+        Expr::Func(
+            k @ (FuncKind::Sin
+            | FuncKind::Cos
+            | FuncKind::Tan
+            | FuncKind::Cot
+            | FuncKind::Sec
+            | FuncKind::Csc),
+            args,
+        ) if args.len() == 1 && args[0].free_symbols().contains(x) => {
+            let poly = crate::poly::unipoly::UniPoly::from_expr(&args[0], x).ok()??;
+            let m = poly.coeff(1).checked_div(a).ok()?;
+            if poly.degree() != Some(1) || b.checked_mul(&m).ok()? != poly.coeff(0) {
+                return None;
+            }
+            let arg_u = if m.is_one() {
+                Expr::Symbol(u.clone())
+            } else {
+                Expr::mul(vec![
+                    crate::canon::eval::rat_to_expr(&m),
+                    Expr::Symbol(u.clone()),
+                ])
+            };
+            Some(Expr::func(*k, vec![arg_u]))
+        }
+        Expr::Symbol(s) if s == x => None,
+        Expr::Add(v) => v
+            .iter()
+            .map(|c| rewrite_affine_trig(c, x, u, a, b))
+            .collect::<Option<Vec<_>>>()
+            .map(Expr::add),
+        Expr::Mul(v) => v
+            .iter()
+            .map(|c| rewrite_affine_trig(c, x, u, a, b))
+            .collect::<Option<Vec<_>>>()
+            .map(Expr::mul),
+        Expr::Pow(l, r) => Some(Expr::pow(
+            rewrite_affine_trig(l, x, u, a, b)?,
+            rewrite_affine_trig(r, x, u, a, b)?,
+        )),
+        Expr::Rel(op, l, r) => Some(Expr::rel(
+            *op,
+            rewrite_affine_trig(l, x, u, a, b)?,
+            rewrite_affine_trig(r, x, u, a, b)?,
+        )),
+        other => Some(other.clone()),
+    }
+}
+
+fn subst_sym(e: &Expr, var: &SymbolId, val: &Expr) -> Expr {
+    match e {
+        Expr::Symbol(s) if s == var => val.clone(),
+        Expr::Add(v) => Expr::add(v.iter().map(|c| subst_sym(c, var, val)).collect()),
+        Expr::Mul(v) => Expr::mul(v.iter().map(|c| subst_sym(c, var, val)).collect()),
+        Expr::Pow(l, r) => Expr::pow(subst_sym(l, var, val), subst_sym(r, var, val)),
+        Expr::Func(k, v) => Expr::func(*k, v.iter().map(|c| subst_sym(c, var, val)).collect()),
+        Expr::Rel(op, l, r) => Expr::rel(*op, subst_sym(l, var, val), subst_sym(r, var, val)),
+        other => other.clone(),
+    }
 }
 pub(super) fn candidate(
     rule: &str,

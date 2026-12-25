@@ -1,9 +1,58 @@
 //! Affine change-of-variables completeness lift (`u = a*x + b`) for `harmonic`.
 
-use crate::ast::{Answer, Completeness, Expr, FuncKind, MathConst, PeriodicFamily, SymbolId};
+use crate::ast::{Answer, Completeness, Expr, FuncKind, MathConst, PeriodicFamily, Step, SymbolId};
 use crate::num::Rat;
 
 use super::obligations::VerificationContext;
+
+/// Verifies a shifted harmonic transform/conclusion step under `u = a*x + b`.
+pub(super) fn valid_shifted(ctx: &VerificationContext<'_>, step: &Step) -> Option<bool> {
+    let x = ctx.target_var?;
+    let (a, b) = common_affine_shift(ctx.original_problem, x)?;
+    let u = SymbolId::new("__u");
+    let shifted_problem = rewrite_affine_trig(ctx.original_problem, x, &u, &a, &b)?;
+    let shifted_after = rewrite_affine_trig(&step.after, x, &u, &a, &b)?;
+    let shifted_before = if step.before == step.after {
+        shifted_after.clone()
+    } else {
+        rewrite_affine_trig(&step.before, x, &u, &a, &b)?
+    };
+    let mut shifted_step = step.clone();
+    shifted_step.before = shifted_before;
+    shifted_step.after = shifted_after;
+    let shifted_ans = match ctx.answer {
+        None => None,
+        Some(Answer::PeriodicSet {
+            var,
+            families,
+            completeness: Completeness::Complete,
+        }) if var == x && !families.is_empty() => {
+            let mut fams = Vec::with_capacity(families.len());
+            for fam in families {
+                fams.push(PeriodicFamily {
+                    base: simplify_affine_const(&fam.base, &a, &b)?,
+                    period: simplify_affine_const(&fam.period, &a.abs(), &Rat::zero())?,
+                    param: fam.param.clone(),
+                });
+            }
+            Some(Answer::PeriodicSet {
+                var: u.clone(),
+                families: fams,
+                completeness: Completeness::Complete,
+            })
+        }
+        _ => return None,
+    };
+    let vars = [u.clone()];
+    let shifted_ctx = VerificationContext::new(
+        &shifted_problem,
+        Some(&u),
+        &vars,
+        ctx.active_domain,
+        shifted_ans.as_ref(),
+    );
+    super::harmonic::valid(&shifted_ctx, &shifted_step)
+}
 
 /// Rewrites `problem` and `answer` via constant special-angle folding or
 /// the exact bijection `u = a*x + b` when all trig arguments share `a*x + b`.
@@ -131,16 +180,7 @@ fn rewrite_affine_trig(expr: &Expr, x: &SymbolId, u: &SymbolId, a: &Rat, b: &Rat
             ) && args.len() == 1
                 && args[0].free_symbols().contains(x) =>
         {
-            let poly = crate::poly::unipoly::UniPoly::from_expr(&args[0], x).ok()??;
-            let k = poly.coeff(1).checked_div(a).ok()?;
-            if poly.degree() != Some(1) || b.checked_mul(&k).ok()? != poly.coeff(0) {
-                return None;
-            }
-            let arg_u = if k.is_one() {
-                Expr::Symbol(u.clone())
-            } else {
-                Expr::mul(vec![Expr::Rat(k), Expr::Symbol(u.clone())])
-            };
+            let arg_u = rewrite_affine_angle(&args[0], x, u, a, b)?;
             Some(Expr::func(*kind, vec![arg_u]))
         }
         Expr::Symbol(s) if s == x => None,
@@ -165,6 +205,51 @@ fn rewrite_affine_trig(expr: &Expr, x: &SymbolId, u: &SymbolId, a: &Rat, b: &Rat
         )),
         other => Some(other.clone()),
     }
+}
+
+fn rewrite_affine_angle(arg: &Expr, x: &SymbolId, u: &SymbolId, a: &Rat, b: &Rat) -> Option<Expr> {
+    let mut non_pi = Vec::new();
+    let mut pi_terms = Vec::new();
+    let items = match arg {
+        Expr::Add(v) => v.as_slice(),
+        other => core::slice::from_ref(other),
+    };
+    for item in items {
+        if has_pi(item) {
+            if item.free_symbols().contains(x) {
+                return None;
+            }
+            pi_terms.push(item.clone());
+        } else {
+            non_pi.push(item.clone());
+        }
+    }
+    let lin = match non_pi.len() {
+        0 => return None,
+        1 => non_pi.remove(0),
+        _ => Expr::add(non_pi),
+    };
+    let poly = crate::poly::unipoly::UniPoly::from_expr(&lin, x).ok()??;
+    let k = poly.coeff(1).checked_div(a).ok()?;
+    if poly.degree() != Some(1) || b.checked_mul(&k).ok()? != poly.coeff(0) {
+        return None;
+    }
+    let ku = if k.is_one() {
+        Expr::Symbol(u.clone())
+    } else {
+        Expr::mul(vec![Expr::Rat(k), Expr::Symbol(u.clone())])
+    };
+    if pi_terms.is_empty() {
+        Some(ku)
+    } else {
+        let mut all = vec![ku];
+        all.extend(pi_terms);
+        Some(Expr::add(all))
+    }
+}
+
+fn has_pi(e: &Expr) -> bool {
+    matches!(e, Expr::Const(MathConst::Pi)) || e.any_child(has_pi)
 }
 
 fn simplify_affine_const(expr: &Expr, a: &Rat, b: &Rat) -> Option<Expr> {

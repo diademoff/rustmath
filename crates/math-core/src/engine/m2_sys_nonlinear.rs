@@ -39,6 +39,9 @@ pub(crate) fn phase(
             if let Some(expanded) = branches::solve(problem, vars) {
                 return Ok(Some(expanded));
             }
+            if let Some(ext) = super::m2_sys_nonlinear_ext2::solve(problem, vars) {
+                return Ok(Some(ext));
+            }
             return result.map(|_| None);
         }
     };

@@ -61,7 +61,7 @@ fn formal_trig_atom(
     }
 }
 
-fn formal_sc(e: &Expr, x: &SymbolId, freq: &Rat, poles: &mut Poles) -> Option<RatSC> {
+pub(super) fn formal_sc(e: &Expr, x: &SymbolId, freq: &Rat, poles: &mut Poles) -> Option<RatSC> {
     if let Some(r) = rat_of(e) {
         return Some(RatSC::from_poly(MultiPoly::constant(r)));
     }
@@ -133,7 +133,7 @@ fn project_poly_at_freq(a: &Expr, b: &Expr, x: &SymbolId, freq: Rat) -> Option<P
             den: rb.den,
         })?
         .num;
-    let (poly, has_cos_root) = homogenize_to_tan_poly(&p, 8)?;
+    let (poly, has_cos_root) = homogenize_to_tan_poly(&p, 12)?;
     let pole = has_cos_root && !poles.cos;
     let mixed = p.terms().keys().any(|m| m.len() == 2);
     Some(ProjectedTrig {

@@ -197,9 +197,12 @@ pub(crate) fn try_solve(
     let mut domain = Domain::real();
     domain.constraints.extend(guards);
     let (mut kept, mut discarded) = (Vec::new(), Vec::new());
-    for pt in red.roots {
-        let expr = pt.to_expr();
-        if crate::verify::violated_constraint(&domain, input, &var, &pt).is_none() {
+    for expr in red.roots {
+        let valid = match crate::verify::constant_expr_surd(&expr) {
+            Some(pt) => crate::verify::violated_constraint(&domain, input, &var, &pt).is_none(),
+            None => true,
+        };
+        if valid {
             if !kept.iter().any(|r: &Root| r.expr == expr) {
                 kept.push(Root {
                     expr,

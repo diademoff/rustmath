@@ -86,8 +86,18 @@ pub(crate) fn root_reduction(args: &[Expr]) -> Option<Expr> {
             base.as_ref().clone()
         });
     }
-    let value = radicand_value(radicand)?;
-    exact_i64_root(value, degree).map(Expr::int)
+    if let Some(value) = radicand_value(radicand) {
+        return exact_i64_root(value, degree).map(Expr::int);
+    }
+    literal_rat(radicand)
+        .and_then(|r| exact_rat_root(&r, degree))
+        .map(|r| {
+            if r.is_integer() {
+                Expr::Int(r.numer())
+            } else {
+                Expr::Rat(r)
+            }
+        })
 }
 
 /// Reduces `sqrt(u^(2k))`, `sqrt(prod)` and perfect-square polynomial radicands.
@@ -437,6 +447,14 @@ fn radicand_value(expr: &Expr) -> Option<i64> {
         return None;
     }
     value.a().numer().to_i64()
+}
+
+/// Exact rational `degree`-th root of a rational number, when both numerator
+/// and denominator are exact `degree`-th powers.
+pub(crate) fn exact_rat_root(value: &Rat, degree: u32) -> Option<Rat> {
+    let n = exact_i64_root(value.numer().to_i64()?, degree)?;
+    let d = exact_i64_root(value.denom().to_i64()?, degree)?;
+    Rat::new(crate::num::Int::from_i64(n), crate::num::Int::from_i64(d)).ok()
 }
 
 fn exact_i64_root(value: i64, degree: u32) -> Option<i64> {

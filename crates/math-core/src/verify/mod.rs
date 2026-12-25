@@ -63,6 +63,7 @@ mod exp_subst_common;
 mod exp_subst_eval;
 mod exp_subst_verify;
 mod filter_cert;
+mod filter_cert_ext;
 mod func_radical;
 mod func_verify;
 mod func_verify_cusp;
@@ -196,6 +197,8 @@ mod trig_equiv_norm;
 mod trig_equiv_radicals;
 mod trig_hom_proj;
 mod trig_homogeneous;
+mod trig_sc_poly;
+mod trig_sc_poly_helpers;
 mod zero_simplify;
 pub(crate) use chain_equiv::is_no_op;
 pub(crate) use detail::calc_chain_equiv;
@@ -413,4 +416,12 @@ pub(crate) mod calc_support {
 pub(crate) fn prime_power_rat(expr: &crate::ast::Expr) -> Option<crate::num::Rat> {
     let p = multisurd::eval_prime_power(expr, 0)?;
     p.frac_exps.is_empty().then_some(p.coeff)
+}
+
+pub(crate) fn constant_expr_surd(expr: &crate::ast::Expr) -> Option<crate::canon::surd::QuadSurd> {
+    exact_eval::constant_expr_value(expr)
+}
+
+pub(crate) fn exact_nth_root_rat(value: &crate::num::Rat, degree: u32) -> Option<crate::num::Rat> {
+    exact_eval_root::exact_rat_root(value, degree)
 }

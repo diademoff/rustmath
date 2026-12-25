@@ -51,12 +51,30 @@ pub(super) fn verify(parent: Option<&Step>, proof: &SubProof, depth: usize) -> D
     {
         failures.push(VerifyFailure::FalseProvedDowngrade);
     }
-    let confidence = if failures.is_empty() {
-        confidence
-    } else {
-        None
-    };
-    (confidence, failures, BTreeMap::new())
+    let confidence = failures.is_empty().then_some(confidence).flatten();
+    let bindings = verified_subproof_bindings(proof, confidence, &failures);
+    (confidence, failures, bindings)
+}
+
+fn verified_subproof_bindings(
+    proof: &SubProof,
+    confidence: Option<Confidence>,
+    failures: &[VerifyFailure],
+) -> BTreeMap<crate::ast::SymbolId, Expr> {
+    let mut bindings = BTreeMap::new();
+    if failures.is_empty()
+        && confidence == Some(Confidence::Proved)
+        && matches!(
+            proof.role,
+            SubProofRole::ReducedEquation | SubProofRole::SystemEliminated
+        )
+    {
+        bindings.insert(
+            crate::ast::SymbolId::new("__subproof_verified"),
+            proof.problem.clone(),
+        );
+    }
+    bindings
 }
 
 fn sub_context<'a>(proof: &'a SubProof) -> VerificationContext<'a> {

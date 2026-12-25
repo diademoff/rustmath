@@ -80,18 +80,53 @@ pub(crate) fn common_base_eq_reduction(
         Some(pair) => pair,
         None => (left.clone(), right.clone()),
     };
-    let Some((_, diff, guards)) = common_base_exp_diff(RelOp::Eq, &lhs, &rhs, var)? else {
+    if let Some((_, diff, guards)) = common_base_exp_diff(RelOp::Eq, &lhs, &rhs, var)? {
+        let expr = if diff.denom.degree().is_none_or(|d| d == 0) {
+            diff.numer.to_expr(var)
+        } else {
+            Expr::mul(vec![
+                diff.numer.to_expr(var),
+                Expr::pow(diff.denom.to_expr(var), Expr::int(-1)),
+            ])
+        };
+        return Ok(Some((Expr::rel(RelOp::Eq, expr, Expr::int(0)), guards)));
+    }
+    single_prime_general_eq(&lhs, &rhs, var)
+}
+
+/// Falls back to direct exponent equating when every factor reduces to a single prime base,
+/// allowing non-rational exponents such as `sqrt(x)` or nested exponentials.
+fn single_prime_general_eq(
+    lhs: &Expr,
+    rhs: &Expr,
+    var: &SymbolId,
+) -> Result<Option<(Expr, Vec<Constraint>)>, Unsupported> {
+    if super::exp_subst_common::try_common_base_nonpoly(lhs, rhs, var).is_some() {
+        return Ok(None);
+    }
+    let mut map: BTreeMap<i64, Vec<Expr>> = BTreeMap::new();
+    let mut guards = Vec::new();
+    if !decompose_exp_product(lhs, &Expr::int(1), &mut map, &mut guards, var)?
+        || !decompose_exp_product(rhs, &Expr::int(-1), &mut map, &mut guards, var)?
+    {
+        return Ok(None);
+    }
+    if map.len() != 1 {
+        return Ok(None);
+    }
+    let Some((_, terms)) = map.into_iter().next() else {
         return Ok(None);
     };
-    let expr = if diff.denom.degree().is_none_or(|d| d == 0) {
-        diff.numer.to_expr(var)
+    let raw = if terms.len() == 1 {
+        terms[0].clone()
     } else {
-        Expr::mul(vec![
-            diff.numer.to_expr(var),
-            Expr::pow(diff.denom.to_expr(var), Expr::int(-1)),
-        ])
+        Expr::add(terms)
     };
-    Ok(Some((Expr::rel(RelOp::Eq, expr, Expr::int(0)), guards)))
+    let sum = canon(&raw)?;
+    if !sum.free_symbols().contains(var) {
+        return Ok(None);
+    }
+    Ok(Some((Expr::rel(RelOp::Eq, sum, Expr::int(0)), guards)))
 }
 
 /// Reduces `sum c_i * b_i^(u(x) + d_i) = 0` (2 distinct rational bases, common polynomial `u(x)`)

@@ -90,76 +90,13 @@ pub(crate) fn completeness_failure(
         return (matched < count).then_some(VerifyFailure::VietaMismatch);
     }
     if non_rational_complete(ctx, step, var, roots, discarded)
-        || factored_surd_linear_complete(step, var, roots, discarded)
+        || super::filter_cert_ext::factored_surd_linear_complete(step, var, roots, discarded)
+        || super::filter_cert_ext::factored_const_linear_complete(step, var, roots, discarded)
     {
         None
     } else {
         Some(VerifyFailure::VietaMismatch)
     }
-}
-
-fn factored_surd_linear_complete(
-    step: &Step,
-    var: &SymbolId,
-    roots: &[Root],
-    discarded: &[Expr],
-) -> bool {
-    let Some((RelOp::Eq, left, right)) = rel_parts(&step.before) else {
-        return false;
-    };
-    let mut expected = Vec::new();
-    if matches!(left, Expr::Symbol(s) if s == var)
-        && let Some(v) = exact_eval::constant_expr_value(right)
-    {
-        expected.push(v);
-    } else if matches!(right, Expr::Int(v) if v.is_zero()) {
-        let factors = match left {
-            Expr::Mul(xs) => xs.as_slice(),
-            other => core::slice::from_ref(other),
-        };
-        for f in factors {
-            let Some(v) = linear_surd_root(f, var) else {
-                return false;
-            };
-            if !expected.contains(&v) {
-                expected.push(v);
-            }
-        }
-    } else {
-        return false;
-    }
-    if expected.is_empty() {
-        return false;
-    }
-    let found: Vec<QuadSurd> = roots
-        .iter()
-        .map(|r| &r.expr)
-        .chain(discarded.iter())
-        .filter_map(exact_eval::constant_expr_value)
-        .collect();
-    expected.iter().all(|e| found.contains(e))
-}
-
-fn linear_surd_root(factor: &Expr, var: &SymbolId) -> Option<QuadSurd> {
-    let Expr::Add(items) = factor else {
-        return None;
-    };
-    let (mut has_x, mut neg_const) = (false, None);
-    for item in items {
-        if matches!(item, Expr::Symbol(s) if s == var) && !has_x {
-            has_x = true;
-        } else if !item.free_symbols().contains(var) && neg_const.is_none() {
-            let v = exact_eval::constant_expr_value(item)?;
-            neg_const = Some(
-                QuadSurd::from_rat(&crate::num::Rat::zero())
-                    .checked_sub(&v)
-                    .ok()?,
-            );
-        } else {
-            return None;
-        }
-    }
-    has_x.then_some(neg_const?)
 }
 
 fn non_rational_complete(

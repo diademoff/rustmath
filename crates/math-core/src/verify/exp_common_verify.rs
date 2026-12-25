@@ -49,6 +49,25 @@ pub(crate) fn common_base_exp(
     (ord != Ordering::Equal).then(|| (ord, (n0.clone(), d0.clone()), denoms))
 }
 
+/// Independently decomposes `left` vs `right` when every base shares a single prime,
+/// returning the raw equated exponent difference (supporting radical/nested exponents).
+pub(crate) fn common_base_single_prime(left: &Expr, right: &Expr, var: &SymbolId) -> Option<Expr> {
+    let mut map: BTreeMap<i64, Vec<Expr>> = BTreeMap::new();
+    let mut denoms = Vec::new();
+    if !decompose(left, &Expr::int(1), &mut map, &mut denoms, var)
+        || !decompose(right, &Expr::int(-1), &mut map, &mut denoms, var)
+        || map.len() != 1
+    {
+        return None;
+    }
+    let (_, items) = map.into_iter().next()?;
+    Some(if items.len() == 1 {
+        items[0].clone()
+    } else {
+        Expr::add(items)
+    })
+}
+
 fn decompose(
     expr: &Expr,
     scale: &Expr,

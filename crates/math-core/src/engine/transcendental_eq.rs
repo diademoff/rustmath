@@ -337,7 +337,24 @@ pub(crate) fn exp_solution(problem: &Expr, var: &SymbolId) -> Result<TransSoluti
             super::exp_common_base::common_base_eq_reduction(left, right, var)?
         && let Some((rl, rr)) = equation_parts(&reduced)
     {
-        return roots_or_none(&difference(rl, rr), var);
+        if let Ok(sol) = roots_or_none(&difference(rl, rr), var) {
+            return Ok(sol);
+        }
+        if let Ok(sub) = super::api::solve(
+            &reduced,
+            &crate::ast::Opts::new().with_target_var(var.clone()),
+        ) {
+            match sub.answer {
+                crate::ast::Answer::RootSet { roots, .. } => {
+                    return Ok(TransSolution::Roots {
+                        kept: roots,
+                        discarded: Vec::new(),
+                    });
+                }
+                crate::ast::Answer::NoSolution { .. } => return Ok(TransSolution::NoSolution),
+                _ => {}
+            }
+        }
     }
     match super::eq_kernels::quadratic_exp_solution(problem, var)? {
         Some(solution) => Ok(solution),

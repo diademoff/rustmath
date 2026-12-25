@@ -7,6 +7,8 @@
 #![forbid(unsafe_code)]
 
 mod certificate;
+mod ext2;
+mod ext2_atoms;
 mod projection;
 mod substitution;
 mod symmetric;
@@ -20,9 +22,9 @@ use crate::num::Rat;
 use crate::poly::multivar::MultiPoly;
 use crate::poly::unipoly::UniPoly;
 
-use super::eval;
 use super::obligations::VerificationContext;
 use super::tcb_gates_v3::nonlinear_tuple_gate_ok;
+use super::{eval, exact_eval};
 
 /// Checks a `NonlinearSystemProof` obligation.
 pub(crate) fn check(
@@ -42,11 +44,14 @@ pub(crate) fn check(
         || (ctx.target_vars.len() == 2 && special(ctx.original_problem))
     {
         return certificate::check(ctx, step)
+            .or_else(|| ext2::check(ctx, step))
             .map(|()| Confidence::Proved)
             .ok_or(VerifyFailure::NonlinearTupleMismatch);
     }
     if ctx.target_vars.len() == 2 {
-        substitution::check(ctx, step).ok_or(VerifyFailure::NonlinearTupleMismatch)?;
+        substitution::check(ctx, step)
+            .or_else(|| ext2::check(ctx, step))
+            .ok_or(VerifyFailure::NonlinearTupleMismatch)?;
     }
     match ctx.answer {
         None => Ok(Confidence::Proved),
@@ -146,7 +151,11 @@ fn tuples_equivalent(
     vars.iter().all(|var| {
         matches!(
             (left.get(var), right.get(var)),
-            (Some(a), Some(b)) if eval::eval_diff_is_zero(a, b)
+            (Some(a), Some(b))
+                if eval::eval_diff_is_zero(a, b)
+                    || exact_eval::constant_expr_value(a)
+                        .zip(exact_eval::constant_expr_value(b))
+                        .is_some_and(|(x, y)| x == y)
         )
     })
 }
@@ -173,6 +182,9 @@ fn satisfies(equation: &Expr, tuple: &BTreeMap<SymbolId, Expr>) -> bool {
     let left = substitute(left, tuple);
     let right = substitute(right, tuple);
     eval::eval_diff_is_zero(&left, &right)
+        || exact_eval::constant_expr_value(&left)
+            .zip(exact_eval::constant_expr_value(&right))
+            .is_some_and(|(a, b)| a == b)
 }
 
 fn check_guards(
@@ -185,7 +197,9 @@ fn check_guards(
     for constraint in &ctx.active_domain.constraints {
         let expr = constraint_expr(constraint);
         let value = substitute(expr, tuple);
-        let Some(value) = eval::constant_value(&value) else {
+        let Some(value) =
+            eval::constant_value(&value).or_else(|| exact_eval::constant_expr_value(&value))
+        else {
             return Err(VerifyFailure::NonlinearTupleMismatch);
         };
         let holds = match constraint {

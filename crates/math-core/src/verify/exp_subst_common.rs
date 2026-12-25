@@ -217,6 +217,16 @@ fn abstract_func_atoms(expr: &Expr, atoms: &mut Vec<Expr>) -> Expr {
             atoms.push(expr.clone());
             Expr::Symbol(SymbolId::new(format!("#exp_atom_{idx}")))
         }
+        Expr::Pow(b, e) if !matches!(e.as_ref(), Expr::Int(_)) => {
+            if let Some(idx) = atoms.iter().position(|prev| {
+                prev == expr || super::exp_subst_eval::substituted_exp_surd_equal(prev, expr)
+            }) {
+                return Expr::Symbol(SymbolId::new(format!("#exp_atom_{idx}")));
+            }
+            let idx = atoms.len();
+            atoms.push(expr.clone());
+            Expr::Symbol(SymbolId::new(format!("#exp_atom_{idx}")))
+        }
         Expr::Add(xs) => Expr::add(xs.iter().map(|x| abstract_func_atoms(x, atoms)).collect()),
         Expr::Mul(xs) => Expr::mul(xs.iter().map(|x| abstract_func_atoms(x, atoms)).collect()),
         Expr::Pow(b, e) => Expr::pow(abstract_func_atoms(b, atoms), abstract_func_atoms(e, atoms)),

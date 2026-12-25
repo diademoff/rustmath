@@ -201,7 +201,7 @@ fn complete(
     Some(actual == roots)
 }
 
-fn valid(ctx: &VerificationContext<'_>, step: &Step) -> Option<bool> {
+pub(super) fn valid(ctx: &VerificationContext<'_>, step: &Step) -> Option<bool> {
     let var = ctx.target_var?;
     if ctx.active_domain.base_set != BaseSet::Real {
         return None;
@@ -386,7 +386,9 @@ pub(super) fn check(
     }
     (ctx.active_domain.base_set == BaseSet::Real
         && (valid(ctx, step) == Some(true)
-            || super::trig_homogeneous::valid(ctx, step) == Some(true)))
+            || super::harmonic_affine::valid_shifted(ctx, step) == Some(true)
+            || super::trig_homogeneous::valid(ctx, step) == Some(true)
+            || super::trig_sc_poly::valid(ctx, step) == Some(true)))
     .then_some(Confidence::Proved)
     .ok_or(VerifyFailure::NonZeroResidual)
 }

@@ -18,7 +18,7 @@ type PrimeVec = BTreeMap<i64, Rat>;
 type RatPoly = (UniPoly, UniPoly);
 
 pub(super) struct LogPowerReduction {
-    pub(super) roots: Vec<QuadSurd>,
+    pub(super) roots: Vec<Expr>,
     pub(super) reduced: Expr,
 }
 
@@ -334,16 +334,49 @@ fn prime_vec_to_surd(vec: &PrimeVec) -> Option<QuadSurd> {
     }
 }
 
-fn build_reduced_expr(var: &SymbolId, roots: &[QuadSurd], even_sym: bool) -> Expr {
+fn prime_vec_to_rat(vec: &PrimeVec) -> Option<Rat> {
+    let mut out = Rat::one();
+    for (&p, e) in vec {
+        if !e.is_integer() {
+            return None;
+        }
+        let ei = i32::try_from(e.numer().to_i64()?).ok()?;
+        if !(-8..=8).contains(&ei) {
+            return None;
+        }
+        out = out
+            .checked_mul(&Rat::from_i64(p).checked_pow(ei).ok()?)
+            .ok()?;
+    }
+    Some(out)
+}
+
+fn prime_vec_pow_expr(unit: &PrimeVec, t: &QuadSurd) -> Option<Expr> {
+    if t.b().is_zero()
+        && let Some(scaled) = scale_vec(unit, t.a())
+        && let Some(surd) = prime_vec_to_surd(&scaled)
+    {
+        return Some(surd.to_expr());
+    }
+    let base = prime_vec_to_rat(unit)?;
+    let base_expr = if base.is_integer() {
+        Expr::Int(base.numer())
+    } else {
+        Expr::Rat(base)
+    };
+    Some(Expr::pow(base_expr, t.to_expr()))
+}
+
+fn build_reduced_expr(var: &SymbolId, roots: &[Expr], even_sym: bool) -> Expr {
     if roots.len() == 1 && !even_sym {
-        return Expr::rel(RelOp::Eq, Expr::Symbol(var.clone()), roots[0].to_expr());
+        return Expr::rel(RelOp::Eq, Expr::Symbol(var.clone()), roots[0].clone());
     }
     let mut factors = Vec::new();
     let x = Expr::Symbol(var.clone());
     for r in roots {
         if even_sym {
-            let r_sq = r.checked_mul(r).ok().map(|s| s.to_expr());
-            if let Some(sq) = r_sq {
+            let sq = crate::canon::canon(&Expr::pow(r.clone(), Expr::int(2))).ok();
+            if let Some(sq) = sq {
                 factors.push(Expr::add(vec![
                     Expr::pow(x.clone(), Expr::int(2)),
                     Expr::mul(vec![Expr::int(-1), sq]),
@@ -353,7 +386,7 @@ fn build_reduced_expr(var: &SymbolId, roots: &[QuadSurd], even_sym: bool) -> Exp
         }
         factors.push(Expr::add(vec![
             x.clone(),
-            Expr::mul(vec![Expr::int(-1), r.to_expr()]),
+            Expr::mul(vec![Expr::int(-1), r.clone()]),
         ]));
     }
     let lhs = if factors.len() == 1 {
@@ -389,18 +422,18 @@ fn solve_for_base(
     }
     let t_roots = super::ineq_roots::roots_of(&num).ok()?;
     let even_sym = crate::ast::reflection::mirrors_log_equation(left, right, var, eval_const_rat)?;
-    let mut x_roots = Vec::new();
+    let mut x_roots: Vec<Expr> = Vec::new();
     for tr in t_roots {
-        if !tr.b().is_zero() {
-            return None;
-        }
         if denoms
             .iter()
             .any(|d| d.eval_surd(&tr).is_ok_and(|v| v.is_zero()))
         {
             continue;
         }
-        let x_val = prime_vec_to_surd(&scale_vec(unit, tr.a())?)?;
+        if even_sym && !tr.b().is_zero() {
+            return None;
+        }
+        let x_val = prime_vec_pow_expr(unit, &tr)?;
         if !x_roots.contains(&x_val) {
             x_roots.push(x_val);
         }
@@ -412,7 +445,7 @@ fn solve_for_base(
     let mut all_roots = Vec::new();
     for r in x_roots {
         if even_sym {
-            let neg = QuadSurd::from_rat(&Rat::zero()).checked_sub(&r).ok()?;
+            let neg = crate::canon::canon(&Expr::mul(vec![Expr::int(-1), r.clone()])).ok()?;
             all_roots.push(neg);
         }
         all_roots.push(r);

@@ -67,7 +67,7 @@ fn trig_atom_sc(
     }
 }
 
-fn to_rat_sc(e: &Expr, x: &SymbolId, freq: &Rat, poles: &mut Poles) -> Option<RatSC> {
+pub(super) fn to_rat_sc(e: &Expr, x: &SymbolId, freq: &Rat, poles: &mut Poles) -> Option<RatSC> {
     if let Some(r) = const_rat(e) {
         return Some(RatSC::from_poly(MultiPoly::constant(r)));
     }
@@ -132,7 +132,7 @@ fn project_at_freq(
             den: rb.den,
         })?
         .num;
-    let (poly, has_cos_root) = homogenize_to_tan_poly(&diff, 8)?;
+    let (poly, has_cos_root) = homogenize_to_tan_poly(&diff, 12)?;
     let pole_inf = has_cos_root && !poles.cos;
     Some((freq, poly, pole_inf, poles))
 }

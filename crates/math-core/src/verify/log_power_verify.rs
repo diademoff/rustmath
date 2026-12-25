@@ -5,14 +5,14 @@
 use std::collections::BTreeMap;
 
 use crate::ast::{Expr, FuncKind, RelOp, Step, SymbolId, VerifyFailure};
-use crate::canon::surd::QuadSurd;
 use crate::num::{Int, Rat};
 use crate::poly::unipoly::UniPoly;
 
 use super::domain_filter::rel_parts;
 use super::exp_subst_common::opaque_diff_is_zero;
 use super::exp_subst_eval::{
-    add_scaled_vec, const_base_primes, eval_const_exp_rat, rat_prime_vec, scale_vec, vec_ratio,
+    add_scaled_vec, const_base_primes, eval_const_exp_rat, eval_const_exp_surd, prime_vec_pow_expr,
+    rat_prime_vec, scale_vec, substituted_exp_surd_equal, vec_ratio,
 };
 use super::{interval_roots, rational_eval};
 
@@ -80,13 +80,18 @@ pub(crate) fn substituted_log_power_zero(left: &Expr, right: &Expr) -> bool {
     eval_const_exp_rat(left, 0)
         .zip(eval_const_exp_rat(right, 0))
         .is_some_and(|(a, b)| a == b)
+        || eval_const_exp_surd(left, 0)
+            .zip(eval_const_exp_surd(right, 0))
+            .is_some_and(|(a, b)| a == b)
+        || substituted_exp_surd_equal(left, right)
         || const_base_primes(left)
             .zip(const_base_primes(right))
             .is_some_and(|(a, b)| a == b)
         || split_zero_diff(left, right).is_some_and(|(al, ar)| {
-            const_base_primes(&al)
-                .zip(const_base_primes(&ar))
-                .is_some_and(|(a, b)| a == b)
+            substituted_exp_surd_equal(&al, &ar)
+                || const_base_primes(&al)
+                    .zip(const_base_primes(&ar))
+                    .is_some_and(|(a, b)| a == b)
         })
 }
 
@@ -373,36 +378,6 @@ fn log_b_of_product(
     }
 }
 
-fn prime_vec_to_surd(vec: &PrimeVec) -> Option<QuadSurd> {
-    let (mut rat_part, mut rad) = (Rat::one(), 1i64);
-    for (&p, e) in vec {
-        let den = e.denom().to_i64()?;
-        if den != 1 && den != 2 {
-            return None;
-        }
-        let floor_i = e.numer().checked_div_euclid(&e.denom()).ok()?.to_i64()?;
-        let fi = i32::try_from(floor_i).ok()?;
-        if !(-10..=10).contains(&fi) {
-            return None;
-        }
-        if fi != 0 {
-            rat_part = rat_part
-                .checked_mul(&Rat::from_i64(p).checked_pow(fi).ok()?)
-                .ok()?;
-        }
-        if den == 2 {
-            rad = rad.checked_mul(p)?;
-        }
-    }
-    if rad == 1 {
-        Some(QuadSurd::from_rat(&rat_part))
-    } else {
-        QuadSurd::from_rat(&rat_part)
-            .checked_mul(&QuadSurd::from_sqrt_rat(&Rat::from_i64(rad)).ok()?)
-            .ok()
-    }
-}
-
 fn build_diff_poly(
     left: &Expr,
     right: &Expr,
@@ -443,18 +418,18 @@ fn verify_for_base(
     }) else {
         return false;
     };
-    let mut x_roots = Vec::new();
+    let mut x_roots: Vec<Expr> = Vec::new();
     for tr in t_roots {
-        if !tr.b().is_zero() {
-            return false;
-        }
         if denoms
             .iter()
             .any(|d| d.eval_surd(&tr).is_ok_and(|v| v.is_zero()))
         {
             continue;
         }
-        let Some(x_val) = scale_vec(unit, tr.a()).and_then(|v| prime_vec_to_surd(&v)) else {
+        if even_sym && !tr.b().is_zero() {
+            return false;
+        }
+        let Some(x_val) = prime_vec_pow_expr(unit, &tr) else {
             return false;
         };
         if !x_roots.contains(&x_val) {
@@ -477,15 +452,18 @@ fn verify_for_base(
         || rational_eval::numerators_equal((&expected, &Expr::int(0)), (after_l, after_r))
 }
 
-fn build_expected_lhs(var: &SymbolId, roots: &[QuadSurd], even_sym: bool) -> Expr {
+fn build_expected_lhs(var: &SymbolId, roots: &[Expr], even_sym: bool) -> Expr {
     let x = Expr::Symbol(var.clone());
     let mut factors: Vec<Expr> = roots
         .iter()
         .map(|r| {
-            let (lhs, rhs) = if even_sym && let Ok(sq) = r.checked_mul(r) {
-                (Expr::pow(x.clone(), Expr::int(2)), sq.to_expr())
+            let (lhs, rhs) = if even_sym {
+                (
+                    Expr::pow(x.clone(), Expr::int(2)),
+                    Expr::pow(r.clone(), Expr::int(2)),
+                )
             } else {
-                (x.clone(), r.to_expr())
+                (x.clone(), r.clone())
             };
             Expr::add(vec![lhs, Expr::mul(vec![Expr::int(-1), rhs])])
         })
