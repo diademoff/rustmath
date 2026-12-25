@@ -324,7 +324,11 @@ pub(crate) fn equation_outcome(
             constant,
             ..
         } => auxiliary_step(current, a, cosine, constant)?,
-        _ => return Ok(None),
+        TrigEqForm::FactoredProduct { k, b, branches } => {
+            factored_product_step(current, k, b, branches)
+        }
+        TrigEqForm::LinearFamilies { families } => linear_families_step(current, families),
+        TrigEqForm::NoSolution => return Ok(None),
     };
     let Some(main) = main else {
         return Ok(None);
@@ -336,4 +340,50 @@ pub(crate) fn equation_outcome(
         guards: Vec::new(),
         extra_steps: extra,
     }))
+}
+
+fn factored_product_step(
+    current: &Expr,
+    k: &Rat,
+    b: &Expr,
+    branches: &[(FuncKind, QuadSurd)],
+) -> Option<KernelStep> {
+    let var = current.free_symbols().into_iter().next()?;
+    let kx = if k.is_one() {
+        Expr::Symbol(var)
+    } else {
+        Expr::mul(vec![rat_expr(k), Expr::Symbol(var)])
+    };
+    let arg = if is_zero_expr(b) {
+        kx
+    } else {
+        Expr::add(vec![kx, b.clone()])
+    };
+    let lines: Vec<CalcLine> = branches
+        .iter()
+        .map(|(func, value)| {
+            chain_line(Expr::func(*func, vec![arg.clone()]), vec![value.to_expr()])
+        })
+        .collect();
+    (!lines.is_empty())
+        .then(|| eq_step(current, "trig_eq_subst_quad", lines))
+        .flatten()
+}
+
+fn linear_families_step(current: &Expr, families: &[(Expr, Expr)]) -> Option<KernelStep> {
+    if families.is_empty() {
+        return None;
+    }
+    let mut lines = Vec::new();
+    for (index, (base, _)) in families.iter().enumerate() {
+        lines.push(expr_chain(
+            detail_symbol(&format!("x_{}", index + 1), current),
+            vec![base.clone()],
+        ));
+    }
+    lines.push(expr_chain(
+        detail_symbol("T", current),
+        vec![first_period(families)],
+    ));
+    eq_step(current, "trig_eq_principal_angle", lines)
 }

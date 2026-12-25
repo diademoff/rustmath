@@ -49,6 +49,8 @@ fn first_order(body: &Expr, var: &SymbolId, canonical: bool) -> Result<FirstOrde
     let (raw, mut guards) = deriv_rules::differentiate(body, var)?;
     let final_after = if canonical { canon(&raw)? } else { raw };
     super::deriv::structural_guards(&final_after, &mut guards);
+    super::m2_domain::collect_pow_guards(body, &mut guards);
+    super::m2_domain::collect_pow_guards(&final_after, &mut guards);
     let shape = deriv_rule_shape(body, var).unwrap_or_else(|| final_after.clone());
     let mut final_step = kernel_step(
         final_after.clone(),

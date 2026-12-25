@@ -17,6 +17,7 @@ pub(crate) fn proves_ineq_empty(problem: &Expr, var: &SymbolId) -> bool {
     super::ineq_verify::abs_sum_intervals(problem, var)
         .is_some_and(|intervals| intervals.is_empty())
         || super::ineq_factored_verify::check_factored_no_solution(problem, var) == Some(true)
+        || super::ineq_varbase_verify::check_varbase_no_solution(problem, var)
         || super::ineq_log_sum_verify::check_log_sum_no_solution(problem, var)
         || super::ineq_exp_subst_verify::check_exp_subst_no_solution(problem, var)
         || super::ineq_rad_ext_verify::check_rad_ext_no_solution(problem, var)

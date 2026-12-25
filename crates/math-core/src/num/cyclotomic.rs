@@ -242,7 +242,7 @@ fn palindromic_chebyshev_nonzero(p: &Poly) -> bool {
         Some(c) => c,
         None => return false,
     };
-    for q_turn in [0_i64, 6_i64] {
+    for q_turn in 0..12_i64 {
         for rot in 0..12_i64 {
             let Some(unit) = Coeff::unit(rot, 1) else {
                 continue;

@@ -6,7 +6,10 @@ use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 use crate::poly::unipoly::UniPoly;
 
-use super::{exact_eval, interval_scan, rational_eval, sturm};
+use super::ineq_shapes_abs_rat::{
+    has_point, rational_abs_critical_points, rational_abs_is_complete,
+};
+use super::{exact_eval, interval_scan};
 
 const MAX_ABS_TERMS: usize = 6;
 
@@ -31,6 +34,153 @@ pub(super) fn add_boundaries(left: &Expr, right: &Expr, var: &SymbolId, out: &mu
     }
 }
 
+/// Independently solves `c*|u(x)| + k = surd` (negative RHS -> empty) and
+/// signed piecewise-linear `sum c_i*|a_i*x + b_i| + d*x + e = 0` equations
+/// into exact coalesced real intervals (empty `Vec` proves `NoSolution`).
+pub(super) fn abs_eq_intervals(
+    problem: &Expr,
+    var: &SymbolId,
+) -> Option<Vec<crate::ast::Interval>> {
+    use crate::ast::{Bound, Condition, Interval, RelOp};
+    use crate::canon::interval::coalesce_intervals;
+    let (op, left, right) = interval_scan::rel_parts(problem)?;
+    if op != RelOp::Eq {
+        return None;
+    }
+    if single_abs_negative_rhs(left, right) {
+        return Some(Vec::new());
+    }
+    let form = extract_sum(left, right, var)?;
+    let mut breaks = Vec::new();
+    for term in &form.terms {
+        if !term.a.is_zero() {
+            breaks.push(term.b.neg_val().checked_div(&term.a).ok()?);
+        }
+    }
+    breaks.sort();
+    breaks.dedup();
+    let mut raw = Vec::new();
+    for (lo, hi, sample) in cells(&breaks)? {
+        let (slope, intercept) = cell_linear(&form, &sample)?;
+        if slope.is_zero() {
+            if intercept.is_zero() {
+                let lb = lo
+                    .as_ref()
+                    .map_or_else(Bound::neg_inf, |v| Bound::open(rat_expr(v)));
+                let ub = hi
+                    .as_ref()
+                    .map_or_else(Bound::pos_inf, |v| Bound::open(rat_expr(v)));
+                raw.push(Interval::new(lb, ub).ok()?);
+            }
+            continue;
+        }
+        let root = intercept.neg_val().checked_div(&slope).ok()?;
+        let inside = lo.as_ref().is_none_or(|v| root > *v) && hi.as_ref().is_none_or(|v| root < *v);
+        if inside {
+            raw.push(Interval::point(rat_expr(&root)));
+        }
+    }
+    for bp in &breaks {
+        if eval_linear_abs(&form, bp)?.is_zero() {
+            raw.push(Interval::point(rat_expr(bp)));
+        }
+    }
+    coalesce_intervals(raw, &Condition::empty()).ok()
+}
+
+fn single_abs_negative_rhs(left: &Expr, right: &Expr) -> bool {
+    let residual = Expr::add(vec![
+        left.clone(),
+        Expr::mul(vec![Expr::int(-1), right.clone()]),
+    ]);
+    let mut terms = Vec::new();
+    flatten_add(&residual, &mut terms);
+    let mut abs_sign: Option<core::cmp::Ordering> = None;
+    let mut const_sum = QuadSurd::from_rat(&Rat::zero());
+    for term in terms {
+        if let Some((coeff, _)) = scaled_abs(term) {
+            let s = coeff.cmp(&Rat::zero());
+            if s == core::cmp::Ordering::Equal {
+                continue;
+            }
+            match abs_sign {
+                None => abs_sign = Some(s),
+                Some(prev) if prev == s => {}
+                Some(_) => return false,
+            }
+        } else if let Some(val) = exact_eval::constant_expr_value(term) {
+            let Ok(next) = const_sum.checked_add(&val) else {
+                return false;
+            };
+            const_sum = next;
+        } else {
+            return false;
+        }
+    }
+    let Some(s) = abs_sign else {
+        return false;
+    };
+    let Ok(cs) = const_sum.sign_real() else {
+        return false;
+    };
+    (s == core::cmp::Ordering::Greater && cs == core::cmp::Ordering::Greater)
+        || (s == core::cmp::Ordering::Less && cs == core::cmp::Ordering::Less)
+}
+
+fn flatten_add<'a>(expr: &'a Expr, out: &mut Vec<&'a Expr>) {
+    match expr {
+        Expr::Add(items) => items.iter().for_each(|i| flatten_add(i, out)),
+        other => out.push(other),
+    }
+}
+
+fn cell_linear(form: &LinearAbsSum, sample: &Rat) -> Option<(Rat, Rat)> {
+    let mut slope = form.slope.clone();
+    let mut intercept = form.constant.clone();
+    for term in &form.terms {
+        let val = term.a.checked_mul(sample).ok()?.checked_add(&term.b).ok()?;
+        let eff = if val.is_negative() {
+            term.coeff.neg_val()
+        } else {
+            term.coeff.clone()
+        };
+        slope = slope.checked_add(&eff.checked_mul(&term.a).ok()?).ok()?;
+        intercept = intercept
+            .checked_add(&eff.checked_mul(&term.b).ok()?)
+            .ok()?;
+    }
+    Some((slope, intercept))
+}
+
+fn eval_linear_abs(form: &LinearAbsSum, x: &Rat) -> Option<Rat> {
+    let mut total = form
+        .slope
+        .checked_mul(x)
+        .ok()?
+        .checked_add(&form.constant)
+        .ok()?;
+    for term in &form.terms {
+        let inner = term.a.checked_mul(x).ok()?.checked_add(&term.b).ok()?;
+        let abs_v = if inner.is_negative() {
+            inner.neg_val()
+        } else {
+            inner
+        };
+        total = total
+            .checked_add(&term.coeff.checked_mul(&abs_v).ok()?)
+            .ok()?;
+    }
+    Some(total)
+}
+
+fn rat_expr(v: &Rat) -> Expr {
+    if v.is_integer() {
+        Expr::Int(v.numer())
+    } else {
+        Expr::Rat(v.clone())
+    }
+}
+
 /// Returns `true` when `left op right` is a piecewise-linear or piecewise-rational abs form
 /// and `critical` contains every breakpoint, pole, and interior root.
 pub(super) fn is_complete(
@@ -39,16 +189,10 @@ pub(super) fn is_complete(
     var: &SymbolId,
     critical: &[QuadSurd],
 ) -> bool {
-    let Some(required) = critical_points(left, right, var)
-        .or_else(|| rational_abs_critical_points(left, right, var))
-    else {
-        return false;
-    };
-    required.iter().all(|point| {
-        critical
-            .iter()
-            .any(|candidate| candidate.cmp_real(point).ok() == Some(core::cmp::Ordering::Equal))
-    })
+    if let Some(required) = critical_points(left, right, var) {
+        return required.iter().all(|point| has_point(critical, point));
+    }
+    rational_abs_is_complete(left, right, var, critical)
 }
 
 fn critical_points(left: &Expr, right: &Expr, var: &SymbolId) -> Option<Vec<QuadSurd>> {
@@ -218,106 +362,4 @@ fn scaled_abs(expr: &Expr) -> Option<(Rat, &Expr)> {
         }
     }
     found.map(|inner| (coeff, inner))
-}
-
-/// Independent Sturm-complete critical points for general piecewise-rational abs inequalities.
-fn rational_abs_critical_points(
-    left: &Expr,
-    right: &Expr,
-    var: &SymbolId,
-) -> Option<Vec<QuadSurd>> {
-    let mut abs_args = Vec::new();
-    collect_abs_args(left, var, &mut abs_args);
-    collect_abs_args(right, var, &mut abs_args);
-    if abs_args.is_empty() || abs_args.len() > 3 || abs_args.iter().any(has_any_abs) {
-        return None;
-    }
-    let mut breakpoints = Vec::new();
-    for arg in &abs_args {
-        let (num, den) = rational_eval::univariate_fraction(arg, &Expr::int(0), var)?;
-        breakpoints.extend(complete_poly_roots(&num)?);
-        breakpoints.extend(complete_poly_roots(&den)?);
-    }
-    let breakpoints = interval_scan::sorted_critical(breakpoints)?;
-    let samples = interval_scan::cell_samples(&breakpoints)?;
-    let mut out = breakpoints.clone();
-    for (idx, sample) in samples.iter().enumerate() {
-        let lo = idx.checked_sub(1).and_then(|i| breakpoints.get(i));
-        let hi = breakpoints.get(idx);
-        let mut signs = Vec::with_capacity(abs_args.len());
-        for arg in &abs_args {
-            let val = exact_eval::eval_at_point(arg, var, sample)?;
-            let s = if val.sign_real().ok()? == core::cmp::Ordering::Less {
-                -1
-            } else {
-                1
-            };
-            signs.push((arg.clone(), s));
-        }
-        let l_c = replace_abs_signs(left, &signs);
-        let r_c = replace_abs_signs(right, &signs);
-        let (num, den) = rational_eval::univariate_fraction(&l_c, &r_c, var)?;
-        for root in complete_poly_roots(&num)? {
-            if lo.is_none_or(|l| root.cmp_real(l).ok() == Some(core::cmp::Ordering::Greater))
-                && hi.is_none_or(|h| root.cmp_real(h).ok() == Some(core::cmp::Ordering::Less))
-            {
-                out.push(root);
-            }
-        }
-        out.extend(complete_poly_roots(&den)?);
-    }
-    Some(out)
-}
-
-fn complete_poly_roots(poly: &crate::poly::unipoly::UniPoly) -> Option<Vec<QuadSurd>> {
-    if poly.is_zero() {
-        return Some(Vec::new());
-    }
-    let roots = interval_scan::roots_of(poly)?;
-    (sturm::real_root_count(poly) == Ok(roots.len())).then_some(roots)
-}
-
-fn collect_abs_args(expr: &Expr, var: &SymbolId, out: &mut Vec<Expr>) {
-    match expr {
-        Expr::Func(FuncKind::Abs, args) if args.len() == 1 => {
-            if args[0].free_symbols().contains(var) && !out.contains(&args[0]) {
-                out.push(args[0].clone());
-            }
-        }
-        Expr::Add(items) | Expr::Mul(items) | Expr::Func(_, items) => {
-            items.iter().for_each(|i| collect_abs_args(i, var, out));
-        }
-        Expr::Pow(b, e) => {
-            collect_abs_args(b, var, out);
-            collect_abs_args(e, var, out);
-        }
-        _ => {}
-    }
-}
-
-fn has_any_abs(expr: &Expr) -> bool {
-    matches!(expr, Expr::Func(FuncKind::Abs, _)) || expr.any_child(has_any_abs)
-}
-
-fn replace_abs_signs(expr: &Expr, signs: &[(Expr, i64)]) -> Expr {
-    match expr {
-        Expr::Func(FuncKind::Abs, args) if args.len() == 1 => {
-            if let Some((_, s)) = signs.iter().find(|(a, _)| a == &args[0]) {
-                return if *s < 0 {
-                    Expr::mul(vec![Expr::int(-1), args[0].clone()])
-                } else {
-                    args[0].clone()
-                };
-            }
-            expr.clone()
-        }
-        Expr::Add(items) => Expr::add(items.iter().map(|i| replace_abs_signs(i, signs)).collect()),
-        Expr::Mul(items) => Expr::mul(items.iter().map(|i| replace_abs_signs(i, signs)).collect()),
-        Expr::Pow(b, e) => Expr::pow(replace_abs_signs(b, signs), replace_abs_signs(e, signs)),
-        Expr::Func(k, args) => Expr::func(
-            *k,
-            args.iter().map(|a| replace_abs_signs(a, signs)).collect(),
-        ),
-        other => other.clone(),
-    }
 }

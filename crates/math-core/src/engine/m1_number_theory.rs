@@ -112,9 +112,16 @@ fn gcd_chain(problem: &Expr, args: &[Expr]) -> Option<Vec<ChainStep>> {
             calcs,
         )]);
     }
-    let lines = vec![line_chain(vec![problem.clone(), Expr::Int(value.clone())])];
+    let mut acc = values[0].abs();
+    let mut lines = Vec::with_capacity(values.len() - 1);
+    for next in &values[1..] {
+        let rhs = next.abs();
+        let g = acc.gcd(&rhs);
+        lines.push(line(gcd_form(&acc, &rhs), Expr::Int(g.clone())));
+        acc = g;
+    }
     Some(vec![terminal(
-        "arith_gcd_eval",
+        "arith_gcd_euclid",
         Expr::Int(value),
         Vec::new(),
         lines,

@@ -62,18 +62,30 @@ pub(super) fn bound_members(ctx: &VerificationContext<'_>, step: &crate::ast::St
 }
 
 /// Verifies an interval answer against every member inequality.
-pub(crate) fn check_interval_sign_proof(ctx: &VerificationContext<'_>) -> Option<VerifyFailure> {
+pub(crate) fn check_interval_sign_proof(
+    ctx: &VerificationContext<'_>,
+    step: Option<&crate::ast::Step>,
+) -> Option<VerifyFailure> {
     let Some(Answer::IntervalSet { var, intervals }) = ctx.answer else {
         return Some(VerifyFailure::IntervalSignMismatch);
     };
     if intervals.is_empty() || ctx.target_var != Some(var) {
         return Some(VerifyFailure::IntervalSignMismatch);
     }
-    matches_system(ctx, var, intervals, VerifyFailure::IntervalSignMismatch)
+    matches_system(ctx, var, intervals, VerifyFailure::IntervalSignMismatch)?;
+    if let Some(step) = step
+        && matches_verified_subproofs(ctx, step, var, intervals)
+    {
+        return None;
+    }
+    Some(VerifyFailure::IntervalSignMismatch)
 }
 
 /// Verifies that the member inequalities have an empty intersection.
-pub(crate) fn check_no_solution(ctx: &VerificationContext<'_>) -> Option<VerifyFailure> {
+pub(crate) fn check_no_solution(
+    ctx: &VerificationContext<'_>,
+    step: Option<&crate::ast::Step>,
+) -> Option<VerifyFailure> {
     let Some(Answer::NoSolution {
         base_set: crate::ast::BaseSet::Real,
     }) = ctx.answer
@@ -83,7 +95,104 @@ pub(crate) fn check_no_solution(ctx: &VerificationContext<'_>) -> Option<VerifyF
     let Some(var) = super::obligations::target_symbol(ctx, ctx.original_problem) else {
         return Some(VerifyFailure::NoSolutionUnproved);
     };
-    matches_system(ctx, &var, &[], VerifyFailure::NoSolutionUnproved)
+    matches_system(ctx, &var, &[], VerifyFailure::NoSolutionUnproved)?;
+    if let Some(step) = step
+        && matches_verified_subproofs(ctx, step, &var, &[])
+    {
+        return None;
+    }
+    Some(VerifyFailure::NoSolutionUnproved)
+}
+
+/// Certifies that `claimed` equals the exact intersection of every independently
+/// verified member `SubProof` attached to `step`.
+fn matches_verified_subproofs(
+    ctx: &VerificationContext<'_>,
+    step: &crate::ast::Step,
+    var: &SymbolId,
+    claimed: &[Interval],
+) -> bool {
+    use crate::ast::{CaseItem, StepDetail};
+    if !super::domain_check::intrinsic_only(ctx.active_domain, ctx.original_problem)
+        || !bound_members(ctx, step)
+        || validate_intervals(claimed).is_none()
+    {
+        return false;
+    }
+    let Some(StepDetail::CaseSplit { items, .. }) = &step.detail else {
+        return false;
+    };
+    let mut acc: Vec<Interval> = vec![Interval::all_reals()];
+    for item in items {
+        let CaseItem::Branch { subproof, .. } = item else {
+            return false;
+        };
+        let member_ivs = match &subproof.answer {
+            Answer::IntervalSet { var: mv, intervals } if mv == var => intervals.as_slice(),
+            Answer::NoSolution {
+                base_set: crate::ast::BaseSet::Real,
+            } => &[],
+            _ => return false,
+        };
+        let Some(next) = intersect_interval_lists(&acc, member_ivs) else {
+            return false;
+        };
+        acc = next;
+    }
+    let Ok(expected) = crate::canon::interval::coalesce_intervals(acc, &Condition::empty()) else {
+        return false;
+    };
+    expected.len() == claimed.len() && expected.iter().zip(claimed).all(|(a, b)| interval_eq(a, b))
+}
+
+fn intersect_interval_lists(lhs: &[Interval], rhs: &[Interval]) -> Option<Vec<Interval>> {
+    let mut out = Vec::new();
+    for a in lhs {
+        for b in rhs {
+            if let Some(iv) = intersect_pair(a, b)? {
+                out.push(iv);
+            }
+        }
+    }
+    crate::canon::interval::coalesce_intervals(out, &Condition::empty()).ok()
+}
+
+fn intersect_pair(a: &Interval, b: &Interval) -> Option<Option<Interval>> {
+    let cond = Condition::empty();
+    let lower = match cmp_endpoint(a.lower().endpoint(), b.lower().endpoint(), &cond)? {
+        Ordering::Greater => a.lower().clone(),
+        Ordering::Less => b.lower().clone(),
+        Ordering::Equal => {
+            if !a.lower().is_inclusive() || b.lower().is_inclusive() {
+                a.lower().clone()
+            } else {
+                b.lower().clone()
+            }
+        }
+    };
+    let upper = match cmp_endpoint(a.upper().endpoint(), b.upper().endpoint(), &cond)? {
+        Ordering::Less => a.upper().clone(),
+        Ordering::Greater => b.upper().clone(),
+        Ordering::Equal => {
+            if !a.upper().is_inclusive() || b.upper().is_inclusive() {
+                a.upper().clone()
+            } else {
+                b.upper().clone()
+            }
+        }
+    };
+    let ord = cmp_endpoint(lower.endpoint(), upper.endpoint(), &cond)?;
+    let valid = ord == Ordering::Less
+        || (ord == Ordering::Equal && lower.is_inclusive() && upper.is_inclusive());
+    Some(valid.then(|| Interval::new(lower, upper).ok()).flatten())
+}
+
+fn interval_eq(a: &Interval, b: &Interval) -> bool {
+    let cond = Condition::empty();
+    a.lower().is_inclusive() == b.lower().is_inclusive()
+        && a.upper().is_inclusive() == b.upper().is_inclusive()
+        && cmp_endpoint(a.lower().endpoint(), b.lower().endpoint(), &cond) == Some(Ordering::Equal)
+        && cmp_endpoint(a.upper().endpoint(), b.upper().endpoint(), &cond) == Some(Ordering::Equal)
 }
 
 fn matches_system(
@@ -359,7 +468,7 @@ mod tests {
         };
         let ctx = VerificationContext::new(&problem, Some(&var), &vars, &domain, Some(&bad));
         assert_eq!(
-            check_interval_sign_proof(&ctx),
+            check_interval_sign_proof(&ctx, None),
             Some(VerifyFailure::IntervalSignMismatch)
         );
     }

@@ -476,3 +476,19 @@ pub(super) fn mark_poly_pole(p: &MultiPoly, poles: &mut Poles) -> Option<()> {
     }
     Some(())
 }
+
+/// True when `e` contains at least one trigonometric call with zero pi-shift (`k*x`).
+pub(super) fn has_unshifted_trig(e: &Expr, x: &SymbolId) -> bool {
+    match e {
+        Expr::Func(
+            FuncKind::Sin
+            | FuncKind::Cos
+            | FuncKind::Tan
+            | FuncKind::Cot
+            | FuncKind::Sec
+            | FuncKind::Csc,
+            args,
+        ) if args.len() == 1 => parse_angle(&args[0], x).is_some_and(|(_, q)| q == 0),
+        other => other.any_child(|c| has_unshifted_trig(c, x)),
+    }
+}

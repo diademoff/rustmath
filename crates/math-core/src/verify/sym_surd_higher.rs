@@ -243,8 +243,109 @@ pub(super) fn definite_even_sign(domain: &Domain, poly: &MultiPoly) -> Option<Si
     })
 }
 
+fn split_const_part(poly: &MultiPoly) -> Option<(Rat, MultiPoly)> {
+    let c = poly
+        .terms()
+        .get(&std::collections::BTreeMap::new())
+        .cloned()
+        .unwrap_or_else(Rat::zero);
+    let non_const = poly.checked_sub(&MultiPoly::constant(c.clone())).ok()?;
+    (!non_const.is_zero()).then_some((c, non_const))
+}
+
+/// Derives the sign of `poly` when `poly = k * known + c` with matching sign of `k * known` and `c`.
+pub(super) fn shifted_sign(domain: &Domain, poly: &MultiPoly) -> Option<Sign> {
+    let (c_poly, non_const_poly) = split_const_part(poly)?;
+    for constraint in &domain.constraints {
+        let (expr, base_sign) = match constraint {
+            Constraint::Positive(e) => (e, Sign::Positive),
+            Constraint::Negative(e) => (e, Sign::Negative),
+            Constraint::NonNegative(e) => (e, Sign::NonNegative),
+            _ => continue,
+        };
+        let Some((c_known, non_const_known)) = poly_of(expr).and_then(|k| split_const_part(&k))
+        else {
+            continue;
+        };
+        let Ok(Some(q)) = non_const_poly.exact_div_by(&non_const_known) else {
+            continue;
+        };
+        let Some(scale) = q.as_constant().filter(|s| !s.is_zero()) else {
+            continue;
+        };
+        let Ok(delta) = scale
+            .checked_mul(&c_known)
+            .and_then(|s| c_poly.checked_sub(&s))
+        else {
+            continue;
+        };
+        let eff = if scale.is_negative() {
+            super::sym_surd::negate(base_sign)
+        } else {
+            base_sign
+        };
+        match eff {
+            Sign::Positive if !delta.is_negative() => return Some(Sign::Positive),
+            Sign::NonNegative if delta.is_positive() => return Some(Sign::Positive),
+            Sign::Negative if !delta.is_positive() => return Some(Sign::Negative),
+            Sign::NonPositive if delta.is_negative() => return Some(Sign::Negative),
+            _ => {}
+        }
+    }
+    None
+}
+
+/// Derives the sign of `c2*p^2 + c1*p + c0 = c2*(p + r)^2` when `2*c2*p + c1` has known nonzero sign.
+fn square_shifted_sign(domain: &Domain, poly: &MultiPoly) -> Option<Sign> {
+    let syms = poly.to_expr().free_symbols();
+    if syms.len() != 1 {
+        return None;
+    }
+    let sym = syms.into_iter().next()?;
+    let coeffs = poly.coeffs_in(&sym);
+    if coeffs.keys().next_back().copied() != Some(2) {
+        return None;
+    }
+    let c2 = coeffs.get(&2)?.as_constant()?.clone();
+    let c1 = coeffs
+        .get(&1)
+        .and_then(MultiPoly::as_constant)
+        .cloned()
+        .unwrap_or_else(Rat::zero);
+    let c0 = coeffs
+        .get(&0)
+        .and_then(MultiPoly::as_constant)
+        .cloned()
+        .unwrap_or_else(Rat::zero);
+    let four_ac = Rat::from_i64(4)
+        .checked_mul(&c2)
+        .ok()?
+        .checked_mul(&c0)
+        .ok()?;
+    if c1.checked_mul(&c1).ok()? != four_ac {
+        return None;
+    }
+    let two_c2 = Rat::from_i64(2).checked_mul(&c2).ok()?;
+    let lin_expr = Expr::add(vec![
+        Expr::mul(vec![Expr::Rat(two_c2), Expr::Symbol(sym)]),
+        Expr::Rat(c1),
+    ]);
+    let lin = poly_of(&lin_expr)?;
+    match shifted_sign(domain, &lin) {
+        Some(Sign::Positive | Sign::Negative | Sign::NonZero) => Some(if c2.is_positive() {
+            Sign::Positive
+        } else {
+            Sign::Negative
+        }),
+        _ => None,
+    }
+}
+
 /// Derives the sign of `poly` when it factors as a product of constant/known-sign domain factors.
 pub(super) fn product_sign(domain: &Domain, poly: &MultiPoly) -> Option<Sign> {
+    if let Some(s) = shifted_sign(domain, poly).or_else(|| square_shifted_sign(domain, poly)) {
+        return Some(s);
+    }
     let mut rem = poly.clone();
     let mut neg = false;
     let known: Vec<(MultiPoly, Sign)> = domain
@@ -268,6 +369,14 @@ pub(super) fn product_sign(domain: &Domain, poly: &MultiPoly) -> Option<Sign> {
                 return Some(Sign::Zero);
             }
             let is_neg = neg ^ c.is_negative();
+            return Some(if is_neg {
+                Sign::Negative
+            } else {
+                Sign::Positive
+            });
+        }
+        if let Some(s @ (Sign::Positive | Sign::Negative)) = shifted_sign(domain, &rem) {
+            let is_neg = neg ^ (s == Sign::Negative);
             return Some(if is_neg {
                 Sign::Negative
             } else {
@@ -309,4 +418,17 @@ pub(super) fn reduced_rational_coeffs(
         numer = nq;
     }
     Some(numer.coeffs_in(var))
+}
+
+/// True when `expr` contains a negative integer power depending on `var`.
+pub(super) fn has_var_denominator(expr: &Expr, var: &SymbolId) -> bool {
+    match expr {
+        Expr::Pow(base, exp) => {
+            (matches!(exp.as_ref(), Expr::Int(v) if v.is_negative())
+                && base.free_symbols().contains(var))
+                || has_var_denominator(base, var)
+                || has_var_denominator(exp, var)
+        }
+        other => other.any_child(|c| has_var_denominator(c, var)),
+    }
 }

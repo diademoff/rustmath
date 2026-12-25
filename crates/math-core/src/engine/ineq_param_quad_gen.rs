@@ -159,29 +159,216 @@ fn disc_branches(
         )?]);
     }
     if let Some((q, scale)) = perfect_square_poly(&disc) {
-        let nz_sign = if scale.is_positive() {
-            RelOp::Gt
-        } else {
-            RelOp::Lt
-        };
-        let mut g_nz = prefix.clone();
-        g_nz.push(guard(RelOp::Neq, &q)?);
-        let mut g_eq = prefix;
-        g_eq.push(guard(RelOp::Eq, &q)?);
-        return Ok(vec![
-            make_disc_branch(g_nz, eff_op, a, b, &disc, nz_sign, neg_lead, var)?,
-            make_disc_branch(g_eq, eff_op, a, b, &disc, RelOp::Eq, neg_lead, var)?,
-        ]);
+        return square_disc_branches(prefix, eff_op, (a, b, &disc), (&q, &scale), neg_lead, var);
     }
-    let mut out = Vec::with_capacity(3);
+    let mut sat = Vec::with_capacity(3);
+    let (guard_poly, flip_guard) = strip_prefix_sign_factors(&disc, &prefix);
     for sign in [RelOp::Lt, RelOp::Eq, RelOp::Gt] {
+        let g_sign = if flip_guard { flip(sign) } else { sign };
         let mut guards = prefix.clone();
-        guards.push(guard(sign, &disc)?);
+        guards.push(guard(g_sign, &guard_poly)?);
+        if guards_satisfiable(&guards) {
+            sat.push((sign, guards));
+        }
+    }
+    let mut out = Vec::with_capacity(sat.len());
+    let single = sat.len() == 1;
+    for (sign, guards) in sat {
+        let use_guards = if single { prefix.clone() } else { guards };
         out.push(make_disc_branch(
-            guards, eff_op, a, b, &disc, sign, neg_lead, var,
+            use_guards, eff_op, a, b, &disc, sign, neg_lead, var,
         )?);
     }
     Ok(out)
+}
+
+fn square_disc_branches(
+    prefix: Vec<Guard>,
+    eff_op: RelOp,
+    polys: (&MultiPoly, &MultiPoly, &MultiPoly),
+    sq: (&MultiPoly, &Rat),
+    neg_lead: bool,
+    var: &SymbolId,
+) -> Result<Vec<Branch>, Unsupported> {
+    let (a, b, disc) = polys;
+    let (q, scale) = sq;
+    if scale.is_positive()
+        && let Ok(Some(sqrt_scale)) = scale.checked_exact_sqrt()
+    {
+        let q_s = q.checked_scale(&sqrt_scale)?;
+        return perfect_square_disc_branches(prefix, eff_op, a, b, &q_s, neg_lead, var);
+    }
+    let nz_sign = if scale.is_positive() {
+        RelOp::Gt
+    } else {
+        RelOp::Lt
+    };
+    let (mut g_nz, mut g_eq) = (prefix.clone(), prefix.clone());
+    g_nz.push(guard(RelOp::Neq, q)?);
+    g_eq.push(guard(RelOp::Eq, q)?);
+    let (nz_ok, eq_ok) = (guards_satisfiable(&g_nz), guards_satisfiable(&g_eq));
+    let mut out = Vec::new();
+    if nz_ok && !eq_ok {
+        out.push(make_disc_branch(
+            prefix, eff_op, a, b, disc, nz_sign, neg_lead, var,
+        )?);
+        return Ok(out);
+    }
+    if nz_ok {
+        out.push(make_disc_branch(
+            g_nz, eff_op, a, b, disc, nz_sign, neg_lead, var,
+        )?);
+    }
+    if eq_ok {
+        out.push(make_disc_branch(
+            g_eq,
+            eff_op,
+            a,
+            b,
+            disc,
+            RelOp::Eq,
+            neg_lead,
+            var,
+        )?);
+    }
+    Ok(out)
+}
+
+/// Divides out factors of `poly` whose strict sign (`>` or `<`) is already fixed by `prefix`.
+fn strip_prefix_sign_factors(poly: &MultiPoly, prefix: &[Guard]) -> (MultiPoly, bool) {
+    let mut cur = poly.clone();
+    let mut flipped = false;
+    for _ in 0..4 {
+        let mut divided = false;
+        for g in prefix {
+            if !matches!(g.op(), RelOp::Gt | RelOp::Lt) {
+                continue;
+            }
+            let Ok(Some(gp)) = MultiPoly::from_expr(g.lhs()) else {
+                continue;
+            };
+            if gp.is_zero() || gp.as_constant().is_some() {
+                continue;
+            }
+            if let Ok(Some(q)) = cur.exact_div_by(&gp)
+                && !q.is_zero()
+                && q.as_constant().is_none()
+            {
+                cur = q;
+                if g.op() == RelOp::Lt {
+                    flipped = !flipped;
+                }
+                divided = true;
+                break;
+            }
+        }
+        if !divided {
+            break;
+        }
+    }
+    (cur, flipped)
+}
+
+fn perfect_square_disc_branches(
+    prefix: Vec<Guard>,
+    eff_op: RelOp,
+    a: &MultiPoly,
+    b: &MultiPoly,
+    q_s: &MultiPoly,
+    neg_lead: bool,
+    var: &SymbolId,
+) -> Result<Vec<Branch>, Unsupported> {
+    let two_a = a.checked_scale(&Rat::from_i64(2))?;
+    let neg_b = b.checked_neg()?;
+    let r_minus = ratio(&neg_b.checked_sub(q_s)?, &two_a)?;
+    let r_plus = ratio(&neg_b.checked_add(q_s)?, &two_a)?;
+    let r_mid = ratio(&neg_b, &two_a)?;
+    let mut sat = Vec::with_capacity(3);
+    for sign in [RelOp::Lt, RelOp::Eq, RelOp::Gt] {
+        let mut guards = prefix.clone();
+        guards.push(guard(sign, q_s)?);
+        if guards_satisfiable(&guards) {
+            sat.push((sign, guards));
+        }
+    }
+    let single = sat.len() == 1;
+    let mut out = Vec::with_capacity(sat.len());
+    for (sign, guards) in sat {
+        let cond = condition(if single { prefix.clone() } else { guards });
+        let ans = if sign == RelOp::Eq {
+            let root = canon(&substitute_parameters(&r_mid, &cond))?;
+            double_root_answer(eff_op, root, var)?
+        } else {
+            // `r_plus - r_minus = q_s / a`. It is positive iff `(sign == Gt) != neg_lead`.
+            let (lo_raw, hi_raw) = if (sign == RelOp::Gt) != neg_lead {
+                (&r_minus, &r_plus)
+            } else {
+                (&r_plus, &r_minus)
+            };
+            let lo = canon(&substitute_parameters(lo_raw, &cond))?;
+            let hi = canon(&substitute_parameters(hi_raw, &cond))?;
+            distinct_roots_answer(eff_op, lo, hi, var)?
+        };
+        let obl = obligation_for(&ans);
+        out.push(branch(cond, ans, obl));
+    }
+    Ok(out)
+}
+
+/// Returns false when a univariate single-parameter conjunction of polynomial guards is unsatisfiable over `R`.
+fn guards_satisfiable(guards: &[Guard]) -> bool {
+    let mut syms = std::collections::BTreeSet::new();
+    for g in guards {
+        syms.extend(g.lhs().free_symbols());
+    }
+    if syms.len() != 1 {
+        return true;
+    }
+    let Some(param) = syms.into_iter().next() else {
+        return true;
+    };
+    let mut parsed = Vec::with_capacity(guards.len());
+    let mut crit = Vec::new();
+    for g in guards {
+        let Ok(Some(poly)) = UniPoly::from_expr(g.lhs(), &param) else {
+            return true;
+        };
+        let Ok(roots) = super::ineq_extra::roots_of(&poly) else {
+            return true;
+        };
+        crit.extend(roots);
+        parsed.push((g.op(), poly));
+    }
+    let Ok(crit) = super::ineq_extra::sorted_roots(crit) else {
+        return true;
+    };
+    let one = crate::canon::surd::QuadSurd::from_rat(&Rat::one());
+    let mut samples = crit.clone();
+    if let Some(first) = crit.first() {
+        if let Ok(lo) = first.checked_sub(&one) {
+            samples.push(lo);
+        }
+        for pair in crit.windows(2) {
+            if let Ok(mid) = super::ineq_extra::sample_between(&pair[0], &pair[1]) {
+                samples.push(mid);
+            }
+        }
+        if let Some(last) = crit.last()
+            && let Ok(hi) = last.checked_add(&one)
+        {
+            samples.push(hi);
+        }
+    } else {
+        samples.push(crate::canon::surd::QuadSurd::from_rat(&Rat::zero()));
+    }
+    samples.iter().any(|pt| {
+        parsed.iter().all(|(op, poly)| {
+            poly.eval_surd(pt)
+                .ok()
+                .and_then(|v| v.sign_real().ok())
+                .is_some_and(|s| super::ineq_extra::holds(*op, s))
+        })
+    })
 }
 
 #[allow(clippy::too_many_arguments)]

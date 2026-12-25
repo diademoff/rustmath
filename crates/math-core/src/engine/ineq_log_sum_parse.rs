@@ -260,14 +260,16 @@ fn build_product_sign(
         if n > 0 {
             pos_p = pos_p.checked_mul(&pn)?;
             neg_p = neg_p.checked_mul(&pd)?;
-            if mag % 2 == 1 && rf.denom.degree().unwrap_or(0) > 0 {
-                neg_sign = neg_sign.checked_mul(&rf.denom)?;
-            }
         } else {
             neg_p = neg_p.checked_mul(&pn)?;
             pos_p = pos_p.checked_mul(&pd)?;
-            if mag % 2 == 1 && rf.numer.degree().unwrap_or(0) > 0 {
-                neg_sign = neg_sign.checked_mul(&rf.numer)?;
+        }
+        // In the log domain `num * den > 0`, `num` and `den` share the same sign, so `den` suffices.
+        if mag % 2 == 1 {
+            if rf.denom.degree().unwrap_or(0) > 0 {
+                neg_sign = neg_sign.checked_mul(&rf.denom)?;
+            } else if rf.denom.leading_coeff().is_some_and(Rat::is_negative) {
+                neg_sign = neg_sign.checked_mul(&UniPoly::constant(Rat::from_i64(-1)))?;
             }
         }
         if pos_p.degree().unwrap_or(0) > MAX_DEG || neg_p.degree().unwrap_or(0) > MAX_DEG {

@@ -95,6 +95,7 @@ mod ineq_rad_pair_verify;
 mod ineq_rad_val_verify;
 mod ineq_shapes;
 mod ineq_shapes_abs;
+mod ineq_shapes_abs_rat;
 mod ineq_shapes_exp;
 mod ineq_shapes_rad;
 mod ineq_surd_verify;

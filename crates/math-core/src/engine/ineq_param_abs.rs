@@ -217,6 +217,17 @@ fn const_coeff_branches(
         RelOp::Gt | RelOp::Ge => all_reals(var),
         RelOp::Eq | RelOp::Neq => return Ok(Vec::new()),
     };
+    if let Some((q_poly, scale)) = super::parametric_guards::perfect_square_poly(&rhs_poly) {
+        let zero_ans = zero_radius_answer(var, eff_op, p, q)?;
+        return perfect_square_abs_branches(
+            eff_op,
+            &q_poly,
+            scale.is_negative(),
+            &pos_ans,
+            &neg_ans,
+            &zero_ans,
+        );
+    }
     let pos_branch = branch(
         condition(vec![guard(RelOp::Gt, &rhs_poly)?]),
         pos_ans.clone(),
@@ -249,6 +260,50 @@ fn const_coeff_branches(
         }
         RelOp::Eq | RelOp::Neq => Ok(Vec::new()),
     }
+}
+
+fn perfect_square_abs_branches(
+    eff_op: RelOp,
+    q_poly: &MultiPoly,
+    neg_scale: bool,
+    pos_ans: &Answer,
+    neg_ans: &Answer,
+    zero_ans: &Answer,
+) -> Result<Vec<Branch>, Unsupported> {
+    if neg_scale {
+        return match eff_op {
+            RelOp::Lt | RelOp::Ge => Ok(vec![branch(
+                condition(Vec::new()),
+                neg_ans.clone(),
+                obligation_for(neg_ans),
+            )]),
+            RelOp::Le | RelOp::Gt => Ok(vec![
+                branch(
+                    condition(vec![guard(RelOp::Neq, q_poly)?]),
+                    neg_ans.clone(),
+                    obligation_for(neg_ans),
+                ),
+                branch(
+                    condition(vec![guard(RelOp::Eq, q_poly)?]),
+                    zero_ans.clone(),
+                    obligation_for(zero_ans),
+                ),
+            ]),
+            RelOp::Eq | RelOp::Neq => Ok(Vec::new()),
+        };
+    }
+    Ok(vec![
+        branch(
+            condition(vec![guard(RelOp::Neq, q_poly)?]),
+            pos_ans.clone(),
+            obligation_for(pos_ans),
+        ),
+        branch(
+            condition(vec![guard(RelOp::Eq, q_poly)?]),
+            zero_ans.clone(),
+            obligation_for(zero_ans),
+        ),
+    ])
 }
 
 fn linear_coeff_branches(

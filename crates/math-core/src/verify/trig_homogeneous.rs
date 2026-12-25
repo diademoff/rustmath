@@ -4,8 +4,8 @@
 
 use super::obligations::VerificationContext;
 use super::trig_hom_proj::{
-    Poles, RatSC, base_frequency, formal_quarter_pi_square, homogenize_to_tan_poly, mark_poly_pole,
-    neg_poly, parse_angle, rat_of, sin_cos_for,
+    Poles, RatSC, base_frequency, formal_quarter_pi_square, has_unshifted_trig,
+    homogenize_to_tan_poly, mark_poly_pole, neg_poly, parse_angle, rat_of, sin_cos_for,
 };
 use crate::ast::{Answer, Completeness, Expr, FuncKind, RelOp, Step, StepKind, SymbolId};
 use crate::canon::surd::QuadSurd as Q;
@@ -346,7 +346,9 @@ pub(super) fn requires_product(e: &Expr, x: &SymbolId) -> bool {
     let Expr::Rel(RelOp::Eq, a, b) = e else {
         return false;
     };
-    if !matches!(a.as_ref(), Expr::Add(_)) && !matches!(b.as_ref(), Expr::Add(_)) {
+    if (!matches!(a.as_ref(), Expr::Add(_)) && !matches!(b.as_ref(), Expr::Add(_)))
+        || !has_unshifted_trig(e, x)
+    {
         return false;
     }
     base_frequency(e, x).is_some_and(|(freq, _)| {
@@ -373,36 +375,42 @@ fn remove_val(roots: &mut Vec<Q>, value: &Q) -> Option<()> {
 }
 
 fn special_tan_value(pi_mult: &Rat) -> Option<Option<Q>> {
-    let twenty_fourths = pi_mult.checked_mul(&Rat::from_i64(24)).ok()?;
-    if !twenty_fourths.is_integer() {
-        return None;
+    let tf = pi_mult.checked_mul(&Rat::from_i64(24)).ok()?;
+    let k = tf
+        .is_integer()
+        .then(|| tf.numer().to_i64())
+        .flatten()?
+        .rem_euclid(24);
+    if k == 12 {
+        return Some(None);
     }
-    let two = Int::from_i64(2);
-    let three = Int::from_i64(3);
-    let third = Rat::new(Int::from_i64(1), three.clone()).ok()?;
-    let one = Rat::one();
-    let neg_one = Rat::from_i64(-1);
-    let two_r = Rat::from_i64(2);
-    let neg_two = Rat::from_i64(-2);
-    match twenty_fourths.numer().to_i64()?.rem_euclid(24) {
-        12 => Some(None),
-        0 => Some(Some(Q::from_rat(&Rat::zero()))),
-        2 => Some(Some(Q::new(two_r, neg_one, three).ok()?)),
-        3 => Some(Some(Q::new(neg_one, one, two).ok()?)),
-        4 => Some(Some(Q::new(Rat::zero(), third, three).ok()?)),
-        6 => Some(Some(Q::from_rat(&one))),
-        8 => Some(Some(Q::new(Rat::zero(), one, three).ok()?)),
-        9 => Some(Some(Q::new(one.clone(), one, two).ok()?)),
-        10 => Some(Some(Q::new(two_r, one, three).ok()?)),
-        14 => Some(Some(Q::new(neg_two, neg_one, three).ok()?)),
-        15 => Some(Some(Q::new(neg_one.clone(), neg_one, two).ok()?)),
-        16 => Some(Some(Q::new(Rat::zero(), neg_one, three).ok()?)),
-        18 => Some(Some(Q::from_rat(&neg_one))),
-        20 => Some(Some(Q::new(Rat::zero(), third.neg_val(), three).ok()?)),
-        21 => Some(Some(Q::new(one, neg_one, two).ok()?)),
-        22 => Some(Some(Q::new(neg_two, one, three).ok()?)),
-        _ => None,
-    }
+    let mk = |a: i64, bn: i64, bd: i64, d: i64| {
+        Q::new(
+            Rat::from_i64(a),
+            Rat::new(Int::from_i64(bn), Int::from_i64(bd)).ok()?,
+            Int::from_i64(d),
+        )
+        .ok()
+    };
+    let val = match k {
+        0 => Q::from_rat(&Rat::zero()),
+        2 => mk(2, -1, 1, 3)?,
+        3 => mk(-1, 1, 1, 2)?,
+        4 => mk(0, 1, 3, 3)?,
+        6 => Q::from_rat(&Rat::one()),
+        8 => mk(0, 1, 1, 3)?,
+        9 => mk(1, 1, 1, 2)?,
+        10 => mk(2, 1, 1, 3)?,
+        14 => mk(-2, -1, 1, 3)?,
+        15 => mk(-1, -1, 1, 2)?,
+        16 => mk(0, -1, 1, 3)?,
+        18 => Q::from_rat(&Rat::from_i64(-1)),
+        20 => mk(0, -1, 3, 3)?,
+        21 => mk(1, -1, 1, 2)?,
+        22 => mk(-2, 1, 1, 3)?,
+        _ => return None,
+    };
+    Some(Some(val))
 }
 
 fn family_tan_value(base: &Expr, freq: &Rat) -> Option<Option<Q>> {
@@ -413,40 +421,26 @@ fn family_tan_value(base: &Expr, freq: &Rat) -> Option<Option<Q>> {
         return special_tan_value(&m.checked_mul(freq).ok()?);
     }
     let inv = freq.checked_recip().ok()?;
-    let (coeff, arg) = match base {
-        Expr::Func(FuncKind::Atan, args) if args.len() == 1 => (Rat::one(), &args[0]),
-        Expr::Mul(items) if items.len() == 2 => {
-            if let Some(r) = rat_of(&items[0]) {
-                let Expr::Func(FuncKind::Atan, args) = &items[1] else {
-                    return None;
-                };
-                if args.len() != 1 {
-                    return None;
-                }
-                (r, &args[0])
-            } else {
-                let r = rat_of(&items[1])?;
-                let Expr::Func(FuncKind::Atan, args) = &items[0] else {
-                    return None;
-                };
-                if args.len() != 1 {
-                    return None;
-                }
-                (r, &args[0])
-            }
+    fn atan_arg(e: &Expr) -> Option<&Expr> {
+        match e {
+            Expr::Func(FuncKind::Atan, a) if a.len() == 1 => Some(&a[0]),
+            _ => None,
         }
+    }
+    let (coeff, arg) = match base {
+        e if atan_arg(e).is_some() => (Rat::one(), atan_arg(e)?),
+        Expr::Mul(items) if items.len() == 2 => match (rat_of(&items[0]), rat_of(&items[1])) {
+            (Some(r), _) => (r, atan_arg(&items[1])?),
+            (_, Some(r)) => (r, atan_arg(&items[0])?),
+            _ => return None,
+        },
         _ => return None,
     };
-    let sign = if coeff == inv {
-        1
-    } else if coeff == inv.neg_val() {
-        -1
-    } else {
-        return None;
-    };
     let mut val = Q::try_from_expr(arg).ok()??;
-    if sign < 0 {
+    if coeff == inv.neg_val() {
         val = Q::from_rat(&Rat::from_i64(-1)).checked_mul(&val).ok()?;
+    } else if coeff != inv {
+        return None;
     }
     Some(Some(val))
 }

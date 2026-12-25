@@ -51,6 +51,83 @@ pub(crate) fn identity_under(left: &Expr, right: &Expr, domain: &Domain) -> bool
     )
 }
 
+/// Checks `slope * got_expr * ln(base) == ln(t)` via exact log-linear normal form.
+pub(crate) fn log_base_equiv(
+    t: &crate::canon::surd::QuadSurd,
+    base: &Expr,
+    slope: &Rat,
+    got_expr: &Expr,
+    domain: &Domain,
+) -> bool {
+    if !t.b().is_zero() || !t.a().is_positive() {
+        return false;
+    }
+    let Some(lhs) = scale_by_ln_base(got_expr, base) else {
+        return false;
+    };
+    let lhs_scaled = Expr::mul(vec![rat_expr(slope), lhs]);
+    identity_under(&lhs_scaled, &Expr::ln(rat_expr(t.a())), domain)
+}
+
+fn scale_by_ln_base(expr: &Expr, base: &Expr) -> Option<Expr> {
+    match expr {
+        Expr::Add(items) => items
+            .iter()
+            .map(|item| scale_by_ln_base(item, base))
+            .collect::<Option<Vec<_>>>()
+            .map(Expr::add),
+        Expr::Mul(items) => {
+            let mut log_idx = None;
+            for (i, item) in items.iter().enumerate() {
+                if is_log_of_base(item, base).is_some() {
+                    if log_idx.is_some() {
+                        return None;
+                    }
+                    log_idx = Some(i);
+                }
+            }
+            if let Some(idx) = log_idx {
+                let mut out = items.clone();
+                let arg = is_log_of_base(&items[idx], base)?;
+                out[idx] = Expr::ln(arg);
+                Some(Expr::mul(out))
+            } else {
+                let mut out = items.clone();
+                out.push(Expr::ln(base.clone()));
+                Some(Expr::mul(out))
+            }
+        }
+        other => match is_log_of_base(other, base) {
+            Some(arg) => Some(Expr::ln(arg)),
+            None => Some(Expr::mul(vec![other.clone(), Expr::ln(base.clone())])),
+        },
+    }
+}
+
+fn is_log_of_base(expr: &Expr, base: &Expr) -> Option<Expr> {
+    match expr {
+        Expr::Func(FuncKind::Log, args) if args.len() == 2 => {
+            let same = args[1] == *base
+                || super::exact_eval::constant_rational(&args[1])
+                    .zip(super::exact_eval::constant_rational(base))
+                    .is_some_and(|(a, b)| a == b);
+            same.then(|| args[0].clone())
+        }
+        Expr::Func(FuncKind::Ln, args)
+            if args.len() == 1 && matches!(base, Expr::Const(MathConst::E)) =>
+        {
+            Some(args[0].clone())
+        }
+        Expr::Func(FuncKind::Log10, args)
+            if args.len() == 1
+                && super::exact_eval::constant_rational(base) == Some(Rat::from_i64(10)) =>
+        {
+            Some(args[0].clone())
+        }
+        _ => None,
+    }
+}
+
 /// Every logarithm in `expr` must be defined on `domain`.
 pub(crate) fn logs_guarded(expr: &Expr, domain: &Domain, depth: usize) -> bool {
     if depth > MAX_DEPTH {

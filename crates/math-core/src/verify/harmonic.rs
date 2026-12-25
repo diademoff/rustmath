@@ -265,15 +265,40 @@ fn quotient(p: &Poly, degree: i64, m: i64, j: i64) -> Option<Poly> {
     (q.mul(&factor)? == *p).then_some(q)
 }
 
+fn scaled_trig_lhs(expr: &Expr) -> Option<(crate::canon::surd::QuadSurd, FuncKind, &Expr)> {
+    if let Expr::Func(kind, args) = expr
+        && let [angle] = args.as_slice()
+    {
+        return Some((
+            crate::canon::surd::QuadSurd::from_rat(&Rat::one()),
+            *kind,
+            angle,
+        ));
+    }
+    let Expr::Mul(items) = expr else {
+        return None;
+    };
+    let mut scale = crate::canon::surd::QuadSurd::from_rat(&Rat::one());
+    let mut found = None;
+    for item in items {
+        if let Expr::Func(kind, args) = item
+            && let [angle] = args.as_slice()
+            && found.is_none()
+        {
+            found = Some((*kind, angle));
+        } else {
+            let v = super::trig_eq_verify::surd(item)?;
+            scale = scale.checked_mul(&v).ok()?;
+        }
+    }
+    let (kind, angle) = found?;
+    (!scale.is_zero()).then_some((scale, kind, angle))
+}
+
 // Once exact substitution proves membership, count distinct inverse images
 // in a fundamental period. This works even for large or fractional frequencies.
 fn elementary(ctx: &VerificationContext<'_>, left: &Expr, right: &Expr) -> Option<bool> {
-    let Expr::Func(kind, args) = left else {
-        return None;
-    };
-    let [angle] = args.as_slice() else {
-        return None;
-    };
+    let (scale, kind, angle) = scaled_trig_lhs(left)?;
     let Answer::PeriodicSet {
         var,
         families,
@@ -286,7 +311,9 @@ fn elementary(ctx: &VerificationContext<'_>, left: &Expr, right: &Expr) -> Optio
         return None;
     }
     let (a, _) = super::trig_eq_verify_poles::linear_pi_arg(angle, var)?;
-    let target = super::trig_eq_verify::surd(right)?;
+    let target = super::trig_eq_verify::surd(right)?
+        .checked_div(&scale)
+        .ok()?;
     let (period, expected) = match kind {
         FuncKind::Sin | FuncKind::Cos => {
             let square = target.checked_mul(&target).ok()?;

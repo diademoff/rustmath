@@ -19,8 +19,9 @@ pub(crate) fn sign_of(domain: &Domain, poly: &MultiPoly) -> Option<Sign> {
             Sign::Negative
         });
     }
-    if let Some(sign) = atom_sign(poly) {
-        return Some(sign);
+    let mut best: Option<Sign> = atom_sign(poly);
+    if matches!(best, Some(Sign::Zero | Sign::Positive | Sign::Negative)) {
+        return best;
     }
     if domain.base_set == crate::ast::BaseSet::Real
         && let Some(sign) = super::sym_surd_higher::definite_even_sign(domain, poly)
@@ -28,7 +29,6 @@ pub(crate) fn sign_of(domain: &Domain, poly: &MultiPoly) -> Option<Sign> {
         return Some(sign);
     }
     use crate::ast::Constraint as C;
-    let mut best: Option<Sign> = None;
     for constraint in &domain.constraints {
         let (expr, base) = match constraint {
             C::Zero(e) => (e, Sign::Zero),

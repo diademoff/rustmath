@@ -70,6 +70,7 @@ mod functions_steps;
 mod graph_sample;
 mod harmonic;
 mod ineq_abs_piecewise;
+mod ineq_abs_rational;
 mod ineq_chart;
 mod ineq_diff_base;
 mod ineq_exp_log_ext;

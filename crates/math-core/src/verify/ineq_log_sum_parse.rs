@@ -220,14 +220,18 @@ fn build_log_sign_poly(
         if n > 0 {
             pos_p = pos_p.checked_mul(&pn).ok()?;
             neg_p = neg_p.checked_mul(&pd).ok()?;
-            if mag % 2 == 1 && den.degree().unwrap_or(0) > 0 {
-                neg_sign = neg_sign.checked_mul(&den).ok()?;
-            }
         } else {
             neg_p = neg_p.checked_mul(&pn).ok()?;
             pos_p = pos_p.checked_mul(&pd).ok()?;
-            if mag % 2 == 1 && num.degree().unwrap_or(0) > 0 {
-                neg_sign = neg_sign.checked_mul(&num).ok()?;
+        }
+        // In the log domain `num * den > 0`, `num` and `den` share the same sign, so `den` suffices.
+        if mag % 2 == 1 {
+            if den.degree().unwrap_or(0) > 0 {
+                neg_sign = neg_sign.checked_mul(&den).ok()?;
+            } else if den.leading_coeff().is_some_and(Rat::is_negative) {
+                neg_sign = neg_sign
+                    .checked_mul(&UniPoly::constant(Rat::from_i64(-1)))
+                    .ok()?;
             }
         }
         if pos_p.degree().unwrap_or(0) > MAX_DEG || neg_p.degree().unwrap_or(0) > MAX_DEG {

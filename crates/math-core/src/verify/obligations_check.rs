@@ -199,7 +199,8 @@ pub(super) fn check_root_isolation(
     }
     match degree {
         1 => check_linear_isolation(step, &coefficients, &var, roots),
-        2 => check_quadratic_vieta(&coefficients, roots),
+        2 => check_quadratic_vieta(&coefficients, roots)
+            .and_then(|_| symbolic_root_isolation(ctx, step, &var, roots, degree)),
         3..=6 => symbolic_root_isolation(ctx, step, &var, roots, degree),
         _ => Some(VerifyFailure::VietaMismatch),
     }
@@ -345,7 +346,10 @@ fn symbolic_root_isolation(
         return Some(VerifyFailure::VietaMismatch);
     };
     let actual = *coefficients.keys().next_back().unwrap_or(&0);
-    if actual != u32::from(degree) {
+    let pole_reduced = actual > 0
+        && actual < u32::from(degree)
+        && super::sym_surd_higher::has_var_denominator(ctx.original_problem, var);
+    if actual != u32::from(degree) && !pole_reduced {
         return Some(VerifyFailure::VietaMismatch);
     }
     if let Some(failure) =

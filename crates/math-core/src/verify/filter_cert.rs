@@ -235,18 +235,18 @@ fn completeness_numerator(
 ) -> Option<UniPoly> {
     for problem in [ctx.original_problem, &step.before] {
         if let Some((RelOp::Eq, left, right)) = rel_parts(problem) {
-            if let Some((numer, _)) = rational_eval::univariate_fraction(left, right, var) {
-                return Some(numer);
+            if let Some((numer, denom)) = rational_eval::univariate_fraction(left, right, var) {
+                return Some(reduce_by_denom(numer, &denom));
             }
             if let Some((a, b)) = injective_log_args(left, right, var)
-                && let Some((numer, _)) = rational_eval::univariate_fraction(&a, &b, var)
+                && let Some((numer, denom)) = rational_eval::univariate_fraction(&a, &b, var)
             {
-                return Some(numer);
+                return Some(reduce_by_denom(numer, &denom));
             }
             if let Some((a, b)) = single_sqrt_square_args(left, right, var)
-                && let Some((numer, _)) = rational_eval::univariate_fraction(&a, &b, var)
+                && let Some((numer, denom)) = rational_eval::univariate_fraction(&a, &b, var)
             {
-                return Some(numer);
+                return Some(reduce_by_denom(numer, &denom));
             }
             if let Some(numer) = super::interval_roots::single_abs_branch_product(left, right, var)
             {
@@ -265,6 +265,23 @@ fn completeness_numerator(
         }
     }
     None
+}
+
+// Cancel shared denominator factors so removable poles cannot inflate Sturm root counts.
+fn reduce_by_denom(numer: UniPoly, denom: &UniPoly) -> UniPoly {
+    if numer.is_zero() || denom.degree().is_none_or(|d| d == 0) {
+        return numer;
+    }
+    let Ok(g) = numer.checked_gcd(denom) else {
+        return numer;
+    };
+    if g.degree().is_none_or(|d| d == 0) {
+        return numer;
+    }
+    match numer.checked_div_rem(&g) {
+        Ok((q, r)) if r.is_zero() => q,
+        _ => numer,
+    }
 }
 
 fn single_sqrt_square_args(left: &Expr, right: &Expr, var: &SymbolId) -> Option<(Expr, Expr)> {

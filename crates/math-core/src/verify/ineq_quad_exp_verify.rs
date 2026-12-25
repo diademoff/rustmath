@@ -35,8 +35,23 @@ pub(super) fn check_quad_exp(
     let expected = build_expected(&poly, op, &pos_roots, monotone_inc)?;
     let matched = expected.len() == claimed.len()
         && expected.iter().zip(claimed).all(|(exp, got)| {
-            bound_matches(exp.0.as_ref(), exp.1, true, &base, &slope, got.lower())
-                && bound_matches(exp.2.as_ref(), exp.3, false, &base, &slope, got.upper())
+            bound_matches(
+                exp.0.as_ref(),
+                exp.1,
+                true,
+                &base,
+                &slope,
+                got.lower(),
+                ctx.active_domain,
+            ) && bound_matches(
+                exp.2.as_ref(),
+                exp.3,
+                false,
+                &base,
+                &slope,
+                got.upper(),
+                ctx.active_domain,
+            )
         });
     Some((!matched).then_some(VerifyFailure::IntervalSignMismatch))
 }
@@ -56,6 +71,7 @@ fn bound_matches(
     base: &Expr,
     slope: &Rat,
     got: &Bound,
+    domain: &crate::ast::Domain,
 ) -> bool {
     if inclusive != got.is_inclusive() {
         return false;
@@ -63,12 +79,20 @@ fn bound_matches(
     match (expected_t, got.endpoint()) {
         (None, Endpoint::NegInf) if is_lower => true,
         (None, Endpoint::PosInf) if !is_lower => true,
-        (Some(t), Endpoint::Finite(got_expr)) => finite_bound_matches(t, base, slope, got_expr),
+        (Some(t), Endpoint::Finite(got_expr)) => {
+            finite_bound_matches(t, base, slope, got_expr, domain)
+        }
         _ => false,
     }
 }
 
-fn finite_bound_matches(t: &QuadSurd, base: &Expr, slope: &Rat, got_expr: &Expr) -> bool {
+fn finite_bound_matches(
+    t: &QuadSurd,
+    base: &Expr,
+    slope: &Rat,
+    got_expr: &Expr,
+    domain: &crate::ast::Domain,
+) -> bool {
     if let Ok(inv_m) = Rat::one().checked_div(slope) {
         let log_e = match base {
             Expr::Const(MathConst::E) => Expr::ln(t.to_expr()),
@@ -76,7 +100,10 @@ fn finite_bound_matches(t: &QuadSurd, base: &Expr, slope: &Rat, got_expr: &Expr)
             _ => Expr::log(t.to_expr(), base.clone()),
         };
         let mapped = Expr::mul(vec![rat_expr(&inv_m), log_e]);
-        if trig_equiv::equivalent(&mapped, got_expr) {
+        if trig_equiv::equivalent(&mapped, got_expr)
+            || super::log_normal::identity_under(&mapped, got_expr, domain)
+            || super::log_normal::log_base_equiv(t, base, slope, got_expr, domain)
+        {
             return true;
         }
     }
@@ -330,11 +357,16 @@ fn try_two_base_homogeneous(terms: &[(i8, &Expr)], var: &SymbolId) -> Option<(Ex
     Some((rat_expr(&ratio), slope, poly))
 }
 
+fn flatten_mul_factors<'a>(expr: &'a Expr, out: &mut Vec<&'a Expr>) {
+    match expr {
+        Expr::Mul(items) => items.iter().for_each(|i| flatten_mul_factors(i, out)),
+        other => out.push(other),
+    }
+}
+
 fn parse_own_base_factor(term: &Expr, var: &SymbolId) -> Option<(Rat, Rat, Rat)> {
-    let items = match term {
-        Expr::Mul(items) => items.as_slice(),
-        other => core::slice::from_ref(other),
-    };
+    let mut items = Vec::new();
+    flatten_mul_factors(term, &mut items);
     let (mut coeff, mut pow) = (Rat::one(), None);
     for item in items {
         if let Some(r) = exact_eval::constant_rational(item) {
@@ -368,10 +400,8 @@ fn parse_own_base_factor(term: &Expr, var: &SymbolId) -> Option<(Rat, Rat, Rat)>
 }
 
 fn parse_exp_factor(term: &Expr, cand: &Expr, var: &SymbolId) -> Option<(Rat, Rat)> {
-    let items = match term {
-        Expr::Mul(items) => items.as_slice(),
-        other => core::slice::from_ref(other),
-    };
+    let mut items = Vec::new();
+    flatten_mul_factors(term, &mut items);
     let (mut coeff, mut pow) = (Rat::one(), None);
     for item in items {
         if let Some(r) = exact_eval::constant_rational(item) {

@@ -59,6 +59,19 @@ pub(super) fn check_varbase(
     Some((!matched).then_some(VerifyFailure::IntervalSignMismatch))
 }
 
+/// Independently certifies an empty solution set for a variable-base log/exp inequality.
+pub(crate) fn check_varbase_no_solution(problem: &Expr, var: &SymbolId) -> bool {
+    let Some((op, left, right)) = rel_parts(problem) else {
+        return false;
+    };
+    if op == RelOp::Eq {
+        return false;
+    }
+    parse_model(op, left, right, var)
+        .and_then(|model| build_expected_intervals(&model))
+        .is_some_and(|intervals| intervals.is_empty())
+}
+
 fn has_positive_guard(ctx: &VerificationContext<'_>, target: &Expr) -> bool {
     ctx.active_domain.constraints.iter().any(|c| match c {
         Constraint::Positive(expr) => eval::eval_diff_is_zero(expr, target),

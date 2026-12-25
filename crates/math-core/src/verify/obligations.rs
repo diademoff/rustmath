@@ -335,7 +335,7 @@ fn check_no_solution(ctx: &VerificationContext<'_>, step: &Step) -> Option<Verif
         if !super::ineq_sys_verify::bound_members(ctx, step) {
             return Some(VerifyFailure::NoSolutionUnproved);
         }
-        return super::ineq_sys_verify::check_no_solution(ctx);
+        return super::ineq_sys_verify::check_no_solution(ctx, Some(step));
     }
     if super::sos_quad_eq_verify::check(ctx, step) || super::alg_eq_v43_verify::check(ctx, step) {
         return None;
@@ -417,7 +417,7 @@ fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailur
             if !super::ineq_sys_verify::bound_members(ctx, step) {
                 return Some(VerifyFailure::IntervalSignMismatch);
             }
-            super::ineq_sys_verify::check_interval_sign_proof(ctx)
+            super::ineq_sys_verify::check_interval_sign_proof(ctx, Some(step))
         }
         Obligation::IntervalSignProof => super::ineq_chart::check(ctx, step),
         Obligation::ParametricCaseSplit => param_verify::check_partition_ctx(ctx),

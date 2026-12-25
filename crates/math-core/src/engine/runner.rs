@@ -130,6 +130,7 @@ fn exact_start(method: MethodId, problem: &Expr) -> bool {
         || is_m4_textbook(method)
         || method == MethodId::TaylorExpand
         || method == MethodId::InequalityTranscendental
+        || method == MethodId::InequalityAbsSplit
         || (matches!(problem, Expr::Limit { .. }) && super::complex::contains_complex(problem))
 }
 

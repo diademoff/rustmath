@@ -212,7 +212,7 @@ fn isolate_abs_split(
     result.step.rule = Some("kernel_isolate_abs");
     result
         .extra_steps
-        .push((Some("abs_eq_split_cases"), split.step));
+        .push((Some("kernel_split_cases"), split.step));
     Ok(Some(result))
 }
 

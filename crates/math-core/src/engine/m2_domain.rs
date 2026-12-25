@@ -378,6 +378,8 @@ fn exp_guards(
     }
     extend_guards(&mut guards, log_eq::log_guards(problem, var));
     extend_guards(&mut guards, log_eq::log_guards(current, var));
+    collect_pow_guards(problem, &mut guards);
+    collect_pow_guards(current, &mut guards);
     Ok(guards)
 }
 

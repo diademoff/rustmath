@@ -293,15 +293,36 @@ pub(crate) fn log_value(argument: &QuadSurd, base: &QuadSurd) -> Option<QuadSurd
     exact_log(argument, base)
 }
 fn exact_log(argument: &QuadSurd, base: &QuadSurd) -> Option<QuadSurd> {
-    let argument = rational_value(argument)?;
-    let base = rational_value(base)?;
-    if !base.is_positive() || base.is_one() || !argument.is_positive() {
+    let (arg_r, arg_w) = positive_rat_or_pure_surd_sq(argument)?;
+    let (base_r, base_w) = positive_rat_or_pure_surd_sq(base)?;
+    if !base_r.is_positive() || base_r.is_one() || !arg_r.is_positive() {
         return None;
     }
-    if let Some(power) = integer_log(&argument, &base) {
-        return Some(QuadSurd::from_rat(&Rat::from_i64(power)));
+    let raw = integer_log(&arg_r, &base_r)
+        .map(Rat::from_i64)
+        .or_else(|| rational_log(&arg_r, &base_r))?;
+    let scaled = raw.checked_mul(&arg_w).ok()?.checked_div(&base_w).ok()?;
+    Some(QuadSurd::from_rat(&scaled))
+}
+
+fn positive_rat_or_pure_surd_sq(value: &QuadSurd) -> Option<(Rat, Rat)> {
+    if value.b().is_zero() {
+        return value
+            .a()
+            .is_positive()
+            .then(|| (value.a().clone(), Rat::one()));
     }
-    rational_log(&argument, &base).map(|power| QuadSurd::from_rat(&power))
+    if value.a().is_zero() && value.b().is_positive() {
+        let sq = value
+            .b()
+            .checked_mul(value.b())
+            .ok()?
+            .checked_mul(&Rat::from_int(value.d().clone()))
+            .ok()?;
+        let half = Rat::new(Int::from_i64(1), Int::from_i64(2)).ok()?;
+        return sq.is_positive().then_some((sq, half));
+    }
+    None
 }
 
 fn integer_log(argument: &Rat, base: &Rat) -> Option<i64> {
