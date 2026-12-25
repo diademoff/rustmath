@@ -4,8 +4,8 @@ use std::cmp::Ordering;
 use std::collections::BTreeSet;
 
 use crate::ast::{
-    BaseSet, Confidence, Constraint, DomainGuardItem, Expr, MathConst, Obligation, Step,
-    VerifyFailure,
+    BaseSet, Confidence, Constraint, DomainGuardItem, Expr, MathConst, Obligation, OdeStepKind,
+    Step, VerifyFailure,
 };
 
 use super::super::domain_check;
@@ -40,6 +40,19 @@ fn guard_required(ctx: &VerificationContext<'_>, step: &Step, needed: &Constrain
         (&step.obligation, needed)
         && factor == value
         && matches!(value, Expr::Const(MathConst::Pi | MathConst::E))
+    {
+        return true;
+    }
+    // `OdeStepKind::Separate` divides by `divisor`, which `ode_step::nonzero_guard` requires
+    // even when canonicalizing `divisor^(-1)` folds away the negative-one power (e.g. `e^(-y)`).
+    if let (
+        Obligation::OdeStep {
+            kind: OdeStepKind::Separate { divisor },
+            ..
+        },
+        Constraint::NonZero(value),
+    ) = (&step.obligation, needed)
+        && eval::equivalent(divisor, value)
     {
         return true;
     }

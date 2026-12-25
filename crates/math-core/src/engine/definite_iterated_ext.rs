@@ -124,6 +124,8 @@ fn make_bar_step(
     );
     let mut proof =
         super::super::m3_def_area_steps::primitive_proof(body, axis.var, primitive, method);
+    // Iterated-integral verifier checks `p.domain == domain` built strictly from explicit guards and outer-axis positivity.
+    proof.domain = crate::ast::Domain::real();
     for g in guards {
         proof.domain.insert(g.clone());
     }

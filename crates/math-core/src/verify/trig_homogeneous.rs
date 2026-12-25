@@ -341,7 +341,7 @@ fn strip_pole_factors(rem: &mut crate::poly::unipoly::UniPoly, poles: &Poles) {
     }
 }
 
-/// A mixed homogeneous sum needs a projective proof, including the point at infinity.
+/// A mixed homogeneous sum solvable in tan(x) (degree <= 4) needs a projective proof.
 pub(super) fn requires_product(e: &Expr, x: &SymbolId) -> bool {
     let Expr::Rel(RelOp::Eq, a, b) = e else {
         return false;
@@ -350,7 +350,9 @@ pub(super) fn requires_product(e: &Expr, x: &SymbolId) -> bool {
         return false;
     }
     base_frequency(e, x).is_some_and(|(freq, _)| {
-        freq.is_one() && project_poly_at_freq(a, b, x, freq).is_some_and(|proj| proj.mixed)
+        freq.is_one()
+            && project_poly_at_freq(a, b, x, freq)
+                .is_some_and(|proj| proj.mixed && proj.poly.degree().is_some_and(|d| d <= 4))
     })
 }
 

@@ -147,6 +147,8 @@ fn bar_step(
         primitive,
         MethodId::IntegralTable,
     );
+    // Iterated-integral verifier checks `p.domain == domain` built strictly from explicit guards and outer-axis positivity.
+    proof.domain = crate::ast::Domain::real();
     for guard in guards {
         proof.domain.insert(guard.clone());
     }
