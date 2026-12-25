@@ -426,3 +426,38 @@ pub(super) fn domain_compatible_on_side(
         }
     })
 }
+
+/// True when `input` is an explicit single-variable function definition `y = f(x)`
+/// with no target variable or method override in `opts`.
+pub(super) fn is_implicit_y_function(input: &Expr, opts: &crate::ast::Opts) -> bool {
+    if opts.target_var().is_some()
+        || opts.method().is_some()
+        || opts.area_mode()
+        || opts.deriv_order().is_some()
+    {
+        return false;
+    }
+    let Expr::Rel(crate::ast::RelOp::Eq, left, right) = input else {
+        return false;
+    };
+    let Expr::Symbol(lhs_sym) = left.as_ref() else {
+        return false;
+    };
+    if lhs_sym.as_str() != "y" || matches!(right.as_ref(), Expr::Symbol(_)) {
+        return false;
+    }
+    let syms = right.free_symbols();
+    syms.len() == 1 && !syms.contains(lhs_sym) && !has_abs_under_frac_pow(right)
+}
+
+fn has_abs_under_frac_pow(expr: &Expr) -> bool {
+    match expr {
+        Expr::Pow(base, exp)
+            if const_rat_exp(exp).is_some_and(|r| !r.is_integer())
+                && contains_abs_or_sign(base) =>
+        {
+            true
+        }
+        other => other.any_child(has_abs_under_frac_pow),
+    }
+}

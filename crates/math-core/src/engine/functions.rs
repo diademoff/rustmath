@@ -22,11 +22,12 @@ fn neg(expr: Expr) -> Expr {
     Expr::mul(vec![Expr::int(-1), expr])
 }
 
-/// Routes function-study inputs selected by `--analyze` or `function_analyze`.
+/// Routes function-study inputs selected by `--analyze`, `function_analyze`,
+/// or an unambiguous explicit function definition `y = f(x)`.
 pub(super) fn classify(input: &Expr, opts: &Opts) -> Option<Result<Classification, Unsupported>> {
     let mode = opts.analysis_mode() == Some(AnalysisMode::FunctionProperties);
     let forced = opts.method() == Some(MethodId::FunctionAnalyze);
-    if !mode && !forced {
+    if !mode && !forced && !super::functions_domain::is_implicit_y_function(input, opts) {
         return None;
     }
     if opts.area_mode() {

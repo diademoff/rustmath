@@ -157,7 +157,12 @@ fn homogenize(
 }
 
 fn solve_projection(equation: &Expr, x: &SymbolId) -> Option<SubProof> {
-    let solution = crate::solve(equation, &Opts::new().with_target_var(x.clone())).ok()?;
+    let opts = if equation.free_symbols().contains(x) {
+        Opts::new().with_target_var(x.clone())
+    } else {
+        Opts::new()
+    };
+    let solution = crate::solve(equation, &opts).ok()?;
     if solution.confidence != Confidence::Proved || solution.steps.len() > 32 {
         return None;
     }

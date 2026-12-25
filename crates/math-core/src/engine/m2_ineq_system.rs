@@ -20,7 +20,7 @@ fn is_member(expr: &Expr) -> bool {
     matches!(
         expr,
         Expr::Rel(RelOp::Lt | RelOp::Le | RelOp::Gt | RelOp::Ge, _, _)
-    )
+    ) || super::ineq_union::is_union_ineq(expr)
 }
 
 /// Solves a system for the full intersection answer.
@@ -141,7 +141,18 @@ fn target_or_symbol(
     if let Some(var) = target {
         return Ok(Some(var.clone()));
     }
-    let symbols = problem.free_symbols();
+    let symbols: std::collections::BTreeSet<SymbolId> = match problem {
+        Expr::System(items) => items
+            .iter()
+            .flat_map(|item| match item {
+                Expr::FuncCall { name, args, .. } if name.as_str() == "union_ineq" => {
+                    args.iter().flat_map(Expr::free_symbols).collect()
+                }
+                other => other.free_symbols(),
+            })
+            .collect(),
+        _ => problem.free_symbols(),
+    };
     if symbols.len() == 1 {
         return Ok(symbols.into_iter().next());
     }

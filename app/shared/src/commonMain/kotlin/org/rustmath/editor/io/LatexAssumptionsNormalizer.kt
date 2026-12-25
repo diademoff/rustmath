@@ -8,25 +8,95 @@ package org.rustmath.editor.io
  */
 internal object LatexAssumptionsNormalizer {
     private val COMPARE_SEP = Regex("""\s*(?:\\mathrel\s*\{\s*\?\s*}|\\text\s*\{\s*или\s*}|\s+или\s+)\s*""")
-    private val UNION_ARRAY = Regex("""^\\left\[\s*\\begin\{array}\{[^}]*}([\s\S]+?)\\end\{array}\s*(?:\\right\.?)?$""")
+    private val UNION_ARRAY_FULL = Regex("""^\\left\[\s*\\begin\{array}\{[^}]*}([\s\S]+?)\\end\{array}\s*(?:\\right\.?)?$""")
+    private val UNION_ARRAY_INLINE = Regex("""\\left\[\s*\\begin\{array}\{[^}]*}([\s\S]+?)\\end\{array}\s*(?:\\right\.?)?""")
+    private val TRAILING_PAREN_ASSUMP = Regex("""^([\s\S]+?)(?:\\quad|\\qquad|\\,|\\;|\s+)\(\s*([^()]+)\s*\)$""")
     private val IF_COND_SEP = Regex("""^([\s\S]+?)\s*\\text\s*\{\s*(?:if|при|если)\s*}\s*([\s\S]+)$""")
     private val IMPLIES_SEP = Regex("""^([\s\S]+?)\s*\\Rightarrow\s*([\s\S]+)$""")
     private val INTERVAL_MEM = Regex("""^([A-Za-zα-ωΑ-Ω](?:_\d+)?)\s*\\in\s*([(\[])\s*([^,\]]+)\s*,\s*([^)\]]+)\s*([)\]])$""")
     private val REL_OPS = listOf("≤", "≥", "≠", "<", ">")
     private val EQ_OR_REL = listOf("≤", "≥", "≠", "<", ">", "=")
 
+    private fun renderUnionRows(body: String): String? {
+        val rows = body
+            .split("\\\\")
+            .map { it.replace("&", " ").trim().trimEnd(',', ';').trim() }
+            .filter { it.isNotEmpty() }
+        return if (rows.size >= 2) "union_ineq(${rows.joinToString(", ") { "{$it}" }})" else null
+    }
+
+    private fun expandChainedInCases(input: String): String {
+        val prefix = "\\begin{cases}"
+        val suffix = "\\end{cases}"
+        if (!input.startsWith(prefix) || !input.endsWith(suffix)) return input
+        val body = input.substring(prefix.length, input.length - suffix.length)
+        val rows = body.split("\\\\").map { it.trim() }.filter { it.isNotEmpty() }
+        val expanded = rows.flatMap { row ->
+            if (row.startsWith("union_ineq(")) listOf(row) else expandLatexChainedIneq(row)
+        }
+        return if (expanded == rows) input else "$prefix ${expanded.joinToString(" \\\\ ")} $suffix"
+    }
+
+    private val LATEX_INEQ_OPS = listOf("\\le", "\\ge", "\\leqslant", "\\geqslant", "≤", "≥", "<", ">")
+
+    private fun expandLatexChainedIneq(row: String): List<String> {
+        val hits = mutableListOf<Pair<Int, String>>()
+        var p = 0
+        var b = 0
+        var i = 0
+        while (i < row.length) {
+            when (row[i]) {
+                '(' -> p++
+                ')' -> if (p > 0) p--
+                '{' -> b++
+                '}' -> if (b > 0) b--
+                else -> if (p == 0 && b == 0) {
+                    val m = LATEX_INEQ_OPS.firstOrNull { op ->
+                        row.startsWith(op, i) &&
+                            (!op.startsWith("\\") || i + op.length >= row.length || !row[i + op.length].isLetter())
+                    }
+                    if (m != null) {
+                        hits.add(i to m)
+                        i += m.length
+                        continue
+                    }
+                }
+            }
+            i++
+        }
+        if (hits.size != 2) return listOf(row)
+        val (i1, op1) = hits[0]
+        val (i2, op2) = hits[1]
+        val a = row.substring(0, i1).trim()
+        val mid = row.substring(i1 + op1.length, i2).trim()
+        val c = row.substring(i2 + op2.length).trim()
+        return if (a.isNotEmpty() && mid.isNotEmpty() && c.isNotEmpty()) {
+            listOf("$a $op1 $mid", "$mid $op2 $c")
+        } else listOf(row)
+    }
+
     /** Handles `\mathrel{?}`, `\text{ или }`, `\text{ if }`, `\Rightarrow` before command stripping. */
     fun normalizeBeforeCommands(input: String): String {
         val s = input.trim()
         if (s.isEmpty()) return s
-        val ua = UNION_ARRAY.matchEntire(s)
+        val ua = UNION_ARRAY_FULL.matchEntire(s)
         if (ua != null) {
-            val rows = ua.groupValues[1]
-                .split("\\\\")
-                .map { it.replace("&", " ").trim().trimEnd(',', ';').trim() }
-                .filter { it.isNotEmpty() }
-            if (rows.size >= 2) {
-                return "union_ineq(${rows.joinToString(", ") { "{$it}" }})"
+            renderUnionRows(ua.groupValues[1])?.let { return it }
+        }
+        if (UNION_ARRAY_INLINE.containsMatchIn(s) && s.contains("\\begin{cases}")) {
+            val replaced = UNION_ARRAY_INLINE.replace(s) { m -> renderUnionRows(m.groupValues[1]) ?: m.value }
+            if (replaced != s) return expandChainedInCases(replaced)
+        }
+        if (s.startsWith("\\begin{cases}") && s.endsWith("\\end{cases}")) {
+            val expanded = expandChainedInCases(s)
+            if (expanded != s) return expanded
+        }
+        val tp = TRAILING_PAREN_ASSUMP.matchEntire(s)
+        if (tp != null && !s.contains("\\begin{")) {
+            val head = tp.groupValues[1].trim()
+            val condRaw = tp.groupValues[2].trim()
+            if (head.isNotEmpty() && (condRaw.contains("\\le") || condRaw.contains("\\ge") || condRaw.contains("\\ne") || condRaw.contains('<') || condRaw.contains('>'))) {
+                return "$head, $condRaw"
             }
         }
         if (COMPARE_SEP.containsMatchIn(s) && !s.contains("\\begin{")) {

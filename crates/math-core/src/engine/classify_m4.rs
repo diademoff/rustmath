@@ -11,6 +11,7 @@ pub(super) fn pending_topic(expr: &Expr) -> Option<&'static str> {
     match expr {
         Expr::Sum { .. } => Some("m4_pending: series"),
         Expr::Matrix(_) | Expr::Det(_) => Some("m4_pending: matrices"),
+        Expr::FuncCall { name, .. } if name.as_str() == "union_ineq" => None,
         Expr::FuncCall { .. } => Some("m4_pending: ode"),
         Expr::Func(FuncKind::Factorial | FuncKind::Choose | FuncKind::Perm, _) => {
             Some("m4_pending: combinatorics")

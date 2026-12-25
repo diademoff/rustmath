@@ -19,7 +19,7 @@ fn is_member(item: &Expr) -> bool {
     matches!(
         item,
         Expr::Rel(RelOp::Lt | RelOp::Le | RelOp::Gt | RelOp::Ge, _, _)
-    )
+    ) || super::ineq_union_verify::is_union(item)
 }
 
 fn members(problem: &Expr) -> Option<&[Expr]> {
@@ -244,6 +244,11 @@ fn rational_power(radix: &crate::num::Rat, exp: &crate::num::Rat) -> Option<Expr
 }
 
 fn member_holds(item: &Expr, var: &SymbolId, point: &QuadSurd) -> bool {
+    if super::ineq_union_verify::is_union(item)
+        && let Expr::FuncCall { args, .. } = item
+    {
+        return args.iter().any(|sub| member_holds(sub, var, point));
+    }
     if let Some(ans) = super::ineq_log_sum_verify::system_member_holds(item, var, point) {
         return ans;
     }
@@ -256,6 +261,12 @@ fn member_holds(item: &Expr, var: &SymbolId, point: &QuadSurd) -> bool {
 fn critical_points(items: &[Expr], var: &SymbolId) -> Option<Vec<QuadSurd>> {
     let mut critical = Vec::new();
     for item in items {
+        if super::ineq_union_verify::is_union(item)
+            && let Expr::FuncCall { args, .. } = item
+        {
+            critical.extend(critical_points(args, var)?);
+            continue;
+        }
         let (op, left, right) = rel_parts(item)?;
         if op == RelOp::Eq {
             return None;

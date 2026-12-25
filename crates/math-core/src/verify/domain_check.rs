@@ -453,11 +453,8 @@ fn constraint_holds(constraint: &Constraint, var: &crate::ast::SymbolId, point: 
         && pow_positive_at(base, exp, var, point)
     {
         Ordering::Greater
-    } else if let Some(s) = super::log_eq_reduce_verify::exact_log_sum_sign(&substitute_expr(
-        expr,
-        var,
-        &point.to_expr(),
-    )) {
+    } else if let Some(s) = super::exact_log_sum_sign(&substitute_expr(expr, var, &point.to_expr()))
+    {
         s
     } else if super::exp_subst_eval::const_exp_product_positive(&substitute_expr(
         expr,

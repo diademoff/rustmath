@@ -113,6 +113,9 @@ fn as_pure_nth_root(expr: &Expr) -> Option<(bool, u64, Rat)> {
         }
         let neg = sign == Ordering::Less;
         let abs_s = if neg { neg_surd(&s)? } else { s };
+        if abs_s.b().is_zero() {
+            return Some((neg, 1, abs_s.a().clone()));
+        }
         let sq = abs_s.checked_mul(&abs_s).ok()?;
         if sq.b().is_zero() {
             return Some((neg, 2, sq.a().clone()));
@@ -162,7 +165,7 @@ fn combine_root_product(items: &[Expr]) -> Option<(bool, u64, Rat)> {
         }
         neg ^= in_neg;
         let l = lcm_u64(deg, in_deg)?;
-        if l > 24 {
+        if l > 60 {
             return None;
         }
         let p1 = u32::try_from(l / deg).ok()?;

@@ -18,9 +18,10 @@ pub(super) struct Bound {
 
 impl Bound {
     pub(super) fn check_proof(&self, proof: &SubProof, x: &SymbolId) -> Option<()> {
+        let const_no_sol = self.equation.degree() == Some(0) && proof.target_vars.is_empty();
         if proof.role != SubProofRole::ReducedEquation
             || proof.problem != Expr::rel(RelOp::Eq, self.equation.to_expr(x), Expr::int(0))
-            || proof.target_vars.as_slice() != std::slice::from_ref(x)
+            || (!const_no_sol && proof.target_vars.as_slice() != std::slice::from_ref(x))
             || proof.domain.base_set != BaseSet::Real
             || !proof.domain.constraints.is_empty()
             || proof.confidence != Confidence::Proved
@@ -66,6 +67,9 @@ pub(super) fn check_roots(answer: &Answer, polynomial: &UniPoly) -> Option<()> {
 
 impl Bound {
     pub(super) fn sign_candidates(&self) -> Option<Vec<[QuadSurd; 2]>> {
+        if self.equation.degree() == Some(0) {
+            return Some(Vec::new());
+        }
         let roots = crate::verify::interval_scan::roots_of(&self.equation)?;
         if roots.len() != self.count(false)? {
             return None;

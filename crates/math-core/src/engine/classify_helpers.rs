@@ -186,7 +186,15 @@ pub(crate) fn classify_system(
     let Expr::System(equations) = input else {
         return Err(Unsupported::OutOfScope("invalid_system"));
     };
-    let symbols = input.free_symbols();
+    let symbols: std::collections::BTreeSet<SymbolId> = equations
+        .iter()
+        .flat_map(|item| match item {
+            Expr::FuncCall { name, args, .. } if name.as_str() == "union_ineq" => {
+                args.iter().flat_map(Expr::free_symbols).collect()
+            }
+            other => other.free_symbols(),
+        })
+        .collect();
     if equations.len() >= 2
         && equations.iter().all(|item| {
             matches!(
@@ -199,7 +207,7 @@ pub(crate) fn classify_system(
                     _,
                     _
                 )
-            )
+            ) || super::ineq_union::is_union_ineq(item)
         })
     {
         if symbols.len() == 2

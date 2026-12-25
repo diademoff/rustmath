@@ -11,7 +11,7 @@ use crate::num::Rat;
 use super::domain_filter::rel_parts;
 use super::{eval, exact_eval, rational_eval};
 
-const MAX_LCM: i64 = 6;
+const MAX_LCM: i64 = 12;
 const MAX_POWER: u32 = 4;
 
 fn log_parts(expr: &Expr) -> Option<(&Expr, Expr)> {
@@ -316,7 +316,7 @@ fn eval_scaled_log_products(logs: Vec<(Rat, Expr)>, scale: &Rat) -> Option<(Quad
         let m = c.checked_mul(scale).ok()?;
         let p = m.is_integer().then(|| m.numer().to_i64()).flatten()?;
         let mag = u32::try_from(p.unsigned_abs()).ok()?;
-        if mag > 8 {
+        if mag > 24 {
             return None;
         }
         let pw = val.checked_pow(mag).ok()?;
@@ -363,7 +363,7 @@ pub(crate) fn exact_log_sum_sign(expr: &Expr) -> Option<Ordering> {
                 .flatten()?,
         )
         .ok()?;
-        if !(-8..=8).contains(&e) {
+        if !(-24..=24).contains(&e) {
             return None;
         }
         let b_val = QuadSurd::from_rat(&b_rat.checked_pow(e.abs()).ok()?);

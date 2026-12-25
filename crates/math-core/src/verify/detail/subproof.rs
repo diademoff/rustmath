@@ -119,7 +119,10 @@ fn role_shape_ok(parent: Option<&Step>, proof: &SubProof) -> bool {
             matches!(problem, Expr::Integral { .. } | Expr::EvalBar { .. })
         }
         SubProofRole::PartialFracSystem => partial_frac_bound(parent, proof),
-        SubProofRole::SystemEliminated => matches!(problem, Expr::System(_) | Expr::Rel(_, _, _)),
+        SubProofRole::SystemEliminated => {
+            matches!(problem, Expr::System(_) | Expr::Rel(_, _, _))
+                || super::super::ineq_union_verify::is_union(problem)
+        }
         SubProofRole::SystemMatrixInv => {
             equation || matches!(problem, Expr::System(_) | Expr::Matrix(_))
         }

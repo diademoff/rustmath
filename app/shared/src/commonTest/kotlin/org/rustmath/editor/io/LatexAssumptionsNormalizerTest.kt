@@ -52,5 +52,13 @@ class LatexAssumptionsNormalizerTest {
         val union = toProto("""\left[\begin{array}{l} x < 3 \\ x > 2 \end{array}\right.""")
         assertTrue(union.startsWith("{function({union_ineq},"), union)
         assertTrue(union.contains("<({x},{3})") && union.contains(">({x},{2})"), union)
+
+        val nested = toProto("""\begin{cases} 0 < x \le 3 \\ \left[\begin{array}{l} x \le 1 \\ x > 2 \end{array}\right. \end{cases}""")
+        assertTrue(nested.startsWith("{system("), nested)
+        assertTrue(nested.contains("function({union_ineq},"), nested)
+
+        val parenAssump = toProto("""\sqrt{(a-2)^2}+\sqrt{(a-4)^2}\quad (2\le a\le 4)""")
+        assertTrue(parenAssump.startsWith("{system("), parenAssump)
+        assertTrue(parenAssump.contains("<=({2},{a})") && parenAssump.contains("<=({a},{4})"), parenAssump)
     }
 }

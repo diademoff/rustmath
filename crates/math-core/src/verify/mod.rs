@@ -175,6 +175,7 @@ mod sym_surd_check;
 mod sym_surd_higher;
 mod sym_surd_interval;
 mod sym_surd_poly;
+mod system_assumptions_bounds;
 pub(crate) mod system_assumptions_verify;
 mod system_verify;
 mod system_verify_complex;
@@ -205,7 +206,32 @@ pub(crate) use domain_check::constraint_kind_implies;
 pub(crate) use domain_check::substitute_expr as domain_check_substitute;
 pub(crate) use domain_check::violated_constraint;
 pub(crate) use exact_eval::eval_at_point;
-pub(crate) use log_eq_reduce_verify::exact_log_sum_sign;
+pub(crate) fn exact_log_sum_sign(expr: &crate::ast::Expr) -> Option<core::cmp::Ordering> {
+    use crate::ast::{Expr, FuncKind};
+    if let Some(s) = log_eq_reduce_verify::exact_log_sum_sign(expr) {
+        return Some(s);
+    }
+    let (arg, base_gt_one) = match expr {
+        Expr::Func(FuncKind::Ln | FuncKind::Log10, args) if args.len() == 1 => (&args[0], true),
+        Expr::Func(FuncKind::Log, args) if args.len() == 2 => {
+            let b = exact_eval::constant_rational(&args[1])?;
+            if !b.is_positive() || b.is_one() {
+                return None;
+            }
+            (&args[0], b > crate::num::Rat::one())
+        }
+        _ => return None,
+    };
+    if exact_log_sum_sign(arg) != Some(core::cmp::Ordering::Greater) {
+        return None;
+    }
+    let ord_vs_1 = exact_log_sum_sign(&Expr::add(vec![arg.clone(), Expr::int(-1)]))?;
+    Some(if base_gt_one {
+        ord_vs_1
+    } else {
+        ord_vs_1.reverse()
+    })
+}
 pub use obligations::{VerificationContext, verify_step};
 pub use solution::verify;
 pub(crate) use sturm::real_root_count as sturm_real_root_count;

@@ -9,10 +9,16 @@
 
 use std::collections::BTreeMap;
 
-use crate::ast::{BaseSet, Constraint, Expr, FuncKind, RelOp, Step, SymbolId};
+use crate::ast::{BaseSet, Constraint, Domain, Expr, FuncKind, RelOp, Step, SymbolId};
+use crate::poly::multivar::MultiPoly;
 
 use super::eval;
 use super::obligations::VerificationContext;
+use super::sym_surd::Sign;
+use super::sym_surd_check::sign_of;
+use super::system_assumptions_bounds::{
+    linear_bound_sign, perfect_square_root, split_int_nth_power,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum SignFact {
@@ -124,6 +130,29 @@ fn neg_expr(e: &Expr) -> Expr {
     }
 }
 
+/// True when `ctx.original_problem` is an assumption-carrying `system(expr, conds...)`
+/// and resolving proved perfect-square/even-power roots under `ctx.active_domain` preserves domain.
+pub(crate) fn domain_preserved(ctx: &VerificationContext<'_>, step: &Step) -> bool {
+    let Expr::System(items) = ctx.original_problem else {
+        return false;
+    };
+    if items.len() < 2
+        || matches!(items[0], Expr::Rel(..))
+        || ctx.active_domain.base_set != BaseSet::Real
+    {
+        return false;
+    }
+    let facts = extract_sign_facts(&ctx.active_domain.constraints);
+    let b = if matches!(step.before, Expr::System(_)) {
+        items[0].clone()
+    } else {
+        step.before.clone()
+    };
+    let rb = resolve_under_domain(&b, ctx.active_domain, &facts);
+    let ra = resolve_under_domain(&step.after, ctx.active_domain, &facts);
+    super::domain_check::check_domain(ctx.active_domain, &rb, &ra).is_ok()
+}
+
 /// Verifies an `ExprIdentity` step where `ctx.active_domain` carries sign assumptions
 /// or where step 0 unwraps `system(expr, cond1, ...)` into `expr`.
 pub(crate) fn check_under_assumptions(ctx: &VerificationContext<'_>, step: &Step) -> bool {
@@ -142,24 +171,89 @@ pub(crate) fn check_under_assumptions(ctx: &VerificationContext<'_>, step: &Step
         return true;
     }
     let facts = extract_sign_facts(&ctx.active_domain.constraints);
-    if facts.is_empty() {
+    if facts.is_empty() && ctx.active_domain.constraints.is_empty() {
         return false;
     }
-    let before_res = resolve_abs_and_even_roots(&step.before, &facts);
-    let after_res = resolve_abs_and_even_roots(&step.after, &facts);
-    eval::eval_diff_is_zero(&before_res, &after_res)
-        || super::calc_deriv_equiv::equivalent_in_domain(&before_res, &after_res, ctx.active_domain)
+    let before_res = resolve_under_domain(&step.before, ctx.active_domain, &facts);
+    let after_res = resolve_under_domain(&step.after, ctx.active_domain, &facts);
+    exprs_equiv_under(&before_res, &after_res, ctx.active_domain)
 }
 
-/// Soundly resolves `abs(v)` and `root(2k, u)` under proved variable sign facts in `facts`.
-pub(crate) fn resolve_abs_and_even_roots(
+fn push_mul_flat(expr: Expr, out: &mut Vec<Expr>) {
+    match expr {
+        Expr::Mul(items) => {
+            for item in items {
+                push_mul_flat(item, out);
+            }
+        }
+        other => out.push(other),
+    }
+}
+
+fn split_mul_coeff(expr: &Expr) -> (crate::num::Rat, Vec<Expr>) {
+    let mut flat = Vec::new();
+    push_mul_flat(expr.clone(), &mut flat);
+    let mut coeff = crate::num::Rat::one();
+    let mut rest = Vec::new();
+    for item in flat {
+        match item {
+            Expr::Int(i) => {
+                if let Ok(next) = coeff.checked_mul(&crate::num::Rat::from_int(i.clone())) {
+                    coeff = next;
+                } else {
+                    rest.push(Expr::Int(i));
+                }
+            }
+            Expr::Rat(r) => {
+                if let Ok(next) = coeff.checked_mul(&r) {
+                    coeff = next;
+                } else {
+                    rest.push(Expr::Rat(r));
+                }
+            }
+            other => rest.push(other),
+        }
+    }
+    rest.sort();
+    (coeff, rest)
+}
+
+fn exprs_equiv_under(a: &Expr, b: &Expr, domain: &Domain) -> bool {
+    if a == b
+        || eval::eval_diff_is_zero(a, b)
+        || super::calc_deriv_equiv::equivalent_in_domain(a, b, domain)
+    {
+        return true;
+    }
+    match (a, b) {
+        (Expr::Func(ka, aa), Expr::Func(kb, bb)) if ka == kb && aa.len() == bb.len() => aa
+            .iter()
+            .zip(bb)
+            .all(|(x, y)| exprs_equiv_under(x, y, domain)),
+        (Expr::Mul(_), Expr::Mul(_)) => {
+            let (ca, fa) = split_mul_coeff(a);
+            let (cb, fb) = split_mul_coeff(b);
+            ca == cb
+                && fa.len() == fb.len()
+                && fa
+                    .iter()
+                    .zip(&fb)
+                    .all(|(x, y)| exprs_equiv_under(x, y, domain))
+        }
+        _ => false,
+    }
+}
+
+/// Soundly resolves `abs(v)` and `root(2k, u)` under proved variable sign facts in `domain`.
+pub(crate) fn resolve_under_domain(
     expr: &Expr,
+    domain: &Domain,
     facts: &BTreeMap<SymbolId, SignFact>,
 ) -> Expr {
     match expr {
         Expr::Func(FuncKind::Abs, args) if args.len() == 1 => {
-            let inner = resolve_abs_and_even_roots(&args[0], facts);
-            if let Some(sign) = expr_sign_under(&inner, facts) {
+            let inner = resolve_under_domain(&args[0], domain, facts);
+            if let Some(sign) = expr_sign_in_domain(&inner, domain, facts) {
                 return match sign {
                     SignFact::NonNeg => inner,
                     SignFact::NonPos => neg_expr(&inner),
@@ -168,43 +262,61 @@ pub(crate) fn resolve_abs_and_even_roots(
             Expr::func(FuncKind::Abs, vec![inner])
         }
         Expr::Func(FuncKind::Sqrt, args) if args.len() == 1 => {
-            let inner = resolve_abs_and_even_roots(&args[0], facts);
-            extract_even_root(2, &inner, facts)
+            let inner = resolve_under_domain(&args[0], domain, facts);
+            extract_even_root(2, &inner, domain, facts)
         }
         Expr::Func(FuncKind::Root, args) if args.len() == 2 => {
-            let inner = resolve_abs_and_even_roots(&args[1], facts);
+            let inner = resolve_under_domain(&args[1], domain, facts);
             if let Expr::Int(d) = &args[0]
                 && let Some(n) = d.to_i64()
                 && n >= 2
                 && n % 2 == 0
                 && n <= 12
             {
-                return extract_even_root(n, &inner, facts);
+                return extract_even_root(n, &inner, domain, facts);
             }
             Expr::func(FuncKind::Root, vec![args[0].clone(), inner])
         }
         Expr::Add(xs) => Expr::add(
             xs.iter()
-                .map(|x| resolve_abs_and_even_roots(x, facts))
+                .map(|x| resolve_under_domain(x, domain, facts))
                 .collect(),
         ),
         Expr::Mul(xs) => Expr::mul(
             xs.iter()
-                .map(|x| resolve_abs_and_even_roots(x, facts))
+                .map(|x| resolve_under_domain(x, domain, facts))
                 .collect(),
         ),
         Expr::Pow(b, e) => Expr::pow(
-            resolve_abs_and_even_roots(b, facts),
-            resolve_abs_and_even_roots(e, facts),
+            resolve_under_domain(b, domain, facts),
+            resolve_under_domain(e, domain, facts),
         ),
         Expr::Func(k, xs) => Expr::func(
             *k,
             xs.iter()
-                .map(|x| resolve_abs_and_even_roots(x, facts))
+                .map(|x| resolve_under_domain(x, domain, facts))
                 .collect(),
         ),
         other => other.clone(),
     }
+}
+
+fn expr_sign_in_domain(
+    expr: &Expr,
+    domain: &Domain,
+    facts: &BTreeMap<SymbolId, SignFact>,
+) -> Option<SignFact> {
+    if let Some(s) = expr_sign_under(expr, facts) {
+        return Some(s);
+    }
+    if let Ok(Some(poly)) = MultiPoly::from_expr(expr) {
+        match sign_of(domain, &poly) {
+            Some(Sign::Positive | Sign::NonNegative | Sign::Zero) => return Some(SignFact::NonNeg),
+            Some(Sign::Negative | Sign::NonPositive) => return Some(SignFact::NonPos),
+            _ => {}
+        }
+    }
+    linear_bound_sign(expr, domain)
 }
 
 fn expr_sign_under(expr: &Expr, facts: &BTreeMap<SymbolId, SignFact>) -> Option<SignFact> {
@@ -242,13 +354,25 @@ fn expr_sign_under(expr: &Expr, facts: &BTreeMap<SymbolId, SignFact>) -> Option<
     }
 }
 
-fn extract_even_root(deg: i64, inner: &Expr, facts: &BTreeMap<SymbolId, SignFact>) -> Expr {
+fn extract_even_root(
+    deg: i64,
+    inner: &Expr,
+    domain: &Domain,
+    facts: &BTreeMap<SymbolId, SignFact>,
+) -> Expr {
+    if deg == 2
+        && let Some(lin) = perfect_square_root(inner)
+    {
+        return match expr_sign_in_domain(&lin, domain, facts) {
+            Some(SignFact::NonNeg) => lin,
+            Some(SignFact::NonPos) => neg_expr(&lin),
+            None => Expr::func(FuncKind::Abs, vec![lin]),
+        };
+    }
     let mut outer: Vec<Expr> = Vec::new();
     let mut rem: Vec<Expr> = Vec::new();
-    let factors = match inner {
-        Expr::Mul(xs) => xs.clone(),
-        other => vec![other.clone()],
-    };
+    let mut factors = Vec::new();
+    push_mul_flat(inner.clone(), &mut factors);
     for f in factors {
         if let Expr::Int(n_val) = &f
             && let Some(v) = n_val.to_i64()
@@ -268,7 +392,7 @@ fn extract_even_root(deg: i64, inner: &Expr, facts: &BTreeMap<SymbolId, SignFact
             && let Some(e) = k.to_i64()
             && e >= deg
         {
-            push_extracted_power(base, e, deg, facts, &mut outer, &mut rem);
+            push_extracted_power(base, e, deg, domain, facts, &mut outer, &mut rem);
             continue;
         }
         rem.push(f);
@@ -295,12 +419,13 @@ fn push_extracted_power(
     base: &Expr,
     e: i64,
     deg: i64,
+    domain: &Domain,
     facts: &BTreeMap<SymbolId, SignFact>,
     outer: &mut Vec<Expr>,
     rem: &mut Vec<Expr>,
 ) {
     let (q, r) = (e / deg, e % deg);
-    let base_abs = match expr_sign_under(base, facts) {
+    let base_abs = match expr_sign_in_domain(base, domain, facts) {
         Some(SignFact::NonNeg) => base.clone(),
         Some(SignFact::NonPos) => neg_expr(base),
         None if q % 2 == 0 => base.clone(),
@@ -316,32 +441,6 @@ fn push_extracted_power(
     } else if r > 1 {
         rem.push(Expr::pow(base.clone(), Expr::int(r)));
     }
-}
-
-fn split_int_nth_power(mut v: i64, deg: i64) -> (i64, i64) {
-    let mut out = 1i64;
-    let mut rem = 1i64;
-    let mut p = 2i64;
-    while p * p <= v && p <= 97 {
-        let mut cnt = 0i64;
-        while v % p == 0 {
-            v /= p;
-            cnt += 1;
-        }
-        let q = cnt / deg;
-        let r = cnt % deg;
-        for _ in 0..q {
-            out = out.saturating_mul(p);
-        }
-        for _ in 0..r {
-            rem = rem.saturating_mul(p);
-        }
-        p += if p == 2 { 1 } else { 2 };
-    }
-    if v > 1 {
-        rem = rem.saturating_mul(v);
-    }
-    (out, rem)
 }
 
 fn make_root(deg: i64, radicand: Expr) -> Expr {

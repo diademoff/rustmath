@@ -81,13 +81,35 @@ fn peel_step(
         .or_else(|| peel_one_side(flip_op(op), rhs, lhs, var, guards))
 }
 
-fn peel_one_side(
+fn split_const_log_factor(expr: &Expr, var: &SymbolId) -> Option<(Expr, Expr)> {
+    let Expr::Mul(xs) = expr else { return None };
+    let (mut rest, mut fac) = (Vec::new(), None);
+    for x in xs {
+        if !x.free_symbols().contains(var)
+            && !matches!(x, Expr::Int(_) | Expr::Rat(_))
+            && !matches!(x, Expr::Pow(_, e) if eval_const_rat(e) == Some(Rat::from_i64(-1)))
+            && fac.is_none()
+        {
+            fac = Some(x.clone());
+        } else {
+            rest.push(x.clone());
+        }
+    }
+    let f = fac?;
+    let r = match rest.len() {
+        0 => Expr::int(1),
+        1 => rest.remove(0),
+        _ => Expr::mul(rest),
+    };
+    Some((r, f))
+}
+
+fn peel_const_log(
     op: RelOp,
     lhs: &Expr,
     rhs: &Expr,
     var: &SymbolId,
-    guards: &mut Vec<Constraint>,
-) -> Option<Option<Vec<(RelOp, Expr, Expr)>>> {
+) -> Option<Vec<(RelOp, Expr, Expr)>> {
     if let Some((num, den)) = split_const_log_denom(lhs, var)
         && let Some(c) = eval_const_rat(rhs)
         && let Some(sign) = crate::verify::exact_log_sum_sign(&den)
@@ -98,12 +120,39 @@ fn peel_one_side(
         } else {
             flip_op(op)
         };
-        let new_rhs = if c.is_one() {
+        let new_rhs = if c.is_zero() {
+            Expr::int(0)
+        } else if c.is_one() {
             den
         } else {
             Expr::mul(vec![rat_expr(&c), den])
         };
-        return Some(Some(vec![(eff_op, num, new_rhs)]));
+        return Some(vec![(eff_op, num, new_rhs)]);
+    }
+    if let Some((rest, fac)) = split_const_log_factor(lhs, var)
+        && eval_const_rat(rhs) == Some(Rat::zero())
+        && let Some(sign) = crate::verify::exact_log_sum_sign(&fac)
+        && sign != Ordering::Equal
+    {
+        let eff_op = if sign == Ordering::Greater {
+            op
+        } else {
+            flip_op(op)
+        };
+        return Some(vec![(eff_op, rest, Expr::int(0))]);
+    }
+    None
+}
+
+fn peel_one_side(
+    op: RelOp,
+    lhs: &Expr,
+    rhs: &Expr,
+    var: &SymbolId,
+    guards: &mut Vec<Constraint>,
+) -> Option<Option<Vec<(RelOp, Expr, Expr)>>> {
+    if let Some(next) = peel_const_log(op, lhs, rhs, var) {
+        return Some(Some(next));
     }
     if let Some((arg, base)) = log_parts(lhs)
         && let Some(c) = eval_const_rat(rhs)
@@ -135,7 +184,71 @@ fn peel_one_side(
         let eff_op = if b_rat > Rat::one() { op } else { flip_op(op) };
         return Some(Some(vec![(eff_op, exp.as_ref().clone(), rat_expr(&k))]));
     }
+    if let Some((a, k, inner)) = split_affine_term(lhs, var)
+        && let Some(c) = eval_const_rat(rhs)
+        && let Ok(rhs_val) = c.checked_sub(&a).and_then(|d| d.checked_div(&k))
+    {
+        let eff_op = if k.is_positive() { op } else { flip_op(op) };
+        return Some(Some(vec![(eff_op, inner, rat_expr(&rhs_val))]));
+    }
     None
+}
+
+/// Splits `a + k * inner` when `inner` is a single `Pow` or `Log`/`Ln`/`Log10` term containing `var`.
+fn split_affine_term(expr: &Expr, var: &SymbolId) -> Option<(Rat, Rat, Expr)> {
+    let is_trans = |e: &Expr| {
+        e.free_symbols().contains(var)
+            && (matches!(e, Expr::Pow(_, exp) if exp.free_symbols().contains(var))
+                || log_parts(e).is_some())
+    };
+    match expr {
+        Expr::Add(terms) => {
+            let mut offset = Rat::zero();
+            let mut found: Option<(Rat, Expr)> = None;
+            for t in terms {
+                if !t.free_symbols().contains(var) {
+                    offset = offset.checked_add(&eval_const_rat(t)?).ok()?;
+                } else if found.is_none() {
+                    let (k, inner) = split_scaled_trans(t, var, &is_trans)?;
+                    found = Some((k, inner));
+                } else {
+                    return None;
+                }
+            }
+            let (k, inner) = found?;
+            Some((offset, k, inner))
+        }
+        Expr::Mul(_) => {
+            let (k, inner) = split_scaled_trans(expr, var, &is_trans)?;
+            (!k.is_one()).then_some((Rat::zero(), k, inner))
+        }
+        _ => None,
+    }
+}
+
+fn split_scaled_trans(
+    expr: &Expr,
+    var: &SymbolId,
+    is_trans: &impl Fn(&Expr) -> bool,
+) -> Option<(Rat, Expr)> {
+    if is_trans(expr) {
+        return Some((Rat::one(), expr.clone()));
+    }
+    let Expr::Mul(factors) = expr else {
+        return None;
+    };
+    let mut coeff = Rat::one();
+    let mut inner: Option<Expr> = None;
+    for f in factors {
+        if !f.free_symbols().contains(var) {
+            coeff = coeff.checked_mul(&eval_const_rat(f)?).ok()?;
+        } else if inner.is_none() && is_trans(f) {
+            inner = Some(f.clone());
+        } else {
+            return None;
+        }
+    }
+    (!coeff.is_zero()).then(|| inner.map(|i| (coeff, i)))?
 }
 
 fn collect_leaf_points(

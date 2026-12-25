@@ -11,9 +11,9 @@ use crate::ast::{
     Answer, Condition, Confidence, Constraint, Domain, Expr, Guard, MethodId, Obligation, Opts,
     RelOp, Report, RuleId, Solution, Step, SymbolId, Unsupported,
 };
-use crate::canon::canon;
+use crate::canon::{canon, canon_expand};
 use crate::verify::system_assumptions_verify::{
-    extract_sign_facts, rel_to_constraint, resolve_abs_and_even_roots,
+    extract_sign_facts, rel_to_constraint, resolve_under_domain,
 };
 use crate::verify::verify;
 
@@ -103,14 +103,24 @@ fn solve_expr_with_assumptions(
         Confidence::Proved,
         Vec::new(),
     );
-    let extracted = resolve_abs_and_even_roots(expr, &facts);
-    let simplified_mid = canon(&extracted)?;
-    let resolved = canon(&resolve_abs_and_even_roots(&simplified_mid, &facts))?;
+    let extracted = resolve_under_domain(expr, &domain, &facts);
+    let mid1 = canon_expand(&extracted)?;
+    let mid2 = resolve_under_domain(&mid1, &domain, &facts);
+    let mid3 = canon_expand(&mid2)?;
+    let resolved = canon(&canon_expand(&resolve_under_domain(
+        &mid3, &domain, &facts,
+    ))?)?;
 
     let mut steps = vec![step0];
     let mut cur = expr.clone();
-    if extracted != resolved {
+    if extracted != mid1 {
         cur = push_distinct_step(&mut steps, "arith_simplify_radicals", cur, extracted);
+    }
+    if mid1 != resolved {
+        cur = push_distinct_step(&mut steps, "powers_logs_simplify", cur, mid1);
+    }
+    if mid2 != resolved && mid2 != cur {
+        cur = push_distinct_step(&mut steps, "arith_simplify_radicals", cur, mid2);
     }
     push_distinct_step(&mut steps, "powers_logs_simplify", cur, resolved.clone());
 

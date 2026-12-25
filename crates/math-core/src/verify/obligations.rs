@@ -223,6 +223,11 @@ fn domain_violation(ctx: &VerificationContext<'_>, step: &Step) -> Option<Verify
         complex_domain.base_set = crate::ast::BaseSet::Complex;
         return domain_check::check_domain(&complex_domain, &step.before, &step.after).err();
     }
+    if matches!(step.obligation, Obligation::ExprIdentity)
+        && super::system_assumptions_verify::domain_preserved(ctx, step)
+    {
+        return None;
+    }
     domain_check::check_domain(ctx.active_domain, &step.before, &step.after).err()
 }
 
