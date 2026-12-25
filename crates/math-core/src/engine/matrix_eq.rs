@@ -32,7 +32,7 @@ fn literal(expr: &Expr) -> Result<Matrix, Unsupported> {
         return Err(UNSUPPORTED);
     };
     let mut m = matrix_ops::validate(rows)?;
-    if !(2..=3).contains(&matrix_ops::square(&m)?) {
+    if !(2..=4).contains(&matrix_ops::square(&m)?) {
         return Err(UNSUPPORTED);
     }
     for cell in m.iter_mut().flatten() {

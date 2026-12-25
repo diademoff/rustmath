@@ -29,6 +29,51 @@ pub(super) fn trig_linear(problem: &Expr, vars: &[SymbolId]) -> bool {
         })
 }
 
+/// Infers the 2 algebraic unknowns of a 2x2 trigonometric-coefficient linear system
+/// when the unknowns never appear inside `sin`/`cos`/`tan` and all parameters do.
+pub(super) fn trig_linear_unknowns(problem: &Expr) -> Option<Vec<SymbolId>> {
+    let Expr::System(items) = problem else {
+        return None;
+    };
+    if items.len() != 2 || !super::classifier_m3::contains_transcendental(problem) {
+        return None;
+    }
+    let mut trig_syms = BTreeSet::new();
+    collect_trig_arg_symbols(problem, false, &mut trig_syms);
+    if trig_syms.is_empty() {
+        return None;
+    }
+    let vars: Vec<SymbolId> = problem
+        .free_symbols()
+        .into_iter()
+        .filter(|sym| !trig_syms.contains(sym))
+        .collect();
+    if vars.len() == 2 && trig_linear(problem, &vars) {
+        Some(vars)
+    } else {
+        None
+    }
+}
+
+fn collect_trig_arg_symbols(expr: &Expr, in_trig: bool, out: &mut BTreeSet<SymbolId>) {
+    match expr {
+        Expr::Symbol(s) if in_trig => {
+            out.insert(s.clone());
+        }
+        Expr::Func(FuncKind::Sin | FuncKind::Cos | FuncKind::Tan, args) => {
+            for arg in args {
+                collect_trig_arg_symbols(arg, true, out);
+            }
+        }
+        _ => {
+            let _ = expr.any_child(|child| {
+                collect_trig_arg_symbols(child, in_trig, out);
+                false
+            });
+        }
+    }
+}
+
 fn degree(e: &Expr, vars: &[SymbolId]) -> Option<usize> {
     match e {
         Expr::Int(_) | Expr::Rat(_) => Some(0),

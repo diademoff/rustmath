@@ -266,8 +266,13 @@ pub(crate) fn classify_system(
         None if symbols.len() <= equations.len() || all_indexed_unknowns(&symbols) => {
             (symbols.iter().cloned().collect::<Vec<_>>(), Vec::new())
         }
-        None if indexed_unknown_subset(&symbols).is_some() => {
-            let unknowns = indexed_unknown_subset(&symbols).unwrap_or_default();
+        None if indexed_unknown_subset(&symbols)
+            .or_else(|| super::systems_param_cramer::trig_linear_unknowns(input))
+            .is_some() =>
+        {
+            let unknowns = indexed_unknown_subset(&symbols)
+                .or_else(|| super::systems_param_cramer::trig_linear_unknowns(input))
+                .unwrap_or_default();
             let params = symbols
                 .iter()
                 .filter(|symbol| !unknowns.contains(symbol))
@@ -325,7 +330,7 @@ pub(crate) fn classify_system(
         }
         return Err(Unsupported::OutOfScope("nonlinear_systems: M4"));
     }
-    if (equations.len() > 3 || unknowns.len() > 3) && !params.is_empty() {
+    if (equations.len() > 4 || unknowns.len() > 4) && !params.is_empty() {
         return Err(Unsupported::OutOfScope("systems_over_3x3: M4"));
     }
     match params.len() {

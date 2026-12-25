@@ -112,6 +112,8 @@ pub(super) fn classify(input: &Expr, opts: &Opts) -> Result<Option<Classificatio
     if opts
         .system_vars()
         .is_some_and(|vars| super::systems_param_cramer::trig_linear(input, vars))
+        || (opts.system_vars().is_none()
+            && super::systems_param_cramer::trig_linear_unknowns(input).is_some())
     {
         return Ok(None);
     }

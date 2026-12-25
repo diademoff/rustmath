@@ -106,7 +106,9 @@ fn no_solution_inner(ctx: &VerificationContext<'_>) -> Result<(), VerifyFailure>
     let vars = sorted(ctx.target_vars);
     let system = extract(ctx.original_problem, &vars).ok_or(VerifyFailure::NoSolutionUnproved)?;
     if system.symbolic {
-        if system.rows.iter().any(|(row,rhs)|row.iter().all(MultiPoly::is_zero) && symbolic_nonzero(ctx.active_domain,rhs,0)){
+        if system.rows.iter().any(|(row,rhs)|row.iter().all(MultiPoly::is_zero) && symbolic_nonzero(ctx.active_domain,rhs,0))
+            || super::super::system_verify_param::symbolic_inconsistent_const_matrix(ctx.active_domain, &system.rows, symbolic_nonzero)
+        {
             return Ok(());
         }
         return Err(VerifyFailure::NoSolutionUnproved);
@@ -197,7 +199,16 @@ fn symbolic_rank(
         let pivot=system.vars.iter().position(|v|!free_vars.contains(v)).ok_or(VerifyFailure::SystemRankMismatch)?;
         return system.rows.iter().any(|(row,_)|symbolic_nonzero(domain,&row[pivot],0)).then_some(()).ok_or(VerifyFailure::SystemRankMismatch)
     }
-    if !free_vars.is_empty() || system.rows.len() != system.vars.len() || system.vars.len() > 3 {
+    if !free_vars.is_empty() {
+        let pivot_cols: Vec<usize> = system.vars.iter().enumerate()
+            .filter(|(_, v)| !free_vars.contains(v))
+            .map(|(i, _)| i)
+            .collect();
+        return super::super::system_verify_param::symbolic_rank_general(
+            domain, &system.rows, &pivot_cols, symbolic_nonzero, determinant,
+        ).then_some(()).ok_or(VerifyFailure::SystemRankMismatch);
+    }
+    if system.rows.len() != system.vars.len() || system.vars.len() > 4 {
         return Err(VerifyFailure::SystemRankMismatch);
     }
     let matrix = system.rows.iter().map(|(coeffs, _)| coeffs.clone()).collect::<Vec<_>>();

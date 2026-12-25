@@ -301,6 +301,30 @@ fn lu_decompose(matrix: &Matrix) -> Result<LuResult, Unsupported> {
     })
 }
 
+fn project_against(base: &[Expr], orthogonal: &[Vec<Expr>]) -> Result<Vec<Expr>, Unsupported> {
+    let mut vector = base.to_vec();
+    for previous in orthogonal {
+        let coefficient = canon(&Expr::mul(vec![
+            dot(base, previous),
+            Expr::pow(dot(previous, previous), Expr::int(-1)),
+        ]))?;
+        vector = combine(&vector, &scale(&coefficient, previous), -1)?;
+    }
+    Ok(vector)
+}
+
+fn complete_orthogonal(rows: usize, orthogonal: &[Vec<Expr>]) -> Result<Vec<Expr>, Unsupported> {
+    for row in 0..rows {
+        let mut basis = vec![Expr::int(0); rows];
+        basis[row] = Expr::int(1);
+        let candidate = project_against(&basis, orthogonal)?;
+        if !is_zero_vector(&candidate)? {
+            return Ok(candidate);
+        }
+    }
+    Err(Unsupported::OutOfScope("matrix_qr_rank_deficient"))
+}
+
 fn gram_schmidt(matrix: &Matrix) -> Result<(Matrix, Matrix, Vec<Matrix>), Unsupported> {
     let rows = matrix.len();
     let columns = matrix.first().map(Vec::len).unwrap_or(0);
@@ -309,42 +333,41 @@ fn gram_schmidt(matrix: &Matrix) -> Result<(Matrix, Matrix, Vec<Matrix>), Unsupp
         return Err(Unsupported::OutOfScope("matrix_qr_shape"));
     }
     let mut q = vec![vec![Expr::int(0); columns]; rows];
-    let mut orthonormal: Vec<Vec<Expr>> = Vec::new();
+    let mut orthogonal: Vec<Vec<Expr>> = Vec::new();
+    let mut norms: Vec<Expr> = Vec::new();
     let mut stages = vec![matrix.clone()];
     for column in 0..columns {
         let original = column_of(matrix, column);
-        let mut vector = original.clone();
-        for previous in &orthonormal {
-            let coefficient = canon(&Expr::mul(vec![
-                dot(&original, previous),
-                Expr::pow(dot(previous, previous), Expr::int(-1)),
-            ]))?;
-            vector = combine(&vector, &scale(&coefficient, previous), -1)?;
-        }
+        let mut vector = project_against(&original, &orthogonal)?;
         if is_zero_vector(&vector)? {
-            return Err(Unsupported::OutOfScope("matrix_qr_rank_deficient"));
+            vector = complete_orthogonal(rows, &orthogonal)?;
         }
-        let norm = Expr::func(FuncKind::Sqrt, vec![dot(&vector, &vector)]);
-        let normalized = vector
-            .iter()
-            .map(|cell| {
-                canon(&Expr::mul(vec![
-                    cell.clone(),
-                    Expr::pow(norm.clone(), Expr::int(-1)),
-                ]))
-            })
-            .collect::<Result<Vec<_>, _>>()?;
+        let norm = canon(&Expr::func(
+            FuncKind::Sqrt,
+            vec![canon(&dot(&vector, &vector))?],
+        ))?;
         for row in 0..rows {
-            q[row][column] = normalized[row].clone();
+            q[row][column] = canon(&Expr::mul(vec![
+                vector[row].clone(),
+                Expr::pow(norm.clone(), Expr::int(-1)),
+            ]))?;
         }
-        orthonormal.push(normalized);
+        orthogonal.push(vector);
+        norms.push(norm);
         stages.push(q.clone());
     }
     let mut r = vec![vec![Expr::int(0); columns]; columns];
     for (row, out) in r.iter_mut().enumerate() {
-        let left = column_of(&q, row);
         for (column, cell) in out.iter_mut().enumerate() {
-            *cell = canon(&dot(&left, &column_of(matrix, column)))?;
+            let numer = canon(&dot(&orthogonal[row], &column_of(matrix, column)))?;
+            *cell = if matrix_ops::is_zero(&numer)? {
+                Expr::int(0)
+            } else {
+                canon(&Expr::mul(vec![
+                    numer,
+                    Expr::pow(norms[row].clone(), Expr::int(-1)),
+                ]))?
+            };
         }
     }
     Ok((q, r, stages))

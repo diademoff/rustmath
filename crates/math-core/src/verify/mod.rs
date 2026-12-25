@@ -190,6 +190,7 @@ mod system_assumptions_bounds;
 pub(crate) mod system_assumptions_verify;
 mod system_verify;
 mod system_verify_complex;
+mod system_verify_param;
 mod system_verify_trig;
 mod taylor_exact;
 mod tcb_gates;

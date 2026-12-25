@@ -45,7 +45,11 @@ pub(crate) fn solve(
     let determinant =
         det_matrix(&matrix).map_err(|_| Unsupported::OutOfScope("det_irreducible_over_q"))?;
     if determinant.is_zero() {
-        // Identically singular symbolic matrix falls outside rational-root splitting.
+        if let Some(outcome) =
+            super::systems_param_singular::solve(current, problem, vars, &matrix, &rhs, param)?
+        {
+            return Ok(Some(outcome));
+        }
         return Err(Unsupported::OutOfScope("det_irreducible_over_q"));
     }
     let roots = if determinant.degree() == Some(0) {
@@ -66,7 +70,7 @@ pub(crate) fn solve(
     let branches = build_branches(problem, vars, &matrix, &rhs, &determinant, param, &roots)?;
     Ok(Some(cases(current, branches)))
 }
-fn cases(current: &Expr, branches: Vec<crate::ast::ConditionalBranch>) -> KernelOutcome {
+pub(super) fn cases(current: &Expr, branches: Vec<crate::ast::ConditionalBranch>) -> KernelOutcome {
     let entries = branches
         .iter()
         .enumerate()
@@ -233,7 +237,7 @@ fn symbolic_answer(
         completeness: Completeness::Complete,
     })
 }
-fn exceptional_branch(
+pub(super) fn exceptional_branch(
     problem: &Expr,
     vars: &[SymbolId],
     matrix: &Matrix,
@@ -297,7 +301,7 @@ fn generic_branch(
         domain,
     ))
 }
-fn branch(
+pub(super) fn branch(
     problem: &Expr,
     condition: Condition,
     answer: Answer,

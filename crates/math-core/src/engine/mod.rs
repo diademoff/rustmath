@@ -310,6 +310,7 @@ mod systems_methods;
 mod systems_param;
 mod systems_param_cramer;
 mod systems_param_helpers;
+mod systems_param_singular;
 mod taylor;
 mod taylor_series;
 mod trans_steps;

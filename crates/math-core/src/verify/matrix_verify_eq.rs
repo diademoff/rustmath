@@ -19,7 +19,7 @@ fn contradiction() -> Expr {
 
 fn dimension(expr: &Expr) -> Option<usize> {
     match expr {
-        Expr::Matrix(m) if (2..=3).contains(&m.len()) => Some(m.len()),
+        Expr::Matrix(m) if (2..=4).contains(&m.len()) => Some(m.len()),
         Expr::Mul(items) => items.iter().find_map(dimension),
         _ => None,
     }
