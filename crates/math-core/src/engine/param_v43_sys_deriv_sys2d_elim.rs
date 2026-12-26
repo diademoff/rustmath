@@ -67,6 +67,17 @@ fn try_2d_linear_subst_elim(
             let Some((expr_v, den_v)) = solve_linear_var(lin_p, elim_v) else {
                 continue;
             };
+            // C y + B = 0 is equivalent to y = -B/C only off C = 0.
+            // If B can vanish there too, try another pivot instead.
+            if den_v.as_constant().is_none()
+                && lin_p
+                    .coeffs_in(elim_v)
+                    .get(&0)
+                    .and_then(MultiPoly::as_constant)
+                    .is_none()
+            {
+                continue;
+            }
             let sub = substitute_expr(&other_p.to_expr(), elim_v, &expr_v);
             if let Some(pred) = parse_rat_pred(RelOp::Eq, &sub, &Expr::int(0), keep_v, param) {
                 let nz =
@@ -108,19 +119,52 @@ fn solve_cubic_card_2d(
     target: usize,
 ) -> Option<Vec<Interval>> {
     let (a, b, c, d) = (bp.coeff(3), bp.coeff(2), bp.coeff(1), bp.coeff(0));
+    let disc = cubic_disc(&a, &b, &c, &d)?;
+    let delta = b
+        .checked_mul(&b)
+        .ok()?
+        .checked_sub(
+            &a.checked_mul(&c)
+                .ok()?
+                .checked_scale(&Rat::from_i64(3))
+                .ok()?,
+        )
+        .ok()?;
     let mut crit_polys = Vec::new();
-    push_crit_poly(&mut crit_polys, a.clone());
-    push_crit_poly(&mut crit_polys, cubic_disc(&a, &b, &c, &d)?);
+    push_crit_poly(&mut crit_polys, a);
+    push_crit_poly(&mut crit_polys, disc.clone());
+    if disc.is_zero() {
+        // A persistent repeated root can become triple without a change of sign.
+        push_crit_poly(&mut crit_polys, delta.clone());
+    }
     solve_over_domain(param_dom, crit_polys, |p_val| {
-        if !p_val.b().is_zero() {
-            return None;
-        }
+        use core::cmp::Ordering::*;
         let cs = bp.eval_param(p_val)?;
-        let uni = UniPoly::from_coeffs(cs.iter().map(|s| s.a().clone()).collect()).ok()?;
-        let cnt = if uni.is_zero() {
-            Card::Infinite
-        } else {
-            Card::Finite(crate::verify::sturm_real_root_count(&uni).ok()?)
+        let cnt = match cs.as_slice() {
+            [] => Card::Infinite,
+            [_] => Card::Finite(0),
+            [_, _] => Card::Finite(1),
+            [c, b, a] => {
+                let ac = a.checked_mul(c).ok()?;
+                let twice = ac.checked_add(&ac).ok()?;
+                let discriminant = b
+                    .checked_mul(b)
+                    .ok()?
+                    .checked_sub(&twice.checked_add(&twice).ok()?)
+                    .ok()?;
+                Card::Finite(match discriminant.sign_real().ok()? {
+                    Less => 0,
+                    Equal => 1,
+                    Greater => 2,
+                })
+            }
+            [_, _, _, _] => Card::Finite(match disc.eval_surd(p_val).ok()?.sign_real().ok()? {
+                Less => 1,
+                Greater => 3,
+                Equal if delta.eval_surd(p_val).ok()?.is_zero() => 1,
+                Equal => 2,
+            }),
+            _ => return None,
         };
         Some(rel_holds(op, cnt.cmp(&Card::Finite(target))))
     })

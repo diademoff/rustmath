@@ -3,13 +3,12 @@
 //! pairwise Sylvester resultants, domain endpoints, and pure-parameter boundaries.
 #![forbid(unsafe_code)]
 
+use super::super::param_projection::intersection_cut;
 use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 use crate::poly::unipoly::UniPoly;
 
-use super::bipoly::{
-    bipoly_disc_quad, bipoly_eval_x, bipoly_resultant_deg2, perfect_square_unipoly,
-};
+use super::bipoly::{bipoly_disc_quad, bipoly_eval_x, perfect_square_unipoly};
 use super::crit_rad::{collect_sum_bipolys, push_bipoly};
 use super::ir::{BiPoly, Pred, QueryKind, QueryTask, RadAbsExpr, RelAtom, VarDom};
 use super::num::certified_poly_roots;
@@ -343,11 +342,8 @@ fn collect_bipoly_projections(
     }
     for i in 0..x_polys.len() {
         for j in (i + 1)..x_polys.len() {
-            if x_polys[i].deg_x().unwrap_or(0) <= 2
-                && x_polys[j].deg_x().unwrap_or(0) <= 2
-                && let Some(res) = bipoly_resultant_deg2(&x_polys[i], &x_polys[j])
-            {
-                p_polys.push(res);
+            if x_polys[i].deg_x().unwrap_or(0) <= 2 && x_polys[j].deg_x().unwrap_or(0) <= 2 {
+                p_polys.push(intersection_cut(&x_polys[i].coeffs, &x_polys[j].coeffs)?);
             }
         }
     }

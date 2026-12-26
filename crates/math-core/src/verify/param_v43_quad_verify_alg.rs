@@ -213,52 +213,6 @@ pub(super) fn bipoly_disc_quad(bp: &VBiPoly) -> Option<UniPoly> {
     b2.checked_sub(&four_ac).ok()
 }
 
-pub(super) fn bipoly_resultant_deg2(p: &VBiPoly, q: &VBiPoly) -> Option<UniPoly> {
-    let (dp, dq) = (p.deg_x()?, q.deg_x()?);
-    if dp == 0 || dq == 0 {
-        return Some(UniPoly::one());
-    }
-    if dp > 2 || dq > 2 {
-        return None;
-    }
-    if dp == 1 && dq == 1 {
-        let t1 = p.coeff(1).checked_mul(&q.coeff(0)).ok()?;
-        let t2 = p.coeff(0).checked_mul(&q.coeff(1)).ok()?;
-        return t1.checked_sub(&t2).ok();
-    }
-    if dp == 1 {
-        let (a1, a0) = (p.coeff(1), p.coeff(0));
-        let t0 = q.coeff(2).checked_mul(&a0).ok()?.checked_mul(&a0).ok()?;
-        let t1 = q.coeff(1).checked_mul(&a0).ok()?.checked_mul(&a1).ok()?;
-        let t2 = q.coeff(0).checked_mul(&a1).ok()?.checked_mul(&a1).ok()?;
-        return t0.checked_sub(&t1).ok()?.checked_add(&t2).ok();
-    }
-    if dq == 1 {
-        return bipoly_resultant_deg2(q, p);
-    }
-    let (a2, a1, a0) = (p.coeff(2), p.coeff(1), p.coeff(0));
-    let (b2, b1, b0) = (q.coeff(2), q.coeff(1), q.coeff(0));
-    let c0 = a2
-        .checked_mul(&b0)
-        .ok()?
-        .checked_sub(&a0.checked_mul(&b2).ok()?)
-        .ok()?;
-    let c1 = a2
-        .checked_mul(&b1)
-        .ok()?
-        .checked_sub(&a1.checked_mul(&b2).ok()?)
-        .ok()?;
-    let c2 = a1
-        .checked_mul(&b0)
-        .ok()?
-        .checked_sub(&a0.checked_mul(&b1).ok()?)
-        .ok()?;
-    c0.checked_mul(&c0)
-        .ok()?
-        .checked_sub(&c1.checked_mul(&c2).ok()?)
-        .ok()
-}
-
 pub(super) fn wronskian_deg2(num: &VBiPoly, den: &VBiPoly) -> Option<VBiPoly> {
     if num.deg_x().unwrap_or(0) > 2 || den.deg_x().unwrap_or(0) > 2 {
         return None;

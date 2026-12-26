@@ -259,6 +259,12 @@ fn singular_values_outside_the_integer_lattice_are_ignored() {
     );
 }
 
+const INTEGER_X: &str = "function({set_in},{x},{function({set_Z},{0})})";
+
+fn integer_query(tag: &str, body: &str) -> String {
+    format!("{{function({{{tag}}},{{{INTEGER_X}}},{{{body}}})}}")
+}
+
 #[test]
 fn a_trigonometric_range_substitution_must_cover_the_declared_domain() {
     let all = "{function({exists_rel},{function({set_in},{x},{function({set_R},{0})})},{system({=({1+a*cos({x})},{(a+1)^2})},{function({set_in},{a},{function({set_Z},{0})})})})}";
@@ -269,4 +275,49 @@ fn a_trigonometric_range_substitution_must_cover_the_declared_domain() {
         "function({set_diff},{function({set_Z},{0})},{function({set_list},{0})})",
     );
     assert!(!replay_on(solve(all), &hole));
+}
+
+fn pair_count(first: &str, second: &str, count: usize) -> String {
+    format!(
+        "{{function({{card_set}},{{function({{set_builder}},{{function({{tuple_expr}},{{x}},{{y}})}},{{system({{{first}}},{{{second}}})}})}})={count}}}"
+    )
+}
+
+#[test]
+fn elimination_keeps_fibers_where_the_pivot_and_rhs_vanish() {
+    let unique = pair_count("=({x*y},{0})", "=({x},{a})", 1);
+    let none = pair_count("=({x*y},{0})", "=({x},{a})", 0);
+    let pole = pair_count("=({x*y},{1})", "=({x},{a})", 0);
+    assert!(!replay_on(solve(&pole), &none));
+    assert!(matches!(solve(&none).answer, Answer::NoSolution { .. }));
+    assert_eq!(
+        solve(&unique).answer,
+        solve(&pair_count("=({x},{a})", "=({x*y},{0})", 1)).answer
+    );
+}
+
+#[test]
+fn a_repeated_cubic_can_become_a_triple_root_on_a_single_fiber() {
+    let q = pair_count("=({y},{x})", "=({(x-1)^2*(x-a)},{0})", 1);
+    assert!(matches!(solve(&q).answer, Answer::RootSet { roots, .. }
+        if roots.len() == 1 && roots[0].expr == Expr::int(1)));
+}
+
+#[test]
+fn cubic_degree_drops_are_checked_at_irrational_parameters() {
+    let q = pair_count("=({y},{x})", "=({(a^2-2)*x^3+x^2+1},{0})", 0);
+    let expected = pair_count("=({y},{x})", "=({(a^2-2)*x+1},{0})", 0);
+    assert!(matches!(solve(&q).answer, Answer::RootSet { roots, .. } if roots.len() == 2));
+    assert_eq!(solve(&q).answer, solve(&expected).answer);
+}
+
+#[test]
+fn shared_quadratic_factor_does_not_hide_the_other_roots_crossing() {
+    let left = integer_query("set_builder", "(x+1)*(x-a)=0");
+    let right = integer_query("set_builder", "(x+1)*(x-3)=0");
+    let problem = format!("{{=({left},{right})}}").replace("set_Z", "set_R");
+    assert!(
+        matches!(solve(&problem).answer, Answer::RootSet { roots, .. }
+        if roots.len() == 1 && roots[0].expr == Expr::int(3))
+    );
 }

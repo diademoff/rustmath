@@ -3,15 +3,14 @@
 //! Strict TCB boundary: independent polynomial, surd, and exact-eval verification only.
 #![forbid(unsafe_code)]
 
+use super::super::param_projection::intersection_cut;
 use crate::ast::{Confidence, RelOp, Step, SymbolId, VerifyFailure};
 use crate::canon::surd::QuadSurd;
 use crate::poly::unipoly::UniPoly;
 
 use super::super::obligations::VerificationContext;
 use super::claim::verify_oracle_against_claimed;
-use super::num::{
-    VBiPoly, VRad, bipoly_res_deg2, floor_rat_i64, push_crit, v_int_to_rat, v_rel_holds,
-};
+use super::num::{VBiPoly, VRad, floor_rat_i64, push_crit, v_int_to_rat, v_rel_holds};
 use super::parse::VVarDom;
 use super::roots::v_rational_rel_set;
 use super::setop::{VCard, VRealSet};
@@ -327,9 +326,7 @@ pub(super) fn v_emit_crit(
     }
     for i in 0..polys.len() {
         for j in (i + 1)..polys.len() {
-            if let Some(res) = bipoly_res_deg2(polys[i], polys[j]) {
-                push_crit(out, res);
-            }
+            push_crit(out, intersection_cut(&polys[i].coeffs, &polys[j].coeffs)?);
         }
     }
     Some(())

@@ -1,10 +1,11 @@
 //! Independent TCB critical parameter polynomial collector for Part A verification.
 #![forbid(unsafe_code)]
 
+use super::super::param_projection::intersection_cut;
 use crate::num::Rat;
 use crate::poly::unipoly::UniPoly;
 
-use super::alg::{bipoly_disc_quad, bipoly_resultant_deg2, eval_bipoly_at_x_poly, wronskian_deg2};
+use super::alg::{bipoly_disc_quad, eval_bipoly_at_x_poly, wronskian_deg2};
 use super::ir::{VBiPoly, VDom, VDomIv, VEnd, VNode, VPred, VRootCons};
 
 pub(super) fn collect_vnode_crit(node: &VNode, out: &mut Vec<UniPoly>) -> Option<()> {
@@ -139,7 +140,7 @@ fn add_system_crit(polys: &[&VBiPoly], dom: &VDom, out: &mut Vec<UniPoly>) -> Op
         }
         for q in &polys[(i + 1)..] {
             if p.deg_x().is_some_and(|d| d >= 1) && q.deg_x().is_some_and(|d| d >= 1) {
-                push_nonconst(bipoly_resultant_deg2(p, q)?, out);
+                push_nonconst(intersection_cut(&p.coeffs, &q.coeffs)?, out);
             }
         }
     }

@@ -60,6 +60,17 @@ fn try_v_lin_sub_elim(
             let Some((ve, den)) = v_solve_linear_var(lp, ev) else {
                 continue;
             };
+            // C y + B = 0 is equivalent to y = -B/C only off C = 0.
+            // If B can vanish there too, try another pivot instead.
+            if den.as_constant().is_none()
+                && lp
+                    .coeffs_in(ev)
+                    .get(&0)
+                    .and_then(MultiPoly::as_constant)
+                    .is_none()
+            {
+                continue;
+            }
             let sub = v_subst(&op_p.to_expr(), ev, &ve);
             if let Some(pred) = v_parse_rat_pred(RelOp::Eq, &sub, &Expr::int(0), kv, param) {
                 let nz = v_parse_rat_pred(RelOp::Neq, &den.to_expr(), &Expr::int(0), kv, param)?;
@@ -106,23 +117,48 @@ fn verify_v_cubic_card(
     let (a, b, c, d) = (bp.coeff(3), bp.coeff(2), bp.coeff(1), bp.coeff(0));
     let mut crit_p = Vec::new();
     push_crit(&mut crit_p, a.clone());
-    push_crit(
-        &mut crit_p,
-        v_cubic_disc(&a, &b, &c, &d).ok_or_else(|| fail.clone())?,
-    );
+    let disc = v_cubic_disc(&a, &b, &c, &d).ok_or_else(|| fail.clone())?;
+    push_crit(&mut crit_p, disc.clone());
+    // The discriminant of the derivative vanishes precisely at a stationary
+    // inflection point. Combined with a repeated root this detects a triple root.
+    let derivative_disc = bp_derivative(bp)
+        .and_then(|q| q.disc_quad())
+        .ok_or_else(|| fail.clone())?;
+    if disc.is_zero() {
+        push_crit(&mut crit_p, derivative_disc.clone());
+    }
     verify_over_domain(ctx, step, param, p_dom, crit_p, |pv| {
-        if !pv.b().is_zero() {
-            return None;
-        }
         let cs = bp.eval_param(pv)?;
-        let uni = UniPoly::from_coeffs(cs.iter().map(|s| s.a().clone()).collect()).ok()?;
-        let cnt = if uni.is_zero() {
+        let cnt = if cs.is_empty() {
             VCard::Infinite
-        } else {
+        } else if cs.iter().all(|c| c.b().is_zero()) {
+            let uni = UniPoly::from_coeffs(cs.iter().map(|s| s.a().clone()).collect()).ok()?;
             VCard::Finite(sturm::real_root_count(&uni).ok()?)
+        } else if cs.len() <= 3 {
+            super::roots::v_rational_rel_set(
+                &cs,
+                &[crate::canon::surd::QuadSurd::from_rat(&Rat::one())],
+                RelOp::Eq,
+            )?
+            .card()?
+        } else {
+            use core::cmp::Ordering::*;
+            VCard::Finite(match disc.eval_surd(pv).ok()?.sign_real().ok()? {
+                Less => 1,
+                Greater => 3,
+                Equal => 1 + usize::from(!derivative_disc.eval_surd(pv).ok()?.is_zero()),
+            })
         };
         Some(v_rel_holds(op, cnt.cmp(&VCard::Finite(target))))
     })
+}
+
+fn bp_derivative(bp: &VBiPoly) -> Option<VBiPoly> {
+    Some(VBiPoly::from_coeffs(vec![
+        bp.coeff(1),
+        bp.coeff(2).checked_scale(&Rat::from_i64(2)).ok()?,
+        bp.coeff(3).checked_scale(&Rat::from_i64(3)).ok()?,
+    ]))
 }
 
 fn v_cubic_disc(a: &UniPoly, b: &UniPoly, c: &UniPoly, d: &UniPoly) -> Option<UniPoly> {

@@ -1,12 +1,13 @@
 //! Exact 1D parametric CAD engine over `Pred1D` queries on `R` and `Z`.
 #![forbid(unsafe_code)]
 
+use super::super::param_projection::intersection_cut;
 use crate::ast::{Expr, Interval, RelOp};
 use crate::canon::interval::real_set;
 use crate::canon::surd::QuadSurd;
 use crate::poly::unipoly::UniPoly;
 
-use super::num::{BiPoly, RadNum, bipoly_resultant_deg2, int_to_rat, rel_holds};
+use super::num::{BiPoly, RadNum, int_to_rat, rel_holds};
 use super::parse::VarDom;
 use super::roots::{
     assemble_intervals, certified_roots, floor_rat_i64, outer_samples, push_crit_poly,
@@ -324,9 +325,7 @@ pub(super) fn emit_all_crit(
     }
     for i in 0..polys.len() {
         for j in (i + 1)..polys.len() {
-            if let Some(res) = bipoly_resultant_deg2(polys[i], polys[j]) {
-                push_crit_poly(out, res);
-            }
+            push_crit_poly(out, intersection_cut(&polys[i].coeffs, &polys[j].coeffs)?);
         }
     }
     Some(())

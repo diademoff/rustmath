@@ -1,10 +1,11 @@
 //! Critical parameter polynomial collector for Part A 1D CAD cell scanning.
 #![forbid(unsafe_code)]
 
+use super::super::param_projection::intersection_cut;
 use crate::num::Rat;
 use crate::poly::unipoly::UniPoly;
 
-use super::alg::{bipoly_disc_quad, bipoly_resultant_deg2, eval_bipoly_at_x_poly, wronskian_deg2};
+use super::alg::{bipoly_disc_quad, eval_bipoly_at_x_poly, wronskian_deg2};
 use super::ir::{BiPoly, BodyPred, DomIv, EndSpec, QueryNode, RootConstraint, VarDom};
 
 pub(super) fn collect_query_crit(node: &QueryNode, out: &mut Vec<UniPoly>) -> Option<()> {
@@ -143,7 +144,7 @@ fn add_poly_system_crit(polys: &[&BiPoly], dom: &VarDom, out: &mut Vec<UniPoly>)
         }
         for q in &polys[(i + 1)..] {
             if p.deg_x().is_some_and(|d| d >= 1) && q.deg_x().is_some_and(|d| d >= 1) {
-                push_nonconst(bipoly_resultant_deg2(p, q)?, out);
+                push_nonconst(intersection_cut(&p.coeffs, &q.coeffs)?, out);
             }
         }
     }
