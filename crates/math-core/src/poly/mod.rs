@@ -9,6 +9,7 @@ mod factor_split;
 pub mod mfactor;
 pub mod mgcd;
 pub mod multivar;
+pub(crate) mod parameter;
 pub mod rational;
 pub mod sym_exp;
 mod sym_exp_parse;

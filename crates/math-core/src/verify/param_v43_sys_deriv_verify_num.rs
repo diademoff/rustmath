@@ -284,18 +284,7 @@ pub(super) fn v_rat_to_expr(r: &Rat) -> Expr {
     }
 }
 
-pub(super) fn push_crit(out: &mut Vec<UniPoly>, poly: UniPoly) {
-    if poly.degree().is_some_and(|d| d >= 1)
-        && let Ok(mon) = poly.monic()
-        && !out.contains(&mon)
-    {
-        out.push(mon);
-    }
-}
-
-pub(super) fn floor_rat_i64(r: &Rat) -> Option<i64> {
-    r.numer().checked_div_euclid(&r.denom()).ok()?.to_i64()
-}
+pub(super) use crate::poly::parameter::add_cut as push_crit;
 
 pub(super) fn sign_poly_at_vrad(coeffs: &[QuadSurd], x: &VRad) -> Option<Ordering> {
     let mut acc_a = QuadSurd::from_rat(&Rat::zero());

@@ -13,8 +13,7 @@ use crate::poly::unipoly::UniPoly;
 use super::super::obligations::VerificationContext;
 use super::super::sturm;
 use super::cad::{
-    VPred1D, VQuery1D, v_collect_pred_bps, v_emit_crit, v_eval_pred_1d, v_verify_query_1d,
-    verify_over_domain,
+    VPred1D, VQuery1D, v_emit_crit, v_eval_pred_1d, v_verify_query_1d, verify_over_domain,
 };
 use super::num::{VBiPoly, push_crit, v_rel_holds};
 use super::parse::VVarDom;
@@ -341,8 +340,8 @@ fn verify_v_sum_card(
     target: usize,
 ) -> Option<Result<Confidence, VerifyFailure>> {
     let (mut bps, mut crit_p) = (Vec::new(), Vec::new());
-    v_collect_pred_bps(p_pos, &mut bps);
-    v_collect_pred_bps(p_neg, &mut bps);
+    p_pos.boundaries(&mut bps);
+    p_neg.boundaries(&mut bps);
     v_emit_crit(&bps, &[], &mut crit_p)?;
     Some(verify_over_domain(ctx, step, param, p_dom, crit_p, |pv| {
         let sum = match (

@@ -7,59 +7,22 @@ use crate::canon::interval::real_set;
 use crate::canon::surd::QuadSurd;
 use crate::poly::unipoly::UniPoly;
 
-use super::num::{BiPoly, RadNum, int_to_rat, rel_holds};
+use super::num::{BiPoly, RadNum, rel_holds};
 use super::parse::VarDom;
 use super::roots::{
-    assemble_intervals, certified_roots, floor_rat_i64, outer_samples, push_crit_poly,
-    rational_rel_set,
+    assemble_intervals, certified_roots, outer_samples, push_crit_poly, rational_rel_set,
 };
 use super::setop::{Card, RealSet};
 
-#[derive(Clone, Debug)]
-pub(super) enum Pred1D {
-    RatRel { op: RelOp, num: BiPoly, den: BiPoly },
-    And(Vec<Pred1D>),
-    Or(Vec<Pred1D>),
-    True,
-}
+use crate::canon::interval::query::{Predicate, Query};
 
-#[derive(Clone, Debug)]
-pub(super) enum Query1D {
-    ForAll {
-        dom: VarDom,
-        pred: Pred1D,
-    },
-    Exists {
-        dom: VarDom,
-        pred: Pred1D,
-    },
-    CardCmp {
-        dom: VarDom,
-        pred: Pred1D,
-        op: RelOp,
-        target: usize,
-    },
-    SetEq {
-        dom1: VarDom,
-        pred1: Pred1D,
-        dom2: VarDom,
-        pred2: Pred1D,
-    },
-    SetSubset {
-        dom1: VarDom,
-        pred1: Pred1D,
-        nonempty: bool,
-        dom2: VarDom,
-        pred2: Pred1D,
-    },
-    And(Vec<Query1D>),
-    Or(Vec<Query1D>),
-}
+pub(super) type Pred1D = Predicate<BiPoly>;
+pub(super) type Query1D = Query<BiPoly>;
 
 /// Evaluates `Query1D` over `param_dom`, returning exact canonical intervals of `param`.
 pub(super) fn solve_query_1d(param_dom: &VarDom, query: &Query1D) -> Option<Vec<Interval>> {
     let mut crit_polys = Vec::new();
-    collect_query_crit(query, &mut crit_polys)?;
+    collect_query_crit(param_dom, query, &mut crit_polys)?;
     solve_over_domain(param_dom, crit_polys, |p| eval_query_1d(query, p))
 }
 
@@ -92,91 +55,68 @@ pub(super) fn solve_over_domain(
     )
 }
 
-fn eval_query_1d(query: &Query1D, p_val: &QuadSurd) -> Option<bool> {
-    match query {
-        Query1D::ForAll { dom, pred } => dom
-            .eval_at(p_val, RadNum::from_surd)?
-            .is_subset_of(&eval_pred_1d(pred, p_val)?),
-        Query1D::Exists { dom, pred } => {
-            let inter = dom
-                .eval_at(p_val, RadNum::from_surd)?
-                .intersect(&eval_pred_1d(pred, p_val)?)?;
-            Some(if dom.is_int {
-                inter.int_card()? != Card::Finite(0)
-            } else {
-                !inter.is_empty()
-            })
+fn eval_query_1d(query: &Query1D, p: &QuadSurd) -> Option<bool> {
+    let and = matches!(query, Query1D::And(_));
+    if let Query1D::And(xs) | Query1D::Or(xs) = query {
+        for q in xs {
+            if eval_query_1d(q, p)? != and {
+                return Some(!and);
+            }
         }
+        return Some(and);
+    }
+    let is_int = query.operands()?.first()?.0.is_int;
+    for (set, op, target) in witnesses(query, p)? {
+        let c = if is_int { set.int_card()? } else { set.card()? };
+        if !rel_holds(op, c.cmp(&Card::Finite(target))) {
+            return Some(false);
+        }
+    }
+    Some(true)
+}
+
+/// Conditions on the cardinality of a set. A universal statement excludes
+/// counterexamples, and an inclusion excludes elements of the difference.
+pub(super) fn witnesses(query: &Query1D, p: &QuadSurd) -> Option<Vec<(RealSet, RelOp, usize)>> {
+    let domain = |d: &VarDom| d.eval_at(p, RadNum::from_surd);
+    let members = |d: &VarDom, pred: &Pred1D| domain(d)?.intersect(&eval_pred_1d(pred, p)?);
+    let test = match query {
+        Query1D::ForAll { dom, pred } => {
+            (domain(dom)?.diff(&eval_pred_1d(pred, p)?)?, RelOp::Eq, 0)
+        }
+        Query1D::Exists { dom, pred } => (members(dom, pred)?, RelOp::Gt, 0),
         Query1D::CardCmp {
             dom,
             pred,
             op,
             target,
-        } => {
-            let inter = dom
-                .eval_at(p_val, RadNum::from_surd)?
-                .intersect(&eval_pred_1d(pred, p_val)?)?;
-            let c = if dom.is_int {
-                inter.int_card()?
-            } else {
-                inter.card()?
-            };
-            Some(rel_holds(*op, c.cmp(&Card::Finite(*target))))
-        }
+        } => (members(dom, pred)?, *op, *target),
         Query1D::SetEq {
             dom1,
             pred1,
             dom2,
             pred2,
-        } => eval_set_cmp(dom1, pred1, dom2, pred2, false, false, p_val),
-        Query1D::SetSubset {
+        }
+        | Query1D::SetSubset {
             dom1,
             pred1,
-            nonempty,
             dom2,
             pred2,
-        } => eval_set_cmp(dom1, pred1, dom2, pred2, true, *nonempty, p_val),
-        Query1D::And(xs) => eval_query_list(xs, p_val, true),
-        Query1D::Or(xs) => eval_query_list(xs, p_val, false),
-    }
-}
-
-fn eval_set_cmp(
-    dom1: &VarDom,
-    pred1: &Pred1D,
-    dom2: &VarDom,
-    pred2: &Pred1D,
-    is_subset: bool,
-    nonempty: bool,
-    p_val: &QuadSurd,
-) -> Option<bool> {
-    let s1 = dom1
-        .eval_at(p_val, RadNum::from_surd)?
-        .intersect(&eval_pred_1d(pred1, p_val)?)?;
-    if is_subset && nonempty && s1.is_empty() {
-        return Some(false);
-    }
-    let s2 = dom2
-        .eval_at(p_val, RadNum::from_surd)?
-        .intersect(&eval_pred_1d(pred2, p_val)?)?;
-    if is_subset {
-        s1.is_subset_of(&s2)
-    } else {
-        s1.equals(&s2)
-    }
-}
-
-fn eval_query_list(xs: &[Query1D], p_val: &QuadSurd, is_and: bool) -> Option<bool> {
-    for q in xs {
-        let v = eval_query_1d(q, p_val)?;
-        if is_and && !v {
-            return Some(false);
+            ..
+        } => {
+            let lhs = members(dom1, pred1)?;
+            let rhs = members(dom2, pred2)?;
+            let mut tests = vec![(lhs.diff(&rhs)?, RelOp::Eq, 0)];
+            if matches!(query, Query1D::SetEq { .. }) {
+                tests.push((rhs.diff(&lhs)?, RelOp::Eq, 0));
+            } else if matches!(query, Query1D::SetSubset { nonempty: true, .. }) {
+                tests.push((lhs, RelOp::Gt, 0));
+            }
+            return Some(tests);
         }
-        if !is_and && v {
-            return Some(true);
-        }
-    }
-    Some(is_and)
+        Query1D::And(_) | Query1D::Or(_) => return None,
+    };
+    Some(vec![test])
 }
 
 pub(super) fn eval_pred_1d(pred: &Pred1D, p_val: &QuadSurd) -> Option<RealSet> {
@@ -202,105 +142,25 @@ pub(super) fn eval_pred_1d(pred: &Pred1D, p_val: &QuadSurd) -> Option<RealSet> {
     }
 }
 
-fn collect_query_crit(query: &Query1D, out: &mut Vec<UniPoly>) -> Option<()> {
-    match query {
-        Query1D::ForAll { dom, pred } | Query1D::Exists { dom, pred } => {
-            collect_dom_and_pred_crit(dom, pred, out, dom.is_int.then_some(0))
-        }
-        Query1D::CardCmp {
-            dom, pred, target, ..
-        } => collect_dom_and_pred_crit(dom, pred, out, dom.is_int.then_some(*target)),
-        Query1D::SetEq {
-            dom1,
-            pred1,
-            dom2,
-            pred2,
-        }
-        | Query1D::SetSubset {
-            dom1,
-            pred1,
-            dom2,
-            pred2,
-            ..
-        } => {
-            let mut polys = Vec::new();
-            collect_pred_bipolys(pred1, &mut polys);
-            collect_pred_bipolys(pred2, &mut polys);
-            let mut ends = dom1.finite_polys();
-            ends.extend(dom2.finite_polys());
-            emit_all_crit(&polys, &ends, out)
-        }
-        Query1D::And(xs) | Query1D::Or(xs) => {
-            xs.iter().try_for_each(|q| collect_query_crit(q, out))
-        }
+fn collect_query_crit(param_dom: &VarDom, query: &Query1D, out: &mut Vec<UniPoly>) -> Option<()> {
+    if let Query1D::And(xs) | Query1D::Or(xs) = query {
+        return xs
+            .iter()
+            .try_for_each(|q| collect_query_crit(param_dom, q, out));
     }
-}
-
-fn collect_dom_and_pred_crit(
-    dom: &VarDom,
-    pred: &Pred1D,
-    out: &mut Vec<UniPoly>,
-    int_target: Option<usize>,
-) -> Option<()> {
     let mut polys = Vec::new();
-    collect_pred_bipolys(pred, &mut polys);
-    emit_all_crit(&polys, &dom.finite_polys(), out)?;
-    if let Some(target) = int_target {
-        collect_int_crossing_crit(&polys, target, out)?;
+    let mut ends = Vec::new();
+    let operands = query.operands()?;
+    for (dom, pred) in &operands {
+        pred.boundaries(&mut polys);
+        ends.extend(dom.finite_polys());
+    }
+    emit_all_crit(&polys, &ends, out)?;
+    if operands.first()?.0.is_int {
+        param_dom.parameter_cuts(out)?;
+        super::lattice::refine(query, param_dom, &polys, &ends, out)?;
     }
     Some(())
-}
-
-fn collect_int_crossing_crit(
-    polys: &[&BiPoly],
-    target: usize,
-    out: &mut Vec<UniPoly>,
-) -> Option<()> {
-    let mut const_bounds = Vec::new();
-    for bp in polys {
-        if bp.deg_x() == Some(1)
-            && bp.coeff(1).degree() == Some(0)
-            && bp.coeff(0).degree() == Some(0)
-        {
-            let r = bp
-                .coeff(0)
-                .coeff(0)
-                .neg_val()
-                .checked_div(&bp.coeff(1).coeff(0))
-                .ok()?;
-            if let Some(iv) = floor_rat_i64(&r) {
-                const_bounds.push(iv);
-            }
-        }
-    }
-    let window = i64::try_from(target).ok()?.checked_add(4)?;
-    let (lo_k, hi_k) = match (const_bounds.iter().min(), const_bounds.iter().max()) {
-        (Some(&mn), Some(&mx)) => (mn.checked_sub(window)?, mx.checked_add(window)?),
-        _ => (-16, 16),
-    };
-    if hi_k - lo_k > 48 {
-        return None;
-    }
-    for bp in polys {
-        if bp.deg_x().unwrap_or(0) == 0 {
-            continue;
-        }
-        for k in lo_k..=hi_k {
-            push_crit_poly(out, bp.eval_at_x_poly(&UniPoly::constant(int_to_rat(k)))?);
-        }
-    }
-    Some(())
-}
-
-pub(super) fn collect_pred_bipolys<'a>(pred: &'a Pred1D, out: &mut Vec<&'a BiPoly>) {
-    match pred {
-        Pred1D::True => {}
-        Pred1D::RatRel { num, den, .. } => {
-            out.push(num);
-            out.push(den);
-        }
-        Pred1D::And(xs) | Pred1D::Or(xs) => xs.iter().for_each(|p| collect_pred_bipolys(p, out)),
-    }
 }
 
 pub(super) fn emit_all_crit(
@@ -310,6 +170,9 @@ pub(super) fn emit_all_crit(
 ) -> Option<()> {
     for &bp in polys {
         let Some(deg) = bp.deg_x() else { continue };
+        if deg > 2 {
+            return None;
+        }
         push_crit_poly(out, bp.coeff(deg));
         if deg == 2 {
             push_crit_poly(out, bp.disc_quad()?);

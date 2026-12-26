@@ -70,18 +70,7 @@ pub(super) fn outer_samples(crit: &[QuadSurd]) -> Option<Vec<QuadSurd>> {
     Some(out)
 }
 
-pub(super) fn floor_rat_i64(r: &Rat) -> Option<i64> {
-    r.numer().checked_div_euclid(&r.denom()).ok()?.to_i64()
-}
-
-pub(super) fn push_crit_poly(out: &mut Vec<UniPoly>, poly: UniPoly) {
-    if poly.degree().is_some_and(|d| d >= 1)
-        && let Ok(mon) = poly.monic()
-        && !out.contains(&mon)
-    {
-        out.push(mon);
-    }
-}
+pub(super) use crate::poly::parameter::add_cut as push_crit_poly;
 
 pub(super) fn sort_dedup_rads(mut vals: Vec<RadNum>) -> Option<Vec<RadNum>> {
     for i in 1..vals.len() {

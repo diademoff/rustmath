@@ -17,7 +17,10 @@ use super::subst::v_replace_exact;
 pub(super) fn v_unwrap_param_wrapper(expr: &Expr) -> (Option<(SymbolId, VVarDom)>, &Expr) {
     if let Some([binder, body]) = v_func_args(expr, "set_builder", 2)
         && let Some((p, dom)) = v_parse_binder(binder, None)
-        && !matches!(body, Expr::Rel(..))
+        && (!matches!(body, Expr::Rel(..))
+            || matches!(body, Expr::Rel(_, l, r)
+            if [l, r].iter().any(|side| v_func_args(side, "card_set", 1).is_some()
+                || v_func_args(side, "set_builder", 2).is_some())))
     {
         return (Some((p, dom)), body);
     }

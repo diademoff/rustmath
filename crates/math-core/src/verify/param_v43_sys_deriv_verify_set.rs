@@ -56,18 +56,19 @@ fn parse_v_set_query(
     {
         return Some(res);
     }
-    let [binder, body] = v_func_args(expr, "exists_rel", 2)? else {
+    let universal = v_func_args(expr, "forall_rel", 2);
+    let [binder, body] = universal.or_else(|| v_func_args(expr, "exists_rel", 2))? else {
         return None;
     };
     let (x, dom) = v_parse_binder(binder, exp_p)?;
     let param = v_pick_param(body, &x, exp_p, target)?;
-    Some((
-        param.clone(),
-        VQuery1D::Exists {
-            dom,
-            pred: v_parse_body_pred(body, &x, &param)?,
-        },
-    ))
+    let pred = v_parse_body_pred(body, &x, &param)?;
+    let query = if universal.is_some() {
+        VQuery1D::ForAll { dom, pred }
+    } else {
+        VQuery1D::Exists { dom, pred }
+    };
+    Some((param, query))
 }
 
 fn parse_v_subset(

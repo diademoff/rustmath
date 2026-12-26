@@ -4,61 +4,21 @@
 #![forbid(unsafe_code)]
 
 use super::super::param_projection::intersection_cut;
-use crate::ast::{Confidence, RelOp, Step, SymbolId, VerifyFailure};
+use crate::ast::{Confidence, Step, SymbolId, VerifyFailure};
 use crate::canon::surd::QuadSurd;
 use crate::poly::unipoly::UniPoly;
 
 use super::super::obligations::VerificationContext;
 use super::claim::verify_oracle_against_claimed;
-use super::num::{VBiPoly, VRad, floor_rat_i64, push_crit, v_int_to_rat, v_rel_holds};
+use super::num::{VBiPoly, VRad, push_crit, v_rel_holds};
 use super::parse::VVarDom;
 use super::roots::v_rational_rel_set;
 use super::setop::{VCard, VRealSet};
 
-#[derive(Clone, Debug)]
-pub(super) enum VPred1D {
-    RatRel {
-        op: RelOp,
-        num: VBiPoly,
-        den: VBiPoly,
-    },
-    And(Vec<VPred1D>),
-    Or(Vec<VPred1D>),
-    True,
-}
+use crate::canon::interval::query::{Predicate, Query};
 
-#[derive(Clone, Debug)]
-pub(super) enum VQuery1D {
-    ForAll {
-        dom: VVarDom,
-        pred: VPred1D,
-    },
-    Exists {
-        dom: VVarDom,
-        pred: VPred1D,
-    },
-    CardCmp {
-        dom: VVarDom,
-        pred: VPred1D,
-        op: RelOp,
-        target: usize,
-    },
-    SetEq {
-        dom1: VVarDom,
-        pred1: VPred1D,
-        dom2: VVarDom,
-        pred2: VPred1D,
-    },
-    SetSubset {
-        dom1: VVarDom,
-        pred1: VPred1D,
-        nonempty: bool,
-        dom2: VVarDom,
-        pred2: VPred1D,
-    },
-    And(Vec<VQuery1D>),
-    Or(Vec<VQuery1D>),
-}
+pub(super) type VPred1D = Predicate<VBiPoly>;
+pub(super) type VQuery1D = Query<VBiPoly>;
 
 pub(super) fn v_verify_query_1d(
     ctx: &VerificationContext<'_>,
@@ -68,7 +28,7 @@ pub(super) fn v_verify_query_1d(
     query: &VQuery1D,
 ) -> Result<Confidence, VerifyFailure> {
     let mut crit_polys = Vec::new();
-    v_collect_query_crit(query, &mut crit_polys)
+    v_collect_query_crit(param_dom, query, &mut crit_polys)
         .ok_or_else(|| super::claim::mismatch_failure(&step.obligation))?;
     verify_over_domain(ctx, step, param, param_dom, crit_polys, |pv| {
         v_eval_query_1d(query, pv)
@@ -99,9 +59,14 @@ pub(super) fn verify_over_domain(
 
 pub(super) fn v_eval_query_1d(query: &VQuery1D, pv: &QuadSurd) -> Option<bool> {
     match query {
-        VQuery1D::ForAll { dom, pred } => dom
-            .eval_at(pv, VRad::from_surd)?
-            .is_subset_of(&v_eval_pred_1d(pred, pv)?),
+        VQuery1D::ForAll { dom, pred } => {
+            let domain = dom.eval_at(pv, VRad::from_surd)?;
+            let accepted = v_eval_pred_1d(pred, pv)?;
+            if dom.is_int {
+                return Some(domain.diff(&accepted)?.int_card()? == VCard::Finite(0));
+            }
+            domain.is_subset_of(&accepted)
+        }
         VQuery1D::Exists { dom, pred } => {
             let inter = dom
                 .eval_at(pv, VRad::from_surd)?
@@ -158,12 +123,25 @@ fn v_eval_set_cmp(
     let s1 = d1
         .eval_at(pv, VRad::from_surd)?
         .intersect(&v_eval_pred_1d(p1, pv)?)?;
-    if is_sub && ne && s1.is_empty() {
+    if d1.is_int != d2.is_int {
+        return None;
+    }
+    let empty = |s: &VRealSet| {
+        if d1.is_int {
+            Some(s.int_card()? == VCard::Finite(0))
+        } else {
+            Some(s.is_empty())
+        }
+    };
+    if is_sub && ne && empty(&s1)? {
         return Some(false);
     }
     let s2 = d2
         .eval_at(pv, VRad::from_surd)?
         .intersect(&v_eval_pred_1d(p2, pv)?)?;
+    if d1.is_int {
+        return Some(empty(&s1.diff(&s2)?)? && (is_sub || empty(&s2.diff(&s1)?)?));
+    }
     if is_sub {
         s1.is_subset_of(&s2)
     } else {
@@ -207,101 +185,29 @@ pub(super) fn v_eval_pred_1d(pred: &VPred1D, pv: &QuadSurd) -> Option<VRealSet> 
     }
 }
 
-pub(super) fn v_collect_query_crit(query: &VQuery1D, out: &mut Vec<UniPoly>) -> Option<()> {
-    match query {
-        VQuery1D::ForAll { dom, pred } | VQuery1D::Exists { dom, pred } => {
-            v_collect_dp(dom, pred, out, dom.is_int.then_some(0))
-        }
-        VQuery1D::CardCmp {
-            dom, pred, target, ..
-        } => v_collect_dp(dom, pred, out, dom.is_int.then_some(*target)),
-        VQuery1D::SetEq {
-            dom1,
-            pred1,
-            dom2,
-            pred2,
-        }
-        | VQuery1D::SetSubset {
-            dom1,
-            pred1,
-            dom2,
-            pred2,
-            ..
-        } => {
-            let mut polys = Vec::new();
-            v_collect_pred_bps(pred1, &mut polys);
-            v_collect_pred_bps(pred2, &mut polys);
-            let mut ends = dom1.finite_polys();
-            ends.extend(dom2.finite_polys());
-            v_emit_crit(&polys, &ends, out)
-        }
-        VQuery1D::And(xs) | VQuery1D::Or(xs) => {
-            xs.iter().try_for_each(|q| v_collect_query_crit(q, out))
-        }
-    }
-}
-
-fn v_collect_dp(
-    dom: &VVarDom,
-    pred: &VPred1D,
+fn v_collect_query_crit(
+    param_dom: &VVarDom,
+    query: &VQuery1D,
     out: &mut Vec<UniPoly>,
-    int_target: Option<usize>,
 ) -> Option<()> {
+    if let VQuery1D::And(xs) | VQuery1D::Or(xs) = query {
+        return xs
+            .iter()
+            .try_for_each(|q| v_collect_query_crit(param_dom, q, out));
+    }
     let mut polys = Vec::new();
-    v_collect_pred_bps(pred, &mut polys);
-    v_emit_crit(&polys, &dom.finite_polys(), out)?;
-    if let Some(target) = int_target {
-        v_collect_int_crit(&polys, target, out)?;
+    let mut ends = Vec::new();
+    let operands = query.operands()?;
+    for (dom, pred) in &operands {
+        pred.boundaries(&mut polys);
+        ends.extend(dom.finite_polys());
+    }
+    v_emit_crit(&polys, &ends, out)?;
+    if operands.first()?.0.is_int {
+        param_dom.parameter_cuts(out)?;
+        super::lattice::certify(query, param_dom, &polys, &ends, out)?;
     }
     Some(())
-}
-
-fn v_collect_int_crit(polys: &[&VBiPoly], target: usize, out: &mut Vec<UniPoly>) -> Option<()> {
-    let mut cb = Vec::new();
-    for bp in polys {
-        if bp.deg_x() == Some(1)
-            && bp.coeff(1).degree() == Some(0)
-            && bp.coeff(0).degree() == Some(0)
-        {
-            let r = bp
-                .coeff(0)
-                .coeff(0)
-                .neg_val()
-                .checked_div(&bp.coeff(1).coeff(0))
-                .ok()?;
-            if let Some(iv) = floor_rat_i64(&r) {
-                cb.push(iv);
-            }
-        }
-    }
-    let w = i64::try_from(target).ok()?.checked_add(4)?;
-    let (lo, hi) = match (cb.iter().min(), cb.iter().max()) {
-        (Some(&mn), Some(&mx)) => (mn.checked_sub(w)?, mx.checked_add(w)?),
-        _ => (-16, 16),
-    };
-    if hi - lo > 48 {
-        return None;
-    }
-    for bp in polys {
-        if bp.deg_x().unwrap_or(0) == 0 {
-            continue;
-        }
-        for k in lo..=hi {
-            push_crit(out, bp.eval_at_x_poly(&UniPoly::constant(v_int_to_rat(k)))?);
-        }
-    }
-    Some(())
-}
-
-pub(super) fn v_collect_pred_bps<'a>(pred: &'a VPred1D, out: &mut Vec<&'a VBiPoly>) {
-    match pred {
-        VPred1D::True => {}
-        VPred1D::RatRel { num, den, .. } => {
-            out.push(num);
-            out.push(den);
-        }
-        VPred1D::And(xs) | VPred1D::Or(xs) => xs.iter().for_each(|p| v_collect_pred_bps(p, out)),
-    }
 }
 
 pub(super) fn v_emit_crit(
@@ -311,6 +217,9 @@ pub(super) fn v_emit_crit(
 ) -> Option<()> {
     for &bp in polys {
         let Some(deg) = bp.deg_x() else { continue };
+        if deg > 2 {
+            return None;
+        }
         push_crit(out, bp.coeff(deg));
         if deg == 2 {
             push_crit(out, bp.disc_quad()?);

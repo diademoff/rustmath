@@ -265,6 +265,9 @@ fn integer_query(tag: &str, body: &str) -> String {
     format!("{{function({{{tag}}},{{{INTEGER_X}}},{{{body}}})}}")
 }
 
+#[path = "v43_param_domains/lattice.rs"]
+mod lattice;
+
 #[test]
 fn a_trigonometric_range_substitution_must_cover_the_declared_domain() {
     let all = "{function({exists_rel},{function({set_in},{x},{function({set_R},{0})})},{system({=({1+a*cos({x})},{(a+1)^2})},{function({set_in},{a},{function({set_Z},{0})})})})}";

@@ -14,6 +14,8 @@ mod deriv_tan;
 mod iff;
 #[path = "param_v43_sys_deriv_iff2d.rs"]
 mod iff2d;
+#[path = "param_v43_sys_deriv_lattice.rs"]
+mod lattice;
 #[path = "param_v43_sys_deriv_num.rs"]
 mod num;
 #[path = "param_v43_sys_deriv_opt.rs"]

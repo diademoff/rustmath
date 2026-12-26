@@ -63,18 +63,19 @@ fn parse_set_query(
     {
         return Some(res);
     }
-    let [binder, body] = func_call_args(expr, "exists_rel", 2)? else {
+    let universal = func_call_args(expr, "forall_rel", 2);
+    let [binder, body] = universal.or_else(|| func_call_args(expr, "exists_rel", 2))? else {
         return None;
     };
     let (x, dom) = parse_binder(binder, explicit_p)?;
     let param = pick_param(body, &x, explicit_p, opt_target)?;
-    Some((
-        param.clone(),
-        Query1D::Exists {
-            dom,
-            pred: parse_body_pred(body, &x, &param)?,
-        },
-    ))
+    let pred = parse_body_pred(body, &x, &param)?;
+    let query = if universal.is_some() {
+        Query1D::ForAll { dom, pred }
+    } else {
+        Query1D::Exists { dom, pred }
+    };
+    Some((param, query))
 }
 
 fn parse_subset(

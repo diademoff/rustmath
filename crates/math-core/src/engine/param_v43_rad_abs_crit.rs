@@ -8,10 +8,11 @@ use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 use crate::poly::unipoly::UniPoly;
 
-use super::bipoly::{bipoly_disc_quad, bipoly_eval_x, perfect_square_unipoly};
+use super::bipoly::{bipoly_disc_quad, bipoly_eval_x};
 use super::crit_rad::{collect_sum_bipolys, push_bipoly};
 use super::ir::{BiPoly, Pred, QueryKind, QueryTask, RadAbsExpr, RelAtom, VarDom};
 use super::num::certified_poly_roots;
+use crate::poly::parameter::perfect_square_unipoly;
 
 /// Extracts all sorted, deduplicated critical parameter values for a Part B `QueryTask`.
 pub(super) fn extract_query_critical(task: &QueryTask) -> Option<Vec<QuadSurd>> {

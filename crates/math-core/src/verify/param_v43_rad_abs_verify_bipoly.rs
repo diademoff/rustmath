@@ -1,5 +1,4 @@
-//! Independent TCB bivariate polynomial (`BiPoly`) arithmetic, discriminant,
-//! Sylvester resultant, and exact univariate perfect-square test.
+//! Bivariate polynomial arithmetic, evaluation and discriminants.
 #![forbid(unsafe_code)]
 
 use crate::canon::surd::QuadSurd;
@@ -73,46 +72,4 @@ pub(super) fn bipoly_disc_quad(bp: &BiPoly) -> Option<UniPoly> {
         .checked_scale(&Rat::from_i64(4))
         .ok()?;
     b.checked_mul(&b).ok()?.checked_sub(&four_ac).ok()
-}
-
-pub(super) fn perfect_square_unipoly(poly: &UniPoly) -> Option<UniPoly> {
-    if poly.is_zero() {
-        return Some(UniPoly::zero());
-    }
-    let deg = poly.degree()?;
-    if deg % 2 != 0 {
-        return None;
-    }
-    let lead = poly.coeff(deg);
-    if lead.is_negative() {
-        return None;
-    }
-    let sqrt_lead = lead.checked_exact_sqrt().ok()??;
-    if deg == 0 {
-        return Some(UniPoly::constant(sqrt_lead));
-    }
-    let monic = poly.monic().ok()?;
-    let half = deg / 2;
-    let mut root = vec![Rat::zero(); half + 1];
-    root[half] = Rat::one();
-    let two = Rat::from_i64(2);
-    for k in (0..half).rev() {
-        let mut sum = Rat::zero();
-        for i in (k + 1)..half {
-            sum = sum
-                .checked_add(&root[i].checked_mul(&root[half + k - i]).ok()?)
-                .ok()?;
-        }
-        root[k] = monic
-            .coeff(half + k)
-            .checked_sub(&sum)
-            .ok()?
-            .checked_div(&two)
-            .ok()?;
-    }
-    let q = UniPoly::from_coeffs(root).ok()?;
-    if q.checked_mul(&q).ok()? != monic {
-        return None;
-    }
-    q.checked_scale(&sqrt_lead).ok()
 }

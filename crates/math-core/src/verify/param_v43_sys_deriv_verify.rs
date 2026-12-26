@@ -22,6 +22,8 @@ mod expr_ext;
 mod iff;
 #[path = "param_v43_sys_deriv_verify_iff2d.rs"]
 mod iff2d;
+#[path = "param_v43_sys_deriv_verify_lattice.rs"]
+mod lattice;
 #[path = "param_v43_sys_deriv_verify_num.rs"]
 mod num;
 #[path = "param_v43_sys_deriv_verify_opt.rs"]

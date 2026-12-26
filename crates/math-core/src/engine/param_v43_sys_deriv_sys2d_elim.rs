@@ -8,10 +8,7 @@ use crate::poly::multivar::MultiPoly;
 use crate::poly::rational::extract_multivar_rational;
 use crate::poly::unipoly::UniPoly;
 
-use super::cad::{
-    Pred1D, Query1D, collect_pred_bipolys, emit_all_crit, eval_pred_1d, solve_over_domain,
-    solve_query_1d,
-};
+use super::cad::{Pred1D, Query1D, emit_all_crit, eval_pred_1d, solve_over_domain, solve_query_1d};
 use super::iff2d::eq_multipoly;
 use super::num::{BiPoly, rel_holds};
 use super::parse::VarDom;
@@ -347,8 +344,8 @@ fn solve_sum_card_2d(
     target: usize,
 ) -> Option<Vec<Interval>> {
     let (mut bps, mut crit_polys) = (Vec::new(), Vec::new());
-    collect_pred_bipolys(p1, &mut bps);
-    collect_pred_bipolys(p2, &mut bps);
+    p1.boundaries(&mut bps);
+    p2.boundaries(&mut bps);
     emit_all_crit(&bps, &[], &mut crit_polys)?;
     solve_over_domain(param_dom, crit_polys, |pv| {
         let sum = match (eval_pred_1d(p1, pv)?.card()?, eval_pred_1d(p2, pv)?.card()?) {
