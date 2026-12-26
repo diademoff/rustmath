@@ -7,14 +7,14 @@ method: Solve the absolute-value inequality by cases
 answer: x ∈ (-3, 2)
 domain: ℝ
 status: Symbolically proved
-step 0 [Conclusion]: Find the critical points of the inequality | abs(x - 1) + abs(x + 2) < 5 -> abs(x - 1) + abs(x + 2) < 5
+step 0 [Conclusion]: Find the critical points of the inequality | abs(x + 2) + abs(x - 1) < 5 -> abs(x + 2) + abs(x - 1) < 5
   text: Find the critical points of the inequality
   summary: Eq(x_1,Neg(3)), Eq(x_2,Neg(2)), Eq(x_3,1), Eq(x_4,2)
   calc: x_1 = Neg(3)
   calc: x_2 = Neg(2)
   calc: x_3 = 1
   calc: x_4 = 2
-step 1 [Conclusion]: Test one sample point per interval | abs(x - 1) + abs(x + 2) < 5 -> abs(x - 1) + abs(x + 2) < 5
+step 1 [Conclusion]: Test one sample point per interval | abs(x + 2) + abs(x - 1) < 5 -> abs(x + 2) + abs(x - 1) < 5
   text: Test one sample point per interval
   summary: Eq(f(Neg(4)),2), Eq(f(Neg(5/2)),Neg(1)), Eq(f(Neg(1/2)),Neg(2)), Eq(f(3/2),Neg(1)), Eq(f(3),2)
   calc: f(Neg(4)) = 2
@@ -22,7 +22,7 @@ step 1 [Conclusion]: Test one sample point per interval | abs(x - 1) + abs(x + 2
   calc: f(Neg(1/2)) = Neg(2)
   calc: f(3/2) = Neg(1)
   calc: f(3) = 2
-step 2 [Conclusion]: Solve the absolute-value inequality by cases | abs(x - 1) + abs(x + 2) < 5 -> abs(x - 1) + abs(x + 2) < 5
+step 2 [Conclusion]: Solve the absolute-value inequality by cases | abs(x + 2) + abs(x - 1) < 5 -> abs(x + 2) + abs(x - 1) < 5
   text: Solve the absolute-value inequality by cases
   summary: x∈(Neg(3) (out), 2 (out))
   sign_chart(x): points=[Neg(3) (root, mult 1, excluded), Neg(2) (root, mult 1, included), 1 (root, mult 1, included), 2 (root, mult 1, excluded)], intervals=[(-inf, Neg(3) (out)) + test=Neg(4), (Neg(3) (out), Neg(2) (out)) - selected test=Neg(5/2), (Neg(2) (out), 1 (out)) - selected test=Neg(1/2), (1 (out), 2 (out)) - selected test=3/2, (2 (out), +inf) + test=3]

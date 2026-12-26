@@ -54,6 +54,57 @@
       "ru": "Модуль равен неотрицательному числу, когда выражение внутри равно этому числу или противоположному ему. Решение каждой ветви по отдельности даёт всех кандидатов в корни."
     }
   },
+  "abs_sum_critical_points": {
+    "example": {
+      "after": "{system({x_1=-2},{x_2=1})}",
+      "before": "{abs({x-1})+abs({x+2})=5}"
+    },
+    "example_after_spans_en": [
+      {
+        "k": "math",
+        "proto": "{x_1=-2}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{x_2=1}"
+      }
+    ],
+    "example_after_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{x_1=-2}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{x_2=1}"
+      }
+    ],
+    "formula": "|x - x_1| + |x - x_2| = c",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{abs({x-x_1})+abs({x-x_2})=c}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{abs({x-x_1})+abs({x-x_2})=c}"
+      }
+    ],
+    "text": {
+      "en": "Find where each expression inside an absolute value is zero. Between consecutive breakpoints the signs are fixed, so we can remove the absolute value bars using those signs.",
+      "ru": "Нули выражений под знаками модуля делят прямую на промежутки. На каждом промежутке знаки этих выражений постоянны, поэтому можно раскрыть модули."
+    }
+  },
   "area_find_zeros": {
     "example": {
       "after": "{x=1}",
@@ -168,6 +219,29 @@
       "ru": "Если внутри промежутка нет нулей, непрерывная функция не меняет знак. Поэтому площадь равна модулю интеграла по всему промежутку."
     }
   },
+  "area_planar_region": {
+    "example": {
+      "after": "{6}",
+      "before": "{system({x>=0},{x<=2},{y>=0},{y<=3})}"
+    },
+    "formula": "S = ∫ (g(x) − f(x)) dx",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{S=integral_def({a},{b},{function({g},{x})-function({f},{x})},{x})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{S=integral_def({a},{b},{function({g},{x})-function({f},{x})},{x})}"
+      }
+    ],
+    "text": {
+      "en": "The area of a bounded planar region equals the sum of the areas of disjoint vertical strips or elementary geometric pieces. Between an upper curve g(x) and a lower curve f(x), integrating g(x) − f(x) gives the exact nonnegative area.",
+      "ru": "Площадь ограниченной плоской области равна сумме площадей непересекающихся вертикальных полос или элементарных геометрических фигур. Между верхней кривой g(x) и нижней f(x) интеграл разности g(x) − f(x) даёт точную неотрицательную площадь."
+    }
+  },
   "arith_combine_like_radicals": {
     "example": {
       "after": "{8*root2({2})}",
@@ -214,6 +288,45 @@
       "ru": "Умножение числителя и знаменателя дроби на один и тот же ненулевой множитель не меняет её значения и приводит дроби к общему знаменателю."
     }
   },
+  "arith_negative_power": {
+    "example": {
+      "after": "{frac({4},{3})}",
+      "before": "{frac({3},{4})^(-1)}"
+    },
+    "formula": "a^(-n) = 1/a^n for a nonzero base and positive integer n",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{a^(-n)=frac({1},{a^n})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({a},{0})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{a^(-n)=frac({1},{a^n})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({a},{0})}"
+      }
+    ],
+    "text": {
+      "en": "Opposite powers of a nonzero number multiply to one. In particular, dividing by a nonzero fraction is the same as multiplying by that fraction with its numerator and denominator swapped.",
+      "ru": "Степени ненулевого числа с противоположными показателями в произведении дают единицу. В частности, чтобы разделить на ненулевую дробь, можно поменять местами её числитель и знаменатель и умножить на полученную дробь."
+    }
+  },
   "arith_simplify_radicals": {
     "example": {
       "after": "{5*root2({2})}",
@@ -225,16 +338,28 @@
         "k": "math",
         "proto": "{root2({a^2*b})=abs({a})*root2({b})}"
       },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{b>=0}" }
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{b>=0}"
+      }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
         "proto": "{root2({a^2*b})=abs({a})*root2({b})}"
       },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{b>=0}" }
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{b>=0}"
+      }
     ],
     "text": {
       "en": "Factor out the largest perfect square to reveal like radicals. The square root is nonnegative, so the factor outside the root is the absolute value of the number that was squared.",
@@ -856,6 +981,217 @@
       "ru": "Вычислим каждую элементарную производную по таблице стандартных производных (степенной, показательной, логарифмической и тригонометрических функций) и упростим результат."
     }
   },
+  "dioph_finite_enumeration": {
+    "example": {
+      "after": "{system({x=1},{y=2})}",
+      "before": "{system({x^2+y^2=5},{x>=0},{y>=0})}"
+    },
+    "formula": "a ≤ x ≤ b, c ≤ y ≤ d (x, y ∈ ℤ)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{a<=x}"
+      },
+      {
+        "k": "text",
+        "text": " and "
+      },
+      {
+        "k": "math",
+        "proto": "{x<=b}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{c<=y}"
+      },
+      {
+        "k": "text",
+        "text": " and "
+      },
+      {
+        "k": "math",
+        "proto": "{y<=d}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{a<=x}"
+      },
+      {
+        "k": "text",
+        "text": " и "
+      },
+      {
+        "k": "math",
+        "proto": "{x<=b}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{c<=y}"
+      },
+      {
+        "k": "text",
+        "text": " и "
+      },
+      {
+        "k": "math",
+        "proto": "{y<=d}"
+      }
+    ],
+    "text": {
+      "en": "When a Diophantine equation or system confines every integer unknown to a finite interval, only finitely many integer tuples can exist. Checking each lattice point inside the derived bounds guarantees the complete integer solution set.",
+      "ru": "Когда диофантово уравнение или система ограничивает каждую целочисленную переменную конечным промежутком, число возможных наборов конечно. Проверка всех целых точек в найденных границах гарантирует полноту множества решений."
+    }
+  },
+  "dioph_no_solution": {
+    "example": {
+      "after": "{2*(x+2*y)=3}",
+      "before": "{2*x+4*y=3}"
+    },
+    "formula": "F(x, y) = c ⇒ ∅ over ℤ",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{2*x+4*y=3}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ ∅"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{2*x+4*y=3}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ ∅"
+      }
+    ],
+    "text": {
+      "en": "A Diophantine problem has no integer solution when a divisibility, parity, modular congruence, or finite-bound check rules out every candidate in ℤ. In particular, an even integer expression can never equal an odd integer.",
+      "ru": "Диофантова задача не имеет решений в ℤ, если проверка делимости, чётности, сравнений по модулю или конечных границ исключает все возможные варианты. Например, чётное выражение не может равняться нечётному числу."
+    }
+  },
+  "exp_quad_roots": {
+    "example": {
+      "before": "{t^2-4*t+3=0}"
+    },
+    "formula": "A*t^2 + B*t + C = 0 with t = b^x > 0, b > 0 and b != 1",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{t=b^x}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{b>0}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({b},{1})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{t>0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{t=b^x}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{b>0}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({b},{1})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{t>0}"
+      }
+    ],
+    "text": {
+      "en": "Replacing the exponential expression by a new variable gives a quadratic. A power of a positive base is positive, so substitute back only the positive roots.",
+      "ru": "Обозначим степень новой переменной и решим квадратное уравнение. Степень положительного числа всегда положительна, поэтому обратную подстановку делаем только для положительных корней."
+    }
+  },
+  "factor_branch_root": {
+    "example": {
+      "after": "{x=3}",
+      "before": "{x-3=0}"
+    },
+    "formula": "a*x + b = 0 => x = -b/a",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{a*x+b=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{x=frac({-b},{a})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{a*x+b=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{x=frac({-b},{a})}"
+      }
+    ],
+    "text": {
+      "en": "Each linear factor set equal to zero yields an independent equation whose root makes the entire product vanish.",
+      "ru": "Приравнивание каждого линейного множителя к нулю даёт простое уравнение, корень которого обращает в ноль всё произведение."
+    }
+  },
   "func_deriv_extrema": {
     "example": {
       "after": null,
@@ -880,32 +1216,6 @@
     "text": {
       "en": "Check where the derivative is zero or undefined within the domain, including sharp corners. A change in the sign of the derivative indicates an extremum. A change in concavity indicates an inflection point.",
       "ru": "Проверим точки области определения, где производная равна нулю или не существует, в том числе точки излома. Смена знака производной указывает на экстремум, а смена выпуклости — на перегиб."
-    }
-  },
-  "func_translated_sqrt": {
-    "example": {
-      "before": "{root2({x-2})}",
-      "after": null,
-      "opts": { "analysis_mode": "function" }
-    },
-    "formula": "y = sqrt(x-a) iff x = a+y^2 and y >= 0",
-    "formula_spans_en": [
-      { "k": "math", "proto": "{y=root2({x-a})}" },
-      { "k": "text", "text": " ⇔ " },
-      { "k": "math", "proto": "{x=a+y^2}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{y>=0}" }
-    ],
-    "formula_spans_ru": [
-      { "k": "math", "proto": "{y=root2({x-a})}" },
-      { "k": "text", "text": " ⇔ " },
-      { "k": "math", "proto": "{x=a+y^2}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{y>=0}" }
-    ],
-    "text": {
-      "en": "The square root preserves order on nonnegative numbers. Moving the graph horizontally changes only the starting point. The endpoint gives zero, and every positive output occurs by moving right by its square. The derivative is undefined at the endpoint.",
-      "ru": "Квадратный корень сохраняет порядок неотрицательных чисел. При горизонтальном сдвиге меняется только начало графика. В нём значение равно нулю. Чтобы получить любое положительное значение, отступим вправо на его квадрат. В начальной точке производная не существует."
     }
   },
   "func_domain_intercepts": {
@@ -950,30 +1260,210 @@
       "ru": "Сначала определяем область определения, затем вычисляем значение в нуле и решаем уравнение f(x) = 0, чтобы найти точки пересечения графика с осями."
     }
   },
-  "factor_branch_root": {
+  "func_translated_sqrt": {
     "example": {
-      "after": "{x=3}",
-      "before": "{x-3=0}"
+      "after": null,
+      "before": "{root2({x-2})}",
+      "opts": {
+        "analysis_mode": "function"
+      }
     },
-    "formula": "a*x + b = 0 => x = -b/a",
+    "formula": "y = sqrt(x-a) iff x = a+y^2 and y >= 0",
     "formula_spans_en": [
       {
         "k": "math",
-        "proto": "{a*x+b=0}"
+        "proto": "{y=root2({x-a})}"
       },
       {
         "k": "text",
-        "text": " ⇒ "
+        "text": " ⇔ "
       },
       {
         "k": "math",
-        "proto": "{x=frac({-b},{a})}"
+        "proto": "{x=a+y^2}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{y>=0}"
       }
     ],
     "formula_spans_ru": [
       {
         "k": "math",
-        "proto": "{a*x+b=0}"
+        "proto": "{y=root2({x-a})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{x=a+y^2}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{y>=0}"
+      }
+    ],
+    "text": {
+      "en": "The square root preserves order on nonnegative numbers. Moving the graph horizontally changes only the starting point. The endpoint gives zero, and every positive output occurs by moving right by its square. The derivative is undefined at the endpoint.",
+      "ru": "Квадратный корень сохраняет порядок неотрицательных чисел. При горизонтальном сдвиге меняется только начало графика. В нём значение равно нулю. Чтобы получить любое положительное значение, отступим вправо на его квадрат. В начальной точке производная не существует."
+    }
+  },
+  "ineq_exp_compare_exponents": {
+    "example": {
+      "after": "{x>3}",
+      "before": "{2^x>2^3}"
+    },
+    "formula": "for b > 1, b^u op b^v is equivalent to u op v",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{b^u>b^v}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{b^u>b^v}"
+      }
+    ],
+    "text": {
+      "en": "An exponential with a base greater than one is strictly increasing, so comparing two powers of that base is the same as comparing their exponents. A base between zero and one reverses the comparison.",
+      "ru": "Показательная функция с основанием больше единицы строго возрастает, поэтому сравнение двух степеней равносильно сравнению показателей. Основание от нуля до единицы меняет знак сравнения."
+    }
+  },
+  "ineq_exp_same_base": {
+    "example": {
+      "after": "{2^3=8}",
+      "before": "{2^x>8}"
+    },
+    "formula": "C = b^k rewrites the comparison as powers of one base",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{c=b^k}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{c=b^k}"
+      }
+    ],
+    "text": {
+      "en": "Expressing the constant as a power of the same base puts both sides in one exponential family. Then the inequality depends only on the order of the exponents.",
+      "ru": "Запись числа степенью того же основания сводит обе части к одному семейству показательных функций. Тогда неравенство зависит только от порядка показателей."
+    }
+  },
+  "ineq_factor_poly": {
+    "example": {
+      "after": "{(x-2)*(x-3)<0}",
+      "before": "{x^2-5x+6<0}"
+    },
+    "formula": "P(x) op 0 is equivalent to a product of linear factors op 0",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{function({P},{x})=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{(x-r_1)*(x-r_2)=0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{function({P},{x})=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{(x-r_1)*(x-r_2)=0}"
+      }
+    ],
+    "text": {
+      "en": "Factoring the polynomial replaces the original expression with a product of lower-degree factors. The product has exactly the same zeros and the same sign on every interval, so the solution set of the inequality does not change.",
+      "ru": "Разложение многочлена заменяет исходное выражение произведением множителей меньшей степени. У произведения те же нули и тот же знак на каждом промежутке, поэтому множество решений неравенства не меняется."
+    }
+  },
+  "ineq_find_critical_points": {
+    "example": {
+      "after": "{system({x_1=2},{x_2=3})}",
+      "before": "{x^2-5x+6<0}"
+    },
+    "example_after_spans_en": [
+      {
+        "k": "math",
+        "proto": "{x_1=2}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{x_2=3}"
+      }
+    ],
+    "example_after_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{x_1=2}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{x_2=3}"
+      }
+    ],
+    "formula": "mark zeros of f and boundaries of its domain",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{function({f},{x})=0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{function({f},{x})=0}"
+      }
+    ],
+    "text": {
+      "en": "Mark the zeros of the difference between the two sides and the boundaries of its domain. These points divide the line into intervals. Always exclude zeros of the original denominator.",
+      "ru": "Отметим нули разности левой и правой частей и границы области определения. Эти точки делят прямую на промежутки. Нули исходного знаменателя всегда исключаем."
+    }
+  },
+  "ineq_log_domain": {
+    "example": {
+      "after": "{x>1}",
+      "before": "{log({x-1},{2})>3}"
+    },
+    "formula": "log_b(A) requires A > 0",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{log({A},{b})}"
       },
       {
         "k": "text",
@@ -981,12 +1471,127 @@
       },
       {
         "k": "math",
-        "proto": "{x=frac({-b},{a})}"
+        "proto": "{A>0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{log({A},{b})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{A>0}"
       }
     ],
     "text": {
-      "en": "Each linear factor set equal to zero yields an independent equation whose root makes the entire product vanish.",
-      "ru": "Приравнивание каждого линейного множителя к нулю даёт простое уравнение, корень которого обращает в ноль всё произведение."
+      "en": "A logarithm is defined only for a positive argument. Recording this guard first excludes values where the inequality has no meaning before the sign chart is built.",
+      "ru": "Логарифм определён только при положительном аргументе. Запись этого ограничения заранее исключает значения, где неравенство не имеет смысла, ещё до построения знаковой диаграммы."
+    }
+  },
+  "ineq_param_critical_values": {
+    "example": {
+      "after": "{p_0=0}",
+      "before": "{a*x>4}"
+    },
+    "formula": "A*x + B > 0 changes type when A = 0",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{A*x+B>0}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{A=0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{A*x+B>0}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{A=0}"
+      }
+    ],
+    "text": {
+      "en": "The leading coefficient controls the direction of a parametric inequality. The parameter values where it vanishes are the boundaries that later split the inequality into cases.",
+      "ru": "Старший коэффициент задаёт направление неравенства с параметром. Значения параметра, при которых он обращается в нуль, служат границами последующего разбора на случаи."
+    }
+  },
+  "ineq_radical_domain": {
+    "example": {
+      "after": "{x>=-2}",
+      "before": "{root2({x+2})>x}"
+    },
+    "formula": "sqrt(A) requires A >= 0",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{root2({A})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{A>=0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{root2({A})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{A>=0}"
+      }
+    ],
+    "text": {
+      "en": "The radicand must be nonnegative for a real square root. Check the domain boundaries and the roots of the corresponding equation separately in the original inequality.",
+      "ru": "Подкоренное выражение должно быть неотрицательным. Границы области определения и корни соответствующего уравнения проверим отдельно в исходном неравенстве."
+    }
+  },
+  "ineq_test_intervals": {
+    "example": {
+      "after": "{-1/4<0}",
+      "before": "{(frac({5},{2})-2)*(frac({5},{2})-3)<0}"
+    },
+    "formula": "the sign on an interval equals the sign at any interior sample",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{function({f},{s})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{function({f},{s})}"
+      }
+    ],
+    "text": {
+      "en": "On an interval where the function is continuous and never zero, its sign is constant. Test one point inside each such interval of the domain.",
+      "ru": "Если на промежутке функция непрерывна и нигде не обращается в нуль, её знак постоянен. Проверим по одной внутренней точке каждого такого промежутка области определения."
     }
   },
   "integrate_expand": {
@@ -1325,6 +1930,139 @@
     "text": {
       "en": "Trigonometric identities convert powers and products of sines and cosines into linear harmonics that integrate directly.",
       "ru": "Тригонометрические тождества превращают степени и произведения синусов и косинусов в линейные слагаемые, интегрируемые по таблице."
+    }
+  },
+  "inv_trig_alg_reduce": {
+    "example": {
+      "after": "{root2({1-x^2})>0}",
+      "before": "{sin({acos({x})})>0}"
+    },
+    "formula": "sin(arccos(u)) = √(1 − u²), |u| ≤ 1",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{sin({acos({u})})=root2({1-u^2})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{abs({u})<=1}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{sin({acos({u})})=root2({1-u^2})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{abs({u})<=1}"
+      }
+    ],
+    "text": {
+      "en": "Compositions of trigonometric and inverse trigonometric functions rewrite as algebraic expressions on the domain of the inner function, such as sin(arccos(u)) = √(1 − u²) for |u| ≤ 1. Keeping the domain restrictions yields an equivalent algebraic inequality.",
+      "ru": "Композиции тригонометрических и обратных тригонометрических функций выражаются алгебраически на области определения внутренней функции, например sin(arccos(u)) = √(1 − u²) при |u| ≤ 1. Сохранение ограничений области определения даёт равносильное алгебраическое неравенство."
+    }
+  },
+  "inv_trig_factored": {
+    "example": {
+      "after": "{(x-1)*(x-2)>0}",
+      "before": "{(atan({x})-frac({\\pi},{4}))*(x-2)>0}"
+    },
+    "formula": "f(x)·g(x) > 0",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{function({f},{x})*function({g},{x})>0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{function({f},{x})*function({g},{x})>0}"
+      }
+    ],
+    "text": {
+      "en": "Each strictly monotonic inverse trigonometric, logarithmic, or polynomial factor changes sign only at its unique root or domain boundary. Combining the factor signs across the common domain intervals determines where the product or quotient satisfies the inequality.",
+      "ru": "Каждый строго монотонный обратно-тригонометрический, логарифмический или многочленный множитель меняет знак только в своём корне или на границе области определения. Сравнение знаков множителей на интервалах общей области определения даёт решение неравенства."
+    }
+  },
+  "inv_trig_monotone": {
+    "example": {
+      "after": "{x>1}",
+      "before": "{atan({x})>atan({1})}"
+    },
+    "formula": "arcsin(u) < arcsin(v) ⇔ u < v",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{asin({u})<asin({v})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{u<v}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{abs({u})<=1}"
+      },
+      {
+        "k": "text",
+        "text": " and "
+      },
+      {
+        "k": "math",
+        "proto": "{abs({v})<=1}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{asin({u})<asin({v})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{u<v}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{abs({u})<=1}"
+      },
+      {
+        "k": "text",
+        "text": " и "
+      },
+      {
+        "k": "math",
+        "proto": "{abs({v})<=1}"
+      }
+    ],
+    "text": {
+      "en": "Because arcsin and arctan are strictly increasing while arccos and arccot are strictly decreasing, comparing values of the same inverse trigonometric function reduces directly to comparing their arguments, reversing the inequality sign for decreasing functions while keeping the domain bounds.",
+      "ru": "Функции arcsin и arctan строго возрастают, а arccos и arccot строго убывают. Поэтому сравнение значений одной и той же обратной тригонометрической функции сводится к сравнению их аргументов с сохранением знака для возрастающих и сменой знака для убывающих функций с учётом области определения."
     }
   },
   "kernel_align_exp_base": {
@@ -4182,40 +4920,6 @@
       "ru": "Перенос свободного члена и деление на ненулевой коэффициент однозначно находят корень линейного множителя."
     }
   },
-  "matrix_row_column": {
-    "example": {
-      "before": "{mat({mat_row({1},{2})})*mat({mat_row({3})},{mat_row({4})})}",
-      "after": "{mat({mat_row({11})})}"
-    },
-    "formula": "(AB)ij = sum over k of Aik Bkj",
-    "formula_spans_en": [
-      { "k": "math", "proto": "{mat({mat_row({a},{b})})*mat({mat_row({c})},{mat_row({d})})=mat({mat_row({a*c+b*d})})}" }
-    ],
-    "formula_spans_ru": [
-      { "k": "math", "proto": "{mat({mat_row({a},{b})})*mat({mat_row({c})},{mat_row({d})})=mat({mat_row({a*c+b*d})})}" }
-    ],
-    "text": {
-      "en": "For each entry, take the corresponding row of the first matrix and column of the second. They must have the same length. Multiply matching entries and add the products.",
-      "ru": "Для каждого элемента результата возьмём соответствующую строку первой матрицы и столбец второй. Их длины должны совпадать. Перемножим элементы попарно и сложим произведения."
-    }
-  },
-  "ordered_selection": {
-    "example": {
-      "before": "{permutation({5},{2})}",
-      "after": "{20}"
-    },
-    "formula": "P(n,k) = n!/(n-k)!",
-    "formula_spans_en": [
-      { "k": "math", "proto": "{permutation({n},{k})=frac({factorial({n})},{factorial({n-k})})}" }
-    ],
-    "formula_spans_ru": [
-      { "k": "math", "proto": "{permutation({n},{k})=frac({factorial({n})},{factorial({n-k})})}" }
-    ],
-    "text": {
-      "en": "Order matters and items cannot repeat. Each choice leaves one fewer option. Cancelling the common factorial leaves exactly one factor per position.",
-      "ru": "В размещении важен порядок, повторять элементы нельзя. После каждого выбора остаётся на один вариант меньше. Сократив общий факториал, получим по одному множителю на каждую позицию."
-    }
-  },
   "matrix_arith_expand": {
     "example": {
       "after": "{mat({mat_row({6},{8})},{mat_row({10},{12})})}",
@@ -4352,6 +5056,29 @@
       "ru": "Приписывание единичной матрицы фиксирует все элементарные преобразования строк: когда левый блок становится единичной матрицей, в правом получается обратная матрица."
     }
   },
+  "matrix_row_column": {
+    "example": {
+      "after": "{mat({mat_row({11})})}",
+      "before": "{mat({mat_row({1},{2})})*mat({mat_row({3})},{mat_row({4})})}"
+    },
+    "formula": "(AB)ij = sum over k of Aik Bkj",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{mat({mat_row({a},{b})})*mat({mat_row({c})},{mat_row({d})})=mat({mat_row({a*c+b*d})})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{mat({mat_row({a},{b})})*mat({mat_row({c})},{mat_row({d})})=mat({mat_row({a*c+b*d})})}"
+      }
+    ],
+    "text": {
+      "en": "For each entry, take the corresponding row of the first matrix and column of the second. They must have the same length. Multiply matching entries and add the products.",
+      "ru": "Для каждого элемента результата возьмём соответствующую строку первой матрицы и столбец второй. Их длины должны совпадать. Перемножим элементы попарно и сложим произведения."
+    }
+  },
   "matrix_row_op": {
     "example": {
       "after": "{mat({mat_row({1},{1})},{mat_row({0},{2})})}",
@@ -4391,25 +5118,1050 @@
       "ru": "Элементарные преобразования строк обратимы, поэтому они сохраняют ранг матрицы, её строчное пространство и множество решений системы."
     }
   },
-  "arith_negative_power": {
+  "nt_sum_cond": {
     "example": {
-      "after": "{frac({4},{3})}",
-      "before": "{frac({3},{4})^(-1)}"
+      "after": "{20}",
+      "before": "{sigma_def({k},{1},{4},{2*k})}"
     },
-    "formula": "a^(-n) = 1/a^n for a nonzero base and positive integer n",
+    "formula": "∑ a_k over admissible integers k",
     "formula_spans_en": [
-      { "k": "math", "proto": "{a^(-n)=frac({1},{a^n})}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{neq({a},{0})}" }
+      {
+        "k": "math",
+        "proto": "{sigma_def({k},{1},{n},{function({a},{k})})}"
+      }
     ],
     "formula_spans_ru": [
-      { "k": "math", "proto": "{a^(-n)=frac({1},{a^n})}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{neq({a},{0})}" }
+      {
+        "k": "math",
+        "proto": "{sigma_def({k},{1},{n},{function({a},{k})})}"
+      }
     ],
     "text": {
-      "en": "Opposite powers of a nonzero number multiply to one. In particular, dividing by a nonzero fraction is the same as multiplying by that fraction with its numerator and denominator swapped.",
-      "ru": "Степени ненулевого числа с противоположными показателями в произведении дают единицу. В частности, чтобы разделить на ненулевую дробь, можно поменять местами её числитель и знаменатель и умножить на полученную дробь."
+      "en": "A conditional sum over integers is evaluated by identifying all index values satisfying the divisibility, congruence, or range conditions—using arithmetic progression formulas, inclusion–exclusion, or divisor enumeration—and summing the corresponding terms exactly.",
+      "ru": "Условная сумма по целым индексам вычисляется после определения всех допустимых значений индекса, удовлетворяющих условиям делимости, сравнений или границ, с помощью формул арифметической прогрессии, включений-исключений или перебора делителей."
+    }
+  },
+  "ode_char_equation": {
+    "example": {
+      "after": "{r^2+4=0}",
+      "before": "{nderivation_diff({x},{2},{y})+4*y=0}"
+    },
+    "formula": "a*r^2 + b*r + c = 0 with D = b^2 - 4*a*c",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{a*r^2+b*r+c=0}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{D=b^2-4*a*c}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{a*r^2+b*r+c=0}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{D=b^2-4*a*c}"
+      }
+    ],
+    "text": {
+      "en": "Replacing each derivative by a power of r turns the constant-coefficient equation into an algebraic one. Its discriminant D classifies the roots: distinct real, repeated, or a complex pair written through alpha and beta.",
+      "ru": "Замена каждой производной степенью r превращает уравнение с постоянными коэффициентами в алгебраическое. Его дискриминант D классифицирует корни: различные действительные, кратный или комплексную пару, записанную через alpha и beta."
+    }
+  },
+  "ode_linear_integrating_factor": {
+    "example": {
+      "after": "{\\e^(2*x)*(derivation_diff({x},{y})+2*y)=6*\\e^(2*x)}",
+      "before": "{derivation_diff({x},{y})+2*y=6}"
+    },
+    "formula": "mu = exp(integral P dx), (mu*y)' = mu*Q",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{\\mu=\\e^(integral({function({P},{x})},{x}))}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{derivation_diff({x},{\\mu*y})=\\mu*function({Q},{x})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{\\mu=\\e^(integral({function({P},{x})},{x}))}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{derivation_diff({x},{\\mu*y})=\\mu*function({Q},{x})}"
+      }
+    ],
+    "text": {
+      "en": "Multiplying every term by the positive integrating factor makes the left side the derivative of the product mu*y. The equation then reduces to one integration, and no solution is lost because the factor never vanishes.",
+      "ru": "Умножение всех членов на положительный интегрирующий множитель превращает левую часть в производную произведения mu*y. После этого остаётся одно интегрирование, и ни одно решение не теряется, поскольку множитель не обращается в ноль."
+    },
+    "text_spans_en": [
+      {
+        "k": "text",
+        "text": "Multiplying every term by the positive integrating factor makes the left side the derivative of the product "
+      },
+      {
+        "k": "math",
+        "proto": "{\\mu*y}"
+      },
+      {
+        "k": "text",
+        "text": ". The equation then reduces to one integration, and no solution is lost because the factor never vanishes."
+      }
+    ],
+    "text_spans_ru": [
+      {
+        "k": "text",
+        "text": "Умножение всех членов на положительный интегрирующий множитель превращает левую часть в производную произведения "
+      },
+      {
+        "k": "math",
+        "proto": "{\\mu*y}"
+      },
+      {
+        "k": "text",
+        "text": ". После этого остаётся одно интегрирование, и ни одно решение не теряется, поскольку множитель не обращается в ноль."
+      }
+    ]
+  },
+  "ode_normalize_standard_form": {
+    "example": {
+      "after": "{derivation_diff({x},{y})+y=3}",
+      "before": "{2*derivation_diff({x},{y})+2*y=6}"
+    },
+    "formula": "a*y' + b*y = c becomes y' + (b/a)*y = c/a",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{a*derivation_diff({x},{y})+b*y=c}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{derivation_diff({x},{y})+frac({b},{a})*y=frac({c},{a})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{a*derivation_diff({x},{y})+b*y=c}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{derivation_diff({x},{y})+frac({b},{a})*y=frac({c},{a})}"
+      }
+    ],
+    "text": {
+      "en": "Dividing the whole equation by the leading coefficient turns the derivative term into the bare y'. The normalized form is required before the class recipe, whether separable, linear, or Bernoulli, can be applied.",
+      "ru": "Деление всего уравнения на старший коэффициент оставляет при производной единицу. Нормальный вид нужен до применения рецепта класса: разделяющихся переменных, линейного или Бернулли."
+    }
+  },
+  "ode_second_general": {
+    "example": {
+      "before": "{nderivation_diff({x},{2},{y})+4*y=0}"
+    },
+    "formula": "y = C_1*y_1 + C_2*y_2",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{y=C_1*y_1+C_2*y_2}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{y=C_1*y_1+C_2*y_2}"
+      }
+    ],
+    "text": {
+      "en": "Combine two linearly independent solutions of the homogeneous equation with two independent arbitrary constants. For a nonhomogeneous equation, add a particular solution.",
+      "ru": "Общее решение однородного линейного уравнения второго порядка — комбинация двух линейно независимых решений с двумя произвольными постоянными. Для неоднородного уравнения добавляем частное решение."
+    }
+  },
+  "ode_sep_exponential_family": {
+    "example": {
+      "after": "{y=K*\\e^(3*x)}",
+      "before": "{derivation_diff({x},{y})=3*y}"
+    },
+    "formula": "y' = ay implies y = K exp(ax), K real",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{derivation_diff({x},{y})=a*y}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{y=K*\\e^(a*x)}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{derivation_diff({x},{y})=a*y}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{y=K*\\e^(a*x)}"
+      }
+    ],
+    "text": {
+      "en": "Multiplying by a gives ln|y| = ax + aC₁. Exponentiating gives |y|, so K = ±exp(aC₁) covers all nonzero real values. For y ≡ 0 both sides of the original equation vanish, so K can be any real number.",
+      "ru": "Умножаем на a и получаем ln|y| = ax + aC₁. После потенцирования получаем модуль, поэтому K = ±exp(aC₁) принимает все ненулевые действительные значения. При y ≡ 0 обе части исходного уравнения равны нулю, так что K — любое действительное число."
+    }
+  },
+  "ode_sep_integrate": {
+    "example": {
+      "after": "{ln({abs({y})})=3*x+C1}",
+      "before": "{frac({derivation_diff({x},{y})},{y})=3}"
+    },
+    "formula": "integral dy/h(y) = integral g(x) dx + C",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{integral({frac({1},{function({h},{y})})},{y})=integral({function({g},{x})},{x})+C}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{integral({frac({1},{function({h},{y})})},{y})=integral({function({g},{x})},{x})+C}"
+      }
+    ],
+    "text": {
+      "en": "With the variables separated each side depends on one variable only, so both sides are integrated independently. Their antiderivatives differ by the arbitrary constant C.",
+      "ru": "После разделения переменных каждая часть зависит только от одной переменной, поэтому обе части интегрируют независимо. Их первообразные отличаются на произвольную постоянную C."
+    }
+  },
+  "ode_sep_separate": {
+    "example": {
+      "after": "{frac({derivation_diff({x},{y})},{y})=3}",
+      "before": "{derivation_diff({x},{y})=3*y}"
+    },
+    "formula": "dy/h(y) = g(x) dx, h(y) != 0",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{frac({derivation_diff({x},{y})},{function({h},{y})})=function({g},{x})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({function({h},{y})},{0})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{frac({derivation_diff({x},{y})},{function({h},{y})})=function({g},{x})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({function({h},{y})},{0})}"
+      }
+    ],
+    "text": {
+      "en": "Dividing by the y-factor moves every y to one side and every x to the other. The division is legal only where the divisor is nonzero, and the discarded constant solutions are checked separately.",
+      "ru": "Деление на множитель с y переносит все y на одну сторону, а все x на другую. Деление законно только там, где делитель не равен нулю, а отброшенные постоянные решения проверяют отдельно."
+    }
+  },
+  "ode_sep_solve_explicit": {
+    "example": {
+      "after": "{y=C1*\\e^(3*x)}",
+      "before": "{ln({abs({y})})=3*x+C1}"
+    },
+    "formula": "ln|y| = F(x) + C implies y = C1*exp(F(x))",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{ln({abs({y})})=function({F},{x})+C}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{y=C_1*\\e^(function({F},{x}))}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{ln({abs({y})})=function({F},{x})+C}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{y=C_1*\\e^(function({F},{x}))}"
+      }
+    ],
+    "text": {
+      "en": "Exponentiating undoes the logarithm and turns the additive integration constant into a multiplicative one. Solving for y gives the explicit form of the general solution.",
+      "ru": "Потенцирование снимает логарифм и превращает аддитивную постоянную интегрирования в множитель. Выражение y даёт явную форму общего решения."
+    }
+  },
+  "opt_extremum_cert": {
+    "example": {
+      "after": "{3}",
+      "before": "{(x-2)^2+3}"
+    },
+    "formula": "f(x_0) ≤ f(x) for all x in the domain",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{function({f},{x_0})<=function({f},{x})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{function({f},{x_0})<=function({f},{x})}"
+      }
+    ],
+    "text": {
+      "en": "A value m is the exact minimum (or maximum) of a function on a domain when two facts hold: the bound f(x) ≥ m (or f(x) ≤ m) holds everywhere on the domain, and equality is attained at an explicit admissible point x₀.",
+      "ru": "Число m является точным минимумом (или максимумом) функции на области определения, если одновременно выполняются два условия: оценка f(x) ≥ m (или f(x) ≤ m) верна на всей области, и равенство достигается в конкретной допустимой точке x₀."
+    }
+  },
+  "opt_minmax_ineq_reduce": {
+    "example": {
+      "after": "{system({x>=1},{x<=5})}",
+      "before": "{system({x-1>=0},{5-x>=0})}"
+    },
+    "formula": "min(f, g) ≥ c ⇔ f ≥ c and g ≥ c",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{function({f},{x})>=c}"
+      },
+      {
+        "k": "text",
+        "text": " and "
+      },
+      {
+        "k": "math",
+        "proto": "{function({g},{x})>=c}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{function({f},{x})>=c}"
+      },
+      {
+        "k": "text",
+        "text": " и "
+      },
+      {
+        "k": "math",
+        "proto": "{function({g},{x})>=c}"
+      }
+    ],
+    "text": {
+      "en": "Inequalities involving min(a, b) or max(a, b) split logically without changing the solution set: max(a, b) ≤ c holds precisely when both a ≤ c and b ≤ c, while min(a, b) ≥ c holds precisely when both a ≥ c and b ≥ c; opposite directions produce unions.",
+      "ru": "Неравенства с min(a, b) и max(a, b) равносильно сводятся к системам или объединениям: max(a, b) ≤ c верно тогда и только тогда, когда a ≤ c и b ≤ c, а min(a, b) ≥ c — когда a ≥ c и b ≥ c; противоположные знаки дают объединение промежутков."
+    }
+  },
+  "opt_trig_periodic_argmin": {
+    "example": {
+      "after": "{x=-frac({\\pi},{2})+2*\\pi*k}",
+      "before": "{sin({x})=-1}"
+    },
+    "formula": "f(x) = m ⇔ x = x_0 + T·k (k ∈ ℤ)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{function({f},{x})=m}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{x=x_0+T*k}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{function({f},{x})=m}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{x=x_0+T*k}"
+      }
+    ],
+    "text": {
+      "en": "A periodic trigonometric function attains its global minimum or maximum infinitely often, once per shift by its period T. Equating f(x) to the certified extremal value m and solving on one period yields all periodic argmin or argmax families.",
+      "ru": "Периодическая тригонометрическая функция достигает своего глобального минимума или максимума бесконечно много раз со сдвигом на период T. Приравнивание f(x) к обоснованному экстремальному значению m на одном периоде даёт все периодические серии точек экстремума."
+    }
+  },
+  "opt_univar_argmin_set": {
+    "example": {
+      "after": "{system({x_1=-1},{x_2=1})}",
+      "before": "{(x^2-1)^2=0}"
+    },
+    "formula": "f(x) = m on the domain",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{function({f},{x})=m}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{function({f},{x})=m}"
+      }
+    ],
+    "text": {
+      "en": "Once the exact minimum or maximum value m is established, every minimizer or maximizer satisfies f(x) = m inside the admissible domain. Collecting all stationary, corner, and boundary points attaining m yields the complete set of extremal points.",
+      "ru": "После нахождения точного значения минимума или максимума m каждая точка экстремума удовлетворяет уравнению f(x) = m в области определения. Отбор всех стационарных, угловых и граничных точек, в которых достигается m, даёт полное множество точек экстремума."
+    }
+  },
+  "ordered_selection": {
+    "example": {
+      "after": "{20}",
+      "before": "{permutation({5},{2})}"
+    },
+    "formula": "P(n,k) = n!/(n-k)!",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{permutation({n},{k})=frac({factorial({n})},{factorial({n-k})})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{permutation({n},{k})=frac({factorial({n})},{factorial({n-k})})}"
+      }
+    ],
+    "text": {
+      "en": "Order matters and items cannot repeat. Each choice leaves one fewer option. Cancelling the common factorial leaves exactly one factor per position.",
+      "ru": "В размещении важен порядок, повторять элементы нельзя. После каждого выбора остаётся на один вариант меньше. Сократив общий факториал, получим по одному множителю на каждую позицию."
+    }
+  },
+  "param_group_var": {
+    "example": {
+      "after": "{(k-2)*x-4=0}",
+      "before": "{k*x-2*x-4=0}"
+    },
+    "formula": "a*x + b*x = (a + b)*x",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{a*x+b*x}"
+      },
+      {
+        "k": "text",
+        "text": " = "
+      },
+      {
+        "k": "math",
+        "proto": "{(a+b)*x}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{a*x+b*x}"
+      },
+      {
+        "k": "text",
+        "text": " = "
+      },
+      {
+        "k": "math",
+        "proto": "{(a+b)*x}"
+      }
+    ],
+    "text": {
+      "en": "Terms that share the unknown are collected into one coefficient before the equation is split into parameter cases. That grouped coefficient decides whether the equation stays linear or degenerates.",
+      "ru": "Слагаемые с одной и той же неизвестной собираются в один коэффициент до разбора на случаи по параметру. Именно этот коэффициент решает, останется уравнение линейным или выродится."
+    }
+  },
+  "param_quad_discriminant": {
+    "example": {
+      "after": "{D=a^2-4}",
+      "before": "{x^2+a*x+1=0}"
+    },
+    "formula": "D = B^2 - 4*A*C",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{A*x^2+B*x+C=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{D=B^2-4*A*C}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{A*x^2+B*x+C=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{D=B^2-4*A*C}"
+      }
+    ],
+    "text": {
+      "en": "A positive discriminant gives two distinct real roots, zero gives a double root, and a negative discriminant gives no real roots. If the leading coefficient vanishes, solve the lower-degree equation separately.",
+      "ru": "При положительном дискриминанте есть два разных действительных корня, при нулевом — один двойной, при отрицательном действительных корней нет. Если старший коэффициент равен нулю, уравнение разбираем отдельно."
+    }
+  },
+  "param_rad_abs_branch": {
+    "example": {
+      "after": "{x=a^2}",
+      "before": "{system({root2({x})=a},{a>=0})}"
+    },
+    "formula": "p ∈ I ⇒ S(p)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{a>=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{root2({x})=a}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{x=a^2}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{a>=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{root2({x})=a}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{x=a^2}"
+      }
+    ],
+    "text": {
+      "en": "Within a single parameter interval where the ordering of critical points and signs stays fixed, the radical or absolute-value relation has one uniform symbolic solution formula. Domain constraints and sign conditions are verified specifically on that branch.",
+      "ru": "На одном интервале значений параметра, где порядок критических точек и знаки не меняются, уравнение или неравенство с корнем или модулем имеет единую символьную формулу решения. Ограничения области определения и знака проверяются именно на этой ветви."
+    }
+  },
+  "param_rad_abs_case_split": {
+    "example": {
+      "after": "{system({a<0},{a>=0})}",
+      "before": "{root2({x})=a}"
+    },
+    "formula": "a < 0 vs a = 0 vs a > 0",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{a<0}"
+      },
+      {
+        "k": "text",
+        "text": " vs "
+      },
+      {
+        "k": "math",
+        "proto": "{a=0}"
+      },
+      {
+        "k": "text",
+        "text": " vs "
+      },
+      {
+        "k": "math",
+        "proto": "{a>0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{a<0}"
+      },
+      {
+        "k": "text",
+        "text": " и "
+      },
+      {
+        "k": "math",
+        "proto": "{a=0}"
+      },
+      {
+        "k": "text",
+        "text": " и "
+      },
+      {
+        "k": "math",
+        "proto": "{a>0}"
+      }
+    ],
+    "text": {
+      "en": "In parametric radical and absolute-value problems, the existence and form of solutions change when the parameter crosses threshold values where expressions vanish, switch sign, or collide. Splitting the parameter line into disjoint points and open intervals covers every case completely.",
+      "ru": "В параметрических задачах с корнями и модулем существование и вид решений меняются при переходе параметра через критические точки, где выражения обнуляются, меняют знак или совпадают. Разбиение оси параметра на точки и открытые интервалы охватывает все возможные случаи."
+    }
+  },
+  "param_rad_abs_odd_root": {
+    "example": {
+      "after": "{x=a^3}",
+      "before": "{root({3},{x})=a}"
+    },
+    "formula": "root(3, A) = B ⇔ A = B³",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{root({3},{A})=B}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{A=B^3}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{root({3},{A})=B}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{A=B^3}"
+      }
+    ],
+    "text": {
+      "en": "An odd-index real root is defined and strictly increasing on all of ℝ. Raising both sides of an odd-root equation to that odd power is therefore an exact equivalence for every real parameter value and introduces no extraneous roots.",
+      "ru": "Корень нечётной степени определён и строго возрастает на всей прямой ℝ. Поэтому возведение обеих частей уравнения с нечётным корнем в соответствующую нечётную степень является равносильным переходом при любых значениях параметра и не порождает посторонних корней."
+    }
+  },
+  "param_rad_abs_query": {
+    "example": {
+      "after": "{abs({a})<=1}",
+      "before": "{system({abs({x-a})<=1},{x=0})}"
+    },
+    "formula": "p ∈ S",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{a>=0}"
+      },
+      {
+        "k": "text",
+        "text": " and "
+      },
+      {
+        "k": "math",
+        "proto": "{a<=1}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{a>=0}"
+      },
+      {
+        "k": "text",
+        "text": " и "
+      },
+      {
+        "k": "math",
+        "proto": "{a<=1}"
+      }
+    ],
+    "text": {
+      "en": "On each parameter cell bounded by exact critical values of the radical or absolute-value expressions, the truth value of the quantifier or cardinality query stays constant. Testing one sample per open interval and every boundary point determines the exact admissible parameter set.",
+      "ru": "На каждом интервале между точными критическими значениями параметра истинность условия о существовании, единственности или числе корней постоянна. Проверка по одной точке на каждом открытом интервале и всех граничных точек даёт точное множество значений параметра."
+    }
+  },
+  "param_v43_quad_case": {
+    "example": {
+      "after": "{system({x>1},{x<a})}",
+      "before": "{system({(x-a)*(x-1)<0},{a>1})}"
+    },
+    "formula": "p ∈ I ⇒ S(p)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{a>1}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{1<x}"
+      },
+      {
+        "k": "text",
+        "text": " and "
+      },
+      {
+        "k": "math",
+        "proto": "{x<a}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{a>1}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{1<x}"
+      },
+      {
+        "k": "text",
+        "text": " и "
+      },
+      {
+        "k": "math",
+        "proto": "{x<a}"
+      }
+    ],
+    "text": {
+      "en": "When the parameter lies in a cell where all symbolic roots and poles stay strictly ordered and the leading sign is fixed, the sign chart of a factored polynomial or rational expression is unique and directly gives the branch solution.",
+      "ru": "Когда параметр принадлежит интервалу, на котором порядок всех символьных корней и полюсов фиксирован и знак старшего коэффициента не меняется, метод интервалов однозначно определяет решение на данной ветви."
+    }
+  },
+  "param_v43_quad_solve": {
+    "example": {
+      "after": "{a^2-1>=0}",
+      "before": "{x^2-2*a*x+1=0}"
+    },
+    "formula": "D(a) = b² − 4·a·c ≥ 0",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{b^2-4*a*c>=0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{b^2-4*a*c>=0}"
+      }
+    ],
+    "text": {
+      "en": "Conditions on the roots, signs, cardinality, or quantified truth of a parametric quadratic reduce to exact polynomial inequalities in the parameter—combining the leading coefficient, discriminant, vertex position, and boundary evaluations.",
+      "ru": "Условия на существование, число, знаки или расположение корней квадратного уравнения с параметром сводятся к точным алгебраическим неравенствам относительно параметра через старший коэффициент, дискриминант, вершину параболы и значения на границах."
+    }
+  },
+  "param_v43_quad_split": {
+    "example": {
+      "after": "{a=2}",
+      "before": "{(x-a)*(x-2)=0}"
+    },
+    "formula": "r_1(a) = r_2(a)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{r_1=r_2}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{r_1=r_2}"
+      }
+    ],
+    "text": {
+      "en": "The qualitative structure of a parametric polynomial or rational solution changes only at critical parameter values where two roots or poles coincide, a denominator vanishes identically, or the leading coefficient equals zero. Splitting at those exact values partitions the parameter line into uniform branches.",
+      "ru": "Качественный вид решения параметрического многочленного или рационального уравнения и неравенства меняется лишь в критических точках, где совпадают два корня или полюса либо обнуляется старший коэффициент. Разбиение по этим точкам задаёт полную систему однородных ветвей."
+    }
+  },
+  "param_v43_sys_deriv_expr": {
+    "example": {
+      "after": "{2*x+a}",
+      "before": "{derivation_diff({x},{x^2+a*x})}"
+    },
+    "formula": "f'(x_0) = k",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{derivation_diff({x},{function({f},{x})})=k}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{derivation_diff({x},{function({f},{x})})=k}"
+      }
+    ],
+    "text": {
+      "en": "Combining symbolic differentiation, tangent or extremum conditions, and algebraic elimination determines the exact value of a target expression constrained by parametric equations or systems.",
+      "ru": "Сочетание символьного дифференцирования, условий касания или экстремума и алгебраического исключения позволяет найти точное значение искомого выражения при заданных параметрических условиях."
+    }
+  },
+  "param_v43_sys_deriv_solve": {
+    "example": {
+      "after": "{3*x^2-3*a=0}",
+      "before": "{derivation_diff({x},{x^3-3*a*x})=0}"
+    },
+    "formula": "f'(x) = 0 ⇒ a ∈ S",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{derivation_diff({x},{function({f},{x})})=0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{derivation_diff({x},{function({f},{x})})=0}"
+      }
+    ],
+    "text": {
+      "en": "Translating monotonicity, extremum, tangency, set equivalence, or parametric system conditions into exact algebraic constraints on the parameter produces a closed set of critical boundaries whose cells determine every valid parameter value.",
+      "ru": "Перевод условий монотонности, экстремума, касания, равносильности множеств или разрешимости системы в точные алгебраические ограничения на параметр выделяет критические границы, по которым определяется полное множество допустимых значений параметра."
+    }
+  },
+  "param_v43_trans_branch": {
+    "example": {
+      "after": "{x=log({a},{2})}",
+      "before": "{system({2^x=a},{a>0})}"
+    },
+    "formula": "a > 0 ⇒ 2^x = a ⇔ x = log_2(a)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{a>0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{x=log({a},{2})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{a>0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{x=log({a},{2})}"
+      }
+    ],
+    "text": {
+      "en": "On a fixed parameter cell where exponential ranges, logarithm bases, or trigonometric bounds keep constant monotonicity and feasibility, the transcendental equation or inequality solves into one symbolic expression or interval family.",
+      "ru": "На фиксированном интервале параметра, где область значений показательной функции, монотонность логарифма или границы тригонометрической функции постоянны, трансцендентное уравнение или неравенство имеет единое символьное решение на ветви."
+    }
+  },
+  "param_v43_trans_query": {
+    "example": {
+      "after": "{a>0}",
+      "before": "{2^x=a}"
+    },
+    "formula": "2^x = a has a real solution ⇔ a > 0",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{2^x=a}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{a>0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{2^x=a}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{a>0}"
+      }
+    ],
+    "text": {
+      "en": "Parameter queries on exponential, logarithmic, or trigonometric equations and inequalities reduce via exact substitutions and range bounds—such as bˣ > 0, log argument positivity, and |sin(u)| ≤ 1—to exact intervals for the parameter.",
+      "ru": "Задачи на нахождение значений параметра для показательных, логарифмических и тригонометрических уравнений и неравенств сводятся через замены и области значений — bˣ > 0, положительность аргумента логарифма и |sin(u)| ≤ 1 — к точным промежуткам параметра."
+    }
+  },
+  "param_v43_trans_split": {
+    "example": {
+      "after": "{system({a>0},{neq({a},{1})})}",
+      "before": "{log({x},{a})=1}"
+    },
+    "formula": "a ≤ 0 vs a > 0",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{a<=0}"
+      },
+      {
+        "k": "text",
+        "text": " vs "
+      },
+      {
+        "k": "math",
+        "proto": "{a>0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{a<=0}"
+      },
+      {
+        "k": "text",
+        "text": " и "
+      },
+      {
+        "k": "math",
+        "proto": "{a>0}"
+      }
+    ],
+    "text": {
+      "en": "Parametric exponential, logarithmic, and trigonometric relations change regime when the parameter crosses range endpoints, monotonicity thresholds such as base 0 < a < 1 versus a > 1, or discriminant zeros. Splitting at every critical threshold yields a complete case analysis.",
+      "ru": "Параметрические показательные, логарифмические и тригонометрические задачи меняют характер решений при переходе параметра через границы области значений, пороги монотонности основания (0 < a < 1 и a > 1) или нули дискриминанта. Разбиение по этим порогам даёт полный разбор случаев."
+    }
+  },
+  "param_v43_trans_uniform": {
+    "example": {
+      "after": "{x=atan({a})+\\pi*k}",
+      "before": "{tan({x})=a}"
+    },
+    "formula": "tan(x) = a ⇔ x = arctan(a) + π·k",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{tan({x})=a}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{x=atan({a})+\\pi*k}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{tan({x})=a}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{x=atan({a})+\\pi*k}"
+      }
+    ],
+    "text": {
+      "en": "When a transcendental function maps onto all real numbers or a nonzero factor never vanishes, no parameter case split is required: a single closed-form expression describes the complete solution for every admissible parameter value.",
+      "ru": "Когда трансцендентная функция принимает все вещественные значения или ненулевой множитель никогда не обращается в нуль, разбиение по параметру не требуется: единая замкнутая формула описывает решение при всех допустимых значениях параметра."
     }
   },
   "pow": {
@@ -4814,6 +6566,69 @@
       "ru": "Приведение рациональных дробей к единому знаменателю выявляет общие множители в числителе и знаменателе и подготавливает уравнение к решению."
     }
   },
+  "rel_linear_no_solution": {
+    "example": {
+      "after": "{0=4}",
+      "before": "{1=5}"
+    },
+    "formula": "a = b (a ≠ b) ⇔ 0 = b − a ⇒ ∅",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{a=b}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{neq({a},{b})}"
+      },
+      {
+        "k": "text",
+        "text": ") ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{0=b-a}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ ∅"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{a=b}"
+      },
+      {
+        "k": "text",
+        "text": " ("
+      },
+      {
+        "k": "math",
+        "proto": "{neq({a},{b})}"
+      },
+      {
+        "k": "text",
+        "text": ") ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{0=b-a}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ ∅"
+      }
+    ],
+    "text": {
+      "en": "When all variable terms cancel and two unequal constants remain, the equation reduces to a false statement of the form 0 = c with c ≠ 0. Because no assignment to the unknown makes a false equality true, the solution set is empty.",
+      "ru": "Если все слагаемые с переменной взаимно уничтожились и остались два неравных числа, уравнение сводится к ложному равенству вида 0 = c при c ≠ 0. Ни одно значение неизвестной не делает его верным, поэтому множество решений пусто."
+    }
+  },
   "series_geometric_params": {
     "example": {
       "after": "{frac({1},{2})}",
@@ -4821,18 +6636,777 @@
     },
     "formula": "S = a_1/(1 - r) for |r| < 1",
     "formula_spans_en": [
-      { "k": "math", "proto": "{abs({r})<1}" },
-      { "k": "text", "text": " ⇒ " },
-      { "k": "math", "proto": "{S=frac({a_1},{1-r})}" }
+      {
+        "k": "math",
+        "proto": "{abs({r})<1}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{S=frac({a_1},{1-r})}"
+      }
     ],
     "formula_spans_ru": [
-      { "k": "math", "proto": "{abs({r})<1}" },
-      { "k": "text", "text": " ⇒ " },
-      { "k": "math", "proto": "{S=frac({a_1},{1-r})}" }
+      {
+        "k": "math",
+        "proto": "{abs({r})<1}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{S=frac({a_1},{1-r})}"
+      }
     ],
     "text": {
       "en": "Each term is the previous term times the same ratio. When the ratio has absolute value less than one, its powers tend to zero. The partial sums then approach the sum below.",
       "ru": "Каждый следующий член получаем умножением на одно и то же число. Если его модуль меньше единицы, степени этого числа стремятся к нулю. Из формулы частичной суммы получаем предел."
+    }
+  },
+  "sys_v43_ap_sum": {
+    "example": {
+      "after": "{S=15}",
+      "before": "{system({a_1+d=5},{S=sigma_def({k},{1},{3},{a_1+(k-1)*d})})}"
+    },
+    "formula": "S_n = (a_1 + a_n)·n / 2",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{S=frac({(a_1+a_n)*n},{2})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{S=frac({(a_1+a_n)*n},{2})}"
+      }
+    ],
+    "text": {
+      "en": "The sum of n terms of an arithmetic progression is linear in the first term a₁ and common difference d, equal to n times the average of the first and last terms. When a given linear equation fixes that exact combination, the sum is uniquely determined without solving for a₁ and d separately.",
+      "ru": "Сумма n членов арифметической прогрессии линейно зависит от первого члена a₁ и разности d и равна произведению n на полусумму крайних членов. Если данное линейное уравнение фиксирует именно эту комбинацию, сумма находится однозначно без раздельного нахождения a₁ и d."
+    }
+  },
+  "sys_v43_gp_chain": {
+    "example": {
+      "after": "{system({a_1=2},{q=3})}",
+      "before": "{system({a_1*q=6},{a_1*q^2=18})}"
+    },
+    "formula": "a_k = a_1·q^(k−1), a_1 > 0, q > 0",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{a_k=a_1*q^(k-1)}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{a_1>0}"
+      },
+      {
+        "k": "text",
+        "text": " and "
+      },
+      {
+        "k": "math",
+        "proto": "{q>0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{a_k=a_1*q^(k-1)}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{a_1>0}"
+      },
+      {
+        "k": "text",
+        "text": " и "
+      },
+      {
+        "k": "math",
+        "proto": "{q>0}"
+      }
+    ],
+    "text": {
+      "en": "Expressing every term of a geometric progression as aₖ = a₁·qᵏ⁻¹ reduces the chain to two equations in the positive parameters a₁ and q. Dividing or eliminating a₁ yields an equation for q > 0, which then determines every term uniquely.",
+      "ru": "Запись каждого члена геометрической прогрессии в виде aₖ = a₁·qᵏ⁻¹ сводит систему к двум уравнениям с положительными переменными a₁ и q. Исключение a₁ даёт уравнение относительно q > 0, после чего однозначно находятся все члены прогрессии."
+    }
+  },
+  "sys_v43_gp_monomial": {
+    "example": {
+      "after": "{z=64}",
+      "before": "{system({x*y^2=8},{z=x^2*y^4})}"
+    },
+    "formula": "(x^p·y^r)^k = c^k",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{(x^p*y^r)^k=c^k}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{(x^p*y^r)^k=c^k}"
+      }
+    ],
+    "text": {
+      "en": "When the exponent vector of the target monomial is a rational multiple k of the exponent vector in a given monomial equation, the target equals the corresponding power of the known value—keeping both signs when an even root is taken.",
+      "ru": "Если показатели степеней искомого одночлена пропорциональны показателям заданного одночлена с рациональным коэффициентом k, то искомое выражение равно соответствующей степени известного числа с учётом знаков при извлечении корня чётной степени."
+    }
+  },
+  "sys_v43_int_box": {
+    "example": {
+      "after": "{system({x=1},{y=1})}",
+      "before": "{system({x^2+y^2<=2},{x+y=2})}"
+    },
+    "formula": "a ≤ x ≤ b, c ≤ y ≤ d",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{system({a<=x},{x<=b},{c<=y},{y<=d})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{system({a<=x},{x<=b},{c<=y},{y<=d})}"
+      }
+    ],
+    "text": {
+      "en": "Positive-definite quadratic inequalities, domain constraints, or explicit bounds confine integer unknowns to a finite box. Testing every integer tuple in that box finds all solutions and proves none are missed.",
+      "ru": "Положительно определённые квадратичные неравенства, ограничения области определения или явные оценки заключают целые переменные в конечный прямоугольник. Проверка всех целых точек в нём находит все решения и доказывает их полноту."
+    }
+  },
+  "sys_v43_int_interval": {
+    "example": {
+      "after": "{system({x_1=1},{x_2=2})}",
+      "before": "{system({x^2<=4},{x>0})}"
+    },
+    "formula": "x ∈ [a, b] ∩ ℤ",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{a<=x}"
+      },
+      {
+        "k": "text",
+        "text": " and "
+      },
+      {
+        "k": "math",
+        "proto": "{x<=b}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{a<=x}"
+      },
+      {
+        "k": "text",
+        "text": " и "
+      },
+      {
+        "k": "math",
+        "proto": "{x<=b}"
+      }
+    ],
+    "text": {
+      "en": "Solving the underlying relation over ℝ produces an exact set of real intervals. Intersecting those intervals with ℤ (or ℕ) by rounding lower bounds up and upper bounds down yields every admissible integer solution.",
+      "ru": "Решение исходного соотношения над ℝ даёт точное объединение вещественных промежутков. Пересечение этих промежутков с ℤ (или ℕ) с округлением нижних границ вверх и верхних вниз выделяет все допустимые целые решения."
+    }
+  },
+  "sys_v43_log_exp_atoms": {
+    "example": {
+      "after": "{system({u+v=5},{u-v=1})}",
+      "before": "{system({2^x+3^y=5},{2^x-3^y=1})}"
+    },
+    "formula": "u = a^x, v = log_b(y)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{u=a^x}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{v=log({y},{b})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{u=a^x}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{v=log({y},{b})}"
+      }
+    ],
+    "text": {
+      "en": "When one unknown appears only inside a single exponential or logarithmic expression such as aˣ or log_b(y), substituting u and v converts the system into an algebraic system. Each real pair (u, v) is then lifted back to (x, y) while respecting positivity and domain guards.",
+      "ru": "Если каждая переменная входит в систему только через одно показательное или логарифмическое выражение вида aˣ или log_b(y), замена на u и v превращает систему в алгебраическую. Найденные пары (u, v) затем переводятся обратно в (x, y) с проверкой области определения."
+    }
+  },
+  "sys_v43_log_exp_composite": {
+    "example": {
+      "after": "{system({u+v=3},{u-v=1})}",
+      "before": "{system({log({x+y},{2})+log({x-y},{2})=3},{log({x+y},{2})-log({x-y},{2})=1})}"
+    },
+    "formula": "u = log_b(x + y), v = log_b(x − y)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{u=log({x+y},{b})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{v=log({x-y},{b})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{u=log({x+y},{b})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{v=log({x-y},{b})}"
+      }
+    ],
+    "text": {
+      "en": "When a 2×2 system depends on x and y through two repeated composite transcendental expressions, naming them u and v yields an algebraic system first. Inverting each solution pair (u, v) produces a simpler algebraic system in (x, y) checked against all domain constraints.",
+      "ru": "Если система 2×2 зависит от x и y через два повторяющихся составных трансцендентных выражения, их обозначение через u и v даёт алгебраическую систему. Обращение каждой найденной пары (u, v) приводит к более простой системе относительно (x, y) с проверкой области определения."
+    }
+  },
+  "sys_v43_log_exp_elim": {
+    "example": {
+      "after": "{system({x*y=8},{x+y=6})}",
+      "before": "{system({log({x},{2})+log({y},{2})=3},{x+y=6})}"
+    },
+    "formula": "log_b(A) = log_b(B) ⇒ A = B",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{log({A},{b})=log({B},{b})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{A=B}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{log({A},{b})=log({B},{b})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{A=B}"
+      }
+    ],
+    "text": {
+      "en": "Logarithms with a common base (or power-related bases) combine via log_b(A) + log_b(B) = log_b(A·B) and exponentiation into a polynomial relation. Solving the resulting algebraic system and filtering by strict positivity of every logarithm argument preserves exact equivalence.",
+      "ru": "Логарифмы с общим или сводимым к общему основанием объединяются по формуле log_b(A) + log_b(B) = log_b(A·B) и потенцированию в алгебраическое уравнение. Решение полученной системы с проверкой положительности аргументов всех логарифмов даёт точный ответ."
+    }
+  },
+  "sys_v43_log_exp_powlog": {
+    "example": {
+      "after": "{2^2=4}",
+      "before": "{system({y=frac({2},{log({x},{2})})},{x^y=4})}"
+    },
+    "formula": "x^(f(x)/log_b(x)) = b^(f(x))",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{x^(frac({function({f},{x})},{log({x},{b})}))=b^(function({f},{x}))}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{x^(frac({function({f},{x})},{log({x},{b})}))=b^(function({f},{x}))}"
+      }
+    ],
+    "text": {
+      "en": "Because log_b(xʸ) = y·log_b(x) for x > 0, substituting y = f(x) / log_b(x) cancels log_b(x) and turns the variable-base power xʸ into a constant-base power of b with exponent f(x). Solving the resulting one-variable equation in x and back-substituting for y yields all valid pairs with x > 0 and x ≠ 1.",
+      "ru": "Поскольку log_b(xʸ) = y·log_b(x) при x > 0, подстановка y = f(x) / log_b(x) сокращает log_b(x) и превращает степень xʸ с переменным основанием в степень постоянного основания b с показателем f(x). Решение уравнения относительно x и обратная подстановка для y дают все допустимые пары при x > 0 и x ≠ 1."
+    }
+  },
+  "sys_v43_log_exp_varbase": {
+    "example": {
+      "after": "{system({x=y},{x+y=4})}",
+      "before": "{system({log({x},{y})+log({y},{x})=2},{x+y=4})}"
+    },
+    "formula": "log_y(x) = 1 / log_x(y)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{log({x},{y})=frac({1},{log({y},{x})})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{log({x},{y})=frac({1},{log({y},{x})})}"
+      }
+    ],
+    "text": {
+      "en": "For x, y > 0 with x, y ≠ 1, the change-of-base identity gives log_x(y) = 1 / log_y(x). Setting t = log_y(x) turns a reciprocal logarithmic equation into a polynomial in t, each real root of which imposes a direct power relation x = yᵗ on the remaining equation.",
+      "ru": "При x, y > 0 и x, y ≠ 1 формула перехода к новому основанию даёт log_x(y) = 1 / log_y(x). Замена t = log_y(x) превращает уравнение в многочлен от t, каждый корень которого даёт связь x = yᵗ для второго уравнения системы."
+    }
+  },
+  "sys_v43_rad_iso": {
+    "example": {
+      "after": "{system({x+y=9},{x-y=1})}",
+      "before": "{system({root2({x+y})=3},{x-y=1})}"
+    },
+    "formula": "√R = P ⇒ R = P² (P ≥ 0)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{root2({R})=P}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{R=P^2}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{P>=0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{root2({R})=P}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{R=P^2}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{P>=0}"
+      }
+    ],
+    "text": {
+      "en": "Raising an isolated radical equation to its root index removes the radical and turns the system into an algebraic one. Because even powers can introduce extraneous solutions where the right-hand side is negative, every candidate tuple is substituted back into the original system.",
+      "ru": "Возведение уравнения с уединённым корнем в степень показателя корня устраняет радикал и сводит систему к алгебраической. Поскольку возведение в чётную степень может порождать посторонние решения, каждый кандидат подставляется обратно в исходную систему."
+    }
+  },
+  "sys_v43_rad_product": {
+    "example": {
+      "after": "{system({x=1},{x+y=5})}",
+      "before": "{system({(x-1)*root2({y-2})=0},{x+y=5})}"
+    },
+    "formula": "A·B = 0 ⇔ A = 0 or B = 0",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{A*B=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{A=0}"
+      },
+      {
+        "k": "text",
+        "text": " or "
+      },
+      {
+        "k": "math",
+        "proto": "{B=0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{A*B=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{A=0}"
+      },
+      {
+        "k": "text",
+        "text": " или "
+      },
+      {
+        "k": "math",
+        "proto": "{B=0}"
+      }
+    ],
+    "text": {
+      "en": "A product equals zero if and only if at least one factor vanishes while all remaining factors remain defined. Solving each branch together with the second equation and filtering by every radical and denominator domain yields the exact solution set.",
+      "ru": "Произведение равно нулю тогда и только тогда, когда хотя бы один множитель равен нулю при сохранении области определения остальных множителей. Решение каждой ветви совместно со вторым уравнением и проверка области определения корней дают точный ответ."
+    }
+  },
+  "sys_v43_rad_two_atom": {
+    "example": {
+      "after": "{system({u+v=5},{u-v=1})}",
+      "before": "{system({root2({x})+root2({y})=5},{root2({x})-root2({y})=1})}"
+    },
+    "formula": "u = √A, v = √B",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{u=root2({A})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{v=root2({B})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{u=root2({A})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{v=root2({B})}"
+      }
+    ],
+    "text": {
+      "en": "Replacing two recurring radical or fractional-power expressions by auxiliary variables u and v turns the system into an algebraic one. Keeping only solutions with nonnegative even-root values and lifting back recovers every valid tuple (x, y).",
+      "ru": "Замена двух повторяющихся корней или дробных степеней вспомогательными переменными u и v превращает систему в алгебраическую. Отбор решений с неотрицательными значениями чётных корней и обратный переход дают все верные пары (x, y)."
+    }
+  },
+  "sys_v43_rad_univar": {
+    "example": {
+      "after": "{u^2+u-6=0}",
+      "before": "{system({root2({x+y})+x+y=6},{x-y=2})}"
+    },
+    "formula": "u = √R, P(u) = 0, u ≥ 0",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{u=root2({R})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{function({P},{u})=0}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{u>=0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{u=root2({R})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{function({P},{u})=0}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{u>=0}"
+      }
+    ],
+    "text": {
+      "en": "When one equation of a system is a polynomial in a single radical u = √R(x, y), solving P(u) = 0 with u ≥ 0 immediately fixes R(x, y) = u². Each nonnegative root then pairs with the second equation as a simpler algebraic system.",
+      "ru": "Если одно из уравнений системы является многочленом от одного радикала u = √R(x, y), решение уравнения P(u) = 0 при u ≥ 0 сразу даёт R(x, y) = u². Каждый неотрицательный корень затем объединяется со вторым уравнением в более простую систему."
+    }
+  },
+  "sys_v43_side_ineq": {
+    "example": {
+      "after": "{x=2}",
+      "before": "{system({x^2=4},{x>0})}"
+    },
+    "formula": "F(x) = 0 and G(x) > 0",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{function({F},{x})=0}"
+      },
+      {
+        "k": "text",
+        "text": " and "
+      },
+      {
+        "k": "math",
+        "proto": "{function({G},{x})>0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{function({F},{x})=0}"
+      },
+      {
+        "k": "text",
+        "text": " и "
+      },
+      {
+        "k": "math",
+        "proto": "{function({G},{x})>0}"
+      }
+    ],
+    "text": {
+      "en": "In a mixed system of equations and side inequalities, every solution must first satisfy all equations. Solving the equation subsystem produces a finite candidate list, and keeping only the tuples that satisfy every side inequality and domain constraint yields the exact solution set.",
+      "ru": "В смешанной системе из уравнений и неравенств любое решение прежде всего удовлетворяет всем уравнениям. Решение подсистемы уравнений даёт конечный список кандидатов, из которого оставляют только наборы, удовлетворяющие всем неравенствам и области определения."
+    }
+  },
+  "sys_v43_sos_ineq": {
+    "example": {
+      "after": "{system({x=1},{y=2},{z=2})}",
+      "before": "{system({(x-1)^2+(y-2)^2<=0},{x+y+z=5})}"
+    },
+    "formula": "A² + B² ≤ 0 ⇔ A = 0 and B = 0",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{A^2+B^2<=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{A=0}"
+      },
+      {
+        "k": "text",
+        "text": " and "
+      },
+      {
+        "k": "math",
+        "proto": "{B=0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{A^2+B^2<=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{A=0}"
+      },
+      {
+        "k": "text",
+        "text": " и "
+      },
+      {
+        "k": "math",
+        "proto": "{B=0}"
+      }
+    ],
+    "text": {
+      "en": "Over the real numbers, a sum of squares is always nonnegative. Consequently, an inequality A² + B² ≤ 0 can hold only when every squared term vanishes simultaneously (A = 0 and B = 0), pinning down the variables uniquely.",
+      "ru": "Над ℝ сумма квадратов всегда неотрицательна. Поэтому неравенство A² + B² ≤ 0 выполняется лишь тогда, когда каждое слагаемое одновременно обращается в нуль (A = 0 и B = 0), что однозначно фиксирует значения переменных."
+    }
+  },
+  "sys_v43_sym_cyclic_cubic": {
+    "example": {
+      "after": "{system({x=1},{y=1},{z=1})}",
+      "before": "{system({y^3=3*x^2-3*x+1},{z^3=3*y^2-3*y+1},{x^3=3*z^2-3*z+1})}"
+    },
+    "formula": "y³ = P(x), z³ = P(y), x³ = P(z) ⇒ x = y = z",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{system({y^3=function({P},{x})},{z^3=function({P},{y})},{x^3=function({P},{z})})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{x=y}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{system({y^3=function({P},{x})},{z^3=function({P},{y})},{x^3=function({P},{z})})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{x=y}"
+      }
+    ],
+    "text": {
+      "en": "When a cyclic system satisfies vᵢ₊₁³ = P(vᵢ) and t³ − P(t) = (t − r)³, comparing each variable with the root r creates a chain of strict inequalities that contradicts cyclicity unless every variable equals r.",
+      "ru": "Если в циклической системе выполняется vᵢ₊₁³ = P(vᵢ) и t³ − P(t) = (t − r)³, то сравнение каждой переменной с корнем r даёт циклическую цепочку строгих неравенств, возможную только при равенстве всех переменных числу r."
+    }
+  },
+  "sys_v43_sym_diff": {
+    "example": {
+      "after": "{(x-y)*(x+y-1)=0}",
+      "before": "{system({x^2+y=3},{y^2+x=3})}"
+    },
+    "formula": "P(x) − P(y) = (x − y)·Q(x, y)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{function({P},{x})-function({P},{y})=(x-y)*function({Q},{x})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{function({P},{x})-function({P},{y})=(x-y)*function({Q},{x})}"
+      }
+    ],
+    "text": {
+      "en": "Subtracting two symmetric or cyclic polynomial equations always produces a difference divisible by (x − y). Factoring out (x − y) splits the system into simpler linear or lower-degree branches that can be solved completely.",
+      "ru": "Вычитание двух симметричных или циклических полиномиальных уравнений всегда даёт многочлен, делящийся на (x − y). Вынесение множителя (x − y) разбивает систему на более простые ветви меньшей степени."
+    }
+  },
+  "sys_v43_sym_sos": {
+    "example": {
+      "after": "{system({x=1},{y=-2},{z=4})}",
+      "before": "{system({(x-1)^2+(y+2)^2=0},{x+y+z=3})}"
+    },
+    "formula": "A² + B² = 0 ⇔ A = 0 and B = 0",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{A^2+B^2=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{A=0}"
+      },
+      {
+        "k": "text",
+        "text": " and "
+      },
+      {
+        "k": "math",
+        "proto": "{B=0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{A^2+B^2=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{A=0}"
+      },
+      {
+        "k": "text",
+        "text": " и "
+      },
+      {
+        "k": "math",
+        "proto": "{B=0}"
+      }
+    ],
+    "text": {
+      "en": "Even an underdetermined real system can have a unique solution when eliminating a variable produces a positive-definite quadratic whose minimum is zero. Writing it as a sum of squares forces every square to zero and determines all variables.",
+      "ru": "Даже недоопределённая вещественная система может иметь единственное решение, если после исключения переменной получается положительно определённая квадратичная форма с нулевым минимумом. Запись в виде суммы квадратов обнуляет каждый квадрат и определяет все переменные."
     }
   },
   "system_no_solution": {
@@ -5224,6 +7798,1128 @@
       "ru": "Перестановка двух уравнений меняет только их порядок, поэтому множество решений не меняется, а ведущий элемент может перейти в ненулевую строку."
     }
   },
+  "trig_bounded_contradiction": {
+    "example": {
+      "after": "{root2({2})*sin({x+frac({\\pi},{4})})=2}",
+      "before": "{sin({x})+cos({x})=2}"
+    },
+    "formula": "|sin(u)| ≤ 1 and |cos(u)| ≤ 1 ⇒ ∅",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{abs({sin({u})})<=1}"
+      },
+      {
+        "k": "text",
+        "text": " and "
+      },
+      {
+        "k": "math",
+        "proto": "{abs({cos({u})})<=1}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ ∅"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{abs({sin({u})})<=1}"
+      },
+      {
+        "k": "text",
+        "text": " и "
+      },
+      {
+        "k": "math",
+        "proto": "{abs({cos({u})})<=1}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ ∅"
+      }
+    ],
+    "text": {
+      "en": "Because |sin(u)| ≤ 1 and |cos(u)| ≤ 1 for every real angle u, a trigonometric expression has a strict global upper or lower bound. Whenever the required inequality contradicts that bound on the whole domain, the solution set is empty.",
+      "ru": "Поскольку |sin(u)| ≤ 1 и |cos(u)| ≤ 1 для любого действительного угла u, тригонометрическое выражение ограничено сверху и снизу. Если неравенство противоречит этим оценкам на всей области определения, множество решений пусто."
+    }
+  },
+  "trig_bounded_extrema_lock": {
+    "example": {
+      "after": "{system({sin({x})=0},{x=1})}",
+      "before": "{sin({x})^2+(x-1)^2<=0}"
+    },
+    "formula": "f(x) ≤ M and g(x) ≥ M ⇒ f(x) = g(x) = M",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{function({f},{x})<=M}"
+      },
+      {
+        "k": "text",
+        "text": " and "
+      },
+      {
+        "k": "math",
+        "proto": "{function({g},{x})>=M}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{function({f},{x})=M}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{function({f},{x})<=M}"
+      },
+      {
+        "k": "text",
+        "text": " и "
+      },
+      {
+        "k": "math",
+        "proto": "{function({g},{x})>=M}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{function({f},{x})=M}"
+      }
+    ],
+    "text": {
+      "en": "When one side of an inequality is bounded above by M and the other side is bounded below by M, the inequality can hold only at points where both sides attain M simultaneously. Solving that equality system isolates the exact solution point.",
+      "ru": "Если одна часть неравенства не превосходит M, а другая не меньше M, то неравенство выполняется лишь в тех точках, где обе части одновременно равны M. Решение этой системы равенств выделяет точную точку решения."
+    }
+  },
+  "trig_const_log_base": {
+    "example": {
+      "after": "{log({x},{frac({1},{2})})>1}",
+      "before": "{log({x},{sin({frac({\\pi},{6})})})>1}"
+    },
+    "formula": "log_b(A) > c (0 < b < 1 ⇒ A < b^c)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{log({A},{b})>c}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{0<b}"
+      },
+      {
+        "k": "text",
+        "text": " and "
+      },
+      {
+        "k": "math",
+        "proto": "{b<1}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{A<b^c}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{log({A},{b})>c}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{0<b}"
+      },
+      {
+        "k": "text",
+        "text": " и "
+      },
+      {
+        "k": "math",
+        "proto": "{b<1}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{A<b^c}"
+      }
+    ],
+    "text": {
+      "en": "A constant trigonometric expression in the base of a logarithm evaluates to a fixed positive number b ≠ 1. Comparing b with 1 determines whether the logarithm is increasing (b > 1, sign preserved) or decreasing (0 < b < 1, sign reversed).",
+      "ru": "Постоянное тригонометрическое выражение в основании логарифма равно конкретному положительному числу b ≠ 1. Сравнение b с единицей показывает, возрастает ли логарифм (b > 1, знак сохраняется) или убывает (0 < b < 1, знак меняется на противоположный)."
+    }
+  },
+  "trig_const_reduce": {
+    "example": {
+      "after": "{x>3}",
+      "before": "{2*sin({frac({\\pi},{6})})*x>3}"
+    },
+    "formula": "sin(π/6) = 1/2, cos(π/3) = 1/2",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{sin({frac({\\pi},{6})})=frac({1},{2})}"
+      },
+      {
+        "k": "text",
+        "text": " and "
+      },
+      {
+        "k": "math",
+        "proto": "{cos({frac({\\pi},{3})})=frac({1},{2})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{sin({frac({\\pi},{6})})=frac({1},{2})}"
+      },
+      {
+        "k": "text",
+        "text": " и "
+      },
+      {
+        "k": "math",
+        "proto": "{cos({frac({\\pi},{3})})=frac({1},{2})}"
+      }
+    ],
+    "text": {
+      "en": "When trigonometric expressions contain only constant special angles and no unknown inside them, replacing them by their exact algebraic values turns the problem into a pure algebraic or logarithmic inequality without changing the solution set.",
+      "ru": "Если тригонометрические функции содержат только постоянные табличные углы без неизвестной, их замена точными алгебраическими значениями сводит задачу к алгебраическому или логарифмическому неравенству с тем же множеством решений."
+    }
+  },
+  "trig_eq_cosine": {
+    "example": {
+      "before": "{cos({x})=frac({1},{2})}"
+    },
+    "formula": "cos(u) = a, |a| <= 1: u = 2*pi*k ± acos(a), k integer",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{cos({u})=a}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{abs({a})<=1}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{u=add_sub({2*\\pi*k},{acos({a})})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{k}"
+      },
+      {
+        "k": "text",
+        "text": " ∈ ℤ"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{cos({u})=a}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{abs({a})<=1}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{u=add_sub({2*\\pi*k},{acos({a})})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{k}"
+      },
+      {
+        "k": "text",
+        "text": " ∈ ℤ"
+      }
+    ],
+    "text": {
+      "en": "Arccosine gives an angle from zero to a half turn, inclusive. Cosine is even, so the opposite angle works too. Add full turns and count coincident families only once.",
+      "ru": "Арккосинус даёт угол от нуля до половины оборота включительно. Косинус чётен, поэтому подходит и противоположный угол. Прибавим целые обороты и объединим совпадающие серии."
+    }
+  },
+  "trig_eq_cotangent": {
+    "example": {
+      "before": "{cot({x})=1}"
+    },
+    "formula": "cot(u) = a iff u = acot(a) + pi*k, k integer",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{cot({u})=a}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{u=acot({a})+\\pi*k}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{k}"
+      },
+      {
+        "k": "text",
+        "text": " ∈ ℤ"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{cot({u})=a}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{u=acot({a})+\\pi*k}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{k}"
+      },
+      {
+        "k": "text",
+        "text": " ∈ ℤ"
+      }
+    ],
+    "text": {
+      "en": "Cotangent decreases from positive to negative infinity between zero and a half turn. The unique angle in this open interval repeats every half turn.",
+      "ru": "Между нулём и половиной оборота котангенс убывает от плюс бесконечности до минус бесконечности. В этом открытом промежутке решение одно. Оно повторяется через каждые пол-оборота."
+    }
+  },
+  "trig_eq_principal_angle": {
+    "example": {
+      "before": "{asin({frac({1},{2})})}"
+    },
+    "formula": "For |a| <= 1, alpha = arcsin(a) belongs to [-pi/2, pi/2]",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{abs({a})<=1}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{\\alpha=asin({a})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{abs({\\alpha})<=frac({\\pi},{2})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{abs({a})<=1}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{\\alpha=asin({a})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{abs({\\alpha})<=frac({\\pi},{2})}"
+      }
+    ],
+    "text": {
+      "en": "The chosen branch of the inverse function gives one principal angle. Use symmetry and periodicity to find all angles with the same function value.",
+      "ru": "Обратная функция выбирает один угол из заданного промежутка. Остальные углы с тем же значением функции находим по симметрии и периодичности."
+    }
+  },
+  "trig_eq_quad_roots": {
+    "example": {
+      "before": "{2*t^2-3*t+1=0}"
+    },
+    "formula": "For A != 0 and D = B^2 - 4*A*C >= 0, t = (-B ± sqrt(D)) / (2A)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{A*t^2+B*t+C=0}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({A},{0})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{D=B^2-4*A*C}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{D>=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{t=frac({add_sub({-B},{root2({D})})},{2*A})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{A*t^2+B*t+C=0}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({A},{0})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{D=B^2-4*A*C}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{D>=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{t=frac({add_sub({-B},{root2({D})})},{2*A})}"
+      }
+    ],
+    "text": {
+      "en": "Find the real roots and check which ones the trigonometric function can attain. For each admissible value, find all corresponding angles.",
+      "ru": "Найдём действительные корни и проверим, какие из этих значений принимает тригонометрическая функция. Для каждого допустимого значения найдём все подходящие углы."
+    }
+  },
+  "trig_eq_scale_period": {
+    "example": {
+      "before": "{tan({2x})=-1}"
+    },
+    "formula": "u = k x + b with k != 0 gives x = (u - b) / k and the period T / |k|",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{u=k*x+b}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({k},{0})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{x=frac({u-b},{k})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{T_1=frac({T},{abs({k})})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{u=k*x+b}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{neq({k},{0})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{x=frac({u-b},{k})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{T_1=frac({T},{abs({k})})}"
+      }
+    ],
+    "text": {
+      "en": "Solve for the variable in the linear argument. Divide the period by the absolute value of the coefficient to get the spacing between successive solutions in each family.",
+      "ru": "Выразим переменную из линейного аргумента. Разделив период на модуль коэффициента при переменной, получим расстояние между соседними решениями каждой серии."
+    }
+  },
+  "trig_eq_subst_quad": {
+    "example": {
+      "after": "{2*t^2-3*t+1=0}",
+      "before": "{2*cos({x})^2-3*cos({x})+1=0}"
+    },
+    "formula": "A f(u)^2 + B f(u) + C = 0 becomes A t^2 + B t + C = 0",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{A*sin({u})^2+B*sin({u})+C=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{A*t^2+B*t+C=0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{A*sin({u})^2+B*sin({u})+C=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{A*t^2+B*t+C=0}"
+      }
+    ],
+    "text": {
+      "en": "Use the trigonometric value as the unknown in a quadratic. Its discriminant tells us how many real candidates to check.",
+      "ru": "Примем значение тригонометрической функции за неизвестную. Дискриминант полученного квадратного уравнения покажет, сколько действительных корней нужно проверить."
+    }
+  },
+  "trig_eq_tangent": {
+    "example": {
+      "before": "{tan({x})=root2({3})}"
+    },
+    "formula": "tan(u) = a iff u = atan(a) + pi*k, k integer",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{tan({u})=a}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{u=atan({a})+\\pi*k}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{k}"
+      },
+      {
+        "k": "text",
+        "text": " ∈ ℤ"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{tan({u})=a}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{u=atan({a})+\\pi*k}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{k}"
+      },
+      {
+        "k": "text",
+        "text": " ∈ ℤ"
+      }
+    ],
+    "text": {
+      "en": "Between consecutive zeros of cosine, tangent increases through every real value exactly once. A half turn repeats the value, giving one family.",
+      "ru": "Между соседними нулями косинуса тангенс возрастает и принимает каждое действительное значение ровно один раз. Через пол-оборота значение повторяется, поэтому серия одна."
+    }
+  },
+  "trig_eval_special_angles": {
+    "example": {
+      "after": "{frac({1},{2})+frac({1},{2})}",
+      "before": "{sin({frac({\\pi},{6})})+cos({frac({\\pi},{3})})}"
+    },
+    "formula": "special angles have exact values",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{sin({frac({\\pi},{6})})=frac({1},{2})}"
+      },
+      {
+        "k": "text",
+        "text": " and "
+      },
+      {
+        "k": "math",
+        "proto": "{cos({frac({\\pi},{3})})=frac({1},{2})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{sin({frac({\\pi},{6})})=frac({1},{2})}"
+      },
+      {
+        "k": "text",
+        "text": " и "
+      },
+      {
+        "k": "math",
+        "proto": "{cos({frac({\\pi},{3})})=frac({1},{2})}"
+      }
+    ],
+    "text": {
+      "en": "Special angles have exact algebraic values. Replacing each call by its table value leaves a purely numeric expression, which is then simplified without rounding.",
+      "ru": "Табличные углы имеют точные алгебраические значения. Замена каждого вызова его значением оставляет чисто числовое выражение, которое затем упрощается без округления."
+    }
+  },
+  "trig_ineq_boundary_angles": {
+    "example": {
+      "before": "{sin({x})=frac({1},{2})}"
+    },
+    "formula": "For |a| <= 1, sin(u) = a at alpha = asin(a) and pi - alpha modulo 2*pi",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{abs({a})<=1}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{\\alpha=asin({a})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{sin({\\alpha})=a}"
+      },
+      {
+        "k": "text",
+        "text": " = "
+      },
+      {
+        "k": "math",
+        "proto": "{sin({\\pi-\\alpha})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{abs({a})<=1}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{\\alpha=asin({a})}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{sin({\\alpha})=a}"
+      },
+      {
+        "k": "text",
+        "text": " = "
+      },
+      {
+        "k": "math",
+        "proto": "{sin({\\pi-\\alpha})}"
+      }
+    ],
+    "text": {
+      "en": "The boundary angles split the principal period into arcs of constant sign. The answer keeps the arc where the inequality holds and repeats it with the period.",
+      "ru": "Граничные углы разбивают главный период на дуги постоянного знака. В ответ попадает дуга, где неравенство выполнено, и она повторяется с периодом."
+    }
+  },
+  "trig_sys_linear_subst": {
+    "example": {
+      "after": "{sin({x})+cos({x})=1}",
+      "before": "{system({sin({x})+sin({y})=1},{x+y=frac({\\pi},{2})})}"
+    },
+    "formula": "a·x + b·y = c ⇒ y = (c − a·x) / b",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{a*x+b*y=c}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{y=frac({c-a*x},{b})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{a*x+b*y=c}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ "
+      },
+      {
+        "k": "math",
+        "proto": "{y=frac({c-a*x},{b})}"
+      }
+    ],
+    "text": {
+      "en": "Solving a linear angle equation a·x + b·y = c for one variable and substituting into the trigonometric equation eliminates the second angle. Using angle-shift identities yields a one-variable trigonometric equation whose solutions immediately determine the paired angle.",
+      "ru": "Выражение одного угла из линейного уравнения a·x + b·y = c и подстановка в тригонометрическое уравнение исключают вторую переменную. Формулы приведения сводят задачу к одномерному тригонометрическому уравнению, по корням которого сразу находится второй угол."
+    }
+  },
+  "trig_sys_no_solution": {
+    "example": {
+      "after": "{sin({x})+cos({x})=3}",
+      "before": "{system({sin({x})+cos({y})=3},{x-y=0})}"
+    },
+    "formula": "|sin(x)| ≤ 1, |cos(y)| ≤ 1 ⇒ ∅",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{abs({sin({x})})<=1}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{abs({cos({y})})<=1}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ ∅"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{abs({sin({x})})<=1}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{abs({cos({y})})<=1}"
+      },
+      {
+        "k": "text",
+        "text": " ⇒ ∅"
+      }
+    ],
+    "text": {
+      "en": "A trigonometric system has no real solution when every branch violates sine/cosine bounds |sin(u)| ≤ 1 and |cos(u)| ≤ 1, produces a negative discriminant, hits a tangent or cotangent pole, or fails the given interval guards.",
+      "ru": "Тригонометрическая система не имеет решений в ℝ, если на каждой ветви нарушаются границы |sin(u)| ≤ 1 и |cos(u)| ≤ 1, получается отрицательный дискриминант, решения попадают в полюсы тангенса или котангенса либо не проходят заданные ограничения."
+    }
+  },
+  "trig_sys_product_to_sum": {
+    "example": {
+      "after": "{system({sin({x+y})=1},{sin({x-y})=0})}",
+      "before": "{system({sin({x})*cos({y})=frac({1},{2})},{cos({x})*sin({y})=frac({1},{2})})}"
+    },
+    "formula": "2·sin(x)·cos(y) = sin(x + y) + sin(x − y)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{2*sin({x})*cos({y})=sin({x+y})+sin({x-y})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{2*sin({x})*cos({y})=sin({x+y})+sin({x-y})}"
+      }
+    ],
+    "text": {
+      "en": "Adding and subtracting paired trigonometric products—such as sin(x)·cos(y) and cos(x)·sin(y)—converts them directly into elementary equations for the angle sum x + y and difference x − y, from which x and y are recovered linearly.",
+      "ru": "Сложение и вычитание парных произведений вроде sin(x)·cos(y) и cos(x)·sin(y) сразу даёт простейшие уравнения для суммы углов x + y и разности x − y, из которых линейно находятся x и y."
+    }
+  },
+  "trig_sys_pythagorean": {
+    "example": {
+      "after": "{2*y^2=1}",
+      "before": "{system({sin({x})=y},{cos({x})=y})}"
+    },
+    "formula": "sin²(x) + cos²(x) = 1",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{sin({x})^2+cos({x})^2=1}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{sin({x})^2+cos({x})^2=1}"
+      }
+    ],
+    "text": {
+      "en": "When one equation expresses sin(x) and the other expresses cos(x) in terms of the second variable y, squaring and adding eliminates x via sin²(x) + cos²(x) = 1. Each resulting value of y then fixes both sin(x) and cos(x), uniquely determining x modulo 2π.",
+      "ru": "Когда одно уравнение выражает sin(x), а другое — cos(x) через вторую переменную y, возведение в квадрат и сложение исключают x по тождеству sin²(x) + cos²(x) = 1. Каждое найденное значение y одновременно задаёт sin(x) и cos(x), однозначно определяя x с точностью до 2π."
+    }
+  },
+  "trig_sys_separable": {
+    "example": {
+      "after": "{system({u+v=1},{u-v=0})}",
+      "before": "{system({sin({x})+cos({y})=1},{sin({x})-cos({y})=0})}"
+    },
+    "formula": "u = sin(x), v = cos(y)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{u=sin({x})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{v=cos({y})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{u=sin({x})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{v=cos({y})}"
+      }
+    ],
+    "text": {
+      "en": "When each unknown appears in only one trigonometric function—for instance sin(x) and cos(y)—substituting u and v reduces the system to an algebraic system. Each real solution (u, v) within the trigonometric ranges lifts independently to periodic angle families.",
+      "ru": "Если каждая переменная входит в систему через одну тригонометрическую функцию, например sin(x) и cos(y), замена на u и v сводит задачу к алгебраической системе. Каждая допустимая пара (u, v) затем независимо даёт периодические серии углов."
+    }
+  },
+  "trig_sys_sum_to_product": {
+    "example": {
+      "after": "{tan({frac({x+y},{2})})=1}",
+      "before": "{system({sin({x})+sin({y})=1},{cos({x})+cos({y})=1})}"
+    },
+    "formula": "sin(x) + sin(y) = 2·sin((x + y)/2)·cos((x − y)/2)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{sin({x})+sin({y})=2*sin({frac({x+y},{2})})*cos({frac({x-y},{2})})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{sin({x})+sin({y})=2*sin({frac({x+y},{2})})*cos({frac({x-y},{2})})}"
+      }
+    ],
+    "text": {
+      "en": "Rewriting sums or differences of sines and cosines as products exposes the common half-difference factor cos((x − y)/2) or sin((x − y)/2). Dividing or squaring and adding the two equations then separates (x + y)/2 and (x − y)/2 cleanly.",
+      "ru": "Преобразование сумм и разностей синусов и косинусов в произведения выделяет общий множитель от полуразности (x − y)/2. Деление уравнений или возведение в квадрат и сложение разделяет неизвестные (x + y)/2 и (x − y)/2."
+    }
+  },
+  "trig_sys_zero_product": {
+    "example": {
+      "after": "{sin({x})=0}",
+      "before": "{system({sin({x})*cos({y})=0},{x+y=frac({\\pi},{2})})}"
+    },
+    "formula": "A·B = 0 ⇔ A = 0 or B = 0",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{A*B=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{A=0}"
+      },
+      {
+        "k": "text",
+        "text": " or "
+      },
+      {
+        "k": "math",
+        "proto": "{B=0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{A*B=0}"
+      },
+      {
+        "k": "text",
+        "text": " ⇔ "
+      },
+      {
+        "k": "math",
+        "proto": "{A=0}"
+      },
+      {
+        "k": "text",
+        "text": " или "
+      },
+      {
+        "k": "math",
+        "proto": "{B=0}"
+      }
+    ],
+    "text": {
+      "en": "When one equation in a trigonometric system factors as a product equal to zero, each factor vanishing defines an independent branch paired with the second equation. Taking the union of all domain-valid branch solutions gives the full solution set.",
+      "ru": "Если одно из уравнений тригонометрической системы разложено на множители и равно нулю, приравнивание каждого множителя к нулю даёт отдельную ветвь в паре со вторым уравнением. Объединение всех допустимых решений по ветвям образует полное множество решений."
+    }
+  },
+  "trig_v43_atom_ineq": {
+    "example": {
+      "after": "{2*t^2-t>0}",
+      "before": "{2*sin({x})^2-sin({x})>0}"
+    },
+    "formula": "t = sin(u), F(t) > 0",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{t=sin({u})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{function({F},{t})>0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{t=sin({u})}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{function({F},{t})>0}"
+      }
+    ],
+    "text": {
+      "en": "When an inequality depends on x only through one trigonometric expression t — such as sin(u), cos(u), tan(u), cot(u), or sin(u) ± cos(u) — solving first for t yields real intervals intersected with the range of t. Inverting each t-interval on one period gives the complete periodic solution.",
+      "ru": "Если неравенство зависит от x только через одно тригонометрическое выражение t — sin(u), cos(u), tan(u), cot(u) или sin(u) ± cos(u), — сначала находят промежутки для t в пределах области значений, а затем переводят их в периодические интервалы для x."
+    }
+  },
+  "trig_v43_bounded_mixed": {
+    "example": {
+      "after": "{system({4-x^2>=0},{sin({x})>=0})}",
+      "before": "{root2({4-x^2})*sin({x})>=0}"
+    },
+    "formula": "√P(x)·T(x) ≥ 0, P(x) ≥ 0",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{root2({function({P},{x})})*function({T},{x})>=0}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{function({P},{x})>=0}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{root2({function({P},{x})})*function({T},{x})>=0}"
+      },
+      {
+        "k": "text",
+        "text": ", "
+      },
+      {
+        "k": "math",
+        "proto": "{function({P},{x})>=0}"
+      }
+    ],
+    "text": {
+      "en": "Because √P(x) ≥ 0 on its bounded domain P(x) ≥ 0, a product √P(x)·T(x) inherits the sign of T(x) whenever P(x) > 0, and vanishes at the endpoints P(x) = 0 (which are included for nonstrict inequalities and excluded for strict ones or denominators).",
+      "ru": "Так как √P(x) ≥ 0 на ограниченной области P(x) ≥ 0, знак произведения √P(x)·T(x) при P(x) > 0 совпадает со знаком T(x), а граничные нули P(x) = 0 включаются в нестрогих неравенствах и исключаются в строгих или при делении на корень."
+    }
+  },
+  "trig_v43_periodic_cells": {
+    "example": {
+      "after": "{tan({x})>1}",
+      "before": "{sin({x})-cos({x})>0}"
+    },
+    "formula": "f(x + T) = f(x) on [0, T)",
+    "formula_spans_en": [
+      {
+        "k": "math",
+        "proto": "{function({f},{x+T})=function({f},{x})}"
+      }
+    ],
+    "formula_spans_ru": [
+      {
+        "k": "math",
+        "proto": "{function({f},{x+T})=function({f},{x})}"
+      }
+    ],
+    "text": {
+      "en": "A periodic trigonometric inequality with common period T can be analyzed on one principal period [0, T). Sorting all exact boundary angles—zeros, poles, and domain endpoints—partitions [0, T) into sign-constant arcs whose valid cells repeat every T.",
+      "ru": "Периодическое тригонометрическое неравенство с общим периодом T достаточно исследовать на одном главном периоде [0, T). Упорядочение всех точных граничных углов — нулей, полюсов и границ области определения — делит [0, T) на дуги постоянного знака, повторяющиеся с периодом T."
+    }
+  },
   "vector_cross_expand": {
     "example": {
       "after": "{mat({mat_row({0})},{mat_row({0})},{mat_row({1})})}",
@@ -5291,988 +8987,6 @@
     "text": {
       "en": "The Euclidean norm equals the square root of the sum of squared coordinates, generalizing the Pythagorean theorem to any dimension.",
       "ru": "Евклидова норма вектора равна квадратному корню из суммы квадратов его координат — это обобщение теоремы Пифагора на любую размерность."
-    }
-  },
-  "ineq_factor_poly": {
-    "example": {
-      "after": "{(x-2)*(x-3)<0}",
-      "before": "{x^2-5x+6<0}"
-    },
-    "formula": "P(x) op 0 is equivalent to a product of linear factors op 0",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{function({P},{x})=0}"
-      },
-      {
-        "k": "text",
-        "text": " ⇔ "
-      },
-      {
-        "k": "math",
-        "proto": "{(x-r_1)*(x-r_2)=0}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{function({P},{x})=0}"
-      },
-      {
-        "k": "text",
-        "text": " ⇔ "
-      },
-      {
-        "k": "math",
-        "proto": "{(x-r_1)*(x-r_2)=0}"
-      }
-    ],
-    "text": {
-      "en": "Factoring the polynomial replaces the original expression with a product of lower-degree factors. The product has exactly the same zeros and the same sign on every interval, so the solution set of the inequality does not change.",
-      "ru": "Разложение многочлена заменяет исходное выражение произведением множителей меньшей степени. У произведения те же нули и тот же знак на каждом промежутке, поэтому множество решений неравенства не меняется."
-    }
-  },
-  "ineq_find_critical_points": {
-    "example": {
-      "after": "{system({x_1=2},{x_2=3})}",
-      "before": "{x^2-5x+6<0}"
-    },
-    "example_after_spans_en": [
-      { "k": "math", "proto": "{x_1=2}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{x_2=3}" }
-    ],
-    "example_after_spans_ru": [
-      { "k": "math", "proto": "{x_1=2}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{x_2=3}" }
-    ],
-    "formula": "mark zeros of f and boundaries of its domain",
-    "formula_spans_en": [
-      { "k": "math", "proto": "{function({f},{x})=0}" }
-    ],
-    "formula_spans_ru": [
-      { "k": "math", "proto": "{function({f},{x})=0}" }
-    ],
-    "text": {
-      "en": "Mark the zeros of the difference between the two sides and the boundaries of its domain. These points divide the line into intervals. Always exclude zeros of the original denominator.",
-      "ru": "Отметим нули разности левой и правой частей и границы области определения. Эти точки делят прямую на промежутки. Нули исходного знаменателя всегда исключаем."
-    }
-  },
-  "ineq_test_intervals": {
-    "example": {
-      "after": "{-1/4<0}",
-      "before": "{(frac({5},{2})-2)*(frac({5},{2})-3)<0}"
-    },
-    "formula": "the sign on an interval equals the sign at any interior sample",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{function({f},{s})}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{function({f},{s})}"
-      }
-    ],
-    "text": {
-      "en": "On an interval where the function is continuous and never zero, its sign is constant. Test one point inside each such interval of the domain.",
-      "ru": "Если на промежутке функция непрерывна и нигде не обращается в нуль, её знак постоянен. Проверим по одной внутренней точке каждого такого промежутка области определения."
-    }
-  },
-  "ineq_exp_same_base": {
-    "example": {
-      "after": "{2^3=8}",
-      "before": "{2^x>8}"
-    },
-    "formula": "C = b^k rewrites the comparison as powers of one base",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{c=b^k}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{c=b^k}"
-      }
-    ],
-    "text": {
-      "en": "Expressing the constant as a power of the same base puts both sides in one exponential family. Then the inequality depends only on the order of the exponents.",
-      "ru": "Запись числа степенью того же основания сводит обе части к одному семейству показательных функций. Тогда неравенство зависит только от порядка показателей."
-    }
-  },
-  "ineq_exp_compare_exponents": {
-    "example": {
-      "after": "{x>3}",
-      "before": "{2^x>2^3}"
-    },
-    "formula": "for b > 1, b^u op b^v is equivalent to u op v",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{b^u>b^v}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{b^u>b^v}"
-      }
-    ],
-    "text": {
-      "en": "An exponential with a base greater than one is strictly increasing, so comparing two powers of that base is the same as comparing their exponents. A base between zero and one reverses the comparison.",
-      "ru": "Показательная функция с основанием больше единицы строго возрастает, поэтому сравнение двух степеней равносильно сравнению показателей. Основание от нуля до единицы меняет знак сравнения."
-    }
-  },
-  "ineq_radical_domain": {
-    "example": {
-      "after": "{x>=-2}",
-      "before": "{root2({x+2})>x}"
-    },
-    "formula": "sqrt(A) requires A >= 0",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{root2({A})}"
-      },
-      {
-        "k": "text",
-        "text": " ⇒ "
-      },
-      {
-        "k": "math",
-        "proto": "{A>=0}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{root2({A})}"
-      },
-      {
-        "k": "text",
-        "text": " ⇒ "
-      },
-      {
-        "k": "math",
-        "proto": "{A>=0}"
-      }
-    ],
-    "text": {
-      "en": "The radicand must be nonnegative for a real square root. Check the domain boundaries and the roots of the corresponding equation separately in the original inequality.",
-      "ru": "Подкоренное выражение должно быть неотрицательным. Границы области определения и корни соответствующего уравнения проверим отдельно в исходном неравенстве."
-    }
-  },
-  "ineq_log_domain": {
-    "example": {
-      "after": "{x>1}",
-      "before": "{log({x-1},{2})>3}"
-    },
-    "formula": "log_b(A) requires A > 0",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{log({A},{b})}"
-      },
-      {
-        "k": "text",
-        "text": " ⇒ "
-      },
-      {
-        "k": "math",
-        "proto": "{A>0}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{log({A},{b})}"
-      },
-      {
-        "k": "text",
-        "text": " ⇒ "
-      },
-      {
-        "k": "math",
-        "proto": "{A>0}"
-      }
-    ],
-    "text": {
-      "en": "A logarithm is defined only for a positive argument. Recording this guard first excludes values where the inequality has no meaning before the sign chart is built.",
-      "ru": "Логарифм определён только при положительном аргументе. Запись этого ограничения заранее исключает значения, где неравенство не имеет смысла, ещё до построения знаковой диаграммы."
-    }
-  },
-  "trig_eq_cosine": {
-    "example": { "before": "{cos({x})=frac({1},{2})}" },
-    "formula": "cos(u) = a, |a| <= 1: u = 2*pi*k ± acos(a), k integer",
-    "formula_spans_en": [
-      { "k": "math", "proto": "{cos({u})=a}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{abs({a})<=1}" },
-      { "k": "text", "text": " ⇔ " },
-      { "k": "math", "proto": "{u=add_sub({2*\\pi*k},{acos({a})})}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{k}" },
-      { "k": "text", "text": " ∈ ℤ" }
-    ],
-    "formula_spans_ru": [
-      { "k": "math", "proto": "{cos({u})=a}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{abs({a})<=1}" },
-      { "k": "text", "text": " ⇔ " },
-      { "k": "math", "proto": "{u=add_sub({2*\\pi*k},{acos({a})})}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{k}" },
-      { "k": "text", "text": " ∈ ℤ" }
-    ],
-    "text": {
-      "en": "Arccosine gives an angle from zero to a half turn, inclusive. Cosine is even, so the opposite angle works too. Add full turns and count coincident families only once.",
-      "ru": "Арккосинус даёт угол от нуля до половины оборота включительно. Косинус чётен, поэтому подходит и противоположный угол. Прибавим целые обороты и объединим совпадающие серии."
-    }
-  },
-  "trig_eq_tangent": {
-    "example": { "before": "{tan({x})=root2({3})}" },
-    "formula": "tan(u) = a iff u = atan(a) + pi*k, k integer",
-    "formula_spans_en": [
-      { "k": "math", "proto": "{tan({u})=a}" },
-      { "k": "text", "text": " ⇔ " },
-      { "k": "math", "proto": "{u=atan({a})+\\pi*k}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{k}" },
-      { "k": "text", "text": " ∈ ℤ" }
-    ],
-    "formula_spans_ru": [
-      { "k": "math", "proto": "{tan({u})=a}" },
-      { "k": "text", "text": " ⇔ " },
-      { "k": "math", "proto": "{u=atan({a})+\\pi*k}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{k}" },
-      { "k": "text", "text": " ∈ ℤ" }
-    ],
-    "text": {
-      "en": "Between consecutive zeros of cosine, tangent increases through every real value exactly once. A half turn repeats the value, giving one family.",
-      "ru": "Между соседними нулями косинуса тангенс возрастает и принимает каждое действительное значение ровно один раз. Через пол-оборота значение повторяется, поэтому серия одна."
-    }
-  },
-  "trig_eq_cotangent": {
-    "example": { "before": "{cot({x})=1}" },
-    "formula": "cot(u) = a iff u = acot(a) + pi*k, k integer",
-    "formula_spans_en": [
-      { "k": "math", "proto": "{cot({u})=a}" },
-      { "k": "text", "text": " ⇔ " },
-      { "k": "math", "proto": "{u=acot({a})+\\pi*k}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{k}" },
-      { "k": "text", "text": " ∈ ℤ" }
-    ],
-    "formula_spans_ru": [
-      { "k": "math", "proto": "{cot({u})=a}" },
-      { "k": "text", "text": " ⇔ " },
-      { "k": "math", "proto": "{u=acot({a})+\\pi*k}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{k}" },
-      { "k": "text", "text": " ∈ ℤ" }
-    ],
-    "text": {
-      "en": "Cotangent decreases from positive to negative infinity between zero and a half turn. The unique angle in this open interval repeats every half turn.",
-      "ru": "Между нулём и половиной оборота котангенс убывает от плюс бесконечности до минус бесконечности. В этом открытом промежутке решение одно. Оно повторяется через каждые пол-оборота."
-    }
-  },
-  "trig_eq_principal_angle": {
-    "example": {
-      "before": "{asin({frac({1},{2})})}"
-    },
-    "formula": "For |a| <= 1, alpha = arcsin(a) belongs to [-pi/2, pi/2]",
-    "formula_spans_en": [
-      { "k": "math", "proto": "{abs({a})<=1}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{\\alpha=asin({a})}" },
-      { "k": "text", "text": " ⇒ " },
-      { "k": "math", "proto": "{abs({\\alpha})<=frac({\\pi},{2})}" }
-    ],
-    "formula_spans_ru": [
-      { "k": "math", "proto": "{abs({a})<=1}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{\\alpha=asin({a})}" },
-      { "k": "text", "text": " ⇒ " },
-      { "k": "math", "proto": "{abs({\\alpha})<=frac({\\pi},{2})}" }
-    ],
-    "text": {
-      "en": "The chosen branch of the inverse function gives one principal angle. Use symmetry and periodicity to find all angles with the same function value.",
-      "ru": "Обратная функция выбирает один угол из заданного промежутка. Остальные углы с тем же значением функции находим по симметрии и периодичности."
-    }
-  },
-  "trig_eq_quad_roots": {
-    "example": {
-      "before": "{2*t^2-3*t+1=0}"
-    },
-    "formula": "For A != 0 and D = B^2 - 4*A*C >= 0, t = (-B ± sqrt(D)) / (2A)",
-    "formula_spans_en": [
-      { "k": "math", "proto": "{A*t^2+B*t+C=0}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{neq({A},{0})}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{D=B^2-4*A*C}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{D>=0}" },
-      {
-        "k": "text",
-        "text": " ⇒ "
-      },
-      {
-        "k": "math",
-        "proto": "{t=frac({add_sub({-B},{root2({D})})},{2*A})}"
-      }
-    ],
-    "formula_spans_ru": [
-      { "k": "math", "proto": "{A*t^2+B*t+C=0}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{neq({A},{0})}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{D=B^2-4*A*C}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{D>=0}" },
-      {
-        "k": "text",
-        "text": " ⇒ "
-      },
-      {
-        "k": "math",
-        "proto": "{t=frac({add_sub({-B},{root2({D})})},{2*A})}"
-      }
-    ],
-    "text": {
-      "en": "Find the real roots and check which ones the trigonometric function can attain. For each admissible value, find all corresponding angles.",
-      "ru": "Найдём действительные корни и проверим, какие из этих значений принимает тригонометрическая функция. Для каждого допустимого значения найдём все подходящие углы."
-    }
-  },
-  "trig_eq_scale_period": {
-    "example": {
-      "before": "{tan({2x})=-1}"
-    },
-    "formula": "u = k x + b with k != 0 gives x = (u - b) / k and the period T / |k|",
-    "formula_spans_en": [
-      { "k": "math", "proto": "{u=k*x+b}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{neq({k},{0})}" },
-      {
-        "k": "text",
-        "text": " ⇒ "
-      },
-      {
-        "k": "math",
-        "proto": "{x=frac({u-b},{k})}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{T_1=frac({T},{abs({k})})}"
-      }
-    ],
-    "formula_spans_ru": [
-      { "k": "math", "proto": "{u=k*x+b}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{neq({k},{0})}" },
-      {
-        "k": "text",
-        "text": " ⇒ "
-      },
-      {
-        "k": "math",
-        "proto": "{x=frac({u-b},{k})}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{T_1=frac({T},{abs({k})})}"
-      }
-    ],
-    "text": {
-      "en": "Solve for the variable in the linear argument. Divide the period by the absolute value of the coefficient to get the spacing between successive solutions in each family.",
-      "ru": "Выразим переменную из линейного аргумента. Разделив период на модуль коэффициента при переменной, получим расстояние между соседними решениями каждой серии."
-    }
-  },
-  "trig_eq_subst_quad": {
-    "example": {
-      "after": "{2*t^2-3*t+1=0}",
-      "before": "{2*cos({x})^2-3*cos({x})+1=0}"
-    },
-    "formula": "A f(u)^2 + B f(u) + C = 0 becomes A t^2 + B t + C = 0",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{A*sin({u})^2+B*sin({u})+C=0}"
-      },
-      {
-        "k": "text",
-        "text": " ⇒ "
-      },
-      {
-        "k": "math",
-        "proto": "{A*t^2+B*t+C=0}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{A*sin({u})^2+B*sin({u})+C=0}"
-      },
-      {
-        "k": "text",
-        "text": " ⇒ "
-      },
-      {
-        "k": "math",
-        "proto": "{A*t^2+B*t+C=0}"
-      }
-    ],
-    "text": {
-      "en": "Use the trigonometric value as the unknown in a quadratic. Its discriminant tells us how many real candidates to check.",
-      "ru": "Примем значение тригонометрической функции за неизвестную. Дискриминант полученного квадратного уравнения покажет, сколько действительных корней нужно проверить."
-    }
-  },
-  "trig_eval_special_angles": {
-    "example": {
-      "after": "{frac({1},{2})+frac({1},{2})}",
-      "before": "{sin({frac({\\pi},{6})})+cos({frac({\\pi},{3})})}"
-    },
-    "formula": "special angles have exact values",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{sin({frac({\\pi},{6})})=frac({1},{2})}"
-      },
-      {
-        "k": "text",
-        "text": " and "
-      },
-      {
-        "k": "math",
-        "proto": "{cos({frac({\\pi},{3})})=frac({1},{2})}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{sin({frac({\\pi},{6})})=frac({1},{2})}"
-      },
-      {
-        "k": "text",
-        "text": " и "
-      },
-      {
-        "k": "math",
-        "proto": "{cos({frac({\\pi},{3})})=frac({1},{2})}"
-      }
-    ],
-    "text": {
-      "en": "Special angles have exact algebraic values. Replacing each call by its table value leaves a purely numeric expression, which is then simplified without rounding.",
-      "ru": "Табличные углы имеют точные алгебраические значения. Замена каждого вызова его значением оставляет чисто числовое выражение, которое затем упрощается без округления."
-    }
-  },
-  "trig_ineq_boundary_angles": {
-    "example": {
-      "before": "{sin({x})=frac({1},{2})}"
-    },
-    "formula": "For |a| <= 1, sin(u) = a at alpha = asin(a) and pi - alpha modulo 2*pi",
-    "formula_spans_en": [
-      { "k": "math", "proto": "{abs({a})<=1}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{\\alpha=asin({a})}" },
-      { "k": "text", "text": " ⇒ " },
-      { "k": "math", "proto": "{sin({\\alpha})=a}" },
-      { "k": "text", "text": " = " },
-      { "k": "math", "proto": "{sin({\\pi-\\alpha})}" }
-    ],
-    "formula_spans_ru": [
-      { "k": "math", "proto": "{abs({a})<=1}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{\\alpha=asin({a})}" },
-      { "k": "text", "text": " ⇒ " },
-      { "k": "math", "proto": "{sin({\\alpha})=a}" },
-      { "k": "text", "text": " = " },
-      { "k": "math", "proto": "{sin({\\pi-\\alpha})}" }
-    ],
-    "text": {
-      "en": "The boundary angles split the principal period into arcs of constant sign. The answer keeps the arc where the inequality holds and repeats it with the period.",
-      "ru": "Граничные углы разбивают главный период на дуги постоянного знака. В ответ попадает дуга, где неравенство выполнено, и она повторяется с периодом."
-    }
-  },
-  "param_group_var": {
-    "example": {
-      "after": "{(k-2)*x-4=0}",
-      "before": "{k*x-2*x-4=0}"
-    },
-    "formula": "a*x + b*x = (a + b)*x",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{a*x+b*x}"
-      },
-      {
-        "k": "text",
-        "text": " = "
-      },
-      {
-        "k": "math",
-        "proto": "{(a+b)*x}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{a*x+b*x}"
-      },
-      {
-        "k": "text",
-        "text": " = "
-      },
-      {
-        "k": "math",
-        "proto": "{(a+b)*x}"
-      }
-    ],
-    "text": {
-      "en": "Terms that share the unknown are collected into one coefficient before the equation is split into parameter cases. That grouped coefficient decides whether the equation stays linear or degenerates.",
-      "ru": "Слагаемые с одной и той же неизвестной собираются в один коэффициент до разбора на случаи по параметру. Именно этот коэффициент решает, останется уравнение линейным или выродится."
-    }
-  },
-  "param_quad_discriminant": {
-    "example": {
-      "after": "{D=a^2-4}",
-      "before": "{x^2+a*x+1=0}"
-    },
-    "formula": "D = B^2 - 4*A*C",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{A*x^2+B*x+C=0}"
-      },
-      {
-        "k": "text",
-        "text": " ⇒ "
-      },
-      {
-        "k": "math",
-        "proto": "{D=B^2-4*A*C}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{A*x^2+B*x+C=0}"
-      },
-      {
-        "k": "text",
-        "text": " ⇒ "
-      },
-      {
-        "k": "math",
-        "proto": "{D=B^2-4*A*C}"
-      }
-    ],
-    "text": {
-      "en": "A positive discriminant gives two distinct real roots, zero gives a double root, and a negative discriminant gives no real roots. If the leading coefficient vanishes, solve the lower-degree equation separately.",
-      "ru": "При положительном дискриминанте есть два разных действительных корня, при нулевом — один двойной, при отрицательном действительных корней нет. Если старший коэффициент равен нулю, уравнение разбираем отдельно."
-    }
-  },
-  "ineq_param_critical_values": {
-    "example": {
-      "after": "{p_0=0}",
-      "before": "{a*x>4}"
-    },
-    "formula": "A*x + B > 0 changes type when A = 0",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{A*x+B>0}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{A=0}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{A*x+B>0}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{A=0}"
-      }
-    ],
-    "text": {
-      "en": "The leading coefficient controls the direction of a parametric inequality. The parameter values where it vanishes are the boundaries that later split the inequality into cases.",
-      "ru": "Старший коэффициент задаёт направление неравенства с параметром. Значения параметра, при которых он обращается в нуль, служат границами последующего разбора на случаи."
-    }
-  },
-  "abs_sum_critical_points": {
-    "example": {
-      "after": "{system({x_1=-2},{x_2=1})}",
-      "before": "{abs({x-1})+abs({x+2})=5}"
-    },
-    "example_after_spans_en": [
-      { "k": "math", "proto": "{x_1=-2}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{x_2=1}" }
-    ],
-    "example_after_spans_ru": [
-      { "k": "math", "proto": "{x_1=-2}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{x_2=1}" }
-    ],
-    "formula": "|x - x_1| + |x - x_2| = c",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{abs({x-x_1})+abs({x-x_2})=c}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{abs({x-x_1})+abs({x-x_2})=c}"
-      }
-    ],
-    "text": {
-      "en": "Find where each expression inside an absolute value is zero. Between consecutive breakpoints the signs are fixed, so we can remove the absolute value bars using those signs.",
-      "ru": "Нули выражений под знаками модуля делят прямую на промежутки. На каждом промежутке знаки этих выражений постоянны, поэтому можно раскрыть модули."
-    }
-  },
-  "exp_quad_roots": {
-    "example": {
-      "before": "{t^2-4*t+3=0}"
-    },
-    "formula": "A*t^2 + B*t + C = 0 with t = b^x > 0, b > 0 and b != 1",
-    "formula_spans_en": [
-      { "k": "math", "proto": "{t=b^x}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{b>0}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{neq({b},{1})}" },
-      { "k": "text", "text": " ⇒ " },
-      { "k": "math", "proto": "{t>0}" }
-    ],
-    "formula_spans_ru": [
-      { "k": "math", "proto": "{t=b^x}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{b>0}" },
-      { "k": "text", "text": ", " },
-      { "k": "math", "proto": "{neq({b},{1})}" },
-      { "k": "text", "text": " ⇒ " },
-      { "k": "math", "proto": "{t>0}" }
-    ],
-    "text": {
-      "en": "Replacing the exponential expression by a new variable gives a quadratic. A power of a positive base is positive, so substitute back only the positive roots.",
-      "ru": "Обозначим степень новой переменной и решим квадратное уравнение. Степень положительного числа всегда положительна, поэтому обратную подстановку делаем только для положительных корней."
-    }
-  },
-  "ode_char_equation": {
-    "example": {
-      "after": "{r^2+4=0}",
-      "before": "{nderivation_diff({x},{2},{y})+4*y=0}"
-    },
-    "formula": "a*r^2 + b*r + c = 0 with D = b^2 - 4*a*c",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{a*r^2+b*r+c=0}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{D=b^2-4*a*c}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{a*r^2+b*r+c=0}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{D=b^2-4*a*c}"
-      }
-    ],
-    "text": {
-      "en": "Replacing each derivative by a power of r turns the constant-coefficient equation into an algebraic one. Its discriminant D classifies the roots: distinct real, repeated, or a complex pair written through alpha and beta.",
-      "ru": "Замена каждой производной степенью r превращает уравнение с постоянными коэффициентами в алгебраическое. Его дискриминант D классифицирует корни: различные действительные, кратный или комплексную пару, записанную через alpha и beta."
-    }
-  },
-  "ode_linear_integrating_factor": {
-    "example": {
-      "after": "{\\e^(2*x)*(derivation_diff({x},{y})+2*y)=6*\\e^(2*x)}",
-      "before": "{derivation_diff({x},{y})+2*y=6}"
-    },
-    "formula": "mu = exp(integral P dx), (mu*y)' = mu*Q",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{\\mu=\\e^(integral({function({P},{x})},{x}))}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{derivation_diff({x},{\\mu*y})=\\mu*function({Q},{x})}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{\\mu=\\e^(integral({function({P},{x})},{x}))}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{derivation_diff({x},{\\mu*y})=\\mu*function({Q},{x})}"
-      }
-    ],
-    "text": {
-      "en": "Multiplying every term by the positive integrating factor makes the left side the derivative of the product mu*y. The equation then reduces to one integration, and no solution is lost because the factor never vanishes.",
-      "ru": "Умножение всех членов на положительный интегрирующий множитель превращает левую часть в производную произведения mu*y. После этого остаётся одно интегрирование, и ни одно решение не теряется, поскольку множитель не обращается в ноль."
-    },
-    "text_spans_en": [
-      {
-        "k": "text",
-        "text": "Multiplying every term by the positive integrating factor makes the left side the derivative of the product "
-      },
-      {
-        "k": "math",
-        "proto": "{\\mu*y}"
-      },
-      {
-        "k": "text",
-        "text": ". The equation then reduces to one integration, and no solution is lost because the factor never vanishes."
-      }
-    ],
-    "text_spans_ru": [
-      {
-        "k": "text",
-        "text": "Умножение всех членов на положительный интегрирующий множитель превращает левую часть в производную произведения "
-      },
-      {
-        "k": "math",
-        "proto": "{\\mu*y}"
-      },
-      {
-        "k": "text",
-        "text": ". После этого остаётся одно интегрирование, и ни одно решение не теряется, поскольку множитель не обращается в ноль."
-      }
-    ]
-  },
-  "ode_second_general": {
-    "example": {
-      "before": "{nderivation_diff({x},{2},{y})+4*y=0}"
-    },
-    "formula": "y = C_1*y_1 + C_2*y_2",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{y=C_1*y_1+C_2*y_2}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{y=C_1*y_1+C_2*y_2}"
-      }
-    ],
-    "text": {
-      "en": "Combine two linearly independent solutions of the homogeneous equation with two independent arbitrary constants. For a nonhomogeneous equation, add a particular solution.",
-      "ru": "Общее решение однородного линейного уравнения второго порядка — комбинация двух линейно независимых решений с двумя произвольными постоянными. Для неоднородного уравнения добавляем частное решение."
-    }
-  },
-  "ode_sep_integrate": {
-    "example": {
-      "after": "{ln({abs({y})})=3*x+C1}",
-      "before": "{frac({derivation_diff({x},{y})},{y})=3}"
-    },
-    "formula": "integral dy/h(y) = integral g(x) dx + C",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{integral({frac({1},{function({h},{y})})},{y})=integral({function({g},{x})},{x})+C}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{integral({frac({1},{function({h},{y})})},{y})=integral({function({g},{x})},{x})+C}"
-      }
-    ],
-    "text": {
-      "en": "With the variables separated each side depends on one variable only, so both sides are integrated independently. Their antiderivatives differ by the arbitrary constant C.",
-      "ru": "После разделения переменных каждая часть зависит только от одной переменной, поэтому обе части интегрируют независимо. Их первообразные отличаются на произвольную постоянную C."
-    }
-  },
-  "ode_sep_separate": {
-    "example": {
-      "after": "{frac({derivation_diff({x},{y})},{y})=3}",
-      "before": "{derivation_diff({x},{y})=3*y}"
-    },
-    "formula": "dy/h(y) = g(x) dx, h(y) != 0",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{frac({derivation_diff({x},{y})},{function({h},{y})})=function({g},{x})}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{neq({function({h},{y})},{0})}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{frac({derivation_diff({x},{y})},{function({h},{y})})=function({g},{x})}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{neq({function({h},{y})},{0})}"
-      }
-    ],
-    "text": {
-      "en": "Dividing by the y-factor moves every y to one side and every x to the other. The division is legal only where the divisor is nonzero, and the discarded constant solutions are checked separately.",
-      "ru": "Деление на множитель с y переносит все y на одну сторону, а все x на другую. Деление законно только там, где делитель не равен нулю, а отброшенные постоянные решения проверяют отдельно."
-    }
-  },
-  "ode_sep_exponential_family": {
-    "example": {
-      "before": "{derivation_diff({x},{y})=3*y}",
-      "after": "{y=K*\\e^(3*x)}"
-    },
-    "formula": "y' = ay implies y = K exp(ax), K real",
-    "formula_spans_en": [
-      { "k": "math", "proto": "{derivation_diff({x},{y})=a*y}" },
-      { "k": "text", "text": " ⇒ " },
-      { "k": "math", "proto": "{y=K*\\e^(a*x)}" }
-    ],
-    "formula_spans_ru": [
-      { "k": "math", "proto": "{derivation_diff({x},{y})=a*y}" },
-      { "k": "text", "text": " ⇒ " },
-      { "k": "math", "proto": "{y=K*\\e^(a*x)}" }
-    ],
-    "text": {
-      "en": "Multiplying by a gives ln|y| = ax + aC₁. Exponentiating gives |y|, so K = ±exp(aC₁) covers all nonzero real values. For y ≡ 0 both sides of the original equation vanish, so K can be any real number.",
-      "ru": "Умножаем на a и получаем ln|y| = ax + aC₁. После потенцирования получаем модуль, поэтому K = ±exp(aC₁) принимает все ненулевые действительные значения. При y ≡ 0 обе части исходного уравнения равны нулю, так что K — любое действительное число."
-    }
-  },
-  "ode_sep_solve_explicit": {
-    "example": {
-      "after": "{y=C1*\\e^(3*x)}",
-      "before": "{ln({abs({y})})=3*x+C1}"
-    },
-    "formula": "ln|y| = F(x) + C implies y = C1*exp(F(x))",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{ln({abs({y})})=function({F},{x})+C}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{y=C_1*\\e^(function({F},{x}))}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{ln({abs({y})})=function({F},{x})+C}"
-      },
-      {
-        "k": "text",
-        "text": ", "
-      },
-      {
-        "k": "math",
-        "proto": "{y=C_1*\\e^(function({F},{x}))}"
-      }
-    ],
-    "text": {
-      "en": "Exponentiating undoes the logarithm and turns the additive integration constant into a multiplicative one. Solving for y gives the explicit form of the general solution.",
-      "ru": "Потенцирование снимает логарифм и превращает аддитивную постоянную интегрирования в множитель. Выражение y даёт явную форму общего решения."
-    }
-  },
-  "ode_normalize_standard_form": {
-    "example": {
-      "after": "{derivation_diff({x},{y})+y=3}",
-      "before": "{2*derivation_diff({x},{y})+2*y=6}"
-    },
-    "formula": "a*y' + b*y = c becomes y' + (b/a)*y = c/a",
-    "formula_spans_en": [
-      {
-        "k": "math",
-        "proto": "{a*derivation_diff({x},{y})+b*y=c}"
-      },
-      {
-        "k": "text",
-        "text": " \u21d2 "
-      },
-      {
-        "k": "math",
-        "proto": "{derivation_diff({x},{y})+frac({b},{a})*y=frac({c},{a})}"
-      }
-    ],
-    "formula_spans_ru": [
-      {
-        "k": "math",
-        "proto": "{a*derivation_diff({x},{y})+b*y=c}"
-      },
-      {
-        "k": "text",
-        "text": " \u21d2 "
-      },
-      {
-        "k": "math",
-        "proto": "{derivation_diff({x},{y})+frac({b},{a})*y=frac({c},{a})}"
-      }
-    ],
-    "text": {
-      "en": "Dividing the whole equation by the leading coefficient turns the derivative term into the bare y'. The normalized form is required before the class recipe, whether separable, linear, or Bernoulli, can be applied.",
-      "ru": "Деление всего уравнения на старший коэффициент оставляет при производной единицу. Нормальный вид нужен до применения рецепта класса: разделяющихся переменных, линейного или Бернулли."
     }
   }
 }
