@@ -44,6 +44,9 @@ pub fn solve_with_report(input: &Expr, opts: &Opts) -> Result<(Solution, Report)
                     Expr::System(items) if items.iter().all(|e| matches!(e, Expr::Rel(..)))
                 );
                 if !all_rels {
+                    if let Ok(Some(res)) = super::sys_v43_trans::try_solve(input, opts) {
+                        return Ok(res);
+                    }
                     return Err(err);
                 }
             }
@@ -158,6 +161,9 @@ fn fallback_solve(
 }
 
 fn fallback_v43(input: &Expr, opts: &Opts) -> Option<(Solution, Report)> {
+    if let Ok(Some(res)) = super::sys_v43_trans::try_solve(input, opts) {
+        return Some(res);
+    }
     if let Ok(Some(res)) = super::trig_v43_interval::try_solve(input, opts) {
         return Some(res);
     }

@@ -62,15 +62,25 @@ pub(super) fn check_no_solution(ctx: &VerificationContext<'_>, step: &Step) -> b
         )
 }
 
-/// Checks finite root-set conclusions produced by v4.3.0 inverse-trig solvers.
+/// Checks finite root-set conclusions produced by v4.3.0 inverse-trig and system solvers.
 pub(super) fn check_roots(ctx: &VerificationContext<'_>, step: &Step) -> bool {
     super::trig_v43_eq_ext_verify::check_roots(ctx, step)
+        || matches!(super::sys_v43_trans_verify::check(ctx, step), Some(Ok(_)))
 }
 
-/// Checks multivariable trigonometric systems (`Obligation::NonlinearSystemProof`).
+/// Checks v4.3.0 non-trig system no-solution conclusions before `ineq_sys_verify`.
+pub(super) fn check_sys_no_solution(
+    ctx: &VerificationContext<'_>,
+    step: &Step,
+) -> Option<Result<Confidence, VerifyFailure>> {
+    super::sys_v43_trans_verify::check(ctx, step)
+}
+
+/// Checks multivariable v4.3.0 non-trig and trigonometric systems (`Obligation::NonlinearSystemProof`).
 pub(super) fn check_system(
     ctx: &VerificationContext<'_>,
     step: &Step,
 ) -> Option<Result<Confidence, VerifyFailure>> {
-    super::trig_v43_systems_verify::check(ctx, step)
+    super::sys_v43_trans_verify::check(ctx, step)
+        .or_else(|| super::trig_v43_systems_verify::check(ctx, step))
 }

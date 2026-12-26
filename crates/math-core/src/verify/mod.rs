@@ -204,6 +204,7 @@ mod sym_surd_check;
 mod sym_surd_higher;
 mod sym_surd_interval;
 mod sym_surd_poly;
+mod sys_v43_trans_verify;
 mod system_assumptions_bounds;
 pub(crate) mod system_assumptions_verify;
 mod system_verify;

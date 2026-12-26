@@ -326,6 +326,7 @@ mod steps_m4_alg;
 mod steps_m4_series;
 mod surd_scale;
 mod sym_exp_solve;
+mod sys_v43_trans;
 mod system_assumptions;
 mod systems;
 mod systems_methods;

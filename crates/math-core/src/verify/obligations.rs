@@ -333,6 +333,9 @@ fn check_no_solution(ctx: &VerificationContext<'_>, step: &Step) -> Option<Verif
     if super::lin_elim_ineq_verify::is_lin_elim_system(ctx.original_problem) {
         return super::lin_elim_ineq_verify::check(ctx, step);
     }
+    if let Some(result) = super::trig_v43_dispatch::check_sys_no_solution(ctx, step) {
+        return calc_gate(step, result);
+    }
     if super::ineq_sys_verify::is_system(ctx.original_problem) {
         if !super::ineq_sys_verify::bound_members(ctx, step) {
             return Some(VerifyFailure::NoSolutionUnproved);
