@@ -28,8 +28,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -37,11 +37,12 @@ import androidx.compose.ui.unit.sp
 import org.rustmath.model.CalcLineDto
 import org.rustmath.model.DisplayNodeDto
 import org.rustmath.model.DomainGuardItemDto
-import org.rustmath.ui.i18n.UiStrings
-import org.rustmath.ui.icons.RustMathIcons
 import org.rustmath.ui.MathLayout
 import org.rustmath.ui.MathScroll
+import org.rustmath.ui.components.StatusBadge
 import org.rustmath.ui.fitMath
+import org.rustmath.ui.i18n.UiStrings
+import org.rustmath.ui.icons.RustMathIcons
 import org.rustmath.ui.math.DisplayFormulaView
 import org.rustmath.ui.math.DisplayText
 import org.rustmath.ui.math.LocalMathFonts
@@ -131,7 +132,7 @@ internal fun CalculationLinesBlock(lines: List<CalcLineDto>) = MathLayout {
                         }
                     }
                     if (line.confidence == "numeric" && line.confidenceLabel.isNotBlank()) {
-                        Text(line.confidenceLabel, style = MaterialTheme.typography.labelSmall, color = scheme.primary)
+                        StatusBadge(line.confidenceLabel)
                     }
                 }
             }

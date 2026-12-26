@@ -19,6 +19,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.sin
 import org.rustmath.model.PlotCircleDto
 import org.rustmath.model.PlotIntervalDto
 import org.rustmath.model.PlotMarkerDto
@@ -27,12 +33,6 @@ import org.rustmath.model.PlotSegmentDto
 import org.rustmath.model.PlotShadedRegionDto
 import org.rustmath.model.PlotStrokeDto
 import org.rustmath.model.PlotVectorDto
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.hypot
-import kotlin.math.sin
 
 internal fun DrawScope.drawPlotIntervals(
     intervals: List<PlotIntervalDto>,
@@ -239,6 +239,7 @@ private fun DrawScope.strokeFor(style: PlotStrokeDto, palette: PlotPalette): Pai
     )
     PlotStrokeDto.SECONDARY -> palette.secondaryCurve to Stroke(
         width = 2.0.dp.toPx(),
+        pathEffect = PathEffect.dashPathEffect(floatArrayOf(12.dp.toPx(), 5.dp.toPx())),
         cap = StrokeCap.Round,
         join = StrokeJoin.Round,
     )

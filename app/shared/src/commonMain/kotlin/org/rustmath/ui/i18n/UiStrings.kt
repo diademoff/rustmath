@@ -111,6 +111,7 @@ data class UiStrings(
     val multiplicity: String,
     val explainSteps: String,
     val nextStepGuide: String,
+    val navigateBack: String,
     val previousStep: String,
     val explainHow: String,
     val solutionLabel: String,

@@ -17,9 +17,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.rustmath.model.PlotDataDto
-import org.rustmath.ui.theme.ensureForeground
 import kotlin.math.PI
+import org.rustmath.model.PlotDataDto
+import org.rustmath.ui.theme.FluidEmphasis
+import org.rustmath.ui.theme.FluidSemanticColors
+import org.rustmath.ui.theme.ensureForeground
+import org.rustmath.ui.theme.semanticColors
+import org.rustmath.ui.theme.wcagRelativeLuminance
 
 internal data class PlotPalette(
     val grid: Color,
@@ -44,32 +48,35 @@ internal data class PlotPalette(
     val complexRoot: Color,
 ) {
     companion object {
-        fun fromColorScheme(scheme: ColorScheme): PlotPalette {
+        fun fromColorScheme(
+            scheme: ColorScheme,
+            colors: FluidSemanticColors = scheme.semanticColors(wcagRelativeLuminance(scheme.surface) < 0.5f),
+        ): PlotPalette {
             fun stroke(color: Color) = ensureForeground(scheme.surface, color.compositeOver(scheme.surface), 3f)
-            val primary = stroke(scheme.primary)
-            val secondary = stroke(scheme.secondary)
-            val tertiary = stroke(scheme.tertiary)
-            val error = stroke(scheme.error)
+            val primary = stroke(colors.series[0])
+            val secondary = stroke(colors.series[1])
+            val tertiary = stroke(colors.series[2])
+            val focus = stroke(colors.changed.ink)
             return PlotPalette(
                 grid = scheme.outlineVariant.copy(alpha = 0.45f),
                 axis = stroke(scheme.onSurface.copy(alpha = 0.72f)),
                 tickLabel = ensureForeground(scheme.surface, scheme.onSurfaceVariant),
                 primaryCurve = primary,
-                secondaryCurve = tertiary,
+                secondaryCurve = secondary,
                 asymptote = stroke(scheme.error.copy(alpha = 0.75f)),
                 directrix = stroke(scheme.secondary.copy(alpha = 0.8f)),
                 guide = stroke(scheme.outline.copy(alpha = 0.55f)),
-                positiveFill = primary.copy(alpha = 0.24f),
-                negativeFill = error.copy(alpha = 0.22f),
+                positiveFill = colors.positive.ink.copy(alpha = FluidEmphasis.SelectionFill),
+                negativeFill = colors.negative.ink.copy(alpha = FluidEmphasis.SelectionFill),
                 markerRing = scheme.surface,
                 labelBg = scheme.surfaceContainerHigh,
                 labelText = ensureForeground(scheme.surfaceContainerHigh, scheme.onSurface),
                 extrema = tertiary,
                 inflection = secondary,
-                focus = error,
+                focus = focus,
                 center = secondary,
                 vertex = primary,
-                splitZero = error,
+                splitZero = focus,
                 complexRoot = tertiary,
             )
         }

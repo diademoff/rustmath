@@ -117,6 +117,7 @@ internal val ptStrings = UiStrings(
     multiplicity = "Multiplicidade",
     explainSteps = "Explicar etapas",
     nextStepGuide = "Próxima etapa",
+    navigateBack = "Voltar",
     previousStep = "Etapa anterior",
     explainHow = "Explicar como",
     solutionLabel = "Solução",

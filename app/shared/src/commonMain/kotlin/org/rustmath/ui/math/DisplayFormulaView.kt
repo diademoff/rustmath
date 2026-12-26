@@ -2,16 +2,12 @@ package org.rustmath.ui.math
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -24,9 +20,10 @@ import org.rustmath.model.DiffRoleDto
 import org.rustmath.model.DisplayNodeDto
 import org.rustmath.model.DisplayNodeKindDto
 import org.rustmath.model.LocaleDto
-import org.rustmath.ui.MathLayout
 import org.rustmath.model.RelOpDto
 import org.rustmath.model.UnaryOpDto
+import org.rustmath.ui.MathLayout
+import org.rustmath.ui.theme.LocalSemanticColors
 
 internal fun TextUnit.displayLineHeight(): TextUnit = (value * 1.18f).sp
 
@@ -117,40 +114,16 @@ fun DisplayFormulaView(
     }
 }
 
-private data class DiffVisualStyle(
-    val inkColor: Color,
-    val washColor: Color,
-    val struck: Boolean = false,
-)
-
 @Composable
 internal fun DisplayNodeView(node: DisplayNodeDto, style: DisplayStyle) {
-    val visual = if (style.showDiffHighlights) node.diff.semanticVisual() else null
-    if (visual == null) {
+    val role = node.diff.takeIf { style.showDiffHighlights }
+    val tone = role?.let { LocalSemanticColors.current.highlight(it) }
+    if (tone == null) {
         DisplayNodeKindView(node.node, style)
-        return
-    }
-    val tintedStyle = style.copy(textColor = visual.inkColor)
-    Box(
-        modifier = Modifier.drawWithContent {
-            drawRoundRect(
-                color = visual.washColor,
-                topLeft = Offset(-2.dp.toPx(), 0f),
-                size = Size(size.width + 4.dp.toPx(), size.height),
-                cornerRadius = CornerRadius(5.dp.toPx()),
-            )
-            drawContent()
-            if (visual.struck) {
-                drawLine(
-                    color = visual.inkColor,
-                    start = Offset(0f, size.height),
-                    end = Offset(size.width, 0f),
-                    strokeWidth = 1.6.dp.toPx(),
-                )
-            }
-        },
-    ) {
-        DisplayNodeKindView(node.node, tintedStyle)
+    } else {
+        Box(Modifier.formulaHighlight(role, tone)) {
+            DisplayNodeKindView(node.node, style.copy(textColor = tone.ink))
+        }
     }
 }
 
@@ -359,17 +332,4 @@ private fun RelOpDto.symbol(): String = when (this) {
     RelOpDto.LE -> "≤"
     RelOpDto.GT -> ">"
     RelOpDto.GE -> "≥"
-}
-
-@Composable
-private fun DiffRoleDto?.semanticVisual(): DiffVisualStyle? {
-    val scheme = MaterialTheme.colorScheme
-    return when (this) {
-        DiffRoleDto.ADDED -> DiffVisualStyle(scheme.primary, scheme.primaryContainer.copy(alpha = 0.24f))
-        DiffRoleDto.CHANGED -> DiffVisualStyle(scheme.primary, scheme.secondaryContainer.copy(alpha = 0.30f))
-        DiffRoleDto.SUBSTITUTED -> DiffVisualStyle(scheme.tertiary, scheme.tertiaryContainer.copy(alpha = 0.28f))
-        DiffRoleDto.REMOVED -> DiffVisualStyle(scheme.error, scheme.errorContainer.copy(alpha = 0.26f))
-        DiffRoleDto.CANCELLED -> DiffVisualStyle(scheme.error, scheme.errorContainer.copy(alpha = 0.26f), struck = true)
-        DiffRoleDto.CONTEXT, null -> null
-    }
 }

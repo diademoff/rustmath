@@ -9,7 +9,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,7 +25,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
@@ -38,7 +36,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
@@ -46,11 +43,11 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
-import org.rustmath.ui.theme.LocalSemanticColors
 import org.rustmath.model.StepCardDto
+import org.rustmath.ui.MathScroll
+import org.rustmath.ui.components.StatusBadge
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
-import org.rustmath.ui.MathScroll
 import org.rustmath.ui.math.DisplayFormulaView
 import org.rustmath.ui.math.TextSpansView
 import org.rustmath.ui.motion.FluidMotion
@@ -215,13 +212,13 @@ private fun SlideTransitionBody(
                     Text(slide.descriptionText, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurface)
                 }
                 if (slide.confidence == "numeric") {
-                    NumericConfidenceLabel(slide.confidenceLabel.ifBlank { strings.verifiedNumeric })
+                    StatusBadge(slide.confidenceLabel.ifBlank { strings.verifiedNumeric })
                 }
                 slide.inlineFigure?.let { InlineFigureBlock(it, strings) }
                 slide.drilldown?.let { target ->
                     FilledTonalButton(
                         onClick = { onOpenDrilldown(target) },
-                        shape = RoundedCornerShape(20.dp),
+                        shape = FluidShapes.Pill,
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                         colors = ButtonDefaults.filledTonalButtonColors(
                             containerColor = scheme.primaryContainer,
@@ -241,20 +238,6 @@ private fun SlideTransitionBody(
         }
         SlideResultFormula(slide = slide)
     }
-}
-
-@Composable
-private fun NumericConfidenceLabel(label: String) {
-    val palette = LocalSemanticColors.current.success
-    Text(
-        text = label,
-        style = MaterialTheme.typography.labelMedium,
-        color = palette.ink,
-        modifier = Modifier
-            .clip(FluidShapes.Pill)
-            .background(palette.container)
-            .padding(horizontal = 10.dp, vertical = 3.dp),
-    )
 }
 
 @Composable

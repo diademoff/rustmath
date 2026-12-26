@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -42,7 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 import org.rustmath.export.LatexDisplayFormatter
 import org.rustmath.model.CriticalPointDto
 import org.rustmath.model.EndpointDto
@@ -51,13 +50,17 @@ import org.rustmath.model.SignIntervalDto
 import org.rustmath.model.SignValueDto
 import org.rustmath.ui.MathLayout
 import org.rustmath.ui.MathScroll
+import org.rustmath.ui.components.StatusBadge
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.math.DisplayFormulaView
 import org.rustmath.ui.math.LocalFormulaLocale
 import org.rustmath.ui.motion.lazyAnimateFloatAsState
 import org.rustmath.ui.motion.rememberFluidHaptics
+import org.rustmath.ui.theme.FluidSemanticColors
 import org.rustmath.ui.theme.FluidShapes
-import kotlin.math.roundToInt
+import org.rustmath.ui.theme.FluidTone
+import org.rustmath.ui.theme.LocalSemanticColors
+import org.rustmath.ui.theme.MathTextSize
 
 private val AXIS_LEFT_PAD = 10.dp
 private val AXIS_RIGHT_PAD = 34.dp
@@ -95,9 +98,12 @@ internal fun CriticalPointDto.description(strings: UiStrings): String {
 
 @Composable
 private fun PointExplanation(variable: String, point: CriticalPointDto, strings: UiStrings) {
-    val scheme = MaterialTheme.colorScheme
-    val background = if (point.isPole) scheme.errorContainer else scheme.primaryContainer
-    val text = if (point.isPole) scheme.onErrorContainer else scheme.onPrimaryContainer
+    val semantic = LocalSemanticColors.current
+    val (text, background) = when {
+        point.isPole -> semantic.warning
+        point.included -> semantic.success
+        else -> FluidTone(MaterialTheme.colorScheme.onSurfaceVariant, MaterialTheme.colorScheme.surfaceVariant)
+    }
     Surface(
         shape = FluidShapes.CardCompact,
         color = background,
@@ -108,7 +114,7 @@ private fun PointExplanation(variable: String, point: CriticalPointDto, strings:
             MathScroll {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("$variable = ", style = MaterialTheme.typography.bodyMedium)
-                    DisplayFormulaView(point.value, 15.sp, text)
+                    DisplayFormulaView(point.value, MathTextSize.Inline, text)
                 }
             }
             Text(point.description(strings), style = MaterialTheme.typography.bodySmall)
@@ -125,10 +131,26 @@ internal fun signSymbol(sign: SignValueDto): String = when (sign) {
     SignValueDto.UNDEFINED -> "\u2205"
 }
 
+internal fun FluidSemanticColors.signTone(sign: SignValueDto): FluidTone = when (sign) {
+    SignValueDto.POS -> positive
+    SignValueDto.NEG -> negative
+    SignValueDto.UNDEFINED -> warning
+}
+
 @Composable
 private fun NumberLineCanvas(chart: SignChartDto) {
     val scheme = MaterialTheme.colorScheme
+    val semantic = LocalSemanticColors.current
     val textMeasurer = rememberTextMeasurer()
+    val signStyle = TextStyle(fontSize = MathTextSize.Explanation, fontWeight = FontWeight.Bold)
+    val signs = remember(semantic, textMeasurer) {
+        SignValueDto.entries.associateWith {
+            textMeasurer.measure(AnnotatedString(signSymbol(it)), signStyle.copy(color = semantic.signTone(it).ink))
+        }
+    }
+    val variableLayout = remember(chart.variable, textMeasurer, scheme.onSurface) {
+        textMeasurer.measure(AnnotatedString(chart.variable), TextStyle(fontSize = MathTextSize.Detail, color = scheme.onSurface))
+    }
     val segments = segmentCount(chart)
     Canvas(modifier = Modifier.fillMaxWidth().height(64.dp)) {
         val left = AXIS_LEFT_PAD.toPx()
@@ -140,8 +162,9 @@ private fun NumberLineCanvas(chart: SignChartDto) {
             if (!interval.selected) return@forEachIndexed
             val start = xAt(index.toFloat() / segments)
             val end = xAt((index + 1).toFloat() / segments)
-            drawRect(scheme.primary.copy(alpha = 0.14f), Offset(start, 0f), Size(end - start, axisY))
-            drawLine(scheme.primary, Offset(start, axisY), Offset(end, axisY), 5.dp.toPx(), StrokeCap.Round)
+            val tone = semantic.signTone(interval.sign)
+            drawRect(tone.container, Offset(start, 0f), Size(end - start, axisY))
+            drawLine(tone.ink, Offset(start, axisY), Offset(end, axisY), 5.dp.toPx(), StrokeCap.Round)
         }
 
         drawLine(
@@ -154,14 +177,12 @@ private fun NumberLineCanvas(chart: SignChartDto) {
         drawLine(scheme.onSurface, Offset(axisRight, axisY), Offset(axisRight - arrow, axisY - arrow), 1.5.dp.toPx(), StrokeCap.Round)
         drawLine(scheme.onSurface, Offset(axisRight, axisY), Offset(axisRight - arrow, axisY + arrow), 1.5.dp.toPx(), StrokeCap.Round)
 
-        val signStyle = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface)
         chart.intervals.forEachIndexed { index, interval ->
             val center = xAt((index + 0.5f) / segments)
-            val layout = textMeasurer.measure(AnnotatedString(signSymbol(interval.sign)), signStyle)
+            val layout = signs.getValue(interval.sign)
             drawText(layout, topLeft = Offset(center - layout.size.width / 2f, axisY - layout.size.height - 6.dp.toPx()))
         }
 
-        val variableLayout = textMeasurer.measure(AnnotatedString(chart.variable), TextStyle(fontSize = 13.sp, color = scheme.onSurface))
         drawText(variableLayout, topLeft = Offset(axisRight + 5.dp.toPx(), axisY - variableLayout.size.height / 2f))
 
         val radius = 5.dp.toPx()
@@ -169,14 +190,14 @@ private fun NumberLineCanvas(chart: SignChartDto) {
             val x = xAt((index + 1).toFloat() / segments)
             when {
                 point.isPole -> {
-                    drawLine(scheme.error, Offset(x, axisY - 2 * radius), Offset(x, axisY + 2 * radius), 2.dp.toPx())
-                    drawLine(scheme.error, Offset(x - radius, axisY - radius), Offset(x + radius, axisY + radius), 1.5.dp.toPx())
-                    drawLine(scheme.error, Offset(x - radius, axisY + radius), Offset(x + radius, axisY - radius), 1.5.dp.toPx())
+                    drawLine(semantic.warning.ink, Offset(x, axisY - 2 * radius), Offset(x, axisY + 2 * radius), 2.dp.toPx())
+                    drawLine(semantic.warning.ink, Offset(x - radius, axisY - radius), Offset(x + radius, axisY + radius), 1.5.dp.toPx())
+                    drawLine(semantic.warning.ink, Offset(x - radius, axisY + radius), Offset(x + radius, axisY - radius), 1.5.dp.toPx())
                 }
 
-                point.included -> drawCircle(scheme.primary, radius = radius, center = Offset(x, axisY))
+                point.included -> drawCircle(semantic.success.ink, radius = radius, center = Offset(x, axisY))
                 else -> {
-                    drawCircle(scheme.surfaceContainerLowest, radius = radius, center = Offset(x, axisY))
+                    drawCircle(scheme.surface, radius = radius, center = Offset(x, axisY))
                     drawCircle(scheme.onSurface, radius = radius, center = Offset(x, axisY), style = Stroke(width = 2.dp.toPx()))
                 }
             }
@@ -241,7 +262,7 @@ private fun PointTarget(variable: String, point: CriticalPointDto, strings: UiSt
             },
     ) {
         Spacer(Modifier.height(52.dp))
-        DisplayFormulaView(point.value, 13.sp, scheme.onSurface)
+        DisplayFormulaView(point.value, MathTextSize.Detail, scheme.onSurface)
         if (point.multiplicity > 1) {
             Text("(\u00d7${point.multiplicity})", style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
         }
@@ -269,23 +290,7 @@ private fun SignTable(chart: SignChartDto, strings: UiStrings) {
                     fontWeight = FontWeight.Bold,
                 )
                 IntervalBoundsLabel(interval)
-                val (background, text) = when (interval.sign) {
-                    SignValueDto.POS -> scheme.primaryContainer to scheme.onPrimaryContainer
-                    SignValueDto.NEG -> scheme.errorContainer to scheme.onErrorContainer
-                    SignValueDto.UNDEFINED -> scheme.surfaceVariant to scheme.onSurfaceVariant
-                }
-                Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = background,
-                ) {
-                    Text(
-                        text = signSymbol(interval.sign),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = text,
-                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 1.dp),
-                    )
-                }
+                StatusBadge(signSymbol(interval.sign), LocalSemanticColors.current.signTone(interval.sign))
                 interval.testPoint?.let { point ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -296,13 +301,13 @@ private fun SignTable(chart: SignChartDto, strings: UiStrings) {
                             style = MaterialTheme.typography.bodySmall,
                             color = scheme.onSurfaceVariant,
                         )
-                        DisplayFormulaView(point, 14.sp, scheme.onSurfaceVariant)
+                        DisplayFormulaView(point, MathTextSize.Detail, scheme.onSurfaceVariant)
                     }
                 }
                 if (interval.testPoint != null && interval.testValue != null) {
                     Text("\u2192", style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
                 }
-                interval.testValue?.let { DisplayFormulaView(it, 14.sp, scheme.onSurface) }
+                interval.testValue?.let { DisplayFormulaView(it, MathTextSize.Detail, scheme.onSurface) }
             }
         }
     }
@@ -325,6 +330,6 @@ private fun EndpointValue(endpoint: EndpointDto, color: androidx.compose.ui.grap
     when (endpoint) {
         is EndpointDto.NegInf -> Text("\u2212\u221e", style = MaterialTheme.typography.bodySmall, color = color)
         is EndpointDto.PosInf -> Text("+\u221e", style = MaterialTheme.typography.bodySmall, color = color)
-        is EndpointDto.Finite -> DisplayFormulaView(endpoint.value, 12.sp, color)
+        is EndpointDto.Finite -> DisplayFormulaView(endpoint.value, MathTextSize.Tick, color)
     }
 }

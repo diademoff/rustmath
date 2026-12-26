@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -19,9 +18,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
+import org.rustmath.ui.motion.FluidMotion
+import org.rustmath.ui.motion.lazyAnimateFloatAsState
+import org.rustmath.ui.theme.FluidShapes
+import org.rustmath.ui.theme.FluidSize
+import org.rustmath.ui.theme.FluidSpacing
 
 /** Step-by-step navigation bar shown while focus mode is active. */
 @Composable
@@ -32,13 +35,13 @@ fun FocusModeView(
     onPrevious: () -> Unit,
     onNext: () -> Unit,
 ) {
+    val progress = lazyAnimateFloatAsState(((currentIndex + 1f) / total.coerceAtLeast(1)).coerceIn(0f, 1f), FluidMotion.NavFade)
     Surface(
-        tonalElevation = 3.dp,
-        color = MaterialTheme.colorScheme.surface,
+        color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             LinearProgressIndicator(
-                progress = { (currentIndex + 1f) / total.coerceAtLeast(1) },
+                progress = { progress.value },
                 modifier = Modifier.fillMaxWidth(),
             )
             Row(
@@ -46,24 +49,24 @@ fun FocusModeView(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = FluidSpacing.Screen, vertical = FluidSpacing.Medium),
             ) {
                 OutlinedButton(
                     onClick = onPrevious,
                     enabled = currentIndex > 0,
-                    shape = RoundedCornerShape(24.dp),
+                    shape = FluidShapes.Pill,
                 ) {
-                    Icon(RustMathIcons.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(RustMathIcons.ArrowBack, contentDescription = strings.previousStep, modifier = Modifier.size(FluidSize.IconMedium))
                 }
                 Text(
                     text = strings.stepOf(currentIndex + 1, total),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Button(onClick = onNext, shape = RoundedCornerShape(24.dp)) {
+                Button(onClick = onNext, shape = FluidShapes.Pill) {
                     Text(strings.nextStep)
-                    Spacer(Modifier.width(6.dp))
-                    Icon(RustMathIcons.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(FluidSpacing.Small))
+                    Icon(RustMathIcons.ArrowForward, contentDescription = null, modifier = Modifier.size(FluidSize.IconMedium))
                 }
             }
         }

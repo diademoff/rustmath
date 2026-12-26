@@ -117,6 +117,7 @@ internal val deStrings = UiStrings(
     multiplicity = "Vielfachheit",
     explainSteps = "Schritte erklären",
     nextStepGuide = "Nächster Schritt",
+    navigateBack = "Zurück",
     previousStep = "Vorheriger Schritt",
     explainHow = "Vorgehen erklären",
     solutionLabel = "Lösung",

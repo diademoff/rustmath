@@ -117,6 +117,7 @@ internal val ruStrings = UiStrings(
     multiplicity = "Кратность",
     explainSteps = "Объяснить шаги",
     nextStepGuide = "Следующий шаг",
+    navigateBack = "Назад",
     previousStep = "Предыдущий шаг",
     explainHow = "Показать как",
     solutionLabel = "Решение",

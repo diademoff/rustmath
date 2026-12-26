@@ -61,6 +61,7 @@ import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
 import org.rustmath.ui.motion.pressBounce
 import org.rustmath.ui.motion.rememberFluidHaptics
+import org.rustmath.ui.theme.LocalSemanticColors
 
 private fun List<PlotParamSnapshotDto>.forStep(index: Int?, current: Int): Int {
     if (index == null || getOrNull(current)?.markers?.any { it.stepIndex == index } == true) return current
@@ -245,7 +246,8 @@ internal fun PlotCanvas(
     modifier: Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val palette = remember(scheme) { PlotPalette.fromColorScheme(scheme) }
+    val colors = LocalSemanticColors.current
+    val palette = remember(scheme, colors) { PlotPalette.fromColorScheme(scheme, colors) }
     val textMeasurer = rememberTextMeasurer()
     val markers = snapshot?.markers ?: plot.markers
     val openStep by rememberUpdatedState(onOpenStep)

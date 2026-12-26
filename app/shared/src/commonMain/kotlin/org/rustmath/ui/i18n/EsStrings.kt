@@ -117,6 +117,7 @@ internal val esStrings = UiStrings(
     multiplicity = "Multiplicidad",
     explainSteps = "Explicar los pasos",
     nextStepGuide = "Paso siguiente",
+    navigateBack = "Atrás",
     previousStep = "Paso anterior",
     explainHow = "Explicar cómo se hace",
     solutionLabel = "Solución",

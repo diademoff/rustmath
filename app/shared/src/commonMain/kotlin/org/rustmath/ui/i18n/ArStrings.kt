@@ -117,6 +117,7 @@ internal val arStrings = UiStrings(
     multiplicity = "رتبة التكرار",
     explainSteps = "شرح الخطوات",
     nextStepGuide = "الخطوة التالية",
+    navigateBack = "رجوع",
     previousStep = "الخطوة السابقة",
     explainHow = "شرح الطريقة",
     solutionLabel = "الحل",

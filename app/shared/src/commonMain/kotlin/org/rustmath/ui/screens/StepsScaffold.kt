@@ -59,7 +59,7 @@ internal fun StepsScaffold(
                 ),
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                        Icon(RustMathIcons.ArrowBack, contentDescription = strings.previousStep)
+                        Icon(RustMathIcons.ArrowBack, contentDescription = strings.navigateBack)
                     }
                 },
                 title = { Text(strings.stepsTitle, maxLines = 1, overflow = TextOverflow.Ellipsis) },

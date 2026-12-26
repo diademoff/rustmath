@@ -9,6 +9,14 @@ import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.rustmath.model.DiffRoleDto
+import org.rustmath.model.LocaleDto
+import org.rustmath.model.RootVerdictDto
+import org.rustmath.model.SignValueDto
+import org.rustmath.ui.i18n.uiStringsFor
+import org.rustmath.ui.math.highlight
+import org.rustmath.ui.screens.signTone
+import org.rustmath.ui.screens.verdictTone
 import org.rustmath.ui.theme.FluidEmphasis
 import org.rustmath.ui.theme.RustMathDarkColors
 import org.rustmath.ui.theme.RustMathLightColors
@@ -123,6 +131,31 @@ class ThemeRolesTest {
                 assertReadable(wallpaper.error, wallpaper.errorContainer)
                 assertReadable(wallpaper.onError, wallpaper.error)
             }
+        }
+    }
+
+    @Test
+    fun mathRolesMatchMeaningInBothModes() {
+        for ((dark, theme) in listOf(false to RustMathLightColors, true to RustMathDarkColors)) {
+            with(theme.semanticColors(dark)) {
+                assertEquals(success, verdictTone(RootVerdictDto.VALID))
+                assertEquals(warning, verdictTone(RootVerdictDto.DOMAIN_VIOLATION))
+                assertEquals(error, verdictTone(RootVerdictDto.EXTRANEOUS_MISMATCH))
+                assertEquals(positive, signTone(SignValueDto.POS))
+                assertEquals(negative, signTone(SignValueDto.NEG))
+                assertEquals(added, highlight(DiffRoleDto.ADDED))
+                assertEquals(removed, highlight(DiffRoleDto.REMOVED))
+                assertEquals(removed, highlight(DiffRoleDto.CANCELLED))
+                assertEquals(changed, highlight(DiffRoleDto.CHANGED))
+                assertEquals(substituted, highlight(DiffRoleDto.SUBSTITUTED))
+                assertEquals(null, highlight(DiffRoleDto.CONTEXT))
+            }
+        }
+        for (locale in LocaleDto.entries) {
+            val strings = uiStringsFor(locale)
+            assertTrue(strings.previousStep.isNotBlank())
+            assertTrue(strings.navigateBack.isNotBlank())
+            assertTrue(strings.navigateBack != strings.previousStep)
         }
     }
 }

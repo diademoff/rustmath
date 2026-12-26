@@ -100,7 +100,7 @@ private fun DrilldownTopBar(
             colors = TopAppBarDefaults.topAppBarColors(containerColor = scheme.background),
             navigationIcon = {
                 IconButton(onClick = onPop, modifier = Modifier.size(48.dp)) {
-                    Icon(RustMathIcons.ArrowBack, contentDescription = strings.previousStep)
+                    Icon(RustMathIcons.ArrowBack, contentDescription = strings.navigateBack)
                 }
             },
             title = {

@@ -1,49 +1,54 @@
 package org.rustmath.ui.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.rustmath.model.DisplayNodeDto
 import org.rustmath.model.RootCheckItemDto
 import org.rustmath.model.RootVerdictDto
-import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.MathLayout
+import org.rustmath.ui.components.StatusBadge
+import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.math.DisplayFormulaView
+import org.rustmath.ui.theme.FluidSemanticColors
+import org.rustmath.ui.theme.FluidSpacing
+import org.rustmath.ui.theme.FluidTone
+import org.rustmath.ui.theme.LocalSemanticColors
+import org.rustmath.ui.theme.MathTextSize
 
 /** Candidate root verification with localized verdict badges and LHS/RHS substitution. */
 @Composable
 internal fun RootCheckView(checks: List<RootCheckItemDto>, strings: UiStrings) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+    Column(verticalArrangement = Arrangement.spacedBy(FluidSpacing.Small), modifier = Modifier.fillMaxWidth()) {
         checks.forEach { RootCheckRow(it, strings) }
     }
 }
 
 @Composable
 private fun RootCheckRow(check: RootCheckItemDto, strings: UiStrings) {
-    val scheme = MaterialTheme.colorScheme
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
+    val tone = LocalSemanticColors.current.verdictTone(check.verdict)
+    val label = when (check.verdict) {
+        RootVerdictDto.VALID -> strings.rootCheckValid
+        RootVerdictDto.EXTRANEOUS_MISMATCH -> strings.rootCheckExtraneous
+        RootVerdictDto.DOMAIN_VIOLATION -> strings.rootCheckOutsideDomain
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(FluidSpacing.Tight), modifier = Modifier.fillMaxWidth()) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(FluidSpacing.Small),
             modifier = Modifier.horizontalScroll(rememberScrollState()),
         ) {
-            DisplayFormulaView(check.candidate, 16.sp, scheme.onSurface)
-            VerdictBadge(check.verdict, strings)
+            DisplayFormulaView(check.candidate, MathTextSize.Inline, MaterialTheme.colorScheme.onSurface)
+            StatusBadge(label, tone)
         }
         val hasDetail = when (check.verdict) {
             RootVerdictDto.VALID, RootVerdictDto.EXTRANEOUS_MISMATCH ->
@@ -53,14 +58,14 @@ private fun RootCheckRow(check: RootCheckItemDto, strings: UiStrings) {
         if (hasDetail) MathLayout {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(FluidSpacing.Small),
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
             ) {
                 when (check.verdict) {
-                    RootVerdictDto.VALID -> Evaluation(check.lhsEval, "=", check.rhsEval, scheme.onSurfaceVariant)
-                    RootVerdictDto.EXTRANEOUS_MISMATCH -> Evaluation(check.lhsEval, "\u2260", check.rhsEval, scheme.error)
+                    RootVerdictDto.VALID -> Evaluation(check.lhsEval, "=", check.rhsEval, tone.ink)
+                    RootVerdictDto.EXTRANEOUS_MISMATCH -> Evaluation(check.lhsEval, "\u2260", check.rhsEval, tone.ink)
                     RootVerdictDto.DOMAIN_VIOLATION -> check.violatedGuard?.let {
-                        DisplayFormulaView(it, 14.sp, scheme.error)
+                        DisplayFormulaView(it, MathTextSize.Detail, tone.ink)
                     }
                 }
             }
@@ -70,43 +75,13 @@ private fun RootCheckRow(check: RootCheckItemDto, strings: UiStrings) {
 
 @Composable
 private fun Evaluation(lhs: DisplayNodeDto?, operator: String, rhs: DisplayNodeDto?, color: Color) {
-    lhs?.let { DisplayFormulaView(it, 14.sp, color) }
+    lhs?.let { DisplayFormulaView(it, MathTextSize.Detail, color) }
     Text(operator, style = MaterialTheme.typography.titleSmall, color = color)
-    rhs?.let { DisplayFormulaView(it, 14.sp, color) }
+    rhs?.let { DisplayFormulaView(it, MathTextSize.Detail, color) }
 }
 
-@Composable
-private fun VerdictBadge(verdict: RootVerdictDto, strings: UiStrings) {
-    val scheme = MaterialTheme.colorScheme
-    val label: String
-    val container: Color
-    val content: Color
-    when (verdict) {
-        RootVerdictDto.VALID -> {
-            label = strings.rootCheckValid
-            container = scheme.secondaryContainer
-            content = scheme.onSecondaryContainer
-        }
-
-        RootVerdictDto.EXTRANEOUS_MISMATCH -> {
-            label = strings.rootCheckExtraneous
-            container = scheme.errorContainer
-            content = scheme.onErrorContainer
-        }
-
-        RootVerdictDto.DOMAIN_VIOLATION -> {
-            label = strings.rootCheckOutsideDomain
-            container = scheme.tertiaryContainer
-            content = scheme.onTertiaryContainer
-        }
-    }
-    Text(
-        text = label,
-        style = MaterialTheme.typography.labelMedium,
-        color = content,
-        modifier = Modifier
-            .clip(RoundedCornerShape(999.dp))
-            .background(container)
-            .padding(horizontal = 8.dp, vertical = 3.dp),
-    )
+internal fun FluidSemanticColors.verdictTone(verdict: RootVerdictDto): FluidTone = when (verdict) {
+    RootVerdictDto.VALID -> success
+    RootVerdictDto.EXTRANEOUS_MISMATCH -> error
+    RootVerdictDto.DOMAIN_VIOLATION -> warning
 }

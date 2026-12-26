@@ -3,6 +3,7 @@ package org.rustmath.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -11,6 +12,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import org.rustmath.model.AtomKindDto
 import org.rustmath.model.DiffRoleDto
 import org.rustmath.model.DisplayNodeDto
@@ -18,28 +22,32 @@ import org.rustmath.model.DisplayNodeKindDto
 import org.rustmath.model.LocaleDto
 import org.rustmath.model.UnaryOpDto
 import org.rustmath.ui.math.DisplayFormulaView
+import org.rustmath.ui.theme.LocalSemanticColors
 import org.rustmath.ui.theme.RustMathTheme
 import org.rustmath.ui.theme.ThemeMode
-import kotlin.test.Test
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 /** Headless Skia coverage for every diff role, including negated add terms. */
 class DiffHighlightRenderTest {
     private fun atom(text: String, diff: DiffRoleDto? = null) =
         DisplayNodeDto(DisplayNodeKindDto.Atom(AtomKindDto.SYMBOL, text), diff)
 
-    private fun renderPng(node: DisplayNodeDto): ByteArray {
+    private fun renderPng(node: DisplayNodeDto, monochrome: Boolean = false): ByteArray {
         var measured = IntSize.Zero
         val scene = ImageComposeScene(width = 600, height = 300, density = Density(2f)) {
             RustMathTheme(themeMode = ThemeMode.LIGHT) {
-                Box(
-                    modifier = Modifier
-                        .background(Color.White)
-                        .padding(12.dp)
-                        .onGloballyPositioned { measured = it.size },
-                ) {
-                    DisplayFormulaView(node, 28.sp, Color.Black, locale = LocaleDto.EN)
+                val colors = LocalSemanticColors.current
+                val testPalette = if (monochrome) colors.copy(
+                    added = colors.removed, changed = colors.removed, substituted = colors.removed,
+                ) else colors
+                CompositionLocalProvider(LocalSemanticColors provides testPalette) {
+                    Box(
+                        modifier = Modifier
+                            .background(Color.White)
+                            .padding(12.dp)
+                            .onGloballyPositioned { measured = it.size },
+                    ) {
+                        DisplayFormulaView(node, 28.sp, Color.Black, locale = LocaleDto.EN)
+                    }
                 }
             }
         }
@@ -53,6 +61,15 @@ class DiffHighlightRenderTest {
         assertTrue(measured.width > 0 && measured.height > 0, "Diff content did not lay out")
         assertTrue(bytes.isNotEmpty(), "Skia PNG encode failed")
         return bytes
+    }
+
+    @Test
+    fun marksRemainDistinctWhenThePaletteIsIdentical() {
+        val images = DiffRoleDto.entries.filter { it != DiffRoleDto.CONTEXT }
+            .associateWith { renderPng(atom("x", it), monochrome = true) }
+        for ((a, left) in images) for ((b, right) in images) {
+            if (a != b) assertFalse(left.contentEquals(right), "Identical marks for $a and $b")
+        }
     }
 
     @Test

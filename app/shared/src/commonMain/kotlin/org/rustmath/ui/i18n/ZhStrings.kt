@@ -117,6 +117,7 @@ internal val zhStrings = UiStrings(
     multiplicity = "重数",
     explainSteps = "讲解步骤",
     nextStepGuide = "下一步",
+    navigateBack = "返回",
     previousStep = "上一步",
     explainHow = "讲解做法",
     solutionLabel = "解答",
