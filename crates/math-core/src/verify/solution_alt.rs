@@ -33,6 +33,12 @@ fn verify_alternative(
         Some(&alternative.answer),
     );
     let (step_reports, mut cross_step_failures) = verify_steps(&context, &alternative.steps);
+    cross_step_failures.extend(super::param_proof::check(
+        &context,
+        alternative.method,
+        alternative.confidence,
+        &alternative.steps,
+    ));
     let mut branch_reports = Vec::new();
     if let Some(failure) = check_answer(
         &alternative.steps,
@@ -56,12 +62,8 @@ fn verify_alternative(
     {
         cross_step_failures.push(failure);
     }
-    if let Some(failure) = validate_targets(&alternative.target_vars, problem) {
-        cross_step_failures.push(failure);
-    }
-    if let Some(failure) = implication_closure(problem, &alternative.steps) {
-        cross_step_failures.push(failure);
-    }
+    cross_step_failures.extend(validate_targets(&alternative.target_vars, problem));
+    cross_step_failures.extend(implication_closure(problem, &alternative.steps));
     if alternative.confidence == Confidence::Proved && has_numeric(&step_reports, &branch_reports) {
         cross_step_failures.push(VerifyFailure::FalseProvedDowngrade);
     }

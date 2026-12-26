@@ -21,6 +21,12 @@ pub(super) fn verify(parent: Option<&Step>, proof: &SubProof, depth: usize) -> D
         failures.push(VerifyFailure::InvalidStepDetail("subproof_role_mismatch"));
     }
     let subctx = sub_context(proof);
+    failures.extend(super::super::param_proof::check(
+        &subctx,
+        proof.method,
+        proof.confidence,
+        &proof.steps,
+    ));
     let (reports, mut cross_failures) =
         obligations::verify_steps_at_depth(&subctx, &proof.steps, depth + 1);
     failures.append(&mut cross_failures);

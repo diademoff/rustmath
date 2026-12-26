@@ -13,8 +13,7 @@ use crate::poly::unipoly::UniPoly;
 
 use super::super::obligations::VerificationContext;
 use super::claim::{
-    is_claimed_neg_ray_pi_sq_half, mismatch_failure, param_step_shape_ok,
-    verify_oracle_against_claimed,
+    is_claimed_neg_ray_pi_sq_half, mismatch_failure, verify_oracle_against_claimed,
 };
 use super::num::{certified_tcb_roots, push_crit, v_const_rat};
 use super::parse::v_collect_syms;
@@ -55,7 +54,7 @@ fn try_verify_circle_sin(
         return None;
     }
     let fail = mismatch_failure(&step.obligation);
-    if param_step_shape_ok(ctx, step)
+    if super::super::param_claim::query_frame(ctx, step, &param, "param_v43_sys_deriv_solve")
         && is_claimed_neg_ray_pi_sq_half(ctx.answer, &step.obligation, &param)
     {
         Some(Ok(Confidence::Proved))

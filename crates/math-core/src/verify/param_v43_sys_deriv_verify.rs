@@ -97,15 +97,11 @@ pub(crate) fn check(
             _ => Some(Err(VerifyFailure::NonZeroResidual)),
         };
     }
-    if let Some(res) = deriv::try_verify(ctx, step)
+    deriv::try_verify(ctx, step)
         .or_else(|| iff::try_verify(ctx, step))
         .or_else(|| opt::try_verify(ctx, step))
         .or_else(|| sys2d::try_verify(ctx, step))
         .or_else(|| set::try_verify(ctx, step))
-    {
-        return Some(res);
-    }
-    is_our_rule.then(|| Err(claim::mismatch_failure(&step.obligation)))
 }
 
 /// Identifies `Answer::Expr` optimization problems uniquely owned by Wave T5-A4.

@@ -3,15 +3,13 @@
 
 use core::cmp::Ordering;
 
-use crate::ast::{
-    Answer, BaseSet, Bound, Completeness, Confidence, Endpoint, Expr, Interval, Obligation, RelOp,
-    Root, Step, StepKind, SymbolId, VerifyFailure,
-};
+use super::super::param_claim::Grid;
+use crate::ast::{Confidence, Expr, RelOp, Step, SymbolId, VerifyFailure};
 use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 
 use super::super::obligations::VerificationContext;
-use super::super::{exact_eval, interval_roots, interval_scan};
+use super::super::{interval_roots, interval_scan};
 use super::query_crit::collect_vmodel_crit_tcb;
 use super::query_eval::{VModel, build_vmodel_tcb, eval_vmodel_tcb};
 use super::query_parse::{parse_core_tcb, unwrap_outer_tcb};
@@ -80,8 +78,6 @@ struct VQueryTask {
     model: VModel,
 }
 
-type SurdSpan = (Option<(QuadSurd, bool)>, Option<(QuadSurd, bool)>);
-
 pub(super) fn is_query_problem_tcb(expr: &Expr) -> bool {
     match expr {
         Expr::FuncCall { name, order: 0, .. } => matches!(
@@ -112,52 +108,22 @@ pub(super) fn verify_part_b(
     ctx: &VerificationContext<'_>,
     step: &Step,
 ) -> Option<Result<Confidence, VerifyFailure>> {
-    if step.kind != StepKind::Conclusion
-        || step.before != step.after
-        || step.detail.is_some()
-        || !step.substeps.is_empty()
-        || !step.args.is_empty()
-    {
-        return None;
-    }
     let task = parse_vquery(ctx.original_problem, ctx.target_var)?;
-    let expected = compute_expected_intervals_tcb(&task)?;
-    let ok = match (&step.obligation, ctx.answer?) {
-        (
-            Obligation::NoSolutionProof,
-            Answer::NoSolution {
-                base_set: BaseSet::Real,
-            },
-        ) => expected.is_empty(),
-        (Obligation::IntervalSignProof, Answer::IntervalSet { var, intervals }) => {
-            var == &task.param
-                && !expected.is_empty()
-                && exact_intervals_equal_tcb(intervals, &expected)
-        }
-        (
-            Obligation::DomainFilter { discarded },
-            Answer::RootSet {
-                roots,
-                completeness: Completeness::Complete,
-            },
-        ) if discarded.is_empty() => exact_roots_equal_tcb(roots, &expected),
-        (
-            Obligation::RootIsolation { .. },
-            Answer::RootSet {
-                roots,
-                completeness: Completeness::Complete,
-            },
-        ) => exact_roots_equal_tcb(roots, &expected),
-        _ => false,
+    let crit = query_grid(&task)?;
+    let samples = interval_scan::cell_samples(&crit)?;
+    let grid = Grid {
+        cuts: &crit,
+        samples: &samples,
+        integer: false,
     };
-    Some(if ok {
-        Ok(Confidence::Proved)
-    } else {
-        Err(VerifyFailure::IntervalSignMismatch)
-    })
+    Some(
+        grid.verify(ctx, step, &task.param, "param_v43_trans_query", |p| {
+            Some(task.param_dom.contains_surd(p)? && eval_vmodel_tcb(&task.model, task.kind, p)?)
+        }),
+    )
 }
 
-fn compute_expected_intervals_tcb(task: &VQueryTask) -> Option<Vec<SurdSpan>> {
+fn query_grid(task: &VQueryTask) -> Option<Vec<QuadSurd>> {
     let mut crit_polys = Vec::new();
     collect_vmodel_crit_tcb(&task.model, &mut crit_polys)?;
     let mut crit = Vec::new();
@@ -174,103 +140,7 @@ fn compute_expected_intervals_tcb(task: &VQueryTask) -> Option<Vec<SurdSpan>> {
         crit.extend(certified_roots_tcb(p)?);
     }
     let crit = interval_roots::sorted_critical(crit)?;
-    if crit.len() > 48 {
-        return None;
-    }
-    let samples = interval_scan::cell_samples(&crit)?;
-    let mut open_h = Vec::with_capacity(samples.len());
-    for s in &samples {
-        open_h
-            .push(task.param_dom.contains_surd(s)? && eval_vmodel_tcb(&task.model, task.kind, s)?);
-    }
-    let mut pt_h = Vec::with_capacity(crit.len());
-    for c in &crit {
-        pt_h.push(task.param_dom.contains_surd(c)? && eval_vmodel_tcb(&task.model, task.kind, c)?);
-    }
-    assemble_surd_spans(&crit, &open_h, &pt_h)
-}
-
-fn assemble_surd_spans(crit: &[QuadSurd], open_h: &[bool], pt_h: &[bool]) -> Option<Vec<SurdSpan>> {
-    if open_h.len() != crit.len() + 1 || pt_h.len() != crit.len() {
-        return None;
-    }
-    let mut out = Vec::new();
-    let mut cur_lo: Option<Option<(QuadSurd, bool)>> = open_h[0].then_some(None);
-    for (i, c) in crit.iter().enumerate() {
-        match (cur_lo.take(), pt_h[i], open_h[i + 1]) {
-            (Some(lo), true, true) => cur_lo = Some(lo),
-            (Some(lo), true, false) => out.push((lo, Some((c.clone(), true)))),
-            (Some(lo), false, true) => {
-                out.push((lo, Some((c.clone(), false))));
-                cur_lo = Some(Some((c.clone(), false)));
-            }
-            (Some(lo), false, false) => out.push((lo, Some((c.clone(), false)))),
-            (None, true, true) => cur_lo = Some(Some((c.clone(), true))),
-            (None, true, false) => out.push((Some((c.clone(), true)), Some((c.clone(), true)))),
-            (None, false, true) => cur_lo = Some(Some((c.clone(), false))),
-            (None, false, false) => {}
-        }
-    }
-    if let Some(lo) = cur_lo {
-        out.push((lo, None));
-    }
-    Some(out)
-}
-
-fn exact_intervals_equal_tcb(claimed: &[Interval], expected: &[SurdSpan]) -> bool {
-    if claimed.len() != expected.len() {
-        return false;
-    }
-    claimed.iter().zip(expected).all(|(iv, (elo, ehi))| {
-        bound_eq_tcb(iv.lower(), elo.as_ref(), true)
-            && bound_eq_tcb(iv.upper(), ehi.as_ref(), false)
-    })
-}
-
-fn bound_eq_tcb(b: &Bound, exp: Option<&(QuadSurd, bool)>, is_lo: bool) -> bool {
-    match (b.endpoint(), exp) {
-        (Endpoint::NegInf, None) if is_lo => !b.is_inclusive(),
-        (Endpoint::PosInf, None) if !is_lo => !b.is_inclusive(),
-        (Endpoint::Finite(e), Some((ev, ei))) => {
-            b.is_inclusive() == *ei
-                && exact_eval::constant_expr_value(e).is_some_and(|cv| {
-                    interval_roots::compare_surds(&cv, ev) == Some(Ordering::Equal)
-                })
-        }
-        _ => false,
-    }
-}
-
-fn exact_roots_equal_tcb(claimed: &[Root], expected: &[SurdSpan]) -> bool {
-    if claimed.len() != expected.len() || claimed.is_empty() {
-        return false;
-    }
-    let mut exp_pts = Vec::with_capacity(expected.len());
-    for (lo, hi) in expected {
-        let (Some((a, true)), Some((b, true))) = (lo, hi) else {
-            return false;
-        };
-        if interval_roots::compare_surds(a, b) != Some(Ordering::Equal) {
-            return false;
-        }
-        exp_pts.push(a);
-    }
-    let mut used = vec![false; exp_pts.len()];
-    for r in claimed {
-        if r.multiplicity != 1 {
-            return false;
-        }
-        let Some(cv) = exact_eval::constant_expr_value(&r.expr) else {
-            return false;
-        };
-        let Some(pos) = exp_pts.iter().enumerate().position(|(i, ev)| {
-            !used[i] && interval_roots::compare_surds(&cv, ev) == Some(Ordering::Equal)
-        }) else {
-            return false;
-        };
-        used[pos] = true;
-    }
-    true
+    (crit.len() <= 48).then_some(crit)
 }
 
 fn parse_vquery(input: &Expr, opt_target: Option<&SymbolId>) -> Option<VQueryTask> {

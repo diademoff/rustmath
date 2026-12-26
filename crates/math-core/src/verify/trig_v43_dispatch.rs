@@ -11,6 +11,23 @@ pub(super) fn check_interval(
     ctx: &VerificationContext<'_>,
     step: &Step,
 ) -> Option<Result<Confidence, VerifyFailure>> {
+    // A parameter query has one proof route. Once its parser recognizes
+    // the problem an error cannot be rescued by an unrelated verifier.
+    let query = match step.rule.as_str() {
+        "param_v43_quad_solve" => super::param_v43_quad_verify::check(ctx, step),
+        "param_rad_abs_query" => super::param_v43_rad_abs_verify::check_step(ctx, step),
+        "param_v43_trans_query" => super::param_v43_trans_verify::check(ctx, step),
+        "param_v43_sys_deriv_solve" => super::param_v43_sys_deriv_verify::check(ctx, step)
+            .or_else(|| super::v43_param_ext_verify::check(ctx, step)),
+        _ => return check_other(ctx, step),
+    };
+    Some(query.unwrap_or(Err(VerifyFailure::InvalidConclusion)))
+}
+
+fn check_other(
+    ctx: &VerificationContext<'_>,
+    step: &Step,
+) -> Option<Result<Confidence, VerifyFailure>> {
     let mut first_err = None;
     let area_res = (!matches!(step.obligation, Obligation::AreaCheck))
         .then(|| super::area_v43_region_verify::check(ctx, step))

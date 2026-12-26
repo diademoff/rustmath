@@ -26,6 +26,12 @@ pub fn verify(solution: &Solution) -> Report {
         Some(&solution.answer),
     );
     let (step_reports, mut cross_step_failures) = verify_steps(&context, &solution.steps);
+    cross_step_failures.extend(super::param_proof::check(
+        &context,
+        solution.method,
+        solution.confidence,
+        &solution.steps,
+    ));
     let mut branch_reports = Vec::new();
     let extra = [
         check_answer(&solution.steps, &solution.answer, solution.domain.base_set),
@@ -49,12 +55,8 @@ pub fn verify(solution: &Solution) -> Report {
     {
         cross_step_failures.push(failure);
     }
-    if let Some(failure) = validate_targets(&solution.target_vars, &solution.problem) {
-        cross_step_failures.push(failure);
-    }
-    if let Some(failure) = implication_closure(closure_problem, closure_steps) {
-        cross_step_failures.push(failure);
-    }
+    cross_step_failures.extend(validate_targets(&solution.target_vars, &solution.problem));
+    cross_step_failures.extend(implication_closure(closure_problem, closure_steps));
     if solution.confidence == Confidence::Proved && has_numeric(&step_reports, &branch_reports) {
         cross_step_failures.push(VerifyFailure::FalseProvedDowngrade);
     }

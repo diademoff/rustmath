@@ -3,22 +3,18 @@
 
 use core::cmp::Ordering;
 
-use crate::ast::{
-    Answer, BaseSet, Completeness, Confidence, Endpoint, Interval, Obligation, RelOp, Root, Step,
-    SymbolId, VerifyFailure,
-};
-use crate::canon::interval::cmp_endpoint;
+use super::super::param_claim::Grid;
+use crate::ast::{Confidence, RelOp, Step, VerifyFailure};
 use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 use crate::poly::unipoly::UniPoly;
 
 use super::crit::extract_query_critical;
 use super::eval_x::eval_rel_atom;
-use super::ir::{Card, Pred, QueryKind, QueryTask, RBound, RadNum, RealIv, RealSet, VarDom};
+use super::ir::{Card, Pred, QueryKind, QueryTask, RBound, RadNum, RealSet, VarDom};
 use super::num::{cell_samples_rat, cmp_rad, rel_holds, sign_one_sqrt};
 use super::parse::parse_query;
 
-use super::super::exact_eval::constant_expr_value;
 use super::super::interval_roots::sorted_critical;
 use super::super::obligations::VerificationContext;
 
@@ -27,193 +23,29 @@ pub(super) fn verify_part_b_query(
     ctx: &VerificationContext<'_>,
     step: &Step,
 ) -> Result<Confidence, VerifyFailure> {
-    let fail = failure_for_obligation(&step.obligation);
+    let fail = VerifyFailure::IntervalSignMismatch;
     let task = parse_query(ctx.original_problem, ctx.target_var).ok_or(fail.clone())?;
-    if ctx.target_var != Some(&task.param) {
-        return Err(fail);
-    }
-    let answer = ctx.answer.ok_or(fail.clone())?;
-    let (claimed, ans_pts) = parse_and_validate_answer(answer, &step.obligation, &task.param)?;
-    let mut all_pts = extract_query_critical(&task).ok_or(fail.clone())?;
-    all_pts.extend(ans_pts);
-    let grid = sorted_critical(all_pts).ok_or(fail.clone())?;
-    if grid.len() > 96 {
+    let cuts =
+        sorted_critical(extract_query_critical(&task).ok_or(fail.clone())?).ok_or(fail.clone())?;
+    if cuts.len() > 96 {
         return Err(VerifyFailure::BudgetExceeded("param_rad_abs_verify_grid"));
     }
-    let pdom =
-        eval_var_dom(&task.param_dom, &QuadSurd::from_rat(&Rat::zero())).ok_or(fail.clone())?;
-    verify_grid_equivalence(&task, &pdom, &claimed, &grid, &fail)?;
-    Ok(Confidence::Proved)
+    let samples = cell_samples_rat(&cuts)
+        .ok_or(fail.clone())?
+        .iter()
+        .map(QuadSurd::from_rat)
+        .collect::<Vec<_>>();
+    let domain = eval_var_dom(&task.param_dom, &QuadSurd::from_rat(&Rat::zero())).ok_or(fail)?;
+    Grid {
+        cuts: &cuts,
+        samples: &samples,
+        integer: false,
+    }
+    .verify(ctx, step, &task.param, "param_rad_abs_query", |p| {
+        Some(domain.contains(&RadNum::from_surd(p.clone()))? && eval_query_at(&task, p)?)
+    })
 }
 
-fn verify_grid_equivalence(
-    task: &QueryTask,
-    pdom: &RealSet,
-    claimed: &RealSet,
-    grid: &[QuadSurd],
-    fail: &VerifyFailure,
-) -> Result<(), VerifyFailure> {
-    let samples = cell_samples_rat(grid).ok_or(fail.clone())?;
-    for pt in grid {
-        check_point(task, pdom, claimed, pt, fail)?;
-    }
-    for s in &samples {
-        let p_s = QuadSurd::from_rat(s);
-        check_point(task, pdom, claimed, &p_s, fail)?;
-    }
-    Ok(())
-}
-
-fn check_point(
-    task: &QueryTask,
-    pdom: &RealSet,
-    claimed: &RealSet,
-    p_val: &QuadSurd,
-    fail: &VerifyFailure,
-) -> Result<(), VerifyFailure> {
-    let rn = RadNum::from_surd(p_val.clone());
-    let in_dom = pdom.contains(&rn).ok_or(fail.clone())?;
-    let expected = if in_dom {
-        eval_query_at(task, p_val).ok_or(fail.clone())?
-    } else {
-        false
-    };
-    let got = claimed.contains(&rn).ok_or(fail.clone())?;
-    if expected != got {
-        return Err(fail.clone());
-    }
-    Ok(())
-}
-
-fn failure_for_obligation(ob: &Obligation) -> VerifyFailure {
-    match ob {
-        Obligation::NoSolutionProof => VerifyFailure::NoSolutionUnproved,
-        Obligation::DomainFilter { .. } => VerifyFailure::NonZeroResidual,
-        _ => VerifyFailure::IntervalSignMismatch,
-    }
-}
-
-fn parse_and_validate_answer(
-    answer: &Answer,
-    ob: &Obligation,
-    param: &SymbolId,
-) -> Result<(RealSet, Vec<QuadSurd>), VerifyFailure> {
-    match (ob, answer) {
-        (
-            Obligation::NoSolutionProof,
-            Answer::NoSolution {
-                base_set: BaseSet::Real,
-            },
-        ) => Ok((RealSet::empty(), Vec::new())),
-        (
-            Obligation::DomainFilter { discarded },
-            Answer::RootSet {
-                roots,
-                completeness: Completeness::Complete,
-            },
-        ) if discarded.is_empty() && !roots.is_empty() => validate_root_set(roots),
-        (Obligation::IntervalSignProof, Answer::IntervalSet { var, intervals })
-            if var == param && !intervals.is_empty() =>
-        {
-            validate_interval_set(intervals)
-        }
-        _ => Err(failure_for_obligation(ob)),
-    }
-}
-
-fn validate_root_set(roots: &[Root]) -> Result<(RealSet, Vec<QuadSurd>), VerifyFailure> {
-    let mut pts = Vec::with_capacity(roots.len());
-    let mut raw = Vec::with_capacity(roots.len());
-    for root in roots {
-        if root.multiplicity == 0 {
-            return Err(VerifyFailure::NonZeroResidual);
-        }
-        let val = constant_expr_value(&root.expr).ok_or(VerifyFailure::NonZeroResidual)?;
-        if pts
-            .last()
-            .is_some_and(|prev: &QuadSurd| prev.cmp_real(&val).ok() != Some(Ordering::Less))
-        {
-            return Err(VerifyFailure::NonZeroResidual);
-        }
-        pts.push(val.clone());
-        let rn = RadNum::from_surd(val);
-        raw.push(RealIv {
-            lo: RBound::Finite {
-                val: rn.clone(),
-                incl: true,
-            },
-            hi: RBound::Finite {
-                val: rn,
-                incl: true,
-            },
-        });
-    }
-    let set = RealSet::from_raw(raw).ok_or(VerifyFailure::NonZeroResidual)?;
-    Ok((set, pts))
-}
-
-fn validate_interval_set(
-    intervals: &[Interval],
-) -> Result<(RealSet, Vec<QuadSurd>), VerifyFailure> {
-    let empty_cond = crate::ast::Condition::empty();
-    let mut pts = Vec::new();
-    let mut raw = Vec::with_capacity(intervals.len());
-    for (idx, iv) in intervals.iter().enumerate() {
-        let lo = parse_bound(iv.lower().endpoint(), iv.lower().is_inclusive(), &mut pts)?;
-        let hi = parse_bound(iv.upper().endpoint(), iv.upper().is_inclusive(), &mut pts)?;
-        check_iv_order(&lo, &hi)?;
-        if idx > 0 {
-            let prev = &intervals[idx - 1];
-            let ord = cmp_endpoint(prev.upper().endpoint(), iv.lower().endpoint(), &empty_cond)
-                .ok_or(VerifyFailure::IntervalSignMismatch)?;
-            let separated = ord == Ordering::Less
-                || (ord == Ordering::Equal
-                    && !prev.upper().is_inclusive()
-                    && !iv.lower().is_inclusive());
-            if !separated {
-                return Err(VerifyFailure::IntervalSignMismatch);
-            }
-        }
-        raw.push(RealIv { lo, hi });
-    }
-    let set = RealSet::from_raw(raw).ok_or(VerifyFailure::IntervalSignMismatch)?;
-    Ok((set, pts))
-}
-
-fn parse_bound(
-    ep: &Endpoint,
-    incl: bool,
-    pts: &mut Vec<QuadSurd>,
-) -> Result<RBound, VerifyFailure> {
-    match ep {
-        Endpoint::NegInf => Ok(RBound::NegInf),
-        Endpoint::PosInf => Ok(RBound::PosInf),
-        Endpoint::Finite(expr) => {
-            let val = constant_expr_value(expr).ok_or(VerifyFailure::IntervalSignMismatch)?;
-            pts.push(val.clone());
-            Ok(RBound::Finite {
-                val: RadNum::from_surd(val),
-                incl,
-            })
-        }
-    }
-}
-
-fn check_iv_order(lo: &RBound, hi: &RBound) -> Result<(), VerifyFailure> {
-    match (lo, hi) {
-        (RBound::PosInf, _) | (_, RBound::NegInf) => Err(VerifyFailure::IntervalSignMismatch),
-        (RBound::Finite { val: a, incl: ai }, RBound::Finite { val: b, incl: bi }) => {
-            match cmp_rad(a, b) {
-                Some(Ordering::Less) => Ok(()),
-                Some(Ordering::Equal) if *ai && *bi => Ok(()),
-                _ => Err(VerifyFailure::IntervalSignMismatch),
-            }
-        }
-        _ => Ok(()),
-    }
-}
-
-/// Evaluates `VarDom` at `p_val: QuadSurd` into an exact `RealSet`.
 pub(super) fn eval_var_dom(dom: &VarDom, p_val: &QuadSurd) -> Option<RealSet> {
     dom.eval_at(p_val, RadNum::from_surd)
 }

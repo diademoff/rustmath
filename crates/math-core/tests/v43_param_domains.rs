@@ -324,3 +324,6 @@ fn shared_quadratic_factor_does_not_hide_the_other_roots_crossing() {
         if roots.len() == 1 && roots[0].expr == Expr::int(3))
     );
 }
+
+#[path = "v43_param_domains/claims.rs"]
+mod claims;

@@ -38,13 +38,29 @@ pub(super) fn check_interval(
         return None;
     };
     let (param, expected_ivs) = super::vieta_cond_v::compute_vieta_ineq_expected(items)?;
-    let ok = match ctx.answer {
-        Some(Answer::IntervalSet { var, intervals }) if var == &param => {
-            !expected_ivs.is_empty() && v_intervals_equal(intervals, &expected_ivs)
+    if ctx.target_vars != core::slice::from_ref(&param)
+        || step.before != *ctx.original_problem
+        || !step.args.is_empty()
+        || step.detail.is_some()
+        || !step.substeps.is_empty()
+    {
+        return Some(Err(VerifyFailure::InvalidConclusion));
+    }
+    let ok = match (&step.obligation, ctx.answer, step.rule.as_str()) {
+        (
+            Obligation::IntervalSignProof,
+            Some(Answer::IntervalSet { var, intervals }),
+            "ineq_system_intersect",
+        ) => {
+            var == &param && !expected_ivs.is_empty() && v_intervals_equal(intervals, &expected_ivs)
         }
-        Some(Answer::NoSolution {
-            base_set: BaseSet::Real,
-        }) => expected_ivs.is_empty(),
+        (
+            Obligation::NoSolutionProof,
+            Some(Answer::NoSolution {
+                base_set: BaseSet::Real,
+            }),
+            "ineq_system_empty",
+        ) => expected_ivs.is_empty(),
         _ => false,
     };
     Some(if ok {
@@ -72,7 +88,16 @@ pub(super) fn check_roots(ctx: &VerificationContext<'_>, step: &Step) -> bool {
     else {
         return false;
     };
-    if roots.is_empty() || roots.iter().any(|r| r.multiplicity != 1) {
+    if step.rule.as_str() != "sys_v43_side_ineq"
+        || step.after != step.before
+        || !step.args.is_empty()
+        || step.detail.is_some()
+        || !step.substeps.is_empty()
+        || !matches!(step.obligation, Obligation::RootIsolation { degree }
+            if usize::from(degree) == roots.len())
+        || roots.is_empty()
+        || roots.iter().any(|r| r.multiplicity != 1)
+    {
         return false;
     }
     let Some((param, expected)) = super::vieta_cond_v::compute_vieta_eq_roots(items) else {

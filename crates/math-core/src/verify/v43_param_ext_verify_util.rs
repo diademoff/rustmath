@@ -14,26 +14,6 @@ use crate::poly::unipoly::UniPoly;
 use super::super::interval_roots::{compare_surds, roots_of, sorted_critical};
 use super::super::sturm::{real_root_count, square_free_part};
 
-#[derive(Clone, Debug)]
-pub(super) enum VBound {
-    NegInf,
-    PosInf,
-    Finite { val: QuadSurd, incl: bool },
-}
-
-#[derive(Clone, Debug)]
-pub(super) struct VIv {
-    pub(super) lo: VBound,
-    pub(super) hi: VBound,
-}
-
-#[derive(Clone, Debug)]
-pub(super) enum VClaimed {
-    Empty,
-    Points(Vec<QuadSurd>),
-    Intervals(Vec<VIv>),
-}
-
 /// Decoded 1D parameter region from `Domain::constraints`.
 #[derive(Clone, Debug)]
 pub(super) struct VParamConstraints {
@@ -345,10 +325,6 @@ pub(super) fn v_between_rat(lo: &QuadSurd, hi: &QuadSurd) -> Option<QuadSurd> {
         }
     }
     None
-}
-
-pub(super) fn v_floor_i64(v: &QuadSurd) -> Option<i64> {
-    v_floor_int(v)?.to_i64()
 }
 
 fn v_floor_int(v: &QuadSurd) -> Option<Int> {
