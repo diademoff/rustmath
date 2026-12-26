@@ -68,10 +68,29 @@ pub(crate) fn try_solve(
     {
         return Ok(Some(res));
     }
-    if let Some(var) = opts.target_var()
-        && let Some(res) = split::try_solve_split(input, var)?
+    if let Some(var) = infer_split_var(input, opts.target_var())
+        && let Some(res) = split::try_solve_split(input, &var)?
     {
         return Ok(Some(res));
     }
     Ok(None)
+}
+
+fn infer_split_var(
+    input: &Expr,
+    target_var: Option<&crate::ast::SymbolId>,
+) -> Option<crate::ast::SymbolId> {
+    if let Some(v) = target_var {
+        return Some(v.clone());
+    }
+    let syms = parse::math_free_symbols(input);
+    if syms.len() != 2 {
+        return None;
+    }
+    let x = crate::ast::SymbolId::new("x");
+    if syms.contains(&x) && !syms.iter().any(|s| matches!(s.as_str(), "y" | "z" | "w")) {
+        Some(x)
+    } else {
+        None
+    }
 }
