@@ -1,6 +1,5 @@
 package org.rustmath.ui.math
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -17,9 +16,10 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import org.rustmath.model.DisplayNodeKindDto
 import org.rustmath.model.TextSpanDto
 import org.rustmath.ui.MathLayout
-import org.rustmath.ui.fitMath
+import org.rustmath.ui.scrollableMath
 
 /**
  * Wraps localized prose and inline 2D math into one flow layout so mixed sentences with
@@ -92,7 +92,7 @@ private fun TextSpansLine(
             if (end > start) {
                 MathLayout {
                     Row(
-                        modifier = if (scrollMath) Modifier.fitMath().horizontalScroll(rememberScrollState()) else Modifier,
+                        modifier = if (scrollMath) Modifier.scrollableMath(rememberScrollState()) else Modifier,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         for (i in start until end) {
@@ -164,6 +164,11 @@ internal fun List<TextSpanDto>.mathRunEnd(start: Int): Int {
         when (val current = this[end]) {
             is TextSpanDto.Math -> end++
             is TextSpanDto.Text -> {
+                // A comma following a complete equation is a safe wrap point (e.g. before k ∈ ℤ).
+                // Coordinate tuples and intervals retain their original LTR grouping.
+                if (current.text.trim() == "," && (this[start] as? TextSpanDto.Math)?.display?.node is DisplayNodeKindDto.Rel) {
+                    return end + 1
+                }
                 if (current.text.trim() in INLINE_MATH_CONNECTORS && getOrNull(end + 1) is TextSpanDto.Math) {
                     end += 2
                 } else {

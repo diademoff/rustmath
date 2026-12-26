@@ -12,6 +12,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import org.rustmath.model.LocaleDto
+import org.rustmath.ui.glass.conditionalEdgeFade
 import org.rustmath.ui.math.LocalFormulaLocale
 
 @Composable
@@ -36,8 +37,18 @@ internal fun MathScroll(
     state: ScrollState = rememberScrollState(),
     content: @Composable () -> Unit,
 ) = MathLayout {
-    Box(modifier.fitMath().horizontalScroll(state)) { content() }
+    Box(modifier.scrollableMath(state)) { content() }
 }
+
+/** Read scroll boundaries in draw, after the scaling viewport has measured the formula. */
+internal fun Modifier.scrollableMath(state: ScrollState): Modifier =
+    fitMath().overflowScroll(state)
+
+internal fun Modifier.overflowScroll(state: ScrollState): Modifier =
+    conditionalEdgeFade(
+        canScrollStart = { state.canScrollBackward },
+        canScrollEnd = { state.canScrollForward },
+    ).horizontalScroll(state)
 
 // Give the scroll viewport up to a third more room, then scale it back to the card.
 // Beyond that, preserve legibility and let the user scroll the remaining distance.

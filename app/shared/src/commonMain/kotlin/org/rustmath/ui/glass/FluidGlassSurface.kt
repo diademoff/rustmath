@@ -5,11 +5,14 @@ import androidx.compose.ui.draw.CacheDrawModifierNode
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.toRect
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shader
 import androidx.compose.ui.graphics.ShaderBrush
@@ -23,6 +26,8 @@ import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import org.rustmath.ui.theme.FluidEmphasis
+import org.rustmath.ui.theme.FluidSpacing
 
 private const val GRAIN_TILE_SIZE = 64
 
@@ -91,8 +96,8 @@ fun Modifier.progressiveGlassScrim(
 fun Modifier.conditionalEdgeFade(
     canScrollStart: () -> Boolean,
     canScrollEnd: () -> Boolean,
-    fadeColor: Color,
-    fadeLength: Dp = 18.dp,
+    fadeColor: Color = Color.Unspecified,
+    fadeLength: Dp = FluidSpacing.Large,
     vertical: Boolean = false,
 ): Modifier = this then ConditionalEdgeFadeElement(canScrollStart, canScrollEnd, fadeColor, fadeLength, vertical)
 
@@ -258,8 +263,15 @@ private class ConditionalEdgeFadeNode(
         CacheDrawModifierNode {
             val extentPx = fadeLength.toPx().coerceAtMost(if (vertical) size.height / 2f else size.width / 2f)
             val isRtl = !vertical && layoutDirection == LayoutDirection.Rtl
-            val leftOrTopStops = smoothstepGradientStops(fadeColor, maxAlpha = 1f, steps = 5, reverse = true)
-            val rightOrBottomStops = smoothstepGradientStops(fadeColor, maxAlpha = 1f, steps = 5, reverse = false)
+            // Over nested cards or glass, erase only this content's edges so the actual
+            // surface underneath shows through. Allocate a layer only while overflowing.
+            val mask = fadeColor == Color.Unspecified
+            val pigment = if (mask) FluidEmphasis.EdgeMask else fadeColor
+            val paint = if (mask) Paint() else null
+            val bounds = size.toRect()
+            val mode = if (mask) BlendMode.DstOut else BlendMode.SrcOver
+            val leftOrTopStops = smoothstepGradientStops(pigment, maxAlpha = 1f, steps = 5, reverse = true)
+            val rightOrBottomStops = smoothstepGradientStops(pigment, maxAlpha = 1f, steps = 5, reverse = false)
             val leftOrTopBrush = if (extentPx <= 1f) null else if (vertical) {
                 Brush.verticalGradient(colorStops = leftOrTopStops, startY = 0f, endY = extentPx)
             } else {
@@ -271,19 +283,24 @@ private class ConditionalEdgeFadeNode(
                 Brush.horizontalGradient(colorStops = rightOrBottomStops, startX = size.width - extentPx, endX = size.width)
             }
             onDrawWithContent {
-                drawContent()
-                if (leftOrTopBrush == null || rightOrBottomBrush == null) return@onDrawWithContent
                 val startVisible = canScrollStart()
                 val endVisible = canScrollEnd()
-                if (!startVisible && !endVisible) return@onDrawWithContent
-                if (vertical) {
-                    if (startVisible) drawRect(leftOrTopBrush, Offset.Zero, Size(size.width, extentPx))
-                    if (endVisible) drawRect(rightOrBottomBrush, Offset(0f, size.height - extentPx), Size(size.width, extentPx))
-                } else {
-                    val drawLeft = if (isRtl) endVisible else startVisible
-                    val drawRight = if (isRtl) startVisible else endVisible
-                    if (drawLeft) drawRect(leftOrTopBrush, Offset.Zero, Size(extentPx, size.height))
-                    if (drawRight) drawRect(rightOrBottomBrush, Offset(size.width - extentPx, 0f), Size(extentPx, size.height))
+                if ((!startVisible && !endVisible) || leftOrTopBrush == null || rightOrBottomBrush == null) {
+                    drawContent()
+                    return@onDrawWithContent
+                }
+                val canvas = drawContext.canvas
+                if (paint != null) canvas.saveLayer(bounds, paint)
+                try {
+                    drawContent()
+                    val area = if (vertical) Size(size.width, extentPx) else Size(extentPx, size.height)
+                    val end = if (vertical) Offset(0f, size.height - extentPx) else Offset(size.width - extentPx, 0f)
+                    val drawStart = if (isRtl) endVisible else startVisible
+                    val drawEnd = if (isRtl) startVisible else endVisible
+                    if (drawStart) drawRect(leftOrTopBrush, Offset.Zero, area, blendMode = mode)
+                    if (drawEnd) drawRect(rightOrBottomBrush, end, area, blendMode = mode)
+                } finally {
+                    if (paint != null) canvas.restore()
                 }
             }
         },

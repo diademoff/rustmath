@@ -4,7 +4,6 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,13 +12,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,14 +27,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
@@ -45,7 +40,7 @@ import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 import org.rustmath.model.StepCardDto
-import org.rustmath.ui.fitMath
+import org.rustmath.ui.MathScroll
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
 import org.rustmath.ui.math.DisplayFormulaView
@@ -234,46 +229,41 @@ private fun StepRowHeader(
             .fillMaxWidth()
             .padding(start = 16.dp, end = 8.dp, top = 14.dp),
     ) {
-        val direction = if (display != null) LayoutDirection.Ltr else LocalLayoutDirection.current
-        CompositionLocalProvider(LocalLayoutDirection provides direction) {
-            Crossfade(
-                targetState = Triple(display, text, isExpanded),
-                modifier = Modifier.weight(1f).padding(top = 4.dp)
-                    .then(if (display != null) Modifier.fitMath() else Modifier)
-                    .horizontalScroll(rememberScrollState()),
-                animationSpec = FluidMotion.NavFade.float(LocalMotionScale.current),
-                label = "step_header_formula",
-            ) { (node, rawText, expanded) ->
-                when {
-                    node != null -> DisplayFormulaView(
+        Crossfade(
+            targetState = Triple(display, text, isExpanded),
+            modifier = Modifier.weight(1f).padding(top = 4.dp),
+            animationSpec = FluidMotion.NavFade.float(LocalMotionScale.current),
+            label = "step_header_formula",
+        ) { (node, rawText, expanded) ->
+            when {
+                node != null -> MathScroll {
+                    DisplayFormulaView(
                         node = node,
                         fontSize = fontSize,
                         textColor = scheme.onSurface,
                         fontWeight = weight,
                         showDiffHighlights = expanded,
                     )
-                    rawText.isNotBlank() -> Text(
-                        text = rawText,
-                        fontSize = fontSize,
-                        fontWeight = weight,
-                        color = scheme.onSurface,
-                    )
-                    !expanded && row.collapsedSummarySpans.isNotEmpty() -> TextSpansView(
-                        spans = row.collapsedSummarySpans,
-                        scrollMath = false,
-                        textStyle = MaterialTheme.typography.titleMedium,
-                        mathFontSize = fontSize,
-                        textColor = scheme.onSurface,
-                        showDiffHighlights = false,
-                    )
-                    expanded && !slide.isConclusion && slide.summarySpans.isNotEmpty() -> TextSpansView(
-                        spans = slide.summarySpans,
-                        scrollMath = false,
-                        textStyle = MaterialTheme.typography.titleMedium,
-                        mathFontSize = fontSize,
-                        textColor = scheme.onSurface,
-                    )
                 }
+                rawText.isNotBlank() -> Text(
+                    text = rawText,
+                    fontSize = fontSize,
+                    fontWeight = weight,
+                    color = scheme.onSurface,
+                )
+                !expanded && row.collapsedSummarySpans.isNotEmpty() -> TextSpansView(
+                    spans = row.collapsedSummarySpans,
+                    textStyle = MaterialTheme.typography.titleMedium,
+                    mathFontSize = fontSize,
+                    textColor = scheme.onSurface,
+                    showDiffHighlights = false,
+                )
+                expanded && !slide.isConclusion && slide.summarySpans.isNotEmpty() -> TextSpansView(
+                    spans = slide.summarySpans,
+                    textStyle = MaterialTheme.typography.titleMedium,
+                    mathFontSize = fontSize,
+                    textColor = scheme.onSurface,
+                )
             }
         }
         if (isExpanded && onShowPlot != null) {

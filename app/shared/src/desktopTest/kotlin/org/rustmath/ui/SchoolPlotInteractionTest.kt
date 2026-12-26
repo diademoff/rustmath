@@ -8,6 +8,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -19,6 +20,11 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import org.rustmath.model.AtomKindDto
 import org.rustmath.model.CriticalPointDto
 import org.rustmath.model.DisplayNodeDto
@@ -49,11 +55,6 @@ import org.rustmath.ui.screens.NumberLineSignChartView
 import org.rustmath.ui.theme.RustMathTheme
 import org.rustmath.ui.theme.ThemeMode
 import org.rustmath.ui.theme.wcagContrastRatio
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class SchoolPlotInteractionTest {
     @Test
@@ -74,9 +75,13 @@ class SchoolPlotInteractionTest {
                 PlotCanvas(plot, current, null, view, {}, null, Modifier)
             }
         }
+        var nanos = 0L
         fun render(snapshot: PlotParamSnapshotDto?): ByteArray {
             current = snapshot
-            return scene.render().use { image -> assertNotNull(image.encodeToData()).use { it.bytes } }
+            // Commit the state change before asking the headless scene for the new frame.
+            Snapshot.sendApplyNotifications()
+            nanos += 16_000_000L
+            return scene.render(nanos).use { image -> assertNotNull(image.encodeToData()).use { it.bytes } }
         }
         try {
             val base = render(null)

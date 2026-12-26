@@ -1,7 +1,6 @@
 package org.rustmath.ui.screens
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -56,6 +55,7 @@ import org.rustmath.ui.math.DisplayFormulaView
 import org.rustmath.ui.math.LocalFormulaLocale
 import org.rustmath.ui.motion.lazyAnimateFloatAsState
 import org.rustmath.ui.motion.rememberFluidHaptics
+import org.rustmath.ui.overflowScroll
 import org.rustmath.ui.theme.FluidSemanticColors
 import org.rustmath.ui.theme.FluidShapes
 import org.rustmath.ui.theme.FluidTone
@@ -216,7 +216,7 @@ private fun NumberLine(chart: SignChartDto, strings: UiStrings, selected: Int, o
                 PointTarget(chart.variable, point, strings, index == selected) { onSelect(index) }
             }
         },
-        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        modifier = Modifier.fillMaxWidth().overflowScroll(rememberScrollState()),
     ) { measurables, constraints ->
         // Keep the marker and its label in a single non-overlapping touch target.
         val target = 48.dp.roundToPx()
@@ -278,7 +278,7 @@ private fun SignTable(chart: SignChartDto, strings: UiStrings) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+                modifier = Modifier.fillMaxWidth().overflowScroll(rememberScrollState())
                     .semantics(mergeDescendants = true) {
                         stateDescription = if (interval.selected) strings.intervalIncluded else strings.intervalExcluded
                     },

@@ -1,7 +1,6 @@
 package org.rustmath.ui.screens.steps
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -40,7 +39,6 @@ import org.rustmath.model.DomainGuardItemDto
 import org.rustmath.ui.MathLayout
 import org.rustmath.ui.MathScroll
 import org.rustmath.ui.components.StatusBadge
-import org.rustmath.ui.fitMath
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
 import org.rustmath.ui.math.DisplayFormulaView
@@ -52,8 +50,10 @@ import org.rustmath.ui.motion.lazyAnimateFloatAsState
 import org.rustmath.ui.motion.pressBounce
 import org.rustmath.ui.motion.rememberElasticPill
 import org.rustmath.ui.motion.rememberFluidHaptics
+import org.rustmath.ui.overflowScroll
 import org.rustmath.ui.screens.NumberLineSignChartView
 import org.rustmath.ui.screens.RootCheckView
+import org.rustmath.ui.scrollableMath
 
 /** Vertical connector arrow spanning the explanation height inside an expanded step. */
 @Composable
@@ -120,7 +120,7 @@ internal fun CalculationLinesBlock(lines: List<CalcLineDto>) = MathLayout {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(2.dp),
-                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            modifier = Modifier.overflowScroll(rememberScrollState()),
                         ) {
                             DisplayText("[", 16.sp, scheme.onSurfaceVariant)
                             DisplayFormulaView(indetDisplay, 15.sp, scheme.onSurfaceVariant, showDiffHighlights = false)
@@ -147,7 +147,7 @@ private fun CalculationTerm(node: DisplayNodeDto, equals: Boolean, lhs: Boolean 
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier.fitMath().horizontalScroll(rememberScrollState()),
+        modifier = Modifier.scrollableMath(rememberScrollState()),
     ) {
         if (equals) DisplayText("=", 16.sp, scheme.onSurfaceVariant)
         DisplayFormulaView(node, if (formula) 17.sp else 16.sp, if (lhs) scheme.onSurfaceVariant else scheme.onSurface)

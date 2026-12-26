@@ -2,21 +2,15 @@ package org.rustmath.ui.screens
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.VisibilityThreshold
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -46,6 +40,7 @@ import org.rustmath.model.ErrorCodeDto
 import org.rustmath.model.SolveResponse
 import org.rustmath.model.TextSpanDto
 import org.rustmath.model.extractCandidateVariables
+import org.rustmath.ui.components.leadingAccent
 import org.rustmath.ui.glass.opticalGlassChrome
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
@@ -88,40 +83,30 @@ internal fun LiveResultCard(
             .fillMaxWidth()
             .animateContentSize(FluidMotion.Morph.spec(motionScale, IntSize.VisibilityThreshold)),
     ) {
-        Row(
+        Column(
             modifier = Modifier
-                .height(IntrinsicSize.Min)
-                .opticalGlassChrome(FluidShapes.CardCompact, cardTint, darkTheme, clip = false),
+                .fillMaxWidth()
+                .opticalGlassChrome(FluidShapes.CardCompact, cardTint, darkTheme, clip = false)
+                .leadingAccent { accentColor }
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .width(4.dp)
-                    .fillMaxHeight()
-                    .background(accentColor),
-            )
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                if (isOk) {
-                    LiveAnswerBody(
-                        response = response,
-                        isStale = isStale,
-                        strings = strings,
-                        onApplyActionHint = onApplyActionHint,
-                    )
-                } else {
-                    LiveErrorBody(
-                        response = response,
-                        selectedTargetVar = selectedTargetVar,
-                        isStale = isStale,
-                        strings = strings,
-                        onSelectTargetVar = onSelectTargetVar,
-                        onApplyActionHint = onApplyActionHint,
-                    )
-                }
+            if (isOk) {
+                LiveAnswerBody(
+                    response = response,
+                    isStale = isStale,
+                    strings = strings,
+                    onApplyActionHint = onApplyActionHint,
+                )
+            } else {
+                LiveErrorBody(
+                    response = response,
+                    selectedTargetVar = selectedTargetVar,
+                    isStale = isStale,
+                    strings = strings,
+                    onSelectTargetVar = onSelectTargetVar,
+                    onApplyActionHint = onApplyActionHint,
+                )
             }
         }
     }

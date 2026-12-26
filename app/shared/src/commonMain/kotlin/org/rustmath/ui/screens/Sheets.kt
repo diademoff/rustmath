@@ -1,7 +1,6 @@
 package org.rustmath.ui.screens
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,7 +36,6 @@ import org.rustmath.state.ExampleItem
 import org.rustmath.state.HistoryEntry
 import org.rustmath.ui.MathScroll
 import org.rustmath.ui.glass.FluidModalBottomSheet
-import org.rustmath.ui.glass.conditionalEdgeFade
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.math.DisplayText
 import org.rustmath.ui.math.LocalMathFonts
@@ -47,6 +45,7 @@ import org.rustmath.ui.math.rememberMathFontSet
 import org.rustmath.ui.motion.PRESS_SCALE_ROW
 import org.rustmath.ui.motion.pressBounce
 import org.rustmath.ui.motion.rememberFluidHaptics
+import org.rustmath.ui.overflowScroll
 import org.rustmath.ui.theme.FluidShapes
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -190,18 +189,7 @@ private fun SheetCard(spacing: Dp, onClick: () -> Unit, content: @Composable () 
 
 @Composable
 private fun SheetFormula(root: RowNode) {
-    val formulaScroll = rememberScrollState()
-    val cardBg = MaterialTheme.colorScheme.surfaceContainerLow
-    MathScroll(
-        state = formulaScroll,
-        modifier = Modifier
-            .fillMaxWidth()
-            .conditionalEdgeFade(
-                canScrollStart = { formulaScroll.canScrollBackward },
-                canScrollEnd = { formulaScroll.canScrollForward },
-                fadeColor = cardBg,
-            ),
-    ) {
+    MathScroll(modifier = Modifier.fillMaxWidth()) {
         MathFormulaView(root = root, baseFontSize = 18.sp)
     }
 }
@@ -216,7 +204,6 @@ private fun HistoryAnswer(entry: HistoryEntry) {
         )
         return
     }
-    val cardBg = MaterialTheme.colorScheme.surfaceContainerLow
     val mathFonts = rememberMathFontSet()
     val answerScroll = rememberScrollState()
     CompositionLocalProvider(
@@ -228,12 +215,7 @@ private fun HistoryAnswer(entry: HistoryEntry) {
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .conditionalEdgeFade(
-                    canScrollStart = { answerScroll.canScrollBackward },
-                    canScrollEnd = { answerScroll.canScrollForward },
-                    fadeColor = cardBg,
-                )
-                .horizontalScroll(answerScroll),
+                .overflowScroll(answerScroll),
         ) {
             DisplayText("=", 16.sp, MaterialTheme.colorScheme.primary)
             TextSpansView(

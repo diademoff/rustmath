@@ -38,6 +38,7 @@ internal object FluidElevation {
 }
 
 internal object FluidEmphasis {
+    val EdgeMask = Color.Black
     const val InactiveWash = 0.12f
     const val Hint = 0.78f
     const val Divider = 0.45f

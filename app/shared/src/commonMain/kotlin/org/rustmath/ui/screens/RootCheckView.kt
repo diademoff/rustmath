@@ -1,6 +1,5 @@
 package org.rustmath.ui.screens
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,6 +18,7 @@ import org.rustmath.ui.MathLayout
 import org.rustmath.ui.components.StatusBadge
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.math.DisplayFormulaView
+import org.rustmath.ui.overflowScroll
 import org.rustmath.ui.theme.FluidSemanticColors
 import org.rustmath.ui.theme.FluidSpacing
 import org.rustmath.ui.theme.FluidTone
@@ -45,7 +45,7 @@ private fun RootCheckRow(check: RootCheckItemDto, strings: UiStrings) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(FluidSpacing.Small),
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            modifier = Modifier.overflowScroll(rememberScrollState()),
         ) {
             DisplayFormulaView(check.candidate, MathTextSize.Inline, MaterialTheme.colorScheme.onSurface)
             StatusBadge(label, tone)
@@ -59,7 +59,7 @@ private fun RootCheckRow(check: RootCheckItemDto, strings: UiStrings) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(FluidSpacing.Small),
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                modifier = Modifier.overflowScroll(rememberScrollState()),
             ) {
                 when (check.verdict) {
                     RootVerdictDto.VALID -> Evaluation(check.lhsEval, "=", check.rhsEval, tone.ink)
