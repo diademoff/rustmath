@@ -2,6 +2,7 @@ package org.rustmath.ui.plot
 
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -173,7 +174,7 @@ internal fun DrawScope.drawArgandVectors(
             )
         }
         if (vec.label.isNotBlank()) {
-            drawPillLabel(vec.label, Offset(tip.x + 6.dp.toPx(), tip.y - 16.dp.toPx()), palette, textMeasurer)
+            drawPillLabel(vec.label, tip, palette, textMeasurer)
         }
     }
 }
@@ -188,9 +189,15 @@ internal fun DrawScope.drawPlotMarkers(
     val w = size.width
     val h = size.height
     val pad = 12.dp.toPx()
-    markers.forEach { marker ->
-        val pos = viewport.worldToScreen(marker.x, marker.y, w, h)
-        if (pos.x < -pad || pos.x > w + pad || pos.y < -pad || pos.y > h + pad) return@forEach
+    if (markers.isEmpty()) return
+    val occupied = ArrayList<Rect>(markers.size * 2)
+    for (marker in markers) {
+        val center = viewport.worldToScreen(marker.x, marker.y, w, h)
+        occupied.add(Rect(center, pad))
+    }
+    markers.forEachIndexed { index, marker ->
+        val pos = occupied[index].center
+        if (pos.x < -pad || pos.x > w + pad || pos.y < -pad || pos.y > h + pad) return@forEachIndexed
         val fill = markerColor(marker.kind, palette)
         val active = activeStep != null && activeStep == marker.stepIndex
         val radius = if (marker.open || active) 5.5.dp.toPx() else 4.2.dp.toPx()
@@ -216,8 +223,7 @@ internal fun DrawScope.drawPlotMarkers(
             }
         }
         if (marker.label.isNotBlank()) {
-            val gap = if (active) 12.dp.toPx() else 6.dp.toPx()
-            drawPillLabel(marker.label, Offset(pos.x + gap, pos.y - gap - 12.dp.toPx()), palette, textMeasurer)
+            drawPillLabel(marker.label, pos, palette, textMeasurer, occupied)
         }
     }
 }
@@ -274,11 +280,28 @@ internal fun DrawScope.drawArrowHead(tip: Offset, angleRad: Float, sizePx: Float
     drawPath(head, color = color)
 }
 
+internal fun markerLabelBounds(
+    point: Offset,
+    pill: Size,
+    canvas: Size,
+    pad: Float,
+    occupied: List<Rect>,
+): Rect? {
+    val gap = 4 * pad
+    val right = point.x + gap
+    val left = point.x - gap - pill.width
+    val above = point.y - gap - pill.height
+    val below = point.y + gap
+    fun place(x: Float, y: Float) = plotLabelBounds(Rect(Offset(x, y), pill), canvas, pad, occupied)
+    return place(right, above) ?: place(left, above) ?: place(right, below) ?: place(left, below)
+}
+
 private fun DrawScope.drawPillLabel(
     text: String,
-    preferredTopLeft: Offset,
+    point: Offset,
     palette: PlotPalette,
     textMeasurer: TextMeasurer,
+    occupied: MutableList<Rect>? = null,
 ) {
     val style = TextStyle(
         color = palette.labelText, fontSize = 10.sp, fontWeight = FontWeight.Medium,
@@ -289,13 +312,20 @@ private fun DrawScope.drawPillLabel(
     val vPad = 2.dp.toPx()
     val pillW = layout.size.width + hPad * 2f
     val pillH = layout.size.height + vPad * 2f
-    val x = preferredTopLeft.x.coerceIn(3f, (size.width - pillW - 3f).coerceAtLeast(3f))
-    val y = preferredTopLeft.y.coerceIn(3f, (size.height - pillH - 3f).coerceAtLeast(3f))
+    val rect = if (occupied == null) {
+        val x = (point.x + 6.dp.toPx()).coerceIn(3f, (size.width - pillW - 3f).coerceAtLeast(3f))
+        val y = (point.y - 16.dp.toPx()).coerceIn(3f, (size.height - pillH - 3f).coerceAtLeast(3f))
+        Rect(Offset(x, y), Size(pillW, pillH))
+    } else {
+        val bounds = markerLabelBounds(point, Size(pillW, pillH), size, hPad, occupied) ?: return
+        occupied.add(bounds)
+        bounds
+    }
     drawRoundRect(
         color = palette.labelBg,
-        topLeft = Offset(x, y),
-        size = Size(pillW, pillH),
+        topLeft = rect.topLeft,
+        size = rect.size,
         cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()),
     )
-    drawText(layout, topLeft = Offset(x + hPad, y + vPad))
+    drawText(layout, topLeft = rect.topLeft + Offset(hPad, vPad))
 }

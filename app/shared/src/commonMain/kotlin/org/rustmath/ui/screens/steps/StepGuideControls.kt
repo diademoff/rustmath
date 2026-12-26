@@ -10,6 +10,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -28,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -66,7 +69,6 @@ internal fun StepGuideControls(
     val chrome = FluidMotion.HeaderChrome.spec(motionScale, IntOffset.VisibilityThreshold)
     val snappy = FluidMotion.Snappy.float(motionScale)
     val fade = FluidMotion.NavFade.float(motionScale)
-    val darkTheme = LocalIsDarkTheme.current
 
     AnimatedVisibility(
         visible = visible,
@@ -75,7 +77,8 @@ internal fun StepGuideControls(
         modifier = modifier.fillMaxWidth(),
     ) {
         // Scrim and padding sit inside AnimatedVisibility so enter/exit fades apply to the scrim too.
-        Box(
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
                 .progressiveGlassScrim(baseColor = scheme.background, maxAlpha = 0.92f, fromBottom = true)
@@ -87,68 +90,66 @@ internal fun StepGuideControls(
                 visible = showBack,
                 enter = scaleIn(snappy) + fadeIn(fade),
                 exit = scaleOut(snappy) + fadeOut(fade),
-                modifier = Modifier.align(Alignment.CenterStart),
             ) {
-                // Opaque tonal M3 surface prevents shadow bleed-through; optical chrome adds grain & 2px rim.
-                Surface(
-                    onClick = { haptics.tick(); onPrevious() },
-                    shape = CircleShape,
-                    color = scheme.surfaceContainerHigh,
-                    contentColor = scheme.onSurface,
-                    shadowElevation = 4.dp,
-                    modifier = Modifier.size(48.dp).pressBounce(),
-                ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier.opticalGlassChrome(
-                            shape = CircleShape,
-                            tint = Color.Transparent,
-                            darkTheme = darkTheme,
-                            clip = false,
-                        ),
-                    ) {
-                        Icon(
-                            imageVector = RustMathIcons.ArrowBack,
-                            contentDescription = strings.previousStep,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                }
+                PreviousStepButton(strings) { haptics.tick(); onPrevious() }
             }
 
             AnimatedVisibility(
                 visible = showPrimary,
                 enter = scaleIn(snappy) + fadeIn(fade),
                 exit = scaleOut(snappy) + fadeOut(fade),
-                modifier = Modifier.align(Alignment.Center),
+                modifier = Modifier.weight(1f).wrapContentWidth(),
             ) {
-                val isInitial = mode == GuideControlsMode.INITIAL
-                Button(
-                    onClick = { haptics.tick(); onNext() },
-                    shape = FluidShapes.Pill,
-                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 2.dp),
-                    contentPadding = PaddingValues(horizontal = 24.dp, vertical = 13.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = scheme.primary,
-                        contentColor = scheme.onPrimary,
-                    ),
-                    modifier = Modifier.defaultMinSize(minHeight = 48.dp).pressBounce(),
-                ) {
-                    Text(
-                        text = if (isInitial) strings.explainSteps else strings.nextStepGuide,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    if (isInitial) {
-                        Spacer(Modifier.width(8.dp))
-                        Icon(
-                            imageVector = RustMathIcons.ArrowForward,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                }
+                PrimaryStepButton(strings, mode == GuideControlsMode.INITIAL) { haptics.tick(); onNext() }
             }
+        }
+    }
+}
+
+@Composable
+private fun PreviousStepButton(strings: UiStrings, onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = scheme.surfaceContainerHigh,
+        contentColor = scheme.onSurface,
+        shadowElevation = 4.dp,
+        modifier = Modifier.padding(end = 8.dp).size(48.dp).pressBounce(),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.opticalGlassChrome(
+                shape = CircleShape,
+                tint = Color.Transparent,
+                darkTheme = LocalIsDarkTheme.current,
+                clip = false,
+            ),
+        ) {
+            Icon(RustMathIcons.ArrowBack, strings.previousStep, Modifier.size(20.dp))
+        }
+    }
+}
+
+@Composable
+private fun PrimaryStepButton(strings: UiStrings, isInitial: Boolean, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        shape = FluidShapes.Pill,
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 2.dp),
+        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 13.dp),
+        modifier = Modifier.defaultMinSize(minHeight = 48.dp).pressBounce(),
+    ) {
+        Text(
+            text = if (isInitial) strings.explainSteps else strings.nextStepGuide,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        if (isInitial) {
+            Spacer(Modifier.width(8.dp))
+            Icon(RustMathIcons.ArrowForward, null, Modifier.size(18.dp))
         }
     }
 }

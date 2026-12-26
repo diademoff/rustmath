@@ -24,7 +24,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
-import org.rustmath.model.PlotDataDto
 import org.rustmath.model.SolveResponse
 import org.rustmath.model.StepCardDto
 import org.rustmath.model.TextSpanDto
@@ -35,7 +34,7 @@ import org.rustmath.ui.math.DisplayFormulaView
 import org.rustmath.ui.math.TextSpansView
 import org.rustmath.ui.motion.LocalMotionScale
 import org.rustmath.ui.plot.InteractivePlotCard
-import org.rustmath.ui.plot.linkedSteps
+import org.rustmath.ui.plot.PlotNavigation
 import org.rustmath.ui.screens.steps.ActiveSpineTarget
 import org.rustmath.ui.screens.steps.MethodOption
 import org.rustmath.ui.screens.steps.MethodStripRow
@@ -66,7 +65,7 @@ internal fun StepsContent(
     onOpenDrilldown: (StepDrilldownTarget) -> Unit,
 ) {
     val method = methods[safeIdx]
-    val plot = remember(response, safeIdx) { response.plotForMethod(safeIdx) }
+    val plot = remember(response, safeIdx) { response.plotForMethod(safeIdx)?.let(::PlotNavigation) }
     var plotRequest by remember(response, safeIdx) { mutableIntStateOf(0) }
     var plotExpanded by remember(response, safeIdx) { mutableStateOf(true) }
     var scrollRequest by remember(safeIdx, rows) { mutableIntStateOf(0) }
@@ -124,14 +123,14 @@ private fun BoxScope.SolutionList(
     onOpenPicker: () -> Unit,
     openWhy: (StepCardDto) -> Unit,
     onOpenDrilldown: (StepDrilldownTarget) -> Unit,
-    plot: PlotDataDto?,
+    plot: PlotNavigation?,
     plotRequest: () -> Int,
     plotExpanded: () -> Boolean,
     showPlot: (Int?) -> Unit,
     onCollapsePlot: () -> Unit,
 ) {
     val method = methods[safeIdx]
-    val plotSteps = remember(plot) { plot?.linkedSteps().orEmpty() }
+    val plotSteps = plot?.linkedSteps.orEmpty()
     var expandAllSlides by remember(safeIdx) { mutableStateOf<Map<Int, Int>>(emptyMap()) }
     StepsList(listState) {
         solutionHeader(response, methods, safeIdx, strings, hasMethodStrip, rows.isNotEmpty(), expandAll, walk, onOpenPicker)
@@ -281,7 +280,7 @@ private fun LazyListScope.solutionFooter(
 
 @Composable
 private fun SolutionPlot(
-    plot: PlotDataDto,
+    plot: PlotNavigation,
     strings: UiStrings,
     activeStep: Int?,
     plotRequest: Int,
@@ -294,7 +293,7 @@ private fun SolutionPlot(
     Box(modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
         if (plotExpanded) {
             InteractivePlotCard(
-                plot = plot,
+                navigation = plot,
                 strings = strings,
                 activeStep = activeStep,
                 focusRequest = plotRequest,

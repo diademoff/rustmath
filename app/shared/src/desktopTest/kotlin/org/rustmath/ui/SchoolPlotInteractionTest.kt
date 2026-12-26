@@ -28,6 +28,7 @@ import org.rustmath.ui.plot.PlotPalette
 import org.rustmath.ui.plot.PlotViewport
 import org.rustmath.ui.plot.formatTick
 import org.rustmath.ui.plot.gridTicks
+import org.rustmath.ui.plot.markerLabelBounds
 import org.rustmath.ui.plot.niceGridStep
 import org.rustmath.ui.plot.plotLabelBounds
 import org.rustmath.ui.screens.NumberLineSignChartView
@@ -36,6 +37,7 @@ import org.rustmath.ui.theme.ThemeMode
 import org.rustmath.ui.theme.wcagContrastRatio
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -65,6 +67,22 @@ class SchoolPlotInteractionTest {
         assertNull(plotLabelBounds(Rect(4f, 56f, 60f, 76f), canvas, 4f, listOf(placed)))
         val left = Rect(4f, 56f, 57f, 76f)
         assertEquals(left, plotLabelBounds(left, canvas, 4f, listOf(placed)))
+    }
+
+    @Test
+    fun nearbyRootsKeepBothLabelsClearOfEachOtherAndThePoints() {
+        val canvas = Size(240f, 248f)
+        val points = listOf(Offset(110f, 124f), Offset(130f, 124f))
+        for (pill in listOf(Size(40f, 18f), Size(105f, 34f))) {
+            val occupied = points.map { Rect(it, 12f) }.toMutableList()
+            for (point in points) {
+                val label = assertNotNull(markerLabelBounds(point, pill, canvas, 4f, occupied))
+                assertTrue(occupied.none { label.overlaps(it) })
+                assertTrue(label.left >= 4f && label.right <= canvas.width - 4f)
+                occupied.add(label)
+            }
+        }
+        assertNull(markerLabelBounds(points.first(), Size(250f, 20f), canvas, 4f, emptyList()))
     }
 
     @Test

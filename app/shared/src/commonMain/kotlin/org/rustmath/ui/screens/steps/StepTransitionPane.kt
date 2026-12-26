@@ -39,6 +39,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -122,6 +123,7 @@ internal fun StepTransitionBodyPane(
     val safeSlide = activeSlideIndex.coerceIn(0, row.slides.lastIndex.coerceAtLeast(0))
     val hasMultipleSlides = row.slides.size > 1
     val motionScale = LocalMotionScale.current
+    val direction = LocalLayoutDirection.current
     val haptics = rememberFluidHaptics()
 
     Column(
@@ -132,9 +134,9 @@ internal fun StepTransitionBodyPane(
         AnimatedContent(
             targetState = safeSlide,
             transitionSpec = {
-                val forward = targetState >= initialState
-                val enterOffset = { w: Int -> if (forward) w / 3 else -w / 3 }
-                val exitOffset = { w: Int -> if (forward) -w / 3 else w / 3 }
+                val sign = direction.navigationSign(motionScale, forward = targetState >= initialState)
+                val enterOffset = { w: Int -> sign * w / 3 }
+                val exitOffset = { w: Int -> -sign * w / 3 }
                 val slide = FluidMotion.NavSlide.spec(motionScale, IntOffset.VisibilityThreshold)
                 val fade = FluidMotion.NavFade.float(motionScale)
                 (slideInHorizontally(slide, enterOffset) + fadeIn(fade))
@@ -194,7 +196,6 @@ private fun SlideTransitionBody(
     onOpenDrilldown: (StepDrilldownTarget) -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val palette = LocalFluidPalette.current
     Column(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
@@ -214,15 +215,7 @@ private fun SlideTransitionBody(
                     Text(slide.descriptionText, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurface)
                 }
                 if (slide.confidence == "numeric") {
-                    Text(
-                        text = slide.confidenceLabel.ifBlank { strings.verifiedNumeric },
-                        style = MaterialTheme.typography.labelMedium,
-                        color = palette.onContainer,
-                        modifier = Modifier
-                            .clip(FluidShapes.Pill)
-                            .background(palette.container)
-                            .padding(horizontal = 10.dp, vertical = 3.dp),
-                    )
+                    NumericConfidenceLabel(slide.confidenceLabel.ifBlank { strings.verifiedNumeric })
                 }
                 slide.inlineFigure?.let { InlineFigureBlock(it, strings) }
                 slide.drilldown?.let { target ->
@@ -234,7 +227,7 @@ private fun SlideTransitionBody(
                             containerColor = scheme.primaryContainer,
                             contentColor = scheme.onPrimaryContainer,
                         ),
-                        modifier = Modifier.defaultMinSize(minHeight = 44.dp).pressBounce(),
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp).pressBounce(),
                     ) {
                         Text(strings.explainHow, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium)
                         Spacer(Modifier.width(6.dp))
@@ -248,6 +241,20 @@ private fun SlideTransitionBody(
         }
         SlideResultFormula(slide = slide)
     }
+}
+
+@Composable
+private fun NumericConfidenceLabel(label: String) {
+    val palette = LocalFluidPalette.current
+    Text(
+        text = label,
+        style = MaterialTheme.typography.labelMedium,
+        color = palette.onContainer,
+        modifier = Modifier
+            .clip(FluidShapes.Pill)
+            .background(palette.container)
+            .padding(horizontal = 10.dp, vertical = 3.dp),
+    )
 }
 
 @Composable

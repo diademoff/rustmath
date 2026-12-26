@@ -194,6 +194,41 @@ class PlotSnapshotNavigationTest {
     }
 
     @Test
+    fun sharedStepRoundTripRetainsZoomAndSnapshotUntilResponseChanges() {
+        val steps = List(24) { i ->
+            StepCardDto(index = i, before = "x + $i", after = "x", verified = true, confidence = "proved")
+        }
+        val shared = slider.snapshots.map { it.copy(markers = listOf(point(2))) }
+        var response by mutableStateOf(SolveResponse(
+            ok = true, verified = true, verify = VerifySummaryDto(passed = true, stepCount = steps.size),
+            problem = "y = ax", answer = "x", steps = steps, plot = plot.copy(paramSlider = slider.copy(snapshots = shared)),
+        ))
+        Scene(height = 640) {
+            StepsScreen(response, 0, en, onSelectMethod = {}, onCopySolution = {}, onBack = {})
+        }.use { ui ->
+            ui.render()
+            ui.showGraph()
+            ui.expectSnapshot(slider.defaultIndex)
+            val initial = ui.graphBounds()
+            ui.button("a = 3").click()
+            ui.button(en.plotZoomIn).click()
+            ui.button(en.plotPanRight).click()
+            ui.expectSnapshot(2)
+            val zoomed = ui.graphBounds()
+            assertTrue(initial != zoomed)
+            ui.button("P2").click()
+            ui.render()
+            assertTrue(ui.nodes.none { SemanticsActions.SetProgress in it.config })
+            ui.showGraph()
+            ui.expectSnapshot(2)
+            assertEquals(zoomed, ui.graphBounds())
+            response = response.copy(answer = "2x")
+            ui.expectSnapshot(slider.defaultIndex)
+            assertEquals(initial, ui.graphBounds())
+        }
+    }
+
+    @Test
     fun verifiedSnapshotLinkChangesTheStepUsedWhenReopeningThePlot() {
         val steps = List(3) { i ->
             StepCardDto(index = i, before = "x + $i", after = "x", verified = true, confidence = "proved")
@@ -219,6 +254,10 @@ class PlotSnapshotNavigationTest {
             ui.expectSnapshot(0)
         }
     }
+
+    private fun Scene.showGraph() = nodes.filter {
+        it.clickable && en.jumpToGraph in it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
+    }.minBy { it.boundsInRoot.top }.click()
 
     private fun Scene.expectSnapshot(index: Int, checkDescription: Boolean = false) {
         render()

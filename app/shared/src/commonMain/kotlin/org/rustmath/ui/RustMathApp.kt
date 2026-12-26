@@ -20,6 +20,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.IntOffset
 import org.rustmath.editor.engine.EditorCommand
@@ -42,6 +43,7 @@ import org.rustmath.ui.screens.HistorySheet
 import org.rustmath.ui.screens.InputScreen
 import org.rustmath.ui.screens.SettingsSheet
 import org.rustmath.ui.screens.StepsScreen
+import org.rustmath.ui.screens.steps.navigationSign
 import org.rustmath.ui.theme.RustMathTheme
 
 @Composable
@@ -176,15 +178,16 @@ private fun ScreenHost(
     content: @Composable (ActiveScreen) -> Unit,
 ) {
     val motionScale = LocalMotionScale.current
+    val direction = LocalLayoutDirection.current
     AnimatedContent(
         targetState = activeScreen,
         modifier = modifier.fillMaxSize(),
         transitionSpec = {
-            val forward = targetState.ordinal > initialState.ordinal
+            val sign = direction.navigationSign(motionScale, forward = targetState.ordinal > initialState.ordinal)
             val slide = FluidMotion.NavSlide.spec(motionScale, IntOffset.VisibilityThreshold)
             val fade = FluidMotion.NavFade.float(motionScale)
-            val enterFrom = { w: Int -> if (forward) w / 4 else -w / 4 }
-            val exitTo = { w: Int -> if (forward) -w / 4 else w / 4 }
+            val enterFrom = { w: Int -> sign * w / 4 }
+            val exitTo = { w: Int -> -sign * w / 4 }
             (slideInHorizontally(slide, enterFrom) + fadeIn(fade))
                 .togetherWith(slideOutHorizontally(slide, exitTo) + fadeOut(fade))
                 .using(SizeTransform(clip = false))

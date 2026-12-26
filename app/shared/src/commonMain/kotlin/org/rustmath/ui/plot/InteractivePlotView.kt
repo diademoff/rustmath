@@ -62,21 +62,31 @@ import org.rustmath.ui.icons.RustMathIcons
 import org.rustmath.ui.motion.pressBounce
 import org.rustmath.ui.motion.rememberFluidHaptics
 
-internal fun PlotDataDto.linkedSteps(): Set<Int> = buildSet {
-    val snapshots = paramSlider?.snapshots.orEmpty()
-    if (snapshots.isEmpty()) markers.mapNotNullTo(this) { it.stepIndex }
-    for (snapshot in snapshots) snapshot.markers.mapNotNullTo(this) { it.stepIndex }
-}
-
 private fun List<PlotParamSnapshotDto>.forStep(index: Int?, current: Int): Int {
     if (index == null || getOrNull(current)?.markers?.any { it.stepIndex == index } == true) return current
     val match = indexOfFirst { snapshot -> snapshot.markers.any { it.stepIndex == index } }
     return if (match >= 0) match else current
 }
 
-private class PlotNavigation(plot: PlotDataDto) {
+internal class PlotNavigation(val plot: PlotDataDto) {
+    val snapshots = plot.paramSlider?.snapshots.orEmpty()
+    val linkedSteps = buildSet<Int> {
+        if (snapshots.isEmpty()) plot.markers.mapNotNullTo(this) { it.stepIndex }
+        for (snapshot in snapshots) snapshot.markers.mapNotNullTo(this) { it.stepIndex }
+    }
+    val defaultIndex = (plot.paramSlider?.defaultIndex ?: 0).coerceIn(0, snapshots.lastIndex.coerceAtLeast(0))
+    var snapshotIndex by mutableIntStateOf(defaultIndex)
+    private var lastStep: Int? = null
+    private var lastRequest = 0
     val viewport = mutableStateOf(PlotViewport.fromPlot(plot))
     var size by mutableStateOf(IntSize.Zero)
+
+    fun focus(step: Int?, request: Int) {
+        if (step == lastStep && request == lastRequest) return
+        lastStep = step
+        lastRequest = request
+        snapshotIndex = snapshots.forStep(step, snapshotIndex)
+    }
 
     fun zoom(factor: Float) {
         val w = size.width.toFloat()
@@ -90,7 +100,7 @@ private class PlotNavigation(plot: PlotDataDto) {
         viewport.value = viewport.value.pan(-dx * w / 4, -dy * h / 4, w, h)
     }
 
-    fun controls(plot: PlotDataDto, description: String) = Modifier
+    fun controls(description: String) = Modifier
         .onSizeChanged { size = it }
         .semantics {
             contentDescription = description
@@ -109,10 +119,6 @@ private class PlotNavigation(plot: PlotDataDto) {
         }
 }
 
-/**
- * Interactive 2D mathematical plot card supporting pinch-zoom, drag-pan,
- * double-tap reset, and explicit `-` / `+` / `Reset` controls.
- */
 @Composable
 fun InteractivePlotCard(
     plot: PlotDataDto,
@@ -125,19 +131,30 @@ fun InteractivePlotCard(
     onCollapse: (() -> Unit)? = null,
 ) {
     val navigation = remember(plot) { PlotNavigation(plot) }
+    InteractivePlotCard(navigation, strings, modifier, activeStep, stepCount, onOpenStep, focusRequest, onCollapse)
+}
+
+@Composable
+internal fun InteractivePlotCard(
+    navigation: PlotNavigation,
+    strings: UiStrings,
+    modifier: Modifier = Modifier,
+    activeStep: Int?,
+    stepCount: Int,
+    onOpenStep: ((Int) -> Unit)?,
+    focusRequest: Int,
+    onCollapse: (() -> Unit)?,
+) {
+    val plot = navigation.plot
     val paramSlider = plot.paramSlider
-    val snapshots = paramSlider?.snapshots.orEmpty()
-    val defaultIndex = (paramSlider?.defaultIndex ?: 0).coerceIn(0, snapshots.lastIndex.coerceAtLeast(0))
-    var snapshotIndex by remember(plot) { mutableIntStateOf(snapshots.forStep(activeStep, defaultIndex)) }
-    LaunchedEffect(plot, activeStep, focusRequest) {
-        snapshotIndex = snapshots.forStep(activeStep, snapshotIndex)
-    }
-    val snapshot = snapshots.getOrNull(snapshotIndex)
+    val snapshots = navigation.snapshots
+    LaunchedEffect(navigation, activeStep, focusRequest) { navigation.focus(activeStep, focusRequest) }
+    val snapshot = snapshots.getOrNull(navigation.snapshotIndex)
     val description = remember(plot, snapshot, strings) { plot.describe(snapshot, strings) }
 
     fun resetPlotState() {
         navigation.viewport.value = PlotViewport.fromPlot(plot)
-        snapshotIndex = defaultIndex
+        navigation.snapshotIndex = navigation.defaultIndex
     }
 
     Surface(
@@ -152,13 +169,13 @@ fun InteractivePlotCard(
             PlotHeader(plot.title, strings, navigation::zoom, navigation::move, ::resetPlotState, onCollapse)
             PlotCanvas(
                 plot, snapshot, activeStep, navigation.viewport, ::resetPlotState, onOpenStep,
-                navigation.controls(plot, description),
+                navigation.controls(description),
             )
             if (paramSlider != null && snapshots.size >= 2) {
                 PlotParamSliderControls(
                     slider = paramSlider,
-                    selectedIndex = snapshotIndex,
-                    onSelectIndex = { snapshotIndex = it },
+                    selectedIndex = navigation.snapshotIndex,
+                    onSelectIndex = { navigation.snapshotIndex = it },
                 )
             }
             if (onOpenStep != null) {
@@ -242,12 +259,12 @@ private fun PlotCanvas(
             .border(if (focused) 2.dp else 1.dp, if (focused) scheme.primary else scheme.outlineVariant, shape)
             .onFocusChanged { focused = it.isFocused }
             .focusable()
-            .pointerInput(plot) {
+            .pointerInput(viewport) {
                 detectTransformGestures { centroid, pan, zoom, _ ->
                     viewport.value = viewport.value.transform(centroid, pan, zoom, size)
                 }
             }
-            .pointerInput(plot) {
+            .pointerInput(viewport) {
                 detectTapGestures(
                     onDoubleTap = { haptics.tick(); reset() },
                     onTap = { tap ->
