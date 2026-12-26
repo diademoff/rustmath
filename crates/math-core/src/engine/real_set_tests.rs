@@ -88,3 +88,11 @@ fn fractional_limits_and_equal_endpoints_use_exact_order() -> Result<(), &'stati
     assert_eq!(merged.contains(&cuts[1]), Some(true));
     Ok(())
 }
+
+#[test]
+fn integer_parts_use_the_full_coordinate_range() {
+    use crate::canon::interval::real_set::LatticePoint;
+    for n in [i64::MIN, -9_999_999, -1, 0, 1, 9_999_999, i64::MAX] {
+        assert_eq!(point(n).integer_part(), Some((n, true)));
+    }
+}

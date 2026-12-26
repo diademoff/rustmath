@@ -20,19 +20,33 @@ pub(crate) trait LatticePoint: RealPoint {
 
     /// Return the floor and whether the endpoint itself is integral.
     fn integer_part(&self) -> Option<(i64, bool)> {
-        let (mut lo, mut hi) = (-1_000_001_i64, 1_000_001_i64);
-        if self.compare(&Self::integer(lo))? == Less || self.compare(&Self::integer(hi))? != Less {
-            return None;
+        let compare = |k| self.compare(&Self::integer(k));
+        let (mut lo, mut hi) = match compare(0)? {
+            Equal => return Some((0, true)),
+            Less => (-1_i64, 0_i64),
+            Greater => (0_i64, 1_i64),
+        };
+        // Bracket near zero first, without imposing a fixed coordinate window.
+        while compare(lo)? == Less {
+            hi = lo;
+            lo = lo.checked_mul(2)?;
+        }
+        while compare(hi)? != Less {
+            if hi == i64::MAX {
+                return (compare(hi)? == Equal).then_some((hi, true));
+            }
+            lo = hi;
+            hi = hi.saturating_mul(2);
         }
         while lo + 1 < hi {
-            let mid = lo + (hi - lo) / 2;
-            match self.compare(&Self::integer(mid))? {
+            let mid = lo.midpoint(hi);
+            match compare(mid)? {
                 Equal => return Some((mid, true)),
                 Less => hi = mid,
                 Greater => lo = mid,
             }
         }
-        Some((lo, self.compare(&Self::integer(lo))? == Equal))
+        Some((lo, compare(lo)? == Equal))
     }
 }
 

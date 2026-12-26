@@ -11,7 +11,7 @@ use proptest::test_runner::{Config, RngSeed};
 fn lattice_projections_are_invariant_under_integer_translation() {
     let expected =
         Interval::new(Bound::open(Expr::int(-1)), Bound::open(Expr::int(1))).expect("range");
-    for shift in [-201, 1, 201] {
+    for shift in [-4_000_003, -201, 1, 201, 4_000_003] {
         let body = format!("(2*x-({shift}))^2+a^2<2");
         let q = integer_query("exists_rel", &body);
         assert!(
