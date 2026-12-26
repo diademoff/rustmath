@@ -56,6 +56,7 @@ mod domain_filter_sym;
 mod equation_coordinates;
 mod eval;
 mod eval_point_verify;
+mod eval_where_v43_verify;
 mod exact_eval;
 mod exact_eval_int;
 mod exact_eval_power;

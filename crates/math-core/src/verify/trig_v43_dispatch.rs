@@ -6,12 +6,13 @@ use crate::ast::{Confidence, Step, VerifyFailure};
 
 use super::obligations::VerificationContext;
 
-/// Checks interval-bounded, side-guarded, and `set_builder` trig conclusions.
+/// Checks interval-bounded trig, `set_builder`, `eval_where`, and embedded-`Deriv` steps.
 pub(super) fn check_interval(
     ctx: &VerificationContext<'_>,
     step: &Step,
 ) -> Option<Result<Confidence, VerifyFailure>> {
     super::trig_v43_interval_verify::check(ctx, step)
+        .or_else(|| super::eval_where_v43_verify::check(ctx, step))
 }
 
 /// Checks periodic trigonometric equation conclusions (`Obligation::TrigEquationProof`).

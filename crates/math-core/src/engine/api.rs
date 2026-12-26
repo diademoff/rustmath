@@ -32,42 +32,7 @@ pub fn solve_with_report(input: &Expr, opts: &Opts) -> Result<(Solution, Report)
     if has_unsupported_macro_symbol(input) {
         return Err(Unsupported::OutOfScope("unsupported_operator"));
     }
-    if super::det_rel::is_det_relation(input) {
-        return super::det_rel::solve_det_relation(input, opts);
-    }
-    if super::deriv_rel::is_deriv_relation(input) {
-        return super::deriv_rel::solve_deriv_relation(input, opts);
-    }
-    if super::compare::is_compare(input) {
-        return super::compare::solve_compare(input, opts);
-    }
-    if super::poly_gcd_lcm::is_poly_gcd_lcm(input, opts) {
-        return super::poly_gcd_lcm::solve_poly_gcd_lcm(input, opts);
-    }
-    if super::poly_ops::is_poly_op(input) {
-        return super::poly_ops::solve_poly_op(input, opts);
-    }
-    if super::formula_sys::is_formula_system(input, opts)
-        && let Ok(res) = super::formula_sys::solve_formula_system(input, opts)
-    {
-        return Ok(res);
-    }
-    if super::alg_systems_v43::is_v43_system(input, opts)
-        && let Ok(res) = super::alg_systems_v43::solve_v43_system(input, opts)
-    {
-        return Ok(res);
-    }
-    if super::sym_exp_solve::is_sym_exp_expr(input, opts)
-        && let Ok(res) = super::sym_exp_solve::solve_sym_exp(input, opts)
-    {
-        return Ok(res);
-    }
-    if super::ineq_union::is_union_ineq(input) {
-        return super::ineq_union::solve_union_ineq(input, opts);
-    }
-    if super::lin_elim_ineq::is_lin_elim_ineq(input, opts)
-        && let Ok(res) = super::lin_elim_ineq::solve(input, opts)
-    {
+    if let Some(res) = pre_solve_dispatch(input, opts)? {
         return Ok(res);
     }
     if super::system_assumptions::is_assumption_system(input) {
@@ -88,6 +53,54 @@ pub fn solve_with_report(input: &Expr, opts: &Opts) -> Result<(Solution, Report)
         Ok(res) => Ok(res),
         Err(err) => fallback_solve(input, opts, err),
     }
+}
+
+fn pre_solve_dispatch(
+    input: &Expr,
+    opts: &Opts,
+) -> Result<Option<(Solution, Report)>, Unsupported> {
+    if super::det_rel::is_det_relation(input) {
+        return super::det_rel::solve_det_relation(input, opts).map(Some);
+    }
+    if super::deriv_rel::is_deriv_relation(input) {
+        return super::deriv_rel::solve_deriv_relation(input, opts).map(Some);
+    }
+    if let Ok(Some(res)) = super::eval_where_v43::try_solve(input, opts) {
+        return Ok(Some(res));
+    }
+    if super::compare::is_compare(input) {
+        return super::compare::solve_compare(input, opts).map(Some);
+    }
+    if super::poly_gcd_lcm::is_poly_gcd_lcm(input, opts) {
+        return super::poly_gcd_lcm::solve_poly_gcd_lcm(input, opts).map(Some);
+    }
+    if super::poly_ops::is_poly_op(input) {
+        return super::poly_ops::solve_poly_op(input, opts).map(Some);
+    }
+    if super::formula_sys::is_formula_system(input, opts)
+        && let Ok(res) = super::formula_sys::solve_formula_system(input, opts)
+    {
+        return Ok(Some(res));
+    }
+    if super::alg_systems_v43::is_v43_system(input, opts)
+        && let Ok(res) = super::alg_systems_v43::solve_v43_system(input, opts)
+    {
+        return Ok(Some(res));
+    }
+    if super::sym_exp_solve::is_sym_exp_expr(input, opts)
+        && let Ok(res) = super::sym_exp_solve::solve_sym_exp(input, opts)
+    {
+        return Ok(Some(res));
+    }
+    if super::ineq_union::is_union_ineq(input) {
+        return super::ineq_union::solve_union_ineq(input, opts).map(Some);
+    }
+    if super::lin_elim_ineq::is_lin_elim_ineq(input, opts)
+        && let Ok(res) = super::lin_elim_ineq::solve(input, opts)
+    {
+        return Ok(Some(res));
+    }
+    Ok(None)
 }
 
 fn fallback_solve(
