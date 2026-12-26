@@ -31,7 +31,7 @@ def _small_atan(angle):
     return angle
 
 
-def _canonical(angle):
+def canonical_angle(angle):
     angle = angle.replace(lambda t: t.func in (s.asin, s.acos), _principal_angle)
     if angle.is_Add and len(angle.args) == 2:
         (a, u), (b, v) = (term.as_coeff_Mul() for term in angle.args)
@@ -44,12 +44,12 @@ def _canonical(angle):
 
 
 def residues(points, periods):
-    return {tuple(s.Mod(_canonical(a), p) for a, p in zip(point, periods)) for point in points}
+    return {tuple(s.Mod(canonical_angle(a), p) for a, p in zip(point, periods)) for point in points}
 
 
 def _axis_classes(base, step, period, count):
     """A p/q stride gives q residues; each occurs once per p reference turns."""
-    step = _canonical(step)
+    step = canonical_angle(step)
     ratio = s.cancel(step / period)
     if not isinstance(ratio, s.Rational) or ratio <= 0:
         raise InvalidAnswer(f"unsupported period: {step}")
@@ -57,7 +57,7 @@ def _axis_classes(base, step, period, count):
         raise InvalidAnswer("more distinct residues than solutions")
     if base.free_symbols or base.is_real is not True:
         raise InvalidAnswer("expected a real constant offset")
-    base = _canonical(base)
+    base = canonical_angle(base)
     for j in range(int(ratio.q)):
         angle = base + j * step
         residue = s.Mod(angle, period)
@@ -76,14 +76,25 @@ def _covers_turns(classes):
     grids = Counter(tuple(n for _, n in row) for row in classes)
     if any(count == prod(grid) for grid, count in grids.items()):
         return True
-    widths = [lcm(*(n for _, n in axis)) for axis in zip(*classes)]
-    if prod(widths) > 1024:
-        raise InvalidAnswer("turn coverage exceeds 1024 cells for one residue")
+    # A subset can prove full coverage even when redundant strides exceed the budget.
+    widths = (1,) * len(next(iter(grids)))
+    for grid in sorted(grids, key=lambda g: (prod(g), g)):
+        expanded = tuple(lcm(w, n) for w, n in zip(widths, grid))
+        if prod(expanded) <= 1024:
+            widths = expanded
     seen = set()
+    skipped = False
     for row in classes:
+        if any(width % n for (_, n), width in zip(row, widths)):
+            skipped = True
+            continue
         axes = [range(i, width, n) for (i, n), width in zip(row, widths)]
         seen.update(product(*axes))
-    return len(seen) == prod(widths)
+    if len(seen) == prod(widths):
+        return True
+    if skipped:
+        raise InvalidAnswer("turn coverage exceeds 1024 cells for one residue")
+    return False
 
 
 def periodic(expected, periods, families):

@@ -54,7 +54,7 @@ fn compare(input: &str, answer: Answer, expected: bool) {
 #[test]
 fn seeded_corpus_is_reproducible_and_every_case_agrees() {
     let mut inputs = BTreeSet::new();
-    for seed in 0..=64 {
+    for seed in 0..=255 {
         let batch = generate(seed);
         assert_eq!(batch, generate(seed));
         let unique: BTreeSet<_> = batch.iter().map(String::as_str).collect();
@@ -65,7 +65,8 @@ fn seeded_corpus_is_reproducible_and_every_case_agrees() {
         inputs.extend(batch);
     }
     assert_ne!(generate(43), generate(44));
-    assert!(inputs.len() >= 65);
+    // 12 fixed, 27 varied, 9 acot, 11 nested logs and 10 powers.
+    assert_eq!(inputs.len(), 69);
     assert!(!inputs.contains(MINUS_PRODUCT), "known solver gap");
     let cases: Vec<_> = inputs.into_iter().map(|p| (p.clone(), solve(&p))).collect();
     for k in 2_usize..=10 {

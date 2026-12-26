@@ -7,7 +7,7 @@ from itertools import product
 import sympy as s
 
 from oracle import _endpoint, _symbol, _to_sympy
-from oracle_v43_periodic import InvalidAnswer, periodic, residues
+from oracle_v43_periodic import InvalidAnswer, canonical_angle, periodic, residues
 
 
 x, y = _symbol("x"), _symbol("y")
@@ -45,7 +45,7 @@ def _candidate(node, parameter=False):
                 raise InvalidAnswer("unsupported exponent")
             visit(value["base"], False)
         elif kind == "func":
-            allowed = {"sqrt", "sin", "cos", "tan", "cot", "asin", "acos", "atan", "acot"}
+            allowed = {"abs", "sqrt", "sin", "cos", "tan", "cot", "asin", "acos", "atan", "acot"}
             if value["kind"] not in allowed or len(value["args"]) != 1:
                 raise InvalidAnswer(f"unsupported function: {value['kind']}")
             visit(value["args"][0], False)
@@ -208,9 +208,10 @@ def _compare_system(problem, answer):
         if bounds:
             if k is not None or m is not None:
                 return "unbounded tuple in finite box"
-            if (a, b) in points:
+            point = canonical_angle(a), canonical_angle(b)
+            if point in points:
                 return "duplicate tuple in finite box"
-            points.add((a, b))
+            points.add(point)
         elif k is None or m is None or k == m:
             return f"missing independent periods in {(a, b)}: {k}, {m}"
         else:

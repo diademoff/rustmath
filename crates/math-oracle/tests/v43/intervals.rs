@@ -30,6 +30,18 @@ fn normalization_cannot_hide_malformed_interval_answers() {
 }
 
 #[test]
+fn absolute_value_endpoints_must_be_defined() {
+    let span = |input| {
+        intervals(vec![(
+            Bound::open(super::expr(input)),
+            Bound::open(Expr::int(5)),
+        )])
+    };
+    compare(LOG, span("{abs({-2})}"), true);
+    compare(LOG, span("{2+0*abs({root2({-1})})}"), false);
+}
+
+#[test]
 fn strict_log_and_power_boundaries_are_exact() {
     let o = |n| Bound::open(Expr::int(n));
     let c = |n| Bound::closed(Expr::int(n));

@@ -53,6 +53,53 @@ fn redundant_long_period_does_not_inflate_a_complete_partition() {
 }
 
 #[test]
+fn mixed_partition_proves_coverage_despite_a_redundant_large_stride() {
+    let mut answer = split_turns([4, 1]);
+    let Answer::PeriodicSet { families, .. } = &mut answer else {
+        panic!("periodic")
+    };
+    // Even turns plus 1 and 3 mod 4 cover all turns. The extra stride is redundant.
+    families[0].period = expr(r"{4*\pi}");
+    families[2].period = expr(r"{2062*\pi}");
+    compare(ABS, answer.clone(), true);
+    let Answer::PeriodicSet { families, .. } = &mut answer else {
+        panic!("periodic")
+    };
+    families.remove(3);
+    compare(ABS, answer, false);
+}
+
+#[test]
+fn finite_box_canonicalizes_angles_without_wrapping_or_hiding_duplicates() {
+    let input = super::generate(43)
+        .into_iter()
+        .find(|p| p.contains("{<({y}"))
+        .expect("bounded system");
+    let row = |x: &str| {
+        [
+            (SymbolId::new("x"), expr(x)),
+            (SymbolId::new("y"), expr(r"{frac({\pi},{2})}")),
+        ]
+        .into()
+    };
+    let answer = |tuples| Answer::SolutionTuples {
+        vars: vec![SymbolId::new("x"), SymbolId::new("y")],
+        tuples,
+        completeness: Completeness::Complete,
+    };
+    let mut tuples = vec![
+        row("{atan({frac({1},{2})})+atan({frac({1},{3})})}"),
+        row(r"{frac({3*\pi},{4})}"),
+    ];
+    compare(&input, answer(tuples.clone()), true);
+    tuples.push(row(r"{frac({\pi},{4})}"));
+    compare(&input, answer(tuples.clone()), false);
+    tuples.pop();
+    tuples[0] = row(r"{frac({9*\pi},{4})}");
+    compare(&input, answer(tuples), false);
+}
+
+#[test]
 fn exact_arctangent_sum_can_describe_one_turn() {
     let mut answer = solve(ABS);
     let Answer::PeriodicSet { families, .. } = &mut answer else {
@@ -178,6 +225,17 @@ fn sound_only_claims_do_not_certify_completeness() {
 }
 
 #[test]
+fn school_acot_accepts_an_absolute_value_root() {
+    let input = "{sin({2*acot({x})})=1}";
+    let mut answer = solve(input);
+    let Answer::RootSet { roots, .. } = &mut answer else {
+        panic!("roots")
+    };
+    roots[0].expr = expr("{abs({-1})}");
+    compare(input, answer, true);
+}
+
+#[test]
 fn cancelling_an_oversized_intermediate_does_not_skip_the_budget() {
     let mut answer = solve(ACOT);
     let Answer::RootSet { roots, .. } = &mut answer else {
@@ -187,7 +245,8 @@ fn cancelling_an_oversized_intermediate_does_not_skip_the_budget() {
     for _ in 0..9 {
         big = Expr::pow(big, Expr::int(2));
     }
-    let zero = Expr::mul(vec![Expr::int(0), big]);
+    let magnitude = Expr::func(math_core::ast::FuncKind::Abs, vec![big]);
+    let zero = Expr::mul(vec![Expr::int(0), magnitude]);
     roots[0].expr = Expr::add(vec![roots[0].expr.clone(), zero]);
     compare(ACOT, answer, false);
 }
