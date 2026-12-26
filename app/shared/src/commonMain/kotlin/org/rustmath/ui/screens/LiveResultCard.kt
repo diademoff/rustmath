@@ -56,6 +56,7 @@ import org.rustmath.ui.motion.pressBounce
 import org.rustmath.ui.motion.rememberFluidHaptics
 import org.rustmath.ui.theme.FluidShapes
 import org.rustmath.ui.theme.LocalIsDarkTheme
+import org.rustmath.ui.theme.LocalSemanticColors
 
 @Composable
 internal fun LiveResultCard(
@@ -69,8 +70,8 @@ internal fun LiveResultCard(
 ) {
     val isOk = response.ok
     val accentColor = when {
-        isOk -> MaterialTheme.colorScheme.primary
-        response.error?.code == ErrorCodeDto.NEEDS_ASSUMPTION -> MaterialTheme.colorScheme.tertiary
+        isOk -> LocalSemanticColors.current.success.ink
+        response.error?.code == ErrorCodeDto.NEEDS_ASSUMPTION -> LocalSemanticColors.current.warning.ink
         else -> MaterialTheme.colorScheme.error
     }
 
@@ -242,7 +243,7 @@ private fun LiveAnswerMetadata(
         Text(
             text = strings.methodsAvailable(methodCount),
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

@@ -46,6 +46,10 @@ object FluidMotion {
     val ExpandableSheet = SpringToken(dampingRatio = 0.94f, stiffness = 240f)
     val NavSlide = SpringToken(dampingRatio = 0.92f, stiffness = 420f)
     val NavFade = SpringToken(dampingRatio = 1.00f, stiffness = 480f)
+    val FastEffect = SpringToken(dampingRatio = 1f, stiffness = 900f)
+    val SlowEffect = SpringToken(dampingRatio = 1f, stiffness = 260f)
+    val ErrorShake = SpringToken(dampingRatio = 0.28f, stiffness = 900f)
+    const val CARET_HALF_CYCLE_MS = 480
     val HeaderChrome = SpringToken(dampingRatio = 0.90f, stiffness = 360f, visibilityThreshold = 0.001f)
     val Morph = SpringToken(dampingRatio = 0.88f, stiffness = 300f, visibilityThreshold = 0.0005f)
     val Snappy = SpringToken(dampingRatio = 0.82f, stiffness = 460f, visibilityThreshold = 0.001f)

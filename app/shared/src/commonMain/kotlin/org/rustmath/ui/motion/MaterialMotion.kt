@@ -9,6 +9,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 
+private object FluidMotionScheme : MotionScheme {
+    override fun <T> defaultSpatialSpec(): FiniteAnimationSpec<T> = FluidMotion.NavSlide.spec()
+    override fun <T> fastSpatialSpec(): FiniteAnimationSpec<T> = FluidMotion.PillLead.spec()
+    override fun <T> slowSpatialSpec(): FiniteAnimationSpec<T> = FluidMotion.Sheet.spec()
+    override fun <T> defaultEffectsSpec(): FiniteAnimationSpec<T> = FluidMotion.NavFade.spec()
+    override fun <T> fastEffectsSpec(): FiniteAnimationSpec<T> = FluidMotion.FastEffect.spec()
+    override fun <T> slowEffectsSpec(): FiniteAnimationSpec<T> = FluidMotion.SlowEffect.spec()
+}
+
 private object ReducedMotionScheme : MotionScheme {
     override fun <T> defaultSpatialSpec(): FiniteAnimationSpec<T> = snap()
     override fun <T> fastSpatialSpec(): FiniteAnimationSpec<T> = snap()
@@ -22,7 +31,7 @@ private object ReducedMotionScheme : MotionScheme {
 internal fun ProvideMaterialMotion(reduced: Boolean, content: @Composable () -> Unit) {
     // Keep a single composition path when toggling the preference inside an open settings sheet.
     MaterialTheme(
-        motionScheme = if (reduced) ReducedMotionScheme else MaterialTheme.motionScheme,
+        motionScheme = if (reduced) ReducedMotionScheme else FluidMotionScheme,
         content = content,
     )
 }

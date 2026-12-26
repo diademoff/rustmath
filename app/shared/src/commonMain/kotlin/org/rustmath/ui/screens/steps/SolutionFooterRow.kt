@@ -28,18 +28,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.rustmath.model.TextSpanDto
+import org.rustmath.ui.MathScroll
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
-import org.rustmath.ui.MathScroll
 import org.rustmath.ui.math.TextSpansView
 import org.rustmath.ui.motion.FluidMotion
 import org.rustmath.ui.motion.PRESS_SCALE_ROW
 import org.rustmath.ui.motion.lazyAnimateFloatAsState
 import org.rustmath.ui.motion.pressBounce
 import org.rustmath.ui.motion.rememberFluidHaptics
-import org.rustmath.ui.theme.FluidShapes
-import org.rustmath.ui.theme.washOverlay
 import org.rustmath.ui.screens.VerificationTooltipIcon
+import org.rustmath.ui.theme.FluidShapes
+import org.rustmath.ui.theme.guidedEmphasis
 
 /**
  * Bottom Solution block anchored at the end of the vertical derivation spine.
@@ -69,8 +69,6 @@ internal fun SolutionFooterRow(
     val scheme = MaterialTheme.colorScheme
     val haptics = rememberFluidHaptics()
     val spotlight = lazyAnimateFloatAsState(if (isSpotlighted) 1f else 0f, FluidMotion.Morph)
-    val dim = lazyAnimateFloatAsState(if (isDimmed) 0.62f else 0f, FluidMotion.Morph)
-    val dimHue = scheme.background
     val selectWithCue = { haptics.tick(); onClick() }
 
     Box(
@@ -89,7 +87,7 @@ internal fun SolutionFooterRow(
                     clip = true
                     shadowElevation = 4.dp.toPx() * spotlight.value.coerceIn(0f, 1f)
                 }
-                .washOverlay(dimHue) { dim.value }
+                .guidedEmphasis(isDimmed)
                 .pressBounce(enabled = !isSpotlighted, pressedScale = PRESS_SCALE_ROW)
                 .clickable(enabled = !isSpotlighted, onClick = selectWithCue),
         ) {

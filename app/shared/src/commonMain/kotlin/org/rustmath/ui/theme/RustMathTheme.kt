@@ -3,7 +3,6 @@ package org.rustmath.ui.theme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -11,10 +10,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import org.rustmath.ui.glass.LocalGlassTier
 import org.rustmath.ui.glass.rememberPlatformGlassTier
 
@@ -27,7 +22,7 @@ enum class ThemeMode {
     DARK,
 }
 
-private val RustMathLightColors = lightColorScheme(
+internal val RustMathLightColors = lightColorScheme(
     primary = Color(0xFFB3261E),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFFFDAD6),
@@ -51,11 +46,17 @@ private val RustMathLightColors = lightColorScheme(
     surfaceContainer = Color(0xFFF0EFF2),
     surfaceContainerHigh = Color(0xFFEAE8EC),
     surfaceContainerHighest = Color(0xFFE4E2E6),
-    outline = Color(0xFF79747E),
+    inverseSurface = Color(0xFF303136),
+    inverseOnSurface = Color(0xFFF3F2F5),
+    inversePrimary = Color(0xFFFFB4AB),
+    surfaceBright = Color(0xFFFFFFFF),
+    surfaceDim = Color(0xFFDEDFE3),
+    scrim = Color.Black,
+    outline = Color(0xFF71717A),
     outlineVariant = Color(0xFFCAC4D0),
-)
+).withStatusColors(dark = false)
 
-private val RustMathDarkColors = darkColorScheme(
+internal val RustMathDarkColors = darkColorScheme(
     primary = Color(0xFFFFB4AB),
     onPrimary = Color(0xFF690005),
     primaryContainer = Color(0xFF93000A),
@@ -79,54 +80,15 @@ private val RustMathDarkColors = darkColorScheme(
     surfaceContainer = Color(0xFF202126),
     surfaceContainerHigh = Color(0xFF2A2B30),
     surfaceContainerHighest = Color(0xFF35363C),
-    outline = Color(0xFF938F99),
+    inverseSurface = Color(0xFFE5E1E6),
+    inverseOnSurface = Color(0xFF232429),
+    inversePrimary = Color(0xFFB3261E),
+    surfaceBright = Color(0xFF39393F),
+    surfaceDim = Color(0xFF121316),
+    scrim = Color.Black,
+    outline = Color(0xFFA1A1AA),
     outlineVariant = Color(0xFF49454F),
-)
-
-private val RustMathTypography = Typography(
-    headlineMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 26.sp,
-        lineHeight = 32.sp,
-    ),
-    titleLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 20.sp,
-        lineHeight = 26.sp,
-    ),
-    titleMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Medium,
-        fontSize = 16.sp,
-        lineHeight = 22.sp,
-    ),
-    bodyLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Normal,
-        fontSize = 15.sp,
-        lineHeight = 22.sp,
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-    ),
-    labelLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Medium,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-    ),
-    labelMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-    ),
-)
+).withStatusColors(dark = true)
 
 @Composable
 expect fun platformDynamicColorScheme(darkTheme: Boolean): ColorScheme?
@@ -143,21 +105,24 @@ fun RustMathTheme(
         ThemeMode.DARK -> true
     }
     val dynamic = if (useDynamicColor) platformDynamicColorScheme(darkTheme) else null
-    val baseScheme = dynamic ?: if (darkTheme) RustMathDarkColors else RustMathLightColors
+    val baseScheme = remember(dynamic, darkTheme) {
+        dynamic?.withStatusColors(darkTheme) ?: if (darkTheme) RustMathDarkColors else RustMathLightColors
+    }
     // Tuned palettes keep their identity; only on-colors failing WCAG AA are corrected.
     val colorScheme = remember(baseScheme) { baseScheme.withGuaranteedContrast() }
-    val palette = remember(colorScheme.primary, darkTheme) { fluidPaletteFromSeed(colorScheme.primary, darkTheme) }
+    val semantic = remember(colorScheme, darkTheme) { colorScheme.semanticColors(darkTheme) }
 
     val glassTier = rememberPlatformGlassTier()
 
     CompositionLocalProvider(
-        LocalFluidPalette provides palette,
+        LocalSemanticColors provides semantic,
         LocalIsDarkTheme provides darkTheme,
         LocalGlassTier provides glassTier,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = RustMathTypography,
+            shapes = RustMathShapes,
             content = content,
         )
     }

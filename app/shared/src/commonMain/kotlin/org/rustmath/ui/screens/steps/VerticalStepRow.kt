@@ -23,8 +23,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawOutline
@@ -32,21 +30,24 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 import org.rustmath.model.StepCardDto
+import org.rustmath.ui.fitMath
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
-import org.rustmath.ui.fitMath
 import org.rustmath.ui.math.DisplayFormulaView
 import org.rustmath.ui.math.TextSpansView
 import org.rustmath.ui.motion.FluidMotion
@@ -56,8 +57,8 @@ import org.rustmath.ui.motion.lazyAnimateFloatAsState
 import org.rustmath.ui.motion.pressBounce
 import org.rustmath.ui.motion.rememberFluidHaptics
 import org.rustmath.ui.theme.FluidShapes
-import org.rustmath.ui.theme.washOverlay
-import kotlin.math.roundToInt
+import org.rustmath.ui.theme.LocalSemanticColors
+import org.rustmath.ui.theme.guidedEmphasis
 
 /**
  * One flat divider-separated row on the vertical derivation spine.
@@ -90,9 +91,8 @@ internal fun VerticalStepRow(
     val motionScale = LocalMotionScale.current
     val haptics = rememberFluidHaptics()
     val expand = lazyAnimateFloatAsState(if (isExpanded) 1f else 0f, FluidMotion.Morph)
-    val dim = lazyAnimateFloatAsState(if (isDimmed) 0.62f else 0f, FluidMotion.Morph)
     val restColor = scheme.background
-    val cardColor = scheme.surfaceContainerLowest
+    val cardColor = LocalSemanticColors.current.raisedSurface
     val outlineColor = scheme.outlineVariant
     val expandWithCue = { haptics.tick(); onExpand() }
 
@@ -103,7 +103,7 @@ internal fun VerticalStepRow(
         modifier = modifier
             .fillMaxWidth()
             .progressInset({ expand.value }, horizontal = 8.dp, vertical = 4.dp)
-            .washOverlay(restColor) { dim.value },
+            .guidedEmphasis(isDimmed),
     ) {
         Column(
             modifier = Modifier

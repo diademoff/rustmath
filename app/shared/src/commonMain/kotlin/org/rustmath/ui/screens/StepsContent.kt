@@ -19,7 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.rustmath.model.SolveResponse
@@ -43,6 +42,7 @@ import org.rustmath.ui.screens.steps.VerticalStepRowModel
 import org.rustmath.ui.screens.steps.WalkScrollEffect
 import org.rustmath.ui.screens.steps.guidedRows
 import org.rustmath.ui.screens.steps.plotForMethod
+import org.rustmath.ui.theme.guidedEmphasis
 
 @Composable
 internal fun StepsContent(
@@ -215,8 +215,7 @@ private fun LazyListScope.solutionSections(
 ) {
     if (method.structuredSections.isNotEmpty()) {
         item(key = "structured_sections", contentType = "structured_sections") {
-            val sectionAlpha = if (!expandAll && walk().hasSpotlight()) 0.38f else 1f
-            Box(modifier = Modifier.alpha(sectionAlpha).padding(horizontal = 12.dp, vertical = 8.dp)) {
+            Box(modifier = Modifier.guidedEmphasis(!expandAll && walk().hasSpotlight()).padding(horizontal = 12.dp, vertical = 8.dp)) {
                 StructuredSectionsView(method.structuredSections, expandAll)
             }
         }
@@ -224,8 +223,7 @@ private fun LazyListScope.solutionSections(
 
     if (method.branches.isNotEmpty()) {
         item(key = "conditional_branches", contentType = "conditional_branches") {
-            val branchAlpha = if (!expandAll && walk().hasSpotlight()) 0.38f else 1f
-            Box(modifier = Modifier.alpha(branchAlpha).padding(horizontal = 12.dp, vertical = 8.dp)) {
+            Box(modifier = Modifier.guidedEmphasis(!expandAll && walk().hasSpotlight()).padding(horizontal = 12.dp, vertical = 8.dp)) {
                 ConditionalBranchesView(
                     branches = method.branches,
                     strings = strings,

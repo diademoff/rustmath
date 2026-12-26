@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import org.rustmath.ui.theme.LocalSemanticColors
 import org.rustmath.model.StepCardDto
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
@@ -57,7 +58,6 @@ import org.rustmath.ui.motion.LocalMotionScale
 import org.rustmath.ui.motion.pressBounce
 import org.rustmath.ui.motion.rememberFluidHaptics
 import org.rustmath.ui.theme.FluidShapes
-import org.rustmath.ui.theme.LocalFluidPalette
 
 internal val M3EmphasizedEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
@@ -245,11 +245,11 @@ private fun SlideTransitionBody(
 
 @Composable
 private fun NumericConfidenceLabel(label: String) {
-    val palette = LocalFluidPalette.current
+    val palette = LocalSemanticColors.current.success
     Text(
         text = label,
         style = MaterialTheme.typography.labelMedium,
-        color = palette.onContainer,
+        color = palette.ink,
         modifier = Modifier
             .clip(FluidShapes.Pill)
             .background(palette.container)

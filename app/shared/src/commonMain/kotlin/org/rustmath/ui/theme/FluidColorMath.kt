@@ -2,7 +2,6 @@ package org.rustmath.ui.theme
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
@@ -117,9 +116,6 @@ fun ColorScheme.withGuaranteedContrast(minRatio: Float = WCAG_AA_TEXT_CONTRAST):
     onSurfaceVariant = ensureForeground(surfaceVariant, onSurfaceVariant, minRatio),
     inverseOnSurface = ensureForeground(inverseSurface, inverseOnSurface, minRatio),
 )
-
-/** Tonal ramp derived from the active primary color; provided by [RustMathTheme]. */
-val LocalFluidPalette = staticCompositionLocalOf { fluidPaletteFromSeed(Color(0xFFB3261E), dark = false) }
 
 /** Applies presence (alpha) to a fixed hue so fades never drift through muddy grey. */
 fun Color.withPresence(presence: Float): Color = copy(alpha = alpha * presence.coerceIn(0f, 1f))
