@@ -41,6 +41,11 @@ pub struct CertificateEnvelope {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum CertExpr {
+    /// Closed family descriptor; variables and domains are fixed by the equation.
+    SchoolAlgebra {
+        /// Equation or inequality over the reals.
+        equation: crate::SchoolEquation,
+    },
     /// Canonical rational constant `num / den`.
     Rat {
         /// Reduced rational value.

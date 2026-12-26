@@ -2,8 +2,8 @@
 
 use std::collections::BTreeSet;
 
-use crate::CertError;
 use crate::schema::{CertExpr, Claim, Conclusion};
+use crate::{Budget, CertComplexExpr, CertError, CertSymExpExpr, IntPredicate};
 
 pub(crate) fn require_closed_constant_claim(claim: &Claim) -> Result<(), CertError> {
     if !claim.assumptions.is_empty() || !claim.domain_restrictions.is_empty() {
@@ -15,36 +15,42 @@ pub(crate) fn require_closed_constant_claim(claim: &Claim) -> Result<(), CertErr
     Ok(())
 }
 
-/// Ensures every denominator containing a variable is explicitly excluded in `domain_restrictions`.
+/// Every variable denominator needs an exclusion; v1 cannot replay unrelated restrictions.
 pub(crate) fn check_domain_exclusions(claim: &Claim) -> Result<(), CertError> {
     let mut denoms = Vec::new();
     collect_denominators(&claim.problem, &mut denoms);
-    for denom in denoms {
-        if expr_has_var(&denom) && !restriction_covers_nonzero(&claim.domain_restrictions, &denom) {
+    let restrictions = &claim.domain_restrictions;
+    for denom in &denoms {
+        if expr_has_var(denom) && !restrictions.iter().any(|r| excludes(r, denom)) {
             return Err(CertError::LostDomainExclusion);
         }
+    }
+    if restrictions
+        .iter()
+        .any(|r| !denoms.iter().any(|den| excludes(r, den)))
+    {
+        return Err(CertError::UnexpectedSideConditions);
     }
     Ok(())
 }
 
-fn restriction_covers_nonzero(restrictions: &[CertExpr], denom: &CertExpr) -> bool {
+fn excludes(r: &CertExpr, denom: &CertExpr) -> bool {
     let zero = CertExpr::Rat {
         value: crate::rat::CertRat::from_int(0),
     };
-    restrictions.iter().any(|r| {
-        matches!(
-            r,
-            CertExpr::Neq { lhs, rhs }
-                if (lhs.as_ref() == denom && rhs.as_ref() == &zero)
-                    || (rhs.as_ref() == denom && lhs.as_ref() == &zero)
-        )
-    })
+    matches!(
+        r,
+        CertExpr::Neq { lhs, rhs }
+            if (lhs.as_ref() == denom && rhs.as_ref() == &zero)
+                || (rhs.as_ref() == denom && lhs.as_ref() == &zero)
+    )
 }
 
 fn is_closed_leaf(expr: &CertExpr) -> bool {
     !matches!(
         expr,
         CertExpr::Var { .. }
+            | CertExpr::SchoolAlgebra { .. }
             | CertExpr::Add { .. }
             | CertExpr::Sub { .. }
             | CertExpr::Mul { .. }
@@ -57,13 +63,13 @@ fn is_closed_leaf(expr: &CertExpr) -> bool {
     )
 }
 
-fn collect_denominators(expr: &CertExpr, out: &mut Vec<CertExpr>) {
+fn collect_denominators<'a>(expr: &'a CertExpr, out: &mut Vec<&'a CertExpr>) {
     if is_closed_leaf(expr) {
         return;
     }
     match expr {
         CertExpr::Div { num, den } => {
-            out.push(den.as_ref().clone());
+            out.push(den);
             collect_denominators(num, out);
             collect_denominators(den, out);
         }
@@ -94,7 +100,7 @@ fn expr_has_var(expr: &CertExpr) -> bool {
         return false;
     }
     match expr {
-        CertExpr::Var { .. } => true,
+        CertExpr::Var { .. } | CertExpr::SchoolAlgebra { .. } => true,
         CertExpr::Add { left, right }
         | CertExpr::Sub { left, right }
         | CertExpr::Mul { left, right } => expr_has_var(left) || expr_has_var(right),
@@ -108,8 +114,46 @@ fn expr_has_var(expr: &CertExpr) -> bool {
     }
 }
 
-/// Ensures every symbol occurring in the problem or conclusion is bound by `targets` or parameters.
-pub(crate) fn check_bound_variables(claim: &Claim) -> Result<(), CertError> {
+/// Bound the submitted tree before recursive equality, including side conditions.
+pub(crate) fn check_claim_structure(
+    claim: &Claim,
+    expected: &Claim,
+    budget: &Budget,
+) -> Result<(), CertError> {
+    let mut seen = BTreeSet::new();
+    let mut inspect = |expr| collect_vars(expr, &mut seen, budget, 0, &mut 0);
+    // A family descriptor is a complete problem, never a scalar subexpression.
+    if !matches!(claim.problem, CertExpr::SchoolAlgebra { .. }) {
+        inspect(&claim.problem)?;
+    }
+    for expr in claim.domain_restrictions.iter().chain(&claim.assumptions) {
+        inspect(expr)?;
+    }
+    match &claim.conclusion {
+        Conclusion::Identity { lhs, rhs } => {
+            inspect(lhs)?;
+            inspect(rhs)?;
+        }
+        Conclusion::ParametricLinear { generic_root, .. } => inspect(generic_root)?,
+        Conclusion::PolyDivision {
+            quotient,
+            remainder,
+        } => {
+            inspect(quotient)?;
+            inspect(remainder)?;
+        }
+        Conclusion::PolyDerivative { derivative, .. } => inspect(derivative)?,
+        Conclusion::PolyAntiderivative { antiderivative } => inspect(antiderivative)?,
+        Conclusion::SymExpIdentity { lhs, rhs } => {
+            let mut nodes = 0;
+            check_symbolic(lhs, budget, 0, &mut nodes)?;
+            check_symbolic(rhs, budget, 0, &mut nodes)?;
+        }
+        _ => {}
+    }
+    if claim != expected {
+        return Err(CertError::ClaimMismatch);
+    }
     let mut allowed: BTreeSet<&str> = claim.targets.iter().map(String::as_str).collect();
     if let Conclusion::CaseSplit { branches } = &claim.conclusion {
         for b in branches {
@@ -119,34 +163,6 @@ pub(crate) fn check_bound_variables(claim: &Claim) -> Result<(), CertError> {
     if let Conclusion::ParametricLinear { param, .. } = &claim.conclusion {
         allowed.insert(param.as_str());
     }
-    let mut seen = BTreeSet::new();
-    collect_vars(&claim.problem, &mut seen);
-    for restriction in &claim.domain_restrictions {
-        collect_vars(restriction, &mut seen);
-    }
-    match &claim.conclusion {
-        Conclusion::Identity { lhs, rhs } => {
-            collect_vars(lhs, &mut seen);
-            collect_vars(rhs, &mut seen);
-        }
-        Conclusion::ParametricLinear { generic_root, .. } => {
-            collect_vars(generic_root, &mut seen);
-        }
-        Conclusion::PolyDivision {
-            quotient,
-            remainder,
-        } => {
-            collect_vars(quotient, &mut seen);
-            collect_vars(remainder, &mut seen);
-        }
-        Conclusion::PolyDerivative { derivative, .. } => {
-            collect_vars(derivative, &mut seen);
-        }
-        Conclusion::PolyAntiderivative { antiderivative } => {
-            collect_vars(antiderivative, &mut seen);
-        }
-        _ => {}
-    }
     for var in seen {
         if !allowed.contains(var) {
             return Err(CertError::UnboundVariable(var.to_owned()));
@@ -155,33 +171,127 @@ pub(crate) fn check_bound_variables(claim: &Claim) -> Result<(), CertError> {
     Ok(())
 }
 
-fn collect_vars<'a>(expr: &'a CertExpr, out: &mut BTreeSet<&'a str>) {
+fn count_node(budget: &Budget, depth: usize, nodes: &mut usize) -> Result<(), CertError> {
+    if depth > budget.max_depth {
+        return Err(CertError::BudgetExceeded("expr_depth"));
+    }
+    if *nodes >= budget.max_nodes {
+        return Err(CertError::BudgetExceeded("expr_nodes"));
+    }
+    *nodes += 1;
+    Ok(())
+}
+
+fn check_complex(
+    expr: &CertComplexExpr,
+    budget: &Budget,
+    depth: usize,
+    nodes: &mut usize,
+) -> Result<(), CertError> {
+    use CertComplexExpr as C;
+    count_node(budget, depth, nodes)?;
+    let mut visit = |child| check_complex(child, budget, depth + 1, nodes);
     match expr {
+        C::Const { .. } => Ok(()),
+        C::Neg { inner } | C::Conj { inner } | C::Pow { base: inner, .. } => visit(inner),
+        C::Add { left, right }
+        | C::Sub { left, right }
+        | C::Mul { left, right }
+        | C::Div {
+            num: left,
+            den: right,
+        } => {
+            visit(left)?;
+            visit(right)
+        }
+    }
+}
+
+fn check_symbolic(
+    expr: &CertSymExpExpr,
+    budget: &Budget,
+    depth: usize,
+    nodes: &mut usize,
+) -> Result<(), CertError> {
+    use CertSymExpExpr as S;
+    count_node(budget, depth, nodes)?;
+    let mut visit = |child| check_symbolic(child, budget, depth + 1, nodes);
+    match expr {
+        S::Rat { .. } | S::Var { .. } | S::PowLinear { .. } => Ok(()),
+        S::PowInt { base, .. } => visit(base),
+        S::Add { left, right } | S::Sub { left, right } | S::Mul { left, right } => {
+            visit(left)?;
+            visit(right)
+        }
+    }
+}
+
+fn check_predicate(
+    predicate: &IntPredicate,
+    budget: &Budget,
+    depth: usize,
+    nodes: &mut usize,
+) -> Result<(), CertError> {
+    count_node(budget, depth, nodes)?;
+    if let IntPredicate::And { clauses } | IntPredicate::Or { clauses } = predicate {
+        for clause in clauses {
+            check_predicate(clause, budget, depth + 1, nodes)?;
+        }
+    }
+    Ok(())
+}
+
+fn collect_vars<'a>(
+    expr: &'a CertExpr,
+    out: &mut BTreeSet<&'a str>,
+    budget: &Budget,
+    depth: usize,
+    nodes: &mut usize,
+) -> Result<(), CertError> {
+    match expr {
+        CertExpr::CondSum { spec } => {
+            return check_predicate(&spec.predicate, budget, depth, nodes);
+        }
+        CertExpr::ComplexArith { expr } => return check_complex(expr, budget, depth, nodes),
+        CertExpr::SymExpIdentityProblem { lhs, rhs } => {
+            check_symbolic(lhs, budget, depth, nodes)?;
+            return check_symbolic(rhs, budget, depth, nodes);
+        }
+        _ => {}
+    }
+    count_node(budget, depth, nodes)?;
+    let mut visit = |child| collect_vars(child, out, budget, depth + 1, nodes);
+    match expr {
+        CertExpr::SchoolAlgebra { .. } => return Err(CertError::UnsupportedOperator),
         CertExpr::Var { name } => {
             out.insert(name.as_str());
         }
         CertExpr::Add { left, right }
         | CertExpr::Sub { left, right }
-        | CertExpr::Mul { left, right } => {
-            collect_vars(left, out);
-            collect_vars(right, out);
+        | CertExpr::Mul { left, right }
+        | CertExpr::Div {
+            num: left,
+            den: right,
         }
-        CertExpr::Pow { base, .. } => collect_vars(base, out),
-        CertExpr::Div { num, den } => {
-            collect_vars(num, out);
-            collect_vars(den, out);
+        | CertExpr::Eq {
+            lhs: left,
+            rhs: right,
         }
-        CertExpr::Eq { lhs, rhs }
-        | CertExpr::Neq { lhs, rhs }
-        | CertExpr::Ineq { lhs, rhs, .. } => {
-            collect_vars(lhs, out);
-            collect_vars(rhs, out);
+        | CertExpr::Neq {
+            lhs: left,
+            rhs: right,
         }
-        CertExpr::System { equations } => {
-            for eq in equations {
-                collect_vars(eq, out);
-            }
+        | CertExpr::Ineq {
+            lhs: left,
+            rhs: right,
+            ..
+        } => {
+            visit(left)?;
+            visit(right)?;
         }
+        CertExpr::Pow { base, .. } => visit(base)?,
+        CertExpr::System { equations } => equations.iter().try_for_each(visit)?,
         _ => {}
     }
+    Ok(())
 }
