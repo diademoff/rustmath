@@ -2,7 +2,7 @@
 use math_core::poly::MultiPoly;
 use math_core::{ConditionalBranch, Constraint, Domain, Expr, RelOp, Step, StepKind, SymbolId};
 
-fn call(expr: &Expr) -> Option<(&str, &[Expr])> {
+pub(super) fn call(expr: &Expr) -> Option<(&str, &[Expr])> {
     match expr {
         Expr::FuncCall {
             name,

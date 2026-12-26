@@ -6,6 +6,7 @@ use math_core::{Answer, Expr as E, FuncKind, FuncKind::*, MathConst, RelOp, Step
 mod angles;
 #[path = "render_school_trig_bounds.rs"]
 mod bounds;
+pub(crate) use angles::pi_ratio;
 
 type Rows = Vec<Vec<E>>;
 

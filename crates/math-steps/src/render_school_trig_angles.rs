@@ -1,7 +1,7 @@
 use super::*;
 use math_core::canon_expand;
 
-pub(super) fn pi_ratio(expr: &E) -> Option<(i64, i64)> {
+pub(crate) fn pi_ratio(expr: &E) -> Option<(i64, i64)> {
     let value = canon(expr).ok()?;
     if value == pi(1, 1) {
         return Some((1, 1));

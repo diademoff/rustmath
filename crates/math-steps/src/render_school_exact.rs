@@ -5,6 +5,8 @@ use std::collections::BTreeMap;
 
 #[path = "render_school_exact_algebra.rs"]
 mod algebra;
+#[path = "render_school_exact_opt.rs"]
+mod opt;
 
 type Rows = Vec<Vec<E>>;
 type Point = BTreeMap<SymbolId, E>;
@@ -30,16 +32,9 @@ pub(super) fn rows(step: &Step, answer: &Answer) -> Option<Rows> {
         ("kernel_eval_exact_arith", input, [], Answer::Expr(value)) => {
             algebra::evaluate(call(input, "eval_where")?, value)
         }
-        (
-            "opt_extremum_cert",
-            E::FuncCall {
-                name,
-                order: 0,
-                args,
-            },
-            [w],
-            Answer::Expr(value),
-        ) => optimum(name.as_str(), args, w, value),
+        ("opt_extremum_cert", input, evidence, Answer::Expr(value)) if value == &step.after => {
+            opt::rows(input, evidence, value)
+        }
         (
             "opt_trig_periodic_argmin",
             input,
@@ -69,14 +64,8 @@ pub(super) fn rows(step: &Step, answer: &Answer) -> Option<Rows> {
 }
 
 fn call<'a>(expr: &'a E, expected: &str) -> Option<&'a [E]> {
-    match expr {
-        E::FuncCall {
-            name,
-            order: 0,
-            args,
-        } if name.as_str() == expected => Some(args),
-        _ => None,
-    }
+    let (name, args) = crate::render_parameters::call(expr)?;
+    (name == expected).then_some(args)
 }
 
 fn unique_point(answer: &Answer) -> Option<&Point> {
@@ -211,71 +200,6 @@ fn integer_box(items: &[E], answer: &Answer) -> Option<Rows> {
     Some(rows)
 }
 
-fn optimum(kind: &str, args: &[E], witness: &E, value: &E) -> Option<Rows> {
-    let (point, objective, conditions, result) = match (kind, args, witness) {
-        ("opt_min" | "opt_max", [domain, obj], _) => {
-            let [E::Symbol(x), _] = call(domain, "set_in")? else {
-                return None;
-            };
-            (
-                Point::from([(x.clone(), witness.clone())]),
-                obj,
-                &[][..],
-                value,
-            )
-        }
-        ("opt_min" | "opt_max", [builder], E::System(assignments)) => {
-            let [obj, condition @ E::Rel(..)] = call(builder, "set_builder")? else {
-                return None;
-            };
-            let mut point = Point::new();
-            for eq in assignments {
-                let E::Rel(RelOp::Eq, l, r) = eq else {
-                    return None;
-                };
-                let E::Symbol(x) = l.as_ref() else {
-                    return None;
-                };
-                if point.insert(x.clone(), *r.clone()).is_some() {
-                    return None;
-                }
-            }
-            (point, obj, std::slice::from_ref(condition), value)
-        }
-        ("opt_argmin", [E::System(conditions), obj], _) => {
-            let coords = call(value, "tuple_expr")?;
-            let vars = obj.free_symbols();
-            (vars.len() == coords.len()).then_some(())?;
-            let point = vars.into_iter().zip(coords.iter().cloned()).collect();
-            (point, obj, conditions.as_slice(), witness)
-        }
-        _ => return None,
-    };
-    let mut rows = coordinates(&point)?;
-    rows.extend(checks(conditions, &point)?);
-    let at = substitute(objective, &point)?;
-    if at == *objective || !result.free_symbols().is_empty() {
-        return None;
-    }
-    rows.push(value_row(at, result)?);
-    Some(rows)
-}
-
-fn value_row(at: E, result: &E) -> Option<Vec<E>> {
-    let mut row = vec![at.clone()];
-    if let E::Mul(parts) = &at
-        && let [num, E::Pow(den, exp)] = parts.as_slice()
-        && **exp == E::int(-1)
-    {
-        let fraction = E::mul(vec![canon(num).ok()?, E::pow(canon(den).ok()?, E::int(-1))]);
-        if fraction != at && fraction != *result {
-            row.push(fraction);
-        }
-    }
-    row.push(result.clone());
-    Some(row)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -289,7 +213,8 @@ mod tests {
         ]);
         let conditions = E::system(vec![E::rel(RelOp::Ge, b, E::int(4))]);
         let tuple = E::func_call(SymbolId::new("tuple_expr"), 0, vec![E::int(0), E::int(4)]);
-        let rows = optimum("opt_argmin", &[conditions, obj], &E::int(16), &tuple);
+        let input = E::func_call(SymbolId::new("opt_argmin"), 0, vec![conditions, obj]);
+        let rows = opt::rows(&input, &[E::int(16)], &tuple);
         assert_eq!(
             rows.and_then(|rows| rows.last().cloned()),
             Some(vec![
