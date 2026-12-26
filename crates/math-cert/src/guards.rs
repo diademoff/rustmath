@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use crate::schema::{CertExpr, Claim, Conclusion};
-use crate::{Budget, CertComplexExpr, CertError, CertSymExpExpr};
+use crate::{Budget, CertComplexExpr, CertError, CertSymExpExpr, IntPredicate};
 
 pub(crate) fn require_closed_constant_claim(claim: &Claim) -> Result<(), CertError> {
     if !claim.assumptions.is_empty() || !claim.domain_restrictions.is_empty() {
@@ -46,7 +46,27 @@ fn excludes(r: &CertExpr, denom: &CertExpr) -> bool {
     )
 }
 
+fn is_closed_leaf(expr: &CertExpr) -> bool {
+    !matches!(
+        expr,
+        CertExpr::Var { .. }
+            | CertExpr::SchoolAlgebra { .. }
+            | CertExpr::Add { .. }
+            | CertExpr::Sub { .. }
+            | CertExpr::Mul { .. }
+            | CertExpr::Pow { .. }
+            | CertExpr::Div { .. }
+            | CertExpr::Eq { .. }
+            | CertExpr::Neq { .. }
+            | CertExpr::Ineq { .. }
+            | CertExpr::System { .. }
+    )
+}
+
 fn collect_denominators<'a>(expr: &'a CertExpr, out: &mut Vec<&'a CertExpr>) {
+    if is_closed_leaf(expr) {
+        return;
+    }
     match expr {
         CertExpr::Div { num, den } => {
             out.push(den);
@@ -66,83 +86,21 @@ fn collect_denominators<'a>(expr: &'a CertExpr, out: &mut Vec<&'a CertExpr>) {
             collect_denominators(lhs, out);
             collect_denominators(rhs, out);
         }
-        CertExpr::System { equations: es } => es.iter().for_each(|e| collect_denominators(e, out)),
-        CertExpr::Rat { .. }
-        | CertExpr::Var { .. }
-        | CertExpr::Matrix { .. }
-        | CertExpr::GeoSeries { .. }
-        | CertExpr::ComplexArith { .. }
-        | CertExpr::Combinatorics { .. }
-        | CertExpr::GcdPair { .. }
-        | CertExpr::LcmPair { .. }
-        | CertExpr::ModInverse { .. }
-        | CertExpr::Conic { .. }
-        | CertExpr::OdeLinearConst { .. }
-        | CertExpr::TaylorPoly { .. }
-        | CertExpr::VectorPair { .. }
-        | CertExpr::LaplacePoly { .. }
-        | CertExpr::MultivarPoly { .. }
-        | CertExpr::ImplicitCurve { .. }
-        | CertExpr::TrigCircle { .. }
-        | CertExpr::OdeSystemConst { .. }
-        | CertExpr::FinitePolySum { .. }
-        | CertExpr::NonlinearPolySystem { .. }
-        | CertExpr::PolyArea { .. }
-        | CertExpr::MatrixRowOp { .. }
-        | CertExpr::PolyFunction { .. }
-        | CertExpr::RationalLimit { .. }
-        | CertExpr::PolyEqStep { .. }
-        | CertExpr::PolyIneqStep { .. }
-        | CertExpr::DomainFilterProblem { .. }
-        | CertExpr::InjectiveEval { .. }
-        | CertExpr::LinearSysRowOp { .. }
-        | CertExpr::PolyPair { .. }
-        | CertExpr::TrigCosBound { .. }
-        | CertExpr::PolyGcdLcm { .. }
-        | CertExpr::SymExpIdentityProblem { .. }
-        | CertExpr::SchoolAlgebra { .. }
-        | CertExpr::PolyDegProblem { .. }
-        | CertExpr::PolyRemProblem { .. } => {}
+        CertExpr::System { equations } => {
+            for eq in equations {
+                collect_denominators(eq, out);
+            }
+        }
+        _ => {}
     }
 }
 
 fn expr_has_var(expr: &CertExpr) -> bool {
+    if is_closed_leaf(expr) {
+        return false;
+    }
     match expr {
         CertExpr::Var { .. } | CertExpr::SchoolAlgebra { .. } => true,
-        CertExpr::Rat { .. }
-        | CertExpr::Matrix { .. }
-        | CertExpr::GeoSeries { .. }
-        | CertExpr::ComplexArith { .. }
-        | CertExpr::Combinatorics { .. }
-        | CertExpr::GcdPair { .. }
-        | CertExpr::LcmPair { .. }
-        | CertExpr::ModInverse { .. }
-        | CertExpr::Conic { .. }
-        | CertExpr::OdeLinearConst { .. }
-        | CertExpr::TaylorPoly { .. }
-        | CertExpr::VectorPair { .. }
-        | CertExpr::LaplacePoly { .. }
-        | CertExpr::MultivarPoly { .. }
-        | CertExpr::ImplicitCurve { .. }
-        | CertExpr::TrigCircle { .. }
-        | CertExpr::OdeSystemConst { .. }
-        | CertExpr::FinitePolySum { .. }
-        | CertExpr::NonlinearPolySystem { .. }
-        | CertExpr::PolyArea { .. }
-        | CertExpr::MatrixRowOp { .. }
-        | CertExpr::PolyFunction { .. }
-        | CertExpr::RationalLimit { .. }
-        | CertExpr::PolyEqStep { .. }
-        | CertExpr::PolyIneqStep { .. }
-        | CertExpr::DomainFilterProblem { .. }
-        | CertExpr::InjectiveEval { .. }
-        | CertExpr::LinearSysRowOp { .. }
-        | CertExpr::PolyPair { .. }
-        | CertExpr::TrigCosBound { .. }
-        | CertExpr::PolyGcdLcm { .. }
-        | CertExpr::SymExpIdentityProblem { .. }
-        | CertExpr::PolyDegProblem { .. }
-        | CertExpr::PolyRemProblem { .. } => false,
         CertExpr::Add { left, right }
         | CertExpr::Sub { left, right }
         | CertExpr::Mul { left, right } => expr_has_var(left) || expr_has_var(right),
@@ -152,6 +110,7 @@ fn expr_has_var(expr: &CertExpr) -> bool {
         | CertExpr::Neq { lhs, rhs }
         | CertExpr::Ineq { lhs, rhs, .. } => expr_has_var(lhs) || expr_has_var(rhs),
         CertExpr::System { equations } => equations.iter().any(expr_has_var),
+        _ => false,
     }
 }
 
@@ -267,6 +226,21 @@ fn check_symbolic(
     }
 }
 
+fn check_predicate(
+    predicate: &IntPredicate,
+    budget: &Budget,
+    depth: usize,
+    nodes: &mut usize,
+) -> Result<(), CertError> {
+    count_node(budget, depth, nodes)?;
+    if let IntPredicate::And { clauses } | IntPredicate::Or { clauses } = predicate {
+        for clause in clauses {
+            check_predicate(clause, budget, depth + 1, nodes)?;
+        }
+    }
+    Ok(())
+}
+
 fn collect_vars<'a>(
     expr: &'a CertExpr,
     out: &mut BTreeSet<&'a str>,
@@ -275,6 +249,9 @@ fn collect_vars<'a>(
     nodes: &mut usize,
 ) -> Result<(), CertError> {
     match expr {
+        CertExpr::CondSum { spec } => {
+            return check_predicate(&spec.predicate, budget, depth, nodes);
+        }
         CertExpr::ComplexArith { expr } => return check_complex(expr, budget, depth, nodes),
         CertExpr::SymExpIdentityProblem { lhs, rhs } => {
             check_symbolic(lhs, budget, depth, nodes)?;

@@ -49,6 +49,15 @@ pub(super) fn check(
             return None;
         }
         if name.as_str() == "eval_where" && args.len() == 2 {
+            if matches!(
+                step.obligation,
+                Obligation::AreaCheck
+                    | Obligation::NonlinearSystemProof
+                    | Obligation::FunctionAnalysisCheck
+                    | Obligation::NumberTheoryCheck
+            ) {
+                return None;
+            }
             if matches!(args[0], Expr::Deriv { .. })
                 && step.obligation == Obligation::DerivativeCheck
             {

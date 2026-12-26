@@ -1,8 +1,8 @@
 //! Parsed envelopes do not pass through the JSON depth guard.
 use math_cert::{
     BaseSet, Budget, CERT_VERSION, CertComplex, CertComplexExpr, CertError, CertExpr, CertRat,
-    CertSymExpExpr, CertificateEnvelope, Claim, Completeness, Conclusion, Witness,
-    verify_certificate,
+    CertSymExpExpr, CertificateEnvelope, Claim, Completeness, Conclusion, CondSumSpec,
+    IntPredicate, Witness, verify_certificate,
 };
 
 fn claim() -> Claim {
@@ -65,6 +65,26 @@ fn check_positions(expr: CertExpr) {
     check_limits(Claim {
         domain_restrictions: vec![expr],
         ..claim()
+    });
+}
+
+#[test]
+fn conditional_sum_predicates_are_bounded_before_comparison() {
+    let mut predicate = IntPredicate::DivisibleBy { divisor: 2 };
+    for _ in 0..4 {
+        predicate = IntPredicate::And {
+            clauses: vec![IntPredicate::Or {
+                clauses: vec![predicate],
+            }],
+        };
+    }
+    check_positions(CertExpr::CondSum {
+        spec: CondSumSpec {
+            lo: 1,
+            hi: 4,
+            term_poly: vec![CertRat::from_int(1)],
+            predicate,
+        },
     });
 }
 

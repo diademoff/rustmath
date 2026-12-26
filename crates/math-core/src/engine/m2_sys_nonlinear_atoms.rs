@@ -41,7 +41,7 @@ pub(super) fn solve_two_atom(
 ) -> Option<KernelOutcome> {
     let u = SymbolId::new("u_s");
     let v = SymbolId::new("v_s");
-    if vars.contains(&u) || vars.contains(&v) {
+    if vars.contains(&u) || vars.contains(&v) || has_transcendental_var(problem, vars) {
         return None;
     }
     for map in detect_atom_maps(problem, vars) {
@@ -97,6 +97,34 @@ fn detect_atom_maps(problem: &Expr, vars: &[SymbolId; 2]) -> Vec<AtomMap> {
         }
     }
     out
+}
+
+fn has_transcendental_var(e: &Expr, vars: &[SymbolId; 2]) -> bool {
+    match e {
+        Expr::Pow(_, exp) if exp.free_symbols().iter().any(|s| vars.contains(s)) => true,
+        Expr::Func(
+            crate::ast::FuncKind::Ln
+            | crate::ast::FuncKind::Log
+            | crate::ast::FuncKind::Log10
+            | crate::ast::FuncKind::Sin
+            | crate::ast::FuncKind::Cos
+            | crate::ast::FuncKind::Tan
+            | crate::ast::FuncKind::Cot
+            | crate::ast::FuncKind::Sec
+            | crate::ast::FuncKind::Csc
+            | crate::ast::FuncKind::Asin
+            | crate::ast::FuncKind::Acos
+            | crate::ast::FuncKind::Atan
+            | crate::ast::FuncKind::Acot,
+            args,
+        ) if args
+            .iter()
+            .any(|a| a.free_symbols().iter().any(|s| vars.contains(s))) =>
+        {
+            true
+        }
+        other => other.any_child(|c| has_transcendental_var(c, vars)),
+    }
 }
 
 fn has_neg_var_power(e: &Expr, vars: &[SymbolId; 2]) -> bool {

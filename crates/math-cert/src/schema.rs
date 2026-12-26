@@ -13,6 +13,16 @@ pub use crate::schema_types2::{
     DerivStepKind, EqStepOpSpec, ImplicationOpSpec, IneqStepOpSpec, InjectiveMapSpec,
     PolyOutcomeKind,
 };
+pub use crate::schema_v43::{
+    AbsCellWitness, AbsPiecewiseSpec, AbsPiecewiseWitness, AbsWeightedTerm, CondSumSpec,
+    CondSumWitness, DiophConstraint, DiophConstraintKind, DiophantineBoxSpec,
+    DiophantineBoxWitness, IntBound, IntPredicate, LogExpSubstKind, LogExpSubstSpec,
+    LogExpSubstWitness, OptExtremumSpec, OptExtremumWitness, OptKind, ParamQuantKind,
+    ParamQuantifierSpec, ParamQuantifierWitness, PlanarAreaPiece, PlanarAreaSpec,
+    PlanarAreaWitness, PosCofactorWitness, RatPowExpr, RealCompareOrder, RealCompareSpec,
+    RealCompareWitness, SosTerm, SplitFactorWitness, TrigIntervalKind, TrigIntervalSpec,
+    TrigIntervalWitness, TrigWitnessPoint,
+};
 pub use crate::schema_witness::Witness;
 
 /// Versioned certificate envelope with exact required fields (`version`, `claim`, `witness`).
@@ -350,6 +360,24 @@ pub enum CertExpr {
         /// Canonical ascending coefficients of nonzero divisor `B`.
         divisor: Vec<CertRat>,
     },
+    /// Guarded log/exp substitution problem (`v4.3.0`).
+    LogExpSubst { spec: LogExpSubstSpec },
+    /// Piecewise-abs polynomial inequality problem (`v4.3.0`).
+    AbsPiecewise { spec: AbsPiecewiseSpec },
+    /// Interval-bounded trigonometric equation/inequality problem (`v4.3.0`).
+    TrigInterval { spec: TrigIntervalSpec },
+    /// Global polynomial extremum optimization problem (`v4.3.0`).
+    OptExtremum { spec: OptExtremumSpec },
+    /// Piecewise-polynomial planar area problem (`v4.3.0`).
+    PlanarArea { spec: PlanarAreaSpec },
+    /// Bounded integer Diophantine box problem (`v4.3.0`).
+    DiophantineBox { spec: DiophantineBoxSpec },
+    /// Finite conditional integer sum problem (`v4.3.0`).
+    CondSum { spec: CondSumSpec },
+    /// Extended real ordering comparison problem (`v4.3.0`).
+    RealCompare { spec: RealCompareSpec },
+    /// 1-parameter quadratic quantifier / root-count partition problem (`v4.3.0`).
+    ParamQuantifier { spec: ParamQuantifierSpec },
 }
 
 /// Complete structured claim supplied independently by the caller and embedded in the envelope.

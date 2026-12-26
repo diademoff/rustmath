@@ -9,6 +9,7 @@ use crate::schema_types::{
     ParamExceptionalBranch,
 };
 use crate::schema_types2::PolyOutcomeKind;
+use crate::schema_v43::{RealCompareOrder, TrigWitnessPoint};
 
 /// Structured conclusion claimed by a certificate.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -410,4 +411,25 @@ pub enum Conclusion {
         /// Canonical ascending coefficients of remainder `R`.
         remainder: Vec<CertRat>,
     },
+    /// Certified guarded log/exp substitution partition `(kept_u, rejected_u)` (`v4.3.0`).
+    LogExpSubstResult {
+        kept_u: Vec<CertRat>,
+        rejected_u: Vec<CertRat>,
+    },
+    /// Certified canonical solution intervals for piecewise-abs inequality (`v4.3.0`).
+    AbsPiecewiseResult { intervals: Vec<CertInterval> },
+    /// Certified unit-circle / half-tan witness points on `[t_lo, t_hi]` (`v4.3.0`).
+    TrigIntervalResult { points: Vec<TrigWitnessPoint> },
+    /// Certified global polynomial extremum value and rational attaining point (`v4.3.0`).
+    OptExtremumValue { value: CertRat, attainer: CertRat },
+    /// Certified nonnegative piecewise-polynomial planar region area (`v4.3.0`).
+    PlanarAreaValue { area: CertRat },
+    /// Certified complete sorted integer solution tuples in a bounded Diophantine box (`v4.3.0`).
+    DiophantineBoxResult { solutions: Vec<Vec<i64>> },
+    /// Certified exact conditional sum and qualifying element count (`v4.3.0`).
+    CondSumValue { total: CertRat, match_count: u64 },
+    /// Certified exact real ordering (`<`, `=`, `>`) (`v4.3.0`).
+    RealCompareResult { order: RealCompareOrder },
+    /// Certified canonical qualifying parameter intervals for a quadratic quantifier (`v4.3.0`).
+    ParamQuantifierResult { intervals: Vec<CertInterval> },
 }

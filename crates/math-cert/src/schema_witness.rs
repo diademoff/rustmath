@@ -4,6 +4,11 @@ use serde::{Deserialize, Serialize};
 
 use crate::rat::CertRat;
 use crate::schema_types::{CertComplex, ConicCoeffs, RootFactor};
+use crate::schema_v43::{
+    AbsPiecewiseWitness, CondSumWitness, DiophantineBoxWitness, LogExpSubstWitness,
+    OptExtremumWitness, ParamQuantifierWitness, PlanarAreaWitness, RealCompareWitness,
+    TrigIntervalWitness,
+};
 
 /// Route-tagged proof witness containing only route-specific evidence.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -323,4 +328,22 @@ pub enum Witness {
         /// Canonical ascending coefficients of quotient `Q`.
         quotient: Vec<CertRat>,
     },
+    /// Guarded log/exp substitution cofactor & domain-filter witness (`v4.3.0`).
+    LogExpSubstQ { witness: LogExpSubstWitness },
+    /// Piecewise-abs breakpoint, piece, and sign-chart witness (`v4.3.0`).
+    AbsPiecewiseQ { witness: AbsPiecewiseWitness },
+    /// Interval-bounded trigonometric witness points and optional completeness factorization (`v4.3.0`).
+    TrigIntervalQ { witness: TrigIntervalWitness },
+    /// Global polynomial optimization SOS + attainment witness (`v4.3.0`).
+    OptExtremumQ { witness: OptExtremumWitness },
+    /// Piecewise-polynomial planar region area antiderivative witness (`v4.3.0`).
+    PlanarAreaQ { witness: PlanarAreaWitness },
+    /// Bounded integer Diophantine box enumeration witness (`v4.3.0`).
+    DiophantineBoxQ { witness: DiophantineBoxWitness },
+    /// Finite conditional integer sum replay witness (`v4.3.0`).
+    CondSumQ { witness: CondSumWitness },
+    /// Extended real ordering power-lift or disjoint-interval witness (`v4.3.0`).
+    RealCompareQ { witness: RealCompareWitness },
+    /// 1-parameter quadratic quantifier critical-point & cell-sample witness (`v4.3.0`).
+    ParamQuantifierQ { witness: ParamQuantifierWitness },
 }

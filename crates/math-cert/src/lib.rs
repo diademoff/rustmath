@@ -43,17 +43,26 @@ mod routes_ext;
 mod routes_ext2;
 mod routes_ext3;
 mod routes_v43;
+mod routes_v43_ext;
 pub mod row_limit_q;
 pub mod schema;
 pub mod schema_conclusion;
 pub mod schema_types;
 pub mod schema_types2;
+pub mod schema_v43;
+pub mod schema_v43_ext;
 pub mod schema_witness;
 pub mod series_q;
 pub mod step_alg_q;
 pub mod step_calc_q;
 pub mod step_ext_q;
 pub mod sym_exp_q;
+pub mod v43_alg_q;
+pub mod v43_dioph_sum_q;
+pub mod v43_opt_area_q;
+pub mod v43_param_q;
+pub mod v43_real_cmp_q;
+pub mod v43_trig_q;
 
 pub use analysis_q::{check_func_feature_q, check_nonlinear_system_q, check_poly_area_split_q};
 pub use calc_ext_q::{
@@ -86,11 +95,18 @@ pub use rat::{CertRat, ExactRat};
 pub use rat_interval::ClosedRatInterval;
 pub use row_limit_q::{check_matrix_row_step_q, check_rat_limit_finite_q, check_rat_limit_inf_q};
 pub use schema::{
-    BaseSet, BranchSpec, CertBound, CertComplex, CertComplexExpr, CertExpr, CertInterval,
-    CertRelOp, CertificateEnvelope, Claim, CombOp, Completeness, Conclusion, ConicCoeffs,
-    ConicFamily, DerivStepKind, EqStepOpSpec, FuncFeatureKind, ImplicationOpSpec, IneqStepOpSpec,
-    InjectiveMapSpec, MvTerm, ParamDegenerateOutcome, ParamExceptionalBranch, PolyOutcomeKind,
-    RatLimitTarget, RootFactor, RowOpSpec, TrigCircleOp, Witness,
+    AbsCellWitness, AbsPiecewiseSpec, AbsPiecewiseWitness, AbsWeightedTerm, BaseSet, BranchSpec,
+    CertBound, CertComplex, CertComplexExpr, CertExpr, CertInterval, CertRelOp,
+    CertificateEnvelope, Claim, CombOp, Completeness, Conclusion, CondSumSpec, CondSumWitness,
+    ConicCoeffs, ConicFamily, DerivStepKind, DiophConstraint, DiophConstraintKind,
+    DiophantineBoxSpec, DiophantineBoxWitness, EqStepOpSpec, FuncFeatureKind, ImplicationOpSpec,
+    IneqStepOpSpec, InjectiveMapSpec, IntBound, IntPredicate, LogExpSubstKind, LogExpSubstSpec,
+    LogExpSubstWitness, MvTerm, OptExtremumSpec, OptExtremumWitness, OptKind,
+    ParamDegenerateOutcome, ParamExceptionalBranch, ParamQuantKind, ParamQuantifierSpec,
+    ParamQuantifierWitness, PlanarAreaPiece, PlanarAreaSpec, PlanarAreaWitness, PolyOutcomeKind,
+    PosCofactorWitness, RatLimitTarget, RatPowExpr, RealCompareOrder, RealCompareSpec,
+    RealCompareWitness, RootFactor, RowOpSpec, SosTerm, SplitFactorWitness, TrigCircleOp,
+    TrigIntervalKind, TrigIntervalSpec, TrigIntervalWitness, TrigWitnessPoint, Witness,
 };
 pub use series_q::check_geo_series_q;
 pub use step_alg_q::{
@@ -105,6 +121,12 @@ pub use step_ext_q::{
     check_trig_cos_eq_q, check_trig_cos_ge_q,
 };
 pub use sym_exp_q::{CertSymExpExpr, CertSymExpFactor, CertSymExpTerm, check_sym_exp_identity_q};
+pub use v43_alg_q::{check_abs_piecewise_q, check_log_exp_subst_q};
+pub use v43_dioph_sum_q::{check_cond_sum_q, check_diophantine_box_q};
+pub use v43_opt_area_q::{check_opt_extremum_q, check_planar_area_q};
+pub use v43_param_q::check_param_quantifier_q;
+pub use v43_real_cmp_q::check_real_compare_q;
+pub use v43_trig_q::check_trig_interval_q;
 
 /// Verification verdict returned only on full independent replay success.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
