@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
-import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -38,7 +37,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -63,7 +61,6 @@ internal fun CursorTrackpad(
     onCommand: (EditorCommand) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val locale = LocalFormulaLocale.current
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
@@ -73,12 +70,9 @@ internal fun CursorTrackpad(
     val latestOnCommand by rememberUpdatedState(onCommand)
     var pressed by remember { mutableStateOf(false) }
 
-    val bg = if (pressed) {
-        MaterialTheme.colorScheme.secondaryContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerHigh
-    }
-    val fg = MaterialTheme.colorScheme.onSurface
+    val colors = MaterialTheme.colorScheme
+    val bg = if (pressed) colors.secondaryContainer else colors.surfaceContainerHigh
+    val fg = colors.onSurface
 
     Box(
         contentAlignment = Alignment.Center,
@@ -86,20 +80,7 @@ internal fun CursorTrackpad(
             .height(50.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(bg)
-            .semantics {
-                contentDescription = contentDesc
-                role = Role.Button
-                onClick {
-                    latestOnCommand(EditorCommand.MoveRight)
-                    true
-                }
-                customActions = listOf(
-                    CustomAccessibilityAction(EditorText.LEFT[locale]) { latestOnCommand(EditorCommand.MoveLeft); true },
-                    CustomAccessibilityAction(EditorText.RIGHT[locale]) { latestOnCommand(EditorCommand.MoveRight); true },
-                    CustomAccessibilityAction(EditorText.UP[locale]) { latestOnCommand(EditorCommand.MoveUp); true },
-                    CustomAccessibilityAction(EditorText.DOWN[locale]) { latestOnCommand(EditorCommand.MoveDown); true },
-                )
-            }
+            .trackpadSemantics(contentDesc) { latestOnCommand(it) }
             .pointerInput(stepXPx, stepYPx, dragSlopPx) {
                 awaitEachGesture {
                     handleTrackpadGesture(
@@ -129,6 +110,25 @@ internal fun CursorTrackpad(
     }
 }
 
+@Composable
+private fun Modifier.trackpadSemantics(contentDesc: String, move: (EditorCommand) -> Unit): Modifier {
+    val locale = LocalFormulaLocale.current
+    return semantics {
+        contentDescription = contentDesc
+        role = Role.Button
+        onClick {
+            move(EditorCommand.MoveRight)
+            true
+        }
+        customActions = listOf(
+            CustomAccessibilityAction(EditorText.LEFT[locale]) { move(EditorCommand.MoveLeft); true },
+            CustomAccessibilityAction(EditorText.RIGHT[locale]) { move(EditorCommand.MoveRight); true },
+            CustomAccessibilityAction(EditorText.UP[locale]) { move(EditorCommand.MoveUp); true },
+            CustomAccessibilityAction(EditorText.DOWN[locale]) { move(EditorCommand.MoveDown); true },
+        )
+    }
+}
+
 private suspend fun AwaitPointerEventScope.handleTrackpadGesture(
     scope: CoroutineScope,
     widthPx: Float,
@@ -142,7 +142,6 @@ private suspend fun AwaitPointerEventScope.handleTrackpadGesture(
     down.consume()
     setPressed(true)
 
-    val pointerId: PointerId = down.id
     val tapCmd = if (down.position.x < widthPx * 0.5f) EditorCommand.MoveLeft else EditorCommand.MoveRight
     var accX = 0f
     var accY = 0f
@@ -150,7 +149,7 @@ private suspend fun AwaitPointerEventScope.handleTrackpadGesture(
     var dragged = false
     var repeatFired = false
 
-    val repeatJob: Job = scope.launch {
+    val repeatJob = scope.launch {
         delay(TRACKPAD_REPEAT_INITIAL_MS)
         while (isActive) {
             repeatFired = true
@@ -162,44 +161,47 @@ private suspend fun AwaitPointerEventScope.handleTrackpadGesture(
     try {
         while (true) {
             val event = awaitPointerEvent()
-            val change = event.changes.firstOrNull { it.id == pointerId } ?: break
+            val change = event.changes.firstOrNull { it.id == down.id } ?: break
             if (!change.pressed) {
                 change.consume()
                 if (!dragged && !repeatFired) emit(tapCmd)
                 break
             }
-            val dx = change.position.x - lastPos.x
-            val dy = change.position.y - lastPos.y
+            accX += change.position.x - lastPos.x
+            accY += change.position.y - lastPos.y
             lastPos = change.position
             change.consume()
 
-            if (!dragged && (abs(change.position.x - down.position.x) > dragSlopPx || abs(change.position.y - down.position.y) > dragSlopPx)) {
+            if (!dragged && (abs(accX) > dragSlopPx || abs(accY) > dragSlopPx)) {
                 dragged = true
                 repeatJob.cancel()
             }
             if (dragged) {
-                accX += dx
-                accY += dy
-                while (accX >= stepXPx) {
-                    emit(EditorCommand.MoveRight)
-                    accX -= stepXPx
-                }
-                while (accX <= -stepXPx) {
-                    emit(EditorCommand.MoveLeft)
-                    accX += stepXPx
-                }
-                while (accY >= stepYPx) {
-                    emit(EditorCommand.MoveDown)
-                    accY -= stepYPx
-                }
-                while (accY <= -stepYPx) {
-                    emit(EditorCommand.MoveUp)
-                    accY += stepYPx
-                }
+                accX = emitSteps(accX, stepXPx, EditorCommand.MoveRight, EditorCommand.MoveLeft, emit)
+                accY = emitSteps(accY, stepYPx, EditorCommand.MoveDown, EditorCommand.MoveUp, emit)
             }
         }
     } finally {
         repeatJob.cancel()
         setPressed(false)
     }
+}
+
+private fun emitSteps(
+    distance: Float,
+    step: Float,
+    positive: EditorCommand,
+    negative: EditorCommand,
+    emit: (EditorCommand) -> Unit,
+): Float {
+    var remaining = distance
+    while (remaining >= step) {
+        emit(positive)
+        remaining -= step
+    }
+    while (remaining <= -step) {
+        emit(negative)
+        remaining += step
+    }
+    return remaining
 }

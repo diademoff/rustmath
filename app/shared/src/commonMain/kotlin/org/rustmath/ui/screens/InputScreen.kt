@@ -6,7 +6,9 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,16 +31,29 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import org.rustmath.editor.engine.EditorCommand
 import org.rustmath.editor.model.InputValidation
+import org.rustmath.state.ActiveScreen
 import org.rustmath.state.RustMathController
+import org.rustmath.ui.handleHardwareKeyEvent
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
 import org.rustmath.ui.keyboard.MathKeyboard
@@ -58,7 +73,6 @@ fun InputScreen(
     onPasteFromSystemClipboard: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val motionScale = LocalMotionScale.current
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
@@ -74,32 +88,7 @@ fun InputScreen(
                 onOpenSettings = onOpenSettings,
             )
         },
-        bottomBar = {
-            AnimatedVisibility(
-                visible = controller.keyboardVisible,
-                enter = expandVertically(FluidMotion.Sheet.spec(motionScale, IntSize.VisibilityThreshold)) +
-                    fadeIn(FluidMotion.NavFade.float(motionScale)),
-                exit = shrinkVertically(FluidMotion.Sheet.spec(motionScale, IntSize.VisibilityThreshold)) +
-                    fadeOut(FluidMotion.NavFade.float(motionScale)),
-            ) {
-                MathKeyboard(
-                    activeTab = controller.activeTab,
-                    locale = controller.locale,
-                    validation = controller.validation,
-                    capabilities = controller.capabilities,
-                    isFormulaEmpty = controller.editorState.isEmpty,
-                    strings = strings,
-                    onSelectTab = { controller.activeTab = it },
-                    onCommand = { controller.dispatch(it) },
-                    onJumpEmptySlot = { controller.jumpToFirstEmptySlot() },
-                    onEnterAction = { controller.onEnterPressed() },
-                    gridCollapsed = controller.keyboardCollapsedByHardware,
-                    onExpandGrid = { controller.keyboardCollapsedByHardware = false },
-                    errorStatusText = controller.enterErrorStatus,
-                    enterShakeTick = controller.enterShakeTick,
-                )
-            }
-        },
+        bottomBar = { InputKeyboard(controller, strings) },
     ) { innerPadding ->
         InputContentBody(
             controller = controller,
@@ -110,6 +99,35 @@ fun InputScreen(
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp),
+        )
+    }
+}
+
+@Composable
+private fun InputKeyboard(controller: RustMathController, strings: UiStrings) {
+    val motionScale = LocalMotionScale.current
+    AnimatedVisibility(
+        visible = controller.keyboardVisible,
+        enter = expandVertically(FluidMotion.Sheet.spec(motionScale, IntSize.VisibilityThreshold)) +
+            fadeIn(FluidMotion.NavFade.float(motionScale)),
+        exit = shrinkVertically(FluidMotion.Sheet.spec(motionScale, IntSize.VisibilityThreshold)) +
+            fadeOut(FluidMotion.NavFade.float(motionScale)),
+    ) {
+        MathKeyboard(
+            activeTab = controller.activeTab,
+            locale = controller.locale,
+            validation = controller.validation,
+            capabilities = controller.capabilities,
+            isFormulaEmpty = controller.editorState.isEmpty,
+            strings = strings,
+            onSelectTab = { controller.activeTab = it },
+            onCommand = { controller.dispatch(it) },
+            onJumpEmptySlot = { controller.jumpToFirstEmptySlot() },
+            onEnterAction = { controller.onEnterPressed() },
+            gridCollapsed = controller.keyboardCollapsedByHardware,
+            onExpandGrid = { controller.keyboardCollapsedByHardware = false },
+            errorStatusText = controller.enterErrorStatus,
+            enterShakeTick = controller.enterShakeTick,
         )
     }
 }
@@ -202,7 +220,13 @@ private fun InputFormulaRow(
     strings: UiStrings,
 ) {
     val editorState = controller.editorState
-    // Clear (✕) now lives in the keyboard's fixed 40dp top strip so the formula row gets full width.
+    val focus = remember { FocusRequester() }
+    val clipboard = LocalClipboardManager.current
+    var focused by remember { mutableStateOf(false) }
+    val active = controller.activeScreen == ActiveScreen.INPUT && controller.panel == null
+    LaunchedEffect(active) {
+        if (active) focus.requestFocus()
+    }
     FormulaViewport(
         root = editorState.root,
         cursor = editorState.cursor,
@@ -214,7 +238,10 @@ private fun InputFormulaRow(
         editorContentDescription = strings.formulaEditorLabel,
         addRowLabel = strings.addRowLabel,
         addColumnLabel = strings.addColumnLabel,
-        onTapSlot = { path, idx -> controller.dispatch(EditorCommand.TapSlot(path, idx)) },
+        onTapSlot = { path, idx ->
+            focus.requestFocus()
+            controller.dispatch(EditorCommand.TapSlot(path, idx))
+        },
         onDoubleTapSlot = { _, _ -> controller.dispatch(EditorCommand.ExpandSelection) },
         onLongPressNode = { _, _ -> controller.dispatch(EditorCommand.ExpandSelection) },
         onBalancedSelect = { a, f -> controller.dispatch(EditorCommand.SetBalancedSelection(a, f)) },
@@ -222,6 +249,14 @@ private fun InputFormulaRow(
         onStructureAction = { cmd -> controller.dispatch(cmd) },
         modifier = Modifier
             .fillMaxWidth()
+            .semantics(mergeDescendants = true) {}
+            .focusRequester(focus)
+            .onFocusChanged { focused = it.isFocused }
+            .onPreviewKeyEvent { event ->
+                focused && active && handleHardwareKeyEvent(event, controller) { clipboard.getText()?.text }
+            }
+            .focusable()
+            .then(if (focused) Modifier.border(1.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.small) else Modifier)
             .padding(vertical = 8.dp),
     )
 }

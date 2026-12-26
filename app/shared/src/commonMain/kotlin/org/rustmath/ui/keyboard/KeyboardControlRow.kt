@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -37,16 +38,15 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -59,7 +59,9 @@ import kotlinx.coroutines.launch
 import org.rustmath.editor.engine.EditorCommand
 import org.rustmath.editor.headless.KeyboardTab
 import org.rustmath.editor.model.InputValidation
+import org.rustmath.ui.i18n.EditorText
 import org.rustmath.ui.i18n.UiStrings
+import org.rustmath.ui.math.LocalFormulaLocale
 import org.rustmath.ui.motion.FluidMotion
 import org.rustmath.ui.motion.LocalMotionScale
 import org.rustmath.ui.motion.PRESS_SCALE_ROW
@@ -104,59 +106,13 @@ internal fun KeyboardControlRow(
         this
     }
 
-    val tracker = remember { TabSlotTracker(sheetState.activeTab, if (sheetState.activeTab == KeyboardTab.ABC) 1 else 0) }
-    val activeSlot = when (sheetState.activeTab) {
-        KeyboardTab.FUNCTIONS -> 0
-        KeyboardTab.ABC -> 1
-        KeyboardTab.MAIN -> tracker.lastSlot
-    }
-    val animateBetweenSheets = tracker.prevTab != KeyboardTab.MAIN && sheetState.activeTab != KeyboardTab.MAIN
-    SideEffect {
-        tracker.prevTab = sheetState.activeTab
-        tracker.lastSlot = activeSlot
-    }
-
-    val sheetPill = rememberElasticPill(activeSlot, animate = animateBetweenSheets)
-    val sheetPillPresence = lazyAnimateFloatAsState(
-        targetValue = if (sheetState.activeTab == KeyboardTab.MAIN) 0f else 1f,
-        token = FluidMotion.Snappy,
-    )
-    val pillAccent = MaterialTheme.colorScheme.primary
-
     Row(
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .fillMaxWidth()
-            .height(50.dp)
-            .drawWithContent {
-                drawContent()
-                val presence = sheetPillPresence.value
-                if (presence <= 0.001f) return@drawWithContent
-                val gapPx = 5.dp.toPx()
-                val slotWidth = (size.width - 4f * gapPx) / 6f
-                if (slotWidth <= 0f) return@drawWithContent
-                val stride = slotWidth + gapPx
-                val insetPx = 10.dp.toPx().coerceAtMost(slotWidth * 0.25f)
-                val barHeightPx = 3.dp.toPx()
-                val ltrLeft = (sheetPill.start * stride + insetPx).coerceIn(0f, size.width)
-                val ltrRight = (sheetPill.end * stride + slotWidth - insetPx).coerceIn(ltrLeft, size.width)
-                val isRtl = layoutDirection == LayoutDirection.Rtl
-                val left = if (isRtl) size.width - ltrRight else ltrLeft
-                val right = if (isRtl) size.width - ltrLeft else ltrRight
-                val barWidth = (right - left).coerceAtLeast(barHeightPx)
-                val radiusPx = barHeightPx / 2f
-                drawRoundRect(
-                    color = pillAccent.withPresence(presence),
-                    topLeft = Offset(left, size.height - barHeightPx - 3.dp.toPx()),
-                    size = Size(barWidth, barHeightPx),
-                    cornerRadius = CornerRadius(radiusPx, radiusPx),
-                )
-            },
+        modifier = modifier.fillMaxWidth().height(50.dp).sheetIndicator(sheetState.activeTab),
     ) {
         PositionalSheetKey(
-            ownedSheet = KeyboardTab.FUNCTIONS,
-            inactiveLabel = strings.tabFunctions,
+            KeyboardTab.FUNCTIONS, strings.tabFunctions,
             activeReturnLabel = strings.tabMain,
             sheetState = sheetState,
             onTap = { now -> onSheetKeyTap(KeyboardTab.FUNCTIONS, now) },
@@ -164,8 +120,7 @@ internal fun KeyboardControlRow(
             modifier = Modifier.weight(1f).reportKey("SHEET_FUNCTIONS"),
         )
         PositionalSheetKey(
-            ownedSheet = KeyboardTab.ABC,
-            inactiveLabel = strings.tabAbc,
+            KeyboardTab.ABC, strings.tabAbc,
             activeReturnLabel = strings.tabMain,
             sheetState = sheetState,
             onTap = { now -> onSheetKeyTap(KeyboardTab.ABC, now) },
@@ -193,6 +148,52 @@ internal fun KeyboardControlRow(
 }
 
 @Composable
+private fun Modifier.sheetIndicator(tab: KeyboardTab): Modifier {
+    val tracker = remember { TabSlotTracker(tab, if (tab == KeyboardTab.ABC) 1 else 0) }
+    val activeSlot = when (tab) {
+        KeyboardTab.FUNCTIONS -> 0
+        KeyboardTab.ABC -> 1
+        KeyboardTab.MAIN -> tracker.lastSlot
+    }
+    val animateBetweenSheets = tracker.prevTab != KeyboardTab.MAIN && tab != KeyboardTab.MAIN
+    SideEffect {
+        tracker.prevTab = tab
+        tracker.lastSlot = activeSlot
+    }
+
+    val sheetPill = rememberElasticPill(activeSlot, animate = animateBetweenSheets)
+    val sheetPillPresence = lazyAnimateFloatAsState(
+        targetValue = if (tab == KeyboardTab.MAIN) 0f else 1f,
+        token = FluidMotion.Snappy,
+    )
+    val pillAccent = MaterialTheme.colorScheme.primary
+    return drawWithContent {
+        drawContent()
+        val presence = sheetPillPresence.value
+        if (presence <= 0.001f) return@drawWithContent
+        val gapPx = 5.dp.toPx()
+        val slotWidth = (size.width - 4f * gapPx) / 6f
+        if (slotWidth <= 0f) return@drawWithContent
+        val stride = slotWidth + gapPx
+        val insetPx = 10.dp.toPx().coerceAtMost(slotWidth * 0.25f)
+        val barHeightPx = 3.dp.toPx()
+        val ltrLeft = (sheetPill.start * stride + insetPx).coerceIn(0f, size.width)
+        val ltrRight = (sheetPill.end * stride + slotWidth - insetPx).coerceIn(ltrLeft, size.width)
+        val isRtl = layoutDirection == LayoutDirection.Rtl
+        val left = if (isRtl) size.width - ltrRight else ltrLeft
+        val right = if (isRtl) size.width - ltrLeft else ltrRight
+        val barWidth = (right - left).coerceAtLeast(barHeightPx)
+        val radiusPx = barHeightPx / 2f
+        drawRoundRect(
+            color = pillAccent.withPresence(presence),
+            topLeft = Offset(left, size.height - barHeightPx - 3.dp.toPx()),
+            size = Size(barWidth, barHeightPx),
+            cornerRadius = CornerRadius(radiusPx, radiusPx),
+        )
+    }
+}
+
+@Composable
 private fun PositionalSheetKey(
     ownedSheet: KeyboardTab,
     inactiveLabel: String,
@@ -205,6 +206,7 @@ private fun PositionalSheetKey(
     val haptics = rememberFluidHaptics()
     val isActive = sheetState.activeTab == ownedSheet
     val isLocked = isActive && sheetState.sheetLocked
+    val locale = LocalFormulaLocale.current
     val label = if (isActive) activeReturnLabel else inactiveLabel
     val latestOnTap by rememberUpdatedState(onTap)
     val latestOnLongPress by rememberUpdatedState(onLongPress)
@@ -223,24 +225,21 @@ private fun PositionalSheetKey(
             .clip(FluidShapes.CardCompact)
             .background(bg)
             .then(if (isLocked) Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, FluidShapes.CardCompact) else Modifier)
+            .keyboardButton { haptics.tick(); latestOnTap(KeyboardGeometry.SEMANTIC_TAP) }
             .semantics {
                 contentDescription = label
-                role = Role.Button
-                onClick { latestOnTap(0L); true }
-            }
-            .pointerInput(ownedSheet) {
-                val longPressMs = viewConfiguration.longPressTimeoutMillis
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    down.consume()
-                    val up = try {
-                        withTimeout(longPressMs) { waitForUpOrCancellation() }
-                    } catch (_: PointerEventTimeoutCancellationException) {
-                        haptics.longPress(); latestOnLongPress(); waitForUpOrCancellation()?.consume(); return@awaitEachGesture
-                    }
-                    if (up != null) { up.consume(); haptics.tick(); latestOnTap(up.uptimeMillis) }
+                if (isLocked) stateDescription = EditorText.KEYBOARD_PINNED[locale]
+                onLongClick(label = EditorText.PIN_KEYBOARD[locale]) {
+                    haptics.longPress()
+                    latestOnLongPress()
+                    true
                 }
-            },
+            }
+            .sheetGestures(
+                ownedSheet,
+                onTap = { haptics.tick(); latestOnTap(it) },
+                onLongPress = { haptics.longPress(); latestOnLongPress() },
+            ),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
             Text(label, color = fg, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
@@ -272,11 +271,8 @@ private fun RepeatableBackspaceKey(
             .pressBounce(pressedScale = PRESS_SCALE_ROW)
             .clip(FluidShapes.CardCompact)
             .background(bg)
-            .semantics {
-                contentDescription = contentDesc
-                role = Role.Button
-                onClick { latestOnBackspace(); true }
-            }
+            .keyboardButton { latestOnBackspace() }
+            .semantics { contentDescription = contentDesc }
             .pointerInput(Unit) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
@@ -308,15 +304,17 @@ private fun ContextualEnterKey(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val motionScale = LocalMotionScale.current
+    val motionEnabled = LocalMotionScale.current > 0f
     val density = LocalDensity.current.density
     val haptics = rememberFluidHaptics()
     val shakeOffset = remember { Animatable(0f) }
-    LaunchedEffect(shakeTick) {
-        if (shakeTick <= 0) return@LaunchedEffect
-        if (motionScale <= 0f) { shakeOffset.snapTo(0f); return@LaunchedEffect }
-        // Density-scaled underdamped spring gives a consistent ~7dp shake peak across 1x-4x screens.
+    var lastShake by remember { mutableIntStateOf(0) }
+    LaunchedEffect(shakeTick, motionEnabled) {
         shakeOffset.snapTo(0f)
+        if (lastShake == shakeTick) return@LaunchedEffect
+        lastShake = shakeTick
+        if (!motionEnabled || shakeTick <= 0) return@LaunchedEffect
+        // Density-scaled underdamped spring gives a consistent ~7dp shake peak across 1x-4x screens.
         shakeOffset.animateTo(
             targetValue = 0f,
             animationSpec = spring(dampingRatio = 0.28f, stiffness = 900f, visibilityThreshold = 0.5f * density),

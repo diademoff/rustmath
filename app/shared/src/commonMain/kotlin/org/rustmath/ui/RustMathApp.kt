@@ -8,30 +8,28 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.IntOffset
 import org.rustmath.editor.engine.EditorCommand
+import org.rustmath.model.SolveResponse
 import org.rustmath.state.ActiveScreen
 import org.rustmath.state.Panel
 import org.rustmath.state.RustMathController
 import org.rustmath.ui.glass.LocalGlassTier
 import org.rustmath.ui.glass.modalBackdropLayer
+import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.i18n.uiStringsFor
 import org.rustmath.ui.motion.FluidMotion
 import org.rustmath.ui.motion.LocalMotionScale
@@ -46,8 +44,6 @@ import org.rustmath.ui.screens.SettingsSheet
 import org.rustmath.ui.screens.StepsScreen
 import org.rustmath.ui.theme.RustMathTheme
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Suppress("DEPRECATION")
 @Composable
 fun RustMathApp(
     modifier: Modifier = Modifier,
@@ -55,44 +51,18 @@ fun RustMathApp(
     val scope = rememberCoroutineScope()
     val controller = remember { RustMathController(scope) }
     val strings = uiStringsFor(controller.locale)
-    val clipboard = LocalClipboardManager.current
-    val focusRequester = remember { FocusRequester() }
-
-    val panel = controller.panel
     val sheetTracker = remember { SheetTransitionTracker() }
-
-    LaunchedEffect(controller.activeScreen, panel) {
-        if (controller.activeScreen == ActiveScreen.INPUT && panel == null) {
-            runCatching { focusRequester.requestFocus() }
-        }
-    }
-
-    var lastStepsResponse by remember { mutableStateOf<org.rustmath.model.SolveResponse?>(null) }
-    val currentSolve = controller.liveSolve
-    if (currentSolve != null && currentSolve.ok && !currentSolve.isPreview) {
-        lastStepsResponse = currentSolve
-    }
 
     RustMathTheme(
         themeMode = controller.themeMode,
         useDynamicColor = controller.useDynamicColor,
     ) {
-        val modalOpen = controller.activeScreen == ActiveScreen.INPUT && panel != null
-        ProvideFluidMotion(obscured = modalOpen) {
+        val modalOpen = controller.activeScreen == ActiveScreen.INPUT && controller.panel != null
+        ProvideFluidMotion(obscured = modalOpen, userMotionScale = if (controller.reduceMotion) 0f else 1f) {
             val glassTier = LocalGlassTier.current
             ProvideAppLocale(controller.locale) {
                 Box(
-                    modifier = modifier
-                        .fillMaxSize()
-                        .focusRequester(focusRequester)
-                        .focusable()
-                        .onPreviewKeyEvent { event ->
-                            handleHardwareKeyEvent(
-                                event = event,
-                                controller = controller,
-                                readClipboard = { clipboard.getText()?.text },
-                            )
-                        },
+                    modifier = modifier.fillMaxSize(),
                 ) {
                     ScreenHost(
                         activeScreen = controller.activeScreen,
@@ -104,78 +74,94 @@ fun RustMathApp(
                         ),
                     ) { screen ->
                         when (screen) {
-                            ActiveScreen.INPUT -> InputScreen(
-                                controller = controller,
-                                strings = strings,
-                                onOpenExamples = { controller.showPanel(Panel.Examples) },
-                                onOpenHistory = { controller.showPanel(Panel.History) },
-                                onOpenSettings = { controller.showPanel(Panel.Settings) },
-                                onPasteFromSystemClipboard = {
-                                    val text = clipboard.getText()?.text
-                                    if (!text.isNullOrBlank()) {
-                                        controller.dispatch(EditorCommand.PasteText(text))
-                                    }
-                                },
-                            )
-
-                            ActiveScreen.STEPS -> {
-                                val live = controller.liveSolve
-                                val response = when {
-                                    live != null && live.ok && !live.isPreview -> live
-                                    controller.activeScreen != ActiveScreen.STEPS -> lastStepsResponse
-                                    else -> null
-                                }
-                                if (response != null) {
-                                    StepsScreen(
-                                        response = response,
-                                        selectedMethodIndex = controller.selectedMethodIndex,
-                                        strings = strings,
-                                        onSelectMethod = { controller.selectedMethodIndex = it },
-                                        onCopySolution = { text -> clipboard.setText(AnnotatedString(text)) },
-                                        onBack = { controller.closeSteps() },
-                                        expandAllSubstepsByDefault = controller.expandAllSubstepsByDefault,
-                                        stepDetailLevel = controller.stepDetailLevel,
-                                        onStepDetailLevelChange = { controller.updateStepDetailLevel(it) },
-                                        onOpenInEditor = { proto -> controller.openInEditor(proto) },
-                                        panel = panel,
-                                        onShowPanel = controller::showPanel,
-                                        onDismissPanel = controller::dismissPanel,
-                                    )
-                                }
-                            }
+                            ActiveScreen.INPUT -> InputRoute(controller, strings)
+                            ActiveScreen.STEPS -> StepsRoute(controller, strings)
                         }
                     }
-
-                    if (panel == Panel.Examples) {
-                        ExamplesSheet(
-                            locale = controller.locale,
-                            strings = strings,
-                            onSelect = { controller.loadExample(it) },
-                            onDismiss = { controller.dismissPanel(Panel.Examples) },
-                            sheetState = rememberTrackedSheetState(sheetTracker),
-                        )
-                    }
-                    if (panel == Panel.History) {
-                        HistorySheet(
-                            entries = controller.history,
-                            strings = strings,
-                            onSelect = { controller.loadHistoryEntry(it) },
-                            onClear = { controller.clearHistory() },
-                            onDismiss = { controller.dismissPanel(Panel.History) },
-                            sheetState = rememberTrackedSheetState(sheetTracker),
-                        )
-                    }
-                    if (panel == Panel.Settings) {
-                        SettingsSheet(
-                            controller = controller,
-                            strings = strings,
-                            onDismiss = { controller.dismissPanel(Panel.Settings) },
-                            sheetState = rememberTrackedSheetState(sheetTracker),
-                        )
-                    }
+                    AppPanels(controller, strings, sheetTracker)
                 }
             }
         }
+    }
+}
+
+@Suppress("DEPRECATION")
+@Composable
+private fun InputRoute(controller: RustMathController, strings: UiStrings) {
+    val clipboard = LocalClipboardManager.current
+    InputScreen(
+        controller = controller,
+        strings = strings,
+        onOpenExamples = { controller.showPanel(Panel.Examples) },
+        onOpenHistory = { controller.showPanel(Panel.History) },
+        onOpenSettings = { controller.showPanel(Panel.Settings) },
+        onPasteFromSystemClipboard = {
+            val text = clipboard.getText()?.text
+            if (!text.isNullOrBlank()) {
+                controller.dispatch(EditorCommand.PasteText(text))
+            }
+        },
+    )
+}
+
+@Suppress("DEPRECATION")
+@Composable
+private fun StepsRoute(controller: RustMathController, strings: UiStrings) {
+    // Keep the outgoing solution visible until AnimatedContent disposes this screen.
+    var lastResponse by remember { mutableStateOf<SolveResponse?>(null) }
+    val live = controller.liveSolve
+    val response = when {
+        live != null && live.ok && !live.isPreview -> {
+            SideEffect { lastResponse = live }
+            live
+        }
+        controller.activeScreen != ActiveScreen.STEPS -> lastResponse ?: return
+        else -> return
+    }
+    val clipboard = LocalClipboardManager.current
+    StepsScreen(
+        response = response,
+        selectedMethodIndex = controller.selectedMethodIndex,
+        strings = strings,
+        onSelectMethod = { controller.selectedMethodIndex = it },
+        onCopySolution = { text -> clipboard.setText(AnnotatedString(text)) },
+        onBack = controller::closeSteps,
+        expandAllSubstepsByDefault = controller.expandAllSubstepsByDefault,
+        stepDetailLevel = controller.stepDetailLevel,
+        onStepDetailLevelChange = controller::updateStepDetailLevel,
+        onOpenInEditor = controller::openInEditor,
+        panel = controller.panel,
+        onShowPanel = controller::showPanel,
+        onDismissPanel = controller::dismissPanel,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AppPanels(controller: RustMathController, strings: UiStrings, tracker: SheetTransitionTracker) {
+    when (controller.panel) {
+        Panel.Examples -> ExamplesSheet(
+            locale = controller.locale,
+            strings = strings,
+            onSelect = controller::loadExample,
+            onDismiss = { controller.dismissPanel(Panel.Examples) },
+            sheetState = rememberTrackedSheetState(tracker),
+        )
+        Panel.History -> HistorySheet(
+            entries = controller.history,
+            strings = strings,
+            onSelect = controller::loadHistoryEntry,
+            onClear = controller::clearHistory,
+            onDismiss = { controller.dismissPanel(Panel.History) },
+            sheetState = rememberTrackedSheetState(tracker),
+        )
+        Panel.Settings -> SettingsSheet(
+            controller = controller,
+            strings = strings,
+            onDismiss = { controller.dismissPanel(Panel.Settings) },
+            sheetState = rememberTrackedSheetState(tracker),
+        )
+        else -> Unit
     }
 }
 

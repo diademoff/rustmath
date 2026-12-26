@@ -9,7 +9,7 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.log10
 import kotlin.math.pow
-import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 
 private const val MIN_SPAN: Float = 0.02f
 private const val MAX_SPAN: Float = 500f
@@ -69,6 +69,7 @@ data class PlotViewport(
     }
 
     fun pan(dxPx: Float, dyPx: Float, width: Float, height: Float): PlotViewport {
+        if (!dxPx.isFinite() || !dyPx.isFinite() || width <= 0f || height <= 0f) return this
         val eff = effectiveBounds(width, height)
         val dxWorld = -dxPx * (eff.xSpan / width.coerceAtLeast(1f))
         val dyWorld = dyPx * (eff.ySpan / height.coerceAtLeast(1f))
@@ -80,16 +81,28 @@ data class PlotViewport(
         )
     }
 
+    internal fun transform(centroid: Offset, pan: Offset, scale: Float, size: IntSize): PlotViewport {
+        val w = size.width.toFloat()
+        val h = size.height.toFloat()
+        // Compose reports the previous centroid; the new one is centroid + pan.
+        val scaled = if (scale != 1f && scale > 0.01f) zoom(1f / scale, centroid.x, centroid.y, w, h) else this
+        return if (pan == Offset.Zero) scaled else scaled.pan(pan.x, pan.y, w, h)
+    }
+
     /** Zooms by [factor] (< 1 zooms in, > 1 zooms out) around screen pixel ([focusX], [focusY]). */
     fun zoom(factor: Float, focusX: Float, focusY: Float, width: Float, height: Float): PlotViewport {
+        if (!factor.isFinite() || factor <= 0f || width <= 0f || height <= 0f ||
+            !focusX.isFinite() || !focusY.isFinite()
+        ) return this
         val safeFactor = factor.coerceIn(0.25f, 4f)
         val newXSpan = (xSpan * safeFactor).coerceIn(MIN_SPAN, MAX_SPAN)
         val newYSpan = (ySpan * safeFactor).coerceIn(MIN_SPAN, MAX_SPAN)
         val (fx, fy) = screenToWorld(focusX, focusY, width, height)
-        val rx = ((fx - xMin) / xSpan).coerceIn(0f, 1f)
-        val ry = ((fy - yMin) / ySpan).coerceIn(0f, 1f)
-        val nxMin = fx - rx * newXSpan
-        val nyMin = fy - ry * newYSpan
+        // Aspect correction can expose space beyond the original bounds on either axis.
+        val scaled = PlotViewport(0f, newXSpan, 0f, newYSpan, equalAspect)
+        val (dx, dy) = scaled.screenToWorld(focusX, focusY, width, height)
+        val nxMin = fx - dx
+        val nyMin = fy - dy
         return copy(
             xMin = nxMin,
             xMax = nxMin + newXSpan,
@@ -161,15 +174,10 @@ fun gridTicks(min: Float, max: Float, step: Float): List<Float> {
 
 /** Formats a world tick without trailing `.0` or floating-point dust. */
 fun formatTick(value: Float): String {
-    if (abs(value) < 1e-4f) return "0"
-    val rounded = value.roundToInt()
-    if (abs(value - rounded) < 1e-3f) {
-        return if (rounded < 0) "\u2212${abs(rounded)}" else rounded.toString()
-    }
-    val hundredths = (value * 100f).roundToInt()
-    val sign = if (hundredths < 0) "\u2212" else ""
-    val absH = abs(hundredths)
-    val whole = absH / 100
-    val frac = absH % 100
-    return if (frac % 10 == 0) "$sign$whole.${frac / 10}" else "$sign$whole.${frac.toString().padStart(2, '0')}"
+    // At MIN_SPAN the grid can be as fine as 0.002 world units.
+    val millis = (abs(value.toDouble()) * 1_000).roundToLong()
+    if (millis == 0L) return "0"
+    val sign = if (value < 0) "\u2212" else ""
+    val fraction = (millis % 1_000).toString().padStart(3, '0').trimEnd('0')
+    return "$sign${millis / 1_000}" + if (fraction.isEmpty()) "" else ".$fraction"
 }

@@ -1,6 +1,5 @@
 package org.rustmath.ui.plot
 
-import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -20,7 +19,6 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.rustmath.model.PlotCircleDto
-import org.rustmath.model.PlotDataDto
 import org.rustmath.model.PlotIntervalDto
 import org.rustmath.model.PlotMarkerDto
 import org.rustmath.model.PlotMarkerKindDto
@@ -34,134 +32,6 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
-
-internal data class PlotPalette(
-    val grid: Color,
-    val axis: Color,
-    val tickLabel: Color,
-    val primaryCurve: Color,
-    val secondaryCurve: Color,
-    val asymptote: Color,
-    val directrix: Color,
-    val guide: Color,
-    val positiveFill: Color,
-    val negativeFill: Color,
-    val markerRing: Color,
-    val labelBg: Color,
-    val labelText: Color,
-    val extrema: Color,
-    val inflection: Color,
-    val focus: Color,
-    val center: Color,
-    val vertex: Color,
-    val splitZero: Color,
-    val complexRoot: Color,
-) {
-    companion object {
-        fun fromColorScheme(scheme: ColorScheme): PlotPalette = PlotPalette(
-            grid = scheme.outlineVariant.copy(alpha = 0.45f),
-            axis = scheme.onSurface.copy(alpha = 0.72f),
-            tickLabel = scheme.onSurfaceVariant,
-            primaryCurve = scheme.primary,
-            secondaryCurve = scheme.tertiary,
-            asymptote = scheme.error.copy(alpha = 0.75f),
-            directrix = scheme.secondary.copy(alpha = 0.8f),
-            guide = scheme.outline.copy(alpha = 0.55f),
-            positiveFill = scheme.primary.copy(alpha = 0.24f),
-            negativeFill = scheme.error.copy(alpha = 0.22f),
-            markerRing = scheme.surface,
-            labelBg = scheme.surfaceContainerHigh.copy(alpha = 0.9f),
-            labelText = scheme.onSurface,
-            extrema = scheme.tertiary,
-            inflection = scheme.secondary,
-            focus = scheme.error,
-            center = scheme.secondary,
-            vertex = scheme.primary,
-            splitZero = scheme.error,
-            complexRoot = scheme.tertiary,
-        )
-    }
-}
-
-internal fun DrawScope.drawPlotGridAndAxes(
-    plot: PlotDataDto,
-    viewport: PlotViewport,
-    palette: PlotPalette,
-    textMeasurer: TextMeasurer,
-) {
-    val w = size.width
-    val h = size.height
-    val eff = viewport.effectiveBounds(w, h)
-    val xStep = niceGridStep(eff.xSpan, targetTicks = 6)
-    val yStep = if (viewport.equalAspect) xStep else niceGridStep(eff.ySpan, targetTicks = 5)
-    val xTicks = gridTicks(eff.xMin, eff.xMax, xStep)
-    val yTicks = gridTicks(eff.yMin, eff.yMax, yStep)
-    val gridStroke = 1.dp.toPx()
-
-    xTicks.forEach { wx ->
-        val sx = viewport.worldToScreen(wx, 0f, w, h).x
-        drawLine(palette.grid, Offset(sx, 0f), Offset(sx, h), strokeWidth = gridStroke)
-    }
-    yTicks.forEach { wy ->
-        val sy = viewport.worldToScreen(0f, wy, w, h).y
-        drawLine(palette.grid, Offset(0f, sy), Offset(w, sy), strokeWidth = gridStroke)
-    }
-
-    val origin = viewport.worldToScreen(0f, 0f, w, h)
-    val axisStroke = 1.6.dp.toPx()
-    val xAxisVisible = origin.y in 0f..h
-    val yAxisVisible = origin.x in 0f..w
-    if (xAxisVisible) {
-        drawLine(palette.axis, Offset(0f, origin.y), Offset(w, origin.y), strokeWidth = axisStroke)
-        drawArrowHead(Offset(w - 1.dp.toPx(), origin.y), angleRad = 0f, sizePx = 6.dp.toPx(), color = palette.axis)
-    }
-    if (yAxisVisible) {
-        drawLine(palette.axis, Offset(origin.x, h), Offset(origin.x, 0f), strokeWidth = axisStroke)
-        drawArrowHead(Offset(origin.x, 1.dp.toPx()), angleRad = (-PI / 2.0).toFloat(), sizePx = 6.dp.toPx(), color = palette.axis)
-    }
-
-    val tickStyle = TextStyle(color = palette.tickLabel, fontSize = 10.sp, textDirection = TextDirection.Ltr)
-    val labelY = if (xAxisVisible) (origin.y + 4.dp.toPx()).coerceAtMost(h - 15.dp.toPx()) else h - 15.dp.toPx()
-    val labelX = if (yAxisVisible) (origin.x + 4.dp.toPx()).coerceAtMost(w - 34.dp.toPx()) else 4.dp.toPx()
-    val tickLen = 3.dp.toPx()
-
-    xTicks.forEach { wx ->
-        if (abs(wx) < xStep * 1e-3f && yAxisVisible) return@forEach
-        val sx = viewport.worldToScreen(wx, 0f, w, h).x
-        if (xAxisVisible) {
-            drawLine(palette.axis, Offset(sx, origin.y - tickLen), Offset(sx, origin.y + tickLen), strokeWidth = 1.dp.toPx())
-        }
-        val layout = textMeasurer.measure(AnnotatedString(formatTick(wx)), tickStyle)
-        val tx = (sx - layout.size.width / 2f).coerceIn(2f, (w - layout.size.width - 2f).coerceAtLeast(2f))
-        if (sx > 18f && sx < w - 18f) {
-            drawText(layout, topLeft = Offset(tx, labelY))
-        }
-    }
-    yTicks.forEach { wy ->
-        if (abs(wy) < yStep * 1e-3f && xAxisVisible) return@forEach
-        val sy = viewport.worldToScreen(0f, wy, w, h).y
-        if (yAxisVisible) {
-            drawLine(palette.axis, Offset(origin.x - tickLen, sy), Offset(origin.x + tickLen, sy), strokeWidth = 1.dp.toPx())
-        }
-        val layout = textMeasurer.measure(AnnotatedString(formatTick(wy)), tickStyle)
-        val ty = (sy - layout.size.height / 2f).coerceIn(2f, (h - layout.size.height - 2f).coerceAtLeast(2f))
-        if (sy > 14f && sy < h - 16f) {
-            drawText(layout, topLeft = Offset(labelX, ty))
-        }
-    }
-
-    val axisLabelStyle = TextStyle(color = palette.axis, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-    if (plot.xLabel.isNotBlank()) {
-        val xl = textMeasurer.measure(AnnotatedString(plot.xLabel), axisLabelStyle)
-        val yPos = if (xAxisVisible) (origin.y - xl.size.height - 4.dp.toPx()).coerceAtLeast(3f) else h - xl.size.height - 16.dp.toPx()
-        drawText(xl, topLeft = Offset((w - xl.size.width - 8.dp.toPx()).coerceAtLeast(2f), yPos))
-    }
-    if (plot.yLabel.isNotBlank()) {
-        val yl = textMeasurer.measure(AnnotatedString(plot.yLabel), axisLabelStyle)
-        val xPos = if (yAxisVisible) (origin.x + 8.dp.toPx()).coerceAtMost((w - yl.size.width - 4f).coerceAtLeast(2f)) else 8.dp.toPx()
-        drawText(yl, topLeft = Offset(xPos, 4.dp.toPx()))
-    }
-}
 
 internal fun DrawScope.drawPlotIntervals(
     intervals: List<PlotIntervalDto>,
@@ -391,7 +261,7 @@ private fun markerColor(kind: PlotMarkerKindDto, palette: PlotPalette): Color = 
     PlotMarkerKindDto.COMPLEX_ROOT -> palette.complexRoot
 }
 
-private fun DrawScope.drawArrowHead(tip: Offset, angleRad: Float, sizePx: Float, color: Color) {
+internal fun DrawScope.drawArrowHead(tip: Offset, angleRad: Float, sizePx: Float, color: Color) {
     val spread = 0.45f
     val left = Offset(tip.x - sizePx * cos(angleRad - spread), tip.y - sizePx * sin(angleRad - spread))
     val right = Offset(tip.x - sizePx * cos(angleRad + spread), tip.y - sizePx * sin(angleRad + spread))

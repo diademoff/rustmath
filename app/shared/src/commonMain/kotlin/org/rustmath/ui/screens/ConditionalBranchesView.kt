@@ -19,6 +19,13 @@ import org.rustmath.model.TheoryCardDto
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.math.TextSpansView
 
+// A nested slide may replace its parent's summary, so keep a separate answer in that case.
+internal fun ConditionalBranchDto.needsAnswer(): Boolean {
+    val last = steps.lastOrNull()
+    return answerSpans.isNotEmpty() && (last?.kind != "conclusion" ||
+        last.substeps.isNotEmpty() || last.summarySpans != answerSpans)
+}
+
 /** Conditional solution branches with their verified steps, answer, domain, and confidence. */
 @Composable
 internal fun ConditionalBranchesView(
@@ -61,7 +68,7 @@ private fun BranchCard(
             branch.steps.forEach { step ->
                 StepCardView(step, strings, expandAllByDefault, depth = 1, theoryCards = theoryCards, onOpenWhy = onOpenWhy)
             }
-            if (branch.answerSpans.isNotEmpty()) {
+            if (branch.needsAnswer()) {
                 TextSpansView(branch.answerSpans, MaterialTheme.typography.bodyLarge, 18.sp, MaterialTheme.colorScheme.onSurface)
             }
             if (branch.domainSpans.isNotEmpty()) {

@@ -58,6 +58,7 @@ internal data class PersistedAppState(
     val stepDetailLevel: StepDetailLevel? = null,
     val mixedFractionsInAnswers: Boolean = false,
     val history: List<HistoryEntry> = emptyList(),
+    val reduceMotion: Boolean = false,
 ) {
     fun effectiveDetailLevel(): StepDetailLevel =
         stepDetailLevel ?: if (expandAllSubstepsByDefault) StepDetailLevel.DETAILED else StepDetailLevel.STANDARD

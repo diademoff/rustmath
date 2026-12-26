@@ -15,6 +15,8 @@ import org.rustmath.model.StackDelimDto
 import org.rustmath.model.TextSpanDto
 import org.rustmath.model.UnaryOpDto
 import org.rustmath.ui.math.MathNotation
+import org.rustmath.ui.math.ProtocolNotation
+import org.rustmath.ui.math.protocolNotation
 
 /** Converts the read-only display tree into a deterministic LaTeX fragment. */
 internal object LatexDisplayFormatter {
@@ -141,6 +143,29 @@ internal object LatexDisplayFormatter {
         }
 
     private fun func(kind: DisplayNodeKindDto.Func, locale: LocaleDto): String {
+        fun arg(index: Int) = node(kind.args[index], locale)
+        when (val form = kind.protocolNotation()) {
+            is ProtocolNotation.NumberSet -> return form.latex
+            is ProtocolNotation.Interval -> return interval(form.item, locale)
+            is ProtocolNotation.Infix -> return "${arg(0)} ${form.latex} ${arg(1)}"
+            ProtocolNotation.ConditionalSum -> return "\\sum_{${arg(0)}} \\left(${arg(1)}\\right)"
+            ProtocolNotation.Evaluation -> return "\\left.${arg(0)}\\right|_{${arg(1)}}"
+            is ProtocolNotation.Quantifier -> return "${form.latex} ${arg(0)}\\colon ${arg(1)}"
+            ProtocolNotation.Builder -> return "\\left\\{${arg(0)} \\mid ${arg(1)}\\right\\}"
+            ProtocolNotation.Cardinality -> return "\\left|${arg(0)}\\right|"
+            is ProtocolNotation.Call -> {
+                val head = when (form.head) {
+                    "" -> ""
+                    "min", "max" -> "\\${form.head}"
+                    "arg min", "arg max" -> "\\operatorname*{${form.head.replace(" ", "\\,")}}"
+                    else -> "\\operatorname{${form.head}}"
+                }
+                val binder = form.binder?.let { "_{${node(it, locale)}}" }.orEmpty()
+                val items = form.args.joinToString(", ") { node(it, locale) }
+                return "$head$binder\\left($items\\right)"
+            }
+            null -> Unit
+        }
         val display = if (kind.order == 0) MathNotation.displayFuncHead(kind.name, locale) else null
         val base = kind.base?.let { "_{${node(it, locale)}}" }
             ?: display?.subscript?.let { "_{$it}" }.orEmpty()

@@ -11,6 +11,12 @@ internal enum class EditorText(
 ) {
     DEVICE_LANGUAGE("System language", "Язык системы", "Idioma del sistema", "Langue du système",
         "Systemsprache", "لغة النظام", "跟随系统", "Idioma do sistema"),
+    REDUCE_MOTION("Reduce motion", "Уменьшить движение", "Reducir el movimiento", "Réduire les animations",
+        "Bewegung reduzieren", "تقليل الحركة", "减弱动态效果", "Reduzir movimento"),
+    PIN_KEYBOARD("Pin keyboard layout", "Закрепить раскладку", "Fijar distribución del teclado", "Épingler la disposition du clavier",
+        "Tastaturbelegung anheften", "تثبيت تخطيط لوحة المفاتيح", "固定键盘布局", "Fixar layout do teclado"),
+    KEYBOARD_PINNED("Keyboard layout pinned", "Раскладка закреплена", "Distribución del teclado fijada", "Disposition du clavier épinglée",
+        "Tastaturbelegung angeheftet", "تم تثبيت تخطيط لوحة المفاتيح", "键盘布局已固定", "Layout do teclado fixado"),
     ENGINE("RustMath native engine", "Ядро RustMath", "Motor de RustMath", "Moteur RustMath",
         "RustMath-Rechenkern", "محرك RustMath", "RustMath 计算引擎", "Motor do RustMath"),
     UNAVAILABLE("Solver unavailable.", "Решатель недоступен.", "Motor de cálculo no disponible.", "Moteur de calcul indisponible.",

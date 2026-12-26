@@ -13,7 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import org.rustmath.model.StepCardDto
 import org.rustmath.model.TextSpanDto
 import org.rustmath.model.TheoryCardDto
+import org.rustmath.ui.glass.FluidModalBottomSheet
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.MathScroll
 import org.rustmath.ui.math.DisplayFormulaView
@@ -43,11 +43,7 @@ fun WhySheet(
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
 ) {
     if (!hasSubstantiveWhy(step, theoryCards)) return
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        shape = FluidShapes.Sheet,
-    ) {
+    FluidModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         WhySheetContent(
             step = step,
             theoryCards = theoryCards,
@@ -92,7 +88,7 @@ internal fun WhySheetContent(
 }
 
 @Composable
-private fun CurrentStepContextCard(step: StepCardDto, strings: UiStrings) {
+private fun WhyCard(title: String, content: @Composable () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Surface(
         shape = FluidShapes.CardCompact,
@@ -105,26 +101,34 @@ private fun CurrentStepContextCard(step: StepCardDto, strings: UiStrings) {
             modifier = Modifier.padding(14.dp),
         ) {
             Text(
-                text = strings.whyCurrentStep,
+                text = title,
                 style = MaterialTheme.typography.labelMedium,
                 color = scheme.primary,
             )
-            if (step.titleSpans.isNotEmpty()) {
-                TextSpansView(
-                    spans = step.titleSpans,
-                    textStyle = MaterialTheme.typography.bodyMedium,
-                    mathFontSize = 16.sp,
-                    textColor = scheme.onSurface,
-                )
-            } else if (step.text.isNotBlank()) {
-                Text(
-                    text = step.text,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = scheme.onSurface,
-                )
-            }
-            CurrentStepMathBody(step = step)
+            content()
         }
+    }
+}
+
+@Composable
+private fun CurrentStepContextCard(step: StepCardDto, strings: UiStrings) {
+    val scheme = MaterialTheme.colorScheme
+    WhyCard(strings.whyCurrentStep) {
+        if (step.titleSpans.isNotEmpty()) {
+            TextSpansView(
+                spans = step.titleSpans,
+                textStyle = MaterialTheme.typography.bodyMedium,
+                mathFontSize = 16.sp,
+                textColor = scheme.onSurface,
+            )
+        } else if (step.text.isNotBlank()) {
+            Text(
+                text = step.text,
+                style = MaterialTheme.typography.bodyMedium,
+                color = scheme.onSurface,
+            )
+        }
+        CurrentStepMathBody(step = step)
     }
 }
 
@@ -137,7 +141,6 @@ private fun CurrentStepMathBody(step: StepCardDto) {
         step.kind == "conclusion" && step.summarySpans.isNotEmpty() -> {
             SingleOrFlowSpans(
                 spans = step.summarySpans,
-                textStyle = MaterialTheme.typography.bodyLarge,
                 mathFontSize = 18.sp,
                 color = scheme.primary,
             )
@@ -191,35 +194,19 @@ private fun TheoryExplanation(theory: TheoryCardDto) {
 private fun TheoryFormulaCard(theory: TheoryCardDto, strings: UiStrings) {
     if (theory.formulaSpans.isEmpty() && theory.formula.isBlank()) return
     val scheme = MaterialTheme.colorScheme
-    Surface(
-        shape = FluidShapes.CardCompact,
-        color = scheme.surfaceContainer,
-        border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.45f)),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(14.dp),
-        ) {
-            Text(
-                text = strings.whyFormula,
-                style = MaterialTheme.typography.labelMedium,
-                color = scheme.primary,
+    WhyCard(strings.whyFormula) {
+        if (theory.formulaSpans.isNotEmpty()) {
+            SingleOrFlowSpans(
+                spans = theory.formulaSpans,
+                mathFontSize = 18.sp,
+                color = scheme.onSurface,
             )
-            if (theory.formulaSpans.isNotEmpty()) {
-                SingleOrFlowSpans(
-                    spans = theory.formulaSpans,
-                    textStyle = MaterialTheme.typography.bodyLarge,
-                    mathFontSize = 18.sp,
-                    color = scheme.onSurface,
-                )
-            } else {
-                Text(
-                    text = theory.formula,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = scheme.onSurfaceVariant,
-                )
-            }
+        } else {
+            Text(
+                text = theory.formula,
+                style = MaterialTheme.typography.bodyMedium,
+                color = scheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -234,47 +221,31 @@ private fun TheoryExampleCard(theory: TheoryCardDto, strings: UiStrings) {
     val showTransition = before != null && (afterSpans.isNotEmpty() || (after != null && before != after)) &&
         !(afterSpans.size == 1 && singleAfterNode == before)
 
-    Surface(
-        shape = FluidShapes.CardCompact,
-        color = scheme.surfaceContainer,
-        border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.45f)),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(14.dp),
-        ) {
-            Text(
-                text = strings.whyExample,
-                style = MaterialTheme.typography.labelMedium,
+    WhyCard(strings.whyExample) {
+        if (showTransition) {
+            MathScroll {
+                DisplayFormulaView(before, 19.sp, scheme.onSurfaceVariant, showDiffHighlights = false)
+            }
+            StepDownArrow(modifier = Modifier.height(26.dp).width(24.dp))
+        }
+        when {
+            afterSpans.isNotEmpty() -> SingleOrFlowSpans(
+                spans = afterSpans,
+                mathFontSize = 19.sp,
                 color = scheme.primary,
             )
-            if (showTransition) {
-                MathScroll {
-                    DisplayFormulaView(before, 19.sp, scheme.onSurfaceVariant, showDiffHighlights = false)
-                }
-                StepDownArrow(modifier = Modifier.height(26.dp).width(24.dp))
+            after != null -> MathScroll {
+                DisplayFormulaView(after, 19.sp, scheme.primary, showDiffHighlights = false)
             }
-            when {
-                afterSpans.isNotEmpty() -> SingleOrFlowSpans(
-                    spans = afterSpans,
-                    textStyle = MaterialTheme.typography.bodyLarge,
-                    mathFontSize = 19.sp,
-                    color = scheme.primary,
-                )
-                after != null -> MathScroll {
-                    DisplayFormulaView(after, 19.sp, scheme.primary, showDiffHighlights = false)
-                }
-                theory.exampleBefore.isNotBlank() &&
-                    theory.exampleAfter.isNotBlank() &&
-                    theory.exampleBefore != theory.exampleAfter -> RewriteTransition(
-                    before = theory.exampleBefore,
-                    after = theory.exampleAfter,
-                    beforeFontSize = 19.sp,
-                    afterFontSize = 19.sp,
-                    afterColor = scheme.primary,
-                )
-            }
+            theory.exampleBefore.isNotBlank() &&
+                theory.exampleAfter.isNotBlank() &&
+                theory.exampleBefore != theory.exampleAfter -> RewriteTransition(
+                before = theory.exampleBefore,
+                after = theory.exampleAfter,
+                beforeFontSize = 19.sp,
+                afterFontSize = 19.sp,
+                afterColor = scheme.primary,
+            )
         }
     }
 }
@@ -282,7 +253,6 @@ private fun TheoryExampleCard(theory: TheoryCardDto, strings: UiStrings) {
 @Composable
 private fun SingleOrFlowSpans(
     spans: List<TextSpanDto>,
-    textStyle: androidx.compose.ui.text.TextStyle,
     mathFontSize: androidx.compose.ui.unit.TextUnit,
     color: androidx.compose.ui.graphics.Color,
 ) {
@@ -299,7 +269,7 @@ private fun SingleOrFlowSpans(
     } else {
         TextSpansView(
             spans = spans,
-            textStyle = textStyle,
+            textStyle = MaterialTheme.typography.bodyLarge,
             mathFontSize = mathFontSize,
             textColor = color,
             showDiffHighlights = false,

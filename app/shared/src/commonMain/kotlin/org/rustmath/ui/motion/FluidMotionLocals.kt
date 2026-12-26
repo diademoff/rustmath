@@ -9,6 +9,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 
@@ -32,12 +33,13 @@ fun ProvideFluidMotion(
     userMotionScale: Float = 1f,
     content: @Composable () -> Unit,
 ) {
-    val systemScale = rememberSystemMotionScale()
+    val scale = (rememberSystemMotionScale() * userMotionScale).coerceAtLeast(0f)
     CompositionLocalProvider(
-        LocalMotionScale provides (systemScale * userMotionScale).coerceAtLeast(0f),
+        LocalMotionScale provides scale,
         LocalBackgroundObscured provides obscured,
-        content = content,
-    )
+    ) {
+        ProvideMaterialMotion(reduced = scale == 0f, content = content)
+    }
 }
 
 /** Marks a subtree as obscured while keeping any obscured state inherited from ancestors. */
@@ -66,6 +68,8 @@ fun lazyAnimateFloatAsState(
     targetValue: Float,
     animationSpec: FiniteAnimationSpec<Float>,
 ): State<Float> {
+    // Leaving the animated branch cancels its scope even when the target did not change.
+    if (LocalMotionScale.current <= 0f) return rememberUpdatedState(targetValue)
     val animatable = remember { Animatable(targetValue) }
     val lastTarget = remember { FloatHolder(targetValue) }
     val scope = rememberCoroutineScope()

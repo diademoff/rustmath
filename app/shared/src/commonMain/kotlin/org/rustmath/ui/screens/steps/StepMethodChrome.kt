@@ -18,7 +18,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,6 +34,7 @@ import org.rustmath.model.PropertySectionDto
 import org.rustmath.model.SolveResponse
 import org.rustmath.model.StepCardDto
 import org.rustmath.model.TextSpanDto
+import org.rustmath.ui.glass.FluidModalBottomSheet
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
 import org.rustmath.ui.motion.FluidMotion
@@ -189,7 +189,7 @@ internal fun MethodPickerSheet(
 ) {
     val scheme = MaterialTheme.colorScheme
     val haptics = rememberFluidHaptics()
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, shape = FluidShapes.Sheet) {
+    FluidModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier

@@ -32,6 +32,8 @@ data class KeyboardSheetState(
  */
 object KeyboardGeometry {
     const val DOUBLE_TAP_LOCK_WINDOW_MS = 350L
+    // Accessibility actions never participate in pointer double taps.
+    internal const val SEMANTIC_TAP = -1L
 
     /**
      * Voronoi nearest-key resolver over the entire key grid so visual gaps between keys have
@@ -91,7 +93,7 @@ object KeyboardGeometry {
                 sheetLocked = false,
                 shiftMode = if (ownedSheet == KeyboardTab.ABC) state.shiftMode else ShiftMode.OFF,
                 lastSheetTapMs = nowMs,
-                lastSheetTapTarget = ownedSheet,
+                lastSheetTapTarget = if (nowMs == SEMANTIC_TAP) null else ownedSheet,
             )
         }
         val isQuickDoubleTap = !state.sheetLocked &&

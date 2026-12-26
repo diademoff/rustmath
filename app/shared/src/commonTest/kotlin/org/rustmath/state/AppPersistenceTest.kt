@@ -21,6 +21,24 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppPersistenceTest {
     @Test
+    fun motionPreferenceDefaultsToSystemAndPersistsAcrossRestarts() = runTest {
+        val storage = MemoryStorage()
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        fun start() = RustMathController(this, DummySolver(), dispatcher, storage, LocaleDto.EN)
+        storage.writeText(RustMathController.STORAGE_KEY, """{"schemaVersion":7,"locale":"ar"}""")
+        val first = start()
+        assertFalse(first.reduceMotion)
+        first.updateReduceMotion(true)
+        advanceUntilIdle()
+        val second = start()
+        assertTrue(second.reduceMotion)
+        assertEquals(LocaleDto.AR, second.locale)
+        second.updateReduceMotion(false)
+        advanceUntilIdle()
+        assertFalse(start().reduceMotion)
+    }
+
+    @Test
     fun allSolverLocalesSurviveStateRoundTrip() {
         val tags = listOf("en", "ru", "es", "fr", "de", "ar", "zh-Hans", "pt-BR")
         val codec = SolverJson.codec
