@@ -341,17 +341,3 @@ fn reject_all(input: &str, answers: impl IntoIterator<Item = Answer>) {
         "{input}: {result:?}"
     );
 }
-
-#[test]
-fn finite_trig_roots_are_listed_once_with_unit_multiplicity() {
-    let answer = solve(ACOT);
-    let bad_roots = [0, 2, 255].map(|m| {
-        let mut bad = answer.clone();
-        let Answer::RootSet { roots, .. } = &mut bad else {
-            panic!("finite roots")
-        };
-        roots[0].multiplicity = m;
-        bad
-    });
-    reject_all(ACOT, bad_roots);
-}

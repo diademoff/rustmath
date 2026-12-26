@@ -35,6 +35,57 @@ fn split_turns_require_all_residue_classes_even_with_coprime_strides() {
     }
 }
 
+#[test]
+fn redundant_long_period_does_not_inflate_a_complete_partition() {
+    let mut answer = split_turns([2, 1]);
+    let Answer::PeriodicSet { families, .. } = &mut answer else {
+        panic!("periodic")
+    };
+    let mut rare = families[0].clone();
+    rare.period = expr(r"{2062*\pi}");
+    families.push(rare);
+    compare(ABS, answer.clone(), true);
+    let Answer::PeriodicSet { families, .. } = &mut answer else {
+        panic!("periodic")
+    };
+    families.remove(1);
+    compare(ABS, answer, false);
+}
+
+#[test]
+fn exact_arctangent_sum_can_describe_one_turn() {
+    let mut answer = solve(ABS);
+    let Answer::PeriodicSet { families, .. } = &mut answer else {
+        panic!("periodic")
+    };
+    families[0].period = expr("{8*(atan({frac({1},{2})})+atan({frac({1},{3})}))}");
+    let mut shifted = families.clone();
+    shifted[0].period = expr("{8*(atan({2})+atan({3}))}");
+    compare(ABS, answer.clone(), true);
+    if let Answer::PeriodicSet { families, .. } = &mut answer {
+        *families = shifted;
+    }
+    // atan(2) + atan(3) = 3π/4, so the altered stride misses two turns in three.
+    compare(ABS, answer, false);
+}
+
+#[test]
+fn reciprocal_arctangents_preserve_the_logarithm_domain() {
+    let problem = "{log({3*sin({x})-cos({x})},{2})+log({cos({x})},{2})=0}";
+    let mut answer = solve(problem);
+    let Answer::PeriodicSet { families, .. } = &mut answer else {
+        panic!("periodic")
+    };
+    assert_eq!(families.len(), 2);
+    families[0].base = expr(r"{frac({\pi},{4})}");
+    families[1].base = expr(r"{frac({\pi},{2})-atan({frac({1},{2})})}");
+    compare(problem, answer.clone(), true);
+    if let Answer::PeriodicSet { families, .. } = &mut answer {
+        families[1].base = expr(r"{-frac({\pi},{2})-atan({frac({1},{2})})}");
+    }
+    compare(problem, answer, false);
+}
+
 fn tangent_pairs(angle: &str, x_stride: &str, y_stride: &str) -> Answer {
     let tuples = [1, 3, 5, 7]
         .into_iter()
@@ -58,9 +109,24 @@ fn equivalent_inverse_angles_preserve_the_exact_periodic_set() {
     for angle in [
         "{asin({frac({1},{root2({3})})})}",
         "{acos({root2({frac({2},{3})})})}",
+        "{acot({root2({2})})}",
     ] {
         compare(PAIR, tangent_pairs(angle, r"{2*\pi*k}", r"{\pi*m}"), true);
     }
+}
+
+#[test]
+fn finite_trig_roots_are_listed_once_with_unit_multiplicity() {
+    let answer = solve(ACOT);
+    let bad_roots = [0, 2, 255].map(|m| {
+        let mut bad = answer.clone();
+        let Answer::RootSet { roots, .. } = &mut bad else {
+            panic!("finite roots")
+        };
+        roots[0].multiplicity = m;
+        bad
+    });
+    reject_all(ACOT, bad_roots);
 }
 
 #[test]

@@ -1,5 +1,6 @@
 """Compare affine families by exact residues and integer turn coverage."""
 
+from collections import Counter
 from itertools import product
 from math import lcm, prod
 
@@ -23,8 +24,23 @@ def _principal_angle(angle):
     return angle
 
 
+def _small_atan(angle):
+    z, = angle.args
+    if z.is_real and isinstance(z**2, s.Rational) and z**2 > 1:
+        return s.sign(z) * s.pi / 2 - s.atan(1 / z)
+    return angle
+
+
 def _canonical(angle):
-    return angle.replace(lambda term: term.func in (s.asin, s.acos), _principal_angle)
+    angle = angle.replace(lambda t: t.func in (s.asin, s.acos), _principal_angle)
+    if angle.is_Add and len(angle.args) == 2:
+        (a, u), (b, v) = (term.as_coeff_Mul() for term in angle.args)
+        if a == b and u.func == v.func == s.atan:
+            x, y = u.args[0], v.args[0]
+            if isinstance(x, s.Rational) and isinstance(y, s.Rational):
+                # The sum lies in (-π,π); atan2 keeps the quadrant when xy >= 1.
+                angle = a * s.atan2(x + y, 1 - x*y)
+    return angle.replace(lambda t: t.func == s.atan, _small_atan)
 
 
 def residues(points, periods):
@@ -33,6 +49,7 @@ def residues(points, periods):
 
 def _axis_classes(base, step, period, count):
     """A p/q stride gives q residues; each occurs once per p reference turns."""
+    step = _canonical(step)
     ratio = s.cancel(step / period)
     if not isinstance(ratio, s.Rational) or ratio <= 0:
         raise InvalidAnswer(f"unsupported period: {step}")
@@ -55,7 +72,9 @@ def _covers_turns(classes):
     """Check all lifts of one residue without expanding unrelated solution families."""
     if not classes:
         return False
-    if any(all(n == 1 for _, n in row) for row in classes):
+    # Distinct offsets on a fixed grid partition all turns once the grid is full.
+    grids = Counter(tuple(n for _, n in row) for row in classes)
+    if any(count == prod(grid) for grid, count in grids.items()):
         return True
     widths = [lcm(*(n for _, n in axis)) for axis in zip(*classes)]
     if prod(widths) > 1024:
