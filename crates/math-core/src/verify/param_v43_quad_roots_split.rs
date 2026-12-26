@@ -1,8 +1,8 @@
 //! Bind each displayed guard path to exactly one verified parameter cell.
-use super::super::{VerificationContext, param_verify::check_partition_ctx};
+use super::super::{VerificationContext, param_verify};
 use crate::ast::{
-    Answer, BranchConnector, CaseItem, CaseSplitKind, ConditionalBranch, Confidence, Guard, RelOp,
-    Step, StepDetail, StepKind, VerifyFailure,
+    Answer, BranchConnector, CaseItem, CaseSplitKind, ConditionalBranch, Confidence, Expr, Guard,
+    RelOp, Step, StepDetail, StepKind, VerifyFailure,
 };
 use std::collections::BTreeSet;
 
@@ -54,31 +54,54 @@ fn valid(step: &Step, op: RelOp, branches: &[ConditionalBranch]) -> bool {
         && seen.len() == branches.len()
 }
 
+// Subproofs skip top-level conditional verification. Replay ordinary branches
+// without allowing another subproof to reset the depth counter.
+fn symbolic(
+    ctx: &VerificationContext<'_>,
+    branches: &[ConditionalBranch],
+) -> Option<VerifyFailure> {
+    if matches!(ctx.original_problem, Expr::Rel(..)) && ctx.target_vars.len() != 1
+        || branches.iter().any(|branch| {
+            branch.steps.is_empty()
+                || branch.steps.iter().any(|s| {
+                    !s.substeps.is_empty()
+                        || matches!(
+                            s.detail,
+                            Some(StepDetail::SubProof(_) | StepDetail::CaseSplit { .. })
+                        )
+                })
+        })
+    {
+        return Some(VerifyFailure::ParametricPartitionIncomplete);
+    }
+    param_verify::verify_conditional(
+        ctx.original_problem,
+        ctx.target_vars,
+        branches,
+        ctx.active_domain,
+    )
+    .1
+    .into_iter()
+    .next()
+}
+
 /// `ParametricCaseSplit` is checked at every depth, including nested subproofs.
 pub(crate) fn check(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailure> {
-    if let Some(failure) = check_partition_ctx(ctx) {
+    if let Some(failure) = param_verify::check_partition_ctx(ctx) {
         return Some(failure);
     }
-    // Infer the unknown from the problem: nested proofs supply their own target list.
-    let symbols = ctx.original_problem.free_symbols();
-    if symbols.len() != 2 {
-        return None;
-    }
-    let (x, (op, q)) = symbols
-        .iter()
-        .find_map(|x| super::quadratic(ctx.original_problem, x).map(|q| (x, q)))?;
     let Some(Answer::Conditional { branches }) = ctx.answer else {
         return Some(VerifyFailure::ParametricPartitionIncomplete);
     };
-    if ctx.target_vars != std::slice::from_ref(x)
-        || ctx.target_var != Some(x)
-        || !valid(step, op, branches)
-    {
+    let partition = ctx
+        .target_var
+        .and_then(|x| super::cells(ctx.original_problem, x).map(|(op, cells)| (x, op, cells)));
+    let Some((x, op, cells)) = partition else {
+        return symbolic(ctx, branches);
+    };
+    if ctx.target_vars != std::slice::from_ref(x) || !valid(step, op, branches) {
         return Some(VerifyFailure::InvalidStepDetail("parameter_cell_tree"));
     }
-    let Some(cells) = q.partition() else {
-        return Some(VerifyFailure::ParametricPartitionIncomplete);
-    };
     super::verify_cells(
         ctx.original_problem,
         x,

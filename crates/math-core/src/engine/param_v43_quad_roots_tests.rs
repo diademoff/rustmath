@@ -1,7 +1,7 @@
 //! Public API regressions for real parameter cells and quantified quadratic conditions.
 #![allow(clippy::expect_used, clippy::panic)]
 
-use crate::ast::{BranchConnector, CaseItem, StepDetail, SubProof, SubProofRole};
+use crate::ast::{StepDetail, SubProof, SubProofRole};
 use crate::canon::QuadSurd;
 use crate::num::{Int, Rat};
 use crate::poly::UniPoly;
@@ -272,8 +272,16 @@ fn nested_splits_also_verify_the_answer_of_each_branch() {
 }
 
 #[test]
-fn nested_split_cannot_reuse_branches_when_critical_points_are_irrational() {
-    for replacement in ["{(a^2-4)*x^2+11*x+3=0}", "{(a^2-2)*x^2+12*x+3=0}"] {
+fn nested_split_cannot_reuse_branches_after_changing_the_equation() {
+    for replacement in [
+        "{(a^2-4)*x^2+11*x+3=0}",
+        "{(a^2-2)*x^2+12*x+3=0}",
+        "{(a^2+4)*x^2+12*x+3=0}",
+        "{a^2*x^2+12*x+3=0}",
+        "{a*x+1=0}",
+        "{x+1=0}",
+        "{x+1}",
+    ] {
         let mut sol = solve("{(a^2-4)*x^2+12*x+3=0}");
         let raw = parse_protocol(replacement).expect("protocol");
         sol.problem = to_expr(&raw).expect("expression");
@@ -281,7 +289,30 @@ fn nested_split_cannot_reuse_branches_when_critical_points_are_irrational() {
         split.before = sol.problem.clone();
         split.after = sol.problem.clone();
         sol.steps = vec![split];
-        assert!(!nested(sol), "{replacement}");
+        assert!(!nested(sol.clone()), "{replacement}");
+        let Answer::Conditional { branches } = &mut sol.answer else {
+            panic!("expected conditional answer")
+        };
+        for branch in branches {
+            branch.steps.clear();
+        }
+        assert!(!nested(sol), "missing leaf proofs: {replacement}");
+    }
+}
+
+#[test]
+fn symbolic_guards_keep_the_requested_unknown_when_explicit_cells_are_unavailable() {
+    for input in [
+        "{a^2*x^2-a^2=0}",
+        "{a^2*x^2-a^2<0}",
+        "{a^2*x^2-a^2>=0}",
+        "{(a^2-2)*x^2+1=0}",
+        "{(a^2-2)*x^2-1=0}",
+        "{(a^2-4)*x^2+11*x+3=0}",
+    ] {
+        let sol = solve(input);
+        assert_eq!(sol.target_vars, vec![SymbolId::new("x")]);
+        assert!(nested(sol), "{input}");
     }
 }
 
@@ -294,55 +325,5 @@ fn nested_split_must_preserve_the_problem_on_both_sides() {
     assert!(!nested(sol));
 }
 
-fn swap_leaves(items: &mut [CaseItem]) {
-    for item in items {
-        match item {
-            CaseItem::Group { children, .. } => swap_leaves(children),
-            CaseItem::ConditionalLeaf { branch_index } if matches!(*branch_index, 5 | 7) => {
-                *branch_index = 12 - *branch_index;
-            }
-            _ => {}
-        }
-    }
-}
-
-#[test]
-fn case_tree_matches_guard_paths_and_covers_each_branch_once() {
-    let sol = solve("{(a^2-4)*x^2+12*x+3=0}");
-    for mode in ["swap", "drop", "dup", "and", "guard"] {
-        let mut bad = sol.clone();
-        let step = bad.steps.last_mut().expect("step");
-        let Some(StepDetail::CaseSplit {
-            items, connector, ..
-        }) = &mut step.detail
-        else {
-            panic!("case tree")
-        };
-        match mode {
-            "swap" => swap_leaves(items),
-            "drop" => {
-                items.pop();
-            }
-            "dup" => items.push(items[0].clone()),
-            "and" => *connector = BranchConnector::And,
-            _ => {
-                let CaseItem::Group { guard, .. } = &mut items[0] else {
-                    panic!("guard")
-                };
-                *guard = crate::ast::Guard::zero(Expr::int(0));
-            }
-        }
-        assert_ne!(bad.steps, sol.steps, "{mode}");
-        assert!(!verify(&bad).passed(), "{mode}");
-    }
-}
-
-#[test]
-fn split_step_cannot_introduce_an_unrelated_equation() {
-    for input in ["{(a^2-4)*x^2+12*x+3=0}", "{(a^2-4)*x^2+12*x+3>0}"] {
-        let mut sol = solve(input);
-        let split = sol.steps.last_mut().expect("split");
-        split.after = Expr::rel(RelOp::Eq, Expr::int(0), Expr::int(1));
-        assert!(!verify(&sol).passed(), "{input}");
-    }
-}
+#[path = "param_v43_quad_roots_tree_tests.rs"]
+mod tree;
