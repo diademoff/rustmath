@@ -1,5 +1,6 @@
 package org.rustmath.ui
 
+import org.rustmath.ui.screens.CaseStepsColumn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -48,7 +49,6 @@ import org.rustmath.ui.i18n.uiStringsFor
 import org.rustmath.ui.math.DisplayFormulaView
 import org.rustmath.ui.math.LocalFormulaLocale
 import org.rustmath.ui.screens.FocusModeView
-import org.rustmath.ui.screens.StepCardView
 import org.rustmath.ui.theme.RustMathTheme
 import org.rustmath.ui.theme.ThemeMode
 import kotlin.test.Test
@@ -225,7 +225,7 @@ class LosslessDisplayGateTest {
     }
 
     @Test
-    fun stepCardRendersFromLabelInBothLocales() {
+    fun nestedStepRowKeepsItsBeforeExpressionInBothLocales() {
         val step = StepCardDto(
             index = 0,
             text = "Factor",
@@ -236,12 +236,12 @@ class LosslessDisplayGateTest {
         )
         for (locale in listOf(LocaleDto.EN, LocaleDto.RU)) {
             val withoutBefore = renderAndMeasure(locale) {
-                StepCardView(step, uiStringsFor(locale), showBefore = false, onOpenWhy = {})
+                CaseStepsColumn(listOf(step.copy(beforeDisplay = null, before = "")), null, uiStringsFor(locale), true, {}, {})
             }
             val withBefore = renderAndMeasure(locale) {
-                StepCardView(step, uiStringsFor(locale), showBefore = true, onOpenWhy = {})
+                CaseStepsColumn(listOf(step), null, uiStringsFor(locale), true, {}, {})
             }
-            assertFalse(withoutBefore.contentEquals(withBefore), "showBefore=true did not render From: context")
+            assertFalse(withoutBefore.contentEquals(withBefore), "Missing before expression in nested step")
         }
         assertEquals("From:", uiStringsFor(LocaleDto.EN).fromExpressionLabel)
         assertEquals("Из:", uiStringsFor(LocaleDto.RU).fromExpressionLabel)

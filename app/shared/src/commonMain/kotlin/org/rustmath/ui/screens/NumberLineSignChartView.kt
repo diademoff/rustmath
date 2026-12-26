@@ -93,7 +93,7 @@ internal fun CriticalPointDto.description(strings: UiStrings): String {
         included -> strings.pointIncluded
         else -> strings.pointExcluded
     }
-    return if (multiplicity > 1) "$status · ${strings.multiplicity}: $multiplicity" else status
+    return if (multiplicity > 1) "$status · ${strings.labelPrefix(strings.multiplicity)}$multiplicity" else status
 }
 
 @Composable

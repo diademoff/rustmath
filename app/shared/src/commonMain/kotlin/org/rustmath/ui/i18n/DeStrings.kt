@@ -13,6 +13,7 @@ internal val deStrings = UiStrings(
     verifiedNumeric = "Numerisch",
     verifiedStepsCount = { n -> if (n == 1) "1 geprüfter Schritt" else "$n geprüfte Schritte" },
     stepsCount = { n -> if (n == 1) "1 Schritt" else "$n Schritte" },
+    labelPrefix = { label -> "$label: " },
     domainLabel = "Definitionsbereich",
     solveForVar = "Auflösen nach:",
     whyButton = "Warum?",

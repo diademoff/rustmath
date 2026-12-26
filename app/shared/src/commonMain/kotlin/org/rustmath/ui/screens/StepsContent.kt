@@ -23,12 +23,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.rustmath.model.SolveResponse
 import org.rustmath.model.StepCardDto
-import org.rustmath.model.TextSpanDto
 import org.rustmath.ui.MathScroll
+import org.rustmath.ui.components.DomainLine
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
 import org.rustmath.ui.math.DisplayFormulaView
-import org.rustmath.ui.math.TextSpansView
 import org.rustmath.ui.plot.InteractivePlotCard
 import org.rustmath.ui.plot.PlotNavigation
 import org.rustmath.ui.screens.steps.ActiveSpineTarget
@@ -133,7 +132,7 @@ private fun BoxScope.SolutionList(
             onExpandedSlide = { index, sub -> expandAllSlides = expandAllSlides + (index to sub) },
             plotAction = { index -> if (index in plotSteps) ({ showPlot(index) }) else null },
         )
-        solutionSections(method, response, strings, expandAll, walk, openWhy)
+        solutionSections(method, response, strings, expandAll, walk, openWhy, onOpenDrilldown)
         solutionFooter(method, response, strings, expandAll, walk, navigateWalk, onCollapse)
         if (plot != null) {
             item(key = "interactive_plot_${safeIdx}_${response.problem}", contentType = "interactive_plot") {
@@ -176,17 +175,7 @@ private fun LazyListScope.solutionHeader(
                 }
                 val spans = method.domainSpans.ifEmpty { response.domainSpans }
                 val domain = method.domain.ifBlank { response.domain }
-                if (spans.isNotEmpty()) {
-                    TextSpansView(
-                        spans = listOf(TextSpanDto.Text("${strings.domainLabel}: ")) + spans,
-                        textStyle = MaterialTheme.typography.bodySmall,
-                        mathFontSize = 14.sp,
-                        textColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        showDiffHighlights = false,
-                    )
-                } else if (domain.isNotBlank()) {
-                    Text("${strings.domainLabel}: $domain", style = MaterialTheme.typography.bodySmall)
-                }
+                DomainLine(domain, spans, strings)
             }
         }
     }
@@ -212,6 +201,7 @@ private fun LazyListScope.solutionSections(
     expandAll: Boolean,
     walk: () -> SpineWalkState,
     openWhy: (StepCardDto) -> Unit,
+    onOpenDrilldown: (StepDrilldownTarget) -> Unit,
 ) {
     if (method.structuredSections.isNotEmpty()) {
         item(key = "structured_sections", contentType = "structured_sections") {
@@ -229,7 +219,9 @@ private fun LazyListScope.solutionSections(
                     strings = strings,
                     expandAllByDefault = expandAll,
                     theoryCards = response.theoryCards,
-                ) { openWhy(it) }
+                    onOpenWhy = openWhy,
+                    onOpenDrilldown = onOpenDrilldown,
+                )
             }
         }
     }

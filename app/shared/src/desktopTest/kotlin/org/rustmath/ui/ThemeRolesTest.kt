@@ -158,4 +158,15 @@ class ThemeRolesTest {
             assertTrue(strings.navigateBack != strings.previousStep)
         }
     }
+
+    @Test
+    fun metadataUsesLocalePunctuationAndCount() {
+        val en = uiStringsFor(LocaleDto.EN)
+        assertEquals("1 method available", en.methodsAvailable(1))
+        assertEquals("2 methods available", en.methodsAvailable(2))
+        assertEquals("1 verified step", en.verifiedStepsCount(1))
+        assertEquals("0 verified steps", en.verifiedStepsCount(0))
+        assertEquals("Domaine\u00A0: ", uiStringsFor(LocaleDto.FR).labelPrefix("Domaine"))
+        assertEquals("定义域：", uiStringsFor(LocaleDto.ZH).labelPrefix("定义域"))
+    }
 }

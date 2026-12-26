@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.rustmath.model.TextSpanDto
+import org.rustmath.ui.components.DomainLine
 import org.rustmath.ui.components.leadingAccent
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
@@ -193,21 +194,7 @@ internal fun SolutionFooterRow(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Box(modifier = Modifier.weight(1f)) {
-                            if (domainSpans.isNotEmpty()) {
-                                TextSpansView(
-                                    spans = listOf(TextSpanDto.Text("${strings.domainLabel}: ")) + domainSpans,
-                                    textStyle = MaterialTheme.typography.bodyMedium,
-                                    mathFontSize = MathTextSize.Inline,
-                                    textColor = scheme.onSurfaceVariant,
-                                    showDiffHighlights = false,
-                                )
-                            } else if (domain.isNotBlank()) {
-                                Text(
-                                    text = "${strings.domainLabel}: $domain",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = scheme.onSurfaceVariant,
-                                )
-                            }
+                            DomainLine(domain, domainSpans, strings)
                         }
                         if (showVerifiedIcon) {
                             VerificationTooltipIcon(

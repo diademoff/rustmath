@@ -13,6 +13,7 @@ internal val zhStrings = UiStrings(
     verifiedNumeric = "数值验证",
     verifiedStepsCount = { n -> "已验证 $n 步" },
     stepsCount = { n -> "共 $n 步" },
+    labelPrefix = { label -> "$label：" },
     domainLabel = "定义域",
     solveForVar = "求解变量：",
     whyButton = "为什么？",

@@ -12,6 +12,9 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.rustmath.model.AtomKindDto
 import org.rustmath.model.CaseItemDto
 import org.rustmath.model.ConditionalBranchDto
@@ -34,13 +37,10 @@ import org.rustmath.ui.math.LocalFormulaLocale
 import org.rustmath.ui.screens.ConditionalBranchesView
 import org.rustmath.ui.screens.NumberLineSignChartView
 import org.rustmath.ui.screens.RootCheckView
-import org.rustmath.ui.screens.StepCardView
 import org.rustmath.ui.screens.signSymbol
+import org.rustmath.ui.screens.steps.CaseSplitDrilldownContent
 import org.rustmath.ui.theme.RustMathTheme
 import org.rustmath.ui.theme.ThemeMode
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /** Headless Skia render coverage for the M2 step-detail views. */
 class M2StepDetailRenderTest {
@@ -163,14 +163,17 @@ class M2StepDetailRenderTest {
     @Test
     fun conditionalBranchesRenderStepsAnswerAndDomain() {
         assertRenders(LocaleDto.EN) {
-            ConditionalBranchesView(branches, uiStringsFor(LocaleDto.EN), onOpenWhy = {})
+            ConditionalBranchesView(branches, uiStringsFor(LocaleDto.EN), onOpenWhy = {}, onOpenDrilldown = {})
         }
     }
 
     @Test
     fun caseSplitBranchRendersFullSubProof() {
         assertRenders(LocaleDto.EN) {
-            StepCardView(caseSplitStep(), uiStringsFor(LocaleDto.EN), expandAllByDefault = true, onOpenWhy = {})
+            CaseSplitDrilldownContent(
+                caseSplitStep().detail as StepDetailDto.CaseSplit,
+                branches, null, uiStringsFor(LocaleDto.EN), onOpenWhy = {}, onPushDrilldown = {},
+            )
         }
     }
 

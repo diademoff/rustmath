@@ -4,20 +4,32 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import org.rustmath.model.ConditionalBranchDto
 import org.rustmath.model.StepCardDto
-import org.rustmath.model.TextSpanDto
 import org.rustmath.model.TheoryCardDto
+import org.rustmath.ui.components.DomainLine
+import org.rustmath.ui.components.StatusBadge
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.math.TextSpansView
+import org.rustmath.ui.screens.steps.StepDrilldownTarget
+import org.rustmath.ui.screens.steps.StepSpineMapper
+import org.rustmath.ui.screens.steps.VerticalStepRow
+import org.rustmath.ui.theme.FluidShapes
+import org.rustmath.ui.theme.FluidSpacing
+import org.rustmath.ui.theme.MathTextSize
 
 // A nested slide may replace its parent's summary, so keep a separate answer in that case.
 internal fun ConditionalBranchDto.needsAnswer(): Boolean {
@@ -26,7 +38,6 @@ internal fun ConditionalBranchDto.needsAnswer(): Boolean {
         last.substeps.isNotEmpty() || last.summarySpans != answerSpans)
 }
 
-/** Conditional solution branches with their verified steps, answer, domain, and confidence. */
 @Composable
 internal fun ConditionalBranchesView(
     branches: List<ConditionalBranchDto>,
@@ -34,58 +45,96 @@ internal fun ConditionalBranchesView(
     expandAllByDefault: Boolean = false,
     theoryCards: Map<String, TheoryCardDto>? = null,
     onOpenWhy: (StepCardDto) -> Unit,
+    onOpenDrilldown: (StepDrilldownTarget) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+    Column(verticalArrangement = Arrangement.spacedBy(FluidSpacing.Small), modifier = Modifier.fillMaxWidth()) {
         branches.forEachIndexed { index, branch ->
-            BranchCard(index, branch, strings, expandAllByDefault, theoryCards, onOpenWhy)
+            BranchCard(branch, strings, theoryCards, onOpenWhy, onOpenDrilldown, index, expandAllByDefault)
+        }
+    }
+}
+
+/** Shared by the main solution, a conditional leaf and a self-contained case proof. */
+@Composable
+internal fun BranchCard(
+    branch: ConditionalBranchDto,
+    strings: UiStrings,
+    theoryCards: Map<String, TheoryCardDto>?,
+    onOpenWhy: (StepCardDto) -> Unit,
+    onOpenDrilldown: (StepDrilldownTarget) -> Unit,
+    index: Int? = null,
+    initiallyExpanded: Boolean = true,
+    suppressCondition: Boolean = false,
+    proofHeading: @Composable () -> Unit = {},
+) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        shape = FluidShapes.CardCompact,
+        color = scheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(FluidSpacing.Small),
+            modifier = Modifier.padding(FluidSpacing.Medium),
+        ) {
+            if (index != null) {
+                Text("#${index + 1}", style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
+            }
+            if (!suppressCondition && branch.conditionSpans.isNotEmpty()) {
+                TextSpansView(
+                    spans = branch.conditionSpans,
+                    textStyle = MaterialTheme.typography.titleSmall,
+                    mathFontSize = MathTextSize.Inline,
+                    textColor = scheme.onSurface,
+                    modifier = Modifier.semantics { heading() },
+                )
+            }
+            proofHeading()
+            CaseStepsColumn(branch.steps, theoryCards, strings, initiallyExpanded, onOpenWhy, onOpenDrilldown)
+            if (branch.needsAnswer()) {
+                TextSpansView(
+                    spans = branch.answerSpans,
+                    textStyle = MaterialTheme.typography.titleMedium,
+                    mathFontSize = MathTextSize.Explanation,
+                    textColor = scheme.onSurface,
+                    mathFontWeight = FontWeight.Bold,
+                )
+            }
+            DomainLine(branch.domain, branch.domainSpans, strings)
+            if (branch.confidence == "numeric") {
+                StatusBadge(branch.confidenceLabel.ifBlank { strings.verifiedNumeric })
+            }
         }
     }
 }
 
 @Composable
-private fun BranchCard(
-    index: Int,
-    branch: ConditionalBranchDto,
-    strings: UiStrings,
-    expandAllByDefault: Boolean,
+internal fun CaseStepsColumn(
+    steps: List<StepCardDto>,
     theoryCards: Map<String, TheoryCardDto>?,
+    strings: UiStrings,
+    initiallyExpanded: Boolean,
     onOpenWhy: (StepCardDto) -> Unit,
+    onOpenDrilldown: (StepDrilldownTarget) -> Unit,
 ) {
-    Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(14.dp)) {
-            Text(
-                text = "#${index + 1}",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (branch.conditionSpans.isNotEmpty()) {
-                TextSpansView(branch.conditionSpans, MaterialTheme.typography.labelLarge, 16.sp, MaterialTheme.colorScheme.primary)
-            }
-            branch.steps.forEach { step ->
-                StepCardView(step, strings, expandAllByDefault, depth = 1, theoryCards = theoryCards, onOpenWhy = onOpenWhy)
-            }
-            if (branch.needsAnswer()) {
-                TextSpansView(branch.answerSpans, MaterialTheme.typography.bodyLarge, 18.sp, MaterialTheme.colorScheme.onSurface)
-            }
-            if (branch.domainSpans.isNotEmpty()) {
-                TextSpansView(
-                    spans = listOf(TextSpanDto.Text("${strings.domainLabel}: ")) + branch.domainSpans,
-                    textStyle = MaterialTheme.typography.bodySmall,
-                    mathFontSize = 14.sp,
-                    textColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    showDiffHighlights = false,
-                )
-            } else if (branch.domain.isNotBlank()) {
-                Text(
-                    text = "${strings.domainLabel}: ${branch.domain}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
+    val rows = remember(steps, theoryCards) { StepSpineMapper.buildRows(steps, theoryCards) }
+    rows.forEach { row ->
+        var expanded by remember(row, initiallyExpanded) { mutableStateOf(initiallyExpanded) }
+        var slide by remember(row) { mutableIntStateOf(0) }
+        VerticalStepRow(
+            row = row,
+            isExpanded = expanded,
+            isDimmed = false,
+            activeSlideIndex = slide,
+            hasNextMainStep = false,
+            showCloseButton = true,
+            strings = strings,
+            onExpand = { expanded = true },
+            onCollapse = { expanded = false },
+            onSelectSlide = { slide = it },
+            onAdvancePastLastSlide = {},
+            onOpenWhy = onOpenWhy,
+            onOpenDrilldown = onOpenDrilldown,
+        )
     }
 }

@@ -13,6 +13,7 @@ internal val esStrings = UiStrings(
     verifiedNumeric = "Numérico",
     verifiedStepsCount = { n -> if (n == 1) "1 paso verificado" else "$n pasos verificados" },
     stepsCount = { n -> if (n == 1) "1 paso" else "$n pasos" },
+    labelPrefix = { label -> "$label: " },
     domainLabel = "Dominio",
     solveForVar = "Despejar:",
     whyButton = "¿Por qué?",

@@ -19,19 +19,22 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.rustmath.model.StepCardDto
 import org.rustmath.model.TextSpanDto
 import org.rustmath.model.TheoryCardDto
+import org.rustmath.ui.MathScroll
 import org.rustmath.ui.glass.FluidModalBottomSheet
 import org.rustmath.ui.i18n.UiStrings
-import org.rustmath.ui.MathScroll
 import org.rustmath.ui.math.DisplayFormulaView
 import org.rustmath.ui.math.TextSpansView
 import org.rustmath.ui.screens.steps.StepDownArrow
 import org.rustmath.ui.theme.FluidShapes
+import org.rustmath.ui.theme.FluidSize
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -302,3 +305,17 @@ internal fun whyVerificationText(step: StepCardDto, strings: UiStrings): String 
     step.confidenceLabel.ifBlank {
         if (step.confidence == "numeric") strings.verifiedNumeric else strings.verifiedProved
     }
+
+/** Legacy textual transition used when a step has no structured display tree. */
+@Composable
+private fun RewriteTransition(
+    before: String,
+    after: String,
+    beforeFontSize: TextUnit,
+    afterFontSize: TextUnit,
+    afterColor: Color,
+) {
+    Text(before, fontSize = beforeFontSize, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    StepDownArrow(modifier = Modifier.height(FluidSize.Icon).width(FluidSize.Icon))
+    Text(after, fontSize = afterFontSize, color = afterColor)
+}

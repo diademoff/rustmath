@@ -13,6 +13,7 @@ internal val arStrings = UiStrings(
     verifiedNumeric = "تم التحقق عدديًا",
     verifiedStepsCount = { n -> "الخطوات التي تم التحقق منها: $n" },
     stepsCount = { n -> "عدد الخطوات: $n" },
+    labelPrefix = { label -> "$label: " },
     domainLabel = "المجال",
     solveForVar = "حل بالنسبة إلى:",
     whyButton = "لماذا؟",

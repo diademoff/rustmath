@@ -13,6 +13,7 @@ internal val ruStrings = UiStrings(
     verifiedNumeric = "Численно",
     verifiedStepsCount = { n -> "Проверено шагов: $n" },
     stepsCount = { n -> "Шагов: $n" },
+    labelPrefix = { label -> "$label: " },
     domainLabel = "Область определения",
     solveForVar = "Решить относительно:",
     whyButton = "Почему?",

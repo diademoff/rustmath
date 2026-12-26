@@ -50,7 +50,7 @@ internal fun PlotDataDto.describe(snapshot: PlotParamSnapshotDto?, strings: UiSt
         if (snapshot.regimeLabel.isNotBlank()) add(snapshot.regimeLabel)
     }
     val curves = snapshot?.segments ?: segments
-    if (curves.isNotEmpty()) add("${strings.plotCurves}: ${curves.size}")
+    if (curves.isNotEmpty()) add("${strings.labelPrefix(strings.plotCurves)}${curves.size}")
     for (marker in snapshot?.markers ?: markers) {
         val point = marker.displayLabel(describe = true)
         add(if (marker.open) "$point, ${strings.pointExcluded}" else point)
@@ -58,13 +58,13 @@ internal fun PlotDataDto.describe(snapshot: PlotParamSnapshotDto?, strings: UiSt
     for (interval in intervals) {
         val a = interval.leftMicros?.decimal() ?: "−∞"
         val b = interval.rightMicros?.decimal() ?: "+∞"
-        add("${strings.plotIntervals}: ${math("$a … $b")}")
+        add("${strings.labelPrefix(strings.plotIntervals)}${math("$a … $b")}")
     }
     for (region in shadingAt(snapshot)) {
         val left = region.polygon.minOfOrNull { it.xMicros } ?: continue
         val right = region.polygon.maxOf { it.xMicros }
         val sign = if (region.positive) "+" else "−"
-        add("${strings.plotShading}: ${math("$sign, $xLabel: ${left.decimal()} … ${right.decimal()}")}")
+        add("${strings.labelPrefix(strings.plotShading)}${math("$sign, $xLabel: ${left.decimal()} … ${right.decimal()}")}")
     }
     for (v in vectors) add(math("${v.label} (0, 0) → (${v.xMicros.decimal()}, ${v.yMicros.decimal()})"))
     for (c in circles) add(math("○ (${c.cxMicros.decimal()}, ${c.cyMicros.decimal()}), r = ${c.radiusMicros.decimal()}"))

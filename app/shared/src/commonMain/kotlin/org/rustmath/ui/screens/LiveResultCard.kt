@@ -40,6 +40,7 @@ import org.rustmath.model.ErrorCodeDto
 import org.rustmath.model.SolveResponse
 import org.rustmath.model.TextSpanDto
 import org.rustmath.model.extractCandidateVariables
+import org.rustmath.ui.components.DomainLine
 import org.rustmath.ui.components.leadingAccent
 import org.rustmath.ui.glass.opticalGlassChrome
 import org.rustmath.ui.i18n.UiStrings
@@ -188,7 +189,7 @@ private fun LiveAnswerMetadata(
 ) {
     if (response.alternativeFormSpans.isNotEmpty()) {
         val joined = buildList {
-            add(TextSpanDto.Text("${strings.alternateForms}: "))
+            add(TextSpanDto.Text(strings.labelPrefix(strings.alternateForms)))
             response.alternativeFormSpans.forEachIndexed { idx, form ->
                 if (idx > 0) add(TextSpanDto.Text("  ·  "))
                 addAll(form)
@@ -203,26 +204,12 @@ private fun LiveAnswerMetadata(
         )
     } else if (response.alternativeForms.isNotEmpty()) {
         Text(
-            text = "${strings.alternateForms}: ${response.alternativeForms.joinToString("  ·  ")}",
+            text = "${strings.labelPrefix(strings.alternateForms)}${response.alternativeForms.joinToString("  ·  ")}",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    if (response.domainSpans.isNotEmpty()) {
-        TextSpansView(
-            spans = listOf(TextSpanDto.Text("${strings.domainLabel}: ")) + response.domainSpans,
-            textStyle = MaterialTheme.typography.bodyMedium,
-            mathFontSize = 15.sp,
-            textColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            showDiffHighlights = false,
-        )
-    } else if (response.domain.isNotBlank()) {
-        Text(
-            text = "${strings.domainLabel}: ${response.domain}",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    DomainLine(response.domain, response.domainSpans, strings)
     val methodCount = maxOf(response.alternativeEligibleCount, 1 + response.alternatives.size)
     if (methodCount > 1) {
         Text(

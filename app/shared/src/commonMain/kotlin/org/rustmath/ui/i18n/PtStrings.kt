@@ -13,6 +13,7 @@ internal val ptStrings = UiStrings(
     verifiedNumeric = "Verificação numérica",
     verifiedStepsCount = { n -> if (n == 1) "1 etapa verificada" else "$n etapas verificadas" },
     stepsCount = { n -> if (n == 1) "1 etapa" else "$n etapas" },
+    labelPrefix = { label -> "$label: " },
     domainLabel = "Domínio",
     solveForVar = "Resolver em relação a:",
     whyButton = "Por quê?",

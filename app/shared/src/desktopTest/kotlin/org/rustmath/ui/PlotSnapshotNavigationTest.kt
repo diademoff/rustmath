@@ -1,25 +1,17 @@
 package org.rustmath.ui
 
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.InternalComposeUiApi
-import androidx.compose.ui.graphics.Canvas
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEvent
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.platform.PlatformContext
-import androidx.compose.ui.scene.CanvasLayersComposeScene
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
-import androidx.compose.ui.semantics.SemanticsOwner
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.IntSize
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.rustmath.model.EndpointDto
 import org.rustmath.model.LocaleDto
 import org.rustmath.model.PlotDataDto
@@ -36,15 +28,10 @@ import org.rustmath.model.SolveResponse
 import org.rustmath.model.StepCardDto
 import org.rustmath.model.VerifySummaryDto
 import org.rustmath.ui.i18n.uiStringsFor
-import org.rustmath.ui.motion.ProvideFluidMotion
 import org.rustmath.ui.plot.InteractivePlotCard
 import org.rustmath.ui.screens.NumberLineSignChartView
 import org.rustmath.ui.screens.StepsScreen
-import org.rustmath.ui.theme.RustMathTheme
 import org.rustmath.ui.theme.ThemeMode
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 @OptIn(InternalComposeUiApi::class)
 class PlotSnapshotNavigationTest {
@@ -65,7 +52,7 @@ class PlotSnapshotNavigationTest {
     fun unnamedChordEndsLinkToTheSameStepWithDistinctCoordinates() {
         val ends = listOf(-1L, 1L).map { PlotMarkerDto(it, 500_000, stepIndex = 0) }
         val opened = mutableListOf<Int>()
-        Scene(locale = LocaleDto.AR) {
+        UiScene(locale = LocaleDto.AR) {
             InteractivePlotCard(PlotDataDto(markers = ends), uiStringsFor(LocaleDto.AR), stepCount = 1, onOpenStep = { opened.add(it) })
         }.use { ui ->
             ui.render()
@@ -82,7 +69,7 @@ class PlotSnapshotNavigationTest {
     fun arabicExtremumKeepsItsExactCoordinatesInOneLeftToRightRun() {
         val point = PlotMarkerDto(1_000_000, 2_000_000, "صغرى (1, 2)", PlotMarkerKindDto.LOCAL_MIN, 0)
         val data = PlotDataDto(markers = listOf(point))
-        Scene(locale = LocaleDto.AR) {
+        UiScene(locale = LocaleDto.AR) {
             InteractivePlotCard(data, uiStringsFor(LocaleDto.AR), stepCount = 1, onOpenStep = {})
         }.use { ui ->
             ui.render()
@@ -96,7 +83,7 @@ class PlotSnapshotNavigationTest {
     fun buttonsAndFocusedArrowKeysMoveTheViewportAlongPhysicalAxesInBothDirections() {
         for (locale in listOf(LocaleDto.AR, LocaleDto.EN)) {
             val strings = uiStringsFor(locale)
-            Scene(locale = locale) { InteractivePlotCard(plot, strings) }.use { ui ->
+            UiScene(locale = locale) { InteractivePlotCard(plot, strings) }.use { ui ->
                 ui.render()
                 ui.button(strings.plotZoomIn).click()
                 ui.render()
@@ -128,7 +115,7 @@ class PlotSnapshotNavigationTest {
         )
         for (locale in LocaleDto.entries) {
             val strings = uiStringsFor(locale)
-            Scene(locale = locale) { InteractivePlotCard(data, strings) }.use { ui ->
+            UiScene(locale = locale) { InteractivePlotCard(data, strings) }.use { ui ->
                 ui.render()
                 val info = ui.description()
                 assertTrue("\u2066Q (−0.000001, 0.5)\u2069" in info && strings.pointExcluded in info, info)
@@ -146,7 +133,7 @@ class PlotSnapshotNavigationTest {
         for (locale in listOf(LocaleDto.RU, LocaleDto.AR)) {
             val strings = uiStringsFor(locale)
             var selected by mutableStateOf(false)
-            Scene(locale = locale) {
+            UiScene(locale = locale) {
                 val interval = SignIntervalDto(EndpointDto.NegInf, EndpointDto.PosInf, selected = selected)
                 NumberLineSignChartView(SignChartDto("x", intervals = listOf(interval)), strings)
             }.use { ui ->
@@ -160,18 +147,18 @@ class PlotSnapshotNavigationTest {
         }
     }
 
-    private fun Scene.graph() = nodes.single {
+    private fun UiScene.graph() = nodes.single {
         it.config.getOrNull(SemanticsProperties.StateDescription)?.contains("x: ") == true
     }.config
 
-    private fun Scene.description() = graph()[SemanticsProperties.ContentDescription].single()
-    private fun Scene.graphBounds() = graph()[SemanticsProperties.StateDescription]
+    private fun UiScene.description() = graph()[SemanticsProperties.ContentDescription].single()
+    private fun UiScene.graphBounds() = graph()[SemanticsProperties.StateDescription]
 
     @Test
     fun stepChoosesItsSnapshotAndSharedStepKeepsTheCurrentOne() {
         var active by mutableStateOf(1)
         val opened = mutableListOf<Int>()
-        Scene {
+        UiScene {
             InteractivePlotCard(plot, en, activeStep = active, stepCount = 3, onOpenStep = { opened.add(it) })
         }.use { ui ->
             ui.expectSnapshot(0)
@@ -189,7 +176,7 @@ class PlotSnapshotNavigationTest {
     @Test
     fun manualChoiceSurvivesRecompositionAndResetUsesTheNonzeroDefault() {
         var locale by mutableStateOf(LocaleDto.EN)
-        Scene {
+        UiScene {
             InteractivePlotCard(plot, uiStringsFor(locale), activeStep = 0, stepCount = 3, onOpenStep = {})
         }.use { ui ->
             ui.expectSnapshot(2)
@@ -207,7 +194,7 @@ class PlotSnapshotNavigationTest {
         for ((theme, locale) in listOf(ThemeMode.LIGHT to LocaleDto.RU, ThemeMode.DARK to LocaleDto.AR)) {
             val strings = uiStringsFor(locale)
             var collapsed = false
-            Scene(theme, locale, density = 2f) {
+            UiScene(theme, locale, density = 2f) {
                 InteractivePlotCard(plot, strings, onCollapse = { collapsed = true })
             }.use { ui ->
                 ui.expectSnapshot(slider.defaultIndex, checkDescription = true)
@@ -235,7 +222,7 @@ class PlotSnapshotNavigationTest {
             ok = true, verified = true, verify = VerifySummaryDto(passed = true, stepCount = steps.size),
             problem = "y = ax", answer = "x", steps = steps, plot = plot.copy(paramSlider = slider.copy(snapshots = shared)),
         ))
-        Scene(height = 640) {
+        UiScene(height = 640) {
             StepsScreen(response, 0, en, onSelectMethod = {}, onCopySolution = {}, onBack = {})
         }.use { ui ->
             ui.render()
@@ -269,7 +256,7 @@ class PlotSnapshotNavigationTest {
             ok = true, verified = true, verify = VerifySummaryDto(passed = true, stepCount = steps.size),
             problem = "y = ax", answer = "x", steps = steps, plot = plot,
         )
-        Scene(height = 1800) {
+        UiScene(height = 1800) {
             StepsScreen(response, 0, en, onSelectMethod = {}, onCopySolution = {}, onBack = {})
         }.use { ui ->
             ui.expectSnapshot(2)
@@ -287,11 +274,11 @@ class PlotSnapshotNavigationTest {
         }
     }
 
-    private fun Scene.showGraph() = nodes.filter {
+    private fun UiScene.showGraph() = nodes.filter {
         it.clickable && en.jumpToGraph in it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
     }.minBy { it.boundsInRoot.top }.click()
 
-    private fun Scene.expectSnapshot(index: Int, checkDescription: Boolean = false) {
+    private fun UiScene.expectSnapshot(index: Int, checkDescription: Boolean = false) {
         render()
         val config = sliderNode().config
         assertEquals(index.toFloat(), config[SemanticsProperties.ProgressBarRangeInfo].current)
@@ -307,74 +294,13 @@ class PlotSnapshotNavigationTest {
         }
     }
 
-    private fun Scene.sliderNode(): SemanticsNode {
+    private fun UiScene.sliderNode(): SemanticsNode {
         val sliders = nodes.filter { SemanticsActions.SetProgress in it.config }
         assertEquals(1, sliders.size, "Slider missing: ${buttons()}")
         return sliders.single()
     }
 
-    private fun Scene.buttons() = nodes.filter { it.clickable }.map {
+    private fun UiScene.buttons() = nodes.filter { it.clickable }.map {
         it.config.getOrNull(SemanticsProperties.Text) to it.config.getOrNull(SemanticsProperties.ContentDescription)
-    }
-
-    private fun Scene.button(label: String): SemanticsNode {
-        val matches = nodes.filter { node ->
-            node.clickable && (node.hasText(label) || label in node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty())
-        }
-        assertEquals(1, matches.size, "Expected one clickable '$label'")
-        return matches.single()
-    }
-
-    private val SemanticsNode.clickable get() = SemanticsActions.OnClick in config
-    private fun SemanticsNode.hasText(label: String) = config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text == label }
-    private fun SemanticsNode.click() = assertTrue(config[SemanticsActions.OnClick].action!!.invoke())
-
-    private class Scene(
-        theme: ThemeMode = ThemeMode.LIGHT,
-        locale: LocaleDto = LocaleDto.EN,
-        val density: Float = 1f,
-        height: Int = 900,
-        content: @Composable () -> Unit,
-    ) : AutoCloseable {
-        private lateinit var owner: SemanticsOwner
-        private val platform = object : PlatformContext by PlatformContext.Empty {
-            override val semanticsOwnerListener = object : PlatformContext.SemanticsOwnerListener {
-                override fun onSemanticsOwnerAppended(semanticsOwner: SemanticsOwner) { owner = semanticsOwner }
-                override fun onSemanticsOwnerRemoved(semanticsOwner: SemanticsOwner) = Unit
-                override fun onSemanticsChange(semanticsOwner: SemanticsOwner) = Unit
-                override fun onLayoutChange(semanticsOwner: SemanticsOwner, semanticsNodeId: Int) = Unit
-            }
-        }
-        private val size = IntSize((420 * density).toInt(), (height * density).toInt())
-        private val canvas = Canvas(ImageBitmap(size.width, size.height))
-        private val scene = CanvasLayersComposeScene(size = size, density = Density(density), platformContext = platform)
-        private var nanos = 0L
-
-        init {
-            scene.setContent {
-                RustMathTheme(theme) {
-                    ProvideAppLocale(locale) { ProvideFluidMotion(userMotionScale = 0f, content = content) }
-                }
-            }
-        }
-
-        val nodes get() = descendants(owner.rootSemanticsNode)
-        private fun descendants(node: SemanticsNode): List<SemanticsNode> = listOf(node) + node.children.flatMap(::descendants)
-
-        fun press(key: Key) {
-            scene.sendKeyEvent(KeyEvent(key = key, type = KeyEventType.KeyDown))
-            scene.sendKeyEvent(KeyEvent(key = key, type = KeyEventType.KeyUp))
-            render()
-        }
-
-        fun render() {
-            repeat(3) {
-                Snapshot.sendApplyNotifications()
-                nanos += 16_000_000L
-                scene.render(canvas, nanos)
-            }
-        }
-
-        override fun close() = scene.close()
     }
 }

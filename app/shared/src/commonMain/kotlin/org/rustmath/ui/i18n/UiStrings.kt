@@ -15,6 +15,7 @@ data class UiStrings(
     val verifiedNumeric: String,
     val verifiedStepsCount: (Int) -> String,
     val stepsCount: (Int) -> String,
+    val labelPrefix: (String) -> String,
     val domainLabel: String,
     val solveForVar: String,
     val whyButton: String,

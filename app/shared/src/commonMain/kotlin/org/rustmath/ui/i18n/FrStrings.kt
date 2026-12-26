@@ -13,6 +13,7 @@ internal val frStrings = UiStrings(
     verifiedNumeric = "Vérifié numériquement",
     verifiedStepsCount = { n -> if (n > 1) "$n étapes vérifiées" else "$n étape vérifiée" },
     stepsCount = { n -> if (n > 1) "$n étapes" else "$n étape" },
+    labelPrefix = { label -> "$label\u00A0: " },
     domainLabel = "Domaine de définition",
     solveForVar = "Résoudre par rapport à :",
     whyButton = "Pourquoi ?",
