@@ -290,7 +290,7 @@ fn compositional_result(
 ) -> Option<Result<Confidence, VerifyFailure>> {
     Some(match obligation {
         Obligation::TrigIdentity => super::trig_equiv_identities::check_trig_identity(ctx, step),
-        Obligation::TrigEquationProof => super::harmonic::check(ctx, step),
+        Obligation::TrigEquationProof => super::trig_v43_dispatch::check_trig_eq(ctx, step),
         Obligation::TrigInequalityProof => super::trig_eq_verify::check_inequality(ctx, step),
         Obligation::DerivStep => super::calc_step::check_deriv_step(ctx, step),
         Obligation::IntegralStep { subst } => {
@@ -308,7 +308,9 @@ fn compositional_result(
         } => super::ode_step::check_ode_step(ctx, step, dependent, independent, kind),
         Obligation::SumStep => super::sum_step::check_sum_step(ctx, step),
         Obligation::NonlinearSystemProof => {
-            if super::sos_quad_eq_verify::check(ctx, step)
+            if let Some(res) = super::trig_v43_dispatch::check_system(ctx, step) {
+                res
+            } else if super::sos_quad_eq_verify::check(ctx, step)
                 || super::formula_sys_verify::check(ctx, step).is_some()
                 || super::alg_systems_v43_verify::check(ctx, step).is_some()
             {
@@ -341,6 +343,7 @@ fn check_no_solution(ctx: &VerificationContext<'_>, step: &Step) -> Option<Verif
         || super::alg_eq_v43_verify::check(ctx, step)
         || super::rad_eq_v43_verify::check(ctx, step)
         || super::exp_eq_v43_verify::check(ctx, step)
+        || super::trig_v43_dispatch::check_no_solution(ctx, step)
     {
         return None;
     }
@@ -354,6 +357,9 @@ fn check_no_solution(ctx: &VerificationContext<'_>, step: &Step) -> Option<Verif
 fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailure> {
     if let Some(failure) = precheck_step(ctx, step) {
         return Some(failure);
+    }
+    if let Some(result) = super::trig_v43_dispatch::check_interval(ctx, step) {
+        return calc_gate(step, result);
     }
     if let Some(result) = compositional_result(ctx, step, &step.obligation) {
         return calc_gate(step, result);
@@ -385,7 +391,8 @@ fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailur
                 (!super::monotone_eq_verify::check(ctx, step)
                     && !super::alg_eq_v43_verify::check(ctx, step)
                     && !super::rad_eq_v43_verify::check(ctx, step)
-                    && !super::exp_eq_v43_verify::check(ctx, step))
+                    && !super::exp_eq_v43_verify::check(ctx, step)
+                    && !super::trig_v43_dispatch::check_roots(ctx, step))
                 .then_some(f)
             })
         }

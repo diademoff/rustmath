@@ -1,0 +1,55 @@
+//! Dispatch helper chaining independent v4.3.0 trigonometric TCB verifiers.
+
+#![forbid(unsafe_code)]
+
+use crate::ast::{Confidence, Step, VerifyFailure};
+
+use super::obligations::VerificationContext;
+
+/// Checks interval-bounded, side-guarded, and `set_builder` trig conclusions.
+pub(super) fn check_interval(
+    ctx: &VerificationContext<'_>,
+    step: &Step,
+) -> Option<Result<Confidence, VerifyFailure>> {
+    super::trig_v43_interval_verify::check(ctx, step)
+}
+
+/// Checks periodic trigonometric equation conclusions (`Obligation::TrigEquationProof`).
+pub(super) fn check_trig_eq(
+    ctx: &VerificationContext<'_>,
+    step: &Step,
+) -> Result<Confidence, VerifyFailure> {
+    let harmonic = super::harmonic::check(ctx, step);
+    if matches!(harmonic, Ok(Confidence::Proved)) {
+        return harmonic;
+    }
+    if let Some(Ok(conf)) = super::trig_v43_guarded_verify::check(ctx, step) {
+        return Ok(conf);
+    }
+    if let Some(Ok(conf)) = super::trig_v43_eq_ext_verify::check_periodic(ctx, step) {
+        return Ok(conf);
+    }
+    harmonic
+}
+
+/// Checks empty-set conclusions produced by v4.3.0 trigonometric solvers.
+pub(super) fn check_no_solution(ctx: &VerificationContext<'_>, step: &Step) -> bool {
+    super::trig_v43_guarded_verify::check_no_solution(ctx, step)
+        || matches!(
+            super::trig_v43_eq_ext_verify::check_no_solution(ctx, step),
+            Some(Ok(Confidence::Proved))
+        )
+}
+
+/// Checks finite root-set conclusions produced by v4.3.0 inverse-trig solvers.
+pub(super) fn check_roots(ctx: &VerificationContext<'_>, step: &Step) -> bool {
+    super::trig_v43_eq_ext_verify::check_roots(ctx, step)
+}
+
+/// Checks multivariable trigonometric systems (`Obligation::NonlinearSystemProof`).
+pub(super) fn check_system(
+    ctx: &VerificationContext<'_>,
+    step: &Step,
+) -> Option<Result<Confidence, VerifyFailure>> {
+    super::trig_v43_systems_verify::check(ctx, step)
+}

@@ -137,9 +137,22 @@ fn fallback_solve(
     if matches!(
         err,
         Unsupported::NeedsAssumption { .. } | Unsupported::OutOfScope(_)
-    ) && let Ok(Some(res)) = super::sos_quad_eq::try_solve(input, opts)
-    {
-        return Ok(res);
+    ) {
+        if let Ok(Some(res)) = super::trig_v43_interval::try_solve(input, opts) {
+            return Ok(res);
+        }
+        if let Ok(Some(res)) = super::trig_v43_systems::try_solve(input, opts) {
+            return Ok(res);
+        }
+        if let Ok(Some(res)) = super::trig_v43_guarded::try_solve(input, opts) {
+            return Ok(res);
+        }
+        if let Ok(Some(res)) = super::trig_v43_eq_ext::try_solve(input, opts) {
+            return Ok(res);
+        }
+        if let Ok(Some(res)) = super::sos_quad_eq::try_solve(input, opts) {
+            return Ok(res);
+        }
     }
     Err(err)
 }
