@@ -35,9 +35,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
-import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 import org.rustmath.model.StepCardDto
 import org.rustmath.ui.MathScroll
@@ -52,9 +50,13 @@ import org.rustmath.ui.motion.PRESS_SCALE_ROW
 import org.rustmath.ui.motion.lazyAnimateFloatAsState
 import org.rustmath.ui.motion.pressBounce
 import org.rustmath.ui.motion.rememberFluidHaptics
+import org.rustmath.ui.theme.FluidElevation
+import org.rustmath.ui.theme.FluidEmphasis
 import org.rustmath.ui.theme.FluidShapes
 import org.rustmath.ui.theme.FluidSize
+import org.rustmath.ui.theme.FluidSpacing
 import org.rustmath.ui.theme.LocalSemanticColors
+import org.rustmath.ui.theme.MathTextSize
 import org.rustmath.ui.theme.guidedEmphasis
 
 /**
@@ -99,7 +101,7 @@ internal fun VerticalStepRow(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .progressInset({ expand.value }, horizontal = 8.dp, vertical = 4.dp)
+            .progressInset({ expand.value }, horizontal = FluidSpacing.Small, vertical = FluidSpacing.Tight)
             .guidedEmphasis(isDimmed),
     ) {
         Column(
@@ -156,9 +158,9 @@ internal fun VerticalStepRow(
 
             Box(
                 modifier = Modifier
-                    .padding(horizontal = 16.dp)
+                    .padding(horizontal = FluidSpacing.Screen)
                     .fillMaxWidth()
-                    .height(1.dp)
+                    .height(FluidSize.Hairline)
                     .drawBehind { drawRect(outlineColor.copy(alpha = (1f - expand.value.coerceIn(0f, 1f)) * 0.45f)) },
             )
         }
@@ -187,14 +189,14 @@ private fun Modifier.stepCardChrome(
     val p = expand.value.coerceIn(0f, 1f)
     shape = FluidShapes.cardForProgress(p)
     clip = p > 0f
-    shadowElevation = 3.dp.toPx() * p
+    shadowElevation = FluidElevation.Raised.toPx() * p
 }.drawBehind {
     val p = expand.value.coerceIn(0f, 1f)
     drawRect(lerp(restColor, cardColor, p))
     if (p > 0.01f) {
         // A 2 dp centered stroke clipped by the layer leaves a crisp 1 dp inner border.
         val outline = FluidShapes.cardForProgress(p).createOutline(size, layoutDirection, this)
-        drawOutline(outline, outlineColor.copy(alpha = 0.45f * p), style = Stroke(2.dp.toPx()))
+        drawOutline(outline, outlineColor.copy(alpha = FluidEmphasis.Border * p), style = Stroke(FluidSize.Stroke.toPx()))
     }
 }
 
@@ -209,21 +211,21 @@ private fun StepRowHeader(
     onCollapse: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val fontSize = if (row.isInitialProblem) 22.sp else 20.sp
+    val fontSize = if (row.isInitialProblem) MathTextSize.Preview else MathTextSize.Step
     val weight = if (row.isInitialProblem) FontWeight.Bold else FontWeight.Normal
     val display = if (isExpanded) slide.beforeDisplay else row.collapsedDisplay
     val text = if (isExpanded) slide.beforeText else row.collapsedText
 
     Row(
         verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(FluidSpacing.Small),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 8.dp, top = 14.dp),
+            .padding(start = FluidSpacing.Standard, end = FluidSpacing.Small, top = FluidSpacing.Standard),
     ) {
         Crossfade(
             targetState = Triple(display, text, isExpanded),
-            modifier = Modifier.weight(1f).padding(top = 4.dp),
+            modifier = Modifier.weight(1f).padding(top = FluidSpacing.Tight),
             animationSpec = FluidMotion.NavFade.float(LocalMotionScale.current),
             label = "step_header_formula",
         ) { (node, rawText, expanded) ->
@@ -286,13 +288,13 @@ private fun CollapsedStepDescription(row: VerticalStepRowModel) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 20.dp, top = 4.dp, bottom = 14.dp),
+            .padding(start = FluidSpacing.Standard, end = FluidSpacing.Large, top = FluidSpacing.Tight, bottom = FluidSpacing.Standard),
     ) {
         if (row.collapsedDescriptionSpans.isNotEmpty()) {
             TextSpansView(
                 spans = row.collapsedDescriptionSpans,
                 textStyle = MaterialTheme.typography.bodyLarge,
-                mathFontSize = 15.sp,
+                mathFontSize = MathTextSize.Inline,
                 textColor = scheme.onSurfaceVariant,
                 showDiffHighlights = false,
             )

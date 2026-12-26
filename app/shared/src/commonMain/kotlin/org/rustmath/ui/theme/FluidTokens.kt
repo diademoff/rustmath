@@ -19,6 +19,7 @@ internal object FluidSpacing {
     val Wide = 32.dp
     val Screen = Standard
     val Card = Standard
+    val FloatingControls = Large
 }
 
 internal object FluidSize {
@@ -30,6 +31,33 @@ internal object FluidSize {
     val Hairline = 1.dp
     val Stroke = 2.dp
     val AccentBar = 4.dp
+    val EdgeFade = 16.dp
+}
+
+/** Geometry for derivation connectors and the step navigation indicator. */
+internal object StepMetrics {
+    val GuideClearance = FluidSize.TouchTarget + FluidSpacing.Standard * 2 + FluidSize.EdgeFade
+    val ConnectorWidth = 20.dp
+    val ConnectorHeight = 36.dp
+    val ConnectorGutter = ConnectorWidth + FluidSpacing.Small * 2
+    val ArrowHead = 5.5.dp
+    val ArrowStem = 12.dp
+    val Dot = 6.dp
+    val ActiveDot = Dot * 3
+    val SwipeReach = 28.dp
+}
+
+/** Axis geometry is independent of page gutters and adapts to larger labels. */
+internal object NumberLineMetrics {
+    val Height = 64.dp
+    val Start = 10.dp
+    val End = 34.dp
+    val Ink = 1.5.dp
+    val Band = 5.dp
+    val ArrowHead = 9.dp
+    val PointRadius = 5.dp
+    val SelectionRadius = 14.dp
+    const val AxisFraction = 0.66f
 }
 
 internal object FluidIcon {
@@ -50,6 +78,7 @@ internal object FluidEmphasis {
     val EdgeMask = Color.Black
     const val InactiveWash = 0.12f
     const val Hint = 0.78f
+    const val GuideScrim = 0.92f
     const val Divider = 0.45f
     const val Border = 0.45f
     const val SlotFill = 0.09f

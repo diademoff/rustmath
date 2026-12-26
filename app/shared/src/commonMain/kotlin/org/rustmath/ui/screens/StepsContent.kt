@@ -1,5 +1,11 @@
 package org.rustmath.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -19,8 +25,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import org.rustmath.model.SolveResponse
 import org.rustmath.model.StepCardDto
 import org.rustmath.ui.MathScroll
@@ -28,6 +34,8 @@ import org.rustmath.ui.components.DomainLine
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
 import org.rustmath.ui.math.DisplayFormulaView
+import org.rustmath.ui.motion.FluidMotion
+import org.rustmath.ui.motion.LocalMotionScale
 import org.rustmath.ui.plot.InteractivePlotCard
 import org.rustmath.ui.plot.PlotNavigation
 import org.rustmath.ui.screens.steps.ActiveSpineTarget
@@ -41,6 +49,10 @@ import org.rustmath.ui.screens.steps.VerticalStepRowModel
 import org.rustmath.ui.screens.steps.WalkScrollEffect
 import org.rustmath.ui.screens.steps.guidedRows
 import org.rustmath.ui.screens.steps.plotForMethod
+import org.rustmath.ui.theme.FluidSize
+import org.rustmath.ui.theme.FluidSpacing
+import org.rustmath.ui.theme.MathTextSize
+import org.rustmath.ui.theme.StepMetrics
 import org.rustmath.ui.theme.guidedEmphasis
 
 @Composable
@@ -83,13 +95,16 @@ internal fun StepsContent(
         scrollRequest++
         onWalkChange(next)
     }
-    WalkScrollEffect(listState, walk().target, scrollRequest, headerOffset, solutionItemIndex, 112.dp, plotRequest)
+    var clearance by remember(listState, expandAll) {
+        mutableStateOf(if (expandAll) FluidSize.EdgeFade else StepMetrics.GuideClearance)
+    }
+    WalkScrollEffect(listState, walk().target, scrollRequest, headerOffset, solutionItemIndex, clearance, plotRequest)
     StepsScaffold(
         response, safeIdx, strings, onBack, onOpenInEditor, onCopySolution,
         onShowPlot = if (plot != null) ({ showPlot() }) else null,
     ) {
         SolutionList(
-            listState, response, methods, safeIdx, hasMethodStrip, rows, expandAll, strings, walk, ::navigateWalk,
+            listState, clearance, { clearance = it }, response, methods, safeIdx, hasMethodStrip, rows, expandAll, strings, walk, ::navigateWalk,
             onCollapse = { onWalkChange(walk().collapse()) },
             onOpenPicker = onOpenPicker, openWhy = openWhy, onOpenDrilldown = onOpenDrilldown,
             plot = plot, plotRequest = { plotRequest }, plotExpanded = { plotExpanded },
@@ -101,6 +116,8 @@ internal fun StepsContent(
 @Composable
 private fun BoxScope.SolutionList(
     listState: LazyListState,
+    clearance: Dp,
+    onClearanceChange: (Dp) -> Unit,
     response: SolveResponse,
     methods: List<MethodOption>,
     safeIdx: Int,
@@ -123,7 +140,7 @@ private fun BoxScope.SolutionList(
     val method = methods[safeIdx]
     val plotSteps = plot?.linkedSteps.orEmpty()
     var expandAllSlides by remember(safeIdx) { mutableStateOf<Map<Int, Int>>(emptyMap()) }
-    StepsList(listState) {
+    StepsList(listState, clearance) {
         solutionHeader(response, methods, safeIdx, strings, hasMethodStrip, rows.isNotEmpty(), expandAll, walk, onOpenPicker)
         guidedRows(
             rows, "${method.methodId}_step", strings, walk, navigateWalk,
@@ -151,6 +168,7 @@ private fun BoxScope.SolutionList(
         onPrevious = { navigateWalk(walk().retreat(rows)) },
         onNext = { navigateWalk(walk().advance(rows)) },
         modifier = Modifier.align(Alignment.BottomCenter),
+        onClearanceChange = onClearanceChange,
     )
 }
 
@@ -169,9 +187,9 @@ private fun LazyListScope.solutionHeader(
     val problem = response.problemDisplay?.takeIf { response.verify.passed }
     if (problem != null) {
         item(key = "problem") {
-            Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Column(Modifier.padding(horizontal = FluidSpacing.Screen, vertical = FluidSpacing.Small)) {
                 MathScroll {
-                    DisplayFormulaView(problem, 22.sp, MaterialTheme.colorScheme.onSurface)
+                    DisplayFormulaView(problem, MathTextSize.Preview, MaterialTheme.colorScheme.onSurface)
                 }
                 val spans = method.domainSpans.ifEmpty { response.domainSpans }
                 val domain = method.domain.ifBlank { response.domain }
@@ -205,7 +223,7 @@ private fun LazyListScope.solutionSections(
 ) {
     if (method.structuredSections.isNotEmpty()) {
         item(key = "structured_sections", contentType = "structured_sections") {
-            Box(modifier = Modifier.guidedEmphasis(!expandAll && walk().hasSpotlight()).padding(horizontal = 12.dp, vertical = 8.dp)) {
+            Box(modifier = Modifier.guidedEmphasis(!expandAll && walk().hasSpotlight()).padding(horizontal = FluidSpacing.Screen, vertical = FluidSpacing.Small)) {
                 StructuredSectionsView(method.structuredSections, expandAll, strings = strings)
             }
         }
@@ -213,7 +231,7 @@ private fun LazyListScope.solutionSections(
 
     if (method.branches.isNotEmpty()) {
         item(key = "conditional_branches", contentType = "conditional_branches") {
-            Box(modifier = Modifier.guidedEmphasis(!expandAll && walk().hasSpotlight()).padding(horizontal = 12.dp, vertical = 8.dp)) {
+            Box(modifier = Modifier.guidedEmphasis(!expandAll && walk().hasSpotlight()).padding(horizontal = FluidSpacing.Screen, vertical = FluidSpacing.Small)) {
                 ConditionalBranchesView(
                     branches = method.branches,
                     strings = strings,
@@ -272,8 +290,18 @@ private fun SolutionPlot(
     onCollapse: () -> Unit,
     onExpand: () -> Unit,
 ) {
-    Box(modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
-        if (plotExpanded) {
+    val scale = LocalMotionScale.current
+    val fade = FluidMotion.NavFade.float(scale)
+    val resize = FluidMotion.Morph.spec(scale, IntSize.VisibilityThreshold)
+    AnimatedContent(
+        targetState = plotExpanded,
+        modifier = Modifier.padding(horizontal = FluidSpacing.Screen, vertical = FluidSpacing.Tight),
+        transitionSpec = {
+            (fadeIn(fade) togetherWith fadeOut(fade)).using(SizeTransform { _, _ -> resize })
+        },
+        label = "solution_plot",
+    ) { expanded ->
+        if (expanded) {
             InteractivePlotCard(
                 navigation = plot,
                 strings = strings,
@@ -286,7 +314,7 @@ private fun SolutionPlot(
         } else {
             TextButton(onClick = onExpand) {
                 Icon(RustMathIcons.Graph, contentDescription = null)
-                Text(strings.jumpToGraph, modifier = Modifier.padding(horizontal = 8.dp))
+                Text(strings.jumpToGraph, modifier = Modifier.padding(horizontal = FluidSpacing.Small))
             }
         }
     }

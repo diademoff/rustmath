@@ -3,6 +3,7 @@ package org.rustmath.ui.screens
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,7 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import org.rustmath.export.SolutionExporter
 import org.rustmath.model.SolveResponse
 import org.rustmath.ui.components.StepTopBar
@@ -32,6 +33,8 @@ import org.rustmath.ui.glass.conditionalEdgeFade
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
 import org.rustmath.ui.screens.steps.ExportMenuButton
+import org.rustmath.ui.theme.FluidSize
+import org.rustmath.ui.theme.FluidSpacing
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,7 +60,7 @@ internal fun StepsScaffold(
                 scrollBehavior = scrollBehavior,
                 actions = {
                     if (onShowPlot != null) {
-                        IconButton(onClick = onShowPlot, modifier = Modifier.size(48.dp)) {
+                        IconButton(onClick = onShowPlot, modifier = Modifier.size(FluidSize.TouchTarget)) {
                             Icon(RustMathIcons.Graph, contentDescription = strings.jumpToGraph)
                         }
                     }
@@ -66,23 +69,23 @@ internal fun StepsScaffold(
             )
         },
     ) { padding ->
-        Box(modifier = Modifier.fillMaxSize().padding(padding), content = content)
+        Box(modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding), content = content)
     }
 }
 
 @Composable
-internal fun StepsList(listState: LazyListState, content: LazyListScope.() -> Unit) {
+internal fun StepsList(listState: LazyListState, clearance: Dp, content: LazyListScope.() -> Unit) {
     val listBg = MaterialTheme.colorScheme.background
     LazyColumn(
         state = listState,
-        contentPadding = PaddingValues(top = 4.dp, bottom = 104.dp),
+        contentPadding = PaddingValues(top = FluidSpacing.Tight, bottom = clearance),
         modifier = Modifier
             .fillMaxSize()
             .conditionalEdgeFade(
                 canScrollStart = { listState.canScrollBackward },
                 canScrollEnd = { listState.canScrollForward },
                 fadeColor = listBg,
-                fadeLength = 16.dp,
+                fadeLength = FluidSize.EdgeFade,
                 vertical = true,
             ),
         content = content,

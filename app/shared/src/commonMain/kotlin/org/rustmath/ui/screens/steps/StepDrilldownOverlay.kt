@@ -13,13 +13,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import org.rustmath.model.ConditionalBranchDto
 import org.rustmath.model.StepCardDto
 import org.rustmath.model.TheoryCardDto
 import org.rustmath.ui.components.CloseIconButton
 import org.rustmath.ui.components.StepTopBar
 import org.rustmath.ui.i18n.UiStrings
+import org.rustmath.ui.theme.FluidEmphasis
+import org.rustmath.ui.theme.FluidSpacing
 
 /** Guards nested drill-down recursion depth. */
 internal const val MAX_DRILLDOWN_DEPTH = 4
@@ -69,7 +70,7 @@ internal fun StepDrilldownOverlay(
                     onPushDrilldown = pushIfAllowed,
                 )
                 is StepDrilldownTarget.CalculationsTarget -> LazyColumn(
-                    contentPadding = PaddingValues(16.dp),
+                    contentPadding = PaddingValues(FluidSpacing.Screen),
                     modifier = Modifier.fillMaxSize(),
                 ) {
                     item(key = "calc_lines", contentType = "calc_lines") { CalculationLinesBlock(target.lines) }
@@ -93,6 +94,6 @@ private fun DrilldownTopBar(
         StepTopBar(target.fallbackTitle.ifBlank { strings.stepDetailsTitle }, strings, onPop) {
             if (depth > 1) CloseIconButton(strings.close, onCloseAll)
         }
-        HorizontalDivider(color = scheme.outlineVariant.copy(alpha = 0.5f))
+        HorizontalDivider(color = scheme.outlineVariant.copy(alpha = FluidEmphasis.Divider))
     }
 }

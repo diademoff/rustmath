@@ -236,8 +236,10 @@ class PlotSnapshotNavigationTest {
             val zoomed = ui.graphBounds()
             assertTrue(initial != zoomed)
             ui.button("P2").click()
-            ui.render()
-            assertTrue(ui.nodes.none { SemanticsActions.SetProgress in it.config })
+            ui.renderUntil("Expected the linked step to replace the plot in the viewport") {
+                ui.nodes.none { SemanticsActions.SetProgress in it.config } &&
+                    ui.nodes.any { it.hasText("x + 2") && it.boundsInRoot.height > 0f }
+            }
             ui.showGraph()
             ui.expectSnapshot(2)
             assertEquals(zoomed, ui.graphBounds())

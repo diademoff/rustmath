@@ -7,12 +7,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import org.rustmath.model.StepCardDto
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.motion.LocalMotionScale
+import org.rustmath.ui.theme.FluidSpacing
 
 @Composable
 internal fun WalkScrollEffect(
@@ -35,14 +36,15 @@ internal fun WalkScrollEffect(
     val density = LocalDensity.current
     val motion = LocalMotionScale.current > 0f
     val completed = remember(listState, index, request, plotRequest) { mutableStateOf(false) }
+    val reserve = rememberUpdatedState(bottomReserve)
     LaunchedEffect(completed, motion) {
         if (completed.value) return@LaunchedEffect
-        val margin = with(density) { 8.dp.roundToPx() }
+        val margin = with(density) { FluidSpacing.Small.roundToPx() }
         when {
             // Apply the new row content before the lazy list remeasures.
             !motion -> listState.requestScrollToItem(index, if (toPlot) 0 else -margin)
             toPlot -> listState.animateScrollToItem(index)
-            else -> listState.ensureItemComfortablyVisible(index, with(density) { bottomReserve.roundToPx() }, margin)
+            else -> listState.ensureItemComfortablyVisible(index, with(density) { reserve.value.roundToPx() }, margin)
         }
         completed.value = true
     }

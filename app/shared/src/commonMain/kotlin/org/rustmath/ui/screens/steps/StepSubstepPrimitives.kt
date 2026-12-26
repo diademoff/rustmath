@@ -33,8 +33,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.rustmath.model.CalcLineDto
 import org.rustmath.model.DisplayNodeDto
 import org.rustmath.model.DomainGuardItemDto
@@ -56,21 +54,25 @@ import org.rustmath.ui.overflowScroll
 import org.rustmath.ui.screens.NumberLineSignChartView
 import org.rustmath.ui.screens.RootCheckView
 import org.rustmath.ui.scrollableMath
+import org.rustmath.ui.theme.FluidSize
+import org.rustmath.ui.theme.FluidSpacing
+import org.rustmath.ui.theme.MathTextSize
+import org.rustmath.ui.theme.StepMetrics
 
 /** Vertical connector arrow spanning the explanation height inside an expanded step. */
 @Composable
 internal fun StepDownArrow(modifier: Modifier = Modifier) {
     val arrowColor = MaterialTheme.colorScheme.outline
-    Canvas(modifier = modifier.defaultMinSize(minHeight = 36.dp)) {
+    Canvas(modifier = modifier.defaultMinSize(minHeight = StepMetrics.ConnectorHeight)) {
         val cx = size.width / 2f
-        val topY = 2.dp.toPx()
-        val bottomY = (size.height - 2.dp.toPx()).coerceAtLeast(topY + 12.dp.toPx())
-        val headSize = 5.5.dp.toPx()
-        val strokePx = 1.8.dp.toPx()
+        val topY = FluidSize.Stroke.toPx()
+        val bottomY = (size.height - FluidSize.Stroke.toPx()).coerceAtLeast(topY + StepMetrics.ArrowStem.toPx())
+        val headSize = StepMetrics.ArrowHead.toPx()
+        val strokePx = FluidSize.Stroke.toPx()
         drawLine(
             color = arrowColor,
             start = Offset(cx, topY),
-            end = Offset(cx, bottomY - 1.dp.toPx()),
+            end = Offset(cx, bottomY - FluidSize.Hairline.toPx()),
             strokeWidth = strokePx,
             cap = StrokeCap.Round,
         )
@@ -105,12 +107,12 @@ internal fun CalculationLinesBlock(lines: List<CalcLineDto>) = MathLayout {
     val scheme = MaterialTheme.colorScheme
     val mathFonts = rememberMathFontSet()
     CompositionLocalProvider(LocalMathFonts provides mathFonts) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(FluidSpacing.Small), modifier = Modifier.fillMaxWidth()) {
             lines.forEach { line ->
                 FlowRow(
                     itemVerticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(FluidSpacing.Small),
+                    verticalArrangement = Arrangement.spacedBy(FluidSpacing.Tight),
                 ) {
                     line.lhs?.let { CalculationTerm(it, equals = false, lhs = true) }
                     line.formula?.let { CalculationTerm(it, equals = line.lhs != null, formula = true) }
@@ -121,12 +123,12 @@ internal fun CalculationLinesBlock(lines: List<CalcLineDto>) = MathLayout {
                     if (indetDisplay != null) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                            horizontalArrangement = Arrangement.spacedBy(FluidSpacing.Tight),
                             modifier = Modifier.overflowScroll(rememberScrollState()),
                         ) {
-                            DisplayText("[", 16.sp, scheme.onSurfaceVariant)
-                            DisplayFormulaView(indetDisplay, 15.sp, scheme.onSurfaceVariant, showDiffHighlights = false)
-                            DisplayText("]", 16.sp, scheme.onSurfaceVariant)
+                            DisplayText("[", MathTextSize.Inline, scheme.onSurfaceVariant)
+                            DisplayFormulaView(indetDisplay, MathTextSize.Inline, scheme.onSurfaceVariant, showDiffHighlights = false)
+                            DisplayText("]", MathTextSize.Inline, scheme.onSurfaceVariant)
                         }
                     } else {
                         line.indeterminate?.let {
@@ -148,18 +150,18 @@ private fun CalculationTerm(node: DisplayNodeDto, equals: Boolean, lhs: Boolean 
     // Keep the equality sign with its right operand; only oversized terms need scrolling.
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(FluidSpacing.Small),
         modifier = Modifier.scrollableMath(rememberScrollState()),
     ) {
-        if (equals) DisplayText("=", 16.sp, scheme.onSurfaceVariant)
-        DisplayFormulaView(node, if (formula) 17.sp else 16.sp, if (lhs) scheme.onSurfaceVariant else scheme.onSurface)
+        if (equals) DisplayText("=", MathTextSize.Inline, scheme.onSurfaceVariant)
+        DisplayFormulaView(node, if (formula) MathTextSize.Explanation else MathTextSize.Inline, if (lhs) scheme.onSurfaceVariant else scheme.onSurface)
     }
 }
 
 @Composable
 internal fun DomainGuardLinesBlock(items: List<DomainGuardItemDto>, strings: UiStrings) {
     val scheme = MaterialTheme.colorScheme
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+    Column(verticalArrangement = Arrangement.spacedBy(FluidSpacing.Small), modifier = Modifier.fillMaxWidth()) {
         Text(
             text = strings.domainRestrictionsLabel,
             style = MaterialTheme.typography.labelLarge,
@@ -167,11 +169,11 @@ internal fun DomainGuardLinesBlock(items: List<DomainGuardItemDto>, strings: UiS
         )
         items.forEach { item ->
             MathScroll {
-                DisplayFormulaView(item.constraint, 17.sp, scheme.onSurface)
+                DisplayFormulaView(item.constraint, MathTextSize.Explanation, scheme.onSurface)
             }
             item.simplified.forEach { node ->
                 MathScroll {
-                    DisplayFormulaView(node, 15.sp, scheme.onSurfaceVariant)
+                    DisplayFormulaView(node, MathTextSize.Inline, scheme.onSurfaceVariant)
                 }
             }
         }
@@ -201,23 +203,23 @@ internal fun SubstepCarouselBar(
         horizontalArrangement = Arrangement.SpaceBetween,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 4.dp)
+            .padding(horizontal = FluidSpacing.Small, vertical = FluidSpacing.Tight)
             .semantics { contentDescription = strings.substepOf(currentIndex + 1, totalCount) },
     ) {
         if (currentIndex > 0) {
             IconButton(
                 onClick = { haptics.tick(); onPrev() },
-                modifier = Modifier.size(48.dp).pressBounce(),
+                modifier = Modifier.size(FluidSize.TouchTarget).pressBounce(),
             ) {
                 Icon(
                     imageVector = RustMathIcons.ChevronLeft,
                     contentDescription = strings.previousStep,
                     tint = scheme.onSurfaceVariant,
-                    modifier = Modifier.size(22.dp),
+                    modifier = Modifier.size(FluidSize.Icon),
                 )
             }
         } else {
-            Spacer(Modifier.size(48.dp))
+            Spacer(Modifier.size(FluidSize.TouchTarget))
         }
 
         StepDotsIndicator(count = totalCount, selectedIndex = currentIndex)
@@ -225,26 +227,22 @@ internal fun SubstepCarouselBar(
         if (!isLastSlide || hasNextMainStep) {
             IconButton(
                 onClick = { haptics.tick(); onNext() },
-                modifier = Modifier.size(48.dp).pressBounce(),
+                modifier = Modifier.size(FluidSize.TouchTarget).pressBounce(),
             ) {
                 Icon(
                     imageVector = RustMathIcons.ChevronRight,
                     contentDescription = strings.nextStepGuide,
                     tint = scheme.primary,
                     modifier = Modifier
-                        .size(22.dp)
+                        .size(FluidSize.Icon)
                         .graphicsLayer { rotationZ = nextRotation.value },
                 )
             }
         } else {
-            Spacer(Modifier.size(48.dp))
+            Spacer(Modifier.size(FluidSize.TouchTarget))
         }
     }
 }
-
-private val DOT_SIZE = 6.dp
-private val DOT_GAP = 8.dp
-private val PILL_WIDTH = 18.dp
 
 /**
  * Static dots plus one elastic pill drawn in the draw phase: the leading edge springs ahead
@@ -266,18 +264,18 @@ private fun StepDotsIndicator(
     val pill = rememberElasticPill(dotIndex)
     val dotColor = scheme.outline
     val pillColor = scheme.primary
-    val overhang = (PILL_WIDTH - DOT_SIZE) / 2
-    val width = DOT_SIZE * visibleCount + DOT_GAP * (visibleCount - 1) + overhang * 2
+    val overhang = (StepMetrics.ActiveDot - StepMetrics.Dot) / 2
+    val width = StepMetrics.Dot * visibleCount + FluidSpacing.Small * (visibleCount - 1) + overhang * 2
 
-    Canvas(modifier = Modifier.width(width).height(DOT_SIZE)) {
-        val dot = DOT_SIZE.toPx()
-        val step = dot + DOT_GAP.toPx()
+    Canvas(modifier = Modifier.width(width).height(StepMetrics.Dot)) {
+        val dot = StepMetrics.Dot.toPx()
+        val step = dot + FluidSpacing.Small.toPx()
         val firstCenter = overhang.toPx() + dot / 2f
         val cy = size.height / 2f
         repeat(visibleCount) { idx ->
             drawCircle(dotColor, radius = dot / 2f, center = Offset(firstCenter + idx * step, cy))
         }
-        val halfPill = PILL_WIDTH.toPx() / 2f
+        val halfPill = StepMetrics.ActiveDot.toPx() / 2f
         val left = firstCenter + pill.start * step - halfPill
         val right = firstCenter + pill.end * step + halfPill
         drawRoundRect(

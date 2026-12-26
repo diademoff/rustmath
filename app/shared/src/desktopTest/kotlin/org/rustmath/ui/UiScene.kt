@@ -17,12 +17,12 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.rustmath.model.LocaleDto
 import org.rustmath.ui.motion.ProvideFluidMotion
 import org.rustmath.ui.theme.RustMathTheme
 import org.rustmath.ui.theme.ThemeMode
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 @OptIn(InternalComposeUiApi::class)
 internal class UiScene(
@@ -65,12 +65,21 @@ internal class UiScene(
         render()
     }
 
-    fun render() {
-        repeat(3) {
-            Snapshot.sendApplyNotifications()
-            nanos += 16_000_000L
-            scene.render(canvas, nanos)
+    private fun frame() {
+        Snapshot.sendApplyNotifications()
+        nanos += 16_000_000L
+        scene.render(canvas, nanos)
+    }
+
+    fun render() = repeat(3) { frame() }
+
+    /** Let effects that request a second layout complete, without sleeping or polling wall time. */
+    fun renderUntil(message: String, condition: () -> Boolean) {
+        repeat(8) {
+            frame()
+            if (condition()) return
         }
+        error(message)
     }
 
     override fun close() = scene.close()

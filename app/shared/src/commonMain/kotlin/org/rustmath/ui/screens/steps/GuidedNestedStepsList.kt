@@ -21,14 +21,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.rustmath.model.StepCardDto
 import org.rustmath.model.SubProofDto
 import org.rustmath.model.TheoryCardDto
 import org.rustmath.ui.MathScroll
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.math.DisplayFormulaView
+import org.rustmath.ui.theme.FluidEmphasis
+import org.rustmath.ui.theme.FluidSpacing
+import org.rustmath.ui.theme.MathTextSize
+import org.rustmath.ui.theme.StepMetrics
 
 @Composable
 internal fun GuidedNestedStepsList(
@@ -49,11 +51,12 @@ internal fun GuidedNestedStepsList(
         walk = next
     }
 
-    WalkScrollEffect(listState, walk.target, request, headerOffset, headerOffset + rows.size, 108.dp)
+    var clearance by remember(listState) { mutableStateOf(StepMetrics.GuideClearance) }
+    WalkScrollEffect(listState, walk.target, request, headerOffset, headerOffset + rows.size, clearance)
     Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             state = listState,
-            contentPadding = PaddingValues(top = 8.dp, bottom = 96.dp),
+            contentPadding = PaddingValues(top = FluidSpacing.Small, bottom = clearance),
             modifier = Modifier.fillMaxSize(),
         ) {
             if (proofHeader != null) {
@@ -82,6 +85,7 @@ internal fun GuidedNestedStepsList(
             onPrevious = { navigate(walk.retreat(rows)) },
             onNext = { navigate(walk.advance(rows)) },
             modifier = Modifier.align(Alignment.BottomCenter),
+            onClearanceChange = { clearance = it },
         )
     }
 }
@@ -90,8 +94,8 @@ internal fun GuidedNestedStepsList(
 private fun ProofHeader(proofHeader: SubProofDto, showDivider: Boolean) {
     val scheme = MaterialTheme.colorScheme
     Column(
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(FluidSpacing.Small),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = FluidSpacing.Screen, vertical = FluidSpacing.Medium),
     ) {
         if (proofHeader.methodLabel.isNotBlank()) {
             Text(proofHeader.methodLabel, style = MaterialTheme.typography.labelLarge, color = scheme.primary)
@@ -99,7 +103,7 @@ private fun ProofHeader(proofHeader: SubProofDto, showDivider: Boolean) {
         MathScroll {
             DisplayFormulaView(
                 node = proofHeader.problemDisplay,
-                fontSize = 22.sp,
+                fontSize = MathTextSize.Preview,
                 textColor = scheme.onSurface,
                 fontWeight = FontWeight.Bold,
                 showDiffHighlights = false,
@@ -108,8 +112,8 @@ private fun ProofHeader(proofHeader: SubProofDto, showDivider: Boolean) {
     }
     if (showDivider) {
         HorizontalDivider(
-            color = scheme.outlineVariant.copy(alpha = 0.45f),
-            modifier = Modifier.padding(horizontal = 16.dp),
+            color = scheme.outlineVariant.copy(alpha = FluidEmphasis.Divider),
+            modifier = Modifier.padding(horizontal = FluidSpacing.Screen),
         )
     }
 }

@@ -39,8 +39,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.rustmath.model.StepCardDto
 import org.rustmath.ui.MathScroll
 import org.rustmath.ui.components.StatusBadge
@@ -54,6 +52,9 @@ import org.rustmath.ui.motion.pressBounce
 import org.rustmath.ui.motion.rememberFluidHaptics
 import org.rustmath.ui.theme.FluidShapes
 import org.rustmath.ui.theme.FluidSize
+import org.rustmath.ui.theme.FluidSpacing
+import org.rustmath.ui.theme.MathTextSize
+import org.rustmath.ui.theme.StepMetrics
 
 /**
  * Gently scrolls a [LazyListState] only when [targetIndex] is outside the comfortable viewport
@@ -69,7 +70,8 @@ internal suspend fun LazyListState.ensureItemComfortablyVisible(
     // Re-check after layout settles. A spring's duration changes with displacement and OS settings.
     var lastHeight = -1
     var steadyFrames = 0
-    while (steadyFrames < 3) {
+    var remainingFrames = 120
+    while (steadyFrames < 3 && remainingFrames-- > 0) {
         withFrameNanos { }
         if (isScrollInProgress) return
         val row = layoutInfo.visibleItemsInfo.firstOrNull { it.index == targetIndex } ?: return
@@ -91,7 +93,7 @@ private suspend fun LazyListState.scrollVisibleIntoBand(
         return
     }
     val viewportTop = info.viewportStartOffset + topMarginPx
-    val viewportBottom = (info.viewportEndOffset - bottomReservePx).coerceAtLeast(viewportTop + 120)
+    val viewportBottom = (info.viewportEndOffset - bottomReservePx).coerceAtLeast(viewportTop + topMarginPx * 2)
     val delta = when {
         item.offset < viewportTop -> item.offset - viewportTop
         item.offset + item.size > viewportBottom -> minOf(
@@ -175,17 +177,17 @@ internal fun StepTransitionBodyPane(
 @Composable
 private fun TransitionRow(content: @Composable RowScope.() -> Unit) {
     // Let wrapped formulas determine the height; intrinsic estimates can omit the last line.
-    Box(Modifier.fillMaxWidth().defaultMinSize(minHeight = 40.dp)) {
+    Box(Modifier.fillMaxWidth().defaultMinSize(minHeight = StepMetrics.ConnectorHeight + FluidSpacing.Small)) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 36.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = StepMetrics.ConnectorGutter),
+            horizontalArrangement = Arrangement.spacedBy(FluidSpacing.Medium),
             content = content,
         )
         StepDownArrow(
             Modifier.matchParentSize()
                 .wrapContentWidth(Alignment.Start)
-                .padding(start = 6.dp, top = 2.dp, bottom = 2.dp)
-                .width(18.dp),
+                .padding(start = FluidSpacing.Small, top = FluidSpacing.Tight, bottom = FluidSpacing.Tight)
+                .width(StepMetrics.ConnectorWidth),
         )
     }
 }
@@ -199,20 +201,20 @@ private fun SlideTransitionBody(
 ) {
     val scheme = MaterialTheme.colorScheme
     Column(
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(FluidSpacing.Medium),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 14.dp),
+            .padding(start = FluidSpacing.Standard, end = FluidSpacing.Standard, top = FluidSpacing.Small, bottom = FluidSpacing.Standard),
     ) {
         TransitionRow {
             Column(
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(FluidSpacing.Medium),
                 modifier = Modifier
                     .weight(1f)
-                    .padding(vertical = 4.dp),
+                    .padding(vertical = FluidSpacing.Tight),
             ) {
                 if (slide.descriptionSpans.isNotEmpty()) {
-                    TextSpansView(slide.descriptionSpans, MaterialTheme.typography.bodyLarge, 16.sp, scheme.onSurface)
+                    TextSpansView(slide.descriptionSpans, MaterialTheme.typography.bodyLarge, MathTextSize.Inline, scheme.onSurface)
                 } else if (slide.descriptionText.isNotBlank()) {
                     Text(slide.descriptionText, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurface)
                 }
@@ -224,16 +226,16 @@ private fun SlideTransitionBody(
                     FilledTonalButton(
                         onClick = { onOpenDrilldown(target) },
                         shape = FluidShapes.Pill,
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                        contentPadding = PaddingValues(horizontal = FluidSpacing.Standard, vertical = FluidSpacing.Medium),
                         colors = ButtonDefaults.filledTonalButtonColors(
                             containerColor = scheme.primaryContainer,
                             contentColor = scheme.onPrimaryContainer,
                         ),
-                        modifier = Modifier.defaultMinSize(minHeight = 48.dp).pressBounce(),
+                        modifier = Modifier.defaultMinSize(minHeight = FluidSize.TouchTarget).pressBounce(),
                     ) {
                         Text(strings.explainHow, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium)
-                        Spacer(Modifier.width(6.dp))
-                        Icon(RustMathIcons.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(FluidSpacing.Small))
+                        Icon(RustMathIcons.ArrowForward, contentDescription = null, modifier = Modifier.size(FluidSize.IconSmall))
                     }
                 }
             }
@@ -248,7 +250,7 @@ private fun SlideTransitionBody(
 @Composable
 private fun WhyTonalAction(label: String, description: String, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(top = 2.dp)) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(top = FluidSpacing.Tight)) {
         FilledTonalIconButton(
             onClick = onClick,
             colors = IconButtonDefaults.filledTonalIconButtonColors(
@@ -257,9 +259,9 @@ private fun WhyTonalAction(label: String, description: String, onClick: () -> Un
             ),
             modifier = Modifier.size(FluidSize.TouchTarget).pressBounce(),
         ) {
-            Icon(RustMathIcons.QuestionMark, contentDescription = description, modifier = Modifier.size(18.dp))
+            Icon(RustMathIcons.QuestionMark, contentDescription = description, modifier = Modifier.size(FluidSize.IconMedium))
         }
-        Spacer(Modifier.height(2.dp))
+        Spacer(Modifier.height(FluidSpacing.Tight))
         Text(label, style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
     }
 }
@@ -273,11 +275,11 @@ private fun SlideResultFormula(slide: StepSlide) {
         slide.isConclusion && slide.summarySpans.isNotEmpty() -> TextSpansView(
             spans = slide.summarySpans,
             textStyle = MaterialTheme.typography.titleMedium,
-            mathFontSize = 20.sp,
+            mathFontSize = MathTextSize.Step,
             textColor = scheme.onSurface,
         )
         slide.afterDisplay != null && !sameDisplay -> MathScroll {
-            DisplayFormulaView(slide.afterDisplay, 20.sp, scheme.onSurface, showDiffHighlights = true)
+            DisplayFormulaView(slide.afterDisplay, MathTextSize.Step, scheme.onSurface, showDiffHighlights = true)
         }
         slide.afterText.isNotBlank() && !sameText -> Text(
             text = slide.afterText,

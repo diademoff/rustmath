@@ -30,10 +30,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
 import org.rustmath.ui.glass.opticalGlassChrome
 import org.rustmath.ui.glass.progressiveGlassScrim
 import org.rustmath.ui.i18n.UiStrings
@@ -42,7 +44,11 @@ import org.rustmath.ui.motion.FluidMotion
 import org.rustmath.ui.motion.LocalMotionScale
 import org.rustmath.ui.motion.pressBounce
 import org.rustmath.ui.motion.rememberFluidHaptics
+import org.rustmath.ui.theme.FluidElevation
+import org.rustmath.ui.theme.FluidEmphasis
 import org.rustmath.ui.theme.FluidShapes
+import org.rustmath.ui.theme.FluidSize
+import org.rustmath.ui.theme.FluidSpacing
 import org.rustmath.ui.theme.LocalIsDarkTheme
 
 /**
@@ -59,7 +65,9 @@ internal fun StepGuideControls(
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
+    onClearanceChange: (Dp) -> Unit = {},
 ) {
+    val density = LocalDensity.current
     val scheme = MaterialTheme.colorScheme
     val visible = mode != GuideControlsMode.HIDDEN
     val showBack = mode == GuideControlsMode.WALKING || mode == GuideControlsMode.AT_SOLUTION
@@ -81,10 +89,11 @@ internal fun StepGuideControls(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .progressiveGlassScrim(baseColor = scheme.background, maxAlpha = 0.92f, fromBottom = true)
+                .onSizeChanged { onClearanceChange(with(density) { it.height.toDp() } + FluidSize.EdgeFade) }
+                .progressiveGlassScrim(baseColor = scheme.background, maxAlpha = FluidEmphasis.GuideScrim, fromBottom = true)
                 .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 16.dp)
-                .defaultMinSize(minHeight = 52.dp),
+                .padding(horizontal = FluidSpacing.FloatingControls, vertical = FluidSpacing.Standard)
+                .defaultMinSize(minHeight = FluidSize.TouchTarget),
         ) {
             AnimatedVisibility(
                 visible = showBack,
@@ -114,8 +123,8 @@ private fun PreviousStepButton(strings: UiStrings, onClick: () -> Unit) {
         shape = CircleShape,
         color = scheme.surfaceContainerHigh,
         contentColor = scheme.onSurface,
-        shadowElevation = 4.dp,
-        modifier = Modifier.padding(end = 8.dp).size(48.dp).pressBounce(),
+        shadowElevation = FluidElevation.Raised,
+        modifier = Modifier.padding(end = FluidSpacing.Small).size(FluidSize.TouchTarget).pressBounce(),
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -126,7 +135,7 @@ private fun PreviousStepButton(strings: UiStrings, onClick: () -> Unit) {
                 clip = false,
             ),
         ) {
-            Icon(RustMathIcons.ArrowBack, strings.previousStep, Modifier.size(20.dp))
+            Icon(RustMathIcons.ArrowBack, strings.previousStep, Modifier.size(FluidSize.IconMedium))
         }
     }
 }
@@ -136,9 +145,9 @@ private fun PrimaryStepButton(strings: UiStrings, isInitial: Boolean, onClick: (
     Button(
         onClick = onClick,
         shape = FluidShapes.Pill,
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 2.dp),
-        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 13.dp),
-        modifier = Modifier.defaultMinSize(minHeight = 48.dp).pressBounce(),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = FluidElevation.Raised, pressedElevation = FluidElevation.Pressed),
+        contentPadding = PaddingValues(horizontal = FluidSpacing.Section, vertical = FluidSpacing.Medium),
+        modifier = Modifier.defaultMinSize(minHeight = FluidSize.TouchTarget).pressBounce(),
     ) {
         Text(
             text = if (isInitial) strings.explainSteps else strings.nextStepGuide,
@@ -148,8 +157,8 @@ private fun PrimaryStepButton(strings: UiStrings, isInitial: Boolean, onClick: (
             modifier = Modifier.weight(1f, fill = false),
         )
         if (isInitial) {
-            Spacer(Modifier.width(8.dp))
-            Icon(RustMathIcons.ArrowForward, null, Modifier.size(18.dp))
+            Spacer(Modifier.width(FluidSpacing.Small))
+            Icon(RustMathIcons.ArrowForward, null, Modifier.size(FluidSize.IconMedium))
         }
     }
 }

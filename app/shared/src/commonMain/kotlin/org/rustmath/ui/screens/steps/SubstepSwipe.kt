@@ -16,7 +16,8 @@ import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
+import kotlin.math.abs
+import kotlin.math.sqrt
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import org.rustmath.ui.motion.FluidMotion
@@ -24,12 +25,10 @@ import org.rustmath.ui.motion.LocalMotionScale
 import org.rustmath.ui.motion.rememberFluidHaptics
 import org.rustmath.ui.motion.rubberBand
 import org.rustmath.ui.motion.velocityMatchedSpring
-import kotlin.math.abs
-import kotlin.math.sqrt
+import org.rustmath.ui.theme.StepMetrics
 
 /** Raw drag distance (px) that commits a substep change, matching the original swipe contract. */
 private const val SWIPE_COMMIT_PX = 56f
-private val NUDGE_REACH = 28.dp
 private val NUDGE_BASE_OMEGA = sqrt(FluidMotion.Snappy.stiffness)
 private const val NUDGE_MAX_OMEGA = 60f
 
@@ -51,7 +50,7 @@ internal fun Modifier.substepSwipe(
     val scope = rememberCoroutineScope()
     val haptics by rememberUpdatedState(rememberFluidHaptics())
     val motionScale by rememberUpdatedState(LocalMotionScale.current)
-    val reachPx by rememberUpdatedState(with(LocalDensity.current) { NUDGE_REACH.toPx() })
+    val reachPx by rememberUpdatedState(with(LocalDensity.current) { StepMetrics.SwipeReach.toPx() })
     val select by rememberUpdatedState(onSelectSlide)
     val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
 

@@ -27,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import org.rustmath.model.ConditionalBranchDto
 import org.rustmath.model.PlotDataDto
 import org.rustmath.model.PropertySectionDto
@@ -42,7 +41,10 @@ import org.rustmath.ui.motion.PRESS_SCALE_ROW
 import org.rustmath.ui.motion.lazyAnimateFloatAsState
 import org.rustmath.ui.motion.pressBounce
 import org.rustmath.ui.motion.rememberFluidHaptics
+import org.rustmath.ui.theme.FluidEmphasis
 import org.rustmath.ui.theme.FluidShapes
+import org.rustmath.ui.theme.FluidSize
+import org.rustmath.ui.theme.FluidSpacing
 
 internal data class MethodOption(
     val methodId: String,
@@ -111,7 +113,7 @@ internal fun ExportMenuButton(
     onLatex: () -> Unit,
 ) {
     Box {
-        IconButton(onClick = onExpand, modifier = Modifier.size(48.dp)) {
+        IconButton(onClick = onExpand, modifier = Modifier.size(FluidSize.TouchTarget)) {
             Icon(RustMathIcons.Copy, contentDescription = strings.copy)
         }
         DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
@@ -136,10 +138,10 @@ internal fun MethodStripRow(
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(FluidSpacing.Small),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(horizontal = FluidSpacing.Screen, vertical = FluidSpacing.Small),
         ) {
             Text(
                 text = methodLabel,
@@ -158,20 +160,20 @@ internal fun MethodStripRow(
                         Icon(
                             imageVector = RustMathIcons.SwapHoriz,
                             contentDescription = strings.chooseMethod,
-                            modifier = Modifier.size(16.dp),
+                            modifier = Modifier.size(FluidSize.IconSmall),
                         )
                     },
                     colors = AssistChipDefaults.assistChipColors(leadingIconContentColor = scheme.primary),
                 )
             }
         }
-        val dividerAlpha = lazyAnimateFloatAsState(if (showBottomDivider) 0.45f else 0f, FluidMotion.Snappy)
+        val dividerAlpha = lazyAnimateFloatAsState(if (showBottomDivider) FluidEmphasis.Divider else 0f, FluidMotion.Snappy)
         val dividerColor = scheme.outlineVariant
         Box(
             modifier = Modifier
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = FluidSpacing.Screen)
                 .fillMaxWidth()
-                .height(1.dp)
+                .height(FluidSize.Hairline)
                 .drawBehind { drawRect(dividerColor.copy(alpha = dividerAlpha.value.coerceIn(0f, 1f))) },
         )
     }
@@ -191,10 +193,10 @@ internal fun MethodPickerSheet(
     val haptics = rememberFluidHaptics()
     FluidModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(FluidSpacing.Small),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 8.dp),
+                .padding(horizontal = FluidSpacing.Screen, vertical = FluidSpacing.Small),
         ) {
             Text(strings.chooseMethod, style = MaterialTheme.typography.titleLarge)
             methods.forEachIndexed { idx, option ->
@@ -209,8 +211,8 @@ internal fun MethodPickerSheet(
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        modifier = Modifier.padding(14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(FluidSpacing.Medium),
+                        modifier = Modifier.padding(FluidSpacing.Card),
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
@@ -221,7 +223,7 @@ internal fun MethodPickerSheet(
                             Text(
                                 text = strings.stepsCount(option.steps.size),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = if (selected) scheme.onPrimaryContainer.copy(alpha = 0.8f) else scheme.onSurfaceVariant,
+                                color = if (selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
                             )
                         }
                         if (selected) {
@@ -229,13 +231,13 @@ internal fun MethodPickerSheet(
                                 imageVector = RustMathIcons.Check,
                                 contentDescription = null,
                                 tint = scheme.onPrimaryContainer,
-                                modifier = Modifier.size(20.dp),
+                                modifier = Modifier.size(FluidSize.IconMedium),
                             )
                         }
                     }
                 }
             }
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(FluidSpacing.Large))
         }
     }
 }

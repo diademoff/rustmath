@@ -16,15 +16,15 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.rustmath.model.LocaleDto
 import org.rustmath.ui.ProvideAppLocale
 import org.rustmath.ui.i18n.uiStringsFor
 import org.rustmath.ui.motion.ProvideFluidMotion
 import org.rustmath.ui.theme.RustMathTheme
 import org.rustmath.ui.theme.ThemeMode
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 @OptIn(InternalComposeUiApi::class)
 class StepGuideAccessibilityTest {
@@ -49,6 +49,7 @@ class StepGuideAccessibilityTest {
         val scene = CanvasLayersComposeScene(size = size, density = Density(1f, 2f), platformContext = platform)
         val strings = uiStringsFor(locale)
         val clicks = mutableListOf<String>()
+        var clearance = 0f
         try {
             scene.setContent {
                 RustMathTheme(ThemeMode.LIGHT) {
@@ -58,6 +59,7 @@ class StepGuideAccessibilityTest {
                                 GuideControlsMode.WALKING, strings,
                                 onPrevious = { clicks.add("previous") },
                                 onNext = { clicks.add("next") },
+                                onClearanceChange = { clearance = it.value },
                             )
                         }
                     }
@@ -72,6 +74,7 @@ class StepGuideAccessibilityTest {
                 it.config.getOrNull(SemanticsProperties.Text).orEmpty().any { text -> text.text == strings.nextStepGuide }
             }.boundsInRoot
             checkBounds(previous, next, rtl)
+            assertTrue(clearance > maxOf(previous.bottom, next.bottom), "Last step must clear the whole guide bar")
             listOf(previous, next).forEachIndexed { index, bounds ->
                 val time = 100L + index * 100L
                 scene.sendPointerEvent(PointerEventType.Press, bounds.center, type = PointerType.Touch, timeMillis = time)
