@@ -25,6 +25,7 @@ import org.rustmath.model.LocaleDto
 import org.rustmath.model.PlotDataDto
 import org.rustmath.model.PlotIntervalDto
 import org.rustmath.model.PlotMarkerDto
+import org.rustmath.model.PlotMarkerKindDto
 import org.rustmath.model.PlotParamSliderDto
 import org.rustmath.model.PlotParamSnapshotDto
 import org.rustmath.model.PlotPointDto
@@ -59,6 +60,37 @@ class PlotSnapshotNavigationTest {
     private val en = uiStringsFor(LocaleDto.EN)
 
     private fun point(index: Int) = PlotMarkerDto(index * 1_000_000L, 0, "P$index", stepIndex = index)
+
+    @Test
+    fun unnamedChordEndsLinkToTheSameStepWithDistinctCoordinates() {
+        val ends = listOf(-1L, 1L).map { PlotMarkerDto(it, 500_000, stepIndex = 0) }
+        val opened = mutableListOf<Int>()
+        Scene(locale = LocaleDto.AR) {
+            InteractivePlotCard(PlotDataDto(markers = ends), uiStringsFor(LocaleDto.AR), stepCount = 1, onOpenStep = { opened.add(it) })
+        }.use { ui ->
+            ui.render()
+            for (x in listOf("−0.000001", "0.000001")) {
+                val label = "\u2066($x, 0.5)\u2069"
+                assertTrue(label in ui.description(), ui.description())
+                ui.button(label).click()
+            }
+            assertEquals(listOf(0, 0), opened)
+        }
+    }
+
+    @Test
+    fun arabicExtremumKeepsItsExactCoordinatesInOneLeftToRightRun() {
+        val point = PlotMarkerDto(1_000_000, 2_000_000, "صغرى (1, 2)", PlotMarkerKindDto.LOCAL_MIN, 0)
+        val data = PlotDataDto(markers = listOf(point))
+        Scene(locale = LocaleDto.AR) {
+            InteractivePlotCard(data, uiStringsFor(LocaleDto.AR), stepCount = 1, onOpenStep = {})
+        }.use { ui ->
+            ui.render()
+            val label = "صغرى \u2066(1, 2)\u2069"
+            assertEquals(label, ui.description())
+            ui.button(label).click()
+        }
+    }
 
     @Test
     fun buttonsAndFocusedArrowKeysMoveTheViewportAlongPhysicalAxesInBothDirections() {

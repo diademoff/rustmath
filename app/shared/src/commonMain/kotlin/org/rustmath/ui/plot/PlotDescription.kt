@@ -2,6 +2,8 @@ package org.rustmath.ui.plot
 
 import androidx.compose.ui.unit.IntSize
 import org.rustmath.model.PlotDataDto
+import org.rustmath.model.PlotMarkerDto
+import org.rustmath.model.PlotMarkerKindDto
 import org.rustmath.model.PlotParamSnapshotDto
 import org.rustmath.ui.i18n.UiStrings
 
@@ -14,10 +16,26 @@ private fun Long.decimal(): String {
     return "$sign${digits.dropLast(6)}.${digits.takeLast(6)}".trimEnd('0').trimEnd('.')
 }
 
+internal fun PlotMarkerDto.displayLabel(describe: Boolean = false): String {
+    // Extremum labels already contain exact coordinates after a localized prefix.
+    if (kind == PlotMarkerKindDto.LOCAL_MIN || kind == PlotMarkerKindDto.LOCAL_MAX) {
+        val start = label.indexOf(" (")
+        if (start >= 0 && label.endsWith(')') && ',' in label) {
+            return label.take(start + 1) + math(label.substring(start + 1))
+        }
+    }
+    if (!describe && label.isNotBlank()) return label
+    return math("$label (${xMicros.decimal()}, ${yMicros.decimal()})".trim())
+}
+
 internal fun PlotViewport.describe(plot: PlotDataDto, size: IntSize): String {
     val bounds = effectiveBounds(size.width.toFloat(), size.height.toFloat())
     return with(bounds) {
-        math("${plot.xLabel}: ${formatTick(xMin)} … ${formatTick(xMax)}; ${plot.yLabel}: ${formatTick(yMin)} … ${formatTick(yMax)}")
+        val axes = buildList {
+            if (plot.xLabel.isNotBlank()) add("${plot.xLabel}: ${formatTick(xMin)} … ${formatTick(xMax)}")
+            if (plot.yLabel.isNotBlank()) add("${plot.yLabel}: ${formatTick(yMin)} … ${formatTick(yMax)}")
+        }
+        if (axes.isEmpty()) "" else math(axes.joinToString("; "))
     }
 }
 
@@ -30,7 +48,7 @@ internal fun PlotDataDto.describe(snapshot: PlotParamSnapshotDto?, strings: UiSt
     val curves = snapshot?.segments ?: segments
     if (curves.isNotEmpty()) add("${strings.plotCurves}: ${curves.size}")
     for (marker in snapshot?.markers ?: markers) {
-        val point = math("${marker.label} (${marker.xMicros.decimal()}, ${marker.yMicros.decimal()})".trim())
+        val point = marker.displayLabel(describe = true)
         add(if (marker.open) "$point, ${strings.pointExcluded}" else point)
     }
     for (interval in intervals) {

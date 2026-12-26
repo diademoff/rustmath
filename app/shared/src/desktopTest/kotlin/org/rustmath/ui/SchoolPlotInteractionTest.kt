@@ -33,6 +33,7 @@ import org.rustmath.ui.motion.LocalMotionScale
 import org.rustmath.ui.plot.PlotCanvas
 import org.rustmath.ui.plot.PlotPalette
 import org.rustmath.ui.plot.PlotViewport
+import org.rustmath.ui.plot.describe
 import org.rustmath.ui.plot.drawPlotAnnotations
 import org.rustmath.ui.plot.drawPlotGridAndAxes
 import org.rustmath.ui.plot.formatTick
@@ -51,6 +52,16 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class SchoolPlotInteractionTest {
+    @Test
+    fun parameterLineAnnouncesOnlyItsNamedAxis() {
+        val view = PlotViewport(-3f, 3f, -2f, 2f, false)
+        val size = IntSize(300, 240)
+        val plot = PlotDataDto(xLabel = "a", yLabel = "")
+        assertEquals("\u2066a: −3 … 3\u2069", view.describe(plot, size))
+        assertEquals("\u2066b: −2 … 2\u2069", view.describe(plot.copy(xLabel = "", yLabel = "b"), size))
+        assertEquals("", view.describe(plot.copy(xLabel = " "), size))
+    }
+
     @Test
     fun graphLabelsAndCurvesRemainReadableWithLowContrastDynamicColors() {
         val scheme = lightColorScheme(

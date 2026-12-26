@@ -309,7 +309,7 @@ private fun StepLinks(
             TextButton(onClick = { haptics.tick(); onOpenStep(index) }) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     MathLayout {
-                        Text(marker.label, fontWeight = if (index == activeStep) FontWeight.Bold else FontWeight.Normal)
+                        Text(marker.displayLabel(), fontWeight = if (index == activeStep) FontWeight.Bold else FontWeight.Normal)
                     }
                     Text(strings.stepOf(index + 1, stepCount), style = MaterialTheme.typography.labelSmall)
                 }

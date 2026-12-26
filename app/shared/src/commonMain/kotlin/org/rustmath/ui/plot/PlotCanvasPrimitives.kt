@@ -223,7 +223,7 @@ internal fun DrawScope.drawPlotAnnotations(
                 drawCircle(palette.markerRing, radius = radius * 0.45f, center = pos)
             }
         }
-        drawPillLabel(marker.label, pos, palette, textMeasurer, occupied)
+        if (marker.label.isNotBlank()) drawPillLabel(marker.displayLabel(), pos, palette, textMeasurer, occupied)
     }
     vectors.forEachIndexed { index, vector ->
         val tip = occupied[start + markers.size + index].center
