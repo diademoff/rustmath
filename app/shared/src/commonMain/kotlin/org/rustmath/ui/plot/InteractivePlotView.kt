@@ -5,7 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,21 +36,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import org.rustmath.model.PlotDataDto
 import org.rustmath.model.PlotMarkerDto
@@ -81,7 +72,6 @@ internal class PlotNavigation(val plot: PlotDataDto) {
     private var lastStep: Int? = null
     private var lastRequest = 0
     val viewport = mutableStateOf(PlotViewport.fromPlot(plot))
-    var size by mutableStateOf(IntSize.Zero)
 
     fun focus(step: Int?, request: Int) {
         if (step == lastStep && request == lastRequest) return
@@ -89,36 +79,6 @@ internal class PlotNavigation(val plot: PlotDataDto) {
         lastRequest = request
         snapshotIndex = snapshots.forStep(step, snapshotIndex)
     }
-
-    fun zoom(factor: Float) {
-        val w = size.width.toFloat()
-        val h = size.height.toFloat()
-        viewport.value = viewport.value.zoom(factor, w / 2f, h / 2f, w, h)
-    }
-
-    fun move(dx: Float, dy: Float) {
-        val w = size.width.toFloat()
-        val h = size.height.toFloat()
-        viewport.value = viewport.value.pan(-dx * w / 4, -dy * h / 4, w, h)
-    }
-
-    fun controls(description: String) = Modifier
-        .onSizeChanged { size = it }
-        .semantics {
-            contentDescription = description
-            stateDescription = viewport.value.describe(plot, size)
-        }
-        .onKeyEvent { event ->
-            if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
-            when (event.key) {
-                Key.DirectionLeft -> move(-1f, 0f)
-                Key.DirectionRight -> move(1f, 0f)
-                Key.DirectionUp -> move(0f, -1f)
-                Key.DirectionDown -> move(0f, 1f)
-                else -> return@onKeyEvent false
-            }
-            true
-        }
 }
 
 @Composable
@@ -148,13 +108,14 @@ internal fun InteractivePlotCard(
     onCollapse: (() -> Unit)?,
 ) {
     val plot = navigation.plot
+    val camera = rememberPlotCamera(navigation.viewport)
     val paramSlider = plot.paramSlider
     LaunchedEffect(navigation, activeStep, focusRequest) { navigation.focus(activeStep, focusRequest) }
     val snapshot = navigation.snapshots.getOrNull(navigation.snapshotIndex)
     val description = remember(plot, snapshot, strings) { plot.describe(snapshot, strings) }
 
     fun resetPlotState() {
-        navigation.viewport.value = PlotViewport.fromPlot(plot)
+        camera.animateTo(PlotViewport.fromPlot(plot))
         navigation.snapshotIndex = navigation.defaultIndex
     }
 
@@ -167,10 +128,10 @@ internal fun InteractivePlotCard(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.fillMaxWidth().padding(14.dp),
         ) {
-            PlotHeader(plot.title, strings, navigation::zoom, navigation::move, ::resetPlotState, onCollapse)
+            PlotHeader(plot.title, strings, { camera.zoom(it) }, camera::move, ::resetPlotState, onCollapse)
             PlotCanvas(
                 plot, snapshot, activeStep, navigation.viewport, ::resetPlotState, onOpenStep,
-                navigation.controls(description),
+                camera.controls(plot, description), camera,
             )
             if (paramSlider != null && navigation.snapshots.size >= 2) {
                 PlotParamSliderControls(
@@ -245,6 +206,7 @@ internal fun PlotCanvas(
     onReset: () -> Unit,
     onOpenStep: ((Int) -> Unit)?,
     modifier: Modifier,
+    camera: PlotCamera = rememberPlotCamera(viewport),
 ) {
     val scheme = MaterialTheme.colorScheme
     val colors = LocalSemanticColors.current
@@ -262,11 +224,7 @@ internal fun PlotCanvas(
             .border(if (focused) 2.dp else 1.dp, if (focused) scheme.primary else scheme.outlineVariant, shape)
             .onFocusChanged { focused = it.isFocused }
             .focusable()
-            .pointerInput(viewport) {
-                detectTransformGestures { centroid, pan, zoom, _ ->
-                    viewport.value = viewport.value.transform(centroid, pan, zoom, size)
-                }
-            }
+            .plotGestures(camera)
             .pointerInput(viewport, plot, snapshot) {
                 var pressed = viewport.value to size
                 detectTapGestures(
