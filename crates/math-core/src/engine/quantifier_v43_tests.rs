@@ -149,6 +149,27 @@ fn more_than_two_roots_requires_an_identity_even_with_irrational_discriminant_cu
 }
 
 #[test]
+fn counting_a_polynomial_disequality_only_needs_the_identity_locus() {
+    for domain in [REAL, POSITIVE] {
+        check(
+            &count(domain, "x^2+2*a*x+2!=0", ">2"),
+            "a",
+            vec![Interval::all_reals()],
+        );
+        let body = "(a-1)*x^2+(a-1)*(2*a*x+2)!=0";
+        check(
+            &count(domain, body, "=0"),
+            "a",
+            vec![Interval::point(Expr::int(1))],
+        );
+    }
+    // Universality still requires excluding roots, unlike a cardinality comparison.
+    let body = "x^2+2*a*x+1!=0";
+    let inside = span(Bound::open(Expr::int(-1)), Bound::open(Expr::int(1)));
+    check(&query("forall_rel", REAL, body), "a", vec![inside]);
+}
+
+#[test]
 fn open_sets_have_infinite_cardinality_but_a_tangency_can_be_a_singleton() {
     let body = "(x-1)^2<=a";
     check(

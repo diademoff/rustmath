@@ -2,7 +2,8 @@
 #![allow(clippy::expect_used, clippy::panic)]
 
 use crate::ast::{BranchConnector, CaseItem, StepDetail, SubProof, SubProofRole};
-use crate::num::Rat;
+use crate::canon::QuadSurd;
+use crate::num::{Int, Rat};
 use crate::poly::UniPoly;
 use crate::{
     Answer, BaseSet, Completeness, ConditionalBranch, Constraint, Expr, Interval, Opts, RelOp,
@@ -44,6 +45,16 @@ fn at(solution: &Solution, a: i64) -> &Answer {
     let hit = hits.next().expect("uncovered parameter");
     assert!(hits.next().is_none(), "overlap at a={a}");
     &hit.answer
+}
+
+fn branch_mut(sol: &mut Solution, a: i64) -> &mut ConditionalBranch {
+    let Answer::Conditional { branches } = &mut sol.answer else {
+        panic!("partition")
+    };
+    branches
+        .iter_mut()
+        .find(|b| selected(b, a))
+        .expect("branch")
 }
 
 #[test]
@@ -96,14 +107,62 @@ fn vanishing_coefficients_distinguish_identity_from_contradiction() {
 }
 
 #[test]
+fn identically_zero_discriminant_keeps_degree_drops() {
+    let eq = solve("{(a^2-4)*x^2=0}");
+    let gt = solve("{(a^2-4)*x^2>0}");
+    for a in -3_i64..=3 {
+        if a.abs() == 2 {
+            assert!(matches!(at(&eq, a), Answer::Identity(_)));
+        } else {
+            let Answer::RootSet { roots, .. } = at(&eq, a) else {
+                panic!("roots")
+            };
+            assert_eq!(roots.len(), 1);
+            assert_eq!(roots[0].expr, Expr::int(0));
+            assert_eq!(roots[0].multiplicity, 2);
+        }
+        let empty = matches!(at(&gt, a), Answer::NoSolution { .. });
+        assert_eq!(empty, a.abs() <= 2);
+    }
+}
+
+#[test]
+fn downward_parabola_has_ordered_open_endpoints_and_a_left_ray_at_degree_drop() {
+    let sol = solve("{(a^2-4)*x^2-12*x+3>0}");
+    for a in [-2, 0, 2] {
+        let Answer::IntervalSet { intervals, .. } = at(&sol, a) else {
+            panic!("intervals")
+        };
+        let [i] = intervals.as_slice() else {
+            panic!("one interval")
+        };
+        if a != 0 {
+            assert_eq!(i.lower(), &crate::Bound::neg_inf());
+            assert_eq!(i.upper(), &crate::Bound::open(Expr::rat(1, 4)));
+            continue;
+        }
+        for (bound, sign) in [(i.lower(), -1), (i.upper(), 1)] {
+            assert!(!bound.is_inclusive());
+            let crate::Endpoint::Finite(e) = bound.endpoint() else {
+                panic!("finite")
+            };
+            let zero = QuadSurd::from_rat(&Rat::zero());
+            let v = crate::verify::eval_at_point(e, &SymbolId::new("a"), &zero).expect("root");
+            let center = Rat::new(Int::from_i64(-3), Int::from_i64(2)).expect("center");
+            assert_eq!(
+                v,
+                QuadSurd::new(center, Rat::from_i64(sign), Int::from_i64(3)).expect("surd")
+            );
+        }
+    }
+}
+
+#[test]
 fn branch_domains_cannot_cancel_away_a_pole_at_the_degree_drop() {
     let sol = solve("{(a^2-4)*x^2+a-2=0}");
     for mode in ["missing", "pole", "extra", "redundant"] {
         let mut bad = sol.clone();
-        let Answer::Conditional { branches } = &mut bad.answer else {
-            panic!("partition")
-        };
-        let branch = branches.iter_mut().find(|b| selected(b, 2)).expect("a = 2");
+        let branch = branch_mut(&mut bad, 2);
         let lhs = branch
             .condition
             .guards()
@@ -152,13 +211,7 @@ fn universal_and_existential_thresholds() {
             assert_eq!(all, positive && (a.abs() > 4 || (!strict && a.abs() == 4)));
             assert_eq!(any, positive || a.abs() < 4 || (!strict && a.abs() == 4));
         }
-        let Answer::Conditional { branches } = &mut sol.answer else {
-            panic!("partition")
-        };
-        let hit = branches
-            .iter_mut()
-            .find(|b| selected(b, 4))
-            .expect("tangency");
+        let hit = branch_mut(&mut sol, 4);
         *hit.answer = if positive {
             Answer::NoSolution {
                 base_set: BaseSet::Real,
@@ -176,13 +229,7 @@ fn universal_and_existential_thresholds() {
 #[test]
 fn rejects_forged_multiplicity_with_unchanged_root() {
     let mut sol = solve("{(4-a^2)*x^2-12*x-3=0}");
-    let Answer::Conditional { branches } = &mut sol.answer else {
-        panic!("partition")
-    };
-    let hit = branches
-        .iter_mut()
-        .find(|b| selected(b, -4))
-        .expect("double root");
+    let hit = branch_mut(&mut sol, -4);
     let Answer::RootSet { roots, .. } = hit.answer.as_mut() else {
         panic!("roots")
     };
@@ -212,13 +259,7 @@ fn nested(sol: Solution) -> bool {
 fn nested_splits_also_verify_the_answer_of_each_branch() {
     let mut sol = solve("{(a^2-4)*x^2+12*x+3=0}");
     assert!(nested(sol.clone()));
-    let Answer::Conditional { branches } = &mut sol.answer else {
-        panic!("conditional")
-    };
-    let hit = branches
-        .iter_mut()
-        .find(|b| selected(b, 2))
-        .expect("linear");
+    let hit = branch_mut(&mut sol, 2);
     let Answer::RootSet { roots, .. } = hit.answer.as_mut() else {
         panic!("linear solution")
     };
@@ -231,16 +272,17 @@ fn nested_splits_also_verify_the_answer_of_each_branch() {
 }
 
 #[test]
-fn nested_split_cannot_reuse_branches_when_discriminant_cuts_are_irrational() {
-    let mut sol = solve("{(a^2-4)*x^2+12*x+3=0}");
-    // At a=2 the new root is -3/11, not -1/4. The new cuts are ±13/√12.
-    let raw = parse_protocol("{(a^2-4)*x^2+11*x+3=0}").expect("protocol");
-    sol.problem = to_expr(&raw).expect("expression");
-    let mut split = sol.steps.pop().expect("split");
-    split.before = sol.problem.clone();
-    split.after = sol.problem.clone();
-    sol.steps = vec![split];
-    assert!(!nested(sol));
+fn nested_split_cannot_reuse_branches_when_critical_points_are_irrational() {
+    for replacement in ["{(a^2-4)*x^2+11*x+3=0}", "{(a^2-2)*x^2+12*x+3=0}"] {
+        let mut sol = solve("{(a^2-4)*x^2+12*x+3=0}");
+        let raw = parse_protocol(replacement).expect("protocol");
+        sol.problem = to_expr(&raw).expect("expression");
+        let mut split = sol.steps.pop().expect("split");
+        split.before = sol.problem.clone();
+        split.after = sol.problem.clone();
+        sol.steps = vec![split];
+        assert!(!nested(sol), "{replacement}");
+    }
 }
 
 #[test]

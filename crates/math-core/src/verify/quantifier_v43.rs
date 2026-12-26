@@ -124,8 +124,13 @@ pub(crate) fn parse(input: &Expr) -> Option<Query> {
     let coeff =
         |i| P::from_expr(&map.get(&i).map_or(Expr::int(0), MultiPoly::to_expr), &var).ok()?;
     let (a, b, c) = (coeff(2)?, coeff(1)?, coeff(0)?);
-    let pieces = if *op == RelOp::Eq && !kind.distinguishes_finite_counts() {
-        // More than two roots forces an identity. Discriminant zeros are irrelevant.
+    let only_identity_matters = match op {
+        RelOp::Eq => !kind.distinguishes_finite_counts(),
+        // A nonzero polynomial is nonzero on infinitely many points of either domain.
+        RelOp::Neq => matches!(kind, Quantifier::Count(..)),
+        _ => false,
+    };
+    let pieces = if only_identity_matters {
         let common = a.checked_gcd(&b).ok()?.checked_gcd(&c).ok()?;
         partition(P::zero(), P::zero(), common, positive)?
     } else {

@@ -47,7 +47,6 @@ struct Quadratic {
     b: Rat,
     c: P,
     d: P,
-    degree_drops: BTreeSet<Rat>,
 }
 
 impl Quadratic {
@@ -90,7 +89,8 @@ impl Quadratic {
     }
 
     fn partition(&self) -> Option<Vec<Cell>> {
-        let mut points = self.degree_drops.clone();
+        let mut points = BTreeSet::new();
+        cuts(&self.a, &mut points)?;
         cuts(&self.d, &mut points)?;
         let guard =
             |op, r: &Rat| canonical_guard(op, Expr::Symbol(self.t.clone()), rat_expr(r)).ok();
@@ -144,9 +144,8 @@ fn quadratic(problem: &Expr, x: &SymbolId) -> Option<(RelOp, Quadratic)> {
         .checked_scale(&Rat::from_i64(4))
         .ok()?;
     let d = b.checked_mul(&b).ok()?.checked_sub(&ac4).ok()?;
-    let mut degree_drops = BTreeSet::new();
-    cuts(&a, &mut degree_drops)?;
-    if degree_drops.len() != 2 || d.is_zero() {
+    // Recognize the route before attempting rational cuts, including in nested proofs.
+    if sturm::real_root_count(&a).ok()? != 2 {
         return None;
     }
     let q = Quadratic {
@@ -155,7 +154,6 @@ fn quadratic(problem: &Expr, x: &SymbolId) -> Option<(RelOp, Quadratic)> {
         b: b.coeff(0),
         c,
         d,
-        degree_drops,
     };
     Some((*op, q))
 }
