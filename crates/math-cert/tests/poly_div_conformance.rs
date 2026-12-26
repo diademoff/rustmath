@@ -103,6 +103,31 @@ fn sample_quotient() -> CertExpr {
 }
 
 #[test]
+fn division_rejects_restrictions_unrelated_to_the_divisor() {
+    let mut claim = div_claim(var("x"), var("x"), rat(1), rat(0), true);
+    claim.domain_restrictions.push(CertExpr::Neq {
+        lhs: Box::new(CertExpr::Div {
+            num: Box::new(rat(1)),
+            den: Box::new(rat(0)),
+        }),
+        rhs: Box::new(rat(0)),
+    });
+    let env = CertificateEnvelope {
+        version: CERT_VERSION,
+        claim,
+        witness: Witness::PolyDivQ {
+            divisor_coeffs: vec![CertRat::from_int(0), CertRat::from_int(1)],
+            quotient_coeffs: vec![CertRat::from_int(1)],
+            remainder_coeffs: vec![],
+        },
+    };
+    assert_eq!(
+        verify_certificate(&env, &env.claim, &Budget::default()),
+        Err(CertError::UnexpectedSideConditions)
+    );
+}
+
+#[test]
 fn accepts_valid_division_with_remainder_and_exact_division() {
     let claim = div_claim(
         sample_dividend(),

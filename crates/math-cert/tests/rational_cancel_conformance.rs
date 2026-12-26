@@ -126,6 +126,19 @@ fn a_school_problem_cannot_be_used_as_a_side_condition() {
 }
 
 #[test]
+fn an_undefined_extra_restriction_cannot_pass_as_a_denominator_guard() {
+    let mut claim = cancel_claim(var("x"), var("x"), int(1), true);
+    let d = vec![CertRat::from_int(0), CertRat::from_int(1)];
+    let check = |claim: &Claim| check_cancel(claim, d.clone(), vec![CertRat::from_int(1)]);
+    assert_eq!(check(&claim), Ok(Verdict::Accepted));
+    claim.domain_restrictions.push(CertExpr::Neq {
+        lhs: Box::new(div(int(1), int(0))),
+        rhs: Box::new(int(0)),
+    });
+    assert_eq!(check(&claim), Err(CertError::UnexpectedSideConditions));
+}
+
+#[test]
 fn rejects_lost_domain_exclusion_wrong_quotient_and_zero_denom() {
     let num = sub(pow(var("x"), 2), int(1));
     let den = sub(var("x"), int(1));

@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use crate::schema::{CertExpr, Claim, Conclusion};
-use crate::{Budget, CertError};
+use crate::{Budget, CertComplexExpr, CertError, CertSymExpExpr};
 
 pub(crate) fn require_closed_constant_claim(claim: &Claim) -> Result<(), CertError> {
     if !claim.assumptions.is_empty() || !claim.domain_restrictions.is_empty() {
@@ -15,36 +15,41 @@ pub(crate) fn require_closed_constant_claim(claim: &Claim) -> Result<(), CertErr
     Ok(())
 }
 
-/// Ensures every denominator containing a variable is explicitly excluded in `domain_restrictions`.
+/// Every variable denominator needs an exclusion; v1 cannot replay unrelated restrictions.
 pub(crate) fn check_domain_exclusions(claim: &Claim) -> Result<(), CertError> {
     let mut denoms = Vec::new();
     collect_denominators(&claim.problem, &mut denoms);
-    for denom in denoms {
-        if expr_has_var(&denom) && !restriction_covers_nonzero(&claim.domain_restrictions, &denom) {
+    let restrictions = &claim.domain_restrictions;
+    for denom in &denoms {
+        if expr_has_var(denom) && !restrictions.iter().any(|r| excludes(r, denom)) {
             return Err(CertError::LostDomainExclusion);
         }
+    }
+    if restrictions
+        .iter()
+        .any(|r| !denoms.iter().any(|den| excludes(r, den)))
+    {
+        return Err(CertError::UnexpectedSideConditions);
     }
     Ok(())
 }
 
-fn restriction_covers_nonzero(restrictions: &[CertExpr], denom: &CertExpr) -> bool {
+fn excludes(r: &CertExpr, denom: &CertExpr) -> bool {
     let zero = CertExpr::Rat {
         value: crate::rat::CertRat::from_int(0),
     };
-    restrictions.iter().any(|r| {
-        matches!(
-            r,
-            CertExpr::Neq { lhs, rhs }
-                if (lhs.as_ref() == denom && rhs.as_ref() == &zero)
-                    || (rhs.as_ref() == denom && lhs.as_ref() == &zero)
-        )
-    })
+    matches!(
+        r,
+        CertExpr::Neq { lhs, rhs }
+            if (lhs.as_ref() == denom && rhs.as_ref() == &zero)
+                || (rhs.as_ref() == denom && lhs.as_ref() == &zero)
+    )
 }
 
-fn collect_denominators(expr: &CertExpr, out: &mut Vec<CertExpr>) {
+fn collect_denominators<'a>(expr: &'a CertExpr, out: &mut Vec<&'a CertExpr>) {
     match expr {
         CertExpr::Div { num, den } => {
-            out.push(den.as_ref().clone());
+            out.push(den);
             collect_denominators(num, out);
             collect_denominators(den, out);
         }
@@ -180,6 +185,11 @@ pub(crate) fn check_claim_structure(
         }
         Conclusion::PolyDerivative { derivative, .. } => inspect(derivative)?,
         Conclusion::PolyAntiderivative { antiderivative } => inspect(antiderivative)?,
+        Conclusion::SymExpIdentity { lhs, rhs } => {
+            let mut nodes = 0;
+            check_symbolic(lhs, budget, 0, &mut nodes)?;
+            check_symbolic(rhs, budget, 0, &mut nodes)?;
+        }
         _ => {}
     }
     if claim != expected {
@@ -202,13 +212,7 @@ pub(crate) fn check_claim_structure(
     Ok(())
 }
 
-fn collect_vars<'a>(
-    expr: &'a CertExpr,
-    out: &mut BTreeSet<&'a str>,
-    budget: &Budget,
-    depth: usize,
-    nodes: &mut usize,
-) -> Result<(), CertError> {
+fn count_node(budget: &Budget, depth: usize, nodes: &mut usize) -> Result<(), CertError> {
     if depth > budget.max_depth {
         return Err(CertError::BudgetExceeded("expr_depth"));
     }
@@ -216,6 +220,69 @@ fn collect_vars<'a>(
         return Err(CertError::BudgetExceeded("expr_nodes"));
     }
     *nodes += 1;
+    Ok(())
+}
+
+fn check_complex(
+    expr: &CertComplexExpr,
+    budget: &Budget,
+    depth: usize,
+    nodes: &mut usize,
+) -> Result<(), CertError> {
+    use CertComplexExpr as C;
+    count_node(budget, depth, nodes)?;
+    let mut visit = |child| check_complex(child, budget, depth + 1, nodes);
+    match expr {
+        C::Const { .. } => Ok(()),
+        C::Neg { inner } | C::Conj { inner } | C::Pow { base: inner, .. } => visit(inner),
+        C::Add { left, right }
+        | C::Sub { left, right }
+        | C::Mul { left, right }
+        | C::Div {
+            num: left,
+            den: right,
+        } => {
+            visit(left)?;
+            visit(right)
+        }
+    }
+}
+
+fn check_symbolic(
+    expr: &CertSymExpExpr,
+    budget: &Budget,
+    depth: usize,
+    nodes: &mut usize,
+) -> Result<(), CertError> {
+    use CertSymExpExpr as S;
+    count_node(budget, depth, nodes)?;
+    let mut visit = |child| check_symbolic(child, budget, depth + 1, nodes);
+    match expr {
+        S::Rat { .. } | S::Var { .. } | S::PowLinear { .. } => Ok(()),
+        S::PowInt { base, .. } => visit(base),
+        S::Add { left, right } | S::Sub { left, right } | S::Mul { left, right } => {
+            visit(left)?;
+            visit(right)
+        }
+    }
+}
+
+fn collect_vars<'a>(
+    expr: &'a CertExpr,
+    out: &mut BTreeSet<&'a str>,
+    budget: &Budget,
+    depth: usize,
+    nodes: &mut usize,
+) -> Result<(), CertError> {
+    match expr {
+        CertExpr::ComplexArith { expr } => return check_complex(expr, budget, depth, nodes),
+        CertExpr::SymExpIdentityProblem { lhs, rhs } => {
+            check_symbolic(lhs, budget, depth, nodes)?;
+            return check_symbolic(rhs, budget, depth, nodes);
+        }
+        _ => {}
+    }
+    count_node(budget, depth, nodes)?;
     let mut visit = |child| collect_vars(child, out, budget, depth + 1, nodes);
     match expr {
         CertExpr::SchoolAlgebra { .. } => return Err(CertError::UnsupportedOperator),
