@@ -242,11 +242,10 @@ pub(crate) fn method_label(
     catalog: &Catalog,
     locale: Locale,
 ) -> Result<String, StepsError> {
-    if method == "inequality_parametric"
+    if matches!(method, "inequality_parametric" | "parametric_standard")
         && steps
             .first()
-            .and_then(crate::render_parameters::quantifier)
-            .is_some()
+            .is_some_and(crate::render_parameters::is_query)
     {
         return catalog.render("method_quantified_parameter", &[], locale);
     }
@@ -281,13 +280,18 @@ pub(crate) fn render_alternative(
     theory_cards: &mut BTreeMap<String, TheoryCard>,
 ) -> Result<AlternativeCard, StepsError> {
     let reports: &[StepReport] = report.map_or(&[], |report| report.step_reports.as_slice());
+    let answer = crate::render_parameters::display_answer(
+        &alternative.steps,
+        &alternative.target_vars,
+        &alternative.answer,
+    );
     let steps = render_step_cards(
         catalog,
         registry,
         locale,
         &alternative.steps,
         reports,
-        Some(&alternative.answer),
+        Some(&answer),
         theory_cards,
     )?;
     let branch_reports: &[BranchReport] =
@@ -312,14 +316,13 @@ pub(crate) fn render_alternative(
             .iter()
             .map(|branch| branch.steps.len())
             .sum::<usize>();
-    let answer = &alternative.answer;
     let confidence = alternative.confidence;
     let method = alternative.method.as_str();
     Ok(AlternativeCard {
         method_id: alternative.method,
         method_label: method_label(method, &alternative.steps, catalog, locale)?,
-        answer: render_answer_text(answer, catalog, locale, confidence, false),
-        answer_spans: render_answer_spans(answer, catalog, locale, confidence, false),
+        answer: render_answer_text(&answer, catalog, locale, confidence, false),
+        answer_spans: render_answer_spans(&answer, catalog, locale, confidence, false),
         steps,
         domain: render_domain(&alternative.domain, locale),
         domain_spans: render_domain_spans(&alternative.domain, locale),
@@ -329,6 +332,6 @@ pub(crate) fn render_alternative(
         verified_step_count,
         substep_count: substep_count(&alternative.steps),
         branches,
-        structured_sections: render_structured_sections(&alternative.answer, locale),
+        structured_sections: render_structured_sections(&answer, locale),
     })
 }

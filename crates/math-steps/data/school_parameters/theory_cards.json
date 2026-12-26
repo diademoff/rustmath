@@ -1,4 +1,74 @@
 {
+  "param_v43_quad_solve": {
+    "formula": "x² + a ≥ a",
+    "formula_spans_en": [{"k": "math", "proto": "{x^2+a>=a}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{x^2+a>=a}"}],
+    "text": {
+      "en": "Fix the parameter and check the entire condition, including the endpoints. Here the expression takes every value from its minimum upwards. It covers the whole interval from one to two exactly when its minimum is at most one.",
+      "ru": "Зафиксируем параметр и проверим всё условие, включая границы. В примере выражение принимает все значения от своего минимума и выше. Оно покрывает весь отрезок от одного до двух тогда и только тогда, когда минимум не больше единицы."
+    },
+    "example": {"before": "{function({set_subset},{function({interval_cc},{1},{2})},{function({set_builder},{x^2+a},{function({set_in},{x},{function({set_R},{0})})})})}", "after": "{a<=1}"}
+  },
+  "param_v43_quad_split": {
+    "formula": "(x − a)(x − 1) = 0",
+    "formula_spans_en": [{"k": "math", "proto": "{(x-a)*(x-1)=0}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{(x-a)*(x-1)=0}"}],
+    "text": {
+      "en": "Mark where a leading coefficient vanishes or two critical points coincide. Check these values separately from the gaps between them. Here the two roots coincide when the parameter equals one and exchange order as it passes through one.",
+      "ru": "Отметим, когда старший коэффициент равен нулю или две критические точки совпадают. Проверим эти значения отдельно от промежутков между ними. В примере при единичном значении параметра корни совпадают, а при переходе через единицу меняются местами."
+    },
+    "example": {"before": "{(x-a)*(x-1)=0}", "after": "{function({or_rel},{x=a},{x=1})}"}
+  },
+  "param_v43_quad_case": {
+    "formula": "x + 1 ≠ 0",
+    "formula_spans_en": [{"k": "math", "proto": "{x+1!=0}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{x+1!=0}"}],
+    "text": {
+      "en": "Within each case, order the zeros of the factors and check the sign between them. A zero of the original denominator stays excluded even after cancellation. Here the numerator vanishes at one, where the denominator is two.",
+      "ru": "В каждом случае упорядочим нули множителей и проверим знаки между ними. Нули исходного знаменателя остаются исключёнными даже после сокращения. В примере числитель равен нулю при единице, а знаменатель в этой точке равен двум."
+    },
+    "example": {"before": "{frac({x-1},{x+1})=0}", "after": "{x=1}"}
+  },
+  "param_rad_abs_query": {
+    "formula": "|0| = 0",
+    "formula_spans_en": [{"k": "math", "proto": "{abs({0})=0}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{abs({0})=0}"}],
+    "text": {
+      "en": "Split at sign changes and at the boundaries of the domain. Combine the admissible solutions, counting a shared boundary point only once. In the example a positive parameter gives two opposite roots, zero gives one and a negative parameter gives none.",
+      "ru": "Разобьём область в точках смены знака и на границах области определения. Объединим допустимые решения, считая общую граничную точку один раз. В примере при положительном параметре есть два противоположных корня, при нулевом один, а при отрицательном корней нет."
+    },
+    "example": {"before": "{function({card_set},{function({set_builder},{function({set_in},{x},{function({set_R},{0})})},{abs({x})=a})})=2}", "after": "{a>0}"}
+  },
+  "param_rad_abs_case_split": {
+    "formula": "√x ≥ 0",
+    "formula_spans_en": [{"k": "math", "proto": "{root2({x})>=0}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{root2({x})>=0}"}],
+    "text": {
+      "en": "A square root and an absolute value are both nonnegative. Before squaring an upper bound, check its sign. A negative upper bound gives no solutions. In the example the upper bound is two, so the radicand lies between zero and four, inclusive.",
+      "ru": "Квадратный корень и модуль неотрицательны. Прежде чем возводить верхнюю границу в квадрат, проверим её знак. При отрицательной границе решений нет. В примере граница равна двум, поэтому подкоренное выражение лежит между нулём и четырьмя включительно."
+    },
+    "example": {"before": "{root2({x})<=2}", "after": "{system({>=({x},{0})},{<=({x},{4})})}"}
+  },
+  "param_rad_abs_branch": {
+    "formula": "x = (2 − x)²",
+    "formula_spans_en": [{"k": "math", "proto": "{x=(2-x)^2}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{x=(2-x)^2}"}],
+    "text": {
+      "en": "Keep the sign restrictions when removing an absolute value or squaring an equation. In the example squaring gives one and four as candidates. Four would make the isolated square root equal to minus two, so only one works.",
+      "ru": "При раскрытии модуля или возведении уравнения в квадрат сохраним ограничения на знаки. В примере после возведения в квадрат получаем единицу и четыре. При четырёх квадратный корень должен был бы равняться минус двум, поэтому подходит только единица."
+    },
+    "example": {"before": "{root2({x})+x=2}", "after": "{x=1}"}
+  },
+  "param_rad_abs_odd_root": {
+    "formula": "(∛x)³ = x",
+    "formula_spans_en": [{"k": "math", "proto": "{(root({3},{x}))^3=x}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{(root({3},{x}))^3=x}"}],
+    "text": {
+      "en": "An odd root is strictly increasing on the entire real line. Two roots of the same odd degree are equal exactly when their radicands are equal. This also holds for negative values.",
+      "ru": "Корень нечётной степени строго возрастает на всей числовой прямой. Два корня одной нечётной степени равны тогда и только тогда, когда равны их подкоренные выражения. Это верно и для отрицательных значений."
+    },
+    "example": {"before": "{root({3},{x})=root({3},{a})}", "after": "{x=a}"}
+  },
   "quantifier_constant": {
     "formula": "|{x ∈ ℝ : 0 = 1}| = 0",
     "formula_spans_en": [{"k": "math", "proto": "{function({card_set},{function({set_builder},{function({set_in},{x},{function({set_R},{0})})},{0=1})})=0}"}],

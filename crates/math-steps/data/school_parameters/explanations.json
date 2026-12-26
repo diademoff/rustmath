@@ -1,4 +1,32 @@
 {
+  "param_v43_quad_solve": {
+    "arity": 0,
+    "templates": {"default": "Find which parameter values satisfy the whole condition", "ru": "Найдём значения параметра, при которых выполняется всё условие"}
+  },
+  "param_v43_quad_split": {
+    "arity": 0,
+    "templates": {"default": "Separate the cases where zeros or poles change order", "ru": "Разберём случаи, когда меняется порядок нулей или полюсов"}
+  },
+  "param_v43_quad_case": {
+    "arity": 0,
+    "templates": {"default": "Check the factors and exclude zeros of the denominator", "ru": "Проверим множители и исключим нули знаменателя"}
+  },
+  "param_rad_abs_query": {
+    "arity": 0,
+    "templates": {"default": "Check the admissible solutions in each sign case", "ru": "Разберём знаки и проверим допустимые решения"}
+  },
+  "param_rad_abs_case_split": {
+    "arity": 0,
+    "templates": {"default": "Split the parameter range at sign and domain boundaries", "ru": "Разберём случаи с учётом знаков и области определения"}
+  },
+  "param_rad_abs_branch": {
+    "arity": 0,
+    "templates": {"default": "Check this case against the original condition", "ru": "Проверим этот случай по исходному условию"}
+  },
+  "param_rad_abs_odd_root": {
+    "arity": 0,
+    "templates": {"default": "Equate the radicands of equal odd roots of the same degree", "ru": "Приравняем подкоренные выражения у равных корней одной нечётной степени"}
+  },
   "quantifier_constant": {
     "arity": 0,
     "templates": {"default": "Check when all allowed values work and when none do", "ru": "Выясним, когда подходят все допустимые значения, а когда ни одно"}

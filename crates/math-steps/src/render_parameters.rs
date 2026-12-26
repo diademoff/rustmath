@@ -1,6 +1,11 @@
 //! Context-specific captions for verified parameter projections and case splits.
+use math_core::display_ast::sort_roots_for_display;
 use math_core::poly::MultiPoly;
-use math_core::{ConditionalBranch, Constraint, Domain, Expr, RelOp, Step, StepKind, SymbolId};
+use math_core::{
+    Answer, Completeness, ConditionalBranch, Constraint, Domain, Expr, RelOp, Step, StepKind,
+    SymbolId,
+};
+use std::borrow::Cow;
 
 pub(super) fn call(expr: &Expr) -> Option<(&str, &[Expr])> {
     match expr {
@@ -22,11 +27,52 @@ pub(super) fn quantifier(step: &Step) -> Option<&'static str> {
     })
 }
 
+pub(super) fn is_query(step: &Step) -> bool {
+    matches!(
+        step.rule.as_str(),
+        "param_v43_quad_solve" | "param_rad_abs_query"
+    ) || quantifier(step).is_some()
+}
+
+// A projected RootSet lists parameter values, not the roots of the bound equation.
+pub(super) fn display_answer<'a>(
+    steps: &[Step],
+    targets: &[SymbolId],
+    answer: &'a Answer,
+) -> Cow<'a, Answer> {
+    let (
+        [step],
+        [var],
+        Answer::RootSet {
+            roots,
+            completeness: Completeness::Complete,
+        },
+    ) = (steps, targets, answer)
+    else {
+        return Cow::Borrowed(answer);
+    };
+    if !is_query(step) || roots.is_empty() || roots.iter().any(|r| r.multiplicity != 1) {
+        return Cow::Borrowed(answer);
+    }
+    let target = Expr::Symbol(var.clone());
+    let expr = if let [root] = roots.as_slice() {
+        Expr::rel(RelOp::Eq, target, root.expr.clone())
+    } else {
+        let points = sort_roots_for_display(roots)
+            .into_iter()
+            .map(|r| r.expr)
+            .collect();
+        let set = Expr::func_call(SymbolId::new("set_list"), 0, points);
+        Expr::func_call(SymbolId::new("set_in"), 0, vec![target, set])
+    };
+    Cow::Owned(Answer::Expr(expr))
+}
+
 pub(super) fn predicate(step: &Step) -> Option<(&'static str, &SymbolId, bool, &Expr)> {
     if step.kind != StepKind::Conclusion
         || !matches!(
             step.rule.as_str(),
-            "ineq_poly_sign_chart" | "ineq_system_empty"
+            "ineq_poly_sign_chart" | "ineq_system_empty" | "param_v43_quad_solve"
         )
     {
         return None;
@@ -56,6 +102,11 @@ pub(super) fn predicate(step: &Step) -> Option<(&'static str, &SymbolId, bool, &
     let [binder, relation @ Expr::Rel(..)] = args else {
         return None;
     };
+    if let Expr::Symbol(x) = binder
+        && step.rule.as_str() == "param_v43_quad_solve"
+    {
+        return Some((key, x, false, relation));
+    }
     let ("set_in", [Expr::Symbol(x), set]) = call(binder)? else {
         return None;
     };
@@ -109,8 +160,8 @@ mod tests {
     use crate::{Catalog, Locale, TextSpan, render_caption, render_detail, render_inequality};
     use math_core::display_ast::expr_to_display;
     use math_core::{
-        Answer, Condition, Confidence, Guard, Interval, Obligation, RuleId, SymbolId,
-        parse_protocol, to_expr,
+        Condition, Confidence, Guard, Interval, Obligation, RuleId, SymbolId, parse_protocol,
+        to_expr,
     };
 
     fn conclusion(rule: &str, input: Expr) -> Step {
@@ -139,7 +190,11 @@ mod tests {
             let card = catalog.theory_card(key).ok_or_else(|| key.to_owned())?;
             let tree = parse_protocol(&card.example_before).map_err(|e| e.to_string())?;
             let expr = to_expr(&tree).map_err(|e| e.to_string())?;
-            for rule in ["ineq_poly_sign_chart", "ineq_system_empty"] {
+            for rule in [
+                "ineq_poly_sign_chart",
+                "ineq_system_empty",
+                "param_v43_quad_solve",
+            ] {
                 let steps = [conclusion(rule, expr.clone())];
                 assert_eq!(render_caption::keys(&steps, 0, rule, false), (key, key));
                 for locale in [Locale::Ru, Locale::En, Locale::Ar] {
@@ -157,6 +212,21 @@ mod tests {
             }
         }
         Ok(())
+    }
+
+    #[test]
+    fn a_bare_quantifier_is_real_only_on_the_parameter_query_route() {
+        let binder = Expr::sym("u");
+        let relation = Expr::rel(RelOp::Lt, binder.clone(), Expr::sym("b"));
+        let input = Expr::func_call(SymbolId::new("exists_rel"), 0, vec![binder, relation]);
+        assert_eq!(
+            quantifier(&conclusion("ineq_system_empty", input.clone())),
+            None
+        );
+        assert_eq!(
+            quantifier(&conclusion("param_v43_quad_solve", input)),
+            Some("quantifier_exists")
+        );
     }
 
     #[test]

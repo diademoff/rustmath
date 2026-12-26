@@ -28,7 +28,7 @@ fn school_rules_have_translated_titles_explanations_and_typeset_examples()
         (include_str!("../data/school_exact/explanations.json"), 11),
         (
             include_str!("../data/school_parameters/explanations.json"),
-            8,
+            15,
         ),
     ] {
         let keys: BTreeMap<String, serde_json::Value> = serde_json::from_str(data)?;
@@ -44,6 +44,58 @@ fn school_rules_have_translated_titles_explanations_and_typeset_examples()
                 check_school_card(&catalog, key)?;
             }
         }
+    }
+    Ok(())
+}
+
+#[test]
+fn finite_parameter_sets_name_the_target_in_preview_answer_and_summary()
+-> Result<(), Box<dyn std::error::Error>> {
+    use math_core::{Confidence, MethodId, Obligation, Report, RuleId, Step, StepReport};
+    use math_steps::render_preview_with_report;
+
+    // The catalog can be built independently of the parameter solver.
+    let node = parse_protocol("{a+1=0}").map_err(|e| e.to_string())?;
+    let input = to_expr_for_solve(&node).map_err(|e| e.to_string())?;
+    let (mut solution, _) =
+        solve_with_report(&input, &Opts::new()).map_err(|e| format!("{e:?}"))?;
+    let query = "{function({card_set},{function({set_builder},{function({set_in},{x},{function({set_R},{0})})},{(1+a)*x^2+3*a*x-1=0})})=1}";
+    let node = parse_protocol(query).map_err(|e| e.to_string())?;
+    solution.problem = to_expr_for_solve(&node).map_err(|e| e.to_string())?;
+    solution.method = MethodId::InequalityParametric;
+    let rule = RuleId::new("param_v43_quad_solve");
+    solution.steps = vec![Step::conclusion(
+        rule.clone(),
+        solution.problem.clone(),
+        solution.problem.clone(),
+        Obligation::DomainFilter { discarded: vec![] },
+        Confidence::Proved,
+        vec![],
+    )];
+    let report = Report::new(
+        vec![StepReport::new(0, rule, Some(Confidence::Proved))],
+        vec![],
+    );
+    let catalog = Catalog::embedded()?;
+    for (locale, _) in LOCALES {
+        let view = render_solution_with_report(&solution, &report, locale)?;
+        let preview = render_preview_with_report(&solution, &report, locale)?;
+        assert_eq!(
+            view.method_label,
+            catalog.render("method_quantified_parameter", &[], locale)?
+        );
+        assert_eq!(view.steps[0].explain_key, "quantifier_cardinality");
+        assert_eq!(
+            view.steps[0].why_id.as_deref(),
+            Some("quantifier_cardinality")
+        );
+        assert_eq!(view.answer, "a = -1");
+        assert_eq!(preview.answer, view.answer);
+        assert_eq!(preview.answer_spans, view.answer_spans);
+        assert_eq!(view.steps[0].summary_spans, view.answer_spans);
+        assert!(
+            matches!(&view.steps[0].detail, Some(StepDetailCard::Calculations { lines }) if lines.len() == 4)
+        );
     }
     Ok(())
 }

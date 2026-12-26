@@ -39,6 +39,9 @@ pub(crate) fn answer_expr_text(expr: &Expr, mixed: bool) -> String {
             )
         }
         Expr::System(items) => format!("system({})", answer_list(items, mixed)),
+        Expr::FuncCall { name, order: 0, .. } if name.as_str() == "set_in" => {
+            membership(expr).unwrap_or_else(|| expr.to_string())
+        }
         Expr::FuncCall {
             name,
             order: 0,
@@ -79,7 +82,8 @@ fn extremum_text(name: &str, args: &[Expr], mixed: bool) -> Option<String> {
     if let [domain, objective] = args {
         let binder = match domain {
             Expr::Symbol(x) if objective.free_symbols().iter().all(|v| v == x) => x.to_string(),
-            Expr::Rel(..) | Expr::System(_) => answer_expr_text(domain, mixed),
+            Expr::Rel(..) => answer_expr_text(domain, mixed),
+            Expr::System(items) if !items.is_empty() => answer_list(items, mixed),
             _ => membership(domain)?,
         };
         let value = answer_expr_text(objective, mixed);
@@ -122,6 +126,9 @@ fn set_text(set: &Expr) -> Option<String> {
     }
     let (name, args) = call(set)?;
     match (name, args) {
+        ("set_list", items) if !items.is_empty() => {
+            Some(format!("{{{}}}", answer_list(items, false)))
+        }
         ("set_R" | "set_N" | "set_Z", [zero]) if *zero == Expr::int(0) => Some(
             match name {
                 "set_R" => "ℝ",

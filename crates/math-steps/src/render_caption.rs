@@ -53,7 +53,9 @@ fn school_caption(step: &Step, first: bool) -> Option<&'static str> {
         {
             Some("system_gaussian_rref")
         }
-        "ineq_poly_sign_chart" | "ineq_system_empty" => crate::render_parameters::quantifier(step),
+        "ineq_poly_sign_chart" | "ineq_system_empty" | "param_v43_quad_solve" => {
+            crate::render_parameters::quantifier(step)
+        }
         "param_eq_case_split" | "ineq_param_case_split" => {
             crate::render_parameters::quadratic(expr)
         }

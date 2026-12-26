@@ -1,5 +1,12 @@
 {
   "explanations": {
+    "param_v43_quad_solve": "Déterminer les valeurs du paramètre qui vérifient toute la condition",
+    "param_v43_quad_split": "Distinguer les cas où les zéros ou les pôles changent d’ordre",
+    "param_v43_quad_case": "Étudier les facteurs et exclure les zéros du dénominateur",
+    "param_rad_abs_query": "Vérifier les solutions admissibles pour chaque combinaison de signes",
+    "param_rad_abs_case_split": "Distinguer les cas selon les signes et le domaine de définition",
+    "param_rad_abs_branch": "Vérifier ce cas dans la condition initiale",
+    "param_rad_abs_odd_root": "Égaler les radicandes de racines égales de même indice impair",
     "quantifier_constant": "Déterminer quand toutes les valeurs admissibles conviennent et quand aucune ne convient",
     "method_quantified_parameter": "Déterminer les valeurs du paramètre qui satisfont la condition",
     "quantifier_forall": "Vérifier la condition pour toute valeur admissible",
@@ -10,6 +17,13 @@
     "param_quadratic_degree": "Examiner le coefficient dominant et le discriminant"
   },
   "theory": {
+    "param_v43_quad_solve": "Fixons le paramètre et vérifions toute la condition, y compris aux bornes. Ici, l’expression prend toutes les valeurs à partir de son minimum. Son image contient le segment de un à deux si et seulement si le minimum est inférieur ou égal à un.",
+    "param_v43_quad_split": "Repérons les valeurs où le coefficient dominant s’annule ou deux points critiques se confondent. Étudions ces valeurs séparément des intervalles qui les séparent. Ici, les racines se confondent lorsque le paramètre vaut un et changent d’ordre au passage de cette valeur.",
+    "param_v43_quad_case": "Dans chaque cas, ordonnons les zéros des facteurs et vérifions le signe entre eux. Les zéros du dénominateur initial restent exclus même après simplification. Ici, le numérateur s’annule en un et le dénominateur y vaut deux.",
+    "param_rad_abs_query": "Séparons les cas aux changements de signe et aux bornes du domaine. Réunissons les solutions admissibles en comptant chaque borne commune une seule fois. Ici, un paramètre positif donne deux racines opposées, zéro en donne une et un paramètre négatif n’en donne aucune.",
+    "param_rad_abs_case_split": "Une racine carrée et une valeur absolue sont toujours positives ou nulles. Vérifions le signe du majorant avant de le mettre au carré. S’il est négatif, il n’y a aucune solution. Ici, il vaut deux, donc le radicande est compris entre zéro et quatre, bornes incluses.",
+    "param_rad_abs_branch": "Conservons les conditions de signe en supprimant une valeur absolue ou en élevant une équation au carré. Dans l’exemple, il reste deux candidats : un et quatre. Pour quatre, la racine carrée isolée devrait valoir moins deux. Seul un convient.",
+    "param_rad_abs_odd_root": "La fonction racine d’indice impair est strictement croissante sur toute la droite réelle. Deux racines de même indice impair sont égales si et seulement si leurs radicandes sont égaux, même lorsque ceux-ci sont négatifs.",
     "quantifier_constant": "Une fois le paramètre fixé, la condition reste vraie ou fausse quelle que soit la valeur de la variable liée. Le domaine donné est infini : il y a donc une infinité de solutions ou aucune. Dans l’exemple, l’ensemble est vide si et seulement si le paramètre est négatif ou nul.",
     "quantifier_forall": "Un seul contre-exemple élimine une valeur du paramètre. Ici, le carré atteint son minimum en zéro. Il suffit donc que l’expression y soit strictement positive. Sur un intervalle ouvert, il faut vérifier si la valeur limite est atteinte.",
     "quantifier_exists": "Il suffit d’une solution dans l’ensemble donné. Dans l’exemple, le carré d’un réel peut prendre toute valeur positive ou nulle. L’opposé du paramètre doit donc être positif ou nul.",
