@@ -8,7 +8,7 @@
     "opt_minmax_ineq_reduce": "Die Ungleichung mit Minimum oder Maximum zerlegen",
     "area_planar_region": "Das Gebiet bestimmen und seinen Flächeninhalt berechnen",
     "area_parameter": "Den Parameter aus dem Flächeninhalt bestimmen",
-    "nt_sum_cond": "Die Terme addieren, die die Bedingung erfüllen",
+    "nt_sum_cond": "Alle Terme addieren, die der Bedingung genügen",
     "dioph_finite_enumeration": "Die endliche Liste ganzzahliger Kandidaten prüfen",
     "dioph_no_solution": "Zeigen, dass es keine ganzzahlige Lösung gibt"
   },

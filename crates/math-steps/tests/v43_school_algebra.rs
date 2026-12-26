@@ -3,8 +3,8 @@ mod common;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use math_core::{Opts, SymbolId};
-use math_steps::{Catalog, Locale, TextSpan};
+use math_core::{Opts, SymbolId, parse_protocol, solve_with_report, to_expr_for_solve};
+use math_steps::{Catalog, Locale, StepDetailCard, TextSpan, render_solution_with_report};
 
 const LOCALES: [(Locale, &str); 8] = [
     (Locale::En, " or "),
@@ -59,6 +59,32 @@ fn comparison_keeps_its_own_explanation_on_the_shared_arithmetic_route() {
         assert_eq!(step.why_id.as_deref(), Some("compare_real_exact"));
         assert!(!step.text.contains("ARG"));
     }
+}
+
+#[test]
+fn worked_calculations_preserve_the_verified_confidence() -> Result<(), Box<dyn std::error::Error>>
+{
+    let node = parse_protocol("{root2({1-cos({2*x})})=sin({2*x})}").map_err(|e| e.to_string())?;
+    let input = to_expr_for_solve(&node).map_err(|e| e.to_string())?;
+    let (solution, mut report) =
+        solve_with_report(&input, &Opts::new()).map_err(|e| format!("{e:?}"))?;
+    let render =
+        |report: &math_core::Report| render_solution_with_report(&solution, report, Locale::Ar);
+    let view = render(&report)?;
+    let Some(StepDetailCard::Calculations { lines }) = &view.steps[0].detail else {
+        return Err("missing sine guard".into());
+    };
+    assert!(lines.len() >= 4);
+    let confidence = solution.steps[0].confidence;
+    assert!(lines.iter().all(|l| l.confidence == confidence));
+    report.step_reports[0].confidence = None;
+    assert!(render(&report)?.steps[0].detail.is_none());
+    report.step_reports[0].confidence = Some(confidence);
+    report.step_reports[0].rule = math_core::RuleId::new("trig_eq_basic");
+    assert!(render(&report)?.steps[0].detail.is_none());
+    report.step_reports.clear();
+    assert!(render(&report)?.steps[0].detail.is_none());
+    Ok(())
 }
 
 fn check_school_card(catalog: &Catalog, key: &str) -> Result<(), Box<dyn std::error::Error>> {

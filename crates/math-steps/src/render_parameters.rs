@@ -1,6 +1,6 @@
 //! Context-specific captions for verified parameter projections and case splits.
 use math_core::poly::MultiPoly;
-use math_core::{ConditionalBranch, Constraint, Domain, Expr, RelOp, Step, StepKind};
+use math_core::{ConditionalBranch, Constraint, Domain, Expr, RelOp, Step, StepKind, SymbolId};
 
 fn call(expr: &Expr) -> Option<(&str, &[Expr])> {
     match expr {
@@ -14,6 +14,10 @@ fn call(expr: &Expr) -> Option<(&str, &[Expr])> {
 }
 
 pub(super) fn quantifier(step: &Step) -> Option<&'static str> {
+    Some(predicate(step)?.0)
+}
+
+pub(super) fn predicate(step: &Step) -> Option<(&'static str, &SymbolId, &Expr, &Expr)> {
     if step.kind != StepKind::Conclusion
         || !matches!(
             step.rule.as_str(),
@@ -44,10 +48,13 @@ pub(super) fn quantifier(step: &Step) -> Option<&'static str> {
         };
         (key, args)
     };
-    let [binder, Expr::Rel(..)] = args else {
+    let [binder, relation @ Expr::Rel(..)] = args else {
         return None;
     };
-    matches!(call(binder)?, ("set_in", [Expr::Symbol(_), _])).then_some(key)
+    let ("set_in", [Expr::Symbol(x), set]) = call(binder)? else {
+        return None;
+    };
+    Some((key, x, set, relation))
 }
 
 // The mixed square term makes this quadratic in either variable. A square

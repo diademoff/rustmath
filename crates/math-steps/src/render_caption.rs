@@ -45,6 +45,12 @@ fn trig_caption(expr: &Expr, guarded: bool) -> Option<&'static str> {
 fn school_caption(step: &Step, first: bool) -> Option<&'static str> {
     let expr = &step.before;
     match step.rule.as_str() {
+        "deriv_eval_terms"
+            if matches!(&step.detail, Some(StepDetail::SubProof(proof))
+            if proof.method == math_core::MethodId::SystemGaussian && proof.problem == *expr) =>
+        {
+            Some("system_gaussian_rref")
+        }
         "ineq_poly_sign_chart" | "ineq_system_empty" => crate::render_parameters::quantifier(step),
         "param_eq_case_split" | "ineq_param_case_split" => {
             crate::render_parameters::quadratic(expr)

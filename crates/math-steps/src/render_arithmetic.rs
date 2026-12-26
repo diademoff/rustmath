@@ -4,29 +4,52 @@ use crate::render_spans::render_confidence;
 use crate::{CalcLineCard, Locale, StepDetailCard};
 use math_core::display_ast::expr_to_display;
 use math_core::poly::UniPoly;
-use math_core::{Answer, Expr, FuncKind, LimitDir, RelOp, SeriesTestKind, Step, canon};
+use math_core::{
+    Answer, Expr, FuncKind, LimitDir, RelOp, SeriesTestKind, Step, StepKind, StepReport, canon,
+};
 
 pub(super) fn calculations(
-    input: Option<&Expr>,
+    steps: &[Step],
     step: &Step,
     answer: Option<&Answer>,
     locale: Locale,
+    report: Option<&StepReport>,
 ) -> Option<StepDetailCard> {
     if step.detail.is_some() {
         return None;
     }
-    let rows = match (step.rule.as_str(), input?) {
+    let rows = match (step.rule.as_str(), &steps.first()?.before) {
         ("comb_cancel_factors", Expr::Func(FuncKind::Choose, args)) => choose(args, &step.after)?,
         ("sum_finite_eval", _) => finite(&step.before, &step.after)?,
         ("series_convergence_test", input) => geometric(input, answer?)?,
+        _ if steps.len() == 1
+            && report.is_some_and(|r| {
+                r.rule == step.rule && r.effective_confidence() == Some(step.confidence)
+            })
+            && (step.kind == StepKind::Conclusion
+                || matches!(
+                    step.rule.as_str(),
+                    "kernel_eval_exact_arith" | "opt_extremum_cert"
+                ))
+            && step.substeps.is_empty() =>
+        {
+            let answer = answer?;
+            crate::render_school_parameters::rows(step)
+                .or_else(|| crate::render_school_inequalities::rows(step, answer))
+                .or_else(|| crate::render_school_trig::rows(step, answer))
+                .or_else(|| crate::render_school_exact::rows(step, answer))?
+        }
         _ => return None,
     };
     let lines = rows
         .into_iter()
-        .map(|expressions| {
+        .filter_map(|expressions| {
             let mut chain: Vec<_> = expressions.iter().map(expr_to_display).collect();
             chain.dedup();
-            CalcLineCard {
+            if chain.len() < 2 && !matches!(expressions.first(), Some(Expr::Rel(..))) {
+                return None;
+            }
+            Some(CalcLineCard {
                 lhs: None,
                 indeterminate: None,
                 indeterminate_display: None,
@@ -34,10 +57,10 @@ pub(super) fn calculations(
                 chain,
                 confidence: step.confidence,
                 confidence_label: render_confidence(step.confidence, locale),
-            }
+            })
         })
-        .collect();
-    Some(StepDetailCard::Calculations { lines })
+        .collect::<Vec<_>>();
+    (!lines.is_empty()).then_some(StepDetailCard::Calculations { lines })
 }
 
 fn choose(args: &[Expr], after: &Expr) -> Option<Vec<Vec<Expr>>> {
