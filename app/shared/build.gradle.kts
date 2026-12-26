@@ -1,3 +1,4 @@
+import java.nio.file.Files
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -125,6 +126,10 @@ tasks.named("check") {
     dependsOn("checkKotlinModularity")
 }
 
+// A rendered controller persists the document immediately. Keep every test
+// and interaction replay in a fresh storage directory, including local gallery runs.
+fun Task.isolatedStorage() = Files.createTempDirectory(temporaryDir.toPath(), "state-").toFile()
+
 tasks.register<JavaExec>("interactionReplay") {
     group = "verification"
     description = "Replay two million seeded editor/UI sequences or a range specified by --args='count start'."
@@ -133,6 +138,7 @@ tasks.register<JavaExec>("interactionReplay") {
     classpath(tests.output.allOutputs, tests.runtimeDependencyFiles)
     mainClass.set("org.rustmath.state.InteractionReplayTestKt")
     maxHeapSize = "2g"
+    doFirst { systemProperty("rustmath.storage.dir", isolatedStorage().absolutePath) }
 }
 
 tasks.register("exportAuditClasspath") {
@@ -153,6 +159,13 @@ tasks.register("exportAuditClasspath") {
 }
 
 tasks.withType<Test>().configureEach {
+    doFirst { systemProperty("rustmath.storage.dir", isolatedStorage().absolutePath) }
+    val gallery = providers.environmentVariable("RUSTMATH_GALLERY_OUT_DIR")
+    if (gallery.isPresent) {
+        outputs.upToDateWhen { false }
+        outputs.doNotCacheIf("Gallery output must be rendered on this machine") { true }
+        systemProperty("rustmath.gallery.outDir", gallery.get())
+    }
     val nativeDir = rootProject.file("desktopApp/native")
     systemProperty("rustmath.native.dir", nativeDir.absolutePath)
     val corpusFile = rootProject.file("../crates/math-core/tests/fixtures/inputs_144.json")

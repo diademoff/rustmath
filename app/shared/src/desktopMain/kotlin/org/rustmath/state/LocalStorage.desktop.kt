@@ -5,7 +5,8 @@ import java.io.File
 actual object LocalStorage {
     private val dir: File by lazy {
         val home = System.getProperty("user.home") ?: "."
-        File(home, ".cache/rustmath_ui").apply { mkdirs() }
+        val override = System.getProperty("rustmath.storage.dir")?.takeIf { it.isNotBlank() }
+        (override?.let(::File) ?: File(home, ".cache/rustmath_ui")).apply { mkdirs() }
     }
 
     actual fun readText(key: String): String? {
