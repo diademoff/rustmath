@@ -15,9 +15,7 @@ use crate::verify::verify;
 
 use super::crit::extract_query_critical;
 use super::eval_x::eval_rel_atom;
-use super::ir::{
-    Card, EndSpec, Pred, QueryKind, QueryTask, RBound, RadNum, RealIv, RealSet, VarDom,
-};
+use super::ir::{Card, Pred, QueryKind, QueryTask, RBound, RadNum, RealSet, VarDom};
 use super::num::{cell_samples_rat, cmp_rad, rel_holds, sign_one_sqrt};
 
 /// Solves a parsed Part B `QueryTask` into a verified `(Solution, Report)`.
@@ -77,29 +75,7 @@ fn scan_query_set(task: &QueryTask) -> Option<RealSet> {
 
 /// Evaluates `VarDom` at `p_val: QuadSurd` into an exact `RealSet`.
 pub(super) fn eval_var_dom(dom: &VarDom, p_val: &QuadSurd) -> Option<RealSet> {
-    let mut raw = Vec::with_capacity(dom.ivs.len());
-    for iv in &dom.ivs {
-        let lo = eval_end_spec(&iv.lo, iv.lo_incl, p_val)?;
-        let hi = eval_end_spec(&iv.hi, iv.hi_incl, p_val)?;
-        raw.push(RealIv { lo, hi });
-    }
-    let mut set = RealSet::from_raw(raw)?;
-    for ex in &dom.excl {
-        let pt = RadNum::from_surd(ex.eval_surd(p_val).ok()?);
-        set = set.subtract(&RealSet::point(pt))?;
-    }
-    Some(set)
-}
-
-fn eval_end_spec(spec: &EndSpec, incl: bool, p_val: &QuadSurd) -> Option<RBound> {
-    match spec {
-        EndSpec::NegInf => Some(RBound::NegInf),
-        EndSpec::PosInf => Some(RBound::PosInf),
-        EndSpec::Poly(p) => Some(RBound::Finite {
-            val: RadNum::from_surd(p.eval_surd(p_val).ok()?),
-            incl,
-        }),
-    }
+    dom.eval_at(p_val, RadNum::from_surd)
 }
 
 fn eval_query_at(task: &QueryTask, p_val: &QuadSurd) -> Option<bool> {
@@ -109,8 +85,8 @@ fn eval_query_at(task: &QueryTask, p_val: &QuadSurd) -> Option<bool> {
         QueryKind::ForAll => sol.equals(&x_dom),
         QueryKind::Exists => Some(!sol.is_empty()),
         QueryKind::NotExists => Some(sol.is_empty()),
-        QueryKind::ExistsUnique => Some(sol.cardinality() == Card::Finite(1)),
-        QueryKind::CardCmp(op, target) => Some(cmp_card(sol.cardinality(), *op, *target)),
+        QueryKind::ExistsUnique => Some(sol.card()? == Card::Finite(1)),
+        QueryKind::CardCmp(op, target) => Some(cmp_card(sol.card()?, *op, *target)),
         QueryKind::NonEmptySubset(target_dom) => {
             if sol.is_empty() {
                 return Some(false);
@@ -141,7 +117,7 @@ fn eval_weighted_2d(
     op: RelOp,
     target: usize,
 ) -> Option<bool> {
-    if u_sol.cardinality() == Card::Infinite {
+    if u_sol.card()? == Card::Infinite {
         return Some(cmp_card(Card::Infinite, op, target));
     }
     let d_val = d_poly.eval_surd(p_val).ok()?;
@@ -230,7 +206,10 @@ fn real_set_to_answer(
             MethodId::InequalityParametric,
         )));
     }
-    if matches!(set.cardinality(), Card::Finite(_)) {
+    let Some(card) = set.card() else {
+        return Ok(None);
+    };
+    if matches!(card, Card::Finite(_)) {
         return real_set_to_roots(set);
     }
     real_set_to_intervals(param, set)

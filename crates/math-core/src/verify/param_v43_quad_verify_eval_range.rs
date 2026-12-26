@@ -10,35 +10,10 @@ use super::alg::{
     cmp_vrad, eval_bipoly_param, eval_rat_at_vrad, sign_poly_at_vrad, wronskian_deg2,
 };
 use super::chart::{quad_roots_tcb, sort_dedup_vrads, vrad_cell_samples};
-use super::ir::{VBiPoly, VBound, VDom, VDomIv, VEnd, VIv, VRadical, VSet};
+use super::ir::{VBiPoly, VBound, VDom, VDomIv, VIv, VRadical, VSet};
 
 pub(super) fn eval_vdom_tcb(dom: &VDom, p_val: &QuadSurd) -> Option<VSet> {
-    let mut raw = Vec::with_capacity(dom.ivs.len());
-    for iv in &dom.ivs {
-        let lo = match &iv.lo {
-            VEnd::NegInf => VBound::NegInf,
-            VEnd::PosInf => VBound::PosInf,
-            VEnd::Poly(p) => VBound::Finite {
-                val: VRadical::from_surd(p.eval_surd(p_val).ok()?),
-                incl: iv.lo_incl,
-            },
-        };
-        let hi = match &iv.hi {
-            VEnd::NegInf => VBound::NegInf,
-            VEnd::PosInf => VBound::PosInf,
-            VEnd::Poly(p) => VBound::Finite {
-                val: VRadical::from_surd(p.eval_surd(p_val).ok()?),
-                incl: iv.hi_incl,
-            },
-        };
-        raw.push(VIv { lo, hi });
-    }
-    let mut set = VSet::from_raw(raw)?;
-    for ex in &dom.excl {
-        let pt = VRadical::from_surd(ex.eval_surd(p_val).ok()?);
-        set = set.diff(&VSet::point(pt))?;
-    }
-    Some(set)
+    dom.eval_at(p_val, VRadical::from_surd)
 }
 
 pub(super) fn eval_range_subset_tcb(
@@ -52,6 +27,7 @@ pub(super) fn eval_range_subset_tcb(
         &VDom {
             ivs: vec![target_iv.clone()],
             excl: Vec::new(),
+            is_int: false,
         },
         p_val,
     )?;

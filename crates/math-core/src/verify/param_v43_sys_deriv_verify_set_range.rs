@@ -3,6 +3,7 @@
 //! Strict TCB boundary: independent polynomial, surd, and exact-eval verification only.
 #![forbid(unsafe_code)]
 
+use crate::ast::binders::membership_conjunction;
 use crate::ast::{Expr, FuncKind, RelOp, SymbolId};
 use crate::num::{Int, Rat};
 use crate::poly::multivar::MultiPoly;
@@ -161,11 +162,27 @@ fn build_v_mobius_pred(
 pub(super) fn parse_int_param_query(
     input: &Expr,
     target: Option<&SymbolId>,
-) -> Option<(SymbolId, VQuery1D)> {
-    let (p_opt, inner) = extract_v_int_guard(input)?;
-    if let Some([b, body]) = v_func_args(inner, "forall_rel", 2) {
-        let (x, dom) = v_parse_binder(b, p_opt.as_ref())?;
-        let param = v_pick_param(body, &x, p_opt.as_ref(), target)?;
+) -> Option<(SymbolId, VVarDom, VQuery1D)> {
+    let (guard, binder, body, universal) = if let Some((guard, q)) = membership_conjunction(input) {
+        let universal = v_func_args(q, "forall_rel", 2);
+        let [b, body] = universal.or_else(|| v_func_args(q, "exists_rel", 2))? else {
+            return None;
+        };
+        (guard, b, body, universal.is_some())
+    } else {
+        let [b, terms] = v_func_args(input, "exists_rel", 2)? else {
+            return None;
+        };
+        let (guard, pred) = membership_conjunction(terms)?;
+        (guard, b, pred, false)
+    };
+    let (p, domain) = v_parse_binder(guard, None)?;
+    if !domain.is_int {
+        return None;
+    }
+    let (x, dom) = v_parse_binder(binder, Some(&p))?;
+    let param = v_pick_param(body, &x, Some(&p), target)?;
+    if universal {
         let Expr::Rel(op, l, r) = body else {
             return None;
         };
@@ -184,73 +201,16 @@ pub(super) fn parse_int_param_query(
             &x,
             &param,
         )?;
-        return Some((param, VQuery1D::ForAll { dom, pred }));
+        return Some((param, domain, VQuery1D::ForAll { dom, pred }));
     }
-    let [b, body] = v_func_args(inner, "exists_rel", 2)? else {
-        return None;
-    };
-    let (x, dom) = v_parse_binder(b, p_opt.as_ref())?;
-    let (ibody, p2) = strip_inner_v_int_guard(body, p_opt.as_ref())?;
-    let param = v_pick_param(ibody, &x, p2.as_ref(), target)?;
-    if let Some(pred) = parse_v_exp_iv_in(ibody, &x, &param) {
-        return Some((param, VQuery1D::Exists { dom, pred }));
+    if let Some(pred) = parse_v_exp_iv_in(body, &x, &param) {
+        return Some((param, domain, VQuery1D::Exists { dom, pred }));
     }
-    let (t_dom, pred) = parse_v_trig_exists(ibody, &x, &param)?;
-    Some((param, VQuery1D::Exists { dom: t_dom, pred }))
-}
-
-fn extract_v_int_guard(expr: &Expr) -> Option<(Option<SymbolId>, &Expr)> {
-    if let Some([l, r]) = v_func_args(expr, "and_rel", 2) {
-        if let Some((p, d)) = v_parse_binder(r, None)
-            && d.is_int
-        {
-            return Some((Some(p), l));
-        }
-        if let Some((p, d)) = v_parse_binder(l, None)
-            && d.is_int
-        {
-            return Some((Some(p), r));
-        }
-    }
-    if let Expr::System(it) = expr
-        && it.len() == 2
-    {
-        if let Some((p, d)) = v_parse_binder(&it[0], None)
-            && d.is_int
-        {
-            return Some((Some(p), &it[1]));
-        }
-        if let Some((p, d)) = v_parse_binder(&it[1], None)
-            && d.is_int
-        {
-            return Some((Some(p), &it[0]));
-        }
-    }
-    v_func_args(expr, "exists_rel", 2).map(|_| (None, expr))
-}
-
-fn strip_inner_v_int_guard<'a>(
-    body: &'a Expr,
-    outer: Option<&SymbolId>,
-) -> Option<(&'a Expr, Option<SymbolId>)> {
-    if let Some(p) = outer {
-        return Some((body, Some(p.clone())));
-    }
-    let Expr::System(it) = body else { return None };
-    if it.len() != 2 {
+    if dom != VVarDom::all_reals() {
         return None;
     }
-    if let Some((p, d)) = v_parse_binder(&it[1], None)
-        && d.is_int
-    {
-        return Some((&it[0], Some(p)));
-    }
-    if let Some((p, d)) = v_parse_binder(&it[0], None)
-        && d.is_int
-    {
-        return Some((&it[1], Some(p)));
-    }
-    None
+    let (dom, pred) = parse_v_trig_exists(body, &x, &param)?;
+    Some((param, domain, VQuery1D::Exists { dom, pred }))
 }
 
 fn parse_v_exp_iv_in(body: &Expr, x: &SymbolId, param: &SymbolId) -> Option<VPred1D> {

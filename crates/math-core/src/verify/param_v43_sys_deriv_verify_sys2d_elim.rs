@@ -14,9 +14,9 @@ use super::super::obligations::VerificationContext;
 use super::super::sturm;
 use super::cad::{
     VPred1D, VQuery1D, v_collect_pred_bps, v_emit_crit, v_eval_pred_1d, v_verify_query_1d,
+    verify_over_domain,
 };
-use super::claim::verify_oracle_against_claimed;
-use super::num::{VBiPoly, VRad, push_crit, v_rel_holds};
+use super::num::{VBiPoly, push_crit, v_rel_holds};
 use super::parse::VVarDom;
 use super::pred::v_parse_rat_pred;
 use super::setop::VCard;
@@ -84,7 +84,9 @@ fn try_v_lin_sub_elim(
                 && let Some(bp) = VBiPoly::from_multi(&num_mp, kv, param)
                 && bp.deg_x() == Some(3)
             {
-                return Some(verify_v_cubic_card(ctx, step, &bp, param, op, target));
+                return Some(verify_v_cubic_card(
+                    ctx, step, &bp, param, p_dom, op, target,
+                ));
             }
         }
     }
@@ -96,6 +98,7 @@ fn verify_v_cubic_card(
     step: &Step,
     bp: &VBiPoly,
     param: &SymbolId,
+    p_dom: &VVarDom,
     op: RelOp,
     target: usize,
 ) -> Result<Confidence, VerifyFailure> {
@@ -107,7 +110,7 @@ fn verify_v_cubic_card(
         &mut crit_p,
         v_cubic_disc(&a, &b, &c, &d).ok_or_else(|| fail.clone())?,
     );
-    verify_oracle_against_claimed(ctx, step, param, false, &crit_p, |pv| {
+    verify_over_domain(ctx, step, param, p_dom, crit_p, |pv| {
         if !pv.b().is_zero() {
             return None;
         }
@@ -305,24 +308,14 @@ fn verify_v_sum_card(
     v_collect_pred_bps(p_pos, &mut bps);
     v_collect_pred_bps(p_neg, &mut bps);
     v_emit_crit(&bps, &[], &mut crit_p)?;
-    Some(verify_oracle_against_claimed(
-        ctx,
-        step,
-        param,
-        p_dom.is_int,
-        &crit_p,
-        |pv| {
-            if !p_dom.eval_at(pv)?.contains(&VRad::from_surd(pv.clone()))? {
-                return Some(false);
-            }
-            let sum = match (
-                v_eval_pred_1d(p_pos, pv)?.card()?,
-                v_eval_pred_1d(p_neg, pv)?.card()?,
-            ) {
-                (VCard::Finite(a), VCard::Finite(b)) => VCard::Finite(a + b),
-                _ => VCard::Infinite,
-            };
-            Some(v_rel_holds(op, sum.cmp(&VCard::Finite(target))))
-        },
-    ))
+    Some(verify_over_domain(ctx, step, param, p_dom, crit_p, |pv| {
+        let sum = match (
+            v_eval_pred_1d(p_pos, pv)?.card()?,
+            v_eval_pred_1d(p_neg, pv)?.card()?,
+        ) {
+            (VCard::Finite(a), VCard::Finite(b)) => VCard::Finite(a + b),
+            _ => VCard::Infinite,
+        };
+        Some(v_rel_holds(op, sum.cmp(&VCard::Finite(target))))
+    }))
 }

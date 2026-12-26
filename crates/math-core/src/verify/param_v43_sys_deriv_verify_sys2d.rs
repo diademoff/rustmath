@@ -6,6 +6,8 @@
 
 use std::collections::BTreeSet;
 
+use crate::ast::binders::real_exists;
+pub(super) use crate::ast::binders::real_tuple as v_extract_tuple;
 use crate::ast::{Confidence, Expr, RelOp, Step, SymbolId, VerifyFailure};
 use crate::num::Rat;
 use crate::poly::multivar::MultiPoly;
@@ -15,7 +17,7 @@ use crate::poly::unipoly::UniPoly;
 use super::super::obligations::VerificationContext;
 use super::cad::{VPred1D, VQuery1D, v_verify_query_1d};
 use super::num::{VBiPoly, certified_tcb_roots, v_const_rat, v_flip_op};
-use super::parse::{VVarDom, v_collect_syms, v_func_args, v_parse_binder, v_parse_tuple_vars};
+use super::parse::{VVarDom, v_collect_syms, v_func_args, v_parse_binder};
 use super::pred::{v_parse_rat_pred, v_unwrap_param_wrapper};
 use super::subst::{v_eq_multipoly, v_solve_linear_var, v_subst};
 
@@ -28,8 +30,8 @@ pub(super) fn try_verify(
         Some((p, d)) => (Some(p), d),
         None => (None, VVarDom::all_reals()),
     };
-    try_v_quant_2x2(ctx, step, core, explicit_p.as_ref())
-        .or_else(|| try_v_conic_uniq(ctx, step, core, explicit_p.as_ref()))
+    try_v_quant_2x2(ctx, step, core, &param_dom, explicit_p.as_ref())
+        .or_else(|| try_v_conic_uniq(ctx, step, core, &param_dom, explicit_p.as_ref()))
         .or_else(|| {
             super::sys2d_elim::try_v_2d_elim(ctx, step, core, &param_dom, explicit_p.as_ref())
         })
@@ -40,20 +42,18 @@ fn try_v_quant_2x2(
     ctx: &VerificationContext<'_>,
     step: &Step,
     expr: &Expr,
+    param_dom: &VVarDom,
     exp_p: Option<&SymbolId>,
 ) -> Option<Result<Confidence, VerifyFailure>> {
     let [fb, inner] = v_func_args(expr, "forall_rel", 2)? else {
         return None;
     };
-    let (b_sym, _) = v_parse_binder(fb, None)?;
-    let [eb, sys_e] = v_func_args(inner, "exists_rel", 2)? else {
-        return None;
-    };
-    let tuple = v_extract_tuple(eb)?;
+    let (b_sym, domain) = v_parse_binder(fb, None)?;
+    let (tuple, sys_e) = real_exists(inner)?;
     let Expr::System(eqs) = sys_e else {
         return None;
     };
-    if eqs.len() != 2 || !(2..=3).contains(&tuple.len()) {
+    if eqs.len() != 2 || !(2..=3).contains(&tuple.len()) || tuple.contains(&b_sym) {
         return None;
     }
     let (p1, p2) = (v_eq_multipoly(&eqs[0])?, v_eq_multipoly(&eqs[1])?);
@@ -65,57 +65,40 @@ fn try_v_quant_2x2(
         .ok()?
         .checked_sub(&m[0][1].checked_mul(&m[1][0]).ok()?)
         .ok()?;
-    let qs = build_v_quant_queries(&m, &rhs, &det, &b_sym, z_opt.as_ref(), &param)?;
-    let q = if qs.is_empty() {
-        VQuery1D::ForAll {
-            dom: VVarDom::all_reals(),
-            pred: VPred1D::True,
+    if det.is_zero() {
+        return Some(Err(super::claim::mismatch_failure(&step.obligation)));
+    }
+    let mut queries = Vec::new();
+    for br in certified_tcb_roots(&det)? {
+        if !domain.contains(&br)? {
+            continue;
         }
-    } else {
-        VQuery1D::And(qs)
-    };
+        if !br.b().is_zero() {
+            return None;
+        }
+        let var = z_opt.as_ref().unwrap_or(&b_sym);
+        let mut tests = Vec::new();
+        for residual in augmented_minors(&m, &rhs, &b_sym, br.a())? {
+            tests.push(v_parse_rat_pred(
+                RelOp::Eq,
+                &residual.to_expr(),
+                &Expr::int(0),
+                var,
+                &param,
+            )?);
+        }
+        queries.push(VQuery1D::Exists {
+            dom: VVarDom::all_reals(),
+            pred: VPred1D::And(tests),
+        });
+    }
     Some(v_verify_query_1d(
         ctx,
         step,
         &param,
-        &VVarDom::all_reals(),
-        &q,
+        param_dom,
+        &VQuery1D::And(queries),
     ))
-}
-
-fn build_v_quant_queries(
-    m: &[[UniPoly; 2]; 2],
-    rhs: &[MultiPoly; 2],
-    det: &UniPoly,
-    b_sym: &SymbolId,
-    z_opt: Option<&SymbolId>,
-    param: &SymbolId,
-) -> Option<Vec<VQuery1D>> {
-    let mut queries = Vec::new();
-    for br in certified_tcb_roots(det)? {
-        if !br.b().is_zero() {
-            return None;
-        }
-        let compat = v_build_compat(m, rhs, b_sym, br.a())?;
-        if let Some(z) = z_opt {
-            queries.push(VQuery1D::Exists {
-                dom: VVarDom::all_reals(),
-                pred: v_parse_rat_pred(RelOp::Eq, &compat, &Expr::int(0), z, param)?,
-            });
-        } else {
-            queries.push(VQuery1D::ForAll {
-                dom: VVarDom::const_iv(Some((Rat::zero(), true)), Some((Rat::zero(), true))),
-                pred: v_parse_rat_pred(
-                    RelOp::Eq,
-                    &compat,
-                    &Expr::int(0),
-                    &SymbolId::new("__vdz"),
-                    param,
-                )?,
-            });
-        }
-    }
-    Some(queries)
 }
 
 fn v_partition_lin(
@@ -195,43 +178,41 @@ fn v_extract_lin_b(
     ))
 }
 
-fn v_build_compat(
+fn augmented_minors(
     m: &[[UniPoly; 2]; 2],
     rhs: &[MultiPoly; 2],
     b: &SymbolId,
     bv: &Rat,
-) -> Option<Expr> {
-    let (a00, a01, a10, a11) = (
-        m[0][0].eval_rat(bv).ok()?,
-        m[0][1].eval_rat(bv).ok()?,
-        m[1][0].eval_rat(bv).ok()?,
-        m[1][1].eval_rat(bv).ok()?,
-    );
+) -> Option<Vec<MultiPoly>> {
     let cb = MultiPoly::constant(bv.clone());
     let (r0, r1) = (
         rhs[0].substitute_var(b, &cb).ok()?,
         rhs[1].substitute_var(b, &cb).ok()?,
     );
-    let c = if !a00.is_zero() {
-        r1.checked_scale(&a00)
-            .ok()?
-            .checked_sub(&r0.checked_scale(&a10).ok()?)
-            .ok()?
-    } else if !a01.is_zero() {
-        r1.checked_scale(&a01)
-            .ok()?
-            .checked_sub(&r0.checked_scale(&a11).ok()?)
-            .ok()?
-    } else {
-        r0
-    };
-    Some(c.to_expr())
+    let mut minors = Vec::new();
+    for (top, bottom) in m[0].iter().zip(&m[1]) {
+        let (a, b) = (top.eval_rat(bv).ok()?, bottom.eval_rat(bv).ok()?);
+        if !a.is_zero() || !b.is_zero() {
+            minors.push(
+                r0.checked_scale(&b)
+                    .ok()?
+                    .checked_sub(&r1.checked_scale(&a).ok()?)
+                    .ok()?,
+            );
+        }
+    }
+    // At rank zero both augmented entries must vanish for the same witness.
+    if minors.is_empty() {
+        minors.extend([r0, r1]);
+    }
+    Some(minors)
 }
 
 fn try_v_conic_uniq(
     ctx: &VerificationContext<'_>,
     step: &Step,
     expr: &Expr,
+    param_dom: &VVarDom,
     exp_p: Option<&SymbolId>,
 ) -> Option<Result<Confidence, VerifyFailure>> {
     let [binder, body] = v_func_args(expr, "exists_uniq_rel", 2)? else {
@@ -261,13 +242,7 @@ fn try_v_conic_uniq(
             },
         ]),
     };
-    Some(v_verify_query_1d(
-        ctx,
-        step,
-        &param,
-        &VVarDom::all_reals(),
-        &q,
-    ))
+    Some(v_verify_query_1d(ctx, step, &param, param_dom, &q))
 }
 
 fn extract_v_conic_poly(
@@ -301,16 +276,6 @@ fn extract_v_conic_poly(
     }
 }
 
-pub(super) fn v_extract_tuple(expr: &Expr) -> Option<Vec<SymbolId>> {
-    if let Some(vs) = v_parse_tuple_vars(expr) {
-        return Some(vs);
-    }
-    let [tup, _] = v_func_args(expr, "set_in", 2)? else {
-        return None;
-    };
-    v_parse_tuple_vars(tup)
-}
-
 pub(super) fn v_find_param(
     expr: &Expr,
     tuple: &[SymbolId],
@@ -332,8 +297,8 @@ pub(super) fn v_find_param(
 }
 
 pub(super) fn v_parse_2d_card(expr: &Expr) -> Option<(Vec<SymbolId>, &Expr, RelOp, usize, bool)> {
-    if let Some([b, body]) = v_func_args(expr, "exists_rel", 2) {
-        return Some((v_extract_tuple(b)?, body, RelOp::Ge, 1, true));
+    if let Some((vars, body)) = real_exists(expr) {
+        return Some((vars, body, RelOp::Ge, 1, true));
     }
     if let Some([b, body]) = v_func_args(expr, "exists_uniq_rel", 2) {
         return Some((v_extract_tuple(b)?, body, RelOp::Eq, 1, false));

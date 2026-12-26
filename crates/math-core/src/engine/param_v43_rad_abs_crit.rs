@@ -18,7 +18,7 @@ use super::num::certified_poly_roots;
 pub(super) fn extract_query_critical(task: &QueryTask) -> Option<Vec<QuadSurd>> {
     let mut x_polys: Vec<BiPoly> = Vec::new();
     let mut p_polys: Vec<UniPoly> = Vec::new();
-    collect_dom_polys(&task.param_dom, &mut p_polys);
+    task.param_dom.parameter_cuts(&mut p_polys)?;
     let mut x_ends: Vec<UniPoly> = task.x_dom.finite_polys().into_iter().cloned().collect();
     if let QueryKind::NonEmptySubset(t) | QueryKind::SetEqDom(t) = &task.kind {
         x_ends.extend(t.finite_polys().into_iter().cloned());
@@ -40,23 +40,12 @@ pub(super) fn extract_rel_critical(
 ) -> Option<(Vec<BiPoly>, Vec<QuadSurd>)> {
     let mut x_polys = Vec::new();
     let mut p_polys = Vec::new();
-    collect_dom_polys(param_dom, &mut p_polys);
+    param_dom.parameter_cuts(&mut p_polys)?;
     let x_ends: Vec<UniPoly> = x_dom.finite_polys().into_iter().cloned().collect();
     collect_rel_polys(rel, &mut x_polys, &mut p_polys)?;
     let expanded = split_perfect_square_quads(&x_polys);
     let crit = project_critical(&expanded, &x_ends, &mut p_polys)?;
     Some((expanded, crit))
-}
-
-fn collect_dom_polys(dom: &VarDom, out: &mut Vec<UniPoly>) {
-    for p in dom.finite_polys() {
-        if p.degree() == Some(0) {
-            let r = p.coeff(0);
-            if let Ok(lin) = UniPoly::from_coeffs(vec![r.neg_val(), Rat::one()]) {
-                out.push(lin);
-            }
-        }
-    }
 }
 
 fn collect_pred_polys(

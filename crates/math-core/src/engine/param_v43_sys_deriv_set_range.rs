@@ -2,6 +2,7 @@
 //! and integer-parameter exponential/trigonometric filters.
 #![forbid(unsafe_code)]
 
+use crate::ast::binders::membership_conjunction;
 use crate::ast::{Expr, FuncKind, Interval, RelOp, SymbolId};
 use crate::num::{Int, Rat};
 use crate::poly::multivar::MultiPoly;
@@ -168,89 +169,44 @@ pub(super) fn try_int_param_exp_or_trig(
     input: &Expr,
     opt_target: Option<&SymbolId>,
 ) -> Option<(SymbolId, Vec<Interval>)> {
-    let (param_opt, inner) = extract_int_param_guard(input)?;
+    let (outer, inner) = membership_conjunction(input).map_or((None, input), |(g, e)| (Some(g), e));
     if let Some([binder, body]) = func_call_args(inner, "forall_rel", 2) {
-        let (x, dom) = parse_binder(binder, param_opt.as_ref())?;
-        let param = pick_param(body, &x, param_opt.as_ref(), opt_target)?;
+        let (p, parameter_domain) = parse_binder(outer?, None)?;
+        if !parameter_domain.is_int {
+            return None;
+        }
+        let (x, dom) = parse_binder(binder, Some(&p))?;
+        let param = pick_param(body, &x, Some(&p), opt_target)?;
         let pred = parse_exp_base_rel(body, &x, &param)?;
         return Some((
             param,
-            solve_query_1d(&VarDom::all_ints(), &Query1D::ForAll { dom, pred })?,
+            solve_query_1d(&parameter_domain, &Query1D::ForAll { dom, pred })?,
         ));
     }
     let [binder, body] = func_call_args(inner, "exists_rel", 2)? else {
         return None;
     };
-    let (x, dom) = parse_binder(binder, param_opt.as_ref())?;
-    let (inner_body, p2) = strip_inner_int_guard(body, param_opt.as_ref())?;
-    let param = pick_param(inner_body, &x, p2.as_ref(), opt_target)?;
-    if let Some(pred) = parse_exp_interval_in(inner_body, &x, &param) {
-        return Some((
-            param,
-            solve_query_1d(&VarDom::all_ints(), &Query1D::Exists { dom, pred })?,
-        ));
+    let (guard, body) = match outer {
+        Some(guard) => (guard, body),
+        None => membership_conjunction(body)?,
+    };
+    let (p, parameter_domain) = parse_binder(guard, None)?;
+    if !parameter_domain.is_int {
+        return None;
     }
-    let (t_dom, pred) = parse_trig_eq_for_exists(inner_body, &x, &param)?;
-    Some((
-        param,
-        solve_query_1d(&VarDom::all_ints(), &Query1D::Exists { dom: t_dom, pred })?,
-    ))
-}
-
-fn extract_int_param_guard(expr: &Expr) -> Option<(Option<SymbolId>, &Expr)> {
-    if let Some([l, r]) = func_call_args(expr, "and_rel", 2) {
-        if let Some((p, d)) = parse_binder(r, None)
-            && d.is_int
-        {
-            return Some((Some(p), l));
-        }
-        if let Some((p, d)) = parse_binder(l, None)
-            && d.is_int
-        {
-            return Some((Some(p), r));
-        }
-    }
-    if let Expr::System(items) = expr
-        && items.len() == 2
-    {
-        if let Some((p, d)) = parse_binder(&items[0], None)
-            && d.is_int
-        {
-            return Some((Some(p), &items[1]));
-        }
-        if let Some((p, d)) = parse_binder(&items[1], None)
-            && d.is_int
-        {
-            return Some((Some(p), &items[0]));
-        }
-    }
-    func_call_args(expr, "exists_rel", 2).map(|_| (None, expr))
-}
-
-fn strip_inner_int_guard<'a>(
-    body: &'a Expr,
-    outer_p: Option<&SymbolId>,
-) -> Option<(&'a Expr, Option<SymbolId>)> {
-    if let Some(p) = outer_p {
-        return Some((body, Some(p.clone())));
-    }
-    let Expr::System(items) = body else {
+    let (x, dom) = parse_binder(binder, Some(&p))?;
+    let param = pick_param(body, &x, Some(&p), opt_target)?;
+    let (dom, pred) = if let Some(pred) = parse_exp_interval_in(body, &x, &param) {
+        (dom, pred)
+    } else if dom == VarDom::all_reals() {
+        parse_trig_eq_for_exists(body, &x, &param)?
+    } else {
         return None;
     };
-    if items.len() != 2 {
-        return None;
-    }
-    if let Some((p, d)) = parse_binder(&items[1], None)
-        && d.is_int
-    {
-        return Some((&items[0], Some(p)));
-    }
-    if let Some((p, d)) = parse_binder(&items[0], None)
-        && d.is_int
-    {
-        return Some((&items[1], Some(p)));
-    }
-    None
+    Some((
+        param,
+        solve_query_1d(&parameter_domain, &Query1D::Exists { dom, pred })?,
+    ))
 }
 
 fn parse_exp_base_rel(body: &Expr, x: &SymbolId, param: &SymbolId) -> Option<Pred1D> {

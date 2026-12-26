@@ -285,7 +285,8 @@ fn solve_v_const_x_set(expr: &Expr, x: &SymbolId) -> Option<VRealSet> {
         let Some(p_t) = v_parse_rat_pred(*op, &rw, &Expr::int(0), &t_sym, &dummy) else {
             continue;
         };
-        let pos = VVarDom::const_iv(Some((Rat::zero(), false)), None).eval_at(&z)?;
+        let pos =
+            VVarDom::const_iv(Some((Rat::zero(), false)), None).eval_at(&z, VRad::from_surd)?;
         let t_set = v_eval_pred_1d(&p_t, &z)?.intersect(&pos)?;
         if t_set.card()? == VCard::Finite(1)
             && let VRBound::Finite { val, .. } = &t_set.ivs[0].lo

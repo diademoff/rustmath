@@ -163,6 +163,7 @@ fn parse_rel_dom(expr: &Expr, var: &SymbolId, param: Option<&SymbolId>) -> Optio
             hi_incl: hi.1,
         }],
         excl,
+        is_int: false,
     })
 }
 

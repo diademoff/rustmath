@@ -15,8 +15,8 @@ use crate::poly::unipoly::UniPoly;
 
 use super::super::obligations::VerificationContext;
 use super::super::{exact_eval, interval_roots, interval_scan};
-use super::num::{VRad, certified_tcb_roots, v_int_to_rat};
-use super::setop::{VRBound, VRealSet};
+use super::num::{VRad, certified_tcb_roots};
+use super::setop::VRealSet;
 
 #[derive(Clone, Debug)]
 pub(super) enum ClaimedBound {
@@ -155,7 +155,7 @@ where
         .ok_or_else(|| fail.clone())?;
     let rads: Vec<VRad> = crit.iter().cloned().map(VRad::from_surd).collect();
     let cont_set = VRealSet::from_cells(&rads, &pt_in, &open_in).ok_or_else(|| fail.clone())?;
-    let expected_ints = enumerate_vset_ints(&cont_set, 64).ok_or_else(|| fail.clone())?;
+    let expected_ints = cont_set.int_members(64).ok_or_else(|| fail.clone())?;
     if claimed_ints == expected_ints {
         Ok(Confidence::Proved)
     } else {
@@ -173,45 +173,6 @@ fn extract_distinct_i64_points(pts: &[QuadSurd]) -> Option<Vec<i64>> {
     }
     out.sort_unstable();
     out.dedup();
-    Some(out)
-}
-
-fn enumerate_vset_ints(set: &VRealSet, limit: usize) -> Option<Vec<i64>> {
-    let mut out = Vec::new();
-    for iv in &set.ivs {
-        let (
-            VRBound::Finite { val: lo, incl: li },
-            VRBound::Finite {
-                val: hi,
-                incl: hi_i,
-            },
-        ) = (&iv.lo, &iv.hi)
-        else {
-            return None;
-        };
-        let c = super::num::ceil_vrad_i64(lo)?;
-        let first = if !*li
-            && super::num::cmp_vrad(lo, &VRad::from_rat(&v_int_to_rat(c)))? == Ordering::Equal
-        {
-            c.checked_add(1)?
-        } else {
-            c
-        };
-        let f = super::num::floor_vrad_i64(hi)?;
-        let last = if !*hi_i
-            && super::num::cmp_vrad(hi, &VRad::from_rat(&v_int_to_rat(f)))? == Ordering::Equal
-        {
-            f.checked_sub(1)?
-        } else {
-            f
-        };
-        for k in first..=last {
-            if out.len() >= limit {
-                return None;
-            }
-            out.push(k);
-        }
-    }
     Some(out)
 }
 

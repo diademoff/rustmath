@@ -26,6 +26,9 @@ mod opt_schur;
 mod parse;
 #[path = "param_v43_sys_deriv_pred.rs"]
 mod pred;
+#[cfg(test)]
+#[path = "real_set_tests.rs"]
+mod real_set_tests;
 #[path = "param_v43_sys_deriv_roots.rs"]
 mod roots;
 #[path = "param_v43_sys_deriv_set.rs"]
@@ -48,8 +51,8 @@ mod sys2d_lp;
 mod sys2d_sym;
 
 use crate::ast::{
-    Answer, BaseSet, Completeness, Confidence, Domain, Endpoint, Expr, Interval, MethodId,
-    Obligation, Opts, Report, Root, RuleId, Solution, Step, SymbolId, Unsupported,
+    Answer, Confidence, Domain, Expr, Interval, MethodId, Obligation, Opts, Report, RuleId,
+    Solution, Step, SymbolId, Unsupported,
 };
 use crate::verify::verify;
 
@@ -89,72 +92,7 @@ pub(super) fn finalize_param_set(
     param: &SymbolId,
     intervals: Vec<Interval>,
 ) -> Option<(Solution, Report)> {
-    let (answer, obligation) = build_param_answer(param, intervals);
-    let target_vars = if input.free_symbols().contains(param) {
-        vec![param.clone()]
-    } else {
-        Vec::new()
-    };
-    let step = Step::conclusion(
-        RuleId::new("param_v43_sys_deriv_solve"),
-        input.clone(),
-        input.clone(),
-        obligation,
-        Confidence::Proved,
-        Vec::new(),
-    );
-    let solution = Solution {
-        problem: input.clone(),
-        method: MethodId::InequalityParametric,
-        target_vars,
-        steps: vec![step],
-        answer,
-        alternatives: Vec::new(),
-        domain: Domain::real(),
-        confidence: Confidence::Proved,
-        alternative_eligible_count: 0,
-    };
-    let report = verify(&solution);
-    report.passed().then_some((solution, report))
-}
-
-fn build_param_answer(param: &SymbolId, intervals: Vec<Interval>) -> (Answer, Obligation) {
-    if intervals.is_empty() {
-        return (
-            Answer::NoSolution {
-                base_set: BaseSet::Real,
-            },
-            Obligation::NoSolutionProof,
-        );
-    }
-    if intervals.iter().all(is_point_interval) {
-        let roots = intervals
-            .into_iter()
-            .filter_map(|iv| match iv.lower().endpoint() {
-                Endpoint::Finite(e) => Some(Root {
-                    expr: e.clone(),
-                    multiplicity: 1,
-                }),
-                _ => None,
-            })
-            .collect();
-        return (
-            Answer::RootSet {
-                roots,
-                completeness: Completeness::Complete,
-            },
-            Obligation::DomainFilter {
-                discarded: Vec::new(),
-            },
-        );
-    }
-    (
-        Answer::IntervalSet {
-            var: param.clone(),
-            intervals,
-        },
-        Obligation::IntervalSignProof,
-    )
+    super::param_cells::finish(input, param, intervals, "param_v43_sys_deriv_solve")
 }
 
 /// Builds and independently verifies an `Answer::Expr` solution.
@@ -187,13 +125,4 @@ pub(super) fn finalize_expr_ans(
     };
     let report = verify(&solution);
     report.passed().then_some((solution, report))
-}
-
-fn is_point_interval(iv: &Interval) -> bool {
-    iv.lower().is_inclusive()
-        && iv.upper().is_inclusive()
-        && matches!(
-            (iv.lower().endpoint(), iv.upper().endpoint()),
-            (Endpoint::Finite(l), Endpoint::Finite(r)) if l == r
-        )
 }

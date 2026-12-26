@@ -49,116 +49,19 @@ impl RadicalNum {
     }
 }
 
-/// Real interval endpoint over `RadicalNum`.
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[allow(clippy::large_enum_variant)]
-pub(super) enum RBound {
-    NegInf,
-    PosInf,
-    Finite { val: RadicalNum, incl: bool },
-}
+use crate::canon::interval::real_set;
+pub(super) use real_set::Card;
+pub(super) type RBound = real_set::Bound<RadicalNum>;
+pub(super) type RealIv = real_set::Interval<RadicalNum>;
+pub(super) type RealSet = real_set::RealSet<RadicalNum>;
 
-/// Non-empty real interval over `RadicalNum`.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub(super) struct RealIv {
-    pub(super) lo: RBound,
-    pub(super) hi: RBound,
-}
-
-/// Canonical sorted, disjoint, coalesced finite union of real intervals.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub(super) struct RealSet {
-    pub(super) ivs: Vec<RealIv>,
-}
-
-/// Cardinality of a 1D real set.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub(super) enum Card {
-    Finite(usize),
-    Infinite,
-}
-
-/// Domain endpoint for `x` that may be infinite, constant, or polynomial in `param`.
-#[derive(Clone, Debug)]
-pub(super) enum EndSpec {
-    NegInf,
-    PosInf,
-    Poly(UniPoly),
-}
-
-/// One interval of a variable domain specification.
-#[derive(Clone, Debug)]
-pub(super) struct DomIv {
-    pub(super) lo: EndSpec,
-    pub(super) lo_incl: bool,
-    pub(super) hi: EndSpec,
-    pub(super) hi_incl: bool,
-}
-
-/// Domain `D(param) subseteq R`: union of intervals minus excluded points.
-#[derive(Clone, Debug)]
-pub(super) struct VarDom {
-    pub(super) ivs: Vec<DomIv>,
-    pub(super) excl: Vec<UniPoly>,
-}
-
-impl VarDom {
-    /// Full real line `(-inf, +inf)`.
-    pub(super) fn all_reals() -> Self {
-        Self {
-            ivs: vec![DomIv {
-                lo: EndSpec::NegInf,
-                lo_incl: false,
-                hi: EndSpec::PosInf,
-                hi_incl: false,
-            }],
-            excl: Vec::new(),
-        }
-    }
-
-    /// Single interval `(lo, hi)` with inclusivity flags.
-    pub(super) fn single(lo: EndSpec, lo_incl: bool, hi: EndSpec, hi_incl: bool) -> Self {
-        Self {
-            ivs: vec![DomIv {
-                lo,
-                lo_incl,
-                hi,
-                hi_incl,
-            }],
-            excl: Vec::new(),
-        }
-    }
-
-    /// Single constant rational interval.
-    pub(super) fn const_iv(lo: Option<(Rat, bool)>, hi: Option<(Rat, bool)>) -> Self {
-        let (lo_s, lo_i) = match lo {
-            Some((r, inc)) => (EndSpec::Poly(UniPoly::constant(r)), inc),
-            None => (EndSpec::NegInf, false),
-        };
-        let (hi_s, hi_i) = match hi {
-            Some((r, inc)) => (EndSpec::Poly(UniPoly::constant(r)), inc),
-            None => (EndSpec::PosInf, false),
-        };
-        Self::single(lo_s, lo_i, hi_s, hi_i)
-    }
-
-    /// Collects all finite polynomial endpoints and excluded points in `param`.
-    pub(super) fn finite_polys(&self) -> Vec<&UniPoly> {
-        let mut out = Vec::new();
-        for iv in &self.ivs {
-            if let EndSpec::Poly(p) = &iv.lo {
-                out.push(p);
-            }
-            if let EndSpec::Poly(p) = &iv.hi {
-                out.push(p);
-            }
-        }
-        for ex in &self.excl {
-            out.push(ex);
-        }
-        out
+impl real_set::RealPoint for RadicalNum {
+    fn compare(&self, other: &Self) -> Option<core::cmp::Ordering> {
+        super::alg::cmp_radical(self, other)
     }
 }
+
+pub(super) use crate::canon::interval::domain::{DomIv, EndSpec, VarDom};
 
 /// Polynomial in `x` with coefficients in `Q[param]`, stored dense low-to-high.
 #[derive(Clone, Debug, PartialEq, Eq)]

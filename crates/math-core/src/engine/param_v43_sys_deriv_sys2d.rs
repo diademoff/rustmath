@@ -3,6 +3,8 @@
 
 use std::collections::BTreeSet;
 
+use crate::ast::binders::real_exists;
+pub(super) use crate::ast::binders::real_tuple as extract_tuple_from_binder;
 use crate::ast::{Expr, Interval, RelOp, Report, Solution, SymbolId, Unsupported};
 use crate::num::Rat;
 use crate::poly::multivar::MultiPoly;
@@ -13,7 +15,7 @@ use super::cad::{Pred1D, Query1D, solve_query_1d};
 use super::finalize_param_set;
 use super::iff2d::eq_multipoly;
 use super::num::{BiPoly, const_rat, flip_op};
-use super::parse::{VarDom, collect_math_symbols, func_call_args, parse_binder, parse_tuple_vars};
+use super::parse::{VarDom, collect_math_symbols, func_call_args, parse_binder};
 use super::pred::{parse_rat_pred, unwrap_param_wrapper};
 use super::roots::certified_roots;
 use super::subst::{solve_linear_var, substitute_expr};
@@ -39,8 +41,8 @@ fn try_solve_sys2d(
         Some((p, d)) => (Some(p), d),
         None => (None, VarDom::all_reals()),
     };
-    try_quant_2x2_lin_elim(core, explicit_p.as_ref(), opt_target)
-        .or_else(|| try_conic_unique_point(core, explicit_p.as_ref(), opt_target))
+    try_quant_2x2_lin_elim(core, &param_dom, explicit_p.as_ref(), opt_target)
+        .or_else(|| try_conic_unique_point(core, &param_dom, explicit_p.as_ref(), opt_target))
         .or_else(|| {
             super::sys2d_elim::try_2d_elim_card_or_exists(
                 core,
@@ -54,21 +56,19 @@ fn try_solve_sys2d(
 /// Solves `forall b, exists (x, y[, z]), {A1(b)*x + B1(b)*y = C1(a,b,z), A2(b)*x + B2(b)*y = C2(a,b,z)}`.
 fn try_quant_2x2_lin_elim(
     expr: &Expr,
+    param_dom: &VarDom,
     explicit_p: Option<&SymbolId>,
     opt_target: Option<&SymbolId>,
 ) -> Option<(SymbolId, Vec<Interval>)> {
     let [fb, inner] = func_call_args(expr, "forall_rel", 2)? else {
         return None;
     };
-    let (b_sym, _) = parse_binder(fb, None)?;
-    let [eb, sys_expr] = func_call_args(inner, "exists_rel", 2)? else {
-        return None;
-    };
-    let tuple = extract_tuple_from_binder(eb)?;
+    let (b_sym, b_dom) = parse_binder(fb, None)?;
+    let (tuple, sys_expr) = real_exists(inner)?;
     let Expr::System(eqs) = sys_expr else {
         return None;
     };
-    if eqs.len() != 2 || !(2..=3).contains(&tuple.len()) {
+    if eqs.len() != 2 || !(2..=3).contains(&tuple.len()) || tuple.contains(&b_sym) {
         return None;
     }
     let (p1, p2) = (eq_multipoly(&eqs[0])?, eq_multipoly(&eqs[1])?);
@@ -80,60 +80,29 @@ fn try_quant_2x2_lin_elim(
         .ok()?
         .checked_sub(&m[0][1].checked_mul(&m[1][0]).ok()?)
         .ok()?;
-    let queries = build_quant_compat_queries(&m, &rhs, &det, &b_sym, z_opt.as_ref(), &param)?;
-    let ivs = if queries.is_empty() {
-        vec![Interval::all_reals()]
-    } else {
-        solve_query_1d(&VarDom::all_reals(), &Query1D::And(queries))?
-    };
-    Some((param, ivs))
-}
-
-fn build_quant_compat_queries(
-    m: &[[UniPoly; 2]; 2],
-    rhs: &[MultiPoly; 2],
-    det: &UniPoly,
-    b_sym: &SymbolId,
-    z_opt: Option<&SymbolId>,
-    param: &SymbolId,
-) -> Option<Vec<Query1D>> {
+    // An identically singular pencil has no finite exceptional set.
+    if det.is_zero() {
+        return None;
+    }
     let mut queries = Vec::new();
-    for br in certified_roots(det)? {
+    for br in certified_roots(&det)? {
+        if !b_dom.contains(&br)? {
+            continue;
+        }
         if !br.b().is_zero() {
             return None;
         }
-        let compat = build_compat_expr(m, rhs, b_sym, br.a())?;
-        if let Some(z_sym) = z_opt {
-            let pred = parse_rat_pred(RelOp::Eq, &compat, &Expr::int(0), z_sym, param)?;
-            queries.push(Query1D::Exists {
-                dom: VarDom::all_reals(),
-                pred,
-            });
-        } else {
-            let pred = parse_rat_pred(
-                RelOp::Eq,
-                &compat,
-                &Expr::int(0),
-                &SymbolId::new("__dz"),
-                param,
-            )?;
-            queries.push(Query1D::ForAll {
-                dom: VarDom::const_iv(Some((Rat::zero(), true)), Some((Rat::zero(), true))),
-                pred,
-            });
-        }
+        let witness = z_opt.as_ref().unwrap_or(&b_sym);
+        let conditions = compatibility_conditions(&m, &rhs, &b_sym, br.a())?
+            .into_iter()
+            .map(|r| parse_rat_pred(RelOp::Eq, &r.to_expr(), &Expr::int(0), witness, &param))
+            .collect::<Option<_>>()?;
+        queries.push(Query1D::Exists {
+            dom: VarDom::all_reals(),
+            pred: Pred1D::And(conditions),
+        });
     }
-    Some(queries)
-}
-
-pub(super) fn extract_tuple_from_binder(expr: &Expr) -> Option<Vec<SymbolId>> {
-    if let Some(vs) = parse_tuple_vars(expr) {
-        return Some(vs);
-    }
-    let [tup, _] = func_call_args(expr, "set_in", 2)? else {
-        return None;
-    };
-    parse_tuple_vars(tup)
+    Some((param, solve_query_1d(param_dom, &Query1D::And(queries))?))
 }
 
 fn partition_linear_pair(
@@ -240,12 +209,12 @@ fn extract_lin_in_b(
     ))
 }
 
-fn build_compat_expr(
+fn compatibility_conditions(
     m: &[[UniPoly; 2]; 2],
     rhs: &[MultiPoly; 2],
     b: &SymbolId,
     b_val: &Rat,
-) -> Option<Expr> {
+) -> Option<Vec<MultiPoly>> {
     let (a00, a01) = (m[0][0].eval_rat(b_val).ok()?, m[0][1].eval_rat(b_val).ok()?);
     let (a10, a11) = (m[1][0].eval_rat(b_val).ok()?, m[1][1].eval_rat(b_val).ok()?);
     let r0 = rhs[0]
@@ -264,15 +233,18 @@ fn build_compat_expr(
             .ok()?
             .checked_sub(&r0.checked_scale(&a11).ok()?)
             .ok()?
+    } else if a10.is_zero() && a11.is_zero() {
+        return Some(vec![r0, r1]);
     } else {
         r0
     };
-    Some(compat.to_expr())
+    Some(vec![compat])
 }
 
 /// Solves 2D/3D conic unique-point queries via Sylvester criterion: `det_2x2(a) > 0 && det_3x3(a) = 0`.
 fn try_conic_unique_point(
     expr: &Expr,
+    param_dom: &VarDom,
     explicit_p: Option<&SymbolId>,
     opt_target: Option<&SymbolId>,
 ) -> Option<(SymbolId, Vec<Interval>)> {
@@ -303,7 +275,7 @@ fn try_conic_unique_point(
             },
         ]),
     };
-    Some((param, solve_query_1d(&VarDom::all_reals(), &q)?))
+    Some((param, solve_query_1d(param_dom, &q)?))
 }
 
 fn extract_2d_conic_poly(
@@ -337,8 +309,8 @@ fn extract_2d_conic_poly(
 pub(super) fn parse_2d_card_or_exists(
     expr: &Expr,
 ) -> Option<(Vec<SymbolId>, &Expr, RelOp, usize, bool)> {
-    if let Some([binder, body]) = func_call_args(expr, "exists_rel", 2) {
-        return Some((extract_tuple_from_binder(binder)?, body, RelOp::Ge, 1, true));
+    if let Some((vars, body)) = real_exists(expr) {
+        return Some((vars, body, RelOp::Ge, 1, true));
     }
     if let Some([binder, body]) = func_call_args(expr, "exists_uniq_rel", 2) {
         return Some((

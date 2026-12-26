@@ -53,33 +53,16 @@ impl RadNum {
     }
 }
 
-/// Real interval endpoint over `RadNum`.
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[allow(clippy::large_enum_variant)]
-pub(super) enum RBound {
-    NegInf,
-    PosInf,
-    Finite { val: RadNum, incl: bool },
-}
+use crate::canon::interval::real_set;
+pub(super) use real_set::Card;
+pub(super) type RBound = real_set::Bound<RadNum>;
+pub(super) type RealIv = real_set::Interval<RadNum>;
+pub(super) type RealSet = real_set::RealSet<RadNum>;
 
-/// Non-empty real interval over `RadNum`.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub(super) struct RealIv {
-    pub(super) lo: RBound,
-    pub(super) hi: RBound,
-}
-
-/// Canonical sorted, disjoint, coalesced union of real intervals.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub(super) struct RealSet {
-    pub(super) ivs: Vec<RealIv>,
-}
-
-/// Exact cardinality of a 1D real set.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub(super) enum Card {
-    Finite(usize),
-    Infinite,
+impl real_set::RealPoint for RadNum {
+    fn compare(&self, other: &Self) -> Option<core::cmp::Ordering> {
+        super::num::cmp_rad(self, other)
+    }
 }
 
 /// Polynomial in `x` with coefficients in `Q[param]`, stored low-to-high.
@@ -142,71 +125,7 @@ impl BiPoly {
     }
 }
 
-/// Domain endpoint for `x` (infinite or polynomial in `param`).
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub(super) enum EndSpec {
-    NegInf,
-    PosInf,
-    Poly(UniPoly),
-}
-
-/// One interval of a variable domain specification.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub(super) struct DomIv {
-    pub(super) lo: EndSpec,
-    pub(super) lo_incl: bool,
-    pub(super) hi: EndSpec,
-    pub(super) hi_incl: bool,
-}
-
-/// Domain `D(param) subseteq R`: union of intervals minus excluded points.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub(super) struct VarDom {
-    pub(super) ivs: Vec<DomIv>,
-    pub(super) excl: Vec<UniPoly>,
-}
-
-impl VarDom {
-    pub(super) fn all_reals() -> Self {
-        Self {
-            ivs: vec![DomIv {
-                lo: EndSpec::NegInf,
-                lo_incl: false,
-                hi: EndSpec::PosInf,
-                hi_incl: false,
-            }],
-            excl: Vec::new(),
-        }
-    }
-
-    pub(super) fn single(lo: EndSpec, lo_incl: bool, hi: EndSpec, hi_incl: bool) -> Self {
-        Self {
-            ivs: vec![DomIv {
-                lo,
-                lo_incl,
-                hi,
-                hi_incl,
-            }],
-            excl: Vec::new(),
-        }
-    }
-
-    pub(super) fn finite_polys(&self) -> Vec<&UniPoly> {
-        let mut out = Vec::new();
-        for iv in &self.ivs {
-            if let EndSpec::Poly(p) = &iv.lo {
-                out.push(p);
-            }
-            if let EndSpec::Poly(p) = &iv.hi {
-                out.push(p);
-            }
-        }
-        for ex in &self.excl {
-            out.push(ex);
-        }
-        out
-    }
-}
+pub(super) use crate::canon::interval::domain::{EndSpec, VarDom};
 
 /// Expression over `(x, param)` built from `BiPoly`, `Abs`, `Sqrt`, and field ops.
 #[derive(Clone, Debug, PartialEq, Eq)]

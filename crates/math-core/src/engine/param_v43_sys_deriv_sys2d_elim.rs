@@ -3,18 +3,20 @@
 #![forbid(unsafe_code)]
 
 use crate::ast::{Expr, FuncKind, Interval, RelOp, SymbolId};
-use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 use crate::poly::multivar::MultiPoly;
 use crate::poly::rational::extract_multivar_rational;
 use crate::poly::unipoly::UniPoly;
 
-use super::cad::{Pred1D, Query1D, collect_pred_bipolys, eval_pred_1d, solve_query_1d};
+use super::cad::{
+    Pred1D, Query1D, collect_pred_bipolys, emit_all_crit, eval_pred_1d, solve_over_domain,
+    solve_query_1d,
+};
 use super::iff2d::eq_multipoly;
-use super::num::{BiPoly, RadNum, bipoly_resultant_deg2, rel_holds};
+use super::num::{BiPoly, rel_holds};
 use super::parse::VarDom;
 use super::pred::{parse_rat_pred, replace_exact};
-use super::roots::{assemble_intervals, certified_roots, outer_samples, push_crit_poly};
+use super::roots::push_crit_poly;
 use super::setop::Card;
 use super::subst::{solve_linear_var, substitute_expr};
 use super::sys2d::{find_single_param, parse_2d_card_or_exists};
@@ -92,24 +94,24 @@ fn try_2d_linear_subst_elim(
                 && let Some(bp) = BiPoly::from_multi(&num_mp, keep_v, param)
                 && bp.deg_x() == Some(3)
             {
-                return solve_cubic_card_2d(&bp, op, target);
+                return solve_cubic_card_2d(&bp, param_dom, op, target);
             }
         }
     }
     None
 }
 
-fn solve_cubic_card_2d(bp: &BiPoly, op: RelOp, target: usize) -> Option<Vec<Interval>> {
+fn solve_cubic_card_2d(
+    bp: &BiPoly,
+    param_dom: &VarDom,
+    op: RelOp,
+    target: usize,
+) -> Option<Vec<Interval>> {
     let (a, b, c, d) = (bp.coeff(3), bp.coeff(2), bp.coeff(1), bp.coeff(0));
     let mut crit_polys = Vec::new();
     push_crit_poly(&mut crit_polys, a.clone());
     push_crit_poly(&mut crit_polys, cubic_disc(&a, &b, &c, &d)?);
-    let mut crit = Vec::new();
-    for cp in &crit_polys {
-        crit.extend(certified_roots(cp)?);
-    }
-    let crit = super::super::ineq_extra::sorted_roots(crit).ok()?;
-    let eval_at = |p_val: &QuadSurd| -> Option<bool> {
+    solve_over_domain(param_dom, crit_polys, |p_val| {
         if !p_val.b().is_zero() {
             return None;
         }
@@ -121,11 +123,7 @@ fn solve_cubic_card_2d(bp: &BiPoly, op: RelOp, target: usize) -> Option<Vec<Inte
             Card::Finite(crate::verify::sturm_real_root_count(&uni).ok()?)
         };
         Some(rel_holds(op, cnt.cmp(&Card::Finite(target))))
-    };
-    let samples = outer_samples(&crit)?;
-    let open_h = samples.iter().map(eval_at).collect::<Option<Vec<_>>>()?;
-    let pt_h = crit.iter().map(eval_at).collect::<Option<Vec<_>>>()?;
-    assemble_intervals(&crit, &open_h, &pt_h)
+    })
 }
 
 fn cubic_disc(a: &UniPoly, b: &UniPoly, c: &UniPoly, d: &UniPoly) -> Option<UniPoly> {
@@ -304,52 +302,17 @@ fn solve_sum_card_2d(
     op: RelOp,
     target: usize,
 ) -> Option<Vec<Interval>> {
-    let mut crit_polys = Vec::new();
-    collect_pred_crit_polys(p1, &mut crit_polys)?;
-    collect_pred_crit_polys(p2, &mut crit_polys)?;
-    let mut crit = Vec::new();
-    for cp in &crit_polys {
-        crit.extend(certified_roots(cp)?);
-    }
-    let crit = super::super::ineq_extra::sorted_roots(crit).ok()?;
-    let eval_at = |pv: &QuadSurd| -> Option<bool> {
-        if !param_dom
-            .eval_at(pv)?
-            .contains(&RadNum::from_surd(pv.clone()))?
-        {
-            return Some(false);
-        }
+    let (mut bps, mut crit_polys) = (Vec::new(), Vec::new());
+    collect_pred_bipolys(p1, &mut bps);
+    collect_pred_bipolys(p2, &mut bps);
+    emit_all_crit(&bps, &[], &mut crit_polys)?;
+    solve_over_domain(param_dom, crit_polys, |pv| {
         let sum = match (eval_pred_1d(p1, pv)?.card()?, eval_pred_1d(p2, pv)?.card()?) {
             (Card::Finite(a), Card::Finite(b)) => Card::Finite(a + b),
             _ => Card::Infinite,
         };
         Some(rel_holds(op, sum.cmp(&Card::Finite(target))))
-    };
-    let samples = outer_samples(&crit)?;
-    let open_h = samples.iter().map(eval_at).collect::<Option<Vec<_>>>()?;
-    let pt_h = crit.iter().map(eval_at).collect::<Option<Vec<_>>>()?;
-    assemble_intervals(&crit, &open_h, &pt_h)
-}
-
-fn collect_pred_crit_polys(pred: &Pred1D, out: &mut Vec<UniPoly>) -> Option<()> {
-    let mut bps = Vec::new();
-    collect_pred_bipolys(pred, &mut bps);
-    for &bp in &bps {
-        if let Some(d) = bp.deg_x() {
-            push_crit_poly(out, bp.coeff(d));
-            if d == 2 {
-                push_crit_poly(out, bp.disc_quad()?);
-            }
-        }
-    }
-    for i in 0..bps.len() {
-        for j in (i + 1)..bps.len() {
-            if let Some(r) = bipoly_resultant_deg2(bps[i], bps[j]) {
-                push_crit_poly(out, r);
-            }
-        }
-    }
-    Some(())
+    })
 }
 
 fn contains_expr(hay: &Expr, needle: &Expr) -> bool {

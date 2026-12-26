@@ -2,12 +2,13 @@
 //! for Part A parametric queries.
 #![forbid(unsafe_code)]
 
-use crate::ast::{Bound, Interval};
+use crate::ast::Interval;
 use crate::canon::surd::QuadSurd;
 
+use super::super::param_cells::assemble_intervals;
 use super::alg::{certified_poly_roots, eval_bipoly_param, outer_samples, rel_holds};
 use super::alg_chart::factored_rat_set;
-use super::eval_crit::{collect_dom_crit, collect_query_crit};
+use super::eval_crit::collect_query_crit;
 use super::eval_extra::{eval_even_card, eval_root_loc};
 use super::eval_range::{eval_range_subset, eval_var_dom};
 use super::ir::{BodyPred, Card, QuantKind, QueryNode, QueryTask, RadicalNum, RealSet, VarDom};
@@ -15,7 +16,7 @@ use super::ir::{BodyPred, Card, QuantKind, QueryNode, QueryTask, RadicalNum, Rea
 /// Solves a single-parameter `QueryTask` into canonical coalesced intervals of `param`.
 pub(super) fn solve_query_task(task: &QueryTask) -> Option<Vec<Interval>> {
     let mut crit_polys = Vec::new();
-    collect_dom_crit(&task.param_dom, &mut crit_polys);
+    task.param_dom.parameter_cuts(&mut crit_polys)?;
     collect_query_crit(&task.node, &mut crit_polys)?;
     let mut crit = Vec::new();
     for poly in &crit_polys {
@@ -224,34 +225,4 @@ fn eval_body_pred(pred: &BodyPred, p_val: &QuadSurd) -> Option<RealSet> {
             sa.complement()?.union(&sb)
         }
     }
-}
-
-/// Coalesces `(open_holds[0..=m], pt_holds[0..m])` around sorted `crit[0..m]` into `Vec<Interval>`.
-pub(super) fn assemble_intervals(
-    crit: &[QuadSurd],
-    open_holds: &[bool],
-    pt_holds: &[bool],
-) -> Option<Vec<Interval>> {
-    let mut out = Vec::new();
-    let mut cur_lo: Option<Bound> = open_holds[0].then(Bound::neg_inf);
-    for i in 0..crit.len() {
-        let p_expr = crit[i].to_expr();
-        match (cur_lo.take(), pt_holds[i], open_holds[i + 1]) {
-            (Some(lo), true, true) => cur_lo = Some(lo),
-            (Some(lo), true, false) => out.push(Interval::new(lo, Bound::closed(p_expr)).ok()?),
-            (Some(lo), false, true) => {
-                out.push(Interval::new(lo, Bound::open(p_expr.clone())).ok()?);
-                cur_lo = Some(Bound::open(p_expr));
-            }
-            (Some(lo), false, false) => out.push(Interval::new(lo, Bound::open(p_expr)).ok()?),
-            (None, true, true) => cur_lo = Some(Bound::closed(p_expr)),
-            (None, true, false) => out.push(Interval::point(p_expr)),
-            (None, false, true) => cur_lo = Some(Bound::open(p_expr)),
-            (None, false, false) => {}
-        }
-    }
-    if let Some(lo) = cur_lo {
-        out.push(Interval::new(lo, Bound::pos_inf()).ok()?);
-    }
-    Some(out)
 }

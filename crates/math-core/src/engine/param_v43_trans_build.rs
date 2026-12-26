@@ -4,17 +4,16 @@
 use std::collections::BTreeMap;
 
 use crate::ast::{
-    Answer, BaseSet, Bound, BranchConnector, CaseItem, CaseSplitKind, Completeness, Condition,
-    ConditionalBranch, Confidence, Domain, Endpoint, Expr, Guard, Interval,
-    MAX_CONDITIONAL_BRANCHES, MethodId, Obligation, RelOp, Report, Root, RuleId, Solution, Step,
-    StepDetail, SymbolId,
+    Answer, BranchConnector, CaseItem, CaseSplitKind, Condition, ConditionalBranch, Confidence,
+    Domain, Expr, Guard, Interval, MAX_CONDITIONAL_BRANCHES, MethodId, Obligation, RelOp, Report,
+    RuleId, Solution, Step, StepDetail, SymbolId,
 };
-use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 use crate::verify::verify;
 
+pub(super) use super::super::param_cells::assemble_intervals;
 use super::build_dom::{apply_bindings, build_branch_domain, intrinsic_domain, substitute_answer};
-use super::util::{clean_expr, rat_to_expr};
+use super::util::rat_to_expr;
 
 /// Raw branch prior to `ConditionalBranch` assembly and verification.
 pub(super) struct RawBranch {
@@ -169,109 +168,7 @@ pub(super) fn finalize_part_b(
     param: &SymbolId,
     intervals: Vec<Interval>,
 ) -> Option<(Solution, Report)> {
-    let (answer, obligation) = part_b_answer(param, intervals);
-    let step = Step::conclusion(
-        RuleId::new("param_v43_trans_query"),
-        problem.clone(),
-        problem.clone(),
-        obligation,
-        Confidence::Proved,
-        Vec::new(),
-    );
-    let solution = Solution {
-        problem: problem.clone(),
-        method: MethodId::InequalityParametric,
-        target_vars: vec![param.clone()],
-        steps: vec![step],
-        answer,
-        alternatives: Vec::new(),
-        domain: Domain::real(),
-        confidence: Confidence::Proved,
-        alternative_eligible_count: 0,
-    };
-    let report = verify(&solution);
-    report.passed().then_some((solution, report))
-}
-
-fn part_b_answer(param: &SymbolId, intervals: Vec<Interval>) -> (Answer, Obligation) {
-    if intervals.is_empty() {
-        return (
-            Answer::NoSolution {
-                base_set: BaseSet::Real,
-            },
-            Obligation::NoSolutionProof,
-        );
-    }
-    if intervals.iter().all(is_point_interval) {
-        let roots = intervals
-            .into_iter()
-            .filter_map(|iv| match iv.lower().endpoint() {
-                Endpoint::Finite(e) => Some(Root {
-                    expr: e.clone(),
-                    multiplicity: 1,
-                }),
-                _ => None,
-            })
-            .collect();
-        return (
-            Answer::RootSet {
-                roots,
-                completeness: Completeness::Complete,
-            },
-            Obligation::DomainFilter {
-                discarded: Vec::new(),
-            },
-        );
-    }
-    (
-        Answer::IntervalSet {
-            var: param.clone(),
-            intervals,
-        },
-        Obligation::IntervalSignProof,
-    )
-}
-
-fn is_point_interval(iv: &Interval) -> bool {
-    iv.lower().is_inclusive()
-        && iv.upper().is_inclusive()
-        && matches!(
-            (iv.lower().endpoint(), iv.upper().endpoint()),
-            (Endpoint::Finite(l), Endpoint::Finite(r)) if l == r
-        )
-}
-
-/// Assembles canonical coalesced intervals from sorted critical points and open/point flags.
-pub(super) fn assemble_intervals(
-    crit: &[QuadSurd],
-    open_holds: &[bool],
-    pt_holds: &[bool],
-) -> Option<Vec<Interval>> {
-    if open_holds.len() != crit.len() + 1 || pt_holds.len() != crit.len() {
-        return None;
-    }
-    let mut out = Vec::new();
-    let mut cur_lo: Option<Bound> = open_holds[0].then(Bound::neg_inf);
-    for (i, c) in crit.iter().enumerate() {
-        let e = clean_expr(c.to_expr());
-        match (cur_lo.take(), pt_holds[i], open_holds[i + 1]) {
-            (Some(lo), true, true) => cur_lo = Some(lo),
-            (Some(lo), true, false) => out.push(Interval::new(lo, Bound::closed(e)).ok()?),
-            (Some(lo), false, true) => {
-                out.push(Interval::new(lo, Bound::open(e.clone())).ok()?);
-                cur_lo = Some(Bound::open(e));
-            }
-            (Some(lo), false, false) => out.push(Interval::new(lo, Bound::open(e)).ok()?),
-            (None, true, true) => cur_lo = Some(Bound::closed(e)),
-            (None, true, false) => out.push(Interval::point(e)),
-            (None, false, true) => cur_lo = Some(Bound::open(e)),
-            (None, false, false) => {}
-        }
-    }
-    if let Some(lo) = cur_lo {
-        out.push(Interval::new(lo, Bound::pos_inf()).ok()?);
-    }
-    Some(out)
+    super::super::param_cells::finish(problem, param, intervals, "param_v43_trans_query")
 }
 
 fn build_branch(

@@ -7,124 +7,15 @@
 use std::collections::BTreeSet;
 
 use crate::ast::{Expr, MathConst, RelOp, SymbolId};
-use crate::canon::surd::QuadSurd;
-use crate::num::Rat;
+pub(super) use crate::canon::interval::domain::{
+    DomIv as VDomIv, EndSpec as VEndSpec, VarDom as VVarDom,
+};
 use crate::poly::multivar::MultiPoly;
 use crate::poly::unipoly::UniPoly;
 
-use super::num::{VRad, v_const_rat, v_flip_op};
-use super::setop::{VRBound, VRealIv, VRealSet};
+use super::num::{v_const_rat, v_flip_op};
 
-#[derive(Clone, Debug)]
-pub(super) enum VEndSpec {
-    NegInf,
-    PosInf,
-    Poly(UniPoly),
-}
-
-#[derive(Clone, Debug)]
-pub(super) struct VDomIv {
-    pub(super) lo: VEndSpec,
-    pub(super) lo_incl: bool,
-    pub(super) hi: VEndSpec,
-    pub(super) hi_incl: bool,
-}
-
-#[derive(Clone, Debug)]
-pub(super) struct VVarDom {
-    pub(super) ivs: Vec<VDomIv>,
-    pub(super) excl: Vec<UniPoly>,
-    pub(super) is_int: bool,
-}
-
-impl VVarDom {
-    pub(super) fn all_reals() -> Self {
-        Self::single(VEndSpec::NegInf, false, VEndSpec::PosInf, false)
-    }
-
-    pub(super) fn all_ints() -> Self {
-        Self {
-            is_int: true,
-            ..Self::all_reals()
-        }
-    }
-
-    pub(super) fn single(lo: VEndSpec, lo_incl: bool, hi: VEndSpec, hi_incl: bool) -> Self {
-        Self {
-            ivs: vec![VDomIv {
-                lo,
-                lo_incl,
-                hi,
-                hi_incl,
-            }],
-            excl: Vec::new(),
-            is_int: false,
-        }
-    }
-
-    pub(super) fn const_iv(lo: Option<(Rat, bool)>, hi: Option<(Rat, bool)>) -> Self {
-        let (ls, li) = match lo {
-            Some((r, inc)) => (VEndSpec::Poly(UniPoly::constant(r)), inc),
-            None => (VEndSpec::NegInf, false),
-        };
-        let (hs, hi_i) = match hi {
-            Some((r, inc)) => (VEndSpec::Poly(UniPoly::constant(r)), inc),
-            None => (VEndSpec::PosInf, false),
-        };
-        Self::single(ls, li, hs, hi_i)
-    }
-
-    pub(super) fn finite_polys(&self) -> Vec<&UniPoly> {
-        let mut out = Vec::new();
-        for iv in &self.ivs {
-            if let VEndSpec::Poly(p) = &iv.lo {
-                out.push(p);
-            }
-            if let VEndSpec::Poly(p) = &iv.hi {
-                out.push(p);
-            }
-        }
-        out.extend(self.excl.iter());
-        out
-    }
-
-    pub(super) fn eval_at(&self, p_val: &QuadSurd) -> Option<VRealSet> {
-        let mut raw = Vec::with_capacity(self.ivs.len());
-        for iv in &self.ivs {
-            raw.push(VRealIv {
-                lo: eval_vend(&iv.lo, iv.lo_incl, p_val)?,
-                hi: eval_vend(&iv.hi, iv.hi_incl, p_val)?,
-            });
-        }
-        let mut set = VRealSet::from_raw(raw)?;
-        for ex in &self.excl {
-            set = set.diff(&VRealSet::point(VRad::from_surd(ex.eval_surd(p_val).ok()?)))?;
-        }
-        Some(set)
-    }
-}
-
-fn eval_vend(spec: &VEndSpec, incl: bool, p_val: &QuadSurd) -> Option<VRBound> {
-    match spec {
-        VEndSpec::NegInf => Some(VRBound::NegInf),
-        VEndSpec::PosInf => Some(VRBound::PosInf),
-        VEndSpec::Poly(p) => Some(VRBound::Finite {
-            val: VRad::from_surd(p.eval_surd(p_val).ok()?),
-            incl,
-        }),
-    }
-}
-
-pub(super) fn v_func_args<'a>(expr: &'a Expr, tag: &str, arity: usize) -> Option<&'a [Expr]> {
-    match expr {
-        Expr::FuncCall {
-            name,
-            order: 0,
-            args,
-        } if name.as_str() == tag && args.len() == arity => Some(args.as_slice()),
-        _ => None,
-    }
-}
+pub(super) use crate::ast::binders::{call_args as v_func_args, tuple_vars as v_parse_tuple_vars};
 
 const V_PROTOCOL_OPS: &[&str] = &[
     "forall_rel",
@@ -392,24 +283,4 @@ fn v_parse_rel_dom(expr: &Expr, var: &SymbolId, param: Option<&SymbolId>) -> Opt
         excl,
         is_int: false,
     })
-}
-
-pub(super) fn v_parse_tuple_vars(expr: &Expr) -> Option<Vec<SymbolId>> {
-    let Expr::FuncCall {
-        name,
-        order: 0,
-        args,
-    } = expr
-    else {
-        return None;
-    };
-    if name.as_str() != "tuple_expr" || args.len() < 2 {
-        return None;
-    }
-    args.iter()
-        .map(|a| match a {
-            Expr::Symbol(s) => Some(s.clone()),
-            _ => None,
-        })
-        .collect()
 }

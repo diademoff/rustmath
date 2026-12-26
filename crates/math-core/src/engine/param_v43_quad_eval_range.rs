@@ -11,36 +11,11 @@ use super::alg::{
     cmp_radical, eval_bipoly_param, eval_rat_at_rad, sign_poly_at_rad, wronskian_deg2,
 };
 use super::alg_chart::{quad_roots_surd, radical_cell_samples, sort_dedup_radicals};
-use super::ir::{BiPoly, DomIv, EndSpec, RBound, RadicalNum, RealIv, RealSet, VarDom};
+use super::ir::{BiPoly, DomIv, RBound, RadicalNum, RealIv, RealSet, VarDom};
 
 /// Evaluates `VarDom` at `p_val: QuadSurd` into a concrete `RealSet`.
 pub(super) fn eval_var_dom(dom: &VarDom, p_val: &QuadSurd) -> Option<RealSet> {
-    let mut raw = Vec::with_capacity(dom.ivs.len());
-    for iv in &dom.ivs {
-        let lo = match &iv.lo {
-            EndSpec::NegInf => RBound::NegInf,
-            EndSpec::PosInf => RBound::PosInf,
-            EndSpec::Poly(p) => RBound::Finite {
-                val: RadicalNum::from_surd(p.eval_surd(p_val).ok()?),
-                incl: iv.lo_incl,
-            },
-        };
-        let hi = match &iv.hi {
-            EndSpec::NegInf => RBound::NegInf,
-            EndSpec::PosInf => RBound::PosInf,
-            EndSpec::Poly(p) => RBound::Finite {
-                val: RadicalNum::from_surd(p.eval_surd(p_val).ok()?),
-                incl: iv.hi_incl,
-            },
-        };
-        raw.push(RealIv { lo, hi });
-    }
-    let mut set = RealSet::from_raw(raw)?;
-    for ex in &dom.excl {
-        let pt = RadicalNum::from_surd(ex.eval_surd(p_val).ok()?);
-        set = set.diff(&RealSet::point(pt))?;
-    }
-    Some(set)
+    dom.eval_at(p_val, RadicalNum::from_surd)
 }
 
 /// Evaluates `target subseteq { num(x, p) / den(x, p) : x in dom, den != 0 }` at `p_val`.
@@ -54,6 +29,7 @@ pub(super) fn eval_range_subset(
     let t_dom = VarDom {
         ivs: vec![target_iv.clone()],
         excl: Vec::new(),
+        is_int: false,
     };
     let target = eval_var_dom(&t_dom, p_val)?;
     if target.is_empty() {

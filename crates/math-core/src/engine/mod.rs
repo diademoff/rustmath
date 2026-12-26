@@ -272,6 +272,7 @@ mod ode_system_eigen;
 mod ode_system_ivp;
 mod ode_variation;
 mod opt_v43;
+mod param_cells;
 mod param_steps;
 mod param_v43_quad;
 mod param_v43_rad_abs;

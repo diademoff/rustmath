@@ -342,33 +342,6 @@ pub(super) fn push_crit(out: &mut Vec<UniPoly>, poly: UniPoly) {
     }
 }
 
-pub(super) fn floor_vrad_i64(val: &VRad) -> Option<i64> {
-    let (mut lo, mut hi) = (-1_000_001i64, 1_000_001i64);
-    if cmp_vrad(val, &VRad::from_rat(&Rat::from_i64(lo)))? == Ordering::Less
-        || cmp_vrad(val, &VRad::from_rat(&Rat::from_i64(hi)))? != Ordering::Less
-    {
-        return None;
-    }
-    while lo + 1 < hi {
-        let mid = lo + (hi - lo) / 2;
-        if cmp_vrad(val, &VRad::from_rat(&Rat::from_i64(mid)))? != Ordering::Less {
-            lo = mid;
-        } else {
-            hi = mid;
-        }
-    }
-    Some(lo)
-}
-
-pub(super) fn ceil_vrad_i64(val: &VRad) -> Option<i64> {
-    let f = floor_vrad_i64(val)?;
-    if cmp_vrad(val, &VRad::from_rat(&Rat::from_i64(f)))? == Ordering::Equal {
-        Some(f)
-    } else {
-        f.checked_add(1)
-    }
-}
-
 pub(super) fn floor_rat_i64(r: &Rat) -> Option<i64> {
     r.numer().checked_div_euclid(&r.denom()).ok()?.to_i64()
 }

@@ -151,6 +151,7 @@ fn parse_rel_dom_tcb(expr: &Expr, var: &SymbolId, param: Option<&SymbolId>) -> O
             hi_incl: hi.1,
         }],
         excl,
+        is_int: false,
     })
 }
 

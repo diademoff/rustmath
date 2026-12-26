@@ -86,16 +86,7 @@ pub(super) fn rel_holds(op: RelOp, ord: Ordering) -> bool {
     }
 }
 
-pub(super) fn func_call_args<'a>(expr: &'a Expr, tag: &str, arity: usize) -> Option<&'a [Expr]> {
-    match expr {
-        Expr::FuncCall {
-            name,
-            order: 0,
-            args,
-        } if name.as_str() == tag && args.len() == arity => Some(args.as_slice()),
-        _ => None,
-    }
-}
+pub(super) use crate::ast::binders::call_args as func_call_args;
 
 pub(super) fn collect_math_symbols(expr: &Expr, out: &mut BTreeSet<SymbolId>) {
     match expr {

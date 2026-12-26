@@ -230,7 +230,7 @@ fn solve_single_sqrt_rat_ineq(
     let d_surd: Vec<_> = den_s.coeffs().iter().map(QuadSurd::from_rat).collect();
     let s_set = rational_rel_set(&n_surd, &d_surd, op)?.intersect(
         &VarDom::const_iv(Some((Rat::zero(), true)), None)
-            .eval_at(&QuadSurd::from_rat(&Rat::zero()))?,
+            .eval_at(&QuadSurd::from_rat(&Rat::zero()), RadNum::from_surd)?,
     )?;
     map_s_to_param_intervals(&s_set, &a_lin, &b_lin, param)
 }

@@ -33,8 +33,6 @@ mod parse_expr;
 mod parse_set;
 #[path = "param_v43_rad_abs_verify_query.rs"]
 mod query;
-#[path = "param_v43_rad_abs_verify_set.rs"]
-mod set;
 #[path = "param_v43_rad_abs_verify_split.rs"]
 mod split;
 #[path = "param_v43_rad_abs_verify_split_eval.rs"]

@@ -243,7 +243,10 @@ fn real_set_to_branch_answer<F>(
 where
     F: FnMut(&RadNum) -> Result<Option<Expr>, Unsupported>,
 {
-    if task.is_eq && matches!(sol.cardinality(), Card::Finite(_)) {
+    let Some(card) = sol.card() else {
+        return Ok(None);
+    };
+    if task.is_eq && matches!(card, Card::Finite(_)) {
         let mut roots = Vec::with_capacity(sol.ivs.len());
         for iv in &sol.ivs {
             let RBound::Finite { val, .. } = &iv.lo else {

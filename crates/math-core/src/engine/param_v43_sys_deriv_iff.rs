@@ -323,7 +323,8 @@ fn solve_const_1d_x_set(expr: &Expr, x: &SymbolId) -> Option<RealSet> {
         let Some(p_t) = parse_rat_pred(*op, &rw, &Expr::int(0), &t_sym, &dummy) else {
             continue;
         };
-        let pos = VarDom::const_iv(Some((Rat::zero(), false)), None).eval_at(&z)?;
+        let pos =
+            VarDom::const_iv(Some((Rat::zero(), false)), None).eval_at(&z, RadNum::from_surd)?;
         let t_set = eval_pred_1d(&p_t, &z)?.intersect(&pos)?;
         if t_set.card()? == Card::Finite(1)
             && let RBound::Finite { val, .. } = &t_set.ivs[0].lo

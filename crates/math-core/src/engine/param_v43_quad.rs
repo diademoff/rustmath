@@ -15,8 +15,6 @@
 mod alg;
 #[path = "param_v43_quad_alg_chart.rs"]
 mod alg_chart;
-#[path = "param_v43_quad_alg_set.rs"]
-mod alg_set;
 #[path = "param_v43_quad_cases.rs"]
 mod cases;
 #[path = "param_v43_quad_cases_build.rs"]
@@ -56,11 +54,7 @@ mod subst_trans;
 #[path = "param_v43_quad_subst_trig.rs"]
 mod subst_trig;
 
-use crate::ast::{
-    Answer, BaseSet, Completeness, Confidence, Domain, Endpoint, Expr, Interval, MethodId,
-    Obligation, Opts, Report, Root, RuleId, Solution, Step, SymbolId, Unsupported,
-};
-use crate::verify::verify;
+use crate::ast::{Expr, Opts, Report, Solution, Unsupported};
 
 /// Attempts to solve a Part A parametric quantifier/cardinality/set query or a
 /// Part B factored/rational parametric equation/inequality.
@@ -89,7 +83,12 @@ pub(crate) fn try_solve_quantifier(
     let Some(intervals) = eval::solve_query_task(&task) else {
         return Ok(None);
     };
-    Ok(finalize_part_a(input, &task.param, intervals))
+    Ok(super::param_cells::finish(
+        input,
+        &task.param,
+        intervals,
+        "param_v43_quad_solve",
+    ))
 }
 
 /// Attempts Part B: solves a factored polynomial or rational parametric relation for `x`.
@@ -109,82 +108,4 @@ fn opts_block(opts: &Opts) -> bool {
         || opts.analysis_mode().is_some()
         || opts.method().is_some()
         || opts.allow_complex()
-}
-
-fn finalize_part_a(
-    input: &Expr,
-    param: &SymbolId,
-    intervals: Vec<Interval>,
-) -> Option<(Solution, Report)> {
-    let (answer, obligation) = build_part_a_answer(param, intervals);
-    let step = Step::conclusion(
-        RuleId::new("param_v43_quad_solve"),
-        input.clone(),
-        input.clone(),
-        obligation,
-        Confidence::Proved,
-        Vec::new(),
-    );
-    let solution = Solution {
-        problem: input.clone(),
-        method: MethodId::InequalityParametric,
-        target_vars: vec![param.clone()],
-        steps: vec![step],
-        answer,
-        alternatives: Vec::new(),
-        domain: Domain::real(),
-        confidence: Confidence::Proved,
-        alternative_eligible_count: 0,
-    };
-    let report = verify(&solution);
-    report.passed().then_some((solution, report))
-}
-
-fn build_part_a_answer(param: &SymbolId, intervals: Vec<Interval>) -> (Answer, Obligation) {
-    if intervals.is_empty() {
-        return (
-            Answer::NoSolution {
-                base_set: BaseSet::Real,
-            },
-            Obligation::NoSolutionProof,
-        );
-    }
-    let all_points = intervals.iter().all(is_point_interval);
-    if all_points {
-        let roots = intervals
-            .into_iter()
-            .filter_map(|iv| match iv.lower().endpoint() {
-                Endpoint::Finite(e) => Some(Root {
-                    expr: e.clone(),
-                    multiplicity: 1,
-                }),
-                _ => None,
-            })
-            .collect();
-        return (
-            Answer::RootSet {
-                roots,
-                completeness: Completeness::Complete,
-            },
-            Obligation::DomainFilter {
-                discarded: Vec::new(),
-            },
-        );
-    }
-    (
-        Answer::IntervalSet {
-            var: param.clone(),
-            intervals,
-        },
-        Obligation::IntervalSignProof,
-    )
-}
-
-fn is_point_interval(iv: &Interval) -> bool {
-    iv.lower().is_inclusive()
-        && iv.upper().is_inclusive()
-        && matches!(
-            (iv.lower().endpoint(), iv.upper().endpoint()),
-            (Endpoint::Finite(l), Endpoint::Finite(r)) if l == r
-        )
 }

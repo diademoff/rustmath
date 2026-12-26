@@ -4,12 +4,13 @@
 
 use core::cmp::Ordering;
 
-use crate::ast::{Bound, Interval, RelOp};
+use crate::ast::RelOp;
 use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 use crate::poly::unipoly::UniPoly;
 
-use super::num::{RadNum, clean_expr, cmp_rad, rel_holds, sign_poly_at_rad};
+pub(super) use super::super::param_cells::assemble_intervals;
+use super::num::{RadNum, cmp_rad, rel_holds, sign_poly_at_rad};
 use super::setop::RealSet;
 
 pub(super) fn certified_roots(poly: &UniPoly) -> Option<Vec<QuadSurd>> {
@@ -67,65 +68,6 @@ pub(super) fn outer_samples(crit: &[QuadSurd]) -> Option<Vec<QuadSurd>> {
     }
     out.push(QuadSurd::from_rat(&above));
     Some(out)
-}
-
-pub(super) fn assemble_intervals(
-    crit: &[QuadSurd],
-    open_holds: &[bool],
-    pt_holds: &[bool],
-) -> Option<Vec<Interval>> {
-    if open_holds.len() != crit.len() + 1 || pt_holds.len() != crit.len() {
-        return None;
-    }
-    let mut out = Vec::new();
-    let mut cur_lo: Option<Bound> = open_holds[0].then(Bound::neg_inf);
-    for (i, c) in crit.iter().enumerate() {
-        let e = clean_expr(c.to_expr());
-        match (cur_lo.take(), pt_holds[i], open_holds[i + 1]) {
-            (Some(lo), true, true) => cur_lo = Some(lo),
-            (Some(lo), true, false) => out.push(Interval::new(lo, Bound::closed(e)).ok()?),
-            (Some(lo), false, true) => {
-                out.push(Interval::new(lo, Bound::open(e.clone())).ok()?);
-                cur_lo = Some(Bound::open(e));
-            }
-            (Some(lo), false, false) => out.push(Interval::new(lo, Bound::open(e)).ok()?),
-            (None, true, true) => cur_lo = Some(Bound::closed(e)),
-            (None, true, false) => out.push(Interval::point(e)),
-            (None, false, true) => cur_lo = Some(Bound::open(e)),
-            (None, false, false) => {}
-        }
-    }
-    if let Some(lo) = cur_lo {
-        out.push(Interval::new(lo, Bound::pos_inf()).ok()?);
-    }
-    Some(out)
-}
-
-pub(super) fn floor_rad_i64(val: &RadNum) -> Option<i64> {
-    let (mut lo, mut hi) = (-1_000_001i64, 1_000_001i64);
-    if cmp_rad(val, &RadNum::from_rat(&Rat::from_i64(lo)))? == Ordering::Less
-        || cmp_rad(val, &RadNum::from_rat(&Rat::from_i64(hi)))? != Ordering::Less
-    {
-        return None;
-    }
-    while lo + 1 < hi {
-        let mid = lo + (hi - lo) / 2;
-        if cmp_rad(val, &RadNum::from_rat(&Rat::from_i64(mid)))? != Ordering::Less {
-            lo = mid;
-        } else {
-            hi = mid;
-        }
-    }
-    Some(lo)
-}
-
-pub(super) fn ceil_rad_i64(val: &RadNum) -> Option<i64> {
-    let f = floor_rad_i64(val)?;
-    if cmp_rad(val, &RadNum::from_rat(&Rat::from_i64(f)))? == Ordering::Equal {
-        Some(f)
-    } else {
-        f.checked_add(1)
-    }
 }
 
 pub(super) fn floor_rat_i64(r: &Rat) -> Option<i64> {

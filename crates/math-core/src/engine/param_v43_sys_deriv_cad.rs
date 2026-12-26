@@ -1,7 +1,8 @@
 //! Exact 1D parametric CAD engine over `Pred1D` queries on `R` and `Z`.
 #![forbid(unsafe_code)]
 
-use crate::ast::{Endpoint, Expr, Interval, RelOp};
+use crate::ast::{Expr, Interval, RelOp};
+use crate::canon::interval::real_set;
 use crate::canon::surd::QuadSurd;
 use crate::poly::unipoly::UniPoly;
 
@@ -11,7 +12,7 @@ use super::roots::{
     assemble_intervals, certified_roots, floor_rat_i64, outer_samples, push_crit_poly,
     rational_rel_set,
 };
-use super::setop::{Card, RBound, RealIv, RealSet};
+use super::setop::{Card, RealSet};
 
 #[derive(Clone, Debug)]
 pub(super) enum Pred1D {
@@ -57,10 +58,16 @@ pub(super) enum Query1D {
 /// Evaluates `Query1D` over `param_dom`, returning exact canonical intervals of `param`.
 pub(super) fn solve_query_1d(param_dom: &VarDom, query: &Query1D) -> Option<Vec<Interval>> {
     let mut crit_polys = Vec::new();
-    for p in param_dom.finite_polys() {
-        push_crit_poly(&mut crit_polys, p.clone());
-    }
     collect_query_crit(query, &mut crit_polys)?;
+    solve_over_domain(param_dom, crit_polys, |p| eval_query_1d(query, p))
+}
+
+pub(super) fn solve_over_domain(
+    param_dom: &VarDom,
+    mut crit_polys: Vec<UniPoly>,
+    holds: impl Fn(&QuadSurd) -> Option<bool>,
+) -> Option<Vec<Interval>> {
+    param_dom.parameter_cuts(&mut crit_polys)?;
     let mut crit = Vec::new();
     for poly in &crit_polys {
         crit.extend(certified_roots(poly)?);
@@ -70,40 +77,13 @@ pub(super) fn solve_query_1d(param_dom: &VarDom, query: &Query1D) -> Option<Vec<
         return None;
     }
     let samples = outer_samples(&crit)?;
-    let open_holds = samples
-        .iter()
-        .map(|pt| eval_in_param_dom(param_dom, query, pt))
-        .collect::<Option<Vec<_>>>()?;
-    let pt_holds = crit
-        .iter()
-        .map(|pt| eval_in_param_dom(param_dom, query, pt))
-        .collect::<Option<Vec<_>>>()?;
-    let intervals = assemble_intervals(&crit, &open_holds, &pt_holds)?;
-    if param_dom.is_int {
-        return filter_intervals_to_ints(&intervals);
+    let test = |p: &QuadSurd| Some(param_dom.contains_real(p)? && holds(p)?);
+    let open = samples.iter().map(test).collect::<Option<Vec<_>>>()?;
+    let points = crit.iter().map(test).collect::<Option<Vec<_>>>()?;
+    if !param_dom.is_int {
+        return assemble_intervals(&crit, &open, &points);
     }
-    Some(intervals)
-}
-
-fn filter_intervals_to_ints(intervals: &[Interval]) -> Option<Vec<Interval>> {
-    let mut raw = Vec::with_capacity(intervals.len());
-    for iv in intervals {
-        let to_rb = |b: &crate::ast::Bound| -> Option<RBound> {
-            match b.endpoint() {
-                Endpoint::Finite(e) => Some(RBound::Finite {
-                    val: RadNum::from_surd(QuadSurd::try_from_expr(e).ok()??),
-                    incl: b.is_inclusive(),
-                }),
-                Endpoint::NegInf => Some(RBound::NegInf),
-                Endpoint::PosInf => Some(RBound::PosInf),
-            }
-        };
-        raw.push(RealIv {
-            lo: to_rb(iv.lower())?,
-            hi: to_rb(iv.upper())?,
-        });
-    }
-    let ints = RealSet::from_raw(raw)?.int_members(64)?;
+    let ints = real_set::RealSet::from_cells(&crit, &points, &open)?.int_members(64)?;
     Some(
         ints.into_iter()
             .map(|k| Interval::point(Expr::int(k)))
@@ -111,23 +91,15 @@ fn filter_intervals_to_ints(intervals: &[Interval]) -> Option<Vec<Interval>> {
     )
 }
 
-fn eval_in_param_dom(param_dom: &VarDom, query: &Query1D, p_val: &QuadSurd) -> Option<bool> {
-    if !param_dom
-        .eval_at(p_val)?
-        .contains(&RadNum::from_surd(p_val.clone()))?
-    {
-        return Some(false);
-    }
-    eval_query_1d(query, p_val)
-}
-
 fn eval_query_1d(query: &Query1D, p_val: &QuadSurd) -> Option<bool> {
     match query {
         Query1D::ForAll { dom, pred } => dom
-            .eval_at(p_val)?
+            .eval_at(p_val, RadNum::from_surd)?
             .is_subset_of(&eval_pred_1d(pred, p_val)?),
         Query1D::Exists { dom, pred } => {
-            let inter = dom.eval_at(p_val)?.intersect(&eval_pred_1d(pred, p_val)?)?;
+            let inter = dom
+                .eval_at(p_val, RadNum::from_surd)?
+                .intersect(&eval_pred_1d(pred, p_val)?)?;
             Some(if dom.is_int {
                 inter.int_card()? != Card::Finite(0)
             } else {
@@ -140,7 +112,9 @@ fn eval_query_1d(query: &Query1D, p_val: &QuadSurd) -> Option<bool> {
             op,
             target,
         } => {
-            let inter = dom.eval_at(p_val)?.intersect(&eval_pred_1d(pred, p_val)?)?;
+            let inter = dom
+                .eval_at(p_val, RadNum::from_surd)?
+                .intersect(&eval_pred_1d(pred, p_val)?)?;
             let c = if dom.is_int {
                 inter.int_card()?
             } else {
@@ -176,13 +150,13 @@ fn eval_set_cmp(
     p_val: &QuadSurd,
 ) -> Option<bool> {
     let s1 = dom1
-        .eval_at(p_val)?
+        .eval_at(p_val, RadNum::from_surd)?
         .intersect(&eval_pred_1d(pred1, p_val)?)?;
     if is_subset && nonempty && s1.is_empty() {
         return Some(false);
     }
     let s2 = dom2
-        .eval_at(p_val)?
+        .eval_at(p_val, RadNum::from_surd)?
         .intersect(&eval_pred_1d(pred2, p_val)?)?;
     if is_subset {
         s1.is_subset_of(&s2)
@@ -328,7 +302,11 @@ pub(super) fn collect_pred_bipolys<'a>(pred: &'a Pred1D, out: &mut Vec<&'a BiPol
     }
 }
 
-fn emit_all_crit(polys: &[&BiPoly], ends: &[&UniPoly], out: &mut Vec<UniPoly>) -> Option<()> {
+pub(super) fn emit_all_crit(
+    polys: &[&BiPoly],
+    ends: &[&UniPoly],
+    out: &mut Vec<UniPoly>,
+) -> Option<()> {
     for &bp in polys {
         let Some(deg) = bp.deg_x() else { continue };
         push_crit_poly(out, bp.coeff(deg));

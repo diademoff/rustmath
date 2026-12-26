@@ -68,28 +68,45 @@ pub(super) fn v_verify_query_1d(
     param_dom: &VVarDom,
     query: &VQuery1D,
 ) -> Result<Confidence, VerifyFailure> {
-    let fail = super::claim::mismatch_failure(&step.obligation);
     let mut crit_polys = Vec::new();
-    for p in param_dom.finite_polys() {
-        push_crit(&mut crit_polys, p.clone());
-    }
-    v_collect_query_crit(query, &mut crit_polys).ok_or_else(|| fail.clone())?;
+    v_collect_query_crit(query, &mut crit_polys)
+        .ok_or_else(|| super::claim::mismatch_failure(&step.obligation))?;
+    verify_over_domain(ctx, step, param, param_dom, crit_polys, |pv| {
+        v_eval_query_1d(query, pv)
+    })
+}
+
+pub(super) fn verify_over_domain(
+    ctx: &VerificationContext<'_>,
+    step: &Step,
+    param: &SymbolId,
+    param_dom: &VVarDom,
+    mut crit_polys: Vec<UniPoly>,
+    oracle: impl Fn(&QuadSurd) -> Option<bool>,
+) -> Result<Confidence, VerifyFailure> {
+    param_dom
+        .parameter_cuts(&mut crit_polys)
+        .ok_or_else(|| super::claim::mismatch_failure(&step.obligation))?;
     verify_oracle_against_claimed(ctx, step, param, param_dom.is_int, &crit_polys, |pv| {
         if !param_dom
-            .eval_at(pv)?
+            .eval_at(pv, VRad::from_surd)?
             .contains(&VRad::from_surd(pv.clone()))?
         {
             return Some(false);
         }
-        v_eval_query_1d(query, pv)
+        oracle(pv)
     })
 }
 
 pub(super) fn v_eval_query_1d(query: &VQuery1D, pv: &QuadSurd) -> Option<bool> {
     match query {
-        VQuery1D::ForAll { dom, pred } => dom.eval_at(pv)?.is_subset_of(&v_eval_pred_1d(pred, pv)?),
+        VQuery1D::ForAll { dom, pred } => dom
+            .eval_at(pv, VRad::from_surd)?
+            .is_subset_of(&v_eval_pred_1d(pred, pv)?),
         VQuery1D::Exists { dom, pred } => {
-            let inter = dom.eval_at(pv)?.intersect(&v_eval_pred_1d(pred, pv)?)?;
+            let inter = dom
+                .eval_at(pv, VRad::from_surd)?
+                .intersect(&v_eval_pred_1d(pred, pv)?)?;
             Some(if dom.is_int {
                 inter.int_card()? != VCard::Finite(0)
             } else {
@@ -102,7 +119,9 @@ pub(super) fn v_eval_query_1d(query: &VQuery1D, pv: &QuadSurd) -> Option<bool> {
             op,
             target,
         } => {
-            let inter = dom.eval_at(pv)?.intersect(&v_eval_pred_1d(pred, pv)?)?;
+            let inter = dom
+                .eval_at(pv, VRad::from_surd)?
+                .intersect(&v_eval_pred_1d(pred, pv)?)?;
             let c = if dom.is_int {
                 inter.int_card()?
             } else {
@@ -137,11 +156,15 @@ fn v_eval_set_cmp(
     ne: bool,
     pv: &QuadSurd,
 ) -> Option<bool> {
-    let s1 = d1.eval_at(pv)?.intersect(&v_eval_pred_1d(p1, pv)?)?;
+    let s1 = d1
+        .eval_at(pv, VRad::from_surd)?
+        .intersect(&v_eval_pred_1d(p1, pv)?)?;
     if is_sub && ne && s1.is_empty() {
         return Some(false);
     }
-    let s2 = d2.eval_at(pv)?.intersect(&v_eval_pred_1d(p2, pv)?)?;
+    let s2 = d2
+        .eval_at(pv, VRad::from_surd)?
+        .intersect(&v_eval_pred_1d(p2, pv)?)?;
     if is_sub {
         s1.is_subset_of(&s2)
     } else {

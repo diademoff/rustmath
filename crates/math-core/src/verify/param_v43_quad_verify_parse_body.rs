@@ -34,16 +34,7 @@ pub(super) fn collect_math_symbols_tcb(expr: &Expr, out: &mut BTreeSet<SymbolId>
     }
 }
 
-pub(super) fn func_call_args<'a>(expr: &'a Expr, tag: &str, arity: usize) -> Option<&'a [Expr]> {
-    match expr {
-        Expr::FuncCall {
-            name,
-            order: 0,
-            args,
-        } if name.as_str() == tag && args.len() == arity => Some(args.as_slice()),
-        _ => None,
-    }
-}
+pub(super) use crate::ast::binders::call_args as func_call_args;
 
 pub(super) fn parse_vpred_tcb(expr: &Expr, x: &SymbolId, param: &SymbolId) -> Option<VPred> {
     if let Some([a, b]) = func_call_args(expr, "and_rel", 2) {

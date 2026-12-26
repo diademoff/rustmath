@@ -15,7 +15,7 @@ use crate::canon::surd::QuadSurd;
 use super::super::obligations::VerificationContext;
 use super::super::{exact_eval, interval_roots, interval_scan};
 use super::alg::certified_tcb_roots;
-use super::eval_crit::{collect_param_dom_crit, collect_vnode_crit};
+use super::eval_crit::collect_vnode_crit;
 use super::eval_node::eval_vtask_at;
 use super::parse::parse_vtask_tcb;
 
@@ -52,7 +52,9 @@ pub(super) fn verify_part_a(
     let claimed =
         extract_claimed(ctx.answer, &step.obligation, &task.param).ok_or_else(|| fail.clone())?;
     let mut crit_polys = Vec::new();
-    collect_param_dom_crit(&task.param_dom, &mut crit_polys);
+    task.param_dom
+        .parameter_cuts(&mut crit_polys)
+        .ok_or_else(|| fail.clone())?;
     collect_vnode_crit(&task.node, &mut crit_polys).ok_or_else(|| fail.clone())?;
     let mut crit = Vec::new();
     for poly in &crit_polys {

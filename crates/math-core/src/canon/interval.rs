@@ -1,5 +1,8 @@
 //! Value-aware interval endpoints, coalescing and canonical guards.
 //! Unorderable endpoints return `None`; nothing is guessed with floats.
+pub(crate) mod domain;
+pub(crate) mod real_set;
+
 use crate::ast::{
     Bound, Condition, Endpoint, Expr, FuncKind, Guard, Interval, MathConst, RelOp, Unsupported,
 };

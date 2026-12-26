@@ -20,16 +20,10 @@ pub(super) fn try_verify(
     ctx: &VerificationContext<'_>,
     step: &Step,
 ) -> Option<Result<Confidence, VerifyFailure>> {
-    if let Some((param, q)) =
+    if let Some((param, domain, q)) =
         super::set_range::parse_int_param_query(ctx.original_problem, ctx.target_var)
     {
-        return Some(v_verify_query_1d(
-            ctx,
-            step,
-            &param,
-            &VVarDom::all_ints(),
-            &q,
-        ));
+        return Some(v_verify_query_1d(ctx, step, &param, &domain, &q));
     }
     let (wrapped, core) = v_unwrap_param_wrapper(ctx.original_problem);
     let (explicit_p, param_dom) = match wrapped {

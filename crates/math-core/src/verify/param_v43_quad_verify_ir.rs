@@ -44,105 +44,19 @@ impl VRadical {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[allow(clippy::large_enum_variant)]
-pub(super) enum VBound {
-    NegInf,
-    PosInf,
-    Finite { val: VRadical, incl: bool },
-}
+use crate::canon::interval::real_set;
+pub(super) use real_set::Card as VCard;
+pub(super) type VBound = real_set::Bound<VRadical>;
+pub(super) type VIv = real_set::Interval<VRadical>;
+pub(super) type VSet = real_set::RealSet<VRadical>;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub(super) struct VIv {
-    pub(super) lo: VBound,
-    pub(super) hi: VBound,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub(super) struct VSet {
-    pub(super) ivs: Vec<VIv>,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub(super) enum VCard {
-    Finite(usize),
-    Infinite,
-}
-
-#[derive(Clone, Debug)]
-pub(super) enum VEnd {
-    NegInf,
-    PosInf,
-    Poly(UniPoly),
-}
-
-#[derive(Clone, Debug)]
-pub(super) struct VDomIv {
-    pub(super) lo: VEnd,
-    pub(super) lo_incl: bool,
-    pub(super) hi: VEnd,
-    pub(super) hi_incl: bool,
-}
-
-#[derive(Clone, Debug)]
-pub(super) struct VDom {
-    pub(super) ivs: Vec<VDomIv>,
-    pub(super) excl: Vec<UniPoly>,
-}
-
-impl VDom {
-    pub(super) fn all_reals() -> Self {
-        Self {
-            ivs: vec![VDomIv {
-                lo: VEnd::NegInf,
-                lo_incl: false,
-                hi: VEnd::PosInf,
-                hi_incl: false,
-            }],
-            excl: Vec::new(),
-        }
-    }
-
-    pub(super) fn single(lo: VEnd, lo_incl: bool, hi: VEnd, hi_incl: bool) -> Self {
-        Self {
-            ivs: vec![VDomIv {
-                lo,
-                lo_incl,
-                hi,
-                hi_incl,
-            }],
-            excl: Vec::new(),
-        }
-    }
-
-    pub(super) fn const_iv(lo: Option<(Rat, bool)>, hi: Option<(Rat, bool)>) -> Self {
-        let (lo_s, lo_i) = match lo {
-            Some((r, inc)) => (VEnd::Poly(UniPoly::constant(r)), inc),
-            None => (VEnd::NegInf, false),
-        };
-        let (hi_s, hi_i) = match hi {
-            Some((r, inc)) => (VEnd::Poly(UniPoly::constant(r)), inc),
-            None => (VEnd::PosInf, false),
-        };
-        Self::single(lo_s, lo_i, hi_s, hi_i)
-    }
-
-    pub(super) fn finite_polys(&self) -> Vec<&UniPoly> {
-        let mut out = Vec::new();
-        for iv in &self.ivs {
-            if let VEnd::Poly(p) = &iv.lo {
-                out.push(p);
-            }
-            if let VEnd::Poly(p) = &iv.hi {
-                out.push(p);
-            }
-        }
-        for ex in &self.excl {
-            out.push(ex);
-        }
-        out
+impl real_set::RealPoint for VRadical {
+    fn compare(&self, other: &Self) -> Option<core::cmp::Ordering> {
+        super::alg::cmp_vrad(self, other)
     }
 }
+
+pub(super) use crate::canon::interval::domain::{DomIv as VDomIv, EndSpec as VEnd, VarDom as VDom};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct VBiPoly {

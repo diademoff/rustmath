@@ -7,16 +7,6 @@ use crate::poly::unipoly::UniPoly;
 use super::alg::{bipoly_disc_quad, bipoly_resultant_deg2, eval_bipoly_at_x_poly, wronskian_deg2};
 use super::ir::{VBiPoly, VDom, VDomIv, VEnd, VNode, VPred, VRootCons};
 
-pub(super) fn collect_param_dom_crit(dom: &VDom, out: &mut Vec<UniPoly>) {
-    let p_uni =
-        UniPoly::from_coeffs(vec![Rat::zero(), Rat::one()]).unwrap_or_else(|_| UniPoly::zero());
-    for pt in dom.finite_polys() {
-        if let Ok(diff) = p_uni.checked_sub(pt) {
-            push_nonconst(diff, out);
-        }
-    }
-}
-
 pub(super) fn collect_vnode_crit(node: &VNode, out: &mut Vec<UniPoly>) -> Option<()> {
     match node {
         VNode::Quant1D { dom, body, .. } | VNode::CardConst { dom, body, .. } => {

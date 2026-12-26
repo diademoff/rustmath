@@ -39,8 +39,6 @@ mod part_b_check;
 mod part_b_multi;
 #[path = "param_v43_quad_verify_part_b_region.rs"]
 mod part_b_region;
-#[path = "param_v43_quad_verify_set.rs"]
-mod set;
 #[path = "param_v43_quad_verify_subst.rs"]
 mod subst;
 #[path = "param_v43_quad_verify_subst_qe.rs"]

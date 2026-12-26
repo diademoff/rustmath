@@ -8,6 +8,7 @@
 use core::cmp::Ordering;
 use std::collections::BTreeMap;
 
+use crate::ast::binders::real_exists;
 use crate::ast::{Confidence, Expr, FuncKind, RelOp, Step, StepKind, SymbolId, VerifyFailure};
 use crate::canon::surd::QuadSurd;
 use crate::num::{Int, Rat};
@@ -17,10 +18,11 @@ use crate::poly::unipoly::UniPoly;
 
 use super::super::obligations::VerificationContext;
 use super::super::{exact_eval, interval_roots, interval_scan};
-use super::num::{certified_tcb_roots, push_crit, v_const_rat, v_int_to_rat};
-use super::parse::{v_func_args, v_parse_binder, v_pick_param};
+use super::num::{VRad, certified_tcb_roots, push_crit, v_const_rat, v_int_to_rat};
+use super::parse::{VVarDom, v_func_args, v_parse_binder, v_pick_param};
+use super::roots::v_rational_rel_set;
+use super::setop::VCard;
 use super::subst::{v_eq_multipoly, v_solve_2x2_rat};
-use super::sys2d::v_extract_tuple;
 
 /// Independently verifies an `Answer::Expr(claimed)` transform step.
 pub(super) fn verify_expr_step(
@@ -146,16 +148,13 @@ fn verify_ellipsoid_ext(problem: &Expr, claimed: &Expr) -> bool {
     let Some([xb, ex]) = v_func_args(sb, "set_builder", 2) else {
         return false;
     };
-    let Some((x, _)) = v_parse_binder(xb, None) else {
+    let Some((x, domain)) = v_parse_binder(xb, None) else {
         return false;
     };
-    let Some([yzb, eq]) = v_func_args(ex, "exists_rel", 2) else {
+    let Some((yz, eq)) = real_exists(ex) else {
         return false;
     };
-    let Some(yz) = v_extract_tuple(yzb) else {
-        return false;
-    };
-    if yz.len() != 2 {
+    if yz.len() != 2 || yz.contains(&x) {
         return false;
     }
     let Some(mp) = v_eq_multipoly(eq) else {
@@ -164,14 +163,33 @@ fn verify_ellipsoid_ext(problem: &Expr, claimed: &Expr) -> bool {
     let Some((q2, q1, q0)) = v_schur_3d(&mp, &x, &yz[0], &yz[1]) else {
         return false;
     };
-    let Ok(poly) = UniPoly::from_coeffs(vec![q0, q1, q2]) else {
-        return false;
-    };
-    let Some(roots) = certified_tcb_roots(&poly) else {
-        return false;
-    };
-    let expected = if is_min { roots.first() } else { roots.last() };
-    expected.is_some_and(|e| interval_roots::compare_surds(e, &got) == Some(Ordering::Equal))
+    let coeffs = [q0, q1, q2].map(|r| QuadSurd::from_rat(&r));
+    check_projection(&domain, &coeffs, &got, is_min) == Some(true)
+}
+
+fn check_projection(
+    domain: &VVarDom,
+    coeffs: &[QuadSurd],
+    got: &QuadSurd,
+    is_min: bool,
+) -> Option<bool> {
+    let one = QuadSurd::from_rat(&Rat::one());
+    let den = std::slice::from_ref(&one);
+    let feasible = v_rational_rel_set(coeffs, den, RelOp::Le)?
+        .intersect(&domain.eval_at(got, VRad::from_surd)?)?;
+    if !feasible.contains(&VRad::from_surd(got.clone()))?
+        || (domain.is_int && (!got.b().is_zero() || !got.a().is_integer()))
+    {
+        return Some(false);
+    }
+    let cmp = if is_min { RelOp::Lt } else { RelOp::Gt };
+    let neg = QuadSurd::from_rat(&Rat::zero()).checked_sub(got).ok()?;
+    let better = feasible.intersect(&v_rational_rel_set(&[neg, one.clone()], den, cmp)?)?;
+    if domain.is_int {
+        Some(better.int_card()? == VCard::Finite(0))
+    } else {
+        Some(better.is_empty())
+    }
 }
 
 fn v_schur_3d(mp: &MultiPoly, x: &SymbolId, y: &SymbolId, z: &SymbolId) -> Option<(Rat, Rat, Rat)> {
@@ -268,9 +286,12 @@ fn verify_cubic_root_opt(problem: &Expr, claimed: &Expr) -> bool {
     let Some([b, eq]) = v_func_args(sb, "set_builder", 2) else {
         return false;
     };
-    let Some((x, _)) = v_parse_binder(b, None) else {
+    let Some((x, domain)) = v_parse_binder(b, None) else {
         return false;
     };
+    if domain != VVarDom::all_reals() {
+        return false;
+    }
     let Some(param) = v_pick_param(eq, &x, None, None) else {
         return false;
     };

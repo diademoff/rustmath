@@ -36,17 +36,7 @@ pub(super) fn collect_math_symbols(expr: &Expr, out: &mut BTreeSet<SymbolId>) {
     }
 }
 
-/// Checks if `expr` is a named `FuncCall` with `order == 0` and exact `arity`.
-pub(super) fn func_call_args<'a>(expr: &'a Expr, tag: &str, arity: usize) -> Option<&'a [Expr]> {
-    match expr {
-        Expr::FuncCall {
-            name,
-            order: 0,
-            args,
-        } if name.as_str() == tag && args.len() == arity => Some(args.as_slice()),
-        _ => None,
-    }
-}
+pub(super) use crate::ast::binders::call_args as func_call_args;
 
 /// Parses a boolean body expression in `(x, param)` into a `BodyPred`.
 pub(super) fn parse_body_pred(expr: &Expr, x: &SymbolId, param: &SymbolId) -> Option<BodyPred> {

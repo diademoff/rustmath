@@ -108,16 +108,7 @@ pub(super) fn v_rel_holds(op: RelOp, ord: Ordering) -> bool {
     }
 }
 
-pub(super) fn v_func_args<'a>(expr: &'a Expr, tag: &str, arity: usize) -> Option<&'a [Expr]> {
-    match expr {
-        Expr::FuncCall {
-            name,
-            order: 0,
-            args,
-        } if name.as_str() == tag && args.len() == arity => Some(args.as_slice()),
-        _ => None,
-    }
-}
+pub(super) use crate::ast::binders::call_args as v_func_args;
 
 pub(super) fn v_collect_syms(expr: &Expr, out: &mut BTreeSet<SymbolId>) {
     match expr {

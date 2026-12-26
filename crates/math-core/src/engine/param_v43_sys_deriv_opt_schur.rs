@@ -4,7 +4,9 @@
 
 use std::collections::BTreeMap;
 
+use crate::ast::binders::real_exists;
 use crate::ast::{Expr, FuncKind, SymbolId};
+use crate::canon::interval::real_set::{Bound, Interval, RealSet};
 use crate::canon::surd::QuadSurd;
 use crate::num::{Int, Rat};
 use crate::poly::multivar::MultiPoly;
@@ -14,11 +16,10 @@ use super::deriv::pick_param;
 use super::iff2d::eq_multipoly;
 use super::num::{clean_expr, const_rat, int_to_rat, rat_to_expr};
 use super::opt::compact_const_endpoints;
-use super::parse::{func_call_args, parse_binder};
+use super::parse::{VarDom, func_call_args, parse_binder};
 use super::pred::replace_exact;
 use super::roots::certified_roots;
 use super::subst::{expr_minmax_pair, solve_2x2_rat, substitute_expr};
-use super::sys2d::extract_tuple_from_binder;
 
 pub(super) fn try_solve_expr(input: &Expr) -> Option<Expr> {
     try_ellipsoid_projection(input)
@@ -40,22 +41,48 @@ fn try_ellipsoid_projection(input: &Expr) -> Option<Expr> {
     let [x_binder, ex_expr] = func_call_args(sb, "set_builder", 2)? else {
         return None;
     };
-    let (x, _) = parse_binder(x_binder, None)?;
-    let [yz_binder, eq_expr] = func_call_args(ex_expr, "exists_rel", 2)? else {
-        return None;
-    };
-    let yz = extract_tuple_from_binder(yz_binder)?;
-    if yz.len() != 2 {
+    let (x, domain) = parse_binder(x_binder, None)?;
+    let (yz, eq_expr) = real_exists(ex_expr)?;
+    if yz.len() != 2 || yz.contains(&x) {
         return None;
     }
     let (q2, q1, q0) = schur_complement_3d(&eq_multipoly(eq_expr)?, &x, &yz[0], &yz[1])?;
     let roots = certified_roots(&UniPoly::from_coeffs(vec![q0, q1, q2]).ok()?)?;
-    let chosen = if is_min {
-        roots.first()?
-    } else {
-        roots.last()?
+    // The eliminated positive-definite form attains every value above its minimum.
+    let closed = |val: &QuadSurd| Bound::Finite {
+        val: val.clone(),
+        incl: true,
     };
+    let range = RealSet::from_raw(vec![Interval {
+        lo: closed(roots.first()?),
+        hi: closed(roots.last()?),
+    }])?;
+    let allowed = domain.eval_at(&QuadSurd::from_rat(&Rat::zero()), std::convert::identity)?;
+    let feasible = range.intersect(&allowed)?;
+    let chosen = projection_extreme(feasible, domain.is_int, is_min)?;
     Some(clean_expr(chosen.to_expr()))
+}
+
+fn projection_extreme(mut set: RealSet<QuadSurd>, integer: bool, is_min: bool) -> Option<QuadSurd> {
+    if !is_min {
+        set.ivs.reverse();
+    }
+    for iv in set.ivs {
+        if integer {
+            let span = iv.integer_span()??;
+            if !span.is_empty() {
+                let n = if is_min { span.start() } else { span.end() };
+                return Some(QuadSurd::from_rat(&int_to_rat(*n)));
+            }
+        } else {
+            let bound = if is_min { iv.lo } else { iv.hi };
+            return match bound {
+                Bound::Finite { val, incl: true } => Some(val),
+                _ => None,
+            };
+        }
+    }
+    None
 }
 
 fn schur_complement_3d(
@@ -161,7 +188,10 @@ fn try_factorable_cubic_root_opt(input: &Expr) -> Option<Expr> {
     let [binder, eq_expr] = func_call_args(sb, "set_builder", 2)? else {
         return None;
     };
-    let (x, _) = parse_binder(binder, None)?;
+    let (x, domain) = parse_binder(binder, None)?;
+    if domain != VarDom::all_reals() {
+        return None;
+    }
     let param = pick_param(eq_expr, &x, None, None)?;
     let mp = eq_multipoly(eq_expr)?;
     if mp.degree_in(&x) != 3 {

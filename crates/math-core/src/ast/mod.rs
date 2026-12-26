@@ -1,5 +1,6 @@
 //! Wire AST, canonical `Expr` IR and normative solver types.
 
+pub(crate) mod binders;
 mod conditional;
 mod convert;
 mod convert_m3;

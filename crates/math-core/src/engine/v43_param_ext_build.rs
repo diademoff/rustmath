@@ -2,56 +2,22 @@
 #![forbid(unsafe_code)]
 
 use crate::ast::{
-    Answer, BaseSet, Bound, BranchConnector, CaseItem, CaseSplitKind, Completeness, Condition,
-    ConditionalBranch, Confidence, Domain, Endpoint, Expr, Guard, Interval,
-    MAX_CONDITIONAL_BRANCHES, MethodId, Obligation, RelOp, Report, Root, RuleId, Solution, Step,
-    StepDetail, SymbolId,
+    Answer, BranchConnector, CaseItem, CaseSplitKind, Condition, ConditionalBranch, Confidence,
+    Expr, Guard, Interval, MAX_CONDITIONAL_BRANCHES, MethodId, Obligation, RelOp, Report, RuleId,
+    Solution, Step, StepDetail, SymbolId,
 };
-use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 use crate::verify::verify;
 
+pub(super) use super::super::param_cells::assemble_intervals;
 use super::v43_param_ext_dom::{build_branch, intrinsic_domain, obligation_for_answer};
-use super::v43_param_ext_util::{clean_expr, rat_expr};
+use super::v43_param_ext_util::rat_expr;
 
 /// Raw conditional branch before assembly and verification.
 pub(super) struct RawBranch {
     pub(super) condition: Condition,
     pub(super) answer: Answer,
     pub(super) rule: &'static str,
-}
-
-/// Assembles canonical coalesced intervals from sorted critical points and cell flags.
-pub(super) fn assemble_intervals(
-    crit: &[QuadSurd],
-    open_h: &[bool],
-    pt_h: &[bool],
-) -> Option<Vec<Interval>> {
-    if open_h.len() != crit.len() + 1 || pt_h.len() != crit.len() {
-        return None;
-    }
-    let mut out = Vec::new();
-    let mut cur_lo: Option<Bound> = open_h[0].then(Bound::neg_inf);
-    for (i, c) in crit.iter().enumerate() {
-        let e = clean_expr(c.to_expr());
-        match (cur_lo.take(), pt_h[i], open_h[i + 1]) {
-            (Some(lo), true, true) => cur_lo = Some(lo),
-            (Some(lo), true, false) => out.push(Interval::new(lo, Bound::closed(e)).ok()?),
-            (Some(lo), false, true) => {
-                out.push(Interval::new(lo, Bound::open(e.clone())).ok()?);
-                cur_lo = Some(Bound::open(e));
-            }
-            (Some(lo), false, false) => out.push(Interval::new(lo, Bound::open(e)).ok()?),
-            (None, true, true) => cur_lo = Some(Bound::closed(e)),
-            (None, true, false) => out.push(Interval::point(e)),
-            (None, false, true) => cur_lo = Some(Bound::open(e)),
-            (None, false, false) => {}
-        }
-    }
-    if let Some(lo) = cur_lo {
-        out.push(Interval::new(lo, Bound::pos_inf()).ok()?);
-    }
-    Some(out)
 }
 
 pub(super) fn linear_guard(param: &SymbolId, op: RelOp, r: &Rat) -> Guard {
@@ -160,81 +126,7 @@ pub(super) fn finalize_param_set(
     param: &SymbolId,
     intervals: Vec<Interval>,
 ) -> Option<(Solution, Report)> {
-    let (answer, obligation) = build_param_answer(param, intervals);
-    let target_vars = if input.free_symbols().contains(param) {
-        vec![param.clone()]
-    } else {
-        Vec::new()
-    };
-    let step = Step::conclusion(
-        RuleId::new("param_v43_sys_deriv_solve"),
-        input.clone(),
-        input.clone(),
-        obligation,
-        Confidence::Proved,
-        Vec::new(),
-    );
-    let solution = Solution {
-        problem: input.clone(),
-        method: MethodId::InequalityParametric,
-        target_vars,
-        steps: vec![step],
-        answer,
-        alternatives: Vec::new(),
-        domain: Domain::real(),
-        confidence: Confidence::Proved,
-        alternative_eligible_count: 0,
-    };
-    let report = verify(&solution);
-    report.passed().then_some((solution, report))
-}
-
-fn build_param_answer(param: &SymbolId, intervals: Vec<Interval>) -> (Answer, Obligation) {
-    if intervals.is_empty() {
-        return (
-            Answer::NoSolution {
-                base_set: BaseSet::Real,
-            },
-            Obligation::NoSolutionProof,
-        );
-    }
-    if intervals.iter().all(is_point_iv) {
-        let roots = intervals
-            .into_iter()
-            .filter_map(|iv| match iv.lower().endpoint() {
-                Endpoint::Finite(e) => Some(Root {
-                    expr: e.clone(),
-                    multiplicity: 1,
-                }),
-                _ => None,
-            })
-            .collect();
-        return (
-            Answer::RootSet {
-                roots,
-                completeness: Completeness::Complete,
-            },
-            Obligation::DomainFilter {
-                discarded: Vec::new(),
-            },
-        );
-    }
-    (
-        Answer::IntervalSet {
-            var: param.clone(),
-            intervals,
-        },
-        Obligation::IntervalSignProof,
-    )
-}
-
-fn is_point_iv(iv: &Interval) -> bool {
-    iv.lower().is_inclusive()
-        && iv.upper().is_inclusive()
-        && matches!(
-            (iv.lower().endpoint(), iv.upper().endpoint()),
-            (Endpoint::Finite(l), Endpoint::Finite(r)) if l == r
-        )
+    super::super::param_cells::finish(input, param, intervals, "param_v43_sys_deriv_solve")
 }
 
 pub(super) fn finalize_expr_ans(input: &Expr, claimed: Expr) -> Option<(Solution, Report)> {
