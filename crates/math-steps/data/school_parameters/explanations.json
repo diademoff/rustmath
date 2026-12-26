@@ -1,0 +1,30 @@
+{
+  "method_quantified_parameter": {
+    "arity": 0,
+    "templates": {"default": "Find the parameter values that satisfy the condition", "ru": "Найдём значения параметра, при которых выполняется условие"}
+  },
+  "quantifier_forall": {
+    "arity": 0,
+    "templates": {"default": "Check the condition for every allowed value", "ru": "Проверим условие для всех допустимых значений"}
+  },
+  "quantifier_exists": {
+    "arity": 0,
+    "templates": {"default": "Find when at least one solution is possible", "ru": "Выясним, когда есть хотя бы одно решение"}
+  },
+  "quantifier_unique": {
+    "arity": 0,
+    "templates": {"default": "Keep the cases with exactly one solution", "ru": "Выберем случаи с единственным решением"}
+  },
+  "quantifier_none": {
+    "arity": 0,
+    "templates": {"default": "Find when there are no solutions in the given set", "ru": "Выясним, когда в заданном множестве нет решений"}
+  },
+  "quantifier_cardinality": {
+    "arity": 0,
+    "templates": {"default": "Compare the number of distinct solutions with the given number", "ru": "Сравним число различных решений с заданным числом"}
+  },
+  "param_quadratic_degree": {
+    "arity": 0,
+    "templates": {"default": "Check the leading coefficient and the discriminant", "ru": "Проверим старший коэффициент и дискриминант"}
+  }
+}

@@ -4,7 +4,7 @@ expression: rendered
 ---
 problem: (x - 2)^2 <= 0
 method: Solve the inequality with a sign chart
-answer: x ∈ [2, 2]
+answer: x = 2
 domain: ℝ
 status: Symbolically proved
 step 0 [Conclusion]: Find the critical points of the inequality | (x - 2)^2 <= 0 -> (x - 2)^2 <= 0
@@ -18,5 +18,5 @@ step 1 [Conclusion]: Test one sample point per interval | (x - 2)^2 <= 0 -> (x -
   calc: f(3) = 1
 step 2 [Conclusion]: Solve the polynomial inequality with a sign chart | (x - 2)^2 <= 0 -> (x - 2)^2 <= 0
   text: Solve the polynomial inequality with a sign chart
-  summary: x∈(2 (in), 2 (in))
+  summary: Eq(x,2)
   sign_chart(x): points=[2 (root, mult 2, included)], intervals=[(-inf, 2 (out)) + test=1, (2 (out), +inf) + test=3]

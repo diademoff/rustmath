@@ -1,0 +1,44 @@
+{
+  "quantifier_forall": {
+    "formula": "x² ≥ 0",
+    "formula_spans_en": [{"k": "math", "proto": "{x^2>=0}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{x^2>=0}"}],
+    "text": {"en": "One counterexample rules out a parameter value. In this example the square has its minimum at zero, so the expression is positive everywhere exactly when its value at zero is positive. On an open interval, check whether the boundary value is attained.", "ru": "Одного контрпримера достаточно, чтобы исключить значение параметра. В примере квадрат достигает минимума в нуле. Поэтому выражение положительно всюду тогда и только тогда, когда оно положительно в нуле. На открытом промежутке важно проверить, достигается ли граничное значение."},
+    "example": {"before": "{function({forall_rel},{function({set_in},{x},{function({set_R},{0})})},{x^2+a>0})}", "after": "{a>0}"}
+  },
+  "quantifier_exists": {
+    "formula": "x² = −a",
+    "formula_spans_en": [{"k": "math", "proto": "{x^2=-a}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{x^2=-a}"}],
+    "text": {"en": "A single solution in the given set is enough. Here a real square can take every nonnegative value, including zero. The opposite of the parameter must therefore be nonnegative.", "ru": "Достаточно одного решения из заданного множества. В примере квадрат действительного числа может принимать любое неотрицательное значение, включая нуль. Значит, число, противоположное параметру, должно быть неотрицательным."},
+    "example": {"before": "{function({exists_rel},{function({set_in},{x},{function({set_R},{0})})},{x^2+a=0})}", "after": "{a<=0}"}
+  },
+  "quantifier_unique": {
+    "formula": "x² = 0",
+    "formula_spans_en": [{"k": "math", "proto": "{x^2=0}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{x^2=0}"}],
+    "text": {"en": "Exactly one distinct value in the given set must work. A double root counts once. In the example a negative parameter gives two opposite roots and a positive parameter gives none. Only zero gives one root.", "ru": "В заданном множестве должно подходить ровно одно значение. Двойной корень считаем один раз. В примере при отрицательном параметре есть два противоположных корня, а при положительном корней нет. Единственный корень получается при нулевом параметре."},
+    "example": {"before": "{function({exists_uniq_rel},{function({set_in},{x},{function({set_R},{0})})},{x^2+a=0})}", "after": "{a=0}"}
+  },
+  "quantifier_none": {
+    "formula": "x² + a ≥ a",
+    "formula_spans_en": [{"k": "math", "proto": "{x^2+a>=a}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{x^2+a>=a}"}],
+    "text": {"en": "Exclude every parameter value that allows even one solution in the given set. Here the left side takes every value from the parameter upwards. It misses zero precisely when its minimum is positive.", "ru": "Исключим все значения параметра, при которых в заданном множестве есть хотя бы одно решение. В примере левая часть принимает все значения от параметра до плюс бесконечности. Нуль недостижим ровно тогда, когда минимум положителен."},
+    "example": {"before": "{function({nexists_rel},{function({set_in},{x},{function({set_R},{0})})},{x^2+a=0})}", "after": "{a>0}"}
+  },
+  "quantifier_cardinality": {
+    "formula": "|{x ∈ ℝ : x² + a = 0}| = 2",
+    "formula_spans_en": [{"k": "math", "proto": "{function({card_set},{function({set_builder},{function({set_in},{x},{function({set_R},{0})})},{x^2+a=0})})=2}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{function({card_set},{function({set_builder},{function({set_in},{x},{function({set_R},{0})})},{x^2+a=0})})=2}"}],
+    "text": {"en": "Count distinct solutions in the given set. A repeated root counts once; a whole interval of positive length contains infinitely many solutions. Check separately where the degree drops. Here a negative parameter gives two roots with opposite signs.", "ru": "Считаем различные решения в заданном множестве. Кратный корень учитываем один раз, а на целом промежутке положительной длины решений бесконечно много. Отдельно проверяем, где степень понижается. В примере два корня разных знаков получаются при отрицательном параметре."},
+    "example": {"before": "{function({card_set},{function({set_builder},{function({set_in},{x},{function({set_R},{0})})},{x^2+a=0})})=2}", "after": "{a<0}"}
+  },
+  "param_quadratic_degree": {
+    "formula": "D = b² − 4ac",
+    "formula_spans_en": [{"k": "math", "proto": "{D=b^2-4*a*c}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{D=b^2-4*a*c}"}],
+    "text": {"en": "First check where the coefficient of the square vanishes. The expression then becomes linear or constant. Otherwise the discriminant determines the number of real roots. For an inequality, use the leading sign and remember that a double root does not change the sign. The example shows the linear case.", "ru": "Сначала проверим, когда коэффициент при квадрате обращается в нуль. Тогда остаётся линейное или постоянное выражение. В остальных случаях число действительных корней определяет дискриминант. Для неравенства учтём знак старшего коэффициента и то, что при переходе через двойной корень знак не меняется. В примере показан линейный случай."},
+    "example": {"before": "{0*x^2-2*x+1=0}", "after": "{x=frac({1},{2})}"}
+  }
+}

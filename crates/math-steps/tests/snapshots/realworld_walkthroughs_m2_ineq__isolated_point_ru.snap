@@ -4,7 +4,7 @@ expression: rendered
 ---
 problem: (x - 2)^2 <= 0
 method: Решим неравенство методом интервалов
-answer: x ∈ [2, 2]
+answer: x = 2
 domain: ℝ
 status: Символически доказано
 step 0 [Conclusion]: Найдём критические точки неравенства | (x - 2)^2 <= 0 -> (x - 2)^2 <= 0
@@ -18,5 +18,5 @@ step 1 [Conclusion]: Проверим по одной точке в каждом
   calc: f(3) = 1
 step 2 [Conclusion]: Решим многочленное неравенство методом интервалов | (x - 2)^2 <= 0 -> (x - 2)^2 <= 0
   text: Решим многочленное неравенство методом интервалов
-  summary: x∈(2 (in), 2 (in))
+  summary: Eq(x,2)
   sign_chart(x): points=[2 (root, mult 2, included)], intervals=[(-inf, 2 (out)) + test=1, (2 (out), +inf) + test=3]

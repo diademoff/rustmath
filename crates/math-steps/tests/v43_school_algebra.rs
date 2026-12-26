@@ -26,11 +26,23 @@ fn school_rules_have_translated_titles_explanations_and_typeset_examples()
         (include_str!("../data/school_trig/explanations.json"), 10),
         (include_str!("../data/school_systems/explanations.json"), 19),
         (include_str!("../data/school_exact/explanations.json"), 11),
+        (
+            include_str!("../data/school_parameters/explanations.json"),
+            7,
+        ),
     ] {
         let keys: BTreeMap<String, serde_json::Value> = serde_json::from_str(data)?;
         assert_eq!(keys.len(), count);
         for key in keys.keys() {
-            check_school_card(&catalog, key)?;
+            if key.starts_with("method_") {
+                let titles = LOCALES
+                    .map(|(locale, _)| catalog.render(key, &[], locale))
+                    .into_iter()
+                    .collect::<Result<BTreeSet<_>, _>>()?;
+                assert_eq!(titles.len(), LOCALES.len());
+            } else {
+                check_school_card(&catalog, key)?;
+            }
         }
     }
     Ok(())

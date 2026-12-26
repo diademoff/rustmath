@@ -1,0 +1,19 @@
+{
+  "explanations": {
+    "method_quantified_parameter": "Die Parameterwerte bestimmen, die die Bedingung erfüllen",
+    "quantifier_forall": "Die Bedingung für alle zulässigen Werte prüfen",
+    "quantifier_exists": "Bestimmen, wann mindestens eine Lösung existiert",
+    "quantifier_unique": "Die Fälle mit genau einer Lösung auswählen",
+    "quantifier_none": "Bestimmen, wann die vorgegebene Menge keine Lösung enthält",
+    "quantifier_cardinality": "Die Anzahl verschiedener Lösungen mit der vorgegebenen Zahl vergleichen",
+    "param_quadratic_degree": "Den Leitkoeffizienten und die Diskriminante prüfen"
+  },
+  "theory": {
+    "quantifier_forall": "Ein einziges Gegenbeispiel schließt einen Parameterwert aus. Hier erreicht das Quadrat sein Minimum bei null. Daher genügt es, dass der Ausdruck dort positiv ist. Bei einem offenen Intervall ist zu prüfen, ob der Grenzwert angenommen wird.",
+    "quantifier_exists": "Eine einzige Lösung in der vorgegebenen Menge genügt. Im Beispiel kann das Quadrat einer reellen Zahl jeden nichtnegativen Wert annehmen, auch null. Deshalb muss die Gegenzahl des Parameters nichtnegativ sein.",
+    "quantifier_unique": "Genau ein Wert in der vorgegebenen Menge darf die Bedingung erfüllen. Eine doppelte Nullstelle zählt einmal. Im Beispiel liefert ein negativer Parameter zwei entgegengesetzte Lösungen und ein positiver keine. Nur der Parameterwert null liefert genau eine Lösung.",
+    "quantifier_none": "Wir schließen alle Parameterwerte aus, die mindestens eine Lösung in der vorgegebenen Menge zulassen. Hier nimmt die linke Seite alle Werte ab dem Parameterwert an. Sie erreicht null genau dann nicht, wenn ihr Minimum positiv ist.",
+    "quantifier_cardinality": "Wir zählen verschiedene Lösungen in der vorgegebenen Menge. Eine mehrfache Nullstelle zählt einmal, ein ganzes Intervall positiver Länge enthält unendlich viele Lösungen. Fälle, in denen der Grad sinkt, prüfen wir getrennt. Hier ergeben sich bei negativem Parameter zwei Lösungen mit verschiedenen Vorzeichen.",
+    "param_quadratic_degree": "Verschwindet der Koeffizient des quadratischen Terms, bleibt ein linearer oder konstanter Ausdruck. Sonst bestimmt die Diskriminante die Anzahl der reellen Nullstellen. Bei Ungleichungen ist auch das Vorzeichen des Leitkoeffizienten wichtig. An einer doppelten Nullstelle wechselt das Vorzeichen nicht. Das Beispiel zeigt den linearen Fall."
+  }
+}

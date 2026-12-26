@@ -1,0 +1,19 @@
+{
+  "explanations": {
+    "method_quantified_parameter": "Déterminer les valeurs du paramètre qui satisfont la condition",
+    "quantifier_forall": "Vérifier la condition pour toute valeur admissible",
+    "quantifier_exists": "Déterminer quand il existe au moins une solution",
+    "quantifier_unique": "Retenir les cas où la solution est unique",
+    "quantifier_none": "Déterminer quand il n’y a aucune solution dans l’ensemble donné",
+    "quantifier_cardinality": "Comparer le nombre de solutions distinctes au nombre donné",
+    "param_quadratic_degree": "Examiner le coefficient dominant et le discriminant"
+  },
+  "theory": {
+    "quantifier_forall": "Un seul contre-exemple élimine une valeur du paramètre. Ici, le carré atteint son minimum en zéro. Il suffit donc que l’expression y soit strictement positive. Sur un intervalle ouvert, il faut vérifier si la valeur limite est atteinte.",
+    "quantifier_exists": "Il suffit d’une solution dans l’ensemble donné. Dans l’exemple, le carré d’un réel peut prendre toute valeur positive ou nulle. L’opposé du paramètre doit donc être positif ou nul.",
+    "quantifier_unique": "Une seule valeur de l’ensemble donné doit convenir. Une racine double compte une fois. Dans l’exemple, un paramètre strictement négatif donne deux racines opposées et un paramètre strictement positif n’en donne aucune. Seul zéro donne une racine unique.",
+    "quantifier_none": "Écartons toute valeur du paramètre qui donne au moins une solution dans l’ensemble considéré. Ici le membre de gauche prend toutes les valeurs supérieures ou égales au paramètre. Il n’atteint pas zéro si et seulement si son minimum est strictement positif.",
+    "quantifier_cardinality": "Comptons les solutions distinctes dans l’ensemble donné. Une racine multiple compte une fois et un intervalle de longueur strictement positive contient une infinité de solutions. Étudions à part les cas où le degré baisse. Ici, deux racines opposées distinctes correspondent à un paramètre strictement négatif.",
+    "param_quadratic_degree": "Si le coefficient du terme du second degré s’annule, il reste une expression affine ou constante. Sinon, le discriminant donne le nombre de racines réelles. Pour une inéquation, il faut aussi considérer le signe du coefficient dominant. Le signe ne change pas en une racine double. L’exemple illustre le cas du premier degré."
+  }
+}

@@ -5,11 +5,11 @@ use std::collections::BTreeMap;
 
 use math_core::display_ast::{
     AtomKind, DisplayNode, DisplayNodeKind, DisplayOpts, RelOpDto, UnaryOp, expr_to_display,
-    expr_to_display_with_opts, interval_set_to_display, sort_roots_for_display,
+    expr_to_display_with_opts, sort_roots_for_display,
 };
 use math_core::{
-    Answer, Condition, ConditionalBranch, Confidence, Constraint, DivergenceKind, Endpoint, Expr,
-    Interval, RelOp, Root, RootCheckItem, RootVerdict, Step, StepDetail, StepKind, SymbolId,
+    Answer, Condition, ConditionalBranch, Confidence, Constraint, DivergenceKind, Expr, RelOp,
+    Root, RootCheckItem, RootVerdict, Step, StepDetail, StepKind, SymbolId,
 };
 
 use crate::StepsError;
@@ -133,7 +133,9 @@ pub(crate) fn render_answer_spans(
             crate::render_periodic::interval_spans(var, intervals)
         }
         Answer::Identity(domain) => crate::render_detail::render_domain_spans(domain, locale),
-        Answer::IntervalSet { var, intervals } => interval_answer_spans(var, intervals),
+        Answer::IntervalSet { var, intervals } => {
+            crate::render_inequality::interval_spans(var, intervals)
+        }
         Answer::SystemSolution {
             assignments,
             free_vars,
@@ -440,24 +442,6 @@ fn root_check_summary(checks: &[RootCheckItem]) -> Vec<TextSpan> {
         spans.push(TextSpan::math(DisplayNode::atom(AtomKind::Const, "∅")));
     }
     spans
-}
-
-fn interval_answer_spans(var: &SymbolId, intervals: &[Interval]) -> Vec<TextSpan> {
-    let rhs = match intervals {
-        [only]
-            if matches!(only.lower().endpoint(), Endpoint::NegInf)
-                && matches!(only.upper().endpoint(), Endpoint::PosInf) =>
-        {
-            DisplayNode::atom(AtomKind::Const, "ℝ")
-        }
-        [] => DisplayNode::atom(AtomKind::Const, "∅"),
-        _ => interval_set_to_display(intervals),
-    };
-    vec![
-        TextSpan::math(DisplayNode::atom(AtomKind::Symbol, var.as_str())),
-        TextSpan::math(DisplayNode::atom(AtomKind::Const, "∈")),
-        TextSpan::math(rhs),
-    ]
 }
 
 fn divergence_spans(kind: DivergenceKind, locale: Locale) -> Vec<TextSpan> {

@@ -204,6 +204,7 @@ pub(crate) fn render_branches(
         .iter()
         .enumerate()
         .map(|(index, branch)| {
+            let domain = crate::render_parameters::additional_domain(branch);
             let step_reports: &[StepReport] = reports
                 .iter()
                 .find(|report| report.branch_index == index)
@@ -226,8 +227,8 @@ pub(crate) fn render_branches(
                     branch.confidence,
                     false,
                 ),
-                domain: render_domain(&branch.domain, locale),
-                domain_spans: render_domain_spans(&branch.domain, locale),
+                domain: render_domain(&domain, locale),
+                domain_spans: render_domain_spans(&domain, locale),
                 confidence: branch.confidence,
                 confidence_label: render_confidence(branch.confidence, locale),
             })
@@ -241,6 +242,14 @@ pub(crate) fn method_label(
     catalog: &Catalog,
     locale: Locale,
 ) -> Result<String, StepsError> {
+    if method == "inequality_parametric"
+        && steps
+            .first()
+            .and_then(crate::render_parameters::quantifier)
+            .is_some()
+    {
+        return catalog.render("method_quantified_parameter", &[], locale);
+    }
     if method == "system_nonlinear"
         && steps
             .iter()

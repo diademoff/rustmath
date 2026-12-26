@@ -101,15 +101,9 @@ pub(crate) fn render_answer_text(
             crate::render_periodic::interval_text(var, intervals)
         }
         Answer::Identity(_) => Label::IDENTITY.get(locale).to_owned(),
-        Answer::IntervalSet { var, intervals } => format!(
-            "{} ∈ {}",
-            var,
-            intervals
-                .iter()
-                .map(ToString::to_string)
-                .collect::<Vec<_>>()
-                .join(" ∪ ")
-        ),
+        Answer::IntervalSet { var, intervals } => {
+            crate::render_inequality::interval_text(var, intervals)
+        }
         Answer::SystemSolution {
             assignments,
             free_vars,

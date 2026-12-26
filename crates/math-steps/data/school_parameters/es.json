@@ -1,0 +1,19 @@
+{
+  "explanations": {
+    "method_quantified_parameter": "Hallar los valores del parámetro que cumplen la condición",
+    "quantifier_forall": "Comprobar la condición para todos los valores admisibles",
+    "quantifier_exists": "Determinar cuándo hay al menos una solución",
+    "quantifier_unique": "Conservar los casos con una única solución",
+    "quantifier_none": "Determinar cuándo no hay soluciones en el conjunto dado",
+    "quantifier_cardinality": "Comparar el número de soluciones distintas con el número dado",
+    "param_quadratic_degree": "Comprobar el coeficiente principal y el discriminante"
+  },
+  "theory": {
+    "quantifier_forall": "Un solo contraejemplo descarta un valor del parámetro. Aquí el cuadrado alcanza su mínimo en cero, por lo que basta exigir que la expresión sea positiva en cero. En un intervalo abierto hay que comprobar si se alcanza el valor límite.",
+    "quantifier_exists": "Basta una solución en el conjunto dado. En el ejemplo, el cuadrado de un número real puede tomar cualquier valor no negativo, incluido el cero. Por tanto, el opuesto del parámetro debe ser no negativo.",
+    "quantifier_unique": "Solo debe servir un valor del conjunto dado. Una raíz doble se cuenta una vez. En el ejemplo, un parámetro negativo da dos raíces opuestas y uno positivo no da ninguna. Solo el cero da una raíz.",
+    "quantifier_none": "Descartamos los valores del parámetro que permiten al menos una solución en el conjunto dado. Aquí el primer miembro toma todos los valores desde el parámetro en adelante. No alcanza el cero si y solo si su mínimo es positivo.",
+    "quantifier_cardinality": "Contamos las soluciones distintas del conjunto dado. Una raíz múltiple cuenta una vez; un intervalo de longitud positiva contiene infinitas soluciones. Examinamos aparte los casos en que baja el grado. En el ejemplo hay dos raíces de signos opuestos si el parámetro es negativo.",
+    "param_quadratic_degree": "Si se anula el coeficiente del término cuadrático, queda una expresión lineal o constante. En los demás casos el discriminante determina el número de raíces reales. En una desigualdad hay que considerar el signo del coeficiente principal. Una raíz doble no cambia el signo. El ejemplo muestra el caso lineal."
+  }
+}

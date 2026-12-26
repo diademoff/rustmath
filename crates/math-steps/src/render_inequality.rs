@@ -1,7 +1,53 @@
 //! Keep zeros of the residual distinct from domain boundaries and breakpoints.
 use crate::{StepCard, TextSpan};
-use math_core::display_ast::{AtomKind, DisplayNode, expr_to_display};
-use math_core::{Expr, FuncKind, RelOp, Step, StepDetail, SymbolId};
+use math_core::display_ast::{AtomKind, DisplayNode, expr_to_display, interval_set_to_display};
+use math_core::{Endpoint, Expr, FuncKind, Interval, RelOp, Step, StepDetail, SymbolId};
+
+fn singleton(intervals: &[Interval]) -> Option<&Expr> {
+    let [only] = intervals else { return None };
+    if only.lower().is_inclusive()
+        && only.lower() == only.upper()
+        && let Endpoint::Finite(point) = only.lower().endpoint()
+    {
+        return Some(point);
+    }
+    None
+}
+
+pub(super) fn interval_text(var: &SymbolId, intervals: &[Interval]) -> String {
+    if let Some(point) = singleton(intervals) {
+        return format!("{var} = {point}");
+    }
+    if intervals.is_empty() {
+        return format!("{var} ∈ ∅");
+    }
+    let set = intervals
+        .iter()
+        .map(ToString::to_string)
+        .collect::<Vec<_>>()
+        .join(" ∪ ");
+    format!("{var} ∈ {set}")
+}
+
+pub(super) fn interval_spans(var: &SymbolId, intervals: &[Interval]) -> Vec<TextSpan> {
+    if let Some(point) = singleton(intervals) {
+        return vec![math(Expr::rel(
+            RelOp::Eq,
+            Expr::Symbol(var.clone()),
+            point.clone(),
+        ))];
+    }
+    let rhs = match intervals {
+        [only] if *only == Interval::all_reals() => DisplayNode::atom(AtomKind::Const, "ℝ"),
+        [] => DisplayNode::atom(AtomKind::Const, "∅"),
+        _ => interval_set_to_display(intervals),
+    };
+    vec![
+        TextSpan::math(DisplayNode::atom(AtomKind::Symbol, var.as_str())),
+        TextSpan::math(DisplayNode::atom(AtomKind::Const, "∈")),
+        TextSpan::math(rhs),
+    ]
+}
 
 pub(super) fn absolute(step: &Step) -> Option<(RelOp, &Expr, &Expr, &SymbolId, &Expr)> {
     let StepDetail::Calculations(lines) = step.detail.as_ref()? else {

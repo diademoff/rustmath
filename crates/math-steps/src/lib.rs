@@ -15,6 +15,7 @@ macro_rules! school_sources {
             include_str!(concat!("../data/school_trig/", $name, ".json")),
             include_str!(concat!("../data/school_systems/", $name, ".json")),
             include_str!(concat!("../data/school_exact/", $name, ".json")),
+            include_str!(concat!("../data/school_parameters/", $name, ".json")),
         ]
     };
 }
@@ -36,6 +37,7 @@ mod render_m4_text;
 mod render_matrix;
 #[cfg(test)]
 mod render_matrix_tests;
+mod render_parameters;
 mod render_periodic;
 mod render_sections;
 mod render_spans;

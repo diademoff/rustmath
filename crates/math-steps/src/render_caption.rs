@@ -45,6 +45,10 @@ fn trig_caption(expr: &Expr, guarded: bool) -> Option<&'static str> {
 fn school_caption(step: &Step, first: bool) -> Option<&'static str> {
     let expr = &step.before;
     match step.rule.as_str() {
+        "ineq_poly_sign_chart" | "ineq_system_empty" => crate::render_parameters::quantifier(step),
+        "param_eq_case_split" | "ineq_param_case_split" => {
+            crate::render_parameters::quadratic(expr)
+        }
         "kernel_eval_exact_arith" => match expr {
             Expr::FuncCall {
                 name,
@@ -193,7 +197,11 @@ pub(super) fn keys<'a>(
         _ => crate::render_focus::calculus_theory(steps, index)
             .unwrap_or_else(|| crate::render_matrix::theory_id(step, input)),
     };
-    let title = match (rule, theory) {
+    (title(step, theory, explain_key), theory)
+}
+
+fn title<'a>(step: &Step, theory: &'a str, explain_key: &'a str) -> &'a str {
+    match (step.rule.as_str(), theory) {
         ("root_nth_exact", _) if matches!(step.before, Expr::Add(_) | Expr::Mul(_)) => {
             "kernel_simplify_radicals"
         }
@@ -202,6 +210,5 @@ pub(super) fn keys<'a>(
         | ("matrix_arith_expand", "matrix_row_column")
         | ("comb_choose_perm_eval", "ordered_selection") => theory,
         _ => explain_key,
-    };
-    (title, theory)
+    }
 }

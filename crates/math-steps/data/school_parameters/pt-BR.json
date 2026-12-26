@@ -1,0 +1,19 @@
+{
+  "explanations": {
+    "method_quantified_parameter": "Determinar os valores do parâmetro que satisfazem a condição",
+    "quantifier_forall": "Verificar a condição para todos os valores permitidos",
+    "quantifier_exists": "Determinar quando existe pelo menos uma solução",
+    "quantifier_unique": "Selecionar os casos com uma única solução",
+    "quantifier_none": "Determinar quando não há solução no conjunto dado",
+    "quantifier_cardinality": "Comparar a quantidade de soluções distintas com o número dado",
+    "param_quadratic_degree": "Verificar o coeficiente dominante e o discriminante"
+  },
+  "theory": {
+    "quantifier_forall": "Um único contraexemplo elimina um valor do parâmetro. Aqui o quadrado atinge o mínimo em zero, então basta exigir que a expressão seja positiva nesse ponto. Em um intervalo aberto, é preciso verificar se o valor limite é atingido.",
+    "quantifier_exists": "Basta uma solução no conjunto dado. No exemplo, o quadrado de um número real pode assumir qualquer valor não negativo, inclusive zero. Por isso, o oposto do parâmetro deve ser não negativo.",
+    "quantifier_unique": "Apenas um valor do conjunto dado deve satisfazer a condição. Uma raiz dupla conta uma vez. No exemplo, um parâmetro negativo dá duas raízes opostas e um parâmetro positivo não dá nenhuma. Só o valor zero dá uma única raiz.",
+    "quantifier_none": "Excluímos todo valor do parâmetro que permite pelo menos uma solução no conjunto dado. Aqui o primeiro membro assume todos os valores maiores ou iguais ao parâmetro. Ele deixa de atingir zero exatamente quando seu mínimo é positivo.",
+    "quantifier_cardinality": "Contamos as soluções distintas no conjunto dado. Uma raiz múltipla conta uma vez; um intervalo inteiro de comprimento positivo contém infinitas soluções. Verificamos à parte os casos em que o grau diminui. No exemplo há duas raízes de sinais opostos quando o parâmetro é negativo.",
+    "param_quadratic_degree": "Se o coeficiente do termo quadrático for zero, resta uma expressão de primeiro grau ou constante. Nos demais casos, o discriminante determina a quantidade de raízes reais. Em uma inequação, consideramos também o sinal do coeficiente dominante. O sinal não muda ao passar por uma raiz dupla. O exemplo mostra o caso de primeiro grau."
+  }
+}

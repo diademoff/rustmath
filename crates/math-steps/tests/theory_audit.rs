@@ -171,6 +171,7 @@ fn theory_catalog_has_all_cards() {
         include_str!("../data/school_trig/theory_cards.json"),
         include_str!("../data/school_systems/theory_cards.json"),
         include_str!("../data/school_exact/theory_cards.json"),
+        include_str!("../data/school_parameters/theory_cards.json"),
     ])
     .expect("all theory cards must parse without duplicate IDs");
     assert_eq!(TheoryCatalog::builtin().len(), expected.len());
