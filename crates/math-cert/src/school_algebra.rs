@@ -184,6 +184,11 @@ fn interval(lo: Option<i64>, hi: i64, closed: bool) -> CertInterval {
 }
 
 fn algebra(eq: SchoolEquation, a: i64, b: i64) -> Result<Conclusion, CertError> {
+    if matches!(eq, AbsSquares { a: 0, .. }) && b > 0 {
+        return Ok(Conclusion::IntervalSet {
+            intervals: vec![interval(Some(-b), b, true)],
+        });
+    }
     if a == 0 || b == 0 {
         return Err(CertError::UnsupportedOperator);
     }
@@ -292,6 +297,17 @@ fn log_square([c, b, a]: [i64; 3], [v, u]: [i64; 2]) -> Result<Conclusion, CertE
     Ok(Conclusion::RootSet { roots })
 }
 
+// 103993/33102 < π < 355/113 separates every cut in both u8 grids.
+fn inside_pi_grid(r: i64, limit: i64) -> Result<bool, CertError> {
+    if r.abs() * 355 <= limit * 113 {
+        Ok(true)
+    } else if r.abs() * 103_993 >= limit * 33_102 {
+        Ok(false)
+    } else {
+        Err(CertError::UnsupportedOperator)
+    }
+}
+
 fn trig(eq: SchoolEquation, k: i64) -> Result<Conclusion, CertError> {
     if k == 0 {
         return Err(CertError::UnsupportedOperator);
@@ -319,11 +335,8 @@ fn trig(eq: SchoolEquation, k: i64) -> Result<Conclusion, CertError> {
             // (2sin(x)+1)(cos(x)+1)=0. π>3 bounds the search by 2k ticks.
             let mut offsets = Vec::new();
             for i in (1..2 * k).filter(|i| matches!(i % 12, 6 | 7 | 11)) {
-                // 333/106 < π < 355/113; reject any inconclusive comparison.
-                if 355 * i <= 6 * k * 113 {
+                if inside_pi_grid(i, 6 * k)? {
                     offsets.push(i);
-                } else if 333 * i < 6 * k * 106 {
-                    return Err(CertError::UnsupportedOperator);
                 }
             }
             Conclusion::PiGrid {

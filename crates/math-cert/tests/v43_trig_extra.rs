@@ -3,6 +3,15 @@ use math_cert::{Budget, CertError, Verdict, verify_certificate_json};
 use serde_json::{Value, json};
 
 fn check(problem: &Value, result: Value, expected: Result<Verdict, CertError>) {
+    check_with_budget(problem, result, expected, &Budget::default());
+}
+
+fn check_with_budget(
+    problem: &Value,
+    result: Value,
+    expected: Result<Verdict, CertError>,
+    budget: &Budget,
+) {
     let targets = if problem["family"] == "tan_sum" {
         json!(["x", "y", "z"])
     } else {
@@ -18,7 +27,7 @@ fn check(problem: &Value, result: Value, expected: Result<Verdict, CertError>) {
     assert!(decoded.is_ok(), "{decoded:?}");
     if let Ok(expected_claim) = decoded {
         assert_eq!(
-            verify_certificate_json(&wire.to_string(), &expected_claim, &Budget::default()),
+            verify_certificate_json(&wire.to_string(), &expected_claim, budget),
             expected,
             "{wire}"
         );
@@ -103,6 +112,33 @@ fn nested_sine_includes_negative_angles_only_in_range() {
     let roots = |den, rs: &[i64]| json!({"kind":"acos_pi_grid","den":den,"offsets":rs});
     replay(eq(3), roots(18, &[1, 5]), roots(18, &[-7, 1, 5]));
     replay(eq(4), roots(24, &[-7, 1, 5]), roots(24, &[1, 5]));
+}
+
+#[test]
+fn nested_sine_resolves_the_close_cut_at_445_pi() {
+    let problem = json!({"family":"sine_cosine","k":233});
+    let budget = Budget {
+        max_nodes: 3000,
+        ..Budget::default()
+    };
+    let answer = |upper| {
+        let offsets: Vec<_> = (-444_i64..=upper)
+            .filter(|r| matches!(r.rem_euclid(12), 1 | 5))
+            .collect();
+        json!({"kind":"acos_pi_grid","den":1398,"offsets":offsets})
+    };
+    check(
+        &problem,
+        answer(444),
+        Err(CertError::BudgetExceeded("school_algebra")),
+    );
+    check_with_budget(&problem, answer(444), Ok(Verdict::Accepted), &budget);
+    check_with_budget(
+        &problem,
+        answer(445),
+        Err(CertError::ConclusionMismatch),
+        &budget,
+    );
 }
 
 #[test]

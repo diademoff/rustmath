@@ -204,6 +204,14 @@ fn fourth_root_extrema() -> Result<()> {
 
 #[test]
 fn absolute_distance() -> Result<()> {
+    check(
+        ab("abs_squares", 0, 2),
+        intervals(&[(Some(-2), 2, true)]),
+        &[
+            intervals(&[(Some(-2), 2, false)]),
+            intervals(&[(Some(0), 2, true)]),
+        ],
+    )?;
     for (a, b) in [(2, 3), (1, 7)] {
         let left = (Some(-b), -a, true);
         let right = (Some(a), b, true);

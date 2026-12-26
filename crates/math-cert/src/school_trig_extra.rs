@@ -115,17 +115,13 @@ fn exp_sine(n: u8, b: u8) -> Result<Conclusion, CertError> {
 }
 
 fn sine_cosine(k: i64) -> Result<Conclusion, CertError> {
-    // k cos x=rπ/6. Use 333/106 < π < 355/113, refusing ambiguous cuts.
+    // k cos x = rπ/6, so a candidate must satisfy |r|π < 6k.
     let den = 6 * k;
     let mut offsets = Vec::new();
     for r in -den..=den {
-        if !matches!(r.rem_euclid(12), 1 | 5) || r.abs() * 333 >= den * 106 {
-            continue;
+        if matches!(r.rem_euclid(12), 1 | 5) && super::inside_pi_grid(r, den)? {
+            offsets.push(r);
         }
-        if r.abs() * 355 > den * 113 {
-            return Err(CertError::UnsupportedOperator);
-        }
-        offsets.push(r);
     }
     Ok(Conclusion::AcosPiGrid { den, offsets })
 }
