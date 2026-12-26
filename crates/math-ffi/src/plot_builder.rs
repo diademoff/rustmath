@@ -74,7 +74,9 @@ pub(crate) fn build_plot(
         } => crate::plot_antideriv::build_antideriv_plot(
             solution, report, expr, var, constant, locale,
         ),
-        _ => build_method_plot(solution, report, locale),
+        _ => crate::plot_v43::build_v43_priority_plot(solution, report, locale)
+            .or_else(|| build_method_plot(solution, report, locale))
+            .or_else(|| crate::plot_v43::build_v43_plot(solution, report, locale)),
     }
 }
 
