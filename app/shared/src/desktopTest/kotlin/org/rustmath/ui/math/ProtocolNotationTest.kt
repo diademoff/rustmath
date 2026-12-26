@@ -1,9 +1,14 @@
 package org.rustmath.ui.math
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.PlatformContext
 import androidx.compose.ui.scene.CanvasLayersComposeScene
 import androidx.compose.ui.semantics.SemanticsNode
@@ -11,6 +16,7 @@ import androidx.compose.ui.semantics.SemanticsOwner
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.rustmath.export.LatexDisplayFormatter
 import org.rustmath.model.AtomKindDto
@@ -82,6 +88,53 @@ class ProtocolNotationTest {
     }
 
     @Test
+    fun extremaKeepSimpleVariableAndInequalitySubscriptsInArabic() {
+        val objective = DisplayNodeDto(DisplayNodeKindDto.Add(listOf(x, zero)))
+        val maximum = call("opt_max", x, objective)
+        val minimumPoint = call("opt_argmin", condition, objective)
+        assertEquals("\\max_{x}\\left(x + 0\\right)", tex(maximum))
+        assertEquals("\\operatorname*{arg\\,min}_{x > 0}\\left(x + 0\\right)", tex(minimumPoint))
+        assertEquals(listOf("max", "x", "x", "+", "0"), rendered(maximum))
+        assertEquals(listOf("arg min", "x", ">", "0", "x", "+", "0"), rendered(minimumPoint))
+        val indexed = DisplayNodeDto(DisplayNodeKindDto.Sub(x, zero))
+        val square = DisplayNodeDto(DisplayNodeKindDto.Pow(indexed, zero))
+        assertEquals("\\max_{${tex(indexed)}}\\left(${tex(square)}\\right)", tex(call("opt_max", indexed, square)))
+        val equality = DisplayNodeDto(DisplayNodeKindDto.Rel(RelOpDto.EQ, objective, y))
+        assertEquals("\\max_{x + 0 = y}\\left(x\\right)", tex(call("opt_max", equality, x)))
+    }
+
+    @Test
+    fun tallScriptsFitInsideTheMeasuredFormula() {
+        for (lower in listOf(true, false)) {
+            var measured = IntSize.Zero
+            val scene = ImageComposeScene(width = 200, height = 180) {
+                Box {
+                    ScriptAttachLayout(
+                        modifier = Modifier.onGloballyPositioned { measured = it.size },
+                        subscript = if (lower) { { Box(Modifier.size(80.dp)) } } else null,
+                        superscript = if (!lower) { { Box(Modifier.size(80.dp)) } } else null,
+                    ) { Box(Modifier.size(12.dp)) }
+                }
+            }
+            try {
+                scene.render(nanoTime = 0L)
+                assertTrue(measured.height >= 80, "subscript=$lower: $measured")
+            } finally {
+                scene.close()
+            }
+        }
+    }
+
+    @Test
+    fun theRightOperandOfNestedSetDifferenceStaysGrouped() {
+        val inner = call("set_diff", call("set_Z", zero), call("set_N", zero))
+        val binder = call("set_in", x, call("set_diff", call("set_R", zero), inner))
+        val minimum = call("opt_min", binder, x)
+        assertEquals("\\min_{x \\in \\mathbb{R} \\setminus \\left(${tex(inner)}\\right)}\\left(x\\right)", tex(minimum))
+        assertEquals(listOf("min", "x", "∈", "ℝ", "∖", "ℤ", "∖", "ℕ", "x"), rendered(minimum))
+    }
+
+    @Test
     fun allIntervalEndpointsAndPositiveInfinityRemainOrderedInRtl() {
         for ((suffix, left, right) in listOf(
             Triple("oo", "(", ")"), Triple("oc", "(", "]"), Triple("co", "[", ")"), Triple("cc", "[", "]"),
@@ -144,6 +197,9 @@ class ProtocolNotationTest {
         val malformed = listOf(
             call("set_in", x, call("set_Z", y)), call("set_N", zero, y),
             call("opt_min", DisplayNodeDto(decorated)), call("opt_max", x, y),
+            call("opt_max", x, DisplayNodeDto(DisplayNodeKindDto.Add(listOf(y, zero)))),
+            call("opt_min", DisplayNodeDto(DisplayNodeKindDto.Sub(x, zero)), y),
+            call("opt_argmax", x, DisplayNodeDto(DisplayNodeKindDto.Frac(x, y))),
             call("tuple_expr", y), call("eval_where", x, condition, y),
             call("forall_rel", zero, y), call("card_set", call("set_builder", y)),
             DisplayNodeDto(Func("exists_rel", order = 1, args = listOf(x, y))),

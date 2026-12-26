@@ -84,7 +84,7 @@ internal fun DisplayFuncView(kind: DisplayNodeKindDto.Func, style: DisplayStyle)
         is ProtocolNotation.Infix -> MathAxisRowLayout {
             DisplayNodeView(args[0], style)
             DisplayText(" ${form.glyph} ", style)
-            DisplayNodeView(args[1], style)
+            DisplayNodeView(form.right, style)
         }
         ProtocolNotation.Evaluation -> EvalBarAxisLayout(
             barColor = style.textColor,

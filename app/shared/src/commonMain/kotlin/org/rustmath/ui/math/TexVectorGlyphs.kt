@@ -215,10 +215,11 @@ internal fun ScriptAttachLayout(
                 }
             }
 
-            val topExtent = minOf(0, if (supP != null) supRelTop else 0)
+            val topExtent = minOf(0, supRelTop, subRelTop)
             val bottomExtent = maxOf(
                 baseP.height,
-                if (subP != null) subRelTop + subP.height else baseP.height,
+                supRelTop + (supP?.height ?: 0),
+                subRelTop + (subP?.height ?: 0),
             )
             val baseY = -topExtent
             val totalH = bottomExtent - topExtent

@@ -147,7 +147,7 @@ internal object LatexDisplayFormatter {
         when (val form = kind.protocolNotation()) {
             is ProtocolNotation.NumberSet -> return form.latex
             is ProtocolNotation.Interval -> return interval(form.item, locale)
-            is ProtocolNotation.Infix -> return "${arg(0)} ${form.latex} ${arg(1)}"
+            is ProtocolNotation.Infix -> return "${arg(0)} ${form.latex} ${node(form.right, locale)}"
             ProtocolNotation.ConditionalSum -> return "\\sum_{${arg(0)}} \\left(${arg(1)}\\right)"
             ProtocolNotation.Evaluation -> return "\\left.${arg(0)}\\right|_{${arg(1)}}"
             is ProtocolNotation.Quantifier -> return "${form.latex} ${arg(0)}\\colon ${arg(1)}"

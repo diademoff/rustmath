@@ -1,17 +1,19 @@
 package org.rustmath.ui.math
 
 import org.rustmath.model.AtomKindDto
+import org.rustmath.model.DelimKindDto
 import org.rustmath.model.DisplayNodeDto
 import org.rustmath.model.DisplayNodeKindDto
 import org.rustmath.model.DisplayNodeKindDto.Func
 import org.rustmath.model.EndpointDto
 import org.rustmath.model.IntervalItemDto
+import org.rustmath.model.RelOpDto
 
 /** Both renderers must agree on which protocol wrappers can be removed without losing arguments. */
 internal sealed interface ProtocolNotation {
     data class NumberSet(val glyph: String, val latex: String) : ProtocolNotation
     data class Interval(val item: IntervalItemDto) : ProtocolNotation
-    data class Infix(val glyph: String, val latex: String) : ProtocolNotation
+    data class Infix(val glyph: String, val latex: String, val right: DisplayNodeDto) : ProtocolNotation
     data class Call(val head: String, val args: List<DisplayNodeDto>, val binder: DisplayNodeDto? = null) : ProtocolNotation
     data class Quantifier(val glyph: String, val latex: String) : ProtocolNotation
     data object ConditionalSum : ProtocolNotation
@@ -58,6 +60,32 @@ private fun Func.isBuilder() = plain && name == "set_builder" && args.size == 2
 
 private fun DisplayNodeKindDto.isSystem() = this is DisplayNodeKindDto.Stack && rows.isNotEmpty()
 
+private fun DisplayNodeKindDto.usesOnly(symbol: DisplayNodeKindDto): Boolean {
+    fun matches(arg: DisplayNodeDto?) = arg == null || arg.node.usesOnly(symbol)
+    return when (this) {
+        is DisplayNodeKindDto.Atom -> kind != AtomKindDto.SYMBOL || this == symbol
+        is DisplayNodeKindDto.Sub -> this == symbol
+        is DisplayNodeKindDto.Unary -> matches(arg)
+        is DisplayNodeKindDto.Delimited -> matches(inner)
+        is DisplayNodeKindDto.Add -> terms.all(::matches)
+        is DisplayNodeKindDto.Mul -> factors.all(::matches)
+        is DisplayNodeKindDto.Frac -> matches(num) && matches(den)
+        is DisplayNodeKindDto.Mixed -> matches(whole) && matches(num) && matches(den)
+        is DisplayNodeKindDto.Pow -> matches(base) && matches(exp)
+        is DisplayNodeKindDto.Root -> matches(degree) && matches(radicand)
+        is Func -> name != "set_builder" && matches(base) && matches(exp) && args.all(::matches)
+        else -> false
+    }
+}
+
+private fun DisplayNodeKindDto.isExtremumDomain(objective: DisplayNodeKindDto): Boolean = when (this) {
+    is DisplayNodeKindDto.Atom -> kind == AtomKindDto.SYMBOL && objective.usesOnly(this)
+    is DisplayNodeKindDto.Sub -> objective.usesOnly(this)
+    is DisplayNodeKindDto.Rel -> op != RelOpDto.NEQ
+    is Func -> isMembership()
+    else -> isSystem()
+}
+
 private fun Func.extremum(): ProtocolNotation.Call? {
     val domain = args.firstOrNull()?.node ?: return null
     val head = when (name) {
@@ -65,7 +93,7 @@ private fun Func.extremum(): ProtocolNotation.Call? {
         "opt_argmax" -> "arg max"
         else -> name.removePrefix("opt_")
     }
-    if (args.size == 2 && (domain.isSystem() || (domain is Func && domain.isMembership()))) {
+    if (args.size == 2 && domain.isExtremumDomain(args[1].node)) {
         return ProtocolNotation.Call(head, listOf(args[1]), args[0])
     }
     if (args.size != 1 || name.startsWith("opt_arg") || domain !is Func) return null
@@ -83,15 +111,26 @@ private fun DisplayNodeKindDto.isBinder(): Boolean = when (this) {
     else -> false
 }
 
+private fun Func.binary(glyph: String, latex: String): ProtocolNotation.Infix? {
+    if (args.size != 2) return null
+    val right = args[1]
+    val nested = right.node as? Func
+    // A ∖ (B ∖ C) is different from (A ∖ B) ∖ C.
+    val grouped = if (name == "set_diff" && nested?.name == name && nested.plain && nested.args.size == 2) {
+        DisplayNodeDto(DisplayNodeKindDto.Delimited(DelimKindDto.PAREN, right))
+    } else right
+    return ProtocolNotation.Infix(glyph, latex, grouped)
+}
+
 internal fun Func.protocolNotation(): ProtocolNotation? {
     if (!plain) return null
     return when (name) {
         "set_N", "set_Z", "set_R", "set_R2" -> numberSet()
         in intervalNames -> interval()
-        "set_in" -> if (isMembership()) ProtocolNotation.Infix("∈", "\\in") else null
-        "set_diff" -> if (args.size == 2) ProtocolNotation.Infix("∖", "\\setminus") else null
-        "not_divides" -> if (args.size == 2) ProtocolNotation.Infix("∤", "\\nmid") else null
-        "compare", "compare_real" -> if (args.size == 2) ProtocolNotation.Infix("?", "\\mathrel{?}") else null
+        "set_in" -> if (isMembership()) binary("∈", "\\in") else null
+        "set_diff" -> binary("∖", "\\setminus")
+        "not_divides" -> binary("∤", "\\nmid")
+        "compare", "compare_real" -> binary("?", "\\mathrel{?}")
         "sum_cond" -> ProtocolNotation.ConditionalSum.takeIf { args.size == 2 && args[0].node.isSystem() }
         "set_builder" -> ProtocolNotation.Builder.takeIf { isBuilder() }
         "card_set" -> ProtocolNotation.Cardinality.takeIf { (args.singleOrNull()?.node as? Func)?.isBuilder() == true }
