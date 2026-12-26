@@ -144,7 +144,6 @@ internal fun DrawScope.drawArgandVectors(
     vectors: List<PlotVectorDto>,
     viewport: PlotViewport,
     palette: PlotPalette,
-    textMeasurer: TextMeasurer,
 ) {
     val w = size.width
     val h = size.height
@@ -173,30 +172,32 @@ internal fun DrawScope.drawArgandVectors(
                 style = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round),
             )
         }
-        if (vec.label.isNotBlank()) {
-            drawPillLabel(vec.label, tip, palette, textMeasurer)
-        }
     }
 }
 
-internal fun DrawScope.drawPlotMarkers(
+internal fun DrawScope.drawPlotAnnotations(
     markers: List<PlotMarkerDto>,
+    vectors: List<PlotVectorDto>,
     viewport: PlotViewport,
     palette: PlotPalette,
     textMeasurer: TextMeasurer,
     activeStep: Int?,
+    occupied: MutableList<Rect>,
 ) {
     val w = size.width
     val h = size.height
     val pad = 12.dp.toPx()
-    if (markers.isEmpty()) return
-    val occupied = ArrayList<Rect>(markers.size * 2)
+    val start = occupied.size
     for (marker in markers) {
         val center = viewport.worldToScreen(marker.x, marker.y, w, h)
         occupied.add(Rect(center, pad))
     }
+    for (vector in vectors) {
+        val tip = viewport.worldToScreen(vector.x, vector.y, w, h)
+        occupied.add(Rect(tip, pad))
+    }
     markers.forEachIndexed { index, marker ->
-        val pos = occupied[index].center
+        val pos = occupied[start + index].center
         if (pos.x < -pad || pos.x > w + pad || pos.y < -pad || pos.y > h + pad) return@forEachIndexed
         val fill = markerColor(marker.kind, palette)
         val active = activeStep != null && activeStep == marker.stepIndex
@@ -222,9 +223,11 @@ internal fun DrawScope.drawPlotMarkers(
                 drawCircle(palette.markerRing, radius = radius * 0.45f, center = pos)
             }
         }
-        if (marker.label.isNotBlank()) {
-            drawPillLabel(marker.label, pos, palette, textMeasurer, occupied)
-        }
+        drawPillLabel(marker.label, pos, palette, textMeasurer, occupied)
+    }
+    vectors.forEachIndexed { index, vector ->
+        val tip = occupied[start + markers.size + index].center
+        drawPillLabel(vector.label, tip, palette, textMeasurer, occupied)
     }
 }
 
@@ -301,8 +304,9 @@ private fun DrawScope.drawPillLabel(
     point: Offset,
     palette: PlotPalette,
     textMeasurer: TextMeasurer,
-    occupied: MutableList<Rect>? = null,
+    occupied: MutableList<Rect>,
 ) {
+    if (text.isBlank() || point.x !in 0f..size.width || point.y !in 0f..size.height) return
     val style = TextStyle(
         color = palette.labelText, fontSize = 10.sp, fontWeight = FontWeight.Medium,
         textDirection = TextDirection.ContentOrLtr,
@@ -312,15 +316,8 @@ private fun DrawScope.drawPillLabel(
     val vPad = 2.dp.toPx()
     val pillW = layout.size.width + hPad * 2f
     val pillH = layout.size.height + vPad * 2f
-    val rect = if (occupied == null) {
-        val x = (point.x + 6.dp.toPx()).coerceIn(3f, (size.width - pillW - 3f).coerceAtLeast(3f))
-        val y = (point.y - 16.dp.toPx()).coerceIn(3f, (size.height - pillH - 3f).coerceAtLeast(3f))
-        Rect(Offset(x, y), Size(pillW, pillH))
-    } else {
-        val bounds = markerLabelBounds(point, Size(pillW, pillH), size, hPad, occupied) ?: return
-        occupied.add(bounds)
-        bounds
-    }
+    val rect = markerLabelBounds(point, Size(pillW, pillH), size, hPad, occupied) ?: return
+    occupied.add(rect)
     drawRoundRect(
         color = palette.labelBg,
         topLeft = rect.topLeft,

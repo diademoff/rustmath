@@ -81,6 +81,7 @@ internal fun DrawScope.drawPlotGridAndAxes(
     viewport: PlotViewport,
     palette: PlotPalette,
     textMeasurer: TextMeasurer,
+    drawData: DrawScope.(MutableList<Rect>) -> Unit,
 ) {
     val w = size.width
     val h = size.height
@@ -118,7 +119,10 @@ internal fun DrawScope.drawPlotGridAndAxes(
         drawLine(palette.axis, Offset(origin.x, h), Offset(origin.x, 0f), strokeWidth = axisStroke)
         drawArrowHead(Offset(origin.x, gridStroke), angleRad = (-PI / 2.0).toFloat(), sizePx = 6.dp.toPx(), color = palette.axis)
     }
-    drawAxisLabels(plot, viewport, palette.tickLabel, textMeasurer, origin, xTicks, yTicks)
+    // Reserve room for the points and their labels before filling in tick labels.
+    val occupied = mutableListOf<Rect>()
+    drawData(occupied)
+    drawAxisLabels(plot, viewport, palette.tickLabel, textMeasurer, origin, xTicks, yTicks, occupied)
 }
 
 private fun DrawScope.drawAxisLabels(
@@ -129,6 +133,7 @@ private fun DrawScope.drawAxisLabels(
     origin: Offset,
     xTicks: List<Float>,
     yTicks: List<Float>,
+    occupied: MutableList<Rect>,
 ) {
     val w = size.width
     val h = size.height
@@ -137,8 +142,6 @@ private fun DrawScope.drawAxisLabels(
     val y = origin.y.takeIf { it in 0f..h } ?: h
     val tick = TextStyle(color = color, fontSize = 10.sp, textDirection = TextDirection.Ltr)
     val name = tick.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-    val occupied = mutableListOf<Rect>()
-
     fun label(value: String, style: TextStyle, position: (Float, Float) -> Offset) {
         if (value.isBlank()) return
         val layout = measurer.measure(

@@ -147,9 +147,8 @@ internal fun InteractivePlotCard(
 ) {
     val plot = navigation.plot
     val paramSlider = plot.paramSlider
-    val snapshots = navigation.snapshots
     LaunchedEffect(navigation, activeStep, focusRequest) { navigation.focus(activeStep, focusRequest) }
-    val snapshot = snapshots.getOrNull(navigation.snapshotIndex)
+    val snapshot = navigation.snapshots.getOrNull(navigation.snapshotIndex)
     val description = remember(plot, snapshot, strings) { plot.describe(snapshot, strings) }
 
     fun resetPlotState() {
@@ -171,7 +170,7 @@ internal fun InteractivePlotCard(
                 plot, snapshot, activeStep, navigation.viewport, ::resetPlotState, onOpenStep,
                 navigation.controls(description),
             )
-            if (paramSlider != null && snapshots.size >= 2) {
+            if (paramSlider != null && navigation.snapshots.size >= 2) {
                 PlotParamSliderControls(
                     slider = paramSlider,
                     selectedIndex = navigation.snapshotIndex,
@@ -281,13 +280,14 @@ internal fun PlotCanvas(
     ) {
         val view = viewport.value
         clipRect {
-            drawPlotGridAndAxes(plot, view, palette, textMeasurer)
-            drawPlotIntervals(plot.intervals, view, palette)
-            drawShadedRegions(snapshot?.shaded ?: plot.shaded, view, palette)
-            drawPlotCircles(plot.circles, view, palette)
-            drawPlotSegments(snapshot?.segments ?: plot.segments, view, palette)
-            drawArgandVectors(plot.vectors, view, palette, textMeasurer)
-            drawPlotMarkers(markers, view, palette, textMeasurer, activeStep)
+            drawPlotGridAndAxes(plot, view, palette, textMeasurer) { occupied ->
+                drawPlotIntervals(plot.intervals, view, palette)
+                drawShadedRegions(snapshot?.shaded ?: plot.shaded, view, palette)
+                drawPlotCircles(plot.circles, view, palette)
+                drawPlotSegments(snapshot?.segments ?: plot.segments, view, palette)
+                drawArgandVectors(plot.vectors, view, palette)
+                drawPlotAnnotations(markers, plot.vectors, view, palette, textMeasurer, activeStep, occupied)
+            }
         }
     }
 }

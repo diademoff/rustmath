@@ -1,6 +1,8 @@
 package org.rustmath.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -14,6 +16,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import org.rustmath.model.AtomKindDto
@@ -21,11 +24,17 @@ import org.rustmath.model.CriticalPointDto
 import org.rustmath.model.DisplayNodeDto
 import org.rustmath.model.DisplayNodeKindDto
 import org.rustmath.model.LocaleDto
+import org.rustmath.model.PlotDataDto
+import org.rustmath.model.PlotMarkerDto
+import org.rustmath.model.PlotVectorDto
 import org.rustmath.model.SignChartDto
 import org.rustmath.ui.i18n.uiStringsFor
 import org.rustmath.ui.motion.LocalMotionScale
+import org.rustmath.ui.plot.PlotCanvas
 import org.rustmath.ui.plot.PlotPalette
 import org.rustmath.ui.plot.PlotViewport
+import org.rustmath.ui.plot.drawPlotAnnotations
+import org.rustmath.ui.plot.drawPlotGridAndAxes
 import org.rustmath.ui.plot.formatTick
 import org.rustmath.ui.plot.gridTicks
 import org.rustmath.ui.plot.markerLabelBounds
@@ -83,6 +92,57 @@ class SchoolPlotInteractionTest {
             }
         }
         assertNull(markerLabelBounds(points.first(), Size(250f, 20f), canvas, 4f, emptyList()))
+    }
+
+    @Test
+    fun vectorLabelsFollowTheTipInsteadOfStickingToTheScreenEdge() {
+        fun render(x: Long, label: String): ByteArray {
+            val vector = PlotVectorDto(xMicros = x, yMicros = 750_000, label = label)
+            val plot = PlotDataDto(vectors = listOf(vector))
+            val view = mutableStateOf(PlotViewport(-2f, 2f, -2f, 2f, false))
+            val scene = ImageComposeScene(320, 248, Density(1f, 2f)) {
+                RustMathTheme(ThemeMode.LIGHT) {
+                    PlotCanvas(plot, null, null, view, {}, null, Modifier)
+                }
+            }
+            return try {
+                scene.render().use { image -> assertNotNull(image.encodeToData()).use { it.bytes } }
+            } finally {
+                scene.close()
+            }
+        }
+        assertTrue(!render(1_000_000, "").contentEquals(render(1_000_000, "u")))
+        for (x in listOf(-4_000_000L, 4_000_000L)) {
+            assertTrue(render(x, "").contentEquals(render(x, "u")), "Offscreen label at $x")
+        }
+    }
+
+    @Test
+    fun ticksMarkersAndVectorTipsShareLabelSpaceAtLargeFontSizes() {
+        val view = PlotViewport(-2f, 2f, -2f, 2f, false)
+        val markers = listOf(PlotMarkerDto(xMicros = 1_000_000, label = "A"))
+        val vectors = listOf(PlotVectorDto(xMicros = 1_000_000, label = "v"))
+        val palette = PlotPalette.fromColorScheme(lightColorScheme())
+        var boxes: List<Rect> = emptyList()
+        val scene = ImageComposeScene(320, 248, Density(1f, 2f)) {
+            val measurer = rememberTextMeasurer()
+            Canvas(Modifier.fillMaxSize()) {
+                drawPlotGridAndAxes(PlotDataDto(), view, palette, measurer) { occupied ->
+                    drawPlotAnnotations(markers, vectors, view, palette, measurer, null, occupied)
+                    assertEquals(4, occupied.size, "Both coincident points need their own label")
+                    boxes = occupied
+                }
+            }
+        }
+        try {
+            scene.render().close()
+            assertTrue(boxes.size > 4, "Expected two coincident points, both labels and axis text")
+            for (i in 2 until boxes.size) {
+                assertTrue(boxes.take(i).none(boxes[i]::overlaps), "Overlapping label: ${boxes[i]}")
+            }
+        } finally {
+            scene.close()
+        }
     }
 
     @Test
