@@ -164,9 +164,34 @@ fn explanations_render_without_placeholder_leak() {
 #[test]
 fn theory_catalog_has_all_cards() {
     let kernels = include_str!("../data/theory_cards_kernels.json");
-    TheoryCatalog::from_json(CARDS).expect("theory_cards.json must parse");
-    TheoryCatalog::from_json(kernels).expect("theory_cards_kernels.json must parse");
-    assert_eq!(TheoryCatalog::builtin().len(), 373);
+    let base = TheoryCatalog::from_json_sources(&[CARDS, kernels]).expect("base cards");
+    let school = TheoryCatalog::from_json_sources(&[
+        include_str!("../data/school/theory_cards.json"),
+        include_str!("../data/school_trig/theory_cards.json"),
+        include_str!("../data/school_systems/theory_cards.json"),
+        include_str!("../data/school_exact/theory_cards.json"),
+        include_str!("../data/school_parameters/theory_cards.json"),
+    ])
+    .expect("school cards must parse without duplicate IDs");
+    let builtin = TheoryCatalog::builtin();
+    assert_eq!(school.len(), 76);
+    assert_eq!(
+        school
+            .iter()
+            .filter(|(id, _)| base.get(id).is_some())
+            .count(),
+        57
+    );
+    for (id, card) in base.iter() {
+        assert_eq!(
+            builtin.get(id),
+            Some(school.get(id).unwrap_or(card)),
+            "{id}"
+        );
+    }
+    for (id, card) in school.iter() {
+        assert_eq!(builtin.get(id), Some(card), "{id}");
+    }
 }
 
 #[test]

@@ -1,0 +1,166 @@
+{
+  "param_v43_quad_solve": {
+    "formula": "x² + a ≥ a",
+    "formula_spans_en": [{"k": "math", "proto": "{x^2+a>=a}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{x^2+a>=a}"}],
+    "text": {
+      "en": "Fix the parameter and check the entire condition, including the endpoints. Here the expression takes every value from its minimum upwards. It covers the whole interval from one to two exactly when its minimum is at most one.",
+      "ru": "Зафиксируем параметр и проверим всё условие, включая границы. В примере выражение принимает все значения от своего минимума и выше. Оно покрывает весь отрезок от одного до двух тогда и только тогда, когда минимум не больше единицы."
+    },
+    "example": {"before": "{function({set_subset},{function({interval_cc},{1},{2})},{function({set_builder},{x^2+a},{function({set_in},{x},{function({set_R},{0})})})})}", "after": "{a<=1}"}
+  },
+  "param_v43_quad_split": {
+    "formula": "(x − a)(x − 1) = 0",
+    "formula_spans_en": [{"k": "math", "proto": "{(x-a)*(x-1)=0}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{(x-a)*(x-1)=0}"}],
+    "text": {
+      "en": "Mark where a leading coefficient vanishes or two critical points coincide. Check these values separately from the gaps between them. Here the two roots coincide when the parameter equals one and exchange order as it passes through one.",
+      "ru": "Отметим, когда старший коэффициент равен нулю или две критические точки совпадают. Проверим эти значения отдельно от промежутков между ними. В примере при единичном значении параметра корни совпадают, а при переходе через единицу меняются местами."
+    },
+    "example": {"before": "{(x-a)*(x-1)=0}", "after": "{function({or_rel},{x=a},{x=1})}"}
+  },
+  "param_v43_quad_case": {
+    "formula": "x + 1 ≠ 0",
+    "formula_spans_en": [{"k": "math", "proto": "{x+1!=0}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{x+1!=0}"}],
+    "text": {
+      "en": "Within each case, order the zeros of the factors and check the sign between them. A zero of the original denominator stays excluded even after cancellation. Here the numerator vanishes at one, where the denominator is two.",
+      "ru": "В каждом случае упорядочим нули множителей и проверим знаки между ними. Нули исходного знаменателя остаются исключёнными даже после сокращения. В примере числитель равен нулю при единице, а знаменатель в этой точке равен двум."
+    },
+    "example": {"before": "{frac({x-1},{x+1})=0}", "after": "{x=1}"}
+  },
+  "param_rad_abs_query": {
+    "formula": "|0| = 0",
+    "formula_spans_en": [{"k": "math", "proto": "{abs({0})=0}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{abs({0})=0}"}],
+    "text": {
+      "en": "Split at sign changes and at the boundaries of the domain. Combine the admissible solutions, counting a shared boundary point only once. In the example a positive parameter gives two opposite roots, zero gives one and a negative parameter gives none.",
+      "ru": "Разобьём область в точках смены знака и на границах области определения. Объединим допустимые решения, считая общую граничную точку один раз. В примере при положительном параметре есть два противоположных корня, при нулевом один, а при отрицательном корней нет."
+    },
+    "example": {"before": "{function({card_set},{function({set_builder},{function({set_in},{x},{function({set_R},{0})})},{abs({x})=a})})=2}", "after": "{a>0}"}
+  },
+  "param_rad_abs_case_split": {
+    "formula": "√x ≥ 0",
+    "formula_spans_en": [{"k": "math", "proto": "{root2({x})>=0}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{root2({x})>=0}"}],
+    "text": {
+      "en": "A square root and an absolute value are both nonnegative. Before squaring an upper bound, check its sign. A negative upper bound gives no solutions. In the example the upper bound is two, so the radicand lies between zero and four, inclusive.",
+      "ru": "Квадратный корень и модуль неотрицательны. Прежде чем возводить верхнюю границу в квадрат, проверим её знак. При отрицательной границе решений нет. В примере граница равна двум, поэтому подкоренное выражение лежит между нулём и четырьмя включительно."
+    },
+    "example": {"before": "{root2({x})<=2}", "after": "{system({>=({x},{0})},{<=({x},{4})})}"}
+  },
+  "param_rad_abs_branch": {
+    "formula": "x = (2 − x)²",
+    "formula_spans_en": [{"k": "math", "proto": "{x=(2-x)^2}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{x=(2-x)^2}"}],
+    "text": {
+      "en": "Keep the sign restrictions when removing an absolute value or squaring an equation. In the example squaring gives one and four as candidates. Four would make the isolated square root equal to minus two, so only one works.",
+      "ru": "При раскрытии модуля или возведении уравнения в квадрат сохраним ограничения на знаки. В примере после возведения в квадрат получаем единицу и четыре. При четырёх квадратный корень должен был бы равняться минус двум, поэтому подходит только единица."
+    },
+    "example": {"before": "{root2({x})+x=2}", "after": "{x=1}"}
+  },
+  "param_rad_abs_odd_root": {
+    "formula": "(∛x)³ = x",
+    "formula_spans_en": [{"k": "math", "proto": "{(root({3},{x}))^3=x}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{(root({3},{x}))^3=x}"}],
+    "text": {
+      "en": "An odd root is strictly increasing on the entire real line. Two roots of the same odd degree are equal exactly when their radicands are equal. This also holds for negative values.",
+      "ru": "Корень нечётной степени строго возрастает на всей числовой прямой. Два корня одной нечётной степени равны тогда и только тогда, когда равны их подкоренные выражения. Это верно и для отрицательных значений."
+    },
+    "example": {"before": "{root({3},{x})=root({3},{a})}", "after": "{x=a}"}
+  },
+  "quantifier_constant": {
+    "formula": "|{x ∈ ℝ : 0 = 1}| = 0",
+    "formula_spans_en": [{"k": "math", "proto": "{function({card_set},{function({set_builder},{function({set_in},{x},{function({set_R},{0})})},{0=1})})=0}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{function({card_set},{function({set_builder},{function({set_in},{x},{function({set_R},{0})})},{0=1})})=0}"}],
+    "text": {
+      "en": "Once the parameter is fixed, changing the bound variable cannot change the truth of the condition. The given domain is infinite, so there are either no solutions or infinitely many. In the example the set is empty exactly when the parameter is not positive.",
+      "ru": "При фиксированном параметре условие не зависит от того, какое значение переменной мы выберем. В заданной области бесконечно много значений, поэтому решений либо нет, либо бесконечно много. В примере множество пусто тогда и только тогда, когда параметр неположителен."
+    },
+    "example": {"before": "{function({card_set},{function({set_builder},{function({set_in},{x},{function({set_R},{0})})},{a>0})})=0}", "after": "{a<=0}"}
+  },
+  "quantifier_forall": {
+    "formula": "x² ≥ 0",
+    "formula_spans_en": [{"k": "math", "proto": "{x^2>=0}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{x^2>=0}"}],
+    "text": {"en": "One counterexample rules out a parameter value. In this example the square has its minimum at zero, so the expression is positive everywhere exactly when its value at zero is positive. On an open interval, check whether the boundary value is attained.", "ru": "Одного контрпримера достаточно, чтобы исключить значение параметра. В примере квадрат достигает минимума в нуле. Поэтому выражение положительно всюду тогда и только тогда, когда оно положительно в нуле. На открытом промежутке важно проверить, достигается ли граничное значение."},
+    "example": {"before": "{function({forall_rel},{function({set_in},{x},{function({set_R},{0})})},{x^2+a>0})}", "after": "{a>0}"}
+  },
+  "quantifier_exists": {
+    "formula": "x² = −a",
+    "formula_spans_en": [{"k": "math", "proto": "{x^2=-a}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{x^2=-a}"}],
+    "text": {"en": "A single solution in the given set is enough. Here a real square can take every nonnegative value, including zero. The opposite of the parameter must therefore be nonnegative.", "ru": "Достаточно одного решения из заданного множества. В примере квадрат действительного числа может принимать любое неотрицательное значение, включая нуль. Значит, число, противоположное параметру, должно быть неотрицательным."},
+    "example": {"before": "{function({exists_rel},{function({set_in},{x},{function({set_R},{0})})},{x^2+a=0})}", "after": "{a<=0}"}
+  },
+  "quantifier_unique": {
+    "formula": "x² = 0",
+    "formula_spans_en": [{"k": "math", "proto": "{x^2=0}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{x^2=0}"}],
+    "text": {"en": "Exactly one distinct value in the given set must work. A double root counts once. In the example a negative parameter gives two opposite roots and a positive parameter gives none. Only zero gives one root.", "ru": "В заданном множестве должно подходить ровно одно значение. Двойной корень считаем один раз. В примере при отрицательном параметре есть два противоположных корня, а при положительном корней нет. Единственный корень получается при нулевом параметре."},
+    "example": {"before": "{function({exists_uniq_rel},{function({set_in},{x},{function({set_R},{0})})},{x^2+a=0})}", "after": "{a=0}"}
+  },
+  "quantifier_none": {
+    "formula": "x² + a ≥ a",
+    "formula_spans_en": [{"k": "math", "proto": "{x^2+a>=a}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{x^2+a>=a}"}],
+    "text": {"en": "Exclude every parameter value that allows even one solution in the given set. Here the left side takes every value from the parameter upwards. It misses zero precisely when its minimum is positive.", "ru": "Исключим все значения параметра, при которых в заданном множестве есть хотя бы одно решение. В примере левая часть принимает все значения от параметра до плюс бесконечности. Нуль недостижим ровно тогда, когда минимум положителен."},
+    "example": {"before": "{function({nexists_rel},{function({set_in},{x},{function({set_R},{0})})},{x^2+a=0})}", "after": "{a>0}"}
+  },
+  "quantifier_cardinality": {
+    "formula": "|{x ∈ ℝ : x² + a = 0}| = 2",
+    "formula_spans_en": [{"k": "math", "proto": "{function({card_set},{function({set_builder},{function({set_in},{x},{function({set_R},{0})})},{x^2+a=0})})=2}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{function({card_set},{function({set_builder},{function({set_in},{x},{function({set_R},{0})})},{x^2+a=0})})=2}"}],
+    "text": {"en": "Count distinct solutions in the given set. A repeated root counts once; a whole interval of positive length contains infinitely many solutions. Check separately where the degree drops. Here a negative parameter gives two roots with opposite signs.", "ru": "Считаем различные решения в заданном множестве. Кратный корень учитываем один раз, а на целом промежутке положительной длины решений бесконечно много. Отдельно проверяем, где степень понижается. В примере два корня разных знаков получаются при отрицательном параметре."},
+    "example": {"before": "{function({card_set},{function({set_builder},{function({set_in},{x},{function({set_R},{0})})},{x^2+a=0})})=2}", "after": "{a<0}"}
+  },
+  "param_quadratic_degree": {
+    "formula": "D = b² − 4ac",
+    "formula_spans_en": [{"k": "math", "proto": "{D=b^2-4*a*c}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{D=b^2-4*a*c}"}],
+    "text": {"en": "First check where the coefficient of the square vanishes. The expression then becomes linear or constant. Otherwise the discriminant determines the number of real roots. For an inequality, use the leading sign and remember that a double root does not change the sign. The example shows the linear case.", "ru": "Сначала проверим, когда коэффициент при квадрате обращается в нуль. Тогда остаётся линейное или постоянное выражение. В остальных случаях число действительных корней определяет дискриминант. Для неравенства учтём знак старшего коэффициента и то, что при переходе через двойной корень знак не меняется. В примере показан линейный случай."},
+    "example": {"before": "{0*x^2-2*x+1=0}", "after": "{x=frac({1},{2})}"}
+  },
+  "param_v43_trans_branch": {
+    "formula": "2³ = 8",
+    "formula_spans_en": [{"k": "math", "proto": "{2^3=8}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{2^3=8}"}],
+    "text": {"en": "Keep the restrictions for this case. Here the right side is a power of two. Since powers of two increase strictly with the exponent, only the exponent three works.", "ru": "Сохраним ограничения этого случая. В примере справа стоит степень двойки. Степень двойки строго возрастает с ростом показателя, поэтому подходит только показатель три."},
+    "example": {"before": "{2^x=8}", "after": "{x=3}"}
+  },
+  "param_v43_trans_query": {
+    "formula": "2ˣ > 0",
+    "formula_spans_en": [{"k": "math", "proto": "{2^x>0}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{2^x>0}"}],
+    "text": {"en": "Compare the required values with the range of the function. Every positive number is a power of two with a real exponent, but zero is never attained. Here the parameter minus one must be positive.", "ru": "Сопоставим условие с областью значений функции. Степень двойки с действительным показателем принимает любое положительное значение и никогда не равна нулю. В примере разность параметра и единицы должна быть положительной."},
+    "example": {"before": "{function({exists_rel},{function({set_in},{x},{function({set_R},{0})})},{2^x=a-1})}", "after": "{a>1}"}
+  },
+  "param_v43_trans_split": {
+    "formula": "a > 0, a ≠ 1",
+    "formula_spans_en": [{"k": "math", "proto": "{system({>({a},{0})},{neq({a},{1})})}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{system({>({a},{0})},{neq({a},{1})})}"}],
+    "text": {"en": "For a logarithm the base must be positive and different from one. The logarithm decreases for bases below one and increases for bases above one. In either case the logarithm of the base itself is one.", "ru": "Основание логарифма должно быть положительным и отличаться от единицы. При основании меньше единицы логарифм убывает, а при основании больше единицы возрастает. В обоих случаях логарифм самого основания равен единице."},
+    "example": {"before": "{log({x},{a})=1}", "after": "{system({>({a},{0})},{neq({a},{1})},{=({x},{a})})}"}
+  },
+  "param_v43_trans_uniform": {
+    "formula": "2⁰ = 1",
+    "formula_spans_en": [{"k": "math", "proto": "{2^0=1}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{2^0=1}"}],
+    "text": {"en": "The same calculation works for every admissible value of the parameter. Here a power of two equals one exactly when its exponent is zero. The variable and the parameter must sum to zero.", "ru": "Для всех допустимых значений параметра подходит одно вычисление. В примере степень двойки равна единице только при нулевом показателе. Значит, сумма переменной и параметра равна нулю."},
+    "example": {"before": "{2^(x+a)=1}", "after": "{x=-a}"}
+  },
+  "param_v43_sys_deriv_expr": {
+    "formula": "(x² + ax)′ = 2x + a",
+    "formula_spans_en": [{"k": "math", "proto": "{derivation_diff({x},{x^2+a*x})=2*x+a}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{derivation_diff({x},{x^2+a*x})=2*x+a}"}],
+    "text": {"en": "When differentiating with respect to the variable, hold the parameter fixed. The derivative of the square is twice the variable, and the derivative of the linear term is its coefficient. Add the two results.", "ru": "При дифференцировании по переменной считаем параметр постоянным. Производная квадрата равна удвоенной переменной, а производная линейного члена равна его коэффициенту. Сложим результаты."},
+    "example": {"before": "{derivation_diff({x},{x^2+3*x})}", "after": "{2*x+3}"}
+  },
+  "param_v43_sys_deriv_solve": {
+    "formula": "(x³ + ax)′ = 3x² + a",
+    "formula_spans_en": [{"k": "math", "proto": "{derivation_diff({x},{x^3+a*x})=3*x^2+a}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{derivation_diff({x},{x^3+a*x})=3*x^2+a}"}],
+    "text": {"en": "Check every condition for the same parameter value. Here the derivative must be nonnegative everywhere. Its smallest value occurs at zero and equals the parameter, so the parameter must be nonnegative.", "ru": "Все условия должны выполняться при одном и том же значении параметра. В примере производная должна быть всюду неотрицательной. Её наименьшее значение достигается в нуле и равно параметру. Значит, параметр должен быть неотрицательным."},
+    "example": {"before": "{function({forall_rel},{function({set_in},{x},{function({set_R},{0})})},{derivation_diff({x},{x^3+a*x})>=0})}", "after": "{a>=0}"}
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "explanations": {
+    "abs_distance_ratio": "Excluir os zeros do denominador e comparar as distâncias",
+    "log_variable_base": "Verificar se o argumento e a base são positivos e se a base é diferente de um",
+    "log_substitution": "Usar um logaritmo como incógnita e verificar seu domínio",
+    "power_variable_base": "Comparar a base com um e determinar o sinal do expoente",
+    "radical_sum_bound": "Comparar o limite inferior da soma das raízes quartas com o lado direito",
+    "trig_guarded": "Conferir os ângulos candidatos na equação original",
+    "trig_inner_range": "Manter apenas os valores possíveis da função trigonométrica interna",
+    "trig_restricted": "Selecionar os ângulos que satisfazem todas as condições",
+    "trig_inverse_acot": "Manter apenas os ângulos no intervalo principal do arco cotangente",
+    "trig_sys_linear_subst": "Usar a relação linear entre os ângulos e desfazer a substituição",
+    "trig_sys_no_solution": "Nenhuma tupla de números reais satisfaz todas as condições",
+    "trig_sys_product_to_sum": "Expressar os produtos em termos da soma e da diferença dos ângulos",
+    "trig_sys_pythagorean": "Relacionar seno e cosseno no círculo trigonométrico",
+    "trig_sys_separable": "Determinar os dois valores das funções e recuperar os ângulos",
+    "trig_sys_sum_to_product": "Fatorar usando a semissoma e a semidiferença dos ângulos",
+    "trig_sys_zero_product": "Igualar cada fator a zero separadamente e verificar as demais condições"
+  },
+  "theory": {
+    "abs_distance_ratio": "Antes de multiplicar pelo denominador, excluímos os valores que o anulam. A diferença entre as distâncias a dois pontos fixos não supera a distância entre eles. No exemplo, a distância até zero supera em três unidades a distância até três apenas no ponto três e à sua direita.",
+    "log_substitution": "Escrevemos os logaritmos em função de uma única incógnita. Depois de encontrar seus valores, voltamos à variável original usando a base positiva e diferente de um. Conferimos os argumentos e os radicandos na equação inicial.",
+    "power_variable_base": "Uma potência é maior que um se a base é maior que um e o expoente é positivo, ou se a base está entre zero e um e o expoente é negativo. Com base zero, a potência vale zero ou não está definida.",
+    "radical_sum_bound": "Os dois radicandos devem ser não negativos. Ao elevar a soma das raízes quartas à quarta potência, obtemos a soma dos radicandos mais termos não negativos. No exemplo, os radicandos somam 34, mas a quarta potência do lado direito vale apenas 16.",
+    "trig_guarded": "Para cada ângulo, descartamos denominadores nulos e verificamos se os argumentos dos logaritmos são positivos e se as raízes quadradas estão definidas. A raiz quadrada é não negativa. A substituição na equação original revela qualquer perda de sinal ao elevar ao quadrado.",
+    "trig_inner_range": "Primeiro encontramos os valores do seno ou do cosseno interno. Descartamos os que estão fora do intervalo de menos um a um, com os extremos incluídos. Para cada valor restante, resolvemos a equação trigonométrica no ângulo original.",
+    "trig_restricted": "Aplicamos as restrições a cada família periódica. Em um intervalo limitado, procuramos os múltiplos inteiros do período que colocam o ângulo dentro do intervalo. Conferimos separadamente os extremos e as condições adicionais de sinal.",
+    "log_variable_base": "O argumento e a base devem ser positivos, e a base deve ser diferente de um. Ao passar para a forma exponencial, o sentido da desigualdade se mantém se a base for maior que um e se inverte se estiver entre zero e um. Em uma equação, verificamos cada raiz nas restrições originais.",
+    "trig_inverse_acot": "O arco cotangente fornece um ângulo estritamente entre zero e um ângulo raso. Argumentos negativos correspondem a ângulos obtusos. Mantemos todos os ângulos admissíveis e calculamos suas cotangentes para recuperar o argumento.",
+    "trig_sys_linear_subst": "Na relação linear, isolamos um ângulo cujo coeficiente é diferente de zero. Substituímos nas outras equações e recuperamos esse ângulo para cada solução. Verificamos as restrições originais em cada tupla.",
+    "trig_sys_no_solution": "Uma solução deve satisfazer simultaneamente todas as equações e restrições de domínio. Se cada caso levar a uma contradição, o sistema é impossível. No exemplo, o seno teria de ser maior que um.",
+    "trig_sys_product_to_sum": "Expressamos os produtos em função da soma e da diferença dos ângulos. Para recuperar os ângulos, somamos e subtraímos essas duas quantidades e dividimos cada resultado por dois. Mantemos a correspondência entre os períodos nessa substituição.",
+    "trig_sys_pythagorean": "O seno e o cosseno de um mesmo ângulo determinam um ponto no círculo trigonométrico. A soma de seus quadrados é um, o que permite eliminar um dos quadrados. Escolhemos o quadrante respeitando os sinais impostos pelas equações originais.",
+    "trig_sys_separable": "Tomamos os dois valores das funções como incógnitas. Resolvemos o sistema algébrico e descartamos os pares fora das imagens das funções. Para cada par restante, recuperamos todos os ângulos com seus períodos, sem misturar valores de pares diferentes.",
+    "trig_sys_sum_to_product": "A semissoma e a semidiferença dos ângulos permitem fatorar as expressões. Antes de dividir, analisamos os fatores que podem ser nulos. A soma e a diferença dos novos ângulos fornecem os ângulos originais.",
+    "trig_sys_zero_product": "Um produto de fatores definidos é zero se pelo menos um deles for zero. Em cada caso, os outros fatores também precisam estar definidos. Reunimos as soluções que satisfazem as demais equações."
+  }
+}

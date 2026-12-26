@@ -4,7 +4,7 @@ expression: rendered
 ---
 problem: system(x + y + z = 3, x - y = 1, x^2 + y^2 + z^2 = 5)
 method: Nonlinear system by substitution and elimination
-answer: (x = 1, y = 0, z = 2), (x = 2, y = 1, z = 0)
+answer: (x = 1, y = 0, z = 2) or (x = 2, y = 1, z = 0)
 domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Isolate one unknown from a linear equation and substitute it into the other equation | system(x + y + z = 3, x - y = 1, x^2 + y^2 + z^2 = 5) -> (3/2)*z^2 - 3z = 0
@@ -31,7 +31,7 @@ step 1 [Conclusion]: Solve the reduced equation for z | (3/2)*z^2 - 3z = 0 -> (3
         summary: 0
 step 2 [Conclusion]: Substitute back to find the remaining coordinates of each solution | (3/2)*z^2 - 3z = 0 -> (3/2)*z^2 - 3z = 0
   text: Substitute back to find the remaining coordinates of each solution
-  summary: (Eq(x,1), Eq(y,0), Eq(z,2)), (Eq(x,2), Eq(y,1), Eq(z,0))
+  summary: (Eq(x,1), Eq(y,0), Eq(z,2)) or (Eq(x,2), Eq(y,1), Eq(z,0))
   calc: x_1 = 1
   calc: y_1 = 0
   calc: z_1 = 2

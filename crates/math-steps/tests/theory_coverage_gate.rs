@@ -18,6 +18,10 @@ const CORPUS_JSON: &str = include_str!("../../math-core/tests/fixtures/inputs_14
 const BUILTIN_EXAMPLES: &[(&str, &str)] = &[
     ("builtin_quad", "{x^2-5x+6=0}"),
     (
+        "builtin_compare",
+        "{function({compare_real},{root2({2})},{frac({3},{2})})}",
+    ),
+    (
         "builtin_nested_frac",
         "{frac({root({3},{frac({16},{2})})},{2})}",
     ),
@@ -95,6 +99,12 @@ const TRIVIAL_NO_WHY_RULES: &[&str] = &[
 ];
 
 fn is_trivial_no_why(step: &StepCard) -> bool {
+    if matches!(
+        step.explain_key.as_str(),
+        "compare_real_exact" | "eval_where_conditions"
+    ) {
+        return false;
+    }
     TRIVIAL_NO_WHY_RULES.contains(&step.rule_id.as_str())
         || TRIVIAL_NO_WHY_RULES.contains(&step.explain_key.as_str())
 }

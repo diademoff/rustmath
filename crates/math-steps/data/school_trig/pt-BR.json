@@ -1,0 +1,26 @@
+{
+  "explanations": {
+    "inv_trig_alg_reduce": "Simplificar a composição usando o valor principal do ângulo",
+    "inv_trig_factored": "Determinar o sinal de cada fator em seu domínio",
+    "inv_trig_monotone": "Comparar os argumentos conforme a função seja crescente ou decrescente",
+    "trig_bounded_contradiction": "Mostrar que os limites dos dois membros excluem qualquer solução",
+    "trig_bounded_extrema_lock": "Encontrar onde os dois fatores atingem juntos os valores necessários",
+    "trig_const_log_base": "Comparar a base comum dos logaritmos com um",
+    "trig_const_reduce": "Substituir os valores trigonométricos exatos dos ângulos fixos",
+    "trig_v43_atom_ineq": "Resolver a inequação para uma expressão trigonométrica e recuperar os ângulos",
+    "trig_v43_bounded_mixed": "Delimitar o intervalo pelo radical e verificar o sinal da parte trigonométrica",
+    "trig_v43_periodic_cells": "Examinar os intervalos e seus extremos em um período"
+  },
+  "theory": {
+    "inv_trig_alg_reduce": "Mantemos o domínio da função inversa mesmo que ela desapareça da expressão. O valor principal do arco seno fica entre menos um quarto de volta e um quarto de volta, incluindo os extremos. Seu cosseno é não negativo, por isso escolhemos a raiz quadrada não negativa.",
+    "inv_trig_factored": "Fazemos a interseção dos domínios dos fatores e excluímos os zeros do denominador. Dividimos o domínio nos demais zeros e verificamos os sinais em cada intervalo. No exemplo, o arco seno tem o sinal do argumento, então os fatores só têm sinais opostos entre os dois zeros.",
+    "inv_trig_monotone": "O arco seno e o arco tangente preservam a ordem. O arco cosseno e o arco cotangente invertem a ordem. Os argumentos do arco seno e do arco cosseno devem estar entre menos um e um, incluindo os extremos. Conferimos se o ângulo está no intervalo principal: o arco cosseno inclui os dois extremos e o arco cotangente exclui ambos.",
+    "trig_bounded_contradiction": "Comparamos os limites dos dois membros no domínio comum. Se o membro que deveria ser menor é sempre maior, não há solução. Se os limites coincidem, uma desigualdade estrita continua impossível. Para uma desigualdade não estrita, verificamos a igualdade.",
+    "trig_bounded_extrema_lock": "O quadrado do seno ou do cosseno fica entre zero e um. Para que o produto atinja o máximo positivo do outro fator, os dois precisam atingir seus máximos ao mesmo tempo. No exemplo, o logaritmo atinge seu máximo de um apenas no vértice da parábola, onde o quadrado do cosseno também vale um.",
+    "trig_const_log_base": "Os dois logaritmandos devem ser positivos e a base comum deve ser positiva e diferente de um. Uma base maior que um preserva o sentido da desigualdade. Uma base entre zero e um inverte esse sentido. O cosseno de um radiano está estritamente entre zero e um.",
+    "trig_const_reduce": "Verificamos se a função está definida no ângulo fixo e substituímos seu valor exato. Resolvemos a inequação mantendo as restrições originais. Multiplicar ou dividir por um número negativo inverte o sentido da desigualdade.",
+    "trig_v43_atom_ineq": "Usamos a expressão trigonométrica repetida como nova variável. Fazemos a interseção do conjunto solução com a imagem da expressão. Recuperamos todos os intervalos de ângulos e suas repetições periódicas, excluindo os polos. No exemplo, o seno pode ter os dois sinais.",
+    "trig_v43_bounded_mixed": "O radicando deve ser não negativo e, se a raiz estiver no denominador, estritamente positivo. Onde a raiz é positiva, a parte trigonométrica determina o sinal. Verificamos os zeros separadamente. No exemplo, o cosseno é positivo em todo o intervalo permitido, mas o produto se anula nos dois extremos.",
+    "trig_v43_periodic_cells": "Dividimos um período nos zeros e nos limites do domínio. Verificamos os intervalos e seus extremos separadamente e repetimos a solução a cada período. No exemplo, as duas raízes estão definidas no primeiro quadrante, incluindo as bordas. No interior, cada raiz supera o quadrado do radicando. Nas duas bordas, a soma vale exatamente um, por isso ambas ficam de fora."
+  }
+}

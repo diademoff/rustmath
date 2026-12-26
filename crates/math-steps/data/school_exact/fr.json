@@ -1,0 +1,28 @@
+{
+  "explanations": {
+    "eval_where_conditions": "Calculer la valeur de l’expression sous les conditions données",
+    "compare_real_exact": "Comparer les valeurs sans arrondir",
+    "opt_extremum_cert": "Établir la borne et vérifier où elle est atteinte",
+    "opt_trig_periodic_argmin": "Trouver tous les angles où l’extrémum est atteint à chaque période",
+    "opt_univar_argmin_set": "Trouver tous les antécédents de la valeur extrême",
+    "opt_minmax_ineq_reduce": "Décomposer l’inégalité portant sur un minimum ou un maximum",
+    "area_planar_region": "Déterminer la région et calculer son aire",
+    "area_parameter": "Déterminer le paramètre à partir de l’aire",
+    "nt_sum_cond": "Additionner les termes qui vérifient la condition",
+    "dioph_finite_enumeration": "Vérifier la liste finie de candidats entiers",
+    "dioph_no_solution": "Prouver l’absence de solution entière"
+  },
+  "theory": {
+    "eval_where_conditions": "Réécrivons l’expression à l’aide des quantités connues. Ici, on connaît la somme et la différence : leur produit donne la réponse. Si plusieurs cas sont possibles, vérifions toutes les contraintes pour chacun.",
+    "compare_real_exact": "Simplifions les deux membres et vérifions leurs signes. Pour des nombres positifs ou nuls, élever les deux membres à une même puissance entière strictement positive conserve l’ordre. On élimine ainsi la racine carrée sans arrondir.",
+    "opt_extremum_cert": "Un minimum est un minorant atteint en un point admissible. Pour un maximum, on cherche un majorant atteint. Ici le carré est positif ou nul et s’annule en trois : le minimum vaut donc deux.",
+    "opt_trig_periodic_argmin": "Cherchons tous les angles qui donnent la valeur extrême sur une période. Ajoutons à chacun les multiples entiers de la période et gardons les angles admissibles. Dans l’exemple, le cosinus vaut un après un nombre entier de tours.",
+    "opt_univar_argmin_set": "Égalons l’expression à sa valeur extrême. Résolvons l’équation et gardons toutes les solutions du domaine. Dans l’exemple, le minimum vaut deux et son seul antécédent est trois.",
+    "opt_minmax_ineq_reduce": "Le minimum dépasse un seuil si et seulement si toutes les valeurs le dépassent. Pour le maximum, une seule suffit. Si on inverse le sens de la comparaison, les conditions s’échangent. Conservons le domaine et le caractère strict ou large de l’inégalité.",
+    "area_planar_region": "Prenons l’intersection des régions définies par les contraintes. Découpons-la en parties d’intérieurs disjoints et additionnons leurs aires. Ici les axes et une droite délimitent un triangle rectangle dont les deux côtés de l’angle droit mesurent deux.",
+    "area_parameter": "Exprimons l’aire en fonction du paramètre en tenant compte des contraintes géométriques. L’aire d’un losange est la moitié du produit de ses diagonales. Ici chacune mesure le double du paramètre : la racine négative est donc exclue.",
+    "nt_sum_cond": "Gardons seulement les indices qui vérifient toutes les conditions. Pour une suite arithmétique, multiplions la moyenne du premier et du dernier terme par le nombre de termes. Ici on additionne les quatre entiers positifs impairs inférieurs à huit.",
+    "dioph_finite_enumeration": "Justifions les bornes des variables entières avant d’énumérer les candidats. Testons chacun dans toutes les conditions initiales. Ici la seconde variable est impaire et ne dépasse pas deux : sa seule valeur naturelle possible est un.",
+    "dioph_no_solution": "Une contradiction ou une vérification exhaustive entre des bornes justifiées permet d’exclure toute solution. Dans l’exemple, le membre de gauche est pair pour tous les entiers, alors que sept est impair. Essayer quelques valeurs ne suffirait pas."
+  }
+}

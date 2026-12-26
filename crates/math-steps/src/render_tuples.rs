@@ -58,10 +58,11 @@ pub(crate) fn render_system_text(
     }
 }
 
-/// Renders ordered tuples as `(x = 3, y = 4), (x = 4, y = 3)`.
+/// Renders ordered tuples as `(x = 3, y = 4) or (x = 4, y = 3)`.
 pub(crate) fn tuple_text(
     vars: &[SymbolId],
     tuples: &[BTreeMap<SymbolId, Expr>],
+    locale: Locale,
     mixed: bool,
 ) -> String {
     tuples
@@ -79,13 +80,14 @@ pub(crate) fn tuple_text(
             format!("({entries})")
         })
         .collect::<Vec<_>>()
-        .join(", ")
+        .join(Label::OR.get(locale))
 }
 
 /// Renders ordered tuples as mixed prose/mathematics spans.
 pub(crate) fn tuple_spans(
     vars: &[SymbolId],
     tuples: &[BTreeMap<SymbolId, Expr>],
+    locale: Locale,
     mixed: bool,
 ) -> Vec<TextSpan> {
     let opts = DisplayOpts {
@@ -95,7 +97,7 @@ pub(crate) fn tuple_spans(
     let mut spans = Vec::new();
     for (index, tuple) in tuples.iter().enumerate() {
         if index > 0 {
-            spans.push(TextSpan::text(", "));
+            spans.push(TextSpan::text(Label::OR.get(locale)));
         }
         spans.push(TextSpan::text("("));
         for (position, var) in vars.iter().enumerate() {

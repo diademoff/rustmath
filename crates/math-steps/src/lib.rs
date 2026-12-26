@@ -6,6 +6,19 @@
 
 #![forbid(unsafe_code)]
 
+// School variants replace the generic kernel cards and titles together.
+macro_rules! school_sources {
+    ($name:literal) => {
+        [
+            include_str!(concat!("../data/school/", $name, ".json")),
+            include_str!(concat!("../data/school_trig/", $name, ".json")),
+            include_str!(concat!("../data/school_systems/", $name, ".json")),
+            include_str!(concat!("../data/school_exact/", $name, ".json")),
+            include_str!(concat!("../data/school_parameters/", $name, ".json")),
+        ]
+    };
+}
+
 mod card;
 mod card_detail;
 mod catalog;
@@ -23,7 +36,12 @@ mod render_m4_text;
 mod render_matrix;
 #[cfg(test)]
 mod render_matrix_tests;
+mod render_parameters;
 mod render_periodic;
+mod render_school_exact;
+mod render_school_inequalities;
+mod render_school_parameters;
+mod render_school_trig;
 mod render_sections;
 mod render_spans;
 mod render_step_detail;

@@ -4,7 +4,7 @@ expression: rendered
 ---
 problem: system(x^2 + y^2 = 13, x*y = 6)
 method: Apply Vieta's formulas for each possible sum
-answer: (x = -3, y = -2), (x = -2, y = -3), (x = 2, y = 3), (x = 3, y = 2)
+answer: (x = -3, y = -2) or (x = -2, y = -3) or (x = 2, y = 3) or (x = 3, y = 2)
 domain: ℝ
 status: Symbolically proved
 step 0 [Transform]: Apply Vieta's formulas for each possible sum | system(x^2 + y^2 = 13, x*y = 6) -> (x^2 - 5x + 6)(x^2 + 5x + 6) = 0
@@ -48,7 +48,7 @@ step 1 [Conclusion]: Solve the reduced equation for x | (x^2 - 5x + 6)(x^2 + 5x 
         summary: Neg(3)
 step 2 [Conclusion]: Substitute back to find the remaining coordinates of each solution | (x^2 - 5x + 6)(x^2 + 5x + 6) = 0 -> (x^2 - 5x + 6)(x^2 + 5x + 6) = 0
   text: Substitute back to find the remaining coordinates of each solution
-  summary: (Eq(x,Neg(3)), Eq(y,Neg(2))), (Eq(x,Neg(2)), Eq(y,Neg(3))), (Eq(x,2), Eq(y,3)), (Eq(x,3), Eq(y,2))
+  summary: (Eq(x,Neg(3)), Eq(y,Neg(2))) or (Eq(x,Neg(2)), Eq(y,Neg(3))) or (Eq(x,2), Eq(y,3)) or (Eq(x,3), Eq(y,2))
   calc: x_1 = Neg(3)
   calc: y_1 = Neg(2)
   calc: x_2 = Neg(2)

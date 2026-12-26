@@ -341,6 +341,25 @@ fn focus_conclusion(card: &mut StepCard, step: &Step, locale: Locale) {
                 line.lhs.clone_from(&card.before_display);
                 return true;
             }
+            if card.rule_id == "area_planar_region"
+                && line.chain.first() == card.after_display.as_ref()
+                && let Expr::FuncCall {
+                    name,
+                    order: 0,
+                    args,
+                } = &step.before
+                && name.as_str() == "eval_where"
+                && let [target @ Expr::Symbol(_), Expr::System(conditions)] = args.as_slice()
+            {
+                line.lhs = Some(expr_to_display(target));
+                line.formula = conditions.iter().find_map(|condition| match condition {
+                    Expr::Rel(RelOp::Eq, lhs, rhs) if lhs.as_ref() == target => {
+                        Some(expr_to_display(rhs))
+                    }
+                    _ => None,
+                });
+                return true;
+            }
             line.chain.first() != card.after_display.as_ref()
                 || card.before_display != card.after_display
         });

@@ -10,10 +10,12 @@ use crate::StepsError;
 use crate::TheoryCard;
 use crate::card::{DidacticSolution, Locale, StepCard, TextSpan};
 use crate::catalog::{Catalog, ordered_args};
+use crate::render_arithmetic::calculations;
 use crate::render_detail::{
     method_label, render_alternative, render_branches, render_domain, render_domain_spans,
     render_structured_sections,
 };
+use crate::render_parameters::display_answer;
 use crate::render_spans::{
     render_answer_spans, render_answer_text, render_confidence, render_step_summary_spans,
     render_template_spans,
@@ -83,13 +85,14 @@ pub fn render_solution_with_report_opts(
     let catalog = Catalog::embedded_ref()?;
     let registry = registry()?;
     let mut theory_cards = BTreeMap::new();
+    let shown = display_answer(&solution.steps, &solution.target_vars, &solution.answer);
     let steps = render_step_cards(
         catalog,
         registry,
         locale,
         &solution.steps,
         &report.step_reports,
-        Some(&solution.answer),
+        Some(&shown),
         &mut theory_cards,
     )?;
     let alternatives = solution
@@ -118,8 +121,7 @@ pub fn render_solution_with_report_opts(
         )?,
         _ => Vec::new(),
     };
-    let (answer, answer_spans) =
-        answer_pair(&solution.answer, catalog, locale, solution.confidence, opts);
+    let (answer, answer_spans) = answer_pair(&shown, catalog, locale, solution.confidence, opts);
     Ok(DidacticSolution {
         problem: solution.problem.to_string(),
         method_id: solution.method,
@@ -179,8 +181,8 @@ pub fn render_preview_with_report_opts(
     opts: RenderOpts,
 ) -> Result<DidacticSolution, StepsError> {
     let catalog = Catalog::embedded_ref()?;
-    let (answer, answer_spans) =
-        answer_pair(&solution.answer, catalog, locale, solution.confidence, opts);
+    let shown = display_answer(&solution.steps, &solution.target_vars, &solution.answer);
+    let (answer, answer_spans) = answer_pair(&shown, catalog, locale, solution.confidence, opts);
     Ok(DidacticSolution {
         problem: solution.problem.to_string(),
         method_id: solution.method,
@@ -330,13 +332,11 @@ struct Context<'a> {
 impl Context<'_> {
     fn caption(
         &self,
-        index: usize,
+        title: &str,
+        theory: &str,
         explain_key: &str,
         args: &[Expr],
-        geometric: bool,
     ) -> Result<(String, Vec<TextSpan>, Option<TheoryCard>), StepsError> {
-        let (title, theory) =
-            crate::render_caption::keys(self.steps, index, explain_key, geometric);
         let why = self.catalog.theory_card_for(theory, explain_key).cloned();
         let text = self.catalog.render(title, args, self.locale)?;
         let title_spans = render_template_spans(self.catalog, title, args, self.locale)?;
@@ -353,21 +353,19 @@ impl Context<'_> {
     ) -> Result<StepCard, StepsError> {
         let rule_id = step.rule.as_str();
         let rule = self.registry.get(rule_id);
-        let explain_key = rule
-            .map_or(rule_id, |r| r.spec().explain_key.as_str())
-            .to_owned();
+        let key = rule.map_or(rule_id, |r| r.spec().explain_key.as_str());
         let args = rule.map_or_else(|| step.args.clone(), |rule| ordered_args(rule, step));
-        let input = self.steps.first().map(|step| &step.before);
-        let extra = crate::render_arithmetic::calculations(input, step, final_answer, self.locale);
+        let report = reports.iter().find(|report| report.step_index == index);
+        let passed = report.map_or(self.fallback_ok, StepReport::passed);
+        let extra = calculations(self.steps, step, final_answer, self.locale, report);
         let geometric = rule_id == "series_convergence_test" && extra.is_some();
-        let (text, title_spans, why) = self.caption(index, &explain_key, &args, geometric)?;
+        let (title, theory) = crate::render_caption::keys(self.steps, index, key, geometric);
+        let (text, title_spans, why) = self.caption(title, theory, key, &args)?;
         if let Some(card) = &why {
             theory_cards
                 .entry(card.rule_id.clone())
                 .or_insert_with(|| card.clone());
         }
-        let report = reports.iter().find(|report| report.step_index == index);
-        let passed = report.map_or(self.fallback_ok, StepReport::passed);
         let detail = step
             .detail
             .as_ref()
@@ -388,7 +386,7 @@ impl Context<'_> {
         Ok(StepCard {
             index,
             rule_id: rule_id.to_owned(),
-            explain_key,
+            explain_key: title.to_owned(),
             text,
             before: step.before.to_string(),
             after: step.after.to_string(),

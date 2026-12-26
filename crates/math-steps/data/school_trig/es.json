@@ -1,0 +1,26 @@
+{
+  "explanations": {
+    "inv_trig_alg_reduce": "Simplificar la composición usando el ángulo principal",
+    "inv_trig_factored": "Determinar el signo de cada factor en su dominio",
+    "inv_trig_monotone": "Comparar los argumentos según crezca o decrezca la función",
+    "trig_bounded_contradiction": "Mostrar que las cotas de los dos miembros excluyen toda solución",
+    "trig_bounded_extrema_lock": "Hallar dónde ambos factores alcanzan a la vez las cotas necesarias",
+    "trig_const_log_base": "Comparar la base común de los logaritmos con uno",
+    "trig_const_reduce": "Sustituir los valores trigonométricos exactos de los ángulos fijos",
+    "trig_v43_atom_ineq": "Resolver la desigualdad para una expresión trigonométrica y recuperar los ángulos",
+    "trig_v43_bounded_mixed": "Acotar el intervalo mediante el radical y comprobar el signo de la parte trigonométrica",
+    "trig_v43_periodic_cells": "Estudiar los intervalos y sus extremos en un período"
+  },
+  "theory": {
+    "inv_trig_alg_reduce": "Conservamos el dominio de la función inversa aunque esta desaparezca de la expresión. El arcoseno principal toma valores entre menos un cuarto de vuelta y un cuarto de vuelta, incluidos los extremos. Su coseno es no negativo, así que elegimos la raíz cuadrada no negativa.",
+    "inv_trig_factored": "Intersecamos los dominios de todos los factores y excluimos los ceros del denominador. Dividimos en intervalos por los demás ceros y comprobamos los signos. En el ejemplo el arcoseno tiene el signo de su argumento, por lo que los factores solo tienen signos opuestos entre los dos ceros.",
+    "inv_trig_monotone": "El arcoseno y la arcotangente conservan el orden. El arcocoseno y la arcocotangente lo invierten. Los argumentos del arcoseno y del arcocoseno deben estar entre menos uno y uno, ambos incluidos. Comprobamos si el ángulo pertenece al intervalo principal: el arcocoseno incluye ambos extremos y la arcocotangente excluye los dos.",
+    "trig_bounded_contradiction": "Comparamos las cotas de ambos miembros en su dominio común. Si el miembro que debería ser menor siempre es mayor, no hay solución. Si las cotas coinciden, la desigualdad estricta sigue siendo imposible; en la no estricta comprobamos la igualdad.",
+    "trig_bounded_extrema_lock": "El cuadrado del seno o del coseno está entre cero y uno. Para que el producto alcance el máximo positivo del otro factor, ambos deben alcanzar sus máximos a la vez. En el ejemplo el logaritmo alcanza su máximo de uno solo en el vértice de la parábola, donde el cuadrado del coseno también vale uno.",
+    "trig_const_log_base": "Ambos argumentos deben ser positivos y la base común debe ser positiva y distinta de uno. Si la base supera uno, se conserva el sentido de la desigualdad. Si está entre cero y uno, se invierte. El coseno de un radián está estrictamente entre cero y uno.",
+    "trig_const_reduce": "Comprobamos que la función esté definida en el ángulo fijo y sustituimos su valor exacto. Resolvemos la desigualdad con las restricciones originales. Multiplicar o dividir por un número negativo invierte el sentido de la desigualdad.",
+    "trig_v43_atom_ineq": "Tomamos la expresión trigonométrica repetida como nueva variable. Intersecamos la solución con su recorrido y recuperamos todos los intervalos de ángulos con sus repeticiones periódicas. Excluimos los polos. En el ejemplo el seno puede tener ambos signos.",
+    "trig_v43_bounded_mixed": "El radicando debe ser no negativo y, si la raíz está en el denominador, estrictamente positivo. Donde la raíz es positiva, la parte trigonométrica determina el signo. Comprobamos los ceros aparte. En el ejemplo el coseno es positivo en todo el intervalo permitido, pero el producto se anula en ambos extremos.",
+    "trig_v43_periodic_cells": "Dividimos un período por los ceros y los límites del dominio. Comprobamos los intervalos y sus extremos por separado y repetimos la solución periódicamente. En el ejemplo ambas raíces están definidas en el primer cuadrante y sus bordes. En el interior cada raíz supera el cuadrado de su argumento. En ambos bordes la suma vale uno, por lo que se excluyen."
+  }
+}

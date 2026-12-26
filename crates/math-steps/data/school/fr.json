@@ -1,0 +1,38 @@
+{
+  "explanations": {
+    "abs_distance_ratio": "Écarter les valeurs qui annulent le dénominateur et comparer les distances",
+    "log_variable_base": "Vérifier que l’argument et la base sont strictement positifs et que la base diffère de un",
+    "log_substitution": "Prendre un logarithme pour inconnue et vérifier son domaine de définition",
+    "power_variable_base": "Comparer la base à un et déterminer le signe de l’exposant",
+    "radical_sum_bound": "Comparer un minorant de la somme des racines quatrièmes au membre de droite",
+    "trig_guarded": "Vérifier les angles candidats dans l’équation initiale",
+    "trig_inner_range": "Ne garder que les valeurs possibles de la fonction trigonométrique intérieure",
+    "trig_restricted": "Retenir les angles qui vérifient toutes les conditions",
+    "trig_inverse_acot": "Garder les angles de l’intervalle principal de l’arc cotangente",
+    "trig_sys_linear_subst": "Utiliser la relation linéaire entre les angles puis revenir aux inconnues initiales",
+    "trig_sys_no_solution": "Aucun n-uplet réel ne remplit toutes les conditions",
+    "trig_sys_product_to_sum": "Exprimer les produits à l’aide de la somme et de la différence des angles",
+    "trig_sys_pythagorean": "Associer le sinus et le cosinus sur le cercle trigonométrique",
+    "trig_sys_separable": "Déterminer les deux valeurs des fonctions puis retrouver les angles",
+    "trig_sys_sum_to_product": "Factoriser à l’aide de la demi-somme et de la demi-différence des angles",
+    "trig_sys_zero_product": "Annuler chaque facteur à tour de rôle et vérifier les autres conditions"
+  },
+  "theory": {
+    "abs_distance_ratio": "Avant de multiplier par le dénominateur, écartons les valeurs qui l’annulent. La différence des distances à deux points fixes ne dépasse pas la distance qui les sépare. Dans l’exemple, la distance à zéro dépasse de trois unités la distance à trois uniquement au point d’abscisse trois et à sa droite.",
+    "log_substitution": "On exprime les logarithmes à l’aide d’une seule inconnue. Une fois ses valeurs trouvées, on revient à la variable initiale en utilisant la base, strictement positive et différente de un. On vérifie les arguments et les radicandes dans l’équation initiale.",
+    "power_variable_base": "La puissance dépasse un si la base dépasse un et l’exposant est positif, ou si la base est strictement comprise entre zéro et un et l’exposant est négatif. Avec une base nulle, la puissance est nulle ou indéfinie.",
+    "radical_sum_bound": "Les deux radicandes doivent être positifs ou nuls. En élevant la somme des racines quatrièmes à la puissance quatre, on obtient la somme des radicandes augmentée de termes positifs ou nuls. Ici les radicandes ont pour somme 34, alors que le membre de droite à la puissance quatre ne vaut que 16.",
+    "trig_guarded": "Pour chaque angle, on écarte les dénominateurs nuls et on vérifie que les arguments des logarithmes sont strictement positifs et que les racines carrées existent. Une racine carrée est positive ou nulle. La substitution dans l’équation initiale révèle toute erreur de signe due à la mise au carré.",
+    "trig_inner_range": "On détermine d’abord les valeurs du sinus ou du cosinus intérieur. On élimine celles qui sortent de l’intervalle de moins un à un, bornes comprises. Pour les valeurs restantes, on résout les équations trigonométriques en revenant à l’angle initial.",
+    "trig_restricted": "On applique les contraintes à chaque famille périodique. Sur un intervalle borné, on cherche les multiples entiers de la période qui placent l’angle dans l’intervalle. On vérifie séparément les bornes et les éventuelles conditions de signe.",
+    "log_variable_base": "L’argument et la base doivent être strictement positifs et la base doit être différente de un. Le passage aux puissances conserve le sens de l’inégalité pour une base supérieure à un et l’inverse pour une base comprise entre zéro et un. Dans une équation, on vérifie chaque racine avec les restrictions initiales.",
+    "trig_inverse_acot": "L’arc cotangente donne un angle strictement compris entre zéro et un angle plat. Un argument négatif donne un angle obtus. On conserve tous les angles admissibles et on prend leur cotangente pour retrouver l’argument.",
+    "trig_sys_linear_subst": "On isole dans la relation linéaire un angle de coefficient non nul. On le remplace dans les autres équations puis on le retrouve pour chaque solution. On vérifie les restrictions initiales pour chaque n-uplet.",
+    "trig_sys_no_solution": "Une solution doit vérifier simultanément toutes les équations et les conditions de définition. Si chaque branche mène à une contradiction, le système est incompatible. Dans l’exemple, le sinus devrait être supérieur à un.",
+    "trig_sys_product_to_sum": "On exprime les produits en fonction de la somme et de la différence des angles. Pour retrouver les angles, on additionne et on soustrait ces deux quantités puis on divise les résultats par deux. On conserve le lien entre les périodes.",
+    "trig_sys_pythagorean": "Le sinus et le cosinus d’un même angle déterminent un point du cercle trigonométrique. La somme de leurs carrés vaut un, ce qui permet d’éliminer un carré. Les signes imposés par les équations initiales déterminent le quadrant à retenir.",
+    "trig_sys_separable": "On prend les deux valeurs des fonctions comme inconnues. On résout le système algébrique puis on écarte les couples hors des images des fonctions. Pour chaque couple restant, on retrouve tous les angles avec leurs périodes, sans mélanger les valeurs de couples différents.",
+    "trig_sys_sum_to_product": "La demi-somme et la demi-différence des angles permettent de factoriser les expressions. Avant de diviser, on étudie les facteurs susceptibles de s’annuler. La somme et la différence des nouveaux angles redonnent les angles initiaux.",
+    "trig_sys_zero_product": "Un produit de facteurs définis est nul dès que l’un des facteurs est nul. Dans chaque branche, tous les autres facteurs doivent rester définis. On réunit les solutions qui vérifient les autres équations."
+  }
+}

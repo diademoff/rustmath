@@ -1,0 +1,28 @@
+{
+  "explanations": {
+    "eval_where_conditions": "Den Ausdruck unter den gegebenen Bedingungen auswerten",
+    "compare_real_exact": "Die Werte ohne Rundung vergleichen",
+    "opt_extremum_cert": "Die Schranke beweisen und prüfen, wo sie erreicht wird",
+    "opt_trig_periodic_argmin": "Alle Winkel mit dem Extremwert in jeder Periode bestimmen",
+    "opt_univar_argmin_set": "Alle Stellen bestimmen, an denen der Extremwert erreicht wird",
+    "opt_minmax_ineq_reduce": "Die Ungleichung mit Minimum oder Maximum zerlegen",
+    "area_planar_region": "Das Gebiet bestimmen und seinen Flächeninhalt berechnen",
+    "area_parameter": "Den Parameter aus dem Flächeninhalt bestimmen",
+    "nt_sum_cond": "Alle Terme addieren, die der Bedingung genügen",
+    "dioph_finite_enumeration": "Die endliche Liste ganzzahliger Kandidaten prüfen",
+    "dioph_no_solution": "Zeigen, dass es keine ganzzahlige Lösung gibt"
+  },
+  "theory": {
+    "eval_where_conditions": "Schreibe den Ausdruck mithilfe bekannter Größen um. Hier sind Summe und Differenz gegeben, also genügt ihr Produkt. Prüfe bei mehreren möglichen Fällen jeweils alle Bedingungen.",
+    "compare_real_exact": "Vereinfache beide Seiten und prüfe ihre Vorzeichen. Bei nichtnegativen Zahlen bleibt die Reihenfolge erhalten, wenn man beide Seiten mit demselben positiven ganzzahligen Exponenten potenziert. So entfällt im Beispiel die Quadratwurzel.",
+    "opt_extremum_cert": "Ein Minimum ist eine untere Schranke, die an einer zulässigen Stelle erreicht wird. Für ein Maximum gilt das entsprechend mit einer oberen Schranke. Das Quadrat ist hier nichtnegativ und wird bei drei null. Das Minimum ist also zwei.",
+    "opt_trig_periodic_argmin": "Bestimme in einer Periode alle Winkel, an denen der Extremwert erreicht wird. Addiere jeweils alle ganzzahligen Vielfachen der Periode und behalte die zulässigen Winkel. Hier ist der Kosinus nach einer ganzen Anzahl von Umdrehungen gleich eins.",
+    "opt_univar_argmin_set": "Setze den Ausdruck gleich seinem Extremwert. Löse die Gleichung und behalte alle Lösungen aus dem Definitionsbereich. Hier ist das Minimum zwei und wird nur an der Stelle drei erreicht.",
+    "opt_minmax_ineq_reduce": "Das Minimum liegt genau dann über einer Grenze, wenn alle Werte darüber liegen. Für das Maximum genügt ein einziger Wert. Bei umgekehrter Vergleichsrichtung vertauschen sich die Bedingungen. Beachte den Definitionsbereich und ob Gleichheit zulässig ist.",
+    "area_planar_region": "Bilde den Schnitt der durch die Bedingungen festgelegten Gebiete. Zerlege ihn in Teile, deren Inneres sich nicht überschneidet, und addiere die Flächeninhalte. Hier begrenzen die Achsen und eine Gerade ein rechtwinkliges Dreieck mit zwei Katheten der Länge zwei.",
+    "area_parameter": "Drücke den Flächeninhalt durch den Parameter aus und beachte die geometrischen Bedingungen. Der Flächeninhalt einer Raute ist das halbe Produkt ihrer Diagonalenlängen. Hier ist jede Diagonale doppelt so lang wie der Parameterwert. Daher entfällt die negative Lösung.",
+    "nt_sum_cond": "Behalte nur die Indizes, die alle Bedingungen erfüllen. Multipliziere bei einer arithmetischen Folge den Mittelwert des ersten und letzten Glieds mit der Anzahl der Glieder. Hier werden die vier positiven ungeraden Zahlen unter acht addiert.",
+    "dioph_finite_enumeration": "Begründe zuerst die Schranken für die ganzzahligen Variablen. Prüfe jeden Kandidaten anhand aller ursprünglichen Bedingungen. Die zweite Variable ist hier ungerade und höchstens zwei. Als natürliche Zahl kommt also nur eins infrage.",
+    "dioph_no_solution": "Ein Widerspruch oder die vollständige Prüfung eines nachweislich ausreichenden endlichen Bereichs schließt alle Lösungen aus. Hier ist die linke Seite für ganze Zahlen immer gerade, sieben aber ungerade. Einige Werte auszuprobieren würde nicht genügen."
+  }
+}

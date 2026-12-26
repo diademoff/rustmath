@@ -17,10 +17,40 @@ const CATALOG_JSON: &str = include_str!("../data/explanations.json");
 
 static EMBEDDED_CATALOG: OnceLock<Result<Catalog, StepsError>> = OnceLock::new();
 
-#[derive(Deserialize)]
+#[derive(Default, Deserialize)]
 pub(crate) struct Translations {
     explanations: BTreeMap<String, String>,
     pub(crate) theory: BTreeMap<String, String>,
+}
+
+fn merge<T>(
+    entries: &mut BTreeMap<String, T>,
+    extra: BTreeMap<String, T>,
+) -> Result<(), StepsError> {
+    for (id, value) in extra {
+        if entries.contains_key(&id) {
+            return Err(StepsError::Catalog(format!("duplicate explanation: {id}")));
+        }
+        entries.insert(id, value);
+    }
+    Ok(())
+}
+
+fn translations(tag: &str, base: &str, sources: &[&str]) -> Result<Translations, StepsError> {
+    let parse = |raw: &str| {
+        serde_json::from_str::<Translations>(raw)
+            .map_err(|error| StepsError::Catalog(format!("{tag}: {error}")))
+    };
+    let mut school = Translations::default();
+    for source in sources {
+        let extra = parse(source)?;
+        merge(&mut school.explanations, extra.explanations)?;
+        merge(&mut school.theory, extra.theory)?;
+    }
+    let mut data = parse(base)?;
+    data.explanations.extend(school.explanations);
+    data.theory.extend(school.theory);
+    Ok(data)
 }
 
 impl Locale {
@@ -29,8 +59,11 @@ impl Locale {
             ($tag:literal) => {{
                 static DATA: OnceLock<Result<Translations, StepsError>> = OnceLock::new();
                 DATA.get_or_init(|| {
-                    serde_json::from_str(include_str!(concat!("../data/locales/", $tag, ".json")))
-                        .map_err(|error| StepsError::Catalog(format!("{}: {error}", $tag)))
+                    translations(
+                        $tag,
+                        include_str!(concat!("../data/locales/", $tag, ".json")),
+                        &school_sources!($tag),
+                    )
                 })
                 .as_ref()
                 .map_err(Clone::clone)
@@ -85,8 +118,24 @@ impl Catalog {
     pub fn embedded_ref() -> Result<&'static Self, StepsError> {
         EMBEDDED_CATALOG
             .get_or_init(|| {
-                serde_json::from_str(CATALOG_JSON)
-                    .map_err(|error| StepsError::Catalog(error.to_string()))
+                let parse = |raw: &str| {
+                    serde_json::from_str::<Self>(raw)
+                        .map_err(|error| StepsError::Catalog(error.to_string()))
+                };
+                let mut school = BTreeMap::new();
+                for source in school_sources!("explanations") {
+                    merge(&mut school, parse(source)?.entries)?;
+                }
+                let mut catalog = parse(CATALOG_JSON)?;
+                for (id, entry) in school {
+                    if let Some(base) = catalog.entries.get(&id)
+                        && base.arity != entry.arity
+                    {
+                        return Err(StepsError::Catalog(format!("school arity mismatch: {id}")));
+                    }
+                    catalog.entries.insert(id, entry);
+                }
+                Ok(catalog)
             })
             .as_ref()
             .map_err(Clone::clone)

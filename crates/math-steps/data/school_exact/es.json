@@ -1,0 +1,28 @@
+{
+  "explanations": {
+    "eval_where_conditions": "Evaluar la expresión con las condiciones dadas",
+    "compare_real_exact": "Comparar los valores sin redondear",
+    "opt_extremum_cert": "Demostrar la cota y comprobar dónde se alcanza",
+    "opt_trig_periodic_argmin": "Hallar todos los ángulos que alcanzan el extremo en cada período",
+    "opt_univar_argmin_set": "Hallar todos los argumentos en los que se alcanza el extremo",
+    "opt_minmax_ineq_reduce": "Descomponer la desigualdad con mínimo o máximo",
+    "area_planar_region": "Identificar la región y calcular su área",
+    "area_parameter": "Hallar el parámetro a partir del área",
+    "nt_sum_cond": "Sumar los términos que cumplen la condición",
+    "dioph_finite_enumeration": "Comprobar la lista finita de candidatos enteros",
+    "dioph_no_solution": "Demostrar que no hay soluciones enteras"
+  },
+  "theory": {
+    "eval_where_conditions": "Expresa la cantidad buscada en función de las conocidas. Aquí se conocen la suma y la diferencia, así que basta con multiplicarlas. Si hay varios casos, comprueba todas las restricciones en cada uno.",
+    "compare_real_exact": "Simplifica ambos lados y comprueba sus signos. Para números no negativos, elevar ambos lados a la misma potencia entera positiva conserva el orden. En el ejemplo se elimina así la raíz cuadrada sin redondear.",
+    "opt_extremum_cert": "Un mínimo es una cota inferior que se alcanza en un punto permitido. Para el máximo se busca una cota superior alcanzable. En el ejemplo, el cuadrado es no negativo y se anula en tres, así que el mínimo es dos.",
+    "opt_trig_periodic_argmin": "Busca todos los ángulos que alcanzan el valor extremo en un período. Suma a cada uno los múltiplos enteros del período y conserva solo los ángulos permitidos. En el ejemplo el coseno vale uno en las vueltas completas.",
+    "opt_univar_argmin_set": "Iguala la expresión a su valor extremo. Resuelve la ecuación y conserva todas las soluciones del dominio. En el ejemplo el mínimo es dos y solo se alcanza cuando el argumento vale tres.",
+    "opt_minmax_ineq_reduce": "El mínimo supera una cota si y solo si todos los valores la superan. Para el máximo basta con uno. Al invertir la comparación se intercambian estas condiciones. Respeta el dominio original y el carácter estricto o no del signo.",
+    "area_planar_region": "Interseca las regiones que cumplen cada condición. Divide el resultado en partes con interiores disjuntos y suma sus áreas. En el ejemplo los ejes y una recta delimitan un triángulo rectángulo con ambos catetos de longitud dos.",
+    "area_parameter": "Expresa el área en función del parámetro y respeta las restricciones geométricas. El área de un rombo es la mitad del producto de las diagonales. Aquí ambas miden el doble del parámetro, por lo que se descarta la raíz negativa.",
+    "nt_sum_cond": "Conserva solo los índices que cumplen todas las condiciones. En una progresión aritmética multiplica la media del primer y el último término por el número de términos. En el ejemplo se suman los cuatro impares positivos menores que ocho.",
+    "dioph_finite_enumeration": "Justifica las cotas de las variables enteras antes de enumerar los candidatos. Comprueba cada candidato en todas las condiciones iniciales. Aquí la segunda variable es impar y no supera dos, así que su único valor natural posible es uno.",
+    "dioph_no_solution": "Una contradicción o una comprobación exhaustiva dentro de límites justificados permite descartar todas las soluciones. Aquí el lado izquierdo es par para cualesquiera enteros, pero siete es impar. Probar solo unos cuantos valores no bastaría."
+  }
+}

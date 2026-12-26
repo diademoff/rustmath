@@ -1,0 +1,38 @@
+{
+  "explanations": {
+    "abs_distance_ratio": "Nullstellen des Nenners ausschließen und die Abstände vergleichen",
+    "log_variable_base": "Prüfen, ob Argument und Basis positiv sind und die Basis von eins verschieden ist",
+    "log_substitution": "Einen Logarithmus als neue Unbekannte wählen und den Definitionsbereich prüfen",
+    "power_variable_base": "Die Basis mit eins vergleichen und das Vorzeichen des Exponenten bestimmen",
+    "radical_sum_bound": "Die untere Schranke der Summe der vierten Wurzeln mit der rechten Seite vergleichen",
+    "trig_guarded": "Die möglichen Winkel in der Ausgangsgleichung prüfen",
+    "trig_inner_range": "Nur mögliche Werte der inneren Winkelfunktion behalten",
+    "trig_restricted": "Die Winkel auswählen, die alle Bedingungen erfüllen",
+    "trig_inverse_acot": "Nur Winkel im Hauptwertbereich des Arkuskotangens behalten",
+    "trig_sys_linear_subst": "Die lineare Winkelbeziehung nutzen und rücksubstituieren",
+    "trig_sys_no_solution": "Kein reelles Tupel erfüllt alle Bedingungen",
+    "trig_sys_product_to_sum": "Produkte durch die Summe und die Differenz der Winkel ausdrücken",
+    "trig_sys_pythagorean": "Sinus und Kosinus am Einheitskreis zuordnen",
+    "trig_sys_separable": "Beide Funktionswerte bestimmen und daraus die Winkel berechnen",
+    "trig_sys_sum_to_product": "Mit der halben Winkelsumme und der halben Winkeldifferenz faktorisieren",
+    "trig_sys_zero_product": "Jeden Faktor einzeln gleich null setzen und die übrigen Bedingungen prüfen"
+  },
+  "theory": {
+    "abs_distance_ratio": "Vor der Multiplikation mit dem Nenner schließen wir seine Nullstellen aus. Die Differenz der Abstände zu zwei festen Punkten ist höchstens so groß wie der Abstand zwischen ihnen. Im Beispiel ist der Abstand zur Null genau dann um drei größer als der Abstand zur Drei, wenn der Punkt auf der Drei oder rechts davon liegt.",
+    "log_substitution": "Wir drücken die Logarithmen durch eine einzige Unbekannte aus. Nach dem Lösen setzen wir mithilfe der positiven, von eins verschiedenen Basis zurück. In der Ausgangsgleichung prüfen wir alle Argumente und Radikanden.",
+    "power_variable_base": "Eine Potenz ist größer als eins, wenn die Basis größer als eins und der Exponent positiv ist oder wenn die Basis zwischen null und eins liegt und der Exponent negativ ist. Bei der Basis null ist die Potenz null oder nicht definiert.",
+    "radical_sum_bound": "Beide Radikanden müssen nichtnegativ sein. Die vierte Potenz der Summe der vierten Wurzeln ist die Summe der Radikanden zuzüglich nichtnegativer Mischterme. Hier ergeben die Radikanden zusammen 34, die vierte Potenz der rechten Seite ist aber nur 16.",
+    "trig_guarded": "Für jeden Winkel schließen wir Nenner mit dem Wert null aus und prüfen, ob alle Logarithmusargumente positiv und alle Quadratwurzeln definiert sind. Eine Quadratwurzel ist nichtnegativ. Einsetzen in die Ausgangsgleichung deckt einen beim Quadrieren verlorenen Vorzeichenunterschied auf.",
+    "trig_inner_range": "Zuerst bestimmen wir die Werte des inneren Sinus oder Kosinus. Nur Werte zwischen minus eins und eins einschließlich der Randwerte sind möglich. Für die verbleibenden Werte lösen wir die trigonometrischen Gleichungen nach dem ursprünglichen Winkel auf.",
+    "trig_restricted": "Wir wenden die Bedingungen auf jede periodische Lösungsfamilie an. Bei einem beschränkten Intervall suchen wir alle ganzzahligen Vielfachen der Periode, die den Winkel in das Intervall verschieben. Randpunkte und zusätzliche Vorzeichenbedingungen prüfen wir getrennt.",
+    "log_variable_base": "Argument und Basis müssen positiv sein, die Basis muss von eins verschieden sein. Beim Potenzieren bleibt die Richtung der Ungleichung für Basen über eins erhalten. Für Basen zwischen null und eins kehrt sie sich um. Bei einer Gleichung prüfen wir jede Lösung anhand der ursprünglichen Bedingungen.",
+    "trig_inverse_acot": "Der Arkuskotangens liefert einen Winkel zwischen null und einem gestreckten Winkel, ohne die Randwerte. Negative Argumente ergeben stumpfe Winkel. Wir behalten alle zulässigen Winkel und berechnen ihren Kotangens, um das Argument zurückzugewinnen.",
+    "trig_sys_linear_subst": "Wir lösen die lineare Beziehung nach einem Winkel auf, dessen Koeffizient ungleich null ist. Wir setzen ihn in die übrigen Gleichungen ein und bestimmen ihn für jede Lösung durch Rücksubstitution. Für jedes Tupel prüfen wir die ursprünglichen Bedingungen.",
+    "trig_sys_no_solution": "Eine Lösung muss alle Gleichungen und Definitionsbedingungen gleichzeitig erfüllen. Führt jeder Fall zu einem Widerspruch, hat das System keine Lösung. Im Beispiel müsste der Sinus größer als eins sein.",
+    "trig_sys_product_to_sum": "Wir drücken die Produkte durch die Summe und die Differenz der Winkel aus. Dann addieren und subtrahieren wir diese beiden Größen und halbieren die Ergebnisse. Bei der Rückrechnung bleibt die Zuordnung der Perioden erhalten.",
+    "trig_sys_pythagorean": "Sinus und Kosinus desselben Winkels bestimmen einen Punkt auf dem Einheitskreis. Ihre Quadrate ergeben zusammen eins. Damit lässt sich eines der Quadrate ersetzen. Beim Bestimmen des Quadranten beachten wir die Vorzeichen aus den ursprünglichen Gleichungen.",
+    "trig_sys_separable": "Wir wählen die beiden Funktionswerte als Unbekannte, lösen das algebraische System und verwerfen Paare außerhalb der Wertebereiche. Für jedes übrige Paar bestimmen wir alle Winkel mit ihren Perioden. Werte aus verschiedenen Paaren dürfen wir nicht mischen.",
+    "trig_sys_sum_to_product": "Mit der halben Summe und der halben Differenz der Winkel lassen sich die Ausdrücke faktorisieren. Vor dem Dividieren prüfen wir, welche Faktoren null sein können. Summe und Differenz der neuen Winkel ergeben die ursprünglichen Winkel.",
+    "trig_sys_zero_product": "Ein Produkt definierter Faktoren ist null, wenn mindestens ein Faktor null ist. Auch die übrigen Faktoren müssen in jedem Fall definiert sein. Wir vereinigen die Lösungen, die auch die restlichen Gleichungen erfüllen."
+  }
+}

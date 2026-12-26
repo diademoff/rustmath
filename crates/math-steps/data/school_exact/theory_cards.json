@@ -1,0 +1,79 @@
+{
+  "eval_where_conditions": {
+    "formula": "x² − y² = (x + y)(x − y)",
+    "formula_spans_en": [{"k": "math", "proto": "{x^2-y^2=(x+y)*(x-y)}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{x^2-y^2=(x+y)*(x-y)}"}],
+    "text": {"en": "Rewrite the expression using quantities fixed by the conditions. Here the sum and difference are known, so their product gives the answer. If several cases are possible, check which ones satisfy all restrictions.", "ru": "Выразим искомую величину через известные. В примере даны сумма и разность, поэтому достаточно их перемножить. Если возможны несколько случаев, проверим каждый по всем условиям."},
+    "example": {"before": "{function({eval_where},{x^2-y^2},{system({=({x+y},{5})},{=({x-y},{1})})})}", "after": "{5}"}
+  },
+  "compare_real_exact": {
+    "formula": "0 ≤ u, 0 ≤ v ⇒ (u < v ⇔ u² < v²)",
+    "formula_spans_en": [{"k": "math", "proto": "{u>=0}"}, {"k": "text", "text": ", "}, {"k": "math", "proto": "{v>=0}"}, {"k": "text", "text": " ⇒ ("}, {"k": "math", "proto": "{u<v}"}, {"k": "text", "text": " ⇔ "}, {"k": "math", "proto": "{u^2<v^2}"}, {"k": "text", "text": ")"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{u>=0}"}, {"k": "text", "text": ", "}, {"k": "math", "proto": "{v>=0}"}, {"k": "text", "text": " ⇒ ("}, {"k": "math", "proto": "{u<v}"}, {"k": "text", "text": " ⇔ "}, {"k": "math", "proto": "{u^2<v^2}"}, {"k": "text", "text": ")"}],
+    "text": {"en": "First simplify both sides and check their signs. For nonnegative numbers, raising both sides to the same positive integer power preserves order. This removes the square root in the example without rounding.", "ru": "Сначала упростим обе части и проверим их знаки. Если числа неотрицательны, возведение в одну и ту же натуральную степень сохраняет порядок. В примере так можно избавиться от квадратного корня без округления."},
+    "example": {"before": "{root2({2})<frac({3},{2})}", "after": "{2<frac({9},{4})}"}
+  },
+  "opt_extremum_cert": {
+    "formula": "(x − a)² + b ≥ b",
+    "formula_spans_en": [{"k": "math", "proto": "{(x-a)^2+b>=b}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{(x-a)^2+b>=b}"}],
+    "text": {"en": "A minimum is a lower bound attained at an allowed point. For a maximum use an upper bound instead. Here the square is nonnegative and vanishes at three, so the minimum is two.", "ru": "Минимум — нижняя граница, которая достигается в допустимой точке. Для максимума нужна достижимая верхняя граница. В примере квадрат неотрицателен и обращается в ноль при значении три, поэтому минимум равен двум."},
+    "example": {"before": "{(x-3)^2+2>=2}", "after": "{(x-3)^2>=0}"}
+  },
+  "opt_trig_periodic_argmin": {
+    "formula": "cos(x + 2π) = cos x",
+    "formula_spans_en": [{"k": "math", "proto": "{cos({x+2*\\pi})=cos({x})}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{cos({x+2*\\pi})=cos({x})}"}],
+    "text": {"en": "Find every angle attaining the extreme value in one period. Shift each by all integer multiples of the period and retain only allowed angles. In the example the cosine must be one, so the angles are whole turns.", "ru": "На одном периоде найдём все углы, при которых достигается экстремум. Прибавим к каждому целое число периодов и оставим только допустимые углы. В примере косинус равен единице при целом числе полных оборотов."},
+    "example": {"before": "{1-cos({x})=0}", "after": "{cos({x})=1}"}
+  },
+  "opt_univar_argmin_set": {
+    "formula": "(x − a)² = 0 ⇔ x = a",
+    "formula_spans_en": [{"k": "math", "proto": "{(x-a)^2=0}"}, {"k": "text", "text": " ⇔ "}, {"k": "math", "proto": "{x=a}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{(x-a)^2=0}"}, {"k": "text", "text": " ⇔ "}, {"k": "math", "proto": "{x=a}"}],
+    "text": {"en": "Set the expression equal to its extreme value. Solve for the input and keep every solution in the domain. Here the minimum is two, and the only input giving that value is three.", "ru": "Приравняем выражение к его экстремальному значению. Решим уравнение и оставим все корни из области определения. В примере минимум равен двум и достигается только при значении аргумента три."},
+    "example": {"before": "{(x-3)^2+2=2}", "after": "{x=3}"}
+  },
+  "opt_minmax_ineq_reduce": {
+    "formula": "min(u, v) > c ⇔ u > c ∧ v > c",
+    "formula_spans_en": [{"k": "math", "proto": "{function({opt_min},{function({set_list},{u},{v})})>c}"}, {"k": "text", "text": " ⇔ "}, {"k": "math", "proto": "{u>c}"}, {"k": "text", "text": " ∧ "}, {"k": "math", "proto": "{v>c}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{function({opt_min},{function({set_list},{u},{v})})>c}"}, {"k": "text", "text": " ⇔ "}, {"k": "math", "proto": "{u>c}"}, {"k": "text", "text": " ∧ "}, {"k": "math", "proto": "{v>c}"}],
+    "text": {"en": "A minimum exceeds a bound exactly when every entry exceeds it. For a maximum to exceed the bound, one entry suffices. Reversing the comparison interchanges these conditions. Keep the original domain and the strictness of the sign.", "ru": "Минимум больше заданного числа, если и только если каждое значение больше этого числа. Для максимума достаточно одного такого значения. При обратном сравнении условия меняются местами. Сохраним область определения и строгость знака."},
+    "example": {"before": "{function({opt_min},{function({set_list},{x},{4-x})})>1}", "after": "{system({>({x},{1})},{<({x},{3})})}"}
+  },
+  "area_planar_region": {
+    "formula": "S = bh / 2",
+    "formula_spans_en": [{"k": "math", "proto": "{S=frac({b*h},{2})}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{S=frac({b*h},{2})}"}],
+    "text": {"en": "Intersect all the constraints to find the region. Decompose it into pieces with disjoint interiors and add their areas. Here the axes and a straight line bound a right triangle with both legs of length two.", "ru": "Найдём пересечение всех заданных областей. Разобьём его на части без общих внутренних точек и сложим их площади. В примере оси координат и прямая ограничивают прямоугольный треугольник с катетами длины два."},
+    "example": {"before": "{system({>=({x},{0})},{>=({y},{0})},{<=({x+y},{2})})}", "after": "{S=2}"}
+  },
+  "area_parameter": {
+    "formula": "S = uv / 2",
+    "formula_spans_en": [{"k": "math", "proto": "{S=frac({u*v},{2})}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{S=frac({u*v},{2})}"}],
+    "text": {"en": "Express the area in terms of the parameter and keep the geometric constraints. A rhombus has area equal to half the product of its diagonals. In the example both diagonals are twice the parameter, so a negative root is inadmissible.", "ru": "Выразим площадь через параметр и учтём геометрические ограничения. Площадь ромба равна половине произведения диагоналей. В примере обе диагонали равны удвоенному параметру, поэтому отрицательный корень не подходит."},
+    "example": {"before": "{system({=({2*p^2},{18})},{>=({p},{0})})}", "after": "{p=3}"}
+  },
+  "nt_sum_cond": {
+    "formula": "S = n(a + b) / 2",
+    "formula_spans_en": [{"k": "math", "proto": "{S=frac({n*(a+b)},{2})}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{S=frac({n*(a+b)},{2})}"}],
+    "text": {"en": "Keep only the indices that satisfy all conditions. For an arithmetic progression, multiply the mean of the first and last terms by the number of terms. The example sums the four positive odd integers below eight.", "ru": "Оставим только индексы, удовлетворяющие всем условиям. Для арифметической прогрессии умножим полусумму первого и последнего членов на число членов. В примере складываем четыре положительных нечётных числа, меньших восьми."},
+    "example": {"before": "{1+3+5+7}", "after": "{16}"}
+  },
+  "dioph_finite_enumeration": {
+    "formula": "2x + 3y = 7 ⇒ 2x = 7 − 3y",
+    "formula_spans_en": [{"k": "math", "proto": "{2*x+3*y=7}"}, {"k": "text", "text": " ⇒ "}, {"k": "math", "proto": "{2*x=7-3*y}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{2*x+3*y=7}"}, {"k": "text", "text": " ⇒ "}, {"k": "math", "proto": "{2*x=7-3*y}"}],
+    "text": {"en": "Prove bounds for the integer variables before enumerating candidates. Test each candidate in every original condition. In the example the second variable must be odd and at most two, so its only possible natural value is one.", "ru": "Сначала обоснуем границы для целочисленных переменных. Подставим каждого кандидата во все исходные условия. В примере вторая переменная нечётна и не превосходит двух, поэтому её единственное возможное натуральное значение — единица."},
+    "example": {"before": "{system({=({2*x+3*y},{7})},{function({set_in},{x},{function({set_N},{0})})},{function({set_in},{y},{function({set_N},{0})})})}", "after": "{system({=({x},{2})},{=({y},{1})})}"}
+  },
+  "dioph_no_solution": {
+    "formula": "2x + 4y = 2(x + 2y)",
+    "formula_spans_en": [{"k": "math", "proto": "{2*x+4*y=2*(x+2*y)}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{2*x+4*y=2*(x+2*y)}"}],
+    "text": {"en": "A contradiction or an exhaustive check of a proven finite range can rule out every solution. In the example the left side is even for all integer inputs, but seven is odd. Searching a few values alone would be insufficient.", "ru": "Исключить все решения можно с помощью противоречия или полного перебора в доказанных границах. В примере при любых целых значениях левая часть чётна, а семь нечётно. Проверки нескольких значений для такого вывода недостаточно."},
+    "example": {"before": "{2*x+4*y=7}", "after": "{2*(x+2*y)=7}"}
+  }
+}

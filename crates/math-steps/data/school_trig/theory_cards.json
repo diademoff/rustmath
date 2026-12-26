@@ -1,0 +1,102 @@
+{
+  "inv_trig_alg_reduce": {
+    "formula": "|x| ≤ 1 ⇒ cos(arcsin x) = √(1 − x²)",
+    "formula_spans_en": [{"k":"math","proto":"{abs({x})<=1}"},{"k":"text","text":" ⇒ "},{"k":"math","proto":"{cos({asin({x})})=root2({1-x^2})}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{abs({x})<=1}"},{"k":"text","text":" ⇒ "},{"k":"math","proto":"{cos({asin({x})})=root2({1-x^2})}"}],
+    "text": {
+      "en": "Keep the domain of the inverse function even if it disappears from the expression. The principal arcsine lies between minus and plus a quarter turn, inclusive. Its cosine is nonnegative, so take the nonnegative square root.",
+      "ru": "Сохраним область определения обратной функции, даже если сама функция исчезнет из выражения. Арксинус даёт угол от минус четверти до четверти оборота включительно. Его косинус неотрицателен, поэтому берём арифметический квадратный корень."
+    },
+    "example": {"before":"{cos({asin({x})})>0}","after":"{abs({x})<1}"}
+  },
+  "inv_trig_factored": {
+    "formula": "uv < 0 ⇔ (u < 0, v > 0) ∨ (u > 0, v < 0)",
+    "formula_spans_en": [{"k":"math","proto":"{u*v<0}"},{"k":"text","text":" ⇔ ("},{"k":"math","proto":"{u<0}"},{"k":"text","text":", "},{"k":"math","proto":"{v>0}"},{"k":"text","text":") ∨ ("},{"k":"math","proto":"{u>0}"},{"k":"text","text":", "},{"k":"math","proto":"{v<0}"},{"k":"text","text":")"}],
+    "formula_spans_ru": [{"k":"math","proto":"{u*v<0}"},{"k":"text","text":" ⇔ ("},{"k":"math","proto":"{u<0}"},{"k":"text","text":", "},{"k":"math","proto":"{v>0}"},{"k":"text","text":") ∨ ("},{"k":"math","proto":"{u>0}"},{"k":"text","text":", "},{"k":"math","proto":"{v<0}"},{"k":"text","text":")"}],
+    "text": {
+      "en": "Intersect the domains of all factors and exclude zeros of the denominator. Split at the remaining zeros and check the signs on each interval. In the example the arcsine has the sign of its argument, so the factors have opposite signs only between the two zeros.",
+      "ru": "Пересечём области определения всех множителей и исключим нули знаменателя. Разобьём полученное множество по остальным нулям и проверим знаки на каждом промежутке. В примере знак арксинуса совпадает со знаком аргумента, поэтому множители имеют разные знаки только между двумя нулями."
+    },
+    "example": {"before":"{asin({x})*(2*x-1)<0}","after":"{system({>({x},{0})},{<({x},{frac({1},{2})})})}"}
+  },
+  "inv_trig_monotone": {
+    "formula": "|u| ≤ 1 ⇒ 0 ≤ arccos u ≤ π; 0 < arccot v < π",
+    "formula_spans_en": [{"k":"math","proto":"{abs({u})<=1}"},{"k":"text","text":" ⇒ "},{"k":"math","proto":"{0<=acos({u})}"},{"k":"text","text":", "},{"k":"math","proto":"{acos({u})<=\\pi}"},{"k":"text","text":"; "},{"k":"math","proto":"{0<acot({v})}"},{"k":"text","text":", "},{"k":"math","proto":"{acot({v})<\\pi}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{abs({u})<=1}"},{"k":"text","text":" ⇒ "},{"k":"math","proto":"{0<=acos({u})}"},{"k":"text","text":", "},{"k":"math","proto":"{acos({u})<=\\pi}"},{"k":"text","text":"; "},{"k":"math","proto":"{0<acot({v})}"},{"k":"text","text":", "},{"k":"math","proto":"{acot({v})<\\pi}"}],
+    "text": {
+      "en": "Arcsine and arctangent preserve order. Arccosine and arccotangent reverse it. Arcsine and arccosine accept arguments from minus one to one, inclusive. Check the comparison angle against the principal range: arccosine includes both endpoints, while arccotangent excludes both.",
+      "ru": "Арксинус и арктангенс возрастают, а арккосинус и арккотангенс убывают. Аргументы арксинуса и арккосинуса должны лежать от минус единицы до единицы включительно. Проверим, входит ли заданный угол в область значений функции: у арккосинуса оба конца промежутка включены, у арккотангенса оба исключены."
+    },
+    "example": {"before":"{acos({x})<frac({\\pi},{2})}","after":"{system({>({x},{0})},{<=({x},{1})})}"}
+  },
+  "trig_bounded_contradiction": {
+    "formula": "0 ≤ sin² x ≤ 1",
+    "formula_spans_en": [{"k":"math","proto":"{(sin({x}))^2>=0}"},{"k":"text","text":", "},{"k":"math","proto":"{(sin({x}))^2<=1}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{(sin({x}))^2>=0}"},{"k":"text","text":", "},{"k":"math","proto":"{(sin({x}))^2<=1}"}],
+    "text": {
+      "en": "Compare bounds on the two sides over their common domain. If the side required to be smaller is always larger, there are no solutions. If the bounds meet, a strict inequality still fails, but a non-strict one requires an equality check.",
+      "ru": "Сравним оценки обеих частей на общей области определения. Если часть, которая должна быть меньше, всегда больше другой, решений нет. Если границы оценок совпадают, строгое неравенство всё равно невозможно, а для нестрогого проверим случай равенства."
+    },
+    "example": {"before":"{2+(sin({x}))^2<=1}","after":"{(sin({x}))^2<=-1}"}
+  },
+  "trig_bounded_extrema_lock": {
+    "formula": "0 ≤ u ≤ 1, v ≤ 1, uv ≥ 1 ⇒ u = v = 1",
+    "formula_spans_en": [{"k":"math","proto":"{u>=0}"},{"k":"text","text":", "},{"k":"math","proto":"{u<=1}"},{"k":"text","text":", "},{"k":"math","proto":"{v<=1}"},{"k":"text","text":", "},{"k":"math","proto":"{u*v>=1}"},{"k":"text","text":" ⇒ "},{"k":"math","proto":"{u=1}"},{"k":"text","text":", "},{"k":"math","proto":"{v=1}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{u>=0}"},{"k":"text","text":", "},{"k":"math","proto":"{u<=1}"},{"k":"text","text":", "},{"k":"math","proto":"{v<=1}"},{"k":"text","text":", "},{"k":"math","proto":"{u*v>=1}"},{"k":"text","text":" ⇒ "},{"k":"math","proto":"{u=1}"},{"k":"text","text":", "},{"k":"math","proto":"{v=1}"}],
+    "text": {
+      "en": "A squared sine or cosine lies between zero and one. The product reaches the other factor’s positive maximum only if both factors attain their maxima together. In the example the logarithm reaches one only at the vertex of the parabola, where the squared cosine also equals one.",
+      "ru": "Квадрат синуса или косинуса лежит от нуля до единицы включительно. Чтобы произведение достигло положительного максимума второго множителя, оба множителя должны одновременно достичь своих максимумов. В примере логарифм достигает единицы только в вершине параболы, где квадрат косинуса тоже равен единице."
+    },
+    "example": {"before":"{(cos({x+1}))^2*log({9-2*x-x^2},{10})>=1}","after":"{x=-1}"}
+  },
+  "trig_const_log_base": {
+    "formula": "0 < b < 1, u > 0, v > 0 ⇒ (log_b u > log_b v ⇔ u < v)",
+    "formula_spans_en": [{"k":"math","proto":"{b>0}"},{"k":"text","text":", "},{"k":"math","proto":"{b<1}"},{"k":"text","text":", "},{"k":"math","proto":"{u>0}"},{"k":"text","text":", "},{"k":"math","proto":"{v>0}"},{"k":"text","text":" ⇒ ("},{"k":"math","proto":"{log({u},{b})>log({v},{b})}"},{"k":"text","text":" ⇔ "},{"k":"math","proto":"{u<v}"},{"k":"text","text":")"}],
+    "formula_spans_ru": [{"k":"math","proto":"{b>0}"},{"k":"text","text":", "},{"k":"math","proto":"{b<1}"},{"k":"text","text":", "},{"k":"math","proto":"{u>0}"},{"k":"text","text":", "},{"k":"math","proto":"{v>0}"},{"k":"text","text":" ⇒ ("},{"k":"math","proto":"{log({u},{b})>log({v},{b})}"},{"k":"text","text":" ⇔ "},{"k":"math","proto":"{u<v}"},{"k":"text","text":")"}],
+    "text": {
+      "en": "Both arguments must be positive. The common base must be positive and different from one. A base above one preserves the inequality; a base between zero and one reverses it. The cosine of one radian lies strictly between zero and one.",
+      "ru": "Оба аргумента должны быть положительными. Общее основание должно быть положительным и отличным от единицы. При основании больше единицы знак неравенства сохраняется, а при основании между нулём и единицей меняется на противоположный. Косинус одного радиана строго между нулём и единицей."
+    },
+    "example": {"before":"{log({x},{cos({1})})>log({2},{cos({1})})}","after":"{system({>({x},{0})},{<({x},{2})})}"}
+  },
+  "trig_const_reduce": {
+    "formula": "cos(π/3) = 1/2",
+    "formula_spans_en": [{"k":"math","proto":"{cos({frac({\\pi},{3})})=frac({1},{2})}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{cos({frac({\\pi},{3})})=frac({1},{2})}"}],
+    "text": {
+      "en": "Check that the function is defined at the fixed angle and substitute its exact value. Solve the resulting inequality with the original restrictions. Multiplying or dividing by a negative number reverses the inequality.",
+      "ru": "Проверим, что функция определена при заданном угле, и подставим её точное значение. Решим полученное неравенство с исходными ограничениями. При умножении или делении на отрицательное число знак неравенства меняется на противоположный."
+    },
+    "example": {"before":"{x*cos({frac({\\pi},{3})})>1}","after":"{x>2}"}
+  },
+  "trig_v43_atom_ineq": {
+    "formula": "t = sin x ⇒ |t| ≤ 1",
+    "formula_spans_en": [{"k":"math","proto":"{t=sin({x})}"},{"k":"text","text":" ⇒ "},{"k":"math","proto":"{abs({t})<=1}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{t=sin({x})}"},{"k":"text","text":" ⇒ "},{"k":"math","proto":"{abs({t})<=1}"}],
+    "text": {
+      "en": "Use the repeated trigonometric expression as a new variable. Intersect the solution with its range, then recover every angle interval and its periodic repetitions. Exclude poles. In the example both signs of the sine are possible.",
+      "ru": "Примем повторяющееся тригонометрическое выражение за новую переменную. Пересечём решение с областью её значений, затем восстановим все промежутки углов и их повторения с периодом функции. Исключим точки, где функция не определена. В примере синус может иметь оба знака."
+    },
+    "example": {"before":"{4*(sin({x}))^2>=1}","after":"{abs({sin({x})})>=frac({1},{2})}"}
+  },
+  "trig_v43_bounded_mixed": {
+    "formula": "√(1 − x²) > 0 ⇔ |x| < 1",
+    "formula_spans_en": [{"k":"math","proto":"{root2({1-x^2})>0}"},{"k":"text","text":" ⇔ "},{"k":"math","proto":"{abs({x})<1}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{root2({1-x^2})>0}"},{"k":"text","text":" ⇔ "},{"k":"math","proto":"{abs({x})<1}"}],
+    "text": {
+      "en": "The radicand must be nonnegative and strictly positive if the root is in a denominator. Where the root is positive, the trigonometric part determines the sign. Check zeros separately. In the example the cosine is positive throughout the allowed interval, but the product vanishes at both ends.",
+      "ru": "Подкоренное выражение должно быть неотрицательным, а для корня в знаменателе — строго положительным. Там, где корень положителен, знак определяет тригонометрическая часть. Нули проверим отдельно. В примере косинус положителен на всём допустимом отрезке, но произведение равно нулю на обоих концах."
+    },
+    "example": {"before":"{root2({1-x^2})*cos({x})>0}","after":"{abs({x})<1}"}
+  },
+  "trig_v43_periodic_cells": {
+    "formula": "sin² x + cos² x = 1",
+    "formula_spans_en": [{"k":"math","proto":"{(sin({x}))^2+(cos({x}))^2=1}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{(sin({x}))^2+(cos({x}))^2=1}"}],
+    "text": {
+      "en": "Split one period at zeros and domain boundaries. Test each interval and its endpoints separately, then repeat by the period. In the example both roots are defined in the first quadrant including its edges. Inside, each square root exceeds the square of its argument. At either edge the sum is exactly one, so both edges are excluded.",
+      "ru": "Разобьём один период по нулям и границам области определения. Проверим промежутки и их концы отдельно, затем повторим решение с тем же периодом. В примере оба корня определены в первой четверти вместе с её границами. Внутри четверти каждый корень больше квадрата своего аргумента. На обеих границах сумма равна единице, поэтому их исключаем."
+    },
+    "example": {"before":"{root2({sin({x})})+root2({cos({x})})>1}","after":"{system({>({sin({x})},{0})},{>({cos({x})},{0})})}"}
+  }
+}

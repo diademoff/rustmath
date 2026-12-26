@@ -1,0 +1,192 @@
+{
+  "sys_v43_log_exp_atoms": {
+    "formula": "u = 6ˣ, v = 3ʸ",
+    "formula_spans_en": [{"k":"math","proto":"{u=6^x}"},{"k":"text","text":", "},{"k":"math","proto":"{v=3^y}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{u=6^x}"},{"k":"text","text":", "},{"k":"math","proto":"{v=3^y}"}],
+    "text": {
+      "en": "Replace each repeated power or logarithm by one unknown. Solve the algebraic system, discard impossible values such as nonpositive powers of a positive base, then undo both substitutions for each pair.",
+      "ru": "Заменим каждую повторяющуюся степень или логарифм одной переменной. Решим алгебраическую систему и отбросим невозможные значения: например, степень положительного числа всегда положительна. Для каждой оставшейся пары выполним обе обратные замены."
+    },
+    "example": {"before":"{system({=({6^x-2*3^y},{2})},{=({6^x*3^y},{12})})}","after":"{system({=({6^x},{6})},{=({3^y},{2})})}"}
+  },
+  "sys_v43_log_exp_elim": {
+    "formula": "log₂ x + log₂ y = log₂(xy)",
+    "formula_spans_en": [{"k":"math","proto":"{log({x},{2})+log({y},{2})=log({x*y},{2})}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{log({x},{2})+log({y},{2})=log({x*y},{2})}"}],
+    "text": {
+      "en": "Convert the logarithms to a common base, combine them and exponentiate. Keep each original argument positive: a positive product alone can also come from two negative factors.",
+      "ru": "Приведём логарифмы к одному основанию, объединим их и перейдём к степеням. Каждый исходный аргумент должен быть положительным: положительное произведение можно получить и из двух отрицательных множителей."
+    },
+    "example": {"before":"{log({x},{2})+log({y},{2})=3}","after":"{system({=({x*y},{8})},{>({x},{0})},{>({y},{0})})}"}
+  },
+  "sys_v43_log_exp_varbase": {
+    "formula": "logᵧ x · logₓ y = 1",
+    "formula_spans_en": [{"k":"math","proto":"{log({x},{y})*log({y},{x})=1}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{log({x},{y})*log({y},{x})=1}"}],
+    "text": {
+      "en": "Both bases must be positive and different from one. Interchanging base and argument gives the reciprocal logarithm. Solve for one logarithm, exclude zero and use each remaining value in the other equation.",
+      "ru": "Оба основания должны быть положительными и отличными от единицы. При обмене основания и аргумента логарифм заменяется обратной величиной. Найдём значения одного логарифма, исключим ноль и используем каждое оставшееся значение во втором уравнении."
+    },
+    "example": {"before":"{log({x},{y})=2}","after":"{log({y},{x})=frac({1},{2})}"}
+  },
+  "sys_v43_log_exp_powlog": {
+    "formula": "x^(t/log_b x) = bᵗ",
+    "formula_spans_en": [{"k":"math","proto":"{x^(frac({t},{log({x},{b})}))=b^t}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{x^(frac({t},{log({x},{b})}))=b^t}"}],
+    "text": {
+      "en": "Both bases must be positive and different from one. Write the base of the power as a power of the logarithm base. After substituting the exponent, the nonzero logarithm cancels. Recover the exponent from the original equation.",
+      "ru": "Оба основания должны быть положительными и отличными от единицы. Представим основание степени как степень основания логарифма. После подстановки показателя ненулевой логарифм сократится. Восстановим показатель по исходному уравнению."
+    },
+    "example": {"before":"{system({>({x},{1})},{=({x^(frac({3},{log({x},{2})}))},{8})})}","after":"{x>1}"}
+  },
+  "sys_v43_log_exp_composite": {
+    "formula": "u = 2^(x+y), v = 3^(x−y)",
+    "formula_spans_en": [{"k":"math","proto":"{u=2^(x+y)}"},{"k":"text","text":", "},{"k":"math","proto":"{v=3^(x-y)}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{u=2^(x+y)}"},{"k":"text","text":", "},{"k":"math","proto":"{v=3^(x-y)}"}],
+    "text": {
+      "en": "Each function can depend on both unknowns. Solve for the two function values first. For each admissible pair, invert the functions and solve the resulting system without mixing values from different pairs.",
+      "ru": "Каждая функция может зависеть от обеих переменных. Сначала найдём пары значений функций. Для каждой допустимой пары восстановим аргументы и решим полученную систему, не смешивая значения из разных пар."
+    },
+    "example": {"before":"{system({=({2^(x+y)},{8})},{=({3^(x-y)},{3})})}","after":"{system({=({x+y},{3})},{=({x-y},{1})})}"}
+  },
+  "sys_v43_rad_univar": {
+    "formula": "u = √t ⇒ u² = t, u ≥ 0",
+    "formula_spans_en": [{"k":"math","proto":"{u=root2({t})}"},{"k":"text","text":" ⇒ "},{"k":"math","proto":"{u^2=t}"},{"k":"text","text":", "},{"k":"math","proto":"{u>=0}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{u=root2({t})}"},{"k":"text","text":" ⇒ "},{"k":"math","proto":"{u^2=t}"},{"k":"text","text":", "},{"k":"math","proto":"{u>=0}"}],
+    "text": {
+      "en": "Take the square root as a new unknown and replace the radicand by its square. Only nonnegative roots of the polynomial are possible. Substitute each one back into the system.",
+      "ru": "Примем квадратный корень за новую переменную, а подкоренное выражение заменим её квадратом. Из корней многочлена подходят только неотрицательные. Для каждого из них вернёмся к исходной системе."
+    },
+    "example": {"before":"{x+root2({x})=6}","after":"{x=4}"}
+  },
+  "sys_v43_rad_iso": {
+    "formula": "√u = v ⇔ u = v², v ≥ 0",
+    "formula_spans_en": [{"k":"math","proto":"{root2({u})=v}"},{"k":"text","text":" ⇔ "},{"k":"math","proto":"{u=v^2}"},{"k":"text","text":", "},{"k":"math","proto":"{v>=0}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{root2({u})=v}"},{"k":"text","text":" ⇔ "},{"k":"math","proto":"{u=v^2}"},{"k":"text","text":", "},{"k":"math","proto":"{v>=0}"}],
+    "text": {
+      "en": "Isolate the radical before raising both sides to its index. An even root requires a nonnegative right side. Squaring alone would also admit minus one in the example, so check the original equation.",
+      "ru": "Обособим корень и возведём обе части в степень, равную его показателю. Для корня чётной степени правая часть должна быть неотрицательной. В примере после возведения в квадрат появляется лишнее значение минус один, поэтому проверим исходное уравнение."
+    },
+    "example": {"before":"{root2({x+2})=x}","after":"{x=2}"}
+  },
+  "sys_v43_rad_two_atom": {
+    "formula": "u = √x, v = √y",
+    "formula_spans_en": [{"k":"math","proto":"{u=root2({x})}"},{"k":"text","text":", "},{"k":"math","proto":"{v=root2({y})}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{u=root2({x})}"},{"k":"text","text":", "},{"k":"math","proto":"{v=root2({y})}"}],
+    "text": {
+      "en": "Use two new unknowns to turn the system into polynomial equations. Keep the signs allowed by the original roots or powers. Undo both substitutions together and check every pair.",
+      "ru": "Введём две переменные, чтобы получить систему многочленных уравнений. Учтём, какие знаки могут иметь исходные корни или степени. Выполним обе обратные замены вместе и проверим каждую пару."
+    },
+    "example": {"before":"{system({=({root2({x})+root2({y})},{5})},{=({root2({x})-root2({y})},{1})})}","after":"{system({=({x},{9})},{=({y},{4})})}"}
+  },
+  "sys_v43_rad_product": {
+    "formula": "uv = 0 ⇔ u = 0 ∨ v = 0",
+    "formula_spans_en": [{"k":"math","proto":"{u*v=0}"},{"k":"text","text":" ⇔ "},{"k":"math","proto":"{u=0}"},{"k":"text","text":" ∨ "},{"k":"math","proto":"{v=0}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{u*v=0}"},{"k":"text","text":" ⇔ "},{"k":"math","proto":"{u=0}"},{"k":"text","text":" ∨ "},{"k":"math","proto":"{v=0}"}],
+    "text": {
+      "en": "A product is zero when at least one factor vanishes and all factors are defined. Combine each case with the other equation. A square root is zero exactly when its radicand is zero.",
+      "ru": "Произведение равно нулю, если хотя бы один множитель равен нулю и все множители определены. В каждом случае учтём второе уравнение. Квадратный корень обращается в ноль вместе с подкоренным выражением."
+    },
+    "example": {"before":"{root2({x})*(x-2)=0}","after":"{x*(x-2)=0}"}
+  },
+  "sys_v43_sym_diff": {
+    "formula": "x² − y² = (x − y)(x + y)",
+    "formula_spans_en": [{"k":"math","proto":"{x^2-y^2=(x-y)*(x+y)}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{x^2-y^2=(x-y)*(x+y)}"}],
+    "text": {
+      "en": "Subtract two equations to cancel their common terms. Factor the difference and consider each zero factor separately. Keep the other equations, since the difference alone loses information.",
+      "ru": "Вычтем одно уравнение из другого, чтобы сократить общие слагаемые. Разложим разность на множители и рассмотрим отдельно каждый случай обращения множителя в ноль. Сохраним остальные уравнения: одной разности недостаточно."
+    },
+    "example": {"before":"{x^2+y=y^2+x}","after":"{(x-y)*(x+y-1)=0}"}
+  },
+  "sys_v43_sym_cyclic_cubic": {
+    "formula": "x³ − y³ = (x − r)³",
+    "formula_spans_en": [{"k":"math","proto":"{x^3-y^3=(x-r)^3}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{x^3-y^3=(x-r)^3}"}],
+    "text": {
+      "en": "The shift is positive. Above it, the next value is smaller but still above the shift, so the cycle cannot close. At or below the shift, each step is nondecreasing. Returning to the start forces every value to equal the shift.",
+      "ru": "Сдвиг положителен. Если значение больше сдвига, следующее меньше предыдущего, но всё ещё больше сдвига. Такой цикл не замкнётся. Если все значения не превосходят сдвига, они не убывают. Вернуться к началу можно, только когда все они равны сдвигу."
+    },
+    "example": {"before":"{y^3=3*x^2-3*x+1}","after":"{x^3-y^3=(x-1)^3}"}
+  },
+  "sys_v43_sym_sos": {
+    "formula": "u² + v² = 0 ⇔ u = 0, v = 0",
+    "formula_spans_en": [{"k":"math","proto":"{u^2+v^2=0}"},{"k":"text","text":" ⇔ "},{"k":"math","proto":"{u=0}"},{"k":"text","text":", "},{"k":"math","proto":"{v=0}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{u^2+v^2=0}"},{"k":"text","text":" ⇔ "},{"k":"math","proto":"{u=0}"},{"k":"text","text":", "},{"k":"math","proto":"{v=0}"}],
+    "text": {
+      "en": "Rewrite an equation as a sum of squares equal to zero, eliminating a variable if needed. Each square is nonnegative, so all must vanish together. Use the other equation to recover the remaining unknown.",
+      "ru": "Преобразуем уравнение в сумму квадратов, равную нулю, при необходимости исключив переменную. Квадраты неотрицательны, поэтому все они должны одновременно обратиться в ноль. Оставшуюся переменную найдём из другого уравнения."
+    },
+    "example": {"before":"{(x-1)^2+(y+2)^2=0}","after":"{system({=({x},{1})},{=({y},{-2})})}"}
+  },
+  "sys_v43_side_ineq": {
+    "formula": "x² = a², x ≥ 0 ⇒ x = |a|",
+    "formula_spans_en": [{"k":"math","proto":"{x^2=a^2}"},{"k":"text","text":", "},{"k":"math","proto":"{x>=0}"},{"k":"text","text":" ⇒ "},{"k":"math","proto":"{x=abs({a})}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{x^2=a^2}"},{"k":"text","text":", "},{"k":"math","proto":"{x>=0}"},{"k":"text","text":" ⇒ "},{"k":"math","proto":"{x=abs({a})}"}],
+    "text": {
+      "en": "Solve the equations first. Substitute each complete solution into every inequality and check the domain. Equality is allowed at a boundary only for a non-strict inequality.",
+      "ru": "Сначала решим уравнения. Каждый полученный набор значений подставим во все неравенства и проверим область определения. Равенство на границе допустимо только для нестрогого неравенства."
+    },
+    "example": {"before":"{system({=({x^2},{9})},{>({x},{0})})}","after":"{x=3}"}
+  },
+  "sys_v43_sos_ineq": {
+    "formula": "u² + v² ≤ 0 ⇒ u = 0, v = 0",
+    "formula_spans_en": [{"k":"math","proto":"{u^2+v^2<=0}"},{"k":"text","text":" ⇒ "},{"k":"math","proto":"{u=0}"},{"k":"text","text":", "},{"k":"math","proto":"{v=0}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{u^2+v^2<=0}"},{"k":"text","text":" ⇒ "},{"k":"math","proto":"{u=0}"},{"k":"text","text":", "},{"k":"math","proto":"{v=0}"}],
+    "text": {
+      "en": "Substitute the equation into the inequality and complete the squares. A sum of squares can be at most zero only at its zero. Recover the eliminated variable and check the point in both conditions.",
+      "ru": "Сделаем подстановку из уравнения в неравенство и выделим полные квадраты. Сумма квадратов не превосходит нуля, только если все квадраты равны нулю. Восстановим исключённую переменную и проверим точку в обоих условиях."
+    },
+    "example": {"before":"{x^2+4*y^2+5<=4*(x-y)}","after":"{(x-2)^2+(2*y+1)^2<=0}"}
+  },
+  "sys_v43_int_interval": {
+    "formula": "x² < 4, x ∈ ℤ ⇒ x(x−1)(x+1) = 0",
+    "formula_spans_en": [{"k":"math","proto":"{x^2<4}"},{"k":"text","text":", "},{"k":"math","proto":"{function({set_in},{x},{function({set_Z},{0})})}"},{"k":"text","text":" ⇒ "},{"k":"math","proto":"{x*(x-1)*(x+1)=0}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{x^2<4}"},{"k":"text","text":", "},{"k":"math","proto":"{function({set_in},{x},{function({set_Z},{0})})}"},{"k":"text","text":" ⇒ "},{"k":"math","proto":"{x*(x-1)*(x+1)=0}"}],
+    "text": {
+      "en": "On each solution interval, keep the values that make the specified expression an integer. The variable itself may be fractional. Exclude open endpoints. In the example the variable must be an integer, so only minus one, zero and one remain.",
+      "ru": "На каждом промежутке решений оставим значения, при которых заданное выражение принимает целое значение. Сама переменная при этом может быть дробной. Открытые концы промежутка исключим. В примере целой должна быть сама переменная, поэтому остаются только минус один, ноль и один."
+    },
+    "example": {"before":"{system({<({x^2},{4})},{function({set_in},{x},{function({set_Z},{0})})})}","after":"{x*(x-1)*(x+1)=0}"}
+  },
+  "sys_v43_int_box": {
+    "formula": "2nm + n = n(2m + 1)",
+    "formula_spans_en": [{"k":"math","proto":"{2*n*m+n=n*(2*m+1)}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{2*n*m+n=n*(2*m+1)}"}],
+    "text": {
+      "en": "Use the given list, proven bounds or divisibility to obtain finitely many integer candidates. In the example both factors divide fourteen; include negative divisors. Check each candidate against all conditions.",
+      "ru": "Получим конечный набор целых значений из заданного списка, доказанных границ или условий делимости. В примере оба множителя делят четырнадцать. Учтём и отрицательные делители, затем проверим все условия."
+    },
+    "example": {"before":"{2*n*m+n=14}","after":"{n*(2*m+1)=14}"}
+  },
+  "sys_v43_gp_monomial": {
+    "formula": "b(bq²)(bq¹⁰) = (bq⁴)³",
+    "formula_spans_en": [{"k":"math","proto":"{b*(b*q^2)*(b*q^10)=(b*q^4)^3}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{b*(b*q^2)*(b*q^10)=(b*q^4)^3}"}],
+    "text": {
+      "en": "When the exponents are proportional, express both products using the same monomial. An even power may allow two signs. Here the cube fixes the monomial at two, so its square is four.",
+      "ru": "Если показатели пропорциональны, выразим оба произведения через один одночлен. Чётная степень может допускать два знака. В примере куб однозначно задаёт значение одночлена: два. Значит, его квадрат равен четырём."
+    },
+    "example": {"before":"{system({=({b*(b*q^2)*(b*q^10)},{8})},{=({x},{(b*q)*(b*q^7)})})}","after":"{system({=({b*q^4},{2})},{=({x},{4})})}"}
+  },
+  "sys_v43_gp_chain": {
+    "formula": "a, aq, aq², aq³",
+    "formula_spans_en": [{"k":"math","proto":"{a}"},{"k":"text","text":", "},{"k":"math","proto":"{a*q}"},{"k":"text","text":", "},{"k":"math","proto":"{a*q^2}"},{"k":"text","text":", "},{"k":"math","proto":"{a*q^3}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{a}"},{"k":"text","text":", "},{"k":"math","proto":"{a*q}"},{"k":"text","text":", "},{"k":"math","proto":"{a*q^2}"},{"k":"text","text":", "},{"k":"math","proto":"{a*q^3}"}],
+    "text": {
+      "en": "Each term is the previous term times the common ratio. Substitute these expressions into the two conditions. Keep the first term and ratio positive, then reconstruct and check the entire progression.",
+      "ru": "Каждый следующий член равен предыдущему, умноженному на знаменатель прогрессии. Подставим эти выражения в оба условия. Учтём положительность первого члена и знаменателя, затем восстановим и проверим все члены прогрессии."
+    },
+    "example": {"before":"{system({=({a*q},{6})},{=({a*q^2},{18})})}","after":"{system({=({a},{2})},{=({q},{3})})}"}
+  },
+  "sys_v43_ap_sum": {
+    "formula": "S = n(a + b)/2",
+    "formula_spans_en": [{"k":"math","proto":"{S=frac({n*(a+b)},{2})}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{S=frac({n*(a+b)},{2})}"}],
+    "text": {
+      "en": "The sum is the number of terms times the average of the first and last terms. Express both sums using the first term and the common difference. If the variable parts are proportional, the given sum determines the requested one.",
+      "ru": "Сумма равна числу членов, умноженному на среднее арифметическое первого и последнего членов. Выразим обе суммы через первый член и разность прогрессии. Если части с переменными пропорциональны, известная сумма определяет искомую."
+    },
+    "example": {"before":"{a+(a+d)+(a+2*d)+(a+3*d)}","after":"{2*(a+(a+3*d))}"}
+  }
+}
