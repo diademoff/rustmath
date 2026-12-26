@@ -282,7 +282,7 @@ internal fun PlotCanvas(
         clipRect {
             drawPlotGridAndAxes(plot, view, palette, textMeasurer) { occupied ->
                 drawPlotIntervals(plot.intervals, view, palette)
-                drawShadedRegions(snapshot?.shaded ?: plot.shaded, view, palette)
+                drawShadedRegions(plot.shadingAt(snapshot), view, palette)
                 drawPlotCircles(plot.circles, view, palette)
                 drawPlotSegments(snapshot?.segments ?: plot.segments, view, palette)
                 drawArgandVectors(plot.vectors, view, palette)

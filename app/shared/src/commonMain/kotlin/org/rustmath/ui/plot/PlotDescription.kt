@@ -39,6 +39,10 @@ internal fun PlotViewport.describe(plot: PlotDataDto, size: IntSize): String {
     }
 }
 
+// An empty solution omits its polygons. The plot's own shading belongs to the default view.
+internal fun PlotDataDto.shadingAt(snapshot: PlotParamSnapshotDto?) =
+    if (snapshot == null) shaded else snapshot.shaded.orEmpty()
+
 internal fun PlotDataDto.describe(snapshot: PlotParamSnapshotDto?, strings: UiStrings): String = buildList {
     if (title.isNotBlank()) add(math(title))
     if (snapshot != null) {
@@ -56,7 +60,7 @@ internal fun PlotDataDto.describe(snapshot: PlotParamSnapshotDto?, strings: UiSt
         val b = interval.rightMicros?.decimal() ?: "+∞"
         add("${strings.plotIntervals}: ${math("$a … $b")}")
     }
-    for (region in snapshot?.shaded ?: shaded) {
+    for (region in shadingAt(snapshot)) {
         val left = region.polygon.minOfOrNull { it.xMicros } ?: continue
         val right = region.polygon.maxOf { it.xMicros }
         val sign = if (region.positive) "+" else "−"

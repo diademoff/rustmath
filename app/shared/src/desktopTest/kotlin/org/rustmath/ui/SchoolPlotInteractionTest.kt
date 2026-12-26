@@ -26,6 +26,10 @@ import org.rustmath.model.DisplayNodeKindDto
 import org.rustmath.model.LocaleDto
 import org.rustmath.model.PlotDataDto
 import org.rustmath.model.PlotMarkerDto
+import org.rustmath.model.PlotParamSliderDto
+import org.rustmath.model.PlotParamSnapshotDto
+import org.rustmath.model.PlotPointDto
+import org.rustmath.model.PlotShadedRegionDto
 import org.rustmath.model.PlotVectorDto
 import org.rustmath.model.SignChartDto
 import org.rustmath.ui.i18n.uiStringsFor
@@ -52,6 +56,46 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class SchoolPlotInteractionTest {
+    @Test
+    fun emptySolutionClearsTheDefaultShadingOnScreenAndInSpeech() {
+        val region = PlotShadedRegionDto(
+            listOf(PlotPointDto(), PlotPointDto(1_000_000, 0), PlotPointDto(0, 1_000_000)),
+        )
+        val all = PlotParamSnapshotDto("a = 0", "All real numbers", shaded = listOf(region))
+        val none = PlotParamSnapshotDto("a = 1", "No real roots")
+        val plot = PlotDataDto(
+            shaded = listOf(region),
+            paramSlider = PlotParamSliderDto(snapshots = listOf(all, none)),
+        )
+        val view = mutableStateOf(PlotViewport(-2f, 2f, -2f, 2f, false))
+        var current by mutableStateOf<PlotParamSnapshotDto?>(null)
+        val scene = ImageComposeScene(320, 248, Density(1f)) {
+            RustMathTheme(ThemeMode.LIGHT) {
+                PlotCanvas(plot, current, null, view, {}, null, Modifier)
+            }
+        }
+        fun render(snapshot: PlotParamSnapshotDto?): ByteArray {
+            current = snapshot
+            return scene.render().use { image -> assertNotNull(image.encodeToData()).use { it.bytes } }
+        }
+        try {
+            val base = render(null)
+            val clear = render(none.copy(shaded = emptyList()))
+            assertTrue(!base.contentEquals(clear))
+            assertTrue(base.contentEquals(render(all)))
+            assertTrue(clear.contentEquals(render(none)))
+            assertTrue(base.contentEquals(render(all)))
+        } finally {
+            scene.close()
+        }
+        for (locale in listOf(LocaleDto.AR, LocaleDto.EN)) {
+            val strings = uiStringsFor(locale)
+            assertTrue(strings.plotShading in plot.describe(all, strings))
+            assertTrue(strings.plotShading !in plot.describe(none, strings))
+            assertTrue(strings.plotShading in plot.copy(paramSlider = null).describe(null, strings))
+        }
+    }
+
     @Test
     fun parameterLineAnnouncesOnlyItsNamedAxis() {
         val view = PlotViewport(-3f, 3f, -2f, 2f, false)
