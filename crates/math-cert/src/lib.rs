@@ -36,7 +36,9 @@ pub mod poly_q;
 pub mod rat;
 pub mod rat_interval;
 mod school_algebra;
-pub use school_algebra::SchoolEquation;
+pub use school_algebra::{
+    SchoolAbsolute, SchoolEquation, SchoolExponential, SchoolLogInequality, SchoolTrig,
+};
 mod routes_ext;
 mod routes_ext2;
 mod routes_ext3;

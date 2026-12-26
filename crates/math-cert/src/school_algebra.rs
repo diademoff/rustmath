@@ -5,14 +5,37 @@ use crate::{
 };
 use serde::{Deserialize, Serialize};
 
+#[path = "school_abs.rs"]
+mod absolute;
+#[path = "school_exp.rs"]
+mod exponential;
 #[path = "school_inequalities.rs"]
 mod inequalities;
+#[path = "school_log_inequalities.rs"]
+mod log_inequalities;
+#[path = "school_trig.rs"]
+mod school_trig;
+#[path = "school_trig_extra.rs"]
+mod trig_extra;
+pub use absolute::SchoolAbsolute;
+pub use exponential::SchoolExponential;
+pub use log_inequalities::SchoolLogInequality;
+pub use trig_extra::SchoolTrig;
 
-/// Positive byte parameters except for signed polynomial coefficients. Targets are
-/// exactly `["x"]` or, for `SinTan`, `["x","y"]`. All angles are in radians.
+/// Targets are `["x"]`, `["x","y"]` for `SinTan` and `RadicalCosSystem`,
+/// or `["x","y","z"]` for `SchoolTrig::TanSum`.
+/// All angles are in radians and square roots are principal.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "family", rename_all = "snake_case", deny_unknown_fields)]
 pub enum SchoolEquation {
+    /// Absolute-value equations and radical inequalities.
+    Absolute { problem: SchoolAbsolute },
+    /// Strictly monotone exponential substitutions and reciprocal powers.
+    Exponential { problem: SchoolExponential },
+    /// Logarithmic inequalities with explicit real-domain guards.
+    LogInequality { problem: SchoolLogInequality },
+    /// Algebraic substitutions, bounds, and coupled trigonometric systems.
+    Trig { problem: SchoolTrig },
     /// `log_{x/A}(log_x(sqrt(A-x))) > 0`, A=n(n+1), n >= 2.
     NestedLog { n: u8 },
     /// `|x-b|^(2x²-(2b+1)x) > 1`, b >= 3.
@@ -25,7 +48,7 @@ pub enum SchoolEquation {
     /// `x^log_{√x}(a*x) = b²`.
     LogPower { a: u8, b: u8 },
     /// `log_B(A)=2`, A and B in ascending powers of x. B must be nonconstant;
-    /// A-B² must be nonzero with no irrational real roots.
+    /// A-B² must be nonzero. Irrational roots are normalized before filtering.
     LogSquare { arg: [i8; 3], base: [i8; 2] },
     /// `a^(x-1)/(b^x-1) < 0`, b > 1.
     ExpRatio { a: u8, b: u8 },
@@ -43,6 +66,16 @@ pub enum SchoolEquation {
     SinCosWindow { n: u8 },
     /// `sin(kx)+tan(y)=0`, `sin²(kx)+tan²(y)=1`.
     SinTan { k: u8 },
+    /// `(1+2cos(kx))*sqrt(sin(kx+pπ/q))=0`, reduced `0 <= p/q < 2`.
+    /// PiGrid denominator `k*lcm(3,q)`, period `2*lcm(3,q)`.
+    GuardedProduct { k: u8, p: u8, q: u8 },
+    /// `sqrt((a/2)*(1-cos(kx)))=sin(kx)`. PiGrid denominator `6k`, period 12.
+    RadicalSine { k: u8, a: u8 },
+    /// `sin(k acos(x))=1/2`, principal acos in `[0,π]`. CosGrid denominator `6k`.
+    AcosSine { k: u8 },
+    /// `sqrt(sin(kx))*cos(ly)=0`, `2sin²(kx)-cos(2ly)-2=0`.
+    /// PiPairGrid denominators `[4k,2l]`, periods `[8,2]`.
+    RadicalCosSystem { k: u8, l: u8 },
 }
 
 use SchoolEquation::*;
@@ -56,10 +89,12 @@ pub(crate) fn verify(
     if !matches!(witness, Witness::SchoolAlgebraQ {}) {
         return Err(CertError::RouteMismatch);
     }
-    let targets: &[&str] = if matches!(eq, SinTan { .. }) {
-        &["x", "y"]
-    } else {
-        &["x"]
+    let targets: &[&str] = match eq {
+        Trig {
+            problem: SchoolTrig::TanSum { .. },
+        } => &["x", "y", "z"],
+        SinTan { .. } | RadicalCosSystem { .. } => &["x", "y"],
+        _ => &["x"],
     };
     if claim.targets != targets
         || claim.base_set != BaseSet::Reals
@@ -69,23 +104,16 @@ pub(crate) fn verify(
     {
         return Err(CertError::ProblemConclusionMismatch);
     }
-    // Reserve fixed descriptor work plus an upper bound on grid enumeration.
-    let nodes = 16
-        + match eq {
-            AcotSine { k } | SinCosWindow { n: k } => 2 * usize::from(k),
-            // Cube-root trial division on a < 2^24 radicand, plus repeated factors.
-            RadicalDifference { .. } => 256 + 24,
-            _ => 0,
-        };
-    if budget.max_nodes < nodes
-        || budget.max_depth < 2
-        || budget.max_int_bits < 64
-        || budget.max_degree < 8
-        || budget.max_exponent < 8
-    {
-        return Err(CertError::BudgetExceeded("school_algebra"));
-    }
+    guard(eq, budget)?;
     let answer = match eq {
+        Absolute { problem } => absolute::solve(problem)?,
+        Exponential { problem } => exponential::solve(problem, budget.max_exponent)?,
+        LogInequality { problem } => log_inequalities::solve(problem)?,
+        Trig { problem } => trig_extra::solve(problem)?,
+        GuardedProduct { k, p, q } => school_trig::guarded_product(k, p, q)?,
+        RadicalSine { k, a } => school_trig::radical_sine(k, a)?,
+        AcosSine { k } => school_trig::acos_sine(k)?,
+        RadicalCosSystem { k, l } => school_trig::radical_cos_system(k, l)?,
         NestedLog { n } => inequalities::nested_log(n)?,
         Power { b } => inequalities::power(b)?,
         RadicalDifference { a, b } => inequalities::radical_difference(a, b)?,
@@ -104,6 +132,42 @@ pub(crate) fn verify(
         return Err(CertError::ConclusionMismatch);
     }
     Ok(Verdict::Accepted)
+}
+
+fn guard(eq: SchoolEquation, budget: &Budget) -> Result<(), CertError> {
+    // Reserve fixed descriptor work plus an upper bound on grid enumeration.
+    let nodes = 16
+        + match eq {
+            AcotSine { k } | SinCosWindow { n: k } => 2 * usize::from(k),
+            AcosSine { k } => 6 * usize::from(k),
+            Trig {
+                problem: SchoolTrig::SineCosine { k },
+            } => 12 * usize::from(k) + 1,
+            // Cube-root trial division on a < 2^24 radicand, plus repeated factors.
+            RadicalDifference { .. } => 256 + 24,
+            // The terms 4u²v² cancel in the discriminant, leaving D < 2^25.
+            LogSquare { .. } => 323 + 25,
+            Exponential {
+                problem: SchoolExponential::ReciprocalSurds { .. },
+            } => 16,
+            _ => 0,
+        };
+    let exponent = match eq {
+        Exponential { problem } => exponential::exponent(problem).max(8),
+        Trig {
+            problem: SchoolTrig::ExpSine { n, .. },
+        } => 8.max(u32::from(n)),
+        _ => 8,
+    };
+    if budget.max_nodes < nodes
+        || budget.max_depth < 2
+        || budget.max_int_bits < 64
+        || budget.max_degree < 8
+        || budget.max_exponent < exponent
+    {
+        return Err(CertError::BudgetExceeded("school_algebra"));
+    }
+    Ok(())
 }
 
 fn interval(lo: Option<i64>, hi: i64, closed: bool) -> CertInterval {
@@ -213,7 +277,12 @@ fn log_square([c, b, a]: [i64; 3], [v, u]: [i64; 2]) -> Result<Conclusion, CertE
     if u == 0 {
         return Err(CertError::UnsupportedOperator);
     }
-    let mut roots = rational_roots(a - u * u, b - 2 * u * v, c - v * v)?;
+    let (p, q, r) = (a - u * u, b - 2 * u * v, c - v * v);
+    let disc = q * q - 4 * p * r;
+    if p != 0 && disc > 0 && disc.isqrt().pow(2) != disc {
+        return Ok(inequalities::surd_roots(p, q, disc, u, v));
+    }
+    let mut roots = rational_roots(p, q, r)?;
     roots.retain(|x| {
         let (n, d) = (x.num, x.den);
         let arg = a * n * n + b * n * d + c * d * d;

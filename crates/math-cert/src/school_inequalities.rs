@@ -95,6 +95,36 @@ fn square_parts(mut n: i64) -> (i64, i64) {
     }
 }
 
+pub(super) fn surd_roots(p: i64, q: i64, disc: i64, u: i64, v: i64) -> Conclusion {
+    let (s, radicand) = square_parts(disc);
+    let den = 2 * p.abs();
+    let offset = -q * p.signum();
+    let g = gcd(gcd(offset.abs(), s), den);
+    // At a root, A=B². Irrational B cannot equal 0 or 1, so only B>0 remains.
+    let left = u * offset + v * den;
+    let mut coefficients = Vec::new();
+    for sign in [-1, 1] {
+        let right = sign * u * s;
+        let positive = if right > 0 {
+            left >= 0 || left * left < right * right * radicand
+        } else {
+            left > 0 && left * left > right * right * radicand
+        };
+        if positive {
+            coefficients.push(sign * s / g);
+        }
+    }
+    if coefficients.is_empty() {
+        return Conclusion::RootSet { roots: vec![] };
+    }
+    Conclusion::SurdRoots {
+        offset: offset / g,
+        coefficients,
+        radicand,
+        den: den / g,
+    }
+}
+
 pub(super) fn radical_difference(a: u8, b: u8) -> Result<Conclusion, CertError> {
     if a == 0 || b == 0 {
         return Err(CertError::UnsupportedOperator);

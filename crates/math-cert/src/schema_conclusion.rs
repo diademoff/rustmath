@@ -14,6 +14,38 @@ use crate::schema_types2::PolyOutcomeKind;
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Conclusion {
+    /// `base^x` lies in the listed positive intervals, with `base > 1`.
+    ExponentialIntervals {
+        base: i64,
+        intervals: Vec<CertInterval>,
+    },
+    /// `(offset + c*sqrt(radicand))/den` for each strictly increasing coefficient c.
+    /// Square-free radicand > 1, positive denominator, reduced common scale.
+    SurdRoots {
+        offset: i64,
+        coefficients: Vec<i64>,
+        radicand: i64,
+        den: i64,
+    },
+    /// `lower < log_base(x²) <= upper` (two symmetric intervals, excluding zero).
+    LogSquareBand {
+        base: i64,
+        lower: CertRat,
+        upper: i64,
+    },
+    /// `(shift + 1, shift + sqrt(radicand)]`, nonsquare radicand.
+    ShiftedSqrtBand { shift: i64, radicand: i64 },
+    /// `atan(v) + 2πm` for each v, m an arbitrary integer.
+    AtanGrid { values: Vec<CertRat> },
+    /// `asin(v) + 2πm` for each v, m an arbitrary integer.
+    AsinGrid { values: Vec<CertRat> },
+    /// `±acos(v)/2 + πm` for each v, m an arbitrary integer.
+    AcosHalfGrid { values: Vec<CertRat> },
+    /// `±acos(rπ/den) + 2πm` for each r in offsets, m an arbitrary integer.
+    AcosPiGrid { den: i64, offsets: Vec<i64> },
+    /// For each `[u,v]`, `x=s atan(√u)+πm`, `y=s atan(√v)+πn`, `z=π-x-y`,
+    /// with a shared sign s and independent integers m,n.
+    TanSumGrid { squares: Vec<[CertRat; 2]> },
     /// `[lower, (offset + coefficient*sqrt(radicand))/den)` with square-free
     /// radicand > 1, positive denominator and primitive integer coefficients.
     SurdInterval {
@@ -37,6 +69,15 @@ pub enum Conclusion {
     },
     /// Finite set `x = cot(offset*π/den)` with angles strictly between 0 and π.
     CotGrid { den: i64, offsets: Vec<i64> },
+    /// Finite set `x = cos(offset*π/den)` with strictly increasing offsets in `[0,den]`.
+    CosGrid { den: i64, offsets: Vec<i64> },
+    /// For each lexicographically increasing pair, coordinate i equals
+    /// `(pair[i]+periods[i]*m_i)π/dens[i]`, with independent integers m_i.
+    PiPairGrid {
+        dens: [i64; 2],
+        periods: [i64; 2],
+        pairs: Vec<[i64; 2]>,
+    },
     /// Each `[r,s]` gives `x=(r+x_period*m)π/den`, `y=atan(s/√2)+y_period*nπ`
     /// for independent integers m,n and principal atan.
     SinTanGrid {
