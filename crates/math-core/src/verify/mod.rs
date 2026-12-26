@@ -169,6 +169,7 @@ mod param_partition;
 mod param_partition_1d;
 mod param_v43_quad_verify;
 mod param_v43_rad_abs_verify;
+mod param_v43_sys_deriv_verify;
 mod param_v43_trans_verify;
 mod param_verify;
 mod poly_gcd_verify;

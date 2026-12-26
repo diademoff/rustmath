@@ -20,6 +20,9 @@ pub(super) fn pre_solve_v43(
     if let Ok(Some(res)) = super::param_v43_trans::try_solve_quantifier(input, opts) {
         return Ok(Some(res));
     }
+    if let Ok(Some(res)) = super::param_v43_sys_deriv::try_solve(input, opts) {
+        return Ok(Some(res));
+    }
     Ok(None)
 }
 

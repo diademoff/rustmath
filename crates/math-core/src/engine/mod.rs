@@ -275,6 +275,7 @@ mod opt_v43;
 mod param_steps;
 mod param_v43_quad;
 mod param_v43_rad_abs;
+mod param_v43_sys_deriv;
 mod param_v43_trans;
 mod parametric;
 mod parametric_factor;

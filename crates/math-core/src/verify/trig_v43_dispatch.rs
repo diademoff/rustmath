@@ -11,15 +11,24 @@ pub(super) fn check_interval(
     ctx: &VerificationContext<'_>,
     step: &Step,
 ) -> Option<Result<Confidence, VerifyFailure>> {
-    super::trig_v43_interval_verify::check(ctx, step)
-        .or_else(|| super::eval_where_v43_verify::check(ctx, step))
-        .or_else(|| super::trig_v43_ineq_verify::check_interval(ctx, step))
-        .or_else(|| {
-            (!matches!(step.obligation, Obligation::AreaCheck))
-                .then(|| super::area_v43_region_verify::check(ctx, step))
-                .flatten()
-        })
-        .or_else(|| check_opt_or_param_v43(ctx, step))
+    let mut first_err = None;
+    let area_res = (!matches!(step.obligation, Obligation::AreaCheck))
+        .then(|| super::area_v43_region_verify::check(ctx, step))
+        .flatten();
+    for res in [
+        super::trig_v43_interval_verify::check(ctx, step),
+        super::eval_where_v43_verify::check(ctx, step),
+        super::trig_v43_ineq_verify::check_interval(ctx, step),
+        area_res,
+        check_opt_or_param_v43(ctx, step),
+    ] {
+        match res {
+            Some(Ok(conf)) => return Some(Ok(conf)),
+            Some(Err(err)) if first_err.is_none() => first_err = Some(err),
+            _ => {}
+        }
+    }
+    first_err.map(Err)
 }
 
 fn check_opt_or_param_v43(
@@ -32,6 +41,7 @@ fn check_opt_or_param_v43(
         super::param_v43_rad_abs_verify::check_step(ctx, step),
         super::param_v43_quad_verify::check(ctx, step),
         super::param_v43_trans_verify::check(ctx, step),
+        super::param_v43_sys_deriv_verify::check(ctx, step),
     ] {
         match res {
             Some(Ok(conf)) => return Some(Ok(conf)),
