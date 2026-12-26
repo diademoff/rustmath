@@ -7,11 +7,9 @@ rust-version.workspace = true
 
 [dependencies]
 math-core = { path = "../math-core" }
+seedgen = { path = "../../tools/seedgen" }
 serde.workspace = true
 serde_json.workspace = true
-
-[dev-dependencies]
-seedgen = { path = "../../tools/seedgen" }
 
 [lints]
 workspace = true

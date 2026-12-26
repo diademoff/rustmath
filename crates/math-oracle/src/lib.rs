@@ -26,6 +26,7 @@ mod gap_wave5_alg;
 mod gap_wave5_calc;
 mod gap_wave5_m4;
 mod sympy_bridge;
+pub mod v43;
 
 pub use compare::{Corpus, CorpusCase};
 pub use sympy_bridge::python_path;
