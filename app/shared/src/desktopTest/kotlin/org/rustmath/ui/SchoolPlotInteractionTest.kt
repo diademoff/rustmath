@@ -41,6 +41,7 @@ import org.rustmath.model.SignChartDto
 import org.rustmath.ui.i18n.uiStringsFor
 import org.rustmath.ui.motion.LocalMotionScale
 import org.rustmath.ui.plot.PlotCanvas
+import org.rustmath.ui.plot.PlotDrawCache
 import org.rustmath.ui.plot.PlotPalette
 import org.rustmath.ui.plot.PlotViewport
 import org.rustmath.ui.plot.describe
@@ -187,8 +188,9 @@ class SchoolPlotInteractionTest {
         val scene = ImageComposeScene(320, 248, Density(1f, 2f)) {
             val measurer = rememberTextMeasurer()
             Canvas(Modifier.fillMaxSize()) {
-                drawPlotGridAndAxes(PlotDataDto(), view, palette, measurer) { occupied ->
-                    drawPlotAnnotations(markers, vectors, view, palette, measurer, null, occupied)
+                val cache = PlotDrawCache(this, palette, measurer)
+                drawPlotGridAndAxes(PlotDataDto(), view, cache) { occupied ->
+                    drawPlotAnnotations(markers, vectors, view, cache, null, occupied)
                     assertEquals(4, occupied.size, "Both coincident points need their own label")
                     boxes = occupied
                 }

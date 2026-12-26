@@ -7,16 +7,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextMeasurer
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlin.math.PI
 import org.rustmath.model.PlotDataDto
 import org.rustmath.ui.theme.FluidEmphasis
@@ -58,14 +51,14 @@ internal data class PlotPalette(
             val tertiary = stroke(colors.series[2])
             val focus = stroke(colors.changed.ink)
             return PlotPalette(
-                grid = scheme.outlineVariant.copy(alpha = 0.45f),
-                axis = stroke(scheme.onSurface.copy(alpha = 0.72f)),
+                grid = scheme.outlineVariant.copy(alpha = FluidEmphasis.Divider),
+                axis = stroke(scheme.onSurface.copy(alpha = FluidEmphasis.GraphAxis)),
                 tickLabel = ensureForeground(scheme.surface, scheme.onSurfaceVariant),
                 primaryCurve = primary,
                 secondaryCurve = secondary,
-                asymptote = stroke(scheme.error.copy(alpha = 0.75f)),
-                directrix = stroke(scheme.secondary.copy(alpha = 0.8f)),
-                guide = stroke(scheme.outline.copy(alpha = 0.55f)),
+                asymptote = stroke(scheme.error.copy(alpha = FluidEmphasis.Outline)),
+                directrix = stroke(scheme.secondary.copy(alpha = FluidEmphasis.GraphDirectrix)),
+                guide = stroke(scheme.outline.copy(alpha = FluidEmphasis.GraphGuide)),
                 positiveFill = colors.positive.ink.copy(alpha = FluidEmphasis.SelectionFill),
                 negativeFill = colors.negative.ink.copy(alpha = FluidEmphasis.SelectionFill),
                 markerRing = scheme.surface,
@@ -86,15 +79,16 @@ internal data class PlotPalette(
 internal fun DrawScope.drawPlotGridAndAxes(
     plot: PlotDataDto,
     viewport: PlotViewport,
-    palette: PlotPalette,
-    textMeasurer: TextMeasurer,
+    cache: PlotDrawCache,
+    equalAspect: Boolean = viewport.equalAspect,
     drawData: DrawScope.(MutableList<Rect>) -> Unit,
 ) {
+    val palette = cache.palette
     val w = size.width
     val h = size.height
     val eff = viewport.effectiveBounds(w, h)
     val xStep = niceGridStep(eff.xSpan, targetTicks = 6)
-    val yStep = if (viewport.equalAspect) xStep else niceGridStep(eff.ySpan, targetTicks = 5)
+    val yStep = if (equalAspect) xStep else niceGridStep(eff.ySpan, targetTicks = 5)
     val xTicks = gridTicks(eff.xMin, eff.xMax, xStep)
     val yTicks = gridTicks(eff.yMin, eff.yMax, yStep)
     val gridStroke = 1.dp.toPx()
@@ -120,23 +114,22 @@ internal fun DrawScope.drawPlotGridAndAxes(
     val axisStroke = 1.6.dp.toPx()
     if (xAxisVisible) {
         drawLine(palette.axis, Offset(0f, origin.y), Offset(w, origin.y), strokeWidth = axisStroke)
-        drawArrowHead(Offset(w - gridStroke, origin.y), angleRad = 0f, sizePx = 6.dp.toPx(), color = palette.axis)
+        drawArrowHead(cache, Offset(w - gridStroke, origin.y), angleRad = 0f, sizePx = 6.dp.toPx(), color = palette.axis)
     }
     if (yAxisVisible) {
         drawLine(palette.axis, Offset(origin.x, h), Offset(origin.x, 0f), strokeWidth = axisStroke)
-        drawArrowHead(Offset(origin.x, gridStroke), angleRad = (-PI / 2.0).toFloat(), sizePx = 6.dp.toPx(), color = palette.axis)
+        drawArrowHead(cache, Offset(origin.x, gridStroke), angleRad = (-PI / 2.0).toFloat(), sizePx = 6.dp.toPx(), color = palette.axis)
     }
     // Reserve room for the points and their labels before filling in tick labels.
-    val occupied = mutableListOf<Rect>()
+    val occupied = cache.occupied.apply { clear() }
     drawData(occupied)
-    drawAxisLabels(plot, viewport, palette.tickLabel, textMeasurer, origin, xTicks, yTicks, occupied)
+    drawAxisLabels(plot, viewport, cache, origin, xTicks, yTicks, occupied)
 }
 
 private fun DrawScope.drawAxisLabels(
     plot: PlotDataDto,
     viewport: PlotViewport,
-    color: Color,
-    measurer: TextMeasurer,
+    cache: PlotDrawCache,
     origin: Offset,
     xTicks: List<Float>,
     yTicks: List<Float>,
@@ -147,15 +140,7 @@ private fun DrawScope.drawAxisLabels(
     val pad = 4.dp.toPx()
     val x = origin.x.takeIf { it in 0f..w } ?: 0f
     val y = origin.y.takeIf { it in 0f..h } ?: h
-    val tick = TextStyle(color = color, fontSize = 10.sp, textDirection = TextDirection.Ltr)
-    val name = tick.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-    fun label(value: String, style: TextStyle, position: (Float, Float) -> Offset) {
-        if (value.isBlank()) return
-        val layout = measurer.measure(
-            AnnotatedString(value), style, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            constraints = Constraints(maxWidth = (w - 2 * pad).toInt().coerceAtLeast(0)),
-        )
-        if (style == tick && layout.hasVisualOverflow) return
+    fun label(layout: TextLayoutResult, position: (Float, Float) -> Offset) {
         val width = layout.size.width.toFloat()
         val height = layout.size.height.toFloat()
         val bounds = Rect(position(width, height), Size(width, height))
@@ -163,17 +148,17 @@ private fun DrawScope.drawAxisLabels(
         drawText(layout, topLeft = rect.topLeft)
         occupied.add(rect)
     }
-    label(plot.xLabel, name) { width, height -> Offset(w - width - 2 * pad, y - height - pad) }
-    label(plot.yLabel, name) { _, _ -> Offset(x + 2 * pad, pad) }
+    if (plot.xLabel.isNotBlank()) label(cache.axis(plot.xLabel)) { width, height -> Offset(w - width - 2 * pad, y - height - pad) }
+    if (plot.yLabel.isNotBlank()) label(cache.axis(plot.yLabel)) { _, _ -> Offset(x + 2 * pad, pad) }
     for (wx in xTicks) {
         if (wx == 0f) continue
         val sx = viewport.worldToScreen(wx, 0f, w, h).x
-        label(formatTick(wx), tick) { width, _ -> Offset(sx - width / 2, y + pad) }
+        label(cache.tick(wx)) { width, _ -> Offset(sx - width / 2, y + pad) }
     }
     for (wy in yTicks) {
         if (wy == 0f) continue
         val sy = viewport.worldToScreen(0f, wy, w, h).y
-        label(formatTick(wy), tick) { _, height -> Offset(x + pad, sy - height / 2) }
+        label(cache.tick(wy)) { _, height -> Offset(x + pad, sy - height / 2) }
     }
 }
 

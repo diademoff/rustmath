@@ -2,14 +2,14 @@ package org.rustmath.ui.plot
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
-import org.rustmath.model.PlotDataDto
-import org.rustmath.model.PlotMarkerDto
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.log10
 import kotlin.math.pow
 import kotlin.math.roundToLong
+import org.rustmath.model.PlotDataDto
+import org.rustmath.model.PlotMarkerDto
 
 private const val MIN_SPAN: Float = 0.02f
 private const val MAX_SPAN: Float = 500f
@@ -43,6 +43,10 @@ data class PlotViewport(
             copy(yMin = cy - halfY, yMax = cy + halfY)
         }
     }
+
+    /** Compute the aspect correction once per frame, even for curves with thousands of points. */
+    internal fun projected(width: Float, height: Float): PlotViewport =
+        if (equalAspect) effectiveBounds(width, height).copy(equalAspect = false) else this
 
     fun worldToScreen(wx: Float, wy: Float, width: Float, height: Float): Offset {
         val eff = effectiveBounds(width, height)

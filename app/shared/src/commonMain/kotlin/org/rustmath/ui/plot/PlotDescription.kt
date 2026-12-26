@@ -24,8 +24,9 @@ internal fun PlotMarkerDto.displayLabel(describe: Boolean = false): String {
             return label.take(start + 1) + math(label.substring(start + 1))
         }
     }
-    if (!describe && label.isNotBlank()) return label
-    return math("$label (${xMicros.decimal()}, ${yMicros.decimal()})".trim())
+    val formatted = plotMathText(label)
+    if (!describe && formatted.isNotBlank()) return formatted
+    return math("$formatted (${xMicros.decimal()}, ${yMicros.decimal()})".trim())
 }
 
 internal fun PlotViewport.describe(plot: PlotDataDto, size: IntSize): String {
@@ -44,9 +45,9 @@ internal fun PlotDataDto.shadingAt(snapshot: PlotParamSnapshotDto?) =
     if (snapshot == null) shaded else snapshot.shaded.orEmpty()
 
 internal fun PlotDataDto.describe(snapshot: PlotParamSnapshotDto?, strings: UiStrings): String = buildList {
-    if (title.isNotBlank()) add(math(title))
+    if (title.isNotBlank()) add(math(plotMathText(title)))
     if (snapshot != null) {
-        if (snapshot.paramValueLabel.isNotBlank()) add(math(snapshot.paramValueLabel))
+        if (snapshot.paramValueLabel.isNotBlank()) add(math(plotMathText(snapshot.paramValueLabel)))
         if (snapshot.regimeLabel.isNotBlank()) add(snapshot.regimeLabel)
     }
     val curves = snapshot?.segments ?: segments
@@ -66,6 +67,6 @@ internal fun PlotDataDto.describe(snapshot: PlotParamSnapshotDto?, strings: UiSt
         val sign = if (region.positive) "+" else "−"
         add("${strings.labelPrefix(strings.plotShading)}${math("$sign, $xLabel: ${left.decimal()} … ${right.decimal()}")}")
     }
-    for (v in vectors) add(math("${v.label} (0, 0) → (${v.xMicros.decimal()}, ${v.yMicros.decimal()})"))
+    for (v in vectors) add(math("${plotMathText(v.label)} (0, 0) → (${v.xMicros.decimal()}, ${v.yMicros.decimal()})"))
     for (c in circles) add(math("○ (${c.cxMicros.decimal()}, ${c.cyMicros.decimal()}), r = ${c.radiusMicros.decimal()}"))
 }.joinToString(". ")

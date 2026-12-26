@@ -5,20 +5,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextMeasurer
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -31,21 +22,21 @@ import org.rustmath.model.PlotMarkerDto
 import org.rustmath.model.PlotMarkerKindDto
 import org.rustmath.model.PlotSegmentDto
 import org.rustmath.model.PlotShadedRegionDto
-import org.rustmath.model.PlotStrokeDto
 import org.rustmath.model.PlotVectorDto
 
 internal fun DrawScope.drawPlotIntervals(
     intervals: List<PlotIntervalDto>,
     viewport: PlotViewport,
-    palette: PlotPalette,
+    cache: PlotDrawCache,
 ) {
+    val palette = cache.palette
     if (intervals.isEmpty()) return
     val w = size.width
     val h = size.height
     val eff = viewport.effectiveBounds(w, h)
     val axisY = viewport.worldToScreen(0f, 0f, w, h).y
     val axisVisible = axisY in 0f..h
-    val bandColor = palette.positiveFill.copy(alpha = 0.16f)
+    val bandColor = cache.bandColor
     val barWidth = 4.dp.toPx()
     val arrowSize = 7.dp.toPx()
     intervals.forEach { interval ->
@@ -60,10 +51,10 @@ internal fun DrawScope.drawPlotIntervals(
         if (axisVisible) {
             drawLine(palette.primaryCurve, Offset(sx0, axisY), Offset(sx1, axisY), strokeWidth = barWidth, cap = StrokeCap.Butt)
             if (interval.left == null) {
-                drawArrowHead(Offset(sx0 + 2.dp.toPx(), axisY), PI.toFloat(), arrowSize, palette.primaryCurve)
+                drawArrowHead(cache, Offset(sx0 + 2.dp.toPx(), axisY), PI.toFloat(), arrowSize, palette.primaryCurve)
             }
             if (interval.right == null) {
-                drawArrowHead(Offset(sx1 - 2.dp.toPx(), axisY), 0f, arrowSize, palette.primaryCurve)
+                drawArrowHead(cache, Offset(sx1 - 2.dp.toPx(), axisY), 0f, arrowSize, palette.primaryCurve)
             }
         }
     }
@@ -72,13 +63,14 @@ internal fun DrawScope.drawPlotIntervals(
 internal fun DrawScope.drawShadedRegions(
     regions: List<PlotShadedRegionDto>,
     viewport: PlotViewport,
-    palette: PlotPalette,
+    cache: PlotDrawCache,
 ) {
+    val palette = cache.palette
     val w = size.width
     val h = size.height
     regions.forEach { region ->
         if (region.polygon.size < 3) return@forEach
-        val path = Path()
+        val path = cache.path()
         region.polygon.forEachIndexed { idx, pt ->
             val p = viewport.worldToScreen(pt.x, pt.y, w, h)
             if (idx == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y)
@@ -91,7 +83,7 @@ internal fun DrawScope.drawShadedRegions(
 internal fun DrawScope.drawPlotCircles(
     circles: List<PlotCircleDto>,
     viewport: PlotViewport,
-    palette: PlotPalette,
+    cache: PlotDrawCache,
 ) {
     val w = size.width
     val h = size.height
@@ -102,7 +94,7 @@ internal fun DrawScope.drawPlotCircles(
         val ry = circle.radius * pxY
         if (rx <= 0.5f || ry <= 0.5f) return@forEach
         val center = viewport.worldToScreen(circle.cx, circle.cy, w, h)
-        val (color, stroke) = strokeFor(circle.style, palette)
+        val (color, stroke) = cache.stroke(circle.style)
         drawOval(
             color = color,
             topLeft = Offset(center.x - rx, center.y - ry),
@@ -115,15 +107,15 @@ internal fun DrawScope.drawPlotCircles(
 internal fun DrawScope.drawPlotSegments(
     segments: List<PlotSegmentDto>,
     viewport: PlotViewport,
-    palette: PlotPalette,
+    cache: PlotDrawCache,
 ) {
     val w = size.width
     val h = size.height
     val limit = maxOf(w, h) * 4f
     segments.forEach { seg ->
         if (seg.points.size < 2) return@forEach
-        val (color, stroke) = strokeFor(seg.style, palette)
-        val path = Path()
+        val (color, stroke) = cache.stroke(seg.style)
+        val path = cache.path()
         var started = false
         seg.points.forEach { pt ->
             val p = viewport.worldToScreen(pt.x, pt.y, w, h)
@@ -143,8 +135,9 @@ internal fun DrawScope.drawPlotSegments(
 internal fun DrawScope.drawArgandVectors(
     vectors: List<PlotVectorDto>,
     viewport: PlotViewport,
-    palette: PlotPalette,
+    cache: PlotDrawCache,
 ) {
+    val palette = cache.palette
     val w = size.width
     val h = size.height
     val origin = viewport.worldToScreen(0f, 0f, w, h)
@@ -157,19 +150,19 @@ internal fun DrawScope.drawArgandVectors(
         val len = hypot(dx, dy)
         if (len > 1f) {
             drawLine(color, origin, tip, strokeWidth = width, cap = StrokeCap.Round)
-            drawArrowHead(tip, atan2(dy, dx), sizePx = if (vec.primary) 8.dp.toPx() else 6.dp.toPx(), color = color)
+            drawArrowHead(cache, tip, atan2(dy, dx), sizePx = if (vec.primary) 8.dp.toPx() else 6.dp.toPx(), color = color)
         }
         val angleDeg = vec.angleDegrees
         if (vec.primary && angleDeg != null && abs(angleDeg) > 0.5f && len > 20.dp.toPx()) {
             val arcRadius = (len * 0.28f).coerceIn(14.dp.toPx(), 32.dp.toPx())
             drawArc(
-                color = palette.secondaryCurve.copy(alpha = 0.85f),
+                color = cache.angleColor,
                 startAngle = 0f,
                 sweepAngle = -angleDeg,
                 useCenter = false,
                 topLeft = Offset(origin.x - arcRadius, origin.y - arcRadius),
                 size = Size(arcRadius * 2f, arcRadius * 2f),
-                style = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round),
+                style = cache.arc,
             )
         }
     }
@@ -179,11 +172,11 @@ internal fun DrawScope.drawPlotAnnotations(
     markers: List<PlotMarkerDto>,
     vectors: List<PlotVectorDto>,
     viewport: PlotViewport,
-    palette: PlotPalette,
-    textMeasurer: TextMeasurer,
+    cache: PlotDrawCache,
     activeStep: Int?,
     occupied: MutableList<Rect>,
 ) {
+    val palette = cache.palette
     val w = size.width
     val h = size.height
     val pad = 12.dp.toPx()
@@ -203,11 +196,11 @@ internal fun DrawScope.drawPlotAnnotations(
         val active = activeStep != null && activeStep == marker.stepIndex
         val radius = if (marker.open || active) 5.5.dp.toPx() else 4.2.dp.toPx()
         if (active) {
-            drawCircle(palette.axis, radius + 5.dp.toPx(), pos, style = Stroke(1.6.dp.toPx()))
+            drawCircle(palette.axis, radius + 5.dp.toPx(), pos, style = cache.arc)
         }
         drawCircle(palette.markerRing, radius = radius + 1.8.dp.toPx(), center = pos)
         if (marker.kind == PlotMarkerKindDto.FOCUS) {
-            val diamond = Path().apply {
+            val diamond = cache.path().apply {
                 moveTo(pos.x, pos.y - radius * 1.25f)
                 lineTo(pos.x + radius * 1.25f, pos.y)
                 lineTo(pos.x, pos.y + radius * 1.25f)
@@ -223,41 +216,12 @@ internal fun DrawScope.drawPlotAnnotations(
                 drawCircle(palette.markerRing, radius = radius * 0.45f, center = pos)
             }
         }
-        if (marker.label.isNotBlank()) drawPillLabel(marker.displayLabel(), pos, palette, textMeasurer, occupied)
+        if (marker.label.isNotBlank()) drawPillLabel(cache.marker(marker), pos, cache, occupied)
     }
     vectors.forEachIndexed { index, vector ->
         val tip = occupied[start + markers.size + index].center
-        drawPillLabel(vector.label, tip, palette, textMeasurer, occupied)
+        if (vector.label.isNotBlank()) drawPillLabel(cache.vector(vector.label), tip, cache, occupied)
     }
-}
-
-private fun DrawScope.strokeFor(style: PlotStrokeDto, palette: PlotPalette): Pair<Color, Stroke> = when (style) {
-    PlotStrokeDto.PRIMARY -> palette.primaryCurve to Stroke(
-        width = 2.5.dp.toPx(),
-        cap = StrokeCap.Round,
-        join = StrokeJoin.Round,
-    )
-    PlotStrokeDto.SECONDARY -> palette.secondaryCurve to Stroke(
-        width = 2.0.dp.toPx(),
-        pathEffect = PathEffect.dashPathEffect(floatArrayOf(12.dp.toPx(), 5.dp.toPx())),
-        cap = StrokeCap.Round,
-        join = StrokeJoin.Round,
-    )
-    PlotStrokeDto.ASYMPTOTE -> palette.asymptote to Stroke(
-        width = 1.5.dp.toPx(),
-        cap = StrokeCap.Butt,
-        pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 5.dp.toPx())),
-    )
-    PlotStrokeDto.DIRECTRIX -> palette.directrix to Stroke(
-        width = 1.5.dp.toPx(),
-        cap = StrokeCap.Butt,
-        pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 4.dp.toPx(), 2.dp.toPx(), 4.dp.toPx())),
-    )
-    PlotStrokeDto.GUIDE -> palette.guide to Stroke(
-        width = 1.2.dp.toPx(),
-        cap = StrokeCap.Round,
-        pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 4.dp.toPx())),
-    )
 }
 
 private fun markerColor(kind: PlotMarkerKindDto, palette: PlotPalette): Color = when (kind) {
@@ -271,11 +235,11 @@ private fun markerColor(kind: PlotMarkerKindDto, palette: PlotPalette): Color = 
     PlotMarkerKindDto.COMPLEX_ROOT -> palette.complexRoot
 }
 
-internal fun DrawScope.drawArrowHead(tip: Offset, angleRad: Float, sizePx: Float, color: Color) {
+internal fun DrawScope.drawArrowHead(cache: PlotDrawCache, tip: Offset, angleRad: Float, sizePx: Float, color: Color) {
     val spread = 0.45f
     val left = Offset(tip.x - sizePx * cos(angleRad - spread), tip.y - sizePx * sin(angleRad - spread))
     val right = Offset(tip.x - sizePx * cos(angleRad + spread), tip.y - sizePx * sin(angleRad + spread))
-    val head = Path().apply {
+    val head = cache.path().apply {
         moveTo(tip.x, tip.y)
         lineTo(left.x, left.y)
         lineTo(right.x, right.y)
@@ -301,18 +265,13 @@ internal fun markerLabelBounds(
 }
 
 private fun DrawScope.drawPillLabel(
-    text: String,
+    layout: TextLayoutResult,
     point: Offset,
-    palette: PlotPalette,
-    textMeasurer: TextMeasurer,
+    cache: PlotDrawCache,
     occupied: MutableList<Rect>,
 ) {
-    if (text.isBlank() || point.x !in 0f..size.width || point.y !in 0f..size.height) return
-    val style = TextStyle(
-        color = palette.labelText, fontSize = 10.sp, fontWeight = FontWeight.Medium,
-        textDirection = TextDirection.ContentOrLtr,
-    )
-    val layout = textMeasurer.measure(AnnotatedString(text), style)
+    val palette = cache.palette
+    if (point.x !in 0f..size.width || point.y !in 0f..size.height) return
     val hPad = 4.dp.toPx()
     val vPad = 2.dp.toPx()
     val pillW = layout.size.width + hPad * 2f

@@ -46,6 +46,11 @@ internal object FluidEmphasis {
     const val SlotFill = 0.09f
     const val SelectionFill = 0.24f
     const val SelectedBackground = 0.72f
+    const val GraphBand = 0.16f
+    const val GraphArc = 0.85f
+    const val GraphAxis = 0.72f
+    const val GraphGuide = 0.55f
+    const val GraphDirectrix = 0.8f
     const val Ghost = 0.34f
     const val Outline = 0.75f
 

@@ -26,12 +26,12 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import org.rustmath.model.PlotParamSliderDto
 import org.rustmath.model.PlotParamSnapshotDto
 import org.rustmath.ui.MathLayout
 import org.rustmath.ui.motion.pressBounce
 import org.rustmath.ui.motion.rememberFluidHaptics
-import kotlin.math.roundToInt
 
 /**
  * Discrete parameter exploration controls backed solely by pre-verified snapshots.
@@ -68,7 +68,7 @@ internal fun PlotParamSliderControls(
             steps = (snapshots.size - 2).coerceAtLeast(0),
             modifier = Modifier.fillMaxWidth().semantics {
                 contentDescription = slider.paramName
-                stateDescription = listOf(current.paramValueLabel, current.regimeLabel)
+                stateDescription = listOf(plotMathText(current.paramValueLabel), current.regimeLabel)
                     .filter { it.isNotBlank() }.joinToString(", ")
             },
         )
@@ -105,7 +105,7 @@ private fun SnapshotLabels(current: PlotParamSnapshotDto) {
     ) {
         Surface(shape = RoundedCornerShape(8.dp), color = scheme.primaryContainer) {
             MathLayout {
-                Text(
+                PlotMathText(
                     text = current.paramValueLabel,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
@@ -141,7 +141,7 @@ private fun SnapshotChip(label: String, active: Boolean, onClick: () -> Unit) {
     ) {
         Box(Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp), contentAlignment = Alignment.Center) {
             MathLayout {
-                Text(
+                PlotMathText(
                     text = label,
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
