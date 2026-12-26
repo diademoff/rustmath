@@ -422,6 +422,23 @@ fn solve_cancels_constant_products_in_quotients_and_powers() {
 }
 
 #[test]
+fn exact_logs_can_be_folded_next_to_a_symbolic_power() {
+    let parse = |s| to_expr_for_solve(&parse_protocol(s).unwrap()).unwrap();
+    for (input, expected, forged) in [
+        ("{3^x*3^1+log({27},{3})+2}", "{3*3^x+5}", "{3*3^x+4}"),
+        ("{5^x*5^1+log({25},{5})+1}", "{5*5^x+3}", "{25*5^x+3}"),
+    ] {
+        let mut sol = solve(&parse(input), &Opts::new()).unwrap();
+        assert_eq!(sol.answer, Answer::Expr(canon(&parse(expected)).unwrap()));
+        assert!(verify(&sol).passed());
+        let wrong = canon(&parse(forged)).unwrap();
+        sol.steps.last_mut().unwrap().after = wrong.clone();
+        sol.answer = Answer::Expr(wrong);
+        assert!(!verify(&sol).passed(), "{input} ≠ {forged}");
+    }
+}
+
+#[test]
 fn solve_proves_constant_power_identity() {
     let input = "{((2*pi)^2=4*pi^2)}";
     let expr = to_expr_for_solve(&parse_protocol(input).unwrap()).unwrap();

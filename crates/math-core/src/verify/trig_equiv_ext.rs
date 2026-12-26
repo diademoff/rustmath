@@ -15,6 +15,19 @@ use crate::poly::multivar::{Monomial, MultiPoly};
 use super::eval;
 use super::trig_equiv_angles::{self, atom};
 
+pub(super) fn function_atom(expr: &Expr) -> MultiPoly {
+    if let Expr::Func(FuncKind::Log, args) = expr
+        && matches!(
+            args.as_slice(),
+            [Expr::Int(_) | Expr::Rat(_), Expr::Int(_) | Expr::Rat(_)]
+        )
+        && let Some(value) = super::exact_eval::constant_rational(expr)
+    {
+        return MultiPoly::constant(value);
+    }
+    MultiPoly::var(atom("\u{1}o", expr))
+}
+
 /// True when `expr` contains `Infinity`, `i`, or an exact closed trig/hyperbolic pole.
 pub(super) fn contains_invalid(expr: &Expr) -> bool {
     match expr {

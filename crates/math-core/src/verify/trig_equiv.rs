@@ -213,7 +213,7 @@ fn convert(expr: &Expr, depth: usize, mode: &Mode<'_>) -> Option<Frac> {
         }
         Expr::Func(kind, args) => match args.as_slice() {
             [argument] => trig_frac(*kind, argument, expr, next, mode),
-            _ => Some(simple(MultiPoly::var(atom("\u{1}o", expr)))),
+            _ => Some(simple(super::trig_equiv_ext::function_atom(expr))),
         },
         Expr::Opaque(_)
         | Expr::Rel(_, _, _)
