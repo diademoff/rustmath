@@ -173,7 +173,7 @@ pub(super) fn wrap_reduced_solution(
             .into_iter()
             .filter(|s| s.kind == StepKind::Transform),
     );
-    let last = steps.last().map_or_else(|| reduced, |s| s.after.clone());
+    let last = steps.last().map_or(reduced, |s| s.after.clone());
     finish_verified(input, var, steps, last, domain, kept, disc, comp, method)
 }
 
