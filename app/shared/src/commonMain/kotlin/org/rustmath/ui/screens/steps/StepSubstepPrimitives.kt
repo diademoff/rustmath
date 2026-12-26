@@ -29,8 +29,10 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.rustmath.model.CalcLineDto
@@ -58,7 +60,7 @@ import org.rustmath.ui.scrollableMath
 /** Vertical connector arrow spanning the explanation height inside an expanded step. */
 @Composable
 internal fun StepDownArrow(modifier: Modifier = Modifier) {
-    val arrowColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.7f)
+    val arrowColor = MaterialTheme.colorScheme.outline
     Canvas(modifier = modifier.defaultMinSize(minHeight = 36.dp)) {
         val cx = size.width / 2f
         val topY = 2.dp.toPx()
@@ -260,8 +262,9 @@ private fun StepDotsIndicator(
     } else {
         ((selectedIndex.toFloat() / (count - 1).coerceAtLeast(1)) * (visibleCount - 1)).toInt()
     }
-    val pill = rememberElasticPill(activeDot)
-    val dotColor = scheme.outlineVariant
+    val dotIndex = if (LocalLayoutDirection.current == LayoutDirection.Rtl) visibleCount - activeDot - 1 else activeDot
+    val pill = rememberElasticPill(dotIndex)
+    val dotColor = scheme.outline
     val pillColor = scheme.primary
     val overhang = (PILL_WIDTH - DOT_SIZE) / 2
     val width = DOT_SIZE * visibleCount + DOT_GAP * (visibleCount - 1) + overhang * 2

@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -12,6 +13,9 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.rustmath.model.ActionHintDto
 import org.rustmath.model.ErrorCodeDto
 import org.rustmath.model.LocaleDto
@@ -27,9 +31,6 @@ import org.rustmath.ui.screens.LiveResultCard
 import org.rustmath.ui.screens.StructuredSectionsView
 import org.rustmath.ui.theme.RustMathTheme
 import org.rustmath.ui.theme.ThemeMode
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /** Headless Compose/Skia coverage for the server-driven action picker and accordion. */
 class ActionPickerRenderTest {
@@ -161,15 +162,32 @@ class ActionPickerRenderTest {
             }
         }
         try {
-            scene.render()
+            var frame = 0L
+            fun advance() {
+                Snapshot.sendApplyNotifications()
+                scene.render(++frame * 16_000_000L)
+            }
+            fun toggle(): Int {
+                val position = Offset(52f, 40f)
+                scene.sendPointerEvent(PointerEventType.Press, position, timeMillis = frame * 16)
+                scene.sendPointerEvent(PointerEventType.Release, position, timeMillis = frame * 16 + 12)
+                advance()
+                repeat(6) { advance() }
+                val movingHeight = height
+                repeat(45) { advance() }
+                return movingHeight
+            }
+
+            advance()
             val expandedHeight = height
             assertTrue(expandedHeight > 0)
 
-            clickAfterRender(scene, x = 24f, y = 24f)
+            val closing = toggle()
             val collapsedHeight = height
+            assertTrue(closing in (collapsedHeight + 1) until expandedHeight, "collapse must animate")
             assertTrue(collapsedHeight < expandedHeight, "collapsing hides the first section rows")
 
-            clickAfterRender(scene, x = 24f, y = 24f)
+            assertTrue(toggle() in (collapsedHeight + 1) until expandedHeight, "expand must animate")
             assertEquals(expandedHeight, height, "expanding restores the first section rows")
         } finally {
             scene.close()

@@ -5,27 +5,21 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.rustmath.model.ConditionalBranchDto
 import org.rustmath.model.StepCardDto
 import org.rustmath.model.TheoryCardDto
+import org.rustmath.ui.components.CloseIconButton
+import org.rustmath.ui.components.StepTopBar
 import org.rustmath.ui.i18n.UiStrings
-import org.rustmath.ui.icons.RustMathIcons
 
 /** Guards nested drill-down recursion depth. */
 internal const val MAX_DRILLDOWN_DEPTH = 4
@@ -96,29 +90,9 @@ private fun DrilldownTopBar(
 ) {
     val scheme = MaterialTheme.colorScheme
     Column {
-        TopAppBar(
-            colors = TopAppBarDefaults.topAppBarColors(containerColor = scheme.background),
-            navigationIcon = {
-                IconButton(onClick = onPop, modifier = Modifier.size(48.dp)) {
-                    Icon(RustMathIcons.ArrowBack, contentDescription = strings.navigateBack)
-                }
-            },
-            title = {
-                Text(
-                    text = target.fallbackTitle.ifBlank { strings.stepDetailsTitle },
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            },
-            actions = {
-                if (depth > 1) {
-                    IconButton(onClick = onCloseAll, modifier = Modifier.size(48.dp)) {
-                        Icon(RustMathIcons.Close, contentDescription = strings.closeStepLabel)
-                    }
-                }
-            },
-        )
+        StepTopBar(target.fallbackTitle.ifBlank { strings.stepDetailsTitle }, strings, onPop) {
+            if (depth > 1) CloseIconButton(strings.close, onCloseAll)
+        }
         HorizontalDivider(color = scheme.outlineVariant.copy(alpha = 0.5f))
     }
 }

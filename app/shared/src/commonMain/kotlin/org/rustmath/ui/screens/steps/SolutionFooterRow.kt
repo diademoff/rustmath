@@ -1,31 +1,28 @@
 package org.rustmath.ui.screens.steps
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.rustmath.model.TextSpanDto
+import org.rustmath.ui.components.CloseIconButton
 import org.rustmath.ui.components.DomainLine
 import org.rustmath.ui.components.leadingAccent
 import org.rustmath.ui.i18n.UiStrings
-import org.rustmath.ui.icons.RustMathIcons
 import org.rustmath.ui.math.TextSpansView
 import org.rustmath.ui.motion.FluidMotion
 import org.rustmath.ui.motion.PRESS_SCALE_ROW
@@ -73,6 +70,8 @@ internal fun SolutionFooterRow(
             .padding(horizontal = 12.dp, vertical = 12.dp),
     ) {
         Surface(
+            onClick = selectWithCue,
+            enabled = !isSpotlighted,
             shape = FluidShapes.CardCompact,
             color = scheme.surfaceContainerLow,
             border = if (isSpotlighted) BorderStroke(1.dp, scheme.primary.copy(alpha = 0.45f)) else null,
@@ -84,8 +83,7 @@ internal fun SolutionFooterRow(
                     shadowElevation = 4.dp.toPx() * spotlight.value.coerceIn(0f, 1f)
                 }
                 .guidedEmphasis(isDimmed)
-                .pressBounce(enabled = !isSpotlighted, pressedScale = PRESS_SCALE_ROW)
-                .clickable(enabled = !isSpotlighted, onClick = selectWithCue),
+                .pressBounce(enabled = !isSpotlighted, pressedScale = PRESS_SCALE_ROW),
         ) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -101,22 +99,13 @@ internal fun SolutionFooterRow(
                 ) {
                     Text(
                         text = strings.solutionLabel,
+                        modifier = Modifier.semantics { heading() },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = scheme.primary,
                     )
                     if (isSpotlighted) {
-                        IconButton(
-                            onClick = onDismissSpotlight,
-                            modifier = Modifier.size(40.dp),
-                        ) {
-                            Icon(
-                                imageVector = RustMathIcons.Close,
-                                contentDescription = strings.closeStepLabel,
-                                tint = scheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
+                        CloseIconButton(strings.closeStepLabel, onDismissSpotlight)
                     }
                 }
 
@@ -207,15 +196,6 @@ internal fun SolutionFooterRow(
                     }
                 }
             }
-        }
-
-        if (isDimmed) {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .clip(FluidShapes.CardCompact)
-                    .clickable(onClick = selectWithCue),
-            )
         }
     }
 }

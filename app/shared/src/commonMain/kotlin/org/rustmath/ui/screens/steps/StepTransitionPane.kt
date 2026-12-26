@@ -2,7 +2,6 @@ package org.rustmath.ui.screens.steps
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -42,7 +41,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.delay
 import org.rustmath.model.StepCardDto
 import org.rustmath.ui.MathScroll
 import org.rustmath.ui.components.StatusBadge
@@ -55,8 +53,7 @@ import org.rustmath.ui.motion.LocalMotionScale
 import org.rustmath.ui.motion.pressBounce
 import org.rustmath.ui.motion.rememberFluidHaptics
 import org.rustmath.ui.theme.FluidShapes
-
-internal val M3EmphasizedEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+import org.rustmath.ui.theme.FluidSize
 
 /**
  * Gently scrolls a [LazyListState] only when [targetIndex] is outside the comfortable viewport
@@ -69,8 +66,16 @@ internal suspend fun LazyListState.ensureItemComfortablyVisible(
 ) {
     withFrameNanos { }
     scrollVisibleIntoBand(targetIndex, bottomReservePx, topMarginPx)
-    // Re-check once after the 240 ms card expand/collapse completes in case bottom grew under controls.
-    delay(250L)
+    // Re-check after layout settles. A spring's duration changes with displacement and OS settings.
+    var lastHeight = -1
+    var steadyFrames = 0
+    while (steadyFrames < 3) {
+        withFrameNanos { }
+        if (isScrollInProgress) return
+        val row = layoutInfo.visibleItemsInfo.firstOrNull { it.index == targetIndex } ?: return
+        steadyFrames = if (row.size == lastHeight) steadyFrames + 1 else 0
+        lastHeight = row.size
+    }
     scrollVisibleIntoBand(targetIndex, bottomReservePx, topMarginPx)
 }
 
@@ -250,7 +255,7 @@ private fun WhyTonalAction(label: String, description: String, onClick: () -> Un
                 containerColor = scheme.secondaryContainer,
                 contentColor = scheme.onSecondaryContainer,
             ),
-            modifier = Modifier.size(40.dp).pressBounce(),
+            modifier = Modifier.size(FluidSize.TouchTarget).pressBounce(),
         ) {
             Icon(RustMathIcons.QuestionMark, contentDescription = description, modifier = Modifier.size(18.dp))
         }

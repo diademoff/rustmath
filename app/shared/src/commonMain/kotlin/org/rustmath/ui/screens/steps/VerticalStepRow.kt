@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 import org.rustmath.model.StepCardDto
 import org.rustmath.ui.MathScroll
+import org.rustmath.ui.components.CloseIconButton
 import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
 import org.rustmath.ui.math.DisplayFormulaView
@@ -52,6 +53,7 @@ import org.rustmath.ui.motion.lazyAnimateFloatAsState
 import org.rustmath.ui.motion.pressBounce
 import org.rustmath.ui.motion.rememberFluidHaptics
 import org.rustmath.ui.theme.FluidShapes
+import org.rustmath.ui.theme.FluidSize
 import org.rustmath.ui.theme.LocalSemanticColors
 import org.rustmath.ui.theme.guidedEmphasis
 
@@ -104,6 +106,9 @@ internal fun VerticalStepRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .stepCardChrome(expand, restColor, cardColor, outlineColor)
+                .semantics {
+                    if (row.isExpandable) stateDescription = if (isExpanded) strings.expanded else strings.collapsed
+                }
                 .then(
                     if (!isExpanded && row.isExpandable) {
                         Modifier
@@ -113,7 +118,6 @@ internal fun VerticalStepRow(
                                 onClickLabel = strings.expandStepLabel,
                                 onClick = expandWithCue,
                             )
-                            .semantics { stateDescription = strings.expandStepLabel }
                     } else {
                         Modifier
                     },
@@ -156,18 +160,6 @@ internal fun VerticalStepRow(
                     .fillMaxWidth()
                     .height(1.dp)
                     .drawBehind { drawRect(outlineColor.copy(alpha = (1f - expand.value.coerceIn(0f, 1f)) * 0.45f)) },
-            )
-        }
-
-        if (isDimmed) {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .clickable(
-                        role = Role.Button,
-                        onClickLabel = strings.expandStepLabel,
-                        onClick = expandWithCue,
-                    ),
             )
         }
     }
@@ -271,24 +263,17 @@ private fun StepRowHeader(
                 Icon(RustMathIcons.Graph, contentDescription = strings.jumpToGraph, tint = scheme.primary)
             }
         }
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.size(44.dp),
-        ) {
-            when {
-                isExpanded && showCloseButton -> IconButton(onClick = onCollapse, modifier = Modifier.size(44.dp)) {
-                    Icon(
-                        imageVector = RustMathIcons.Close,
-                        contentDescription = strings.closeStepLabel,
-                        tint = scheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-                !isExpanded && row.isExpandable -> Icon(
+        when {
+            isExpanded && showCloseButton -> CloseIconButton(strings.closeStepLabel, onCollapse)
+            !isExpanded && row.isExpandable -> Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.size(FluidSize.TouchTarget),
+            ) {
+                Icon(
                     imageVector = RustMathIcons.ChevronDown,
-                    contentDescription = strings.expandStepLabel,
+                    contentDescription = null,
                     tint = scheme.primary,
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(FluidSize.IconMedium),
                 )
             }
         }

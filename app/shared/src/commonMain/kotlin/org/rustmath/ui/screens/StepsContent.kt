@@ -206,7 +206,7 @@ private fun LazyListScope.solutionSections(
     if (method.structuredSections.isNotEmpty()) {
         item(key = "structured_sections", contentType = "structured_sections") {
             Box(modifier = Modifier.guidedEmphasis(!expandAll && walk().hasSpotlight()).padding(horizontal = 12.dp, vertical = 8.dp)) {
-                StructuredSectionsView(method.structuredSections, expandAll)
+                StructuredSectionsView(method.structuredSections, expandAll, strings = strings)
             }
         }
     }
