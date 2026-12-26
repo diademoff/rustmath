@@ -31,6 +31,7 @@ Correctness extends from the first keystroke to the final rendered glyph across 
 Code and solutions are read far more often than they are written; both aspire to the clarity of a well-edited mathematical monograph.
 
 - **Strict Modularity & Determinism**: Architecture flows through unidirectional layers of small, cohesive, bounded, and deterministic modules, with concise design records preceding any contract change.
+- **Generalize Before Expanding**: When two problem families use the same mathematical idea, extract the common operation, migrate both callers, and delete the duplication. Compose parameter partitions, set and domain operations, substitutions, and quantifiers under explicit hypotheses. Give each proof obligation one unambiguous verification route. The verifier must establish those hypotheses and check completeness independently of the solver. Justify a new specialized path by the distinct mathematics it requires.
 - **Complete Vertical Slices**: Every new mathematical capability arrives whole — derivation, independent verification, bilingual pedagogy, and automated oracle coverage together.
 - **Reproducibility**: Record the input, versions, configuration, and any random seed needed to replay each experiment or verification result. Reduce failures to minimal regression cases.
 - **Zero-Black-Box Pedagogy**: Solutions reveal the *why* and the *how* with textbook continuity, verified mechanically against hidden leaps.
