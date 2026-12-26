@@ -161,5 +161,11 @@ class LatexCompetitionNormalizerTest {
             "{function({forall_rel},{function({set_in},{n},{function({set_N},{0})})},{function({divides},{6},{n^3-n})})}",
             toProto("""\forall n \in \mathbb{N},\ 6 \mid (n^3 - n)"""),
         )
+
+        val multiBare = toProto("""\exists x_1,x_2,y_1,y_2\;\begin{cases}x_1<x_2\\y_1<y_2\end{cases}""")
+        assertEquals(
+            "{function({exists_rel},{x_1},{function({exists_rel},{x_2},{function({exists_rel},{y_1},{function({exists_rel},{y_2},{system({<({x_1},{x_2})},{<({y_1},{y_2})})})})})})}",
+            multiBare,
+        )
     }
 }

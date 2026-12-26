@@ -53,7 +53,7 @@ internal object LatexQuantifierHelpers {
         if (rawParts.size >= 2) {
             val parts = rawParts.map(::stripLeadingClauseSep).filter { it.isNotEmpty() }
             buildMultiVarMembershipQuantifier(fn, parts, body, norm)?.let { return it }
-            if (parts.size >= 2 && !parts.all { IDENT_LIST_ITEM.matches(it) } &&
+            if (parts.size >= 2 &&
                 parts.all { IDENT_LIST_ITEM.matches(it) || isSingleVarBinderClause(it) }
             ) {
                 var acc = body
@@ -155,11 +155,11 @@ internal object LatexQuantifierHelpers {
         while (i < s.length) {
             if (p == 0 && b == 0 && k == 0) {
                 if (i > 0 && LatexSetLogicHelpers.startsWithQuantifier(s, i) != null) {
-                    val left = s.substring(0, i).trim().trimEnd(',', ';', ':').trim()
+                    val left = stripTrailingClauseSep(s.substring(0, i)).trimEnd(':').trim()
                     if (isValidQuantifierBinder(left)) return left to s.substring(i).trim()
                 }
                 if (i > 0 && s.startsWith("\\begin{cases}", i)) {
-                    val left = s.substring(0, i).trim().trimEnd(',', ';', ':').trim()
+                    val left = stripTrailingClauseSep(s.substring(0, i)).trimEnd(':').trim()
                     if (isValidQuantifierBinder(left)) return left to s.substring(i).trim()
                     val end = LatexSetLogicHelpers.skipCasesEnv(s, i)
                     if (end > i) { i = end; continue }
@@ -283,11 +283,11 @@ internal object LatexQuantifierHelpers {
         var s = text.trim()
         while (true) {
             val next = when {
-                s.endsWith(",") || s.endsWith(";") -> s.dropLast(1)
                 s.endsWith("\\quad") -> s.dropLast(5)
                 s.endsWith("\\qquad") -> s.dropLast(6)
                 s.endsWith("\\ ") || s.endsWith("\\,") || s.endsWith("\\;") ||
                     s.endsWith("\\:") || s.endsWith("\\!") -> s.dropLast(2)
+                s.endsWith(",") || s.endsWith(";") -> s.dropLast(1)
                 else -> break
             }.trim()
             s = next
