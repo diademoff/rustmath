@@ -6,7 +6,7 @@ use crate::ast::{Confidence, Step, VerifyFailure};
 
 use super::obligations::VerificationContext;
 
-/// Checks interval-bounded trig, `set_builder`, `eval_where`, embedded-`Deriv`, and trig-ineq steps.
+/// Checks interval-bounded trig, `set_builder`, `eval_where`, embedded-`Deriv`, trig-ineq, and `opt_v43` steps.
 pub(super) fn check_interval(
     ctx: &VerificationContext<'_>,
     step: &Step,
@@ -14,6 +14,7 @@ pub(super) fn check_interval(
     super::trig_v43_interval_verify::check(ctx, step)
         .or_else(|| super::eval_where_v43_verify::check(ctx, step))
         .or_else(|| super::trig_v43_ineq_verify::check_interval(ctx, step))
+        .or_else(|| super::opt_v43_verify::check(ctx, step))
 }
 
 /// Checks periodic trigonometric equation conclusions (`Obligation::TrigEquationProof`).

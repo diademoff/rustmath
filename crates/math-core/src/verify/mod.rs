@@ -162,6 +162,7 @@ mod ode_step_linear;
 mod ode_step_support;
 mod ode_system_verify;
 mod ode_verify;
+mod opt_v43_verify;
 mod param_partition;
 mod param_partition_1d;
 mod param_verify;

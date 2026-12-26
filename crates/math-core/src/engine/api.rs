@@ -32,6 +32,9 @@ pub fn solve_with_report(input: &Expr, opts: &Opts) -> Result<(Solution, Report)
     if has_unsupported_macro_symbol(input) {
         return Err(Unsupported::OutOfScope("unsupported_operator"));
     }
+    if let Ok(Some(res)) = super::opt_v43::try_solve(input, opts) {
+        return Ok(res);
+    }
     if let Some(res) = pre_solve_dispatch(input, opts)? {
         return Ok(res);
     }

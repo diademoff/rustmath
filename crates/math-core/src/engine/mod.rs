@@ -269,6 +269,7 @@ mod ode_system;
 mod ode_system_eigen;
 mod ode_system_ivp;
 mod ode_variation;
+mod opt_v43;
 mod param_steps;
 mod parametric;
 mod parametric_factor;
