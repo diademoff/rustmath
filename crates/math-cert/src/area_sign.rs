@@ -39,7 +39,7 @@ pub(super) fn check_partition(
     Ok(())
 }
 
-fn count_open(
+pub(crate) fn count_open(
     p: &[ExactRat],
     a: &ExactRat,
     b: &ExactRat,
@@ -65,7 +65,12 @@ fn count_open(
 
 /// Evaluate just inside the interval. At a repeated endpoint root the
 /// entire chain can vanish, so simply skipping zero entries would be wrong.
-fn side_sign(p: &[ExactRat], x: &ExactRat, from_left: bool, bits: u64) -> Result<i8, CertError> {
+pub(crate) fn side_sign(
+    p: &[ExactRat],
+    x: &ExactRat,
+    from_left: bool,
+    bits: u64,
+) -> Result<i8, CertError> {
     let mut sign = poly_eval(p, x, bits)?.sign_i8();
     if sign != 0 {
         return Ok(sign);
@@ -98,4 +103,77 @@ fn negative_remainder(
         dividend = trim_poly(dividend);
     }
     Ok(dividend.iter().map(ExactRat::neg).collect())
+}
+
+/// Strict Cauchy upper bound `B > 0` such that every real root `r` of `p` satisfies `|r| < B`.
+pub(crate) fn cauchy_root_bound(p: &[ExactRat], bits: u64) -> Result<ExactRat, CertError> {
+    let lc = p.last().ok_or(CertError::NonCanonicalWitness)?;
+    if lc.is_zero() {
+        return Err(CertError::NonCanonicalWitness);
+    }
+    let mut max_ratio = ExactRat::zero();
+    for c in &p[..p.len().saturating_sub(1)] {
+        let ratio = c.checked_div(lc, bits)?.abs();
+        if ratio.cmp_exact(&max_ratio).is_gt() {
+            max_ratio = ratio;
+        }
+    }
+    let two = crate::rat::CertRat::from_int(2).to_exact(bits)?;
+    max_ratio.checked_add(&two, bits)
+}
+
+fn extended_root_bound(
+    p: &[ExactRat],
+    listed: &[ExactRat],
+    bits: u64,
+) -> Result<ExactRat, CertError> {
+    let mut bound = cauchy_root_bound(p, bits)?;
+    let one = ExactRat::one();
+    for r in listed {
+        let needed = r.abs().checked_add(&one, bits)?;
+        if needed.cmp_exact(&bound).is_gt() {
+            bound = needed;
+        }
+    }
+    Ok(bound)
+}
+
+/// Verifies every sign-changing (odd-multiplicity) real root of `p` appears in strictly sorted `listed`.
+pub(crate) fn check_all_sign_changes_listed(
+    p: &[ExactRat],
+    listed: &[ExactRat],
+    bits: u64,
+) -> Result<(), CertError> {
+    if p.len() <= 1 {
+        return Ok(());
+    }
+    let bound = extended_root_bound(p, listed, bits)?;
+    let mut nodes = Vec::with_capacity(listed.len() + 2);
+    nodes.push(bound.neg());
+    nodes.extend(listed.iter().cloned());
+    nodes.push(bound);
+    check_partition(p, &nodes, bits)
+}
+
+/// Verifies EVERY distinct real root of `p` (odd OR even multiplicity) appears in strictly sorted `listed`.
+pub(crate) fn check_all_real_roots_listed(
+    p: &[ExactRat],
+    listed: &[ExactRat],
+    bits: u64,
+) -> Result<(), CertError> {
+    if p.len() <= 1 {
+        return Ok(());
+    }
+    let bound = extended_root_bound(p, listed, bits)?;
+    let (distinct, _) = count_open(p, &bound.neg(), &bound, bits)?;
+    let mut hits = 0i64;
+    for r in listed {
+        if poly_eval(p, r, bits)?.is_zero() {
+            hits += 1;
+        }
+    }
+    if distinct != hits {
+        return Err(CertError::ConclusionMismatch);
+    }
+    Ok(())
 }

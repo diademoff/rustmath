@@ -196,6 +196,32 @@ impl ExactRat {
         }
     }
 
+    /// Exact absolute value `|self|`.
+    #[must_use]
+    pub fn abs(&self) -> Self {
+        if self.sign_i8() < 0 {
+            self.neg()
+        } else {
+            self.clone()
+        }
+    }
+
+    /// Exact nonnegative integer power `self^exp` via binary exponentiation under `max_bits`.
+    pub fn checked_pow(&self, mut exp: u32, max_bits: u64) -> Result<Self, CertError> {
+        let mut acc = Self::one();
+        let mut factor = self.clone();
+        while exp > 0 {
+            if exp & 1 == 1 {
+                acc = acc.checked_mul(&factor, max_bits)?;
+            }
+            exp >>= 1;
+            if exp > 0 {
+                factor = factor.checked_mul(&factor, max_bits)?;
+            }
+        }
+        Ok(acc)
+    }
+
     /// Formats this canonical rational for Lean 4 certificate export (`RatQ.ofInt` or `r n d`).
     #[must_use]
     pub fn to_lean_literal(&self) -> String {
