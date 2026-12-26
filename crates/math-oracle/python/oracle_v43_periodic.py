@@ -1,8 +1,7 @@
 """Compare affine families by exact residues and integer turn coverage."""
 
-from collections import Counter
 from itertools import product
-from math import lcm, prod
+from math import gcd, prod
 
 import sympy as s
 
@@ -33,13 +32,16 @@ def _small_atan(angle):
 
 def canonical_angle(angle):
     angle = angle.replace(lambda t: t.func in (s.asin, s.acos), _principal_angle)
-    if angle.is_Add and len(angle.args) == 2:
-        (a, u), (b, v) = (term.as_coeff_Mul() for term in angle.args)
-        if a == b and u.func == v.func == s.atan:
-            x, y = u.args[0], v.args[0]
+    angle = angle.replace(lambda t: t.func == s.atan, _small_atan)
+    shift = angle.coeff(s.pi) * s.pi
+    pair = angle - shift
+    if pair.is_Add and len(pair.args) == 2:
+        (a, u), (b, v) = (term.as_coeff_Mul() for term in pair.args)
+        if abs(a) == abs(b) and u.func == v.func == s.atan:
+            x, y = u.args[0], v.args[0] if a == b else -v.args[0]
             if isinstance(x, s.Rational) and isinstance(y, s.Rational):
                 # The sum lies in (-π,π); atan2 keeps the quadrant when xy >= 1.
-                angle = a * s.atan2(x + y, 1 - x*y)
+                angle = shift + a * s.atan2(x + y, 1 - x*y)
     return angle.replace(lambda t: t.func == s.atan, _small_atan)
 
 
@@ -68,33 +70,44 @@ def _axis_classes(base, step, period, count):
         yield residue, (int(turns) % stride, stride)
 
 
+def _relative_grid(row, cell):
+    """Strides inside a cell; two offsets intersect iff they agree modulo the gcd."""
+    grid = []
+    for (a, n), (b, width) in zip(row, cell):
+        divisor = gcd(n, width)
+        if (a - b) % divisor:
+            return None
+        grid.append(n // divisor)
+    return tuple(grid)
+
+
 def _covers_turns(classes):
-    """Check all lifts of one residue without expanding unrelated solution families."""
+    """Split only unresolved congruence classes, never the whole common period."""
     if not classes:
         return False
-    # Distinct offsets on a fixed grid partition all turns once the grid is full.
-    grids = Counter(tuple(n for _, n in row) for row in classes)
-    if any(count == prod(grid) for grid, count in grids.items()):
-        return True
-    # A subset can prove full coverage even when redundant strides exceed the budget.
-    widths = (1,) * len(next(iter(grids)))
-    for grid in sorted(grids, key=lambda g: (prod(g), g)):
-        expanded = tuple(lcm(w, n) for w, n in zip(widths, grid))
-        if prod(expanded) <= 1024:
-            widths = expanded
-    seen = set()
-    skipped = False
-    for row in classes:
-        if any(width % n for (_, n), width in zip(row, widths)):
-            skipped = True
+    pending = [((0, 1),) * len(next(iter(classes)))]
+    for _ in range(2048):
+        if not pending:
+            return True
+        cell = pending.pop()
+        grids = [grid for row in classes if (grid := _relative_grid(row, cell))]
+        if not grids:
+            return False
+        grid = min(grids, key=lambda g: (prod(g), g))
+        # Even the densest family covers only 1/prod(grid) of this cell.
+        if prod(grid) > len(grids):
+            return False
+        if prod(grid) == 1:
             continue
-        axes = [range(i, width, n) for (i, n), width in zip(row, widths)]
-        seen.update(product(*axes))
-    if len(seen) == prod(widths):
-        return True
-    if skipped:
-        raise InvalidAnswer("turn coverage exceeds 1024 cells for one residue")
-    return False
+        n = max(grid)
+        axis = grid.index(n)
+        a, width = cell[axis]
+        for i in range(n):
+            child = (a + i * width, n * width)
+            pending.append(cell[:axis] + (child,) + cell[axis + 1:])
+    if pending:
+        raise InvalidAnswer("turn coverage exceeds 2048 subdivisions for one residue")
+    return True
 
 
 def periodic(expected, periods, families):

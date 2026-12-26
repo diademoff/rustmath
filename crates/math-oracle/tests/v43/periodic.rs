@@ -70,6 +70,32 @@ fn mixed_partition_proves_coverage_despite_a_redundant_large_stride() {
 }
 
 #[test]
+fn nested_turns_cover_the_whole_line_without_expanding_the_final_period() {
+    let mut answer = solve(ABS);
+    let Answer::PeriodicSet { families, .. } = &mut answer else {
+        panic!("periodic")
+    };
+    let original = families.pop().expect("second residue");
+    let split = |i, stride| {
+        let mut f = original.clone();
+        let offset = Expr::mul(vec![Expr::int(i), original.period.clone()]);
+        f.base = Expr::add(vec![original.base.clone(), offset]);
+        f.period = Expr::mul(vec![Expr::int(stride), original.period.clone()]);
+        f
+    };
+    // At depth k only the turns congruent to -1 modulo 2^k remain.
+    for k in 1..=16 {
+        families.push(split((1 << (k - 1)) - 1, 1 << k));
+    }
+    families.push(split(65535, 65536));
+    compare(ABS, answer.clone(), true);
+    if let Answer::PeriodicSet { families, .. } = &mut answer {
+        *families.last_mut().expect("last class") = split(32767, 65536);
+    }
+    compare(ABS, answer, false);
+}
+
+#[test]
 fn finite_box_canonicalizes_angles_without_wrapping_or_hiding_duplicates() {
     let input = super::generate(43)
         .into_iter()
@@ -89,7 +115,7 @@ fn finite_box_canonicalizes_angles_without_wrapping_or_hiding_duplicates() {
     };
     let mut tuples = vec![
         row("{atan({frac({1},{2})})+atan({frac({1},{3})})}"),
-        row(r"{frac({3*\pi},{4})}"),
+        row(r"{\pi-atan({frac({1},{2})})-atan({frac({1},{3})})}"),
     ];
     compare(&input, answer(tuples.clone()), true);
     tuples.push(row(r"{frac({\pi},{4})}"));
