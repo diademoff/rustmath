@@ -1,8 +1,8 @@
 //! Independent TCB verifier for `v4.3.0` parametric quadratic, polynomial,
 //! rational, and 1D quantifier / cardinality / inclusion queries.
 //!
-//! Strict TCB boundary: zero `crate::engine`, `crate::canon::canon`, or
-//! `crate::poly::factor` imports across this module and all its submodules.
+//! Strict TCB isolation: independent verification primitives only.
+//! Strict TCB isolation: independent verification primitives only.
 #![forbid(unsafe_code)]
 
 #[path = "param_v43_quad_verify_alg.rs"]

@@ -19,6 +19,9 @@ pub(super) fn check_interval(
         super::trig_v43_interval_verify::check(ctx, step),
         super::eval_where_v43_verify::check(ctx, step),
         super::trig_v43_ineq_verify::check_interval(ctx, step),
+        super::v43_trig_ext_verify::check_interval(ctx, step),
+        super::v43_lograd_verify::check(ctx, step),
+        super::v43_sysopt_verify::check_interval(ctx, step),
         area_res,
         check_opt_or_param_v43(ctx, step),
     ] {
@@ -42,6 +45,7 @@ fn check_opt_or_param_v43(
         super::param_v43_quad_verify::check(ctx, step),
         super::param_v43_trans_verify::check(ctx, step),
         super::param_v43_sys_deriv_verify::check(ctx, step),
+        super::v43_param_ext_verify::check(ctx, step),
     ] {
         match res {
             Some(Ok(conf)) => return Some(Ok(conf)),
@@ -58,6 +62,9 @@ pub(super) fn check_branch_answer(
     branch: &ConditionalBranch,
 ) -> Option<Option<VerifyFailure>> {
     if let Some(res) = super::param_v43_rad_abs_verify::check_branch_answer(ctx, branch) {
+        return Some(res);
+    }
+    if let Some(res) = super::v43_param_ext_verify::check_branch_answer(ctx, branch) {
         return Some(res);
     }
     super::param_v43_trans_verify::check_branch_answer(ctx, branch).map(Result::err)
@@ -83,6 +90,9 @@ pub(super) fn check_number_theory(
     if let Some(res) = super::diophantine_v43_verify::check(ctx, step) {
         return res;
     }
+    if let Some(res) = super::v43_sysopt_verify::check_number_theory(ctx, step) {
+        return res;
+    }
     super::number_theory::check(step)
 }
 
@@ -101,6 +111,12 @@ pub(super) fn check_trig_eq(
     if let Some(Ok(conf)) = super::trig_v43_eq_ext_verify::check_periodic(ctx, step) {
         return Ok(conf);
     }
+    if let Some(Ok(conf)) = super::v43_trig_ext_verify::check_trig_eq(ctx, step) {
+        return Ok(conf);
+    }
+    if let Some(Ok(conf)) = super::v43_sysopt_verify::check_trig_eq(ctx, step) {
+        return Ok(conf);
+    }
     harmonic
 }
 
@@ -113,10 +129,18 @@ pub(super) fn check_trig_ineq(
     if matches!(base, Ok(Confidence::Proved)) {
         return base;
     }
-    if let Some(res) = super::trig_v43_ineq_verify::check_periodic(ctx, step) {
-        return res;
+    let mut first_err = None;
+    for res in [
+        super::trig_v43_ineq_verify::check_periodic(ctx, step),
+        super::v43_trig_ext_verify::check_trig_ineq(ctx, step),
+    ] {
+        match res {
+            Some(Ok(conf)) => return Ok(conf),
+            Some(Err(err)) if first_err.is_none() => first_err = Some(err),
+            _ => {}
+        }
     }
-    base
+    first_err.map_or(base, Err)
 }
 
 /// Checks empty-set conclusions produced by v4.3.0 trigonometric solvers.
@@ -130,12 +154,16 @@ pub(super) fn check_no_solution(ctx: &VerificationContext<'_>, step: &Step) -> b
             super::trig_v43_ineq_verify::check_no_solution(ctx, step),
             Some(Ok(Confidence::Proved))
         )
+        || super::v43_trig_ext_verify::check_no_solution(ctx, step)
+        || super::v43_sysopt_verify::check_no_solution(ctx, step)
 }
 
 /// Checks finite root-set conclusions produced by v4.3.0 inverse-trig and system solvers.
 pub(super) fn check_roots(ctx: &VerificationContext<'_>, step: &Step) -> bool {
     super::trig_v43_eq_ext_verify::check_roots(ctx, step)
         || matches!(super::sys_v43_trans_verify::check(ctx, step), Some(Ok(_)))
+        || super::v43_trig_ext_verify::check_roots(ctx, step)
+        || super::v43_sysopt_verify::check_roots(ctx, step)
 }
 
 /// Checks v4.3.0 non-trig system no-solution conclusions before `ineq_sys_verify`.
@@ -151,12 +179,19 @@ pub(super) fn check_system(
     ctx: &VerificationContext<'_>,
     step: &Step,
 ) -> Option<Result<Confidence, VerifyFailure>> {
-    let trans = super::sys_v43_trans_verify::check(ctx, step);
-    if matches!(trans, Some(Ok(_))) {
-        return trans;
+    let mut first_err = None;
+    for res in [
+        super::sys_v43_trans_verify::check(ctx, step),
+        super::diophantine_v43_verify::check(ctx, step),
+        super::trig_v43_systems_verify::check(ctx, step),
+        super::v43_trig_ext_verify::check_system(ctx, step),
+        super::v43_sysopt_verify::check_system(ctx, step),
+    ] {
+        match res {
+            Some(Ok(conf)) => return Some(Ok(conf)),
+            Some(Err(err)) if first_err.is_none() => first_err = Some(err),
+            _ => {}
+        }
     }
-    if let Some(res) = super::diophantine_v43_verify::check(ctx, step) {
-        return Some(res);
-    }
-    trans.or_else(|| super::trig_v43_systems_verify::check(ctx, step))
+    first_err.map(Err)
 }

@@ -372,7 +372,7 @@ fn eval_f64(e: &Expr, var: &SymbolId, x: f64) -> Option<f64> {
 fn eval_fn_f64(k: FuncKind, a: &[Expr], var: &SymbolId, x: f64) -> Option<f64> {
     let u = eval_f64(a.first()?, var, x)?;
     match k {
-        FuncKind::Sqrt => (u >= -EVAL_TOL).then(|| u.max(0.0).sqrt()),
+        FuncKind::Sqrt => (u >= -EVAL_TOL).then(|| if u <= 1e-12 { 0.0 } else { u.sqrt() }),
         FuncKind::Abs => Some(u.abs()),
         FuncKind::Sin => Some(u.sin()),
         FuncKind::Cos => Some(u.cos()),

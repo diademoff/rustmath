@@ -23,6 +23,12 @@ pub(super) fn pre_solve_v43(
     if let Ok(Some(res)) = super::param_v43_sys_deriv::try_solve(input, opts) {
         return Ok(Some(res));
     }
+    if let Ok(Some(res)) = super::v43_param_ext::try_solve_pre(input, opts) {
+        return Ok(Some(res));
+    }
+    if let Ok(Some(res)) = super::v43_sysopt::try_solve_pre(input, opts) {
+        return Ok(Some(res));
+    }
     Ok(None)
 }
 
@@ -34,13 +40,22 @@ pub(super) fn assumption_fallback_v43(input: &Expr, opts: &Opts) -> Option<(Solu
     if let Ok(Some(res)) = super::diophantine_v43::try_solve(input, opts) {
         return Some(res);
     }
+    if let Ok(Some(res)) = super::v43_trig_ext::try_solve(input, opts) {
+        return Some(res);
+    }
+    if let Ok(Some(res)) = super::v43_sysopt::try_solve(input, opts) {
+        return Some(res);
+    }
     if let Ok(Some(res)) = super::param_v43_rad_abs::try_solve(input, opts) {
         return Some(res);
     }
     if let Ok(Some(res)) = super::param_v43_quad::try_solve_parametric(input, opts) {
         return Some(res);
     }
-    super::param_v43_trans::try_solve_parametric(input, opts)
+    if let Ok(Some(res)) = super::param_v43_trans::try_solve_parametric(input, opts) {
+        return Some(res);
+    }
+    super::v43_param_ext::try_solve_parametric(input, opts)
         .ok()
         .flatten()
 }
@@ -68,6 +83,15 @@ pub(super) fn fallback_v43(input: &Expr, opts: &Opts) -> Option<(Solution, Repor
     if let Ok(Some(res)) = super::trig_v43_ineq::try_solve(input, opts) {
         return Some(res);
     }
+    if let Ok(Some(res)) = super::v43_trig_ext::try_solve(input, opts) {
+        return Some(res);
+    }
+    if let Ok(Some(res)) = super::v43_lograd::try_solve(input, opts) {
+        return Some(res);
+    }
+    if let Ok(Some(res)) = super::v43_sysopt::try_solve(input, opts) {
+        return Some(res);
+    }
     if let Ok(Some(res)) = super::param_v43_quad::try_solve_parametric(input, opts) {
         return Some(res);
     }
@@ -75,6 +99,9 @@ pub(super) fn fallback_v43(input: &Expr, opts: &Opts) -> Option<(Solution, Repor
         return Some(res);
     }
     if let Ok(Some(res)) = super::param_v43_trans::try_solve_parametric(input, opts) {
+        return Some(res);
+    }
+    if let Ok(Some(res)) = super::v43_param_ext::try_solve_parametric(input, opts) {
         return Some(res);
     }
     super::sos_quad_eq::try_solve(input, opts).ok().flatten()
