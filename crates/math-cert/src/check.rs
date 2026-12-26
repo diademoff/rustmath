@@ -1,7 +1,7 @@
 //! Top-level certificate replay and fail-closed contract validation.
 
 use crate::calc_q::{check_poly_antideriv_q, check_poly_definite_q, check_poly_deriv_q};
-use crate::guards::{check_bound_variables, check_domain_exclusions};
+use crate::guards::{check_claim_structure, check_domain_exclusions};
 use crate::ineq_q::check_poly_ineq_q;
 use crate::json_guard::reject_duplicate_json_keys;
 use crate::linear_q::check_linear_system_q;
@@ -26,6 +26,9 @@ pub fn verify_certificate_json(
     budget: &Budget,
 ) -> Result<Verdict, CertError> {
     reject_duplicate_json_keys(json)?;
+    if !json.trim_start().starts_with('{') {
+        return Err(CertError::MalformedEnvelope("expected_object"));
+    }
     let envelope: CertificateEnvelope = serde_json::from_str(json)
         .map_err(|_| CertError::MalformedEnvelope("invalid_certificate_schema"))?;
     verify_certificate(&envelope, expected_claim, budget)
@@ -40,15 +43,15 @@ pub fn verify_certificate(
     if envelope.version != CERT_VERSION {
         return Err(CertError::UnsupportedVersion(envelope.version));
     }
-    if &envelope.claim != expected_claim {
-        return Err(CertError::ClaimMismatch);
-    }
-    check_bound_variables(&envelope.claim)?;
+    check_claim_structure(&envelope.claim, expected_claim, budget)?;
     check_domain_exclusions(&envelope.claim)?;
     dispatch_route(&envelope.claim, &envelope.witness, budget)
 }
 
 fn dispatch_route(claim: &Claim, witness: &Witness, budget: &Budget) -> Result<Verdict, CertError> {
+    if let CertExpr::SchoolAlgebra { equation } = &claim.problem {
+        return crate::school_algebra::verify(*equation, claim, witness, budget);
+    }
     match (&claim.conclusion, witness) {
         (Conclusion::Identity { lhs, rhs }, Witness::PolyIdentityQ { coeffs }) => {
             verify_poly_identity_route(claim, lhs, rhs, coeffs, budget)

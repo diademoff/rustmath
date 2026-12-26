@@ -14,6 +14,37 @@ use crate::schema_types2::PolyOutcomeKind;
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Conclusion {
+    /// `[lower, (offset + coefficient*sqrt(radicand))/den)` with square-free
+    /// radicand > 1, positive denominator and primitive integer coefficients.
+    SurdInterval {
+        lower: i64,
+        offset: i64,
+        coefficient: i64,
+        radicand: i64,
+        den: i64,
+    },
+    /// Complete set of `log_base(argument)` for base > 1 and strictly increasing
+    /// positive arguments. All fractions are reduced.
+    LogRoots {
+        base: CertRat,
+        arguments: Vec<CertRat>,
+    },
+    /// `x = (offset + period*m)π/den` for each offset and integer m; zero period is finite.
+    PiGrid {
+        den: i64,
+        period: i64,
+        offsets: Vec<i64>,
+    },
+    /// Finite set `x = cot(offset*π/den)` with angles strictly between 0 and π.
+    CotGrid { den: i64, offsets: Vec<i64> },
+    /// Each `[r,s]` gives `x=(r+x_period*m)π/den`, `y=atan(s/√2)+y_period*nπ`
+    /// for independent integers m,n and principal atan.
+    SinTanGrid {
+        den: i64,
+        x_period: i64,
+        y_period: i64,
+        pairs: Vec<[i64; 2]>,
+    },
     /// Expression identity `lhs = rhs`.
     Identity {
         /// Left-hand expression.

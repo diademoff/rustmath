@@ -4,7 +4,8 @@
 
 use math_cert::{
     BaseSet, Budget, CERT_VERSION, CertError, CertExpr, CertRat, CertificateEnvelope, Claim,
-    Completeness, Conclusion, Verdict, Witness, verify_certificate, verify_certificate_json,
+    Completeness, Conclusion, SchoolEquation, Verdict, Witness, verify_certificate,
+    verify_certificate_json,
 };
 
 fn int(n: i64) -> CertExpr {
@@ -106,6 +107,22 @@ fn check_cancel(
         },
     };
     verify_certificate(&env, claim, &Budget::default())
+}
+
+#[test]
+fn a_school_problem_cannot_be_used_as_a_side_condition() {
+    let problem = CertExpr::SchoolAlgebra {
+        equation: SchoolEquation::SinTan { k: 1 },
+    };
+    for constraint in [problem.clone(), pow(problem, 2)] {
+        let mut claim = cancel_claim(var("x"), var("x"), int(1), true);
+        claim.domain_restrictions.push(constraint);
+        let d = vec![CertRat::from_int(0), CertRat::from_int(1)];
+        assert_eq!(
+            check_cancel(&claim, d, vec![CertRat::from_int(1)]),
+            Err(CertError::UnsupportedOperator)
+        );
+    }
 }
 
 #[test]

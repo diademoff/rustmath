@@ -9,6 +9,8 @@ use crate::schema_types::{CertComplex, ConicCoeffs, RootFactor};
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "route", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Witness {
+    /// Recompute the entire solution from the school algebra descriptor.
+    SchoolAlgebraQ {},
     /// Univariate polynomial identity over `Q`: ascending coefficients without trailing zeros.
     PolyIdentityQ {
         /// Common reduced coefficient vector in ascending degree order (`[]` for zero).
