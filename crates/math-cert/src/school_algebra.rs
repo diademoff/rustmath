@@ -42,7 +42,7 @@ pub enum SchoolEquation {
     Power { b: u8 },
     /// `sqrt(1-a*x)-sqrt(b+x) > 1`.
     RadicalDifference { a: u8, b: u8 },
-    /// `c*u^(2x)+b*(uv)^x+a*v^(2x)=0`, coefficients [c,b,a], a != 0,
+    /// `c*u^(2x)+b*(uv)^x+a*v^(2x)=0`, coefficients `[c,b,a]`, `a != 0`,
     /// 0 < u < v. The substituted quadratic must have no irrational real roots.
     ExpQuadratic { u: u8, v: u8, coeffs: [i8; 3] },
     /// `x^log_{√x}(a*x) = b²`.
