@@ -22,7 +22,7 @@ internal object LatexSetLogicHelpers {
             s.contains("set_in(") || s.contains("set_notin(") || s.contains("set_subset(") ||
             s.contains("set_supset(") || s.contains("implies_rel(") || s.contains("iff_rel(") ||
             s.contains("and_rel(") || s.contains("or_rel(") || s.contains("mod_equiv(") ||
-            s.contains("not_divides(")
+            s.contains("not_divides(") || s.contains("divides(")
 
     fun hasTopLevelRelation(s: String): Boolean {
         val t = s.trim()
@@ -50,7 +50,7 @@ internal object LatexSetLogicHelpers {
             }
             i++
         }
-        return listOf("set_in(", "set_notin(", "set_subset(", "set_supset(", "implies_rel(", "iff_rel(", "and_rel(", "or_rel(", "mod_equiv(", "not_divides(")
+        return listOf("set_in(", "set_notin(", "set_subset(", "set_supset(", "implies_rel(", "iff_rel(", "and_rel(", "or_rel(", "mod_equiv(", "not_divides(", "divides(")
             .any { t.startsWith(it) }
     }
 
@@ -59,7 +59,8 @@ internal object LatexSetLogicHelpers {
         val cleaned = rawRow.replace("&", " ").trim().trimEnd(',', ';').trim()
         if (cleaned.isEmpty()) return emptyList()
         if (!cleaned.contains(',') || cleaned.contains("\\forall") || cleaned.contains("\\exists") ||
-            cleaned.contains("set_builder(") || cleaned.contains("card_set(") || cleaned.contains("opt_")
+            cleaned.contains("\\nexists") || cleaned.contains("set_builder(") ||
+            cleaned.contains("card_set(") || cleaned.contains("opt_")
         ) {
             return listOf(rewriteParenTuples(cleaned))
         }
@@ -283,56 +284,6 @@ internal object LatexSetLogicHelpers {
         val m = Regex("""^([\s\S]+?)\\equiv([\s\S]+?)\\pmod\s*\{([^{}]+)}\s*$""").matchEntire(input.trim())
             ?: return input
         return "mod_equiv({${m.groupValues[1].trim()}}, {${m.groupValues[2].trim()}}, {${m.groupValues[3].trim()}})"
-    }
-
-    /** Strips balanced outer `(...)` or `\left(...\right)` around a logical/relational formula. */
-    fun unwrapOuterParensIfRel(raw: String): String {
-        val s = raw.trim()
-        val inner = when {
-            s.startsWith("\\left(") && s.endsWith("\\right)") &&
-                LatexOptAndEvalNormalizer.matchingCloseParen(s, 5) == s.lastIndex ->
-                s.substring(6, s.length - 7).trim()
-            s.startsWith("(") && s.endsWith(")") &&
-                LatexOptAndEvalNormalizer.matchingCloseParen(s, 0) == s.lastIndex ->
-                s.substring(1, s.length - 1).trim()
-            else -> return s
-        }
-        return if (hasRelationOrIn(inner) || inner.contains("\\forall") || inner.contains("\\exists") ||
-            inner.contains("\\Rightarrow") || inner.contains("\\implies") || inner.contains("\\iff") ||
-            inner.contains("\\Leftrightarrow") || inner.contains("\\land") || inner.contains("\\lor")
-        ) inner else s
-    }
-
-    /** Rewrites top-level binary logic/set infix operators in precedence order. */
-    fun rewriteBinaryInfix(input: String, recur: (String) -> String): String {
-        val s = unwrapOuterParensIfRel(input)
-        val tiers = listOf(
-            listOf("\\colon" to "and_rel"),
-            listOf("\\Leftrightarrow" to "iff_rel", "\\iff" to "iff_rel"),
-            listOf("\\Rightarrow" to "implies_rel", "\\implies" to "implies_rel"),
-            listOf("\\lor" to "or_rel", "\\vee" to "or_rel"),
-            listOf("\\land" to "and_rel", "\\wedge" to "and_rel"),
-            listOf(
-                "\\subseteq" to "set_subset", "\\supseteq" to "set_supset",
-                "\\subset" to "set_subset", "\\supset" to "set_supset",
-                "\\notin" to "set_notin", "\\in" to "set_in",
-                "\\gtrless" to "compare_real", "\\nmid" to "not_divides",
-            ),
-            listOf("\\cup" to "set_union", "\\cap" to "set_inter", "\\setminus" to "set_diff"),
-        )
-        for (tier in tiers) {
-            val hit = findTopLevelCommand(s, tier.map { it.first })
-            if (hit != null) {
-                val (idx, cmd) = hit
-                val fn = tier.first { it.first == cmd }.second
-                val lhs = unwrapOuterParensIfRel(s.substring(0, idx).trim())
-                val rhs = unwrapOuterParensIfRel(s.substring(idx + cmd.length).trim())
-                if (lhs.isNotEmpty() && rhs.isNotEmpty()) {
-                    return "$fn({${recur(lhs)}}, {${recur(rhs)}})"
-                }
-            }
-        }
-        return s
     }
 
     fun startsWithQuantifier(s: String, idx: Int): String? {

@@ -17,7 +17,7 @@ internal object LatexCompetitionNormalizer {
         "set_in", "set_notin", "set_union", "set_inter", "set_diff",
         "set_R", "set_R2", "set_Z", "set_Z2", "set_Z0", "set_N", "set_Q", "set_empty",
         "interval_cc", "interval_oo", "interval_co", "interval_oc",
-        "mod_equiv", "not_divides", "eval_where", "tuple_expr",
+        "mod_equiv", "divides", "not_divides", "eval_where", "tuple_expr",
         "prod_def", "prod_cond", "sum_cond", "angle_vec", "area_of", "ind_rel", "seq_at",
         "length_of", "ext_count",
     )
@@ -28,7 +28,8 @@ internal object LatexCompetitionNormalizer {
         "\\max", "\\min", "\\operatorname*", "\\arg", "\\implies", "\\Leftrightarrow",
         "\\iff", "\\neg", "\\wedge", "\\vee", "\\equiv", "\\pmod", "\\lfloor",
         "\\lceil", "\\prod", "\\substack", "\\vec", "\\angle", "\\gtrless",
-        "\\nmid", "\\bigcup", "\\mathbf", "\\middle", "\\limits", "\\iint", "_*",
+        "\\nmid", "\\mid", "\\bigcup", "\\mathbf", "\\middle", "\\limits", "\\iint", "_*",
+        "\\operatorname{len}", "\\operatorname{length}", "\\operatorname{Area}",
     )
 
     private val MIN_MAX_INEQ_TOP = Regex("""^\\(?:min|max)\s*\([\s\S]+\)\s*(?:\\le|\\ge|\\leqslant|\\geqslant|≤|≥|<|>)\s*[\s\S]+$""")
@@ -38,27 +39,14 @@ internal object LatexCompetitionNormalizer {
     fun hasTrigger(input: String): Boolean {
         val trimmed = input.trim()
         if (MIN_MAX_INEQ_TOP.matches(trimmed)) return false
-        return TRIGGERS.any { hasLatexToken(trimmed, it) } ||
+        return TRIGGERS.any { LatexLogicInfixHelpers.hasLatexToken(trimmed, it) } ||
+            LatexLogicInfixHelpers.hasRelationalImplies(trimmed) ||
+            LatexLogicInfixHelpers.hasNestedOrMixedLogic(trimmed) ||
             hasSetBraceTrigger(trimmed) ||
             hasBareSemicolon(trimmed) ||
             hasTrailingAfterCases(trimmed) ||
             hasTopLevelMultiClauseComma(trimmed) ||
             (trimmed.contains("\\left.") && trimmed.contains("\\right|") && !LatexOptAndEvalNormalizer.isPlainEvalBar(trimmed))
-    }
-
-    private fun hasLatexToken(s: String, token: String): Boolean {
-        if (!token.endsWith('*') && token.last().isLetter()) {
-            var pos = 0
-            while (pos < s.length) {
-                val idx = s.indexOf(token, pos)
-                if (idx < 0) return false
-                val end = idx + token.length
-                if (end >= s.length || !s[end].isLetter()) return true
-                pos = end
-            }
-            return false
-        }
-        return s.contains(token)
     }
 
     private fun hasSetBraceTrigger(s: String): Boolean =
@@ -110,7 +98,7 @@ internal object LatexCompetitionNormalizer {
     }
 
     private fun normalizeClause(raw: String): String {
-        var s = stripLeadingClauseSep(raw)
+        var s = LatexQuantifierHelpers.stripLeadingClauseSep(raw)
         if (s.isEmpty()) return s
         s = normalizeCasesTrailing(s)
         s = normalizeCasesInternals(s)
@@ -118,10 +106,10 @@ internal object LatexCompetitionNormalizer {
         s = rewriteTopLevelCommaClauses(s)
         s = LatexSetLogicHelpers.rewriteIntervals(s)
         s = LatexSetLogicHelpers.rewriteModEquiv(s)
-        s = rewriteTrailingQuantifier(s)
-        s = rewritePrefixQuantifier(s)
+        s = LatexQuantifierHelpers.rewriteTrailingQuantifier(s, ::normalizeClause)
+        s = LatexQuantifierHelpers.rewritePrefixQuantifier(s, ::normalizeClause)
         s = rewriteNegation(s)
-        s = LatexSetLogicHelpers.rewriteBinaryInfix(s, ::normalizeClause)
+        s = LatexLogicInfixHelpers.rewriteBinaryInfix(s, ::normalizeClause)
         s = rewriteQuadTrailingRel(s)
         return s
     }
@@ -159,7 +147,7 @@ internal object LatexCompetitionNormalizer {
         val envEnd = LatexSetLogicHelpers.skipCasesEnv(s, 0)
         if (envEnd <= 0 || envEnd >= s.length) return s
         val rest = s.substring(envEnd).trim()
-        val cleanedRest = stripLeadingClauseSep(rest)
+        val cleanedRest = LatexQuantifierHelpers.stripLeadingClauseSep(rest)
         if (cleanedRest.isEmpty() || cleanedRest.startsWith("\\begin{cases}") || LatexSetLogicHelpers.hasRelationOrIn(cleanedRest)) {
             return s
         }
@@ -191,7 +179,7 @@ internal object LatexCompetitionNormalizer {
     private fun expandRowCommasAndIntervals(row: String): List<String> {
         val trimmed = row.trim().trimEnd(',', ';').trim()
         if (trimmed.isEmpty()) return emptyList()
-        if (trimmed.contains("\\forall") || trimmed.contains("\\exists") ||
+        if (trimmed.contains("\\forall") || trimmed.contains("\\exists") || trimmed.contains("\\nexists") ||
             trimmed.contains("set_builder(") || trimmed.contains("card_set(")
         ) {
             return listOf(trimmed)
@@ -206,19 +194,20 @@ internal object LatexCompetitionNormalizer {
 
     private fun expandMultiVarMembership(row: String): List<String>? {
         val parts = LatexSetLogicHelpers.splitTopLevel(row, ',')
+            .map(LatexQuantifierHelpers::stripLeadingClauseSep)
         if (parts.size < 2) return null
-        if (!parts.dropLast(1).all { IDENT_LIST_ITEM.matches(it.trim()) }) return null
+        if (!parts.dropLast(1).all { IDENT_LIST_ITEM.matches(it) }) return null
         val last = parts.last()
         val hit = LatexSetLogicHelpers.findTopLevelCommand(last, listOf("\\in", "\\notin")) ?: return null
-        val lastVar = last.substring(0, hit.first).trim()
+        val lastVar = LatexQuantifierHelpers.stripLeadingClauseSep(last.substring(0, hit.first))
         val setPart = last.substring(hit.first + hit.second.length).trim()
         if (!IDENT_LIST_ITEM.matches(lastVar) || setPart.isEmpty()) return null
-        val vars = parts.dropLast(1).map { it.trim() } + lastVar
+        val vars = parts.dropLast(1) + lastVar
         return vars.flatMap { v -> expandSingleIntervalRow("$v ${hit.second} $setPart") }
     }
 
     private fun expandSingleIntervalRow(row: String): List<String> {
-        val cleaned = stripLeadingClauseSep(row)
+        val cleaned = LatexQuantifierHelpers.stripLeadingClauseSep(row)
         val hdr = Regex("""^([A-Za-zα-ωΑ-Ω](?:_\d+)?)\s*\\in\s*interval_(cc|oo|co|oc)\(""").find(cleaned)
         if (hdr != null && cleaned.endsWith(")")) {
             val v = hdr.groupValues[1].trim()
@@ -250,134 +239,6 @@ internal object LatexCompetitionNormalizer {
         return out.ifEmpty { listOf(cleaned) }
     }
 
-    private fun rewritePrefixQuantifier(input: String): String {
-        val s = input.trim()
-        val q = LatexSetLogicHelpers.startsWithQuantifier(s, 0) ?: return s
-        val fn = quantifierFn(q)
-        val after = stripLeadingClauseSep(s.substring(q.length))
-        val split = splitQuantifierBinderAndBody(after) ?: return s
-        val binder = normalizeClause(split.first)
-        val body = normalizeClause(LatexSetLogicHelpers.unwrapOuterParensIfRel(split.second))
-        return "$fn({$binder}, {$body})"
-    }
-
-    private fun rewriteTrailingQuantifier(input: String): String {
-        val s = input.trim()
-        if (LatexSetLogicHelpers.startsWithQuantifier(s, 0) != null) return s
-        val hit = LatexSetLogicHelpers.findTopLevelCommand(s, listOf("\\forall", "\\exists", "\\nexists")) ?: return s
-        val (idx, _) = hit
-        val lhs = s.substring(0, idx).trim().trimEnd(',', ';').trim()
-        val rhs = s.substring(idx).trim()
-        if (lhs.isEmpty()) return s
-        if (lhs.endsWith("\\land") || lhs.endsWith("\\lor") || lhs.endsWith("\\Rightarrow") || lhs.endsWith("\\implies")) {
-            return s
-        }
-        val q = LatexSetLogicHelpers.startsWithQuantifier(rhs, 0) ?: return s
-        val afterQ = rhs.substring(q.length).trim()
-        if (splitQuantifierBinderAndBody(afterQ) == null) {
-            return "${quantifierFn(q)}({${normalizeClause(afterQ)}}, {${normalizeClause(lhs)}})"
-        }
-        return s
-    }
-
-    private fun quantifierFn(q: String): String = when (q) {
-        "\\forall" -> "forall_rel"
-        "\\exists!" -> "exists_uniq_rel"
-        "\\nexists" -> "nexists_rel"
-        else -> "exists_rel"
-    }
-
-    private fun splitQuantifierBinderAndBody(rest: String): Pair<String, String>? {
-        val s = rest.trim()
-        if (s.isEmpty()) return null
-        // Pass 1: explicit separators (`\mid`, `\colon`, `:`, `;`, `,`, nested quantifier, `\begin{cases}`).
-        splitQuantifierExplicit(s)?.let { return it }
-        // Pass 2: `\left(`/`\left[` (even adjacent), whitespace-preceded `(`/body macro after domain set.
-        var p = 0
-        var b = 0
-        var k = 0
-        var i = 0
-        while (i < s.length) {
-            if (p == 0 && b == 0 && k == 0 && i > 0) {
-                val prev = s[i - 1]
-                val isLeftMacro = s.startsWith("\\left(", i) || s.startsWith("\\left[", i)
-                val sepBefore = prev.isWhitespace() || prev == ';'
-                val left = s.substring(0, i).trim().trimEnd(';', '\\').trim()
-                val afterDomain = left.endsWith("set_R(0)") || left.endsWith("set_Z(0)") ||
-                    left.endsWith("set_N(0)") || left.endsWith("set_R2(0)") || left.endsWith(")")
-                val bodyStartMacro = sepBefore && afterDomain &&
-                    (s.startsWith("\\log", i) || s.startsWith("\\ln", i) || s.startsWith("\\sin", i) ||
-                        s.startsWith("\\cos", i) || s.startsWith("\\sqrt", i) || s[i] == '|')
-                if (isLeftMacro || bodyStartMacro || (sepBefore && (s[i] == '(' || s[i] == '['))) {
-                    val right = s.substring(i).trim()
-                    if (left.isNotEmpty() && looksLikeBody(right)) return left to right
-                }
-            }
-            when (s[i]) {
-                '(' -> p++
-                ')' -> if (p > 0) p--
-                '{' -> b++
-                '}' -> if (b > 0) b--
-                '[' -> k++
-                ']' -> if (k > 0) k--
-            }
-            i++
-        }
-        return null
-    }
-
-    private fun splitQuantifierExplicit(s: String): Pair<String, String>? {
-        var p = 0
-        var b = 0
-        var k = 0
-        var i = 0
-        while (i < s.length) {
-            if (p == 0 && b == 0 && k == 0) {
-                if (i > 0 && LatexSetLogicHelpers.startsWithQuantifier(s, i) != null) {
-                    return s.substring(0, i).trim().trimEnd(',', ';', ':') to s.substring(i).trim()
-                }
-                if (i > 0 && s.startsWith("\\begin{cases}", i)) {
-                    return s.substring(0, i).trim().trimEnd(',', ';', ':') to s.substring(i).trim()
-                }
-                if (s.startsWith("\\colon", i) && (i + 6 >= s.length || !s[i + 6].isLetter())) {
-                    return s.substring(0, i).trim() to s.substring(i + 6).trim()
-                }
-                if (s.startsWith("\\mid", i) && (i + 4 >= s.length || !s[i + 4].isLetter())) {
-                    return s.substring(0, i).trim() to s.substring(i + 4).trim()
-                }
-                if (s[i] == ':') return s.substring(0, i).trim() to s.substring(i + 1).trim()
-                if (s[i] == ';' && i > 0 && s[i - 1] != '\\') {
-                    val right = s.substring(i + 1).trim()
-                    if (right.isNotEmpty()) return s.substring(0, i).trim() to right
-                }
-                if (s[i] == ',' && i > 0 && s[i - 1] != '\\') {
-                    val left = s.substring(0, i).trim()
-                    val right = stripLeadingClauseSep(s.substring(i + 1))
-                    val binderOnlyVars = LatexSetLogicHelpers.splitTopLevel(left, ',')
-                        .all { IDENT_LIST_ITEM.matches(it.trim()) }
-                    val rightContinuesBinder = binderOnlyVars &&
-                        Regex("""^[A-Za-zα-ωΑ-Ω](?:_\d+)?(?:\s|\\[,;\s])*(?:,|\\in|\\notin|\\mid|\\colon|:|\\;|\\left\(|\\left\[|\(|\\begin\{)""")
-                            .containsMatchIn(right)
-                    if (!rightContinuesBinder && right.isNotEmpty() && looksLikeBody(right)) return left to right
-                }
-            }
-            when (s[i]) {
-                '(' -> p++
-                ')' -> if (p > 0) p--
-                '{' -> b++
-                '}' -> if (b > 0) b--
-                '[' -> k++
-                ']' -> if (k > 0) k--
-            }
-            i++
-        }
-        return null
-    }
-
-    private fun looksLikeBody(s: String): Boolean =
-        LatexSetLogicHelpers.hasRelationOrIn(s) || s.contains("\\Rightarrow") || s.contains("\\implies") ||
-            s.contains("\\iff") || s.contains("\\Leftrightarrow") || s.contains("\\begin{cases}")
-
     private fun rewriteNegation(input: String): String {
         val s = input.trim()
         if (!s.startsWith("\\neg") || (s.length > 4 && s[4].isLetter())) return s
@@ -388,8 +249,8 @@ internal object LatexCompetitionNormalizer {
     private fun rewriteTopLevelCommaClauses(input: String): String {
         val trimmed = input.trim()
         if (LatexSetLogicHelpers.startsWithQuantifier(trimmed, 0) != null) return input
-        if (LatexSetLogicHelpers.findTopLevelCommand(trimmed, listOf("\\colon")) != null) return input
-        val parts = LatexSetLogicHelpers.splitTopLevel(trimmed, ',')
+        if (shouldDeferCommaToInfix(trimmed)) return input
+        val parts = splitCommaClausesOutsideQuantifiers(trimmed)
         if (parts.size < 2) return input
         // Handle `a, r, d \in set_R(0)` without splitting the variable list into `eval_where`.
         expandMultiVarMembership(input)?.let { expanded ->
@@ -414,6 +275,66 @@ internal object LatexCompetitionNormalizer {
         return "\\begin{cases} ${normParts.joinToString(" \\\\ ")} \\end{cases}"
     }
 
+    /** Keep top-level logic connectives / filter `\mid` intact before splitting commas. */
+    private fun shouldDeferCommaToInfix(trimmed: String): Boolean {
+        val logicHit = LatexSetLogicHelpers.findTopLevelCommand(
+            trimmed,
+            LatexLogicInfixHelpers.TOP_LEVEL_LOGIC_CMDS,
+        )
+        if (logicHit != null) {
+            val before = trimmed.substring(0, logicHit.first).trim()
+            val beforeParts = LatexSetLogicHelpers.splitTopLevel(before, ',')
+            if (beforeParts.size <= 1 || LatexLogicInfixHelpers.isRelationalOrLogicalRaw(beforeParts[0])) {
+                return true
+            }
+        }
+        val midHit = LatexSetLogicHelpers.findTopLevelCommand(trimmed, listOf("\\mid"))
+        if (midHit != null) {
+            val before = trimmed.substring(0, midHit.first).trim()
+            val after = trimmed.substring(midHit.first + 4).trim()
+            if (LatexSetLogicHelpers.splitTopLevel(before, ',').size <= 1 &&
+                LatexLogicInfixHelpers.isLeadingRelationalOrLogical(after)
+            ) {
+                return true
+            }
+        }
+        return false
+    }
+
+    /** Splits top-level commas while stopping once a top-level quantifier starts. */
+    private fun splitCommaClausesOutsideQuantifiers(input: String): List<String> {
+        val out = mutableListOf<String>()
+        var p = 0
+        var b = 0
+        var k = 0
+        var start = 0
+        var i = 0
+        while (i < input.length) {
+            if (input.startsWith("\\begin{", i)) {
+                val end = LatexSetLogicHelpers.skipCasesEnv(input, i)
+                if (end > i) { i = end; continue }
+            }
+            if (p == 0 && b == 0 && k == 0 && LatexSetLogicHelpers.startsWithQuantifier(input, i) != null) {
+                break
+            }
+            when (input[i]) {
+                '(' -> p++
+                ')' -> if (p > 0) p--
+                '{' -> b++
+                '}' -> if (b > 0) b--
+                '[' -> k++
+                ']' -> if (k > 0) k--
+                ',' -> if (p == 0 && b == 0 && k == 0 && (i == 0 || input[i - 1] != '\\')) {
+                    out.add(input.substring(start, i).trim())
+                    start = i + 1
+                }
+            }
+            i++
+        }
+        out.add(input.substring(start).trim())
+        return out.filter { it.isNotEmpty() }
+    }
+
     private fun isRelationalOrLogicalClause(s: String): Boolean =
         LatexSetLogicHelpers.hasTopLevelRelation(s) || s.startsWith("forall_rel(") || s.startsWith("exists_rel(") ||
             s.startsWith("exists_uniq_rel(") || s.startsWith("nexists_rel(") || s.startsWith("not_rel(") ||
@@ -424,24 +345,8 @@ internal object LatexCompetitionNormalizer {
         if (!trimmed.startsWith("\\begin{cases}")) return false
         val end = LatexSetLogicHelpers.skipCasesEnv(trimmed, 0)
         if (end !in 1 until trimmed.length) return false
-        val rest = stripLeadingClauseSep(trimmed.substring(end).trim())
+        val rest = LatexQuantifierHelpers.stripLeadingClauseSep(trimmed.substring(end).trim())
         return rest.isNotEmpty() && !rest.startsWith("\\begin{cases}") && !LatexSetLogicHelpers.hasRelationOrIn(rest)
-    }
-
-    private fun stripLeadingClauseSep(rest: String): String {
-        var s = rest.trim()
-        while (true) {
-            val next = when {
-                s.startsWith(",") -> s.substring(1)
-                s.startsWith("\\quad") -> s.substring(5)
-                s.startsWith("\\qquad") -> s.substring(6)
-                s.startsWith("\\ ") -> s.substring(2)
-                s.startsWith("\\,") || s.startsWith("\\;") -> s.substring(2)
-                else -> break
-            }.trim()
-            s = next
-        }
-        return s
     }
 
     private fun splitCasesRows(body: String): List<String> {
