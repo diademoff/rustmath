@@ -231,6 +231,7 @@ mod trig_sc_poly_helpers;
 mod trig_v43_dispatch;
 mod trig_v43_eq_ext_verify;
 mod trig_v43_guarded_verify;
+mod trig_v43_ineq_verify;
 pub(crate) mod trig_v43_interval_verify;
 mod trig_v43_systems_verify;
 mod zero_simplify;

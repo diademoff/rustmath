@@ -6,13 +6,14 @@ use crate::ast::{Confidence, Step, VerifyFailure};
 
 use super::obligations::VerificationContext;
 
-/// Checks interval-bounded trig, `set_builder`, `eval_where`, and embedded-`Deriv` steps.
+/// Checks interval-bounded trig, `set_builder`, `eval_where`, embedded-`Deriv`, and trig-ineq steps.
 pub(super) fn check_interval(
     ctx: &VerificationContext<'_>,
     step: &Step,
 ) -> Option<Result<Confidence, VerifyFailure>> {
     super::trig_v43_interval_verify::check(ctx, step)
         .or_else(|| super::eval_where_v43_verify::check(ctx, step))
+        .or_else(|| super::trig_v43_ineq_verify::check_interval(ctx, step))
 }
 
 /// Checks periodic trigonometric equation conclusions (`Obligation::TrigEquationProof`).
@@ -33,11 +34,30 @@ pub(super) fn check_trig_eq(
     harmonic
 }
 
+/// Checks periodic trigonometric inequality conclusions (`Obligation::TrigInequalityProof`).
+pub(super) fn check_trig_ineq(
+    ctx: &VerificationContext<'_>,
+    step: &Step,
+) -> Result<Confidence, VerifyFailure> {
+    let base = super::trig_eq_verify::check_inequality(ctx, step);
+    if matches!(base, Ok(Confidence::Proved)) {
+        return base;
+    }
+    if let Some(res) = super::trig_v43_ineq_verify::check_periodic(ctx, step) {
+        return res;
+    }
+    base
+}
+
 /// Checks empty-set conclusions produced by v4.3.0 trigonometric solvers.
 pub(super) fn check_no_solution(ctx: &VerificationContext<'_>, step: &Step) -> bool {
     super::trig_v43_guarded_verify::check_no_solution(ctx, step)
         || matches!(
             super::trig_v43_eq_ext_verify::check_no_solution(ctx, step),
+            Some(Ok(Confidence::Proved))
+        )
+        || matches!(
+            super::trig_v43_ineq_verify::check_no_solution(ctx, step),
             Some(Ok(Confidence::Proved))
         )
 }

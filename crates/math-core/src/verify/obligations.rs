@@ -291,7 +291,7 @@ fn compositional_result(
     Some(match obligation {
         Obligation::TrigIdentity => super::trig_equiv_identities::check_trig_identity(ctx, step),
         Obligation::TrigEquationProof => super::trig_v43_dispatch::check_trig_eq(ctx, step),
-        Obligation::TrigInequalityProof => super::trig_eq_verify::check_inequality(ctx, step),
+        Obligation::TrigInequalityProof => super::trig_v43_dispatch::check_trig_ineq(ctx, step),
         Obligation::DerivStep => super::calc_step::check_deriv_step(ctx, step),
         Obligation::IntegralStep { subst } => {
             super::calc_step::check_integral_step(ctx, step, subst.as_ref())

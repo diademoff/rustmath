@@ -150,24 +150,30 @@ fn fallback_solve(
     if matches!(
         err,
         Unsupported::NeedsAssumption { .. } | Unsupported::OutOfScope(_)
-    ) {
-        if let Ok(Some(res)) = super::trig_v43_interval::try_solve(input, opts) {
-            return Ok(res);
-        }
-        if let Ok(Some(res)) = super::trig_v43_systems::try_solve(input, opts) {
-            return Ok(res);
-        }
-        if let Ok(Some(res)) = super::trig_v43_guarded::try_solve(input, opts) {
-            return Ok(res);
-        }
-        if let Ok(Some(res)) = super::trig_v43_eq_ext::try_solve(input, opts) {
-            return Ok(res);
-        }
-        if let Ok(Some(res)) = super::sos_quad_eq::try_solve(input, opts) {
-            return Ok(res);
-        }
+    ) && let Some(res) = fallback_v43(input, opts)
+    {
+        return Ok(res);
     }
     Err(err)
+}
+
+fn fallback_v43(input: &Expr, opts: &Opts) -> Option<(Solution, Report)> {
+    if let Ok(Some(res)) = super::trig_v43_interval::try_solve(input, opts) {
+        return Some(res);
+    }
+    if let Ok(Some(res)) = super::trig_v43_systems::try_solve(input, opts) {
+        return Some(res);
+    }
+    if let Ok(Some(res)) = super::trig_v43_guarded::try_solve(input, opts) {
+        return Some(res);
+    }
+    if let Ok(Some(res)) = super::trig_v43_eq_ext::try_solve(input, opts) {
+        return Some(res);
+    }
+    if let Ok(Some(res)) = super::trig_v43_ineq::try_solve(input, opts) {
+        return Some(res);
+    }
+    super::sos_quad_eq::try_solve(input, opts).ok().flatten()
 }
 
 pub(super) fn solve_inner(input: &Expr, opts: &Opts) -> Result<(Solution, Report), Unsupported> {

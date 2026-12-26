@@ -344,6 +344,7 @@ mod trig_v43_bounded;
 mod trig_v43_eq_ext;
 mod trig_v43_guarded;
 mod trig_v43_guarded_log;
+mod trig_v43_ineq;
 mod trig_v43_interval;
 mod trig_v43_systems;
 mod vector;
