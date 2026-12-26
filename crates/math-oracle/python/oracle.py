@@ -18,7 +18,7 @@ _CONSTANTS = {"pi": sp.pi, "e": sp.E, "i": sp.I, "inf": sp.oo}
 _M3_FUNCS = {
     "sin": sp.sin, "cos": sp.cos, "tan": sp.tan, "cot": sp.cot,
     "sec": sp.sec, "csc": sp.csc, "asin": sp.asin, "acos": sp.acos,
-    "atan": sp.atan, "acot": sp.acot, "asec": sp.asec, "acsc": sp.acsc,
+    "atan": sp.atan, "asec": sp.asec, "acsc": sp.acsc,
     "sinh": sp.sinh, "cosh": sp.cosh, "tanh": sp.tanh, "coth": sp.coth,
     "sech": sp.sech, "csch": sp.csch, "asinh": sp.asinh, "acosh": sp.acosh,
     "atanh": sp.atanh, "acoth": sp.acoth, "asech": sp.asech, "acsch": sp.acsch,
@@ -115,6 +115,9 @@ def _function(func: dict[str, Any]) -> sp.Expr:
         return sp.log(args[0], 10)
     if kind == "log":
         return sp.log(args[0], args[1])
+    if kind == "acot":
+        # The school branch is continuous on R with values in (0, pi).
+        return sp.pi / 2 - sp.atan(args[0])
     if kind in _M3_FUNCS:
         return _M3_FUNCS[kind](args[0])
     if kind == "factorial":
