@@ -42,14 +42,10 @@ fn roots(p: &UniPoly, positive: bool) -> Option<(usize, bool)> {
     Some((if simple { n } else { n.min(1) }, simple))
 }
 
-fn accepts(q: &Query<'_>, p: &UniPoly) -> Option<bool> {
+fn accepts(q: &Query, p: &UniPoly) -> Option<bool> {
     let closed = matches!(q.op, RelOp::Eq | RelOp::Le | RelOp::Ge);
     if p.is_zero() {
-        return Some(match q.kind {
-            "nexists_rel" => !closed,
-            "exists_uniq_rel" => false,
-            _ => closed,
-        });
+        return Some(q.kind.accepts(closed, (!closed).then_some(0)));
     }
     let (n, simple) = roots(p, q.positive)?;
     let right = p.leading_coeff()?.is_positive();
@@ -61,16 +57,11 @@ fn accepts(q: &Query<'_>, p: &UniPoly) -> Option<bool> {
     };
     let both = n != 0 && simple;
     let open = accepts_sign(right) || (both && accepts_sign(!right));
-    let any = open || (closed && n > 0);
-    Some(match q.kind {
-        "exists_rel" => any,
-        "nexists_rel" => !any,
-        "exists_uniq_rel" => !open && closed && n == 1,
-        "forall_rel" => {
-            accepts_sign(right) && (!both || accepts_sign(!right)) && (closed || n == 0)
-        }
-        _ => return None,
-    })
+    let all = accepts_sign(right) && (!both || accepts_sign(!right)) && (closed || n == 0);
+    Some(
+        q.kind
+            .accepts(all, (!open).then_some(if closed { n } else { 0 })),
+    )
 }
 
 pub(super) fn try_solve(

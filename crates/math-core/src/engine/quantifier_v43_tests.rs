@@ -13,6 +13,11 @@ fn query(name: &str, binder: &str, body: &str) -> String {
     format!("{{function({{{name}}},{{{binder}}},{{{body}}})}}")
 }
 
+fn count(binder: &str, body: &str, comparison: &str) -> String {
+    let set = query("set_builder", binder, body);
+    format!("{{function({{card_set}},{set}){comparison}}}")
+}
+
 fn solve(input: &str) -> Solution {
     let expr = to_expr(&parse_protocol(input).expect("protocol")).expect("expression");
     let (sol, report) = solve_with_report(&expr, &Opts::default()).expect("parameter projection");
@@ -104,9 +109,72 @@ fn unattained_zero_is_allowed_only_on_the_open_ray() {
 
 #[test]
 fn cardinality_one_at_linear_degree_drop() {
-    let set = query("set_builder", REAL, "(1+a) x^2+3a x-1=0");
-    let input = format!("{{function({{card_set}},{set})=1}}");
+    let input = count(REAL, "(1+a) x^2+3a x-1=0", "=1");
     check(&input, "a", vec![Interval::point(Expr::int(-1))]);
+}
+
+#[test]
+fn cardinality_separates_two_simple_roots_from_one_double_root_and_none() {
+    let body = "3x^2-2x+a=0";
+    let cut = Expr::rat(1, 3);
+    let less = span(Bound::neg_inf(), Bound::open(cut.clone()));
+    let more = span(Bound::open(cut.clone()), Bound::pos_inf());
+    let mut two = check(&count(REAL, body, "=2"), "a", vec![less.clone()]);
+    check(
+        &count(REAL, body, "=1"),
+        "a",
+        vec![Interval::point(cut.clone())],
+    );
+    check(&count(REAL, body, "=0"), "a", vec![more.clone()]);
+    check(&count(REAL, body, "!=1"), "a", vec![less, more]);
+    let interval = span(Bound::open(Expr::int(0)), Bound::open(cut));
+    check(&count(POSITIVE, body, ">=2"), "a", vec![interval]);
+    two.answer = solve(&count(REAL, body, "=0")).answer;
+    assert!(!verify(&two).passed());
+}
+
+#[test]
+fn more_than_two_roots_requires_an_identity_even_with_irrational_discriminant_cuts() {
+    let body = "(a^2-6a+8)*x^2+(a^2-4)*x+10-3a-a^2=0";
+    for domain in [REAL, POSITIVE] {
+        check(
+            &count(domain, body, ">2"),
+            "a",
+            vec![Interval::point(Expr::int(2))],
+        );
+        let left = span(Bound::neg_inf(), Bound::open(Expr::int(2)));
+        let right = span(Bound::open(Expr::int(2)), Bound::pos_inf());
+        check(&count(domain, body, "<=2"), "a", vec![left, right]);
+    }
+}
+
+#[test]
+fn open_sets_have_infinite_cardinality_but_a_tangency_can_be_a_singleton() {
+    let body = "(x-1)^2<=a";
+    check(
+        &count(REAL, body, ">2"),
+        "a",
+        vec![span(Bound::open(Expr::int(0)), Bound::pos_inf())],
+    );
+    check(
+        &count(REAL, body, "=1"),
+        "a",
+        vec![Interval::point(Expr::int(0))],
+    );
+    check(
+        &count(REAL, body, "<1"),
+        "a",
+        vec![span(Bound::neg_inf(), Bound::open(Expr::int(0)))],
+    );
+    assert!(matches!(
+        solve(&count(REAL, body, "=2")).answer,
+        Answer::NoSolution { .. }
+    ));
+    check(
+        &count(REAL, "a=0", ">2"),
+        "a",
+        vec![Interval::point(Expr::int(0))],
+    );
 }
 
 #[test]
@@ -169,6 +237,8 @@ fn rejects_unknown_or_partial_domains() {
         query("forall_rel", REAL, "frac({1},{frac({1},{x-a})})=x-a"),
         query("exists_rel", REAL, "x^2+a+b=0"),
         query("exists_rel", REAL, "x^2+2*a*x+2=0"),
+        count(REAL, "x^2=a", "=a"),
+        count(REAL, "x^2=a", "=frac({1},{2})"),
     ] {
         let expr = to_expr(&parse_protocol(&input).expect("protocol")).expect("expression");
         assert!(

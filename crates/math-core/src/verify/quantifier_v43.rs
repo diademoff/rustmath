@@ -11,8 +11,36 @@ use crate::num::Rat;
 use crate::poly::{MultiPoly, UniPoly as P, unipoly::total_polynomial};
 use std::collections::BTreeSet;
 
-pub(crate) struct Query<'a> {
-    pub kind: &'a str,
+#[derive(Clone, Copy)]
+pub(crate) enum Quantifier {
+    All,
+    Count(RelOp, usize),
+}
+
+impl Quantifier {
+    /// `None` denotes an infinite solution set, including a nonempty open interval.
+    pub(crate) fn accepts(self, all: bool, finite: Option<usize>) -> bool {
+        let Self::Count(op, bound) = self else {
+            return all;
+        };
+        let cmp = finite.map_or(core::cmp::Ordering::Greater, |n| n.cmp(&bound));
+        match op {
+            RelOp::Eq => cmp.is_eq(),
+            RelOp::Neq => cmp.is_ne(),
+            RelOp::Ge => cmp.is_ge(),
+            RelOp::Gt => cmp.is_gt(),
+            RelOp::Le => cmp.is_le(),
+            RelOp::Lt => cmp.is_lt(),
+        }
+    }
+
+    fn distinguishes_finite_counts(self) -> bool {
+        (1..=2).any(|n| self.accepts(false, Some(n)) != self.accepts(false, Some(0)))
+    }
+}
+
+pub(crate) struct Query {
+    pub kind: Quantifier,
     pub positive: bool,
     pub op: RelOp,
     pub var: SymbolId,
@@ -40,26 +68,33 @@ pub(crate) fn applies(e: &Expr) -> bool {
         "forall_rel" | "exists_rel" | "exists_uniq_rel" | "nexists_rel" | "card_set"))
 }
 
-pub(crate) fn parse(input: &Expr) -> Option<Query<'_>> {
-    let (kind, args) = if let Expr::Rel(RelOp::Eq, lhs, rhs) = input {
+fn predicate(input: &Expr) -> Option<(Quantifier, &[Expr])> {
+    use Quantifier::{All, Count};
+    if let Expr::Rel(op, lhs, rhs) = input {
         let ("card_set", [set]) = call(lhs)? else {
             return None;
         };
         let ("set_builder", args) = call(set)? else {
             return None;
         };
-        if **rhs != Expr::int(1) {
-            return None;
-        }
-        ("exists_uniq_rel", args)
-    } else {
-        let (kind @ ("forall_rel" | "exists_rel" | "exists_uniq_rel" | "nexists_rel"), args) =
-            call(input)?
-        else {
+        let Expr::Int(n) = rhs.as_ref() else {
             return None;
         };
-        (kind, args)
+        return Some((Count(*op, usize::try_from(n.to_i64()?).ok()?), args));
+    }
+    let (name, args) = call(input)?;
+    let kind = match name {
+        "forall_rel" => All,
+        "exists_rel" => Count(RelOp::Gt, 0),
+        "exists_uniq_rel" => Count(RelOp::Eq, 1),
+        "nexists_rel" => Count(RelOp::Eq, 0),
+        _ => return None,
     };
+    Some((kind, args))
+}
+
+pub(crate) fn parse(input: &Expr) -> Option<Query> {
+    let (kind, args) = predicate(input)?;
     let [binder, Expr::Rel(op, l, r)] = args else {
         return None;
     };
@@ -88,7 +123,14 @@ pub(crate) fn parse(input: &Expr) -> Option<Query<'_>> {
     let map = p.coeffs_in(x);
     let coeff =
         |i| P::from_expr(&map.get(&i).map_or(Expr::int(0), MultiPoly::to_expr), &var).ok()?;
-    let pieces = partition(coeff(2)?, coeff(1)?, coeff(0)?, positive)?;
+    let (a, b, c) = (coeff(2)?, coeff(1)?, coeff(0)?);
+    let pieces = if *op == RelOp::Eq && !kind.distinguishes_finite_counts() {
+        // More than two roots forces an identity. Discriminant zeros are irrelevant.
+        let common = a.checked_gcd(&b).ok()?.checked_gcd(&c).ok()?;
+        partition(P::zero(), P::zero(), common, positive)?
+    } else {
+        partition(a, b, c, positive)?
+    };
     Some(Query {
         kind,
         positive,
@@ -142,7 +184,7 @@ fn partition(a: P, b: P, c: P, positive: bool) -> Option<Vec<(Interval, P)>> {
 }
 
 // Sturm counts distinct roots. A quadratic changes sign at a root iff both roots are simple.
-fn holds(q: &Query<'_>, p: &P) -> Option<bool> {
+fn holds(q: &Query, p: &P) -> Option<bool> {
     let n = sturm::real_root_count(p).ok()?;
     let roots = if q.positive {
         sturm::real_root_count_above(p, &Rat::zero()).ok()?
@@ -159,15 +201,10 @@ fn holds(q: &Query<'_>, p: &P) -> Option<bool> {
         RelOp::Ge | RelOp::Gt => (true, false, q.op == RelOp::Ge),
         RelOp::Le | RelOp::Lt => (false, true, q.op == RelOp::Le),
     };
-    let open = (pos && on_pos) || (neg && on_neg);
-    let any = open || (zero && on_zero);
-    Some(match q.kind {
-        "forall_rel" => (!pos || on_pos) && (!neg || on_neg) && (!zero || on_zero),
-        "exists_rel" => any,
-        "nexists_rel" => !any,
-        "exists_uniq_rel" => !open && on_zero && roots == 1,
-        _ => return None,
-    })
+    let all = (!pos || on_pos) && (!neg || on_neg) && (!zero || on_zero);
+    let infinite = (pos && on_pos) || (neg && on_neg) || (p.is_zero() && on_zero);
+    let finite = (!infinite).then_some(if on_zero { roots } else { 0 });
+    Some(q.kind.accepts(all, finite))
 }
 
 pub(crate) fn conclusion(e: &Expr, empty: bool) -> Step {
