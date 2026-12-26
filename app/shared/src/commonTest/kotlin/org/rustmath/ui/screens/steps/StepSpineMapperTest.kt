@@ -280,6 +280,8 @@ class StepSpineMapperTest {
 
         val clamped = initial.selectSubstep(0, 42, rows)
         assertEquals(1, clamped.substep)
+        assertEquals(clamped, clamped.openStep(0, rows), "Returning from the plot keeps the active slide")
+        assertEquals(SpineWalkState(ActiveSpineTarget.Step(1), 0), clamped.openStep(1, rows))
         assertEquals(1, clamped.activeSubstepFor(0, rows[0].slides.size))
         assertEquals(0, clamped.activeSubstepFor(1, rows[1].slides.size))
 

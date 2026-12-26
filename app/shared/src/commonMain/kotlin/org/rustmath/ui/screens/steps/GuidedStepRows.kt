@@ -5,6 +5,8 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -20,23 +22,29 @@ internal fun WalkScrollEffect(
     headerOffset: Int,
     solutionIndex: Int,
     bottomReserve: Dp,
+    plotRequest: Int = 0,
 ) {
+    val toPlot = request == 0 && plotRequest != 0
+    val index = when {
+        toPlot -> solutionIndex + 1
+        request == 0 -> return
+        target is ActiveSpineTarget.Step -> headerOffset + target.index
+        target == ActiveSpineTarget.Solution -> solutionIndex
+        else -> return
+    }
     val density = LocalDensity.current
     val motion = LocalMotionScale.current > 0f
-    LaunchedEffect(target, request, motion) {
-        if (request == 0) return@LaunchedEffect
-        val index = when (target) {
-            is ActiveSpineTarget.Step -> headerOffset + target.index
-            ActiveSpineTarget.Solution -> solutionIndex
-            ActiveSpineTarget.None -> return@LaunchedEffect
-        }
+    val completed = remember(listState, index, request, plotRequest) { mutableStateOf(false) }
+    LaunchedEffect(completed, motion) {
+        if (completed.value) return@LaunchedEffect
         val margin = with(density) { 8.dp.roundToPx() }
-        if (motion) {
-            listState.ensureItemComfortablyVisible(index, with(density) { bottomReserve.roundToPx() }, margin)
-        } else {
+        when {
             // Apply the new row content before the lazy list remeasures.
-            listState.requestScrollToItem(index, -margin)
+            !motion -> listState.requestScrollToItem(index, if (toPlot) 0 else -margin)
+            toPlot -> listState.animateScrollToItem(index)
+            else -> listState.ensureItemComfortablyVisible(index, with(density) { bottomReserve.roundToPx() }, margin)
         }
+        completed.value = true
     }
 }
 

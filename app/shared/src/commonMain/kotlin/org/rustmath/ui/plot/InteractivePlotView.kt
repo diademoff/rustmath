@@ -236,7 +236,7 @@ private fun PlotHeader(
 }
 
 @Composable
-private fun PlotCanvas(
+internal fun PlotCanvas(
     plot: PlotDataDto,
     snapshot: PlotParamSnapshotDto?,
     activeStep: Int?,
@@ -248,7 +248,7 @@ private fun PlotCanvas(
     val scheme = MaterialTheme.colorScheme
     val palette = remember(scheme) { PlotPalette.fromColorScheme(scheme) }
     val textMeasurer = rememberTextMeasurer()
-    val markers by rememberUpdatedState(snapshot?.markers ?: plot.markers)
+    val markers = snapshot?.markers ?: plot.markers
     val openStep by rememberUpdatedState(onOpenStep)
     val reset by rememberUpdatedState(onReset)
     val haptics = rememberFluidHaptics()
@@ -264,16 +264,17 @@ private fun PlotCanvas(
                     viewport.value = viewport.value.transform(centroid, pan, zoom, size)
                 }
             }
-            .pointerInput(viewport) {
+            .pointerInput(viewport, plot, snapshot) {
+                var pressed = viewport.value to size
                 detectTapGestures(
+                    onPress = { pressed = viewport.value to size },
                     onDoubleTap = { haptics.tick(); reset() },
                     onTap = { tap ->
+                        // Single taps wait for a possible double tap; the plot can move meanwhile.
+                        if (pressed != (viewport.value to size)) return@detectTapGestures
                         val hit = viewport.value.markerAt(markers, tap, size, 24.dp.toPx())
-                        val open = openStep
-                        if (open != null && hit?.stepIndex != null) {
-                            haptics.tick()
-                            open(hit.stepIndex)
-                        }
+                        val index = hit?.stepIndex ?: return@detectTapGestures
+                        openStep?.let { haptics.tick(); it(index) }
                     },
                 )
             },

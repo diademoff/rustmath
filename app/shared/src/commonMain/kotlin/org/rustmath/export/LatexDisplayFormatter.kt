@@ -40,7 +40,7 @@ internal object LatexDisplayFormatter {
         is DisplayNodeKindDto.EvalBar ->
             "\\left.${node(kind.body, locale)}\\right|_{${node(kind.lower, locale)}}^{${node(kind.upper, locale)}}"
         is DisplayNodeKindDto.Sigma ->
-            "\\sum_{${kind.variable}=${node(kind.lower, locale)}}^{${node(kind.upper, locale)}} ${node(kind.body, locale)}"
+            "\\sum_{${kind.variable}=${node(kind.lower, locale)}}^{${node(kind.upper, locale)}} ${body(kind.body, locale)}"
         is DisplayNodeKindDto.Matrix -> matrix(kind, locale)
         is DisplayNodeKindDto.Stack -> stack(kind, locale)
         is DisplayNodeKindDto.IntervalSet -> kind.items.joinToString(" \\cup ") { interval(it, locale) }
@@ -190,18 +190,14 @@ internal object LatexDisplayFormatter {
         } else {
             "\\frac{d^{$order}}{d $variable^{$order}}"
         }
-        val bodyTex = node(kind.body, locale)
-        val wrapped = if (
-            kind.body.node is DisplayNodeKindDto.Add ||
-            kind.body.node is DisplayNodeKindDto.Rel ||
-            kind.body.node is DisplayNodeKindDto.Unary ||
-            kind.body.node is DisplayNodeKindDto.Mul
-        ) {
-            "\\left($bodyTex\\right)"
-        } else {
-            bodyTex
-        }
-        return "$head $wrapped"
+        return "$head ${body(kind.body, locale, wrapMulUnary = true)}"
+    }
+
+    private fun body(expr: DisplayNodeDto, locale: LocaleDto, wrapMulUnary: Boolean = false): String {
+        val tex = node(expr, locale)
+        val needsParens = expr.node is DisplayNodeKindDto.Add || expr.node is DisplayNodeKindDto.Rel ||
+            (wrapMulUnary && (expr.node is DisplayNodeKindDto.Unary || expr.node is DisplayNodeKindDto.Mul))
+        return if (needsParens) "\\left($tex\\right)" else tex
     }
 
     private fun limit(kind: DisplayNodeKindDto.Limit, locale: LocaleDto): String {
@@ -210,26 +206,14 @@ internal object LatexDisplayFormatter {
             LimitDirDto.RIGHT -> "^{+}"
             LimitDirDto.BOTH -> ""
         }
-        val bodyTex = node(kind.body, locale)
-        val wrapped = if (kind.body.node is DisplayNodeKindDto.Add || kind.body.node is DisplayNodeKindDto.Rel) {
-            "\\left($bodyTex\\right)"
-        } else {
-            bodyTex
-        }
-        return "\\lim_{${kind.variable ?: "x"} \\to ${node(kind.point, locale)}$mark} $wrapped"
+        return "\\lim_{${kind.variable ?: "x"} \\to ${node(kind.point, locale)}$mark} ${body(kind.body, locale)}"
     }
 
     private fun integral(kind: DisplayNodeKindDto.Integral, locale: LocaleDto): String {
         val lower = kind.lower?.let { "_{${node(it, locale)}}" }.orEmpty()
         val upper = kind.upper?.let { "^{${node(it, locale)}}" }.orEmpty()
         val differential = kind.variable?.let { "\\,d$it" }.orEmpty()
-        val bodyTex = node(kind.body, locale)
-        val wrapped = if (kind.body.node is DisplayNodeKindDto.Add || kind.body.node is DisplayNodeKindDto.Rel) {
-            "\\left($bodyTex\\right)"
-        } else {
-            bodyTex
-        }
-        return "\\int$lower$upper $wrapped$differential"
+        return "\\int$lower$upper ${body(kind.body, locale)}$differential"
     }
 
     private fun matrix(kind: DisplayNodeKindDto.Matrix, locale: LocaleDto): String {

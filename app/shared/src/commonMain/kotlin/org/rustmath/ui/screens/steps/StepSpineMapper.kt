@@ -122,7 +122,7 @@ internal data class SpineWalkState(
     }
 
     fun openStep(stepIndex: Int, rows: List<VerticalStepRowModel>): SpineWalkState {
-        if (stepIndex !in rows.indices) return this
+        if (stepIndex !in rows.indices || isStepExpanded(stepIndex)) return this
         return SpineWalkState(target = ActiveSpineTarget.Step(stepIndex), substep = 0)
     }
 

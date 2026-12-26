@@ -36,6 +36,14 @@ class ProtocolNotationTest {
     private fun tex(node: DisplayNodeDto) = LatexDisplayFormatter.node(node, LocaleDto.AR)
 
     @Test
+    fun finiteSumGroupsTheEntireSummandInLatex() {
+        fun sum(body: DisplayNodeDto) = DisplayNodeDto(DisplayNodeKindDto.Sigma("k", zero, y, body))
+        val plus = DisplayNodeDto(DisplayNodeKindDto.Add(listOf(x, y)))
+        assertEquals("\\sum_{k=0}^{y} \\left(x + y\\right)", tex(sum(plus)))
+        assertEquals("\\sum_{k=0}^{y} x", tex(sum(x)))
+    }
+
+    @Test
     fun quantifiedMembershipStaysLeftToRightInArabic() {
         for ((letter, glyph) in listOf("N" to "ℕ", "Z" to "ℤ", "R" to "ℝ")) {
             assertEquals("x \\in \\mathbb{$letter}", tex(domain(letter)))

@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -40,15 +41,15 @@ internal fun GuidedNestedStepsList(
 ) {
     val rows = remember(steps, theoryCards) { StepSpineMapper.buildRows(steps, theoryCards) }
     var walk by remember(steps, proofHeader) { mutableStateOf(SpineWalkState.initial(rows, expandAll = false)) }
-    var userNavigated by remember(steps, proofHeader) { mutableStateOf(false) }
+    var request by remember(steps, proofHeader) { mutableIntStateOf(0) }
     val listState = rememberLazyListState()
     val headerOffset = if (proofHeader != null) 1 else 0
     fun navigate(next: SpineWalkState) {
-        userNavigated = true
+        request++
         walk = next
     }
 
-    WalkScrollEffect(listState, walk.target, if (userNavigated) 1 else 0, headerOffset, headerOffset + rows.size, 108.dp)
+    WalkScrollEffect(listState, walk.target, request, headerOffset, headerOffset + rows.size, 108.dp)
     Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             state = listState,

@@ -16,14 +16,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.launch
 import org.rustmath.model.SolveResponse
 import org.rustmath.model.StepCardDto
 import org.rustmath.model.TextSpanDto
@@ -32,7 +30,6 @@ import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.icons.RustMathIcons
 import org.rustmath.ui.math.DisplayFormulaView
 import org.rustmath.ui.math.TextSpansView
-import org.rustmath.ui.motion.LocalMotionScale
 import org.rustmath.ui.plot.InteractivePlotCard
 import org.rustmath.ui.plot.PlotNavigation
 import org.rustmath.ui.screens.steps.ActiveSpineTarget
@@ -68,31 +65,26 @@ internal fun StepsContent(
     val plot = remember(response, safeIdx) { response.plotForMethod(safeIdx)?.let(::PlotNavigation) }
     var plotRequest by remember(response, safeIdx) { mutableIntStateOf(0) }
     var plotExpanded by remember(response, safeIdx) { mutableStateOf(true) }
-    var scrollRequest by remember(safeIdx, rows) { mutableIntStateOf(0) }
+    var scrollRequest by remember(response, safeIdx, rows) { mutableIntStateOf(0) }
     val listState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
     val hasMethodStrip = methods.size > 1 || method.label.isNotBlank()
     val problem = response.problemDisplay?.takeIf { response.verify.passed }
     val headerOffset = (if (hasMethodStrip) 1 else 0) + (if (problem != null) 1 else 0)
     val extraBeforeFooter = (if (method.structuredSections.isNotEmpty()) 1 else 0) +
         (if (method.branches.isNotEmpty()) 1 else 0)
     val solutionItemIndex = headerOffset + rows.size + extraBeforeFooter
-    val plotItemIndex = solutionItemIndex + 1
-    val motion = LocalMotionScale.current > 0f
     fun showPlot(index: Int? = (walk().target as? ActiveSpineTarget.Step)?.index) {
         scrollRequest = 0
         plotRequest++
         if (index != null) onWalkChange(walk().openStep(index, rows))
         plotExpanded = true
-        if (motion) scope.launch { listState.animateScrollToItem(plotItemIndex) }
-        else listState.requestScrollToItem(plotItemIndex)
     }
 
     fun navigateWalk(next: SpineWalkState) {
         scrollRequest++
         onWalkChange(next)
     }
-    WalkScrollEffect(listState, walk().target, scrollRequest, headerOffset, solutionItemIndex, 112.dp)
+    WalkScrollEffect(listState, walk().target, scrollRequest, headerOffset, solutionItemIndex, 112.dp, plotRequest)
     StepsScaffold(
         response, safeIdx, strings, onBack, onOpenInEditor, onCopySolution,
         onShowPlot = if (plot != null) ({ showPlot() }) else null,
