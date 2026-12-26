@@ -32,6 +32,9 @@ pub fn solve_with_report(input: &Expr, opts: &Opts) -> Result<(Solution, Report)
     if has_unsupported_macro_symbol(input) {
         return Err(Unsupported::OutOfScope("unsupported_operator"));
     }
+    if let Ok(Some(res)) = super::opt_v43::try_solve(input, opts) {
+        return Ok(res);
+    }
     if let Some(res) = pre_solve_dispatch(input, opts)? {
         return Ok(res);
     }
@@ -44,6 +47,9 @@ pub fn solve_with_report(input: &Expr, opts: &Opts) -> Result<(Solution, Report)
                     Expr::System(items) if items.iter().all(|e| matches!(e, Expr::Rel(..)))
                 );
                 if !all_rels {
+                    if let Some(res) = super::v43_dispatch::assumption_fallback_v43(input, opts) {
+                        return Ok(res);
+                    }
                     return Err(err);
                 }
             }
@@ -59,6 +65,9 @@ fn pre_solve_dispatch(
     input: &Expr,
     opts: &Opts,
 ) -> Result<Option<(Solution, Report)>, Unsupported> {
+    if let Some(res) = super::v43_dispatch::pre_solve_v43(input, opts)? {
+        return Ok(Some(res));
+    }
     if super::det_rel::is_det_relation(input) {
         return super::det_rel::solve_det_relation(input, opts).map(Some);
     }
@@ -150,22 +159,9 @@ fn fallback_solve(
     if matches!(
         err,
         Unsupported::NeedsAssumption { .. } | Unsupported::OutOfScope(_)
-    ) {
-        if let Ok(Some(res)) = super::trig_v43_interval::try_solve(input, opts) {
-            return Ok(res);
-        }
-        if let Ok(Some(res)) = super::trig_v43_systems::try_solve(input, opts) {
-            return Ok(res);
-        }
-        if let Ok(Some(res)) = super::trig_v43_guarded::try_solve(input, opts) {
-            return Ok(res);
-        }
-        if let Ok(Some(res)) = super::trig_v43_eq_ext::try_solve(input, opts) {
-            return Ok(res);
-        }
-        if let Ok(Some(res)) = super::sos_quad_eq::try_solve(input, opts) {
-            return Ok(res);
-        }
+    ) && let Some(res) = super::v43_dispatch::fallback_v43(input, opts)
+    {
+        return Ok(res);
     }
     Err(err)
 }

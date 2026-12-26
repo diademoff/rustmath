@@ -58,5 +58,29 @@
   "param_quadratic_degree": {
     "arity": 0,
     "templates": {"default": "Check the leading coefficient and the discriminant", "ru": "Проверим старший коэффициент и дискриминант"}
+  },
+  "param_v43_trans_branch": {
+    "arity": 0,
+    "templates": {"default": "Solve under the current parameter restrictions", "ru": "Решим при выбранных ограничениях на параметр"}
+  },
+  "param_v43_trans_query": {
+    "arity": 0,
+    "templates": {"default": "Check which parameter values meet the condition", "ru": "Проверим, при каких значениях параметра условие выполнено"}
+  },
+  "param_v43_trans_split": {
+    "arity": 0,
+    "templates": {"default": "Separate the cases where the domain or monotonicity changes", "ru": "Разберём случаи, где меняется область определения или монотонность"}
+  },
+  "param_v43_trans_uniform": {
+    "arity": 0,
+    "templates": {"default": "Find a formula valid for every admissible parameter", "ru": "Найдём общую формулу для всех допустимых значений параметра"}
+  },
+  "param_v43_sys_deriv_expr": {
+    "arity": 0,
+    "templates": {"default": "Evaluate the expression using the given conditions", "ru": "Вычислим выражение с учётом заданных условий"}
+  },
+  "param_v43_sys_deriv_solve": {
+    "arity": 0,
+    "templates": {"default": "Translate the conditions into restrictions on the parameter", "ru": "Выразим условия через параметр"}
   }
 }

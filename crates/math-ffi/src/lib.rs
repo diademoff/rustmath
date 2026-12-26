@@ -50,6 +50,17 @@ mod plot_sampling;
 mod plot_series_ode;
 mod plot_system;
 mod plot_trig;
+mod plot_v43;
+mod plot_v43_area;
+mod plot_v43_area_disk;
+mod plot_v43_area_strip;
+mod plot_v43_dioph;
+mod plot_v43_labels;
+mod plot_v43_opt;
+mod plot_v43_opt_parse;
+mod plot_v43_param_dioph;
+mod plot_v43_slider;
+mod plot_v43_trig;
 
 pub use api::{ffi_parse, ffi_solve, ffi_solve_json};
 pub use dto::{

@@ -120,5 +120,47 @@
     "formula_spans_ru": [{"k": "math", "proto": "{D=b^2-4*a*c}"}],
     "text": {"en": "First check where the coefficient of the square vanishes. The expression then becomes linear or constant. Otherwise the discriminant determines the number of real roots. For an inequality, use the leading sign and remember that a double root does not change the sign. The example shows the linear case.", "ru": "Сначала проверим, когда коэффициент при квадрате обращается в нуль. Тогда остаётся линейное или постоянное выражение. В остальных случаях число действительных корней определяет дискриминант. Для неравенства учтём знак старшего коэффициента и то, что при переходе через двойной корень знак не меняется. В примере показан линейный случай."},
     "example": {"before": "{0*x^2-2*x+1=0}", "after": "{x=frac({1},{2})}"}
+  },
+  "param_v43_trans_branch": {
+    "formula": "2³ = 8",
+    "formula_spans_en": [{"k": "math", "proto": "{2^3=8}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{2^3=8}"}],
+    "text": {"en": "Keep the restrictions for this case. Here the right side is a power of two. Since powers of two increase strictly with the exponent, only the exponent three works.", "ru": "Сохраним ограничения этого случая. В примере справа стоит степень двойки. Степень двойки строго возрастает с ростом показателя, поэтому подходит только показатель три."},
+    "example": {"before": "{2^x=8}", "after": "{x=3}"}
+  },
+  "param_v43_trans_query": {
+    "formula": "2ˣ > 0",
+    "formula_spans_en": [{"k": "math", "proto": "{2^x>0}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{2^x>0}"}],
+    "text": {"en": "Compare the required values with the range of the function. Every positive number is a power of two with a real exponent, but zero is never attained. Here the parameter minus one must be positive.", "ru": "Сопоставим условие с областью значений функции. Степень двойки с действительным показателем принимает любое положительное значение и никогда не равна нулю. В примере разность параметра и единицы должна быть положительной."},
+    "example": {"before": "{function({exists_rel},{function({set_in},{x},{function({set_R},{0})})},{2^x=a-1})}", "after": "{a>1}"}
+  },
+  "param_v43_trans_split": {
+    "formula": "a > 0, a ≠ 1",
+    "formula_spans_en": [{"k": "math", "proto": "{system({>({a},{0})},{neq({a},{1})})}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{system({>({a},{0})},{neq({a},{1})})}"}],
+    "text": {"en": "For a logarithm the base must be positive and different from one. The logarithm decreases for bases below one and increases for bases above one. In either case the logarithm of the base itself is one.", "ru": "Основание логарифма должно быть положительным и отличаться от единицы. При основании меньше единицы логарифм убывает, а при основании больше единицы возрастает. В обоих случаях логарифм самого основания равен единице."},
+    "example": {"before": "{log({x},{a})=1}", "after": "{system({>({a},{0})},{neq({a},{1})},{=({x},{a})})}"}
+  },
+  "param_v43_trans_uniform": {
+    "formula": "2⁰ = 1",
+    "formula_spans_en": [{"k": "math", "proto": "{2^0=1}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{2^0=1}"}],
+    "text": {"en": "The same calculation works for every admissible value of the parameter. Here a power of two equals one exactly when its exponent is zero. The variable and the parameter must sum to zero.", "ru": "Для всех допустимых значений параметра подходит одно вычисление. В примере степень двойки равна единице только при нулевом показателе. Значит, сумма переменной и параметра равна нулю."},
+    "example": {"before": "{2^(x+a)=1}", "after": "{x=-a}"}
+  },
+  "param_v43_sys_deriv_expr": {
+    "formula": "(x² + ax)′ = 2x + a",
+    "formula_spans_en": [{"k": "math", "proto": "{derivation_diff({x},{x^2+a*x})=2*x+a}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{derivation_diff({x},{x^2+a*x})=2*x+a}"}],
+    "text": {"en": "When differentiating with respect to the variable, hold the parameter fixed. The derivative of the square is twice the variable, and the derivative of the linear term is its coefficient. Add the two results.", "ru": "При дифференцировании по переменной считаем параметр постоянным. Производная квадрата равна удвоенной переменной, а производная линейного члена равна его коэффициенту. Сложим результаты."},
+    "example": {"before": "{derivation_diff({x},{x^2+3*x})}", "after": "{2*x+3}"}
+  },
+  "param_v43_sys_deriv_solve": {
+    "formula": "(x³ + ax)′ = 3x² + a",
+    "formula_spans_en": [{"k": "math", "proto": "{derivation_diff({x},{x^3+a*x})=3*x^2+a}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{derivation_diff({x},{x^3+a*x})=3*x^2+a}"}],
+    "text": {"en": "Check every condition for the same parameter value. Here the derivative must be nonnegative everywhere. Its smallest value occurs at zero and equals the parameter, so the parameter must be nonnegative.", "ru": "Все условия должны выполняться при одном и том же значении параметра. В примере производная должна быть всюду неотрицательной. Её наименьшее значение достигается в нуле и равно параметру. Значит, параметр должен быть неотрицательным."},
+    "example": {"before": "{function({forall_rel},{function({set_in},{x},{function({set_R},{0})})},{derivation_diff({x},{x^3+a*x})>=0})}", "after": "{a>=0}"}
   }
 }

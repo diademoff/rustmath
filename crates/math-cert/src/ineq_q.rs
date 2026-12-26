@@ -74,7 +74,10 @@ pub(crate) fn expand_sorted_factors(
     Ok((factored, parsed))
 }
 
-fn validate_claimed_intervals(claimed: &[CertInterval], max_bits: u64) -> Result<(), CertError> {
+pub(crate) fn validate_claimed_intervals(
+    claimed: &[CertInterval],
+    max_bits: u64,
+) -> Result<(), CertError> {
     for iv in claimed {
         for bound in [&iv.lower, &iv.upper] {
             match &bound.value {
@@ -89,7 +92,7 @@ fn validate_claimed_intervals(claimed: &[CertInterval], max_bits: u64) -> Result
     Ok(())
 }
 
-fn build_canonical_intervals(
+pub(crate) fn build_canonical_intervals(
     op: CertRelOp,
     lead_sign: i8,
     factors: &[(CertRat, u32)],
@@ -144,7 +147,7 @@ fn build_canonical_intervals(
     raw
 }
 
-fn push_coalesced(out: &mut Vec<CertInterval>, next: CertInterval) {
+pub(crate) fn push_coalesced(out: &mut Vec<CertInterval>, next: CertInterval) {
     if let Some(prev) = out.last_mut()
         && prev.upper.value.is_some()
         && prev.upper.value == next.lower.value
@@ -166,7 +169,7 @@ fn cell_sign(lead_sign: i8, factors: &[(CertRat, u32)], cell: usize) -> i8 {
     sign
 }
 
-fn sign_matches(op: CertRelOp, sign: i8) -> bool {
+pub(crate) fn sign_matches(op: CertRelOp, sign: i8) -> bool {
     match op {
         CertRelOp::Lt => sign < 0,
         CertRelOp::Le => sign <= 0,

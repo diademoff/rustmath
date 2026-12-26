@@ -30,7 +30,10 @@ pub(super) fn quantifier(step: &Step) -> Option<&'static str> {
 pub(super) fn is_query(step: &Step) -> bool {
     matches!(
         step.rule.as_str(),
-        "param_v43_quad_solve" | "param_rad_abs_query"
+        "param_v43_quad_solve"
+            | "param_rad_abs_query"
+            | "param_v43_trans_query"
+            | "param_v43_sys_deriv_solve"
     ) || quantifier(step).is_some()
 }
 

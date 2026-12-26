@@ -276,6 +276,9 @@ fn check_branch_answer(
     ctx: &VerificationContext<'_>,
     branch: &ConditionalBranch,
 ) -> Option<VerifyFailure> {
+    if let Some(res) = super::trig_v43_dispatch::check_branch_answer(ctx, branch) {
+        return res;
+    }
     match ctx.answer? {
         Answer::RootSet { roots, .. } => {
             let Some(var) = target_symbol(ctx, ctx.original_problem) else {

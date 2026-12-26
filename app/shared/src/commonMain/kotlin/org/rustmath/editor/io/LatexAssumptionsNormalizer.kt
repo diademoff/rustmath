@@ -68,8 +68,12 @@ internal object LatexAssumptionsNormalizer {
     }
 
     private val LATEX_INEQ_OPS = listOf("\\le", "\\ge", "\\leqslant", "\\geqslant", "≤", "≥", "<", ">")
+    private val LOGICAL_CONNECTIVES = listOf(
+        "\\Rightarrow", "\\implies", "\\Leftrightarrow", "\\iff", "\\land", "\\lor", "\\wedge", "\\vee",
+    )
 
     private fun expandLatexChainedIneq(row: String): List<String> {
+        if (LatexSetLogicHelpers.findTopLevelCommand(row, LOGICAL_CONNECTIVES) != null) return listOf(row)
         val hits = mutableListOf<Pair<Int, String>>()
         var p = 0
         var b = 0
@@ -114,11 +118,13 @@ internal object LatexAssumptionsNormalizer {
             renderUnionRows(ua.groupValues[1])?.let { return it }
         }
         normalizeMinMaxIneq(s)?.let { return it }
-        if (LAND_SEP.containsMatchIn(s) && !s.contains("\\begin{") && !s.contains("\\lor")) {
+        val hasImplication = s.contains("\\Rightarrow") || s.contains("\\implies") ||
+            s.contains("\\iff") || s.contains("\\Leftrightarrow")
+        if (LAND_SEP.containsMatchIn(s) && !s.contains("\\begin{") && !s.contains("\\lor") && !hasImplication) {
             val parts = LAND_SEP.split(s).map { it.trim() }.filter { it.isNotEmpty() }
             if (parts.size >= 2) return "\\begin{cases} ${parts.joinToString(" \\\\ ")} \\end{cases}"
         }
-        if (LOR_SEP.containsMatchIn(s) && !s.contains("\\begin{") && !s.contains("\\land")) {
+        if (LOR_SEP.containsMatchIn(s) && !s.contains("\\begin{") && !s.contains("\\land") && !hasImplication) {
             val parts = LOR_SEP.split(s).map { it.trim() }.filter { it.isNotEmpty() }
             if (parts.size >= 2) return "union_ineq(${parts.joinToString(", ") { "{$it}" }})"
         }
@@ -148,7 +154,9 @@ internal object LatexAssumptionsNormalizer {
         if (imp != null && !s.contains("\\begin{")) {
             val givens = splitTopLevelCommas(imp.groupValues[1])
             val target = imp.groupValues[2].trim()
-            if (givens.isNotEmpty() && target.isNotEmpty() && givens.all { it.contains('=') }) {
+            if (givens.isNotEmpty() && target.isNotEmpty() && givens.all { it.contains('=') } &&
+                !LatexSetLogicHelpers.hasRelationOrIn(target)
+            ) {
                 val all = listOf(target) + givens
                 return "system(${all.joinToString(", ") { "{$it}" }})"
             }
@@ -219,6 +227,7 @@ internal object LatexAssumptionsNormalizer {
             return listOf("$v $loOp ${im.groupValues[3].trim()}", "$v $hiOp ${im.groupValues[4].trim()}")
         }
         // Split chained inequalities `A < B ≤ C` into `A < B` and `B ≤ C`.
+        if (LatexSetLogicHelpers.findTopLevelCommand(c, LOGICAL_CONNECTIVES) != null) return listOf(c)
         val tokens = findTopLevelRelations(c)
         if (tokens.size == 2) {
             val (i1, op1) = tokens[0]

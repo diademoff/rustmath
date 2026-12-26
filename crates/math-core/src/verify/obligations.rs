@@ -291,7 +291,7 @@ fn compositional_result(
     Some(match obligation {
         Obligation::TrigIdentity => super::trig_equiv_identities::check_trig_identity(ctx, step),
         Obligation::TrigEquationProof => super::trig_v43_dispatch::check_trig_eq(ctx, step),
-        Obligation::TrigInequalityProof => super::trig_eq_verify::check_inequality(ctx, step),
+        Obligation::TrigInequalityProof => super::trig_v43_dispatch::check_trig_ineq(ctx, step),
         Obligation::DerivStep => super::calc_step::check_deriv_step(ctx, step),
         Obligation::IntegralStep { subst } => {
             super::calc_step::check_integral_step(ctx, step, subst.as_ref())
@@ -332,6 +332,9 @@ fn check_no_solution(ctx: &VerificationContext<'_>, step: &Step) -> Option<Verif
     }
     if super::lin_elim_ineq_verify::is_lin_elim_system(ctx.original_problem) {
         return super::lin_elim_ineq_verify::check(ctx, step);
+    }
+    if let Some(result) = super::trig_v43_dispatch::check_sys_no_solution(ctx, step) {
+        return calc_gate(step, result);
     }
     if super::ineq_sys_verify::is_system(ctx.original_problem) {
         if !super::ineq_sys_verify::bound_members(ctx, step) {
@@ -449,8 +452,11 @@ fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailur
         Obligation::DefiniteIntegralCheck => {
             calc_gate(step, calc_verify::check_definite(ctx, step))
         }
-        Obligation::AreaCheck => calc_gate(step, calc_verify::check_area(ctx, step)),
-        Obligation::NumberTheoryCheck => calc_gate(step, super::number_theory::check(step)),
+        Obligation::AreaCheck => calc_gate(step, super::trig_v43_dispatch::check_area(ctx, step)),
+        Obligation::NumberTheoryCheck => calc_gate(
+            step,
+            super::trig_v43_dispatch::check_number_theory(ctx, step),
+        ),
         Obligation::ComplexIdentity { check_polar } => {
             calc_gate(step, complex_verify::check_complex(ctx, step, *check_polar))
         }

@@ -28,7 +28,7 @@ fn school_rules_have_translated_titles_explanations_and_typeset_examples()
         (include_str!("../data/school_exact/explanations.json"), 11),
         (
             include_str!("../data/school_parameters/explanations.json"),
-            15,
+            21,
         ),
     ] {
         let keys: BTreeMap<String, serde_json::Value> = serde_json::from_str(data)?;
@@ -154,6 +154,10 @@ fn check_school_card(catalog: &Catalog, key: &str) -> Result<(), Box<dyn std::er
         }
         if locale == Locale::Ar {
             assert!(text.contains(|c| ('\u{0600}'..='\u{06ff}').contains(&c)));
+            assert!(
+                !text.contains(|c: char| c.is_ascii_alphabetic()),
+                "{key}: {text}"
+            );
         }
     }
     Ok(())

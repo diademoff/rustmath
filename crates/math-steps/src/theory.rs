@@ -209,6 +209,7 @@ fn localized_spans(locale: Locale, en: &[TextSpan], ru: &[TextSpan]) -> Vec<Text
 
 #[test]
 fn all_formula_and_example_prose_has_translations() {
+    let words = |c: char| !c.is_ascii_alphabetic();
     for (id, card) in TheoryCatalog::builtin().iter() {
         for span in card
             .formula_spans_en
@@ -216,10 +217,7 @@ fn all_formula_and_example_prose_has_translations() {
             .chain(&card.example_after_spans_en)
         {
             if let TextSpan::Text { text } = span
-                && text
-                    .as_bytes()
-                    .windows(2)
-                    .any(|pair| pair.iter().all(u8::is_ascii_alphabetic))
+                && text.split(words).any(|word| word.len() > 1)
             {
                 assert!(
                     span_translations()
@@ -429,8 +427,13 @@ impl TheoryCatalog {
     #[must_use]
     pub fn builtin() -> &'static TheoryCatalog {
         BUILTIN_CARDS.get_or_init(|| {
-            let sources = school_sources!("theory_cards", CARDS_JSON, KERNEL_CARDS_JSON);
-            Self::from_json_sources(&sources).unwrap_or_default()
+            let base = Self::from_json_sources(&[CARDS_JSON, KERNEL_CARDS_JSON]);
+            let school = Self::from_json_sources(&school_sources!("theory_cards"));
+            let (Ok(mut catalog), Ok(variants)) = (base, school) else {
+                return Self::default();
+            };
+            catalog.cards.extend(variants.cards);
+            catalog
         })
     }
 

@@ -145,7 +145,7 @@ internal object LatexOptAndEvalNormalizer {
                                 "\\prod" -> "prod_cond"
                                 else -> "sum_cond"
                             }
-                            val subNorm = norm(expandSubstack(sub))
+                            val subNorm = normalizeCondSubscript(sub, norm)
                             val rep = " $fn({$subNorm}, {${norm(body)}}) "
                             s = s.substring(0, idx) + rep + s.substring(afterBody)
                             pos = idx + rep.length
@@ -157,6 +157,21 @@ internal object LatexOptAndEvalNormalizer {
             }
         }
         return s
+    }
+
+    private fun normalizeCondSubscript(sub: String, norm: (String) -> String): String {
+        val expanded = expandSubstack(sub)
+        val midHit = LatexSetLogicHelpers.findTopLevelCommand(expanded, listOf("\\mid"))
+        if (midHit != null) {
+            val lhs = expanded.substring(0, midHit.first).trim()
+            val rhs = expanded.substring(midHit.first + 4).trim()
+            if (lhs.isNotEmpty() && rhs.isNotEmpty() &&
+                LatexLogicInfixHelpers.isLeadingRelationalOrLogical(rhs)
+            ) {
+                return "set_builder({${norm(lhs)}}, {${norm(rhs)}})"
+            }
+        }
+        return norm(expanded)
     }
 
     fun expandSubstack(input: String): String {
@@ -272,7 +287,8 @@ internal object LatexOptAndEvalNormalizer {
             .replace("\\operatorname{Area}", "area_of")
             .replace("\\operatorname{length}", "length_of")
             .replace("\\mathbf{1}", "ind_rel")
-        s = Regex("""([A-Za-z])_\{(\d+)}""").replace(s, "$1_$2")
+        s = Regex("""\\operatorname\s*\{\s*len\s*}(?![A-Za-z])""").replace(s, "length_of")
+        s = LatexNumericNormalizer.normalizeBracedSubscripts(s)
         s = Regex("""([A-Za-z])_([A-Za-z])(\d)""").replace(s, "$1_$2 $3")
         s = Regex("""\\operatorname\*\s*\{\s*arg(?:\\,|\s)*min\s*}""").replace(s, Regex.escapeReplacement("\\argmin"))
         s = Regex("""\\operatorname\*\s*\{\s*arg(?:\\,|\s)*max\s*}""").replace(s, Regex.escapeReplacement("\\argmax"))

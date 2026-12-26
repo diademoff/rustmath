@@ -14,7 +14,13 @@
     "quantifier_unique": "Retenir les cas où la solution est unique",
     "quantifier_none": "Déterminer quand il n’y a aucune solution dans l’ensemble donné",
     "quantifier_cardinality": "Comparer le nombre de solutions distinctes au nombre donné",
-    "param_quadratic_degree": "Examiner le coefficient dominant et le discriminant"
+    "param_quadratic_degree": "Examiner le coefficient dominant et le discriminant",
+    "param_v43_trans_branch": "Résoudre sous les conditions de ce cas",
+    "param_v43_trans_query": "Déterminer les valeurs du paramètre qui conviennent",
+    "param_v43_trans_split": "Distinguer les cas selon le domaine et le sens de variation",
+    "param_v43_trans_uniform": "Trouver une formule valable pour toute valeur admissible",
+    "param_v43_sys_deriv_expr": "Calculer l’expression à partir des conditions données",
+    "param_v43_sys_deriv_solve": "Traduire les conditions en contraintes sur le paramètre"
   },
   "theory": {
     "param_v43_quad_solve": "Fixons le paramètre et vérifions toute la condition, y compris aux bornes. Ici, l’expression prend toutes les valeurs à partir de son minimum. Son image contient le segment de un à deux si et seulement si le minimum est inférieur ou égal à un.",
@@ -30,6 +36,12 @@
     "quantifier_unique": "Une seule valeur de l’ensemble donné doit convenir. Une racine double compte une fois. Dans l’exemple, un paramètre strictement négatif donne deux racines opposées et un paramètre strictement positif n’en donne aucune. Seul zéro donne une racine unique.",
     "quantifier_none": "Écartons toute valeur du paramètre qui donne au moins une solution dans l’ensemble considéré. Ici le membre de gauche prend toutes les valeurs supérieures ou égales au paramètre. Il n’atteint pas zéro si et seulement si son minimum est strictement positif.",
     "quantifier_cardinality": "Comptons les solutions distinctes dans l’ensemble donné. Une racine multiple compte une fois et un intervalle de longueur strictement positive contient une infinité de solutions. Étudions à part les cas où le degré baisse. Ici, deux racines opposées distinctes correspondent à un paramètre strictement négatif.",
-    "param_quadratic_degree": "Si le coefficient du terme du second degré s’annule, il reste une expression affine ou constante. Sinon, le discriminant donne le nombre de racines réelles. Pour une inéquation, il faut aussi considérer le signe du coefficient dominant. Le signe ne change pas en une racine double. L’exemple illustre le cas du premier degré."
+    "param_quadratic_degree": "Si le coefficient du terme du second degré s’annule, il reste une expression affine ou constante. Sinon, le discriminant donne le nombre de racines réelles. Pour une inéquation, il faut aussi considérer le signe du coefficient dominant. Le signe ne change pas en une racine double. L’exemple illustre le cas du premier degré.",
+    "param_v43_trans_branch": "On conserve les conditions de ce cas. Ici, le second membre est une puissance de deux. Comme cette puissance croît strictement avec son exposant, seul l’exposant trois convient.",
+    "param_v43_trans_query": "On compare la condition à l’ensemble des valeurs de la fonction. Tout réel positif strict est une puissance de deux d’exposant réel, mais zéro n’est jamais atteint. Ici, le paramètre diminué de un doit être strictement positif.",
+    "param_v43_trans_split": "La base du logarithme doit être strictement positive et différente de un. Le logarithme décroît si la base est inférieure à un et croît si elle est supérieure à un. Dans les deux cas, le logarithme de la base vaut un.",
+    "param_v43_trans_uniform": "Le même calcul convient pour toute valeur admissible du paramètre. Une puissance de deux vaut un si et seulement si son exposant est nul. La somme de la variable et du paramètre doit donc être nulle.",
+    "param_v43_sys_deriv_expr": "Lorsqu’on dérive par rapport à la variable, on garde le paramètre fixe. La dérivée du carré est le double de la variable et celle du terme linéaire est son coefficient. On additionne les deux résultats.",
+    "param_v43_sys_deriv_solve": "Toutes les conditions doivent être satisfaites pour la même valeur du paramètre. Ici, la dérivée doit être partout positive ou nulle. Elle atteint son minimum en zéro et ce minimum vaut le paramètre. Il faut donc que le paramètre soit positif ou nul."
   }
 }

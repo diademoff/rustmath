@@ -46,8 +46,8 @@
     "formula_spans_en": [{"k":"math","proto":"{b>0}"},{"k":"text","text":" ⇒ ("},{"k":"math","proto":"{b^t>1}"},{"k":"text","text":" ⇔ "},{"k":"math","proto":"{(b-1)*t>0}"},{"k":"text","text":")"}],
     "formula_spans_ru": [{"k":"math","proto":"{b>0}"},{"k":"text","text":" ⇒ ("},{"k":"math","proto":"{b^t>1}"},{"k":"text","text":" ⇔ "},{"k":"math","proto":"{(b-1)*t>0}"},{"k":"text","text":")"}],
     "text": {
-      "en": "A power exceeds one when the base exceeds one and the exponent is positive, or when the base is between zero and one and the exponent is negative. A zero base never works: the power is zero or undefined.",
-      "ru": "Степень больше единицы в двух случаях: основание больше единицы и показатель положителен либо основание между нулём и единицей и показатель отрицателен. Нулевое основание не подходит: степень равна нулю или не определена."
+      "en": "For a positive base, a power exceeds one in two cases: the base exceeds one and the exponent is positive, or the base is between zero and one and the exponent is negative. A zero base never works: the power is zero or undefined.",
+      "ru": "При положительном основании степень больше единицы в двух случаях: основание больше единицы и показатель положителен либо основание между нулём и единицей и показатель отрицателен. Нулевое основание не подходит: степень равна нулю или не определена."
     },
     "example": {"before":"{abs({x})^2>1}","after":"{abs({x})>1}"}
   },
@@ -132,7 +132,7 @@
       "en": "Express the products in terms of the sum and difference of the angles. To recover the angles, add and subtract these two quantities, then divide by two. Keep the periods paired during this substitution.",
       "ru": "Выражаем произведения через сумму и разность углов. Чтобы восстановить углы, складываем и вычитаем эти две величины и делим результаты на два. При обратной подстановке сохраняем связь между периодами."
     },
-    "example": {"before":"{2*cos({x})*cos({y})=1}","after":"{cos({x-y})+cos({x+y})=1}"}
+    "example": {"before":"{2*sin({x})*sin({y})=1}","after":"{cos({x-y})-cos({x+y})=1}"}
   },
   "trig_sys_pythagorean": {
     "formula": "sin²(x) + cos²(x) = 1",
@@ -165,7 +165,7 @@
       "en": "Use half the sum and half the difference of the angles to factor the expressions. Consider zero factors before dividing. Adding and subtracting the two new angles recovers the original ones.",
       "ru": "Введём полусумму и полуразность углов, чтобы разложить выражения на множители. Перед делением рассмотрим нулевые множители. Сумма и разность новых углов дают исходные углы."
     },
-    "example": {"before":"{cos({x})+cos({y})=0}","after":"{2*cos({frac({x+y},{2})})*cos({frac({x-y},{2})})=0}"}
+    "example": {"before":"{sin({x})+sin({y})=0}","after":"{2*sin({frac({x+y},{2})})*cos({frac({x-y},{2})})=0}"}
   },
   "trig_sys_zero_product": {
     "formula": "uv = 0 ⇔ u = 0 ∨ v = 0",
@@ -175,6 +175,6 @@
       "en": "A product of defined factors vanishes if at least one factor is zero. In each branch the other factors must still be defined. Keep the solutions that also satisfy the remaining equations, then take the union.",
       "ru": "Произведение определённых множителей равно нулю, если хотя бы один множитель равен нулю. В каждой ветви остальные множители тоже должны быть определены. Оставим решения, удовлетворяющие остальным уравнениям, и объединим их."
     },
-    "example": {"before":"{sin({x})*cos({x})=0}","after":"{sin({2*x})=0}"}
+    "example": {"before":"{sin({x})*cos({x})=0}","after":"{function({or_rel},{sin({x})=0},{cos({x})=0})}"}
   }
 }

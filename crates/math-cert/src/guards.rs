@@ -41,7 +41,26 @@ fn restriction_covers_nonzero(restrictions: &[CertExpr], denom: &CertExpr) -> bo
     })
 }
 
+fn is_closed_leaf(expr: &CertExpr) -> bool {
+    !matches!(
+        expr,
+        CertExpr::Var { .. }
+            | CertExpr::Add { .. }
+            | CertExpr::Sub { .. }
+            | CertExpr::Mul { .. }
+            | CertExpr::Pow { .. }
+            | CertExpr::Div { .. }
+            | CertExpr::Eq { .. }
+            | CertExpr::Neq { .. }
+            | CertExpr::Ineq { .. }
+            | CertExpr::System { .. }
+    )
+}
+
 fn collect_denominators(expr: &CertExpr, out: &mut Vec<CertExpr>) {
+    if is_closed_leaf(expr) {
+        return;
+    }
     match expr {
         CertExpr::Div { num, den } => {
             out.push(den.as_ref().clone());
@@ -66,81 +85,16 @@ fn collect_denominators(expr: &CertExpr, out: &mut Vec<CertExpr>) {
                 collect_denominators(eq, out);
             }
         }
-        CertExpr::Rat { .. }
-        | CertExpr::Var { .. }
-        | CertExpr::Matrix { .. }
-        | CertExpr::GeoSeries { .. }
-        | CertExpr::ComplexArith { .. }
-        | CertExpr::Combinatorics { .. }
-        | CertExpr::GcdPair { .. }
-        | CertExpr::LcmPair { .. }
-        | CertExpr::ModInverse { .. }
-        | CertExpr::Conic { .. }
-        | CertExpr::OdeLinearConst { .. }
-        | CertExpr::TaylorPoly { .. }
-        | CertExpr::VectorPair { .. }
-        | CertExpr::LaplacePoly { .. }
-        | CertExpr::MultivarPoly { .. }
-        | CertExpr::ImplicitCurve { .. }
-        | CertExpr::TrigCircle { .. }
-        | CertExpr::OdeSystemConst { .. }
-        | CertExpr::FinitePolySum { .. }
-        | CertExpr::NonlinearPolySystem { .. }
-        | CertExpr::PolyArea { .. }
-        | CertExpr::MatrixRowOp { .. }
-        | CertExpr::PolyFunction { .. }
-        | CertExpr::RationalLimit { .. }
-        | CertExpr::PolyEqStep { .. }
-        | CertExpr::PolyIneqStep { .. }
-        | CertExpr::DomainFilterProblem { .. }
-        | CertExpr::InjectiveEval { .. }
-        | CertExpr::LinearSysRowOp { .. }
-        | CertExpr::PolyPair { .. }
-        | CertExpr::TrigCosBound { .. }
-        | CertExpr::PolyGcdLcm { .. }
-        | CertExpr::SymExpIdentityProblem { .. }
-        | CertExpr::PolyDegProblem { .. }
-        | CertExpr::PolyRemProblem { .. } => {}
+        _ => {}
     }
 }
 
 fn expr_has_var(expr: &CertExpr) -> bool {
+    if is_closed_leaf(expr) {
+        return false;
+    }
     match expr {
         CertExpr::Var { .. } => true,
-        CertExpr::Rat { .. }
-        | CertExpr::Matrix { .. }
-        | CertExpr::GeoSeries { .. }
-        | CertExpr::ComplexArith { .. }
-        | CertExpr::Combinatorics { .. }
-        | CertExpr::GcdPair { .. }
-        | CertExpr::LcmPair { .. }
-        | CertExpr::ModInverse { .. }
-        | CertExpr::Conic { .. }
-        | CertExpr::OdeLinearConst { .. }
-        | CertExpr::TaylorPoly { .. }
-        | CertExpr::VectorPair { .. }
-        | CertExpr::LaplacePoly { .. }
-        | CertExpr::MultivarPoly { .. }
-        | CertExpr::ImplicitCurve { .. }
-        | CertExpr::TrigCircle { .. }
-        | CertExpr::OdeSystemConst { .. }
-        | CertExpr::FinitePolySum { .. }
-        | CertExpr::NonlinearPolySystem { .. }
-        | CertExpr::PolyArea { .. }
-        | CertExpr::MatrixRowOp { .. }
-        | CertExpr::PolyFunction { .. }
-        | CertExpr::RationalLimit { .. }
-        | CertExpr::PolyEqStep { .. }
-        | CertExpr::PolyIneqStep { .. }
-        | CertExpr::DomainFilterProblem { .. }
-        | CertExpr::InjectiveEval { .. }
-        | CertExpr::LinearSysRowOp { .. }
-        | CertExpr::PolyPair { .. }
-        | CertExpr::TrigCosBound { .. }
-        | CertExpr::PolyGcdLcm { .. }
-        | CertExpr::SymExpIdentityProblem { .. }
-        | CertExpr::PolyDegProblem { .. }
-        | CertExpr::PolyRemProblem { .. } => false,
         CertExpr::Add { left, right }
         | CertExpr::Sub { left, right }
         | CertExpr::Mul { left, right } => expr_has_var(left) || expr_has_var(right),
@@ -150,6 +104,7 @@ fn expr_has_var(expr: &CertExpr) -> bool {
         | CertExpr::Neq { lhs, rhs }
         | CertExpr::Ineq { lhs, rhs, .. } => expr_has_var(lhs) || expr_has_var(rhs),
         CertExpr::System { equations } => equations.iter().any(expr_has_var),
+        _ => false,
     }
 }
 

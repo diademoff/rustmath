@@ -14,7 +14,13 @@
     "quantifier_unique": "Die Fälle mit genau einer Lösung auswählen",
     "quantifier_none": "Bestimmen, wann die vorgegebene Menge keine Lösung enthält",
     "quantifier_cardinality": "Die Anzahl verschiedener Lösungen mit der vorgegebenen Zahl vergleichen",
-    "param_quadratic_degree": "Den Leitkoeffizienten und die Diskriminante prüfen"
+    "param_quadratic_degree": "Den Leitkoeffizienten und die Diskriminante prüfen",
+    "param_v43_trans_branch": "Unter den Bedingungen dieses Falls lösen",
+    "param_v43_trans_query": "Die passenden Parameterwerte bestimmen",
+    "param_v43_trans_split": "Nach Definitionsbereich und Monotonie unterscheiden",
+    "param_v43_trans_uniform": "Eine Formel für alle zulässigen Parameterwerte finden",
+    "param_v43_sys_deriv_expr": "Den Ausdruck mit den gegebenen Bedingungen berechnen",
+    "param_v43_sys_deriv_solve": "Die Bedingungen auf den Parameter zurückführen"
   },
   "theory": {
     "param_v43_quad_solve": "Wir halten den Parameter fest und prüfen die gesamte Bedingung einschließlich der Randpunkte. Hier nimmt der Ausdruck alle Werte ab seinem Minimum an. Das ganze Intervall von eins bis zwei ist genau dann enthalten, wenn das Minimum höchstens eins ist.",
@@ -30,6 +36,12 @@
     "quantifier_unique": "Genau ein Wert in der vorgegebenen Menge darf die Bedingung erfüllen. Eine doppelte Nullstelle zählt einmal. Im Beispiel liefert ein negativer Parameter zwei entgegengesetzte Lösungen und ein positiver keine. Nur der Parameterwert null liefert genau eine Lösung.",
     "quantifier_none": "Wir schließen alle Parameterwerte aus, die mindestens eine Lösung in der vorgegebenen Menge zulassen. Hier nimmt die linke Seite alle Werte ab dem Parameterwert an. Sie erreicht null genau dann nicht, wenn ihr Minimum positiv ist.",
     "quantifier_cardinality": "Wir zählen verschiedene Lösungen in der vorgegebenen Menge. Eine mehrfache Nullstelle zählt einmal, ein ganzes Intervall positiver Länge enthält unendlich viele Lösungen. Fälle, in denen der Grad sinkt, prüfen wir getrennt. Hier ergeben sich bei negativem Parameter zwei Lösungen mit verschiedenen Vorzeichen.",
-    "param_quadratic_degree": "Verschwindet der Koeffizient des quadratischen Terms, bleibt ein linearer oder konstanter Ausdruck. Sonst bestimmt die Diskriminante die Anzahl der reellen Nullstellen. Bei Ungleichungen ist auch das Vorzeichen des Leitkoeffizienten wichtig. An einer doppelten Nullstelle wechselt das Vorzeichen nicht. Das Beispiel zeigt den linearen Fall."
+    "param_quadratic_degree": "Verschwindet der Koeffizient des quadratischen Terms, bleibt ein linearer oder konstanter Ausdruck. Sonst bestimmt die Diskriminante die Anzahl der reellen Nullstellen. Bei Ungleichungen ist auch das Vorzeichen des Leitkoeffizienten wichtig. An einer doppelten Nullstelle wechselt das Vorzeichen nicht. Das Beispiel zeigt den linearen Fall.",
+    "param_v43_trans_branch": "Die Bedingungen dieses Falls bleiben gültig. Rechts steht hier eine Zweierpotenz. Da diese mit dem Exponenten streng wächst, kommt nur der Exponent drei infrage.",
+    "param_v43_trans_query": "Vergleiche die Bedingung mit dem Wertebereich der Funktion. Jede positive Zahl ist eine Zweierpotenz mit reellem Exponenten. Null wird nie erreicht. Hier muss der Parameter minus eins positiv sein.",
+    "param_v43_trans_split": "Die Basis des Logarithmus muss positiv und von eins verschieden sein. Bei einer Basis zwischen null und eins fällt die Logarithmusfunktion, bei einer Basis größer als eins steigt sie. In beiden Fällen ist der Logarithmus der Basis gleich eins.",
+    "param_v43_trans_uniform": "Die Rechnung gilt für jeden zulässigen Parameterwert. Eine Zweierpotenz ist genau dann eins, wenn der Exponent null ist. Die Summe aus Variable und Parameter muss daher null sein.",
+    "param_v43_sys_deriv_expr": "Beim Ableiten nach der Variablen bleibt der Parameter konstant. Die Ableitung des Quadrats ist das Doppelte der Variablen, die des linearen Terms sein Koeffizient. Addiere die beiden Ergebnisse.",
+    "param_v43_sys_deriv_solve": "Alle Bedingungen müssen für denselben Parameterwert gelten. Hier darf die Ableitung nirgends negativ sein. Ihr Minimum liegt bei null und ist gleich dem Parameter. Also muss der Parameter nichtnegativ sein."
   }
 }

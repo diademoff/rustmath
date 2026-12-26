@@ -189,10 +189,23 @@ internal object LatexOperatorNormalizer {
                 continue
             }
             val afterName = i + if (isBackslashLog) 4 else 3
-            val (base, exp, afterScripts) = readSubSupPair(s, afterName)
-            if (base != null) {
-                val (arg, afterArg) = readLogArgument(s, skipWs(s, afterScripts), 0)
-                if (arg.isNotEmpty()) {
+            var scripts = readSubSupPair(s, afterName, multiDigitSub = true)
+            val base0 = scripts.first
+            if (base0 != null) {
+                var argPair = readLogArgument(s, skipWs(s, scripts.third), 0)
+                if (argPair.first.isEmpty() && base0.length > 1 && base0.all(Char::isDigit)) {
+                    val single = readSubSupPair(s, afterName, multiDigitSub = false)
+                    if (single.first != null) {
+                        val fallbackArg = readLogArgument(s, skipWs(s, single.third), 0)
+                        if (fallbackArg.first.isNotEmpty()) {
+                            scripts = single
+                            argPair = fallbackArg
+                        }
+                    }
+                }
+                val (base, exp, _) = scripts
+                val (arg, afterArg) = argPair
+                if (base != null && arg.isNotEmpty()) {
                     val innerArg = if (arg.contains("log")) normalizeBinomAndLogBase(arg, depth + 1) else arg
                     val innerBase = if (base.contains("log")) normalizeBinomAndLogBase(base, depth + 1) else base
                     val call = "log($innerArg, $innerBase)"
@@ -222,13 +235,17 @@ internal object LatexOperatorNormalizer {
         return s
     }
 
-    private fun readSubSupPair(text: String, start: Int): Triple<String?, String?, Int> {
+    private fun readSubSupPair(
+        text: String,
+        start: Int,
+        multiDigitSub: Boolean = false,
+    ): Triple<String?, String?, Int> {
         var sub: String? = null
         var sup: String? = null
         var idx = skipWs(text, start)
         repeat(2) {
             if (idx < text.length && text[idx] == '_' && sub == null) {
-                val parsed = readArg(text, skipWs(text, idx + 1)) ?: return@repeat
+                val parsed = readArg(text, skipWs(text, idx + 1), multiDigit = multiDigitSub) ?: return@repeat
                 sub = parsed.first
                 idx = skipWs(text, parsed.second)
             } else if (idx < text.length && text[idx] == '^' && sup == null) {
@@ -240,12 +257,17 @@ internal object LatexOperatorNormalizer {
         return Triple(sub, sup, idx)
     }
 
-    private fun readArg(text: String, start: Int): Pair<String, Int>? {
+    private fun readArg(text: String, start: Int, multiDigit: Boolean = false): Pair<String, Int>? {
         if (start >= text.length) return null
         if (text[start] == '{') return readBalanced(text, start, '{', '}')
         if (text[start] == '\\') {
             var j = start + 1
             while (j < text.length && text[j].isLetter()) j++
+            return text.substring(start, j) to j
+        }
+        if (multiDigit && text[start].isDigit()) {
+            var j = start + 1
+            while (j < text.length && text[j].isDigit()) j++
             return text.substring(start, j) to j
         }
         return text[start].toString() to (start + 1)
@@ -336,7 +358,7 @@ internal object LatexOperatorNormalizer {
         repeat(2) {
             val ws = skipWs(text, end)
             if (ws < text.length && (text[ws] == '^' || text[ws] == '_')) {
-                end = readArg(text, skipWs(text, ws + 1))?.second ?: return end
+                end = readArg(text, skipWs(text, ws + 1), multiDigit = text[ws] == '_')?.second ?: return end
             } else return end
         }
         return end

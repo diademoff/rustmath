@@ -14,7 +14,13 @@
     "quantifier_unique": "Conservar los casos con una única solución",
     "quantifier_none": "Determinar cuándo no hay soluciones en el conjunto dado",
     "quantifier_cardinality": "Comparar el número de soluciones distintas con el número dado",
-    "param_quadratic_degree": "Comprobar el coeficiente principal y el discriminante"
+    "param_quadratic_degree": "Comprobar el coeficiente principal y el discriminante",
+    "param_v43_trans_branch": "Resolver con las restricciones de este caso",
+    "param_v43_trans_query": "Determinar qué valores del parámetro cumplen la condición",
+    "param_v43_trans_split": "Separar los casos según el dominio y la monotonía",
+    "param_v43_trans_uniform": "Hallar una fórmula válida para todos los valores admisibles",
+    "param_v43_sys_deriv_expr": "Calcular la expresión con las condiciones dadas",
+    "param_v43_sys_deriv_solve": "Expresar las condiciones mediante el parámetro"
   },
   "theory": {
     "param_v43_quad_solve": "Fijamos el parámetro y comprobamos toda la condición, incluidos los extremos. En el ejemplo, la expresión toma todos los valores a partir de su mínimo. Cubre todo el intervalo de uno a dos si y solo si el mínimo es menor o igual que uno.",
@@ -30,6 +36,12 @@
     "quantifier_unique": "Solo debe servir un valor del conjunto dado. Una raíz doble se cuenta una vez. En el ejemplo, un parámetro negativo da dos raíces opuestas y uno positivo no da ninguna. Solo el cero da una raíz.",
     "quantifier_none": "Descartamos los valores del parámetro que permiten al menos una solución en el conjunto dado. Aquí el primer miembro toma todos los valores desde el parámetro en adelante. No alcanza el cero si y solo si su mínimo es positivo.",
     "quantifier_cardinality": "Contamos las soluciones distintas del conjunto dado. Una raíz múltiple cuenta una vez; un intervalo de longitud positiva contiene infinitas soluciones. Examinamos aparte los casos en que baja el grado. En el ejemplo hay dos raíces de signos opuestos si el parámetro es negativo.",
-    "param_quadratic_degree": "Si se anula el coeficiente del término cuadrático, queda una expresión lineal o constante. En los demás casos el discriminante determina el número de raíces reales. En una desigualdad hay que considerar el signo del coeficiente principal. Una raíz doble no cambia el signo. El ejemplo muestra el caso lineal."
+    "param_quadratic_degree": "Si se anula el coeficiente del término cuadrático, queda una expresión lineal o constante. En los demás casos el discriminante determina el número de raíces reales. En una desigualdad hay que considerar el signo del coeficiente principal. Una raíz doble no cambia el signo. El ejemplo muestra el caso lineal.",
+    "param_v43_trans_branch": "Conservamos las restricciones del caso. En el ejemplo, el segundo miembro es una potencia de dos. Como esta potencia crece estrictamente con el exponente, solo sirve el tres.",
+    "param_v43_trans_query": "Comparamos la condición con el recorrido de la función. Todo número positivo es una potencia de dos con exponente real, pero nunca se alcanza el cero. Aquí el parámetro menos uno debe ser positivo.",
+    "param_v43_trans_split": "La base del logaritmo debe ser positiva y distinta de uno. El logaritmo decrece si la base es menor que uno y crece si es mayor. En ambos casos el logaritmo de la propia base vale uno.",
+    "param_v43_trans_uniform": "El mismo cálculo sirve para todos los valores admisibles del parámetro. Una potencia de dos vale uno exactamente cuando su exponente es cero. La suma de la variable y el parámetro debe ser cero.",
+    "param_v43_sys_deriv_expr": "Al derivar respecto de la variable, mantenemos fijo el parámetro. La derivada del cuadrado es el doble de la variable y la del término lineal es su coeficiente. Sumamos ambos resultados.",
+    "param_v43_sys_deriv_solve": "Todas las condiciones deben cumplirse para el mismo valor del parámetro. Aquí la derivada debe ser no negativa en todo punto. Su mínimo se alcanza en cero y es igual al parámetro, que por tanto debe ser no negativo."
   }
 }

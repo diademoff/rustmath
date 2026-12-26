@@ -89,9 +89,7 @@ fn school_caption(step: &Step, first: bool) -> Option<&'static str> {
             Some("ineq_radical_domain")
         }
         "exp_quad_roots" if has(expr, &[FuncKind::Log]) => Some("log_substitution"),
-        "rel_linear_no_solution" if step.args.is_empty() && fourth_root_sum(expr) => {
-            Some("radical_sum_bound")
-        }
+        "rel_linear_no_solution" if fourth_root_sum(expr) => Some("radical_sum_bound"),
         "linear_isolate" | "rel_linear_no_solution"
             if expr.any_child(|part| {
                 matches!(part,

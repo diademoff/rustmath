@@ -17,7 +17,7 @@ const CATALOG_JSON: &str = include_str!("../data/explanations.json");
 
 static EMBEDDED_CATALOG: OnceLock<Result<Catalog, StepsError>> = OnceLock::new();
 
-#[derive(Deserialize)]
+#[derive(Default, Deserialize)]
 pub(crate) struct Translations {
     explanations: BTreeMap<String, String>,
     pub(crate) theory: BTreeMap<String, String>,
@@ -41,12 +41,15 @@ fn translations(tag: &str, base: &str, sources: &[&str]) -> Result<Translations,
         serde_json::from_str::<Translations>(raw)
             .map_err(|error| StepsError::Catalog(format!("{tag}: {error}")))
     };
-    let mut data = parse(base)?;
+    let mut school = Translations::default();
     for source in sources {
         let extra = parse(source)?;
-        merge(&mut data.explanations, extra.explanations)?;
-        merge(&mut data.theory, extra.theory)?;
+        merge(&mut school.explanations, extra.explanations)?;
+        merge(&mut school.theory, extra.theory)?;
     }
+    let mut data = parse(base)?;
+    data.explanations.extend(school.explanations);
+    data.theory.extend(school.theory);
     Ok(data)
 }
 
@@ -119,9 +122,18 @@ impl Catalog {
                     serde_json::from_str::<Self>(raw)
                         .map_err(|error| StepsError::Catalog(error.to_string()))
                 };
-                let mut catalog = parse(CATALOG_JSON)?;
+                let mut school = BTreeMap::new();
                 for source in school_sources!("explanations") {
-                    merge(&mut catalog.entries, parse(source)?.entries)?;
+                    merge(&mut school, parse(source)?.entries)?;
+                }
+                let mut catalog = parse(CATALOG_JSON)?;
+                for (id, entry) in school {
+                    if let Some(base) = catalog.entries.get(&id)
+                        && base.arity != entry.arity
+                    {
+                        return Err(StepsError::Catalog(format!("school arity mismatch: {id}")));
+                    }
+                    catalog.entries.insert(id, entry);
                 }
                 Ok(catalog)
             })

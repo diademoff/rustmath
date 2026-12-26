@@ -83,6 +83,13 @@
       "ru": "Внутри промежутка нет нулей. Возьмём модуль интеграла"
     }
   },
+  "area_planar_region": {
+    "arity": 0,
+    "templates": {
+      "default": "Compute the exact area of the planar region",
+      "ru": "Вычислим точную площадь плоской области"
+    }
+  },
   "area_split_zeros": {
     "arity": 0,
     "templates": {
@@ -389,6 +396,20 @@
     "templates": {
       "default": "Use a derivative table entry",
       "ru": "Используем табличную производную"
+    }
+  },
+  "dioph_finite_enumeration": {
+    "arity": 0,
+    "templates": {
+      "default": "Bound the integer variables and enumerate all valid solutions",
+      "ru": "Ограничим целочисленные переменные и переберём все подходящие решения"
+    }
+  },
+  "dioph_no_solution": {
+    "arity": 0,
+    "templates": {
+      "default": "Show that the Diophantine problem has no integer solutions",
+      "ru": "Покажем, что диофантова задача не имеет целочисленных решений"
     }
   },
   "div": {
@@ -795,6 +816,27 @@
     "templates": {
       "default": "Apply the trigonometric identity",
       "ru": "Применим тригонометрическое тождество"
+    }
+  },
+  "inv_trig_alg_reduce": {
+    "arity": 0,
+    "templates": {
+      "default": "Reduce the inverse trigonometric inequality to an algebraic inequality",
+      "ru": "Сведём неравенство с обратными тригонометрическими функциями к алгебраическому"
+    }
+  },
+  "inv_trig_factored": {
+    "arity": 0,
+    "templates": {
+      "default": "Determine the sign of each factor on the common domain",
+      "ru": "Определим знаки каждого множителя на общей области определения"
+    }
+  },
+  "inv_trig_monotone": {
+    "arity": 0,
+    "templates": {
+      "default": "Use monotonicity of the inverse trigonometric function on its domain",
+      "ru": "Используем монотонность обратной тригонометрической функции на области определения"
     }
   },
   "kernel_align_exp_base": {
@@ -2029,6 +2071,13 @@
       "ru": "Умножим числа"
     }
   },
+  "nt_sum_cond": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate the finite conditional sum",
+      "ru": "Вычислим конечную сумму по заданному условию"
+    }
+  },
   "ode_apply_ivp": {
     "arity": 0,
     "templates": {
@@ -2155,6 +2204,34 @@
       "ru": "Решим линейную систему через собственные значения"
     }
   },
+  "opt_extremum_cert": {
+    "arity": 0,
+    "templates": {
+      "default": "Find and certify the exact extremal value",
+      "ru": "Найдём и обоснуем точное экстремальное значение"
+    }
+  },
+  "opt_minmax_ineq_reduce": {
+    "arity": 0,
+    "templates": {
+      "default": "Reduce the min/max inequality to an equivalent system of inequalities",
+      "ru": "Сведём неравенство с минимумом или максимумом к системе неравенств"
+    }
+  },
+  "opt_trig_periodic_argmin": {
+    "arity": 0,
+    "templates": {
+      "default": "Find the periodic families of points where the extremum is attained",
+      "ru": "Найдём периодические серии точек, в которых достигается экстремум"
+    }
+  },
+  "opt_univar_argmin_set": {
+    "arity": 0,
+    "templates": {
+      "default": "Find all points in the domain where the extremum is attained",
+      "ru": "Найдём все точки области определения, в которых достигается экстремум"
+    }
+  },
   "ordered_selection": {
     "arity": 0,
     "templates": {
@@ -2181,6 +2258,97 @@
     "templates": {
       "default": "Identify the coefficients and compute the discriminant",
       "ru": "Определим коэффициенты и вычислим дискриминант"
+    }
+  },
+  "param_rad_abs_branch": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the radical or absolute-value relation on this parameter branch",
+      "ru": "Решим уравнение или неравенство с корнями или модулем на данной ветви параметра"
+    }
+  },
+  "param_rad_abs_case_split": {
+    "arity": 0,
+    "templates": {
+      "default": "Partition the parameter line at critical values and solve each branch",
+      "ru": "Разобьём числовую прямую параметра критическими точками и решим каждый случай"
+    }
+  },
+  "param_rad_abs_odd_root": {
+    "arity": 0,
+    "templates": {
+      "default": "Raise both sides to the odd root index without adding domain restrictions",
+      "ru": "Возведём обе части в нечётную степень корня без дополнительных ограничений"
+    }
+  },
+  "param_rad_abs_query": {
+    "arity": 0,
+    "templates": {
+      "default": "Scan the parameter cells to find all parameter values satisfying the condition",
+      "ru": "Проанализируем интервалы параметра и найдём все значения, удовлетворяющие условию"
+    }
+  },
+  "param_v43_quad_case": {
+    "arity": 0,
+    "templates": {
+      "default": "Construct the ordered root-and-pole solution set on this parameter interval",
+      "ru": "Построим множество решений на данном интервале параметра с учётом порядка корней и полюсов"
+    }
+  },
+  "param_v43_quad_solve": {
+    "arity": 0,
+    "templates": {
+      "default": "Determine the exact parameter set satisfying the quadratic or quantifier condition",
+      "ru": "Определим точное множество значений параметра, удовлетворяющих квадратичному или кванторному условию"
+    }
+  },
+  "param_v43_quad_split": {
+    "arity": 0,
+    "templates": {
+      "default": "Split the parameter line where roots, poles, or leading coefficients collide",
+      "ru": "Разобьём ось параметра в точках совпадения корней, полюсов или обнуления старшего коэффициента"
+    }
+  },
+  "param_v43_sys_deriv_expr": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate the exact parametric expression from the derivative or system conditions",
+      "ru": "Вычислим точное значение выражения из условий с параметром, производной или системой"
+    }
+  },
+  "param_v43_sys_deriv_solve": {
+    "arity": 0,
+    "templates": {
+      "default": "Find all parameter values satisfying the derivative, set-logic, or system condition",
+      "ru": "Найдём все значения параметра, при которых выполняется условие для системы, множества или производной"
+    }
+  },
+  "param_v43_trans_branch": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the transcendental equation or inequality on this parameter branch",
+      "ru": "Решим трансцендентное уравнение или неравенство на данной ветви параметра"
+    }
+  },
+  "param_v43_trans_query": {
+    "arity": 0,
+    "templates": {
+      "default": "Find all parameter values for which the transcendental condition holds",
+      "ru": "Найдём все значения параметра, для которых выполняется трансцендентное условие"
+    }
+  },
+  "param_v43_trans_split": {
+    "arity": 0,
+    "templates": {
+      "default": "Split the transcendental problem into parameter cases at critical thresholds",
+      "ru": "Разобьём трансцендентную задачу на случаи по критическим значениям параметра"
+    }
+  },
+  "param_v43_trans_uniform": {
+    "arity": 0,
+    "templates": {
+      "default": "Write the uniform parametric solution valid for every admissible parameter value",
+      "ru": "Запишем единую параметрическую формулу решения для всех допустимых значений параметра"
     }
   },
   "poly_collect_like_terms": {
@@ -2624,6 +2792,139 @@
       "ru": "Применим формулы Виета для каждой возможной суммы"
     }
   },
+  "sys_v43_ap_sum": {
+    "arity": 0,
+    "templates": {
+      "default": "Use the linear relation to evaluate the arithmetic-progression sum",
+      "ru": "Используем линейную связь для вычисления суммы арифметической прогрессии"
+    }
+  },
+  "sys_v43_gp_chain": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the positive geometric-progression chain for the first term and ratio",
+      "ru": "Решим систему геометрической прогрессии относительно первого члена и знаменателя"
+    }
+  },
+  "sys_v43_gp_monomial": {
+    "arity": 0,
+    "templates": {
+      "default": "Express the target monomial as a rational power of the given product",
+      "ru": "Выразим искомый одночлен как рациональную степень заданного произведения"
+    }
+  },
+  "sys_v43_int_box": {
+    "arity": 0,
+    "templates": {
+      "default": "Derive finite integer bounds and enumerate all lattice solutions",
+      "ru": "Найдём конечные границы для целых переменных и переберём все целочисленные решения"
+    }
+  },
+  "sys_v43_int_interval": {
+    "arity": 0,
+    "templates": {
+      "default": "Extract all integers belonging to the real solution intervals",
+      "ru": "Отберём все целые значения из действительных промежутков решений"
+    }
+  },
+  "sys_v43_log_exp_atoms": {
+    "arity": 0,
+    "templates": {
+      "default": "Introduce auxiliary variables for the exponential or logarithmic atoms",
+      "ru": "Введём вспомогательные переменные для показательных или логарифмических выражений"
+    }
+  },
+  "sys_v43_log_exp_composite": {
+    "arity": 0,
+    "templates": {
+      "default": "Substitute the composite transcendental expressions and lift the resulting system",
+      "ru": "Введём замену для составных трансцендентных выражений и вернёмся к исходным переменным"
+    }
+  },
+  "sys_v43_log_exp_elim": {
+    "arity": 0,
+    "templates": {
+      "default": "Combine commensurable logarithms into an algebraic relation and eliminate",
+      "ru": "Сведём логарифмическое уравнение к алгебраической связи и выполним исключение"
+    }
+  },
+  "sys_v43_log_exp_powlog": {
+    "arity": 0,
+    "templates": {
+      "default": "Substitute the logarithmic exponent into the variable-base power",
+      "ru": "Подставим логарифмический показатель в степень с переменным основанием"
+    }
+  },
+  "sys_v43_log_exp_varbase": {
+    "arity": 0,
+    "templates": {
+      "default": "Use the reciprocal change-of-base identity for variable-base logarithms",
+      "ru": "Применим обратную связь логарифмов с переменным основанием"
+    }
+  },
+  "sys_v43_rad_iso": {
+    "arity": 0,
+    "templates": {
+      "default": "Isolate the radical equation, raise both sides to remove the root, and check candidates",
+      "ru": "Уединим корень, возведём обе части в степень и проверим кандидатов в решения"
+    }
+  },
+  "sys_v43_rad_product": {
+    "arity": 0,
+    "templates": {
+      "default": "Branch on each factor of the zero-product equation while enforcing radical domains",
+      "ru": "Разобьём уравнение с нулевым произведением на ветви с учётом области определения корней"
+    }
+  },
+  "sys_v43_rad_two_atom": {
+    "arity": 0,
+    "templates": {
+      "default": "Introduce auxiliary variables for both radical expressions and solve the reduced system",
+      "ru": "Введём вспомогательные переменные для обоих корней и решим упрощённую систему"
+    }
+  },
+  "sys_v43_rad_univar": {
+    "arity": 0,
+    "templates": {
+      "default": "Substitute the radical expression to solve a univariate polynomial in the auxiliary variable",
+      "ru": "Введём замену радикала и решим полиномиальное уравнение относительно новой переменной"
+    }
+  },
+  "sys_v43_side_ineq": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve the equations and filter the solutions against the side inequalities",
+      "ru": "Решим уравнения системы и отфильтруем решения по дополнительным неравенствам"
+    }
+  },
+  "sys_v43_sos_ineq": {
+    "arity": 0,
+    "templates": {
+      "default": "Use a nonpositive sum of squares to force each squared term to zero",
+      "ru": "Используем неположительную сумму квадратов, приравняв каждое слагаемое к нулю"
+    }
+  },
+  "sys_v43_sym_cyclic_cubic": {
+    "arity": 0,
+    "templates": {
+      "default": "Use monotonicity of the cyclic cubic relation to deduce equality of all variables",
+      "ru": "С помощью монотонности циклической кубической системы установим равенство всех переменных"
+    }
+  },
+  "sys_v43_sym_diff": {
+    "arity": 0,
+    "templates": {
+      "default": "Subtract symmetric equations and factor out the pairwise difference",
+      "ru": "Вычтем симметричные уравнения и вынесем разность переменных за скобки"
+    }
+  },
+  "sys_v43_sym_sos": {
+    "arity": 0,
+    "templates": {
+      "default": "Write the equation as a sum of squares equal to zero and solve for each variable",
+      "ru": "Представим уравнение в виде суммы квадратов, равной нулю, и найдём значения переменных"
+    }
+  },
   "system_augment": {
     "arity": 0,
     "templates": {
@@ -2736,6 +3037,34 @@
       "ru": "Разложим функцию в многочлен Тейлора в окрестности центра"
     }
   },
+  "trig_bounded_contradiction": {
+    "arity": 0,
+    "templates": {
+      "default": "Use trigonometric bounds to prove there is no real solution",
+      "ru": "С помощью ограниченности тригонометрических функций покажем, что решений нет"
+    }
+  },
+  "trig_bounded_extrema_lock": {
+    "arity": 0,
+    "templates": {
+      "default": "Lock both sides to their extreme values at the unique feasible point",
+      "ru": "Приравняем обе части к их экстремальным значениям в единственной допустимой точке"
+    }
+  },
+  "trig_const_log_base": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate the constant trigonometric logarithm base and apply monotonicity",
+      "ru": "Вычислим постоянное тригонометрическое основание логарифма и применим монотонность"
+    }
+  },
+  "trig_const_reduce": {
+    "arity": 0,
+    "templates": {
+      "default": "Evaluate exact special-angle trigonometric constants and reduce the inequality",
+      "ru": "Вычислим точные значения тригонометрических констант и упростим неравенство"
+    }
+  },
   "trig_eq_auxiliary": {
     "arity": 0,
     "templates": {
@@ -2846,6 +3175,76 @@
     "templates": {
       "default": "Find the boundary angles and period on the unit circle",
       "ru": "Найдём граничные углы и период на единичной окружности"
+    }
+  },
+  "trig_sys_linear_subst": {
+    "arity": 0,
+    "templates": {
+      "default": "Substitute the linear angle relation into the trigonometric equation",
+      "ru": "Подставим линейную связь между углами в тригонометрическое уравнение"
+    }
+  },
+  "trig_sys_no_solution": {
+    "arity": 0,
+    "templates": {
+      "default": "Show that the trigonometric system has no real solutions",
+      "ru": "Покажем, что тригонометрическая система не имеет действительных решений"
+    }
+  },
+  "trig_sys_product_to_sum": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply product-to-sum identities to decouple the angles",
+      "ru": "Применим формулы преобразования произведения в сумму, чтобы разделить углы"
+    }
+  },
+  "trig_sys_pythagorean": {
+    "arity": 0,
+    "templates": {
+      "default": "Eliminate an angle using the Pythagorean identity",
+      "ru": "Исключим угол с помощью основного тригонометрического тождества"
+    }
+  },
+  "trig_sys_separable": {
+    "arity": 0,
+    "templates": {
+      "default": "Substitute the separate trigonometric atoms and solve the algebraic system",
+      "ru": "Выполним замену отдельных тригонометрических функций и решим алгебраическую систему"
+    }
+  },
+  "trig_sys_sum_to_product": {
+    "arity": 0,
+    "templates": {
+      "default": "Apply sum-to-product identities to relate the sum and difference of angles",
+      "ru": "Применим формулы преобразования суммы в произведение для связи суммы и разности углов"
+    }
+  },
+  "trig_sys_zero_product": {
+    "arity": 0,
+    "templates": {
+      "default": "Split the factored trigonometric equation into zero-product branches",
+      "ru": "Разобьём разложенное тригонометрическое уравнение на ветви по правилу нулевого произведения"
+    }
+  },
+  "trig_v43_atom_ineq": {
+    "arity": 0,
+    "templates": {
+      "default": "Substitute the trigonometric atom, solve in the auxiliary variable, and lift the intervals",
+      "ru": "Введём замену тригонометрической функции, решим неравенство и вернёмся к исходной переменной"
+    }
+  },
+  "trig_v43_bounded_mixed": {
+    "arity": 0,
+    "templates": {
+      "default": "Intersect the bounded radical domain with the trigonometric sign intervals",
+      "ru": "Пересечём ограниченную область определения корня с промежутками знака тригонометрического множителя"
+    }
+  },
+  "trig_v43_periodic_cells": {
+    "arity": 0,
+    "templates": {
+      "default": "Decompose one period into sign cells on the unit circle",
+      "ru": "Разобьём главный период на промежутки знакопостоянства на единичной окружности"
     }
   },
   "vector_cross_expand": {

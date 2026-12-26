@@ -24,7 +24,7 @@ pub(crate) fn dispatch_v43_route(
         (Conclusion::PolyRemValue { .. }, Witness::PolyRemQ { .. }) => {
             Some(verify_poly_rem_route(claim, witness, budget))
         }
-        _ => None,
+        _ => crate::routes_v43_ext::dispatch_v43_ext_route(claim, witness, budget),
     }
 }
 

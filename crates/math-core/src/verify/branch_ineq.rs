@@ -13,6 +13,18 @@ pub(crate) fn check(
     var: &SymbolId,
     intervals: &[Interval],
 ) -> Option<VerifyFailure> {
+    let base = check_base(problem, domain, var, intervals);
+    base.as_ref()?;
+    super::param_v43_quad_verify::check_branch_interval(problem, domain, var, intervals)?;
+    base
+}
+
+fn check_base(
+    problem: &Expr,
+    domain: &Domain,
+    var: &SymbolId,
+    intervals: &[Interval],
+) -> Option<VerifyFailure> {
     let Some((op, coeffs)) = sym_surd::inequality_coeffs(problem, var) else {
         return super::branch_ineq_abs::check(problem, domain, var, intervals);
     };
@@ -41,10 +53,11 @@ pub(crate) fn check(
 
 /// Returns whether `problem` is unsatisfiable on `domain`.
 pub(crate) fn proves_empty(problem: &Expr, domain: &Domain, var: &SymbolId) -> Option<bool> {
-    let Some((op, coeffs)) = sym_surd::inequality_coeffs(problem, var) else {
-        return super::branch_ineq_abs::proves_empty(problem, domain, var);
+    let base = match sym_surd::inequality_coeffs(problem, var) {
+        Some((op, coeffs)) => expected_cells(op, &coeffs, domain).map(|e| e == Expected::Empty),
+        None => super::branch_ineq_abs::proves_empty(problem, domain, var),
     };
-    Some(expected_cells(op, &coeffs, domain)? == Expected::Empty)
+    base.or_else(|| super::param_v43_quad_verify::proves_branch_empty(problem, domain, var))
 }
 
 #[cfg(test)]

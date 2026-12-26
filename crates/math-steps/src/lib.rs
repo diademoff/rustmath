@@ -6,11 +6,10 @@
 
 #![forbid(unsafe_code)]
 
-// Load the same supplements for titles, theory and every translated locale.
+// School variants replace the generic kernel cards and titles together.
 macro_rules! school_sources {
-    ($name:literal $(, $base:expr)*) => {
+    ($name:literal) => {
         [
-            $($base,)*
             include_str!(concat!("../data/school/", $name, ".json")),
             include_str!(concat!("../data/school_trig/", $name, ".json")),
             include_str!(concat!("../data/school_systems/", $name, ".json")),
