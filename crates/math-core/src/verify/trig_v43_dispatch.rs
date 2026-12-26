@@ -20,6 +20,8 @@ pub(super) fn check_interval(
                 .then(|| super::area_v43_region_verify::check(ctx, step))
                 .flatten()
         })
+        .or_else(|| super::param_v43_rad_abs_verify::check_step(ctx, step))
+        .or_else(|| super::param_v43_quad_verify::check(ctx, step))
 }
 
 /// Checks `Obligation::AreaCheck` via M3 calculus first, then v4.3 planar region verifier.

@@ -167,6 +167,8 @@ mod ode_verify;
 mod opt_v43_verify;
 mod param_partition;
 mod param_partition_1d;
+mod param_v43_quad_verify;
+mod param_v43_rad_abs_verify;
 mod param_verify;
 mod poly_gcd_verify;
 mod poly_ops_verify;
