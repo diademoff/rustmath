@@ -59,13 +59,26 @@ pub(crate) fn check(ctx: &VerificationContext<'_>, step: &Step) -> Option<Verify
     if let Some(failure) = check_partition_ctx(ctx) {
         return Some(failure);
     }
-    let (Some(Answer::Conditional { branches }), [x]) = (ctx.answer, ctx.target_vars) else {
+    // Infer the unknown from the problem: nested proofs supply their own target list.
+    let symbols = ctx.original_problem.free_symbols();
+    if symbols.len() != 2 {
         return None;
+    }
+    let (x, (op, q)) = symbols
+        .iter()
+        .find_map(|x| super::quadratic(ctx.original_problem, x).map(|q| (x, q)))?;
+    let Some(Answer::Conditional { branches }) = ctx.answer else {
+        return Some(VerifyFailure::ParametricPartitionIncomplete);
     };
-    let (op, cells) = super::cells(ctx.original_problem, x)?;
-    if ctx.target_var != Some(x) || !valid(step, op, branches) {
+    if ctx.target_vars != std::slice::from_ref(x)
+        || ctx.target_var != Some(x)
+        || !valid(step, op, branches)
+    {
         return Some(VerifyFailure::InvalidStepDetail("parameter_cell_tree"));
     }
+    let Some(cells) = q.partition() else {
+        return Some(VerifyFailure::ParametricPartitionIncomplete);
+    };
     super::verify_cells(
         ctx.original_problem,
         x,

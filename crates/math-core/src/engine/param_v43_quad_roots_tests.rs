@@ -223,6 +223,32 @@ fn nested_splits_also_verify_the_answer_of_each_branch() {
         panic!("linear solution")
     };
     roots[0].expr = Expr::int(7);
+    assert!(!nested(sol.clone()));
+    for targets in [vec![], vec!["x", "a"], vec!["a"], vec!["z"]] {
+        sol.target_vars = targets.into_iter().map(SymbolId::new).collect();
+        assert!(!nested(sol.clone()), "{:?}", sol.target_vars);
+    }
+}
+
+#[test]
+fn nested_split_cannot_reuse_branches_when_discriminant_cuts_are_irrational() {
+    let mut sol = solve("{(a^2-4)*x^2+12*x+3=0}");
+    // At a=2 the new root is -3/11, not -1/4. The new cuts are ±13/√12.
+    let raw = parse_protocol("{(a^2-4)*x^2+11*x+3=0}").expect("protocol");
+    sol.problem = to_expr(&raw).expect("expression");
+    let mut split = sol.steps.pop().expect("split");
+    split.before = sol.problem.clone();
+    split.after = sol.problem.clone();
+    sol.steps = vec![split];
+    assert!(!nested(sol));
+}
+
+#[test]
+fn nested_split_must_preserve_the_problem_on_both_sides() {
+    let mut sol = solve("{(a^2-4)*x^2+12*x+3=0}");
+    let split = sol.steps.last_mut().expect("split");
+    split.before = Expr::rel(RelOp::Eq, Expr::int(0), Expr::int(1));
+    split.after = split.before.clone();
     assert!(!nested(sol));
 }
 

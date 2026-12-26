@@ -47,6 +47,7 @@ struct Quadratic {
     b: Rat,
     c: P,
     d: P,
+    degree_drops: BTreeSet<Rat>,
 }
 
 impl Quadratic {
@@ -89,11 +90,7 @@ impl Quadratic {
     }
 
     fn partition(&self) -> Option<Vec<Cell>> {
-        let mut points = BTreeSet::new();
-        cuts(&self.a, &mut points)?;
-        if points.len() != 2 || self.d.is_zero() {
-            return None;
-        }
+        let mut points = self.degree_drops.clone();
         cuts(&self.d, &mut points)?;
         let guard =
             |op, r: &Rat| canonical_guard(op, Expr::Symbol(self.t.clone()), rat_expr(r)).ok();
@@ -118,7 +115,7 @@ impl Quadratic {
     }
 }
 
-pub(crate) fn cells(problem: &Expr, x: &SymbolId) -> Option<(RelOp, Vec<Cell>)> {
+fn quadratic(problem: &Expr, x: &SymbolId) -> Option<(RelOp, Quadratic)> {
     let Expr::Rel(op, l, r) = problem else {
         return None;
     };
@@ -147,9 +144,25 @@ pub(crate) fn cells(problem: &Expr, x: &SymbolId) -> Option<(RelOp, Vec<Cell>)> 
         .checked_scale(&Rat::from_i64(4))
         .ok()?;
     let d = b.checked_mul(&b).ok()?.checked_sub(&ac4).ok()?;
-    let b = b.coeff(0);
-    let q = Quadratic { t, a, b, c, d };
-    Some((*op, q.partition()?))
+    let mut degree_drops = BTreeSet::new();
+    cuts(&a, &mut degree_drops)?;
+    if degree_drops.len() != 2 || d.is_zero() {
+        return None;
+    }
+    let q = Quadratic {
+        t,
+        a,
+        b: b.coeff(0),
+        c,
+        d,
+        degree_drops,
+    };
+    Some((*op, q))
+}
+
+pub(crate) fn cells(problem: &Expr, x: &SymbolId) -> Option<(RelOp, Vec<Cell>)> {
+    let (op, q) = quadratic(problem, x)?;
+    Some((op, q.partition()?))
 }
 
 pub(crate) fn conclusion(p: &Expr, answer: &Answer) -> Step {
