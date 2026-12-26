@@ -1,0 +1,162 @@
+{
+  "log_variable_base": {
+    "formula": "log_b(u) = t ⇔ u = b^t (u > 0, b > 0, b ≠ 1)",
+    "formula_spans_en": [
+      {"k":"math","proto":"{log({u},{b})=t}"},{"k":"text","text":" ⇔ "},{"k":"math","proto":"{u=b^t}"}
+    ],
+    "formula_spans_ru": [
+      {"k":"math","proto":"{log({u},{b})=t}"},{"k":"text","text":" ⇔ "},{"k":"math","proto":"{u=b^t}"}
+    ],
+    "text": {
+      "en": "The argument and base must be positive, and the base cannot be one. Exponentiating preserves an inequality for bases above one and reverses it for bases between zero and one. For an equation, check every root against the original restrictions.",
+      "ru": "Аргумент и основание должны быть положительными, а основание не может равняться единице. При переходе к степеням знак неравенства сохраняется для оснований больше единицы и меняется для оснований между нулём и единицей. В уравнении проверяем каждый корень по исходным ограничениям."
+    },
+    "example": {"before":"{log({x+2},{x})=2}","after":"{x=2}"}
+  },
+  "log_substitution": {
+    "formula": "t = log_b(u) ⇔ u = b^t",
+    "formula_spans_en": [{"k":"math","proto":"{t=log({u},{b})}"},{"k":"text","text":" ⇔ "},{"k":"math","proto":"{u=b^t}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{t=log({u},{b})}"},{"k":"text","text":" ⇔ "},{"k":"math","proto":"{u=b^t}"}],
+    "text": {
+      "en": "Express the logarithms in terms of one unknown. After solving for it, return to the original variable using the positive base, which must differ from one. Check all arguments and any square roots in the original equation.",
+      "ru": "Выразим логарифмы через одну новую переменную. Найдя её значения, вернёмся к исходной переменной с помощью положительного основания, отличного от единицы. В исходном уравнении проверим аргументы всех логарифмов и подкоренные выражения."
+    },
+    "example": {"before":"{(log({x},{2}))^2=4}","after":"{(x-4)*(x-frac({1},{4}))=0}"}
+  },
+  "power_variable_base": {
+    "formula": "b > 0 ⇒ (b^t > 1 ⇔ (b − 1)t > 0)",
+    "formula_spans_en": [{"k":"math","proto":"{b>0}"},{"k":"text","text":" ⇒ ("},{"k":"math","proto":"{b^t>1}"},{"k":"text","text":" ⇔ "},{"k":"math","proto":"{(b-1)*t>0}"},{"k":"text","text":")"}],
+    "formula_spans_ru": [{"k":"math","proto":"{b>0}"},{"k":"text","text":" ⇒ ("},{"k":"math","proto":"{b^t>1}"},{"k":"text","text":" ⇔ "},{"k":"math","proto":"{(b-1)*t>0}"},{"k":"text","text":")"}],
+    "text": {
+      "en": "A power exceeds one when the base exceeds one and the exponent is positive, or when the base is between zero and one and the exponent is negative. A zero base never works: the power is zero or undefined.",
+      "ru": "Степень больше единицы в двух случаях: основание больше единицы и показатель положителен либо основание между нулём и единицей и показатель отрицателен. Нулевое основание не подходит: степень равна нулю или не определена."
+    },
+    "example": {"before":"{abs({x})^2>1}","after":"{abs({x})>1}"}
+  },
+  "radical_sum_bound": {
+    "formula": "⁴√u + ⁴√v ≥ ⁴√(u + v), u ≥ 0, v ≥ 0",
+    "formula_spans_en": [{"k":"math","proto":"{root({4},{u})+root({4},{v})>=root({4},{u+v})}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{root({4},{u})+root({4},{v})>=root({4},{u+v})}"}],
+    "text": {
+      "en": "Both radicands must be nonnegative. Raising the sum of the fourth roots to the fourth power gives the two radicands plus nonnegative cross terms. In the example the radicands add up to 34, but the fourth power of the right-hand side is only 16.",
+      "ru": "Оба подкоренных выражения должны быть неотрицательны. В четвёртой степени суммы корней к сумме подкоренных выражений прибавляются неотрицательные слагаемые. В примере эта сумма равна 34, а четвёртая степень правой части равна всего 16."
+    },
+    "example": {"before":"{root({4},{17+x})+root({4},{17-x})=2}","after":"{34>2^4}"}
+  },
+  "trig_guarded": {
+    "formula": "√(sin²(x)) = |sin(x)|",
+    "formula_spans_en": [{"k":"math","proto":"{root2({(sin({x}))^2})=abs({sin({x})})}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{root2({(sin({x}))^2})=abs({sin({x})})}"}],
+    "text": {
+      "en": "For each angle, exclude zero denominators and check that logarithm arguments are positive and square roots are defined. A square root is nonnegative. Substitution in the original equation catches a sign lost by squaring.",
+      "ru": "Для каждого угла проверим, что знаменатели не равны нулю, аргументы логарифмов положительны, а квадратные корни определены. Квадратный корень неотрицателен. Подстановка в исходное уравнение выявит потерю знака при возведении в квадрат."
+    },
+    "example": {"before":"{root2({(sin({x}))^2})=sin({x})}","after":"{sin({x})>=0}"}
+  },
+  "trig_inner_range": {
+    "formula": "−1 ≤ cos(x) ≤ 1",
+    "formula_spans_en": [{"k":"math","proto":"{-1<=cos({x})}"},{"k":"text","text":", "},{"k":"math","proto":"{cos({x})<=1}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{-1<=cos({x})}"},{"k":"text","text":", "},{"k":"math","proto":"{cos({x})<=1}"}],
+    "text": {
+      "en": "First solve for the value of the inner sine or cosine. Discard values outside the interval from minus one to one, keeping both endpoints. Solve the remaining trigonometric equations for the original angle.",
+      "ru": "Сначала найдём значения внутреннего синуса или косинуса. Отбросим значения вне отрезка от минус единицы до единицы, сохранив оба конца. Для оставшихся значений решим тригонометрические уравнения относительно исходного угла."
+    },
+    "example": {"before":"{sin({2*cos({x})})=0}","after":"{cos({x})=0}"}
+  },
+  "trig_restricted": {
+    "formula": "a < x₀ + kT < b, k ∈ ℤ",
+    "formula_spans_en": [{"k":"math","proto":"{a<u+k*T}"},{"k":"text","text":", "},{"k":"math","proto":"{u+k*T<b}"},{"k":"text","text":", k ∈ ℤ"}],
+    "formula_spans_ru": [{"k":"math","proto":"{a<u+k*T}"},{"k":"text","text":", "},{"k":"math","proto":"{u+k*T<b}"},{"k":"text","text":", k ∈ ℤ"}],
+    "text": {
+      "en": "Apply the restrictions to each periodic family. For a bounded interval, find the integer shifts that place the angle inside it. Check the endpoints and any extra sign conditions separately.",
+      "ru": "Применим ограничения к каждой серии решений. Для ограниченного промежутка найдём все целые сдвиги на период, при которых угол попадает в промежуток. Отдельно проверим концы и дополнительные условия на знак."
+    },
+    "example": {"before":"{system({=({sin({x})},{0})},{>({x},{0})},{<({x},{2*\\pi})})}","after":"{x=\\pi}"}
+  },
+  "trig_inverse_acot": {
+    "formula": "acot(x) = π/2 − atan(x)",
+    "formula_spans_en": [{"k":"math","proto":"{acot({x})=frac({\\pi},{2})-atan({x})}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{acot({x})=frac({\\pi},{2})-atan({x})}"}],
+    "text": {
+      "en": "The inverse cotangent returns an angle strictly between zero and a half turn. Negative inputs give obtuse angles. Keep every admissible angle before taking its cotangent to recover the input.",
+      "ru": "Арккотангенс принимает значения строго между нулём и развёрнутым углом. Отрицательному аргументу соответствует тупой угол. Оставляем все допустимые углы и берём их котангенсы, чтобы восстановить аргумент."
+    },
+    "example": {"before":"{acot({-1})}","after":"{frac({3*\\pi},{4})}"}
+  },
+  "trig_sys_linear_subst": {
+    "formula": "x + y = c ⇔ y = c − x",
+    "formula_spans_en": [{"k":"math","proto":"{x+y=c}"},{"k":"text","text":" ⇔ "},{"k":"math","proto":"{y=c-x}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{x+y=c}"},{"k":"text","text":" ⇔ "},{"k":"math","proto":"{y=c-x}"}],
+    "text": {
+      "en": "Solve the linear relation for an angle with nonzero coefficient. Substitute into the other equations, then recover the missing angle for each solution. Check the original restrictions on every tuple.",
+      "ru": "Выражаем из линейного соотношения угол с ненулевым коэффициентом. Подставляем его в остальные уравнения, затем для каждого решения восстанавливаем этот угол. Проверяем исходные ограничения для каждого набора значений."
+    },
+    "example": {
+      "before":"{system({=({x+y},{\\pi})},{=({cos({y})},{1})})}",
+      "after":"{system({=({y},{\\pi-x})},{=({cos({x})},{-1})})}"
+    }
+  },
+  "trig_sys_no_solution": {
+    "formula": "−1 ≤ sin(x) ≤ 1",
+    "formula_spans_en": [{"k":"math","proto":"{-1<=sin({x})}"},{"k":"text","text":", "},{"k":"math","proto":"{sin({x})<=1}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{-1<=sin({x})}"},{"k":"text","text":", "},{"k":"math","proto":"{sin({x})<=1}"}],
+    "text": {
+      "en": "A solution must satisfy all equations and domain restrictions at once. If every branch leads to a contradiction, the system is inconsistent. In the example the required sine exceeds one.",
+      "ru": "Решение должно одновременно удовлетворять всем уравнениям и ограничениям области определения. Если каждая ветвь приводит к противоречию, система несовместна. В примере синус должен быть больше единицы."
+    },
+    "example": {"before":"{system({=({sin({x})},{y})},{=({y},{2})})}","after":"{sin({x})=2}"}
+  },
+  "trig_sys_product_to_sum": {
+    "formula": "2 sin(x) sin(y) = cos(x − y) − cos(x + y)",
+    "formula_spans_en": [{"k":"math","proto":"{2*sin({x})*sin({y})=cos({x-y})-cos({x+y})}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{2*sin({x})*sin({y})=cos({x-y})-cos({x+y})}"}],
+    "text": {
+      "en": "Express the products in terms of the sum and difference of the angles. To recover the angles, add and subtract these two quantities, then divide by two. Keep the periods paired during this substitution.",
+      "ru": "Выражаем произведения через сумму и разность углов. Чтобы восстановить углы, складываем и вычитаем эти две величины и делим результаты на два. При обратной подстановке сохраняем связь между периодами."
+    },
+    "example": {"before":"{2*cos({x})*cos({y})=1}","after":"{cos({x-y})+cos({x+y})=1}"}
+  },
+  "trig_sys_pythagorean": {
+    "formula": "sin²(x) + cos²(x) = 1",
+    "formula_spans_en": [{"k":"math","proto":"{(sin({x}))^2+(cos({x}))^2=1}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{(sin({x}))^2+(cos({x}))^2=1}"}],
+    "text": {
+      "en": "The sine and cosine of one angle give the coordinates of a point on the unit circle. Use the sum of their squares to eliminate one square. Retain the signs required by the original equations when choosing the quadrant.",
+      "ru": "Синус и косинус одного угла задают координаты точки на единичной окружности. Сумма их квадратов равна единице, поэтому один из квадратов можно исключить. Выбирая четверть, учитываем знаки из исходных уравнений."
+    },
+    "example": {"before":"{(sin({x}))^2+2*(cos({x}))^2=1}","after":"{cos({x})=0}"}
+  },
+  "trig_sys_separable": {
+    "formula": "u = sin(x), v = cos(y)",
+    "formula_spans_en": [{"k":"math","proto":"{u=sin({x})}"},{"k":"text","text":", "},{"k":"math","proto":"{v=cos({y})}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{u=sin({x})}"},{"k":"text","text":", "},{"k":"math","proto":"{v=cos({y})}"}],
+    "text": {
+      "en": "Treat the two function values as unknowns. Solve the algebraic system and discard pairs outside the ranges of the functions. For each remaining pair, recover all angles with their periods. Values from different pairs cannot be mixed.",
+      "ru": "Примем значения двух функций за неизвестные. Решим алгебраическую систему и исключим пары вне областей значений функций. Для каждой оставшейся пары восстановим все углы с учётом периодов. Нельзя смешивать значения из разных пар."
+    },
+    "example": {
+      "before":"{system({=({sin({x})+cos({y})},{1})},{=({sin({x})-cos({y})},{0})})}",
+      "after":"{system({=({sin({x})},{frac({1},{2})})},{=({cos({y})},{frac({1},{2})})})}"
+    }
+  },
+  "trig_sys_sum_to_product": {
+    "formula": "sin(x) + sin(y) = 2 sin((x + y)/2) cos((x − y)/2)",
+    "formula_spans_en": [{"k":"math","proto":"{sin({x})+sin({y})=2*sin({frac({x+y},{2})})*cos({frac({x-y},{2})})}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{sin({x})+sin({y})=2*sin({frac({x+y},{2})})*cos({frac({x-y},{2})})}"}],
+    "text": {
+      "en": "Use half the sum and half the difference of the angles to factor the expressions. Consider zero factors before dividing. Adding and subtracting the two new angles recovers the original ones.",
+      "ru": "Введём полусумму и полуразность углов, чтобы разложить выражения на множители. Перед делением рассмотрим нулевые множители. Сумма и разность новых углов дают исходные углы."
+    },
+    "example": {"before":"{cos({x})+cos({y})=0}","after":"{2*cos({frac({x+y},{2})})*cos({frac({x-y},{2})})=0}"}
+  },
+  "trig_sys_zero_product": {
+    "formula": "uv = 0 ⇔ u = 0 ∨ v = 0",
+    "formula_spans_en": [{"k":"math","proto":"{u*v=0}"},{"k":"text","text":" ⇔ "},{"k":"math","proto":"{u=0}"},{"k":"text","text":" ∨ "},{"k":"math","proto":"{v=0}"}],
+    "formula_spans_ru": [{"k":"math","proto":"{u*v=0}"},{"k":"text","text":" ⇔ "},{"k":"math","proto":"{u=0}"},{"k":"text","text":" ∨ "},{"k":"math","proto":"{v=0}"}],
+    "text": {
+      "en": "A product of defined factors vanishes if at least one factor is zero. In each branch the other factors must still be defined. Keep the solutions that also satisfy the remaining equations, then take the union.",
+      "ru": "Произведение определённых множителей равно нулю, если хотя бы один множитель равен нулю. В каждой ветви остальные множители тоже должны быть определены. Оставим решения, удовлетворяющие остальным уравнениям, и объединим их."
+    },
+    "example": {"before":"{sin({x})*cos({x})=0}","after":"{sin({2*x})=0}"}
+  }
+}

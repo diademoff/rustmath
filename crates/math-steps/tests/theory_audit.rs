@@ -164,9 +164,10 @@ fn explanations_render_without_placeholder_leak() {
 #[test]
 fn theory_catalog_has_all_cards() {
     let kernels = include_str!("../data/theory_cards_kernels.json");
-    TheoryCatalog::from_json(CARDS).expect("theory_cards.json must parse");
-    TheoryCatalog::from_json(kernels).expect("theory_cards_kernels.json must parse");
-    assert_eq!(TheoryCatalog::builtin().len(), 315);
+    let school = include_str!("../data/school/theory_cards.json");
+    let expected = TheoryCatalog::from_json_sources(&[CARDS, kernels, school])
+        .expect("all theory cards must parse without duplicate IDs");
+    assert_eq!(TheoryCatalog::builtin().len(), expected.len());
 }
 
 #[test]

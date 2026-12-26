@@ -1,26 +1,22 @@
 //! Verification audit harness for "Why?" theory cards.
-use std::collections::BTreeMap;
-
 use math_core::display_ast::expr_to_display;
 use math_core::rules::{CompiledRule, RuleRegistry};
 use math_core::{Expr, parse_protocol, solve_with_report, to_expr};
 
-use crate::TextSpan;
 use crate::theory::{TheoryCard, TheoryCatalog};
+use crate::{Catalog, Locale, TextSpan};
 
 mod theory_audit_opts;
 pub(crate) use theory_audit_opts::{duplicate_top_key, solve_conclusion};
 use theory_audit_opts::{solve_for, verify_with};
 
-const EXPLANATIONS_JSON: &str = include_str!("../data/explanations.json");
-
 /// Audits all loaded theory cards against the built-in rules and verifier.
 #[must_use]
 pub fn audit_theory_cards(catalog: &TheoryCatalog, require_complete: bool) -> Vec<String> {
-    let (registry, arities) = match (RuleRegistry::builtin(), explanation_arities()) {
-        (Ok(registry), Ok(arities)) => (registry, arities),
+    let (registry, explanations) = match (RuleRegistry::builtin(), Catalog::embedded_ref()) {
+        (Ok(registry), Ok(explanations)) => (registry, explanations),
         (Err(detail), _) => return vec![format!("registry failed: {detail}")],
-        (_, Err(detail)) => return vec![detail],
+        (_, Err(detail)) => return vec![detail.to_string()],
     };
     let mut errors = Vec::new();
     if require_complete {
@@ -36,13 +32,13 @@ pub fn audit_theory_cards(catalog: &TheoryCatalog, require_complete: bool) -> Ve
         match rule {
             Some(rule) => {
                 let key = rule.spec().explain_key.as_str();
-                if !arities.contains_key(key) {
+                if explanations.template(key, Locale::En).is_err() {
                     errors.push(format!(
                         "theory card '{id}': missing explanation key '{key}'"
                     ));
                 }
             }
-            None if arities.contains_key(id) => {}
+            None if explanations.template(id, Locale::En).is_ok() => {}
             None => {
                 errors.push(format!("theory card '{id}': unknown rule id"));
                 continue;
@@ -63,15 +59,6 @@ pub fn audit_theory_cards(catalog: &TheoryCatalog, require_complete: bool) -> Ve
         }
     }
     errors
-}
-
-pub(crate) fn explanation_arities() -> Result<BTreeMap<String, usize>, String> {
-    let parsed: BTreeMap<String, serde_json::Value> = serde_json::from_str(EXPLANATIONS_JSON)
-        .map_err(|detail| format!("explanations failed to load: {detail}"))?;
-    Ok(parsed
-        .into_iter()
-        .filter_map(|(key, value)| Some((key, value["arity"].as_u64()? as usize)))
-        .collect())
 }
 
 fn parse(raw: &str) -> Result<Expr, String> {

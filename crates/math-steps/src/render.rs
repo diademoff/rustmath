@@ -330,13 +330,11 @@ struct Context<'a> {
 impl Context<'_> {
     fn caption(
         &self,
-        index: usize,
+        title: &str,
+        theory: &str,
         explain_key: &str,
         args: &[Expr],
-        geometric: bool,
     ) -> Result<(String, Vec<TextSpan>, Option<TheoryCard>), StepsError> {
-        let (title, theory) =
-            crate::render_caption::keys(self.steps, index, explain_key, geometric);
         let why = self.catalog.theory_card_for(theory, explain_key).cloned();
         let text = self.catalog.render(title, args, self.locale)?;
         let title_spans = render_template_spans(self.catalog, title, args, self.locale)?;
@@ -353,14 +351,13 @@ impl Context<'_> {
     ) -> Result<StepCard, StepsError> {
         let rule_id = step.rule.as_str();
         let rule = self.registry.get(rule_id);
-        let explain_key = rule
-            .map_or(rule_id, |r| r.spec().explain_key.as_str())
-            .to_owned();
+        let key = rule.map_or(rule_id, |r| r.spec().explain_key.as_str());
         let args = rule.map_or_else(|| step.args.clone(), |rule| ordered_args(rule, step));
         let input = self.steps.first().map(|step| &step.before);
         let extra = crate::render_arithmetic::calculations(input, step, final_answer, self.locale);
         let geometric = rule_id == "series_convergence_test" && extra.is_some();
-        let (text, title_spans, why) = self.caption(index, &explain_key, &args, geometric)?;
+        let (title, theory) = crate::render_caption::keys(self.steps, index, key, geometric);
+        let (text, title_spans, why) = self.caption(title, theory, key, &args)?;
         if let Some(card) = &why {
             theory_cards
                 .entry(card.rule_id.clone())
@@ -388,7 +385,7 @@ impl Context<'_> {
         Ok(StepCard {
             index,
             rule_id: rule_id.to_owned(),
-            explain_key,
+            explain_key: title.to_owned(),
             text,
             before: step.before.to_string(),
             after: step.after.to_string(),

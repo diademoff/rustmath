@@ -1,6 +1,79 @@
 //! Select a caption and a matching theory card for each use of a shared rule.
 
-use math_core::{Expr, FuncKind, Obligation, Step, StepDetail, SymbolId};
+use math_core::{Expr, FuncKind, Obligation, RelOp, Step, StepDetail, SymbolId};
+
+fn has(expr: &Expr, functions: &[FuncKind]) -> bool {
+    matches!(expr, Expr::Func(kind, _) if functions.contains(kind))
+        || expr.any_child(|child| has(child, functions))
+}
+
+fn variable_log(expr: &Expr) -> bool {
+    matches!(expr, Expr::Func(FuncKind::Log, args)
+        if args.get(1).is_some_and(|base| !base.free_symbols().is_empty()))
+        || expr.any_child(variable_log)
+}
+
+fn fourth_root_sum(expr: &Expr) -> bool {
+    let Expr::Rel(RelOp::Eq, left, _) = expr else {
+        return false;
+    };
+    matches!(left.as_ref(), Expr::Add(terms) if terms.len() == 2 && terms.iter().all(|term|
+        matches!(term, Expr::Func(FuncKind::Root, args) if args.first() == Some(&Expr::int(4)))))
+}
+
+fn trig_caption(expr: &Expr, guarded: bool) -> Option<&'static str> {
+    use FuncKind::{Acos, Acot, Asin, Atan, Cos, Cot, Sin, Tan};
+    if matches!(expr, Expr::System(_)) && has(expr, &[Sin, Cos, Tan, Cot]) {
+        return Some("trig_restricted");
+    }
+    if guarded {
+        return has(expr, &[Sin, Cos, Tan, Cot]).then_some("trig_guarded");
+    }
+    if has(expr, &[Acot]) {
+        return Some("trig_inverse_acot");
+    }
+    if has(expr, &[Acos, Asin, Atan]) {
+        return Some("kernel_trig_inv_range");
+    }
+    let nested = expr.any_child(|side| {
+        matches!(side, Expr::Func(Sin | Cos | Tan | Cot, args)
+            if args.iter().any(|arg| has(arg, &[Cos, Sin])))
+    });
+    nested.then_some("trig_inner_range")
+}
+
+fn school_caption(step: &Step, first: bool) -> Option<&'static str> {
+    let expr = &step.before;
+    match step.rule.as_str() {
+        "log_eq_exponentiate" | "kernel_build_sign_chart" | "exp_eq_same_base"
+            if variable_log(expr) =>
+        {
+            Some("log_variable_base")
+        }
+        "kernel_build_sign_chart"
+            if matches!(expr, Expr::Rel(RelOp::Gt, a, b)
+            if **b == Expr::int(1) && matches!(&**a, Expr::Pow(base, _)
+                if matches!(&**base, Expr::Func(FuncKind::Abs, _)))) =>
+        {
+            Some("power_variable_base")
+        }
+        "kernel_build_sign_chart"
+            if first && has(expr, &[FuncKind::Sqrt]) && !has(expr, &[FuncKind::Log]) =>
+        {
+            Some("ineq_radical_domain")
+        }
+        "exp_quad_roots" if has(expr, &[FuncKind::Log]) => Some("log_substitution"),
+        "rel_linear_no_solution" if step.args.is_empty() && fourth_root_sum(expr) => {
+            Some("radical_sum_bound")
+        }
+        "linear_isolate" | "rel_linear_no_solution" if step.args.is_empty() => {
+            Some("kernel_filter_domain_roots")
+        }
+        "trig_eq_basic" => trig_caption(expr, false),
+        "kernel_filter_domain_roots" => trig_caption(expr, true),
+        _ => None,
+    }
+}
 
 fn principal_rule(steps: &[Step]) -> Option<&'static str> {
     let principal = steps
@@ -49,6 +122,9 @@ pub(super) fn keys<'a>(
     geometric: bool,
 ) -> (&'a str, &'a str) {
     let step = &steps[index];
+    if let Some(key) = school_caption(step, index == 0) {
+        return (key, key);
+    }
     let input = steps.first().map(|s| &s.before);
     let rule = step.rule.as_str();
     let seen = |key: &str| steps[..index].iter().any(|s| s.rule.as_str() == key);

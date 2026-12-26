@@ -108,7 +108,7 @@ pub(crate) fn render_answer_text(
             ..
         } => crate::render_tuples::render_system_text(assignments, free_vars, locale),
         Answer::SolutionTuples { vars, tuples, .. } => {
-            crate::render_tuples::tuple_text(vars, tuples, mixed)
+            crate::render_tuples::tuple_text(vars, tuples, locale, mixed)
         }
         Answer::Conditional { branches } => render_conditional(branches, catalog, locale, mixed),
         Answer::Antiderivative { expr, constant, .. } => format!("{expr} + {constant}"),

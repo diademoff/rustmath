@@ -140,7 +140,7 @@ pub(crate) fn render_answer_spans(
             ..
         } => system_spans(assignments, free_vars, locale),
         Answer::SolutionTuples { vars, tuples, .. } => {
-            crate::render_tuples::tuple_spans(vars, tuples, mixed)
+            crate::render_tuples::tuple_spans(vars, tuples, locale, mixed)
         }
         Answer::Conditional { branches } => {
             render_conditional_spans(branches, catalog, locale, mixed)

@@ -23,14 +23,42 @@ pub(crate) struct Translations {
     pub(crate) theory: BTreeMap<String, String>,
 }
 
+fn merge<T>(
+    entries: &mut BTreeMap<String, T>,
+    extra: BTreeMap<String, T>,
+) -> Result<(), StepsError> {
+    for (id, value) in extra {
+        if entries.contains_key(&id) {
+            return Err(StepsError::Catalog(format!("duplicate explanation: {id}")));
+        }
+        entries.insert(id, value);
+    }
+    Ok(())
+}
+
+fn translations(tag: &str, base: &str, school: &str) -> Result<Translations, StepsError> {
+    let parse = |raw: &str| {
+        serde_json::from_str::<Translations>(raw)
+            .map_err(|error| StepsError::Catalog(format!("{tag}: {error}")))
+    };
+    let mut data = parse(base)?;
+    let extra = parse(school)?;
+    merge(&mut data.explanations, extra.explanations)?;
+    merge(&mut data.theory, extra.theory)?;
+    Ok(data)
+}
+
 impl Locale {
     pub(crate) fn translations(self) -> Result<&'static Translations, StepsError> {
         macro_rules! load {
             ($tag:literal) => {{
                 static DATA: OnceLock<Result<Translations, StepsError>> = OnceLock::new();
                 DATA.get_or_init(|| {
-                    serde_json::from_str(include_str!(concat!("../data/locales/", $tag, ".json")))
-                        .map_err(|error| StepsError::Catalog(format!("{}: {error}", $tag)))
+                    translations(
+                        $tag,
+                        include_str!(concat!("../data/locales/", $tag, ".json")),
+                        include_str!(concat!("../data/school/", $tag, ".json")),
+                    )
                 })
                 .as_ref()
                 .map_err(Clone::clone)
@@ -85,8 +113,14 @@ impl Catalog {
     pub fn embedded_ref() -> Result<&'static Self, StepsError> {
         EMBEDDED_CATALOG
             .get_or_init(|| {
-                serde_json::from_str(CATALOG_JSON)
-                    .map_err(|error| StepsError::Catalog(error.to_string()))
+                let parse = |raw: &str| {
+                    serde_json::from_str::<Self>(raw)
+                        .map_err(|error| StepsError::Catalog(error.to_string()))
+                };
+                let mut catalog = parse(CATALOG_JSON)?;
+                let school = parse(include_str!("../data/school/explanations.json"))?;
+                merge(&mut catalog.entries, school.entries)?;
+                Ok(catalog)
             })
             .as_ref()
             .map_err(Clone::clone)

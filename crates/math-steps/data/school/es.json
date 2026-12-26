@@ -1,0 +1,36 @@
+{
+  "explanations": {
+    "log_variable_base": "Comprobar que el argumento y la base sean positivos y que la base no sea uno",
+    "log_substitution": "Tomar un logaritmo como incógnita y comprobar su dominio",
+    "power_variable_base": "Comparar la base con uno y determinar el signo del exponente",
+    "radical_sum_bound": "Comparar la cota inferior de la suma de las raíces cuartas con el segundo miembro",
+    "trig_guarded": "Comprobar los ángulos candidatos en la ecuación original",
+    "trig_inner_range": "Conservar solo los valores que puede tomar la función trigonométrica interior",
+    "trig_restricted": "Conservar los ángulos que cumplen todas las condiciones",
+    "trig_inverse_acot": "Conservar solo los ángulos del recorrido principal de la arcocotangente",
+    "trig_sys_linear_subst": "Usar la relación lineal entre los ángulos y deshacer la sustitución",
+    "trig_sys_no_solution": "Ninguna tupla real cumple todas las condiciones",
+    "trig_sys_product_to_sum": "Expresar los productos mediante la suma y la diferencia de los ángulos",
+    "trig_sys_pythagorean": "Relacionar el seno y el coseno en la circunferencia unidad",
+    "trig_sys_separable": "Hallar los dos valores de las funciones y recuperar los ángulos",
+    "trig_sys_sum_to_product": "Factorizar con la semisuma y la semidiferencia de los ángulos",
+    "trig_sys_zero_product": "Igualar cada factor a cero por separado y comprobar las demás condiciones"
+  },
+  "theory": {
+    "log_substitution": "Expresamos los logaritmos en función de una sola incógnita. Tras despejarla, recuperamos la variable original usando la base positiva y distinta de uno. Comprobamos los argumentos y los radicandos de la ecuación original.",
+    "power_variable_base": "La potencia supera uno si la base es mayor que uno y el exponente es positivo, o si la base está entre cero y uno y el exponente es negativo. Con base cero, la potencia vale cero o no está definida.",
+    "radical_sum_bound": "Ambos radicandos deben ser no negativos. Al elevar la suma de las raíces cuartas a la cuarta potencia, se obtiene la suma de los radicandos más términos no negativos. En el ejemplo, los radicandos suman 34 y la cuarta potencia del segundo miembro solo vale 16.",
+    "trig_guarded": "Para cada ángulo, descartamos denominadores nulos y comprobamos que los argumentos de los logaritmos sean positivos y las raíces cuadradas estén definidas. Una raíz cuadrada es no negativa. Al sustituir en la ecuación original se detectan los cambios de signo introducidos al elevar al cuadrado.",
+    "trig_inner_range": "Primero hallamos los valores del seno o coseno interior. Descartamos los que quedan fuera del intervalo de menos uno a uno, con ambos extremos incluidos. Para cada valor restante, resolvemos la ecuación trigonométrica en el ángulo original.",
+    "trig_restricted": "Aplicamos las restricciones a cada familia periódica. Si el intervalo es acotado, buscamos los múltiplos enteros del período que sitúan el ángulo dentro de él. Comprobamos por separado los extremos y las condiciones de signo adicionales.",
+    "log_variable_base": "El argumento y la base deben ser positivos y la base debe ser distinta de uno. Al pasar a potencias, el sentido de la desigualdad se conserva si la base es mayor que uno y se invierte si está entre cero y uno. En una ecuación se comprueba cada raíz con las restricciones iniciales.",
+    "trig_inverse_acot": "La arcocotangente toma valores entre cero y un ángulo llano, sin incluir los extremos. A los argumentos negativos les corresponden ángulos obtusos. Conservamos todos los ángulos admisibles y calculamos sus cotangentes para recuperar el argumento.",
+    "trig_sys_linear_subst": "Despejamos un ángulo con coeficiente no nulo en la relación lineal. Sustituimos en las demás ecuaciones y recuperamos el ángulo para cada solución. Comprobamos las restricciones iniciales en cada tupla.",
+    "trig_sys_no_solution": "Cada solución debe cumplir a la vez todas las ecuaciones y las restricciones del dominio. Si todas las ramas llevan a contradicciones, el sistema es incompatible. En el ejemplo se exige un seno mayor que uno.",
+    "trig_sys_product_to_sum": "Expresamos los productos en función de la suma y la diferencia de los ángulos. Para recuperar los ángulos originales, sumamos y restamos estas dos cantidades y dividimos los resultados entre dos. Mantenemos la relación entre los períodos.",
+    "trig_sys_pythagorean": "El seno y el coseno de un mismo ángulo determinan un punto de la circunferencia unidad. La suma de sus cuadrados vale uno, lo que permite eliminar uno de los cuadrados. Elegimos el cuadrante respetando los signos de las ecuaciones iniciales.",
+    "trig_sys_separable": "Tomamos los dos valores de las funciones como incógnitas. Resolvemos el sistema algebraico y descartamos los pares que no pertenecen a los recorridos de las funciones. Para cada par restante recuperamos todos los ángulos con sus períodos, sin mezclar valores de pares distintos.",
+    "trig_sys_sum_to_product": "La semisuma y la semidiferencia de los ángulos permiten factorizar las expresiones. Antes de dividir, estudiamos los factores que pueden anularse. Al sumar y restar los nuevos ángulos recuperamos los originales.",
+    "trig_sys_zero_product": "Un producto de factores definidos se anula si al menos uno es cero. En cada rama, los demás factores también deben estar definidos. Reunimos las soluciones que cumplen las demás ecuaciones."
+  }
+}

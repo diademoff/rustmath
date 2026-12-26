@@ -1,0 +1,107 @@
+{
+  "log_variable_base": {
+    "arity": 0,
+    "templates": {
+      "default": "Check that the argument and base are positive and the base is not one",
+      "ru": "Проверим, что аргумент и основание положительны, а основание не равно единице"
+    }
+  },
+  "log_substitution": {
+    "arity": 0,
+    "templates": {
+      "default": "Use a logarithm as the new unknown and check its domain",
+      "ru": "Примем логарифм за новую переменную и учтём область определения"
+    }
+  },
+  "power_variable_base": {
+    "arity": 0,
+    "templates": {
+      "default": "Compare the base with one and check the sign of the exponent",
+      "ru": "Сравним основание с единицей и определим знак показателя"
+    }
+  },
+  "radical_sum_bound": {
+    "arity": 0,
+    "templates": {
+      "default": "Compare the lower bound for the sum of fourth roots with the right-hand side",
+      "ru": "Сравним нижнюю оценку суммы корней четвёртой степени с правой частью"
+    }
+  },
+  "trig_guarded": {
+    "arity": 0,
+    "templates": {
+      "default": "Check the candidate angles in the original equation",
+      "ru": "Проверим найденные углы в исходном уравнении"
+    }
+  },
+  "trig_inner_range": {
+    "arity": 0,
+    "templates": {
+      "default": "Keep only values the inner trigonometric function can attain",
+      "ru": "Оставим только возможные значения внутренней тригонометрической функции"
+    }
+  },
+  "trig_restricted": {
+    "arity": 0,
+    "templates": {
+      "default": "Keep the angles that satisfy every condition",
+      "ru": "Отберём углы, удовлетворяющие всем условиям"
+    }
+  },
+  "trig_inverse_acot": {
+    "arity": 0,
+    "templates": {
+      "default": "Keep only angles in the principal range of the inverse cotangent",
+      "ru": "Оставим только углы из области значений арккотангенса"
+    }
+  },
+  "trig_sys_linear_subst": {
+    "arity": 0,
+    "templates": {
+      "default": "Use the linear angle relation and substitute back",
+      "ru": "Воспользуемся линейной связью углов и выполним обратную подстановку"
+    }
+  },
+  "trig_sys_no_solution": {
+    "arity": 0,
+    "templates": {
+      "default": "No real tuple meets all the conditions",
+      "ru": "Ни один набор действительных значений не удовлетворяет всем условиям"
+    }
+  },
+  "trig_sys_product_to_sum": {
+    "arity": 0,
+    "templates": {
+      "default": "Rewrite products using the sum and difference of the angles",
+      "ru": "Выразим произведения через сумму и разность углов"
+    }
+  },
+  "trig_sys_pythagorean": {
+    "arity": 0,
+    "templates": {
+      "default": "Match sine and cosine on the unit circle",
+      "ru": "Сопоставим значения синуса и косинуса на единичной окружности"
+    }
+  },
+  "trig_sys_separable": {
+    "arity": 0,
+    "templates": {
+      "default": "Solve for the two function values and recover the angles",
+      "ru": "Найдём пары значений функций и восстановим углы"
+    }
+  },
+  "trig_sys_sum_to_product": {
+    "arity": 0,
+    "templates": {
+      "default": "Factor the trigonometric sums using half-angles",
+      "ru": "Преобразуем суммы в произведения через полусумму и полуразность углов"
+    }
+  },
+  "trig_sys_zero_product": {
+    "arity": 0,
+    "templates": {
+      "default": "Set each factor equal to zero and check the remaining conditions",
+      "ru": "Приравняем по очереди каждый множитель к нулю и проверим остальные условия"
+    }
+  }
+}

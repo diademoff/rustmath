@@ -4,7 +4,7 @@ expression: rendered
 ---
 problem: system(x^2 + y^2 = 13, x*y = 6)
 method: Применим формулы Виета для каждой возможной суммы
-answer: (x = -3, y = -2), (x = -2, y = -3), (x = 2, y = 3), (x = 3, y = 2)
+answer: (x = -3, y = -2) или (x = -2, y = -3) или (x = 2, y = 3) или (x = 3, y = 2)
 domain: ℝ
 status: Символически доказано
 step 0 [Transform]: Применим формулы Виета для каждой возможной суммы | system(x^2 + y^2 = 13, x*y = 6) -> (x^2 - 5x + 6)(x^2 + 5x + 6) = 0
@@ -48,7 +48,7 @@ step 1 [Conclusion]: Решим полученное уравнение отно
         summary: Neg(3)
 step 2 [Conclusion]: Подставим найденные значения и вычислим остальные координаты решений | (x^2 - 5x + 6)(x^2 + 5x + 6) = 0 -> (x^2 - 5x + 6)(x^2 + 5x + 6) = 0
   text: Подставим найденные значения и вычислим остальные координаты решений
-  summary: (Eq(x,Neg(3)), Eq(y,Neg(2))), (Eq(x,Neg(2)), Eq(y,Neg(3))), (Eq(x,2), Eq(y,3)), (Eq(x,3), Eq(y,2))
+  summary: (Eq(x,Neg(3)), Eq(y,Neg(2))) или (Eq(x,Neg(2)), Eq(y,Neg(3))) или (Eq(x,2), Eq(y,3)) или (Eq(x,3), Eq(y,2))
   calc: x_1 = Neg(3)
   calc: y_1 = Neg(2)
   calc: x_2 = Neg(2)
