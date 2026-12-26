@@ -9,21 +9,30 @@ use crate::ast::{
     RelOp, Root, SymbolId,
 };
 use crate::canon::surd::QuadSurd;
-use crate::num::Rat;
+
 use crate::verify::{constant_expr_surd, domain_check_substitute};
 
 use super::ir::{RBound, RadNum, RealIv, RealSet};
 use super::num::cmp_rad;
-use super::parse_expr::rat_to_expr;
 
 /// True when specializing `open_ans` at `param = r` is well-defined and equals `exact_set`.
 pub(super) fn answer_matches_at(
     open_ans: &Answer,
     param: &SymbolId,
-    r: &Rat,
-    exact_set: &RealSet,
+    r: &QuadSurd,
+    point: &super::split_build::CellOutcome,
 ) -> bool {
-    let r_expr = rat_to_expr(r);
+    let exact_set = &point.exact_set;
+    if let (Answer::RootSet { roots, .. }, Answer::RootSet { roots: at, .. }) =
+        (open_ans, &point.answer)
+        && !roots
+            .iter()
+            .map(|r| r.multiplicity)
+            .eq(at.iter().map(|r| r.multiplicity))
+    {
+        return false;
+    }
+    let r_expr = r.to_expr();
     match open_ans {
         Answer::NoSolution {
             base_set: BaseSet::Real,

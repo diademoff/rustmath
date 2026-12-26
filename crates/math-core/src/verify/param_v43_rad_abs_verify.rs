@@ -73,3 +73,11 @@ pub(crate) fn check_branch_answer(
     }
     Some(split::verify_part_a_branch_answer(ctx).err())
 }
+
+/// Recover the operator of the actual radical relation inside a guarded system.
+pub(super) fn split_operator(
+    problem: &crate::ast::Expr,
+    var: &crate::ast::SymbolId,
+) -> Option<crate::ast::RelOp> {
+    Some(split_eval::parse_split_task(problem, var)?.rel.op)
+}

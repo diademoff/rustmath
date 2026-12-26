@@ -1,11 +1,63 @@
 //! Verification of `StepDetail::CaseSplit` items.
 use super::super::obligations::VerificationContext;
+use super::super::param_partition::MAX_GUARDS_PER_BRANCH;
 use super::{DetailOutcome, eval, nonzero_scalar_multiple, residual_expr, residual_polynomial};
 use crate::ast::{
     Answer, BaseSet, BranchConnector, CaseItem, CaseSplitKind, Confidence, Expr, Root, Step,
     SubProof, VerifyFailure,
 };
-use std::collections::BTreeMap;
+use crate::ast::{ConditionalBranch, Guard, Obligation};
+use std::collections::{BTreeMap, BTreeSet};
+
+/// Each displayed guard path must name precisely the branch whose certificate
+/// was checked, and every branch must occur once, even below shared prefixes.
+fn covers<'a>(
+    items: &'a [CaseItem],
+    branches: &[ConditionalBranch],
+    path: &mut Vec<&'a Guard>,
+    seen: &mut BTreeSet<usize>,
+) -> bool {
+    !items.is_empty()
+        && items.iter().all(|item| match item {
+            CaseItem::Group { guard, children } if path.len() < MAX_GUARDS_PER_BRANCH => {
+                path.push(guard);
+                let valid = covers(children, branches, path, seen);
+                path.pop();
+                valid
+            }
+            CaseItem::ConditionalLeaf { branch_index } => {
+                branches.get(*branch_index).is_some_and(|b| {
+                    b.condition.guards().iter().eq(path.iter().copied())
+                        && seen.insert(*branch_index)
+                })
+            }
+            _ => false,
+        })
+}
+
+fn check_tree(
+    ctx: &VerificationContext<'_>,
+    step: &Step,
+    connector: BranchConnector,
+    items: &[CaseItem],
+) -> DetailOutcome {
+    let mut seen = BTreeSet::new();
+    if let Some(Answer::Conditional { branches }) = ctx.answer
+        && matches!(step.obligation, Obligation::ParametricCaseSplit)
+        && connector == BranchConnector::Or
+        && covers(items, branches, &mut Vec::new(), &mut seen)
+        && seen.len() == branches.len()
+    {
+        (Some(Confidence::Proved), Vec::new(), BTreeMap::new())
+    } else {
+        (
+            None,
+            vec![VerifyFailure::InvalidStepDetail("parameter_guard_path")],
+            BTreeMap::new(),
+        )
+    }
+}
+
 /// Verifies every case item and the split-specific structural claims.
 pub(super) fn verify(
     ctx: &VerificationContext<'_>,
@@ -22,6 +74,9 @@ pub(super) fn verify(
             BTreeMap::new(),
         );
     }
+    if matches!(kind, CaseSplitKind::ParametricTree) {
+        return check_tree(ctx, step, connector, items);
+    }
     let zero_product = matches!(kind, CaseSplitKind::ZeroProduct { .. });
     let mut failures = Vec::new();
     if matches!(kind, CaseSplitKind::AbsSplit)
@@ -32,7 +87,7 @@ pub(super) fn verify(
     }
     let mut confidence: Option<Confidence> = None;
     for item in items {
-        let value = verify_item(ctx, item, depth, zero_product, &mut failures);
+        let value = verify_item(item, depth, zero_product, &mut failures);
         confidence = combine(confidence, value);
     }
     if let CaseSplitKind::ZeroProduct { multiplicities } = kind {
@@ -119,7 +174,6 @@ fn combine(left: Option<Confidence>, right: Option<Confidence>) -> Option<Confid
     }
 }
 fn verify_item(
-    ctx: &VerificationContext<'_>,
     item: &CaseItem,
     depth: usize,
     zero_product: bool,
@@ -140,26 +194,17 @@ fn verify_item(
             for child in children {
                 confidence = combine(
                     confidence,
-                    verify_item(ctx, child, depth, zero_product, failures),
+                    verify_item(child, depth, zero_product, failures),
                 );
             }
             confidence
         }
-        CaseItem::ConditionalLeaf { branch_index } => {
-            check_leaf(ctx, *branch_index, failures);
-            Some(Confidence::Proved)
+        CaseItem::ConditionalLeaf { .. } => {
+            failures.push(VerifyFailure::InvalidStepDetail(
+                "unexpected_parameter_leaf",
+            ));
+            None
         }
-    }
-}
-fn check_leaf(
-    ctx: &VerificationContext<'_>,
-    branch_index: usize,
-    failures: &mut Vec<VerifyFailure>,
-) {
-    if let Some(Answer::Conditional { branches }) = ctx.answer
-        && branch_index >= branches.len()
-    {
-        failures.push(VerifyFailure::ParametricBranchInvalid { branch_index });
     }
 }
 fn check_zero_product(

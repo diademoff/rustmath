@@ -92,3 +92,9 @@ pub(crate) fn check_branch_answer(
         .or_else(|| v43_param_ext_verify_opt::check_branch_answer(ctx, branch))
         .or_else(|| v43_param_ext_verify_parta::check_branch_answer(ctx, branch))
 }
+
+pub(super) fn is_trig_split(problem: &crate::ast::Expr, var: &crate::ast::SymbolId) -> bool {
+    v43_param_ext_verify_parta::detect_param(problem, var).is_some_and(|param| {
+        v43_param_ext_verify_parta_trig::is_parta_trig_problem(problem, var, &param)
+    })
+}

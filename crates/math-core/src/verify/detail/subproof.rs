@@ -39,6 +39,7 @@ pub(super) fn verify(parent: Option<&Step>, proof: &SubProof, depth: usize) -> D
     {
         failures.push(failure);
     }
+    verify_branches(proof, depth, &mut failures);
     let confidence = fold_confidence(proof.confidence, &reports);
     for report in &reports {
         if !report.passed() {
@@ -60,6 +61,28 @@ pub(super) fn verify(parent: Option<&Step>, proof: &SubProof, depth: usize) -> D
     let confidence = failures.is_empty().then_some(confidence).flatten();
     let bindings = verified_subproof_bindings(proof, confidence, &failures);
     (confidence, failures, bindings)
+}
+
+fn verify_branches(proof: &SubProof, depth: usize, failures: &mut Vec<VerifyFailure>) {
+    if let Answer::Conditional { branches } = &proof.answer {
+        let (branch_reports, branch_failures) =
+            super::super::param_verify::verify_conditional_at_depth(
+                &proof.problem,
+                &proof.target_vars,
+                branches,
+                &proof.domain,
+                depth + 1,
+            );
+        failures.extend(branch_failures);
+        if proof.confidence == Confidence::Proved
+            && branch_reports
+                .iter()
+                .flat_map(|b| &b.step_reports)
+                .any(|r| r.effective_confidence() == Some(Confidence::Numeric))
+        {
+            failures.push(VerifyFailure::FalseProvedDowngrade);
+        }
+    }
 }
 
 fn verified_subproof_bindings(

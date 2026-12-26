@@ -7,11 +7,10 @@ use crate::ast::{
     Root, RuleId, Solution, Step, SymbolId, Unsupported,
 };
 use crate::canon::canon;
-use crate::num::Rat;
 use crate::poly::unipoly::UniPoly;
 
 use super::crit::extract_rel_critical;
-use super::ir::{EndSpec, RelAtom, SplitTask, VarDom};
+use super::ir::{RelAtom, SplitTask, VarDom};
 use super::num::cell_samples_rat;
 use super::parse::{contains_rad_or_abs, has_forbidden_ops, math_free_symbols};
 use super::parse_expr::{flatten_chained_rel, parse_rad_abs_expr};
@@ -24,7 +23,9 @@ pub(super) fn try_solve_split(
     input: &Expr,
     var: &SymbolId,
 ) -> Result<Option<(Solution, Report)>, Unsupported> {
-    if !contains_rad_or_abs(input) || has_forbidden_ops(input) {
+    if (!contains_rad_or_abs(input) && !matches!(input, Expr::System(_)))
+        || has_forbidden_ops(input)
+    {
         return Ok(None);
     }
     if let Some(res) = try_odd_root_eq(input, var)? {
@@ -40,9 +41,6 @@ pub(super) fn try_solve_split(
     if crit.len() > 14 {
         return Ok(None);
     }
-    let Some(rat_crit) = extract_rational_crit(&crit) else {
-        return Ok(None);
-    };
     let Some(samples) = cell_samples_rat(&crit) else {
         return Ok(None);
     };
@@ -64,18 +62,7 @@ pub(super) fn try_solve_split(
             exact_set: set,
         });
     }
-    build_conditional_solution(input, &task, &rat_crit, open_cells, point_cells)
-}
-
-fn extract_rational_crit(crit: &[crate::canon::surd::QuadSurd]) -> Option<Vec<Rat>> {
-    let mut out = Vec::with_capacity(crit.len());
-    for c in crit {
-        if !c.b().is_zero() {
-            return None;
-        }
-        out.push(c.a().clone());
-    }
-    Some(out)
+    build_conditional_solution(input, &task, &crit, open_cells, point_cells)
 }
 
 /// Parses a bare relation or assumption-guarded system for `target_var = var`.
@@ -106,59 +93,14 @@ pub(super) fn parse_split_task(input: &Expr, var: &SymbolId) -> Option<SplitTask
     }
 }
 
-struct BoundAcc {
-    lo: EndSpec,
-    lo_i: bool,
-    hi: EndSpec,
-    hi_i: bool,
-}
-
-impl BoundAcc {
-    fn all() -> Self {
-        Self {
-            lo: EndSpec::NegInf,
-            lo_i: false,
-            hi: EndSpec::PosInf,
-            hi_i: false,
-        }
-    }
-
-    fn apply(&mut self, op: RelOp, poly: UniPoly) -> Option<()> {
-        match op {
-            RelOp::Gt => {
-                self.lo = EndSpec::Poly(poly);
-                self.lo_i = false;
-            }
-            RelOp::Ge => {
-                self.lo = EndSpec::Poly(poly);
-                self.lo_i = true;
-            }
-            RelOp::Lt => {
-                self.hi = EndSpec::Poly(poly);
-                self.hi_i = false;
-            }
-            RelOp::Le => {
-                self.hi = EndSpec::Poly(poly);
-                self.hi_i = true;
-            }
-            _ => return None,
-        }
-        Some(())
-    }
-
-    fn into_dom(self) -> VarDom {
-        VarDom::single(self.lo, self.lo_i, self.hi, self.hi_i)
-    }
-}
-
 fn parse_guarded_split_system(
     items: &[Expr],
     var: &SymbolId,
     param: &SymbolId,
 ) -> Option<SplitTask> {
     let mut main_rel: Option<RelAtom> = None;
-    let mut p_acc = BoundAcc::all();
-    let mut x_acc = BoundAcc::all();
+    let mut p_acc = VarDom::all_reals();
+    let mut x_acc = VarDom::all_reals();
     for item in items {
         let mut parts = Vec::new();
         flatten_chained_rel(item, &mut parts);
@@ -183,8 +125,8 @@ fn parse_guarded_split_system(
     Some(SplitTask {
         var: var.clone(),
         param: param.clone(),
-        param_dom: p_acc.into_dom(),
-        x_dom: x_acc.into_dom(),
+        param_dom: p_acc,
+        x_dom: x_acc,
         rel,
         is_eq,
     })
@@ -197,8 +139,8 @@ fn classify_split_part(
     r: &Expr,
     var: &SymbolId,
     param: &SymbolId,
-    p_acc: &mut BoundAcc,
-    x_acc: &mut BoundAcc,
+    p_acc: &mut VarDom,
+    x_acc: &mut VarDom,
     main_rel: &mut Option<RelAtom>,
 ) -> Option<()> {
     let has_x = l.free_symbols().contains(var) || r.free_symbols().contains(var);
@@ -226,7 +168,7 @@ fn update_const_bound(
     l: &Expr,
     r: &Expr,
     param: &SymbolId,
-    acc: &mut BoundAcc,
+    acc: &mut VarDom,
 ) -> Option<()> {
     let diff = Expr::add(vec![l.clone(), Expr::mul(vec![Expr::int(-1), r.clone()])]);
     let uni = UniPoly::from_expr(&diff, param).ok()??;
@@ -236,7 +178,7 @@ fn update_const_bound(
     let lead = uni.coeff(1);
     let root = uni.coeff(0).neg_val().checked_div(&lead).ok()?;
     let eff = if lead.is_negative() { flip_op(op) } else { op };
-    acc.apply(eff, UniPoly::constant(root))
+    acc.tighten(eff, UniPoly::constant(root))
 }
 
 fn update_var_bound(
@@ -245,7 +187,7 @@ fn update_var_bound(
     r: &Expr,
     var: &SymbolId,
     param: &SymbolId,
-    acc: &mut BoundAcc,
+    acc: &mut VarDom,
 ) -> bool {
     let (eff, b_expr) = if l == &Expr::Symbol(var.clone()) && !r.free_symbols().contains(var) {
         (op, r)
@@ -257,7 +199,7 @@ fn update_var_bound(
     let Ok(Some(poly)) = UniPoly::from_expr(b_expr, param) else {
         return false;
     };
-    acc.apply(eff, poly).is_some()
+    acc.tighten(eff, poly).is_some()
 }
 
 /// Handles odd-root equality `root(2k+1, x) = a^(1/(2k+1))` -> `x = a`.

@@ -175,29 +175,7 @@ fn solve_rel_with_param_assumptions(
     } else {
         Expr::system(main_rels.to_vec())
     };
-    let mut inner_opts = opts.clone();
-    let trail_syms: std::collections::BTreeSet<SymbolId> =
-        trailing.iter().flat_map(|e| e.free_symbols()).collect();
-    if main_rels.len() == 1 && inner_opts.target_var().is_none() {
-        let non_param: Vec<SymbolId> = main_problem
-            .free_symbols()
-            .into_iter()
-            .filter(|s| !trail_syms.contains(s))
-            .collect();
-        if non_param.len() == 1 {
-            inner_opts = inner_opts.with_target_var(non_param[0].clone());
-        }
-    }
-    if main_rels.len() >= 2 && inner_opts.system_vars().is_none() {
-        let non_param: Vec<SymbolId> = main_problem
-            .free_symbols()
-            .into_iter()
-            .filter(|s| !trail_syms.contains(s))
-            .collect();
-        if !non_param.is_empty() && non_param.len() <= main_rels.len() {
-            inner_opts = inner_opts.with_system_vars(non_param);
-        }
-    }
+    let inner_opts = infer_unknowns(main_rels.len(), &main_problem, trailing, opts)?;
     let (mut sol, _rep) = super::api::solve_with_report(&main_problem, &inner_opts)?;
     for c in &extra_domain.constraints {
         sol.domain.insert(c.clone());
@@ -249,4 +227,46 @@ fn guard_contradicts_constraint(g: &Guard, c: &Constraint) -> bool {
         | (RelOp::Lt, Constraint::Positive(y) | Constraint::Zero(y)) => g.lhs() == y,
         _ => false,
     }
+}
+
+fn infer_unknowns(
+    arity: usize,
+    main_problem: &Expr,
+    trailing: &[Expr],
+    opts: &Opts,
+) -> Result<Opts, Unsupported> {
+    let mut inner_opts = opts.clone();
+    let trail_syms: std::collections::BTreeSet<SymbolId> =
+        trailing.iter().flat_map(|e| e.free_symbols()).collect();
+    // A bound on an unknown filters its solutions. Passing it to a solver
+    // for the main relation alone would lose the filter in the answer.
+    if opts
+        .target_var()
+        .into_iter()
+        .chain(opts.system_vars().unwrap_or_default())
+        .any(|v| trail_syms.contains(v))
+    {
+        return Err(Unsupported::OutOfScope("target_constraint"));
+    }
+    if arity == 1 && inner_opts.target_var().is_none() {
+        let non_param: Vec<SymbolId> = main_problem
+            .free_symbols()
+            .into_iter()
+            .filter(|s| !trail_syms.contains(s))
+            .collect();
+        if non_param.len() == 1 {
+            inner_opts = inner_opts.with_target_var(non_param[0].clone());
+        }
+    }
+    if arity >= 2 && inner_opts.system_vars().is_none() {
+        let non_param: Vec<SymbolId> = main_problem
+            .free_symbols()
+            .into_iter()
+            .filter(|s| !trail_syms.contains(s))
+            .collect();
+        if !non_param.is_empty() && non_param.len() <= arity {
+            inner_opts = inner_opts.with_system_vars(non_param);
+        }
+    }
+    Ok(inner_opts)
 }

@@ -11,7 +11,7 @@ use crate::ast::{
 use crate::canon::surd::QuadSurd;
 use crate::poly::unipoly::UniPoly;
 
-use super::ir::{EndSpec, RBound, RadNum, RealIv, RealSet, RelAtom, SplitTask, VarDom};
+use super::ir::{RBound, RadNum, RealIv, RealSet, RelAtom, SplitTask, VarDom};
 use super::num::{cmp_rad, rel_holds};
 use super::parse::{contains_rad_or_abs, math_free_symbols};
 use super::parse_expr::{flatten_chained_rel, parse_rad_abs_expr, rat_to_expr};
@@ -19,12 +19,12 @@ use super::parse_set::flip_op;
 
 use super::super::domain_check::substitute_expr;
 use super::super::exact_eval::{constant_expr_value, eval_at_point};
-use super::super::param_partition::constant_root;
+use super::super::param_partition_1d::linear_boundary;
 
 /// Independently evaluates a claimed branch `Answer` at `param = p_val` into a `RealSet`.
 pub(super) fn eval_answer_at(
     answer: &Answer,
-    var: &SymbolId,
+    task: &SplitTask,
     param: Option<&SymbolId>,
     p_val: &QuadSurd,
 ) -> Option<RealSet> {
@@ -35,22 +35,55 @@ pub(super) fn eval_answer_at(
         Answer::RootSet {
             roots,
             completeness: Completeness::Complete,
-        } if !roots.is_empty() => eval_roots_at(roots, param, p_val),
+        } if !roots.is_empty() => eval_roots_at(roots, task, param, p_val),
         Answer::IntervalSet {
             var: ans_var,
             intervals,
-        } if ans_var == var && !intervals.is_empty() => eval_intervals_at(intervals, param, p_val),
+        } if ans_var == &task.var && !intervals.is_empty() => {
+            eval_intervals_at(intervals, param, p_val)
+        }
         _ => None,
     }
 }
 
-fn eval_roots_at(roots: &[Root], param: Option<&SymbolId>, p_val: &QuadSurd) -> Option<RealSet> {
+/// If a quadratic has a repeated root it must be its unique stationary point.
+/// Set membership is established independently by the sign chart.
+fn stationary_root(task: &SplitTask, p: &QuadSurd) -> Option<Option<QuadSurd>> {
+    use super::ir::RadAbsExpr;
+    let (RadAbsExpr::Poly(l), RadAbsExpr::Poly(r)) = (&task.rel.lhs, &task.rel.rhs) else {
+        return Some(None);
+    };
+    let poly = super::bipoly::bipoly_sub(l, r)?;
+    if poly.deg_x()? > 2 {
+        return None;
+    }
+    let a = poly.coeff(2).eval_surd(p).ok()?;
+    if a.is_zero() {
+        return Some(None);
+    }
+    let b = poly.coeff(1).checked_neg().ok()?.eval_surd(p).ok()?;
+    Some(Some(b.checked_div(&a.checked_add(&a).ok()?).ok()?))
+}
+
+fn eval_roots_at(
+    roots: &[Root],
+    task: &SplitTask,
+    param: Option<&SymbolId>,
+    p_val: &QuadSurd,
+) -> Option<RealSet> {
     let mut vals: Vec<QuadSurd> = Vec::with_capacity(roots.len());
+    let stationary = stationary_root(task, p_val)?;
     for root in roots {
-        if root.multiplicity == 0 {
+        let v = eval_param_expr(&root.expr, param, p_val)?;
+        let repeated = stationary
+            .as_ref()
+            .map(|s| s.cmp_real(&v))
+            .transpose()
+            .ok()?
+            == Some(Ordering::Equal);
+        if root.multiplicity != 1 + u8::from(repeated) {
             return None;
         }
-        let v = eval_param_expr(&root.expr, param, p_val)?;
         if vals
             .iter()
             .any(|prev| prev.cmp_real(&v).ok() == Some(Ordering::Equal))
@@ -148,10 +181,13 @@ pub(super) fn condition_holds_at(
     p_val: &QuadSurd,
 ) -> Option<bool> {
     for g in cond.guards() {
-        let uni = UniPoly::from_expr(g.lhs(), param).ok()??;
-        let val = uni.eval_surd(p_val).ok()?;
-        let ord = val.sign_real().ok()?;
-        if !rel_holds(g.op(), ord) {
+        let holds = if let Some((op, root)) = linear_boundary(g.lhs(), g.op(), param) {
+            rel_holds(op, p_val.cmp_real(&root).ok()?)
+        } else {
+            let uni = UniPoly::from_expr(g.lhs(), param).ok()??;
+            rel_holds(g.op(), uni.eval_surd(p_val).ok()?.sign_real().ok()?)
+        };
+        if !holds {
             return Some(false);
         }
     }
@@ -166,10 +202,8 @@ pub(super) fn collect_guard_points(
     let mut pts = Vec::new();
     for b in branches {
         for g in b.condition.guards() {
-            if let Some((sym, r)) = constant_root(g.lhs())
-                && &sym == param
-            {
-                pts.push(QuadSurd::from_rat(&r));
+            if let Some((_, root)) = linear_boundary(g.lhs(), g.op(), param) {
+                pts.push(root);
                 continue;
             }
             let uni = UniPoly::from_expr(g.lhs(), param).ok()??;
@@ -198,56 +232,14 @@ pub(super) fn extract_branch_param_region(
         if syms.len() != 1 || !syms.contains(param) {
             continue;
         }
-        let Ok(Some(uni)) = UniPoly::from_expr(expr, param) else {
+        let Some((eff, surd)) = linear_boundary(expr, op, param) else {
             continue;
         };
-        if uni.degree() != Some(1) {
-            continue;
-        }
-        let lead = uni.coeff(1);
-        let root = uni.coeff(0).neg_val().checked_div(&lead).ok()?;
-        let eff = if lead.is_negative() { flip_op(op) } else { op };
-        let surd = QuadSurd::from_rat(&root);
         pts.push(surd.clone());
-        let piece = linear_rel_set(eff, RadNum::from_surd(surd))?;
+        let piece = RealSet::relation(eff, RadNum::from_surd(surd))?;
         region = region.intersect(&piece)?;
     }
     Some((region, pts))
-}
-
-fn linear_rel_set(op: RelOp, root: RadNum) -> Option<RealSet> {
-    match op {
-        RelOp::Eq => Some(RealSet::point(root)),
-        RelOp::Neq => RealSet::point(root).complement(),
-        RelOp::Gt => RealSet::from_raw(vec![RealIv {
-            lo: RBound::Finite {
-                val: root,
-                incl: false,
-            },
-            hi: RBound::PosInf,
-        }]),
-        RelOp::Ge => RealSet::from_raw(vec![RealIv {
-            lo: RBound::Finite {
-                val: root,
-                incl: true,
-            },
-            hi: RBound::PosInf,
-        }]),
-        RelOp::Lt => RealSet::from_raw(vec![RealIv {
-            lo: RBound::NegInf,
-            hi: RBound::Finite {
-                val: root,
-                incl: false,
-            },
-        }]),
-        RelOp::Le => RealSet::from_raw(vec![RealIv {
-            lo: RBound::NegInf,
-            hi: RBound::Finite {
-                val: root,
-                incl: true,
-            },
-        }]),
-    }
 }
 
 pub(super) fn parse_split_task(input: &Expr, var: &SymbolId) -> Option<SplitTask> {
@@ -290,51 +282,10 @@ fn parse_split_with_param(input: &Expr, var: &SymbolId, param: &SymbolId) -> Opt
     }
 }
 
-struct BoundAcc {
-    lo: EndSpec,
-    lo_i: bool,
-    hi: EndSpec,
-    hi_i: bool,
-}
-
-impl BoundAcc {
-    fn all() -> Self {
-        Self {
-            lo: EndSpec::NegInf,
-            lo_i: false,
-            hi: EndSpec::PosInf,
-            hi_i: false,
-        }
-    }
-
-    fn apply(&mut self, op: RelOp, poly: UniPoly) -> Option<()> {
-        match op {
-            RelOp::Gt => {
-                self.lo = EndSpec::Poly(poly);
-                self.lo_i = false;
-            }
-            RelOp::Ge => {
-                self.lo = EndSpec::Poly(poly);
-                self.lo_i = true;
-            }
-            RelOp::Lt => {
-                self.hi = EndSpec::Poly(poly);
-                self.hi_i = false;
-            }
-            RelOp::Le => {
-                self.hi = EndSpec::Poly(poly);
-                self.hi_i = true;
-            }
-            _ => return None,
-        }
-        Some(())
-    }
-}
-
 fn parse_guarded_system(items: &[Expr], var: &SymbolId, param: &SymbolId) -> Option<SplitTask> {
     let mut main_rel: Option<RelAtom> = None;
-    let mut p_acc = BoundAcc::all();
-    let mut x_acc = BoundAcc::all();
+    let mut p_acc = VarDom::all_reals();
+    let mut x_acc = VarDom::all_reals();
     for item in items {
         let mut parts = Vec::new();
         flatten_chained_rel(item, &mut parts);
@@ -366,8 +317,8 @@ fn parse_guarded_system(items: &[Expr], var: &SymbolId, param: &SymbolId) -> Opt
     Some(SplitTask {
         var: var.clone(),
         param: param.clone(),
-        param_dom: VarDom::single(p_acc.lo, p_acc.lo_i, p_acc.hi, p_acc.hi_i),
-        x_dom: VarDom::single(x_acc.lo, x_acc.lo_i, x_acc.hi, x_acc.hi_i),
+        param_dom: p_acc,
+        x_dom: x_acc,
         rel: main_rel?,
     })
 }
@@ -377,7 +328,7 @@ fn apply_param_bound(
     l: &Expr,
     r: &Expr,
     param: &SymbolId,
-    acc: &mut BoundAcc,
+    acc: &mut VarDom,
 ) -> Option<()> {
     let diff = Expr::add(vec![l.clone(), Expr::mul(vec![Expr::int(-1), r.clone()])]);
     let uni = UniPoly::from_expr(&diff, param).ok()??;
@@ -387,7 +338,7 @@ fn apply_param_bound(
     let lead = uni.coeff(1);
     let root = uni.coeff(0).neg_val().checked_div(&lead).ok()?;
     let eff = if lead.is_negative() { flip_op(op) } else { op };
-    acc.apply(eff, UniPoly::constant(root))
+    acc.tighten(eff, UniPoly::constant(root))
 }
 
 fn apply_x_bound(
@@ -396,7 +347,7 @@ fn apply_x_bound(
     r: &Expr,
     var: &SymbolId,
     param: &SymbolId,
-    acc: &mut BoundAcc,
+    acc: &mut VarDom,
 ) -> bool {
     let (eff, b_expr) = if l == &Expr::Symbol(var.clone()) && !r.free_symbols().contains(var) {
         (op, r)
@@ -408,5 +359,5 @@ fn apply_x_bound(
     let Ok(Some(poly)) = UniPoly::from_expr(b_expr, param) else {
         return false;
     };
-    acc.apply(eff, poly).is_some()
+    acc.tighten(eff, poly).is_some()
 }

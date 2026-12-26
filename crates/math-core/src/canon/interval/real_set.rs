@@ -170,6 +170,30 @@ impl<T: LatticePoint> RealSet<T> {
 }
 
 impl<T: RealPoint> RealSet<T> {
+    /// The exact real set defined by `x op value`.
+    pub(crate) fn relation(op: crate::ast::RelOp, value: T) -> Option<Self> {
+        use crate::ast::RelOp;
+        let iv = match op {
+            RelOp::Eq => return Some(Self::point(value)),
+            RelOp::Neq => return Self::point(value).complement(),
+            RelOp::Gt | RelOp::Ge => Interval {
+                lo: Finite {
+                    val: value,
+                    incl: op == RelOp::Ge,
+                },
+                hi: PosInf,
+            },
+            RelOp::Lt | RelOp::Le => Interval {
+                lo: NegInf,
+                hi: Finite {
+                    val: value,
+                    incl: op == RelOp::Le,
+                },
+            },
+        };
+        Self::from_raw(vec![iv])
+    }
+
     pub(crate) fn empty() -> Self {
         Self { ivs: Vec::new() }
     }

@@ -12,9 +12,9 @@ use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 use crate::poly::unipoly::UniPoly;
 
-use super::bipoly::bipoly_disc_quad;
+use super::bipoly::{bipoly_disc_quad, bipoly_sub};
 use super::eval_x::eval_rel_atom;
-use super::ir::{BiPoly, Card, RBound, RadNum, RealSet, SplitTask, VarDom};
+use super::ir::{BiPoly, Card, RBound, RadAbsExpr, RadNum, RealSet, SplitTask, VarDom};
 use super::query::eval_var_dom;
 
 /// Symbolic `x`-curve over one parameter `param`.
@@ -168,7 +168,7 @@ pub(super) fn solve_open_cell(
     }
     let evaluated = eval_candidates_at(candidates, p_rat);
     let mut map_pt = |target: &RadNum| match_candidate(&evaluated, target, &task.param);
-    real_set_to_branch_answer(task, &sol, &mut map_pt)
+    real_set_to_branch_answer(task, &sol, &p_surd, &mut map_pt)
 }
 
 /// Solves a single exact boundary parameter value `p_val: QuadSurd`.
@@ -193,7 +193,7 @@ pub(super) fn solve_boundary_point(
         };
         Ok(Some(canon(&s.to_expr())?))
     };
-    let Some(ans) = real_set_to_branch_answer(task, &sol, &mut map_pt)? else {
+    let Some(ans) = real_set_to_branch_answer(task, &sol, p_val, &mut map_pt)? else {
         return Ok(None);
     };
     Ok(Some((ans, sol)))
@@ -235,9 +235,26 @@ fn match_candidate(
     Ok(None)
 }
 
+/// Clipping a polynomial by a bound removes roots, never their multiplicities.
+fn multiplicity(task: &SplitTask, point: &QuadSurd) -> Option<u8> {
+    let (RadAbsExpr::Poly(l), RadAbsExpr::Poly(r)) = (&task.rel.lhs, &task.rel.rhs) else {
+        return Some(1);
+    };
+    let p = bipoly_sub(l, r)?;
+    if p.deg_x()? > 2 {
+        return None;
+    }
+    if p.coeff(2).eval_surd(point).ok()?.is_zero() {
+        return Some(1);
+    }
+    let double = bipoly_disc_quad(&p)?.eval_surd(point).ok()?.is_zero();
+    Some(if double { 2 } else { 1 })
+}
+
 fn real_set_to_branch_answer<F>(
     task: &SplitTask,
     sol: &RealSet,
+    point: &QuadSurd,
     map_pt: &mut F,
 ) -> Result<Option<Answer>, Unsupported>
 where
@@ -247,6 +264,9 @@ where
         return Ok(None);
     };
     if task.is_eq && matches!(card, Card::Finite(_)) {
+        let Some(multiplicity) = multiplicity(task, point) else {
+            return Ok(None);
+        };
         let mut roots = Vec::with_capacity(sol.ivs.len());
         for iv in &sol.ivs {
             let RBound::Finite { val, .. } = &iv.lo else {
@@ -255,10 +275,7 @@ where
             let Some(expr) = map_pt(val)? else {
                 return Ok(None);
             };
-            roots.push(Root {
-                expr,
-                multiplicity: 1,
-            });
+            roots.push(Root { expr, multiplicity });
         }
         return Ok(Some(Answer::RootSet {
             roots,

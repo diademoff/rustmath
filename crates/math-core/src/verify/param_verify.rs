@@ -6,7 +6,7 @@ use crate::ast::{
 };
 
 use super::chain_equiv::chain_equiv;
-use super::obligations::{VerificationContext, target_symbol, verify_step};
+use super::obligations::{VerificationContext, target_symbol, verify_step_at_depth};
 use super::param_partition::{check_partition, condition_bindings, guard_constraint};
 use super::{branch_ineq, sym_surd, system_verify};
 
@@ -18,13 +18,29 @@ pub(crate) fn verify_conditional(
     branches: &[ConditionalBranch],
     active: &Domain,
 ) -> (Vec<BranchReport>, Vec<VerifyFailure>) {
+    verify_conditional_at_depth(problem, target_vars, branches, active, 0)
+}
+
+pub(super) fn verify_conditional_at_depth(
+    problem: &Expr,
+    target_vars: &[SymbolId],
+    branches: &[ConditionalBranch],
+    active: &Domain,
+    depth: usize,
+) -> (Vec<BranchReport>, Vec<VerifyFailure>) {
+    if !super::tcb_gates::substep_depth_allowed(depth) {
+        return (
+            Vec::new(),
+            vec![VerifyFailure::BudgetExceeded("substep_depth")],
+        );
+    }
     if let Err(failure) = check_partition(problem, branches, active) {
         return (Vec::new(), vec![failure]);
     }
     let mut reports = Vec::with_capacity(branches.len());
     let mut failures = Vec::new();
     for (index, branch) in branches.iter().enumerate() {
-        let report = verify_branch(problem, target_vars, branch, index, active);
+        let report = verify_branch(problem, target_vars, branch, index, active, depth);
         if !report.passed() {
             failures.push(VerifyFailure::ParametricBranchInvalid {
                 branch_index: index,
@@ -55,6 +71,7 @@ fn verify_branch(
     branch: &ConditionalBranch,
     index: usize,
     active: &Domain,
+    depth: usize,
 ) -> BranchReport {
     let substituted = substitute_params(problem, &branch.condition);
     let domain = branch_domain(problem, &substituted, active.base_set, &branch.condition);
@@ -82,7 +99,7 @@ fn verify_branch(
     }
     let mut step_reports = Vec::with_capacity(branch.steps.len());
     for (step_index, step) in branch.steps.iter().enumerate() {
-        step_reports.push(verify_step(&ctx, step, step_index));
+        step_reports.push(verify_step_at_depth(&ctx, step, step_index, depth));
     }
     let mut failures = Vec::new();
     let chain_ok = |a: &Expr, b: &Expr| {
@@ -212,7 +229,7 @@ fn has_contradictory_guards(domain: &Domain) -> bool {
         .iter()
         .any(|n| nonnegs.iter().any(|nn| nn == n) || negatives.iter().any(|m| opposite(n, m)))
 }
-fn substitute_params(problem: &Expr, condition: &Condition) -> Expr {
+pub(super) fn substitute_params(problem: &Expr, condition: &Condition) -> Expr {
     crate::ast::substitution::substitute(problem, &condition_bindings(condition))
 }
 fn check_branch_answer(

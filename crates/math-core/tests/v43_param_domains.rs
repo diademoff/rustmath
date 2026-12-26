@@ -327,3 +327,6 @@ fn shared_quadratic_factor_does_not_hide_the_other_roots_crossing() {
 
 #[path = "v43_param_domains/claims.rs"]
 mod claims;
+
+#[path = "v43_param_domains/trees.rs"]
+mod trees;

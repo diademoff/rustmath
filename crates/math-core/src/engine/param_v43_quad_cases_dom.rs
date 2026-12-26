@@ -9,7 +9,6 @@ use crate::ast::{
     Root, SymbolId,
 };
 use crate::canon::canon;
-use crate::num::Rat;
 
 use super::super::parametric_helpers::substitute_into;
 
@@ -83,43 +82,6 @@ fn guard_to_constraint(g: &Guard) -> Constraint {
         RelOp::Ge => Constraint::NonNegative(g.lhs().clone()),
         RelOp::Lt => Constraint::Negative(g.lhs().clone()),
         RelOp::Le => Constraint::NonNegative(Expr::mul(vec![Expr::int(-1), g.lhs().clone()])),
-    }
-}
-
-/// Mirrors `param_verify::substitute_params` exactly: only monic `s = 0` or `s + c = 0`.
-pub(super) fn constant_root_bindings(cond: &Condition) -> BTreeMap<SymbolId, Expr> {
-    let mut out = BTreeMap::new();
-    for g in cond.guards() {
-        if g.op() == RelOp::Eq
-            && let Some((sym, val)) = monic_const_root(g.lhs())
-        {
-            let e = if val.is_integer() {
-                Expr::Int(val.numer())
-            } else {
-                Expr::Rat(val)
-            };
-            out.insert(sym, e);
-        }
-    }
-    out
-}
-
-fn monic_const_root(lhs: &Expr) -> Option<(SymbolId, Rat)> {
-    match lhs {
-        Expr::Symbol(s) => Some((s.clone(), Rat::zero())),
-        Expr::Add(items) if items.len() == 2 => {
-            let (mut sym, mut c) = (None, None);
-            for it in items {
-                match it {
-                    Expr::Symbol(s) if sym.is_none() => sym = Some(s.clone()),
-                    Expr::Int(v) if c.is_none() => c = Some(Rat::from_int(v.clone())),
-                    Expr::Rat(v) if c.is_none() => c = Some(v.clone()),
-                    _ => return None,
-                }
-            }
-            Some((sym?, c?.neg_val()))
-        }
-        _ => None,
     }
 }
 

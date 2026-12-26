@@ -8,16 +8,9 @@ use crate::ast::{
     Interval, MathConst, PeriodicFamily, PeriodicInterval, RelOp, Root, SymbolId,
 };
 
-use super::util::{as_exact_rat, clean_expr, subst_expr};
+use super::util::{as_exact_rat, clean_expr};
 
-/// Applies a map of symbol substitutions sequentially to `expr`.
-pub(super) fn apply_bindings(expr: &Expr, bindings: &BTreeMap<SymbolId, Expr>) -> Expr {
-    let mut cur = expr.clone();
-    for (s, val) in bindings {
-        cur = subst_expr(&cur, s, val);
-    }
-    cur
-}
+pub(super) use super::super::parametric_helpers::substitute_into as apply_bindings;
 
 /// Substitutes point-branch parameter bindings into an `Answer`.
 pub(super) fn substitute_answer(

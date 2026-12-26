@@ -47,18 +47,13 @@ pub(super) fn parametric_rank(
         return Ok(None);
     };
     let branches = build_rank_branches(problem, matrix, &param, &crit_values, generic_rank)?;
-    let entries = branches
-        .iter()
-        .enumerate()
-        .map(|(idx, b)| (b.condition.clone(), idx))
-        .collect();
     let step = KernelStep {
         after: problem.clone(),
         obligation: Obligation::ParametricCaseSplit,
         args: Vec::new(),
         kind: StepKind::Conclusion,
         rule: None,
-        detail: Some(super::parametric_helpers::case_split_detail(entries)),
+        detail: Some(super::parametric_helpers::split_detail(&branches)),
         substeps: Vec::new(),
     };
     Ok(Some(KernelOutcome {

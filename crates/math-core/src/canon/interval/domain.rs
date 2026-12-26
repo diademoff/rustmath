@@ -59,6 +59,44 @@ impl VarDom {
         Self::single(lo, li, hi, ri)
     }
 
+    /// Intersect one interval with a half-line. For moving bounds the
+    /// order must be independent of the parameter, or a new split is needed.
+    pub(crate) fn tighten(&mut self, op: crate::ast::RelOp, poly: UniPoly) -> Option<()> {
+        use crate::ast::RelOp;
+        let [iv] = self.ivs.as_mut_slice() else {
+            return None;
+        };
+        let (end, incl, lower) = match op {
+            RelOp::Gt | RelOp::Ge => (&mut iv.lo, &mut iv.lo_incl, true),
+            RelOp::Lt | RelOp::Le => (&mut iv.hi, &mut iv.hi_incl, false),
+            RelOp::Neq => {
+                if !self.excl.contains(&poly) {
+                    self.excl.push(poly);
+                }
+                return Some(());
+            }
+            RelOp::Eq => return None,
+        };
+        let closed = matches!(op, RelOp::Le | RelOp::Ge);
+        if let EndSpec::Poly(old) = &*end {
+            let diff = poly.checked_sub(old).ok()?;
+            if diff.degree().is_some_and(|d| d > 0) {
+                return None;
+            }
+            let delta = diff.coeff(0);
+            if delta.is_zero() {
+                *incl &= closed;
+                return Some(());
+            }
+            if delta.is_positive() != lower {
+                return Some(());
+            }
+        }
+        *end = EndSpec::Poly(poly);
+        *incl = closed;
+        Some(())
+    }
+
     pub(crate) fn finite_polys(&self) -> Vec<&UniPoly> {
         let mut out = Vec::new();
         for iv in &self.ivs {

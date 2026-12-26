@@ -212,6 +212,16 @@ fn discriminant_parts(problem: &Expr, var: &SymbolId) -> Option<(Expr, Expr)> {
     Some((raw, simplified))
 }
 
+/// Construct display paths from the final ordering of the verified branches.
+pub(super) fn split_detail(branches: &[crate::ast::ConditionalBranch]) -> StepDetail {
+    let entries = branches
+        .iter()
+        .enumerate()
+        .map(|(index, branch)| (branch.condition.clone(), index))
+        .collect();
+    case_split_detail(entries)
+}
+
 /// Groups sorted branches by their shared guard prefixes into a decision tree.
 pub(super) fn case_split_detail(entries: Vec<(Condition, usize)>) -> StepDetail {
     let mut sorted = entries

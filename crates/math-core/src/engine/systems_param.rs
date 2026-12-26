@@ -1,6 +1,6 @@
 //! Single-parameter 2x2/3x3 systems: rational det roots split into exact RREF branches; generic Cramer otherwise.
 use super::kernels::{KernelOutcome, KernelStep};
-use super::parametric_helpers::{case_split_detail, substitute_parameters};
+use super::parametric_helpers::{split_detail, substitute_parameters};
 use super::systems::{Rref, rref, solution_answer};
 use super::systems_param_helpers::{det_matrix, ratio, replaced, root_guard, split_rational_roots};
 use crate::ast::{
@@ -71,11 +71,6 @@ pub(crate) fn solve(
     Ok(Some(cases(current, branches)))
 }
 pub(super) fn cases(current: &Expr, branches: Vec<crate::ast::ConditionalBranch>) -> KernelOutcome {
-    let entries = branches
-        .iter()
-        .enumerate()
-        .map(|(index, branch)| (branch.condition.clone(), index))
-        .collect();
     KernelOutcome {
         step: KernelStep {
             after: current.clone(),
@@ -83,7 +78,7 @@ pub(super) fn cases(current: &Expr, branches: Vec<crate::ast::ConditionalBranch>
             args: Vec::new(),
             kind: Step::default_kind_for(&Obligation::ParametricCaseSplit),
             rule: None,
-            detail: Some(case_split_detail(entries)),
+            detail: Some(split_detail(&branches)),
             substeps: Vec::new(),
         },
         answer: Some(Answer::Conditional { branches }),

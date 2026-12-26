@@ -1,12 +1,10 @@
 //! Solution assembly and 1D cell coalescing for `param_v43_trans`.
 #![forbid(unsafe_code)]
 
-use std::collections::BTreeMap;
-
 use crate::ast::{
-    Answer, BranchConnector, CaseItem, CaseSplitKind, Condition, ConditionalBranch, Confidence,
-    Domain, Expr, Guard, Interval, MAX_CONDITIONAL_BRANCHES, MethodId, Obligation, RelOp, Report,
-    RuleId, Solution, Step, StepDetail, SymbolId,
+    Answer, Condition, ConditionalBranch, Confidence, Domain, Expr, Guard, Interval,
+    MAX_CONDITIONAL_BRANCHES, MethodId, Obligation, RelOp, Report, RuleId, Solution, Step,
+    SymbolId,
 };
 use crate::num::Rat;
 use crate::verify::verify;
@@ -106,19 +104,7 @@ pub(super) fn finalize_conditional(
 }
 
 fn build_top_split_step(problem: &Expr, branches: &[ConditionalBranch]) -> Step {
-    let items: Vec<CaseItem> = branches
-        .iter()
-        .enumerate()
-        .map(|(idx, b)| {
-            let leaf = CaseItem::ConditionalLeaf { branch_index: idx };
-            wrap_guards(b.condition.guards().iter().cloned().collect(), leaf)
-        })
-        .collect();
-    let detail = StepDetail::CaseSplit {
-        kind: CaseSplitKind::ParametricTree,
-        connector: BranchConnector::Or,
-        items,
-    };
+    let detail = super::super::parametric_helpers::split_detail(branches);
     Step::conclusion(
         RuleId::new("param_v43_trans_split"),
         problem.clone(),
@@ -177,7 +163,7 @@ fn build_branch(
     condition: Condition,
     answer: Answer,
 ) -> Option<ConditionalBranch> {
-    let bindings = monic_eq_bindings(&condition);
+    let bindings = super::super::parametric_helpers::parameter_bindings(&condition);
     let sub_prob = apply_bindings(problem, &bindings);
     let sub_ans = substitute_answer(&answer, &bindings)?;
     let dom = build_branch_domain(intrinsic, &condition);
@@ -214,46 +200,5 @@ fn obligation_for_answer(ans: &Answer) -> Obligation {
         Answer::PeriodicSet { .. } => Obligation::TrigEquationProof,
         Answer::PeriodicIntervalSet { .. } => Obligation::TrigInequalityProof,
         _ => Obligation::IntervalSignProof,
-    }
-}
-
-fn wrap_guards(guards: Vec<Guard>, leaf: CaseItem) -> CaseItem {
-    guards
-        .into_iter()
-        .rev()
-        .fold(leaf, |child, guard| CaseItem::Group {
-            guard,
-            children: vec![child],
-        })
-}
-
-fn monic_eq_bindings(cond: &Condition) -> BTreeMap<SymbolId, Expr> {
-    let mut out = BTreeMap::new();
-    for g in cond.guards() {
-        if g.op() == RelOp::Eq
-            && let Some((sym, r)) = monic_root(g.lhs())
-        {
-            out.insert(sym, rat_to_expr(&r));
-        }
-    }
-    out
-}
-
-fn monic_root(lhs: &Expr) -> Option<(SymbolId, Rat)> {
-    match lhs {
-        Expr::Symbol(s) => Some((s.clone(), Rat::zero())),
-        Expr::Add(xs) if xs.len() == 2 => {
-            let (mut sym, mut c) = (None, None);
-            for it in xs {
-                match it {
-                    Expr::Symbol(s) if sym.is_none() => sym = Some(s.clone()),
-                    Expr::Int(v) if c.is_none() => c = Some(Rat::from_int(v.clone())),
-                    Expr::Rat(v) if c.is_none() => c = Some(v.clone()),
-                    _ => return None,
-                }
-            }
-            Some((sym?, c?.neg_val()))
-        }
-        _ => None,
     }
 }

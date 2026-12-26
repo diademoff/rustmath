@@ -316,3 +316,44 @@ fn sign_chart_checks_partition_and_signs() {
     };
     assert!(!run(&problem, &plain_step(forged), None, &Domain::real()).passed());
 }
+
+#[test]
+fn system_elimination_rechecks_conditional_answers_at_depth() {
+    let problem = math_core::to_expr(&math_core::parse_protocol("{a*x=1}").unwrap()).unwrap();
+    let opts = math_core::Opts::new().with_target_var(math_core::SymbolId::new("x"));
+    let sol = math_core::solve(&problem, &opts).unwrap();
+    let mut proof = fixtures::subproof(
+        SubProofRole::SystemEliminated,
+        problem.clone(),
+        sol.target_vars,
+        sol.domain,
+        sol.steps,
+        sol.answer,
+        sol.confidence,
+    );
+    proof.method = sol.method;
+    let check = |proof| {
+        let step = eq_step(&problem, StepDetail::SubProof(Box::new(proof)));
+        run(&problem, &step, None, &Domain::real())
+    };
+    let good = check(proof.clone());
+    assert!(good.passed(), "{good:?}");
+    let Answer::Conditional { branches } = &mut proof.answer else {
+        unreachable!()
+    };
+    let root = branches
+        .iter_mut()
+        .find_map(|b| match b.answer.as_mut() {
+            Answer::RootSet { roots, .. } => roots.first_mut(),
+            _ => None,
+        })
+        .expect("nonzero coefficient");
+    root.expr = i(17);
+    let bad = check(proof);
+    assert!(!bad.passed(), "{bad:?}");
+    assert!(
+        bad.detail_failures
+            .iter()
+            .any(|f| matches!(f, math_core::VerifyFailure::ParametricBranchInvalid { .. }))
+    );
+}

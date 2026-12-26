@@ -2,9 +2,8 @@
 #![forbid(unsafe_code)]
 
 use crate::ast::{
-    Answer, BranchConnector, CaseItem, CaseSplitKind, Condition, ConditionalBranch, Confidence,
-    Expr, Guard, Interval, MAX_CONDITIONAL_BRANCHES, MethodId, Obligation, RelOp, Report, RuleId,
-    Solution, Step, StepDetail, SymbolId,
+    Answer, Condition, Confidence, Expr, Guard, Interval, MAX_CONDITIONAL_BRANCHES, MethodId,
+    Obligation, RelOp, Report, RuleId, Solution, Step, SymbolId,
 };
 use crate::num::Rat;
 use crate::verify::verify;
@@ -210,11 +209,7 @@ pub(super) fn finalize_conditional(
         Confidence::Proved,
         Vec::new(),
     )
-    .with_detail(StepDetail::CaseSplit {
-        kind: CaseSplitKind::ParametricTree,
-        connector: BranchConnector::Or,
-        items: build_case_items(&branches),
-    });
+    .with_detail(super::super::parametric_helpers::split_detail(&branches));
     let solution = Solution {
         problem: problem.clone(),
         method,
@@ -228,23 +223,4 @@ pub(super) fn finalize_conditional(
     };
     let report = verify(&solution);
     report.passed().then_some((solution, report))
-}
-
-fn build_case_items(branches: &[ConditionalBranch]) -> Vec<CaseItem> {
-    branches
-        .iter()
-        .enumerate()
-        .map(|(idx, b)| {
-            let leaf = CaseItem::ConditionalLeaf { branch_index: idx };
-            b.condition
-                .guards()
-                .iter()
-                .cloned()
-                .rev()
-                .fold(leaf, |child, guard| CaseItem::Group {
-                    guard,
-                    children: vec![child],
-                })
-        })
-        .collect()
 }

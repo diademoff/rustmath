@@ -2,18 +2,18 @@
 //! assembly, and verified `Answer::Conditional` builder.
 #![forbid(unsafe_code)]
 
-use core::cmp::Ordering;
+use crate::canon::surd::QuadSurd;
 
 use crate::ast::{
     Answer, Condition, ConditionalBranch, Confidence, Domain, Expr, Guard,
     MAX_CONDITIONAL_BRANCHES, MethodId, Obligation, RelOp, Report, RuleId, Solution, Step,
     SymbolId, Unsupported,
 };
-use crate::num::Rat;
+
 use crate::verify::verify;
 
-use super::ir::{EndSpec, RealSet, SplitTask, VarDom};
-use super::parse_expr::rat_to_expr;
+use super::ir::{RealSet, SplitTask, VarDom};
+
 use super::split_dom::{
     answer_matches_at, branch_obligation, guard_to_constraint, intrinsic_domain,
 };
@@ -26,9 +26,9 @@ pub(super) struct CellOutcome {
 
 #[derive(Clone)]
 struct MergedRegion {
-    lo: Option<(Rat, bool)>,
-    hi: Option<(Rat, bool)>,
-    neq_pt: Option<Rat>,
+    lo: Option<(QuadSurd, bool)>,
+    hi: Option<(QuadSurd, bool)>,
+    neq_pt: Option<QuadSurd>,
     answer: Answer,
 }
 
@@ -36,18 +36,20 @@ struct MergedRegion {
 pub(super) fn build_conditional_solution(
     input: &Expr,
     task: &SplitTask,
-    crit: &[Rat],
+    crit: &[QuadSurd],
     open_cells: Vec<Answer>,
     point_cells: Vec<CellOutcome>,
 ) -> Result<Option<(Solution, Report)>, Unsupported> {
-    let regions = filter_by_param_dom(
+    let Some((regions, entire)) = filter_by_param_dom(
         merge_cells(&task.param, crit, &open_cells, &point_cells),
         &task.param_dom,
-    );
+    ) else {
+        return Ok(None);
+    };
     if regions.is_empty() || regions.len() > MAX_CONDITIONAL_BRANCHES {
         return Ok(None);
     }
-    if regions.len() == 1 && is_unconstrained_region(&regions[0], &task.param_dom) {
+    if entire {
         let Some(only) = regions.into_iter().next() else {
             return Ok(None);
         };
@@ -70,12 +72,7 @@ fn assemble_conditional_solution(
         })
         .collect();
     branches.sort_by(|a, b| a.condition.cmp(&b.condition));
-    let entries: Vec<(Condition, usize)> = branches
-        .iter()
-        .enumerate()
-        .map(|(idx, b)| (b.condition.clone(), idx))
-        .collect();
-    let detail = super::super::parametric_helpers::case_split_detail(entries);
+    let detail = super::super::parametric_helpers::split_detail(&branches);
     let top_step = Step::conclusion(
         RuleId::new("param_rad_abs_case_split"),
         input.clone(),
@@ -139,7 +136,7 @@ fn build_single_branch_solution(
 
 fn merge_cells(
     param: &SymbolId,
-    crit: &[Rat],
+    crit: &[QuadSurd],
     open_cells: &[Answer],
     point_cells: &[CellOutcome],
 ) -> Vec<MergedRegion> {
@@ -161,14 +158,14 @@ fn merge_cells(
         let mut hi = (i < crit.len()).then(|| (crit[i].clone(), false));
         if i > 0
             && !absorbed[i - 1]
-            && answer_matches_at(ans, param, &crit[i - 1], &point_cells[i - 1].exact_set)
+            && answer_matches_at(ans, param, &crit[i - 1], &point_cells[i - 1])
         {
             lo = Some((crit[i - 1].clone(), true));
             absorbed[i - 1] = true;
         }
         if i < crit.len()
             && !absorbed[i]
-            && answer_matches_at(ans, param, &crit[i], &point_cells[i].exact_set)
+            && answer_matches_at(ans, param, &crit[i], &point_cells[i])
         {
             hi = Some((crit[i].clone(), true));
             absorbed[i] = true;
@@ -184,13 +181,13 @@ fn merge_cells(
 
 fn try_single_puncture(
     param: &SymbolId,
-    crit: &[Rat],
+    crit: &[QuadSurd],
     open_cells: &[Answer],
     point_cells: &[CellOutcome],
 ) -> Option<Vec<MergedRegion>> {
     if crit.len() == 1
         && open_cells[0] == open_cells[1]
-        && !answer_matches_at(&open_cells[0], param, &crit[0], &point_cells[0].exact_set)
+        && !answer_matches_at(&open_cells[0], param, &crit[0], &point_cells[0])
     {
         return Some(vec![
             point_region(&crit[0], &point_cells[0].answer),
@@ -205,7 +202,7 @@ fn try_single_puncture(
     None
 }
 
-fn point_region(pt: &Rat, answer: &Answer) -> MergedRegion {
+fn point_region(pt: &QuadSurd, answer: &Answer) -> MergedRegion {
     MergedRegion {
         lo: Some((pt.clone(), true)),
         hi: Some((pt.clone(), true)),
@@ -216,8 +213,8 @@ fn point_region(pt: &Rat, answer: &Answer) -> MergedRegion {
 
 fn push_or_coalesce(
     out: &mut Vec<MergedRegion>,
-    lo: Option<(Rat, bool)>,
-    hi: Option<(Rat, bool)>,
+    lo: Option<(QuadSurd, bool)>,
+    hi: Option<(QuadSurd, bool)>,
     ans: &Answer,
 ) {
     if let Some(prev) = out.last_mut()
@@ -238,83 +235,64 @@ fn push_or_coalesce(
     });
 }
 
-fn filter_by_param_dom(regions: Vec<MergedRegion>, pdom: &VarDom) -> Vec<MergedRegion> {
-    let (dom_lo, dom_hi) = param_dom_bounds(pdom);
-    if dom_lo.is_none() && dom_hi.is_none() {
-        return regions;
-    }
-    regions
-        .into_iter()
-        .filter_map(|r| clamp_region(r, dom_lo.as_ref(), dom_hi.as_ref()))
-        .collect()
-}
+type ParameterSet = crate::canon::interval::real_set::RealSet<QuadSurd>;
 
-fn clamp_region(
-    mut r: MergedRegion,
-    dom_lo: Option<&(Rat, bool)>,
-    dom_hi: Option<&(Rat, bool)>,
-) -> Option<MergedRegion> {
-    if r.neq_pt.is_some() {
-        return Some(r);
+fn filter_by_param_dom(
+    regions: Vec<MergedRegion>,
+    pdom: &VarDom,
+) -> Option<(Vec<MergedRegion>, bool)> {
+    use crate::canon::interval::real_set::{Bound, Interval};
+    let domain: ParameterSet = pdom.eval_at(
+        &QuadSurd::from_rat(&crate::num::Rat::zero()),
+        std::convert::identity,
+    )?;
+    if domain.equals(&ParameterSet::all())? {
+        let single =
+            matches!(&regions[..], [r] if r.neq_pt.is_none() && r.lo.is_none() && r.hi.is_none());
+        return Some((regions, single));
     }
-    if let Some((dl, dli)) = dom_lo {
-        r.lo = match r.lo {
-            None => Some((dl.clone(), *dli)),
-            Some((rl, rli)) => match rl.cmp(dl) {
-                Ordering::Less => Some((dl.clone(), *dli)),
-                Ordering::Equal => Some((rl, rli && *dli)),
-                Ordering::Greater => Some((rl, rli)),
-            },
+    let finite = |(val, incl)| Bound::Finite { val, incl };
+    let cut = |b| {
+        if let Bound::Finite { val, incl } = b {
+            Some((val, incl))
+        } else {
+            None
+        }
+    };
+    let mut clipped = Vec::new();
+    let mut entire = false;
+    for r in regions {
+        let set = if let Some(pt) = r.neq_pt {
+            ParameterSet::point(pt).complement()?
+        } else {
+            ParameterSet::from_raw(vec![Interval {
+                lo: r.lo.map_or(Bound::NegInf, finite),
+                hi: r.hi.map_or(Bound::PosInf, finite),
+            }])?
         };
+        let within = domain.intersect(&set)?;
+        entire |= within.equals(&domain)?;
+        for iv in within.ivs {
+            clipped.push(MergedRegion {
+                lo: cut(iv.lo),
+                hi: cut(iv.hi),
+                neq_pt: None,
+                answer: r.answer.clone(),
+            });
+        }
     }
-    if let Some((dh, dhi)) = dom_hi {
-        r.hi = match r.hi {
-            None => Some((dh.clone(), *dhi)),
-            Some((rh, rhi)) => match rh.cmp(dh) {
-                Ordering::Greater => Some((dh.clone(), *dhi)),
-                Ordering::Equal => Some((rh, rhi && *dhi)),
-                Ordering::Less => Some((rh, rhi)),
-            },
-        };
-    }
-    let nonempty = match (&r.lo, &r.hi) {
-        (Some((a, ai)), Some((b, bi))) => a < b || (a == b && *ai && *bi),
-        _ => true,
-    };
-    nonempty.then_some(r)
+    Some((clipped, entire))
 }
 
-type RatEndBounds = (Option<(Rat, bool)>, Option<(Rat, bool)>);
-
-fn param_dom_bounds(pdom: &VarDom) -> RatEndBounds {
-    let Some(iv) = pdom.ivs.first() else {
-        return (None, None);
-    };
-    let lo = match &iv.lo {
-        EndSpec::Poly(p) => Some((p.coeff(0), iv.lo_incl)),
-        _ => None,
-    };
-    let hi = match &iv.hi {
-        EndSpec::Poly(p) => Some((p.coeff(0), iv.hi_incl)),
-        _ => None,
-    };
-    (lo, hi)
-}
-
-fn is_unconstrained_region(reg: &MergedRegion, pdom: &VarDom) -> bool {
-    if reg.neq_pt.is_some() {
-        return false;
-    }
-    let (dom_lo, dom_hi) = param_dom_bounds(pdom);
-    reg.lo == dom_lo && reg.hi == dom_hi
-}
-
-/// Constructs monic linear guards `param - r <op> 0` recognized by `param_partition::constant_root`.
-fn linear_guard(param: &SymbolId, op: RelOp, r: &Rat) -> Guard {
+/// Monic linear guards retain exact algebraic breakpoints.
+fn linear_guard(param: &SymbolId, op: RelOp, r: &QuadSurd) -> Guard {
+    let v = Expr::Symbol(param.clone());
     let lhs = if r.is_zero() {
-        Expr::Symbol(param.clone())
+        v
+    } else if r.b().is_zero() {
+        Expr::add(vec![v, super::parse_expr::rat_to_expr(&r.a().neg_val())])
     } else {
-        Expr::add(vec![Expr::Symbol(param.clone()), rat_to_expr(&r.neg_val())])
+        Expr::add(vec![v, Expr::mul(vec![Expr::int(-1), r.to_expr()])])
     };
     Guard::new(op, lhs)
 }

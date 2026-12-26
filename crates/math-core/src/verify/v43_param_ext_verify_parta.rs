@@ -86,7 +86,7 @@ fn verify_parta_branch_or_uniform(
     v_check_0param_branch(ctx, &var)
 }
 
-fn detect_param(problem: &Expr, var: &SymbolId) -> Option<SymbolId> {
+pub(super) fn detect_param(problem: &Expr, var: &SymbolId) -> Option<SymbolId> {
     let mut syms = problem.free_symbols();
     syms.remove(var);
     (syms.len() == 1).then(|| syms.into_iter().next()).flatten()

@@ -102,7 +102,7 @@ fn verify_split_point(
     let (idx, branch) = active.ok_or(VerifyFailure::ParametricPartitionIncomplete)?;
     let expected = eval_task_set(task, p_val)
         .ok_or(VerifyFailure::ParametricBranchInvalid { branch_index: idx })?;
-    let claimed = eval_answer_at(&branch.answer, &task.var, Some(&task.param), p_val)
+    let claimed = eval_answer_at(&branch.answer, task, Some(&task.param), p_val)
         .ok_or(VerifyFailure::ParametricBranchInvalid { branch_index: idx })?;
     if claimed.equals(&expected) != Some(true) {
         return Err(VerifyFailure::ParametricBranchInvalid { branch_index: idx });
@@ -162,7 +162,7 @@ fn verify_concrete_branch(
     let task = parse_concrete_task(problem, var, &dummy).ok_or(fail.clone())?;
     let zero = QuadSurd::from_rat(&Rat::zero());
     let expected = eval_task_set(&task, &zero).ok_or(fail.clone())?;
-    let claimed = eval_answer_at(answer, var, None, &zero).ok_or(fail.clone())?;
+    let claimed = eval_answer_at(answer, &task, None, &zero).ok_or(fail.clone())?;
     if claimed.equals(&expected) != Some(true) {
         return Err(fail.clone());
     }
@@ -212,8 +212,7 @@ fn check_branch_pt(
         return Ok(());
     }
     let expected = eval_task_set(task, p_val).ok_or(fail.clone())?;
-    let claimed =
-        eval_answer_at(answer, &task.var, Some(&task.param), p_val).ok_or(fail.clone())?;
+    let claimed = eval_answer_at(answer, task, Some(&task.param), p_val).ok_or(fail.clone())?;
     if claimed.equals(&expected) != Some(true) {
         return Err(fail.clone());
     }

@@ -13,11 +13,9 @@ use crate::poly::multivar::MultiPoly;
 use crate::verify::verify;
 
 use super::super::ineq_param::ratio;
-use super::super::parametric_helpers::{case_split_detail, substitute_into};
+use super::super::parametric_helpers::{split_detail, substitute_into};
 use super::alg::rel_holds;
-use super::cases_dom::{
-    build_branch_domain, constant_root_bindings, intrinsic_domain, substitute_branch_answer,
-};
+use super::cases_dom::{build_branch_domain, intrinsic_domain, substitute_branch_answer};
 
 /// One symbolic root/pole group after merging colliding factors on a branch.
 #[derive(Clone, Debug)]
@@ -215,11 +213,6 @@ pub(super) fn finalize_conditional(
     }
     branches.sort_by(|l, r| l.condition.cmp(&r.condition));
     let intrinsic = intrinsic_domain(problem);
-    let entries: Vec<(Condition, usize)> = branches
-        .iter()
-        .enumerate()
-        .map(|(i, b)| (b.condition.clone(), i))
-        .collect();
     let mut cond_branches = Vec::with_capacity(branches.len());
     for raw in branches {
         cond_branches.push(build_cond_branch(problem, &intrinsic, raw)?);
@@ -232,7 +225,7 @@ pub(super) fn finalize_conditional(
         Confidence::Proved,
         Vec::new(),
     )
-    .with_detail(case_split_detail(entries));
+    .with_detail(split_detail(&cond_branches));
     let method = if op == RelOp::Eq {
         MethodId::ParametricStandard
     } else {
@@ -260,7 +253,7 @@ fn build_cond_branch(
     intrinsic: &Domain,
     raw: RawBranch,
 ) -> Option<ConditionalBranch> {
-    let bindings = constant_root_bindings(&raw.condition);
+    let bindings = super::super::parametric_helpers::parameter_bindings(&raw.condition);
     let sub_prob = substitute_into(problem, &bindings);
     let sub_ans = substitute_branch_answer(&raw.answer, &bindings)?;
     let dom = build_branch_domain(intrinsic, &raw.condition, &bindings);

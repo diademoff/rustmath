@@ -168,47 +168,6 @@ pub(super) fn tan_cot_pi_rat(is_tan: bool, q: &Rat) -> Option<QuadSurd> {
     }
 }
 
-/// Recursively substitutes `var -> replacement` inside `expr`.
-pub(super) fn subst_expr(expr: &Expr, var: &SymbolId, repl: &Expr) -> Expr {
-    subst_depth(expr, var, repl, 0)
-}
-
-fn subst_depth(expr: &Expr, var: &SymbolId, repl: &Expr, depth: usize) -> Expr {
-    if depth > 96 {
-        return expr.clone();
-    }
-    let next = depth + 1;
-    match expr {
-        Expr::Symbol(s) if s == var => repl.clone(),
-        Expr::Add(xs) => Expr::add(xs.iter().map(|c| subst_depth(c, var, repl, next)).collect()),
-        Expr::Mul(xs) => Expr::mul(xs.iter().map(|c| subst_depth(c, var, repl, next)).collect()),
-        Expr::Pow(b, e) => Expr::pow(
-            subst_depth(b, var, repl, next),
-            subst_depth(e, var, repl, next),
-        ),
-        Expr::Func(k, xs) => Expr::func(
-            *k,
-            xs.iter().map(|c| subst_depth(c, var, repl, next)).collect(),
-        ),
-        Expr::Rel(op, l, r) => Expr::rel(
-            *op,
-            subst_depth(l, var, repl, next),
-            subst_depth(r, var, repl, next),
-        ),
-        Expr::System(xs) => {
-            Expr::system(xs.iter().map(|c| subst_depth(c, var, repl, next)).collect())
-        }
-        Expr::FuncCall { name, order, args } => Expr::func_call(
-            name.clone(),
-            *order,
-            args.iter()
-                .map(|c| subst_depth(c, var, repl, next))
-                .collect(),
-        ),
-        _ => expr.clone(),
-    }
-}
-
 /// Simplifies `num / den` as a clean symbolic expression in `param`.
 pub(super) fn poly_ratio_expr(num: &UniPoly, den: &UniPoly, param: &SymbolId) -> Option<Expr> {
     if den.is_zero() {
