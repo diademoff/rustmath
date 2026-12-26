@@ -1,5 +1,6 @@
 {
   "explanations": {
+    "quantifier_constant": "Determinar cuándo sirven todos los valores permitidos y cuándo no sirve ninguno",
     "method_quantified_parameter": "Hallar los valores del parámetro que cumplen la condición",
     "quantifier_forall": "Comprobar la condición para todos los valores admisibles",
     "quantifier_exists": "Determinar cuándo hay al menos una solución",
@@ -9,6 +10,7 @@
     "param_quadratic_degree": "Comprobar el coeficiente principal y el discriminante"
   },
   "theory": {
+    "quantifier_constant": "Una vez fijado el parámetro, cambiar el valor de la variable ligada no altera la condición. Como el dominio es infinito, o bien no hay soluciones o bien hay infinitas. En el ejemplo, el conjunto está vacío si y solo si el parámetro no es positivo.",
     "quantifier_forall": "Un solo contraejemplo descarta un valor del parámetro. Aquí el cuadrado alcanza su mínimo en cero, por lo que basta exigir que la expresión sea positiva en cero. En un intervalo abierto hay que comprobar si se alcanza el valor límite.",
     "quantifier_exists": "Basta una solución en el conjunto dado. En el ejemplo, el cuadrado de un número real puede tomar cualquier valor no negativo, incluido el cero. Por tanto, el opuesto del parámetro debe ser no negativo.",
     "quantifier_unique": "Solo debe servir un valor del conjunto dado. Una raíz doble se cuenta una vez. En el ejemplo, un parámetro negativo da dos raíces opuestas y uno positivo no da ninguna. Solo el cero da una raíz.",

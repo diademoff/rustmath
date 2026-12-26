@@ -1,4 +1,8 @@
 {
+  "quantifier_constant": {
+    "arity": 0,
+    "templates": {"default": "Check when all allowed values work and when none do", "ru": "Выясним, когда подходят все допустимые значения, а когда ни одно"}
+  },
   "method_quantified_parameter": {
     "arity": 0,
     "templates": {"default": "Find the parameter values that satisfy the condition", "ru": "Найдём значения параметра, при которых выполняется условие"}

@@ -1,4 +1,14 @@
 {
+  "quantifier_constant": {
+    "formula": "|{x ∈ ℝ : 0 = 1}| = 0",
+    "formula_spans_en": [{"k": "math", "proto": "{function({card_set},{function({set_builder},{function({set_in},{x},{function({set_R},{0})})},{0=1})})=0}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{function({card_set},{function({set_builder},{function({set_in},{x},{function({set_R},{0})})},{0=1})})=0}"}],
+    "text": {
+      "en": "Once the parameter is fixed, changing the bound variable cannot change the truth of the condition. The given domain is infinite, so there are either no solutions or infinitely many. In the example the set is empty exactly when the parameter is not positive.",
+      "ru": "При фиксированном параметре условие не зависит от того, какое значение переменной мы выберем. В заданной области бесконечно много значений, поэтому решений либо нет, либо бесконечно много. В примере множество пусто тогда и только тогда, когда параметр неположителен."
+    },
+    "example": {"before": "{function({card_set},{function({set_builder},{function({set_in},{x},{function({set_R},{0})})},{a>0})})=0}", "after": "{a<=0}"}
+  },
   "quantifier_forall": {
     "formula": "x² ≥ 0",
     "formula_spans_en": [{"k": "math", "proto": "{x^2>=0}"}],

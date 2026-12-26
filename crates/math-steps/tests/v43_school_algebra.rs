@@ -22,13 +22,13 @@ fn school_rules_have_translated_titles_explanations_and_typeset_examples()
 -> Result<(), Box<dyn std::error::Error>> {
     let catalog = Catalog::embedded()?;
     for (data, count) in [
-        (include_str!("../data/school/explanations.json"), 15),
+        (include_str!("../data/school/explanations.json"), 16),
         (include_str!("../data/school_trig/explanations.json"), 10),
         (include_str!("../data/school_systems/explanations.json"), 19),
         (include_str!("../data/school_exact/explanations.json"), 11),
         (
             include_str!("../data/school_parameters/explanations.json"),
-            7,
+            8,
         ),
     ] {
         let keys: BTreeMap<String, serde_json::Value> = serde_json::from_str(data)?;
@@ -131,6 +131,10 @@ fn alternatives_and_coordinates_have_distinct_separators_in_text_and_math() {
 fn school_domains_and_inverse_angles_use_their_own_theory() {
     let opts = Opts::new().with_target_var(SymbolId::new("x"));
     for (problem, expected) in [
+        (
+            "{frac({abs({x})-4},{abs({x-3})-1})=1}",
+            "abs_distance_ratio",
+        ),
         ("{log({2*x^2-8*x+6},{2*x+2})=2}", "log_variable_base"),
         ("{log({x^2+x-6},{x+1})>=4}", "log_variable_base"),
         ("{x^(log({2*x},{root2({x})}))=4}", "log_variable_base"),

@@ -14,10 +14,15 @@ fn call(expr: &Expr) -> Option<(&str, &[Expr])> {
 }
 
 pub(super) fn quantifier(step: &Step) -> Option<&'static str> {
-    Some(predicate(step)?.0)
+    let (key, x, _, relation) = predicate(step)?;
+    Some(if relation.free_symbols().contains(x) {
+        key
+    } else {
+        "quantifier_constant"
+    })
 }
 
-pub(super) fn predicate(step: &Step) -> Option<(&'static str, &SymbolId, &Expr, &Expr)> {
+pub(super) fn predicate(step: &Step) -> Option<(&'static str, &SymbolId, bool, &Expr)> {
     if step.kind != StepKind::Conclusion
         || !matches!(
             step.rule.as_str(),
@@ -54,7 +59,12 @@ pub(super) fn predicate(step: &Step) -> Option<(&'static str, &SymbolId, &Expr, 
     let ("set_in", [Expr::Symbol(x), set]) = call(binder)? else {
         return None;
     };
-    Some((key, x, set, relation))
+    let positive_ray = match call(set)? {
+        ("set_R", [z]) if *z == Expr::int(0) => false,
+        ("interval_oo", [z, inf]) if *z == Expr::int(0) && inf.is_pos_infinity() => true,
+        _ => return None,
+    };
+    Some((key, x, positive_ray, relation))
 }
 
 // The mixed square term makes this quadratic in either variable. A square
@@ -124,6 +134,7 @@ mod tests {
             "quantifier_unique",
             "quantifier_none",
             "quantifier_cardinality",
+            "quantifier_constant",
         ] {
             let card = catalog.theory_card(key).ok_or_else(|| key.to_owned())?;
             let tree = parse_protocol(&card.example_before).map_err(|e| e.to_string())?;

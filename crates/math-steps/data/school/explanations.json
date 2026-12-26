@@ -1,4 +1,8 @@
 {
+  "abs_distance_ratio": {
+    "arity": 0,
+    "templates": {"default": "Exclude zeros of the denominator and compare the distances", "ru": "Исключим нули знаменателя и сравним расстояния"}
+  },
   "log_variable_base": {
     "arity": 0,
     "templates": {

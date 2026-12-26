@@ -1,4 +1,14 @@
 {
+  "abs_distance_ratio": {
+    "formula": "|x| ≤ |x − 3| + 3",
+    "formula_spans_en": [{"k": "math", "proto": "{abs({x})<=abs({x-3})+3}"}],
+    "formula_spans_ru": [{"k": "math", "proto": "{abs({x})<=abs({x-3})+3}"}],
+    "text": {
+      "en": "Exclude values that make the denominator zero before multiplying by it. The difference between two distances cannot exceed the distance between the fixed points. In the example, the difference reaches three exactly when the point lies at or to the right of three on the number line.",
+      "ru": "Перед умножением на знаменатель исключим его нули. Разность расстояний до двух точек не превышает расстояния между ними. В примере разность достигает трёх, только если точка находится на отметке три или правее."
+    },
+    "example": {"before": "{abs({x})-abs({x-3})=3}", "after": "{x>=3}"}
+  },
   "log_variable_base": {
     "formula": "log_b(u) = t ⇔ u = b^t (u > 0, b > 0, b ≠ 1)",
     "formula_spans_en": [

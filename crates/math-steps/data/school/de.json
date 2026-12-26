@@ -1,5 +1,6 @@
 {
   "explanations": {
+    "abs_distance_ratio": "Nullstellen des Nenners ausschließen und die Abstände vergleichen",
     "log_variable_base": "Prüfen, ob Argument und Basis positiv sind und die Basis von eins verschieden ist",
     "log_substitution": "Einen Logarithmus als neue Unbekannte wählen und den Definitionsbereich prüfen",
     "power_variable_base": "Die Basis mit eins vergleichen und das Vorzeichen des Exponenten bestimmen",
@@ -17,6 +18,7 @@
     "trig_sys_zero_product": "Jeden Faktor einzeln gleich null setzen und die übrigen Bedingungen prüfen"
   },
   "theory": {
+    "abs_distance_ratio": "Vor der Multiplikation mit dem Nenner schließen wir seine Nullstellen aus. Die Differenz der Abstände zu zwei festen Punkten ist höchstens so groß wie der Abstand zwischen ihnen. Im Beispiel ist der Abstand zur Null genau dann um drei größer als der Abstand zur Drei, wenn der Punkt auf der Drei oder rechts davon liegt.",
     "log_substitution": "Wir drücken die Logarithmen durch eine einzige Unbekannte aus. Nach dem Lösen setzen wir mithilfe der positiven, von eins verschiedenen Basis zurück. In der Ausgangsgleichung prüfen wir alle Argumente und Radikanden.",
     "power_variable_base": "Eine Potenz ist größer als eins, wenn die Basis größer als eins und der Exponent positiv ist oder wenn die Basis zwischen null und eins liegt und der Exponent negativ ist. Bei der Basis null ist die Potenz null oder nicht definiert.",
     "radical_sum_bound": "Beide Radikanden müssen nichtnegativ sein. Die vierte Potenz der Summe der vierten Wurzeln ist die Summe der Radikanden zuzüglich nichtnegativer Mischterme. Hier ergeben die Radikanden zusammen 34, die vierte Potenz der rechten Seite ist aber nur 16.",

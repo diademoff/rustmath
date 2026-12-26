@@ -11,7 +11,9 @@ pub(super) fn rows(step: &Step, _answer: &Answer) -> Option<Rows> {
         return None;
     };
     match (step.rule.as_str(), *op) {
-        ("abs_eq_split_cases", Eq) => distances(left, right),
+        ("abs_eq_split_cases", Eq) => {
+            distances(left, right).or_else(|| distance_ratio(&step.before))
+        }
         ("kernel_build_sign_chart", Lt) => exponential(left, right).or_else(|| surd(left, right)),
         ("kernel_build_sign_chart", Ge) => nested(left, right),
         ("kernel_build_sign_chart", Gt) => radical(left, right),
@@ -101,6 +103,45 @@ fn distances(left: &Expr, right: &Expr) -> Option<Rows> {
         relation(t, Ge, lo),
         relation(t, Le, hi),
     ])
+}
+
+// Equality in |x| ≤ |x-d| + d for d > 0 requires x ≥ d.
+pub(super) fn distance_ratio(expr: &Expr) -> Option<Rows> {
+    let Expr::Rel(Eq, left, right) = expr else {
+        return None;
+    };
+    let (numerator, inverse) = product(left)?;
+    let Expr::Pow(denominator, exponent) = inverse else {
+        return None;
+    };
+    let (first, a) = difference(numerator)?;
+    let (second, b) = difference(denominator)?;
+    let x = arg(Abs, first)?;
+    let shifted = arg(Abs, second)?;
+    let (other, gap) = difference(shifted)?;
+    let (d, offset) = (integer(gap)?, integer(b)?);
+    if **right != n(1)
+        || **exponent != n(-1)
+        || !matches!(x, Expr::Symbol(_))
+        || x != other
+        || offset < 0
+        || d <= 0
+        || integer(a)?.checked_sub(offset)? != d
+    {
+        return None;
+    }
+    let mut rows = vec![relation(second, Neq, b)];
+    if offset > 0 {
+        rows.push(relation(x, Neq, &n(d.checked_sub(offset)?)));
+    }
+    rows.extend([
+        relation(x, Neq, a),
+        relation(numerator, Eq, denominator),
+        vec![sub(first, second), sub(a, b), gap.clone()],
+        relation(shifted, Eq, second),
+        relation(x, Ge, gap),
+    ]);
+    Some(rows)
 }
 
 fn exponential(left: &Expr, right: &Expr) -> Option<Rows> {
@@ -248,6 +289,21 @@ mod tests {
             Some(relation(&t, Le, &n(9)))
         );
         assert!(distances(&lhs, &n(6)).is_none());
+    }
+
+    #[test]
+    fn distance_ratio_keeps_both_poles_before_using_triangle_equality() {
+        let x = Expr::sym("u");
+        let numerator = sub(&call(Abs, &x), &n(7));
+        let input = |d| {
+            let denominator = sub(&call(Abs, &sub(&x, &n(d))), &n(2));
+            Expr::rel(Eq, mul(&numerator, &pow(&denominator, -1)), n(1))
+        };
+        let rows = distance_ratio(&input(5)).unwrap_or_default();
+        assert!(rows.contains(&relation(&x, Neq, &n(3))));
+        assert!(rows.contains(&relation(&x, Neq, &n(7))));
+        assert_eq!(rows.last(), Some(&relation(&x, Ge, &n(5))));
+        assert!(distance_ratio(&input(4)).is_none());
     }
 
     #[test]

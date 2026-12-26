@@ -1,4 +1,4 @@
-//! Show the discriminant and the relevant sign test for a quantified quadratic.
+//! Show sign and cardinality tests for quantified polynomials.
 use math_core::num::Rat;
 use math_core::poly::{MultiPoly, UniPoly};
 use math_core::{Expr, LimitDir, RelOp, Step, SymbolId};
@@ -11,20 +11,46 @@ fn square(value: Expr) -> Expr {
     Expr::pow(value, Expr::int(2))
 }
 
-fn positive_ray(set: &Expr) -> Option<bool> {
-    let Expr::FuncCall {
-        name,
-        order: 0,
-        args,
-    } = set
-    else {
-        return None;
+fn negate(op: RelOp) -> Option<RelOp> {
+    use RelOp::{Eq, Ge, Gt, Le, Lt, Neq};
+    Some(match op {
+        Eq => Neq,
+        Neq => Eq,
+        Lt => Ge,
+        Le => Gt,
+        Gt => Le,
+        Ge => Lt,
+        _ => return None,
+    })
+}
+
+// Both supported domains are infinite. A predicate independent of the bound
+// variable selects either the empty set or the entire domain.
+fn constant(step: &Step, key: &str, value: Expr, op: RelOp) -> Option<Vec<Vec<Expr>>> {
+    use RelOp::{Eq, Ge, Gt, Le, Lt, Neq};
+    let (comparison, count) = match (key, &step.before) {
+        ("quantifier_unique", _) => (Eq, Expr::int(1)),
+        ("quantifier_cardinality", Expr::Rel(cmp, _, n)) => (*cmp, n.as_ref().clone()),
+        ("quantifier_none", _) => return Some(vec![test(value, negate(op)?)]),
+        ("quantifier_forall" | "quantifier_exists", _) => return Some(vec![test(value, op)]),
+        _ => return None,
     };
-    match (name.as_str(), args.as_slice()) {
-        ("set_R", [z]) if *z == Expr::int(0) => Some(false),
-        ("interval_oo", [z, inf]) if *z == Expr::int(0) && inf.is_pos_infinity() => Some(true),
-        _ => None,
+    let empty = if count == Expr::int(0) {
+        matches!(comparison, Eq | Le | Ge)
+    } else {
+        matches!(comparison, Neq | Lt | Le)
+    };
+    let full = matches!(comparison, Neq | Gt | Ge);
+    let opposite = negate(comparison)?;
+    let check = |n, holds| {
+        let cmp = if holds { comparison } else { opposite };
+        vec![Expr::rel(cmp, n, count.clone())]
+    };
+    let mut rows = vec![check(Expr::int(0), empty), check(Expr::infinity(), full)];
+    if full != empty {
+        rows.push(test(value, if full { op } else { negate(op)? }));
     }
+    Some(rows)
 }
 
 fn unbounded(p: &MultiPoly, x: &SymbolId, negative: bool) -> Vec<Expr> {
@@ -45,15 +71,16 @@ fn unbounded(p: &MultiPoly, x: &SymbolId, negative: bool) -> Vec<Expr> {
 }
 
 pub(super) fn rows(step: &Step) -> Option<Vec<Vec<Expr>>> {
-    let (key, x, set, relation) = crate::render_parameters::predicate(step)?;
-    let ray = positive_ray(set)?;
+    let (key, x, ray, relation) = crate::render_parameters::predicate(step)?;
     let Expr::Rel(op, left, right) = relation else {
         return None;
     };
     let p = MultiPoly::from_expr(left).ok()??;
     let p = p.checked_sub(&MultiPoly::from_expr(right).ok()??).ok()?;
-    if p.degree_in(x) != 2 {
-        return None;
+    match p.degree_in(x) {
+        0 => return constant(step, key, p.to_expr(), *op),
+        2 => {}
+        _ => return None,
     }
     let coefficients = p.coeffs_in(x);
     let zero = MultiPoly::zero();
@@ -149,6 +176,24 @@ mod tests {
             Confidence::Proved,
             vec![],
         ))
+    }
+
+    #[test]
+    fn constant_conditions_compare_only_zero_and_infinity() -> Result<(), &'static str> {
+        let query = "{function({card_set},{function({set_builder},{function({set_in},{x},{function({set_R},{0})})},{a>0})})CMP}";
+        let count = |op| derive(&query.replace("CMP", op));
+        for comparison in ["=0", "<1", "<=2"] {
+            let rows = count(comparison).ok_or("missing empty-set comparison")?;
+            assert_eq!(rows.last(), Some(&test(Expr::sym("a"), RelOp::Le)));
+        }
+        for comparison in ["!=0", ">1", ">=2"] {
+            let rows = count(comparison).ok_or("missing full-domain comparison")?;
+            assert_eq!(rows.last(), Some(&test(Expr::sym("a"), RelOp::Gt)));
+        }
+        for comparison in ["=1", "!=2", ">=0", "<0"] {
+            assert_eq!(count(comparison).map(|rows| rows.len()), Some(2));
+        }
+        Ok(())
     }
 
     #[test]

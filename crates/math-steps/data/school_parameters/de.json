@@ -1,5 +1,6 @@
 {
   "explanations": {
+    "quantifier_constant": "Prüfen, wann alle zulässigen Werte die Bedingung erfüllen und wann keiner",
     "method_quantified_parameter": "Die Parameterwerte bestimmen, die die Bedingung erfüllen",
     "quantifier_forall": "Die Bedingung für alle zulässigen Werte prüfen",
     "quantifier_exists": "Bestimmen, wann mindestens eine Lösung existiert",
@@ -9,6 +10,7 @@
     "param_quadratic_degree": "Den Leitkoeffizienten und die Diskriminante prüfen"
   },
   "theory": {
+    "quantifier_constant": "Bei festem Parameter hängt die Bedingung nicht vom Wert der gebundenen Variablen ab. Der gegebene Bereich enthält unendlich viele Werte. Es gibt also entweder keine oder unendlich viele Lösungen. Im Beispiel ist die Menge genau dann leer, wenn der Parameter nicht positiv ist.",
     "quantifier_forall": "Ein einziges Gegenbeispiel schließt einen Parameterwert aus. Hier erreicht das Quadrat sein Minimum bei null. Daher genügt es, dass der Ausdruck dort positiv ist. Bei einem offenen Intervall ist zu prüfen, ob der Grenzwert angenommen wird.",
     "quantifier_exists": "Eine einzige Lösung in der vorgegebenen Menge genügt. Im Beispiel kann das Quadrat einer reellen Zahl jeden nichtnegativen Wert annehmen, auch null. Deshalb muss die Gegenzahl des Parameters nichtnegativ sein.",
     "quantifier_unique": "Genau ein Wert in der vorgegebenen Menge darf die Bedingung erfüllen. Eine doppelte Nullstelle zählt einmal. Im Beispiel liefert ein negativer Parameter zwei entgegengesetzte Lösungen und ein positiver keine. Nur der Parameterwert null liefert genau eine Lösung.",

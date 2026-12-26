@@ -1,5 +1,6 @@
 {
   "explanations": {
+    "abs_distance_ratio": "Excluir los ceros del denominador y comparar las distancias",
     "log_variable_base": "Comprobar que el argumento y la base sean positivos y que la base no sea uno",
     "log_substitution": "Tomar un logaritmo como incógnita y comprobar su dominio",
     "power_variable_base": "Comparar la base con uno y determinar el signo del exponente",
@@ -17,6 +18,7 @@
     "trig_sys_zero_product": "Igualar cada factor a cero por separado y comprobar las demás condiciones"
   },
   "theory": {
+    "abs_distance_ratio": "Antes de multiplicar por el denominador, excluimos los valores que lo anulan. La diferencia entre las distancias a dos puntos fijos no supera la distancia entre ellos. En el ejemplo, la distancia al cero supera en tres unidades a la distancia al tres solo en el tres y a su derecha.",
     "log_substitution": "Expresamos los logaritmos en función de una sola incógnita. Tras despejarla, recuperamos la variable original usando la base positiva y distinta de uno. Comprobamos los argumentos y los radicandos de la ecuación original.",
     "power_variable_base": "La potencia supera uno si la base es mayor que uno y el exponente es positivo, o si la base está entre cero y uno y el exponente es negativo. Con base cero, la potencia vale cero o no está definida.",
     "radical_sum_bound": "Ambos radicandos deben ser no negativos. Al elevar la suma de las raíces cuartas a la cuarta potencia, se obtiene la suma de los radicandos más términos no negativos. En el ejemplo, los radicandos suman 34 y la cuarta potencia del segundo miembro solo vale 16.",

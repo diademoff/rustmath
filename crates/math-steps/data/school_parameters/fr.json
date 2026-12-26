@@ -1,5 +1,6 @@
 {
   "explanations": {
+    "quantifier_constant": "Déterminer quand toutes les valeurs admissibles conviennent et quand aucune ne convient",
     "method_quantified_parameter": "Déterminer les valeurs du paramètre qui satisfont la condition",
     "quantifier_forall": "Vérifier la condition pour toute valeur admissible",
     "quantifier_exists": "Déterminer quand il existe au moins une solution",
@@ -9,6 +10,7 @@
     "param_quadratic_degree": "Examiner le coefficient dominant et le discriminant"
   },
   "theory": {
+    "quantifier_constant": "Une fois le paramètre fixé, la condition reste vraie ou fausse quelle que soit la valeur de la variable liée. Le domaine donné est infini : il y a donc une infinité de solutions ou aucune. Dans l’exemple, l’ensemble est vide si et seulement si le paramètre est négatif ou nul.",
     "quantifier_forall": "Un seul contre-exemple élimine une valeur du paramètre. Ici, le carré atteint son minimum en zéro. Il suffit donc que l’expression y soit strictement positive. Sur un intervalle ouvert, il faut vérifier si la valeur limite est atteinte.",
     "quantifier_exists": "Il suffit d’une solution dans l’ensemble donné. Dans l’exemple, le carré d’un réel peut prendre toute valeur positive ou nulle. L’opposé du paramètre doit donc être positif ou nul.",
     "quantifier_unique": "Une seule valeur de l’ensemble donné doit convenir. Une racine double compte une fois. Dans l’exemple, un paramètre strictement négatif donne deux racines opposées et un paramètre strictement positif n’en donne aucune. Seul zéro donne une racine unique.",

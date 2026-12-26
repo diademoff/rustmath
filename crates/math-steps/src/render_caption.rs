@@ -1,5 +1,6 @@
 //! Select a caption and a matching theory card for each use of a shared rule.
 
+use crate::render_school_inequalities::distance_ratio;
 use math_core::{Expr, FuncKind, Obligation, RelOp, Step, StepDetail, SymbolId};
 
 fn has(expr: &Expr, functions: &[FuncKind]) -> bool {
@@ -45,6 +46,7 @@ fn trig_caption(expr: &Expr, guarded: bool) -> Option<&'static str> {
 fn school_caption(step: &Step, first: bool) -> Option<&'static str> {
     let expr = &step.before;
     match step.rule.as_str() {
+        "abs_eq_split_cases" => distance_ratio(expr).map(|_| "abs_distance_ratio"),
         "deriv_eval_terms"
             if matches!(&step.detail, Some(StepDetail::SubProof(proof))
             if proof.method == math_core::MethodId::SystemGaussian && proof.problem == *expr) =>

@@ -1,5 +1,6 @@
 {
   "explanations": {
+    "abs_distance_ratio": "Écarter les valeurs qui annulent le dénominateur et comparer les distances",
     "log_variable_base": "Vérifier que l’argument et la base sont strictement positifs et que la base diffère de un",
     "log_substitution": "Prendre un logarithme pour inconnue et vérifier son domaine de définition",
     "power_variable_base": "Comparer la base à un et déterminer le signe de l’exposant",
@@ -17,6 +18,7 @@
     "trig_sys_zero_product": "Annuler chaque facteur à tour de rôle et vérifier les autres conditions"
   },
   "theory": {
+    "abs_distance_ratio": "Avant de multiplier par le dénominateur, écartons les valeurs qui l’annulent. La différence des distances à deux points fixes ne dépasse pas la distance qui les sépare. Dans l’exemple, la distance à zéro dépasse de trois unités la distance à trois uniquement au point d’abscisse trois et à sa droite.",
     "log_substitution": "On exprime les logarithmes à l’aide d’une seule inconnue. Une fois ses valeurs trouvées, on revient à la variable initiale en utilisant la base, strictement positive et différente de un. On vérifie les arguments et les radicandes dans l’équation initiale.",
     "power_variable_base": "La puissance dépasse un si la base dépasse un et l’exposant est positif, ou si la base est strictement comprise entre zéro et un et l’exposant est négatif. Avec une base nulle, la puissance est nulle ou indéfinie.",
     "radical_sum_bound": "Les deux radicandes doivent être positifs ou nuls. En élevant la somme des racines quatrièmes à la puissance quatre, on obtient la somme des radicandes augmentée de termes positifs ou nuls. Ici les radicandes ont pour somme 34, alors que le membre de droite à la puissance quatre ne vaut que 16.",
