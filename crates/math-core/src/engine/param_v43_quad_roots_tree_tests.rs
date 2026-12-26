@@ -7,8 +7,8 @@ fn swap_leaves(items: &mut [CaseItem]) {
     for item in items {
         match item {
             CaseItem::Group { children, .. } => swap_leaves(children),
-            CaseItem::ConditionalLeaf { branch_index } if matches!(*branch_index, 5 | 7) => {
-                *branch_index = 12 - *branch_index;
+            CaseItem::ConditionalLeaf { branch_index } if *branch_index < 2 => {
+                *branch_index = 1 - *branch_index;
             }
             _ => {}
         }
@@ -17,7 +17,14 @@ fn swap_leaves(items: &mut [CaseItem]) {
 
 #[test]
 fn case_tree_matches_guard_paths_and_covers_each_branch_once() {
-    let sol = solve("{(a^2-4)*x^2+12*x+3=0}");
+    for input in ["{(a^2-4)*x^2+12*x+3=0}", "{(a^2-4)*x^2+11*x+3=0}"] {
+        check_tree(input);
+    }
+}
+
+fn check_tree(input: &str) {
+    let sol = solve(input);
+    assert!(nested(sol.clone()));
     for mode in ["swap", "drop", "dup", "and", "guard"] {
         let mut bad = sol.clone();
         let step = bad.steps.last_mut().expect("step");
@@ -42,13 +49,18 @@ fn case_tree_matches_guard_paths_and_covers_each_branch_once() {
             }
         }
         assert_ne!(bad.steps, sol.steps, "{mode}");
-        assert!(!verify(&bad).passed(), "{mode}");
+        assert!(!verify(&bad).passed(), "{input}: {mode}");
+        assert!(!nested(bad), "{input}: nested {mode}");
     }
 }
 
 #[test]
 fn split_step_cannot_introduce_an_unrelated_equation() {
-    for input in ["{(a^2-4)*x^2+12*x+3=0}", "{(a^2-4)*x^2+12*x+3>0}"] {
+    for input in [
+        "{(a^2-4)*x^2+12*x+3=0}",
+        "{(a^2-4)*x^2+12*x+3>0}",
+        "{(a^2-4)*x^2+11*x+3=0}",
+    ] {
         let mut sol = solve(input);
         let split = sol.steps.last_mut().expect("split");
         split.after = Expr::rel(RelOp::Eq, Expr::int(0), Expr::int(1));
