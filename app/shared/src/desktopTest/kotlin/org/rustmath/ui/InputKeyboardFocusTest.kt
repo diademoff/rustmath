@@ -96,6 +96,16 @@ class InputKeyboardFocusTest {
         assertTrue(controller.editorState.isEmpty)
     }
 
+    @Test
+    fun returningToTheMainSheetBeforeTheNextFrameUpdatesTheController() = withInput {
+        focus(strings.tabFunctions)
+        press(Key.Enter, drawFrame = false)
+        assertEquals(KeyboardTab.FUNCTIONS, controller.activeTab)
+        press(Key.Spacebar)
+        assertEquals(KeyboardTab.MAIN, controller.activeTab)
+        assertTrue(focused(strings.tabFunctions))
+    }
+
     private fun withInput(check: () -> Unit) {
         try {
             scene.setContent { InputScreen(controller, strings, {}, {}, {}, {}) }
@@ -114,12 +124,18 @@ class InputKeyboardFocusTest {
         time += 1_000_000_000L
     }
 
-    private fun press(key: Key, shift: Boolean = false, codePoint: Int = 0, repeatDown: Boolean = false) {
+    private fun press(
+        key: Key,
+        shift: Boolean = false,
+        codePoint: Int = 0,
+        repeatDown: Boolean = false,
+        drawFrame: Boolean = true,
+    ) {
         val down = KeyEvent(key = key, type = KeyEventType.KeyDown, isShiftPressed = shift, codePoint = codePoint)
         scene.sendKeyEvent(down)
         if (repeatDown) scene.sendKeyEvent(down)
         scene.sendKeyEvent(KeyEvent(key = key, type = KeyEventType.KeyUp, isShiftPressed = shift))
-        render()
+        if (drawFrame) render()
     }
 
     private fun focus(label: String) {
