@@ -231,6 +231,20 @@ class Phase4PrefixHeadsAndOdeTest {
     }
 
     @Test
+    fun virtualDerivativeCloseAndExplicitExitProduceTheSameSystemAndWireTree() {
+        for (head in listOf("deriv", "nderiv")) {
+            fun solveInput(exit: String): InputValidation.Ready {
+                val editor = HeadlessEditorSession()
+                editor.runScript("$head y $exit = y sys2 y ( 0 ) = 2")
+                return assertIs<InputValidation.Ready>(editor.validation())
+            }
+            val explicit = solveInput("->")
+            assertTrue(explicit.ast != null)
+            assertEquals(explicit, solveInput(""))
+        }
+    }
+
+    @Test
     fun odeIvpAndOutsideOdeImplicitMultiplicationFollowDistinctRules() {
         // Outside ODE system: `x(x-3) = 0` and standalone `y(0) = 2` are strictly multiplication.
         val alg = HeadlessEditorSession().apply { runScript("x ( x - 3 ) = 0") }
