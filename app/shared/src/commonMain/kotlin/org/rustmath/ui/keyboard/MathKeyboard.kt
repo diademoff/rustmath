@@ -61,10 +61,10 @@ fun MathKeyboard(
     }
 
     fun updateSheetState(next: KeyboardSheetState) {
+        // A second key can arrive before the parent recomposes with the previous selection.
+        val changedTab = sheetState.activeTab != next.activeTab
         sheetState = next
-        if (next.activeTab != activeTab) {
-            onSelectTab(next.activeTab)
-        }
+        if (changedTab) onSelectTab(next.activeTab)
     }
 
     val rows = remember(sheetState.activeTab, locale, sheetState.isUppercase) {

@@ -5,22 +5,36 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -29,13 +43,20 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.rustmath.export.LatexDisplayFormatter
+import org.rustmath.model.CriticalPointDto
 import org.rustmath.model.EndpointDto
 import org.rustmath.model.SignChartDto
 import org.rustmath.model.SignIntervalDto
 import org.rustmath.model.SignValueDto
-import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.MathLayout
+import org.rustmath.ui.MathScroll
+import org.rustmath.ui.i18n.UiStrings
 import org.rustmath.ui.math.DisplayFormulaView
+import org.rustmath.ui.math.LocalFormulaLocale
+import org.rustmath.ui.motion.lazyAnimateFloatAsState
+import org.rustmath.ui.motion.rememberFluidHaptics
+import org.rustmath.ui.theme.FluidShapes
 import kotlin.math.roundToInt
 
 private val AXIS_LEFT_PAD = 10.dp
@@ -46,13 +67,52 @@ private val AXIS_RIGHT_PAD = 34.dp
  * topological segments, so distant or irrational points never collide.
  */
 @Composable
-internal fun NumberLineSignChartView(chart: SignChartDto, strings: UiStrings) = MathLayout {
-    @Suppress("UNUSED_EXPRESSION")
-    strings
+internal fun NumberLineSignChartView(chart: SignChartDto, strings: UiStrings) {
+    var selected by remember(chart) { mutableIntStateOf(-1) }
+    val haptics = rememberFluidHaptics()
     Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-        NumberLineCanvas(chart)
-        PointLabels(chart)
-        SignTable(chart)
+        MathLayout {
+            NumberLine(chart, strings, selected) { index ->
+                haptics.tick()
+                selected = if (index == selected) -1 else index
+            }
+        }
+        chart.points.getOrNull(selected)?.let { point ->
+            PointExplanation(chart.variable, point, strings)
+        }
+        MathLayout { SignTable(chart, strings) }
+    }
+}
+
+internal fun CriticalPointDto.description(strings: UiStrings): String {
+    val status = when {
+        isPole -> strings.rootCheckOutsideDomain
+        included -> strings.pointIncluded
+        else -> strings.pointExcluded
+    }
+    return if (multiplicity > 1) "$status · ${strings.multiplicity}: $multiplicity" else status
+}
+
+@Composable
+private fun PointExplanation(variable: String, point: CriticalPointDto, strings: UiStrings) {
+    val scheme = MaterialTheme.colorScheme
+    val background = if (point.isPole) scheme.errorContainer else scheme.primaryContainer
+    val text = if (point.isPole) scheme.onErrorContainer else scheme.onPrimaryContainer
+    Surface(
+        shape = FluidShapes.CardCompact,
+        color = background,
+        contentColor = text,
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+    ) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+            MathScroll {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("$variable = ", style = MaterialTheme.typography.bodyMedium)
+                    DisplayFormulaView(point.value, 15.sp, text)
+                }
+            }
+            Text(point.description(strings), style = MaterialTheme.typography.bodySmall)
+        }
     }
 }
 
@@ -77,22 +137,11 @@ private fun NumberLineCanvas(chart: SignChartDto) {
         fun xAt(fraction: Float) = left + (axisRight - left) * fraction
 
         chart.intervals.forEachIndexed { index, interval ->
+            if (!interval.selected) return@forEachIndexed
             val start = xAt(index.toFloat() / segments)
             val end = xAt((index + 1).toFloat() / segments)
-            if (interval.selected) {
-                drawRect(
-                    color = scheme.primary.copy(alpha = 0.14f),
-                    topLeft = Offset(start, 0f),
-                    size = Size(end - start, axisY),
-                )
-                drawLine(
-                    color = scheme.primary,
-                    start = Offset(start, axisY),
-                    end = Offset(end, axisY),
-                    strokeWidth = 5.dp.toPx(),
-                    cap = StrokeCap.Round,
-                )
-            }
+            drawRect(scheme.primary.copy(alpha = 0.14f), Offset(start, 0f), Size(end - start, axisY))
+            drawLine(scheme.primary, Offset(start, axisY), Offset(end, axisY), 5.dp.toPx(), StrokeCap.Round)
         }
 
         drawLine(
@@ -136,49 +185,71 @@ private fun NumberLineCanvas(chart: SignChartDto) {
 }
 
 @Composable
-private fun PointLabels(chart: SignChartDto) {
-    if (chart.points.isEmpty()) return
-    val staggered = chart.points.size > 4
+private fun NumberLine(chart: SignChartDto, strings: UiStrings, selected: Int, onSelect: (Int) -> Unit) {
+    if (chart.points.isEmpty()) return NumberLineCanvas(chart)
     val segments = segmentCount(chart)
     Layout(
         content = {
-            chart.points.forEach { point ->
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    DisplayFormulaView(point.value, 13.sp, MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (point.multiplicity > 1) {
-                        Text(
-                            text = "(\u00d7${point.multiplicity})",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                }
+            NumberLineCanvas(chart)
+            chart.points.forEachIndexed { index, point ->
+                PointTarget(chart.variable, point, strings, index == selected) { onSelect(index) }
             }
         },
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
     ) { measurables, constraints ->
-        val width = constraints.maxWidth
+        // Keep the marker and its label in a single non-overlapping touch target.
+        val target = 48.dp.roundToPx()
+        val labels = measurables.drop(1).map { it.measure(Constraints(minWidth = target, maxWidth = 144.dp.roundToPx())) }
+        val cell = labels.maxOf { it.width }
+        val padding = (AXIS_LEFT_PAD + AXIS_RIGHT_PAD).roundToPx()
+        val width = maxOf(constraints.minWidth, padding + cell * segments)
+        val canvas = measurables.first().measure(Constraints.fixedWidth(width))
+        val top = (canvas.height * 0.66f - target / 2f).roundToInt()
         val leftPx = AXIS_LEFT_PAD.toPx()
-        val axisSpan = (width - leftPx - AXIS_RIGHT_PAD.toPx()).coerceAtLeast(1f)
-        val cell = (axisSpan / segments).roundToInt().coerceAtLeast(1)
-        val placeables = measurables.map { it.measure(Constraints(maxWidth = (cell * 2).coerceAtLeast(40))) }
-        val rowHeight = placeables.maxOfOrNull { it.height } ?: 0
-        val totalHeight = if (staggered) rowHeight * 2 else rowHeight
-        layout(width, totalHeight) {
-            placeables.forEachIndexed { index, placeable ->
-                val fraction = (index + 1).toFloat() / segments
-                val centerX = leftPx + axisSpan * fraction
-                val x = (centerX - placeable.width / 2f).roundToInt()
-                    .coerceIn(0, (width - placeable.width).coerceAtLeast(0))
-                val y = if (staggered && index % 2 == 1) rowHeight else 0
-                placeable.placeRelative(x, y)
+        val span = width - leftPx - AXIS_RIGHT_PAD.toPx()
+        layout(width, top + labels.maxOf { it.height }) {
+            canvas.place(0, 0)
+            labels.forEachIndexed { index, label ->
+                val center = leftPx + span * (index + 1) / segments
+                label.place((center - label.width / 2f).roundToInt(), top)
             }
         }
     }
 }
 
 @Composable
-private fun SignTable(chart: SignChartDto) {
+private fun PointTarget(variable: String, point: CriticalPointDto, strings: UiStrings, active: Boolean, onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val locale = LocalFormulaLocale.current
+    val value = remember(point, locale) { LatexDisplayFormatter.node(point.value, locale) }
+    val highlight by lazyAnimateFloatAsState(if (active) 1f else 0f)
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .selectable(selected = active, role = Role.Button, onClick = onClick)
+            .clearAndSetSemantics {
+                contentDescription = "\u2066$variable = $value\u2069. ${point.description(strings)}"
+            }
+            .drawBehind {
+                val alpha = highlight.coerceIn(0f, 1f)
+                if (alpha > 0f) {
+                    drawCircle(
+                        scheme.onSurface, 14.dp.toPx(), Offset(size.width / 2, 24.dp.toPx()),
+                        alpha = alpha, style = Stroke(2.dp.toPx()),
+                    )
+                }
+            },
+    ) {
+        Spacer(Modifier.height(52.dp))
+        DisplayFormulaView(point.value, 13.sp, scheme.onSurface)
+        if (point.multiplicity > 1) {
+            Text("(\u00d7${point.multiplicity})", style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun SignTable(chart: SignChartDto, strings: UiStrings) {
     if (chart.intervals.isEmpty()) return
     val scheme = MaterialTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -186,23 +257,32 @@ private fun SignTable(chart: SignChartDto) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+                    .semantics(mergeDescendants = true) {
+                        stateDescription = if (interval.selected) strings.intervalIncluded else strings.intervalExcluded
+                    },
             ) {
+                Text(
+                    if (interval.selected) "✓" else "×",
+                    modifier = Modifier.clearAndSetSemantics {},
+                    color = scheme.onSurface,
+                    fontWeight = FontWeight.Bold,
+                )
                 IntervalBoundsLabel(interval)
-                val signColor = when (interval.sign) {
-                    SignValueDto.POS -> scheme.primary
-                    SignValueDto.NEG -> scheme.error
-                    SignValueDto.UNDEFINED -> scheme.onSurfaceVariant
+                val (background, text) = when (interval.sign) {
+                    SignValueDto.POS -> scheme.primaryContainer to scheme.onPrimaryContainer
+                    SignValueDto.NEG -> scheme.errorContainer to scheme.onErrorContainer
+                    SignValueDto.UNDEFINED -> scheme.surfaceVariant to scheme.onSurfaceVariant
                 }
                 Surface(
                     shape = RoundedCornerShape(6.dp),
-                    color = signColor.copy(alpha = 0.12f),
+                    color = background,
                 ) {
                     Text(
                         text = signSymbol(interval.sign),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
-                        color = signColor,
+                        color = text,
                         modifier = Modifier.padding(horizontal = 7.dp, vertical = 1.dp),
                     )
                 }

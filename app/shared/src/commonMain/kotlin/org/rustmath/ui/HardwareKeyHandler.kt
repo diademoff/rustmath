@@ -12,6 +12,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.utf16CodePoint
 import org.rustmath.editor.engine.EditorCommand
 import org.rustmath.editor.engine.HardwareInputOps
+import org.rustmath.editor.engine.NavigationOps
 import org.rustmath.state.ActiveScreen
 import org.rustmath.state.RustMathController
 
@@ -33,63 +34,23 @@ internal fun handleHardwareKeyEvent(
         return handleShortcutKey(event, controller, readClipboard)
     }
 
-    when (event.key) {
-        Key.DirectionLeft -> {
-            controller.dispatch(if (event.isShiftPressed) EditorCommand.SelectLeft else EditorCommand.MoveLeft)
-            return true
-        }
-
-        Key.DirectionRight -> {
-            controller.dispatch(if (event.isShiftPressed) EditorCommand.SelectRight else EditorCommand.MoveRight)
-            return true
-        }
-
-        Key.DirectionUp -> {
-            controller.dispatch(EditorCommand.MoveUp)
-            return true
-        }
-
-        Key.DirectionDown -> {
-            controller.dispatch(EditorCommand.MoveDown)
-            return true
-        }
-
-        Key.MoveHome -> {
-            controller.dispatch(EditorCommand.MoveToStart)
-            return true
-        }
-
-        Key.MoveEnd -> {
-            controller.dispatch(EditorCommand.MoveToEnd)
-            return true
-        }
-
-        Key.Escape -> {
-            controller.dispatch(EditorCommand.ClearSelection)
-            return true
-        }
-
-        Key.Spacebar -> {
-            controller.onHardwareKeyboardUsed()
-            controller.dispatch(EditorCommand.SpaceKey)
-            return true
-        }
-
-        Key.Backspace -> {
-            controller.onHardwareKeyboardUsed()
-            controller.dispatch(EditorCommand.Backspace)
-            return true
-        }
-
-        Key.Delete -> {
-            controller.onHardwareKeyboardUsed()
-            controller.dispatch(EditorCommand.DeleteForward)
-            return true
-        }
-
+    val command = when (event.key) {
+        Key.DirectionLeft -> if (event.isShiftPressed) EditorCommand.SelectLeft else EditorCommand.MoveLeft
+        Key.DirectionRight -> if (event.isShiftPressed) EditorCommand.SelectRight else EditorCommand.MoveRight
+        Key.DirectionUp -> EditorCommand.MoveUp
+        Key.DirectionDown -> EditorCommand.MoveDown
+        Key.MoveHome -> EditorCommand.MoveToStart
+        Key.MoveEnd -> EditorCommand.MoveToEnd
+        Key.Escape -> EditorCommand.ClearSelection
         Key.Tab -> {
-            controller.dispatch(EditorCommand.JumpNextSlot)
-            return true
+            if (event.isShiftPressed || event.isAltPressed) return false
+            val state = controller.editorState
+            // At root, moving to the end of plain text isn't a slot jump.
+            if (state.cursor.path.isRoot) {
+                val next = NavigationOps.jumpNextSlot(state.root, state.cursor)
+                if (next.path.isRoot && next.index == state.root.size) return false
+            }
+            EditorCommand.JumpNextSlot
         }
 
         Key.Enter, Key.NumPadEnter -> {
@@ -97,16 +58,25 @@ internal fun handleHardwareKeyEvent(
             return true
         }
 
-        else -> Unit
+        else -> {
+            val edit = hardwareEditCommand(event) ?: return false
+            controller.onHardwareKeyboardUsed()
+            edit
+        }
     }
-
-    val cp = event.utf16CodePoint
-    if (cp <= 0) return false
-    val ch = cp.toChar()
-    if (!isHandledPrintableHardwareChar(ch)) return false
-    controller.onHardwareKeyboardUsed()
-    controller.dispatch(EditorCommand.HardwareTypeChar(ch))
+    controller.dispatch(command)
     return true
+}
+
+private fun hardwareEditCommand(event: KeyEvent): EditorCommand? = when (event.key) {
+    Key.Spacebar -> EditorCommand.SpaceKey
+    Key.Backspace -> EditorCommand.Backspace
+    Key.Delete -> EditorCommand.DeleteForward
+    else -> {
+        val cp = event.utf16CodePoint
+        val ch = cp.toChar()
+        if (cp > 0 && isHandledPrintableHardwareChar(ch)) EditorCommand.HardwareTypeChar(ch) else null
+    }
 }
 
 private fun handleShortcutKey(

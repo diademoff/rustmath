@@ -20,6 +20,7 @@ import org.rustmath.editor.io.TextToAstParser
 import org.rustmath.editor.model.ContextCapabilities
 import org.rustmath.editor.model.EditorState
 import org.rustmath.editor.model.InputValidation
+import org.rustmath.editor.model.RowNode
 import org.rustmath.model.ActionHintDto
 import org.rustmath.model.ErrorCodeDto
 import org.rustmath.model.LocaleDto
@@ -67,6 +68,8 @@ class RustMathController(
     var themeMode by mutableStateOf(ThemeMode.SYSTEM)
         private set
     var useDynamicColor by mutableStateOf(false)
+        private set
+    var reduceMotion by mutableStateOf(false)
         private set
     var stepDetailLevel by mutableStateOf(StepDetailLevel.STANDARD)
         private set
@@ -162,6 +165,7 @@ class RustMathController(
 
     fun updateThemeMode(mode: ThemeMode) { themeMode = mode; schedulePersist() }
     fun updateUseDynamicColor(enabled: Boolean) { useDynamicColor = enabled; schedulePersist() }
+    fun updateReduceMotion(enabled: Boolean) { reduceMotion = enabled; schedulePersist() }
     fun updateExpandAllSubstepsByDefault(enabled: Boolean) {
         updateStepDetailLevel(if (enabled) StepDetailLevel.DETAILED else StepDetailLevel.STANDARD)
     }
@@ -177,17 +181,13 @@ class RustMathController(
         schedulePersist()
     }
 
-    fun loadExample(example: ExampleItem) {
-        val parsed = TextToAstParser.parse(example.protocol)
-        resetSolverModes(example.targetVar)
-        transition(Interaction.Edit(EditorCommand.LoadAst(parsed)))
-        scheduleEvaluation(debounceMs = 0L)
-        schedulePersist()
-    }
+    fun loadExample(example: ExampleItem) = loadRoot(TextToAstParser.parse(example.protocol), example.targetVar)
 
-    fun loadHistoryEntry(entry: HistoryEntry) {
-        resetSolverModes()
-        transition(Interaction.Edit(EditorCommand.LoadAst(entry.root)))
+    fun loadHistoryEntry(entry: HistoryEntry) = loadRoot(entry.root)
+
+    private fun loadRoot(root: RowNode, targetVar: String? = null) {
+        resetSolverModes(targetVar)
+        transition(Interaction.Edit(EditorCommand.LoadAst(root)))
         scheduleEvaluation(debounceMs = 0L)
         schedulePersist()
     }
@@ -197,10 +197,7 @@ class RustMathController(
         val trimmed = protocol.trim()
         if (trimmed.isEmpty()) return
         val parsed = runCatching { TextToAstParser.parse(trimmed) }.getOrNull() ?: return
-        resetSolverModes()
-        transition(Interaction.Edit(EditorCommand.LoadAst(parsed)))
-        scheduleEvaluation(debounceMs = 0L)
-        schedulePersist()
+        loadRoot(parsed)
     }
 
     fun clearHistory() { history = emptyList(); schedulePersist() }
@@ -310,6 +307,7 @@ class RustMathController(
             val payload = PersistedAppState(
                 snapshot = editorState.snapshot(), locale = languageOverride, themeMode = themeMode,
                 useDynamicColor = useDynamicColor, history = history,
+                reduceMotion = reduceMotion,
                 expandAllSubstepsByDefault = expandAllSubstepsByDefault,
                 stepDetailLevel = stepDetailLevel,
                 mixedFractionsInAnswers = mixedFractionsInAnswers,
@@ -331,6 +329,7 @@ class RustMathController(
         languageOverride = restored.locale
         themeMode = restored.themeMode
         useDynamicColor = restored.useDynamicColor
+        reduceMotion = restored.reduceMotion
         stepDetailLevel = restored.effectiveDetailLevel()
         mixedFractionsInAnswers = restored.mixedFractionsInAnswers
         history = restored.history

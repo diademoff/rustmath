@@ -55,9 +55,10 @@ class ElasticPillState internal constructor(initialIndex: Int) {
 /** Remembers an [ElasticPillState] that animates only when [selectedIndex] changes. */
 @Composable
 fun rememberElasticPill(selectedIndex: Int, animate: Boolean = true): ElasticPillState {
+    val motionScale = LocalMotionScale.current
+    if (motionScale <= 0f) return remember(selectedIndex) { ElasticPillState(selectedIndex) }
     val state = remember { ElasticPillState(selectedIndex) }
     val scope = rememberCoroutineScope()
-    val motionScale = LocalMotionScale.current
     SideEffect {
         val previous = state.targetIndex
         if (previous != selectedIndex) {

@@ -6,12 +6,14 @@ import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.input.pointer.positionChangedIgnoreConsumed
 import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.ObserverModifierNode
 import androidx.compose.ui.node.PointerInputModifierNode
 import androidx.compose.ui.node.currentValueOf
+import androidx.compose.ui.node.observeReads
 import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
@@ -53,25 +55,28 @@ private data class PressBounceElement(
 private class PressBounceNode(
     var enabled: Boolean,
     var pressedScale: Float,
-) : Modifier.Node(), PointerInputModifierNode, DrawModifierNode, CompositionLocalConsumerModifierNode {
+) : Modifier.Node(), PointerInputModifierNode, DrawModifierNode, CompositionLocalConsumerModifierNode, ObserverModifierNode {
     private val scale = Animatable(1f)
     private var pressMark: TimeMark? = null
     private var job: Job? = null
     private var pointerDown = false
+    private var motionScale = 1f
 
     override fun onPointerEvent(pointerEvent: PointerEvent, pass: PointerEventPass, bounds: IntSize) {
         // Final pass sees whether an ancestor scroll consumed the gesture.
         if (pass != PointerEventPass.Final) return
         val anyDown = pointerEvent.changes.any { it.pressed }
-        val scrolledAway = pointerEvent.changes.any { it.isConsumed && it.positionChanged() }
+        val scrolledAway = pointerEvent.changes.any { it.isConsumed && it.positionChangedIgnoreConsumed() }
         when {
-            anyDown && !pointerDown && enabled && !scrolledAway -> press()
-            pointerDown && (!anyDown || scrolledAway) -> release()
+            scrolledAway -> cancelActivePress()
+            pointerDown && !anyDown -> release()
+            // A move after scroll cancellation must not start another press.
+            anyDown && !pointerDown && enabled && pointerEvent.changes.none { it.previousPressed } -> press()
         }
     }
 
     override fun onCancelPointerInput() {
-        if (pointerDown) release()
+        cancelActivePress()
     }
 
     override fun onReset() {
@@ -83,7 +88,7 @@ private class PressBounceNode(
     }
 
     fun cancelActivePress() {
-        if (pointerDown) release()
+        if (pointerDown) release(cancelled = true)
     }
 
     private fun resetState() {
@@ -97,36 +102,33 @@ private class PressBounceNode(
     }
 
     override fun onAttach() {
-        if (scale.value != 1f) {
+        onObservedReadsChanged()
+        if (motionScale > 0f && scale.value != 1f) {
             coroutineScope.launch { scale.snapTo(1f) }
         }
     }
 
-    private fun press() {
-        pointerDown = true
-        pressMark = TimeSource.Monotonic.markNow()
-        if (!isAttached || currentValueOf(LocalMotionScale) <= 0f) return
-        job?.cancel()
-        job = coroutineScope.launch { scale.animateTo(pressedScale, FluidMotion.Snappy.float()) }
+    override fun onObservedReadsChanged() {
+        observeReads { motionScale = currentValueOf(LocalMotionScale) }
+        if (motionScale <= 0f) resetState()
     }
 
-    private fun release() {
+    private fun press() {
+        if (!isAttached || motionScale <= 0f) return
+        pointerDown = true
+        pressMark = TimeSource.Monotonic.markNow()
+        job?.cancel()
+        job = coroutineScope.launch { scale.animateTo(pressedScale, FluidMotion.Snappy.float(motionScale)) }
+    }
+
+    private fun release(cancelled: Boolean = false) {
         pointerDown = false
         if (!isAttached) return
-        val motionScale = currentValueOf(LocalMotionScale)
-        if (motionScale <= 0f) {
-            job?.cancel()
-            job = null
-            if (scale.value != 1f) {
-                job = coroutineScope.launch { scale.snapTo(1f) }
-            }
-            return
-        }
         val heldMs = pressMark?.elapsedNow()?.inWholeMilliseconds ?: FluidMotion.PRESS_FEEDBACK_FLOOR_MS
         val remainingFloor = FluidMotion.PRESS_FEEDBACK_FLOOR_MS - heldMs
         job?.cancel()
         job = coroutineScope.launch {
-            if (remainingFloor > 0L) {
+            if (!cancelled && remainingFloor > 0L) {
                 withTimeoutOrNull(remainingFloor) {
                     scale.animateTo(pressedScale, FluidMotion.Snappy.float(motionScale))
                     awaitCancellation()

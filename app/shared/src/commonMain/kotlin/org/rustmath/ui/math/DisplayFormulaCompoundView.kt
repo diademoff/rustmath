@@ -44,27 +44,73 @@ private fun BoundsColumn(upper: DisplayNodeDto?, lower: DisplayNodeDto?, style: 
 }
 
 @Composable
-internal fun DisplayFuncView(kind: DisplayNodeKindDto.Func, style: DisplayStyle) {
-    val label = displayFuncLabel(kind.name, kind.order, style.locale)
+private fun DisplayCall(kind: DisplayNodeKindDto.Func, call: ProtocolNotation.Call?, style: DisplayStyle) {
+    val args = call?.args ?: kind.args
+    val label = call?.let { FuncHeadDisplay(it.head) } ?: displayFuncLabel(kind.name, kind.order, style.locale)
     val script = style.script
     MathAxisRowLayout {
-        HeadWithSubscriptLayout(
-            baseText = label.base,
-            fontSize = style.fontSize,
-            subSize = script.fontSize,
-            textColor = style.textColor,
-            subscriptContent = scriptContent(kind.base, label.subscript, script),
-            superscriptContent = scriptContent(kind.exp, label.superscript, script),
-        )
-        if (kind.args.isNotEmpty()) {
+        if (label.base.isNotEmpty() || call == null) {
+            HeadWithSubscriptLayout(
+                baseText = label.base,
+                fontSize = style.fontSize,
+                subSize = script.fontSize,
+                textColor = style.textColor,
+                subscriptContent = scriptContent(call?.binder ?: kind.base, label.subscript, script),
+                superscriptContent = scriptContent(kind.exp, label.superscript, script),
+            )
+        }
+        if (args.isNotEmpty()) {
             DelimitedBox(strokeColor = style.textColor, isAbs = false) {
                 MathAxisRowLayout {
-                    kind.args.forEachIndexed { index, arg ->
+                    args.forEachIndexed { index, arg ->
                         if (index > 0) DisplayText(", ", style)
                         DisplayNodeView(arg, style)
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+internal fun DisplayFuncView(kind: DisplayNodeKindDto.Func, style: DisplayStyle) {
+    val args = kind.args
+    when (val form = kind.protocolNotation()) {
+        null -> DisplayCall(kind, null, style)
+        is ProtocolNotation.Call -> DisplayCall(kind, form, style)
+        is ProtocolNotation.SetSymbol -> if (form.subscript == null) DisplayText(form.glyph, style) else
+            HeadWithSubscriptLayout(
+                form.glyph, style.fontSize, style.script.fontSize, style.textColor,
+                subscriptContent = { DisplayText(form.subscript, style.script) },
+            )
+        is ProtocolNotation.Interval -> DisplayIntervalSetView(DisplayNodeKindDto.IntervalSet(listOf(form.item)), style)
+        ProtocolNotation.ConditionalSum -> DisplaySum(args[1], style) { DisplayNodeView(args[0], style.script) }
+        is ProtocolNotation.Infix -> MathAxisRowLayout {
+            DisplayNodeView(form.left, style)
+            DisplayText(" ${form.glyph} ", style)
+            DisplayNodeView(form.right, style)
+        }
+        ProtocolNotation.Evaluation -> EvalBarAxisLayout(
+            barColor = style.textColor,
+            upper = {},
+            lower = { DisplayNodeView(args[1], style.script) },
+        ) { DisplayBodyWithParens(args[0], style) }
+        is ProtocolNotation.Quantifier -> MathAxisRowLayout {
+            DisplayText("${form.glyph} ", style)
+            DisplayNodeView(args[0], style)
+            DisplayText(": ", style)
+            DisplayNodeView(args[1], style)
+        }
+        is ProtocolNotation.Braces -> MathAxisRowLayout {
+            DisplayText("{", style)
+            args.forEachIndexed { index, arg ->
+                if (index > 0) DisplayText(form.separator, style)
+                DisplayNodeView(arg, style)
+            }
+            DisplayText("}", style)
+        }
+        ProtocolNotation.Cardinality -> DelimitedBox(style.textColor, isAbs = true) {
+            DisplayNodeView(args.single(), style)
         }
     }
 }
@@ -175,22 +221,26 @@ internal fun DisplayEvalBarView(kind: DisplayNodeKindDto.EvalBar, style: Display
 
 @Composable
 internal fun DisplaySigmaView(kind: DisplayNodeKindDto.Sigma, style: DisplayStyle) {
-    val sigma = DisplayStyle((style.fontSize.value * 1.40f).sp, style.textColor, style.locale, style.depth)
+    DisplaySum(kind.body, style, kind.upper) {
+        MathAxisRowLayout {
+            DisplayText(kind.variable, style.script, italic = true)
+            DisplayText("=", style.script)
+            DisplayNodeView(kind.lower, style.script)
+        }
+    }
+}
+
+@Composable
+private fun DisplaySum(body: DisplayNodeDto, style: DisplayStyle, upper: DisplayNodeDto? = null, lower: @Composable () -> Unit) {
     MathAxisRowLayout {
         OperatorWithLimitsLayout(
             modifier = Modifier.padding(end = 4.dp),
-            upper = { DisplayNodeView(kind.upper, style.script) },
-            lower = {
-                MathAxisRowLayout {
-                    DisplayText(kind.variable, style.script, italic = true)
-                    DisplayText("=", style.script)
-                    DisplayNodeView(kind.lower, style.script)
-                }
-            },
+            upper = scriptContent(upper, null, style.script),
+            lower = lower,
         ) {
-            DisplayText("Σ", sigma)
+            DisplayText("Σ", style.copy(fontSize = (style.fontSize.value * 1.40f).sp))
         }
-        DisplayBodyWithParens(kind.body, style)
+        DisplayBodyWithParens(body, style)
     }
 }
 

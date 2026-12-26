@@ -12,11 +12,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import org.rustmath.ui.motion.FluidMotion
 import org.rustmath.ui.motion.LocalMotionScale
 import org.rustmath.ui.motion.ProvideBackgroundObscured
 import org.rustmath.ui.motion.recedeWhileTransitioning
+
+internal fun LayoutDirection.navigationSign(motionScale: Float, forward: Boolean = true): Int = when {
+    motionScale <= 0f -> 0
+    forward == (this == LayoutDirection.Ltr) -> 1
+    else -> -1
+}
 
 /**
  * Hosts a full-width slide-over [overlay] above a receding [background]. While the overlay
@@ -33,6 +41,7 @@ internal fun SlideOverOverlayHost(
     val visibleState = remember { MutableTransitionState(overlayVisible) }
     visibleState.targetState = overlayVisible
     val motionScale = LocalMotionScale.current
+    val sign = LocalLayoutDirection.current.navigationSign(motionScale)
     val slide = FluidMotion.NavSlide.spec(motionScale, IntOffset.VisibilityThreshold)
     val fade = FluidMotion.NavFade.float(motionScale)
 
@@ -42,8 +51,8 @@ internal fun SlideOverOverlayHost(
         }
         AnimatedVisibility(
             visibleState = visibleState,
-            enter = slideInHorizontally(slide) { it } + fadeIn(fade),
-            exit = slideOutHorizontally(slide) { it } + fadeOut(fade),
+            enter = slideInHorizontally(slide) { sign * it } + fadeIn(fade),
+            exit = slideOutHorizontally(slide) { sign * it } + fadeOut(fade),
         ) {
             overlay()
         }
