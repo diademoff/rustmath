@@ -1,0 +1,78 @@
+{
+  "sys_v43_log_exp_atoms": {
+    "arity": 0,
+    "templates": {"default":"Introduce a new unknown for each repeated expression","ru":"Обозначим повторяющиеся выражения новыми переменными"}
+  },
+  "sys_v43_log_exp_elim": {
+    "arity": 0,
+    "templates": {"default":"Use a common base to eliminate the logarithms","ru":"Приведём логарифмы к одному основанию и избавимся от них"}
+  },
+  "sys_v43_log_exp_varbase": {
+    "arity": 0,
+    "templates": {"default":"Express the two logarithms as reciprocals","ru":"Выразим один логарифм через обратную величину другого"}
+  },
+  "sys_v43_log_exp_powlog": {
+    "arity": 0,
+    "templates": {"default":"Substitute the exponent and change the base of the power","ru":"Подставим показатель и сменим основание степени"}
+  },
+  "sys_v43_log_exp_composite": {
+    "arity": 0,
+    "templates": {"default":"Find the two function values, then solve for their arguments","ru":"Найдём значения двух функций и восстановим их аргументы"}
+  },
+  "sys_v43_rad_univar": {
+    "arity": 0,
+    "templates": {"default":"Solve a polynomial equation in the square root","ru":"Решим уравнение относительно квадратного корня"}
+  },
+  "sys_v43_rad_iso": {
+    "arity": 0,
+    "templates": {"default":"Isolate the radical, raise both sides to a power and check the signs","ru":"Обособим корень, возведём обе части в степень и проверим знаки"}
+  },
+  "sys_v43_rad_two_atom": {
+    "arity": 0,
+    "templates": {"default":"Replace two radical or fractional power expressions with new unknowns","ru":"Введём две переменные для корней или дробных степеней"}
+  },
+  "sys_v43_rad_product": {
+    "arity": 0,
+    "templates": {"default":"Set each factor equal to zero in turn","ru":"Поочерёдно приравняем каждый множитель к нулю"}
+  },
+  "sys_v43_sym_diff": {
+    "arity": 0,
+    "templates": {"default":"Subtract equations in pairs and factor the differences","ru":"Попарно вычтем уравнения и разложим разности на множители"}
+  },
+  "sys_v43_sym_cyclic_cubic": {
+    "arity": 0,
+    "templates": {"default":"Compare consecutive cubes around the cycle","ru":"Сравним кубы соседних переменных по кругу"}
+  },
+  "sys_v43_sym_sos": {
+    "arity": 0,
+    "templates": {"default":"Find where the sum of squares vanishes","ru":"Найдём, когда сумма квадратов равна нулю"}
+  },
+  "sys_v43_side_ineq": {
+    "arity": 0,
+    "templates": {"default":"Check the inequalities for each solution of the equations","ru":"Проверим неравенства для каждого решения уравнений"}
+  },
+  "sys_v43_sos_ineq": {
+    "arity": 0,
+    "templates": {"default":"Complete the squares to find the only possible point","ru":"Выделим полные квадраты и найдём единственную возможную точку"}
+  },
+  "sys_v43_int_interval": {
+    "arity": 0,
+    "templates": {"default":"Keep the real solutions that satisfy the integrality condition","ru":"Оставим действительные решения, удовлетворяющие условию целочисленности"}
+  },
+  "sys_v43_int_box": {
+    "arity": 0,
+    "templates": {"default":"Narrow down the integer candidates and check each one","ru":"Ограничим перебор целых значений и проверим каждый вариант"}
+  },
+  "sys_v43_gp_monomial": {
+    "arity": 0,
+    "templates": {"default":"Express both products as powers of a common monomial","ru":"Представим оба произведения через степени одного одночлена"}
+  },
+  "sys_v43_gp_chain": {
+    "arity": 0,
+    "templates": {"default":"Express the terms using the first term and the common ratio","ru":"Выразим члены геометрической прогрессии через первый член и знаменатель"}
+  },
+  "sys_v43_ap_sum": {
+    "arity": 0,
+    "templates": {"default":"Relate the arithmetic series sum to the given sum","ru":"Свяжем сумму арифметической прогрессии с известной суммой"}
+  }
+}

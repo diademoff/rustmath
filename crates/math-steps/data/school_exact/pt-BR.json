@@ -1,0 +1,28 @@
+{
+  "explanations": {
+    "eval_where_conditions": "Calcular o valor da expressão nas condições dadas",
+    "compare_real_exact": "Comparar os valores sem arredondar",
+    "opt_extremum_cert": "Demonstrar o limite e verificar onde ele é atingido",
+    "opt_trig_periodic_argmin": "Encontrar todos os ângulos que atingem o extremo em cada período",
+    "opt_univar_argmin_set": "Encontrar todos os argumentos que atingem o extremo",
+    "opt_minmax_ineq_reduce": "Decompor a desigualdade com mínimo ou máximo",
+    "area_planar_region": "Identificar a região e calcular sua área",
+    "area_parameter": "Determinar o parâmetro a partir da área",
+    "nt_sum_cond": "Somar os termos que satisfazem a condição",
+    "dioph_finite_enumeration": "Verificar a lista finita de candidatos inteiros",
+    "dioph_no_solution": "Demonstrar que não há solução inteira"
+  },
+  "theory": {
+    "eval_where_conditions": "Escreva a expressão em função das quantidades conhecidas. Neste exemplo, conhecemos a soma e a diferença, então basta multiplicá-las. Se houver vários casos, confira todas as condições em cada um.",
+    "compare_real_exact": "Simplifique os dois lados e verifique os sinais. Para números não negativos, elevar os dois lados à mesma potência inteira positiva preserva a ordem. Assim eliminamos a raiz quadrada do exemplo sem arredondar.",
+    "opt_extremum_cert": "O mínimo é um limite inferior atingido em um ponto admissível. Para o máximo, procura-se um limite superior que seja atingido. No exemplo, o quadrado é não negativo e se anula em três, então o mínimo é dois.",
+    "opt_trig_periodic_argmin": "Encontre todos os ângulos que dão o valor extremo em um período. Some a cada um os múltiplos inteiros do período e mantenha apenas os ângulos permitidos. No exemplo, o cosseno vale um em um número inteiro de voltas.",
+    "opt_univar_argmin_set": "Iguale a expressão ao seu valor extremo. Resolva a equação e mantenha todas as soluções que pertencem ao domínio. No exemplo, o mínimo é dois e só é atingido quando o argumento vale três.",
+    "opt_minmax_ineq_reduce": "O mínimo supera um limite se, e somente se, todos os valores o superam. Para o máximo, basta um deles. Ao inverter o sentido da comparação, as condições se trocam. Preserve o domínio original e verifique se a igualdade é permitida.",
+    "area_planar_region": "Tome a interseção das regiões definidas pelas condições. Divida o resultado em partes com interiores disjuntos e some suas áreas. No exemplo, os eixos e uma reta delimitam um triângulo retângulo com dois catetos de comprimento dois.",
+    "area_parameter": "Expresse a área em função do parâmetro e respeite as restrições geométricas. A área de um losango é a metade do produto das diagonais. Aqui cada diagonal mede o dobro do parâmetro, por isso descartamos a raiz negativa.",
+    "nt_sum_cond": "Mantenha apenas os índices que satisfazem todas as condições. Em uma progressão aritmética, multiplique a média do primeiro e do último termo pelo número de termos. No exemplo, somamos os quatro ímpares positivos menores que oito.",
+    "dioph_finite_enumeration": "Justifique os limites das variáveis inteiras antes de enumerar os candidatos. Teste cada candidato em todas as condições originais. Aqui a segunda variável é ímpar e não ultrapassa dois, então seu único valor natural possível é um.",
+    "dioph_no_solution": "Uma contradição ou uma verificação exaustiva dentro de limites justificados pode excluir todas as soluções. No exemplo, o lado esquerdo é par para quaisquer inteiros, enquanto sete é ímpar. Testar apenas alguns valores não seria suficiente."
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "inv_trig_alg_reduce": {
+    "arity": 0,
+    "templates": {"default":"Simplify the composition using the principal angle","ru":"Упростим выражение с учётом главного значения угла"}
+  },
+  "inv_trig_factored": {
+    "arity": 0,
+    "templates": {"default":"Determine the sign of each factor on its domain","ru":"Определим знак каждого множителя в его области определения"}
+  },
+  "inv_trig_monotone": {
+    "arity": 0,
+    "templates": {"default":"Compare the arguments using the direction of monotonicity","ru":"Сравним аргументы с учётом возрастания или убывания функции"}
+  },
+  "trig_bounded_contradiction": {
+    "arity": 0,
+    "templates": {"default":"Show that the bounds rule out every solution","ru":"Покажем по оценкам обеих частей, что решений нет"}
+  },
+  "trig_bounded_extrema_lock": {
+    "arity": 0,
+    "templates": {"default":"Find where both factors attain the required bounds together","ru":"Найдём, где оба множителя одновременно достигают нужных значений"}
+  },
+  "trig_const_log_base": {
+    "arity": 0,
+    "templates": {"default":"Compare the common logarithm base with one","ru":"Сравним общее основание логарифмов с единицей"}
+  },
+  "trig_const_reduce": {
+    "arity": 0,
+    "templates": {"default":"Substitute exact trigonometric values for the fixed angles","ru":"Подставим точные значения тригонометрических функций заданных углов"}
+  },
+  "trig_v43_atom_ineq": {
+    "arity": 0,
+    "templates": {"default":"Solve for one trigonometric expression and recover the angles","ru":"Решим неравенство относительно одного тригонометрического выражения и найдём углы"}
+  },
+  "trig_v43_bounded_mixed": {
+    "arity": 0,
+    "templates": {"default":"Restrict the interval using the radical and check the trigonometric sign","ru":"Ограничим промежуток по условию существования корня и проверим знак тригонометрической части"}
+  },
+  "trig_v43_periodic_cells": {
+    "arity": 0,
+    "templates": {"default":"Check intervals and endpoints over one period","ru":"Проверим промежутки и их границы на одном периоде"}
+  }
+}

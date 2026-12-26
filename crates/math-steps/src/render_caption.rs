@@ -45,6 +45,18 @@ fn trig_caption(expr: &Expr, guarded: bool) -> Option<&'static str> {
 fn school_caption(step: &Step, first: bool) -> Option<&'static str> {
     let expr = &step.before;
     match step.rule.as_str() {
+        "kernel_eval_exact_arith" => match expr {
+            Expr::FuncCall {
+                name,
+                order: 0,
+                args,
+            } if args.len() == 2 => match name.as_str() {
+                "eval_where" => Some("eval_where_conditions"),
+                "compare" | "compare_real" => Some("compare_real_exact"),
+                _ => None,
+            },
+            _ => None,
+        },
         "log_eq_exponentiate" | "kernel_build_sign_chart" | "exp_eq_same_base"
             if variable_log(expr) =>
         {
@@ -66,8 +78,13 @@ fn school_caption(step: &Step, first: bool) -> Option<&'static str> {
         "rel_linear_no_solution" if step.args.is_empty() && fourth_root_sum(expr) => {
             Some("radical_sum_bound")
         }
-        "linear_isolate" | "rel_linear_no_solution" if step.args.is_empty() => {
-            Some("kernel_filter_domain_roots")
+        "linear_isolate" | "rel_linear_no_solution"
+            if expr.any_child(|part| {
+                matches!(part,
+                Expr::FuncCall { name, order: 0, .. } if name.as_str() == "area_of")
+            }) =>
+        {
+            Some("area_parameter")
         }
         "trig_eq_basic" => trig_caption(expr, false),
         "kernel_filter_domain_roots" => trig_caption(expr, true),

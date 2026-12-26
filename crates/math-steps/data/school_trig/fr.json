@@ -1,0 +1,26 @@
+{
+  "explanations": {
+    "inv_trig_alg_reduce": "Simplifier la composée à l’aide de la valeur principale de l’angle",
+    "inv_trig_factored": "Déterminer le signe de chaque facteur sur son domaine",
+    "inv_trig_monotone": "Comparer les arguments selon le sens de variation de la fonction",
+    "trig_bounded_contradiction": "Montrer que les bornes des deux membres excluent toute solution",
+    "trig_bounded_extrema_lock": "Chercher où les deux facteurs atteignent ensemble les bornes requises",
+    "trig_const_log_base": "Comparer la base commune des logarithmes à un",
+    "trig_const_reduce": "Remplacer les fonctions trigonométriques des angles fixes par leurs valeurs exactes",
+    "trig_v43_atom_ineq": "Résoudre l’inéquation pour une expression trigonométrique puis retrouver les angles",
+    "trig_v43_bounded_mixed": "Délimiter l’intervalle à l’aide du radical et étudier le signe de la partie trigonométrique",
+    "trig_v43_periodic_cells": "Étudier les intervalles et leurs bornes sur une période"
+  },
+  "theory": {
+    "inv_trig_alg_reduce": "On conserve le domaine de la fonction réciproque même si elle disparaît de l’expression. L’arc sinus principal est compris entre moins un quart de tour et un quart de tour, bornes incluses. Son cosinus est positif ou nul : on choisit donc la racine carrée positive ou nulle.",
+    "inv_trig_factored": "On prend l’intersection des domaines des facteurs et on exclut les zéros du dénominateur. Les autres zéros délimitent les intervalles où l’on étudie les signes. Dans l’exemple, l’arc sinus a le signe de son argument : les facteurs ne sont de signes opposés qu’entre les deux zéros.",
+    "inv_trig_monotone": "L’arc sinus et l’arc tangente conservent l’ordre. L’arc cosinus et l’arc cotangente l’inversent. Les arguments de l’arc sinus et de l’arc cosinus doivent être compris entre moins un et un, bornes incluses. On vérifie que l’angle appartient à l’intervalle principal : ses deux bornes sont incluses pour l’arc cosinus et exclues pour l’arc cotangente.",
+    "trig_bounded_contradiction": "On compare les bornes des deux membres sur leur domaine commun. Si le membre censé être le plus petit est toujours plus grand, il n’y a pas de solution. Si les bornes coïncident, une inégalité stricte reste impossible. Pour une inégalité large, on examine le cas d’égalité.",
+    "trig_bounded_extrema_lock": "Le carré du sinus ou du cosinus est compris entre zéro et un. Pour que le produit atteigne le maximum strictement positif de l’autre facteur, les deux facteurs doivent atteindre leur maximum en même temps. Dans l’exemple, le logarithme atteint son maximum de un uniquement au sommet de la parabole, où le carré du cosinus vaut aussi un.",
+    "trig_const_log_base": "Les deux arguments doivent être strictement positifs et la base commune strictement positive et différente de un. Une base supérieure à un conserve le sens de l’inégalité. Une base comprise strictement entre zéro et un l’inverse. C’est le cas du cosinus d’un radian.",
+    "trig_const_reduce": "On vérifie que la fonction est définie pour l’angle fixé, puis on la remplace par sa valeur exacte. On résout l’inéquation en conservant les restrictions initiales. Multiplier ou diviser par un nombre strictement négatif inverse le sens de l’inégalité.",
+    "trig_v43_atom_ineq": "On choisit l’expression trigonométrique répétée comme nouvelle variable. On restreint les solutions aux valeurs qu’elle peut prendre. On retrouve tous les intervalles d’angles et leurs répétitions périodiques en excluant les pôles. Dans l’exemple, le sinus peut avoir les deux signes.",
+    "trig_v43_bounded_mixed": "Le radicande doit être positif ou nul, et strictement positif si la racine est au dénominateur. Là où la racine est strictement positive, la partie trigonométrique donne le signe. On traite les zéros à part. Dans l’exemple, le cosinus est strictement positif sur tout l’intervalle admis, mais le produit s’annule aux deux bornes.",
+    "trig_v43_periodic_cells": "On partage une période aux zéros et aux limites du domaine. On examine séparément les intervalles et leurs bornes, puis on répète la solution par périodicité. Dans l’exemple, les deux racines sont définies dans le premier quadrant, bords compris. À l’intérieur, chaque racine dépasse le carré de son argument. Sur les deux bords, la somme vaut un : on les exclut."
+  }
+}

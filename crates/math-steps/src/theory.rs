@@ -15,7 +15,6 @@ use crate::theory_audit::{duplicate_top_key, solve_conclusion};
 
 const CARDS_JSON: &str = include_str!("../data/theory_cards.json");
 const KERNEL_CARDS_JSON: &str = include_str!("../data/theory_cards_kernels.json");
-const SCHOOL_CARDS_JSON: &str = include_str!("../data/school/theory_cards.json");
 static BUILTIN_CARDS: OnceLock<TheoryCatalog> = OnceLock::new();
 
 /// Keyboard-protocol before/after micro-example attached to a theory card.
@@ -430,8 +429,8 @@ impl TheoryCatalog {
     #[must_use]
     pub fn builtin() -> &'static TheoryCatalog {
         BUILTIN_CARDS.get_or_init(|| {
-            Self::from_json_sources(&[CARDS_JSON, KERNEL_CARDS_JSON, SCHOOL_CARDS_JSON])
-                .unwrap_or_default()
+            let sources = school_sources!("theory_cards", CARDS_JSON, KERNEL_CARDS_JSON);
+            Self::from_json_sources(&sources).unwrap_or_default()
         })
     }
 

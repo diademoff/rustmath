@@ -6,6 +6,19 @@
 
 #![forbid(unsafe_code)]
 
+// Load the same supplements for titles, theory and every translated locale.
+macro_rules! school_sources {
+    ($name:literal $(, $base:expr)*) => {
+        [
+            $($base,)*
+            include_str!(concat!("../data/school/", $name, ".json")),
+            include_str!(concat!("../data/school_trig/", $name, ".json")),
+            include_str!(concat!("../data/school_systems/", $name, ".json")),
+            include_str!(concat!("../data/school_exact/", $name, ".json")),
+        ]
+    };
+}
+
 mod card;
 mod card_detail;
 mod catalog;

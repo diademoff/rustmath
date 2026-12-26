@@ -1,0 +1,46 @@
+{
+  "eval_where_conditions": {
+    "arity": 0,
+    "templates": {"default": "Evaluate the expression using the conditions", "ru": "Вычислим значение выражения при заданных условиях"}
+  },
+  "compare_real_exact": {
+    "arity": 0,
+    "templates": {"default": "Compare the values exactly", "ru": "Сравним значения без округления"}
+  },
+  "opt_extremum_cert": {
+    "arity": 0,
+    "templates": {"default": "Prove the bound and check where it is attained", "ru": "Докажем оценку и проверим, где она достигается"}
+  },
+  "opt_trig_periodic_argmin": {
+    "arity": 0,
+    "templates": {"default": "Find all angles attaining the extremum in each period", "ru": "Найдём все углы, в которых достигается экстремум"}
+  },
+  "opt_univar_argmin_set": {
+    "arity": 0,
+    "templates": {"default": "Find all inputs attaining the extremum", "ru": "Найдём все значения аргумента, при которых достигается экстремум"}
+  },
+  "opt_minmax_ineq_reduce": {
+    "arity": 0,
+    "templates": {"default": "Split the minimum or maximum inequality into simple conditions", "ru": "Сведём неравенство с минимумом или максимумом к простым условиям"}
+  },
+  "area_planar_region": {
+    "arity": 0,
+    "templates": {"default": "Identify the region and calculate its area", "ru": "Определим область и вычислим её площадь"}
+  },
+  "area_parameter": {
+    "arity": 0,
+    "templates": {"default": "Solve the area equation for the parameter", "ru": "Найдём параметр из условия на площадь"}
+  },
+  "nt_sum_cond": {
+    "arity": 0,
+    "templates": {"default": "Sum the terms satisfying the condition", "ru": "Сложим слагаемые, удовлетворяющие условию"}
+  },
+  "dioph_finite_enumeration": {
+    "arity": 0,
+    "templates": {"default": "Check the finite list of integer candidates", "ru": "Проверим конечный список целочисленных кандидатов"}
+  },
+  "dioph_no_solution": {
+    "arity": 0,
+    "templates": {"default": "Prove that no integer solution meets all conditions", "ru": "Докажем, что целочисленных решений нет"}
+  }
+}

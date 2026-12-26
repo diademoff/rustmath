@@ -36,15 +36,17 @@ fn merge<T>(
     Ok(())
 }
 
-fn translations(tag: &str, base: &str, school: &str) -> Result<Translations, StepsError> {
+fn translations(tag: &str, base: &str, sources: &[&str]) -> Result<Translations, StepsError> {
     let parse = |raw: &str| {
         serde_json::from_str::<Translations>(raw)
             .map_err(|error| StepsError::Catalog(format!("{tag}: {error}")))
     };
     let mut data = parse(base)?;
-    let extra = parse(school)?;
-    merge(&mut data.explanations, extra.explanations)?;
-    merge(&mut data.theory, extra.theory)?;
+    for source in sources {
+        let extra = parse(source)?;
+        merge(&mut data.explanations, extra.explanations)?;
+        merge(&mut data.theory, extra.theory)?;
+    }
     Ok(data)
 }
 
@@ -57,7 +59,7 @@ impl Locale {
                     translations(
                         $tag,
                         include_str!(concat!("../data/locales/", $tag, ".json")),
-                        include_str!(concat!("../data/school/", $tag, ".json")),
+                        &school_sources!($tag),
                     )
                 })
                 .as_ref()
@@ -118,8 +120,9 @@ impl Catalog {
                         .map_err(|error| StepsError::Catalog(error.to_string()))
                 };
                 let mut catalog = parse(CATALOG_JSON)?;
-                let school = parse(include_str!("../data/school/explanations.json"))?;
-                merge(&mut catalog.entries, school.entries)?;
+                for source in school_sources!("explanations") {
+                    merge(&mut catalog.entries, parse(source)?.entries)?;
+                }
                 Ok(catalog)
             })
             .as_ref()

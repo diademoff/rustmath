@@ -1,0 +1,26 @@
+{
+  "explanations": {
+    "inv_trig_alg_reduce": "Die Verkettung mithilfe des Hauptwerts des Winkels vereinfachen",
+    "inv_trig_factored": "Das Vorzeichen jedes Faktors in seinem Definitionsbereich bestimmen",
+    "inv_trig_monotone": "Die Argumente anhand der Monotonie der Funktion vergleichen",
+    "trig_bounded_contradiction": "Mit den Schranken beider Seiten alle Lösungen ausschließen",
+    "trig_bounded_extrema_lock": "Prüfen, wo beide Faktoren gleichzeitig die nötigen Schranken erreichen",
+    "trig_const_log_base": "Die gemeinsame Logarithmusbasis mit eins vergleichen",
+    "trig_const_reduce": "Die exakten trigonometrischen Werte der festen Winkel einsetzen",
+    "trig_v43_atom_ineq": "Die Ungleichung für einen trigonometrischen Ausdruck lösen und die Winkel bestimmen",
+    "trig_v43_bounded_mixed": "Das Intervall mit der Wurzel eingrenzen und das Vorzeichen des trigonometrischen Teils prüfen",
+    "trig_v43_periodic_cells": "Intervalle und Randpunkte innerhalb einer Periode prüfen"
+  },
+  "theory": {
+    "inv_trig_alg_reduce": "Der Definitionsbereich der Umkehrfunktion gilt auch nach dem Vereinfachen. Der Hauptwert des Arkussinus liegt zwischen minus und plus einer Vierteldrehung einschließlich der Grenzen. Sein Kosinus ist nichtnegativ, daher wählen wir die nichtnegative Quadratwurzel.",
+    "inv_trig_factored": "Wir schneiden die Definitionsbereiche der Faktoren und schließen die Nullstellen des Nenners aus. An den übrigen Nullstellen teilen wir den Bereich in Intervalle und prüfen die Vorzeichen. Im Beispiel hat der Arkussinus das Vorzeichen seines Arguments. Nur zwischen den beiden Nullstellen haben die Faktoren verschiedene Vorzeichen.",
+    "inv_trig_monotone": "Arkussinus und Arkustangens sind streng monoton steigend, Arkuskosinus und Arkuskotangens streng monoton fallend. Die Argumente von Arkussinus und Arkuskosinus müssen zwischen minus eins und eins einschließlich der Grenzen liegen. Wir prüfen, ob der Winkel im Hauptwertbereich liegt. Beim Arkuskosinus gehören beide Randwerte dazu, beim Arkuskotangens keiner.",
+    "trig_bounded_contradiction": "Wir vergleichen die Schranken beider Seiten im gemeinsamen Definitionsbereich. Ist die Seite, die kleiner sein soll, stets größer, gibt es keine Lösung. Stimmen die Schranken überein, bleibt eine strenge Ungleichung unmöglich. Bei einer nicht strengen prüfen wir den Gleichheitsfall.",
+    "trig_bounded_extrema_lock": "Das Quadrat von Sinus oder Kosinus liegt zwischen null und eins. Das Produkt kann den positiven Höchstwert des anderen Faktors nur erreichen, wenn beide Faktoren gleichzeitig ihren Höchstwert annehmen. Im Beispiel erreicht der Logarithmus sein Maximum eins nur am Scheitelpunkt der Parabel. Dort ist auch das Kosinusquadrat eins.",
+    "trig_const_log_base": "Beide Argumente müssen positiv sein, die gemeinsame Basis positiv und von eins verschieden. Bei einer Basis über eins bleibt die Richtung der Ungleichung erhalten. Bei einer Basis zwischen null und eins kehrt sie sich um. Der Kosinus von einem Radiant liegt genau in diesem Bereich.",
+    "trig_const_reduce": "Wir prüfen, ob die Funktion beim festen Winkel definiert ist, und setzen ihren exakten Wert ein. Beim Lösen gelten die ursprünglichen Einschränkungen weiter. Multiplikation oder Division mit einer negativen Zahl kehrt die Richtung der Ungleichung um.",
+    "trig_v43_atom_ineq": "Wir wählen den wiederkehrenden trigonometrischen Ausdruck als neue Variable und schneiden die Lösungsmenge mit seinem Wertebereich. Dann bestimmen wir alle Winkelintervalle und ihre periodischen Wiederholungen. Polstellen bleiben ausgeschlossen. Im Beispiel sind beide Vorzeichen des Sinus möglich.",
+    "trig_v43_bounded_mixed": "Der Radikand muss nichtnegativ sein, bei einer Wurzel im Nenner sogar positiv. Wo die Wurzel positiv ist, bestimmt der trigonometrische Teil das Vorzeichen. Nullstellen prüfen wir getrennt. Im Beispiel ist der Kosinus im ganzen zulässigen Intervall positiv, doch an beiden Enden ist das Produkt null.",
+    "trig_v43_periodic_cells": "Wir teilen eine Periode an Nullstellen und Grenzen des Definitionsbereichs auf. Intervalle und Randpunkte prüfen wir getrennt, dann wiederholen wir die Lösung periodisch. Im Beispiel sind beide Wurzeln im ersten Quadranten einschließlich der Ränder definiert. Im Inneren ist jede Wurzel größer als das Quadrat ihres Radikanden. An beiden Rändern ist die Summe eins, daher schließen wir sie aus."
+  }
+}

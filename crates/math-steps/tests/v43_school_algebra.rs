@@ -1,7 +1,7 @@
 //! New school-algebra routes must render real solutions in every UI locale.
 mod common;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use math_core::{Opts, SymbolId};
 use math_steps::{Catalog, Locale, TextSpan};
@@ -21,38 +21,49 @@ const LOCALES: [(Locale, &str); 8] = [
 fn school_rules_have_translated_titles_explanations_and_typeset_examples()
 -> Result<(), Box<dyn std::error::Error>> {
     let catalog = Catalog::embedded()?;
-    for key in [
-        "log_variable_base",
-        "log_substitution",
-        "power_variable_base",
-        "radical_sum_bound",
-        "trig_guarded",
-        "trig_inner_range",
-        "trig_inverse_acot",
-        "trig_restricted",
-        "trig_sys_linear_subst",
-        "trig_sys_no_solution",
-        "trig_sys_product_to_sum",
-        "trig_sys_pythagorean",
-        "trig_sys_separable",
-        "trig_sys_sum_to_product",
-        "trig_sys_zero_product",
+    for (data, count) in [
+        (include_str!("../data/school/explanations.json"), 15),
+        (include_str!("../data/school_trig/explanations.json"), 10),
+        (include_str!("../data/school_systems/explanations.json"), 19),
+        (include_str!("../data/school_exact/explanations.json"), 11),
     ] {
-        let card = catalog.theory_card(key).ok_or(key)?;
-        let mut titles = BTreeSet::new();
-        let mut prose = BTreeSet::new();
-        for (locale, _) in LOCALES {
-            let title = catalog.render(key, &[], locale)?;
-            assert!(!title.is_empty() && !title.contains("ARG"));
-            assert!(titles.insert(title), "{key} {locale:?}");
-            let text = card.explanation(locale);
-            assert!(!text.is_empty() && prose.insert(text), "{key} {locale:?}");
-            for spans in [card.formula_spans(locale), card.example_after_spans(locale)] {
-                assert!(spans.iter().any(|s| matches!(s, TextSpan::Math { .. })));
-            }
-            if locale == Locale::Ar {
-                assert!(text.contains(|c| ('\u{0600}'..='\u{06ff}').contains(&c)));
-            }
+        let keys: BTreeMap<String, serde_json::Value> = serde_json::from_str(data)?;
+        assert_eq!(keys.len(), count);
+        for key in keys.keys() {
+            check_school_card(&catalog, key)?;
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn comparison_keeps_its_own_explanation_on_the_shared_arithmetic_route() {
+    let problem = "{function({compare_real},{root2({2})},{frac({3},{2})})}";
+    for (locale, _) in LOCALES {
+        let view = common::render(problem, locale);
+        let step = &view.steps[view.steps.len() - 1];
+        assert_eq!(step.rule_id, "kernel_eval_exact_arith");
+        assert_eq!(step.explain_key, "compare_real_exact");
+        assert_eq!(step.why_id.as_deref(), Some("compare_real_exact"));
+        assert!(!step.text.contains("ARG"));
+    }
+}
+
+fn check_school_card(catalog: &Catalog, key: &str) -> Result<(), Box<dyn std::error::Error>> {
+    let card = catalog.theory_card(key).ok_or_else(|| key.to_owned())?;
+    let mut titles = BTreeSet::new();
+    let mut prose = BTreeSet::new();
+    for (locale, _) in LOCALES {
+        let title = catalog.render(key, &[], locale)?;
+        assert!(!title.is_empty() && !title.contains("ARG"));
+        assert!(titles.insert(title), "{key} {locale:?}");
+        let text = card.explanation(locale);
+        assert!(!text.is_empty() && prose.insert(text), "{key} {locale:?}");
+        for spans in [card.formula_spans(locale), card.example_after_spans(locale)] {
+            assert!(spans.iter().any(|s| matches!(s, TextSpan::Math { .. })));
+        }
+        if locale == Locale::Ar {
+            assert!(text.contains(|c| ('\u{0600}'..='\u{06ff}').contains(&c)));
         }
     }
     Ok(())
