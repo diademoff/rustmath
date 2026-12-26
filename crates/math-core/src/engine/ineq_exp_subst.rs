@@ -158,11 +158,14 @@ fn try_log_exponent(
     let Some(log_plan) = super::ineq_log_sum::build_plan(eff_op, exp, &k_expr, var)? else {
         return Ok(None);
     };
+    let Some(equiv) = log_plan.combined_equiv()? else {
+        return Ok(None);
+    };
     Ok(Some(ExpIneqPlan {
         op: log_plan.op,
-        equiv: log_plan.equiv,
+        equiv,
         pos_polys: log_plan.pos_polys,
-        nonneg_polys: Vec::new(),
+        nonneg_polys: log_plan.nonneg_polys,
         neq_polys: log_plan.neq_polys,
         guards: log_plan.guards,
     }))

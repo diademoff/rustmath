@@ -1,32 +1,39 @@
 //! Independent TCB verifier for variable-base logarithmic and exponential inequalities.
 //!
-//! Zero `canon::eval` imports; reconstructs the exact rationalized polynomial and
-//! domain conditions directly from the original problem, verifies every required
+//! Zero `canon::eval` imports; reconstructs the exact factored rationalized polynomials
+//! and domain conditions directly from the original problem, verifies every required
 //! domain guard is present in `ctx.active_domain`, and checks complete Sturm root
-//! isolation and exact canonical interval agreement.
+//! isolation on every factor plus exact canonical interval agreement.
 
 #![forbid(unsafe_code)]
 
 use core::cmp::Ordering;
 
-use crate::ast::{
-    Bound, Constraint, Endpoint, Expr, FuncKind, Interval, RelOp, SymbolId, VerifyFailure,
-};
+use crate::ast::{Expr, FuncKind, Interval, RelOp, SymbolId, VerifyFailure};
 use crate::canon::surd::QuadSurd;
 use crate::num::Rat;
 use crate::poly::unipoly::UniPoly;
 
+use super::exact_eval;
 use super::interval_scan::{cell_samples, rel_parts, roots_of, sorted_critical};
 use super::obligations::VerificationContext;
-use super::{eval, exact_eval, sturm};
+use super::sturm;
 
-struct VarBaseModel {
-    op: RelOp,
-    equiv: UniPoly,
-    pos_polys: Vec<UniPoly>,
-    neq_polys: Vec<UniPoly>,
-    req_pos_exprs: Vec<Expr>,
-    req_neq_exprs: Vec<Expr>,
+#[path = "ineq_varbase_verify_helpers.rs"]
+mod helpers;
+
+pub(super) use helpers::{
+    assemble_intervals, flip_op, intervals_match, log_const_base, poly_pow, rat_parts,
+};
+use helpers::{has_nonzero_guard, has_positive_guard, try_even_pow_m1};
+
+pub(super) struct VarBaseModel {
+    pub(super) op: RelOp,
+    pub(super) equiv_factors: Vec<UniPoly>,
+    pub(super) pos_clauses: Vec<Vec<UniPoly>>,
+    pub(super) neq_polys: Vec<UniPoly>,
+    pub(super) req_pos_exprs: Vec<Expr>,
+    pub(super) req_neq_exprs: Vec<Expr>,
 }
 
 /// Independently verifies a variable-base logarithmic or exponential inequality.
@@ -46,7 +53,7 @@ pub(super) fn check_varbase(
         }
     }
     for neq in &model.req_neq_exprs {
-        if !has_nonzero_guard(ctx, neq) {
+        if !has_nonzero_guard(ctx, neq, var) {
             return Some(Some(VerifyFailure::IntervalSignMismatch));
         }
     }
@@ -72,40 +79,45 @@ pub(crate) fn check_varbase_no_solution(problem: &Expr, var: &SymbolId) -> bool 
         .is_some_and(|intervals| intervals.is_empty())
 }
 
-fn has_positive_guard(ctx: &VerificationContext<'_>, target: &Expr) -> bool {
-    ctx.active_domain.constraints.iter().any(|c| match c {
-        Constraint::Positive(expr) => eval::eval_diff_is_zero(expr, target),
-        _ => false,
-    })
+fn collect_certified_roots(poly: &UniPoly, crit: &mut Vec<QuadSurd>) -> Option<()> {
+    let rs = roots_of(poly)?;
+    if sturm::real_root_count(poly) != Ok(rs.len()) {
+        return None;
+    }
+    crit.extend(rs);
+    Some(())
 }
 
-fn has_nonzero_guard(ctx: &VerificationContext<'_>, target: &Expr) -> bool {
-    ctx.active_domain.constraints.iter().any(|c| match c {
-        Constraint::NonZero(expr) => {
-            eval::eval_diff_is_zero(expr, target)
-                || eval::eval_diff_is_zero(expr, &Expr::mul(vec![Expr::int(-1), target.clone()]))
+fn product_sign(polys: &[UniPoly], pt: &QuadSurd) -> Option<Ordering> {
+    let mut sign = Ordering::Greater;
+    for p in polys {
+        match p.eval_surd(pt).ok()?.sign_real().ok()? {
+            Ordering::Equal => return Some(Ordering::Equal),
+            Ordering::Less => sign = sign.reverse(),
+            Ordering::Greater => {}
         }
-        _ => false,
-    })
+    }
+    Some(sign)
 }
 
 fn build_expected_intervals(model: &VarBaseModel) -> Option<Vec<Interval>> {
-    let mut crit = roots_of(&model.equiv)?;
-    if sturm::real_root_count(&model.equiv) != Ok(crit.len()) {
-        return None;
+    let mut crit = Vec::new();
+    for p in &model.equiv_factors {
+        collect_certified_roots(p, &mut crit)?;
     }
-    for p in model.pos_polys.iter().chain(&model.neq_polys) {
-        let rs = roots_of(p)?;
-        if sturm::real_root_count(p) != Ok(rs.len()) {
-            return None;
+    for clause in &model.pos_clauses {
+        for p in clause {
+            collect_certified_roots(p, &mut crit)?;
         }
-        crit.extend(rs);
+    }
+    for p in &model.neq_polys {
+        collect_certified_roots(p, &mut crit)?;
     }
     let critical = sorted_critical(crit)?;
     let samples = cell_samples(&critical)?;
-    let in_domain = |pt: &QuadSurd| -> Option<bool> {
-        for p in &model.pos_polys {
-            if p.eval_surd(pt).ok()?.sign_real().ok()? != Ordering::Greater {
+    let holds = |pt: &QuadSurd| -> Option<bool> {
+        for clause in &model.pos_clauses {
+            if product_sign(clause, pt)? != Ordering::Greater {
                 return Some(false);
             }
         }
@@ -114,13 +126,7 @@ fn build_expected_intervals(model: &VarBaseModel) -> Option<Vec<Interval>> {
                 return Some(false);
             }
         }
-        Some(true)
-    };
-    let holds = |pt: &QuadSurd| -> Option<bool> {
-        if !in_domain(pt)? {
-            return Some(false);
-        }
-        let s = model.equiv.eval_surd(pt).ok()?.sign_real().ok()?;
+        let s = product_sign(&model.equiv_factors, pt)?;
         Some(match model.op {
             RelOp::Lt => s == Ordering::Less,
             RelOp::Le => s != Ordering::Greater,
@@ -141,112 +147,106 @@ fn build_expected_intervals(model: &VarBaseModel) -> Option<Vec<Interval>> {
     assemble_intervals(&critical, &cell_ok, &root_ok)
 }
 
-pub(super) fn assemble_intervals(
-    critical: &[QuadSurd],
-    cell_ok: &[bool],
-    root_ok: &[bool],
-) -> Option<Vec<Interval>> {
-    let mut out = Vec::new();
-    let mut open_start: Option<Bound> = None;
-    for idx in 0..cell_ok.len() {
-        if cell_ok[idx] && open_start.is_none() {
-            open_start = Some(if idx == 0 {
-                Bound::neg_inf()
-            } else {
-                let expr = critical[idx - 1].to_expr();
-                if root_ok[idx - 1] {
-                    Bound::closed(expr)
-                } else {
-                    Bound::open(expr)
-                }
-            });
-        }
-        if idx < critical.len() {
-            let expr = critical[idx].to_expr();
-            match (open_start.take(), cell_ok[idx + 1], root_ok[idx]) {
-                (Some(start), true, true) => open_start = Some(start),
-                (Some(start), true, false) => {
-                    out.push(Interval::new(start, Bound::open(expr.clone())).ok()?);
-                    open_start = Some(Bound::open(expr));
-                }
-                (Some(start), false, true) => {
-                    out.push(Interval::new(start, Bound::closed(expr)).ok()?);
-                }
-                (Some(start), false, false) => {
-                    out.push(Interval::new(start, Bound::open(expr)).ok()?);
-                }
-                (None, false, true) => {
-                    out.push(Interval::new(Bound::closed(expr.clone()), Bound::closed(expr)).ok()?);
-                }
-                (None, true, true) => open_start = Some(Bound::closed(expr)),
-                (None, true, false) => open_start = Some(Bound::open(expr)),
-                (None, false, false) => {}
-            }
-        } else if let Some(start) = open_start.take() {
-            out.push(Interval::new(start, Bound::pos_inf()).ok()?);
-        }
-    }
-    Some(out)
-}
-
-pub(super) fn intervals_match(expected: &Interval, got: &Interval) -> bool {
-    bound_match(expected.lower(), got.lower()) && bound_match(expected.upper(), got.upper())
-}
-
-fn bound_match(expected: &Bound, got: &Bound) -> bool {
-    if expected.is_inclusive() != got.is_inclusive() {
-        return false;
-    }
-    match (expected.endpoint(), got.endpoint()) {
-        (Endpoint::NegInf, Endpoint::NegInf) | (Endpoint::PosInf, Endpoint::PosInf) => true,
-        (Endpoint::Finite(a), Endpoint::Finite(b)) => eval::eval_diff_is_zero(a, b),
-        _ => false,
-    }
-}
-
-fn flip_op(op: RelOp) -> RelOp {
-    match op {
-        RelOp::Lt => RelOp::Gt,
-        RelOp::Gt => RelOp::Lt,
-        RelOp::Le => RelOp::Ge,
-        RelOp::Ge => RelOp::Le,
-        RelOp::Eq | RelOp::Neq => op,
-    }
-}
-
 fn parse_model(op: RelOp, left: &Expr, right: &Expr, var: &SymbolId) -> Option<VarBaseModel> {
     parse_log_const(op, left, right, var)
         .or_else(|| parse_log_const(flip_op(op), right, left, var))
         .or_else(|| parse_log_log(op, left, right, var))
-        .or_else(|| parse_recip_log(op, left, right, var))
-        .or_else(|| parse_recip_log(flip_op(op), right, left, var))
-        .or_else(|| parse_exp_exp(op, left, right, var))
+        .or_else(|| super::ineq_varbase_verify_ext::parse_extended(op, left, right, var))
 }
 
-fn log_pair(expr: &Expr) -> Option<(&Expr, &Expr)> {
+pub(super) fn log_pair(expr: &Expr) -> Option<(&Expr, &Expr)> {
     match expr {
         Expr::Func(FuncKind::Log, args) if args.len() == 2 => Some((&args[0], &args[1])),
         _ => None,
     }
 }
 
-fn log_const_base(expr: &Expr) -> Option<(&Expr, Rat)> {
-    match expr {
-        Expr::Func(FuncKind::Log10, args) if args.len() == 1 => Some((&args[0], Rat::from_i64(10))),
-        Expr::Func(FuncKind::Log, args) if args.len() == 2 && args[1].free_symbols().is_empty() => {
-            let b = exact_eval::constant_rational(&args[1])?;
-            (b.is_positive() && !b.is_one()).then_some((&args[0], b))
-        }
-        _ => None,
+#[allow(clippy::too_many_arguments)]
+pub(super) fn push_rat_pos(
+    num: &UniPoly,
+    den: &UniPoly,
+    raw: &Expr,
+    var: &SymbolId,
+    pos_clauses: &mut Vec<Vec<UniPoly>>,
+    neq_polys: &mut Vec<UniPoly>,
+    req_pos: &mut Vec<Expr>,
+    req_neq: &mut Vec<Expr>,
+) {
+    req_pos.push(raw.clone());
+    if den.degree().unwrap_or(0) > 0 {
+        pos_clauses.push(vec![num.clone(), den.clone()]);
+        neq_polys.push(den.clone());
+        req_neq.push(den.to_expr(var));
+    } else if den.leading_coeff().is_some_and(|c| c.is_negative()) {
+        pos_clauses.push(vec![num.clone(), den.clone()]);
+    } else {
+        pos_clauses.push(vec![num.clone()]);
     }
 }
 
-fn poly_pow(base: &UniPoly, exp: u32) -> Option<UniPoly> {
-    let mut acc = UniPoly::one();
-    for _ in 0..exp {
-        acc = acc.checked_mul(base).ok()?;
+#[allow(clippy::too_many_arguments)]
+pub(super) fn push_base_req(
+    bn: &UniPoly,
+    bd: &UniPoly,
+    raw_base: &Expr,
+    var: &SymbolId,
+    pos_clauses: &mut Vec<Vec<UniPoly>>,
+    neq_polys: &mut Vec<UniPoly>,
+    req_pos: &mut Vec<Expr>,
+    req_neq: &mut Vec<Expr>,
+) -> Option<UniPoly> {
+    push_rat_pos(
+        bn,
+        bd,
+        raw_base,
+        var,
+        pos_clauses,
+        neq_polys,
+        req_pos,
+        req_neq,
+    );
+    let b_m1 = bn.checked_sub(bd).ok()?;
+    neq_polys.push(b_m1.clone());
+    let neq_e = if bd.degree().unwrap_or(0) == 0 && bd.leading_coeff() == Some(&Rat::one()) {
+        b_m1.to_expr(var)
+    } else {
+        Expr::add(vec![raw_base.clone(), Expr::int(-1)])
+    };
+    req_neq.push(neq_e);
+    Some(b_m1)
+}
+
+fn log_const_factors(
+    arg_e: &Expr,
+    bn: &UniPoly,
+    bd: &UniPoly,
+    an: &UniPoly,
+    ad: &UniPoly,
+    c: i32,
+    var: &SymbolId,
+) -> Option<Vec<UniPoly>> {
+    if c == 0 {
+        if let Some(split) = try_even_pow_m1(arg_e, var) {
+            return Some(split);
+        }
+        return Some(vec![an.checked_sub(ad).ok()?, ad.clone()]);
     }
-    Some(acc)
+    let cu = c.unsigned_abs();
+    let (lhs_p, rhs_p, odd_f) = if c > 0 {
+        (poly_pow(bd, cu)?, poly_pow(bn, cu)?, bd)
+    } else {
+        (poly_pow(bn, cu)?, poly_pow(bd, cu)?, bn)
+    };
+    let diff = an
+        .checked_mul(&lhs_p)
+        .ok()?
+        .checked_sub(&ad.checked_mul(&rhs_p).ok()?)
+        .ok()?;
+    let mut out = vec![diff, ad.clone()];
+    if cu % 2 == 1 {
+        out.push(odd_f.clone());
+    }
+    Some(out)
 }
 
 fn parse_log_const(op: RelOp, left: &Expr, right: &Expr, var: &SymbolId) -> Option<VarBaseModel> {
@@ -262,29 +262,93 @@ fn parse_log_const(op: RelOp, left: &Expr, right: &Expr, var: &SymbolId) -> Opti
     if c.abs() > 4 {
         return None;
     }
-    let base = UniPoly::from_expr(base_e, var).ok()??;
-    let arg = UniPoly::from_expr(arg_e, var).ok()??;
-    if base.degree().unwrap_or(0) == 0 {
+    let ((bn, bd), (an, ad)) = (rat_parts(base_e, var)?, rat_parts(arg_e, var)?);
+    if bn.degree().unwrap_or(0) == 0 && bd.degree().unwrap_or(0) == 0 {
         return None;
     }
-    let b_m1 = base.checked_sub(&UniPoly::one()).ok()?;
-    let diff = if c >= 0 {
-        arg.checked_sub(&poly_pow(&base, c as u32)?).ok()?
-    } else {
-        arg.checked_mul(&poly_pow(&base, c.unsigned_abs())?)
-            .ok()?
-            .checked_sub(&UniPoly::one())
-            .ok()?
-    };
-    let equiv = b_m1.checked_mul(&diff).ok()?;
+    let (mut pos, mut neq, mut req_pos, mut req_neq) =
+        (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+    let b_m1 = push_base_req(
+        &bn,
+        &bd,
+        base_e,
+        var,
+        &mut pos,
+        &mut neq,
+        &mut req_pos,
+        &mut req_neq,
+    )?;
+    push_rat_pos(
+        &an,
+        &ad,
+        arg_e,
+        var,
+        &mut pos,
+        &mut neq,
+        &mut req_pos,
+        &mut req_neq,
+    );
+    let mut factors = vec![b_m1, bd.clone()];
+    factors.extend(log_const_factors(arg_e, &bn, &bd, &an, &ad, c, var)?);
     Some(VarBaseModel {
         op,
-        equiv,
-        pos_polys: vec![base, arg],
-        neq_polys: vec![b_m1.clone()],
-        req_pos_exprs: vec![base_e.clone(), arg_e.clone()],
-        req_neq_exprs: vec![b_m1.to_expr(var)],
+        equiv_factors: factors,
+        pos_clauses: pos,
+        neq_polys: neq,
+        req_pos_exprs: req_pos,
+        req_neq_exprs: req_neq,
     })
+}
+
+type LogLogReq = (
+    UniPoly,
+    Vec<Vec<UniPoly>>,
+    Vec<UniPoly>,
+    Vec<Expr>,
+    Vec<Expr>,
+);
+
+fn push_log_log_req(
+    bn1: &UniPoly,
+    bd1: &UniPoly,
+    base_l: &Expr,
+    al: (&UniPoly, &UniPoly, &Expr),
+    ar: (&UniPoly, &UniPoly, &Expr),
+    var: &SymbolId,
+) -> Option<LogLogReq> {
+    let (mut pos, mut neq, mut req_pos, mut req_neq) =
+        (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+    let b_m1 = push_base_req(
+        bn1,
+        bd1,
+        base_l,
+        var,
+        &mut pos,
+        &mut neq,
+        &mut req_pos,
+        &mut req_neq,
+    )?;
+    push_rat_pos(
+        al.0,
+        al.1,
+        al.2,
+        var,
+        &mut pos,
+        &mut neq,
+        &mut req_pos,
+        &mut req_neq,
+    );
+    push_rat_pos(
+        ar.0,
+        ar.1,
+        ar.2,
+        var,
+        &mut pos,
+        &mut neq,
+        &mut req_pos,
+        &mut req_neq,
+    );
+    Some((b_m1, pos, neq, req_pos, req_neq))
 }
 
 fn parse_log_log(op: RelOp, left: &Expr, right: &Expr, var: &SymbolId) -> Option<VarBaseModel> {
@@ -292,88 +356,36 @@ fn parse_log_log(op: RelOp, left: &Expr, right: &Expr, var: &SymbolId) -> Option
     if !base_l.free_symbols().contains(var) {
         return None;
     }
-    let bl = UniPoly::from_expr(base_l, var).ok()??;
-    let br = UniPoly::from_expr(base_r, var).ok()??;
-    let al = UniPoly::from_expr(arg_l, var).ok()??;
-    let ar = UniPoly::from_expr(arg_r, var).ok()??;
-    if bl != br || bl.degree().unwrap_or(0) == 0 {
-        return None;
-    }
-    let b_m1 = bl.checked_sub(&UniPoly::one()).ok()?;
-    let equiv = b_m1.checked_mul(&al.checked_sub(&ar).ok()?).ok()?;
-    Some(VarBaseModel {
-        op,
-        equiv,
-        pos_polys: vec![bl, al, ar],
-        neq_polys: vec![b_m1.clone()],
-        req_pos_exprs: vec![base_l.clone(), arg_l.clone(), arg_r.clone()],
-        req_neq_exprs: vec![b_m1.to_expr(var)],
-    })
-}
-
-fn parse_exp_exp(op: RelOp, left: &Expr, right: &Expr, var: &SymbolId) -> Option<VarBaseModel> {
-    let (Expr::Pow(bl_e, pl_e), Expr::Pow(br_e, pr_e)) = (left, right) else {
-        return None;
-    };
-    if !bl_e.free_symbols().contains(var)
-        || (!pl_e.free_symbols().contains(var) && !pr_e.free_symbols().contains(var))
+    let ((bn1, bd1), (bn2, bd2), (al_n, al_d), (ar_n, ar_d)) = (
+        rat_parts(base_l, var)?,
+        rat_parts(base_r, var)?,
+        rat_parts(arg_l, var)?,
+        rat_parts(arg_r, var)?,
+    );
+    if bn1.checked_mul(&bd2).ok()? != bn2.checked_mul(&bd1).ok()?
+        || (bn1.degree().unwrap_or(0) == 0 && bd1.degree().unwrap_or(0) == 0)
     {
         return None;
     }
-    let bl = UniPoly::from_expr(bl_e, var).ok()??;
-    let br = UniPoly::from_expr(br_e, var).ok()??;
-    let pl = UniPoly::from_expr(pl_e, var).ok()??;
-    let pr = UniPoly::from_expr(pr_e, var).ok()??;
-    if bl != br || bl.degree().unwrap_or(0) == 0 {
-        return None;
-    }
-    let b_m1 = bl.checked_sub(&UniPoly::one()).ok()?;
-    let equiv = b_m1.checked_mul(&pl.checked_sub(&pr).ok()?).ok()?;
+    let (b_m1, pos, neq, req_pos, req_neq) = push_log_log_req(
+        &bn1,
+        &bd1,
+        base_l,
+        (&al_n, &al_d, arg_l),
+        (&ar_n, &ar_d, arg_r),
+        var,
+    )?;
+    let diff = al_n
+        .checked_mul(&ar_d)
+        .ok()?
+        .checked_sub(&ar_n.checked_mul(&al_d).ok()?)
+        .ok()?;
     Some(VarBaseModel {
         op,
-        equiv,
-        pos_polys: vec![bl],
-        neq_polys: Vec::new(),
-        req_pos_exprs: vec![bl_e.as_ref().clone()],
-        req_neq_exprs: Vec::new(),
-    })
-}
-
-fn parse_recip_log(op: RelOp, left: &Expr, right: &Expr, var: &SymbolId) -> Option<VarBaseModel> {
-    let ((arg_l, a), (arg_r, base_r)) = (log_const_base(left)?, log_pair(right)?);
-    if !base_r.free_symbols().contains(var) || !arg_r.free_symbols().is_empty() {
-        return None;
-    }
-    let target = exact_eval::constant_rational(arg_r)?;
-    let k = (-8..=8).find(|&k| a.checked_pow(k).ok().as_ref() == Some(&target))?;
-    let b_l = UniPoly::from_expr(arg_l, var).ok()??;
-    let b_r = UniPoly::from_expr(base_r, var).ok()??;
-    if b_l != b_r || b_l.degree().unwrap_or(0) == 0 {
-        return None;
-    }
-    let b_m1 = b_l.checked_sub(&UniPoly::one()).ok()?;
-    let eff_op = if a < Rat::one() { flip_op(op) } else { op };
-    let equiv = if k <= 0 {
-        b_m1.clone()
-    } else {
-        let m = (k as f64).sqrt().round() as i32;
-        if m * m != k {
-            return None;
-        }
-        let f1 = b_l
-            .checked_sub(&UniPoly::constant(a.checked_pow(m).ok()?))
-            .ok()?;
-        let f2 = b_l
-            .checked_sub(&UniPoly::constant(a.checked_pow(-m).ok()?))
-            .ok()?;
-        b_m1.checked_mul(&f1).ok()?.checked_mul(&f2).ok()?
-    };
-    Some(VarBaseModel {
-        op: eff_op,
-        equiv,
-        pos_polys: vec![b_l],
-        neq_polys: vec![b_m1.clone()],
-        req_pos_exprs: vec![base_r.clone()],
-        req_neq_exprs: vec![b_m1.to_expr(var)],
+        equiv_factors: vec![b_m1, bd1, diff, al_d, ar_d],
+        pos_clauses: pos,
+        neq_polys: neq,
+        req_pos_exprs: req_pos,
+        req_neq_exprs: req_neq,
     })
 }

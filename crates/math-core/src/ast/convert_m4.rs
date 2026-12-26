@@ -191,6 +191,23 @@ fn child(node: &CoreNode, index: usize, depth: usize) -> Result<Expr, ParseError
     convert_node(child, depth)
 }
 
+fn flatten_var_name(node: &CoreNode, out: &mut String) -> bool {
+    match node.kind {
+        CoreNodeType::Variable | CoreNodeType::Constant => {
+            if let Some(v) = &node.value {
+                out.push_str(v);
+                true
+            } else {
+                false
+            }
+        }
+        CoreNodeType::MultiplyImplicit | CoreNodeType::Multiply if !node.children.is_empty() => {
+            node.children.iter().all(|c| flatten_var_name(c, out))
+        }
+        _ => false,
+    }
+}
+
 fn variable_at(node: &CoreNode, index: usize) -> Result<SymbolId, ParseError> {
     let child = node.children.get(index).ok_or_else(|| {
         ParseError::new(
@@ -199,21 +216,15 @@ fn variable_at(node: &CoreNode, index: usize) -> Result<SymbolId, ParseError> {
             format!("{} has no child {index}", node.kind.as_str()),
         )
     })?;
-    if child.kind != CoreNodeType::Variable {
-        return Err(ParseError::new(
-            "expected_variable",
-            0,
-            format!("{} expects a variable child {index}", node.kind.as_str()),
-        ));
+    let mut combined = String::new();
+    if flatten_var_name(child, &mut combined) && !combined.is_empty() {
+        return Ok(SymbolId::new(combined));
     }
-    let name = child.value.as_deref().ok_or_else(|| {
-        ParseError::new(
-            "missing_value",
-            0,
-            format!("{} requires a value", node.kind.as_str()),
-        )
-    })?;
-    Ok(SymbolId::new(name))
+    Err(ParseError::new(
+        "expected_variable",
+        0,
+        format!("{} expects a variable child {index}", node.kind.as_str()),
+    ))
 }
 
 fn order_at(node: &CoreNode, index: usize, depth: usize) -> Result<u8, ParseError> {

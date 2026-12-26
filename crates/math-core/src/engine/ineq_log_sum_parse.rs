@@ -20,6 +20,7 @@ type PrimeVec = BTreeMap<i64, Rat>;
 pub(super) struct FactorSign {
     pub(super) sign_poly: UniPoly,
     pub(super) pos_polys: Vec<UniPoly>,
+    pub(super) nonneg_polys: Vec<UniPoly>,
     pub(super) neq_polys: Vec<UniPoly>,
     pub(super) guards: Vec<Constraint>,
 }
@@ -40,11 +41,20 @@ pub(super) fn rationalize_factor(
     expr: &Expr,
     var: &SymbolId,
 ) -> Result<Option<FactorSign>, Unsupported> {
+    if let Expr::Func(FuncKind::Sqrt, args) = expr
+        && args.len() == 1
+        && !has_var_log(&args[0], var)
+    {
+        return rationalize_sqrt_factor(&args[0], var);
+    }
     if !has_var_log(expr, var) {
         let Some(rf) = extract_rational(expr, var)? else {
             return Ok(None);
         };
         let sign_poly = rf.numer.checked_mul(&rf.denom)?;
+        if sign_poly.degree().unwrap_or(0) > MAX_DEG {
+            return Ok(None);
+        }
         let (mut neq_polys, mut guards) = (Vec::new(), Vec::new());
         if rf.denom.degree().unwrap_or(0) > 0 {
             neq_polys.push(rf.denom.clone());
@@ -53,11 +63,48 @@ pub(super) fn rationalize_factor(
         return Ok(Some(FactorSign {
             sign_poly,
             pos_polys: Vec::new(),
+            nonneg_polys: Vec::new(),
             neq_polys,
             guards,
         }));
     }
     rationalize_log_sum(expr, var)
+}
+
+fn rationalize_sqrt_factor(
+    radicand: &Expr,
+    var: &SymbolId,
+) -> Result<Option<FactorSign>, Unsupported> {
+    let Some(rf) = extract_rational(&canon(radicand)?, var)? else {
+        return Ok(None);
+    };
+    let sign_poly = rf.numer.checked_mul(&rf.denom)?;
+    if sign_poly.degree().unwrap_or(0) > MAX_DEG {
+        return Ok(None);
+    }
+    if !radicand.free_symbols().contains(var) {
+        let ok = !rf.denom.is_zero() && sign_poly.leading_coeff().is_none_or(|c| !c.is_negative());
+        return Ok(ok.then_some(FactorSign {
+            sign_poly,
+            pos_polys: Vec::new(),
+            nonneg_polys: Vec::new(),
+            neq_polys: Vec::new(),
+            guards: Vec::new(),
+        }));
+    }
+    let (mut neq_polys, mut guards) =
+        (Vec::new(), vec![Constraint::non_negative(radicand.clone())]);
+    if rf.denom.degree().unwrap_or(0) > 0 {
+        neq_polys.push(rf.denom.clone());
+        push_unique(&mut guards, Constraint::non_zero(rf.denom.to_expr(var)));
+    }
+    Ok(Some(FactorSign {
+        sign_poly: sign_poly.clone(),
+        pos_polys: Vec::new(),
+        nonneg_polys: vec![sign_poly],
+        neq_polys,
+        guards,
+    }))
 }
 
 struct LogTerm {
@@ -255,24 +302,7 @@ fn build_product_sign(
             return Ok(None);
         };
         add_domain_from_rf(&rf, arg, var, &mut pos_polys, &mut neq_polys, &mut guards)?;
-        let mag = usize::try_from(n.unsigned_abs()).map_err(|_| Unsupported::OutOfScope("exp"))?;
-        let (pn, pd) = (poly_pow(&rf.numer, mag)?, poly_pow(&rf.denom, mag)?);
-        if n > 0 {
-            pos_p = pos_p.checked_mul(&pn)?;
-            neg_p = neg_p.checked_mul(&pd)?;
-        } else {
-            neg_p = neg_p.checked_mul(&pn)?;
-            pos_p = pos_p.checked_mul(&pd)?;
-        }
-        // In the log domain `num * den > 0`, `num` and `den` share the same sign, so `den` suffices.
-        if mag % 2 == 1 {
-            if rf.denom.degree().unwrap_or(0) > 0 {
-                neg_sign = neg_sign.checked_mul(&rf.denom)?;
-            } else if rf.denom.leading_coeff().is_some_and(Rat::is_negative) {
-                neg_sign = neg_sign.checked_mul(&UniPoly::constant(Rat::from_i64(-1)))?;
-            }
-        }
-        if pos_p.degree().unwrap_or(0) > MAX_DEG || neg_p.degree().unwrap_or(0) > MAX_DEG {
+        if !accum_log_factor(&rf, n, &mut pos_p, &mut neg_p, &mut neg_sign)? {
             return Ok(None);
         }
     }
@@ -283,9 +313,37 @@ fn build_product_sign(
     Ok(Some(FactorSign {
         sign_poly,
         pos_polys,
+        nonneg_polys: Vec::new(),
         neq_polys,
         guards,
     }))
+}
+
+fn accum_log_factor(
+    rf: &RationalForm,
+    n: i64,
+    pos_p: &mut UniPoly,
+    neg_p: &mut UniPoly,
+    neg_sign: &mut UniPoly,
+) -> Result<bool, Unsupported> {
+    let mag = usize::try_from(n.unsigned_abs()).map_err(|_| Unsupported::OutOfScope("exp"))?;
+    let (pn, pd) = (poly_pow(&rf.numer, mag)?, poly_pow(&rf.denom, mag)?);
+    if n > 0 {
+        *pos_p = pos_p.checked_mul(&pn)?;
+        *neg_p = neg_p.checked_mul(&pd)?;
+    } else {
+        *neg_p = neg_p.checked_mul(&pn)?;
+        *pos_p = pos_p.checked_mul(&pd)?;
+    }
+    // In the log domain `num * den > 0`, `num` and `den` share the same sign, so `den` suffices.
+    if mag % 2 == 1 {
+        if rf.denom.degree().unwrap_or(0) > 0 {
+            *neg_sign = neg_sign.checked_mul(&rf.denom)?;
+        } else if rf.denom.leading_coeff().is_some_and(Rat::is_negative) {
+            *neg_sign = neg_sign.checked_mul(&UniPoly::constant(Rat::from_i64(-1)))?;
+        }
+    }
+    Ok(pos_p.degree().unwrap_or(0) <= MAX_DEG && neg_p.degree().unwrap_or(0) <= MAX_DEG)
 }
 
 fn add_domain_from_rf(

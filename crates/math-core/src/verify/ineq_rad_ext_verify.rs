@@ -461,6 +461,20 @@ pub(super) fn check_rad_ext_ineq(
     Some((!ok).then_some(VerifyFailure::IntervalSignMismatch))
 }
 
+/// Independently computes expected intervals for a single-sqrt inequality
+/// (used by sub-verifiers that reduce to an auxiliary `t`-inequality).
+pub(super) fn expected_single_sqrt_intervals(
+    problem: &Expr,
+    var: &SymbolId,
+) -> Option<Vec<Interval>> {
+    let (op, left, right) = rel_parts(problem)?;
+    if op == RelOp::Eq {
+        return None;
+    }
+    let model = build_rad_model(op, left, right, var)?;
+    expected_rad_intervals(&model, var, &[])
+}
+
 /// Independently certifies that an extended radical inequality has no real solutions.
 pub(crate) fn check_rad_ext_no_solution(problem: &Expr, var: &SymbolId) -> bool {
     let Some((op, left, right)) = rel_parts(problem) else {

@@ -10,19 +10,54 @@ use crate::num::Rat;
 use crate::poly::unipoly::UniPoly;
 
 use super::exp_subst_eval::{eval_const_exp_rat, rat_expr};
+use super::ineq_exp_subst_parse::split_frac;
 use super::ineq_log_sum_parse::{FactorSign, MAX_DEG, has_var_log, rat_factor, rat_log_sum};
-use super::ineq_varbase_verify::{assemble_intervals, intervals_match};
+use super::ineq_varbase_verify::{assemble_intervals, flip_op, intervals_match};
+use super::ineq_verify::holds;
 use super::interval_scan::{cell_samples, rel_parts, roots_of, sorted_critical};
 use super::obligations::VerificationContext;
 use super::sturm;
 
 pub(super) struct LogSignModel {
     pub(super) op: RelOp,
-    pub(super) equiv: UniPoly,
+    pub(super) equiv_factors: Vec<UniPoly>,
     pub(super) pos_polys: Vec<UniPoly>,
+    pub(super) nonneg_polys: Vec<UniPoly>,
     pub(super) neq_polys: Vec<UniPoly>,
     pub(super) req_pos: Vec<Expr>,
+    pub(super) req_nonneg: Vec<Expr>,
     pub(super) req_neq: Vec<Expr>,
+}
+
+impl LogSignModel {
+    pub(super) fn holds_at(&self, pt: &QuadSurd) -> Option<bool> {
+        model_holds_at(self, pt)
+    }
+
+    pub(super) fn certified_critical(&self) -> Option<Vec<QuadSurd>> {
+        let mut crit = Vec::new();
+        for p in self
+            .equiv_factors
+            .iter()
+            .chain(&self.pos_polys)
+            .chain(&self.nonneg_polys)
+            .chain(&self.neq_polys)
+        {
+            collect_certified_roots(p, &mut crit)?;
+        }
+        sorted_critical(crit)
+    }
+
+    pub(super) fn combined_equiv(&self) -> Option<UniPoly> {
+        let mut acc = UniPoly::from_coeffs(vec![Rat::one()]).ok()?;
+        for f in &self.equiv_factors {
+            acc = acc.checked_mul(f).ok()?;
+            if acc.degree().unwrap_or(0) > MAX_DEG {
+                return None;
+            }
+        }
+        Some(acc)
+    }
 }
 
 /// Independently verifies reducible-base log-sum/quotient/product inequalities.
@@ -36,15 +71,8 @@ pub(super) fn check_log_sum_ineq(
         return None;
     }
     let model = build_model(op, left, right, var)?;
-    for pos in &model.req_pos {
-        if !has_positive_guard(ctx, pos) {
-            return Some(Some(VerifyFailure::IntervalSignMismatch));
-        }
-    }
-    for neq in &model.req_neq {
-        if !has_nonzero_guard(ctx, neq) {
-            return Some(Some(VerifyFailure::IntervalSignMismatch));
-        }
+    if !guards_present(ctx, &model) {
+        return Some(Some(VerifyFailure::IntervalSignMismatch));
     }
     let expected = build_expected_intervals(&model)?;
     let matched = expected.len() == claimed.len()
@@ -53,6 +81,12 @@ pub(super) fn check_log_sum_ineq(
             .zip(claimed)
             .all(|(e, g)| intervals_match(e, g));
     Some((!matched).then_some(VerifyFailure::IntervalSignMismatch))
+}
+
+fn guards_present(ctx: &VerificationContext<'_>, model: &LogSignModel) -> bool {
+    model.req_pos.iter().all(|p| has_positive_guard(ctx, p))
+        && model.req_nonneg.iter().all(|p| has_nonneg_guard(ctx, p))
+        && model.req_neq.iter().all(|p| has_nonzero_guard(ctx, p))
 }
 
 /// Independently verifies that a reducible-base log inequality has no real solutions.
@@ -85,6 +119,17 @@ fn has_positive_guard(ctx: &VerificationContext<'_>, target: &Expr) -> bool {
     })
 }
 
+fn has_nonneg_guard(ctx: &VerificationContext<'_>, target: &Expr) -> bool {
+    ctx.active_domain.constraints.iter().any(|c| match c {
+        Constraint::NonNegative(e) | Constraint::Positive(e) => {
+            super::eval::eval_diff_is_zero(e, target)
+                || super::exp_subst_common::opaque_diff_is_zero(e, target)
+                || e == target
+        }
+        _ => false,
+    })
+}
+
 fn has_nonzero_guard(ctx: &VerificationContext<'_>, target: &Expr) -> bool {
     ctx.active_domain.constraints.iter().any(|c| match c {
         Constraint::NonZero(e) => {
@@ -97,16 +142,6 @@ fn has_nonzero_guard(ctx: &VerificationContext<'_>, target: &Expr) -> bool {
         }
         _ => false,
     })
-}
-
-fn flip_op(op: RelOp) -> RelOp {
-    match op {
-        RelOp::Lt => RelOp::Gt,
-        RelOp::Gt => RelOp::Lt,
-        RelOp::Le => RelOp::Ge,
-        RelOp::Ge => RelOp::Le,
-        other => other,
-    }
 }
 
 pub(super) fn build_model(
@@ -122,6 +157,12 @@ pub(super) fn build_model(
         return Some(m);
     }
     if let Some(m) = try_recip_diff(op, left, right, var) {
+        return Some(m);
+    }
+    if let Some(m) = try_log_quot_const(op, left, right, var) {
+        return Some(m);
+    }
+    if let Some(m) = try_log_quot_const(flip_op(op), right, left, var) {
         return Some(m);
     }
     if matches!(right, Expr::Int(v) if v.is_zero())
@@ -141,35 +182,79 @@ pub(super) fn build_model(
     let sub = rat_log_sum(&diff, var)?;
     (sub.sign_poly.degree().unwrap_or(0) <= MAX_DEG).then_some(LogSignModel {
         op,
-        equiv: sub.sign_poly,
+        equiv_factors: vec![sub.sign_poly],
         pos_polys: sub.pos_polys,
+        nonneg_polys: sub.nonneg_polys,
         neq_polys: sub.neq_polys,
         req_pos: sub.req_pos,
+        req_nonneg: sub.req_nonneg,
         req_neq: sub.req_neq,
     })
 }
 
-fn empty_model(op: RelOp) -> Option<LogSignModel> {
-    Some(LogSignModel {
+fn empty_model(op: RelOp) -> LogSignModel {
+    LogSignModel {
         op,
-        equiv: UniPoly::from_coeffs(vec![Rat::one()]).ok()?,
+        equiv_factors: Vec::new(),
         pos_polys: Vec::new(),
+        nonneg_polys: Vec::new(),
         neq_polys: Vec::new(),
         req_pos: Vec::new(),
+        req_nonneg: Vec::new(),
         req_neq: Vec::new(),
-    })
+    }
 }
 
-fn absorb(model: &mut LogSignModel, sub: FactorSign, is_den: bool) -> Option<()> {
-    if is_den {
-        model.neq_polys.push(sub.sign_poly.clone());
+fn push_unique_poly(vec: &mut Vec<UniPoly>, p: UniPoly) {
+    if !vec.contains(&p) {
+        vec.push(p);
     }
-    model.equiv = model.equiv.checked_mul(&sub.sign_poly).ok()?;
-    model.pos_polys.extend(sub.pos_polys);
-    model.neq_polys.extend(sub.neq_polys);
+}
+
+fn absorb(model: &mut LogSignModel, sub: FactorSign, is_den: bool) {
+    if is_den {
+        push_unique_poly(&mut model.neq_polys, sub.sign_poly.clone());
+    }
+    model.equiv_factors.push(sub.sign_poly);
+    for p in sub.pos_polys {
+        push_unique_poly(&mut model.pos_polys, p);
+    }
+    for p in sub.nonneg_polys {
+        push_unique_poly(&mut model.nonneg_polys, p);
+    }
+    for p in sub.neq_polys {
+        push_unique_poly(&mut model.neq_polys, p);
+    }
     model.req_pos.extend(sub.req_pos);
+    model.req_nonneg.extend(sub.req_nonneg);
     model.req_neq.extend(sub.req_neq);
-    Some(())
+}
+
+fn try_log_quot_const(
+    op: RelOp,
+    left: &Expr,
+    right: &Expr,
+    var: &SymbolId,
+) -> Option<LogSignModel> {
+    let c = eval_const_exp_rat(right, 0)?;
+    if c.is_zero() {
+        return None;
+    }
+    let (num, den) = split_frac(left)?;
+    if !den.free_symbols().contains(var) {
+        return None;
+    }
+    let sub_den = rat_log_sum(&den, var)?;
+    let diff = Expr::add(vec![
+        num,
+        Expr::mul(vec![rat_expr(&c.neg_val()), den.clone()]),
+    ]);
+    let sub_num = rat_log_sum(&diff, var)?;
+    let mut model = empty_model(op);
+    absorb(&mut model, sub_num, false);
+    absorb(&mut model, sub_den, true);
+    model.req_neq.push(den);
+    Some(model)
 }
 
 fn try_sq_abs(op: RelOp, left: &Expr, right: &Expr, var: &SymbolId) -> Option<LogSignModel> {
@@ -194,11 +279,11 @@ fn try_sq_abs(op: RelOp, left: &Expr, right: &Expr, var: &SymbolId) -> Option<Lo
         Expr::mul(vec![Expr::int(-1), b_expr.clone()]),
     ]);
     let f2 = Expr::add(vec![inner, b_expr]);
-    let mut model = empty_model(op)?;
+    let mut model = empty_model(op);
     for f in [&f1, &f2] {
-        absorb(&mut model, rat_log_sum(f, var)?, false)?;
+        absorb(&mut model, rat_log_sum(f, var)?, false);
     }
-    (model.equiv.degree().unwrap_or(0) <= MAX_DEG).then_some(model)
+    Some(model)
 }
 
 fn try_recip_diff(op: RelOp, left: &Expr, right: &Expr, var: &SymbolId) -> Option<LogSignModel> {
@@ -211,46 +296,16 @@ fn try_recip_diff(op: RelOp, left: &Expr, right: &Expr, var: &SymbolId) -> Optio
         Expr::mul(vec![rat_expr(&c1), d2.clone()]),
         Expr::mul(vec![rat_expr(&c2.neg_val()), d1.clone()]),
     ]);
-    let mut model = empty_model(op)?;
+    let mut model = empty_model(op);
     for (e, is_den) in [(&num_expr, false), (&d1, true), (&d2, true)] {
-        absorb(&mut model, rat_factor(e, var)?, is_den)?;
+        absorb(&mut model, rat_factor(e, var)?, is_den);
     }
     for d in [d1, d2] {
         if d.free_symbols().contains(var) {
             model.req_neq.push(d);
         }
     }
-    (model.equiv.degree().unwrap_or(0) <= MAX_DEG).then_some(model)
-}
-
-fn split_frac(expr: &Expr) -> Option<(Expr, Expr)> {
-    let Expr::Mul(xs) = expr else {
-        if let Expr::Pow(b, e) = expr
-            && eval_const_exp_rat(e, 0).is_some_and(|r| r == Rat::from_i64(-1))
-        {
-            return Some((Expr::int(1), b.as_ref().clone()));
-        }
-        return None;
-    };
-    let (mut nums, mut dens) = (Vec::new(), Vec::new());
-    for x in xs {
-        if let Expr::Pow(b, e) = x
-            && eval_const_exp_rat(e, 0).is_some_and(|r| r == Rat::from_i64(-1))
-        {
-            dens.push(b.as_ref().clone());
-        } else {
-            nums.push(x.clone());
-        }
-    }
-    if dens.len() != 1 {
-        return None;
-    }
-    let num = match nums.len() {
-        0 => Expr::int(1),
-        1 => nums.remove(0),
-        _ => Expr::mul(nums),
-    };
-    Some((num, dens.remove(0)))
+    Some(model)
 }
 
 fn try_prod_quot(op: RelOp, expr: &Expr, var: &SymbolId) -> Option<LogSignModel> {
@@ -259,14 +314,14 @@ fn try_prod_quot(op: RelOp, expr: &Expr, var: &SymbolId) -> Option<LogSignModel>
     if factors.len() < 2 {
         return None;
     }
-    let mut model = empty_model(op)?;
+    let mut model = empty_model(op);
     for (f, is_den) in factors {
-        absorb(&mut model, rat_factor(&f, var)?, is_den)?;
+        absorb(&mut model, rat_factor(&f, var)?, is_den);
         if is_den && f.free_symbols().contains(var) {
             model.req_neq.push(f);
         }
     }
-    (model.equiv.degree().unwrap_or(0) <= MAX_DEG).then_some(model)
+    Some(model)
 }
 
 fn collect_mul(expr: &Expr, in_den: bool, out: &mut Vec<(Expr, bool)>) {
@@ -285,19 +340,7 @@ pub(super) fn system_member_critical(item: &Expr, var: &SymbolId) -> Option<Vec<
     if op == RelOp::Eq || !has_var_log(item, var) {
         return None;
     }
-    let model = build_model(op, left, right, var)?;
-    let mut crit = roots_of(&model.equiv)?;
-    if sturm::real_root_count(&model.equiv) != Ok(crit.len()) {
-        return None;
-    }
-    for p in model.pos_polys.iter().chain(&model.neq_polys) {
-        let rs = roots_of(p)?;
-        if sturm::real_root_count(p) != Ok(rs.len()) {
-            return None;
-        }
-        crit.extend(rs);
-    }
-    sorted_critical(crit)
+    build_model(op, left, right, var)?.certified_critical()
 }
 
 /// Exact truth value of a reducible-base log inequality member at `pt`.
@@ -306,8 +349,31 @@ pub(super) fn system_member_holds(item: &Expr, var: &SymbolId, pt: &QuadSurd) ->
     if op == RelOp::Eq || !has_var_log(item, var) {
         return None;
     }
-    let model = build_model(op, left, right, var)?;
-    model_holds_at(&model, pt)
+    build_model(op, left, right, var)?.holds_at(pt)
+}
+
+fn collect_certified_roots(poly: &UniPoly, crit: &mut Vec<QuadSurd>) -> Option<()> {
+    if poly.is_zero() {
+        return Some(());
+    }
+    let rs = roots_of(poly)?;
+    if sturm::real_root_count(poly) != Ok(rs.len()) {
+        return None;
+    }
+    crit.extend(rs);
+    Some(())
+}
+
+fn product_sign(polys: &[UniPoly], pt: &QuadSurd) -> Option<Ordering> {
+    let mut sign = Ordering::Greater;
+    for p in polys {
+        match p.eval_surd(pt).ok()?.sign_real().ok()? {
+            Ordering::Equal => return Some(Ordering::Equal),
+            Ordering::Less => sign = sign.reverse(),
+            Ordering::Greater => {}
+        }
+    }
+    Some(sign)
 }
 
 fn model_holds_at(model: &LogSignModel, pt: &QuadSurd) -> Option<bool> {
@@ -316,43 +382,30 @@ fn model_holds_at(model: &LogSignModel, pt: &QuadSurd) -> Option<bool> {
             return Some(false);
         }
     }
+    for p in &model.nonneg_polys {
+        if p.eval_surd(pt).ok()?.sign_real().ok()? == Ordering::Less {
+            return Some(false);
+        }
+    }
     for p in &model.neq_polys {
         if p.eval_surd(pt).ok()?.sign_real().ok()? == Ordering::Equal {
             return Some(false);
         }
     }
-    let s = model.equiv.eval_surd(pt).ok()?.sign_real().ok()?;
-    Some(match model.op {
-        RelOp::Lt => s == Ordering::Less,
-        RelOp::Le => s != Ordering::Greater,
-        RelOp::Gt => s == Ordering::Greater,
-        RelOp::Ge => s != Ordering::Less,
-        RelOp::Neq => s != Ordering::Equal,
-        RelOp::Eq => s == Ordering::Equal,
-    })
+    let s = product_sign(&model.equiv_factors, pt)?;
+    Some(holds(model.op, s))
 }
 
 fn build_expected_intervals(model: &LogSignModel) -> Option<Vec<Interval>> {
-    let mut crit = roots_of(&model.equiv)?;
-    if sturm::real_root_count(&model.equiv) != Ok(crit.len()) {
-        return None;
-    }
-    for p in model.pos_polys.iter().chain(&model.neq_polys) {
-        let rs = roots_of(p)?;
-        if sturm::real_root_count(p) != Ok(rs.len()) {
-            return None;
-        }
-        crit.extend(rs);
-    }
-    let critical = sorted_critical(crit)?;
+    let critical = model.certified_critical()?;
     let samples = cell_samples(&critical)?;
     let cell_ok: Vec<bool> = samples
         .iter()
-        .map(|pt| model_holds_at(model, pt))
+        .map(|pt| model.holds_at(pt))
         .collect::<Option<_>>()?;
     let pt_ok: Vec<bool> = critical
         .iter()
-        .map(|pt| model_holds_at(model, pt))
+        .map(|pt| model.holds_at(pt))
         .collect::<Option<_>>()?;
     assemble_intervals(&critical, &cell_ok, &pt_ok)
 }

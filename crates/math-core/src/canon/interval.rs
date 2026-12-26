@@ -175,6 +175,7 @@ fn cmp_finite(lhs: &Expr, rhs: &Expr, cond: &Condition) -> Option<Ordering> {
     cmp_surds(lhs, rhs)
         .or_else(|| cmp_odd_roots(lhs, rhs))
         .or_else(|| cmp_logs(lhs, rhs))
+        .or_else(|| super::interval_exp::cmp_pos_exp(lhs, rhs))
         .or_else(|| cmp_shifted_exp(lhs, rhs))
         .or_else(|| cmp_parametric(lhs, rhs, cond))
 }

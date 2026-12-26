@@ -84,7 +84,7 @@ fn fallback_detail(problem: &Expr, rectangle: &Expr) -> Option<StepDetail> {
     if has_imaginary_square(problem) {
         return Some(StepDetail::Calculations(vec![imaginary_square()]));
     }
-    (problem != rectangle).then(|| {
+    distinct(problem, rectangle).then(|| {
         StepDetail::Calculations(vec![CalcLine {
             kind: CalcKind::ExprChain,
             lhs: None,

@@ -148,14 +148,15 @@ fn try_log_exp(op: RelOp, left: &Expr, right: &Expr, var: &SymbolId) -> Option<E
     }
     let eff_op = if b_rat > Rat::one() { op } else { flip_op(op) };
     let lm = super::ineq_log_sum_verify::build_model(eff_op, exp, &rat_expr(&k), var)?;
+    let equiv = lm.combined_equiv()?;
     Some(ExpIneqModel {
         op: lm.op,
-        equiv: lm.equiv,
+        equiv,
         pos_polys: lm.pos_polys,
-        nonneg_polys: Vec::new(),
+        nonneg_polys: lm.nonneg_polys,
         neq_polys: lm.neq_polys,
         req_pos: lm.req_pos,
-        req_nonneg: Vec::new(),
+        req_nonneg: lm.req_nonneg,
         req_neq: lm.req_neq,
     })
 }

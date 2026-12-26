@@ -410,7 +410,19 @@ pub(crate) fn transcendental_solve(
     if let Some(out) = super::ineq_log_sum::solve_log_rationalized(current, problem, var)? {
         return Ok(Some(out));
     }
+    if let Some(out) = super::ineq_log_atom::solve_log_atom(current, problem, var)? {
+        return Ok(Some(out));
+    }
+    if let Some(out) = super::ineq_outer_log::solve_outer_log(current, problem, var)? {
+        return Ok(Some(out));
+    }
     if let Some(out) = super::ineq_exp_subst::solve_exp_subst(current, problem, var)? {
+        return Ok(Some(out));
+    }
+    if let Some(out) = super::ineq_trans_quad::quad_exp_ineq(current, problem, var)? {
+        return Ok(Some(out));
+    }
+    if let Some(out) = super::ineq_exp_v43::solve_exp_v43(current, problem, var)? {
         return Ok(Some(out));
     }
     if let Some(out) = super::ineq_exp_prod::exp_product_or_factored(current, problem, var)? {
@@ -425,10 +437,7 @@ pub(crate) fn transcendental_solve(
     if let Some(out) = super::ineq_rad_pair::solve_rad_pair(current, problem, var)? {
         return Ok(Some(out));
     }
-    if let Some(out) = super::ineq_exp_log_ext::solve_exp_log_ext(current, problem, var)? {
-        return Ok(Some(out));
-    }
-    super::ineq_trans_quad::quad_exp_ineq(current, problem, var)
+    super::ineq_exp_log_ext::solve_exp_log_ext(current, problem, var)
 }
 
 fn dispatch_form(

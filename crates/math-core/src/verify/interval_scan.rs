@@ -369,6 +369,7 @@ fn empty_equation(ctx: &VerificationContext<'_>, left: &Expr, right: &Expr) -> b
         || super::radical_empty::proves_empty(ctx, left, right)
         || abs_equation_empty(ctx, left, right)
         || same_base_exp_empty(ctx, left, right)
+        || super::exp_log_ext_verify::proves_empty_exp_log(ctx)
     {
         return true;
     }

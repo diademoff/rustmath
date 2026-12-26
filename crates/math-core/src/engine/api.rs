@@ -109,6 +109,9 @@ fn fallback_solve(
         if let Ok(Some(res)) = super::exp_subst_eq::try_solve(input, opts) {
             return Ok(res);
         }
+        if let Ok(Some(res)) = super::exp_eq_v43::try_solve(input, opts) {
+            return Ok(res);
+        }
         if let Ok(Some(res)) = super::log_power_eq::try_solve(input, opts) {
             return Ok(res);
         }
@@ -122,6 +125,9 @@ fn fallback_solve(
             return Ok(res);
         }
         if let Ok(Some(res)) = super::alg_eq_v43::try_solve(input, opts) {
+            return Ok(res);
+        }
+        if let Ok(Some(res)) = super::rad_eq_v43::try_solve(input, opts) {
             return Ok(res);
         }
         if let Ok(Some(res)) = super::sym_exp_solve::try_solve_radical(input, opts) {

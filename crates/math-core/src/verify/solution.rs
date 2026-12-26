@@ -382,9 +382,8 @@ pub(crate) fn implication_closure(problem: &Expr, steps: &[Step]) -> Option<Veri
         let closed = steps[index + 1..]
             .iter()
             .any(|later| match &later.obligation {
-                Obligation::NoSolutionProof => true,
+                Obligation::NoSolutionProof | Obligation::IntervalSignProof => true,
                 Obligation::DomainFilter { .. } => !inequality,
-                Obligation::IntervalSignProof => inequality,
                 _ => false,
             });
         if !closed {

@@ -18,8 +18,10 @@ type PrimeVec = BTreeMap<i64, Rat>;
 pub(super) struct FactorSign {
     pub(super) sign_poly: UniPoly,
     pub(super) pos_polys: Vec<UniPoly>,
+    pub(super) nonneg_polys: Vec<UniPoly>,
     pub(super) neq_polys: Vec<UniPoly>,
     pub(super) req_pos: Vec<Expr>,
+    pub(super) req_nonneg: Vec<Expr>,
     pub(super) req_neq: Vec<Expr>,
 }
 
@@ -36,9 +38,18 @@ pub(super) fn has_var_log(expr: &Expr, var: &SymbolId) -> bool {
 }
 
 pub(super) fn rat_factor(expr: &Expr, var: &SymbolId) -> Option<FactorSign> {
+    if let Expr::Func(FuncKind::Sqrt, args) = expr
+        && args.len() == 1
+        && !has_var_log(&args[0], var)
+    {
+        return rat_sqrt_factor(&args[0], var);
+    }
     if !has_var_log(expr, var) {
         let (num, den) = rational_eval::univariate_fraction(expr, &Expr::int(0), var)?;
         let sign_poly = num.checked_mul(&den).ok()?;
+        if sign_poly.degree().unwrap_or(0) > MAX_DEG {
+            return None;
+        }
         let mut neq_polys = Vec::new();
         if den.degree().unwrap_or(0) > 0 {
             neq_polys.push(den);
@@ -46,12 +57,47 @@ pub(super) fn rat_factor(expr: &Expr, var: &SymbolId) -> Option<FactorSign> {
         return Some(FactorSign {
             sign_poly,
             pos_polys: Vec::new(),
+            nonneg_polys: Vec::new(),
             neq_polys,
             req_pos: Vec::new(),
+            req_nonneg: Vec::new(),
             req_neq: Vec::new(),
         });
     }
     rat_log_sum(expr, var)
+}
+
+fn rat_sqrt_factor(radicand: &Expr, var: &SymbolId) -> Option<FactorSign> {
+    let (num, den) = rational_eval::univariate_fraction(radicand, &Expr::int(0), var)?;
+    let sign_poly = num.checked_mul(&den).ok()?;
+    if sign_poly.degree().unwrap_or(0) > MAX_DEG {
+        return None;
+    }
+    if !radicand.free_symbols().contains(var) {
+        let ok = !den.is_zero() && sign_poly.leading_coeff().is_none_or(|c| !c.is_negative());
+        return ok.then_some(FactorSign {
+            sign_poly,
+            pos_polys: Vec::new(),
+            nonneg_polys: Vec::new(),
+            neq_polys: Vec::new(),
+            req_pos: Vec::new(),
+            req_nonneg: Vec::new(),
+            req_neq: Vec::new(),
+        });
+    }
+    let mut neq_polys = Vec::new();
+    if den.degree().unwrap_or(0) > 0 {
+        neq_polys.push(den);
+    }
+    Some(FactorSign {
+        sign_poly: sign_poly.clone(),
+        pos_polys: Vec::new(),
+        nonneg_polys: vec![sign_poly],
+        neq_polys,
+        req_pos: Vec::new(),
+        req_nonneg: vec![radicand.clone()],
+        req_neq: Vec::new(),
+    })
 }
 
 fn flatten_logs(
@@ -215,44 +261,52 @@ fn build_log_sign_poly(
         if den.degree().unwrap_or(0) > 0 {
             neq_polys.push(den.clone());
         }
-        let mag = usize::try_from(n.unsigned_abs()).ok()?;
-        let (pn, pd) = (poly_pow(&num, mag)?, poly_pow(&den, mag)?);
-        if n > 0 {
-            pos_p = pos_p.checked_mul(&pn).ok()?;
-            neg_p = neg_p.checked_mul(&pd).ok()?;
-        } else {
-            neg_p = neg_p.checked_mul(&pn).ok()?;
-            pos_p = pos_p.checked_mul(&pd).ok()?;
-        }
-        // In the log domain `num * den > 0`, `num` and `den` share the same sign, so `den` suffices.
-        if mag % 2 == 1 {
-            if den.degree().unwrap_or(0) > 0 {
-                neg_sign = neg_sign.checked_mul(&den).ok()?;
-            } else if den.leading_coeff().is_some_and(Rat::is_negative) {
-                neg_sign = neg_sign
-                    .checked_mul(&UniPoly::constant(Rat::from_i64(-1)))
-                    .ok()?;
-            }
-        }
-        if pos_p.degree().unwrap_or(0) > MAX_DEG || neg_p.degree().unwrap_or(0) > MAX_DEG {
-            return None;
-        }
+        accum_log_factor(&num, &den, n, &mut pos_p, &mut neg_p, &mut neg_sign)?;
     }
     let sign_poly = pos_p
         .checked_sub(&neg_p)
         .ok()?
         .checked_mul(&neg_sign)
         .ok()?;
-    if sign_poly.degree().unwrap_or(0) > MAX_DEG {
-        return None;
-    }
-    Some(FactorSign {
+    (sign_poly.degree().unwrap_or(0) <= MAX_DEG).then_some(FactorSign {
         sign_poly,
         pos_polys,
+        nonneg_polys: Vec::new(),
         neq_polys,
         req_pos,
+        req_nonneg: Vec::new(),
         req_neq: Vec::new(),
     })
+}
+
+fn accum_log_factor(
+    num: &UniPoly,
+    den: &UniPoly,
+    n: i64,
+    pos_p: &mut UniPoly,
+    neg_p: &mut UniPoly,
+    neg_sign: &mut UniPoly,
+) -> Option<()> {
+    let mag = usize::try_from(n.unsigned_abs()).ok()?;
+    let (pn, pd) = (poly_pow(num, mag)?, poly_pow(den, mag)?);
+    if n > 0 {
+        *pos_p = pos_p.checked_mul(&pn).ok()?;
+        *neg_p = neg_p.checked_mul(&pd).ok()?;
+    } else {
+        *neg_p = neg_p.checked_mul(&pn).ok()?;
+        *pos_p = pos_p.checked_mul(&pd).ok()?;
+    }
+    // In the log domain `num * den > 0`, `num` and `den` share the same sign, so `den` suffices.
+    if mag % 2 == 1 {
+        if den.degree().unwrap_or(0) > 0 {
+            *neg_sign = neg_sign.checked_mul(den).ok()?;
+        } else if den.leading_coeff().is_some_and(Rat::is_negative) {
+            *neg_sign = neg_sign
+                .checked_mul(&UniPoly::constant(Rat::from_i64(-1)))
+                .ok()?;
+        }
+    }
+    (pos_p.degree().unwrap_or(0) <= MAX_DEG && neg_p.degree().unwrap_or(0) <= MAX_DEG).then_some(())
 }
 
 fn poly_pow(p: &UniPoly, k: usize) -> Option<UniPoly> {

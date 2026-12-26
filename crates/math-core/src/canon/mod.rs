@@ -9,6 +9,7 @@
 //! capped by [`MAX_EXPAND_TERMS`].
 
 pub(crate) mod eval;
+mod interval_exp;
 mod log_rules;
 mod normalize;
 mod normalize_collect;

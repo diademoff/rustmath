@@ -279,22 +279,7 @@ fn leaf_model_holds(leaf: &LeafModel, pt: &QuadSurd) -> Option<bool> {
                 },
             ))
         }
-        LeafModel::Log(m) => {
-            for p in &m.pos_polys {
-                if p.eval_surd(pt).ok()?.sign_real().ok()? != Ordering::Greater {
-                    return Some(false);
-                }
-            }
-            for p in &m.neq_polys {
-                if p.eval_surd(pt).ok()?.sign_real().ok()? == Ordering::Equal {
-                    return Some(false);
-                }
-            }
-            Some(holds_op(
-                m.op,
-                m.equiv.eval_surd(pt).ok()?.sign_real().ok()?,
-            ))
-        }
+        LeafModel::Log(m) => m.holds_at(pt),
     }
 }
 
@@ -355,10 +340,7 @@ fn expected_peeled(
                 crit.extend(certified_roots(den)?);
             }
             LeafModel::Log(m) => {
-                crit.extend(certified_roots(&m.equiv)?);
-                for p in m.pos_polys.iter().chain(&m.neq_polys) {
-                    crit.extend(certified_roots(p)?);
-                }
+                crit.extend(m.certified_critical()?);
             }
         }
     }

@@ -177,7 +177,12 @@ pub(super) fn candidate_methods(
         ProblemKind::PolyIneq { .. } | ProblemKind::RationalIneq { .. } => {
             vec![MethodId::InequalitySignChart]
         }
-        ProblemKind::AbsIneq { .. } => vec![MethodId::InequalityAbsSplit],
+        ProblemKind::AbsIneq { .. } => {
+            vec![
+                MethodId::InequalityAbsSplit,
+                MethodId::InequalityTranscendental,
+            ]
+        }
         ProblemKind::TranscendentalIneq { .. } => vec![MethodId::InequalityTranscendental],
         ProblemKind::ParametricIneq { .. } => vec![MethodId::InequalityParametric],
         ProblemKind::IneqSystem { .. } => vec![MethodId::InequalitySystem],

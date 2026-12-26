@@ -211,11 +211,13 @@ fn log_same_base(ctx: &VerificationContext<'_>, step: &crate::ast::Step) -> Opti
         }
         return super::log_eq_reduce_verify::check_log_reduce_step(step)
             .and_then(|_| super::log_power_verify::check_log_power_step(step))
-            .and_then(|_| super::log_atom_verify::check_log_atom_step(step));
+            .and_then(|_| super::log_atom_verify::check_log_atom_step(step))
+            .and_then(|_| super::log_atom_subst_verify::check_log_atom_subst_step(step));
     };
     if !eval::equivalent(&first_base, &second_base) || !exact_eval::valid_exp_base(&first_base) {
         if domain_check::check_domain(ctx.active_domain, left, right).is_ok()
-            && super::log_power_verify::check_log_power_step(step).is_none()
+            && (super::log_power_verify::check_log_power_step(step).is_none()
+                || super::log_atom_subst_verify::check_log_atom_subst_step(step).is_none())
         {
             return None;
         }
@@ -232,17 +234,18 @@ fn log_lift(ctx: &VerificationContext<'_>, step: &crate::ast::Step) -> Option<Ve
     let Some((RelOp::Eq, left, right)) = rel_parts(&step.before) else {
         return Some(VerifyFailure::NonZeroResidual);
     };
-    let Some((argument, base)) = log_operands(left) else {
-        return Some(VerifyFailure::NonZeroResidual);
-    };
-    if !exact_eval::valid_exp_base(&base) {
-        return Some(VerifyFailure::NonZeroResidual);
+    if let Some((argument, base)) = log_operands(left)
+        && exact_eval::valid_exp_base(&base)
+    {
+        if let Err(failure) = domain_check::require_positive(ctx.active_domain, argument) {
+            return Some(failure);
+        }
+        let lifted = Expr::pow(base, right.clone());
+        if after_is(&step.after, argument, &lifted) {
+            return None;
+        }
     }
-    if let Err(failure) = domain_check::require_positive(ctx.active_domain, argument) {
-        return Some(failure);
-    }
-    let lifted = Expr::pow(base, right.clone());
-    require(after_is(&step.after, argument, &lifted))
+    super::exp_log_ext_verify::check_log_lift_step(ctx, step)
 }
 fn odd_root(step: &crate::ast::Step) -> Option<VerifyFailure> {
     let Some((RelOp::Eq, left, right)) = rel_parts(&step.before) else {

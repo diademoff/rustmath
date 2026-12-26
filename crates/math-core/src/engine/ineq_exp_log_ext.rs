@@ -269,12 +269,7 @@ fn collect_leaf_points(
                 }
             }
             LeafCond::Log(plan) => {
-                critical.extend(roots_of(&plan.equiv)?);
-                chart.extend(m2_sign_chart::poly_points(&plan.equiv, false)?);
-                for p in plan.pos_polys.iter().chain(&plan.neq_polys) {
-                    critical.extend(roots_of(p)?);
-                    chart.extend(m2_sign_chart::poly_points(p, true)?);
-                }
+                plan.collect_points(critical, chart)?;
             }
         }
     }
@@ -298,19 +293,7 @@ fn leaf_holds(leaf: &LeafCond, pt: &QuadSurd) -> Result<bool, Unsupported> {
                 },
             ))
         }
-        LeafCond::Log(plan) => {
-            for p in &plan.pos_polys {
-                if p.eval_surd(pt)?.sign_real()? != Ordering::Greater {
-                    return Ok(false);
-                }
-            }
-            for p in &plan.neq_polys {
-                if p.eval_surd(pt)?.sign_real()? == Ordering::Equal {
-                    return Ok(false);
-                }
-            }
-            Ok(holds(plan.op, plan.equiv.eval_surd(pt)?.sign_real()?))
-        }
+        LeafCond::Log(plan) => plan.holds_at(pt),
     }
 }
 

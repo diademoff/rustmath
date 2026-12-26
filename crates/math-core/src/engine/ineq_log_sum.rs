@@ -22,10 +22,80 @@ use super::poly_extract::rat_expr;
 
 pub(super) struct RationalizedIneq {
     pub(super) op: RelOp,
-    pub(super) equiv: UniPoly,
+    pub(super) equiv_factors: Vec<UniPoly>,
     pub(super) pos_polys: Vec<UniPoly>,
+    pub(super) nonneg_polys: Vec<UniPoly>,
     pub(super) neq_polys: Vec<UniPoly>,
     pub(super) guards: Vec<Constraint>,
+}
+
+impl RationalizedIneq {
+    pub(super) fn holds_at(&self, pt: &QuadSurd) -> Result<bool, Unsupported> {
+        for p in &self.pos_polys {
+            if p.eval_surd(pt)?.sign_real()? != Ordering::Greater {
+                return Ok(false);
+            }
+        }
+        for p in &self.nonneg_polys {
+            if p.eval_surd(pt)?.sign_real()? == Ordering::Less {
+                return Ok(false);
+            }
+        }
+        for p in &self.neq_polys {
+            if p.eval_surd(pt)?.sign_real()? == Ordering::Equal {
+                return Ok(false);
+            }
+        }
+        Ok(holds(self.op, product_sign(&self.equiv_factors, pt)?))
+    }
+
+    pub(super) fn collect_points(
+        &self,
+        critical: &mut Vec<QuadSurd>,
+        chart_points: &mut Vec<ChartPoint>,
+    ) -> Result<(), Unsupported> {
+        for p in &self.equiv_factors {
+            if !p.is_zero() {
+                critical.extend(roots_of(p)?);
+                chart_points.extend(m2_sign_chart::poly_points(p, false)?);
+            }
+        }
+        for p in self
+            .pos_polys
+            .iter()
+            .chain(&self.nonneg_polys)
+            .chain(&self.neq_polys)
+        {
+            if !p.is_zero() {
+                critical.extend(roots_of(p)?);
+                chart_points.extend(m2_sign_chart::poly_points(p, true)?);
+            }
+        }
+        Ok(())
+    }
+
+    pub(super) fn combined_equiv(&self) -> Result<Option<UniPoly>, Unsupported> {
+        let mut acc = UniPoly::from_coeffs(vec![Rat::one()])?;
+        for f in &self.equiv_factors {
+            acc = acc.checked_mul(f)?;
+            if acc.degree().unwrap_or(0) > MAX_DEG {
+                return Ok(None);
+            }
+        }
+        Ok(Some(acc))
+    }
+}
+
+fn product_sign(polys: &[UniPoly], pt: &QuadSurd) -> Result<Ordering, Unsupported> {
+    let mut sign = Ordering::Greater;
+    for p in polys {
+        match p.eval_surd(pt)?.sign_real()? {
+            Ordering::Equal => return Ok(Ordering::Equal),
+            Ordering::Less => sign = sign.reverse(),
+            Ordering::Greater => {}
+        }
+    }
+    Ok(sign)
 }
 
 /// Solves reducible-base log-sum, log-fraction, and squared/abs log inequalities.
@@ -43,35 +113,10 @@ pub(super) fn solve_log_rationalized(
     let Some(plan) = build_plan(op, left, right, var)? else {
         return Ok(None);
     };
-    let mut critical = roots_of(&plan.equiv)?;
-    let mut chart_points: Vec<ChartPoint> = m2_sign_chart::poly_points(&plan.equiv, false)?;
-    for p in &plan.pos_polys {
-        critical.extend(roots_of(p)?);
-        chart_points.extend(m2_sign_chart::poly_points(p, true)?);
-    }
-    for p in &plan.neq_polys {
-        critical.extend(roots_of(p)?);
-        chart_points.extend(m2_sign_chart::poly_points(p, true)?);
-    }
+    let (mut critical, mut chart_points) = (Vec::new(), Vec::new());
+    plan.collect_points(&mut critical, &mut chart_points)?;
     let critical = sorted_roots(critical)?;
-    let in_domain = |pt: &QuadSurd| -> Result<bool, Unsupported> {
-        for p in &plan.pos_polys {
-            if p.eval_surd(pt)?.sign_real()? != Ordering::Greater {
-                return Ok(false);
-            }
-        }
-        for p in &plan.neq_polys {
-            if p.eval_surd(pt)?.sign_real()? == Ordering::Equal {
-                return Ok(false);
-            }
-        }
-        Ok(true)
-    };
-    let intervals = intervals_from_checks(
-        &critical,
-        |s| Ok(in_domain(s)? && holds(plan.op, plan.equiv.eval_surd(s)?.sign_real()?)),
-        |r| Ok(in_domain(r)? && holds(plan.op, plan.equiv.eval_surd(r)?.sign_real()?)),
-    )?;
+    let intervals = intervals_from_checks(&critical, |s| plan.holds_at(s), |r| plan.holds_at(r))?;
     let chart_guards = plan.guards.clone();
     let mut result = finish(current, var, intervals, plan.guards)?;
     if let Some(out) = &mut result {
@@ -95,6 +140,12 @@ pub(super) fn build_plan(
     if let Some(p) = try_recip_diff(op, left, right, var)? {
         return Ok(Some(p));
     }
+    if let Some(p) = try_log_quot_const(op, left, right, var)? {
+        return Ok(Some(p));
+    }
+    if let Some(p) = try_log_quot_const(flip_op(op), right, left, var)? {
+        return Ok(Some(p));
+    }
     if matches!(right, Expr::Int(v) if v.is_zero())
         && let Some(p) = try_product_quotient(op, left, var)?
     {
@@ -115,39 +166,78 @@ pub(super) fn build_plan(
     Ok(
         (sub.sign_poly.degree().unwrap_or(0) <= MAX_DEG).then_some(RationalizedIneq {
             op,
-            equiv: sub.sign_poly,
+            equiv_factors: vec![sub.sign_poly],
             pos_polys: sub.pos_polys,
+            nonneg_polys: sub.nonneg_polys,
             neq_polys: sub.neq_polys,
             guards: sub.guards,
         }),
     )
 }
 
-fn empty_plan(op: RelOp) -> Result<RationalizedIneq, Unsupported> {
-    Ok(RationalizedIneq {
+fn empty_plan(op: RelOp) -> RationalizedIneq {
+    RationalizedIneq {
         op,
-        equiv: UniPoly::from_coeffs(vec![Rat::one()])?,
+        equiv_factors: Vec::new(),
         pos_polys: Vec::new(),
+        nonneg_polys: Vec::new(),
         neq_polys: Vec::new(),
         guards: Vec::new(),
-    })
+    }
 }
 
-fn absorb_factor(
-    plan: &mut RationalizedIneq,
-    sub: FactorSign,
-    is_den: bool,
-) -> Result<(), Unsupported> {
+fn absorb_factor(plan: &mut RationalizedIneq, sub: FactorSign, is_den: bool) {
     if is_den {
-        plan.neq_polys.push(sub.sign_poly.clone());
+        push_unique(&mut plan.neq_polys, sub.sign_poly.clone());
     }
-    plan.equiv = plan.equiv.checked_mul(&sub.sign_poly)?;
-    plan.pos_polys.extend(sub.pos_polys);
-    plan.neq_polys.extend(sub.neq_polys);
+    plan.equiv_factors.push(sub.sign_poly);
+    for p in sub.pos_polys {
+        push_unique(&mut plan.pos_polys, p);
+    }
+    for p in sub.nonneg_polys {
+        push_unique(&mut plan.nonneg_polys, p);
+    }
+    for p in sub.neq_polys {
+        push_unique(&mut plan.neq_polys, p);
+    }
     for g in sub.guards {
         push_unique(&mut plan.guards, g);
     }
-    Ok(())
+}
+
+fn try_log_quot_const(
+    op: RelOp,
+    left: &Expr,
+    right: &Expr,
+    var: &SymbolId,
+) -> Result<Option<RationalizedIneq>, Unsupported> {
+    let Some(c) = eval_const_rat(right) else {
+        return Ok(None);
+    };
+    if c.is_zero() {
+        return Ok(None);
+    }
+    let Some((num, den)) = split_frac(left) else {
+        return Ok(None);
+    };
+    if !den.free_symbols().contains(var) {
+        return Ok(None);
+    }
+    let Some(sub_den) = rationalize_log_sum(&den, var)? else {
+        return Ok(None);
+    };
+    let diff = Expr::add(vec![
+        num,
+        Expr::mul(vec![rat_expr(&c.neg_val()), den.clone()]),
+    ]);
+    let Some(sub_num) = rationalize_log_sum(&diff, var)? else {
+        return Ok(None);
+    };
+    let mut plan = empty_plan(op);
+    absorb_factor(&mut plan, sub_num, false);
+    absorb_factor(&mut plan, sub_den, true);
+    push_unique(&mut plan.guards, Constraint::non_zero(den));
+    Ok(Some(plan))
 }
 
 fn try_squared_or_abs_log(
@@ -181,14 +271,14 @@ fn try_squared_or_abs_log(
         Expr::mul(vec![Expr::int(-1), b_expr.clone()]),
     ]);
     let f2 = Expr::add(vec![inner, b_expr]);
-    let mut plan = empty_plan(op)?;
+    let mut plan = empty_plan(op);
     for factor in [&f1, &f2] {
         let Some(sub) = rationalize_log_sum(factor, var)? else {
             return Ok(None);
         };
-        absorb_factor(&mut plan, sub, false)?;
+        absorb_factor(&mut plan, sub, false);
     }
-    Ok((plan.equiv.degree().unwrap_or(0) <= MAX_DEG).then_some(plan))
+    Ok(Some(plan))
 }
 
 fn try_recip_diff(
@@ -210,19 +300,19 @@ fn try_recip_diff(
         Expr::mul(vec![rat_expr(&c1), d2.clone()]),
         Expr::mul(vec![rat_expr(&c2.neg_val()), d1.clone()]),
     ]);
-    let mut plan = empty_plan(op)?;
+    let mut plan = empty_plan(op);
     for (expr, is_den) in [(&num_expr, false), (&d1, true), (&d2, true)] {
         let Some(sub) = rationalize_factor(expr, var)? else {
             return Ok(None);
         };
-        absorb_factor(&mut plan, sub, is_den)?;
+        absorb_factor(&mut plan, sub, is_den);
     }
     for d in [d1, d2] {
         if d.free_symbols().contains(var) {
             push_unique(&mut plan.guards, Constraint::non_zero(d));
         }
     }
-    Ok((plan.equiv.degree().unwrap_or(0) <= MAX_DEG).then_some(plan))
+    Ok(Some(plan))
 }
 
 fn split_frac(expr: &Expr) -> Option<(Expr, Expr)> {
@@ -265,17 +355,17 @@ fn try_product_quotient(
     if factors.len() < 2 {
         return Ok(None);
     }
-    let mut plan = empty_plan(op)?;
+    let mut plan = empty_plan(op);
     for (f, is_den) in factors {
         let Some(sub) = rationalize_factor(&f, var)? else {
             return Ok(None);
         };
-        absorb_factor(&mut plan, sub, is_den)?;
+        absorb_factor(&mut plan, sub, is_den);
         if is_den && f.free_symbols().contains(var) {
             push_unique(&mut plan.guards, Constraint::non_zero(f));
         }
     }
-    Ok((plan.equiv.degree().unwrap_or(0) <= MAX_DEG).then_some(plan))
+    Ok(Some(plan))
 }
 
 fn collect_mul_factors(expr: &Expr, in_den: bool, out: &mut Vec<(Expr, bool)>) {

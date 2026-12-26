@@ -337,7 +337,11 @@ fn check_no_solution(ctx: &VerificationContext<'_>, step: &Step) -> Option<Verif
         }
         return super::ineq_sys_verify::check_no_solution(ctx, Some(step));
     }
-    if super::sos_quad_eq_verify::check(ctx, step) || super::alg_eq_v43_verify::check(ctx, step) {
+    if super::sos_quad_eq_verify::check(ctx, step)
+        || super::alg_eq_v43_verify::check(ctx, step)
+        || super::rad_eq_v43_verify::check(ctx, step)
+        || super::exp_eq_v43_verify::check(ctx, step)
+    {
         return None;
     }
     match super::trig_eq_verify::check_no_solution(ctx) {
@@ -379,7 +383,9 @@ fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailur
         Obligation::RootIsolation { degree } => {
             check_root_isolation(ctx, step, *degree).and_then(|f| {
                 (!super::monotone_eq_verify::check(ctx, step)
-                    && !super::alg_eq_v43_verify::check(ctx, step))
+                    && !super::alg_eq_v43_verify::check(ctx, step)
+                    && !super::rad_eq_v43_verify::check(ctx, step)
+                    && !super::exp_eq_v43_verify::check(ctx, step))
                 .then_some(f)
             })
         }
