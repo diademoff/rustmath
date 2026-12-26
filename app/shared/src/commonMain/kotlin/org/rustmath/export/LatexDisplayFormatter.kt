@@ -145,17 +145,18 @@ internal object LatexDisplayFormatter {
     private fun func(kind: DisplayNodeKindDto.Func, locale: LocaleDto): String {
         fun arg(index: Int) = node(kind.args[index], locale)
         when (val form = kind.protocolNotation()) {
-            is ProtocolNotation.NumberSet -> return form.latex
+            is ProtocolNotation.SetSymbol -> return form.latex
             is ProtocolNotation.Interval -> return interval(form.item, locale)
-            is ProtocolNotation.Infix -> return "${arg(0)} ${form.latex} ${node(form.right, locale)}"
+            is ProtocolNotation.Infix -> return "${node(form.left, locale)} ${form.latex} ${node(form.right, locale)}"
             ProtocolNotation.ConditionalSum -> return "\\sum_{${arg(0)}} \\left(${arg(1)}\\right)"
             ProtocolNotation.Evaluation -> return "\\left.${arg(0)}\\right|_{${arg(1)}}"
             is ProtocolNotation.Quantifier -> return "${form.latex} ${arg(0)}\\colon ${arg(1)}"
-            ProtocolNotation.Builder -> return "\\left\\{${arg(0)} \\mid ${arg(1)}\\right\\}"
+            is ProtocolNotation.Braces -> return kind.args.joinToString(form.latex, "\\left\\{", "\\right\\}") { node(it, locale) }
             ProtocolNotation.Cardinality -> return "\\left|${arg(0)}\\right|"
             is ProtocolNotation.Call -> {
                 val head = when (form.head) {
                     "" -> ""
+                    "¬" -> "\\neg"
                     "min", "max" -> "\\${form.head}"
                     "arg min", "arg max" -> "\\operatorname*{${form.head.replace(" ", "\\,")}}"
                     else -> "\\operatorname{${form.head}}"

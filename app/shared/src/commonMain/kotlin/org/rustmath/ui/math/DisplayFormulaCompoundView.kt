@@ -78,11 +78,15 @@ internal fun DisplayFuncView(kind: DisplayNodeKindDto.Func, style: DisplayStyle)
     when (val form = kind.protocolNotation()) {
         null -> DisplayCall(kind, null, style)
         is ProtocolNotation.Call -> DisplayCall(kind, form, style)
-        is ProtocolNotation.NumberSet -> DisplayText(form.glyph, style)
+        is ProtocolNotation.SetSymbol -> if (form.subscript == null) DisplayText(form.glyph, style) else
+            HeadWithSubscriptLayout(
+                form.glyph, style.fontSize, style.script.fontSize, style.textColor,
+                subscriptContent = { DisplayText(form.subscript, style.script) },
+            )
         is ProtocolNotation.Interval -> DisplayIntervalSetView(DisplayNodeKindDto.IntervalSet(listOf(form.item)), style)
         ProtocolNotation.ConditionalSum -> DisplaySum(args[1], style) { DisplayNodeView(args[0], style.script) }
         is ProtocolNotation.Infix -> MathAxisRowLayout {
-            DisplayNodeView(args[0], style)
+            DisplayNodeView(form.left, style)
             DisplayText(" ${form.glyph} ", style)
             DisplayNodeView(form.right, style)
         }
@@ -97,11 +101,12 @@ internal fun DisplayFuncView(kind: DisplayNodeKindDto.Func, style: DisplayStyle)
             DisplayText(": ", style)
             DisplayNodeView(args[1], style)
         }
-        ProtocolNotation.Builder -> MathAxisRowLayout {
+        is ProtocolNotation.Braces -> MathAxisRowLayout {
             DisplayText("{", style)
-            DisplayNodeView(args[0], style)
-            DisplayText(" ∣ ", style)
-            DisplayNodeView(args[1], style)
+            args.forEachIndexed { index, arg ->
+                if (index > 0) DisplayText(form.separator, style)
+                DisplayNodeView(arg, style)
+            }
             DisplayText("}", style)
         }
         ProtocolNotation.Cardinality -> DelimitedBox(style.textColor, isAbs = true) {

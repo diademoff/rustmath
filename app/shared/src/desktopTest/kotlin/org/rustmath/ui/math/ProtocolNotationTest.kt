@@ -135,6 +135,66 @@ class ProtocolNotationTest {
     }
 
     @Test
+    fun setOperationsKeepBothOperandsAndTheirGroupingInArabic() {
+        val interval = call("interval_cc", zero, y)
+        val points = call("set_list", x, y)
+        val reals = call("set_R", zero)
+        val union = call("set_union", interval, points)
+        val domain = call("set_inter", union, call("set_diff", reals, points))
+        val inside = call("set_in", x, domain)
+        assertEquals("\\left\\{x, y\\right\\}", tex(points))
+        assertEquals("x \\in \\left([0, y] \\cup ${tex(points)}\\right) \\cap \\left(\\mathbb{R} \\setminus ${tex(points)}\\right)", tex(inside))
+        assertEquals(
+            listOf("x", "∈", "[", "0", ",", "y", "]", "∪", "{", "x", ",", "y", "}", "∩", "ℝ", "∖", "{", "x", ",", "y", "}"),
+            rendered(inside),
+        )
+        val empty = call("set_empty", zero)
+        assertEquals("x \\notin \\varnothing", tex(call("set_notin", x, empty)))
+        assertEquals(listOf("x", "∉", "∅"), rendered(call("set_notin", x, empty)))
+        val restricted = call("set_builder", x, condition)
+        for ((name, glyph, command) in listOf(
+            Triple("set_subset", "⊆", "\\subseteq"), Triple("set_supset", "⊇", "\\supseteq"),
+        )) {
+            val comparison = call(name, interval, restricted)
+            assertEquals("[0, y] $command ${tex(restricted)}", tex(comparison))
+            assertEquals(listOf("[", "0", ",", "y", "]", glyph, "{", "x", "∣", "x", ">", "0", "}"), rendered(comparison))
+        }
+    }
+
+    @Test
+    fun finiteListsAndNumberSetsDoNotLoseElementsOrRestrictions() {
+        assertEquals(listOf("x", "∈", "ℚ"), rendered(domain("Q")))
+        assertEquals(listOf("x", "∈", "ℤ²"), rendered(domain("Z2")))
+        assertEquals(listOf("x", "∈", "ℤ", "≥0"), rendered(domain("Z0")))
+        assertEquals("x \\in \\mathbb{Z}_{\\ge 0}", tex(domain("Z0")))
+        val points = call("set_list", x, zero, y)
+        assertEquals("x \\in \\left\\{x, 0, y\\right\\}", tex(call("set_in", x, points)))
+        assertEquals("\\left|\\left\\{x, 0, y\\right\\}\\right|", tex(call("card_set", points)))
+        assertEquals(listOf("{", "x", ",", "0", ",", "y", "}"), rendered(call("card_set", points)))
+    }
+
+    @Test
+    fun logicKeepsTheScopeOfNegationImplicationAndQuantifiers() {
+        val premise = call("exists_uniq_rel", x, condition)
+        val negation = call("not_rel", condition)
+        assertEquals("\\neg\\left(x > 0\\right)", tex(negation))
+        assertEquals(listOf("¬", "x", ">", "0"), rendered(negation))
+        for ((name, glyph, command) in listOf(
+            Triple("and_rel", "∧", "\\land"), Triple("or_rel", "∨", "\\lor"),
+            Triple("implies_rel", "⇒", "\\Rightarrow"), Triple("iff_rel", "⇔", "\\Leftrightarrow"),
+        )) {
+            val compound = call(name, premise, negation)
+            assertEquals("\\left(\\exists! x\\colon x > 0\\right) $command ${tex(negation)}", tex(compound))
+            assertEquals(listOf("∃!", "x", ":", "x", ">", "0", glyph, "¬", "x", ">", "0"), rendered(compound))
+        }
+        val either = call("or_rel", condition, negation)
+        val both = call("and_rel", condition, either)
+        assertEquals("x > 0 \\land \\left(${tex(either)}\\right)", tex(both))
+        val implication = call("implies_rel", condition, condition)
+        assertEquals("\\left(${tex(implication)}\\right) \\Rightarrow x > 0", tex(call("implies_rel", implication, condition)))
+    }
+
+    @Test
     fun allIntervalEndpointsAndPositiveInfinityRemainOrderedInRtl() {
         for ((suffix, left, right) in listOf(
             Triple("oo", "(", ")"), Triple("oc", "(", "]"), Triple("co", "[", ")"), Triple("cc", "[", "]"),
@@ -207,6 +267,10 @@ class ProtocolNotationTest {
             call("interval_cc", x, zero, y), call("set_diff", y), call("not_divides", x, zero, y),
             call("opt_argmin", x, y), call("opt_argmax", call("set_list", y)),
             call("sum_cond", y, x), call("area_of", call("tuple_expr", x, y)), call("compare", x, y, zero),
+            call("set_empty", y), call("set_union", y), call("set_inter", x, y, zero),
+            call("set_notin", x, call("set_empty", y)), call("set_subset", y),
+            call("iff_rel", y), call("not_rel", condition, y), call("and_rel", x, y, zero),
+            DisplayNodeDto(Func("implies_rel", order = 1, args = listOf(x, y))),
             DisplayNodeDto(Func("interval_oo", order = 0, exp = y, args = listOf(x, zero))),
         )
         for (expr in malformed) {
