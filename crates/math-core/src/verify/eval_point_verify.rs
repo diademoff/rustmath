@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::ast::{BaseSet, Domain, Expr, FuncKind, MathConst, Step, SymbolId};
+use crate::ast::{BaseSet, Domain, Expr, FuncKind, MathConst, Step};
 use crate::num::{Int, Rat};
 
 use super::{
@@ -150,39 +150,7 @@ fn int_nth_root_tcb(val: i64, n: u32) -> Option<i64> {
     None
 }
 
-fn substitute_many_tcb(expr: &Expr, bindings: &BTreeMap<SymbolId, Expr>) -> Expr {
-    match expr {
-        Expr::Symbol(s) => bindings.get(s).cloned().unwrap_or_else(|| expr.clone()),
-        Expr::Add(xs) => Expr::add(
-            xs.iter()
-                .map(|e| substitute_many_tcb(e, bindings))
-                .collect(),
-        ),
-        Expr::Mul(xs) => Expr::mul(
-            xs.iter()
-                .map(|e| substitute_many_tcb(e, bindings))
-                .collect(),
-        ),
-        Expr::Pow(b, e) => Expr::pow(
-            substitute_many_tcb(b, bindings),
-            substitute_many_tcb(e, bindings),
-        ),
-        Expr::Func(k, args) => Expr::func(
-            *k,
-            args.iter()
-                .map(|a| substitute_many_tcb(a, bindings))
-                .collect(),
-        ),
-        Expr::FuncCall { name, order, args } => Expr::func_call(
-            name.clone(),
-            *order,
-            args.iter()
-                .map(|a| substitute_many_tcb(a, bindings))
-                .collect(),
-        ),
-        other => other.clone(),
-    }
-}
+use crate::ast::substitution::substitute as substitute_many_tcb;
 
 /// Checks real well-definedness on a closed constant expression, rejecting `1/0`, `0^0`,
 /// and even roots of negative numbers.

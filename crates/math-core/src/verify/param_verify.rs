@@ -1,16 +1,13 @@
 //! Independent verification of parametric case splits.
 
-use std::collections::BTreeMap;
-
 use crate::ast::{
     Answer, BranchReport, Condition, ConditionalBranch, Domain, Expr, Obligation, RelOp, SymbolId,
     VerifyFailure,
 };
-use crate::num::Rat;
 
 use super::chain_equiv::chain_equiv;
 use super::obligations::{VerificationContext, target_symbol, verify_step};
-use super::param_partition::{check_partition, constant_root, guard_constraint};
+use super::param_partition::{check_partition, condition_bindings, guard_constraint};
 use super::{branch_ineq, sym_surd, system_verify};
 
 pub(crate) use super::param_partition::check_partition_ctx;
@@ -216,61 +213,7 @@ fn has_contradictory_guards(domain: &Domain) -> bool {
         .any(|n| nonnegs.iter().any(|nn| nn == n) || negatives.iter().any(|m| opposite(n, m)))
 }
 fn substitute_params(problem: &Expr, condition: &Condition) -> Expr {
-    let mut bindings = BTreeMap::new();
-    for guard in condition.guards() {
-        if guard.op() == RelOp::Eq
-            && let Some((symbol, value)) = constant_root(guard.lhs())
-        {
-            bindings.insert(symbol, rat_expr(&value));
-        }
-    }
-    substitute_expr(problem, &bindings, 0)
-}
-fn rat_expr(value: &Rat) -> Expr {
-    if value.is_integer() {
-        Expr::Int(value.numer())
-    } else {
-        Expr::Rat(value.clone())
-    }
-}
-fn substitute_expr(expr: &Expr, bindings: &BTreeMap<SymbolId, Expr>, depth: usize) -> Expr {
-    if depth > 64 {
-        return expr.clone();
-    }
-    let next = depth + 1;
-    match expr {
-        Expr::Symbol(name) => bindings.get(name).cloned().unwrap_or_else(|| expr.clone()),
-        Expr::Pow(base, exponent) => Expr::pow(
-            substitute_expr(base, bindings, next),
-            substitute_expr(exponent, bindings, next),
-        ),
-        Expr::Mul(items) => Expr::mul(substitute_items(items, bindings, next)),
-        Expr::Add(items) => Expr::add(substitute_items(items, bindings, next)),
-        Expr::Func(kind, args) => Expr::func(*kind, substitute_items(args, bindings, next)),
-        Expr::Rel(op, left, right) => Expr::rel(
-            *op,
-            substitute_expr(left, bindings, next),
-            substitute_expr(right, bindings, next),
-        ),
-        Expr::System(items) => Expr::system(substitute_items(items, bindings, next)),
-        Expr::Matrix(rows) => Expr::matrix(
-            rows.iter()
-                .map(|row| substitute_items(row, bindings, next))
-                .collect(),
-        ),
-        Expr::Det(inner) => Expr::det(substitute_expr(inner, bindings, next)),
-        _ => expr.clone(),
-    }
-}
-fn substitute_items(
-    items: &[Expr],
-    bindings: &BTreeMap<SymbolId, Expr>,
-    depth: usize,
-) -> Vec<Expr> {
-    items
-        .iter()
-        .map(|item| substitute_expr(item, bindings, depth))
-        .collect()
+    crate::ast::substitution::substitute(problem, &condition_bindings(condition))
 }
 fn check_branch_answer(
     ctx: &VerificationContext<'_>,
@@ -400,6 +343,25 @@ mod tests {
             domain.insert(constraint);
         }
         domain
+    }
+
+    #[test]
+    fn equality_guards_specialize_nested_function_arguments() {
+        let problem = |p| {
+            Expr::func_call(
+                SymbolId::new("opt_min"),
+                0,
+                vec![
+                    Expr::sym("x"),
+                    Expr::func_call(SymbolId::new("f"), 1, vec![p, Expr::sym("x")]),
+                ],
+            )
+        };
+        let guards = condition(vec![Guard::zero(Expr::sym("p"))]);
+        assert_eq!(
+            substitute_params(&problem(Expr::sym("p")), &guards),
+            problem(Expr::int(0))
+        );
     }
 
     #[test]

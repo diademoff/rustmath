@@ -64,30 +64,7 @@ pub(crate) fn eval_multi_point(args: &[Expr]) -> Result<Option<KernelOutcome>, U
     Ok(assemble(steps, Some(Answer::Expr(value))))
 }
 
-/// Simultaneous substitution of all `bindings` into `expr`.
-pub(crate) fn substitute_many(expr: &Expr, bindings: &BTreeMap<SymbolId, Expr>) -> Expr {
-    match expr {
-        Expr::Symbol(s) => bindings.get(s).cloned().unwrap_or_else(|| expr.clone()),
-        Expr::Add(xs) => Expr::add(xs.iter().map(|e| substitute_many(e, bindings)).collect()),
-        Expr::Mul(xs) => Expr::mul(xs.iter().map(|e| substitute_many(e, bindings)).collect()),
-        Expr::Pow(b, e) => Expr::pow(substitute_many(b, bindings), substitute_many(e, bindings)),
-        Expr::Func(k, args) => Expr::func(
-            *k,
-            args.iter().map(|a| substitute_many(a, bindings)).collect(),
-        ),
-        Expr::FuncCall { name, order, args } => Expr::func_call(
-            name.clone(),
-            *order,
-            args.iter().map(|a| substitute_many(a, bindings)).collect(),
-        ),
-        Expr::Rel(op, l, r) => Expr::rel(
-            *op,
-            substitute_many(l, bindings),
-            substitute_many(r, bindings),
-        ),
-        other => other.clone(),
-    }
-}
+pub(crate) use crate::ast::substitution::substitute as substitute_many;
 
 /// Evaluates closed real subexpressions with exact rational exponents and nth roots,
 /// strictly failing closed on division by zero, `0^0`, or even roots of negatives.

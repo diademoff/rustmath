@@ -28,6 +28,7 @@ mod phase;
 pub(crate) mod reflection;
 mod report;
 mod step;
+pub(crate) mod substitution;
 mod types;
 
 pub use conditional::{Condition, ConditionalBranch, Guard, MAX_CONDITIONAL_BRANCHES};

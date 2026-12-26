@@ -118,13 +118,13 @@ fn domain_within(active: &Domain, domain: &Domain, condition: &Condition) -> boo
     })
 }
 
-fn condition_bindings(condition: &Condition) -> BTreeMap<SymbolId, Rat> {
+pub(super) fn condition_bindings(condition: &Condition) -> BTreeMap<SymbolId, Expr> {
     let mut bindings = BTreeMap::new();
     for guard in condition.guards() {
         if guard.op() == RelOp::Eq
             && let Some((symbol, value)) = constant_root(guard.lhs())
         {
-            bindings.insert(symbol, value);
+            bindings.insert(symbol, super::numeric_eval::rat_expr(&value));
         }
     }
     bindings
@@ -132,12 +132,12 @@ fn condition_bindings(condition: &Condition) -> BTreeMap<SymbolId, Rat> {
 
 fn specialized_constraint(
     constraint: &Constraint,
-    bindings: &BTreeMap<SymbolId, Rat>,
+    bindings: &BTreeMap<SymbolId, Expr>,
 ) -> Constraint {
     if bindings.is_empty() {
         return constraint.clone();
     }
-    let substitute = |expr: &Expr| substitute_rat(expr, bindings, 0);
+    let substitute = |expr: &Expr| crate::ast::substitution::substitute(expr, bindings);
     match constraint {
         Constraint::NonZero(expr) => Constraint::NonZero(substitute(expr)),
         Constraint::NonNegative(expr) => Constraint::NonNegative(substitute(expr)),
@@ -147,58 +147,6 @@ fn specialized_constraint(
     }
 }
 
-fn substitute_rat(expr: &Expr, bindings: &BTreeMap<SymbolId, Rat>, depth: usize) -> Expr {
-    if depth > 64 {
-        return expr.clone();
-    }
-    let next = depth + 1;
-    match expr {
-        Expr::Symbol(name) => bindings.get(name).map_or_else(
-            || expr.clone(),
-            |value| {
-                if value.is_integer() {
-                    Expr::Int(value.numer())
-                } else {
-                    Expr::Rat(value.clone())
-                }
-            },
-        ),
-        Expr::Add(items) => Expr::add(
-            items
-                .iter()
-                .map(|item| substitute_rat(item, bindings, next))
-                .collect(),
-        ),
-        Expr::Mul(items) => Expr::mul(
-            items
-                .iter()
-                .map(|item| substitute_rat(item, bindings, next))
-                .collect(),
-        ),
-        Expr::Pow(base, exponent) => Expr::pow(
-            substitute_rat(base, bindings, next),
-            substitute_rat(exponent, bindings, next),
-        ),
-        Expr::Func(kind, args) => Expr::func(
-            *kind,
-            args.iter()
-                .map(|arg| substitute_rat(arg, bindings, next))
-                .collect(),
-        ),
-        Expr::Rel(op, left, right) => Expr::rel(
-            *op,
-            substitute_rat(left, bindings, next),
-            substitute_rat(right, bindings, next),
-        ),
-        Expr::System(items) => Expr::system(
-            items
-                .iter()
-                .map(|item| substitute_rat(item, bindings, next))
-                .collect(),
-        ),
-        _ => expr.clone(),
-    }
-}
 fn compatible_constraint(present: &Constraint, added: &Constraint) -> bool {
     same_constraint(present, added) || constraint_implies(present, added)
 }

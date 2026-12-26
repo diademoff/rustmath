@@ -1,27 +1,21 @@
 //! Intrinsic domain collection and conditional-branch construction for `v43_param_ext`.
 #![forbid(unsafe_code)]
 
-use std::collections::BTreeMap;
-
 use crate::ast::{
-    Answer, Condition, ConditionalBranch, Confidence, Constraint, Domain, Expr, FuncKind, Guard,
-    MathConst, Obligation, RelOp, RuleId, Step, SymbolId,
+    Answer, ConditionalBranch, Confidence, Constraint, Domain, Expr, FuncKind, Guard, MathConst,
+    Obligation, RelOp, RuleId, Step,
 };
-use crate::num::Rat;
 
+use super::super::parametric_helpers::{parameter_bindings, substitute_into};
 use super::v43_param_ext_build::RawBranch;
-use super::v43_param_ext_util::{as_rat, rat_expr, subst_depth};
+use super::v43_param_ext_util::as_rat;
 
 pub(super) fn build_branch(
     problem: &Expr,
     intrinsic: &Domain,
     raw: RawBranch,
 ) -> Option<ConditionalBranch> {
-    let bindings = monic_eq_bindings(&raw.condition);
-    let mut sub_prob = problem.clone();
-    for (sym, val) in &bindings {
-        sub_prob = subst_depth(&sub_prob, sym, val, false, 0);
-    }
+    let sub_prob = substitute_into(problem, &parameter_bindings(&raw.condition));
     let mut dom = intrinsic.clone();
     for c in intrinsic_domain(&sub_prob).constraints {
         dom.insert(c);
@@ -84,37 +78,6 @@ fn guard_to_constraint(g: &Guard) -> Constraint {
         RelOp::Ge => Constraint::NonNegative(g.lhs().clone()),
         RelOp::Lt => Constraint::Negative(g.lhs().clone()),
         RelOp::Le => Constraint::NonNegative(Expr::mul(vec![Expr::int(-1), g.lhs().clone()])),
-    }
-}
-
-fn monic_eq_bindings(cond: &Condition) -> BTreeMap<SymbolId, Expr> {
-    let mut out = BTreeMap::new();
-    for g in cond.guards() {
-        if g.op() == RelOp::Eq
-            && let Some((s, r)) = monic_root(g.lhs())
-        {
-            out.insert(s, rat_expr(&r));
-        }
-    }
-    out
-}
-
-fn monic_root(lhs: &Expr) -> Option<(SymbolId, Rat)> {
-    match lhs {
-        Expr::Symbol(s) => Some((s.clone(), Rat::zero())),
-        Expr::Add(xs) if xs.len() == 2 => {
-            let (mut sym, mut c) = (None, None);
-            for x in xs {
-                match x {
-                    Expr::Symbol(s) if sym.is_none() => sym = Some(s.clone()),
-                    Expr::Int(v) if c.is_none() => c = Some(Rat::from_int(v.clone())),
-                    Expr::Rat(v) if c.is_none() => c = Some(v.clone()),
-                    _ => return None,
-                }
-            }
-            Some((sym?, c?.neg_val()))
-        }
-        _ => None,
     }
 }
 

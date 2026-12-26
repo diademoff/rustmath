@@ -366,3 +366,6 @@ mod vector_compound;
 mod vector_compound_eval;
 
 pub use api::{solve, solve_with_report};
+
+#[cfg(test)]
+mod substitution_tests;

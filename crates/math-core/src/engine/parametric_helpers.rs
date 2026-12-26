@@ -325,44 +325,20 @@ fn constant_root(lhs: &Expr) -> Option<(SymbolId, Rat)> {
     }
 }
 
-/// Recursively replaces every bound symbol, leaving unbound symbols intact.
-pub(super) fn substitute_into(expr: &Expr, bindings: &BTreeMap<SymbolId, Expr>) -> Expr {
-    substitute_expr(expr, bindings, 0)
-}
+pub(super) use crate::ast::substitution::substitute as substitute_into;
 
-fn substitute_expr(expr: &Expr, bindings: &BTreeMap<SymbolId, Expr>, depth: usize) -> Expr {
-    if depth > 128 {
-        return expr.clone();
-    }
-    let next = depth + 1;
-    match expr {
-        Expr::Symbol(name) => bindings.get(name).cloned().unwrap_or_else(|| expr.clone()),
-        Expr::Pow(base, exponent) => Expr::pow(
-            substitute_expr(base, bindings, next),
-            substitute_expr(exponent, bindings, next),
-        ),
-        Expr::Mul(items) => Expr::mul(substitute_items(items, bindings, next)),
-        Expr::Add(items) => Expr::add(substitute_items(items, bindings, next)),
-        Expr::Func(kind, args) => Expr::func(*kind, substitute_items(args, bindings, next)),
-        Expr::Rel(op, left, right) => Expr::rel(
-            *op,
-            substitute_expr(left, bindings, next),
-            substitute_expr(right, bindings, next),
-        ),
-        Expr::System(items) => Expr::system(substitute_items(items, bindings, next)),
-        _ => expr.clone(),
-    }
-}
-
-fn substitute_items(
-    items: &[Expr],
-    bindings: &BTreeMap<SymbolId, Expr>,
-    depth: usize,
-) -> Vec<Expr> {
-    items
-        .iter()
-        .map(|item| substitute_expr(item, bindings, depth))
-        .collect()
+#[cfg(test)]
+#[test]
+fn simultaneous_bindings_preserve_call_order_and_replacement_symbols() {
+    let f = |x, y| Expr::func_call(SymbolId::new("f"), 2, vec![x, y]);
+    let bindings = BTreeMap::from([
+        (SymbolId::new("a"), Expr::sym("b")),
+        (SymbolId::new("b"), Expr::int(7)),
+    ]);
+    assert_eq!(
+        substitute_into(&f(Expr::sym("a"), Expr::sym("b")), &bindings),
+        f(Expr::sym("b"), Expr::int(7))
+    );
 }
 
 fn domain_of(condition: &Condition) -> Domain {

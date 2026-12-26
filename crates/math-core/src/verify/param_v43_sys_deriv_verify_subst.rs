@@ -12,44 +12,10 @@ use super::super::diff;
 use super::parse::{v_func_args, v_is_protocol_op};
 
 pub(super) fn v_subst(expr: &Expr, var: &SymbolId, repl: &Expr) -> Expr {
-    v_subst_depth(expr, var, repl, 0)
-}
-
-fn v_subst_depth(expr: &Expr, var: &SymbolId, repl: &Expr, depth: usize) -> Expr {
-    if depth > 64 {
-        return expr.clone();
-    }
-    let next = depth + 1;
-    let map = |xs: &[Expr]| {
-        xs.iter()
-            .map(|x| v_subst_depth(x, var, repl, next))
-            .collect()
-    };
-    match expr {
-        Expr::Symbol(s) if s == var => repl.clone(),
-        Expr::Add(xs) => Expr::add(map(xs)),
-        Expr::Mul(xs) => Expr::mul(map(xs)),
-        Expr::System(xs) => Expr::system(map(xs)),
-        Expr::Func(k, xs) => Expr::func(*k, map(xs)),
-        Expr::Pow(a, b) => Expr::pow(
-            v_subst_depth(a, var, repl, next),
-            v_subst_depth(b, var, repl, next),
-        ),
-        Expr::Rel(op, a, b) => Expr::rel(
-            *op,
-            v_subst_depth(a, var, repl, next),
-            v_subst_depth(b, var, repl, next),
-        ),
-        Expr::Deriv {
-            body,
-            var: dv,
-            order,
-        } if dv.as_ref() != Some(var) => {
-            Expr::deriv(v_subst_depth(body, var, repl, next), dv.clone(), *order)
-        }
-        Expr::FuncCall { name, order, args } => Expr::func_call(name.clone(), *order, map(args)),
-        _ => expr.clone(),
-    }
+    crate::ast::substitution::substitute(
+        expr,
+        &std::collections::BTreeMap::from([(var.clone(), repl.clone())]),
+    )
 }
 
 pub(super) fn v_replace_exact(expr: &Expr, target: &Expr, repl: &Expr) -> Expr {
