@@ -133,8 +133,9 @@ fn school_domains_and_inverse_angles_use_their_own_theory() {
             for step in &view.steps {
                 assert!(!step.text.contains("ARG"), "{problem} {locale:?}");
                 assert!(!common::spans(&step.title_spans).contains("ARG"));
-                if step.rule_id != "kernel_normalize_sides" {
-                    assert!(step.why_id.is_some(), "{problem} {locale:?}");
+                assert!(step.why_id.is_some(), "{problem} {locale:?}");
+                if step.rule_id == "kernel_normalize_sides" {
+                    assert_eq!(step.why_id.as_deref(), Some("quad_zero_product"));
                 }
             }
             let theory = &view.theory_cards[expected];

@@ -119,6 +119,17 @@ fn matrix_answers_render_as_brackets_without_protocol_syntax() {
 }
 
 #[test]
+fn coordinate_and_extremum_pairs_render_without_protocol_names() {
+    let tuple = |args| Expr::func_call(math_core::SymbolId::new("tuple_expr"), 0, args);
+    let coords = tuple(vec![Expr::rat(4, 13), Expr::rat(6, 13)]);
+    assert_eq!(answer_expr_text(&coords, false), "(4/13, 6/13)");
+    let value = tuple(vec![coords, Expr::rat(7, 3)]);
+    assert_eq!(answer_expr_text(&value, true), "((4/13, 6/13), 2 1/3)");
+    let unknown = tuple(vec![Expr::int(2)]);
+    assert_eq!(answer_expr_text(&unknown, false), unknown.to_string());
+}
+
+#[test]
 fn matrix_multi_step_solutions_render_in_both_locales() {
     let inverse_opts = math_core::Opts::new().with_method(math_core::ast::MethodId::MatrixInverse);
     let eigen_opts = math_core::Opts::new().with_method(math_core::ast::MethodId::MatrixEigen);

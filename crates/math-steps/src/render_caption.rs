@@ -146,6 +146,13 @@ pub(super) fn keys<'a>(
     let rule = step.rule.as_str();
     let seen = |key: &str| steps[..index].iter().any(|s| s.rule.as_str() == key);
     let theory = match rule {
+        "kernel_normalize_sides"
+            if seen("exp_quad_roots")
+                && matches!(&step.after, Expr::Rel(RelOp::Eq, lhs, rhs)
+                    if **rhs == Expr::int(0) && matches!(&**lhs, Expr::Mul(_))) =>
+        {
+            "quad_zero_product"
+        }
         "abs_eq_split_cases" if seen("abs_sum_critical_points") => "abs_sum_critical_points",
         "trig_eq_principal_angle" | "trig_eq_basic" => principal_rule(steps).unwrap_or(rule),
         "param_eq_case_split"

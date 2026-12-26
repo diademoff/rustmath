@@ -12,7 +12,7 @@ use crate::card::Locale;
 use crate::catalog::Catalog;
 use crate::render_labels::Label;
 
-/// Renders one expression, formatting matrices as `[[a, b], [c, d]]`.
+/// Renders matrices as `[[a, b], [c, d]]` and ordered tuples as `(x, y)`.
 pub(crate) fn answer_expr_text(expr: &Expr, mixed: bool) -> String {
     if mixed && let Expr::Rat(value) = expr {
         return mixed_rat_text(value);
@@ -37,14 +37,14 @@ pub(crate) fn answer_expr_text(expr: &Expr, mixed: bool) -> String {
                     .join(", ")
             )
         }
-        Expr::System(items) => format!(
-            "system({})",
-            items
-                .iter()
-                .map(|item| answer_expr_text(item, mixed))
-                .collect::<Vec<_>>()
-                .join(", ")
-        ),
+        Expr::System(items) => format!("system({})", answer_list(items, mixed)),
+        Expr::FuncCall {
+            name,
+            order: 0,
+            args,
+        } if name.as_str() == "tuple_expr" && args.len() >= 2 => {
+            format!("({})", answer_list(args, mixed))
+        }
         Expr::Rel(math_core::RelOp::Eq, left, right) => {
             format!(
                 "{} = {}",
@@ -54,6 +54,14 @@ pub(crate) fn answer_expr_text(expr: &Expr, mixed: bool) -> String {
         }
         _ => expr.to_string(),
     }
+}
+
+fn answer_list(items: &[Expr], mixed: bool) -> String {
+    items
+        .iter()
+        .map(|item| answer_expr_text(item, mixed))
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 /// Renders the plain-text final answer.
