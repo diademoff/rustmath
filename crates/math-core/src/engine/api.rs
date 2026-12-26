@@ -50,6 +50,9 @@ pub fn solve_with_report(input: &Expr, opts: &Opts) -> Result<(Solution, Report)
                     if let Ok(Some(res)) = super::sys_v43_trans::try_solve(input, opts) {
                         return Ok(res);
                     }
+                    if let Ok(Some(res)) = super::diophantine_v43::try_solve(input, opts) {
+                        return Ok(res);
+                    }
                     return Err(err);
                 }
             }
@@ -65,6 +68,12 @@ fn pre_solve_dispatch(
     input: &Expr,
     opts: &Opts,
 ) -> Result<Option<(Solution, Report)>, Unsupported> {
+    if let Ok(Some(res)) = super::area_v43_region::try_solve(input, opts) {
+        return Ok(Some(res));
+    }
+    if let Ok(Some(res)) = super::diophantine_v43::try_solve_pre(input, opts) {
+        return Ok(Some(res));
+    }
     if super::det_rel::is_det_relation(input) {
         return super::det_rel::solve_det_relation(input, opts).map(Some);
     }
@@ -165,6 +174,9 @@ fn fallback_solve(
 
 fn fallback_v43(input: &Expr, opts: &Opts) -> Option<(Solution, Report)> {
     if let Ok(Some(res)) = super::sys_v43_trans::try_solve(input, opts) {
+        return Some(res);
+    }
+    if let Ok(Some(res)) = super::diophantine_v43::try_solve(input, opts) {
         return Some(res);
     }
     if let Ok(Some(res)) = super::trig_v43_interval::try_solve(input, opts) {
