@@ -1,34 +1,23 @@
 package org.rustmath.ui.icons
 
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
-import androidx.compose.ui.unit.dp
+import org.rustmath.ui.theme.FluidIcon
+import org.rustmath.ui.theme.FluidSize
 
 /**
  * Compact hand-authored Material-style vector icons to avoid pulling `material-icons-extended`
  * (keeping Android release packages small and build times fast).
  */
 object RustMathIcons {
-    private fun strokeIcon(name: String, autoMirror: Boolean = false, block: ImageVector.Builder.() -> Unit): ImageVector =
-        ImageVector.Builder(
-            name = name,
-            autoMirror = autoMirror,
-            defaultWidth = 24.dp,
-            defaultHeight = 24.dp,
-            viewportWidth = 24f,
-            viewportHeight = 24f,
-        ).apply(block).build()
-
     val ArrowBack: ImageVector by lazy {
         strokeIcon("ArrowBack", autoMirror = true) {
             path(
-                stroke = SolidColor(Color.Black),
-                strokeLineWidth = 2f,
+                stroke = FluidIcon.Ink,
+                strokeLineWidth = FluidIcon.StrokeWidth,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
@@ -44,8 +33,8 @@ object RustMathIcons {
     val ArrowForward: ImageVector by lazy {
         strokeIcon("ArrowForward", autoMirror = true) {
             path(
-                stroke = SolidColor(Color.Black),
-                strokeLineWidth = 2f,
+                stroke = FluidIcon.Ink,
+                strokeLineWidth = FluidIcon.StrokeWidth,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
@@ -61,8 +50,8 @@ object RustMathIcons {
     val Close: ImageVector by lazy {
         strokeIcon("Close") {
             path(
-                stroke = SolidColor(Color.Black),
-                strokeLineWidth = 2f,
+                stroke = FluidIcon.Ink,
+                strokeLineWidth = FluidIcon.StrokeWidth,
                 strokeLineCap = StrokeCap.Round,
             ) {
                 moveTo(6f, 6f)
@@ -76,8 +65,8 @@ object RustMathIcons {
     val History: ImageVector by lazy {
         strokeIcon("History") {
             path(
-                stroke = SolidColor(Color.Black),
-                strokeLineWidth = 2f,
+                stroke = FluidIcon.Ink,
+                strokeLineWidth = FluidIcon.StrokeWidth,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
@@ -96,8 +85,8 @@ object RustMathIcons {
     val Settings: ImageVector by lazy {
         strokeIcon("Settings") {
             path(
-                stroke = SolidColor(Color.Black),
-                strokeLineWidth = 2f,
+                stroke = FluidIcon.Ink,
+                strokeLineWidth = FluidIcon.StrokeWidth,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
@@ -123,8 +112,8 @@ object RustMathIcons {
     val KeyboardToggle: ImageVector by lazy {
         strokeIcon("KeyboardToggle") {
             path(
-                stroke = SolidColor(Color.Black),
-                strokeLineWidth = 1.8f,
+                stroke = FluidIcon.Ink,
+                strokeLineWidth = FluidIcon.StrokeWidth,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
@@ -148,8 +137,8 @@ object RustMathIcons {
     val Examples: ImageVector by lazy {
         strokeIcon("Examples") {
             path(
-                stroke = SolidColor(Color.Black),
-                strokeLineWidth = 2f,
+                stroke = FluidIcon.Ink,
+                strokeLineWidth = FluidIcon.StrokeWidth,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
@@ -166,8 +155,8 @@ object RustMathIcons {
     val Verified: ImageVector by lazy {
         strokeIcon("Verified") {
             path(
-                stroke = SolidColor(Color.Black),
-                strokeLineWidth = 2f,
+                stroke = FluidIcon.Ink,
+                strokeLineWidth = FluidIcon.StrokeWidth,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
@@ -188,8 +177,8 @@ object RustMathIcons {
     val Copy: ImageVector by lazy {
         strokeIcon("Copy") {
             path(
-                stroke = SolidColor(Color.Black),
-                strokeLineWidth = 1.8f,
+                stroke = FluidIcon.Ink,
+                strokeLineWidth = FluidIcon.StrokeWidth,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
@@ -210,8 +199,8 @@ object RustMathIcons {
     val Undo: ImageVector by lazy {
         strokeIcon("Undo") {
             path(
-                stroke = SolidColor(Color.Black),
-                strokeLineWidth = 2f,
+                stroke = FluidIcon.Ink,
+                strokeLineWidth = FluidIcon.StrokeWidth,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
@@ -229,8 +218,8 @@ object RustMathIcons {
     val Redo: ImageVector by lazy {
         strokeIcon("Redo") {
             path(
-                stroke = SolidColor(Color.Black),
-                strokeLineWidth = 2f,
+                stroke = FluidIcon.Ink,
+                strokeLineWidth = FluidIcon.StrokeWidth,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
@@ -248,8 +237,8 @@ object RustMathIcons {
     val Lightbulb: ImageVector by lazy {
         strokeIcon("Lightbulb") {
             path(
-                stroke = SolidColor(Color.Black),
-                strokeLineWidth = 1.8f,
+                stroke = FluidIcon.Ink,
+                strokeLineWidth = FluidIcon.StrokeWidth,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
@@ -273,8 +262,8 @@ object RustMathIcons {
     val SwapHoriz: ImageVector by lazy {
         strokeIcon("SwapHoriz") {
             path(
-                stroke = SolidColor(Color.Black),
-                strokeLineWidth = 2f,
+                stroke = FluidIcon.Ink,
+                strokeLineWidth = FluidIcon.StrokeWidth,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
@@ -295,8 +284,8 @@ object RustMathIcons {
     val ChevronDown: ImageVector by lazy {
         strokeIcon("ChevronDown") {
             path(
-                stroke = SolidColor(Color.Black),
-                strokeLineWidth = 2f,
+                stroke = FluidIcon.Ink,
+                strokeLineWidth = FluidIcon.StrokeWidth,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
@@ -310,8 +299,8 @@ object RustMathIcons {
     val ChevronLeft: ImageVector by lazy {
         strokeIcon("ChevronLeft", autoMirror = true) {
             path(
-                stroke = SolidColor(Color.Black),
-                strokeLineWidth = 2f,
+                stroke = FluidIcon.Ink,
+                strokeLineWidth = FluidIcon.StrokeWidth,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
@@ -325,8 +314,8 @@ object RustMathIcons {
     val ChevronRight: ImageVector by lazy {
         strokeIcon("ChevronRight", autoMirror = true) {
             path(
-                stroke = SolidColor(Color.Black),
-                strokeLineWidth = 2f,
+                stroke = FluidIcon.Ink,
+                strokeLineWidth = FluidIcon.StrokeWidth,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
@@ -340,8 +329,8 @@ object RustMathIcons {
     val QuestionMark: ImageVector by lazy {
         strokeIcon("QuestionMark") {
             path(
-                stroke = SolidColor(Color.Black),
-                strokeLineWidth = 2f,
+                stroke = FluidIcon.Ink,
+                strokeLineWidth = FluidIcon.StrokeWidth,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
@@ -359,8 +348,8 @@ object RustMathIcons {
     val Check: ImageVector by lazy {
         strokeIcon("Check") {
             path(
-                stroke = SolidColor(Color.Black),
-                strokeLineWidth = 2.2f,
+                stroke = FluidIcon.Ink,
+                strokeLineWidth = FluidIcon.StrokeWidth,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
@@ -374,8 +363,8 @@ object RustMathIcons {
     val Graph: ImageVector by lazy {
         strokeIcon("Graph") {
             path(
-                stroke = SolidColor(Color.Black),
-                strokeLineWidth = 1.9f,
+                stroke = FluidIcon.Ink,
+                strokeLineWidth = FluidIcon.StrokeWidth,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
@@ -392,12 +381,12 @@ object RustMathIcons {
     val RustMathLogo: ImageVector by lazy {
         ImageVector.Builder(
             name = "RustMathLogo",
-            defaultWidth = 28.dp,
-            defaultHeight = 28.dp,
+            defaultWidth = FluidSize.Logo,
+            defaultHeight = FluidSize.Logo,
             viewportWidth = 28f,
             viewportHeight = 28f,
         ).apply {
-            path(fill = SolidColor(Color(0xFFB3261E)), pathFillType = PathFillType.NonZero) {
+            path(fill = FluidIcon.Brand, pathFillType = PathFillType.NonZero) {
                 moveTo(6f, 2f)
                 lineTo(22f, 2f)
                 curveTo(24.2f, 2f, 26f, 3.8f, 26f, 6f)
@@ -410,8 +399,8 @@ object RustMathIcons {
                 close()
             }
             path(
-                stroke = SolidColor(Color.White),
-                strokeLineWidth = 2.2f,
+                stroke = FluidIcon.OnBrand,
+                strokeLineWidth = FluidIcon.StrokeWidth,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             ) {

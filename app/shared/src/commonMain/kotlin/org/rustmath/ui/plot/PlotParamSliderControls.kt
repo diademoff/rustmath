@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
@@ -25,13 +24,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import org.rustmath.model.PlotParamSliderDto
 import org.rustmath.model.PlotParamSnapshotDto
 import org.rustmath.ui.MathLayout
 import org.rustmath.ui.motion.pressBounce
 import org.rustmath.ui.motion.rememberFluidHaptics
+import org.rustmath.ui.theme.FluidShapes
+import org.rustmath.ui.theme.FluidSize
+import org.rustmath.ui.theme.FluidSpacing
 
 /**
  * Discrete parameter exploration controls backed solely by pre-verified snapshots.
@@ -51,7 +52,7 @@ internal fun PlotParamSliderControls(
     val haptics = rememberFluidHaptics()
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(FluidSpacing.Small),
         modifier = modifier.fillMaxWidth(),
     ) {
         SnapshotLabels(current)
@@ -77,8 +78,8 @@ internal fun PlotParamSliderControls(
         if (chipIndices.isNotEmpty()) {
             FlowRow(
                 modifier = Modifier.selectableGroup(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(FluidSpacing.Small),
+                verticalArrangement = Arrangement.spacedBy(FluidSpacing.Small),
             ) {
                 chipIndices.forEach { idx ->
                     SnapshotChip(snapshots[idx].paramValueLabel, idx == clamped) {
@@ -99,31 +100,31 @@ private fun SnapshotLabels(current: PlotParamSnapshotDto) {
     val scheme = MaterialTheme.colorScheme
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(FluidSpacing.Small),
+        verticalArrangement = Arrangement.spacedBy(FluidSpacing.Small),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Surface(shape = RoundedCornerShape(8.dp), color = scheme.primaryContainer) {
+        Surface(shape = FluidShapes.Chip, color = scheme.primaryContainer) {
             MathLayout {
                 PlotMathText(
                     text = current.paramValueLabel,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = scheme.onPrimaryContainer,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    modifier = Modifier.padding(horizontal = FluidSpacing.Medium, vertical = FluidSpacing.Tight),
                 )
             }
         }
         if (current.regimeLabel.isNotBlank()) {
             Surface(
-                shape = RoundedCornerShape(8.dp),
+                shape = FluidShapes.Chip,
                 color = if (current.critical) scheme.tertiaryContainer else scheme.secondaryContainer,
             ) {
                 Text(
                     text = current.regimeLabel,
                     style = MaterialTheme.typography.labelMedium.copy(textDirection = TextDirection.ContentOrLtr),
                     color = if (current.critical) scheme.onTertiaryContainer else scheme.onSecondaryContainer,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    modifier = Modifier.padding(horizontal = FluidSpacing.Medium, vertical = FluidSpacing.Tight),
                 )
             }
         }
@@ -134,19 +135,19 @@ private fun SnapshotLabels(current: PlotParamSnapshotDto) {
 private fun SnapshotChip(label: String, active: Boolean, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Surface(
-        shape = RoundedCornerShape(8.dp),
+        shape = FluidShapes.Chip,
         color = if (active) scheme.primaryContainer else scheme.surfaceContainerHigh,
-        modifier = Modifier.clip(RoundedCornerShape(8.dp)).pressBounce()
+        modifier = Modifier.clip(FluidShapes.Chip).pressBounce()
             .selectable(selected = active, role = Role.RadioButton, onClick = onClick),
     ) {
-        Box(Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.sizeIn(minWidth = FluidSize.TouchTarget, minHeight = FluidSize.TouchTarget), contentAlignment = Alignment.Center) {
             MathLayout {
                 PlotMathText(
                     text = label,
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
                     color = if (active) scheme.onPrimaryContainer else scheme.onSurface,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    modifier = Modifier.padding(horizontal = FluidSpacing.Small, vertical = FluidSpacing.Tight),
                 )
             }
         }

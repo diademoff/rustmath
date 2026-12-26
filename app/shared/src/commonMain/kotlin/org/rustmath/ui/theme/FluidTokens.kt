@@ -4,6 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 import org.rustmath.ui.motion.FluidMotion
 import org.rustmath.ui.motion.lazyAnimateFloatAsState
@@ -21,6 +22,7 @@ internal object FluidSpacing {
 }
 
 internal object FluidSize {
+    val Logo = 28.dp
     val TouchTarget = 48.dp
     val IconSmall = 16.dp
     val IconMedium = 20.dp
@@ -28,6 +30,13 @@ internal object FluidSize {
     val Hairline = 1.dp
     val Stroke = 2.dp
     val AccentBar = 4.dp
+}
+
+internal object FluidIcon {
+    val Ink = SolidColor(Color.Black)
+    val Brand = SolidColor(RustMathLightColors.primary)
+    val OnBrand = SolidColor(RustMathLightColors.onPrimary)
+    const val StrokeWidth = 2f
 }
 
 internal object FluidElevation {

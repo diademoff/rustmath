@@ -303,4 +303,30 @@ class PlotSnapshotNavigationTest {
     private fun UiScene.buttons() = nodes.filter { it.clickable }.map {
         it.config.getOrNull(SemanticsProperties.Text) to it.config.getOrNull(SemanticsProperties.ContentDescription)
     }
+
+    @Test
+    fun compactToolbarKeepsAllPanActionsReachable() {
+        for (locale in listOf(LocaleDto.RU, LocaleDto.AR)) {
+            val strings = uiStringsFor(locale)
+            UiScene(locale = locale, width = 320, fontScale = 1.4f, density = 2f) {
+                InteractivePlotCard(plot, strings)
+            }.use { ui ->
+                ui.render()
+                assertEquals(strings.collapsed, ui.button(strings.plotPan).config[SemanticsProperties.StateDescription])
+                ui.button(strings.plotPan).click()
+                ui.render()
+                assertEquals(strings.expanded, ui.button(strings.plotPan).config[SemanticsProperties.StateDescription])
+                val actions = listOf(strings.plotPanLeft, strings.plotPanUp, strings.plotPanDown, strings.plotPanRight)
+                val rects = actions.map { ui.button(it).touchBoundsInRoot }
+                for ((i, bounds) in rects.withIndex()) {
+                    assertTrue(bounds.width >= 48 * ui.density && bounds.height >= 48 * ui.density)
+                    assertTrue(bounds.left >= 0f && bounds.right <= 320 * ui.density)
+                    assertTrue(rects.drop(i + 1).none { it.overlaps(bounds) })
+                }
+                ui.button(strings.plotPanRight).click()
+                ui.render()
+                assertTrue("x: −3 … 9" in ui.graphBounds())
+            }
+        }
+    }
 }

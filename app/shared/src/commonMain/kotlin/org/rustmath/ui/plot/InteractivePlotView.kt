@@ -2,7 +2,6 @@ package org.rustmath.ui.plot
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -13,10 +12,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -37,22 +32,19 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import org.rustmath.model.PlotDataDto
 import org.rustmath.model.PlotMarkerDto
 import org.rustmath.model.PlotParamSnapshotDto
 import org.rustmath.ui.MathLayout
 import org.rustmath.ui.i18n.UiStrings
-import org.rustmath.ui.icons.RustMathIcons
 import org.rustmath.ui.math.rememberMathFontSet
-import org.rustmath.ui.motion.pressBounce
 import org.rustmath.ui.motion.rememberFluidHaptics
+import org.rustmath.ui.theme.FluidShapes
+import org.rustmath.ui.theme.FluidSize
+import org.rustmath.ui.theme.FluidSpacing
 import org.rustmath.ui.theme.LocalSemanticColors
 
 private fun List<PlotParamSnapshotDto>.forStep(index: Int?, current: Int): Int {
@@ -120,13 +112,13 @@ internal fun InteractivePlotCard(
     }
 
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = FluidShapes.CardCompact,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(FluidSpacing.Small),
+            modifier = Modifier.fillMaxWidth().padding(FluidSpacing.Card),
         ) {
             PlotHeader(plot.title, strings, { camera.zoom(it) }, camera::move, ::resetPlotState, onCollapse)
             PlotCanvas(
@@ -142,56 +134,6 @@ internal fun InteractivePlotCard(
             }
             if (onOpenStep != null) {
                 StepLinks(snapshot?.markers ?: plot.markers, activeStep, stepCount, strings, onOpenStep)
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun PlotHeader(
-    title: String,
-    strings: UiStrings,
-    onZoom: (Float) -> Unit,
-    onMove: (Float, Float) -> Unit,
-    onReset: () -> Unit,
-    onCollapse: (() -> Unit)?,
-) {
-    val haptics = rememberFluidHaptics()
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (title.isNotBlank()) {
-            PlotMathText(
-                text = title,
-                style = MaterialTheme.typography.titleSmall.copy(textDirection = TextDirection.ContentOrLtr),
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(end = 8.dp),
-            )
-        }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            PlotControlChip("−", strings.plotZoomOut) { onZoom(1.25f) }
-            PlotControlChip("+", strings.plotZoomIn) { onZoom(0.8f) }
-            PlotControlChip(strings.plotReset, strings.plotReset, onReset)
-            if (onCollapse != null) {
-                IconButton(
-                    onClick = { haptics.tick(); onCollapse() },
-                    modifier = Modifier.pressBounce(),
-                ) {
-                    Icon(RustMathIcons.Close, contentDescription = strings.hideGraph)
-                }
-            }
-        }
-        MathLayout {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                PlotControlChip("←", strings.plotPanLeft) { onMove(-1f, 0f) }
-                PlotControlChip("↑", strings.plotPanUp) { onMove(0f, -1f) }
-                PlotControlChip("↓", strings.plotPanDown) { onMove(0f, 1f) }
-                PlotControlChip("→", strings.plotPanRight) { onMove(1f, 0f) }
             }
         }
     }
@@ -217,11 +159,11 @@ internal fun PlotCanvas(
     val openStep by rememberUpdatedState(onOpenStep)
     val reset by rememberUpdatedState(onReset)
     val haptics = rememberFluidHaptics()
-    val shape = RoundedCornerShape(10.dp)
+    val shape = FluidShapes.Control
     var focused by remember { mutableStateOf(false) }
     Box(
         modifier = modifier.fillMaxWidth().height(248.dp).clip(shape).background(scheme.surface)
-            .border(if (focused) 2.dp else 1.dp, if (focused) scheme.primary else scheme.outlineVariant, shape)
+            .border(if (focused) FluidSize.Stroke else FluidSize.Hairline, if (focused) scheme.primary else scheme.outlineVariant, shape)
             .onFocusChanged { focused = it.isFocused }
             .focusable()
             .plotGestures(camera)
@@ -233,7 +175,7 @@ internal fun PlotCanvas(
                     onTap = { tap ->
                         // Single taps wait for a possible double tap; the plot can move meanwhile.
                         if (pressed != (viewport.value to size)) return@detectTapGestures
-                        val hit = viewport.value.markerAt(markers, tap, size, 24.dp.toPx())
+                        val hit = viewport.value.markerAt(markers, tap, size, FluidSize.TouchTarget.toPx() / 2f)
                         val index = hit?.stepIndex ?: return@detectTapGestures
                         openStep?.let { haptics.tick(); it(index) }
                     },
@@ -270,7 +212,7 @@ private fun StepLinks(
 ) {
     if (markers.none { it.stepIndex != null }) return
     val haptics = rememberFluidHaptics()
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(FluidSpacing.Small)) {
         markers.forEach { marker ->
             val index = marker.stepIndex ?: return@forEach
             TextButton(onClick = { haptics.tick(); onOpenStep(index) }) {
@@ -281,37 +223,6 @@ private fun StepLinks(
                     Text(strings.stepOf(index + 1, stepCount), style = MaterialTheme.typography.labelSmall)
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun PlotControlChip(
-    label: String,
-    description: String,
-    onClick: () -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val haptics = rememberFluidHaptics()
-    Surface(
-        shape = RoundedCornerShape(8.dp),
-        color = scheme.surfaceContainerHigh,
-        modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .pressBounce()
-            .semantics { contentDescription = description }
-            .clickable(role = Role.Button) {
-                haptics.tick()
-                onClick()
-            },
-    ) {
-        Box(Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp), contentAlignment = Alignment.Center) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                color = scheme.onSurface,
-                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
-            )
         }
     }
 }
