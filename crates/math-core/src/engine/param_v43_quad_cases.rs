@@ -41,11 +41,17 @@ pub(super) fn try_solve_parametric(input: &Expr, opts: &Opts) -> Option<(Solutio
     let Expr::Rel(op, lhs, rhs) = input else {
         return None;
     };
-    let var = opts
-        .target_var()
-        .cloned()
-        .unwrap_or_else(|| SymbolId::new("x"));
     let syms = input.free_symbols();
+    let var = match opts.target_var() {
+        Some(v) => v.clone(),
+        None => {
+            let x = SymbolId::new("x");
+            if !syms.contains(&x) || syms.iter().any(|s| matches!(s.as_str(), "y" | "z" | "w")) {
+                return None;
+            }
+            x
+        }
+    };
     if !syms.contains(&var) || syms.len() < 2 || syms.len() > 4 {
         return None;
     }

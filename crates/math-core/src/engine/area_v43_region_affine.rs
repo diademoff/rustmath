@@ -125,7 +125,7 @@ pub(super) fn try_solve_diamond_eq(
 
 fn diamond_no_solution(input: &Expr, param: SymbolId) -> Solution {
     let step = Step::conclusion(
-        RuleId::new("rel_linear_no_solution"),
+        RuleId::new("area_planar_region"),
         input.clone(),
         input.clone(),
         Obligation::NoSolutionProof,
@@ -156,7 +156,7 @@ fn diamond_root_solution(input: &Expr, param: SymbolId, root_expr: Expr) -> Solu
         kind: StepKind::Conclusion,
         obligation: Obligation::RootIsolation { degree: 1 },
         confidence: Confidence::Proved,
-        args: Vec::new(),
+        args: vec![root_expr.clone()],
         detail: None,
         substeps: Vec::new(),
     };

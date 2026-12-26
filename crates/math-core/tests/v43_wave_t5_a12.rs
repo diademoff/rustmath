@@ -163,7 +163,10 @@ fn wave_t5_a12_adversarial_tcb_rejections() {
         !verify(&forged_log).passed(),
         "TCB must reject all-R claim for log real-domain quantifier"
     );
+}
 
+#[test]
+fn wave_t5_a2_adversarial_tcb_rejections() {
     // 4. Forged rad/abs unique-root interval (expanding (-1, (1+sqrt(5))/2) to (-2, 2)) must be REJECTED.
     let mut forged_rad_q = solve_proto("{function({exists_uniq_rel},{x},{x*abs({x-2*a})-1-a=0})}");
     let wrong_iv = Interval::new(Bound::open(Expr::int(-2)), Bound::open(Expr::int(2))).unwrap();

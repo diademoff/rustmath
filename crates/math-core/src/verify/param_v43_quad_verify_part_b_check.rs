@@ -228,6 +228,9 @@ fn eval_bound_at(ep: &Endpoint, incl: bool, sub: Option<(&SymbolId, &QuadSurd)>)
 }
 
 fn eval_mp_at(mp: &MultiPoly, sub: Option<(&SymbolId, &QuadSurd)>) -> Option<QuadSurd> {
+    if mp.is_zero() {
+        return Some(QuadSurd::from_rat(&Rat::zero()));
+    }
     match sub {
         None => Some(QuadSurd::from_rat(mp.as_constant()?)),
         Some((p, val)) => UniPoly::from_expr(&mp.to_expr(), p)

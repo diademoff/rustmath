@@ -151,7 +151,10 @@ fn wave_t4_w45_adversarial_tcb_rejections() {
         !verify(&forged_sum).passed(),
         "TCB must reject forged sum_cond value"
     );
+}
 
+#[test]
+fn wave_t4_w5_adversarial_tcb_rejections() {
     // 4. Flipped compare_real direction must be REJECTED.
     let mut forged_cmp = solve_proto(
         "{function({compare_real},{root({7},{2*tan({frac({\\pi},{4})})-3*cos({\\pi})})},{root({3},{2})})}",

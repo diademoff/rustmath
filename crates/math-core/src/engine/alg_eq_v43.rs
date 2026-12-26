@@ -292,18 +292,27 @@ pub(super) fn build_eq_solution(
         }
         _ => input.clone(),
     };
+    let (rule, args) = match &answer {
+        Answer::NoSolution { .. } => {
+            let pair = match input {
+                Expr::Rel(_, lhs, rhs) => vec![(**lhs).clone(), (**rhs).clone()],
+                _ => vec![Expr::int(0), Expr::int(1)],
+            };
+            (RuleId::new("rel_linear_no_solution"), pair)
+        }
+        Answer::RootSet { roots, .. } if roots.len() == 1 => {
+            (RuleId::new("linear_isolate"), vec![roots[0].expr.clone()])
+        }
+        _ => (RuleId::new("kernel_solve_linear_factors"), Vec::new()),
+    };
     let step = Step {
-        rule: RuleId::new(if matches!(answer, Answer::NoSolution { .. }) {
-            "rel_linear_no_solution"
-        } else {
-            "linear_isolate"
-        }),
+        rule,
         before: input.clone(),
         after,
         kind: StepKind::Conclusion,
         obligation,
         confidence: Confidence::Proved,
-        args: Vec::new(),
+        args,
         detail,
         substeps: Vec::new(),
     };

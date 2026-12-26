@@ -276,7 +276,7 @@ fn check_branch_answer(
     ctx: &VerificationContext<'_>,
     branch: &ConditionalBranch,
 ) -> Option<VerifyFailure> {
-    if let Some(res) = super::param_v43_rad_abs_verify::check_branch_answer(ctx, branch) {
+    if let Some(res) = super::trig_v43_dispatch::check_branch_answer(ctx, branch) {
         return res;
     }
     match ctx.answer? {

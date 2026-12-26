@@ -7,8 +7,8 @@
 use std::collections::BTreeSet;
 
 use crate::ast::{
-    Answer, BaseSet, Confidence, Constraint, Domain, Expr, Interval, Obligation, RelOp, Step,
-    StepKind, SymbolId, VerifyFailure,
+    Answer, BaseSet, Confidence, Domain, Expr, Interval, Obligation, RelOp, Step, StepKind,
+    SymbolId, VerifyFailure,
 };
 use crate::num::Rat;
 use crate::poly::multivar::MultiPoly;
@@ -48,9 +48,6 @@ pub(super) fn verify_branch_step(
         return None;
     }
     let var = target_symbol(ctx, ctx.original_problem)?;
-    if !has_param_constraint(ctx.active_domain, &var) {
-        return None;
-    }
     let vf = extract_factored_tcb(ctx.original_problem, &var)?;
     if !can_verify_region(&vf, ctx.active_domain) {
         return None;
@@ -60,6 +57,7 @@ pub(super) fn verify_branch_step(
 
 fn branch_step_shape_ok(ctx: &VerificationContext<'_>, step: &Step) -> bool {
     ctx.active_domain.base_set == BaseSet::Real
+        && step.rule.as_str() == "param_v43_quad_case"
         && step.kind == StepKind::Conclusion
         && step.before == step.after
         && step.detail.is_none()
@@ -135,20 +133,6 @@ pub(crate) fn proves_branch_empty(problem: &Expr, domain: &Domain, var: &SymbolI
     }
     let vf = extract_factored_tcb(problem, var)?;
     check_empty_factored(&vf, domain)
-}
-
-fn has_param_constraint(domain: &Domain, var: &SymbolId) -> bool {
-    domain.constraints.iter().any(|c| {
-        let e = match c {
-            Constraint::NonZero(e)
-            | Constraint::NonNegative(e)
-            | Constraint::Positive(e)
-            | Constraint::Negative(e)
-            | Constraint::Zero(e) => e,
-        };
-        let syms = e.free_symbols();
-        !syms.is_empty() && !syms.contains(var)
-    })
 }
 
 fn can_verify_region(vf: &VFactored, domain: &Domain) -> bool {

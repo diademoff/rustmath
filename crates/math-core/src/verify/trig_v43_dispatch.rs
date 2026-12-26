@@ -2,7 +2,7 @@
 
 #![forbid(unsafe_code)]
 
-use crate::ast::{Confidence, Obligation, Step, VerifyFailure};
+use crate::ast::{ConditionalBranch, Confidence, Obligation, Step, VerifyFailure};
 
 use super::obligations::VerificationContext;
 
@@ -14,14 +14,43 @@ pub(super) fn check_interval(
     super::trig_v43_interval_verify::check(ctx, step)
         .or_else(|| super::eval_where_v43_verify::check(ctx, step))
         .or_else(|| super::trig_v43_ineq_verify::check_interval(ctx, step))
-        .or_else(|| super::opt_v43_verify::check(ctx, step))
         .or_else(|| {
             (!matches!(step.obligation, Obligation::AreaCheck))
                 .then(|| super::area_v43_region_verify::check(ctx, step))
                 .flatten()
         })
-        .or_else(|| super::param_v43_rad_abs_verify::check_step(ctx, step))
-        .or_else(|| super::param_v43_quad_verify::check(ctx, step))
+        .or_else(|| check_opt_or_param_v43(ctx, step))
+}
+
+fn check_opt_or_param_v43(
+    ctx: &VerificationContext<'_>,
+    step: &Step,
+) -> Option<Result<Confidence, VerifyFailure>> {
+    let mut first_err = None;
+    for res in [
+        super::opt_v43_verify::check(ctx, step),
+        super::param_v43_rad_abs_verify::check_step(ctx, step),
+        super::param_v43_quad_verify::check(ctx, step),
+        super::param_v43_trans_verify::check(ctx, step),
+    ] {
+        match res {
+            Some(Ok(conf)) => return Some(Ok(conf)),
+            Some(Err(err)) if first_err.is_none() => first_err = Some(err),
+            _ => {}
+        }
+    }
+    first_err.map(Err)
+}
+
+/// Checks v4.3.0 parametric branch answers (`rad_abs`, `trans`) inside `param_verify`.
+pub(super) fn check_branch_answer(
+    ctx: &VerificationContext<'_>,
+    branch: &ConditionalBranch,
+) -> Option<Option<VerifyFailure>> {
+    if let Some(res) = super::param_v43_rad_abs_verify::check_branch_answer(ctx, branch) {
+        return Some(res);
+    }
+    super::param_v43_trans_verify::check_branch_answer(ctx, branch).map(Result::err)
 }
 
 /// Checks `Obligation::AreaCheck` via M3 calculus first, then v4.3 planar region verifier.
