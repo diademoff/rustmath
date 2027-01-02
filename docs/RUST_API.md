@@ -561,19 +561,38 @@ during external replay.
 
 ## Rational enclosures
 
-`Enclosure::new(lo, hi)` accepts ordered `Rational` endpoints, including
-a singleton. The closed interval supports addition, subtraction,
-multiplication, division, intersection and integer powers. Division fails
-when its divisor contains zero. A nonpositive power requires a base
-interval disjoint from zero. `sign()` returns `None` when more than one
-sign is possible. Only `[0,0]` proves a zero this way.
+`Enclosure::new(lo, hi)` and `Enclosure::from_ball(center, radius, budget)`
+construct closed rational boxes, including singletons. The closed interval
+supports negation, `abs`, `hull`, `intersection`, `subset_of`, outward dyadic
+rounding (`round_outward`), addition, subtraction, multiplication, division
+and integer powers. Division fails when its divisor contains zero. A
+nonpositive power requires a base interval disjoint from zero. `sign()`
+returns `None` when more than one sign is possible. Only `[0,0]` proves a
+zero this way.
 
-`sqrt(bits, budget)` requires the whole interval to be nonnegative.
-Exact rational square roots stay exact. Each remaining endpoint rounds
-outwards to a multiple of `2^(-bits)` with error below one grid step.
-The resulting width includes the variation across the original interval.
+`sqrt(bits, budget)` and `nth_root(degree, bits, budget)` preserve exact
+rational roots and round remaining endpoints outward to multiples of
+`2^(-bits)` with error below one grid step. Even degrees require a nonnegative
+interval, while odd degrees accept negative and zero-straddling intervals.
+
+```rust
+use rustmath::{Budget, Enclosure, Rational};
+
+let mut b = Budget::default();
+let ball = Enclosure::from_ball(Rational::from(-8), Rational::zero(), &mut b)?;
+assert_eq!(ball.nth_root(3, 8, &mut b)?, Enclosure::point(Rational::from(-2)));
+let root = Enclosure::point(Rational::from(2)).nth_root(3, 16, &mut b)?;
+assert!(root.lower().pow(3, &mut b)? <= Rational::from(2));
+assert!(root.upper().pow(3, &mut b)? >= Rational::from(2));
+# Ok::<(), rustmath::Error>(())
+```
+
+In `math_algebra`, `Poly::range_centered` tightens interval Horner evaluation
+via the mean-value form, and `Poly::newton_step` / `Poly::newton_refine`
+return a `NewtonOutcome` certifying uniqueness (`UniqueRoot`) or nonexistence
+(`NoRoot`) whenever the stated regularity precondition `0 ∉ P'(X)` holds.
 These operations carry numerical inclusion bounds. They do not issue
-a certificate for an arbitrary mathematical claim.
+a standalone certificate for an arbitrary mathematical claim.
 
 ## Simplifying without losing exclusions
 

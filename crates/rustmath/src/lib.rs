@@ -60,7 +60,7 @@ pub use evaluate::{Computation, Evaluation};
 pub use image::{CheckedValue, PointInput, PointResult, ValueConclusion, ValueStatement};
 pub use lean::{LeanExport, LeanProposition};
 pub use linear::{CheckedLinear, LinearConclusion, LinearSpace, LinearStatement};
-pub use math_algebra::{Enclosure, Q as Rational};
+pub use math_algebra::{Enclosure, NewtonOutcome, Q as Rational};
 pub use math_cert::linear::Certificate as LinearCertificate;
 pub use math_cert::real::analysis::Certificate as AnalysisCertificate;
 pub use math_cert::real::bounds::Certificate as BoundsCertificate;

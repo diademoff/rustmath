@@ -17,7 +17,7 @@ mod linear;
 pub use columns::{ColumnBasis, Reduction, SpanTest};
 pub use linear::{LinearSolution, Minor, Rref, determinant, rref, solve_linear};
 mod enclosure;
-pub use enclosure::Enclosure;
+pub use enclosure::{Enclosure, NewtonOutcome};
 mod factor;
 mod image;
 mod interpolation;

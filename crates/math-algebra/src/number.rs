@@ -2,7 +2,7 @@
 
 use crate::{Error, Result};
 use malachite::base::num::{
-    arithmetic::traits::{Abs, Ceiling, CheckedRoot, Floor, FloorSqrt, Lcm, Pow, Sign},
+    arithmetic::traits::{Abs, Ceiling, CheckedRoot, Floor, FloorRoot, FloorSqrt, Lcm, Pow, Sign},
     logic::traits::SignificantBits,
 };
 use malachite::rational::arithmetic::traits::SimplestRationalInInterval;
@@ -215,6 +215,13 @@ impl Q {
         }
         self.charge(self, b)?;
         Self::checked(Rational::from((&self.0).floor().floor_sqrt()), b)
+    }
+    pub(crate) fn floor_root(&self, degree: u64, b: &mut Budget) -> Result<Self> {
+        if degree == 0 || self.sign().is_lt() {
+            return Err(Error::InvalidNumber);
+        }
+        self.charge(self, b)?;
+        Self::checked(Rational::from((&self.0).floor().floor_root(degree)), b)
     }
     pub(crate) fn common_denominator(values: &[Self], b: &mut Budget) -> Result<Self> {
         let mut d = Natural::from(1u8);
