@@ -5,6 +5,7 @@
 //! to exclude any missing directions. We never perform a pivot search here.
 
 mod affine;
+pub mod matrix;
 
 pub use crate::program::{Limits, Mode, Op, Program, Term};
 use crate::{

@@ -42,6 +42,62 @@ pub(super) fn rows(request: &Request, m: &mut Meter<'_>) -> Result<Vec<Row>> {
     }
 }
 
+/// Evaluate a closed rational matrix program (no variables, uniform rectangular rows).
+pub(super) fn matrix(program: &super::Program, m: &mut Meter<'_>) -> Result<Vec<Row>> {
+    let v = program.evaluate(m, |t, args, m| match t {
+        Term::Number { decimal } => {
+            storage(1, m)?;
+            Ok(Value::Scalar(vec![program::decimal(decimal, m)?]))
+        }
+        Term::Apply { op, .. } => apply_closed(*op, args, m),
+        _ => Err(CertError::UnsupportedOperator),
+    })?;
+    let Value::Rows(rows) = v else {
+        return Err(CertError::UnsupportedOperator);
+    };
+    let cols = rows
+        .first()
+        .map(|r| r.len())
+        .filter(|&c| c > 0)
+        .ok_or(CertError::UnsupportedOperator)?;
+    if rows.iter().any(|r| r.len() != cols) {
+        return Err(CertError::UnsupportedOperator);
+    }
+    Ok(rows)
+}
+
+fn apply_closed(op: Op, args: &[&Value], m: &mut Meter<'_>) -> Result<Value> {
+    use Value::{List, Rows, Scalar};
+    match (op, args) {
+        (Op::List, _) if !args.is_empty() => {
+            storage(args.len(), m)?;
+            let mut row = Vec::with_capacity(args.len());
+            for arg in args {
+                match arg {
+                    Scalar(x) if x.len() == 1 => {
+                        arithmetic(&x[0], &x[0], m)?;
+                        row.push(x[0].clone());
+                    }
+                    _ => return Err(CertError::UnsupportedOperator),
+                }
+            }
+            Ok(List(row.into()))
+        }
+        (Op::Matrix, _) if !args.is_empty() => {
+            m.pay(args.len(), args.len().saturating_mul(size_of::<Row>()))?;
+            let mut rows = Vec::with_capacity(args.len());
+            for arg in args {
+                let List(row) = arg else {
+                    return Err(CertError::UnsupportedOperator);
+                };
+                rows.push(row.clone());
+            }
+            Ok(Rows(rows))
+        }
+        _ => apply(op, args, 0, m),
+    }
+}
+
 fn apply(op: Op, args: &[&Value], n: usize, m: &mut Meter<'_>) -> Result<Value> {
     use Value::{Equation, List, Rows, Scalar};
     match (op, args) {

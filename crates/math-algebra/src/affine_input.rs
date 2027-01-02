@@ -234,3 +234,39 @@ impl LinearSystem {
         solve_linear(&self.matrix, &self.rhs, b)
     }
 }
+
+/// Extract a nonempty rectangular matrix of closed rational constants.
+pub fn read_matrix(expr: &Expr, b: &mut Budget) -> Result<Vec<Vec<Q>>> {
+    let Some((op::MATRIX, rows)) = expr.system_call(expr.root()) else {
+        return Err(Error::Unsupported("expected a closed rational matrix"));
+    };
+    if rows.is_empty() {
+        return Err(Error::Unsupported("expected a nonempty matrix"));
+    }
+    let vars = HashMap::new();
+    let table = Scalars::read(expr, &vars, true, b)?;
+    let mut out = Vec::with_capacity(rows.len());
+    let mut cols: Option<usize> = None;
+    for &id in rows {
+        b.check()?;
+        let Some((op::LIST, cells)) = expr.system_call(id) else {
+            return Err(Error::Unsupported("expected matrix rows"));
+        };
+        if cells.is_empty() || cols.is_some_and(|w| w != cells.len()) {
+            return Err(Error::Unsupported("expected a nonempty rectangular matrix"));
+        }
+        cols = Some(cells.len());
+        charge(cells.len(), b)?;
+        let mut row = Vec::with_capacity(cells.len());
+        for cell in cells {
+            let v = table
+                .forms
+                .get(cell)
+                .ok_or(Error::Unsupported("expected closed rational entries"))?;
+            b.reserve(v.offset.bits().div_ceil(4))?;
+            row.push(v.offset.clone());
+        }
+        out.push(row);
+    }
+    Ok(out)
+}

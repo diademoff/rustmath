@@ -34,13 +34,13 @@ pub struct Rref {
     pub pivots: Vec<usize>,
 }
 
-struct Decomposition {
-    basis: ColumnBasis,
-    pivots: Vec<usize>,
-    free: Vec<(usize, Vec<Q>)>,
+pub(crate) struct Decomposition {
+    pub(crate) basis: ColumnBasis,
+    pub(crate) pivots: Vec<usize>,
+    pub(crate) free: Vec<(usize, Vec<Q>)>,
 }
 
-fn width(matrix: &[Vec<Q>], b: &mut Budget) -> Result<usize> {
+pub(crate) fn width(matrix: &[Vec<Q>], b: &mut Budget) -> Result<usize> {
     b.work(matrix.len() as u64)?;
     let n = matrix.first().map_or(0, Vec::len);
     if matrix.iter().any(|r| r.len() != n) {
@@ -49,7 +49,7 @@ fn width(matrix: &[Vec<Q>], b: &mut Budget) -> Result<usize> {
     Ok(n)
 }
 
-fn decompose(matrix: &[Vec<Q>], n: usize, b: &mut Budget) -> Result<Decomposition> {
+pub(crate) fn decompose(matrix: &[Vec<Q>], n: usize, b: &mut Budget) -> Result<Decomposition> {
     let mut basis = ColumnBasis::new(matrix.len(), b)?;
     charge(n, b)?;
     let mut pivots = Vec::new();

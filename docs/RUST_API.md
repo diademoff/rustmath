@@ -103,6 +103,34 @@ Choose the batch profile for large systems. Each certificate has a 1 MiB
 wire limit. A computation which fits in memory can still exceed the
 serialization or replay budget.
 
+## Exact matrix operations
+
+Use `matrix_product`, `matrix_inverse` and `matrix_nullspace` for closed
+rational matrices in `\begin{pmatrix}...\end{pmatrix}` form. Replay checks
+exact residuals (`A B = C` or `A X = I`), a nonzero kernel vector (`A v = 0`)
+for singular square matrices, or a pivot minor plus complete kernel basis for
+rectangular nullspaces.
+
+```rust
+use rustmath::{MatrixResult, MatrixTask, Rational, Session};
+
+let s = Session::default();
+let b = &mut s.budget();
+let a = r"\begin{pmatrix}2&1\\1&-1\end{pmatrix}";
+let inv = s.matrix_inverse(a, b)?;
+let MatrixResult::Inverse { latex, .. } = &inv.conclusion().result else {
+    return Err(rustmath::Error::Invariant("expected inverse"));
+};
+let prod = s.matrix_product(a, latex, b)?;
+assert_eq!(
+    prod.matrix_values(b)?,
+    Some(vec![vec![Rational::one(), Rational::zero()], vec![Rational::zero(), Rational::one()]])
+);
+let wire = inv.export(b)?;
+assert_eq!(s.verify_matrix_certificate(MatrixTask::Inverse, a, None, &wire, b)?, inv);
+# Ok::<(), rustmath::Error>(())
+```
+
 ## Projected questions
 
 Use `Session::on_section` with a separate system and the ordered variable

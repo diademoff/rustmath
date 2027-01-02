@@ -4,7 +4,7 @@
 #![forbid(unsafe_code)]
 
 mod affine_input;
-pub use affine_input::LinearSystem;
+pub use affine_input::{LinearSystem, read_matrix};
 mod algebraic;
 pub use algebraic::ExactReal;
 mod bivariate;
@@ -14,8 +14,13 @@ pub use bivariate::{
 };
 mod columns;
 mod linear;
+mod matrix;
 pub use columns::{ColumnBasis, Reduction, SpanTest};
 pub use linear::{LinearSolution, Minor, Rref, determinant, rref, solve_linear};
+pub use matrix::{
+    MatrixInverse, Nullspace, identity, inverse, matmul, matvec, nullspace, rank, residual,
+    transpose,
+};
 mod enclosure;
 pub use enclosure::{Enclosure, NewtonOutcome};
 mod factor;
