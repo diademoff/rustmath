@@ -10,6 +10,7 @@ mod basis;
 pub mod bounds;
 mod expression;
 pub mod image;
+pub mod parametric;
 pub mod section;
 mod table;
 mod wire;

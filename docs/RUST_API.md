@@ -31,6 +31,7 @@ fn check() -> Result<()> {
 | Request | Claim checked over real numbers |
 | --- | --- |
 | `session.solve_linear(p, vars, budget)` | Complete real affine space or a checked contradiction |
+| `session.decompose_parameter(p, a, x, q, budget)` | Exhaustive parameter cells, degeneracies and quantifier regions (`cells`, `exists`, `forall`, `exists_unique`) |
 | `session.solve(p, budget)` | All true points of a predicate, including isolated points |
 | `Query::sign(x)` | Positive, zero and negative sets of a scalar, with its domain |
 | `Query::derivative(f,d)` | Same domain and exact values for the derivative of `f` and the expression `d` |
@@ -867,6 +868,42 @@ For scalar rewrites `Section::check_rewrite` first proves equality of
 the source domain and the guarded target domain on the given system.
 Only then can the value check assume the guards. Inspect
 `domain_check().conclusion().charts()` for the separate domains.
+
+## Parametric decomposition and quantifiers
+
+`Session::decompose_parameter` partitions the real line of one free `parameter`
+into open intervals and critical points (including irrational algebraic cuts)
+for a rational predicate in `(parameter, variable)`, classifies structural
+degeneracies on each critical fiber, and projects `Quantifier::Cells`,
+`Quantifier::Exists`, `Quantifier::Forall` or `Quantifier::ExistsUnique`.
+
+```rust
+use rustmath::{Degeneracy, ParametricDecision, Quantifier, Session, Status};
+
+let s = Session::default();
+let b = &mut s.budget();
+let expr = r"x^2 + a x + \frac{1}{2} = 0";
+let r = s.decompose_parameter(expr, "a", "x", Quantifier::ExistsUnique, b)?;
+assert_eq!(r.conclusion().status, Status::Certified);
+assert_eq!(r.conclusion().decision, ParametricDecision::Conditional);
+assert_eq!(r.conclusion().true_region, r"\{-\sqrt{2},\sqrt{2}\}");
+assert!(r.conclusion().cells[1].degeneracies.contains(&Degeneracy::RootCollision));
+
+let wire = r.export(b)?;
+let checked = s.verify_parametric_certificate(
+    expr, "a", "x", Quantifier::ExistsUnique, &wire, b,
+)?;
+assert_eq!(checked, r);
+# Ok::<(), rustmath::Error>(())
+```
+
+Inspect `conclusion().cells` for each parameter cell's LaTeX `region`, interior
+`sample`, `admitted` status, `quantified` truth value, `fiber` cell counts and
+independently detected `degeneracies` (`LeadingCoefficientZero`,
+`PolynomialVanished`, `DenominatorVanished`, `RootCollision`). Domain holes and
+vanishing denominators are retained before cancellation; assumptions in `s` can
+restrict either `parameter`, `variable` or both. See the
+[parametric certificate contract](CERTIFICATES.md#version-1-parametric-real-algebraic-decomposition).
 
 ## Export a theorem
 

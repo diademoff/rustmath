@@ -48,8 +48,14 @@ fn base(args: &Value) -> Result<Session> {
     Ok(Session::new(mode, Profile::Interactive))
 }
 
-fn extend(mut session: Session, args: &Value, replay: bool, b: &mut Budget) -> Result<Session> {
-    if let Some(target) = args.get("variable").and_then(Value::as_str) {
+fn extend(
+    mut session: Session,
+    args: &Value,
+    replay: bool,
+    bind_variable: bool,
+    b: &mut Budget,
+) -> Result<Session> {
+    if bind_variable && let Some(target) = args.get("variable").and_then(Value::as_str) {
         if session.variable().is_some() {
             return Err(Error::Invalid("session target already set"));
         }
@@ -106,7 +112,13 @@ impl Sessions {
             ))
     }
 
-    pub fn scope(&self, args: &Value, replay: bool, b: &mut Budget) -> Result<Session> {
+    pub fn scope(
+        &self,
+        args: &Value,
+        replay: bool,
+        bind_variable: bool,
+        b: &mut Budget,
+    ) -> Result<Session> {
         let session = if let Some(id) = args.get("session").and_then(Value::as_str) {
             if args.get("interpretation").is_some() {
                 return Err(Error::Invalid("use the session interpretation"));
@@ -115,7 +127,7 @@ impl Sessions {
         } else {
             base(args)?
         };
-        extend(session, args, replay, b)
+        extend(session, args, replay, bind_variable, b)
     }
 
     /// Keep a family-wide budget. Restoring a snapshot never restores fuel.
@@ -235,7 +247,7 @@ impl Sessions {
         validate_action(action, args)?;
         match (action, target, source) {
             ("open", None, None) => {
-                let context = self.scope(args, false, b)?;
+                let context = self.scope(args, false, true, b)?;
                 let item = Handle {
                     family: String::new(),
                     revision: 0,
@@ -254,7 +266,7 @@ impl Sessions {
                     return Err(Error::Invalid("expected at least one assumption"));
                 }
                 let mut h = self.get(id, false)?.clone();
-                h.context = extend(h.context, args, false, b)?;
+                h.context = extend(h.context, args, false, true, b)?;
                 h.size = h.size.saturating_add(b.usage().bytes);
                 self.store(Some(id), h, b)
             }

@@ -204,6 +204,19 @@ constant. A varying inner base can still require a different proof.
   Lean 4 export is available for checked rectangular affine systems via
   `CheckedLinear::export_lean`, while projected section systems remain open.
 
+- `math-cert::real::parametric` independently replays
+  [one-parameter real algebraic decomposition](CERTIFICATES.md#version-1-parametric-real-algebraic-decomposition)
+  and quantifier elimination (`cells`, `exists`, `forall`, `exists_unique`) for
+  bivariate rational predicates with constant integer exponents via explicit
+  Collins–Bézout delineability witnesses and dynamic-evaluation algebraic fibers
+  over irrational critical parameter points. The
+  [native API](RUST_API.md#parametric-decomposition-and-quantifiers) and
+  [`math-mcp` `parametric` tool](PROTOCOL.md#parametric-decomposition-and-quantifiers)
+  expose explicit parameter cells, fiber summaries, structural degeneracies and
+  independent certificate replay. Multi-parameter real algebraic decomposition,
+  radical or transcendental parameter expressions, and standalone Lean export
+  for parametric decomposition remain open.
+
 - `math-cert::real` independently replays sign tables for the supported
   univariate fragment. Claim binding includes mode, assumptions and domain.
   Standalone Lean 4 proofs are available for a subset of ordered-field

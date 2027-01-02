@@ -39,8 +39,9 @@ tools! {
     "transform": "Check a proposed guarded rewrite. Supply the original left, candidate right and optional guards in LaTeX. With section and variables compare both domains before assuming the guards. Include derivation for replay of the domain and value checks.", ["left","right"], ["guards","section","variables"];
     "differentiate": "Differentiate a rational function on its original real domain or verify a candidate with its guards. See both the domain and value obligations. Include derivation for replay.", ["expression"], ["candidate","guards"];
     "analyze": "Check the domain, derivative signs, variation intervals, poles, holes and strict local extrema of a rational function. Use goal=bounds for sharp global bounds and all optimizers. Set goal=sign for a scalar sign table. With no goal, fall back to signs for outer radicals. With section and variables use bounds or sign (default).", ["expression"], ["goal","section","variables"];
+    "parametric": "Decompose a one-parameter rational predicate into explicit parameter cells, degenerate points, and quantifier truth regions (cells, exists, forall, exists_unique). Supply expression, parameter, variable and optional quantifier.", ["expression","parameter","variable"], ["quantifier"];
     "export_lean": "Generate a standalone Lean 4 proof candidate from a checked ordered-field claim or replayed certificate. Generation does not run Lean. Specify goal and left, plus right for comparisons.", ["goal","left"], ["right","certificate"];
-    "verify_certificate": "Replay a certificate against a separately supplied LaTeX claim, intent and assumptions. Pass the returned claim fields and certificate. Use at for a value claim. Keep section and variables for a projected claim. For goal=derivation supply replay.claim fields and replay.certificate, then inspect accepted separately from certificate_valid. Other goals require left.", ["goal","certificate"], ["left","right","variables","at","section","submission"];
+    "verify_certificate": "Replay a certificate against a separately supplied LaTeX claim, intent and assumptions. Pass the returned claim fields and certificate. Use at for a value claim. Keep section and variables for a projected claim. Use parameter and quantifier for goal=parametric. For goal=derivation supply replay.claim fields and replay.certificate, then inspect accepted separately from certificate_valid. Other goals require left.", ["goal","certificate"], ["left","right","variables","at","section","submission","parameter","quantifier"];
     "session": "Manage explicit local contexts. Open a session, define a function such as f(x) with a LaTeX body in programmable mode, assume premises, snapshot, fork, restore, inspect or close. Stateless calls inherit nothing.", ["action"], ["snapshot","signature","body","timing"];
 }
 
@@ -88,18 +89,7 @@ impl Spec {
             }
         }
         if self.name == "verify_certificate" {
-            let graph = args["goal"] == "derivation";
-            if graph != map.contains_key("submission")
-                || graph == map.contains_key("left")
-                || graph
-                    && (map.contains_key("right")
-                        || map.contains_key("at")
-                        || map.contains_key("variables") && !map.contains_key("section"))
-            {
-                return Err(Error::Invalid(
-                    "supply submission only for derivations, left for other claims",
-                ));
-            }
+            validate_verify_certificate(args, map)?;
         }
         if !can_export_derivation(self.name)
             && args["include"]
@@ -135,6 +125,38 @@ impl Spec {
             "annotations":{"readOnlyHint":read,"destructiveHint":false,"idempotentHint":read,"openWorldHint":false}
         })
     }
+}
+
+fn validate_verify_certificate(
+    args: &Value,
+    map: &serde_json::Map<String, Value>,
+) -> Result<(), Error> {
+    let graph = args["goal"] == "derivation";
+    let param = args["goal"] == "parametric";
+    if graph != map.contains_key("submission")
+        || graph == map.contains_key("left")
+        || graph
+            && (map.contains_key("right")
+                || map.contains_key("at")
+                || map.contains_key("variables") && !map.contains_key("section"))
+    {
+        return Err(Error::Invalid(
+            "supply submission only for derivations, left for other claims",
+        ));
+    }
+    if param != map.contains_key("parameter")
+        || !param && map.contains_key("quantifier")
+        || param
+            && (map.contains_key("right")
+                || map.contains_key("at")
+                || map.contains_key("section")
+                || map.contains_key("variables"))
+    {
+        return Err(Error::Invalid(
+            "supply parameter and optional quantifier only for parametric claims",
+        ));
+    }
+    Ok(())
 }
 
 fn strings(names: &[&str]) -> Value {
@@ -233,6 +255,7 @@ fn goals_for(tool: &str) -> Value {
         "export_lean" => strings(&["sign", "solve", "strict", "common", "solutions", "implies"]),
         "verify_certificate" => strings(&[
             "derivation",
+            "parametric",
             "sign",
             "solve",
             "derivative",
@@ -294,6 +317,8 @@ fn property(key: &str, tool: &str) -> Value {
             text(r"An exact LaTeX point such as -1, \sqrt{2} or \operatorname{Root}(t^3-2,(1,2))")
         }
         "variable" => text("One free symbol in LaTeX, inferred if omitted"),
+        "parameter" => text("One free parameter symbol in LaTeX"),
+        "quantifier" => strings(&["cells", "exists", "forall", "exists_unique"]),
         "timeout_ms" | "operations" => {
             json!({"type":"integer","minimum":1,"description":"Optional lower request limit"})
         }

@@ -99,6 +99,7 @@ accepting the answer.
 | `verify_step` | Assess a proposition and its optional reason separately |
 | `verify_chain` | Verify a proof graph, case coverage, filters and final answer |
 | `solve` | Compute all true points of a real predicate, or solve an affine system with `variables` |
+| `parametric` | Decompose a one-parameter rational predicate into parameter cells, degeneracies and quantifier regions (`cells`, `exists`, `forall`, `exists_unique`) |
 | `analyze` | Check signs, rational function variation or sharp global bounds on a restricted domain |
 | `differentiate` | Compute or verify the derivative of a rational function with its original domain |
 | `simplify`, `transform` | Generate or check a rational rewrite with domain restrictions |
@@ -476,6 +477,34 @@ Both `(0,0)` and `(1,1)` appear exactly once. The second chart excludes
 the crossings assigned to the first. Its `choice` names an index in
 `reverse`, separate from the direct `factors` list. Original holes
 continue to restrict both charts.
+
+## Parametric decomposition and quantifiers
+
+Call `parametric` with `expression`, `parameter`, `variable` and optional
+`quantifier` (`cells`, `exists`, `forall` or `exists_unique`, defaulting to
+`cells`). Assumptions can constrain the parameter, the target variable or both.
+
+```json
+{
+  "name": "parametric",
+  "arguments": {
+    "expression": "x^2 + a x + \\frac{1}{2} = 0",
+    "parameter": "a",
+    "variable": "x",
+    "quantifier": "exists_unique",
+    "detail": "proof"
+  }
+}
+```
+
+The response reports `decision`, `domain`, `true_region`, `false_region`,
+`undefined_region`, an optional exact `counterexample`, and explicit `cells`
+with fiber counts and structural `degeneracies` (`leading_coefficient_zero`,
+`polynomial_vanished`, `denominator_vanished`, `root_collision`). Include
+`cells` in `include` to also receive the raw `points` array on the parameter
+line. To replay independently, pass the returned `claim` fields (`goal="parametric"`,
+`parameter`, `variable`, `quantifier`, `left`, `interpretation` and any
+`assumptions`) together with `certificate` to `verify_certificate`.
 
 ## Reviewing mistakes
 

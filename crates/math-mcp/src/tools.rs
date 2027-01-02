@@ -7,8 +7,8 @@ use crate::{
     sessions::{MAX_CALLS, MAX_HANDLES, MAX_WORK, Sessions},
 };
 use rustmath::{
-    Budget, Cancellation, Chain, Error, Goal, Interpretation, Limits, Query, Result, SectionQuery,
-    Session, latex, parse,
+    Budget, Cancellation, Chain, Error, Goal, Interpretation, Limits, Quantifier, Query, Result,
+    SectionQuery, Session, latex, parse,
 };
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
@@ -36,7 +36,7 @@ fn info() -> Value {
         "tools":catalog::list().iter().map(|t|t["name"].clone()).collect::<Vec<_>>(),
         "domain":"one real variable, rational affine systems, finite polynomial intersections in the plane, or unions of rational graphs from assignments, joint elimination or complete linear factorization",
         "supported":["solve, compare and bound functions on affine lines, points and rational graphs from assignments, joint elimination or complete linear factorization","separating coordinates for finite plane intersections","disjoint charts for rational exceptional fibers with one parameter per chart","sharp global bounds and attaining sets of rational functions","rational variation and sign tables","rational evaluation at exact algebraic points","exact rectangular linear systems with checked free coordinates","integer powers","real comparisons with rational powers, indexed roots, absolute values, arithmetic with square roots, checked exponential, quadratic-surd base, and variable-base power expressions, checked rational, surd-base, and homogeneous quadratic logarithms, finite transcendental linear combinations, and absolute values or square roots over checked logarithms and exponentials",
-            "standalone ordered-field Lean 4 proof candidates","single-pass first-order structural replacement","scoped definitions and lexical closures","strict lists, map and composition","bounded recursion",
+            "standalone ordered-field Lean 4 proof candidates","one-parameter real algebraic decomposition, degenerate-case classification and quantifier coverage (cells, exists, forall, exists_unique)","single-pass first-order structural replacement","scoped definitions and lexical closures","strict lists, map and composition","bounded recursion",
             "comparisons and three-valued logic","exact real solutions","scoped proof graphs","whole-derivation replay including rejected steps","verified step and chain repairs","rational simplification","rational derivatives with domain checks"],
         "limits":{"frame_bytes":crate::wire::MAX_LINE,"response_bytes":crate::wire::MAX_OUTPUT,
             "json_tokens":crate::wire::MAX_TOKENS,"id_bytes":crate::wire::MAX_ID,
@@ -54,9 +54,10 @@ fn info() -> Value {
             {"name":"analyze","arguments":{"expression":"x+1/x","assumptions":["x>0"],"goal":"analysis"}},
             {"name":"analyze","arguments":{"expression":"xy","goal":"bounds","variables":["x","y"],"section":"x+y=1","assumptions":[r"x\ge0",r"y\ge0"]}},
             {"name":"solve","arguments":{"expression":"z=x","variables":["x","y","z"],"section":r"\begin{cases}y=1/x\\z=1/y\end{cases}"}},
+            {"name":"parametric","arguments":{"expression":"a x^2 - (a+1)x + 1 = 0","parameter":"a","variable":"x","quantifier":"exists_unique"}},
             {"name":"simplify","arguments":{"expression":r"\frac{x^2-1}{x-1}"}}
         ],
-        "limitations":["No general parameter or transcendental proofs","An unresolved obligation prevents acceptance",
+        "limitations":["One-parameter rational CAD only; no multi-parameter or transcendental parameter proofs","An unresolved obligation prevents acceptance",
             "Program expansion is outside the proof boundary. Replay the displayed expanded claims.",
             "Use solution_points and exact for point inputs. Set notation is for display."]
     })
@@ -111,11 +112,17 @@ fn run(
         return sessions.action(args, b);
     }
     let replay = args.get("certificate").is_some();
-    let s = sessions.scope(args, replay, b)?;
+    let is_parametric = spec.name == "parametric"
+        || (spec.name == "verify_certificate" && args["goal"] == "parametric");
+    let s = sessions.scope(args, replay, !is_parametric, b)?;
     let expr = || field(args, "expression");
     let mut response = match spec.name {
         "verify_certificate" if args["goal"] == "derivation" => {
             replay_derivation(&s, args, view, b)?
+        }
+        "parametric" => parametric_call(&s, spec.name, args, view, b)?,
+        "verify_certificate" if args["goal"] == "parametric" => {
+            parametric_call(&s, spec.name, args, view, b)?
         }
         name if args.get("section").is_some() => section(&s, name, args, view, b)?,
         "parse" => parse_info(&s, expr()?, b)?,
@@ -350,6 +357,36 @@ fn evidence(s: &Session, name: &str, args: &Value, view: &View, b: &mut Budget) 
         "status":"generated","lean_checked":false,
         "verification":view.checked(&checked),"artifact":export
     }))
+}
+
+fn parametric_call(
+    s: &Session,
+    name: &str,
+    args: &Value,
+    view: &View,
+    b: &mut Budget,
+) -> Result<Value> {
+    let param = field(args, "parameter")?;
+    let fallback_var = s.variable_latex(b)?;
+    let var = args
+        .get("variable")
+        .and_then(Value::as_str)
+        .or(fallback_var.as_deref())
+        .ok_or(Error::Invalid("missing variable"))?;
+    let quantifier: Quantifier = read(args, "quantifier")?.unwrap_or(Quantifier::Cells);
+    let checked = if name == "parametric" {
+        s.decompose_parameter(field(args, "expression")?, param, var, quantifier, b)?
+    } else {
+        s.verify_parametric_certificate(
+            field(args, "left")?,
+            param,
+            var,
+            quantifier,
+            &args["certificate"].to_string(),
+            b,
+        )?
+    };
+    view.parametric(&checked, b)
 }
 
 fn transform(

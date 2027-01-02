@@ -34,6 +34,7 @@ mod image;
 mod lean;
 mod linear;
 mod matrix;
+mod parametric;
 mod present;
 mod program;
 mod proof;
@@ -68,6 +69,10 @@ pub use math_cert::linear::matrix::Certificate as MatrixCertificate;
 pub use math_cert::real::analysis::Certificate as AnalysisCertificate;
 pub use math_cert::real::bounds::Certificate as BoundsCertificate;
 pub use math_cert::real::image::Certificate as ValueCertificate;
+pub use math_cert::real::parametric::{
+    Certificate as ParametricCertificate, Decision as ParametricDecision, Degeneracy, FiberSummary,
+    ParamCell, Quantifier, Report as ParametricReport,
+};
 pub use math_cert::real::section::{
     Certificate as SectionCertificate, Outcome as SectionOutcome, Task as SectionTask,
 };
@@ -82,6 +87,9 @@ pub use math_kernel::{
 pub use math_kernel::{Id, Namespace, Term, op};
 pub use math_parse::{Diagnostic, Kind, Parsed, Span, latex, parse};
 pub use matrix::{CheckedMatrix, MatrixConclusion, MatrixResult, MatrixStatement, MatrixTask};
+pub use parametric::{
+    CheckedParametric, ParametricCellView, ParametricConclusion, ParametricStatement,
+};
 pub use present::{Conclusion, Counterexample, SignSets, Status};
 pub use program::{Expansion, Timing};
 pub use proof::{Checked, Query, Replayed, Statement};

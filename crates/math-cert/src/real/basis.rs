@@ -8,6 +8,11 @@ use super::{
 };
 use crate::{CertError, ExactRat as Q};
 
+pub(super) enum CellPos<'a> {
+    Rational(&'a Q),
+    Root(&'a Q, &'a Q, &'a [Q]),
+}
+
 #[derive(Debug)]
 enum Position {
     Rational(Q),
@@ -167,6 +172,17 @@ impl Line {
             scales: super::expression::coordinates(&witness.scales, 16, m)?,
             power_relations: checked_relations(&witness.power_relations, m)?,
             quadratics: Candidate::read(&witness.quadratics, m)?,
+        })
+    }
+
+    pub(super) fn basis_poly(&self) -> &[Q] {
+        &self.basis
+    }
+
+    pub(super) fn cell_pos(&self, index: usize) -> Option<CellPos<'_>> {
+        self.cells.get(index).map(|p| match p {
+            Position::Rational(q) => CellPos::Rational(q),
+            Position::Root(lo, hi, fac) => CellPos::Root(lo, hi, fac),
         })
     }
 

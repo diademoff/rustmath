@@ -4,8 +4,8 @@
 use crate::tools::read;
 mod review;
 use rustmath::{
-    Budget, Checked, CheckedSection, Computation, Error, Evaluation, ExactReal, Goal, Result,
-    SectionOutcome, SectionTask, Status, latex,
+    Budget, Checked, CheckedParametric, CheckedSection, Computation, Error, Evaluation, ExactReal,
+    Goal, Result, SectionOutcome, SectionTask, Status, latex,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -131,6 +131,14 @@ impl View {
             v["cells"] = json!(evidence.report.cells);
             v["points"] = json!(evidence.witness.points);
             v["extension"] = json!(evidence.report.extension);
+        }
+        Ok(v)
+    }
+
+    pub fn parametric(&self, c: &CheckedParametric, b: &mut Budget) -> Result<Value> {
+        let mut v = self.bound(c, b)?;
+        if self.show(Part::Cells) {
+            v["points"] = json!(c.certificate().witness.parameter_line.points);
         }
         Ok(v)
     }

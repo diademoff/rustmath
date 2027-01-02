@@ -32,6 +32,7 @@ mod lower;
 mod to_expr;
 pub use lower::{cover, cover_derivative, cover_variation, reduce};
 mod number;
+pub mod parametric;
 mod poly;
 mod polynomial_matrix;
 pub use polynomial_matrix::{

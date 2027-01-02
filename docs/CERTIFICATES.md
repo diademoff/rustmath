@@ -1176,6 +1176,59 @@ the free axis, adjunction of a partial coordinate, restriction by an extra
 predicate and the singleton and empty cases. The result assumes that evaluating
 a substituted expression agrees with its value at the lifted point.
 
+## Version 1 parametric real algebraic decomposition
+
+`math_cert::real::parametric::verify_json` checks one-parameter real algebraic
+decomposition, degenerate-case classification and quantifier coverage (`cells`,
+`exists`, `forall`, `exists_unique`) over a rational predicate and premises in
+`(parameter, variable)`. The envelope uses `math_cert::real::parametric::VERSION`
+(version 1) and binds `mode`, `parameter`, `variable`, `quantifier`, the
+original `predicate` program and all `assumptions`.
+
+1. **Bivariate polynomial extraction**: replay compiles the caller's original
+   `predicate` and every assumption in `Q[a][x]` without reducing rational
+   fractions. All relation numerators, denominators, division holes, zero-power
+   exclusions and `require` dependencies are interned into a deduplicated pool.
+2. **Parameter-line completeness**: `witness.parameter_line` is verified with
+   the existing univariate `Line::check` (square-free basis, disjoint rational
+   and isolated irrational roots, exact global Sturm count).
+3. **Collins–Bézout delineability**: replay checks an exact bijection between
+   `witness.decompositions` and the extracted polynomial pool, verifying every
+   identity `P(a,x) = c(a) * prod F_i(a,x)^{e_i}` in `Q[a][x]`, that the
+   square-free parts of every content `c(a)` and every leading `x`-coefficient
+   `lc_x(F_i)` divide `parameter_line.basis`, and that every self-Bézout
+   (`deg_x(F_i) >= 2`, `U F_i + V dF_i/dx = R(a)`) and pairwise Bézout
+   (`i < j`, `U F_i + V F_j = R(a)`) holds identically with `sqfree(R) | basis`.
+   This guarantees constant degree, constant root multiplicity and zero root
+   crossings on every open parameter interval, so one interior sample certifies
+   the entire interval.
+4. **Rational and algebraic fibers**: every open interval and rational critical
+   point supplies a standard univariate `real::Witness`, replayed by exact
+   substitution into the original `Program` and `table::evaluate`. Every
+   irrational critical parameter `alpha in (lo, hi)` defined by square-free
+   `M(a) = 0` supplies an `AlgebraicFiberWitness` (`cover` in `Q[a][x]` and
+   disjoint rational points or sign-changing brackets). Replay uses dynamic
+   evaluation modulo `M(a)` and `math-cert`'s Sylvester–Tarski sign oracle
+   (zero root search) to verify square-freeness of `cover(alpha, x)`, exact
+   divisibility `sqfree(P(alpha, x)) | cover(alpha, x)`, exact Sturm root count
+   over `Q(alpha)`, and three-valued predicate signs on every fiber cell.
+5. **Degeneracies and quantifiers**: on every critical parameter point replay
+   independently detects `leading_coefficient_zero`, `polynomial_vanished`,
+   `denominator_vanished` and `root_collision`. Pure-parameter assumptions
+   (those not mentioning the target variable) restrict the parameter `domain`;
+   assumptions mentioning the target variable restrict the quantified fiber at
+   each parameter value (so an empty fiber yields `false` for `exists` /
+   `exists_unique`, vacuous `true` for `forall`, and `absent` for `cells`).
+   Replay aggregates admitted fiber cells for the requested quantifier
+   (`cells`, `exists`, `forall`, `exists_unique`), and derives the global
+   `Decision` (`decomposed`, `always_true`, `always_false`,
+   `always_undefined`, `conditional`, `inconsistent_assumptions`) and first
+   `counterexample_cell`.
+
+Scope limits: one real parameter and one real target variable with rational
+arithmetic and constant integer exponents; multi-parameter CAD and radical or
+transcendental parameter expressions are outside this route.
+
 ## Formal assurance
 
 Rust replay checks concrete claims. A Lean model proves the stated theorem
