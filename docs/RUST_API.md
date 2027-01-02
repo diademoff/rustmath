@@ -870,12 +870,29 @@ Only then can the value check assume the guards. Inspect
 
 ## Export a theorem
 
-Call `checked.export_lean(&mut budget)?` after `run` or
-`verify_certificate`. The resulting `LeanExport` has `theorem`,
-`proposition`, `scope` and `source` fields. A refuted comparison exports
-a counterexample. Check the returned file in Lean before attributing
+Call `checked.export_lean(&mut budget)?` after `run`, `verify_certificate`,
+`solve_linear` or `verify_linear_certificate`. The resulting `LeanExport`
+has `theorem`, `proposition`, `scope` and `source` fields. Ordered-field
+exports cover rational operations and absolute values (`|x|`) with rational
+endpoints; linear-system exports emit a quantified equivalence for affine
+spaces or an impossibility theorem for empty systems. A refuted comparison
+exports a counterexample. Check the returned file in Lean before attributing
 any formal guarantee to it. The [coverage and proof boundaries](CERTIFICATES.md)
 apply independently of the Rust verdict.
+
+```rust
+use rustmath::{LeanProposition, Session};
+
+let s = Session::default();
+let mut b = s.budget();
+let abs_lean = s.solve("|x-1|=2", &mut b)?.export_lean(&mut b)?;
+assert_eq!(abs_lean.proposition, LeanProposition::SolutionSet);
+let lin_lean = s
+    .solve_linear(r"\begin{cases}2x+y=5\\x-y=1\end{cases}", &["x", "y"], &mut b)?
+    .export_lean(&mut b)?;
+assert_eq!(lin_lean.proposition, LeanProposition::LinearSystem);
+# Ok::<(), rustmath::Error>(())
+```
 
 ## Program snapshots
 

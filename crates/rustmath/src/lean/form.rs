@@ -202,6 +202,17 @@ impl Form {
                 exponent: v.exponent.and_then(i64::checked_neg),
                 ..v.clone()
             }),
+            (Op::Abs, [V(v)]) => {
+                hints.abs(&v.term);
+                V(Scalar {
+                    term: format!(
+                        "(if (0 : R) ≤ {} then {} else (-{}))",
+                        v.term, v.term, v.term
+                    ),
+                    exponent: None,
+                    ..v.clone()
+                })
+            }
             (Op::Require, [value, rest @ ..]) => value.restricted(rest, b)?,
             (Op::Element, [V(x), Self::Reals]) => P(Truth {
                 yes: x.defined.clone(),
@@ -274,8 +285,19 @@ impl Form {
 pub(super) struct Hints {
     facts: BTreeSet<String>,
     fractions: BTreeMap<String, (String, String)>,
+    uses_abs: bool,
 }
 impl Hints {
+    pub fn uses_abs(&self) -> bool {
+        self.uses_abs
+    }
+
+    pub fn abs(&mut self, arg: &str) {
+        self.uses_abs = true;
+        self.facts
+            .insert(format!("Lean.Grind.LinearOrder.trichotomy {arg} (0 : R)"));
+    }
+
     pub fn cut(&mut self, value: &str) {
         self.facts
             .insert(format!("Lean.Grind.LinearOrder.trichotomy x {value}"));

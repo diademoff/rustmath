@@ -3,6 +3,7 @@
 //! generated declaration with Lean and inspect its independent statement.
 
 mod form;
+mod linear;
 mod sets;
 
 use crate::{Budget, Certificate, Checked, Error, Goal, Order, Result, State};
@@ -17,6 +18,7 @@ pub enum LeanProposition {
     SignSets,
     Comparison,
     Counterexample,
+    LinearSystem,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
@@ -27,7 +29,8 @@ pub struct LeanExport {
     pub source: String,
 }
 
-const INTRO: &str = "import Std\nopen Std Lean.Grind\nset_option autoImplicit false\nset_option maxHeartbeats 600000\n\ntheorem rustmath_result {R : Type} [Field R] [LE R] [LT R]\n    [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R] :\n";
+pub(super) const INTRO: &str = "import Std\nopen Std Lean.Grind\nset_option autoImplicit false\nset_option maxHeartbeats 600000\n\ntheorem rustmath_result {R : Type} [Field R] [LE R] [LT R]\n    [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R] :\n";
+const INTRO_CLASSICAL: &str = "import Std\nopen Std Lean.Grind\nopen Classical\nset_option autoImplicit false\nset_option maxHeartbeats 600000\n\ntheorem rustmath_result {R : Type} [Field R] [LE R] [LT R]\n    [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R] :\n";
 
 fn comparison(goal: Goal, left: &Form, right: &Form) -> Result<String> {
     let both = and(&left.domain()?, &right.domain()?);
@@ -210,8 +213,13 @@ impl Checked {
         let question = Question::bind(c, b)?;
         let (proposition, statement, proof) = question.result(c, b)?;
         charge(statement.len(), b)?;
+        let intro = if question.hints.uses_abs() {
+            INTRO_CLASSICAL
+        } else {
+            INTRO
+        };
         let source =
-            format!("{INTRO}    {statement} := by\n{proof}\n#print axioms rustmath_result\n");
+            format!("{intro}    {statement} := by\n{proof}\n#print axioms rustmath_result\n");
         b.output(source.len())?;
         b.reserve(source.len())?;
         Ok(LeanExport {

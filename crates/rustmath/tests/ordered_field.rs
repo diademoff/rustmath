@@ -104,6 +104,11 @@ fn check_concrete_ordered_field_proofs_in_lean() -> Result {
         (Query::compare(Strict, "2(x+1)", "2x+2"), &[]),
         (Query::compare(Common, "x^2/x", "x"), &[]),
         (Query::compare(Strict, "x^2=1", "x=1"), &[]),
+        (Query::solve("|x|=1"), &[]),
+        (Query::solve(r"|x-1|\le 2"), &[]),
+        (Query::solve(r"|x|\ge 0"), &[]),
+        (Query::solve("|1/x|>0"), &[]),
+        (Query::compare(Strict, "|x|", "x"), &[]),
     ];
     let mut all = String::from("import Std\n");
     for (i, (query, assumptions)) in questions.iter().enumerate() {
@@ -271,4 +276,41 @@ fn truth_set_domain_and_implication_checks_have_distinct_meanings() -> Result {
     }
     assert_eq!(index, 31);
     run_checked(&text, index)
+}
+
+#[test]
+fn abs_and_linear_systems_export_clean_lean_without_name_injection() -> Result {
+    let s = Session::default();
+    let b = &mut s.budget();
+    let abs_proof = export(Query::solve("|x-1|=2"), &[])?;
+    assert!(abs_proof.source.contains("open Classical"));
+    assert!(abs_proof.source.contains("if (0 : R) ≤"));
+    assert!(abs_proof.source.contains("trichotomy"));
+
+    let mut all = String::from("import Std\n");
+    let systems: &[(&str, &[&str])] = &[
+        (r"\begin{cases}2x+y=5\\x-y=1\end{cases}", &["x", "y"]),
+        (r"\begin{cases}2x+y=3\\4x+2y=6\end{cases}", &["x", "y"]),
+        (r"\begin{pmatrix}2&1&5\\1&-1&1\end{pmatrix}", &["x", "y"]),
+        (r"\begin{cases}x=y\\2x-2y=1\end{cases}", &["x", "y"]),
+        ("0=0", &["x", "y"]),
+        (r"2\mathit{sorry}+y=1", &[r"\mathit{sorry}", "y"]),
+    ];
+    for (i, &(src, vars)) in systems.iter().enumerate() {
+        let checked = s.solve_linear(src, vars, b)?;
+        let lean_out = checked.export_lean(b)?;
+        let replayed = s.verify_linear_certificate(src, vars, &checked.export(b)?, b)?;
+        assert_eq!(lean_out, replayed.export_lean(b)?);
+        assert_eq!(lean_out.proposition, LeanProposition::LinearSystem);
+        assert_eq!(lean_out.scope, "linearly_ordered_field");
+        for forbidden in ["sorry", "admit", "native_decide", "unsafe", "axiom "] {
+            assert!(!lean_out.source.contains(forbidden), "{src}");
+        }
+        let body = lean_out
+            .source
+            .strip_prefix("import Std\n")
+            .ok_or("missing import")?;
+        all.push_str(&format!("\nnamespace Linear{i}\n{body}end Linear{i}\n"));
+    }
+    run_checked(&all, systems.len())
 }

@@ -200,8 +200,9 @@ constant. A varying inner base can still require a different proof.
   irrational constant coordinate may lie outside this representation.
   For example, `(x−2)(u−1)=0` and `(y−x²)(x−y²)=0` allow arbitrary
   `u` at `x=2` and `y=±√2`. The planner can miss a valid order.
-  This route does not yet offer variation tables or derivatives. No standalone Lean export exists
-  for concrete systems.
+  This route does not yet offer variation tables or derivatives. Standalone
+  Lean 4 export is available for checked rectangular affine systems via
+  `CheckedLinear::export_lean`, while projected section systems remain open.
 
 - `math-cert::real` independently replays sign tables for the supported
   univariate fragment. Claim binding includes mode, assumptions and domain.
