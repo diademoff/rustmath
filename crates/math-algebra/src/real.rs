@@ -178,23 +178,42 @@ struct End {
     changes: usize,
 }
 
+pub(crate) fn sturm_sequence(p: &Poly, b: &mut Budget) -> Result<Vec<Poly>> {
+    b.reserve(2 * size_of::<Vec<Poly>>())?;
+    let mut a = p.clone();
+    let mut d = p.derivative(b)?;
+    let mut chain = vec![a.clone()];
+    while !d.is_zero() {
+        b.reserve(2 * size_of::<Poly>())?;
+        chain.push(d.clone());
+        let (_, r) = a.div_rem(&d, b)?;
+        a = d;
+        d = r.neg(b)?;
+        if let Some(lead) = d.leading() {
+            d = d.scale(&Q::one().div(&lead.abs(), b)?, b)?;
+        }
+    }
+    Ok(chain)
+}
+
+pub(crate) fn sturm_variations(chain: &[Poly], value: &Q, b: &mut Budget) -> Result<usize> {
+    let mut changes = 0;
+    let mut last = Ordering::Equal;
+    for p in chain {
+        let sign = p.eval(value, b)?.sign();
+        if sign != Ordering::Equal {
+            if last != Ordering::Equal && last != sign {
+                changes += 1;
+            }
+            last = sign;
+        }
+    }
+    Ok(changes)
+}
+
 impl Sturm<'_> {
     fn sequence(p: &Poly, b: &mut Budget) -> Result<Vec<Poly>> {
-        b.reserve(2 * size_of::<Vec<Poly>>())?;
-        let mut a = p.clone();
-        let mut d = p.derivative(b)?;
-        let mut chain = vec![a.clone()];
-        while !d.is_zero() {
-            b.reserve(2 * size_of::<Poly>())?;
-            chain.push(d.clone());
-            let (_, r) = a.div_rem(&d, b)?;
-            a = d;
-            d = r.neg(b)?;
-            if let Some(lead) = d.leading() {
-                d = d.scale(&Q::one().div(&lead.abs(), b)?, b)?;
-            }
-        }
-        Ok(chain)
+        sturm_sequence(p, b)
     }
 
     fn endpoint(&self, value: Q, b: &mut Budget) -> Result<End> {
@@ -202,16 +221,7 @@ impl Sturm<'_> {
         // crosses a chain boundary, including when a remainder vanishes.
         let mut changes = 0;
         for chain in &self.chains {
-            let mut last = Ordering::Equal;
-            for p in chain {
-                let sign = p.eval(&value, b)?.sign();
-                if sign != Ordering::Equal {
-                    if last != Ordering::Equal && last != sign {
-                        changes += 1;
-                    }
-                    last = sign;
-                }
-            }
+            changes += sturm_variations(chain, &value, b)?;
         }
         Ok(End { value, changes })
     }
@@ -328,13 +338,10 @@ pub(crate) fn unique_sign(p: &Poly, range: &crate::Enclosure, b: &mut Budget) ->
     if before.is_eq() || after != before.reverse() {
         return Err(invalid);
     }
-    let chain = Sturm {
-        basis: p,
-        chains: vec![Sturm::sequence(p, b)?],
-    };
-    let left = chain.endpoint(lo.clone(), b)?;
-    let right = chain.endpoint(hi.clone(), b)?;
-    if left.changes.checked_sub(right.changes) != Some(1) {
+    let chain = sturm_sequence(p, b)?;
+    let left = sturm_variations(&chain, lo, b)?;
+    let right = sturm_variations(&chain, hi, b)?;
+    if left.checked_sub(right) != Some(1) {
         return Err(invalid);
     }
     Ok(before)

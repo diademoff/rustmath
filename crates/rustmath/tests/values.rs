@@ -105,3 +105,42 @@ fn signs_at_exact_algebraic_roots_preserve_removed_denominators() -> Result<()> 
     }
     Ok(())
 }
+
+#[test]
+fn exact_real_arithmetic_connects_solutions_across_queries() -> Result<()> {
+    let b = &mut Budget::new(Limits::BATCH);
+    let s = Session::default();
+    let s2 = &s
+        .assuming("x>0", b)?
+        .solve("x^2=2", b)?
+        .finite_solutions(b)?
+        .ok_or(Error::Invalid("expected finite root"))?[0];
+    let c2 = &s
+        .solve("x^3=2", b)?
+        .finite_solutions(b)?
+        .ok_or(Error::Invalid("expected finite root"))?[0];
+
+    let sum = s2.add(c2, b)?;
+    assert_eq!(sum.sign(b)?, std::cmp::Ordering::Greater);
+    assert!(sum.as_rational().is_none());
+    let poly_check = s.run(Query::sign("x^6-6x^4-4x^3+12x^2-24x-4"), b)?;
+    assert_eq!(
+        poly_check.at(&sum, b)?,
+        AtPoint::Admitted {
+            left: State::Defined,
+            right: State::Absent,
+            order: Order::Zero,
+        }
+    );
+
+    let s3 = ExactReal::from(Rational::from(3)).sqrt(b)?;
+    let sum23 = s2.add(&s3, b)?;
+    let inv23 = sum23.inv(b)?;
+    assert!(inv23.try_cmp(&s3.sub(s2, b)?, b)?.is_eq());
+    assert_eq!(sum23.mul(&inv23, b)?.as_rational(), Some(&Rational::one()));
+    assert_eq!(
+        s2.pow(2, b)?.add(&c2.pow(3, b)?, b)?.as_rational(),
+        Some(&Rational::from(4))
+    );
+    Ok(())
+}

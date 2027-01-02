@@ -322,10 +322,29 @@ assert!(matches!(test.at(point, b)?, AtPoint::Admitted { order: Order::Zero, .. 
 
 An `ExactReal` is either a `Rational` or an irrational root of a
 square-free polynomial in `t` with strict isolating bounds. Use
-`as_rational`, `defining_polynomial` and `isolator` to inspect it.
-`try_cmp` tests mathematical order even across unrelated proofs and
+`as_rational`, `defining_polynomial`, `isolator`, and `sign` to inspect
+it. `try_cmp` tests mathematical order even across unrelated proofs and
 distinct defining polynomials. `enclose(bits, budget)` returns a
 closed rational interval of width at most `2^-bits`.
+
+Exact field arithmetic (`add`, `sub`, `mul`, `div`, `neg`, `abs`,
+`inv`), integer powers (`pow`), and real roots (`sqrt`, `nth_root`)
+combine exact real values directly and collapse rational cancellations
+back to `Rational`:
+
+```rust
+use rustmath::{AtPoint, ExactReal, Order, Query, Rational, Session};
+let s = Session::default();
+let b = &mut s.budget();
+let a = ExactReal::from(Rational::from(2)).sqrt(b)?;
+let c = ExactReal::from(Rational::from(3)).sqrt(b)?;
+let sum = a.add(&c, b)?;
+let diff = c.sub(&a, b)?;
+assert_eq!(sum.mul(&diff, b)?.as_rational(), Some(&Rational::one()));
+let check = s.run(Query::sign("x^4-10x^2+1"), b)?;
+assert!(matches!(check.at(&sum, b)?, AtPoint::Admitted { order: Order::Zero, .. }));
+# Ok::<(), rustmath::Error>(())
+```
 
 `Checked::at` locates a value in the replayed partition. A point outside
 the premises gives `OutsideAssumptions`. Inside the premises, a hole in

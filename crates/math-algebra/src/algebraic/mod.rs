@@ -2,6 +2,9 @@
 //! polynomials. Mathematical equality requires computation and a budget.
 //! It is deliberately separate from structural equality of certificates.
 
+mod arith;
+mod compose;
+
 use crate::{Boundary, Budget, Enclosure, Error, Poly, Q, Result};
 use std::cmp::Ordering;
 
@@ -9,16 +12,16 @@ use std::cmp::Ordering;
 pub struct ExactReal(Value);
 
 #[derive(Clone, Debug)]
-enum Value {
+pub(super) enum Value {
     Rational(Q),
     Root(Root),
 }
 
 #[derive(Clone, Debug)]
-struct Root {
-    polynomial: Poly,
-    range: Enclosure,
-    before: Ordering,
+pub(super) struct Root {
+    pub(super) polynomial: Poly,
+    pub(super) range: Enclosure,
+    pub(super) before: Ordering,
 }
 
 impl ExactReal {
@@ -60,6 +63,14 @@ impl ExactReal {
         match &self.0 {
             Value::Rational(q) => Enclosure::point(q.clone()),
             Value::Root(root) => root.range.clone(),
+        }
+    }
+
+    pub fn sign(&self, b: &mut Budget) -> Result<Ordering> {
+        b.work(1)?;
+        match &self.0 {
+            Value::Rational(q) => Ok(q.sign()),
+            Value::Root(root) => root.compare_q(&Q::zero(), b),
         }
     }
 
@@ -115,7 +126,14 @@ impl Boundary {
 }
 
 impl Root {
-    fn compare_q(&self, q: &Q, b: &mut Budget) -> Result<Ordering> {
+    pub(super) fn degree(&self) -> Result<usize> {
+        self.polynomial
+            .degree()
+            .filter(|&d| d >= 2)
+            .ok_or(Error::Invariant("invalid algebraic degree"))
+    }
+
+    pub(super) fn compare_q(&self, q: &Q, b: &mut Budget) -> Result<Ordering> {
         b.bits(q.bits())?;
         if q <= self.range.lower() {
             return Ok(Ordering::Greater);
@@ -134,7 +152,7 @@ impl Root {
         })
     }
 
-    fn narrow(&self, range: &Enclosure, b: &mut Budget) -> Result<Enclosure> {
+    pub(super) fn narrow(&self, range: &Enclosure, b: &mut Budget) -> Result<Enclosure> {
         let mid = range.midpoint(b)?;
         match self.compare_q(&mid, b)? {
             Ordering::Less => Enclosure::new(range.lower().clone(), mid),
@@ -143,7 +161,7 @@ impl Root {
         }
     }
 
-    fn compare(&self, other: &Self, b: &mut Budget) -> Result<Ordering> {
+    pub(super) fn compare(&self, other: &Self, b: &mut Budget) -> Result<Ordering> {
         if self.range.upper() <= other.range.lower() {
             return Ok(Ordering::Less);
         }
@@ -183,7 +201,7 @@ impl Root {
         }
     }
 
-    fn sign_of(&self, poly: &Poly, b: &mut Budget) -> Result<Ordering> {
+    pub(super) fn sign_of(&self, poly: &Poly, b: &mut Budget) -> Result<Ordering> {
         let (_, rem) = poly.div_rem(&self.polynomial, b)?;
         if rem.is_constant() {
             return Ok(rem.coefficient(0).sign());

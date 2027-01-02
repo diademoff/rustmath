@@ -46,8 +46,52 @@ impl ExactReal {
         Ok(self.0.enclose(bits, b)?)
     }
 
+    pub fn sign(&self, b: &mut Budget) -> Result<Ordering> {
+        Ok(self.0.sign(b)?)
+    }
+
     pub fn try_cmp(&self, other: &Self, b: &mut Budget) -> Result<Ordering> {
         Ok(self.0.try_cmp(&other.0, b)?)
+    }
+
+    pub fn neg(&self, b: &mut Budget) -> Result<Self> {
+        Ok(Self(self.0.neg(b)?))
+    }
+
+    pub fn abs(&self, b: &mut Budget) -> Result<Self> {
+        Ok(Self(self.0.abs(b)?))
+    }
+
+    pub fn inv(&self, b: &mut Budget) -> Result<Self> {
+        Ok(Self(self.0.inv(b)?))
+    }
+
+    pub fn add(&self, other: &Self, b: &mut Budget) -> Result<Self> {
+        Ok(Self(self.0.add(&other.0, b)?))
+    }
+
+    pub fn sub(&self, other: &Self, b: &mut Budget) -> Result<Self> {
+        Ok(Self(self.0.sub(&other.0, b)?))
+    }
+
+    pub fn mul(&self, other: &Self, b: &mut Budget) -> Result<Self> {
+        Ok(Self(self.0.mul(&other.0, b)?))
+    }
+
+    pub fn div(&self, other: &Self, b: &mut Budget) -> Result<Self> {
+        Ok(Self(self.0.div(&other.0, b)?))
+    }
+
+    pub fn pow(&self, exponent: i64, b: &mut Budget) -> Result<Self> {
+        Ok(Self(self.0.pow(exponent, b)?))
+    }
+
+    pub fn sqrt(&self, b: &mut Budget) -> Result<Self> {
+        Ok(Self(self.0.sqrt(b)?))
+    }
+
+    pub fn nth_root(&self, degree: u64, b: &mut Budget) -> Result<Self> {
+        Ok(Self(self.0.nth_root(degree, b)?))
     }
 
     pub(crate) fn from_point(point: &Point, b: &mut Budget) -> Result<Self> {
