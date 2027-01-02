@@ -159,3 +159,31 @@ fn nullspace_minor_rejects_missing_basis_and_bad_lu() {
         Err(CertError::CompletenessUnproved)
     );
 }
+
+#[test]
+fn closed_matrix_programs_reject_non_arithmetic_ops() {
+    let req_mat = Program {
+        terms: vec![
+            num("1"),
+            num("0"),
+            apply(Op::Require, &[0, 1]),
+            apply(Op::List, &[2]),
+            apply(Op::Matrix, &[3]),
+        ],
+    };
+    let cert = Certificate {
+        version: VERSION,
+        request: Request {
+            mode: Mode::School,
+            operation: Operation::Inverse { matrix: req_mat },
+        },
+        report: Report::Inverse {
+            matrix: vec![row_strings(&["1"])],
+        },
+        witness: Witness::Residual,
+    };
+    assert_eq!(
+        matrix::verify(&cert.request, &cert, Limits::default()),
+        Err(CertError::UnsupportedOperator)
+    );
+}

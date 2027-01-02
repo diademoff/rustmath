@@ -94,7 +94,10 @@ fn apply_closed(op: Op, args: &[&Value], m: &mut Meter<'_>) -> Result<Value> {
             }
             Ok(Rows(rows))
         }
-        _ => apply(op, args, 0, m),
+        (Op::Negate | Op::Add | Op::Subtract | Op::Multiply | Op::Divide, _) => {
+            apply(op, args, 0, m)
+        }
+        _ => Err(CertError::UnsupportedOperator),
     }
 }
 
