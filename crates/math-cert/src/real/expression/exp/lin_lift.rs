@@ -4,8 +4,8 @@ use super::super::logarithm::{Log, LogBase, LogRat};
 use super::super::{CertError, Form, Meter, Op, Q, Result, SignDomain, Value};
 use super::Exp;
 use super::alg::{
-    alg_add_const, alg_binary, alg_scale, const_alg, copy_alg, is_algebraic, is_same_value,
-    strict_const, zero_alg,
+    alg_add_const, alg_binary, alg_scale, const_alg, copy_alg, is_opaque_algebraic, is_same_value,
+    is_tower_algebraic, strict_const, zero_alg,
 };
 use super::combine::combine_monomial_mul_div;
 use super::factored::Factored;
@@ -16,6 +16,7 @@ const MAX_EXPAND_EXP_DEG: usize = 8;
 
 pub(super) fn copy_trans(v: &Value, m: &mut Meter<'_>) -> Result<Value> {
     match v {
+        Value::Scalar(_) | Value::SameBase(_) => copy_alg(v, m),
         Value::Exp(e) => Ok(Value::Exp(Box::new(e.duplicate(m)?))),
         Value::SurdExp(s) => Ok(Value::SurdExp(Box::new(s.duplicate(m)?))),
         Value::VarExp(ve) => Ok(Value::VarExp(Box::new(ve.duplicate(m)?))),
@@ -151,6 +152,7 @@ fn unwrap_log_exp_den(
         || ed.num.len() != 1
         || ed.den.len() != 1
         || ed.den[0].is_zero()
+        || !is_tower_algebraic(&ed.scale_exp)
     {
         return Ok(None);
     }
@@ -370,7 +372,7 @@ pub(super) fn lift_factored(
     let mut alg = const_alg(Q::from_pair(i64::from(f.sign), 1, m.bits())?, line);
     let (mut exp_mono, mut extra_trans, mut second_log) = (None::<Exp>, None, None);
     for (part, _) in &f.num {
-        if is_algebraic(part) {
+        if is_tower_algebraic(part) {
             alg = alg_binary(Op::Multiply, &alg, part, line, m)?;
         } else if let Value::Exp(e) = part
             && e.is_monomial()
@@ -381,7 +383,8 @@ pub(super) fn lift_factored(
             exp_mono = Some(next);
         } else if extra_trans.is_none()
             && (matches!(part, Value::Exp(_) | Value::SurdExp(_) | Value::VarExp(_))
-                || is_log_rat(part))
+                || is_log_rat(part)
+                || is_opaque_algebraic(part))
         {
             extra_trans = Some(part);
         } else if second_log.is_none()
@@ -445,6 +448,7 @@ pub(in crate::real::expression) fn trans_proportional_ratio(
                 && mask_covers(valid, &v2.valid);
             Ok(same.then(Q::one))
         }
+        (Some(a), Some(b)) if super::super::Scalar::same_opaque(a, b, valid) => Ok(Some(Q::one())),
         _ => Ok(None),
     }
 }

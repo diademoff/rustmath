@@ -5,7 +5,7 @@ use super::super::logarithm::Log;
 use super::super::{Budget, Cover, Error, Form, Fraction, Item, Q, Result};
 use super::alg::{
     alg_binary, alg_constant_value, alg_domain_cuts, alg_scale, const_alg, copy_alg, domain_trans,
-    is_algebraic,
+    is_opaque_algebraic, is_tower_algebraic,
 };
 use super::factored::Factored;
 use super::lin_factor::{
@@ -116,7 +116,13 @@ impl LinCombo {
             return lift_factored(cover, f, b);
         }
         cover.needs_sign_domain = true;
-        let (terms, invalid) = if is_algebraic(item) {
+        let unit = |item: &Item, b: &mut Budget| -> Result<Vec<LinTerm>> {
+            Ok(vec![LinTerm {
+                alg: const_alg(Q::one()),
+                trans: Some(copy_trans(item, b)?),
+            }])
+        };
+        let (terms, invalid) = if is_tower_algebraic(item) {
             alg_domain_cuts(cover, item, b)?;
             (
                 vec![LinTerm {
@@ -125,6 +131,9 @@ impl LinCombo {
                 }],
                 false,
             )
+        } else if is_opaque_algebraic(item) {
+            alg_domain_cuts(cover, item, b)?;
+            (unit(item, b)?, false)
         } else if let Item::Exp(e) = item {
             e.domain_cuts(cover, b)?;
             let one = const_alg(Q::one());
@@ -134,22 +143,10 @@ impl LinCombo {
             (ts, e.invalid)
         } else if let Item::SurdExp(s) = item {
             s.domain_cuts(cover, b)?;
-            (
-                vec![LinTerm {
-                    alg: const_alg(Q::one()),
-                    trans: Some(copy_trans(item, b)?),
-                }],
-                s.invalid,
-            )
+            (unit(item, b)?, s.invalid)
         } else if let Item::VarExp(v) = item {
             v.domain_cuts(cover, b)?;
-            (
-                vec![LinTerm {
-                    alg: const_alg(Q::one()),
-                    trans: Some(copy_trans(item, b)?),
-                }],
-                false,
-            )
+            (unit(item, b)?, false)
         } else if let Item::Log(l) = item {
             let Some(res) = Self::lift_log_item(cover, l, b)? else {
                 return Ok(None);
@@ -258,7 +255,7 @@ impl LinCombo {
             (o, Item::LinCombo(lc)) => (lc, o),
             _ => return Err(Error::Unsupported("expected linear combination")),
         };
-        if is_algebraic(other) {
+        if is_tower_algebraic(other) {
             let mut out = lc.duplicate(b)?;
             alg_domain_cuts(cover, other, b)?;
             for t in &mut out.terms {
@@ -295,7 +292,7 @@ impl LinCombo {
 
     fn combine_div(cover: &mut Cover, lhs: &Item, rhs: &Item, b: &mut Budget) -> Result<Item> {
         if let Item::LinCombo(lc) = lhs
-            && is_algebraic(rhs)
+            && is_tower_algebraic(rhs)
         {
             let mut out = lc.duplicate(b)?;
             cover.compare(rhs, &const_alg(Q::zero()), b)?;
@@ -383,6 +380,7 @@ impl LinCombo {
         if super::family::sum_cuts(self, cover, b)? {
             return Ok(());
         }
+        super::shifted_sum::emit_cuts(self, cover, b)?;
         // The checker can still prove a sum of terms with matching signs.
         for term in &self.terms {
             emit_item_cuts(cover, &term.alg, b)?;

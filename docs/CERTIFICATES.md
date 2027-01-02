@@ -268,6 +268,14 @@ denominator. For example `x^(4/3) = 4` needs the quadratic boundary
 `x² - 8` instead of a quartic. Failure to find such a root leaves
 the full comparison subject to the arithmetic limits.
 
+Nonconstant integer powers above the expansion cap (`|p| > 32` or
+`deg(base) * |p| > 64`) stay deferred in power form instead of expanding
+to a high-degree polynomial. Comparisons against `0`, `±1`, or shared
+and inverse magnitudes reduce directly via parity and unit roots, while
+unreduced comparisons against other nonunit constants reject cleanly.
+Opaque scalars (deferred high powers and non-dyadic roots) combine in
+linear combinations without entering the quadratic radical tower.
+
 ### Arithmetic with square roots
 
 A quotient `A/B` can use previously constructed real radicals. Introduce
@@ -605,6 +613,30 @@ If all forward partial sums have the required weak sign at `h`, they
 also do at every smaller level. Reverse feasibility persists at
 larger levels. The producer uses bisection on `k/D` to find a level
 where both hold. Replay only checks the proposed level.
+
+### Shifted heterogeneous sums
+
+For a linear combination `sum_i T_i(x)` outside the single-family
+exponential rule, replay checks exact rational shift tuples
+`(a_0, ..., a_{k-1})` with each `a_i` drawn from `{0} ∪ levels` and
+exact rational residual `R = sum_i a_i`. On the joint domain `valid`,
+
+```text
+sum_i T_i(x) = R + sum_i (T_i(x) - a_i).
+```
+
+For each cell where `valid` holds, if `R` and every shifted term
+`T_i(x) - a_i` have certified non-conflicting signs, their common sign
+determines the sign of the sum on that cell. A zero sign requires both
+`R = 0` and every `T_i(x) - a_i = 0`. For a term `c * E_i(x)` with a
+nonzero constant rational factor `c` and an atomic transcendental or
+opaque-power factor `E_i`, replay verifies `sign(c) * sign(E_i(x) - a_i/c)`
+through the direct non-recursive comparison of `E_i` against `a_i/c`,
+keeping the definedness mask of both `c` and `E_i`. After the unshifted
+`(0, ..., 0)` pass, replay anchors tuples at partition boundaries (and
+pairs from `{0} ∪ levels` when `k = 2` and the pool has at most 32
+entries). Different cells may use different verified tuples, and any
+valid cell left undecided fails closed with `TranscendentalSignUnproved`.
 
 To compare `s N / D` with a term `C`, replay may form
 `(s N − C D) / D`. This requires the exact factors, including the

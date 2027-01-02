@@ -5,7 +5,7 @@ use super::super::{Budget, Cover, Form, Item, Poly, Q, Result};
 use super::Exp;
 use super::alg::{
     alg_add_const, alg_binary, alg_domain_cuts, alg_scale, const_alg, copy_alg, is_algebraic,
-    zero_alg,
+    is_tower_algebraic, zero_alg,
 };
 use super::combine::combine_monomial_mul_div;
 use super::factored::{Factored, MAX_FACTORED_LEN};
@@ -149,6 +149,9 @@ fn try_add_same_exp(
     ratio: Exp,
     b: &mut Budget,
 ) -> Result<Option<Factored>> {
+    if !m1.alg.iter().chain(&m2.alg).all(is_tower_algebraic) {
+        return Ok(None);
+    }
     let a1 = fold_alg_factors(cover, m1.sign, &m1.alg, b)?;
     let a2 = fold_alg_factors(cover, m2.sign, &m2.alg, b)?;
     for f in m1.alg.iter().chain(&m2.alg) {

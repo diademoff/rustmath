@@ -467,6 +467,9 @@ impl Value {
                 if let Some(out) = super::same_base::try_binary(op, x, y, line, m)? {
                     return Ok(SB(Box::new(out)));
                 }
+                if let Some(out) = super::exp::alg::try_opaque_binary(op, x, y, line, m)? {
+                    return Ok(out);
+                }
                 let mut a = x.extended(line, m)?;
                 a.binary(op, y.extended(line, m)?, line, m)?;
                 a

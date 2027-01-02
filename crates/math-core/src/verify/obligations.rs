@@ -375,8 +375,7 @@ fn check_step(ctx: &VerificationContext<'_>, step: &Step) -> Option<VerifyFailur
                 return result;
             }
             result.and_then(|f| {
-                (!super::monotone_eq_verify::check(ctx, step)
-                    && !super::alg_eq_v43_verify::check(ctx, step)
+                (!super::alg_eq_v43_verify::check(ctx, step)
                     && !super::exp_eq_v43_verify::check(ctx, step)
                     && !super::trig_v43_dispatch::check_roots(ctx, step))
                 .then_some(f)

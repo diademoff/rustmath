@@ -235,7 +235,6 @@ mod matrix_ops;
 mod matrix_rank_param;
 mod matrix_symbolic;
 mod mixed_radicals;
-mod monotone_eq;
 mod multivar_rat;
 mod number_theory_eval;
 mod ode;

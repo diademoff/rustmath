@@ -14,6 +14,8 @@ mod lin_factor;
 pub(super) mod lin_lift;
 mod lin_quad;
 pub(super) mod poly;
+mod shifted_sum;
+mod shifted_sum_eval;
 pub(super) mod surd;
 pub(super) mod surd_base;
 pub(super) mod surd_extract;
@@ -140,6 +142,9 @@ impl Exp {
             return Err(Error::Unsupported("exponential base"));
         };
         let scaled = alg_scale(cover, exponent, &Q::from(k), b)?;
+        if !is_exp_operand(&scaled) {
+            return Err(Error::Unsupported("exponential exponent must be algebraic"));
+        }
         // Preserve the exponent's origin across the entire sum. Integer
         // offsets are absorbed only after proving the affine relations.
         Ok(Item::Exp(Box::new(Self {

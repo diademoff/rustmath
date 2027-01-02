@@ -142,7 +142,6 @@ mod matrix_verify_eq;
 mod matrix_verify_rank;
 mod matrix_verify_vector;
 mod matrix_verify_vector_compound;
-pub(crate) mod monotone_eq_verify;
 mod monotone_factors;
 mod multisurd;
 mod nonlinear_sys_verify;

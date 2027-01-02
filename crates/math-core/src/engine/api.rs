@@ -148,9 +148,6 @@ fn fallback_solve(
         if let Ok(Some(res)) = super::quad_surd_eq::try_solve(input, opts) {
             return Ok(res);
         }
-        if let Ok(Some(res)) = super::monotone_eq::try_solve(input, opts) {
-            return Ok(res);
-        }
         if let Ok(Some(res)) = super::alg_eq_v43::try_solve(input, opts) {
             return Ok(res);
         }

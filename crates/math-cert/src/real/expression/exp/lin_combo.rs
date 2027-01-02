@@ -6,7 +6,7 @@ use super::super::logarithm::Log;
 use super::super::{CertError, Meter, Op, OrderingCell, Q, Result, Scalar, SignDomain, Value};
 use super::alg::{
     alg_binary, alg_constant_value, alg_defined_mask, alg_scale, const_alg, copy_alg,
-    intersect_valid, is_algebraic, value_defined,
+    intersect_valid, is_opaque_algebraic, is_tower_algebraic, value_defined,
 };
 use super::factored::Factored;
 use super::lin_factor::{
@@ -88,10 +88,15 @@ impl LinCombo {
             return lift_factored(f, line, m);
         }
         let mut valid = value_defined(v, line, m)?;
-        let terms = if is_algebraic(v) {
+        let terms = if is_tower_algebraic(v) {
             vec![LinTerm {
                 alg: copy_alg(v, m)?,
                 trans: None,
+            }]
+        } else if is_opaque_algebraic(v) {
+            vec![LinTerm {
+                alg: const_alg(Q::one(), line),
+                trans: Some(copy_trans(v, m)?),
             }]
         } else if let Value::Exp(e) = v {
             let one = const_alg(Q::one(), line);
@@ -235,7 +240,7 @@ impl LinCombo {
             (o, Value::LinCombo(lc)) => (lc, o),
             _ => return Err(CertError::UnsupportedOperator),
         };
-        if is_algebraic(other) {
+        if is_tower_algebraic(other) {
             let mut out = lc.duplicate(m)?;
             let o_def = alg_defined_mask(other, line, m)?;
             out.valid = intersect_valid(&out.valid, &o_def, m)?;
@@ -279,7 +284,7 @@ impl LinCombo {
         m: &mut Meter<'_>,
     ) -> Result<Value> {
         if let Value::LinCombo(lc) = lhs
-            && is_algebraic(rhs)
+            && is_tower_algebraic(rhs)
         {
             let mut out = lc.duplicate(m)?;
             let r_signs = rhs.signs(line, m)?;

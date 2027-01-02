@@ -4,8 +4,8 @@ use super::super::logarithm::{Log, LogBase, LogRat};
 use super::super::{Budget, Cover, Error, Form, Item, Poly, Q, Result};
 use super::Exp;
 use super::alg::{
-    alg_add_const, alg_binary, alg_constant_value, alg_scale, const_alg, copy_alg, is_algebraic,
-    strict_const, zero_alg,
+    alg_add_const, alg_binary, alg_constant_value, alg_scale, const_alg, copy_alg,
+    is_opaque_algebraic, is_tower_algebraic, strict_const, zero_alg,
 };
 use super::combine::combine_monomial_mul_div;
 use super::factored::Factored;
@@ -17,6 +17,7 @@ const MAX_EXPAND_EXP_DEG: usize = 8;
 
 pub(super) fn copy_trans(item: &Item, b: &mut Budget) -> Result<Item> {
     match item {
+        Item::Value(_, _) | Item::SameBase(_) => copy_alg(item, b),
         Item::Exp(e) => Ok(Item::Exp(Box::new(e.duplicate(b)?))),
         Item::SurdExp(s) => Ok(Item::SurdExp(Box::new(s.duplicate(b)?))),
         Item::VarExp(ve) => Ok(Item::VarExp(Box::new(ve.duplicate(b)?))),
@@ -154,6 +155,7 @@ fn unwrap_log_exp_den(
         || !ed.num.is_constant()
         || !ed.den.is_constant()
         || ed.den.coefficient(0).is_zero()
+        || !is_tower_algebraic(&ed.scale_exp)
     {
         return Ok(None);
     }
@@ -378,7 +380,7 @@ pub(super) fn lift_factored(
     let (mut exp_mono, mut extra_trans, mut second_log, mut invalid) =
         (None::<Exp>, None, None, f.invalid);
     for (part, _) in &f.num {
-        if is_algebraic(part) {
+        if is_tower_algebraic(part) {
             alg = alg_binary(cover, op::MUL, &alg, part, b)?;
         } else if let Item::Exp(e) = part
             && e.is_monomial()
@@ -390,7 +392,8 @@ pub(super) fn lift_factored(
             exp_mono = Some(next);
         } else if extra_trans.is_none()
             && (matches!(part, Item::Exp(_) | Item::SurdExp(_) | Item::VarExp(_))
-                || is_log_rat(part))
+                || is_log_rat(part)
+                || is_opaque_algebraic(part))
         {
             extra_trans = Some(part);
         } else if second_log.is_none()
@@ -442,9 +445,7 @@ pub(in crate::lower) fn trans_proportional_ratio(
                 && r.guards.is_empty()
             {
                 let c = r.num.coefficient(0).div(&r.den.coefficient(0), b)?;
-                if !c.is_zero() {
-                    return Ok(Some(c));
-                }
+                return Ok((!c.is_zero()).then_some(c));
             }
             Ok(None)
         }
@@ -459,6 +460,7 @@ pub(in crate::lower) fn trans_proportional_ratio(
                 && super::varexp::is_same_item(&mut probe, &v1.exp, &v2.exp, b)?;
             Ok(same.then(Q::one))
         }
+        (Some(a), Some(d)) if super::super::power::same_opaque_scalar(a, d) => Ok(Some(Q::one())),
         _ => Ok(None),
     }
 }

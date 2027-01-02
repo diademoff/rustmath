@@ -358,6 +358,54 @@ impl Value {
         }
     }
 
+    fn compare_algebraic(
+        &self,
+        r: &Self,
+        line: &dyn SignDomain,
+        m: &mut Meter<'_>,
+    ) -> Result<Vec<OrderingCell>> {
+        let plain_const = |v: &Value| matches!(v, Value::Scalar(s) if s.form == Form::PLAIN && s.p.len() <= 1 && s.q.len() == 1);
+        let can_lin = !plain_const(self)
+            && !plain_const(r)
+            && (exp::alg::is_opaque_algebraic(self) || exp::alg::is_opaque_algebraic(r));
+        if let (Value::Scalar(a), Value::Scalar(b)) = (self, r) {
+            return match a.compare(b, line, m) {
+                Ok(cells) => Ok(cells),
+                Err(CertError::UnsupportedOperator) if can_lin => {
+                    exp::LinCombo::compare_values(self, r, line, m)
+                }
+                Err(e) => Err(e),
+            };
+        }
+        if (matches!(self, Value::SameBase(_)) || matches!(r, Value::SameBase(_)))
+            && let Some(cells) = same_base::SameBase::compare_values(self, r, line, m)?
+        {
+            return Ok(cells);
+        }
+        if can_lin {
+            return exp::LinCombo::compare_values(self, r, line, m);
+        }
+        let (mut a, b) = (self.extended(line, m)?, r.extended(line, m)?);
+        m.pay(line.len(), line.len().saturating_mul(16))?;
+        let mut out: Vec<_> = a
+            .scale
+            .iter()
+            .zip(&b.scale)
+            .map(|(&l, &r)| OrderingCell {
+                left: l != 0,
+                right: r != 0,
+                difference: 0,
+            })
+            .collect();
+        if out.iter().any(|c| c.left && c.right) {
+            a.binary(Op::Subtract, b, line, m)?;
+            for (cell, diff) in out.iter_mut().zip(a.signed(line, m)?) {
+                cell.difference = diff;
+            }
+        }
+        Ok(out)
+    }
+
     pub(in crate::real) fn compare(
         &self,
         r: &Self,
@@ -385,32 +433,6 @@ impl Value {
         if matches!(self, Value::Exp(_)) || matches!(r, Value::Exp(_)) {
             return exp::Exp::compare_values(self, r, line, m);
         }
-        if let (Value::Scalar(a), Value::Scalar(b)) = (self, r) {
-            return a.compare(b, line, m);
-        }
-        if (matches!(self, Value::SameBase(_)) || matches!(r, Value::SameBase(_)))
-            && let Some(cells) = same_base::SameBase::compare_values(self, r, line, m)?
-        {
-            return Ok(cells);
-        }
-        let (mut a, b) = (self.extended(line, m)?, r.extended(line, m)?);
-        m.pay(line.len(), line.len().saturating_mul(16))?;
-        let mut out: Vec<_> = a
-            .scale
-            .iter()
-            .zip(&b.scale)
-            .map(|(&l, &r)| OrderingCell {
-                left: l != 0,
-                right: r != 0,
-                difference: 0,
-            })
-            .collect();
-        if out.iter().any(|c| c.left && c.right) {
-            a.binary(Op::Subtract, b, line, m)?;
-            for (cell, diff) in out.iter_mut().zip(a.signed(line, m)?) {
-                cell.difference = diff;
-            }
-        }
-        Ok(out)
+        self.compare_algebraic(r, line, m)
     }
 }

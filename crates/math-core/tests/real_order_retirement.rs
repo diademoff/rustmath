@@ -100,6 +100,19 @@ fn retired_varbase_and_exp_log_cases_verify_via_real_order() {
 }
 
 #[test]
+fn retired_monotone_eq_cases_verify_via_real_order() {
+    for (src, expected) in [
+        ("{x^1991+1=root2({5-x})}", "[1, 1]"),
+        ("{x^1991+1<=root2({5-x})}", "(-inf, 1]"),
+        ("{root2({x^2+3*x+6})+root2({x+1})=2}", "[-1, -1]"),
+        ("{2^x+x=3}", "[1, 1]"),
+        ("{x^2000+x^1998=2}", "[-1, -1] ∪ [1, 1]"),
+    ] {
+        assert_real_order_case(src, expected);
+    }
+}
+
+#[test]
 fn retired_varbase_guards_and_sign_chart() {
     for (src, expected, need_nonzero) in [
         ("{abs({x-2})^(x-5)>1}", "(1, 2) ∪ (2, 3) ∪ (5, +inf)", true),

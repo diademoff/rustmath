@@ -6,7 +6,7 @@ use super::super::{Form, Meter, Op, Q, Result, SignDomain, Value};
 use super::Exp;
 use super::alg::{
     alg_add_const, alg_binary, alg_defined_mask, alg_scale, const_alg, copy_alg, intersect_valid,
-    is_algebraic, zero_alg,
+    is_algebraic, is_tower_algebraic, zero_alg,
 };
 use super::combine::combine_monomial_mul_div;
 use super::factored::{Factored, MAX_FACTORED_LEN};
@@ -155,6 +155,9 @@ fn try_add_same_exp(
     line: &dyn SignDomain,
     m: &mut Meter<'_>,
 ) -> Result<Option<Factored>> {
+    if !m1.alg.iter().chain(&m2.alg).all(is_tower_algebraic) {
+        return Ok(None);
+    }
     let a1 = fold_alg_factors(m1.sign, &m1.alg, line, m)?;
     let a2 = fold_alg_factors(m2.sign, &m2.alg, line, m)?;
     let c = ratio.num.first().cloned().unwrap_or_else(Q::zero);

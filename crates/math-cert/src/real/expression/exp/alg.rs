@@ -11,6 +11,15 @@ pub(in crate::real::expression) fn is_algebraic(v: &Value) -> bool {
     matches!(v, Value::Scalar(_) | Value::SameBase(_) | Value::Radical(_))
 }
 
+pub(in crate::real::expression) fn is_opaque_algebraic(v: &Value) -> bool {
+    matches!(v, Value::Scalar(s) if s.is_opaque())
+        || matches!(v, Value::SameBase(sb) if !sb.index.is_power_of_two())
+}
+
+pub(in crate::real::expression) fn is_tower_algebraic(v: &Value) -> bool {
+    is_algebraic(v) && !is_opaque_algebraic(v)
+}
+
 pub(in crate::real::expression) fn nest_depth(v: &Value) -> u8 {
     match v {
         Value::Scalar(_) | Value::SameBase(_) | Value::Radical(_) => 0,
@@ -295,6 +304,25 @@ pub(in crate::real::expression) fn value_defined(
         _ if is_algebraic(v) => alg_defined_mask(v, line, m),
         _ => Ok(v.signs(line, m)?.into_iter().map(|s| s.is_some()).collect()),
     }
+}
+
+pub(in crate::real::expression) fn try_opaque_binary(
+    op: Op,
+    x: &Value,
+    y: &Value,
+    line: &dyn SignDomain,
+    m: &mut Meter<'_>,
+) -> Result<Option<Value>> {
+    if !is_opaque_algebraic(x) && !is_opaque_algebraic(y) {
+        return Ok(None);
+    }
+    Ok(Some(match op {
+        Op::Add | Op::Subtract => super::LinCombo::combine(op, x, y, line, m)?,
+        Op::Multiply | Op::Divide => {
+            Value::Factored(Box::new(super::Factored::combine(op, x, y, line, m)?))
+        }
+        _ => return Err(CertError::UnsupportedOperator),
+    }))
 }
 
 pub(in crate::real::expression) fn try_arithmetic(

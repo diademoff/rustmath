@@ -4,6 +4,41 @@
 use super::{Budget, Cover, Error, Fraction, Item, Q, Result};
 use malachite::base::num::arithmetic::traits::Gcd;
 
+pub(super) const MAX_EXPAND_POWER: u32 = 32;
+pub(super) const MAX_EXPAND_DEGREE: usize = 64;
+const MAX_COMPARE_CONST_POWER: u64 = 64;
+
+pub(super) fn can_expand_power(deg: usize, exp: u32) -> bool {
+    exp <= 1
+        || deg == 0
+        || (exp <= MAX_EXPAND_POWER && deg.saturating_mul(exp as usize) <= MAX_EXPAND_DEGREE)
+}
+
+pub(super) fn fraction_degree(f: &Fraction) -> usize {
+    f.numerator()
+        .degree()
+        .unwrap_or(0)
+        .max(f.denominator().degree().unwrap_or(0))
+}
+
+pub(super) fn is_opaque_scalar(item: &Item) -> bool {
+    let Item::Value(form, f) = item else {
+        return false;
+    };
+    *form != Form::PLAIN
+        && (!form.b.is_power_of_two() || !can_expand_power(fraction_degree(f), form.a))
+}
+
+pub(super) fn same_opaque_scalar(a: &Item, d: &Item) -> bool {
+    let (Item::Value(f1, x1), Item::Value(f2, x2)) = (a, d) else {
+        return false;
+    };
+    is_opaque_scalar(a)
+        && f1 == f2
+        && x1.numerator() == x2.numerator()
+        && x1.denominator() == x2.denominator()
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) struct Form {
     pub(super) a: u32,
@@ -144,8 +179,8 @@ impl Cover {
         let (p, q) = power.exponent().ok_or(Error::Unsupported(
             "exponent outside the rational power range",
         ))?;
-        if p == 0 || (*form == Form::PLAIN && q == 1) {
-            return Ok(Item::Value(Form::PLAIN, f.pow(p, b)?));
+        if p == 0 {
+            return Ok(Item::Value(Form::PLAIN, f.pow(0, b)?));
         }
         let next = form.compose(p.unsigned_abs() as u32, q)?;
         if q.is_multiple_of(2) {
@@ -154,13 +189,20 @@ impl Cover {
             self.needs_sign_domain |= form.signs.contains(&-1);
         }
         let inverse = p < 0;
-        if let Some(sign) = next.rational_sign() {
+        let deg = fraction_degree(f);
+        if let Some(sign) = next.rational_sign()
+            && can_expand_power(deg, next.a)
+        {
             let n = i64::from(next.a);
             let f = f.pow(if inverse { -n } else { n }, b)?;
             return Ok(Item::Value(
                 Form::PLAIN,
                 if sign < 0 { f.neg(b)? } else { f },
             ));
+        }
+        if inverse {
+            self.domain(f, b)?;
+            self.add(f.numerator(), b)?;
         }
         let value = if inverse {
             f.pow(-1, b)?
@@ -204,6 +246,7 @@ impl Cover {
         let r = level(y, &mut a, b)?;
         let x = l.as_ref().unwrap_or(x);
         let y = r.as_ref().unwrap_or(y);
+        let (a, d) = checked_compare_exponents(x, y, a, d, b)?;
         let u = x
             .numerator()
             .pow(a, b)?
@@ -220,4 +263,35 @@ impl Cover {
         }
         Ok(())
     }
+}
+
+fn checked_compare_exponents(
+    x: &Fraction,
+    y: &Fraction,
+    mut a: u64,
+    mut d: u64,
+    b: &mut Budget,
+) -> Result<(u64, u64)> {
+    if a > 2 && x.as_scalar(b)?.is_some_and(|c| c.abs().is_one()) {
+        a = if a % 2 == 1 { 1 } else { 2 };
+    }
+    if d > 2 && y.as_scalar(b)?.is_some_and(|c| c.abs().is_one()) {
+        d = if d % 2 == 1 { 1 } else { 2 };
+    }
+    let (x_deg, y_deg) = (fraction_degree(x), fraction_degree(y));
+    let (Ok(au), Ok(du)) = (u32::try_from(a), u32::try_from(d)) else {
+        return Err(Error::Unsupported(
+            "power comparison exponent exceeds limit",
+        ));
+    };
+    if !can_expand_power(x_deg, au)
+        || !can_expand_power(y_deg, du)
+        || (x_deg == 0 && a > MAX_COMPARE_CONST_POWER)
+        || (y_deg == 0 && d > MAX_COMPARE_CONST_POWER)
+    {
+        return Err(Error::Unsupported(
+            "power comparison exponent exceeds limit",
+        ));
+    }
+    Ok((a, d))
 }

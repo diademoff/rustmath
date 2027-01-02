@@ -152,7 +152,7 @@ impl Family {
     }
 }
 
-fn common_sign(a: i8, b: i8) -> Option<i8> {
+pub(super) fn common_sign(a: i8, b: i8) -> Option<i8> {
     match (a, b) {
         (0, x) | (x, 0) => Some(x),
         _ if a == b => Some(a),
@@ -311,26 +311,5 @@ pub(super) fn signs(
         }
         return Ok(signs);
     }
-    let mut result: Vec<_> = lc.valid.iter().map(|ok| ok.then_some(0)).collect();
-    let mut conflict = false;
-    for term in &lc.terms {
-        let a = term.alg.signs(line, m)?;
-        let t = term.trans.as_ref().map(|v| v.signs(line, m)).transpose()?;
-        for (i, s) in result.iter_mut().enumerate() {
-            let Some(current) = *s else { continue };
-            let sign = a[i].ok_or(CertError::CompletenessUnproved)?
-                * t.as_ref()
-                    .map_or(Some(1), |t| t[i])
-                    .ok_or(CertError::CompletenessUnproved)?;
-            if let Some(next) = common_sign(current, sign) {
-                *s = Some(next);
-            } else {
-                conflict = true;
-            }
-        }
-    }
-    if conflict {
-        return Err(CertError::TranscendentalSignUnproved);
-    }
-    Ok(result)
+    super::shifted_sum::signs(lc, line, m)
 }

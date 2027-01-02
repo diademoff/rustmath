@@ -100,6 +100,58 @@ impl Cover {
         }
         Ok(())
     }
+    fn compare_algebraic(&mut self, a: &Item, d: &Item, b: &mut Budget) -> Result<()> {
+        let plain_const = |v: &Item| {
+            matches!(v, Item::Value(Form::PLAIN, f)
+                if f.numerator().is_constant() && f.denominator().is_constant())
+        };
+        let can_lin = !plain_const(a)
+            && !plain_const(d)
+            && (exp::alg::is_opaque_algebraic(a) || exp::alg::is_opaque_algebraic(d));
+        if matches!(a, Item::SameBase(_)) || matches!(d, Item::SameBase(_)) {
+            if let Item::SameBase(sb) = a {
+                sb.domain_cuts(self, b)?;
+            }
+            if let Item::SameBase(sb) = d {
+                sb.domain_cuts(self, b)?;
+            }
+            if let Some(sb) = self.try_same_base(op::SUB, a, d, b)? {
+                return sb.cuts(self, b);
+            }
+            if can_lin {
+                return exp::LinCombo::compare(self, a, d, b);
+            }
+            let Item::Quadratic(x) = self.quadratic(op::SUB, a, Some(d), b)? else {
+                return Err(Error::Invariant("quadratic comparison"));
+            };
+            return x.cuts(self, b);
+        }
+        if matches!(a, Item::Quadratic(_)) || matches!(d, Item::Quadratic(_)) {
+            if can_lin {
+                return exp::LinCombo::compare(self, a, d, b);
+            }
+            let Item::Quadratic(x) = self.quadratic(op::SUB, a, Some(d), b)? else {
+                return Err(Error::Invariant("quadratic comparison"));
+            };
+            return x.cuts(self, b);
+        }
+        let (Item::Value(ka, fa), Item::Value(kd, fd)) = (a, d) else {
+            return Err(Error::Unsupported("compare expressions of the same kind"));
+        };
+        self.domain(fa, b)?;
+        self.domain(fd, b)?;
+        if *ka != Form::PLAIN || *kd != Form::PLAIN {
+            return match self.magnitudes((*ka, fa), (*kd, fd), b) {
+                Ok(()) => Ok(()),
+                Err(Error::Unsupported(_)) if can_lin => exp::LinCombo::compare(self, a, d, b),
+                Err(e) => Err(e),
+            };
+        }
+        let left = fa.numerator().mul(fd.denominator(), b)?;
+        let right = fd.numerator().mul(fa.denominator(), b)?;
+        self.add(&left.sub(&right, b)?, b)
+    }
+
     fn compare(&mut self, a: &Item, d: &Item, b: &mut Budget) -> Result<()> {
         if exp::VarExp::try_compare(self, a, d, b)?.is_some() {
             return Ok(());
@@ -122,38 +174,7 @@ impl Cover {
         if matches!(a, Item::Exp(_)) || matches!(d, Item::Exp(_)) {
             return exp::Exp::compare(self, a, d, b);
         }
-        if matches!(a, Item::SameBase(_)) || matches!(d, Item::SameBase(_)) {
-            if let Item::SameBase(sb) = a {
-                sb.domain_cuts(self, b)?;
-            }
-            if let Item::SameBase(sb) = d {
-                sb.domain_cuts(self, b)?;
-            }
-            if let Some(sb) = self.try_same_base(op::SUB, a, d, b)? {
-                return sb.cuts(self, b);
-            }
-            let Item::Quadratic(x) = self.quadratic(op::SUB, a, Some(d), b)? else {
-                return Err(Error::Invariant("quadratic comparison"));
-            };
-            return x.cuts(self, b);
-        }
-        if matches!(a, Item::Quadratic(_)) || matches!(d, Item::Quadratic(_)) {
-            let Item::Quadratic(x) = self.quadratic(op::SUB, a, Some(d), b)? else {
-                return Err(Error::Invariant("quadratic comparison"));
-            };
-            return x.cuts(self, b);
-        }
-        let (Item::Value(ka, a), Item::Value(kd, d)) = (a, d) else {
-            return Err(Error::Unsupported("compare expressions of the same kind"));
-        };
-        self.domain(a, b)?;
-        self.domain(d, b)?;
-        if *ka != Form::PLAIN || *kd != Form::PLAIN {
-            return self.magnitudes((*ka, a), (*kd, d), b);
-        }
-        let left = a.numerator().mul(d.denominator(), b)?;
-        let right = d.numerator().mul(a.denominator(), b)?;
-        self.add(&left.sub(&right, b)?, b)
+        self.compare_algebraic(a, d, b)
     }
 
     fn power(&mut self, a: &Item, exponent: &Item, b: &mut Budget) -> Result<Item> {
@@ -240,6 +261,15 @@ impl Cover {
     ) -> Result<Item> {
         if let Some(sb) = self.try_same_base(name, a, d, b)? {
             return Ok(Item::SameBase(Box::new(sb)));
+        }
+        if exp::alg::is_opaque_algebraic(a) || exp::alg::is_opaque_algebraic(d) {
+            return match name {
+                op::ADD | op::SUB => exp::LinCombo::combine(self, name, a, d, b),
+                op::MUL | op::DIV => Ok(Item::Factored(Box::new(exp::Factored::combine(
+                    name, a, d, b,
+                )?))),
+                _ => Err(Error::Unsupported("unsupported opaque scalar operation")),
+            };
         }
         self.quadratic(name, a, Some(d), b)
     }

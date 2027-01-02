@@ -14,6 +14,15 @@ pub(in crate::lower) fn is_algebraic(item: &Item) -> bool {
     )
 }
 
+pub(in crate::lower) fn is_opaque_algebraic(item: &Item) -> bool {
+    super::super::power::is_opaque_scalar(item)
+        || matches!(item, Item::SameBase(sb) if !sb.index.is_power_of_two())
+}
+
+pub(in crate::lower) fn is_tower_algebraic(item: &Item) -> bool {
+    is_algebraic(item) && !is_opaque_algebraic(item)
+}
+
 pub(in crate::lower) fn nest_depth(item: &Item) -> u8 {
     match item {
         Item::Value(_, _) | Item::SameBase(_) | Item::Quadratic(_) => 0,
@@ -455,6 +464,7 @@ pub(in crate::lower) fn root_exp(
 
 pub(in crate::lower) fn domain_trans(cover: &mut Cover, x: &Item, b: &mut Budget) -> Result<()> {
     match x {
+        Item::Value(_, _) | Item::SameBase(_) => alg_domain_cuts(cover, x, b),
         Item::Log(l) => l.domain_cuts(cover, b),
         Item::Exp(e) => e.domain_cuts(cover, b),
         Item::SurdExp(s) => s.domain_cuts(cover, b),

@@ -443,3 +443,6 @@ mod log_laws;
 
 #[path = "real/stage15_laws.rs"]
 mod stage15_laws;
+
+#[path = "real/shifted_sums.rs"]
+mod shifted_sums;

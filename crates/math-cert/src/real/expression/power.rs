@@ -5,6 +5,15 @@ use super::{CertError, Meter, OrderingCell, Q, Result, Scalar, SignDomain, restr
 use malachite_base::num::arithmetic::traits::Gcd;
 
 const LIMIT: CertError = CertError::BudgetExceeded("exponent");
+pub(super) const MAX_EXPAND_POWER: u32 = 32;
+pub(super) const MAX_EXPAND_DEGREE: usize = 64;
+const MAX_COMPARE_CONST_POWER: u32 = 64;
+
+pub(super) fn can_expand_power(deg: usize, exp: u32) -> bool {
+    exp <= 1
+        || deg == 0
+        || (exp <= MAX_EXPAND_POWER && deg.saturating_mul(exp as usize) <= MAX_EXPAND_DEGREE)
+}
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) struct Form {
@@ -80,6 +89,72 @@ fn parity(value: i8, n: u64) -> i8 {
 }
 
 impl Scalar {
+    pub(super) fn degree(&self) -> usize {
+        self.p
+            .len()
+            .saturating_sub(1)
+            .max(self.q.len().saturating_sub(1))
+    }
+
+    pub(super) fn is_opaque(&self) -> bool {
+        self.form != Form::PLAIN
+            && (!self.form.den.is_power_of_two() || !can_expand_power(self.degree(), self.form.num))
+    }
+
+    pub(super) fn same_opaque(a: &super::Value, b: &super::Value, valid: &[bool]) -> bool {
+        let (super::Value::Scalar(s1), super::Value::Scalar(s2)) = (a, b) else {
+            return false;
+        };
+        s1.is_opaque()
+            && s1.form == s2.form
+            && s1.p == s2.p
+            && s1.q == s2.q
+            && valid.len() == s1.valid.len()
+            && valid.len() == s2.valid.len()
+            && valid
+                .iter()
+                .zip(s1.valid.iter().zip(&s2.valid))
+                .all(|(&req, (&ok1, &ok2))| !req || (ok1 && ok2))
+    }
+
+    fn expand_unit(
+        mut out: Self,
+        form: Form,
+        unit: i8,
+        line: &dyn SignDomain,
+        m: &mut Meter<'_>,
+    ) -> Result<Self> {
+        if out.q.is_empty() || out.valid.iter().all(|v| !*v) {
+            return Ok(Self::checked(vec![], vec![Q::one()], out.valid));
+        }
+        if !can_expand_power(out.degree(), form.num) && out.q.len() > 1 {
+            restrict(&mut out.valid, &line.signs(&out.q, m)?);
+            let (rp, rq) = super::super::arithmetic::reduce(&out.p, &out.q, m)?;
+            out.p = rp;
+            out.q = rq;
+        }
+        let deg = out.degree();
+        if !can_expand_power(deg, form.num) {
+            out.form = form;
+            return Ok(out);
+        }
+        if deg == 0 && out.p.is_empty() {
+            return Ok(Self::checked(vec![], vec![Q::one()], out.valid));
+        }
+        let unit_const =
+            deg == 0 && out.p.len() == 1 && out.q.len() == 1 && out.p[0].abs() == out.q[0].abs();
+        let n = if unit_const && form.num > 2 {
+            if form.num % 2 == 1 { 1 } else { 2 }
+        } else {
+            form.num
+        };
+        let mut num = m.power(&out.p, n)?;
+        if unit < 0 {
+            num.iter_mut().for_each(|c| *c = c.neg());
+        }
+        Ok(Self::checked(num, m.power(&out.q, n)?, out.valid))
+    }
+
     pub(super) fn power(
         &self,
         p: i64,
@@ -104,11 +179,7 @@ impl Scalar {
             .form
             .compose(u32::try_from(p.unsigned_abs()).map_err(|_| LIMIT)?, q)?;
         if let Some(unit) = form.unit() {
-            let mut num = m.power(&out.p, form.num)?;
-            if unit < 0 {
-                num.iter_mut().for_each(|c| *c = c.neg());
-            }
-            return Ok(Self::checked(num, m.power(&out.q, form.num)?, out.valid));
+            return Self::expand_unit(out, form, unit, line, m);
         }
         out.form = form;
         Ok(out)
@@ -153,6 +224,39 @@ impl Scalar {
         *n /= step;
         let signed = |r: Q, s: &Q| if s.sign_i8() < 0 { r.neg() } else { r };
         Ok(Some([signed(root, p), signed(Q::one(), q)]))
+    }
+
+    fn checked_compare_exponents(
+        &self,
+        r: &Self,
+        l: &Option<[Q; 2]>,
+        h: &Option<[Q; 2]>,
+        a: u32,
+        b: u32,
+    ) -> Result<(u32, u32)> {
+        let is_unit = |s: &Self, lvl: &Option<[Q; 2]>| match lvl {
+            Some([p, q]) => p.abs() == q.abs(),
+            None => s.p.len() == 1 && s.q.len() == 1 && s.p[0].abs() == s.q[0].abs(),
+        };
+        let shrink = |unit: bool, n: u32| {
+            if unit && n > 2 {
+                if n % 2 == 1 { 1 } else { 2 }
+            } else {
+                n
+            }
+        };
+        let a_eff = shrink(is_unit(self, l), a);
+        let b_eff = shrink(is_unit(r, h), b);
+        let l_deg = if l.is_some() { 0 } else { self.degree() };
+        let r_deg = if h.is_some() { 0 } else { r.degree() };
+        if !can_expand_power(l_deg, a_eff)
+            || !can_expand_power(r_deg, b_eff)
+            || (l_deg == 0 && a_eff > MAX_COMPARE_CONST_POWER)
+            || (r_deg == 0 && b_eff > MAX_COMPARE_CONST_POWER)
+        {
+            return Err(CertError::UnsupportedOperator);
+        }
+        Ok((a_eff, b_eff))
     }
 
     fn powered(
@@ -251,6 +355,7 @@ impl Scalar {
             let mut b = u32::try_from(b).map_err(|_| LIMIT)?;
             let l = self.level(&mut b, m)?;
             let h = r.level(&mut a, m)?;
+            let (a, b) = self.checked_compare_exponents(r, &l, &h, a, b)?;
             let (lp, lq) = self.powered(l, a, m)?;
             let (rp, rq) = r.powered(h, b, m)?;
             let u = m.product(&lp, &rq)?;

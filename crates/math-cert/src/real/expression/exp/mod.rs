@@ -15,6 +15,7 @@ mod lin_factor;
 pub(super) mod lin_lift;
 mod lin_quad;
 pub(super) mod poly;
+mod shifted_sum;
 pub(super) mod surd;
 pub(super) mod surd_base;
 mod surd_eval;
@@ -162,6 +163,9 @@ impl Exp {
         };
         let kq = Q::from_pair(k, 1, m.bits())?;
         let scaled = alg_scale(exponent, &kq, line, m)?;
+        if !is_exp_operand(&scaled) {
+            return Err(CertError::UnsupportedOperator);
+        }
         // Preserve the exponent's origin across the entire sum. Integer
         // offsets are absorbed only after proving the affine relations.
         Ok(Value::Exp(Box::new(Self {
