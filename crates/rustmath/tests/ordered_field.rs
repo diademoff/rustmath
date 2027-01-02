@@ -177,7 +177,11 @@ fn altered_answers_guards_and_counterexamples_are_rejected_by_lean() -> Result {
         if let Some(bin) = std::env::var_os("RUSTMATH_LEAN_BIN") {
             let output = lean(&bin, &altered)?;
             assert!(!output.status.success(), "{q:?}");
-            assert!(String::from_utf8(output.stdout)?.contains("`grind` failed"));
+            let stdout = String::from_utf8(output.stdout)?;
+            assert!(
+                stdout.contains("`grind` failed") || stdout.contains("`grind` has failed"),
+                "{q:?}: {stdout}"
+            );
         }
     }
     Ok(())
@@ -283,7 +287,7 @@ fn abs_and_linear_systems_export_clean_lean_without_name_injection() -> Result {
     let s = Session::default();
     let b = &mut s.budget();
     let abs_proof = export(Query::solve("|x-1|=2"), &[])?;
-    assert!(abs_proof.source.contains("open Classical"));
+    assert!(abs_proof.source.contains("open Classical in"));
     assert!(abs_proof.source.contains("if (0 : R) ≤"));
     assert!(abs_proof.source.contains("trichotomy"));
 
@@ -295,10 +299,23 @@ fn abs_and_linear_systems_export_clean_lean_without_name_injection() -> Result {
         (r"\begin{cases}x=y\\2x-2y=1\end{cases}", &["x", "y"]),
         ("0=0", &["x", "y"]),
         (r"2\mathit{sorry}+y=1", &[r"\mathit{sorry}", "y"]),
+        (
+            "2a+k=3",
+            &["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k"],
+        ),
     ];
     for (i, &(src, vars)) in systems.iter().enumerate() {
         let checked = s.solve_linear(src, vars, b)?;
         let lean_out = checked.export_lean(b)?;
+        if vars.len() == 11 {
+            assert!(
+                lean_out
+                    .source
+                    .contains("∀ x0 _x1 _x2 _x3 _x4 _x5 _x6 _x7 _x8 _x9 x10 : R,"),
+                "{}",
+                lean_out.source
+            );
+        }
         let replayed = s.verify_linear_certificate(src, vars, &checked.export(b)?, b)?;
         assert_eq!(lean_out, replayed.export_lean(b)?);
         assert_eq!(lean_out.proposition, LeanProposition::LinearSystem);

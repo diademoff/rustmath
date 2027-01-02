@@ -26,20 +26,20 @@ impl CheckedLinear {
             return Err(Error::Invariant("empty linear variable list"));
         }
         let rows = eval_rows(&cert.request.input, &cert.request.variables, b)?;
-        let system = render_system(&rows, b)?;
+        let mut used = vec![false; n];
+        let system = render_system(&rows, &mut used, b)?;
         let (body, is_empty) = match (&cert.report, &cert.witness) {
             (Report::Empty, Witness::Contradiction { .. }) => (format!("¬ {system}"), true),
             (Report::Affine { origin, directions }, Witness::PivotMinor { columns, .. }) => {
-                let rhs = render_affine(n, origin, directions, columns, b)?;
+                let rhs = render_affine(n, origin, directions, columns, &mut used, b)?;
                 (format!("({system} ↔ {rhs})"), false)
             }
             _ => return Err(Error::Invariant("unexpected linear certificate variant")),
         };
         let binders = (0..n)
             .map(|i| {
-                let name = format!("x{i}");
-                if body.contains(&name) {
-                    name
+                if used[i] {
+                    format!("x{i}")
                 } else {
                     format!("_x{i}")
                 }
@@ -66,7 +66,12 @@ impl CheckedLinear {
     }
 }
 
-fn render_linear_expr(coeffs: &[Rational], constant: &Rational, b: &mut Budget) -> Result<String> {
+fn render_linear_expr(
+    coeffs: &[Rational],
+    constant: &Rational,
+    used: &mut [bool],
+    b: &mut Budget,
+) -> Result<String> {
     let mut terms = Vec::new();
     if !constant.is_zero() {
         terms.push(number(constant));
@@ -75,6 +80,7 @@ fn render_linear_expr(coeffs: &[Rational], constant: &Rational, b: &mut Budget) 
         if c.is_zero() {
             continue;
         }
+        used[i] = true;
         if c.is_one() {
             terms.push(format!("x{i}"));
         } else {
@@ -93,10 +99,14 @@ fn render_linear_expr(coeffs: &[Rational], constant: &Rational, b: &mut Budget) 
     Ok(out)
 }
 
-fn render_system(rows: &[(Vec<Rational>, Rational)], b: &mut Budget) -> Result<String> {
+fn render_system(
+    rows: &[(Vec<Rational>, Rational)],
+    used: &mut [bool],
+    b: &mut Budget,
+) -> Result<String> {
     let mut prop = String::from("True");
     for (coeffs, rhs) in rows {
-        let lhs = render_linear_expr(coeffs, &Rational::zero(), b)?;
+        let lhs = render_linear_expr(coeffs, &Rational::zero(), used, b)?;
         let eq = format!("({lhs} = {})", number(rhs));
         prop = and(&prop, &eq);
         charge(prop.len(), b)?;
@@ -109,6 +119,7 @@ fn render_affine(
     origin: &[String],
     directions: &[Vec<String>],
     pivots: &[usize],
+    used: &mut [bool],
     b: &mut Budget,
 ) -> Result<String> {
     let free = (0..n)
@@ -116,12 +127,13 @@ fn render_affine(
         .collect::<Vec<_>>();
     let mut prop = String::from("True");
     for &p in pivots {
+        used[p] = true;
         let mut coeffs = vec![Rational::zero(); n];
         for (&f, dir) in free.iter().zip(directions) {
             coeffs[f] = present::coefficient(&dir[p], b)?;
         }
         let offset = present::coefficient(&origin[p], b)?;
-        let expr = render_linear_expr(&coeffs, &offset, b)?;
+        let expr = render_linear_expr(&coeffs, &offset, used, b)?;
         prop = and(&prop, &format!("(x{p} = {expr})"));
         charge(prop.len(), b)?;
     }

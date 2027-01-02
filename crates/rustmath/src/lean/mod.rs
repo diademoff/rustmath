@@ -30,7 +30,7 @@ pub struct LeanExport {
 }
 
 pub(super) const INTRO: &str = "import Std\nopen Std Lean.Grind\nset_option autoImplicit false\nset_option maxHeartbeats 600000\n\ntheorem rustmath_result {R : Type} [Field R] [LE R] [LT R]\n    [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R] :\n";
-const INTRO_CLASSICAL: &str = "import Std\nopen Std Lean.Grind\nopen Classical\nset_option autoImplicit false\nset_option maxHeartbeats 600000\n\ntheorem rustmath_result {R : Type} [Field R] [LE R] [LT R]\n    [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R] :\n";
+const INTRO_CLASSICAL: &str = "import Std\nopen Std Lean.Grind\nset_option autoImplicit false\nset_option maxHeartbeats 600000\n\nopen Classical in\ntheorem rustmath_result {R : Type} [Field R] [LE R] [LT R]\n    [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R] :\n";
 
 fn comparison(goal: Goal, left: &Form, right: &Form) -> Result<String> {
     let both = and(&left.domain()?, &right.domain()?);
