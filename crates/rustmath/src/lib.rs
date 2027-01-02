@@ -36,6 +36,7 @@ mod linear;
 mod present;
 mod program;
 mod proof;
+mod quadratic;
 mod repair;
 mod review;
 mod rewrite;
@@ -81,6 +82,7 @@ pub use math_parse::{Diagnostic, Kind, Parsed, Span, latex, parse};
 pub use present::{Conclusion, Counterexample, SignSets, Status};
 pub use program::{Expansion, Timing};
 pub use proof::{Checked, Query, Replayed, Statement};
+pub use quadratic::{Quadratic, QuadraticEquation};
 pub use review::{
     ChainRepair, ChainReview, Change, Diagnosis, Issue, Review, ReviewMode, ReviewWitness,
     StepRepair, StepReview,

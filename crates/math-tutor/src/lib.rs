@@ -4,6 +4,10 @@
 
 mod linear;
 mod plot;
+mod quadratic;
 
 pub use linear::{Answer, Lesson, Move, Presentation, Transition, linear};
-pub use plot::{Graph, Point};
+pub use plot::{Graph, Point, QuadraticGraph};
+pub use quadratic::{
+    QuadraticAnswer, QuadraticLesson, QuadraticMove, QuadraticTransition, quadratic,
+};

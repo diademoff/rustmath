@@ -891,3 +891,28 @@ supply that statement verbatim. Replay neither runs definitions nor trusts
 a user rule. Supplying the initial program instead of its expanded claim
 can therefore fail. A repair that would reinterpret a captured free name
 under a different global binding is withheld.
+
+## Structured equation extraction
+
+`Session::affine_equation` and `Session::quadratic_equation` decompose a
+single-variable total polynomial equality over `Q` into exact coefficients
+and canonical step formatters. Expressions with denominators, excluded
+points or higher degrees return `Ok(None)`. Purely affine equations belong
+to `affine_equation`, while equalities with degree two on at least one side
+belong to `quadratic_equation`. Extraction is a search step; callers must
+still certify derived propositions independently.
+
+```rust
+use rustmath::{Goal, Query, Rational, Session, Status};
+
+let s = Session::default();
+let mut b = s.budget();
+let eq = s.quadratic_equation("2x^2-3x-1=0", &mut b)?
+    .ok_or(rustmath::Error::Invalid("expected a quadratic equation"))?;
+let delta = eq.left.difference(&eq.right, &mut b)?;
+assert_eq!(delta.discriminant(&mut b)?, Rational::from(17));
+let (_, answer) = eq.isolated_roots(&Rational::ratio(3, 4)?, &Rational::ratio(17, 16)?, &mut b)?;
+let checked = s.run(Query::compare(Goal::Solutions, &eq.source, &answer), &mut b)?;
+assert_eq!(checked.conclusion().status, Status::Certified);
+# Ok::<(), rustmath::Error>(())
+```

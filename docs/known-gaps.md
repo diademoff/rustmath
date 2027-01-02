@@ -237,11 +237,14 @@ constant. A varying inner base can still require a different proof.
   mathematical statements. A certificate for program evaluation itself
   remains open. The [local server](PROTOCOL.md) shares this implementation.
 
-- `math-tutor` derives real affine equations over rational coefficients.
+- `math-tutor` derives real affine and quadratic equations over rational
+  coefficients (including completing the square, quadratic surd roots,
+  double roots, negative discriminants and cancelled quadratic terms).
   It checks the original answer in both preview and full presentations.
   The full path also verifies each proposed operation and samples both
-  lines with exact rational coordinates. Division by a variable with
-  excluded inputs needs a separate guarded method.
+  sides with exact rational coordinates, vertices and exact rational
+  intersections. Division by a variable with excluded inputs needs a
+  separate guarded method.
 - The visual editor sends an unambiguous single equality with ordinary
   letters, decimals, groups, arithmetic and stacked fractions to this
   lesson in school LaTeX. The eight locales have structured operands,
